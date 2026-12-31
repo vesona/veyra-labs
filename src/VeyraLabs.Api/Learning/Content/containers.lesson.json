@@ -67,47 +67,35 @@
   "checks": [
     {
       "id": "publish",
-      "prompt": "A web server in a container works inside it but other machines cannot reach it. What do you check first?",
-      "answer": "Whether its port was published",
-      "wrong": [
-        "Whether the image is the newest one",
-        "Whether the container has a shell",
-        "Whether it was started with `--rm`"
-      ],
-      "why": "Without `-p` the port exists only inside the container's network."
+      "prompt": "`docker run -d nginx` serves pages inside the container, but not on the host. What is missing?",
+      "answer": "`-p` to publish the port",
+      "wrong": ["`-v` to share a folder", "`--name` to name it", "`-d` to run it in background"],
+      "why": "Ports are not open on the host until published.",
+      "hint": "What connects the host's port to the container's? Part 2."
     },
     {
       "id": "data",
-      "prompt": "A program in a container saves a file outside any volume or shared folder. You remove the container. What happens to the file?",
-      "answer": "It is deleted with the container",
-      "wrong": [
-        "It stays in the image for next time",
-        "It moves to the `/tmp` folder of the host",
-        "It is kept until the host restarts"
-      ],
-      "why": "The container's own files go when it goes. A volume or shared folder stays."
+      "prompt": "A container writes a report to `/tmp/r.txt`, not in any volume. It is stopped and then removed. When is the file gone?",
+      "answer": "When it is removed",
+      "wrong": ["When it is stopped", "When the host restarts", "Never, the image keeps it"],
+      "why": "Stopping keeps the container; removing throws its files away.",
+      "hint": "Which of the two steps deletes? Part 2."
     },
     {
       "id": "exited",
-      "prompt": "A container is missing from `docker ps` just after you started it. What do you run next?",
+      "prompt": "`docker run -d app` returns, but `docker ps` does not list it. What do you run next?",
       "answer": "`docker ps -a`, then `docker logs`",
-      "wrong": [
-        "`docker run` again with the same name",
-        "`docker pull` to fetch a new image",
-        "`docker rm` to clear it away"
-      ],
-      "why": "It probably exited. The list of all containers shows that, and its log says why."
+      "wrong": ["`docker rm app`", "`docker pull app` again", "`docker run` a second time with `-d`"],
+      "why": "It stopped: `-a` shows stopped ones and the logs say why.",
+      "hint": "Which list includes stopped containers? Part 3."
     },
     {
       "id": "group",
-      "prompt": "Why be careful about who is added to the `docker` group?",
-      "answer": "Its members can gain full root access",
-      "wrong": [
-        "It gives its members more disk space",
-        "It slows sign-in for every other user",
-        "It stops `sudo` from writing its log"
-      ],
-      "why": "A member can start a container that mounts the host's whole filesystem."
+      "prompt": "Adding a developer to the `docker` group is like giving them what?",
+      "answer": "Root on that host",
+      "wrong": ["Read access to images only", "The right to restart containers only", "A larger disk quota"],
+      "why": "Membership is as powerful as root.",
+      "hint": "What can a container mount? Part 1."
     }
   ],
   "practice": [

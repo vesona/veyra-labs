@@ -63,69 +63,51 @@
   "checks": [
     {
       "id": "diff",
-      "prompt": "What does a container have in common with its host that a VM does not?",
-      "answer": "The operating system's kernel",
-      "wrong": [
-        "The same copy of every file on the disk",
-        "The same list of running processes",
-        "The same user passwords and settings"
-      ],
-      "why": "A container is a fenced-off program on the host's kernel."
+      "prompt": "A Linux container and a Linux VM run on one host. The host's kernel is updated and restarted. Which one now runs the new kernel?",
+      "answer": "The container",
+      "wrong": ["The VM, since it boots from the same disk", "Both, as each shares the hardware", "Neither, until its image is rebuilt"],
+      "why": "A container uses the host's kernel. A VM brings its own.",
+      "hint": "Which of the two has no kernel of its own? Part 2."
     },
     {
       "id": "data",
-      "prompt": "A database container is removed and started again, and its records are gone. Why?",
-      "answer": "The data was kept only inside the container",
-      "wrong": [
-        "The image was deleted when it stopped",
-        "The host's kernel cleared its memory",
-        "The published port pointed somewhere else"
-      ],
-      "why": "What is written inside a container goes with it, unless it is in a volume. Data lasts when it is in a named volume or a host folder that the new container mounts."
+      "prompt": "You run a database container with no volume, add records, then stop and start it, and later remove it and run a new one. When are the records lost?",
+      "answer": "When it is removed",
+      "wrong": ["When it is stopped, as memory is cleared", "When it is started again", "They are never lost, as the image keeps them"],
+      "why": "Changes live in the container until it is removed.",
+      "hint": "Which step throws the container away? Part 3."
     },
     {
       "id": "nat",
-      "prompt": "A web server in a VM behind NAT works inside the VM, but colleagues cannot open it. Why?",
-      "answer": "NAT does not pass their requests in by itself",
-      "wrong": [
-        "The hypervisor blocks all web traffic on principle",
-        "A VM cannot run a web server for other people",
-        "The VM needs more virtual processors before others can reach it"
-      ],
-      "why": "Behind NAT the guest can reach out. Coming in needs a forwarded port or a bridged network."
+      "prompt": "A web page in a VM opens inside the VM and from the host, but not from a colleague's PC. The VM uses NAT. What is the likely fix?",
+      "answer": "Forward a port on the host",
+      "wrong": ["Make the page listen on `127.0.0.1` only", "Give the VM more virtual processors", "Take a snapshot and start it again"],
+      "why": "Behind NAT others cannot reach in on their own.",
+      "hint": "Who can already reach it, and who cannot? Parts 4 and 5."
     },
     {
       "id": "snap",
-      "prompt": "Before a risky upgrade you take a snapshot. A month later the upgrade is fine. What now?",
-      "answer": "Delete the snapshot and rely on real backups",
-      "wrong": [
-        "Keep it forever as the backup of the server",
-        "Take one more every day and delete none",
-        "Copy only the snapshot file to another drive"
-      ],
-      "why": "Old snapshots grow and slow things, and they cannot stand alone."
+      "prompt": "You keep a month-old snapshot \"as a backup\". The host's disk dies. What can you restore from it?",
+      "answer": "Nothing, it was lost with the disk",
+      "wrong": ["The VM as it was a month ago", "The VM as it was this morning, from memory", "Only the files changed since the snapshot"],
+      "why": "A snapshot depends on the original disk.",
+      "hint": "Where is a snapshot stored? Part 6."
     },
     {
       "id": "host",
-      "prompt": "Every VM on one host is slow at the same time. Where do you look first?",
-      "answer": "At the host's memory, processor and disk",
-      "wrong": [
-        "At each guest's own startup programs",
-        "At the DNS records of every guest",
-        "At the passwords of the guest accounts"
-      ],
-      "why": "What they share is the host."
+      "prompt": "All five VMs on one host became slow at 14:00. Each guest shows little load of its own. What do you check?",
+      "answer": "The host's disk and memory",
+      "wrong": ["The startup programs in each of the five guests", "The DNS records that the guests use", "The passwords of the guest accounts"],
+      "why": "Guests share the host and can starve each other.",
+      "hint": "What do all five share? Part 7."
     },
     {
       "id": "isolate",
-      "prompt": "You want to open a suspicious file in a VM. Which network setting is safest?",
-      "answer": "An isolated network with no way out",
-      "wrong": [
-        "Bridged, so that it behaves like a real PC",
-        "NAT, because nothing outside can start a talk",
-        "The same network as the company file server"
-      ],
-      "why": "NAT still lets the guest reach out."
+      "prompt": "You must open a suspicious file in a VM. Behind NAT it could still do harm. Why?",
+      "answer": "It can reach out to other machines",
+      "wrong": ["Others can reach in to it freely", "NAT copies files to the host by itself", "NAT turns snapshots off"],
+      "why": "NAT stops requests coming in, not going out.",
+      "hint": "In which direction does NAT block? Part 4."
     }
   ],
   "practice": [

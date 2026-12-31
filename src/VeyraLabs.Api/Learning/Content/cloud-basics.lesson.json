@@ -63,69 +63,51 @@
   "checks": [
     {
       "id": "model",
-      "prompt": "Your company runs a VM it rents from a provider. Who installs the operating system's security updates?",
-      "answer": "Your company, as this is infrastructure as a service",
-      "wrong": [
-        "The provider, since they own the physical server",
-        "Nobody, because rented machines update themselves",
-        "The person who sold the software running on it"
-      ],
-      "why": "In IaaS the provider stops below the operating system."
+      "prompt": "Your company moves a site from its own server to a rented VM. A hole is found in the VM's operating system. Who must patch it?",
+      "answer": "Your company",
+      "wrong": ["The provider, who owns the physical server", "Nobody, as rented machines update themselves", "The maker of the hypervisor underneath"],
+      "why": "With infrastructure as a service the operating system is yours.",
+      "hint": "Which layer does the provider stop at? Part 2."
     },
     {
       "id": "saas",
-      "prompt": "A file is shared with the public by mistake in a web office suite. Whose job was that setting?",
-      "answer": "Yours, as access and data stay with the customer",
-      "wrong": [
-        "The provider's, since they run the whole program",
-        "Nobody's, because defaults are always safe",
-        "The network company that carries the traffic"
-      ],
-      "why": "In every model you decide who may see your data."
+      "prompt": "In a web mail service, a shared folder was made public and data leaked. The provider had no breach. Who is responsible?",
+      "answer": "Your company",
+      "wrong": ["The provider, who runs the whole program", "The network company carrying the traffic", "Nobody, since defaults are safe"],
+      "why": "Data and who may access it stay with the customer.",
+      "hint": "What does the provider never take over? Part 2."
     },
     {
       "id": "key",
-      "prompt": "A script needs to reach cloud storage. Where should its secret key be?",
-      "answer": "In a secret store, or use a managed identity",
-      "wrong": [
-        "Written near the top of the script for clarity",
-        "In a comment, so the next person can find it",
-        "In the script's file name, to keep it short"
-      ],
-      "why": "Code gets copied and shared, and the key goes with it."
+      "prompt": "A storage key was committed to a shared code repository an hour ago. What fixes the risk?",
+      "answer": "Replace the key, then use a secret store",
+      "wrong": ["Delete the line in a new commit", "Move the key into a code comment", "Rename the file that holds it"],
+      "why": "History keeps the old key, so it must be replaced.",
+      "hint": "Can a committed secret be taken back? Part 3 and [Git basics](/learn/git-basics)."
     },
     {
       "id": "zone",
-      "prompt": "What does running a service in two availability zones protect against?",
-      "answer": "One site in the region losing power or network",
-      "wrong": [
-        "A user deleting the wrong records by mistake",
-        "A stolen administrator password being used",
-        "A mistake in the application's own code"
-      ],
-      "why": "Both zones run the same data and code, so mistakes are copied."
+      "prompt": "A site runs in two availability zones. A user deletes the customer table. Does the second zone save you?",
+      "answer": "No, the delete reaches both",
+      "wrong": ["Yes, zones keep older copies", "Yes, if the zones are far apart", "No, zones only speed things up"],
+      "why": "Zones guard against a site losing power, not against a mistake. That needs a backup.",
+      "hint": "What kind of failure is a zone for? Part 4."
     },
     {
       "id": "bill",
-      "prompt": "The monthly bill doubled after a test last month. What do you look for first?",
-      "answer": "Machines and disks from the test still running",
-      "wrong": [
-        "A rise in the number of user passwords",
-        "The billing page's list of regions, to see whether any price has risen",
-        "Whether the region has grown to more than one availability zone"
-      ],
-      "why": "You pay while something exists, used or not."
+      "prompt": "The bill doubled. You see a disk with no name, not attached to any VM. What do you do?",
+      "answer": "Find its owner in the activity log",
+      "wrong": ["Delete it, as nothing uses it", "Attach it to a VM to stop the bill", "Move it to another region to save money"],
+      "why": "It may hold the only copy of something.",
+      "hint": "What could be lost, and who would know? Part 6."
     },
     {
       "id": "open",
-      "prompt": "A colleague opens remote desktop on a cloud VM to the whole internet to fix something quickly. What do you advise?",
+      "prompt": "A cloud VM's remote desktop port is open to the internet, with a strong password. What would you change?",
       "answer": "Allow only the addresses that need it",
-      "wrong": [
-        "Leave it open but choose a short password",
-        "Open it at night, when attackers are asleep",
-        "Move it to a different region instead"
-      ],
-      "why": "Attackers scan the whole internet for open management ports all the time."
+      "wrong": ["Change the password every week", "Move the VM to a second availability zone", "Rename the administrator account to hide it"],
+      "why": "Open only what is needed, from where it is needed.",
+      "hint": "Who can even try to sign in now? Parts 3 and 5."
     }
   ],
   "practice": [

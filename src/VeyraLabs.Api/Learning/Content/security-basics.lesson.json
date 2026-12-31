@@ -53,80 +53,59 @@
   "checks": [
     {
       "id": "boss",
-      "prompt": "A message from your manager asks you to buy gift cards today and tell nobody. What do you do?",
-      "answer": "Confirm with them by a route you already know",
-      "wrong": [
-        "Reply to that message and ask whether it is really real",
-        "Buy a few of them first and only then ask your questions",
-        "Ask your teammates to share the cost"
-      ],
-      "why": "A reply may go straight to the scammer."
+      "prompt": "Your manager emails: buy gift cards today, tell nobody. The sender address looks right. What do you do?",
+      "answer": "Call them on a number you have",
+      "wrong": ["Reply to the email and ask if it is real", "Buy one card first and then ask", "Ask a teammate to pay with you"],
+      "why": "Confirm by a route you already know, never one given in the message.",
+      "hint": "Can the reply prove anything? Part 2."
     },
     {
       "id": "contain",
-      "prompt": "A laptop's files are being renamed and a ransom note appears. What comes first?",
-      "answer": "Disconnect it from the network and report it",
-      "wrong": [
-        "Wipe it and install the system again",
-        "Pay quickly before the price goes up",
-        "Restart it first and see whether the note comes back"
-      ],
-      "why": "Stop the spread and keep the evidence."
+      "prompt": "Files are being renamed and a ransom note appears. Why disconnect rather than switch off?",
+      "answer": "Memory may hold evidence",
+      "wrong": ["Switching off spreads it faster", "The note needs the network to show", "The disk is wiped at shutdown"],
+      "why": "Do not switch off or wipe: memory and disk hold evidence.",
+      "hint": "What is lost with power? Part 5."
     },
     {
       "id": "factor",
-      "prompt": "Why does a second factor help when a password has been stolen?",
-      "answer": "The password alone no longer gets in",
-      "wrong": [
-        "It makes the password longer by itself",
-        "It tells the thief's internet provider",
-        "It encrypts every file on the laptop"
-      ],
-      "why": "The thief also needs a second proof, such as your phone, key or fingerprint."
+      "prompt": "A thief has your password and a fake site asks for your text code. Which factor resists this?",
+      "answer": "A security key",
+      "wrong": ["A longer text code", "A second password", "A code sent by email"],
+      "why": "A fake site can ask for a code, but a key or passkey only answers the real one.",
+      "hint": "Which of these can be typed into a fake page? Part 4."
     },
     {
       "id": "least",
-      "prompt": "A program that reads one folder runs as administrator. What is the risk?",
-      "answer": "A fault in it can reach the whole machine",
-      "wrong": [
-        "The folder will fill up much faster",
-        "The program cannot be updated any more",
-        "Other users will see its window"
-      ],
-      "why": "Rights limit the damage."
+      "prompt": "A backup program runs as administrator but only reads one folder. A flaw is found in it. What can the attacker reach?",
+      "answer": "The whole machine",
+      "wrong": ["Only that one folder", "Nothing, it only reads", "Only the backup disk"],
+      "why": "A taken-over program has the rights it runs with.",
+      "hint": "Whose rights does the attacker get? Parts 4 and 6."
     },
     {
       "id": "which",
-      "prompt": "A customer list is quietly altered by an intruder. Which of the three was broken?",
+      "prompt": "An intruder changes prices in a catalogue, and the site stays up and private. Which one was broken?",
       "answer": "Integrity",
-      "wrong": [
-        "Availability",
-        "Redundancy",
-        "Latency"
-      ],
-      "why": "The data is still there and may not have been copied, but it can no longer be trusted."
+      "wrong": ["Availability", "Confidentiality", "None, the site still works"],
+      "why": "The data was changed without the right to.",
+      "hint": "What happened to the data, and what did not? Part 1."
     },
     {
       "id": "scan",
-      "prompt": "You want to check a supplier's server for weak spots. What do you need first?",
+      "prompt": "A supplier's server looks weak. You could test it to help them. What do you need first?",
       "answer": "Their written permission",
-      "wrong": [
-        "A faster tool for scanning",
-        "A quiet time of day",
-        "A second computer"
-      ],
-      "why": "Without permission it can break the law, even if you meant well."
+      "wrong": ["A faster scanning tool", "A quiet time of day", "A friendly reason to do it"],
+      "why": "Testing without permission is out of bounds, however kind the reason.",
+      "hint": "Whose decision is it? Part 6."
     },
     {
       "id": "expiry",
-      "prompt": "A colleague wants everyone to change passwords monthly. What is the better rule?",
-      "answer": "Long ones, changed when one has leaked",
-      "wrong": [
-        "Short ones, changed every single week",
-        "The same one for all of the team's systems",
-        "Symbols required, and written on a note"
-      ],
-      "why": "Forced changes push people to weak, predictable passwords."
+      "prompt": "A rule asks for a new password monthly with one symbol. What would be better?",
+      "answer": "Long ones, changed after a leak",
+      "wrong": ["Short ones, changed weekly", "One shared by the team", "More symbols, written on a note"],
+      "why": "NIST favours long passwords and change on signs of leak.",
+      "hint": "What makes a password hard to guess? Part 4."
     }
   ],
   "practice": []

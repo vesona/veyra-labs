@@ -57,69 +57,51 @@
   "checks": [
     {
       "id": "relay",
-      "prompt": "A new VLAN for visitors has no DHCP server of its own, and its devices get `169.254.` addresses. What is likely missing?",
+      "prompt": "PCs in a new VLAN get `169.254.` addresses. PCs in the server's own VLAN are fine. What is missing?",
       "answer": "A relay to the DHCP server",
-      "wrong": [
-        "A second public address from the provider",
-        "A longer lease on the server",
-        "A record for that server in DNS"
-      ],
-      "why": "The broadcast stays inside its own network unless something forwards it."
+      "wrong": ["A second public address from the provider", "A longer lease on the server", "A port forward on the outer router"],
+      "why": "The DHCP question is a broadcast, which routers do not pass on.",
+      "hint": "Where does a broadcast stop? Part 1."
     },
     {
       "id": "forward",
-      "prompt": "A camera at home can be reached from inside the house but not from a phone on mobile data. It is behind NAT. Why?",
-      "answer": "Nothing tells the router where to send it",
-      "wrong": [
-        "The camera cannot send anything out to the internet",
-        "Mobile networks are not able to open pages from home cameras",
-        "The lease on the camera has run out"
-      ],
-      "why": "An incoming request needs a port forward, and think twice before exposing a camera."
+      "prompt": "A camera behind NAT can reach its cloud service, but your phone on mobile data cannot reach the camera. Why?",
+      "answer": "Nothing forwards the request in",
+      "wrong": ["The camera cannot send anything out", "The lease of the camera ran out", "Mobile networks block home cameras"],
+      "why": "A request from outside matches nothing the router remembers.",
+      "hint": "Which side started each connection? Part 2."
     },
     {
       "id": "vlan",
-      "prompt": "Two PCs on one switch are in different VLANs and cannot reach each other. What would let them?",
-      "answer": "A router between the two VLANs",
-      "wrong": [
-        "A longer cable from each PC to the switch",
-        "The same computer name on both",
-        "A faster port on the switch"
-      ],
-      "why": "A VLAN is its own network, even on the same box."
+      "prompt": "`PC1` in VLAN 10 and `PC2` in VLAN 20 are on one switch. What is needed so they can talk?",
+      "answer": "Routing between the VLANs",
+      "wrong": ["A shorter cable to each PC", "The same name on both PCs", "A trunk to the same VLAN"],
+      "why": "A VLAN splits a switch into separate networks.",
+      "hint": "What joins two networks? Part 3."
     },
     {
       "id": "aaaa",
-      "prompt": "A site works from some PCs and not others. Those that fail prefer IPv6. What do you check?",
-      "answer": "Whether the IPv6 address answers",
-      "wrong": [
-        "Whether the PCs have enough memory",
-        "Whether NAT is turned on for IPv6",
-        "Whether the lease time is too long"
-      ],
-      "why": "Two records mean two paths, and only one may be broken."
+      "prompt": "A name has an `A` and an `AAAA` record. PCs using IPv6 fail and IPv4 ones work. What do you test?",
+      "answer": "The IPv6 address itself",
+      "wrong": ["The NAT table for the IPv4 address", "The memory of the failing PCs", "The lease time on the DHCP server"],
+      "why": "Test the record that is really being used.",
+      "hint": "Which record do the failing PCs use? Part 4."
     },
     {
       "id": "502",
-      "prompt": "A website behind a reverse proxy shows error 502. Where do you look?",
-      "answer": "At the server behind the proxy",
-      "wrong": [
-        "At the visitor's browser settings",
-        "At the DNS records of the visitor",
-        "At the printer on that network"
-      ],
-      "why": "The front answered, so the trouble is one step further in."
+      "prompt": "A reverse proxy answers 502. The proxy itself is up. Where is the fault most likely?",
+      "answer": "In a server behind it",
+      "wrong": ["In the visitor's web browser", "In the visitor's DNS records", "In the certificate of the proxy"],
+      "why": "502 is a bad answer from behind.",
+      "hint": "Who gave the proxy the answer? Part 5."
     },
     {
       "id": "capture",
-      "prompt": "A vendor says they never received your requests. What is your best evidence?",
-      "answer": "A capture showing what left and what came back",
-      "wrong": [
-        "A restart of the server that sends them",
-        "A screenshot of the error message shown inside the program",
-        "A list of the firewall rules that the vendor uses"
-      ],
-      "why": "A capture records what happened rather than what should have."
+      "prompt": "A vendor says your requests never arrived. Your capture shows them leaving, with no reply. What can you say?",
+      "answer": "They left, but no answer came back",
+      "wrong": ["The vendor's server dropped them", "They were refused by your firewall", "Your program never sent them"],
+      "why": "Lost, refused and unsent are different faults. The capture shows only your end.",
+      "hint": "What does a capture at your end not see? Part 6."
     }
   ],
   "practice": []

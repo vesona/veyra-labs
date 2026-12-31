@@ -55,69 +55,51 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "Three tickets arrive: payroll is down on payday, one mouse is broken, and a printer icon looks odd. What first?",
-      "answer": "Payroll, for its impact and its deadline",
-      "wrong": [
-        "The mouse, because it is the quickest one to close",
-        "The icon, because that request arrived first in the queue",
-        "Whichever person asks the loudest"
-      ],
-      "why": "Impact and urgency decide, not order of arrival."
+      "prompt": "Payroll is down on payday, a mouse is broken, and a sign-in from abroad is happening right now on an admin account. What first?",
+      "answer": "The sign-in",
+      "wrong": ["Payroll, as it is payday", "The mouse, as it is quick", "Whoever asks the loudest"],
+      "why": "A security problem in progress goes to the front.",
+      "hint": "Which of these is getting worse by the minute? Part 5."
     },
     {
       "id": "rings",
-      "prompt": "A security update is out for every laptop. What is a sound way to apply it?",
-      "answer": "A small group first, soon followed by the rest",
-      "wrong": [
-        "All of them at once, in the middle of the day",
-        "None until the next yearly review of machines",
-        "Only the ones whose users ask for it"
-      ],
-      "why": "Rings catch a bad update while it is still small, without leaving the hole open for long."
+      "prompt": "A security update is out for 400 laptops and it is being attacked now. What is sound?",
+      "answer": "A small group first, then the rest soon",
+      "wrong": ["All 400 at once, at midday", "All of them at the next yearly review", "Only the laptops whose users ask"],
+      "why": "Rings catch a bad update while still being quick.",
+      "hint": "How do you stay fast and still catch a bad update? Part 2."
     },
     {
       "id": "back",
-      "prompt": "What should exist before you change a firewall on a distant server?",
-      "answer": "A way to undo it if you are locked out",
-      "wrong": [
-        "A second copy of the same new rule",
-        "A larger disk to hold the firewall's extra logs",
-        "A written promise that nothing can go wrong"
-      ],
-      "why": "A wrong rule can cut the only way in."
+      "prompt": "You will change the firewall of a server 300 km away. What must be in place first?",
+      "answer": "A way back in if it locks you out",
+      "wrong": ["A second copy of the new rule", "A larger disk for the logs", "A written promise it will work"],
+      "why": "Have a way back before the change.",
+      "hint": "What happens if the new rule blocks you? Part 4."
     },
     {
       "id": "noise",
-      "prompt": "The team ignores an alert channel with hundreds of messages a day. What do you do?",
-      "answer": "Keep alerts that need action, and fix the rest",
-      "wrong": [
-        "Add a louder sound to every message",
-        "Send the same alerts to more people",
-        "Turn monitoring off until things are calm again"
-      ],
-      "why": "An alert nobody acts on hides the one that matters."
+      "prompt": "A team gets 300 alerts a day, most about disks at 71%. What is the best change?",
+      "answer": "Alert only when action is needed",
+      "wrong": ["Send them to more people", "Add a louder sound", "Turn monitoring off for a week"],
+      "why": "An alert should mean someone must act now.",
+      "hint": "Which of these need a person today? Part 3."
     },
     {
       "id": "ping",
-      "prompt": "Monitoring shows the web server answers ping, yet customers cannot order. What was missing?",
-      "answer": "A check of the ordering page itself",
-      "wrong": [
-        "A second ping sent from another room",
-        "A longer name for the server",
-        "A newer version of the ping program"
-      ],
-      "why": "Test what the user does."
+      "prompt": "Monitoring shows the server answering ping, but orders fail for an hour unnoticed. What was missing?",
+      "answer": "A check that loads the order page",
+      "wrong": ["A second ping from another room", "A newer ping program", "A longer server name"],
+      "why": "Test what the user does, not only that the machine answers.",
+      "hint": "What does ping prove? Part 3."
     },
     {
       "id": "blame",
-      "prompt": "A colleague's mistake caused an outage. What makes the review useful?",
-      "answer": "Ask how the system allowed it, and change that",
-      "wrong": [
-        "Record the colleague's name as the cause of it all",
-        "Skip the review this time, so that nobody is made to feel bad",
-        "Forbid the colleague from making changes"
-      ],
-      "why": "A fix to the process protects against the next person too."
+      "prompt": "After an outage caused by a mistyped command, which question helps most?",
+      "answer": "What allowed one typo to do this?",
+      "wrong": ["Who typed the wrong command?", "How long was the person on shift?", "Should they lose their access?"],
+      "why": "Fix the system, not the person.",
+      "hint": "Which answer prevents the next one? Part 6."
     }
   ],
   "practice": []

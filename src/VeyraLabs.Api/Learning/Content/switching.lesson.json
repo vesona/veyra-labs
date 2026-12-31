@@ -53,47 +53,35 @@
   "checks": [
     {
       "id": "unknown",
-      "prompt": "A frame arrives for a MAC address the switch has not learned yet. What does the switch do?",
-      "answer": "Sends it out of the other ports in that VLAN",
-      "wrong": [
-        "Drops it and tells the sender that the frame was lost",
-        "Sends it to the router to look up the address",
-        "Sends it out of every port in every VLAN"
-      ],
-      "why": "This is flooding. The reply then teaches the switch where the address is."
+      "prompt": "A switch has just restarted, so its table is empty. PC A sends a frame to PC B. Who receives it?",
+      "answer": "Every port in that VLAN but A's",
+      "wrong": ["Only PC B's port", "Every port on the switch", "No one, until B speaks first"],
+      "why": "An unknown address is flooded within the VLAN.",
+      "hint": "What does the switch not know yet? Part 1."
     },
     {
       "id": "access",
-      "prompt": "A new PC has a link light but gets an address from the guest network. Where do you look first?",
-      "answer": "Which VLAN its switch port is in",
-      "wrong": [
-        "Which DNS server the PC is using",
-        "How long the PC's cable run is",
-        "Which version of the PC's system it is"
-      ],
-      "why": "The port's VLAN decides which network the PC is on, and so which range of addresses DHCP gives it."
+      "prompt": "A new PC has a link light and gets a `192.168.50.` address; its neighbours have `192.168.10.`. What is wrong?",
+      "answer": "Its port is in the wrong VLAN",
+      "wrong": ["Its cable is too long", "Its DNS server is wrong", "Its network card has no MAC address"],
+      "why": "The link works, but it sits in another network.",
+      "hint": "Which setting decides the network of a port? Part 2."
     },
     {
       "id": "trunk",
-      "prompt": "VLAN 30 works on each of two switches, but not from one to the other. Other VLANs cross. What is the likely fault?",
-      "answer": "The trunk does not allow VLAN 30",
-      "wrong": [
-        "The link between the switches is unplugged",
-        "Spanning tree has blocked every port",
-        "The two switches have different names"
-      ],
-      "why": "The link works for other VLANs, so look at what the trunk carries."
+      "prompt": "VLANs 10 and 20 cross between two switches, VLAN 30 does not, although each switch has ports in it. What do you check?",
+      "answer": "The allowed VLANs on the trunk",
+      "wrong": ["The cable between the switches", "The names of the two switches", "Spanning tree on the PC ports"],
+      "why": "The link works, so the trunk's list is the likely gap.",
+      "hint": "What differs for VLAN 30 alone? Part 3."
     },
     {
       "id": "loop",
-      "prompt": "Someone plugs both ends of one cable into a switch with no loop protection: spanning tree (which blocks loops) and loop detection are off. What happens?",
-      "answer": "Broadcasts circle and flood the network",
-      "wrong": [
-        "Only those two ports stop, and the rest is fine",
-        "The switch doubles the speed between them",
-        "Nothing, because a switch ignores its own frames"
-      ],
-      "why": "Frames have no hop limit, so nothing stops them."
+      "prompt": "Both ends of one cable are plugged into a switch, and spanning tree is off. Why does the whole network slow?",
+      "answer": "Broadcasts circle and multiply",
+      "wrong": ["The switch halves its speed", "The two ports shut themselves", "Every PC gets a new address"],
+      "why": "Frames have no hop limit, so a loop never drains.",
+      "hint": "What stops a frame that goes round? Part 4."
     }
   ],
   "builder": true,

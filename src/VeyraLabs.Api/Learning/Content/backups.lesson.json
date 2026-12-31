@@ -82,69 +82,51 @@
   "checks": [
     {
       "id": "restore",
-      "prompt": "The nightly backup has reported success for a year. What tells you it is usable?",
-      "answer": "A recent restore that you opened and checked",
-      "wrong": [
-        "The size of the folder that holds the backups",
-        "The number of green results in a row",
-        "The fact that the job's script has not changed"
-      ],
-      "why": "Only getting the data back shows that it can be got back."
+      "prompt": "A backup job has reported success for a year. Which fact proves it can be used?",
+      "answer": "A recent restore that opened",
+      "wrong": ["The size of the backup folder", "365 green results in a row", "A script that has not changed"],
+      "why": "A job can succeed on the wrong folder or empty files.",
+      "hint": "What could succeed and still be useless? Part 4."
     },
     {
       "id": "ransom",
-      "prompt": "Ransomware reaches a server and the backup share it can write to. What would have saved the data?",
-      "answer": "A copy the server could not change",
-      "wrong": [
-        "A second share the server can also write to",
-        "A mirror of the server's system disk",
-        "A longer password on the backup folder"
-      ],
-      "why": "Whatever the infected machine can write to, the attacker can encrypt."
+      "prompt": "Backups go to a share that the server can write to. Ransomware takes the server. What happens to the backups?",
+      "answer": "They can be encrypted too",
+      "wrong": ["They are safe, being on another disk", "They are safe if older than a day", "They are removed only if the server restarts"],
+      "why": "Anything the server can change, the malware can change.",
+      "hint": "What can the malware reach? Part 1."
     },
     {
       "id": "rpo",
-      "prompt": "The owner says losing more than one hour of orders is not acceptable. What follows?",
-      "answer": "Back up at least every hour",
-      "wrong": [
-        "Restore must finish within one hour",
-        "Keep backups for exactly one hour",
-        "Run the full backup at one o'clock"
-      ],
-      "why": "The acceptable loss sets how far apart the copies may be."
+      "prompt": "Orders may lose at most 1 hour of data, and the site may be down for 8 hours. Which sets how often you back up?",
+      "answer": "The 1 hour",
+      "wrong": ["The 8 hours", "Both added together", "Neither of them"],
+      "why": "The recovery point sets frequency; recovery time sets how you restore.",
+      "hint": "Which number is about lost data? Part 2."
     },
     {
       "id": "incr",
-      "prompt": "With a full backup on Sunday and incrementals each night, what does restoring Wednesday night need?",
-      "answer": "Sunday's full and Monday, Tuesday and Wednesday",
-      "wrong": [
-        "Only Wednesday night's incremental",
-        "Sunday's full backup and then only Wednesday night's incremental on top of it",
-        "Every full backup taken this year"
-      ],
-      "why": "Each incremental holds only that day's changes."
+      "prompt": "Full backup Sunday, incrementals each night. Tuesday's is damaged. What can you restore to?",
+      "answer": "Monday night",
+      "wrong": ["Wednesday night, skipping Tuesday", "Only Sunday night", "Tuesday noon, from the full one"],
+      "why": "Each incremental holds only what changed since the one before, so the chain breaks at Tuesday.",
+      "hint": "What does Wednesday's incremental assume? Part 3."
     },
     {
       "id": "keep",
-      "prompt": "A damaged spreadsheet is noticed six weeks after it happened. You keep seven days of backups. What is the lesson?",
-      "answer": "Keep some older copies for longer",
-      "wrong": [
-        "Back up the same seven days more often",
-        "Restore the newest copy straight away",
-        "Make users save their files twice"
-      ],
-      "why": "Every one of the seven copies already holds the damage."
+      "prompt": "A file was damaged 6 weeks ago and noticed today. You keep 7 daily copies. What can you restore?",
+      "answer": "No good copy remains",
+      "wrong": ["The copy from 7 days ago", "The newest copy, fixed", "A copy rebuilt from all seven"],
+      "why": "All seven hold the damaged file.",
+      "hint": "When was each kept copy made? Part 3."
     },
     {
       "id": "where",
-      "prompt": "The backup of a server is stored on that same server. What is the main risk?",
-      "answer": "One failure takes the data and the copy",
-      "wrong": [
-        "The copy will slowly use up all of the memory that is left",
-        "The job cannot run while users are signed in",
-        "A restore would need the network to work"
-      ],
-      "why": "A copy must survive what destroys the original."
+      "prompt": "A server's nightly copy goes to a second disk in the same server. Which disaster does it survive?",
+      "answer": "One disk failing",
+      "wrong": ["A fire in the room", "Theft of the server", "Ransomware on the server"],
+      "why": "It shares everything else with the original.",
+      "hint": "What do the copy and original have in common? Part 1."
     }
   ],
   "practice": [

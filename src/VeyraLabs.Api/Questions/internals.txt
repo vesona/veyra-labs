@@ -10,13 +10,13 @@
 h Think about what really has to differ right after the fork.
 e Linux uses copy-on-write, so a page is copied only when it is changed.
 = int-cd-builtin 2
-? Why must cd be built into the shell instead of being a separate program?
-+ A child cannot change its parent's directory
-- A separate program may not read directories
-- A separate program would be too slow to start
-- Only root can change to another directory
-h Ask which process needs to end up somewhere else.
-e Each process has its own working directory, so a child changing its own leaves the shell where it was.
+? A colleague writes a script `goto.sh` holding `cd /srv/app`, to save typing. After `./goto.sh` they are still where they were. What would work?
++ Running it with `source goto.sh`
+- Running it with `sudo ./goto.sh`
+- Making it executable with `chmod +x`
+- Adding `export` in front of `cd`
+h Ask which shell changes directory when a script runs.
+e A script runs in a child shell. `source` runs its lines in the current shell.
 = int-env-child 2
 ? A script runs export MODE=test and ends. The shell that started it has no MODE. Why?
 + The script ran in a child, and its environment does not flow back
@@ -58,21 +58,21 @@ e Status 0 means success to whoever called the script. A script has to exit with
 h This status comes from the shell before anything is run.
 e The shell uses 127 for a command it could not find.
 = int-andand 1
-? In make && make install, when does make install run?
-+ Only if make exits with status 0
-- Always
-- Only if make fails
-- At the same time as make
-h The second command depends on how the first ended.
-e && runs the next command only after success, and || only after failure.
+? You run `make && make install`. `make` stops with an error half way. What happens to the old installed program?
++ It stays, since `make install` is not run
+- It is replaced by the half built one
+- It is removed before the next try
+- It is replaced by the last good build
+h Look at what the two signs between the commands ask for.
+e With `&&` the second command runs only if the first one exits with status 0.
 = int-zombie-state 2
-? ps shows a process in state Z. What is it?
-+ A finished process not yet collected
-- A process stuck waiting for the disk
-- A process frozen by SIGSTOP
-- A process using a whole processor
-h It is no longer running any code.
-e The kernel keeps a small entry until a wait call reads the exit status.
+? `ps` shows a process in state `Z`, and `kill -9` does not remove it. What gets rid of it?
++ Its parent collecting it, or the parent ending
+- A second `kill -9` run with `sudo`
+- Waiting for it to finish its disk work
+- Sending it `SIGCONT` and then `SIGTERM`
+h It has already finished. Ask who has not yet read the result.
+e A zombie is only an entry waiting for the parent to read its exit status. If the parent ends, the process that adopts it does so.
 = int-orphan 2
 ? A parent process exits while its child is still running. What happens to the child?
 + It keeps running and another process adopts it
@@ -82,13 +82,13 @@ e The kernel keeps a small entry until a wait call reads the exit status.
 h Every process needs someone to collect its status later.
 e Process 1, or a process set to do this job, becomes the new parent and collects the status when the child ends.
 = int-nohup 2
-? A long job stops when you close the SSH session. Which signal is the usual cause?
-+ SIGHUP
-- SIGSTOP
-- SIGPIPE
-- SIGCHLD
-h Its name comes from a telephone line being cut.
-e The terminal going away sends a hangup. nohup starts a command that ignores it.
+? A long copy started in an SSH session died when your laptop lost the network. How do you start it next time so that it survives?
++ Inside `tmux` or with `nohup`
+- With `sudo` in front of it
+- With a lower `nice` value
+- With `&&` after the command
+h The end of the session is what reached the program.
+e When the session ends, its programs receive SIGHUP. nohup ignores it, and tmux keeps the session alive.
 = int-term-ignored 2
 ? kill PID did nothing and the process is still there. What is a valid reason?
 + The process catches or ignores SIGTERM
@@ -130,13 +130,13 @@ e Linux also counts tasks in state D, which are waiting and cannot be interrupte
 h Unused memory does no work.
 e Linux fills spare memory with cached file data and gives it back when programs need it.
 = int-oom 2
-? A service vanished and the kernel log mentions the OOM killer. What happened?
-+ Memory ran out and the kernel killed it
-- The disk ran out of inodes and it stopped
-- The service finished its work and exited
-- A user asked it to stop, and it left without saving
-h Read the letters as out of something.
-e When memory cannot be freed any other way the kernel picks a process and kills it with SIGKILL.
+? A service vanishes now and then, and its own log simply stops with no error. Where do you find out whether the kernel killed it for memory?
++ In the kernel log, with `journalctl -k`
+- In the service's own configuration file
+- In the shell history of the user
+- In the output of `df -h`
+h A program that is killed outright writes nothing about it. Who did the killing?
+e The kernel logs what its OOM killer ends. The program itself gets no chance to write.
 
 # shell
 = int-both-streams 2
@@ -182,13 +182,13 @@ e > truncates the target first. sort -o data.txt data.txt is safe.
 
 # storage
 = int-where-name 2
-? Where is a file's name stored?
-+ In the directory entry
-- In the file's inode
-- In the first block of its data
-- In the partition table
-h Think about how one file can have two names.
-e A directory maps names to inode numbers, and the inode itself holds no name.
+? `find /srv -inum 4711` prints two different paths. What do you know about the two?
++ They are names for one and the same file
+- They are two copies with equal contents
+- One of them is a symbolic link to the other
+- They are one file only until the next reboot
+h The number belongs to the file, and the names are kept elsewhere.
+e A directory entry pairs a name with an inode number. Several entries can point at one inode, which are hard links.
 = int-same-inode 2
 ? Two names show the same inode number on one file system. What are they?
 + Hard links to the same file

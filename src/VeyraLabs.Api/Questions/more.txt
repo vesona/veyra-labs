@@ -10,13 +10,13 @@
 h Think about how many outputs a command has.
 e Add 2>&1 before the pipe to include errors.
 = more-glob-none 2
-? In bash with default settings, nothing matches *.bak. What does ls *.bak receive?
-+ The literal string *.bak
-- An empty list of arguments, so it lists nothing
-- Every file in the directory
-- A list of the hidden files
-h The shell only replaces a pattern when it has something to put there.
-e An unmatched pattern is passed on as it is, so ls reports that no such file exists.
+? A cleanup script runs `rm *.bak` in a directory with no such files, in bash with default settings. What happens?
++ `rm` reports that `*.bak` does not exist
+- `rm` removes every file in the directory
+- `rm` does nothing and reports nothing
+- bash stops the script before `rm` runs
+h Ask what `rm` is given when the pattern matches no file.
+e An unmatched pattern is passed on as it is written, so rm looks for a file with that name.
 = more-unquoted-var 2
 ? A variable holds "my file.txt". What does rm $name try to delete?
 + Two files, my and file.txt
@@ -50,13 +50,13 @@ e Run it as ./name.
 h Ask which process changed directory.
 e The script runs in its own process, which cannot change its parent's directory.
 = more-export 2
-? You set API_URL=x in your shell, and a script you start cannot see it. What was missing?
-+ export, so that child processes inherit it
-- sudo in front of the line that sets it
-- A restart of the machine after setting it
-- Quotation marks around the variable's name
-h A new process gets only part of what your shell knows.
-e Only exported variables are passed on.
+? A script reads `API_URL`. You type `API_URL=x` and then `./run.sh`, and the script sees it empty. Which way of starting it works?
++ `API_URL=x ./run.sh`
+- `API_URL=x; ./run.sh`
+- `./run.sh API_URL=x`
+- `set API_URL=x ./run.sh`
+h A child process only gets what is put in its environment.
+e A variable written before a command goes into that command's environment. A plain shell variable is not passed on.
 = more-xargs-spaces 3
 ? Why use find -print0 with xargs -0?
 + Names with spaces or newlines stay whole
@@ -67,31 +67,31 @@ h Think about what separates one name from the next.
 e A null byte cannot be part of a file name, so it is a safe separator.
 
 = sh-append-b 1
-? Which operator adds a command's output to the end of a file without erasing it?
-+ >>
-- >
-- <
-- 2>
-h One character overwrites; think of doubling it.
-e > replaces the file, >> appends to it.
+? A nightly script writes `date > /var/log/backup.log` after each run. After a week the log holds one line. What should the script use?
++ `>>` in place of `>`
+- `2>` in place of `>`
+- `<` in place of `>`
+- `|` in place of `>`
+h Every run does something to the file before it writes.
+e `>` empties the file first. `>>` adds to the end.
 
 = sh-stderr-b 2
-? Which redirection sends only the error messages of a command to a file?
-+ 2> errors.log
-- > errors.log
-- 1> errors.log
-- < errors.log
-h Each stream has a number.
-e Standard error is file descriptor 2.
+? `find / -name app.conf` fills the screen with `Permission denied` lines. Which addition hides those and keeps the results?
++ `2>/dev/null`
+- `>/dev/null`
+- `1>/dev/null`
+- `</dev/null`
+h Results and complaints leave on different streams.
+e Stream 2 is standard error. The results go to stream 1 and stay on the screen.
 
 = sh-exit-b 1
-? Which variable holds the exit status of the last command?
-+ $?
-- $!
-- $0
-- $#
-h It is a special parameter set after every command.
-e $? is 0 after success and something else after failure.
+? A script runs `cp a b`, then `echo done`, then `echo $?`. The copy failed. What does the last line print?
++ `0`
+- `1`
+- `done`
+- The status of `cp`
+h The variable speaks about one command only.
+e `$?` holds the status of the last command, here `echo done`, which succeeded.
 
 # packages
 = more-list-stale 1
@@ -103,13 +103,13 @@ e $? is 0 after success and something else after failure.
 h apt only knows what it last downloaded.
 e Lists that are old or empty do not name newer packages.
 = more-autoremove 2
-? What does apt autoremove offer to remove?
-+ Dependencies that nothing needs any more
-- Packages that have not been used for a month
-- Old settings files of packages you removed
-- Packages that have a newer version waiting
-h It looks at why each package was installed.
-e It removes packages brought in only for others that are now gone.
+? After removing a large program, `apt` suggests `apt autoremove`. What should you do before agreeing?
++ Read the list of what it will remove
+- Run `apt update` to make it safe
+- Restart so that nothing is in use
+- Purge the program a second time
+h It works out for itself what it thinks nobody needs.
+e autoremove offers packages installed only as dependencies that nothing needs now. The list can include things you still use directly.
 = more-hold 2
 ? A new version of one package breaks your service. How do you keep the current one during upgrades?
 + apt-mark hold on the package
@@ -185,21 +185,21 @@ e Reserved blocks let system services keep working on a full disk.
 h Think about what that directory is when no disk is attached.
 e Without the mount, the path is an ordinary directory on another filesystem.
 = more-raid-backup 2
-? Why is a mirrored disk not a backup?
-+ A deletion is mirrored to both disks at once
-- A mirror can hold system files but not personal ones
-- Both disks in a mirror are read only
-- A mirror makes writing half as fast
-h Ask what a mirror does when you make a mistake.
-e Mirroring covers a failed disk, not a mistake or an attack.
+? A server has two mirrored disks. Someone deletes the payroll folder by mistake. What brings it back?
++ A backup made before the deletion
+- Reading it from the second disk
+- Replacing the first disk with a new one
+- Rebuilding the mirror from the start
+h Ask what the second disk did at the moment of the deletion.
+e A mirror copies every write, deletions included. It protects against a failed disk only.
 = more-df-du 1
-? Which question does df answer that du does not?
-+ How much room each filesystem has left
-- Which user owns the files that take the space
-- How fast each disk can read and write, and how busy it is
-- Which user deleted a file, and at what time they did it
-h One looks at filesystems, the other adds up files.
-e df asks the filesystem; du walks directories.
+? `df` says `/var` is full, but `du` on `/var` adds up to far less. A large log was deleted this morning. What explains the gap?
++ A program still has the deleted file open
+- `du` counts in a smaller unit than `df`
+- The file moved to a trash folder in `/var`
+- `df` shows yesterday's figures until a reboot
+h Removing a name and freeing the space are not the same moment.
+e The blocks are freed when the last open handle closes. Restart or signal the program. `lsof +L1` finds such files.
 = more-truncate 3
 ? A running service's huge log must be emptied safely. Why truncate it instead of deleting it?
 + The service keeps its file and the space is freed
@@ -227,13 +227,13 @@ e Use a lock, such as flock, when runs must not overlap.
 h A schedule firing is not the same as a job working.
 e Cron starts a job but does not follow how it goes. Watch the result, such as the age of the newest backup.
 = more-cron-user 2
-? A line works in root's crontab but not in an ordinary user's. What differs?
-+ What that user may read, write and run
-- The meaning of the time fields
-- The day that counts as the start of the week
-- The shell's colors
-h The command is the same; who runs it is not.
-e Each user's jobs run with that user's permissions.
+? A backup line works in root's crontab. Moved to `ana`'s crontab it runs on time and fails. What is the likeliest reason?
++ ana may not read what it backs up
+- ana's crontab counts time differently
+- Cron only runs jobs for root on time
+- The line needs a user name added to it
+h The time was fine. Ask what else changed with the move.
+e A job runs with the rights of the crontab's owner.
 = more-system-crontab 3
 ? What does a line in /etc/crontab have that a line from crontab -e lacks?
 + A field naming the user to run as
@@ -305,22 +305,22 @@ h You want to see parents and children, not only a list.
 e --forest draws each process under its parent. pstree does the same job.
 
 = pid-one-b 2
-? You kill the parent of a running process on Ubuntu. Which process usually takes the child over?
-+ systemd, PID 1
-- sshd, PID 22
-- cron, PID 2
-- bash, PID 0
-h One process is the ancestor of all.
-e An orphaned process is adopted by the first process, systemd, or by a service manager above it.
+? A script starts a long job in the background and exits. Later `ps -o ppid=` for the job shows a different parent. Why?
++ The job was adopted when its parent ended
+- The job was restarted by cron
+- The shell renumbers processes each minute
+- The job forked itself into a new program
+h A running process always has a parent, even after the first one is gone.
+e When a parent exits, the kernel gives the child to another process, usually PID 1 or a subreaper.
 
 = kill-hup-b 3
-? Which signal is traditionally sent to ask a daemon to read its configuration again?
-+ SIGHUP
-- SIGKILL
-- SIGSTOP
-- SIGSEGV
-h Its name comes from a telephone line hanging up.
-e Many daemons reload on SIGHUP, but not all. Check the program's manual, or use systemctl reload where the unit supports it.
+? You changed a daemon's settings file. Its manual says it rereads the file on `SIGHUP`. Which command applies the change without stopping it?
++ `kill -HUP <pid>`
+- `kill <pid>`
+- `kill -9 <pid>`
+- `kill -STOP <pid>`
+h Name the signal the manual asks for.
+e Plain `kill` sends SIGTERM, which usually ends the program.
 
 = stop-signal-b 3
 ? Which signal pauses a process and cannot be caught or ignored?
@@ -352,13 +352,13 @@ h Without it, an error page still counts as a successful transfer.
 e -f (--fail) makes HTTP status codes of 400 and above fail the command, which matters in scripts and health checks.
 
 = curl-follow-b 1
-? Which curl option follows a redirect to the new address?
-+ -L
-- -I
-- -k
-- -v
-h A 301 or 302 answer names another place to go.
-e -L (--location) repeats the request at the address in the Location header. -k skips certificate checking, which is a different thing.
+? `curl http://example.com/app` prints nothing and the status is 301. A browser shows the page. What do you add to `curl`?
++ `-L`
+- `-I`
+- `-k`
+- `-s`
+h The server told the client to look somewhere else.
+e `-L` follows redirects. A browser does so on its own.
 
 = ip-route-get-b 3
 ? Which command shows which route and network card would be used to reach 10.20.0.5?
@@ -419,13 +419,13 @@ h You want an answer in the exit status, with no output to read.
 e is-active returns 0 when the unit is active, and --quiet suppresses the printed word.
 
 = sc-enabled-b 1
-? Which command tells you whether a service will start at boot?
-+ `systemctl is-enabled`
-- `systemctl is-active`
-- `systemctl daemon-reload`
-- `journalctl -b`
-h Running now and starting at boot are two different questions.
-e is-enabled reports the boot setting. A service can be running now and still be disabled.
+? `nginx` runs fine today. You want to know whether it will still be running after tonight's reboot. Which command tells you?
++ `systemctl is-enabled nginx`
+- `systemctl is-active nginx`
+- `systemctl status nginx --now`
+- `systemctl is-failed nginx`
+h Running now and starting at boot are recorded separately.
+e is-enabled reports whether the unit is set to start at boot.
 
 # log-analysis
 
@@ -505,13 +505,13 @@ e chage -l lists the password and account expiry dates. passwd -l locks the pass
 h Think about what the nine others share with this person, and what they do not.
 e The others prove the site and the shared line work.
 = support-restart 2
-? Why note what you saw before restarting a faulty server?
-+ A restart can remove the evidence
-- The restart can be refused without a ticket number
-- The notes are what tells the server how to start again
-- The restart takes longer while a fault is unrecorded
-h Think about what is only held while the machine runs.
-e Running processes, memory and some logs are lost, and the fault may return with no clue left.
+? A server is slow and users are waiting. A restart would probably help. What do you do first?
++ Save the logs and note what you see now
+- Restart at once and look into it after
+- Wait until the evening to restart it
+- Ask each user to restart their own computer
+h Some of what you need exists only while the fault is happening.
+e A restart clears memory, processes and some logs. A minute of notes keeps the evidence.
 = support-urgent 2
 ? Two requests arrive together: the whole sales team cannot sign in, and one person wants a second screen. Which comes first, and why?
 + The sign-ins, because many people cannot work

@@ -27,12 +27,12 @@ h Ask whether this form of the command replaces or adds.
 e /grant adds rights to those already granted. /grant:r replaces them.
 # windows-firewall
 = win-block-wins 2
-? You added an inbound allow rule for port 8080, but connections are still refused by the firewall. Another rule blocks that program. What happens with the two?
-+ The block rule wins
-- The allow rule wins, as it is newer
-- The more specific port rule always wins
-- Both are ignored and the default applies
-h One of the two actions is stronger whatever the order.
+? An inbound allow rule and an inbound block rule both match a connection to port 8080. The allow rule is newer and names the port. What happens?
++ The connection is blocked
+- The newer rule lets it through
+- The rule naming the port lets it through
+- Both are skipped and the default applies
+h Think about whether age or detail can outweigh the kind of rule.
 e An explicit block rule takes precedence over allow rules. Change or remove the block.
 # windows-accounts
 = win-disabled-expired 1
@@ -116,10 +116,10 @@ h It is not the one for signing in.
 e 4720 is a new account, 4624 a successful sign-in, 4732 a member added to a local group and 1102 the audit log cleared.
 = win-local-admin-event 2 !
 ? Event 4720 shows a new account at 02:14. You want to know whether it was then given administrator rights on that server. Which event do you look for?
-+ 4732, a member added to a local group
-- 4720, a second time for the same name
-- 4625, a failed sign-in for that account
-- 4634, the end of a sign-in
++ 4732
+- 4720
+- 4728
+- 4672
 h Rights come through membership.
 e 4732 records a member being added to a security-enabled local group, such as Administrators.
 = win-new-admin-judge 2 !
@@ -326,11 +326,11 @@ h Think about what is lost when the account's identifier is gone.
 e A deleted account's security identifier is not reused, so permissions and ownership pointing to it cannot be restored by making a new account with the same name.
 
 = win-lockout-vs-disabled 2
-? A user cannot sign in. The account shows as locked out, not disabled. What will happen if you do nothing?
-+ It may unlock itself after the lockout time
-- It stays off until an administrator enables it
-- It is deleted after the lockout time
-- The password expires and must be reset
+? A user cannot sign in, and the account shows as locked out, not disabled. The domain's policy sets a lockout duration of 15 minutes. What if nobody does anything?
++ It unlocks by itself after that time
+- It stays locked until an administrator acts
+- It becomes a disabled account after that time
+- The user must set a new password to sign in
 h One state is made by the policy's counting, the other by a person.
 e A lockout can end by itself when the policy sets a duration. A disabled account stays disabled.
 

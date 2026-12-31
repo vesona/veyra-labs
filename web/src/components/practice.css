@@ -21,6 +21,7 @@
 .try-it { font-family: var(--font-sans); font-size: 0.875rem; }
 /* It would lie on top of the terminal at the foot of a small window. */
 @media (width < 64rem) { body:has(.drawer) .to-top { display: none; } }
+body:has(.drawer[data-open]) .to-top { display: none; }
 
 /* With room beside the text there is nothing to see of a shut drawer: the button under the list of parts opens it. */
 @media (width >= 64rem) {

@@ -121,5 +121,5 @@
       "hint": "Which group do new files get, and which letter sets it? Part 4."
     }
   ],
-  "practice": ["rhcsa-users-project-team"]
+  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-project-team"]
 }

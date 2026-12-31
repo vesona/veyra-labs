@@ -231,5 +231,5 @@
       "hint": "Who reads a `*` first, the shell or `find`? Part 5."
     }
   ],
-  "practice": ["rhcsa-tools-docs", "rhcsa-tools-first-find"]
+  "practice": ["rhcsa-tools-file-tree", "rhcsa-tools-docs"]
 }

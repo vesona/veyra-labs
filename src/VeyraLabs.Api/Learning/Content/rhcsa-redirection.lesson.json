@@ -227,5 +227,5 @@
       "hint": "What does the shell do to the lines before `cat` gets them? Part 4."
     }
   ],
-  "practice": ["rhcsa-tools-redirect", "rhcsa-tools-find-files"]
+  "practice": ["rhcsa-tools-first-find", "rhcsa-tools-redirect", "rhcsa-tools-find-files"]
 }

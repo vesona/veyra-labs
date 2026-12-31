@@ -178,5 +178,5 @@
       "hint": "A `/` search goes in one direction. Where do you have to start? Part 2."
     }
   ],
-  "practice": ["rhcsa-docs-account", "rhcsa-docs-info-page", "rhcsa-tools-docs"]
+  "practice": ["rhcsa-docs-account", "rhcsa-docs-info-page"]
 }

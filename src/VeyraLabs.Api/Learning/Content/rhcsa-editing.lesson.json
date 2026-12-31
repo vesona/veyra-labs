@@ -112,7 +112,7 @@
     {
       "title": "Change, search and undo",
       "text": [
-        "In normal mode: `x` deletes a character, `dw` a word, `dd` a line, `yy` copies a line (yank), `p` pastes below. A number repeats: `3dd`. `u` undoes, `Ctrl+r` redoes.",
+        "In normal mode: `x` deletes a character, `dw` a word, `dd` a line, `yy` copies a line (yank), `p` pastes below what you last copied or deleted. A number repeats: `3dd`. `u` undoes, `Ctrl+r` redoes.",
         "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file: `%` means every line, not only the one you are on, and `g` means every match on a line, not only the first. Add `c` at the end (`gc`) to confirm each one. For paths, use another separator so that `/` is not special: `:%s#/old/dir#/new/dir#g`. `:set number` shows line numbers, which helps when an error message names a line."
       ],
       "walk": [
@@ -208,5 +208,5 @@
       "hint": "Where is the unsaved text now? Part 6."
     }
   ],
-  "practice": ["rhcsa-tools-docs"]
+  "practice": ["rhcsa-tools-edit-config", "rhcsa-tools-docs"]
 }

@@ -121,8 +121,5 @@
       "hint": "What still expects the partition at boot? Part 4."
     }
   ],
-  "practice": [
-    "rhcsa-storage-first-partition",
-    "rhcsa-storage-partitions"
-  ]
+  "practice": ["rhcsa-storage-partitions"]
 }

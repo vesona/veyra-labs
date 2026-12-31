@@ -144,5 +144,5 @@
       "hint": "What does `useradd` set up, and what does it leave out? Part 2 and part 3."
     }
   ],
-  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults", "rhcsa-docs-password-policy", "rhcsa-users-contractor"]
+  "practice": ["rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults", "rhcsa-docs-password-policy", "rhcsa-users-contractor"]
 }

@@ -114,7 +114,7 @@ public sealed partial class LessonTests : IDisposable
             Assert.All(lesson.Checks, c => Assert.Equal(4, c.Wrong.Append(c.Answer).Distinct().Count()));
             // The two basics lessons come before any problem. Two log lessons and the overview lessons have no practice that fits yet.
             // Every other lesson must offer something to try.
-            if (lesson.Id is not ("first-commands" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence"
+            if (lesson.Id is not ("first-commands" or "rhcsa-first-commands" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence"
                 or "computer-hardware" or "virtual-machines" or "cloud-basics"
                 or "network-services" or "switching" or "keeping-systems-running" or "security-basics" or "phones-and-macs" or "data-and-automation"
                 or "windows-updates-recovery" or "windows-cloud-accounts")) Assert.True(lesson.Drills || lesson.Practice.Length + lesson.Investigations.Length + lesson.Jobs.Length > 0, lesson.Id);

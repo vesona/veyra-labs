@@ -152,5 +152,5 @@
       "hint": "Where is the label stored? Part 3."
     }
   ],
-  "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rocky-volume-full"]
+  "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rhcsa-storage-first-partition"]
 }

@@ -362,13 +362,13 @@ e tar removes the leading / when it stores the name, so unpacking writes etc/hos
 d 3
 # users-groups
 = rocky-ex-passwd-line 2 @rhcsa-users
-? In  ana:x:1001:1001:Ana Ruiz:/home/ana:/bin/bash  what is /bin/bash?
-+ ana's login shell
-- ana's home directory
-- ana's last command
-- ana's primary group
-h It is the last of seven fields.
-e The fields of /etc/passwd are name, password mark, UID, GID, comment, home directory and login shell. See passwd(5).
+? getent passwd ana  prints  ana:x:1001:2000::/home/ana:/sbin/nologin . Which is true for ana?
++ Primary group 2000, and no login shell
+- Primary group 1001, and no login shell
+- Primary group 2000, and bash as shell
+- Primary group 1001, and bash as shell
+h Count the seven fields, and tell the two numbers apart.
+e The fields are name, password mark, UID, primary GID, comment, home directory and shell. /sbin/nologin refuses a login.
 = rocky-ex-useradd-G 1 @rhcsa-groups
 ? Which command creates the user lee and also makes lee a member of the group ops as an extra group?
 + useradd -G ops lee
@@ -377,14 +377,14 @@ e The fields of /etc/passwd are name, password mark, UID, GID, comment, home dir
 - useradd -c ops lee
 h Options are case-sensitive: one of the two sets the primary group.
 e -G lists supplementary groups. -g sets the primary group and -c only writes a comment.
-= rocky-ex-userdel-r 1 @rhcsa-users
-? Which command removes the user kim together with kim's home directory?
-+ userdel -r kim
-- userdel kim
-- userdel -Z kim
-- usermod -L kim
-h You need an option that also removes files.
-e userdel -r removes the home directory and mail spool. Without it they stay, and usermod -L only locks the password.
+= rocky-ex-userdel-r 3 @rhcsa-users
+? You run  userdel kim , keeping /home/kim, mode 700. The next new user, max, is given kim's old UID. What can max do there?
++ Read and change everything that kim left
+- Nothing, as the directory stays kim's
+- List the names but not open the files
+- Nothing until root runs chown on it
+h Ask what a file records about its owner: a name, or something else.
+e Files store the number of their owner, so they now count as max's. userdel -r would have removed the directory.
 = rocky-ex-shadow-bang 2 @rhcsa-users
 ? A line in /etc/shadow starts  dev1:!:20000:  . How can dev1 sign in?
 + Not with a password, though a key may still work
@@ -393,23 +393,23 @@ e userdel -r removes the home directory and mail spool. Without it they stay, an
 - In no way, as the whole account is switched off
 h The second field holds the password hash, and no hash looks like that.
 e ! means no password matches. Sign-in with an SSH key does not use that field, so it can still work.
-= rocky-ex-chage-E 2 @rhcsa-users
-? Which command makes the account temp stop working on 31 March 2027?
-+ chage -E 2027-03-31 temp
-- chage -M 2027-03-31 temp
-- chage -I 2027-03-31 temp
-- chage -d 2027-03-31 temp
-h The option is about the account expiring, not the password.
-e -E sets the account expiry date. -M is a number of days a password lasts, -I the inactive days, and -d the date of the last change.
+= rocky-ex-chage-E 3 @rhcsa-users
+? chage -E 2027-03-31 temp  was run. On 2 April, temp signs in with a working SSH key. What happens?
++ Refused, as the account itself has ended
+- Accepted, as only the password has ended
+- Accepted, but a new password is asked for
+- Accepted, but only for reading files
+h Ask what -E ends: the password, or something larger.
+e -E sets the date the account ends, and an ended account refuses every login. Locking the password with usermod -L would have left the key working.
 = rocky-ex-chage-W 2 @rhcsa-users
-? What does  chage -W 14 ana  change?
-+ Warnings start 14 days before the password expires
-- The password must be changed every 14 days
-- The account locks 14 days after it expires
-- ana must wait 14 days between changes
-h The letter stands for "warn".
-e -W sets the warning period. -M is the maximum age, -I the inactive period and -m the minimum days between changes.
-= rocky-ex-gpasswd-d 2 @rhcsa-groups
+? You run  chage -M 30 -W 7 ana  on the day ana sets a new password. On which day after that do the warnings start?
++ Day 23
+- Day 7
+- Day 30
+- Day 37
+h One number says how long the password lasts, the other how early the warning comes.
+e -M 30 lets the password last 30 days, and -W 7 starts warning 7 days before that.
+= rocky-ex-gpasswd-d 1 @rhcsa-groups
 ? Which command takes mia out of the group qa and leaves her other groups alone?
 + gpasswd -d mia qa
 - groupdel qa
@@ -417,22 +417,22 @@ e -W sets the warning period. -M is the maximum age, -I the inactive period and 
 - usermod -g qa mia
 h The group password tool can also delete one member.
 e gpasswd -d removes one user from one group. groupdel removes the whole group and usermod -g changes the primary group.
-= rocky-ex-id 1 @rhcsa-groups
-? In the output  uid=1002(sam) gid=1002(sam) groups=1002(sam),10(wheel)  what does wheel tell you?
-+ sam may normally use sudo here
-- sam is signed in as root now
-- wheel is sam's primary group
-- sam cannot change their password
-h Think about what this group is for on a default install.
-e wheel is listed among the extra groups. On Rocky's default sudoers, its members may run commands with sudo. The primary group is the gid, sam.
-= rocky-ex-groupadd-g 1 @rhcsa-groups
-? Which command creates the group audit with group ID 4500?
-+ groupadd -g 4500 audit
-- groupadd -u 4500 audit
-- useradd -g 4500 audit
-- groupmod -n 4500 audit
-h The option letter matches the kind of number you set.
-e groupadd -g sets the GID. groupmod -n renames a group, and useradd -g picks a user's primary group.
+= rocky-ex-id 2 @rhcsa-groups
+? id  shows  uid=1002(sam) gid=1002(sam) groups=1002(sam),3100(web) . sam makes a file in their home. Which group does it get?
++ The group sam
+- The group web
+- The group wheel
+- The group root
+h One of the groups listed is used for new files.
+e New files get the primary group, shown as gid. The other groups only decide what sam may open. A set-GID directory would be the exception.
+= rocky-ex-groupadd-g 2 @rhcsa-groups
+? You change the ID of the group audit with  groupmod -g 4500 audit . What do the files that belonged to it show now?
++ The old number, with no group name
+- audit, as files follow the name
+- 4500, as they are moved along
+- root, until you set a group again
+h Ask what a file records about its group.
+e Files store the group number. They keep the old one, which no group has now. find -nogroup lists them and chgrp puts them back.
 = rocky-ex-su-login 2 @rhcsa-switching-users
 ? After  su ana  a command still uses your own variables and directory. What do you type to get ana's own login environment?
 + su - ana
@@ -441,30 +441,30 @@ e groupadd -g sets the GID. groupmod -n renames a group, and useradd -g picks a 
 - sudo -u ana bash
 h One short mark asks for a fresh sign-in.
 e The hyphen makes su start a login shell, with ana's home directory and variables. -p and -m keep your environment, and sudo -u without -i does not sign in afresh.
-= rocky-ex-sudo-i 1 @rhcsa-sudo
-? Which command gives you a root shell with root's login environment, using your own password?
+= rocky-ex-sudo-i 2 @rhcsa-sudo
+? You may use sudo but do not know root's password. Which command gives you a root shell with root's own login environment?
 + sudo -i
-- sudo -k
-- sudo -l
-- su - with your password
-h The option is short for --login.
-e sudo -i runs root's login shell after checking your password. su - would ask for root's password instead.
+- sudo -s
+- su -
+- su root
+h One of these asks for your password and also starts afresh, as root signing in would.
+e sudo -i runs root's login shell after checking your password. sudo -s starts a shell without the fresh login, and su asks for root's password.
 = rocky-ex-sudoers-line 2 @rhcsa-sudo
-? What does the line  %ops ALL=(ALL) NOPASSWD: ALL  in a sudoers file allow?
-+ Members of ops run anything with no password
-- The user ops runs anything after a password
-- Members of ops can sign in with no password
-- Everyone may run commands as the user ops
-h The percent sign says what kind of name follows.
-e % marks a group. The first ALL means any host, (ALL) means as any user, and the last ALL means any command. NOPASSWD removes sudo's password question. It does not change sign-in.
-= rocky-ex-visudo-c 2 @rhcsa-sudo
-? Which command only checks the syntax of the file /etc/sudoers.d/ops?
-+ visudo -cf /etc/sudoers.d/ops
-- sudo -l /etc/sudoers.d/ops
-- visudo -x /etc/sudoers.d/ops
-- sudo -v /etc/sudoers.d/ops
-h Combine "check" with "file".
-e visudo -c checks and -f names the file. Nothing is edited.
+? lee is in the group ops. sudoers holds  %ops ALL=(ALL) NOPASSWD: ALL . lee runs  sudo -u ana id . What happens?
++ id runs as ana, with no password asked
+- lee must first type the password of ana
+- lee must first type their own password
+- It is refused, as the rule is for root
+h Read the part in brackets and the word before the last ALL.
+e % marks a group. (ALL) lets its members run as any user, ana too, and NOPASSWD removes sudo's question.
+= rocky-ex-visudo-c 3 @rhcsa-sudo
+? You made a correct rule in /etc/sudoers.d/ops with  sudo tee . Now  sudo visudo -c  complains about the file. Why?
++ Its mode is not the 0440 that is expected
+- Its name has to end in .conf to be read
+- Its owner should be the group it names
+- Its directory only takes files from visudo
+h The rule is right, so look at the file itself.
+e A file made with tee comes out as 0644. visudo -c checks the mode as well as the syntax. chmod 0440 puts it right.
 = rocky-ex-usermod-append 2 @rhcsa-groups
 ? lee is in the extra groups ops and web. What does  usermod -G audit lee  do?
 + Leaves audit as lee's only extra group
@@ -481,7 +481,7 @@ e -G sets the whole list. usermod -aG audit lee adds to it. Always check with id
 - The server reads its groups only at boot
 h id ana and id typed by ana show different things.
 e Groups are given to a session at sign-in. She has to sign out and in again, or start a new session with su - ana.
-= rocky-ex-login-defs 2 @rhcsa-users
+= rocky-ex-login-defs 1 @rhcsa-users
 ? You set PASS_MAX_DAYS 60 in /etc/login.defs. Who gets the new limit?
 + Only accounts that are created after it
 - Every account from its next sign-in on
@@ -490,30 +490,30 @@ e Groups are given to a session at sign-in. She has to sign out and in again, or
 h The file is read by the tool that makes accounts.
 e useradd copies the value into /etc/shadow when it makes an account. Existing users need chage -M 60 NAME.
 = rocky-ex-skel 2 @rhcsa-users
-? What are the files in /etc/skel for?
-+ They are copied into each new home directory
-- They are run each time a user signs in
-- They hold the defaults of deleted users
-- They list the shells that users may pick
-h It is short for skeleton.
-e useradd copies them when it makes the home directory. Homes that already exist are not changed.
-= rocky-ex-nologin 2 @rhcsa-users
-? The account web has the shell /sbin/nologin. What happens when someone runs  su - web ?
-+ No shell opens, and a notice says why
-- A shell opens as web with no password
-- The account is removed at that moment
-- A shell opens, but it can only read files
-h Look at the name of the program that would be started as the shell.
-e /sbin/nologin prints that the account is not available and exits, so no shell stays open. Services can still run as the account.
-= rocky-ex-useradd-r 2 @rhcsa-users
-? A backup program needs an account that no person signs in with. Which option of useradd makes a system account?
-+ -r
-- -s
-- -N
-- -m
-h It is not the option for the shell or for the home directory.
-e -r takes a UID from the system range, and no home directory is made by default. Add -s /sbin/nologin to refuse a shell.
-= rocky-ex-chage-d0 2 @rhcsa-users
+? You put a new file in /etc/skel. The user ana already exists. When does ana get the file?
++ Never by itself, as only new homes get it
+- The next time that ana signs in
+- At once, as ana's home is linked to it
+- After the next restart of the server
+h Ask at which moment the contents of /etc/skel are used.
+e useradd copies /etc/skel into a home directory when it creates it. Homes that exist are not touched.
+= rocky-ex-nologin 3 @rhcsa-users
+? su - web  says  This account is currently not available . You have sudo rights. How do you run  id  as web?
++ sudo -u web id
+- sudo su - web -c id
+- su web -c id
+- ssh web@localhost id
+h One way of running a command does not go through the user's login shell.
+e The shell of web is nologin, which su and ssh would start. sudo -u runs the command itself as web.
+= rocky-ex-useradd-r 1 @rhcsa-users
+? getent passwd backup  shows UID 991, and /home/backup does not exist. Which command made the account?
++ useradd -r backup
+- useradd -M backup
+- useradd -s /sbin/nologin backup
+- useradd -N backup
+h Look at the number as well as the missing directory.
+e -r makes a system account, with a UID below 1000 and no home. -M only leaves out the home, so the UID would be 1000 or more.
+= rocky-ex-chage-d0 1 @rhcsa-users
 ? What does  chage -d 0 kim  make kim do?
 + Choose a new password at the next sign-in
 - Sign in today, or the account is closed
@@ -545,41 +545,41 @@ e ls looks the name up in /etc/passwd and finds none. A new account with UID 100
 - The file name must be that of a user
 h Look at the name of the file, not at the rule.
 e sudo skips files in this directory whose name contains a dot or ends in ~. Name it ops. visudo -f /etc/sudoers.d/ops creates and checks it.
-= rocky-ex-sudo-limited 2 @rhcsa-sudo
-? What does this allow?  %web ALL=(ALL) /usr/bin/systemctl restart httpd
-+ Members of web restart httpd with sudo
-- Members of web use every systemctl command
-- The user web restarts httpd with no password
-- Members of web restart any service at all
-h The arguments in the rule count as well.
-e With arguments written in the rule, only that exact command is allowed. A password is asked, because NOPASSWD is not there.
-= rocky-ex-sudo-l 1 @rhcsa-sudo
-? Which command shows what you are allowed to do with sudo?
-+ sudo -l
-- sudo -v
-- sudo -i
-- sudo -k
-h It is short for "list".
-e sudo -l lists your rules, and root can check another user with sudo -l -U ana. -v only renews the time until the next password question.
+= rocky-ex-sudo-limited 3 @rhcsa-sudo
+? sudoers holds  %web ALL=(ALL) /usr/bin/systemctl restart httpd, /usr/bin/journalctl . Which is refused to a member of web?
++ sudo systemctl stop httpd
+- sudo systemctl restart httpd
+- sudo journalctl -u sshd
+- sudo journalctl -f
+h Compare a command listed with its arguments and one listed without any.
+e The first command is held to exactly those arguments. journalctl is listed alone, so any arguments are allowed.
+= rocky-ex-sudo-l 2 @rhcsa-sudo
+? You are an administrator and want to see what omar may run with sudo, without signing in as omar. Which command?
++ sudo -l -U omar
+- sudo -l omar
+- sudo -u omar -i
+- sudo -v -U omar
+h One letter lists, and a capital names the other user.
+e sudo -l lists rules and -U says whose. sudo -l omar would ask whether you may run a command named omar.
 
 d 4
 # linux-permissions
-= rocky-ex-mode-read 1 @rhcsa-permissions
-? ls -l shows  -rwxr-x---  for a script. What is its octal mode?
-+ 750
-- 640
-- 755
-- 570
-h Add 4, 2 and 1 for each set of three letters.
-e rwx is 7, r-x is 5 and --- is 0: owner, group, others.
-= rocky-ex-chown-both 1 @rhcsa-permissions
-? Which command makes ana the owner of report and web its group?
-+ chown ana:web report
-- chmod ana:web report
-- chgrp ana:web report
-- chown web:ana report
-h One command takes both names with a separator, owner first.
-e chown takes OWNER:GROUP. chgrp changes only the group, and chmod changes permissions.
+= rocky-ex-mode-read 2 @rhcsa-permissions
+? run.sh shows  -rw-r----- . Which command makes it show  -rwxr-x--- ?
++ chmod 750 run.sh
+- chmod +x run.sh
+- chmod 755 run.sh
+- chmod 570 run.sh
+h Turn each group of three letters into one digit, and check what a shortcut would add.
+e rwx is 7, r-x is 5 and --- is 0. chmod +x would also give others execute, and 755 lets others read too.
+= rocky-ex-chown-both 2 @rhcsa-permissions
+? report belongs to ana:ana with mode 660. Members of the group web must be able to write it, and ana stays the owner. Which command?
++ chgrp web report
+- chown web report
+- chmod g+web report
+- usermod -aG web report
+h Only one of the two names on the file has to change.
+e chgrp changes the group, and mode 660 already lets the group write. chown web would look for a user named web.
 = rocky-ex-dir-x 2 @rhcsa-permissions
 ? A directory has mode 744 and belongs to root. What can an ordinary user do with it?
 + List the names but not open the files
@@ -588,14 +588,14 @@ e chown takes OWNER:GROUP. chgrp changes only the group, and chmod changes permi
 - Nothing, not even list the names
 h On a directory, read and execute allow different things.
 e Read on a directory allows listing names. Entering it and reaching the files needs execute, which others do not have here.
-= rocky-ex-u-plus 1 @rhcsa-permissions
-? Which command adds execute permission for the owner only?
-+ chmod u+x run.sh
-- chmod +x run.sh
-- chmod o+x run.sh
-- chmod g+x run.sh
-h The letter for the owner is not the letter o.
-e u is the owning user, g the group and o others. Plain +x adds execute for all of them, within the umask.
+= rocky-ex-u-plus 2 @rhcsa-permissions
+? With umask 022, run.sh shows  -rw-r--r-- . What does it show after  chmod +x run.sh ?
++ -rwxr-xr-x
+- -rwxr--r--
+- -rw-r-xr-x
+- -rwxrwxrwx
+h Nothing before the plus says whom it is for.
+e +x with no u, g or o adds execute for all three, held back only by the umask, which takes no execute here. chmod u+x gives it to the owner alone.
 = rocky-ex-umask-calc 2 @rhcsa-default-permissions
 ? With  umask 007  in effect, what mode does a new empty file get from touch?
 + 660
@@ -604,39 +604,39 @@ e u is the owning user, g the group and o others. Plain +x adds execute for all 
 - 666
 h A new plain file starts from a mode without execute.
 e touch asks for 666 and the umask removes the bits it names: 007 removes everything for others, leaving 660. A new directory would be 770.
-= rocky-ex-umask-show 1 @rhcsa-default-permissions
-? Which command shows your umask in letters, as the permissions that stay allowed?
-+ umask -S
-- umask -p
-- umask 000
-- chmod -S
-h The option stands for "symbolic".
-e umask -S prints a form such as u=rwx,g=rx,o=rx. umask 000 would change the mask.
-= rocky-ex-setgid-mode 2 @rhcsa-special-permissions
-? Which mode gives a shared directory: owner and group full access, others none, and new files take the directory's group?
-+ 2770
-- 1770
-- 4770
-- 0770
-h A fourth digit in front holds the special bits.
-e The leading 2 is setgid, which makes new files take the directory's group. 1 is the sticky bit and 4 is setuid.
-= rocky-ex-sticky-letter 2 @rhcsa-special-permissions
-? ls -ld /tmp shows  drwxrwxrwt. What does the last t mean?
-+ Only a file's owner or root may remove it
-- Files in it are deleted at each reboot
-- New files take the group of the directory
-- The directory is a temporary filesystem
-h It protects files from each other's users.
-e t is the sticky bit. In a directory that carries it, a user can delete or rename only their own files, or those in a directory they own.
+= rocky-ex-umask-show 2 @rhcsa-default-permissions
+? umask -S  prints  u=rwx,g=rx,o= . What mode does  touch  give a new file now?
++ 640
+- 750
+- 660
+- 600
+h The letters show what stays allowed, but a new file never starts with every bit.
+e What stays allowed is rwx, r-x and nothing, which is a umask of 027. A file starts from 666, so it gets 640.
+= rocky-ex-setgid-mode 1 @rhcsa-special-permissions
+? /srv/team shows  drwxrws---  root web. ana, in web with primary group ana, makes a file there. Which group does it get?
++ web
+- ana
+- root
+- wheel
+h Look at the letter in the group's place on the directory.
+e The s is setgid. New files in such a directory take the directory's group, not the primary group of their maker.
+= rocky-ex-sticky-letter 3 @rhcsa-special-permissions
+? /srv/drop shows  drwxrwxrwt . ana's file in it has mode 666. What can ben, an ordinary user, do to that file?
++ Change its contents but not remove it
+- Change its contents and also remove it
+- Remove it but not change its contents
+- Neither change it nor remove it
+h The mode of the file and the last letter of the directory answer two different things.
+e Mode 666 lets anyone write into the file. The t, the sticky bit, lets only a file's owner, the directory's owner or root remove or rename it.
 = rocky-ex-find-suid 2 @rhcsa-special-permissions
-? Which command lists programs under /usr that have the setuid bit?
-+ find /usr -type f -perm -4000
-- find /usr -type f -perm 4000
-- find /usr -type f -perm -2000
-- find /usr -user root -perm -1000
-h A leading dash means "at least these bits".
-e -perm -4000 matches files with setuid set, whatever the other bits. Without the dash the mode must be exactly 4000. 2000 is setgid.
-= rocky-ex-dot-mode 2 @rhcsa-permissions
+? A program shows  -rwxr-sr-x . Which test would  find  need in order to list it?
++ -perm -2000
+- -perm -4000
+- -perm -1000
+- -perm 2000
+h See where the s stands, and ask whether the other bits have to match exactly.
+e The s in the group's place is setgid, value 2000. The leading - means at least these bits. Without it the mode would have to be exactly 2000.
+= rocky-ex-dot-mode 1 @rhcsa-permissions
 ? In  -rw-r--r--.  what does the dot at the end show?
 + The file has an SELinux context
 - The file is hidden from ls
@@ -652,14 +652,14 @@ e GNU ls prints a dot for a file with a security context and no other extra acce
 - No, because a file needs execute before it is read
 h The kernel looks at one set of three bits and then stops.
 e The owner is checked first. ana is the owner, so the empty owner bits decide. As owner she could change the mode with chmod.
-= rocky-ex-delete-right 2 @rhcsa-permissions
-? What does a user need in order to delete a file in a directory without the sticky bit?
-+ Write and execute on the directory
-- Write permission on the file itself
-- To be the owner of that file
-- Read and write on both of them
-h Think about what deleting a file actually changes.
-e Deleting changes the directory, not the file. That is why even a read-only file can be deleted by someone who may write in the directory.
+= rocky-ex-delete-right 3 @rhcsa-permissions
+? /srv/in has mode 777 and no sticky bit. A file in it belongs to root and has mode 400. Can sam delete it?
++ Yes, as sam may change the directory
+- No, as sam cannot write to the file
+- No, as only the owner may delete it
+- Only after sam gives it mode 600
+h Ask what deleting changes: the file, or the list of names it is in.
+e Deleting removes a name from a directory, so it needs write and execute on the directory. The mode of the file does not matter.
 = rocky-ex-parent-x 2 @rhcsa-permissions
 ? /data/team/plan.txt has mode 644, but sam gets "Permission denied" when reading it. Where do you look first?
 + At execute for sam on /data and /data/team
@@ -692,7 +692,7 @@ e X adds execute to directories, and to files that already have execute for some
 - They change after you sign out and in
 h Think of when a mode is chosen.
 e The umask is used at the moment a file or directory is made. For existing files use chmod.
-= rocky-ex-umask-lasting 2 @rhcsa-default-permissions
+= rocky-ex-umask-lasting 1 @rhcsa-default-permissions
 ? You typed  umask 027  at the prompt. How long does it hold?
 + Until this shell session ends
 - Until the server is restarted
@@ -701,13 +701,13 @@ e The umask is used at the moment a file or directory is made. For existing file
 h Compare it with a variable you set at the prompt.
 e It belongs to the running shell. To keep it, write the line in ~/.bashrc for one user, or in a file /etc/profile.d/NAME.sh for everyone who signs in.
 = rocky-ex-umask-dir 2 @rhcsa-default-permissions
-? The umask is 077. What mode does a new directory get?
-+ 700
-- 600
-- 770
-- 777
-h A directory starts from a different number than a file.
-e Directories start from 777 and files from 666. Taking away 077 leaves 700 for a directory and 600 for a file.
+? With umask 027 in effect, what mode does  mkdir logs  give the new directory?
++ 750
+- 640
+- 755
+- 727
+h Ask where a directory starts before the umask takes bits away.
+e A directory starts from 777, a file from 666. Taking 027 away from 777 leaves 750.
 = rocky-ex-setgid-existing 3 @rhcsa-special-permissions
 ? You ran  chmod g+s /srv/team  and  chgrp web /srv/team  . Which group do the files already in it have?
 + The same group as before
@@ -717,23 +717,23 @@ e Directories start from 777 and files from 666. Taking away 077 leaves 700 for 
 h The special bit speaks about files that are still to come.
 e setgid gives the directory's group to new files. For old ones run chgrp -R web /srv/team.
 # shell
-= rocky-ex-test-d 1 @rhcsa-script-basics
-? Which test is true only if $path is an existing directory?
-+ [ -d "$path" ]
-- [ -f "$path" ]
-- [ -x "$path" ]
-- [ -n "$path" ]
-h The letter is the first of "directory".
-e -d tests for a directory and -f for a regular file. -x and -n can also be true for a directory, but not only for a directory.
-= rocky-ex-var-dollar-zero 2 @rhcsa-script-basics
-? A script is run as  ./greet.sh Ana Ben  . What does it print for  echo "$1 $#"  ?
-+ Ana 2
-- ./greet.sh 2
-- Ana 3
+= rocky-ex-test-d 2 @rhcsa-script-basics
+? p is /etc/hosts. What does this print?  [ -d "$p" ] || echo one; [ -e "$p" ] && echo two
++ one, then two
+- Only one
+- Only two
+- Nothing at all
+h Ask what each test asks, and when || and && run what follows.
+e /etc/hosts is not a directory, so the first test fails and || runs echo one. It exists, so && runs echo two.
+= rocky-ex-var-dollar-zero 3 @rhcsa-script-basics
+? greet.sh holds  echo "$2 $#" . What does  ./greet.sh "Ana Ben" Cy  print?
++ Cy 2
+- Ben 3
+- Cy 3
 - Ben 2
-h One of these counts and one picks by position, and the script's own name is in neither.
-e $1 is the first argument and $# is how many were given. The script's name is $0 and is not counted.
-= rocky-ex-read-p 2 @rhcsa-script-basics
+h Quotes decide where one argument ends.
+e "Ana Ben" is one argument and Cy the second. $2 is the second and $# counts two. The script's name is not counted.
+= rocky-ex-read-p 1 @rhcsa-script-basics
 ? Which line asks "Name: " and stores the typed answer in the variable who?
 + read -p "Name: " who
 - read who -p "Name: "
@@ -757,15 +757,15 @@ e An assignment has no spaces: count=0. With spaces the shell runs a command nam
 - grep is still searching the file
 h Zero stands for success, and each command gives its other numbers a meaning.
 e grep exits with 0 when it finds a match, 1 when it finds none and 2 when something goes wrong, such as a missing file.
-= rocky-ex-arg-count 2 @rhcsa-script-basics
-? A script starts with  if [ $# -ne 2 ]; then  . When does the part after then run?
-+ When it was not given exactly two arguments
-- When it was given exactly two arguments
-- When its second argument is an empty text
-- When two copies of the script are running
-h -ne is short for "not equal".
-e $# is the number of arguments. Scripts use this to print a usage line and leave with a code that is not 0.
-= rocky-ex-script-denied 2 @rhcsa-script-basics
+= rocky-ex-arg-count 3 @rhcsa-script-basics
+? s.sh holds  if [ $# -ne 2 ]; then echo usage; else echo ok; fi . What does  ./s.sh "a b"  print?
++ usage
+- ok
+- ok and then usage
+- Nothing at all
+h Count what the script receives, not the words that you see.
+e The quotes make a b one argument, so $# is 1. 1 is not equal to 2 and the then part runs.
+= rocky-ex-script-denied 1 @rhcsa-script-basics
 ? You wrote hello.sh and  ./hello.sh  says "Permission denied". What is missing?
 + Execute permission on the file
 - The line #!/bin/bash at the top
@@ -781,22 +781,22 @@ e chmod +x hello.sh fixes it. ./ already says where the script is, so PATH does 
 - The word then must stand on its own line
 h [ is a command with arguments.
 e Without a space the bracket and the word become one name: with start as its argument the script says "[start: command not found". Write [ "$1" = "start" ].
-= rocky-ex-num-compare 2 @rhcsa-script-basics
-? Which test is true only if the number in $n is larger than 10?
-+ [ "$n" -gt 10 ]
-- [ "$n" > 10 ]
-- [ "$n" -lt 10 ]
-- [ "$n" -ne 10 ]
-h The two letters are short for "greater than".
-e -gt, -lt and -eq compare numbers. Inside [ ] a plain > is a redirect: it makes a file named 10 and the test is always true.
+= rocky-ex-num-compare 3 @rhcsa-script-basics
+? n is 5, and you run  [ "$n" > 10 ] && echo big  in an empty directory. What happens?
++ It prints big and makes a file named 10
+- It prints nothing, as 5 is not above 10
+- It reports a syntax error and stops
+- It prints big and leaves no new file
+h Inside [ ], ask what the shell does with that sign before [ ever sees it.
+e > is a redirection, so the shell makes a file named 10 and [ only checks that "5" is not empty. -gt compares numbers.
 = rocky-ex-exit-script 2 @rhcsa-script-basics
-? A script ends with  exit 3  . What does  echo $?  print right after it ran?
-+ 3
-- 0
+? a.sh ends with  exit 3 . You type  ./a.sh , then  echo done , then  echo $? . What number is printed?
++ 0
 - 1
-- exit
-h $? holds the exit status of the last command.
-e exit sets the code of the script and $? shows it. Run anything in between and $? is about that command instead.
+- 2
+- 3
+h Ask which command $? speaks of.
+e $? holds the status of the last command, which is echo done. It succeeded, so the 3 of the script is gone.
 
 d 5
 # systemd

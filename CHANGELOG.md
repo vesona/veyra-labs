@@ -90,6 +90,7 @@
 - "Check my work" no longer says that nothing has changed after RHCSA tasks about groups, passwords, SELinux labels, a restart
   or the second server.
 - A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
+- Windows on a server's desktop stay on the screen when you make the app smaller.
 - The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
 - Veyra Labs asks before it starts virtual machines that would leave this computer short of memory.
 

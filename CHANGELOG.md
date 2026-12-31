@@ -2,7 +2,6 @@
 
 ## Not released yet
 
-- Each lesson ends with its sources: up to three of the pages its facts were checked against, with their titles.
 - Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
   one under Settings, Appearance, where each theme now has a small picture.
 - Make your own theme there: sliders and color pickers, saved by name and shared as a line of text or a file.
@@ -33,6 +32,9 @@
 - The description of a task stands at the height of your eyes, beside the list and beside the terminal, with its steps numbered
   and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
+- Each lesson ends with its sources: up to three of the pages its facts were checked against, with their titles.
+- A command in a lesson that has no Try it says why. The practice terminal is plugged into the command you are working on.
+- Every panel and window closes with an X at its top right.
 - A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
 - Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model
   by itself, and where a server does not say what is loaded, you choose.

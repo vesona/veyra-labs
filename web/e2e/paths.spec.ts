@@ -122,13 +122,17 @@ test('a project: start it and see what is left to build', async ({ page }) => {
   await expect(page.getByText(/0 of \d+ met|[0-9]+ of \d+ met when last checked/)).toBeVisible()
 })
 
-test('settings: a chosen theme survives a reload', async ({ page }) => {
+test('settings: a chosen text size survives a reload', async ({ page }) => {
   await page.goto('/settings/appearance')
   // The radio itself is hidden from sight: its label is what gets clicked.
   await page.getByRole('group', { name: 'Text size' }).first().getByText('Large', { exact: true }).click()
   await page.waitForTimeout(800)
   await page.reload()
   await expect(page.getByRole('group', { name: 'Text size' }).first().getByRole('radio', { name: 'Large', exact: true })).toBeChecked()
+  // Put back, and saved, because the tests share one set of settings: with large text the filters fold away.
+  const kept = page.waitForResponse((r) => r.url().endsWith('/api/preferences') && r.request().method() === 'PUT')
+  await page.getByRole('group', { name: 'Text size' }).first().getByText('Standard', { exact: true }).click()
+  await kept
 })
 
 test('the people behind a ticket can be asked, by button and in words', async ({ page }) => {

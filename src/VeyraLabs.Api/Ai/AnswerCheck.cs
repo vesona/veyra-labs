@@ -22,7 +22,8 @@ public static partial class AnswerCheck
         """;
 
     private const string Short = "You are the lab partner in an app that teaches IT. Reply in plain text with `code` for commands, " +
-        "in one to three short sentences, as a colleague would. No label, grade or heading.";
+        "in one to three short sentences, as a colleague would. No label, grade or heading. " +
+        "Never name a next lesson, step or task that you were not given.";
 
     /// <summary>
     /// The messages to send instead of the usual ones, or null where the usual ones fit: nothing was asked, or what they

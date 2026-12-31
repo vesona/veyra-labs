@@ -476,7 +476,6 @@ public static class FormerAnswers
         ("bank.int-where-name", "In the directory entry"),
         ("bank.win-logon-ok", "4624"),
         ("bank.win-log-cleared", "It records that the security audit log was cleared"),
-        ("bank.win-new-service", "Services are a common persistence method"),
         ("bank.win-recovery", "The service's Recovery settings"),
         ("bank.win-disabled-start", "Its startup type is changed to Manual or Automatic"),
         ("bank.win-modify-vs-full", "Change its permissions and take ownership"),

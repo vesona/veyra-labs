@@ -8,7 +8,7 @@
 - In the Setup log
 - In the Forwarded Events log
 h The one that complains is part of Windows itself.
-e The Service Control Manager writes its events, such as 7000 and 7034, to the System log.
+e The Service Control Manager writes its events about services to the System log.
 = win-c-4625-burst 2
 ? Forty accounts each show one 4625 from the same address within a minute, and none is locked out. Why did the lockout policy not stop this?
 + Each account had only one failed try
@@ -107,7 +107,7 @@ e On NTFS, what each of a user's groups allows is added together. The "more rest
 # windows-services
 = win-c-localsystem 2
 ? A backup agent runs as `LocalSystem` and has a flaw that runs any command sent to it. What can a sender do on that server?
-+ Almost anything, including reading local password hashes
++ Almost anything on that server
 - Only read the files that the backup is set to copy
 - Only what the person signed in at the screen can do
 - Nothing, as services cannot start other programs
@@ -144,7 +144,7 @@ e Granting NetworkService grants every service using it. A virtual account belon
 - At the account you are signed in with
 - At the firewall rule for its port
 h The message points away from the service you were looking at.
-e A service cannot start while something it needs is stopped, failing or disabled. `sc.exe qc` lists what it depends on.
+e A service cannot start while something it needs is stopped, failing or disabled.
 
 = win-svc-recover 1
 ? Which sc.exe subcommand sets what happens when a service crashes?

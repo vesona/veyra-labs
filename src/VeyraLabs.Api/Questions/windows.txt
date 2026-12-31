@@ -147,13 +147,13 @@ e 1102 says who cleared the log but not what was in it. Other logs on the machin
 h The event is written after the old records are gone.
 e Event 1102 names the account that cleared the log, which is where to look next.
 = win-new-service 2 !
-? Event 7045 shows a new service `WinUpdSvc` whose program is in `C:\Users\Public`. What makes this suspicious before you know anything else?
-+ A service program in a folder any user can write to
-- A service whose name starts with `Win`
-- A service that runs its own program file
-- A service that was added after Windows was set up
-h Look at where the program lives.
-e Real services are installed under protected folders. Attackers often drop programs where ordinary rights are enough.
+? Why is an unexpected new service (event 7045) suspicious?
++ Services are a common persistence method
+- A new service always means that the server must be restarted
+- Windows only logs this event when a service fails to start
+- Services run as the person who is signed in at the console
+h Consider what a service gets to do.
+e A service often runs with high privilege and survives reboots.
 
 # windows-services
 
@@ -173,7 +173,7 @@ e The Recovery tab, or `sc.exe failure`, says what happens after a service fails
 - `Get-Website W3SVC`
 - `Get-ScheduledTask W3SVC`
 h W3SVC is the name of a service, not of a program or a site.
-e Get-Service shows a service's status. W3SVC runs inside svchost.exe, so no process has that name.
+e Get-Service shows the status of a service. Get-Process lists running programs, not services.
 
 = win-set-startup 2
 ? The spooler service works after you start it, but not after a reboot. Which command fixes that for good?
@@ -600,7 +600,7 @@ e A stopped application pool is a common cause of 503. The Windows event logs us
 - Both sites use the same application pool
 - Both sites have the same start page
 h Two listeners cannot claim the same address and port without something to tell them apart.
-e A new HTTP site defaults to port 80, as the default site does. Change the port or give each a host name.
+e Two sites cannot both answer on port 80 unless something, such as a host name, tells them apart.
 
 # windows-remoting
 

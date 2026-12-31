@@ -4,7 +4,7 @@
   "version": 1,
   "title": "One page is forbidden, the rest of the site works",
   "category": "SELinux",
-  "difficulty": 1,
+  "difficulty": 2,
   "estimatedMinutes": 10,
   "wholeVm": true,
   "prerequisites": [

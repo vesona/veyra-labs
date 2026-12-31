@@ -8,8 +8,9 @@
 
 **Lessons and questions**
 - Lessons are easier to read, with each command in its own block. Most Linux lessons have a practice server beside the text.
-- Every lesson names the pages its facts were checked against. Most questions in a lesson have a hint.
-- Many questions are rewritten: plain words, one thing at a time, and wrong answers that people really give.
+- Every lesson names the pages its facts were checked against. Every question in a lesson has a hint.
+- The questions in all lessons and in RHCSA practice are rewritten: plain words, one thing at a time, and wrong answers that
+  people really give. The RHCSA lessons of the first study days have more examples to try.
 
 **New work, with 17 lessons before it**
 - Eight projects: containers with Docker, a database and its backups, Git in a team, and pipelines.

@@ -2,7 +2,6 @@
 
 ## Not released yet
 
-- Load and Unload also work with Unsloth and Basalt. Where a server cannot do it, the model menu says why.
 - Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
   one under Settings, Appearance, where each theme now has a small picture.
 - Make your own theme there: sliders and color pickers, saved by name and shared as a line of text or a file.
@@ -34,6 +33,7 @@
 - A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
 - Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model
   by itself, and where a server does not say what is loaded, you choose.
+- Load and Unload also work with Unsloth, Basalt and llama.cpp. Where a server cannot do it, the model menu says so.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for the problem list and the workbench: the ticket moves with you to the terminal. On Today, a small town shows how

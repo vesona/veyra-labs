@@ -94,7 +94,7 @@ public sealed class LocalModels(AiClient ai, Store store, IVmHost host)
             var (current, _) = AiClient.Choose(reported.Models, chosen);
             return new(reported.Loads, local, reported.Models,
                 reported.Loads ? "" : "This server cannot be told to load or unload a model, so that is done in its own app.",
-                chosen, current, current.Length > 0, current.Length > 0 ? "" : "No model is loaded. Load one from the model menu.", _loading);
+                chosen, current, current.Length > 0, current.Length > 0 ? "" : $"No model is loaded. Load one {(reported.Loads ? "from the model menu" : "in your AI server")}.", _loading);
         }
         const string cannot = "This server does not say which models are loaded, so Veyra Labs cannot load or unload them.";
         // No loaded state to go by: a chosen model is taken as it is, and so is the only one there is.

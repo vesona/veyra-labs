@@ -167,7 +167,7 @@ export default function ModelMemory() {
                   <div className="min-w-0 flex-1 basis-64">
                     <p className="font-semibold">{m.name} {loaded && <span className="ml-1 text-sm text-good">Loaded</span>}</p>
                     <p className="text-sm text-muted">
-                      {m.sizeMb > 0 ? `${gb(m.sizeMb)} on disk` : loaded ? '' : 'Not loaded'}{m.embedding && <> · embedding model<Hint about="an embedding model">It turns text into numbers for searching. It cannot answer questions, and Veyra Labs does not use it.</Hint></>}{loaded && m.loadedContext > 0 && ` · ${m.loadedContext.toLocaleString()} token context`}
+                      {m.sizeMb > 0 ? `${gb(m.sizeMb)} on disk` : loaded ? '' : 'Not loaded'}{m.embedding && <>{(m.sizeMb > 0 || !loaded) && ' · '}embedding model<Hint about="an embedding model">It turns text into numbers for searching. It cannot answer questions, and Veyra Labs does not use it.</Hint></>}{loaded && m.loadedContext > 0 && ` · ${m.loadedContext.toLocaleString()} token context`}
                     </p>
                     {check && <p className={cn('text-sm', check.level === 'bad' ? 'text-bad' : check.level === 'warn' ? 'text-warn' : 'text-muted')}>{check.text}</p>}
                   </div>

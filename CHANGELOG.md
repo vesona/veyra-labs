@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- The practice terminal keeps its prompt whole after it was put away and pulled out again, reaches the foot of the window, and
+  breaks the app's own messages between words.
 - Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
   one under Settings, Appearance, where each theme now has a small picture.
 - Make your own theme there: sliders and color pickers, saved by name and shared as a line of text or a file.

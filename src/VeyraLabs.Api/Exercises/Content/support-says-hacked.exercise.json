@@ -96,9 +96,9 @@
       "question": "Before closing, what do you tell the manager about a break-in?",
       "best": "What you found, and what you did not check",
       "others": [
-        "That the server is certainly safe to use",
-        "That you will reset all passwords to be safe",
-        "That the cause does not matter now it works"
+        "That nobody broke in, as the cause was found",
+        "That there is no sign of one, so there was none",
+        "That the refused sign-in proves the account is safe"
       ],
       "why": "An explanation for one refused sign-in is not proof about everything else. Say what you know and where it stops."
     }

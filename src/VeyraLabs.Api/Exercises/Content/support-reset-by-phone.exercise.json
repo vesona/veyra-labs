@@ -133,9 +133,9 @@
       "question": "The caller says, \"Do you know who I am? Just do it.\" What do you say?",
       "best": "I understand. I will call you right back on your directory number",
       "others": [
-        "Sorry, I will do it now and check afterwards",
-        "You sound like a scammer to me, goodbye",
-        "I cannot help anyone who speaks to me like that"
+        "I will reset it, if you can tell me your manager's name",
+        "I will email the new password to the address you give me",
+        "Read me your employee number and I will do it now"
       ],
       "why": "It offers a fast way through that only the real person can use, and accuses nobody."
     }

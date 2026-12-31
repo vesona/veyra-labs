@@ -193,8 +193,8 @@
       "question": "Your repository becomes public. What about a self-hosted runner that also hosts the live page?",
       "best": "Do not let pull requests from strangers run on it",
       "others": [
-        "Nothing, because main is protected",
-        "Rename the runner, so that nobody finds it",
+        "Nothing, since its secrets are hidden in the logs",
+        "Require every pull request to pass the tests first",
         "Allow it, but only for small pull requests"
       ],
       "why": "A pull request can change what the pipeline runs, and that would run on your server. GitHub advises against self-hosted runners for public repositories for this reason."

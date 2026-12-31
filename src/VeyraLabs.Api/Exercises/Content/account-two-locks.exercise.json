@@ -66,9 +66,9 @@
       "question": "Your colleague left the account looking fine after one change. What would have caught this?",
       "best": "A test sign-in by the person before closing",
       "others": [
-        "A second colleague reading the ticket the next day",
-        "Unlocking the password twice to be sure",
-        "Restarting the server after the change"
+        "Reading the account's entry once more with chage -l",
+        "A look for new failed sign-ins in the log",
+        "Running passwd -S to see that it is unlocked"
       ],
       "why": "Only a real sign-in test shows that nothing else blocks the account."
     }

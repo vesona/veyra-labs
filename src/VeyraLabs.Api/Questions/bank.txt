@@ -80,9 +80,9 @@ e chown takes owner:group. chmod changes permissions, not ownership.
 = delete-needs 3
 ? A user can write to a file but not to its directory. Can they delete the file?
 + No, deleting a name needs write permission on the directory
-- Yes, write permission on the file itself is all that deleting it needs
-- Only if the file is empty
-- Only if they can also read it
+- Yes, as write permission on the file covers deleting it
+- Yes, if they are also a member of the file's group
+- No, unless they can also read and execute the file
 h Ask where a file's name is stored.
 e A directory holds the names, so adding and removing them needs write on the directory.
 = sticky 2 folder
@@ -120,9 +120,9 @@ e A setuid program runs as its owner, which is why such files deserve a close lo
 = parent-path 3 access,program
 ? A file is mode 644, yet a service still gets Permission denied opening it. What should you check next?
 + Execute permission on every directory in its path
-- Whether the file has grown larger than the memory the service may use
-- When the file was last changed, and by which user
-- Whether another user is signed in, and has the file open
+- The SELinux mode of the machine, and nothing else
+- Write permission on the directory that holds the file
+- Execute permission on the file that it opens
 h Opening a file means walking to it first.
 e Each directory on the way needs x for that user. namei -l shows them all.
 = namei 3 access,program
@@ -162,9 +162,9 @@ e systemctl cat prints the unit file and then each drop-in, in the order they ap
 = unit-dropin 2 dropin
 ? A unit file sets User=web, and a drop-in for it sets User=batch. Who does the service run as?
 + batch, because the drop-in is read after the unit file
-- web, because the unit file is the original, and drop-ins only add to it
-- root, because systemd cannot choose when two files disagree about it
-- Neither: the service refuses to load
+- web, because a unit file takes priority over drop-ins
+- web, until the drop-in is enabled with systemctl enable
+- batch, but only after the server is restarted
 h Think about which of the two files systemd reads last.
 e For a setting that takes one value, the last one read wins, and drop-ins are read after the unit.
 = unit-reload 1 unit
@@ -210,9 +210,9 @@ e systemd keeps unit files in memory until told to reload them. The service stil
 = unit-user 2 access,program,owner
 ? Where is it decided which user a systemd service runs as?
 + The User= line of its unit
-- The owner of its program file
-- Whoever last ran systemctl start
-- The group of its configuration file
+- The owner of the program named in ExecStart
+- The user who last ran systemctl start on it
+- The Group= line of its unit
 h The unit file describes how to run the service.
 e Without User= a system service runs as root.
 = oneshot 3 timer,script
@@ -274,9 +274,9 @@ e ExecStart is the program and its arguments. A full path is the usual, clearest
 = after-requires 3
 ? What does After=network.target do on its own?
 + Orders this unit after that one, without requiring it
-- Makes this unit fail straight away whenever the network is down
-- Starts the network, and waits for it, whenever this unit is started
-- Restarts this unit when the network changes
+- Starts network.target first, and fails if that fails
+- Delays this unit until the network answers a ping
+- Stops this unit whenever network.target stops
 h Ordering and depending are separate things in systemd.
 e After= only orders. Wants= or Requires= expresses a dependency.
 = wantedby 3 service,timer
@@ -298,9 +298,9 @@ e A mask points the unit at /dev/null, so nothing can start it.
 = exit-203 3 script,program
 ? systemctl status shows status=203/EXEC. What does it point to?
 + systemd could not execute the command in ExecStart
-- The service ran out of memory
-- The network was unavailable
-- The service was stopped by an administrator
+- The program ran and exited with its own error 203
+- The user named in the unit does not exist
+- The working directory in the unit is missing
 h The word after the number names the step that failed.
 e Look for a wrong path, a missing execute bit or a bad first line in a script.
 = show-property 2
@@ -324,9 +324,9 @@ e -u limits the journal to one unit.
 = first-error 2
 ? A service logs hundreds of errors after failing. Which line usually says most about the cause?
 + The first error after it last worked
-- The very last line
-- The line that is repeated more often than any other
-- Any line with the word warning
+- The last error before the service was restarted
+- The error that is repeated more often than any other
+- The first line after the service was started again
 h Later errors may only be consequences.
 e Find where things changed, then read forward.
 = journal-since 2
@@ -420,9 +420,9 @@ e Mixed time zones can make an effect appear to come before its cause.
 = evidence 2 !
 ? Many failed sign-ins are followed by a successful one. What should you establish first?
 + Whether the success came from the same source and account as the failures
-- That the server should be rebuilt
-- That the user forgot their password
-- That the failures can be ignored, since one attempt got in with the right password in the end
+- Whether the account's password is long enough
+- Whether the number of failures passed the lockout limit
+- Whether the account belongs to an administrator
 h Decide what would tie those events together.
 e Source and account tie the events together. Only then can you say what the success means.
 = absence 3 !
@@ -438,9 +438,9 @@ e Check that auditing or logging for that event was on before reading anything i
 = hosts-ignored 3 sources
 ? /etc/hosts lists a name correctly, but getent cannot find it. Where do you look next?
 + The hosts line of the name service switch
-- The A record for the name on the DNS server
-- The time to live of a cached answer
-- The name written in /etc/hostname
+- The search line of /etc/resolv.conf
+- The DNS record for that name on the server
+- The permissions of /etc/hostname
 h Something decides whether the hosts file is read at all.
 e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, programs do not read /etc/hosts themselves, though systemd-resolved may still answer from it.
 = hosts-order 1 hosts
@@ -518,9 +518,9 @@ e Resolvers cache records for the TTL the server gave.
 = ping-name 2 hosts,value
 ? ping by address works but ping by name fails. What is most likely at fault?
 + Name resolution
-- The default route
-- A firewall that drops ping
-- The network card's driver
+- The default route of this machine
+- A firewall that drops ping requests
+- The other machine's network service
 h Compare what the two tests have in common.
 e The path to the host is fine; turning the name into an address is what fails.
 = nsswitch 3 hosts
@@ -600,9 +600,9 @@ e Any HTTP status means something accepted the connection and replied.
 = timeout 2
 ? A connection times out rather than being refused. What does that suggest?
 + Packets are being dropped or the host is unreachable
-- The port is closed, and the host at the other end has told you so
-- The password was wrong
-- The service answered too quickly
+- The port is closed and the host said so
+- The service rejected the password that was sent
+- The server answered with an HTTP error status
 h A refusal is a reply; this is silence.
 e Silence often means a firewall that drops, a wrong route or a machine that is off.
 = ip-addr 1
@@ -648,9 +648,9 @@ e TCP keeps order and resends lost data. Neither encrypts by itself.
 = curl-i 2
 ? Which command shows the HTTP status and headers of a response?
 + curl -i http://localhost:8080/
-- ping localhost:8080
-- ss -i 8080
-- wget --silent localhost
+- curl -s http://localhost:8080/
+- curl -O http://localhost:8080/
+- curl -L http://localhost:8080/
 h One curl option includes what comes before the body.
 e -i includes the response headers, and the first line has the status.
 = 404-500 1
@@ -680,9 +680,9 @@ e 8 bits remain, giving 256 addresses, of which 254 can usually be given to host
 = bind-one 3
 ? A server has the addresses `10.0.0.5` and `192.168.1.5`. `ss` shows a program listening on `10.0.0.5:8080`. A client connects to `192.168.1.5:8080`. What happens?
 + It is refused, as nothing listens on that address
-- It works, as both addresses belong to this server
-- It works if the firewall allows port 8080
-- The program moves to the address that was asked for
+- It works, as both addresses are on the same server
+- It works if the firewall allows port 8080 there
+- It is passed on to 10.0.0.5 by the kernel
 h The listening line names one address, not the whole machine.
 e A program that listens on one address takes connections to that address only. `0.0.0.0` would take them on every IPv4 address.
 = ufw 2
@@ -806,11 +806,11 @@ e /etc/passwd lists accounts; password hashes are in /etc/shadow.
 h It is a file ordinary users cannot read.
 e Keeping hashes in a root-only file protects them from being cracked.
 = group-file 1 member
-? Which command lists the members of the group reports?
+? Which command lists the members of the group reports, where users may also come from a directory server?
 + getent group reports
-- cat /etc/reports
-- id -nG reports --zero
-- members --all
+- grep reports /etc/group
+- id -nG reports
+- groups reports
 h The same tool looks up hosts and users.
 e The last field of the line lists supplementary members.
 = useradd-system 2
@@ -840,9 +840,9 @@ e sudo skips a rule it cannot read. If that rule gave you your rights, you lose 
 = lock-account 2 !
 ? Which command locks a local account's password?
 + sudo passwd -l <user>
-- sudo userdel <user>
-- sudo usermod -aG nologin <user>
-- sudo chmod 000 /home/<user>
+- sudo passwd -d <user>
+- sudo passwd -e <user>
+- sudo usermod -U <user>
 h Locking should be possible to undo.
 e -l locks the password. SSH keys still work, so expire the account too when that matters.
 = root-uid 1
@@ -856,9 +856,9 @@ e The kernel treats user ID 0 as root whatever the account is called.
 = supplementary 2 member,folder
 ? A directory belongs to root:reports with mode 2770. Who can create files in it?
 + Root and members of reports
-- Every user
-- Only root
-- Members of the root group only
+- Only root, as root is the directory's owner
+- Root and any user whose primary group is root
+- Every user, as long as they can see it
 h Read the three permission digits after the 2.
 e Owner and group have full access, others none; the 2 keeps new files in the group.
 = primary 3 folder
@@ -907,9 +907,9 @@ e Starting the service uses the same user and settings. Running as root hides pe
 = job-user 2 owner,script
 ? A job works when root runs its script, but fails from its service. Which difference can explain it?
 + The account it runs as, and what that may access
-- The version of the kernel the service was built for
-- The color and prompt settings of the root shell
-- The network card the service sends its traffic on
+- The script's first line, which systemd never reads
+- The time of day, which changes a file's permissions
+- The shell's prompt settings, which only root has
 h Compare who is running it in each case.
 e A service with User= has that user's permissions only. Both runs use the same kernel and network card, and prompt settings only change how a shell looks.
 = timer-pair 2 timer
@@ -1029,9 +1029,9 @@ e A second kind of proof is needed. It reduces the risk, though not to zero.
 = hashing 2
 ? Why do systems store password hashes rather than passwords?
 + A stolen store does not directly reveal the passwords
-- Hashes are shorter than passwords, so they are quicker to type
-- Hashes can be turned back into passwords by the server when needed
-- It makes sign-in faster
+- The server can turn the hash back when a user forgets it
+- A hash cannot be guessed, however weak the password is
+- Hashes make it safe to send passwords without TLS
 h Consider which direction the calculation can be run.
 e A hash is checked by hashing the attempt; salting and slow hashes resist guessing.
 = authn-authz 2
@@ -1061,9 +1061,9 @@ e known_hosts is the other direction: servers your client has seen.
 = known-hosts 3
 ? SSH warns that a server's host key has changed. What should you do?
 + Confirm why it changed before accepting the new key
-- Delete known_hosts, then accept whatever key is offered
-- Accept it, since the connection is encrypted anyway
-- Switch to password sign-in and carry on
+- Remove the old entry and accept the key that is offered
+- Connect with StrictHostKeyChecking off this one time
+- Sign in with a password instead of your key
 h The warning exists to catch something.
 e A rebuilt server is one cause; someone in the middle is another. Check by another route.
 = key-perms 3
@@ -1095,9 +1095,9 @@ e Whatever you run can use your privileges. Administrators can read email and ru
 = contain 2 !
 ? You confirm an attacker is using an account right now. What comes first?
 + Disable the account or end its sessions, keeping the evidence
-- Delete the logs so the attacker cannot read anything in them
-- Rebuild every server on the network before doing anything else
-- Write the full report so that everyone knows what has happened
+- Change your own password and watch what the account does
+- Delete the account, its home directory and its files
+- Reboot the server so that every session ends
 h Stop the harm without destroying what shows how it happened.
 e Containment limits damage while evidence is preserved.
 = benign 2 !
@@ -1127,9 +1127,9 @@ e Running processes, connections and memory contents disappear at power off.
 = scope 2 !
 ? After confirming one compromised account, what should you find out next?
 + What else that account or source touched
-- Who wrote the software that the attacker signed in to
-- How much the server cost, and when it is due to be replaced
-- Whether the logs are tidy
+- Which password the attacker chose after getting in
+- Whether the account's owner has had security training
+- How long the password of that account was
 h One finding is rarely the whole story.
 e Scoping finds the other accounts and machines involved.
 = false-positive 1 !
@@ -1160,18 +1160,18 @@ e Separate observation from interpretation. If the evidence fits more than one e
 = sc-unknown-service 2
 ? A server you look after has a new service nobody remembers installing. It is running now. What do you do first?
 + Note what it runs, who installed it and when
-- Delete the service and the program that it runs
+- Stop and disable it, then look into what it was
+- Remove its unit file so that it cannot start again
 - Restart the server and see whether it returns
-- Reinstall the operating system from clean media
 h What would you lose by acting at once?
 e Deleting and reinstalling destroy the evidence of how it got there. A restart loses what is in memory and may trigger it. Writing down the program, account and time costs a minute and answers whether it is expected.
 
 = sc-steady-dns 2
 ? One workstation asks for the same unknown name every five minutes, day and night. What would best tell you whether it is harmful?
 + Which program asks, and when it was installed
-- How long the name is and how many dots it has
-- Whether the name ends in .com or another ending
-- Whether the DNS server answered the request fast
+- How many characters the name has, and how many dots
+- Whether the DNS server answers the request quickly
+- Whether other workstations use the same DNS server
 h A rhythm only shows that something is on a timer.
 e Updaters and monitoring tools call home on a timer too. The name's length and ending can raise suspicion but do not settle it, and the server's speed says nothing about the sender. The program and its history do.
 
@@ -1244,9 +1244,9 @@ e It holds only a table entry until the parent waits for it.
 = oom 2
 ? A process vanished and the kernel log mentions Out of memory. What happened?
 + The kernel's OOM killer ended it to free memory
-- The disk filled up, so it could not carry on
-- It exited normally
-- A user signed out
+- The process asked for too much and exited by its own choice
+- The disk used for swap failed and the process was lost
+- systemd stopped it for using too much processor time
 h The kernel protects itself when memory runs out.
 e The OOM killer chooses a process to end. Check dmesg or journalctl -k.
 = free 1
@@ -1360,9 +1360,9 @@ e It renames, compresses and removes old logs on a schedule.
 = readonly 3
 ? A filesystem suddenly became read only. What is a likely reason?
 + The kernel hit filesystem errors and remounted it
-- A user ran chmod on one of the files that are stored on it
-- The network connection to the machine dropped
-- The system clock was moved to an earlier time
+- Someone ran chmod -R a-w on the top directory
+- The disk became completely full
+- The filesystem reached its inode limit
 h Check what the kernel logged.
 e Disk or filesystem errors commonly trigger a read only remount.
 = symlink 2
@@ -1500,9 +1500,9 @@ e Without execute permission it still cannot be run as ./script.
 = json-trailing-comma 2
 ? A service will not read its JSON settings, and the error points at the closing } after the last entry. What is a likely cause?
 + A comma after the last entry
-- A missing comment above the block
-- Two spaces of indentation where four are needed
-- Entries that are not in alphabetical order
+- The closing brace is missing a comma after it
+- The last entry needs quotation marks around its key
+- The file must end with an empty line
 h JSON is strict about what stands between entries, and after the last one.
 e A comma says another entry follows. JSON does not care about indentation or order, and has no comments.
 = yaml-indent 2

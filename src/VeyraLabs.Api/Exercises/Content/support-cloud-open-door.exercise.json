@@ -100,9 +100,9 @@
       "question": "Before you save a new rule for the port you are connected through, what do you check?",
       "best": "That your own address is allowed, and there is another way in",
       "others": [
-        "That the website still opens from your phone",
-        "That the server was restarted this week",
-        "That nobody else has a copy of the old rules"
+        "That the new rule is narrower than the old one",
+        "That the server's own firewall allows the port",
+        "That the old rule is written down somewhere"
       ],
       "why": "A wrong rule on your own way in can lock you out of a server you cannot reach in person."
     }

@@ -270,14 +270,14 @@ e A hard link names an inode, and inodes belong to one filesystem. A soft link s
 - tar -cjf site.tar.gz site
 h One letter creates, one picks the compression, one names the file.
 e c creates, z uses gzip and f names the archive. x extracts, t lists and j would use bzip2.
-= rocky-ex-tar-xz 1 @rhcsa-archives
-? Which tar letter selects xz compression?
-+ J
-- j
-- z
-- x
-h tar options are case-sensitive.
-e -J is xz, -j is bzip2 and -z is gzip. -x means extract and chooses no compressor.
+= rocky-ex-tar-xz 2 @rhcsa-archives
+? Which command packs the directory site into an archive compressed with xz?
++ tar -cJf site.tar.xz site
+- tar -cjf site.tar.xz site
+- tar -czf site.tar.xz site
+- tar -cxf site.tar.xz site
+h The letters are case-sensitive, and the ending of the name does not choose the compressor here.
+e -J compresses with xz, -j with bzip2 and -z with gzip. -x extracts and cannot go with -c.
 = rocky-ex-gzip-only 2 @rhcsa-archives
 ? What is left after  gzip report.txt  succeeds?
 + Only report.txt.gz
@@ -286,14 +286,14 @@ e -J is xz, -j is bzip2 and -z is gzip. -x means extract and chooses no compress
 - Only report.txt, now smaller
 h Compare it with the option that keeps the input.
 e gzip replaces the file with the compressed one. gzip -k keeps the original.
-= rocky-ex-bunzip 1 @rhcsa-archives
-? Which command restores notes.txt from notes.txt.bz2?
-+ bunzip2 notes.txt.bz2
-- gunzip notes.txt.bz2
-- unzip notes.txt.bz2
-- tar -xf notes.txt
-h The tool's name carries the same number as the suffix.
-e bunzip2 (or bzip2 -d) undoes bzip2. gunzip is for .gz and unzip for .zip.
+= rocky-ex-bunzip 2 @rhcsa-archives
+? A colleague sends you notes.txt.bz2. Which command gives you notes.txt again?
++ bzip2 -d notes.txt.bz2
+- gzip -d notes.txt.bz2
+- xz -d notes.txt.bz2
+- zip -d notes.txt.bz2
+h The ending names the compressor, and each compressor undoes only its own work.
+e -d decompresses, and each compressor handles its own format: bzip2 for .bz2, gzip for .gz and xz for .xz. zip -d deletes entries from a zip archive. bunzip2 does the same as bzip2 -d.
 = rocky-ex-append 1 @rhcsa-redirection
 ? log.txt already has ten lines. What does  date >> log.txt  do?
 + Adds a line at the end
@@ -386,13 +386,13 @@ e -G lists supplementary groups. -g sets the primary group and -c only writes a 
 h You need an option that also removes files.
 e userdel -r removes the home directory and mail spool. Without it they stay, and usermod -L only locks the password.
 = rocky-ex-shadow-bang 2 @rhcsa-users
-? A line in /etc/shadow starts  dev1:!:20000:  What does the ! mean?
-+ No password can be used to sign in
-- The password has to be changed now
-- The account has passed its end date
-- The password is an empty string
-h A valid password hash never looks like that.
-e A password field that is not a valid hash, such as a lone !, means password sign-in is not possible. An empty field would mean no password is asked.
+? A line in /etc/shadow starts  dev1:!:20000:  . How can dev1 sign in?
++ Not with a password, though a key may still work
+- With an empty password, until one is set
+- With the old password, which ! only hides
+- In no way, as the whole account is switched off
+h The second field holds the password hash, and no hash looks like that.
+e ! means no password matches. Sign-in with an SSH key does not use that field, so it can still work.
 = rocky-ex-chage-E 2 @rhcsa-users
 ? Which command makes the account temp stop working on 31 March 2027?
 + chage -E 2027-03-31 temp
@@ -647,9 +647,9 @@ e GNU ls prints a dot for a file with a security context and no other extra acce
 = rocky-ex-owner-first 3 @rhcsa-permissions
 ? A file has mode 040 and belongs to ana:web. ana is in the group web. Can ana read it?
 + No, only the owner's bits count for ana
-- Yes, because the group is allowed to read
-- Yes, because an owner may always read
-- No, because the others have no access
+- Yes, because group web has read and ana is in it
+- Yes, because an owner can always read their file
+- No, because a file needs execute before it is read
 h The kernel looks at one set of three bits and then stops.
 e The owner is checked first. ana is the owner, so the empty owner bits decide. As owner she could change the mode with chmod.
 = rocky-ex-delete-right 2 @rhcsa-permissions
@@ -726,13 +726,13 @@ e setgid gives the directory's group to new files. For old ones run chgrp -R web
 h The letter is the first of "directory".
 e -d tests for a directory and -f for a regular file. -x and -n can also be true for a directory, but not only for a directory.
 = rocky-ex-var-dollar-zero 2 @rhcsa-script-basics
-? Inside a script, what does $1 hold?
-+ The first argument given to it
-- The name of the script itself
-- The exit status of the last command
-- The number of arguments
-h Counting of the arguments starts at one.
-e $1 is the first argument, $0 the script's name, $? the last exit status and $# the count.
+? A script is run as  ./greet.sh Ana Ben  . What does it print for  echo "$1 $#"  ?
++ Ana 2
+- ./greet.sh 2
+- Ana 3
+- Ben 2
+h One of these counts and one picks by position, and the script's own name is in neither.
+e $1 is the first argument and $# is how many were given. The script's name is $0 and is not counted.
 = rocky-ex-read-p 2 @rhcsa-script-basics
 ? Which line asks "Name: " and stores the typed answer in the variable who?
 + read -p "Name: " who
@@ -841,7 +841,7 @@ e start acts now, enable acts at boot. systemctl enable --now does both.
 h systemd still has the old text in memory.
 e daemon-reload makes systemd read the unit files again. The running service keeps its old settings until you restart it.
 = rocky-ex-reload-restart 2 @rhcsa-services
-? You changed a setting of a busy web server and its open connections must not drop. The service can reload. What do you run?
+? You changed a setting of a busy web server, and the connections that are open now must not drop. What do you run?
 + systemctl reload httpd
 - systemctl restart httpd
 - systemctl daemon-reload
@@ -881,14 +881,14 @@ e journalctl -u shows what the service wrote. systemctl status NAME shows the la
 - jobs sshd
 h One tool finds processes by name without signalling them.
 e pgrep prints matching process IDs and -l adds the name. pkill sends a signal, and ps -u selects by user.
-= rocky-ex-kill9 1 @rhcsa-processes
-? Which signal cannot be caught or ignored by a process?
-+ SIGKILL (9)
-- SIGTERM (15)
-- SIGHUP (1)
-- SIGINT (2)
-h It is the last resort, when SIGTERM does not help.
-e The kernel removes the process on SIGKILL, so it cannot clean up. Try SIGTERM first.
+= rocky-ex-kill9 2 @rhcsa-processes
+? A process ignores  kill 4120  and must be ended now. What do you run?
++ kill -9 4120
+- kill -15 4120
+- kill -1 4120
+- kill -2 4120
+h A process may handle or ignore most signals, but not every one.
+e Signal 9, SIGKILL, cannot be caught or ignored. 15 is what plain kill already sends, and a process may handle 1 and 2 too.
 = rocky-ex-nice-start 2 @rhcsa-processes
 ? Which command starts ./backup with a lower priority than normal?
 + nice -n 10 ./backup
@@ -981,9 +981,9 @@ e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See j
 = rocky-ex-journal-unit-line 2 @rhcsa-logs
 ? A journal line reads  Dec 30 10:12:01 web1 sshd-session[812]: Failed password for ana from 192.0.2.9  What is 812?
 + The process ID of sshd-session
-- The port that ana used
-- The number of failed tries
-- The line number in the log
+- The user ID that ana signed in with
+- The port that the connection came from
+- The number of this attempt since boot
 h It sits in brackets right after the program's name.
 e A journal line shows time, host, program[PID] and the message.
 = rocky-ex-journal-prio 2 @rhcsa-logs
@@ -1005,9 +1005,9 @@ e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journa
 = rocky-ex-journal-storage 3 @rhcsa-logs
 ? In journald.conf, what does  Storage=auto  do?
 + Keeps logs on disk only if /var/log/journal exists
-- Keeps logs on disk and makes the directory if needed
-- Keeps logs in memory and never writes them to disk
-- Keeps logs on disk only while there is enough room
+- Keeps logs on disk, and makes /var/log/journal if it is missing
+- Keeps logs in memory only, and they are gone after a restart
+- Keeps logs on disk only if rsyslog is not running
 h The setting looks for a directory.
 e persistent makes the directory, volatile uses only memory. With auto, a new directory counts from the next start or journalctl --flush. Rocky's cloud images come with one.
 = rocky-ex-journal-follow 2 @rhcsa-logs
@@ -1029,12 +1029,12 @@ e rsyslog writes them there. Sign-ins and sudo go to /var/log/secure, and cron t
 
 d 6
 # systemd
-= rocky-ex-get-default 1 @rhcsa-boot-targets
-? Which command shows the target the server boots into?
+= rocky-ex-get-default 2 @rhcsa-boot-targets
+? A server started without a graphical desktop, and you want to know what it will do at the next boot. Which command tells you?
 + systemctl get-default
-- systemctl isolate
+- systemctl list-units --type=target
 - systemctl is-system-running
-- systemctl list-jobs
+- who -r
 h Its partner command sets the same thing.
 e get-default prints the default target and set-default changes it. isolate switches targets now.
 = rocky-ex-boot-once 2 @rhcsa-boot-targets
@@ -1144,9 +1144,9 @@ e isolate switches the running system only. set-default is what changes later st
 = rocky-ex-rescue-password 3 @rhcsa-boot-recovery
 ? root has a password. You start into rescue mode with systemd.unit=rescue.target. What does the server ask for?
 + The password of root
-- The password of any user in wheel
-- The password of the GRUB menu
-- Nothing, you get a shell at once
+- The password of a user who is in wheel
+- The password set for the GRUB menu
+- None, it opens a root shell at once
 h That is why this mode does not help when it is forgotten.
 e Rescue and emergency mode check root's password, and refuse a shell when the root account is locked. When it is lost, stop the start earlier, with rd.break or init=/bin/bash.
 = rocky-ex-remount-rw 2 @rhcsa-boot-recovery
@@ -1265,30 +1265,30 @@ e The fields are split at the colon and the first one is the user name. Field 6 
 
 d 7
 # disk-space
-= rocky-ex-lsblk-f 1 @rhcsa-filesystems
-? Which command shows each block device with its filesystem type, label, UUID and mount point?
+= rocky-ex-lsblk-f 2 @rhcsa-filesystems
+? A second disk was added to a server. Before you touch it, which command shows whether its partitions already hold filesystems, and where they are mounted?
 + lsblk -f
 - lsblk -d
 - df -h
 - fdisk -l
-h The option stands for "filesystems".
-e lsblk -f adds filesystem details. df shows only mounted filesystems, and fdisk -l shows partition tables.
+h You want every device listed, mounted or not, together with what is on it.
+e lsblk -f lists each block device with filesystem, label, UUID and mount point. df shows only what is mounted, fdisk -l shows partitions but not filesystems, and lsblk -d leaves the partitions out.
 = rocky-ex-fdisk-write 1 @rhcsa-partitions
-? In fdisk, which command saves the new partition table to the disk and leaves?
-+ The w key
-- The q key
-- The p key
-- The n key
-h Nothing changes on disk until you save it.
-e w writes and exits. q quits without saving, p prints the table and n adds a partition.
+? You made two partitions in fdisk and then left with q. What is on the disk now?
++ The old partition table, unchanged
+- Both of the new partitions, unformatted
+- Only the first of the new partitions
+- An empty table with no partitions
+h Think about when fdisk writes to the disk.
+e fdisk keeps changes in memory until w writes them. q leaves without writing.
 = rocky-ex-fdisk-type 2 @rhcsa-partitions
-? In fdisk, which command changes the type of a partition, for example to Linux swap?
+? In fdisk you made a partition that is to be swap. Which key lets you say so?
 + The t key
-- The n key
-- The m key
-- The d key
-h fdisk calls a partition's kind by a four-letter word.
-e t changes the partition type. n creates, d deletes and m shows the help.
+- The l key
+- The a key
+- The x key
+h The key you want changes what a partition is marked as, not its size or its boot flag.
+e t changes the type of a partition. l only lists the known types, a sets the boot flag on an MBR disk and x opens the expert menu.
 = rocky-ex-partprobe 2 @rhcsa-partitions
 ? The kernel has not noticed a new partition on /dev/sdb. Which command asks it to read the table again?
 + partprobe /dev/sdb
@@ -1297,14 +1297,14 @@ e t changes the partition type. n creates, d deletes and m shows the help.
 - wipefs /dev/sdb
 h The command's name means "look at partitions".
 e partprobe tells the kernel about partition table changes. mkfs and wipefs would destroy data.
-= rocky-ex-blkid 1 @rhcsa-filesystems
-? Which command prints the UUID and type of the filesystem on /dev/sdb1?
+= rocky-ex-blkid 2 @rhcsa-filesystems
+? You are about to add a line for /dev/sdb1 to /etc/fstab by UUID. Which command prints the UUID to use?
 + blkid /dev/sdb1
-- df /dev/sdb1
-- fdisk /dev/sdb1
-- du /dev/sdb1
-h Its name is short for "block device identification".
-e blkid reads the identifiers from the device. df and du report sizes.
+- findmnt /dev/sdb1
+- fdisk -l /dev/sdb1
+- uuidgen /dev/sdb1
+h The filesystem is not mounted yet, so ask the device itself.
+e blkid reads the filesystem on the device and prints its UUID and type. findmnt shows only mounted filesystems, and uuidgen makes a new random UUID.
 = rocky-ex-xfs-label 2 @rhcsa-filesystems
 ? Which command sets the label DATA on an existing, unmounted XFS filesystem?
 + xfs_admin -L DATA /dev/sdb1
@@ -1314,12 +1314,12 @@ e blkid reads the identifiers from the device. df and du report sizes.
 h You must change it without making the filesystem again.
 e xfs_admin -L relabels XFS. e2label is for ext filesystems, fatlabel for VFAT, and mkfs would make a new, empty filesystem.
 = rocky-ex-e2label 2 @rhcsa-filesystems
-? Which command sets a label on an existing ext4 filesystem without erasing it?
-+ e2label
-- xfs_admin
-- mkfs.ext4
-- fatlabel
-h The name carries the number of the ext family.
+? An ext4 filesystem with data on it needs the label BACKUP. Which command sets it?
++ e2label /dev/sdb1 BACKUP
+- xfs_admin -L BACKUP /dev/sdb1
+- mkfs.ext4 -L BACKUP /dev/sdb1
+- fatlabel /dev/sdb1 BACKUP
+h One of these works but destroys the data. Pick the tool made for this family.
 e e2label changes the label of ext2, ext3 and ext4. mkfs.ext4 would format the device.
 = rocky-ex-gpt-g 3 @rhcsa-partitions
 ? In fdisk you press g on a disk with partitions and then w. What have you done?
@@ -1333,18 +1333,18 @@ e g makes an empty GPT table. On a disk in use press p first and only add with n
 ? In fdisk, what do you type as the last sector to get a partition of 2 GiB?
 + +2G
 - 2G
-- 2048
+- +2GB
 - -2G
-h It is counted from the first sector.
-e +2G means 2 GiB after the start. -2G would leave 2 GiB free at the end of the disk.
+h It is a length counted from the first sector, in binary units.
+e +2G means 2 GiB beyond the first sector. 2G alone is a position on the disk, GB is decimal and a minus sign counts back from the end.
 = rocky-ex-mib-mb 2 @rhcsa-partitions
-? A task asks for 512 MiB. How many bytes is one MiB?
-+ 1,048,576
-- 1,000,000
-- 1,024,000
-- 1,000,024
-h It is 1024 times 1024.
-e MB is a million bytes and MiB is 1,048,576. In fdisk and in LVM sizes, a plain M means MiB. In parted, MB and MiB are different.
+? A task asks for a 512 MiB partition. In fdisk, what do you type at the last sector?
++ +512M
+- 512M
+- +512MB
+- +0.5T
+h The size is counted from where the partition starts, in binary units.
+e +512M makes the partition 512 MiB long, as fdisk reads M as MiB. Without + the number is a position, MB means 1000 by 1000 bytes, and T is far larger.
 = rocky-ex-delete-part-order 3 @rocky-mounts
 ? You want to delete a partition that is mounted at boot. What comes first?
 + Unmount it and remove its line in /etc/fstab
@@ -1402,14 +1402,14 @@ e The order is device, mount point, type, options. A device name is allowed, tho
 - The options must say fat
 h Linux names the driver, not the format's marketing name.
 e The Linux filesystem type is vfat. There is no type called fat32.
-= rocky-ex-findmnt 1 @rocky-mounts
-? Which command shows what is mounted at /data, with its type and options?
+= rocky-ex-findmnt 2 @rocky-mounts
+? You changed the options of /data in /etc/fstab. Which command shows the options it is mounted with right now?
 + findmnt /data
-- mount /data
+- cat /etc/fstab
 - blkid /data
-- lsblk /data
-h Its name says "find a mount".
-e findmnt prints the source, type and options for a mount point. mount /data would try to mount it.
+- lsblk -f /data
+h The file says what should happen, and you need what the running system has.
+e findmnt reads the mounted filesystems from the kernel. /etc/fstab only says what is wanted, and blkid and lsblk -f do not show mount options.
 = rocky-ex-man-fstab 1 @rocky-mounts
 ? You forgot what the fields of /etc/fstab mean. Which manual page explains them?
 + man 5 fstab
@@ -1434,14 +1434,14 @@ e A filesystem is named as UUID=value or LABEL=value in the first field. A bare 
 - They are shown together with the new ones
 h Nothing on the first disk was touched.
 e A mount covers the directory. Unmount it and the files are there again. Move them to the new disk before you mount it for good.
-= rocky-ex-mount-lost 1 @rocky-mounts
-? You mounted a disk with the mount command only. What happens after a restart?
-+ It is no longer mounted
-- It is mounted as before
-- It is mounted read-only
-- The server asks what to do
-h Where would the server have written it down?
-e mount works on the running system. A line in /etc/fstab makes it last. findmnt --verify and mount -a test the line.
+= rocky-ex-mount-lost 2 @rocky-mounts
+? You mounted a new disk on /data with mount, copied files to it and restarted. /data is now empty. What happened?
++ The disk is not mounted, but the files are still on it
+- The restart formatted the disk, so the files are lost
+- The files were held in memory and were never written
+- The files moved to the directory lost+found on the disk
+h Ask what tells the server at boot what to mount where.
+e A mount made by hand lasts until the restart. Without a line in /etc/fstab the disk is not mounted again, so /data shows only what the root filesystem has there.
 = rocky-ex-fstab-last-fields 3 @rocky-mounts
 ? What do the last two numbers in an fstab line stand for, in this order?
 + dump and the order of the check at boot
@@ -1453,9 +1453,9 @@ e The fifth is for the old dump tool and stays 0. The sixth is the fsck order: 1
 = rocky-ex-mount-a-ok 2 @rocky-mounts
 ? You added a line to /etc/fstab and  mount -a  reports no error. What does that prove?
 + No mount that it tried has failed
-- The disk is free of errors
-- The line was not read at all
-- Every option was left at its default
+- Every line in the file is correct
+- The filesystem has no errors on it
+- The new line will be read at boot only
 h Think about what mount -a tries, and what it skips.
 e mount -a mounts what is listed and not yet mounted. Look with findmnt that your directory is really there. A filesystem that is already mounted is skipped, so unmount it first to test its line.
 # scheduling
@@ -1467,22 +1467,22 @@ e mount -a mounts what is listed and not yet mounted. Look with findmnt that you
 - At 08:10 and 17:10 on the first five days
 h The fields are minute, hour, day, month, weekday.
 e */10 in the minute field means every 10 minutes, 8-17 is the hour range and 1-5 the weekdays Monday to Friday. See crontab(5).
-= rocky-ex-crontab-u 1 @rhcsa-scheduling
-? Which command lets root edit the user ana's personal crontab?
+= rocky-ex-crontab-u 2 @rhcsa-scheduling
+? As root you must give the user ana a job that runs under her account. Which command opens the right file?
 + crontab -e -u ana
-- crontab -l -u ana
-- crontab -r -u ana
-- vi /etc/crontab ana
-h Combine "edit" with "user".
-e -e edits and -u picks the user. -l only lists, and -r removes the whole crontab without asking.
-= rocky-ex-at-remove 1 @rhcsa-scheduling
-? Which command removes the pending at job number 4?
+- crontab -e
+- su ana -c 'crontab -l'
+- vi /etc/cron.d/ana
+h A crontab belongs to one user, and you have to say which.
+e crontab -e -u ana edits ana's own crontab. Without -u, root edits root's, -l only lists, and a file in /etc/cron.d needs a user field and is not her crontab.
+= rocky-ex-at-remove 2 @rhcsa-scheduling
+? atq shows  4  Fri Jan  8 23:00  a root . How do you stop that job from running?
 + atrm 4
-- atq 4
-- at -l 4
+- at -c 4
+- kill 4
 - crontab -r 4
-h Its name joins the scheduler and "remove".
-e atrm (or at -r) deletes a job by number. atq lists them.
+h The number is at's own job number, not a process.
+e atrm removes a pending at job by its number. at -c only prints it, kill takes a process ID, and crontab -r removes a whole crontab.
 = rocky-ex-oncalendar-check 2 @rhcsa-timers
 ? Which command shows when the timer expression "Mon 09:00" will next fire?
 + systemd-analyze calendar "Mon 09:00"
@@ -1526,9 +1526,9 @@ e When both the day of the month and the weekday are given, one match is enough.
 = rocky-ex-cron-deny 2 @rhcsa-scheduling
 ? /etc/cron.allow exists and holds only ana. Who can use crontab?
 + ana, and root as always
-- Everybody who is not in cron.deny
-- Only ana, not even root
-- Everybody, with ana going first
+- Everybody except the users named in cron.deny
+- Only ana, as root is not in the list
+- Nobody, until ana is also in at.allow
 h One list makes the other one unimportant.
 e If cron.allow exists, only users in it may use crontab, and cron.deny is not read. root is always allowed.
 = rocky-ex-at-when 1 @rhcsa-scheduling
@@ -1555,25 +1555,25 @@ e systemctl enable --now backup.timer starts the clock, and the clock starts the
 - The server wakes up by itself to run it
 h systemd remembers when the job last ran.
 e With this setting a missed run is made up at the next start of the timer. It only works with OnCalendar=.
-= rocky-ex-timer-list 1 @rhcsa-timers
-? Which command shows when each timer runs next and when it last ran?
+= rocky-ex-timer-list 2 @rhcsa-timers
+? A nightly job run by a timer did not seem to run. Which command shows when its timer last fired and when it fires next?
 + systemctl list-timers
 - systemctl list-jobs
-- systemctl list-sockets
-- systemctl show-environment
-h systemctl has a list command for timers.
-e NEXT and LAST are its main columns. Add --all to see timers that are not active.
+- systemctl status crond
+- systemd-analyze calendar daily
+h You want the schedule that systemd itself is keeping.
+e list-timers shows the next and last run of each timer. list-jobs shows work in progress, crond runs cron, and analyze calendar only reads an expression.
 
 d 8
 # lvm
 = rocky-ex-pvremove 2 @rhcsa-volumes
-? A disk is no longer in any volume group. Which command removes its LVM label?
-+ pvremove
-- vgreduce
-- lvremove
-- vgremove
-h Each LVM layer has its own remove command.
-e pvremove wipes the physical volume label. vgreduce takes a disk out of a group and vgremove deletes a group.
+? vgreduce has taken /dev/sdc1 out of its group. Which command now wipes the LVM label, so that the partition can be used for something else?
++ pvremove /dev/sdc1
+- vgremove /dev/sdc1
+- lvremove /dev/sdc1
+- wipefs /dev/sdc
+h Name the LVM layer that the partition still belongs to.
+e The partition is still a physical volume, which pvremove undoes. vgremove and lvremove act on groups and volumes, and wipefs on /dev/sdc would act on the whole disk.
 = rocky-ex-vgreduce 2 @rhcsa-volumes
 ? Which command takes the unused disk /dev/sdc1 out of the volume group data?
 + vgreduce data /dev/sdc1
@@ -1598,22 +1598,22 @@ e Logical volumes appear as /dev/GROUP/VOLUME, and also as /dev/mapper/GROUP-VOL
 - 25 MiB
 h Small l counts extents, capital L takes a size.
 e -l gives a number of extents: 100 extents of 4 MiB. -L 100M would be a size.
-= rocky-ex-lvdisplay 1 @rhcsa-volumes
-? Which command shows full details of one logical volume, such as its size and number of extents?
+= rocky-ex-lvdisplay 2 @rhcsa-volumes
+? You need the size of one logical volume in extents. Which command shows it?
 + lvdisplay
 - lvs
-- pvdisplay
-- vgs
-h There is a short report and a long one for each layer.
-e lvdisplay gives the long report. lvs gives one line per volume, and pv and vg commands describe other layers.
-= rocky-ex-df-h 1 @rocky-lvm
-? Which command shows how full each mounted filesystem is, in readable units, with its type?
+- vgdisplay
+- lsblk
+h One layer has a short report and a long one, and the long one counts extents.
+e lvdisplay shows each logical volume in full, with Current LE. lvs gives a short table of sizes, vgdisplay is about the group and lsblk knows nothing of extents.
+= rocky-ex-df-h 2 @rocky-lvm
+? You extended a logical volume. Which command shows whether the filesystem on it grew as well?
 + df -hT
-- du -sh
-- fdisk -l
+- lvs
+- lsblk
 - vgs
-h One command reports on filesystems, another adds up directories.
-e df -h shows size, use and free space per filesystem and -T adds the type. du adds up the size of files.
+h Three of these look at devices or volumes, not at what is inside.
+e df reports the size of the mounted filesystem, and -T its type. lvs, lsblk and vgs show the volume and group, which can be larger than the filesystem.
 = rocky-ex-lv-full-order 1 @rhcsa-volumes
 ? You have an empty disk. Which order gives you a mounted logical volume?
 + pvcreate, vgcreate, lvcreate, mkfs, mount
@@ -1641,9 +1641,9 @@ e -L 3G sets the total, -L +2G would give the same result and +3G would make it 
 = rocky-ex-extent-size 3 @rhcsa-volumes
 ? A task asks for a volume group with extents of 8 MiB. When do you set this?
 + When you make the group, with vgcreate -s 8M
-- When you prepare the disk, with pvcreate -s 8M
-- When you make the volume, with lvcreate -s 8M
-- When you format the volume, with mkfs -s 8M
+- When you prepare the disk, with pvcreate --dataalignment 8M
+- When you make the volume, with lvcreate -L 8M
+- When you make the filesystem, with mkfs.xfs -d su=8M
 h The extent size is a property of the volume group.
 e vgdisplay shows it as PE Size. The default is 4 MiB. In lvcreate -s means a snapshot, which is something else.
 = rocky-ex-extents-count 2 @rhcsa-volumes
@@ -1655,13 +1655,13 @@ e vgdisplay shows it as PE Size. The default is 4 MiB. In lvcreate -s means a sn
 h Multiply the number of extents by the extent size.
 e 60 times 8 MiB. lvcreate -l 60 makes it. A size that is not a whole number of extents is rounded up.
 = rocky-ex-pvmove 3 @rhcsa-volumes
-? You want to take a disk out of a volume group, but volumes use it. What comes before vgreduce?
-+ Moving its data to other disks with pvmove
-- Wiping its label with the pvremove command
-- Unmounting all volumes that are in the group
-- Shrinking the group's largest volume by half
-h The group needs enough free room elsewhere.
-e pvmove /dev/sdb moves the used extents while the volumes stay in use. Then vgreduce, then pvremove.
+? A volume group has two disks and volumes hold data on both. You want to remove /dev/sdb1 without losing anything. What comes before vgreduce?
++ pvmove /dev/sdb1
+- pvremove /dev/sdb1
+- lvreduce on each of the volumes
+- vgchange -an on the whole group
+h vgreduce only takes a disk out when nothing is stored on it.
+e pvmove copies the extents on that disk to free space elsewhere in the group. pvremove wipes a label and refuses a disk that is in a group, and neither lvreduce nor vgchange moves data off a chosen disk.
 = rocky-ex-lvremove-order 2 @rhcsa-volumes
 ? You remove a volume that is in use. Which order is right?
 + umount, fstab line, lvremove
@@ -1688,29 +1688,29 @@ h Free extents come from physical volumes.
 e vgs shows free room in the column VFree. After vgextend the same lvextend works.
 # disk-space
 = rocky-ex-swapon-show 1 @rhcsa-swap
-? Which command lists the swap areas in use, with their size?
+? You added a second swap area. Which command shows each area in use and its size?
 + swapon --show
 - swapoff --show
-- lsblk --swap
-- mkswap -l
-h Ask the command that turns swap on.
-e swapon --show lists active swap. The older swapon -s does too. free shows only the total.
-= rocky-ex-mkswap 1 @rhcsa-swap
-? Which command prepares a partition for use as swap?
-+ mkswap
-- swapon
-- mkfs.swap
-- fallocate
-h It is like mkfs, but for this one use.
-e mkswap writes the swap signature, then swapon starts using it. There is no mkfs.swap.
+- findmnt -t swap
+- cat /etc/fstab
+h Swap is not mounted, and a line in a file does not prove it is on.
+e swapon --show lists the active areas. findmnt lists mounts, which swap is not, and fstab says only what should be turned on.
+= rocky-ex-mkswap 2 @rhcsa-swap
+? You made a partition for swap, and  swapon /dev/sdb2  says it can't read a swap header. What was left out?
++ mkswap /dev/sdb2
+- mkfs.ext4 /dev/sdb2
+- mount /dev/sdb2 swap
+- partprobe /dev/sdb2
+h Swap needs its own preparation, as a filesystem does.
+e mkswap writes the swap header that swapon looks for. A filesystem or a mount is not swap, and partprobe only reads partition tables.
 = rocky-ex-swap-file-mode 2 @rhcsa-swap
-? Which mode should a swap file have?
-+ 600
-- 644
-- 666
-- 755
-h Swap can hold anything that was in memory.
-e 600 lets only the owner, root, read and write it. mkswap and swapon warn when others can read the file.
+? You made a swap file with dd and swapon warns about insecure permissions. What do you set?
++ chmod 600
+- chmod 644
+- chmod 660
+- chmod 700
+h Ask who may read memory that was written to disk, and whether the file is a program.
+e Swap can hold anything from memory, so only root may read and write it, and it is not run. 644 and 660 let others read it.
 = rocky-ex-swap-line 2 @rhcsa-swap
 ? Which fstab line turns on a swap partition at boot?
 + UUID=9f3c none swap defaults 0 0
@@ -1755,9 +1755,9 @@ e timedatectl set-timezone sets it, and timedatectl list-timezones shows the nam
 = rocky-ex-chrony-star 2 @rhcsa-time
 ? In chronyc sources, what does ^* before a server mean?
 + It is the source now being followed
-- It cannot be reached at all
-- Its time differs too much to use
-- It is a clock on this machine
+- It is a source, but it cannot be reached
+- It is a source whose time is too far off
+- It is a source that is being combined
 h The second character gives the state of the source.
 e ^ means a server and * the source chronyd is synchronised to. ^? is unusable, ^x a false ticker. See chronyc(1).
 = rocky-ex-chrony-iburst 2 @rhcsa-time
@@ -1771,9 +1771,9 @@ e iburst sends a quick series of requests at start, so the first update comes so
 = rocky-ex-chrony-restart 2 @rhcsa-time
 ? You changed the server line in /etc/chrony.conf. When does it count?
 + After chronyd is restarted
-- At once, as the file is watched
-- Only after the next restart of the server
-- After the time zone is set again
+- After  chronyc makestep  has been run
+- After  timedatectl set-ntp true  is run
+- At the next time the server is polled
 h A service reads its file when it starts.
 e systemctl restart chronyd, then chronyc sources to see whether the new server is used.
 = rocky-ex-ntp-sync 2 @rhcsa-time
@@ -1830,9 +1830,9 @@ e -l lists rules and -C shows only local changes. -n only removes the heading.
 = rocky-ex-semanage-help 2 @rocky-selinux-ports
 ? Where do you find examples of adding an SELinux port label, on the server itself?
 + man semanage-port
-- man 5 ports
-- info selinux
-- man restorecon
+- man 8 sepolicy-network
+- man 5 selinux_config
+- man 8 restorecon
 h Each semanage subcommand has its own page.
 e semanage-port(8) describes the options and has an EXAMPLE section. man semanage lists the subpages under SEE ALSO.
 = rocky-ex-port-list 1 @rocky-selinux-ports
@@ -1943,11 +1943,11 @@ e Confined services are not allowed to read default_t. Add a rule with semanage 
 d 10
 # networking
 = rocky-ex-nmcli-show 1 @rhcsa-addresses
-? Which command lists the NetworkManager connection profiles and the device each one uses?
+? You want to know which saved network profile each interface is using. Which command lists them?
 + nmcli connection show
 - nmcli device wifi
 - nmcli general status
-- ip link show
+- ip -br link
 h Profiles are called connections.
 e nmcli connection show lists profiles. ip link shows network cards, not profiles.
 = rocky-ex-nmcli-method 2 @rhcsa-addresses
@@ -1990,13 +1990,13 @@ e The default route sends traffic for other networks via that router, out of enp
 - The address is not yet set
 h Compare it with 127.0.0.1.
 e 0.0.0.0 means all IPv4 addresses of the machine. 127.0.0.1 would accept local connections only.
-= rocky-ex-man-nmcli-examples 1 @rhcsa-addresses
-? Which manual page gives ready-made nmcli commands, such as adding a connection with a static address?
+= rocky-ex-man-nmcli-examples 2 @rhcsa-addresses
+? You need to see a finished nmcli command that adds a static address, without the internet. Which command opens a page of them?
 + man nmcli-examples
-- man 5 ifcfg
-- man nmtui-examples
-- man 8 NetworkManager-examples
-h The page is named after the command plus what it shows.
+- man nm-settings
+- man 5 NetworkManager.conf
+- man nmtui
+h The page is named after the tool and after what you are looking for.
 e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every property.
 = rocky-ex-ssh-user 1 @rhcsa-ssh
 ? Which command signs in to serverb as the user ops?
@@ -2113,9 +2113,9 @@ e A refusal is an answer: check the service with systemctl and ss -tln. Silence 
 = rocky-ex-listen-local 2 @rocky-reachable
 ? ss -tln shows  127.0.0.1:8080  for your service. Another machine cannot reach it. Why?
 + The service listens to this machine only
-- The firewall has no rule for port 8080
-- The port is above 1024 and so it is closed
-- The service has to run as root for that
+- The firewall has no rule that opens port 8080
+- SELinux does not label 8080 as a web port
+- The service needs root to take other connections
 h Look at the address, not at the port.
 e Change the listen address in the service's own settings and restart it. A firewall rule alone would not help here.
 = rocky-ex-permit-root 3 @rhcsa-ssh
@@ -2143,12 +2143,12 @@ e The old host key is in ~/.ssh/known_hosts. When you did not expect the change,
 h Restarting sshd does not end open sessions.
 e Restarting sshd does not end open sessions. Check with sshd -t, restart, then sign in from another terminal before you leave.
 # name-resolution
-= rocky-ex-hostnamectl 1 @rhcsa-hostnames
-? Which command shows the server's current host name and related details?
+= rocky-ex-hostnamectl 2 @rhcsa-hostnames
+? Which command shows both the static and the transient name of this machine, and the operating system it runs?
 + hostnamectl
-- nslookup
-- ip addr
-- resolvectl
+- hostname -f
+- uname -a
+- nmcli general hostname
 h One tool both shows and sets the name.
 e hostnamectl (or hostnamectl status) prints the static and transient names.
 = rocky-ex-getent-hosts 2 @rhcsa-hostnames
@@ -2268,13 +2268,13 @@ e dnf remove erases the package. clean empties caches and rpm -q only asks wheth
 - The section needs a full path as its name
 h Check each key name against dnf.conf(5).
 e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so the repository has no address.
-= rocky-ex-local-rpm 1 @rocky-dnf
+= rocky-ex-local-rpm 2 @rocky-dnf
 ? Which command installs a downloaded file tool.rpm and also fetches what it depends on?
 + dnf install ./tool.rpm
-- rpm -qpi tool.rpm
-- dnf download tool.rpm
-- rpm -V tool.rpm
-h Give the tool that resolves dependencies a path.
+- rpm -ivh ./tool.rpm
+- dnf download ./tool.rpm
+- rpm -Uvh --test ./tool.rpm
+h rpm installs a file but does not fetch what it needs.
 e dnf install accepts a local file and resolves its dependencies from the repositories. The rpm commands here only query or verify.
 = rocky-ex-config-manager 2 @rhcsa-repositories
 ? Which command switches off the repository with ID lab, so that later dnf commands skip it too?
@@ -2293,11 +2293,11 @@ e dnf config-manager --set-disabled writes enabled=0 for that repository. --disa
 h It is an rpm option named after bringing something in.
 e rpm --import records the public key. rpm -K checks the signature of a package.
 = rocky-ex-flatpak-remote 1 @rhcsa-flatpak
-? Which command shows the Flatpak remotes, the places apps come from?
+? flatpak install cannot find an app. Which command shows the places that apps are being fetched from?
 + flatpak remotes
 - flatpak list
 - flatpak info
-- flatpak search
+- flatpak history
 h The command has the same name as the things.
 e flatpak remotes lists them. list shows installed apps and runtimes.
 = rocky-ex-flatpak-list 1 @rhcsa-flatpak
@@ -2308,14 +2308,14 @@ e flatpak remotes lists them. list shows installed apps and runtimes.
 - flatpak search --app
 h You want what is installed here, filtered to one kind.
 e flatpak list --app lists installed apps. remote-ls looks at what a remote offers.
-= rocky-ex-installed-not-on 1 @rocky-dnf
-? You installed httpd with dnf. What is its state right after that?
-+ Installed, but not started and not enabled
-- Started now, but not enabled for the next boot
-- Enabled for the next boot, but not started now
-- Started now and enabled for the next boot
-h On Rocky Linux, a package leaves that choice to you.
-e Run systemctl enable --now httpd, then open the firewall if others shall reach it.
+= rocky-ex-installed-not-on 2 @rocky-dnf
+? You installed httpd with dnf and restarted the server. A browser cannot reach it. What is the state of httpd?
++ Not running, and not set to start at boot
+- Running, but blocked from starting at boot
+- Set to start at boot, but failed on its own
+- Running, but it listens on no port yet
+h Ask what installing a package switches on by itself.
+e On Rocky Linux installing a package does not enable or start its service. systemctl enable --now httpd does both.
 = rocky-ex-baseurl-file 2 @rhcsa-repositories
 ? The packages are in the directory /mnt/repo on this server. What does the repository file need?
 + baseurl=file:///mnt/repo
@@ -2375,9 +2375,9 @@ e --user keeps the remote and its apps in your home directory. Without it, or wi
 = rocky-ex-flatpak-empty 2 @rhcsa-flatpak
 ? flatpak install says it cannot find the app. flatpak remotes prints nothing. What comes first?
 + Adding a remote with flatpak remote-add
-- Updating the apps with flatpak update
-- Repairing the files with flatpak repair
-- Installing the app's runtime with dnf
+- Updating the list with flatpak update
+- Running flatpak repair on the system
+- Installing the app's package with dnf
 h Where would the app come from?
 e A remote is to Flatpak what a repository is to dnf. Then use flatpak install REMOTE APP.
 = rocky-ex-flatpak-runtime 2 @rhcsa-flatpak
@@ -2488,9 +2488,9 @@ e A reload works too. A change in an indirect map that is already in use is ofte
 = rocky-ex-autofs-vs-fstab 2 @rhcsa-autofs
 ? What is gained by mounting a share with autofs and not in /etc/fstab?
 + It is only mounted while somebody uses it
-- It is copied to the disk, so it is faster
-- It works for users without any permission
-- It does not need the name of the server
+- It stays mounted when the NFS server is down
+- It is mounted earlier in the boot than fstab
+- It can be written by users with no permission
 h Think of the word automatic, and of the timeout.
 e After some minutes without use the share is unmounted again. A server that is away does not hold up the start. Do not list the same share in both.
 
@@ -2515,9 +2515,9 @@ e The server could read and send the page, so mode, label and directory are fine
 = rocky-ex-web-forbidden 3 @rocky-web-server
 ? Your page gives 403 Forbidden, even on the server itself. File modes are right. What do you check next?
 + The SELinux label of the page
-- The firewall rule for http
-- The gateway of the network
-- The DNS name of the server
+- The firewall rule for the http service
+- The DocumentRoot's port in httpd.conf
+- The owner of the httpd process
 h The web server is running and answers, but may not read something.
 e Compare ls -Z with matchpathcon, or run restorecon -Rv on the directory. A directory outside /var/www first needs a rule: semanage fcontext. ausearch -m avc -ts recent shows the refusal.
 # log-analysis
@@ -2549,8 +2549,8 @@ e Mounts, services, firewall rules, addresses and SELinux settings can work now 
 = rocky-ex-after-restart-first 2 @rhcsa-exam-habits
 ? After the restart, which command shows quickly whether a service failed to start?
 + systemctl --failed
-- systemctl get-default
-- systemctl list-timers
-- systemctl daemon-reload
+- systemctl list-unit-files
+- systemctl is-system-running
+- systemctl list-jobs
 h Ask for the units in a bad state only.
 e It lists failed units and nothing else. Then check mounts with findmnt, swap with swapon --show and the firewall with --list-all.

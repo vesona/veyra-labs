@@ -200,7 +200,7 @@
       "question": "The scripts work. The disk of this server fails tonight. What is still missing?",
       "best": "A copy of the backups on another machine",
       "others": [
-        "A second folder for backups on this server",
+        "A second timer that takes the backup twice",
         "A backup every hour instead of every day",
         "Smaller files, so that more of them fit"
       ],

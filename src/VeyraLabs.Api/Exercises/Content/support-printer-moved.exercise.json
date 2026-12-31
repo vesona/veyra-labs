@@ -142,9 +142,9 @@
       "question": "{who} asks, \"Did I break it?\" What do you answer?",
       "best": "No. It got a new address after the power cut",
       "others": [
-        "Probably, but it does not matter now",
-        "We cannot know what happened to it",
-        "Try not to press Print so often"
+        "Maybe, so next time please restart it gently",
+        "Yes, the queue filled up when you pressed Print",
+        "It was the printer's fault, so order a new one"
       ],
       "why": "A plain true answer keeps people reporting faults early."
     }

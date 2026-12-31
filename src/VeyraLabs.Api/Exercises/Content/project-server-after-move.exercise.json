@@ -75,7 +75,7 @@
       "best": "Who cannot work, and how badly",
       "others": [
         "Whichever looks quickest to fix",
-        "Whichever was named last",
+        "Whoever asked first",
         "Neither: nothing is reported until both work"
       ],
       "why": "Order work by its effect on people, and tell the one who has to wait, so they can plan."
@@ -84,7 +84,7 @@
       "question": "A firewall that drops everything by default is in the way. A colleague says to switch it off until Monday. What do you do?",
       "best": "Keep it on and add only the rules the services need",
       "others": [
-        "Switch it off and leave a note to turn it back on",
+        "Switch it off, as the network outside is trusted",
         "Switch its default to accept, which is not the same as off",
         "Switch it off, test, and leave it off if everything works"
       ],

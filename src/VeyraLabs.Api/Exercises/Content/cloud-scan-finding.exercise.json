@@ -141,9 +141,9 @@
       "question": "The rule is closed. What do you still tell the owner of the servers?",
       "best": "It was reachable from outside, so check the database's sign-in log",
       "others": [
-        "Nothing more, since the next scan will show it closed",
-        "That the website was offline while you changed the rules",
-        "To delete the database and build it again today"
+        "That the rule is closed, so the data was never at risk",
+        "That the database passwords are safe, as the port is shut",
+        "That the scan was probably a false alarm"
       ],
       "why": "An open port may have been used. Closing it does not say whether it was."
     }

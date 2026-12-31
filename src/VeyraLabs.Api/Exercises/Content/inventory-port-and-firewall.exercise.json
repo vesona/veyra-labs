@@ -27,9 +27,9 @@
       "question": "You find a firewall rule you did not expect and do not understand. What do you do?",
       "best": "Find out who needs it before you remove it",
       "others": [
-        "Delete every rule and start clean",
-        "Leave it for good, since other people's rules are not your business",
-        "Turn the firewall off to see whether it mattered"
+        "Remove it, and put it back if somebody complains",
+        "Leave it, and do not mention it in your notes",
+        "Change it to log instead of accept, and tell nobody"
       ],
       "why": "A rule may protect something you cannot see from here. Change what the fault needs and report the rest."
     },
@@ -37,9 +37,9 @@
       "question": "The service answers after your change. What else must be true before you say it is fixed?",
       "best": "The change is saved, so a restart keeps it",
       "others": [
-        "Nothing: it answers now",
-        "The journal is empty",
-        "You are still signed in on the server as an administrator"
+        "The service is enabled, so the rule follows it",
+        "The journal shows no new errors since the change",
+        "The port shows as listening in ss"
       ],
       "why": "A change made only to the running system is undone by the next restart, often at night."
     }

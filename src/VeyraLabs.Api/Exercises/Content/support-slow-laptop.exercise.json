@@ -122,9 +122,9 @@
       "question": "{who} says, \"I only put that PDF tool on to get my work done.\" What do you say?",
       "best": "Makes sense. Next time tell us, and we will look at it",
       "others": [
-        "That is exactly why it is slow now",
-        "You should not be installing anything at all",
-        "No problem, you can keep it if you like it"
+        "I have to report that you broke the rules",
+        "It is fine, install whatever helps your work",
+        "I will remove it, and you should have asked"
       ],
       "why": "People report problems again if they were treated kindly."
     }

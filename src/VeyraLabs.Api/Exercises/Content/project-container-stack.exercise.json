@@ -175,7 +175,7 @@
       "others": [
         "Nothing, because the volume keeps the data safe",
         "Change it to postgres:latest, so it is never old",
-        "Delete the volume, so that the new version starts clean"
+        "Stop the container and start the new image on the same volume"
       ],
       "why": "A new main version of PostgreSQL does not read the data folder of an older one. The data has to be exported and imported, or converted with pg_upgrade."
     },

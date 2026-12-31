@@ -103,9 +103,9 @@
       "question": "This had been the company's live database, and your UPDATE said 6 rows changed. What would have helped most?",
       "best": "Doing it inside a transaction, so it could be rolled back",
       "others": [
-        "Running the same UPDATE a second time",
-        "Restarting the database server at once",
-        "Deleting the sign-in records"
+        "Reading the UPDATE again before pressing Enter",
+        "A nightly backup taken the evening before",
+        "A note in the ticket of what you were about to run"
       ],
       "why": "Inside BEGIN nothing is kept until COMMIT, so ROLLBACK undoes a change that touched the wrong rows."
     }

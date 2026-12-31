@@ -20,9 +20,9 @@ e If the service can rewrite its program, an attacker can make the change perman
 = sec-temporary-access 1
 ? Someone needs extra access for one task. What is the safest way to give it?
 + Grant just that access and remove it when the task ends
-- Lend them the administrator password until the task is done
-- Make them an administrator and review it at the next audit
-- Open the files to everyone for the day, then close them
+- Add them to the administrators group and set a reminder
+- Share your own account with them while you watch
+- Give the file they need mode 777 until they finish
 h Consider what is left behind afterwards.
 e Narrow access with an end date does not pile up.
 = sec-depth 2
@@ -44,9 +44,9 @@ e Anyone who finds the port gets the same service. Access control still has to c
 = sec-world-secret 2
 ? A token file was readable by every user for a week. You have fixed its mode. What else is needed?
 + Replace the token, since it may have been copied
-- Nothing more, because the mode has been corrected
-- Rename the file
-- Restart the whole network
+- Check that the token's file now has the right owner
+- Move the token to a file with a name that is harder to guess
+- Search the web server's log, and keep the token if it is clean
 h A mode change does not take back a copy.
 e Fixing permissions stops new reads. A secret that was exposed should be rotated.
 
@@ -118,9 +118,9 @@ e Trying leaked pairs on other services is called credential stuffing. Unique pa
 = sec-rate-limit 2
 ? What do limits on failed sign-ins protect against that slow hashing does not?
 + Guessing through the sign-in page itself
-- Guessing against a database that was stolen
-- A password written on paper
-- A stolen session cookie
+- Guessing against a copy of the database that was stolen
+- A password that was typed into a fake sign-in page
+- A session cookie that was taken from the browser
 h Compare online guessing with offline guessing.
 e Limits slow online guessing. Offline guessing against stolen hashes never touches them.
 = sec-phishing 3
@@ -142,9 +142,9 @@ e The server checks the signature with the public key.
 = sec-ssh-passphrase 2
 ? Where is an SSH key's passphrase checked?
 + On your own machine, to unlock the key file
-- On the server, against its list of passwords
-- By the certificate authority
-- In known_hosts
+- On the server, before it accepts the public key
+- On both sides, which compare what was typed
+- On the server, against the account's password
 h The server never learns it.
 e The passphrase decrypts the local file. The server only sees the key being used.
 = sec-ssh-writable 3
@@ -159,8 +159,8 @@ e sshd checks ownership and modes before trusting the file.
 ? What does turning SSH password sign-in off mainly prevent?
 + Guessing passwords over the network
 - Theft of a private key file from a laptop
-- A server being switched off
-- Changes to file permissions
+- Misuse of a session that is already signed in
+- Sign-ins with keys that were never removed
 h It removes one way in.
 e With keys only there is no password to guess. Keyboard-interactive sign-in has its own setting and should be checked too.
 
@@ -184,9 +184,9 @@ e Expired certificates fail verification. Automating renewal avoids it.
 = sec-tls-clock 3
 ? A new certificate is reported as not yet valid on one machine only. What should you check first?
 + That machine's clock
-- The server's disk space
-- The DNS cache on the server
-- The CA's password
+- The end date written in the certificate
+- The names listed in the certificate
+- The signing chain sent by the server
 h Validity dates are compared with something on each machine.
 e Validity is judged against the client's own time.
 = sec-tls-san 2
@@ -216,9 +216,9 @@ e Skipping verification removes authentication, so an interceptor's certificate 
 = sec-sym 1
 ? What is true of symmetric encryption?
 + The same key encrypts and decrypts
-- It uses a public and a private key
-- It cannot be reversed
-- It needs a certificate authority
+- A public key encrypts and a private key decrypts
+- Each side makes its own secret and never shares it
+- The result has a fixed length and cannot be reversed
 h The name suggests two sides alike.
 e Both sides must share the key, which is why TLS first agrees on one.
 

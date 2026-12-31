@@ -76,9 +76,9 @@
       "question": "The record approves comments only, and you think the port should change too. What do you do?",
       "best": "Raise a new change and wait for its approval",
       "others": [
-        "Change it now and add a line to the record",
-        "Change it, and tell monitoring to follow",
-        "Leave the service down until the writer returns"
+        "Change both now, as the port is a small edit",
+        "Add the port to this record and carry on",
+        "Make the change and ask for approval afterwards"
       ],
       "why": "Others planned around the approved values. A change they did not hear of breaks what depends on them."
     }

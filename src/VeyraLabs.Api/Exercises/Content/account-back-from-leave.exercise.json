@@ -63,9 +63,9 @@
       "question": "Before you restore someone's access after a long leave, what must you check?",
       "best": "That the person asking is them, and may have it",
       "others": [
-        "That the server has been restarted since they left",
-        "That their old password is written in the ticket",
-        "That every group on the server includes them again"
+        "That the account still has the groups it had before",
+        "That nobody else has signed in with the account",
+        "That the home directory is still the same size"
       ],
       "why": "Restoring access is granting access. Give back what they had and need, to the right person."
     }

@@ -159,9 +159,9 @@
       "question": "{who} says \"I am not a computer person, sorry.\" What do you say?",
       "best": "Say that is fine, and ask what they see",
       "others": [
-        "Ask them to read out the server settings",
-        "Explain what a mail port is, then ask again",
-        "Tell them you will ring back when you know more"
+        "Ask which port and security the account uses",
+        "Say you will fix it, and they need not watch",
+        "Ask them to forward one of the stuck messages"
       ],
       "why": "People can always tell you what they see. Asking for that keeps them helping."
     }

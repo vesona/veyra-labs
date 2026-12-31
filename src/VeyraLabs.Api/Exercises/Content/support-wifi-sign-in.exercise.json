@@ -142,9 +142,9 @@
       "question": "The colleague's laptop connects with the certificate check off. What do you do?",
       "best": "Tell the colleague or IT, so that it gets fixed",
       "others": [
-        "Turn the check off here too, so both match",
-        "Say nothing, since their laptop works",
-        "Turn their Wi-Fi off without asking them"
+        "Turn it off here until the colleague's can be checked",
+        "Leave it, as their laptop is not in your ticket",
+        "Change their laptop's settings yourself right away"
       ],
       "why": "Without the check, a laptop can hand its password to a copy of the network."
     },

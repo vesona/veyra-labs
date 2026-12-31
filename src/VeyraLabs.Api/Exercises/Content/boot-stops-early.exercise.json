@@ -115,9 +115,9 @@
       "question": "Adding nofail to the old line would also let the server start. Why not stop there?",
       "best": "It would start without its data, and look healthy",
       "others": [
-        "nofail only works for the root filesystem",
-        "It would erase the data disk at the next start",
-        "The line would be removed by the next update"
+        "The server would still stop, only later in the boot",
+        "nofail would have to be added to every line",
+        "It would mount the disk read-only from then on"
       ],
       "why": "nofail says a disk may be missing. This one is needed."
     }

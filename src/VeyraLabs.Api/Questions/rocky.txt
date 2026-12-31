@@ -1,7 +1,7 @@
 ; Rocky Linux and Red Hat family questions. Same format as bank.txt.
 # selinux
-= rocky-mode 1
-? In permissive mode, what does SELinux do with an action its policy forbids?
+= rocky-mode 2
+? A server runs SELinux in permissive mode. A service does something the policy forbids. What happens?
 + Allows it, and logs the denial
 - Denies it, and logs the denial
 - Allows it and stops writing to the log
@@ -9,19 +9,19 @@
 h Think about the difference from enforcing.
 e Permissive mode records denials without acting on them. It helps find a problem, and leaves the system unprotected.
 = rocky-ls-label 1
-? Which command shows the SELinux label of a file?
+? httpd cannot read a page although its mode is 644. Which command shows the other kind of permission information on the file?
 + ls -Z
 - ls -l
-- stat -c %a
-- getenforce
+- stat -c %A
+- getfacl
 h Start from the command you use to see the files in a directory.
 e ls -Z prints the label. ls -l shows permissions, and getenforce shows the mode.
 = rocky-avc 2
 ? Where do you look for what SELinux recently refused?
 + ausearch -m avc -ts recent
-- cat /etc/fstab
-- firewall-cmd --list-all
-- dnf history
+- journalctl -u selinux
+- semanage fcontext -l
+- sestatus -v
 h SELinux writes its refusals to the audit log. Look for a tool that reads it.
 e SELinux denials are AVC records in the audit log, and ausearch reads it.
 = rocky-relabel 2
@@ -35,17 +35,17 @@ e chcon changes the file only. semanage fcontext changes what the policy expects
 = rocky-port-label 2
 ? A service moved to a new port gets "Permission denied" at start, even as root. What is a likely cause?
 + SELinux does not let it use that port
-- Ports above 1024 cannot be used by services
-- The firewall is switched off on that server
-- The disk that holds the logs is full
+- A firewalld rule is missing for the new port
+- The service may not use ports above 1024
+- The unit file still names the old user
 h Root passes file permissions, but not every check.
 e SELinux lets a restricted service listen only on ports labeled for it. semanage port -a adds the label.
 = rocky-se-getenforce 1
-? Which command prints only the current SELinux mode?
+? A script needs the current SELinux mode as one word. Which command prints it?
 + getenforce
+- sestatus
 - setenforce
-- restorecon
-- setsebool
+- getsebool -a
 h Its name asks rather than sets.
 e getenforce prints Enforcing, Permissive or Disabled.
 = rocky-se-setenforce 1
@@ -59,9 +59,9 @@ e setenforce 0 selects permissive and setenforce 1 enforcing. Neither changes th
 = rocky-se-config 2
 ? Which file sets the SELinux mode used after a reboot?
 + /etc/selinux/config
-- /etc/fstab
+- /etc/sysconfig/kernel
 - /etc/sysctl.conf
-- /etc/firewalld/firewalld.conf
+- /usr/lib/selinux/mode
 h Look for settings that belong to this feature and to nothing else.
 e The SELINUX= line in /etc/selinux/config sets the mode read at boot.
 = rocky-se-restorecon 1
@@ -115,14 +115,14 @@ h Its name says it gives something back.
 e restorecon relabels files from the policy's file contexts.
 
 # firewalld
-= rocky-reload 1
-? After firewall-cmd --permanent --add-port=8081/tcp, when does the port open?
-+ After firewall-cmd --reload or a restart
-- At once
-- Only after the next package update
-- Never
-h --permanent writes to the saved configuration only.
-e The saved rules become the running ones at a reload, a restart of firewalld or a reboot.
+= rocky-reload 2
+? You ran  firewall-cmd --permanent --add-port=8081/tcp  and a client still cannot connect to the port. Why?
++ The rule is saved but not yet in the running firewall
+- Port rules only work after the whole server restarts
+- --permanent only takes service names, not ports
+- The rule was added to every zone but the default
+h One set of rules is saved on disk, another is in use now.
+e --permanent changes the saved rules only. firewall-cmd --reload, or a restart, makes them live.
 = rocky-active-zones 2
 ? Which command shows the zones that network cards are in?
 + firewall-cmd --get-active-zones
@@ -151,8 +151,8 @@ e With no --zone, --list-all describes the default zone.
 ? Which command changes the zone used by connections that have none selected?
 + firewall-cmd --set-default-zone=ZONE
 - firewall-cmd --get-default-zone
-- firewall-cmd --new-zone=ZONE
-- firewall-cmd --info-zone=ZONE
+- firewall-cmd --change-zone=ZONE
+- firewall-cmd --zone=ZONE --list-all
 h You are setting, not reading or creating.
 e --set-default-zone changes both the runtime and the permanent configuration.
 = rocky-fw-save 2
@@ -160,7 +160,7 @@ e --set-default-zone changes both the runtime and the permanent configuration.
 + firewall-cmd --runtime-to-permanent
 - firewall-cmd --reload
 - firewall-cmd --complete-reload
-- firewall-cmd --check-config
+- firewall-cmd --permanent --list-all
 h Reloading would throw them away.
 e --runtime-to-permanent overwrites the saved configuration with the running one.
 = rocky-fw-timeout 2
@@ -225,9 +225,9 @@ e dnf history list shows the ids, and undo reverses one.
 = rocky-dnf-check 2
 ? Which command lists available updates without installing them?
 + dnf check-update
-- dnf upgrade -y
-- dnf autoremove
-- dnf makecache --refresh
+- dnf list --installed
+- dnf upgrade --assumeno --refresh --allowerasing
+- dnf history list
 h You want to see what is newer without changing anything.
 e check-update exits with code 100 when updates are available.
 = rocky-dnf-autoremove 1
@@ -249,9 +249,9 @@ e dnf repolist shows the enabled repositories by default.
 = rocky-dnf-repodir 1
 ? Where are the repository definition files kept?
 + /etc/yum.repos.d/
-- /var/log/
-- /usr/share/doc/
-- /etc/systemd/system/
+- /etc/dnf/repos.conf.d/
+- /var/lib/dnf/repos/
+- /etc/pki/rpm-gpg/
 h The directory still carries the name of the older tool.
 e Each .repo file there describes one or more repositories.
 = rocky-dnf-group 2
@@ -263,11 +263,11 @@ e Each .repo file there describes one or more repositories.
 h You want several packages that belong together.
 e dnf group list shows the groups and group install installs one.
 = rocky-dnf-downgrade 2
-? A new package version broke a service. Which command goes back to an older version?
+? Since the last update a service fails to start. Which command goes back to the package's previous version?
 + dnf downgrade
-- dnf upgrade
 - dnf reinstall
-- dnf makecache
+- dnf upgrade --nobest
+- dnf remove
 h The opposite of moving up.
 e downgrade moves to a lower version still available in a repository.
 = rocky-dnf-rpm-ql 2
@@ -364,9 +364,9 @@ e Lowercase -l counts extents and accepts percentages such as %FREE.
 = rocky-lv-shrink 3
 ? Why can you not simply shrink a volume that holds XFS?
 + XFS does not support shrinking
-- LVM volumes can only grow
-- XFS can only be used for the root filesystem
-- The volume group would be deleted
+- A logical volume can only ever be made larger
+- XFS must be on the root volume before it can shrink
+- lvreduce works only on a volume group with one disk
 h The limit is in the filesystem.
 e XFS can grow, but making it smaller is not supported. Back up, recreate it smaller and restore.
 
@@ -384,9 +384,9 @@ e getsebool prints one boolean's state. setsebool changes it and needs a value.
 = rocky-httpd-connect 2
 ? A web server acting as a reverse proxy gets "Permission denied" connecting to the application behind it. Which SELinux boolean usually applies?
 + httpd_can_network_connect
-- httpd_enable_homedirs
-- ftpd_full_access
-- virt_use_nfs
+- httpd_can_sendmail
+- httpd_enable_cgi
+- httpd_unified
 h The problem is an outgoing connection made by the web server.
 e The boolean lets the web server open network connections and is off by default. httpd_can_network_relay is a narrower one for proxying.
 
@@ -429,9 +429,9 @@ e sealert, from setroubleshoot-server, analyses audit records. Judge its suggest
 = rocky-disable-bad 1
 ? A service is being refused by SELinux. Which is the poorest way to deal with it?
 + Disable SELinux on the whole server
-- Read the denial in the audit log
-- Give the files the right type
-- Turn on the boolean meant for that use
+- Setting it to permissive while you read the denials
+- Giving the files the type the service expects
+- Turning on the boolean meant for that use
 h One choice removes the protection for everything.
 e Disabling SELinux removes the protection from every service. A label, port type or boolean fixes only what is needed.
 
@@ -485,22 +485,22 @@ e Rich rules combine a source address with a service or port and an action.
 # dnf
 
 = rocky-dnf-install 1
-? Which command installs the package nginx?
+? Which command puts nginx on the server?
 + sudo dnf install nginx
-- sudo dnf update-cache nginx
+- sudo dnf download nginx
 - sudo rpm -q nginx
 - sudo dnf info nginx
 h The verb says what you want to happen.
 e dnf install fetches the package and what it needs. rpm -q only asks whether it is installed.
 
-= rocky-dnf-search 1
-? Which command searches package names and summaries for a word?
-+ dnf search
-- dnf history
-- dnf clean
-- dnf repolist
-h You do not know the package name yet.
-e dnf search looks through package names and summaries. Add --all to search descriptions too.
+= rocky-dnf-search 2
+? You need a tool that captures packets and do not know what the package is called. Which command helps?
++ dnf search capture
+- dnf info capture
+- dnf provides capture
+- dnf list capture
+h You have a word about what it does, not a package name or a file.
+e dnf search looks in names and summaries. info and list need the package name, and provides looks for a file or capability.
 
 = rocky-dnf-info 1
 ? Which command shows a package's version, size and description before you install it?
@@ -605,12 +605,12 @@ e With nofail a missing device does not stop the boot.
 
 # systemd
 
-= rocky-systemctl-enable-now 1
-? Which command starts a service now and also at every boot?
+= rocky-systemctl-enable-now 2
+? A new service must run right away and come back after every restart. Which single command does both?
 + systemctl enable --now
-- systemctl start
-- systemctl reload
-- systemctl status
+- systemctl start --enable
+- systemctl enable
+- systemctl restart
 h Running now and starting at boot are separate settings.
 e enable makes it start at boot, and --now starts it at once.
 

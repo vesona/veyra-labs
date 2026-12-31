@@ -146,9 +146,9 @@
       "question": "{who} asks, \"Can't you just turn the certificate check off?\" What do you say?",
       "best": "That check protects your sign-in, so I will fix the name",
       "others": [
-        "Fine, I will turn it off for you this once",
-        "Whoever told you that does not know their job",
-        "I am not allowed to, so do not ask me"
+        "I can turn it off until the certificate is replaced",
+        "It would be quicker, so let us try it and see",
+        "It makes no difference, as the VPN encrypts anyway"
       ],
       "why": "Give the reason in one plain sentence, without running anyone down."
     }

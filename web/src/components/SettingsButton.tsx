@@ -10,7 +10,7 @@ export default function SettingsButton({ to, what, variant = 'ghost', className,
   return (
     <Button asChild size="sm" variant={variant} className={cn('w-fit', className)}>
       <Link to={to} onClick={onClick} title={`Settings for ${what}`}>
-        <Settings size={14} aria-hidden /> Settings<span className="sr-only"> for {what}</span>
+        <Settings size={14} aria-hidden /> <span className="@max-md:sr-only">Settings</span><span className="sr-only"> for {what}</span>
       </Link>
     </Button>
   )

@@ -247,7 +247,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
         <span className="sr-only">Tab is used by the shell. To leave the terminal press Control Shift F, then Shift Tab.</span>
         <Button size="sm" variant="bare" className={cn('max-sm:ml-auto', fingers() && 'ml-auto')} aria-expanded={finding}
           title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>
-          <Search size={14} aria-hidden /> Find
+          <Search size={14} aria-hidden /> <span className="@max-md:sr-only">Find</span>
         </Button>
         {/* Not on a computer in a 3D place, a desktop or a lesson, where leaving would take you out of it. */}
         {!machine && !short && <SettingsButton to="/settings/all#terminal" what="the terminal" variant="bare" />}

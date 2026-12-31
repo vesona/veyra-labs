@@ -58,58 +58,43 @@
   "checks": [
     {
       "id": "proof",
-      "prompt": "You started a web server and the page loads. The task says it must work after a restart. What do you check next?",
-      "answer": "Ask whether the service is enabled",
-      "wrong": [
-        "Load the page once more in a minute",
-        "Read the newest lines of its log file",
-        "Ask whether the process is running"
-      ],
-      "why": "Running now and starting at boot are separate settings."
+      "prompt": "A task says a web server must answer after a restart. The page loads now. Which proof is still missing?",
+      "answer": "`is-enabled` and the permanent firewall rules",
+      "wrong": ["`is-active` and `curl` a second time", "`ls -Z` on the home folder", "`id` and `chage -l` for root"],
+      "why": "What is true now can differ from what is true after a restart.",
+      "hint": "What could be running now and gone later? Parts 2 and 4."
     },
     {
       "id": "size",
-      "prompt": "A task asks for a partition of 500 MiB. A tool offers you sizes in MiB and in MB. What is true?",
-      "answer": "500 MiB is the larger amount",
-      "wrong": [
-        "500 MB is the larger amount",
-        "Both units give the same size",
-        "The disk decides which is larger"
-      ],
-      "why": "A MiB is 1,048,576 bytes and a MB is 1,000,000. Tools differ: `lvcreate -L 500M` already means MiB, while `parted` reads `MB` and `MiB` differently."
+      "prompt": "A task asks for 500 MiB and you create 500 MB. What is wrong?",
+      "answer": "The partition is smaller than asked",
+      "wrong": ["The partition is larger than asked", "Nothing, the two are the same", "The tool will add the difference"],
+      "why": "MiB counts in 1024s and MB in 1000s.",
+      "hint": "Which unit is bigger? Part 1."
     },
     {
       "id": "asuser",
-      "prompt": "A shared folder must let the group `quill` create files. How do you prove that it does?",
-      "answer": "Create a file as a member of quill",
-      "wrong": [
-        "Create a file in the folder as root",
-        "Read the folder's line with ls as root",
-        "List the members of quill with getent"
-      ],
-      "why": "Only trying the action as that user tests every permission on the way to the folder."
+      "prompt": "You made a shared folder and `touch` works there with `sudo`. Why does that not prove the group can write?",
+      "answer": "Root may write almost anywhere",
+      "wrong": ["`touch` does not make real files", "`sudo` changes the folder's group", "The group is added only at a reboot"],
+      "why": "Become a member and try it, with `su - <name>` or `sudo -u <name>`.",
+      "hint": "Who did the test run as? Part 3."
     },
     {
       "id": "fstab",
-      "prompt": "You have just added a line to `/etc/fstab`. What is the safe next step?",
-      "answer": "Test the line before you restart",
-      "wrong": [
-        "Restart at once and see what happens",
-        "Leave it and check at the very end",
-        "Copy the line into a second file"
-      ],
-      "why": "A wrong line can stop the boot. `findmnt --verify` and `mount -a` find it while the system still runs."
+      "prompt": "You edited `/etc/fstab` for a new mount and for swap. Which checks do you run before a reboot?",
+      "answer": "`findmnt --verify`, `mount -a`, `swapon -a`",
+      "wrong": ["`findmnt`, `lsblk`, `free -h`", "`systemctl daemon-reload` alone", "`mount -a`, then `reboot` to see"],
+      "why": "`mount -a` does not turn on swap, so it has its own check.",
+      "hint": "One check for the lines, one for mounts, one for swap. Parts 2 and 4."
     },
     {
       "id": "stuck",
-      "prompt": "One task has taken you a long while and you are not getting closer. What is the better move?",
-      "answer": "Leave it and do the ones you know",
-      "wrong": [
-        "Stay on it until it finally works",
-        "Restart the server and begin again",
-        "Turn off SELinux to rule it out"
-      ],
-      "why": "Finished tasks are worth more than one half-solved task. Come back with the time that is left, and never leave SELinux off."
+      "prompt": "You have 40 minutes left, a stuck task, and three easy ones undone. What is the better order?",
+      "answer": "Easy ones first, then the stuck one, then restart",
+      "wrong": ["Stay on the stuck one until it works", "Restart now and do no more tasks", "Stuck one first, and skip the restart"],
+      "why": "Do what you know, and keep time at the end to restart and prove it.",
+      "hint": "What must still fit at the end? Parts 1 and 4."
     }
   ],
   "practice": ["rhcsa-storage-emergency", "rhcsa-security-selinux-docroot"]

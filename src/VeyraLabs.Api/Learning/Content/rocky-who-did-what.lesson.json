@@ -69,69 +69,51 @@
   "checks": [
     {
       "id": "file",
-      "prompt": "Which file on Rocky Linux records sign-ins and sudo use?",
-      "answer": "/var/log/secure",
-      "wrong": [
-        "/var/log/auth.log",
-        "/var/log/boot.log",
-        "/etc/passwd"
-      ],
-      "why": "auth.log is the Ubuntu name."
+      "prompt": "`/var/log/secure` does not exist on a Rocky server. What is the likely reason, and what do you use?",
+      "answer": "`rsyslog` is not installed; use `journalctl`",
+      "wrong": ["No one has signed in yet; use `last`", "`sudo` is not set up; use `su`", "The file is hidden; use `ls -a`"],
+      "why": "`rsyslog` writes that file. The journal has the same records.",
+      "hint": "Which program writes the file? Part 2."
     },
     {
       "id": "sudo",
-      "prompt": "In a sudo log line, what does USER=root mean?",
-      "answer": "The command was run as root",
-      "wrong": [
-        "root typed the command",
-        "root approved the command",
-        "The command failed for root"
-      ],
-      "why": "The name before the colon is who typed it."
+      "prompt": "A log line shows `sam : PWD=/etc ; USER=root ; COMMAND=/usr/bin/vim hosts`. What happened?",
+      "answer": "Sam, in `/etc`, edited `hosts` as root",
+      "wrong": ["Root edited the home of `sam`", "Sam signed in as root over SSH", "Root ran `vim` and `sam` was refused"],
+      "why": "The name in front is who asked. `USER=` is who they became.",
+      "hint": "Read the name first, then each field. Part 3."
     },
     {
       "id": "ask2",
-      "prompt": "A settings file changed yesterday afternoon. Which record helps you find who used sudo then?",
-      "answer": "The sudo lines in `/var/log/secure`",
-      "wrong": [
-        "The package list from `dnf repolist` for that day",
-        "The free space shown by `df`",
-        "The list of services that are enabled at start"
-      ],
-      "why": "Each sudo line holds the person, the folder, the user they became and the command."
+      "prompt": "Three admins share the root password, and a file in `/etc` was changed. What does the log fail to tell you?",
+      "answer": "Which of the three did it",
+      "wrong": ["That root was used", "When a sign-in happened", "Which file was changed by `sudo`"],
+      "why": "A shared password hides the person. `sudo` records each name.",
+      "hint": "What does a shared account record? Part 1."
     },
     {
       "id": "narrow2",
-      "prompt": "You want only the SSH service messages from the last hour. What do you use?",
-      "answer": "`journalctl -u sshd --since \"1 hour ago\"`",
-      "wrong": [
-        "`journalctl -b`",
-        "`cat /etc/ssh/sshd_config`",
-        "`systemctl status sshd --since \"1 hour ago\"`"
-      ],
-      "why": "`-u` picks the service and `--since` picks the time."
+      "prompt": "A sign-in problem happened between 14:00 and 15:00 yesterday. Which command shows only that hour of SSH messages?",
+      "answer": "`journalctl -u sshd --since \"yesterday 14:00\" --until \"yesterday 15:00\"`",
+      "wrong": ["`journalctl -u sshd --since \"1 hour ago\"`", "`journalctl --since yesterday --until today`", "`journalctl -u sshd -n 14`"],
+      "why": "`--since` and `--until` limit the time, `-u` the service.",
+      "hint": "Two ends of the time and one service. Part 4."
     },
     {
       "id": "how4",
-      "prompt": "Why is using sudo better for records than several people signing in as root?",
-      "answer": "Each command is logged under a person's name",
-      "wrong": [
-        "It makes each command run much faster",
-        "Root is not able to write to any log",
-        "sudo keeps the machine from being changed"
-      ],
-      "why": "With a shared account the log cannot say who it was."
+      "prompt": "A user with root rights clears `/var/log/secure`. Which setup still shows what happened?",
+      "answer": "Records also sent to another server",
+      "wrong": ["A second copy in `/var/log`", "`sudo -l` for that user", "A shorter root password"],
+      "why": "Whoever controls the machine can change its logs, so copies are kept elsewhere.",
+      "hint": "Who can edit a log on this machine? Part 1."
     },
     {
       "id": "self",
-      "prompt": "You search `/var/log/secure` with sudo for a word, and the newest match is your own search. Why?",
-      "answer": "sudo logged your command, which holds the word",
-      "wrong": [
-        "grep writes each search into the file it reads",
-        "The file copies the last line when it is opened",
-        "Your account is the one the word belongs to"
-      ],
-      "why": "Every sudo command is recorded, including the one doing the search."
+      "prompt": "`sudo grep -i useradd /var/log/secure` shows one line: your own `grep`. What does that mean?",
+      "answer": "Nothing else in the file mentions `useradd`",
+      "wrong": ["You added a user with that command", "The log was cleared by your search", "`grep` found the word in its manual"],
+      "why": "Your search is a sudo command, so it is logged with the word in it.",
+      "hint": "Why would your own command be in the log? Part 3."
     }
   ],
   "practice": ["rocky-moved-page"]

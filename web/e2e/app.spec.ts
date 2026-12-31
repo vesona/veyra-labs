@@ -90,7 +90,9 @@ test('the description stands at the middle of a tall window', async ({ page }) =
   }
 })
 
-test('a missed question is due, on the question page and on Today', async ({ page }) => {
+test('a missed question is due, on the question page and on Today', async ({ page, request }) => {
+  // A Rocky lesson opened by an earlier test has changed the system, and Today on Rocky is the study plan.
+  await request.patch('/api/preferences', { data: { system: 'linux' } })
   await page.goto('/problems?view=questions')
   const answers = page.getByRole('article').getByRole('radio')
   await answers.first().waitFor()

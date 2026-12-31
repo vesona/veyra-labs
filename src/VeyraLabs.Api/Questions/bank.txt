@@ -346,13 +346,13 @@ e `--since` and `--until` accept dates, times and words such as today. `-b` mean
 h The same letter works with tail.
 e -f follows the journal. -r shows newest first.
 = journal-boot 2
-? How do you see messages from the current boot only?
-+ `journalctl -b`
-- `journalctl -u boot`
-- `systemctl boot-log`
-- `dmesg --all-boots`
-h Think of the first letter of what you want to limit to.
-e -b limits to this boot, and -b -1 to the one before.
+? The server restarted by itself in the night, and its journal is kept across restarts. Which command shows only what was logged in the boot before this one?
++ `journalctl -b -1`
+- `journalctl -b`
+- `journalctl -b 1`
+- `journalctl -n 1`
+h The current boot counts as number zero.
+e `-b -1` is the previous boot. `-b` alone is this one, and `-b 1` is the oldest boot the journal still holds.
 = journal-priority 3
 ? `journalctl -u web -p err` prints nothing, yet the service logged "cache disabled" as a warning. Why?
 + -p err leaves out levels below error
@@ -370,13 +370,13 @@ e -p err shows err and more serious. Use -p warning to include warnings.
 h The problem is capitals.
 e -i ignores case. -w matches whole words and -c counts.
 = grep-context 2
-? How do you see the lines just before and after each match?
-+ `grep -C 3 pattern file`
-- `grep -n pattern file`
-- `grep -l pattern file`
-- `grep -o pattern file`
-h The option stands for context.
-e -C shows lines on both sides; -B and -A show one side.
+? Each `connection lost` line in a log has its cause printed a few lines below it. Which command shows both?
++ `grep -A 5 "connection lost" app.log`
+- `grep -B 5 "connection lost" app.log`
+- `grep -c "connection lost" app.log`
+- `grep -v "connection lost" app.log`
+h You want what comes after each match.
+e `-A` prints lines after a match, `-B` lines before it, and `-C` both.
 = tail 1
 ? Which command shows the last 50 lines of a file?
 + `tail -n 50 file`
@@ -394,13 +394,13 @@ e tail prints the end of a file.
 h uniq only counts neighbouring lines, and the result still needs ordering.
 e sort brings equal lines together, uniq -c counts them, sort -rn puts the largest first and head keeps three.
 = var-log 1
-? Where are traditional text logs usually kept on Linux?
-+ `/var/log`
-- `/etc/log`
-- `/usr/log`
-- `/home/log`
-h It is under the directory for data that changes.
-e /var holds changing data, and logs live in /var/log.
+? `journalctl -u nginx` shows that the service started, but none of the page requests. Where do you look for those?
++ Under `/var/log/nginx`
+- Under `/etc/nginx`
+- In `journalctl -k`
+- In `journalctl -b -1`
+h A web server usually writes its own files for requests.
+e nginx writes access.log and error.log under /var/log/nginx by default. The journal holds what the service manager and the program's output send there.
 = auth-log 2 !
 ? On Ubuntu, which file traditionally records sign-ins and sudo use?
 + `/var/log/auth.log`
@@ -444,13 +444,13 @@ e Check that auditing or logging for that event was on before reading anything i
 h Something decides whether the hosts file is read at all.
 e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, programs do not read /etc/hosts themselves, though systemd-resolved may still answer from it.
 = hosts-order 1 hosts
-? On most Linux servers, what is consulted before DNS for a host name?
-+ /etc/hosts
-- /etc/hostname
-- /etc/services
-- The ARP table
-h It is a plain file of addresses and names.
-e nsswitch.conf normally lists files before dns, so an /etc/hosts entry wins.
+? `/etc/hosts` says `10.0.0.9 db1`. DNS says db1 is `10.0.0.20`. On a server with the usual settings, where does `ping db1` go?
++ To `10.0.0.9`, from the hosts file
+- To `10.0.0.20`, from the DNS server
+- To both, one packet after the other
+- Nowhere, as the two disagree
+h One of the two is asked first, and the search stops at the first answer.
+e The hosts line in /etc/nsswitch.conf normally lists files before dns.
 = getent 2 hosts,value
 ? Which command shows the address a name resolves to the way programs on this machine see it?
 + `getent hosts <name>`
@@ -460,13 +460,13 @@ e nsswitch.conf normally lists files before dns, so an /etc/hosts entry wins.
 h Choose one that follows the system's own lookup order.
 e getent follows nsswitch.conf, as programs do. nslookup sends a DNS query instead.
 = nxdomain 2 value,hosts
-? A program reports that a host name could not be resolved. What does that tell you?
-+ No address was found, so no connection was tried
-- The other host was reached and refused the connection
-- The host was found, but the port on it was closed to you
-- A firewall on the way dropped the other host's reply
-h Think about which step comes first.
-e Resolution comes before connecting.
+? `curl http://intranet.example.com` says `Could not resolve host`. A colleague wants to open port 80 in the web server's firewall. What do you tell them?
++ No connection was tried yet, so fix the name first
+- Open it, as a closed port gives this message
+- Open port 443 too, as curl tries both
+- Restart the web server before touching anything
+h Ask how far curl got.
+e Without an address there is nothing to connect to, so no packet reached the web server.
 = stale-dns 3 hosts
 ? A name resolves on one server to an old address, but correctly everywhere else. Where do you look first?
 + That server's /etc/hosts
@@ -516,13 +516,13 @@ e A CNAME is an alias, so it follows web1's address. A copied A record goes stal
 h A cache kept the answer before you changed anything.
 e Those caches stored the old answer with 86400 seconds. Lower the TTL a day before a planned change.
 = ping-name 2 hosts,value
-? ping by address works but ping by name fails. What is most likely at fault?
-+ Name resolution
-- The default route of this machine
-- A firewall that drops ping requests
-- The other machine's network service
-h Compare what the two tests have in common.
-e The path to the host is fine; turning the name into an address is what fails.
+? A server can ping `192.0.2.10` but `ping files.example.com` says the name is not known. Another server resolves the name. What do you compare between them?
++ Their resolver settings and hosts files
+- Their default routes and gateways
+- Their firewall rules for ping
+- Their network cards and cables
+h The path to the address already works.
+e Reaching the address proves the network path. What differs is how each server turns names into addresses.
 = nsswitch 3 hosts
 ? /etc/hosts and DNS give different addresses for one name, and a server picks DNS first. Which file decides that order?
 + `/etc/nsswitch.conf`
@@ -532,13 +532,13 @@ e The path to the host is fine; turning the name into an address is what fails.
 h The order of sources is set apart from the sources themselves.
 e The hosts line of /etc/nsswitch.conf lists the sources in order.
 = ptr 2
-? A log shows only 192.0.2.44 and you want the name registered for it. Which kind of lookup is that?
-+ A reverse lookup, of a PTR record
-- A forward lookup, of an A record
-- A lookup of the zone's MX record
-- A lookup of a CNAME alias
-h You start from the address.
-e A reverse lookup asks for the PTR record of an address.
+? `dig -x 192.0.2.44` answers `web7.example.com`, but `dig web7.example.com` answers `192.0.2.80`. What does this show?
++ The reverse and forward records do not match
+- The server has two network cards
+- One of the answers is an alias
+- DNS always rotates between the two addresses
+h Each direction is its own record, edited on its own.
+e A PTR record and an A record are kept separately, so one can be left behind when the other changes.
 
 # networking
 = firewall-silence 2 firewall
@@ -574,13 +574,13 @@ e With policy drop, only what a rule accepts gets in.
 h You need sockets with their programs.
 e ss -ltnp lists listening TCP sockets with numbers and process names. ping only tests that the machine answers.
 = loopback 2
-? A service listens on 127.0.0.1 only. Who can connect to it?
-+ Programs on the same machine
-- Any machine on the same network, or behind it
-- Only machines on the same subnet
-- Only root, and services that run as root
-h That address has a special meaning.
-e The loopback address is not reachable from outside.
+? A database listens on `127.0.0.1:5432`. The web program on another server cannot reach it, though the firewall is open. What has to change?
++ The address the database listens on
+- The port number the database uses
+- The DNS record of the web server
+- The default route of the database server
+h Look at who is able to reach that address at all.
+e A loopback address accepts only programs on the same machine.
 = refused 2 value,service
 ? curl reports connection refused. What is the most likely meaning?
 + Nothing is listening on that address and port
@@ -638,13 +638,13 @@ e 22 is SSH, 80 HTTP, 443 HTTPS, 53 DNS, 25 SMTP.
 h The s in the address chooses another port.
 e HTTPS uses TCP port 443. Port 80 carries plain HTTP, 22 SSH and 53 DNS.
 = tcp-udp 2
-? What does TCP provide that UDP does not?
-+ Ordered delivery with retransmission
-- Addresses and port numbers
-- Encryption of everything that is sent
-- Lower overhead
-h One of them sets up a connection first.
-e TCP keeps order and resends lost data. Neither encrypts by itself.
+? A program sends one UDP message to a server, and the message is lost on the way. What happens next?
++ Nothing, unless the program itself notices and sends again
+- The network stack sends it again after a timeout
+- The connection is reset and both sides are told
+- The message is stored and delivered later
+h Ask which side of the pair promises delivery.
+e UDP has no acknowledgement or retransmission. Programs that need them add their own, or use TCP.
 = curl-i 2
 ? Which command shows the HTTP status and headers of a response?
 + `curl -i http://localhost:8080/`
@@ -654,13 +654,13 @@ e TCP keeps order and resends lost data. Neither encrypts by itself.
 h One curl option includes what comes before the body.
 e -i includes the response headers, and the first line has the status.
 = 404-500 1
-? What does HTTP status 500 mean, compared with 404?
-+ The server failed while handling the request
-- The request was refused because you lack access
-- The server could not be reached over the network
-- The page has moved to a new address for good
-h The first digit says whose fault it is.
-e 5xx are server errors; 404 means the thing asked for was not found.
+? A page that worked yesterday now answers 500, while other pages still load. Where do you look first?
++ In the server's error log for that request
+- In the DNS record for the site
+- In the firewall rules for port 80
+- In the browser's list of saved addresses
+h The number says on which side it went wrong.
+e A 500 means the server received the request and failed while handling it. The cause is usually in its log.
 = private-range 2
 ? A laptop shows the address 172.31.4.9. A colleague says the internet can reach it directly. Are they right?
 + No, that address is in a private range
@@ -713,13 +713,13 @@ h Which one says more about the address?
 e The longest matching prefix wins.
 
 = listen-all 1
-? What does a service listening on 0.0.0.0 accept?
-+ Connections to any of the machine's IPv4 addresses
-- Only connections that come from programs on the machine itself
-- Only connections that come from machines on the same local network
-- No connections until a firewall rule exists
-h 0.0.0.0 is not one particular interface.
-e It binds every IPv4 address the machine has.
+? A service listens on `0.0.0.0:8080` on a server with the addresses `10.0.0.5` and `192.168.1.5`. To which of them can clients connect?
++ To both, if the firewall allows it
+- To `10.0.0.5` only, the first one
+- To neither, as `0.0.0.0` is not an address of the server
+- To loopback only, until it is changed
+h Read the four zeros as a wish about addresses, not as one address.
+e 0.0.0.0 means every IPv4 address of the machine, loopback included.
 
 = listen-loopback 2
 ? curl to 127.0.0.1:8080 works on a server, but another computer is refused. What is the likely cause?
@@ -740,13 +740,13 @@ h [::1] is an IPv6 address.
 e Only requests to the IPv6 loopback arrive there.
 
 = curl-refused 1
-? curl reports "Connection refused" at once. What is the most direct thing to check?
-+ Whether something listens on that address and port
-- Whether the DNS server is answering lookups from this machine at all
-- Whether the disk on the server is full
-- Whether your user is allowed to use sudo
-h A refusal is still a reply from the machine.
-e A refusal usually means nothing is listening there, or a rule rejects it.
+? Yesterday `curl` got an answer from port 8080. Today it says `Connection refused`, and nobody touched the network. What do you check first?
++ Whether the service is still running
+- Whether the name still resolves
+- Whether a router on the way drops packets
+- Whether the client's clock is right
+h A refusal is an answer, and it comes from the machine itself.
+e Refused usually means the host was reached and nothing listens on the port, so look at the service.
 
 # users-groups
 = usermod-a 1 member
@@ -790,13 +790,13 @@ e It keeps files in a shared directory belonging to the team.
 h Think about when a session learns its groups.
 e Group membership is read when a session starts. Sign out and in again.
 = passwd-file 1
-? Which file lists local user accounts?
-+ `/etc/passwd`
-- `/etc/users`
-- `/etc/security/users.conf`
-- `/var/users`
-h Its name suggests passwords, which are now kept elsewhere.
-e /etc/passwd lists accounts; password hashes are in /etc/shadow.
+? `id oracle` works, but `grep oracle /etc/passwd` finds nothing. What is the likeliest explanation?
++ The account comes from a directory server
+- The account is stored only in `/etc/shadow`
+- The account was deleted but is still cached by the shell
+- The account is hidden because it has UID 0
+h The local file is not the only place accounts can come from.
+e Name services such as SSSD can supply users from a directory. `getent passwd` shows them, the local file does not.
 = shadow 2
 ? Someone who is not root copies /etc/passwd. Why does that not give them the password hashes?
 + The hashes are kept in /etc/shadow
@@ -830,13 +830,13 @@ e A narrow account limits the damage a faulty or attacked service can do.
 h You want a list, not a shell.
 e sudo -l lists your allowed commands. -v refreshes the password time, -k forgets it and -i opens a root shell.
 = visudo 2
-? Why edit sudo rules with visudo?
-+ It checks the syntax before it saves the rules
-- It applies the new rules to sessions that are already open
-- It keeps a copy of each version, so that you can go back
-- It encrypts the rules, so that other users cannot read them
-h Consider what a small typing mistake could do to your own access.
-e sudo skips a rule it cannot read. If that rule gave you your rights, you lose them.
+? A colleague edits `/etc/sudoers` with plain `vi` and mistypes a rule. What would `visudo` have done that `vi` does not?
++ Checked the syntax before installing the file
+- Asked a second administrator to approve it
+- Kept the old rule working for one more day
+- Applied the rule to open sessions at once
+h Think about what you want to happen before the file is in use.
+e `visudo` parses the file when you leave the editor and warns you before a broken one is installed.
 = lock-account 2 !
 ? An employee is away for months. Password sign-in must stop, but the account and files stay. Which command?
 + `sudo passwd -l sam`
@@ -846,13 +846,13 @@ e sudo skips a rule it cannot read. If that rule gave you your rights, you lose 
 h One option removes the password, which is the opposite of locking.
 e passwd -l locks the password. -d deletes it, leaving none, -e only forces a change and userdel removes the account. SSH keys still work until the account is expired.
 = root-uid 2
-? An account called helper has UID 0 in /etc/passwd. What can it do?
-+ Everything that root can do
-- Only what the group helper may do
-- Read all files but change none
-- Nothing more than other users
-h The system goes by the number.
-e The superuser is whoever has UID 0, whatever the name. Treat such an account as root.
+? Reviewing `/etc/passwd`, you find `backup:x:0:0::/home/backup:/bin/bash`. Why is this serious?
++ The account is root under another name
+- The account can read the password hashes of its group only
+- The account has no password set
+- The account's home directory is in the wrong place
+h Compare the two numbers with those of an account you know.
+e The kernel looks at the UID, not the name. UID 0 has every right that root has.
 = supplementary 2 member,folder
 ? A directory belongs to root:reports with mode 2770. Who can create files in it?
 + Root and members of reports
@@ -913,37 +913,37 @@ e Starting the service uses the same user and settings. Running as root hides pe
 h Compare who is running it in each case.
 e A service with User= has that user's permissions only. Both runs use the same kernel and network card, and prompt settings only change how a shell looks.
 = timer-pair 2 timer
-? A timer named report.timer starts which unit by default?
-+ report.service
-- report.job
-- timer.service
-- The script of the same name
-h The two share part of their name.
-e A timer activates the service with the same base name unless Unit= says otherwise.
+? You made `report.timer`, but the script to run is in a unit called `sendreport.service`. The timer is active and nothing runs the script. What is missing?
++ `Unit=sendreport.service` in the timer
+- `After=report.timer` in the service
+- `WantedBy=report.timer` in the service
+- `OnBootSec=sendreport` in the timer
+h A timer guesses the service from its own name unless told.
+e By default a timer starts the service with the same name. `Unit=` names another one.
 = enable-timer 2 timer
-? To make a scheduled job run again, which do you enable?
-+ The .timer unit
-- The .service unit it starts
-- The script
-- The target multi-user
-h Ask which unit holds the schedule.
-e The timer decides when; the service only says what to do.
+? You ran `systemctl enable backup.timer`. The next night no backup ran, and there was no restart. What did you leave out?
++ Starting the timer now, with `--now` or `start`
+- Enabling `backup.service` as well
+- Running `systemctl mask` on the old cron job
+- Adding the timer to the root user's crontab
+h Enabling speaks about the next boot.
+e `enable` only arranges the start at boot. `enable --now` also starts the timer at once.
 = cron-fields 2
-? In a crontab, what does 30 2 * * * mean?
-+ Every day at 02:30
-- Every 30 minutes from 2 o'clock
-- On the 30th of February
-- Twice an hour
-h The first field is minutes, the second hours.
-e Minute 30, hour 2, any day of month, month and weekday.
+? A crontab line is `*/15 8-17 * * 1-5 /opt/check.sh`. When does it last run on a Friday?
++ At 17:45
+- At 17:00
+- At 18:00
+- At 17:15
+h The hour field takes the whole of each listed hour.
+e Every 15 minutes during hours 8 to 17, Monday to Friday, so the last run is 17:45.
 = cron-weekday 3
-? When does 0 9 * * 1 run?
-+ At 09:00 every Monday
-- At 09:00 on the first of each month
-- Every minute from 9 on day one
-- Once, at 09:01
-h The last field is the day of the week.
-e Weekday 1 is Monday.
+? A crontab line starts with `0 9 1 * 1`. On which days does it run?
++ On the 1st of each month and on every Monday
+- Only when the 1st of a month is a Monday
+- Every Monday in January
+- On the first Monday of each month
+h When both day fields are filled in, ask whether they narrow or add.
+e When day of month and day of week are both restricted, cron runs the job when either one matches.
 = crontab-e 1
 ? Which command edits your own cron jobs?
 + crontab -e
@@ -961,13 +961,13 @@ e crontab -e edits the current user's table and installs it.
 h Think about what your shell sets up that cron does not.
 e Use full paths or set PATH in the job.
 = oncalendar 2 timer
-? What does OnCalendar=daily mean in a timer?
-+ Run once a day, at midnight
-- Run every 24 minutes
-- Run every time the machine boots, once each day
-- Run at noon, and again at midnight, each day
-h daily is a shorthand for a fixed time.
-e It expands to *-*-* 00:00:00.
+? A timer has `OnCalendar=daily` and `Persistent=true`. The server is off from 22:00 until 08:00. When does the job run?
++ Soon after the server is up at 08:00
+- At the next midnight, not before
+- Twice, once for each day involved
+- Never, until the timer is enabled again
+h Daily means midnight, and one of the two settings is about missing it.
+e With Persistent=true a run missed while the machine was off is made up once the timer starts.
 = calendar-check 3 timer
 ? Which command checks when an OnCalendar expression will next fire?
 + `systemd-analyze calendar "<expression>"`
@@ -977,13 +977,13 @@ e It expands to *-*-* 00:00:00.
 h One systemd tool analyses things.
 e It prints the normalized form and the next elapse.
 = exit-code 1 script
-? What exit status does a shell script return when it succeeds?
-+ 0
-- 1
-- 200
-- -1
-h Failure can have many numbers; success has one.
-e Zero means success. Unless a unit says otherwise, systemd treats any other status as a failure.
+? A backup script ends with `tar -czf /backup/etc.tgz /etc` and then `echo done`. `tar` fails. What exit status does the script return?
++ 0, that of the last command
+- The status that `tar` returned
+- 1, because one command failed
+- None, because it printed a word
+h Only one command decides, unless the script says otherwise.
+e A script's status is that of the last command it ran. Without `set -e` or a check, the failure is lost.
 = backup-verify 2
 ? What is the only sure sign that a backup is good?
 + Restoring from it and checking the data

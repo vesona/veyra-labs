@@ -9,7 +9,7 @@
 
 **Common pitfalls**
 - Lessons of the RHCSA plan end with the mistakes that are easy to make: what goes wrong, how you notice it and how to
-  avoid it. One page, reached from Learn, gathers them all.
+  avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.

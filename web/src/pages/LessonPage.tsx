@@ -1,10 +1,11 @@
 import { terminalJobs } from '../lib/terminalJobs'
 import { Check, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
 import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
+import { useWhere } from '../lib/useWhere'
 import CopyButton from '../components/CopyButton'
 import { Ask, Code, Hint } from '../components/LessonBlocks'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
@@ -100,24 +101,6 @@ function Overview({ lesson }: { lesson: LessonView }) {
       </dl>
     </section>
   )
-}
-
-/** The part being read: the last one whose top has come into the upper third of the window. */
-function useWhere(ids: string[]) {
-  const [at, setAt] = useState(0)
-  const key = ids.join(' ')
-  useEffect(() => {
-    const look = () => {
-      const tops = key.split(' ').map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity)
-      // At the foot of the page the last part counts, however short it is.
-      setAt(innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0 ? tops.length - 1 : Math.max(0, tops.findLastIndex((top) => top < innerHeight / 3)))
-    }
-    look()
-    addEventListener('scroll', look, { passive: true })
-    addEventListener('resize', look)
-    return () => { removeEventListener('scroll', look); removeEventListener('resize', look) }
-  }, [key])
-  return at
 }
 
 /** The text gets narrower or wider as the drawer opens and shuts. The line being read, or the command just sent over, stays where it was. */
@@ -239,8 +222,7 @@ function Lesson({ id }: { id: string }) {
   const setOpen = useSteady(open, keepOpen)
   const [typed, setTyped] = useState<Typed>()
   const places = [...(lesson?.parts ?? []).map((part, i) => ({ id: `part-${i + 1}`, title: part.title })),
-    ...(lesson?.pitfalls?.length ? [{ id: 'pitfalls', title: 'Common pitfalls' }] : []),
-    { id: 'check', title: 'Check yourself' }, { id: 'practice', title: lesson && workOf(lesson).length ? 'Now do it' : 'What next' },
+    { id: 'check', title: 'Check yourself' }, ...(lesson?.pitfalls?.length ? [{ id: 'pitfalls', title: 'Common pitfalls' }] : []), { id: 'practice', title: lesson && workOf(lesson).length ? 'Now do it' : 'What next' },
     ...(lesson?.sources.length ? [{ id: 'sources', title: 'Sources' }] : [])]
   const here = useLocation()
   const from = (here.state as { from?: CameFrom } | null)?.from
@@ -314,17 +296,17 @@ function Lesson({ id }: { id: string }) {
           {part.demo && <Demo name={part.demo} />}
         </Part>
       ))}
+      <Part id="check" title="Check yourself">
+        <p className="mb-4 text-sm text-muted">Pass on your first try to get {lesson.points} points, or on a later try to get half.</p>
+        <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
+      </Part>
+
       {!!lesson.pitfalls?.length && (
         <Part id="pitfalls" title="Common pitfalls">
           <Pitfalls pitfalls={lesson.pitfalls} practice={lesson.practice} />
           <p className="mt-5"><Link to="/learn/pitfalls" className="link">All pitfalls on one page</Link></p>
         </Part>
       )}
-      <Part id="check" title="Check yourself">
-        <p className="mb-4 text-sm text-muted">Pass on your first try to get {lesson.points} points, or on a later try to get half.</p>
-        <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
-      </Part>
-
       <Part id="practice" title={work.length ? 'Now do it' : 'What next'}>
         {work.length > 0 && <p className="mb-4 text-sm text-muted">Where this shows up for real.</p>}
         {first && (

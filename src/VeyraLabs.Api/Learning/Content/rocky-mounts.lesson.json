@@ -147,7 +147,7 @@
       "id": "label",
       "prompt": "You add `LABEL=backup /srv/backup xfs defaults 0 0` to fstab. `mount -a` says it cannot find that label. What do you check first?",
       "answer": "The label shown by `lsblk -f`",
-      "wrong": ["The free space shown by `df`", "The service list in systemctl", "The open ports listed by `ss`"],
+      "wrong": ["The free space shown by `df`", "The service list in systemctl", "The mounted filesystems shown by `findmnt`"],
       "why": "The line matches only a filesystem that really carries that label.",
       "hint": "Where is a label stored, and what lists it? Part 3."
     }

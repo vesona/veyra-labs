@@ -1289,14 +1289,14 @@ e fdisk keeps changes in memory until w writes them. q leaves without writing.
 - The x key
 h The key you want changes what a partition is marked as, not its size or its boot flag.
 e t changes the type of a partition. l only lists the known types, a sets the boot flag on an MBR disk and x opens the expert menu.
-= rocky-ex-partprobe 1 @rhcsa-partitions
-? The kernel has not noticed a new partition on /dev/sdb. Which command asks it to read the table again?
+= rocky-ex-partprobe 2 @rhcsa-partitions
+? fdisk has written the table, but lsblk still does not list the new partition. What do you run before mkfs?
 + partprobe /dev/sdb
-- mkfs /dev/sdb
-- mount -a /dev/sdb
-- wipefs /dev/sdb
-h The command's name means "look at partitions".
-e partprobe tells the kernel about partition table changes. mkfs and wipefs would destroy data.
+- mkfs.xfs /dev/sdb
+- systemctl daemon-reload
+- mount -a
+h The kernel still holds the old table.
+e partprobe asks the kernel to read the partition table again.
 = rocky-ex-blkid 2 @rhcsa-filesystems
 ? mkfs has just made a filesystem on /dev/sdb1, and you write it into /etc/fstab as UUID=. Where do you get the value?
 + From  blkid /dev/sdb1
@@ -1354,29 +1354,29 @@ e In fdisk M means MiB, 1024 times 1024 bytes, while MB means a million. 512 MB 
 h Think of what the next start would try to do.
 e Stop using it, take it out of fstab, then delete it. With the line left in, the next start waits for a disk that is gone and stops in emergency mode.
 = rocky-ex-mkfs-again 2 @rhcsa-filesystems
-? You run mkfs.ext4 on a partition that already holds data and confirm. What happens to the data?
-+ It is lost, as a new filesystem is written
-- It is kept, as only the type is changed
-- It is moved to the directory lost+found
-- It is kept if the size stays the same
-h The command makes something, it does not convert.
-e mkfs writes an empty filesystem. Check with lsblk -f or blkid that you have the right device. mkfs.xfs refuses without -f when it finds one.
+? A partition holds XFS with data. You run  mkfs.xfs /dev/sdb1  without -f. What happens?
++ It refuses, as a filesystem is there
+- It wipes the data without a question
+- It adds space and keeps the files
+- It only checks the filesystem for errors
+h The program looks before it writes, unless you force it.
+e mkfs.xfs will not overwrite an existing filesystem without -f. With -f the data is lost.
 = rocky-ex-uuid-new 3 @rocky-mounts
-? You formatted a partition again. Its line in /etc/fstab uses UUID=. What do you have to do?
-+ Put the new UUID in the line
-- Nothing, as the UUID stays the same
-- Add the old UUID to the filesystem table
-- Use the name of the disk's serial number
-h The number belongs to the filesystem, not to the partition.
-e Each mkfs makes a new UUID. blkid shows it. With the old one the next start would wait for a filesystem that no longer exists.
-= rocky-ex-umount-busy 2 @rocky-mounts
-? umount /data says "target is busy". What does it mean?
-+ A process is using a file or directory there
-- The filesystem has errors to be repaired
-- The line in /etc/fstab forbids unmounting
-- Data is copied, so you must wait a minute
-h Your own shell can be the reason.
-e Leave the directory first with cd. lsof +D /data or fuser -vm /data names the processes.
+? After you format /dev/sdb1 again, the server starts in emergency mode. The fstab line for /data uses UUID=. Why?
++ The line still holds the old UUID
+- Formatting removed the line from fstab
+- A new filesystem cannot mount at boot
+- UUID= works only for the root disk
+h Ask what a new filesystem gets that the old line cannot know.
+e mkfs gives a new UUID, so the old one is found nowhere and the boot waits for it. Put the value from blkid into the line.
+= rocky-ex-umount-busy 3 @rocky-mounts
+? umount /data  says "target is busy". No program you know of uses it, and your prompt reads  [root@web1 data]# . What is the cause?
++ Your own shell stands inside /data
+- The line in fstab locks the mount
+- root may not unmount its own disks
+- The files have not yet been synced
+h Read the prompt: where are you?
+e A shell whose current directory is on the filesystem keeps it busy. cd out and unmount.
 # lvm
 = rocky-ex-fstab-fields 2 @rocky-mounts
 ? In  UUID=1a2b /data xfs noexec 0 0 , a script stored on /data says "Permission denied" when run as ./job, though it has mode 755. Why?
@@ -1395,13 +1395,13 @@ e noexec stops programs on that filesystem from being run directly, whatever the
 h Read the fields one by one in their fixed order.
 e The order is device, mount point, type, options. A device name is allowed, though a UUID or label is safer.
 = rocky-ex-fstab-vfat 2 @rocky-mounts
-? What is wrong with this line for a FAT partition?  LABEL=USB /mnt/usb fat32 defaults 0 0
-+ The type must be written vfat
-- A FAT partition cannot have a label
-- LABEL= is only allowed for ext4
-- The options must say fat
-h Linux names the driver, not the format's marketing name.
-e The Linux filesystem type is vfat. There is no type called fat32.
+? mount -a  says  unknown filesystem type 'fat32'  for a FAT stick. What do you write as the type instead?
++ vfat
+- msdos32
+- fat
+- auto32
+h Linux names the driver, not the FAT version.
+e The driver for FAT16 and FAT32 is called vfat.
 = rocky-ex-findmnt 2 @rocky-mounts
 ? You added noexec to the fstab line of /data, which is mounted. ./job on /data still runs. Why?
 + The mount has not been done again yet
@@ -1443,13 +1443,13 @@ e A mount covers the directory. Unmount it and the files are there again. Move t
 h Ask what tells the server at boot what to mount where.
 e A mount made by hand lasts until the restart. Without a line in /etc/fstab the disk is not mounted again, so /data shows only what the root filesystem has there.
 = rocky-ex-fstab-last-fields 3 @rocky-mounts
-? What do the last two numbers in an fstab line stand for, in this order?
-+ dump and the order of the check at boot
-- The order of the check at boot and dump
-- The user ID and the group ID of the owner
-- The number of tries and the waiting time
-h man 5 fstab lists them as the fifth and the sixth field.
-e The fifth is for the old dump tool and stays 0. The sixth is the fsck order: 1 for the root filesystem, 2 for others, 0 for no check. XFS uses 0.
+? An XFS data disk has the fstab line  UUID=1a2b /data xfs defaults 0 2 . What does the 2 ask for?
++ A check at boot, after the root disk
+- Two attempts to mount the disk
+- A dump of the disk every two days
+- Mounting after two other disks
+h The sixth field is about checking, and root has number 1.
+e The sixth field orders the filesystem check at boot: 0 none, 1 for root, 2 for the rest.
 = rocky-ex-mount-a-ok 2 @rocky-mounts
 ? You added a line to /etc/fstab and  mount -a  reports no error. What does that prove?
 + No mount that it tried has failed
@@ -1492,13 +1492,13 @@ e atrm removes a queued job. at -c only prints it, kill takes a process ID and c
 h One tool only reads an expression and explains it, with no timer needed.
 e systemd-analyze calendar parses the text and prints the next run. list-timers only shows timers that are loaded and active.
 = rocky-ex-timer-unit-name 2 @rhcsa-timers
-? By default, which unit does backup.timer start when it fires?
-+ backup.service
-- backup.sh
-- timers.target
-- backup.target
-h The two units share everything but the ending.
-e A timer activates the service with the same name, unless Unit= names another. See systemd.timer(5).
+? You have report.timer, and the script is run by nightly.service. The timer fires but nothing happens. What do you add?
++ Unit=nightly.service under [Timer]
+- After=nightly.service under [Unit]
+- ExecStart=nightly under [Timer]
+- WantedBy=nightly under [Install]
+h By default a timer starts the service with its own name.
+e Without Unit= the timer starts report.service. Unit= names another.
 = rocky-ex-man-systemd-time 1 @rhcsa-timers
 ? Which manual page explains how to write OnCalendar= values?
 + man 7 systemd.time
@@ -1508,13 +1508,13 @@ e A timer activates the service with the same name, unless Unit= names another. 
 h The page is about times and dates in systemd.
 e systemd.time(7) defines calendar events and time spans, with examples. systemd.timer(5) points to it.
 = rocky-ex-cron-d-user 3 @rhcsa-scheduling
-? Why does a line in /etc/cron.d have one field more than a line in your own crontab?
-+ It names the user that runs the command
-- It names the year in which the job runs
-- It names the file for the job's output
-- It names the server that runs the job
-h Whose job is it when the file belongs to the system?
-e After the five time fields comes the user name, then the command. In crontab -e there is no such field, because the owner is known.
+? /etc/cron.d/clean holds  0 2 * * * /usr/local/bin/clean . The job never runs. What is wrong?
++ The user to run it as is missing
+- The five time fields are too few
+- The path must not be written in full
+- Files there need the name crontab
+h A file in that directory has one field more than your own table.
+e In /etc/cron.d the sixth field is the user. Here the command is read as the user name.
 = rocky-ex-cron-both-days 3 @rhcsa-scheduling
 ? When does  0 6 1 * 1  run?
 + On the 1st of the month and on every Monday
@@ -1524,21 +1524,21 @@ e After the five time fields comes the user name, then the command. In crontab -
 h Two fields are about the day. Read crontab(5) on using both.
 e When both the day of the month and the weekday are given, one match is enough. See crontab(5).
 = rocky-ex-cron-deny 2 @rhcsa-scheduling
-? /etc/cron.allow exists and holds only ana. Who can use crontab?
-+ ana, and root as always
-- Everybody except the users named in cron.deny
-- Only ana, as root is not in the list
-- Nobody, until ana is also in at.allow
-h One list makes the other one unimportant.
-e If cron.allow exists, only users in it may use crontab, and cron.deny is not read. root is always allowed.
-= rocky-ex-at-when 1 @rhcsa-scheduling
-? What does  echo '/usr/local/bin/clean' | at 23:00  do?
-+ Runs the command once, at 23:00
-- Runs the command every day at 23:00
-- Runs it now and stops it at 23:00
-- Shows a reminder on screen at 23:00
-h Compare at with cron.
-e at runs a job a single time. atq lists waiting jobs and atrm removes one. The service atd has to be running.
+? /etc/cron.allow holds only ana, and /etc/cron.deny also lists ana. Can ana use crontab?
++ Yes, the allow file alone decides
+- No, a deny always wins over an allow
+- No, two files cancel each other out
+- Only with sudo in front of crontab
+h When one of the two files exists, the other is not read.
+e If cron.allow exists, only its users (and root) may use crontab, and cron.deny is ignored.
+= rocky-ex-at-when 2 @rhcsa-scheduling
+? It is 23:30 now. When does a job given to  at 23:00  run?
++ Tomorrow at 23:00
+- At once, as the time has passed
+- Never, and at reports an error
+- Every day at 23:00 from now on
+h at runs a job once, at the next moment that fits.
+e A time of day that has passed today means that time tomorrow.
 = rocky-ex-timer-enable 2 @rhcsa-timers
 ? You run  systemctl enable --now backup.service  but the nightly run never happens. backup.timer exists. Why?
 + The timer itself was not enabled
@@ -1548,13 +1548,13 @@ e at runs a job a single time. atq lists waiting jobs and atrm removes one. The 
 h Ask which of the two units knows the time.
 e The service is what runs and the timer says when. enable --now backup.timer is what schedules it.
 = rocky-ex-timer-persistent 3 @rhcsa-timers
-? A nightly timer has  Persistent=true  . The server was off at that time. What happens?
-+ The job runs soon after the server starts
-- The job is skipped until the next night
-- The job runs twice during the next night
-- The server wakes up by itself to run it
-h systemd remembers when the job last ran.
-e With this setting a missed run is made up at the next start of the timer. It only works with OnCalendar=.
+? A timer has OnCalendar=daily without Persistent=true. The server is off from 23:00 to 08:00. What happens to the midnight run?
++ It is missed, the next is at midnight
+- It runs as soon as the server is up
+- It runs twice at the next midnight
+- The timer is disabled by the miss
+h Ask what remembers that a run was missed.
+e Without Persistent=true systemd does not catch up. With it, a missed run starts soon after the timer becomes active.
 = rocky-ex-timer-list 2 @rhcsa-timers
 ? systemctl list-timers  shows no line for backup.timer. What is the likeliest reason?
 + The timer is not active
@@ -1575,21 +1575,21 @@ d 8
 h The group is done with the partition, but the partition still carries LVM's own mark.
 e vgreduce leaves the partition as a physical volume, and pvremove wipes that label. pvmove only moves data, lvremove acts on logical volumes and --removemissing drops disks that have gone.
 = rocky-ex-vgreduce 2 @rhcsa-volumes
-? You run  vgreduce data /dev/sdc1  and it refuses because the disk is in use. What has to happen first?
-+ Its data must be moved away with pvmove
-- The disk must be wiped with pvremove
-- Every volume of the group must be removed
-- The group must be renamed with vgrename
-h The group cannot give up a disk that still holds parts of volumes.
-e pvmove moves the extents to other disks in the group. Then vgreduce succeeds, and pvremove can wipe the label.
-= rocky-ex-lv-path 1 @rhcsa-volumes
-? A volume group vg0 has a logical volume web. Which path names it?
+? The group data has two disks and /dev/sdc1 holds nothing. You run  vgreduce data /dev/sdc1 . What happens to the size of the volumes in data?
++ Nothing, only the group gets smaller
+- Each volume shrinks by the disk's share
+- The volumes are moved and grow to fill it
+- The volumes go offline until vgextend
+h The disk held no part of any volume.
+e Removing an unused disk takes free space from the group. The logical volumes are not touched.
+= rocky-ex-lv-path 2 @rhcsa-volumes
+? A script uses /dev/mapper/vg0-web. Which other path names the same volume?
 + /dev/vg0/web
 - /dev/web/vg0
-- /dev/lvm/web
-- /mnt/vg0/web
-h The group comes first under /dev.
-e Logical volumes appear as /dev/GROUP/VOLUME, and also as /dev/mapper/GROUP-VOLUME.
+- /dev/vg0-web
+- /dev/mapper/web
+h The group comes first in both forms.
+e /dev/GROUP/VOLUME and /dev/mapper/GROUP-VOLUME point at the same device.
 = rocky-ex-lv-extents 2 @rhcsa-volumes
 ? vgdisplay shows PE Size 4.00 MiB. You run  lvcreate -l 100  where you meant  -L 100M . How big is the volume?
 + 400 MiB
@@ -1639,13 +1639,13 @@ e xfs_growfs for XFS or resize2fs for ext4 grows the filesystem. With lvextend -
 h A plus sign adds to what is there.
 e -L 3G sets the total, -L +2G would give the same result and +3G would make it 4 GiB. Small l counts extents, not gigabytes.
 = rocky-ex-extent-size 3 @rhcsa-volumes
-? A task asks for a volume group with extents of 8 MiB. When do you set this?
-+ When you make the group, with vgcreate -s 8M
-- When you prepare the disk, with pvcreate --dataalignment 8M
-- When you make the volume, with lvcreate -L 8M
-- When you make the filesystem, with mkfs.xfs -d su=8M
-h The extent size is a property of the volume group.
-e vgdisplay shows it as PE Size. The default is 4 MiB. In lvcreate -s means a snapshot, which is something else.
+? The group data was made with 4 MiB extents. A task asks for a volume of 50 extents of 16 MiB in a new group. Which command makes that group on /dev/sdc1?
++ vgcreate -s 16M big /dev/sdc1
+- vgcreate -l 16M big /dev/sdc1
+- lvcreate -s 16M big /dev/sdc1
+- pvcreate -s 16M big /dev/sdc1
+h The extent size belongs to the group.
+e vgcreate -s sets the extent size. Then lvcreate -l 50 gives 800 MiB.
 = rocky-ex-extents-count 2 @rhcsa-volumes
 ? A group has extents of 8 MiB. How large is a volume of 60 extents?
 + 480 MiB
@@ -1662,14 +1662,14 @@ e 60 times 8 MiB. lvcreate -l 60 makes it. A size that is not a whole number of 
 - vgchange -an on the whole group
 h vgreduce only takes a disk out when nothing is stored on it.
 e pvmove copies the extents on that disk to free space elsewhere in the group. pvremove wipes a label and refuses a disk that is in a group, and neither lvreduce nor vgchange moves data off a chosen disk.
-= rocky-ex-lvremove-order 2 @rhcsa-volumes
-? You remove a volume that is in use. Which order is right?
-+ umount, fstab line, lvremove
-- lvremove, umount, fstab line
-- fstab line, lvremove, umount
-- vgremove, umount, lvremove
-h Stop using it first, delete it last.
-e lvremove refuses a mounted volume. A line left in /etc/fstab would stop the next start.
+= rocky-ex-lvremove-order 3 @rhcsa-volumes
+? A volume was removed with lvremove, but its fstab line stayed. What happens at the next restart?
++ The boot stops and asks for attention
+- The line is skipped with no message
+- The volume is made again, empty
+- The directory is deleted with its files
+h Ask what the boot does with a mount it cannot find.
+e A line without nofail for a missing device sends the boot into emergency mode. Remove the line together with the volume.
 = rocky-ex-growfs-target 3 @rocky-lvm
 ? What do you give to xfs_growfs?
 + Its mount point, such as /data
@@ -1679,13 +1679,13 @@ e lvremove refuses a mounted volume. A line left in /etc/fstab would stop the ne
 h The filesystem has to be in use while it grows.
 e xfs_growfs /data grows it to fill the volume. XFS grows only while mounted. resize2fs takes the device of an ext4 volume.
 = rocky-ex-vg-full 2 @rocky-lvm
-? lvextend says there is "Insufficient free space". What gives the group more room?
-+ pvcreate on a new disk, then vgextend
-- xfs_growfs on the volume, then lvextend
-- mkfs on a new disk, then mount
-- vgrename on the group, then vgcreate
-h Free extents come from physical volumes.
-e vgs shows free room in the column VFree. After vgextend the same lvextend works.
+? vgs shows 0 free in data, and a volume in it must grow. A new disk /dev/sdd is empty. What is the shortest way?
++ vgextend data /dev/sdd, then lvextend
+- lvextend onto /dev/sdd, then vgextend
+- mkfs on /dev/sdd, then lvextend
+- vgcreate data /dev/sdd, then lvextend
+h The group needs the space before a volume can take it.
+e vgextend adds the disk to the group and prepares it if needed. Then the volume can grow.
 # disk-space
 = rocky-ex-swapon-show 2 @rhcsa-swap
 ? free -h  shows 1.5 GiB of swap, and you expected 2 GiB. Which command shows which areas are in use and their sizes?
@@ -1704,13 +1704,13 @@ e swapon --show lists the active areas. fstab shows what should be turned on, an
 h The type in the partition table is only a label.
 e The partition type marks the intent. mkswap writes the header that swapon needs.
 = rocky-ex-swap-file-mode 2 @rhcsa-swap
-? You made a swap file with dd and swapon warns about insecure permissions. What do you set?
-+ chmod 600
-- chmod 644
-- chmod 660
-- chmod 700
-h Ask who may read memory that was written to disk, and whether the file is a program.
-e Swap can hold anything from memory, so only root may read and write it, and it is not run. 644 and 660 let others read it.
+? Why does a swap file get mode 600?
++ It holds memory, which others must not read
+- swapon can only open files that have 600
+- Other users could slow the server down
+- A file with more rights cannot be formatted
+h Think about what gets written into swap.
+e Swap holds pieces of running programs' memory, passwords too.
 = rocky-ex-swap-line 2 @rhcsa-swap
 ? A swap line reads  UUID=9f3c /swap swap defaults 0 0 . What should the second field be?
 + none
@@ -1736,13 +1736,13 @@ e dd or fallocate makes the file. Then add a line with its path, none, swap, def
 h mount -a leaves this type alone.
 e swapon -a turns on every swap area in fstab. If it is on already, turn it off first with swapoff, or you test nothing.
 = rocky-ex-swap-second 2 @rhcsa-swap
-? The server has 1 GiB of swap. You add another 512 MiB partition as swap. What happens to the first?
-+ It stays, and both are used
-- It is switched off by the new one
-- It is joined with the new partition
-- It must be removed before you start
-h swapon --show can have more than one line.
-e Swap areas add up. That is what "without destroying what is there" means: add, do not replace.
+? Swap on /dev/sdb1 is on. You add a second area with  swapon -p 10 /dev/sdc1 . Which is filled first?
++ /dev/sdc1, as its priority is higher
+- /dev/sdb1, as it was added first
+- Both equally, whatever the priority
+- The larger of the two areas
+h A higher number means preferred.
+e Areas with higher priority are used first. An area added without -p gets a negative priority.
 # systemd
 = rocky-ex-timedatectl-zone 2 @rhcsa-time
 ? A server logs 09:00 while clocks in Paris show 10:00 and  timedatectl  says the clock is synchronized. What should you change?
@@ -1792,25 +1792,25 @@ e Look at chronyc sources: no line with ^* means no source is followed. Check th
 - The server answers time requests of others
 h Ask whether this command only starts, or also enables.
 e set-ntp true enables and starts the time service, chronyd here.
-= rocky-ex-tz-clock 2 @rhcsa-time
-? You change the time zone from UTC to Europe/Paris. What happens to the moment the server counts?
-+ It stays the same, only its display changes
-- It moves forward by one or two hours
-- It is read again from the time server
-- It is lost until the server restarts
-h Two people in two countries can read one moment differently.
-e The kernel counts in UTC. The time zone only changes how times are shown. cron does follow the local time.
+= rocky-ex-tz-clock 3 @rhcsa-time
+? A cron job is set for 09:00. You change the server's zone from UTC to Europe/Paris and restart crond. In UTC terms, when does it run in winter?
++ At 08:00
+- At 09:00
+- At 10:00
+- Not at all
+h The table speaks local time, and Paris is one hour ahead in winter.
+e cron follows local time. 09:00 in Paris in winter is 08:00 UTC.
 
 d 9
 # selinux
 = rocky-ex-context-parts 2 @rhcsa-selinux-modes
-? In  system_u:object_r:httpd_sys_content_t:s0  which part does the targeted policy mostly use to decide access?
-+ httpd_sys_content_t, the type
+? A file in the web directory has the context  system_u:object_r:user_home_t:s0  and the web server is refused. Which part has to change?
++ user_home_t, the type
 - system_u, the SELinux user
 - object_r, the role
 - s0, the sensitivity level
-h It is the third field, and its name ends in _t.
-e The type is the third part of user:role:type:level. Targeted policy rules are mainly about which types may do what.
+h One part says what kind of thing the file is, and the policy decides by it.
+e The targeted policy decides mostly by the type. Web content needs httpd_sys_content_t; restorecon or a semanage fcontext rule gives it.
 = rocky-ex-fcontext-pattern 2 @rocky-selinux
 ? Which path pattern covers the directory /srv/site and everything inside it, and no other path?
 + "/srv/site(/.*)?"
@@ -1820,14 +1820,14 @@ e The type is the third part of user:role:type:level. Targeted policy rules are 
 h It is a regular expression, not a shell pattern.
 e (/.*)? means "optionally a slash and anything after it", so it matches the directory itself and all below. "/srv/site.*" would also match /srv/site2. See semanage-fcontext(8).
 = rocky-ex-fcontext-list 2 @rocky-selinux
-? Which command lists only the file label rules that were added or changed on this server?
+? A server was set up by someone else. You want to see only the file label rules that were added here. Which command?
 + semanage fcontext -l -C
 - semanage fcontext -l -n
-- restorecon -l
+- restorecon -nv -R /
 - ls -Z /etc/selinux
-h One option limits the list to local customizations.
-e -l lists rules and -C shows only local changes. -n only removes the heading.
-= rocky-ex-semanage-help 2 @rocky-selinux-ports
+h A capital letter limits a list to local changes.
+e -C lists local customizations only. -n drops the header, restorecon -nv shows files whose labels differ, and ls -Z shows labels.
+= rocky-ex-semanage-help 1 @rocky-selinux-ports
 ? Where do you find examples of adding an SELinux port label, on the server itself?
 + man semanage-port
 - man 8 sepolicy-network
@@ -1835,14 +1835,14 @@ e -l lists rules and -C shows only local changes. -n only removes the heading.
 - man 8 restorecon
 h Each semanage subcommand has its own page.
 e semanage-port(8) describes the options and has an EXAMPLE section. man semanage lists the subpages under SEE ALSO.
-= rocky-ex-port-list 1 @rocky-selinux-ports
-? Which command shows which ports a web server may use under SELinux?
+= rocky-ex-port-list 2 @rocky-selinux-ports
+? Apache must listen on port 8082 and SELinux refuses. Before changing anything, how do you see which ports its label already covers?
 + semanage port -l | grep http_port_t
 - semanage fcontext -l | grep httpd_t
-- getsebool -a | grep httpd
-- firewall-cmd --list-ports --zone=public
-h Ask the tool that manages port labels.
-e semanage port -l lists each port type with its ports. fcontext lists file labels and getsebool lists switches. The firewall list says nothing about SELinux.
+- getsebool -a | grep httpd_port
+- firewall-cmd --list-ports
+h You need the list of port labels, not of file labels or open ports.
+e semanage port -l lists each port type with its ports. The firewall list says what is open from outside, which is another matter.
 = rocky-ex-avc-read 3 @rocky-denials
 ? An AVC line has  comm="httpd" name="index.html" scontext=...:httpd_t:s0 tcontext=...:user_home_t:s0  What does tcontext describe?
 + The file that was being accessed
@@ -1852,21 +1852,21 @@ e semanage port -l lists each port type with its ports. fcontext lists file labe
 h One context is the source and the other the target.
 e scontext is the source (the httpd process) and tcontext the target (index.html), here still labelled as a home file.
 = rocky-ex-se-fcontext-then 2 @rocky-selinux
-? You added a rule with semanage fcontext for /srv/site, but ls -Z shows the old labels. What is missing?
-+ Running restorecon -R on the directory
-- Restarting the server to load the rule
-- Adding the same rule with chcon -R
-- Turning the matching boolean on with -P
-h The rule says what should be. Something has to carry it out.
-e semanage writes the rule, restorecon puts it on the files that exist. Add -v to see what was changed.
+? semanage fcontext added a rule for /srv/site, yet  ls -Z  shows the old labels. What has to be run?
++ restorecon -Rv /srv/site
+- systemctl restart httpd
+- chcon -R --reference=/srv /srv/site
+- setsebool -P httpd_enable_homedirs on
+h A rule says what the labels should be. Another command writes them.
+e semanage fcontext only records the rule. restorecon -R applies it to the files that exist.
 = rocky-ex-se-cp-label 2 @rocky-selinux
-? You copy a page with a plain cp from your home directory to /var/www/html. Which label does the copy get?
-+ The one that belongs to the target directory
-- The one that the page had in your home directory
-- No label, until you run restorecon on it
-- The label of the program cp that made it
-h A copy is a new file.
-e A new file takes its type from the directory it is made in. mv, and cp -a, keep the old label, which is a common cause of a refused page.
+? You make index.html in your home directory and use  mv  to put it in /var/www/html. The web server is refused. Why?
++ It kept the label it had in your home
+- mv gives a moved file no label at all
+- The directory has lost its own label
+- The web server only reads copied files
+h A move keeps the file. A copy makes a new one.
+e A moved file keeps its context, here user_home_t. restorecon -v on it gives it the label of its new place. A plain cp would have taken the directory's label.
 = rocky-ex-se-chcon-test 2 @rocky-selinux
 ? A page works after chcon. Months later a relabel is done and it fails again. What was missed?
 + A rule for the path with semanage fcontext
@@ -1875,14 +1875,14 @@ e A new file takes its type from the directory it is made in. mv, and cp -a, kee
 - Setting the server to permissive before chcon
 h The change was on the file, not in the rules.
 e restorecon and a full relabel put back what the rules say. Use chcon only to try something out.
-= rocky-ex-se-lasting-mode 2 @rhcsa-selinux-modes
-? getenforce says Permissive, and so does the config file. The task: enforcing now and after a restart. What do you do?
-+ setenforce 1, and SELINUX=enforcing in the config file
-- setenforce 1, and setsebool -P for the time after
-- SELINUX=enforcing in the config file, and nothing more
-- setenforce 1, and restorecon -R / before the restart
-h The running mode and the boot mode are set separately.
-e setenforce changes the running mode only, and /etc/selinux/config is read at boot. Do both, then check with getenforce after a restart.
+= rocky-ex-se-lasting-mode 3 @rhcsa-selinux-modes
+? getenforce says Permissive and the config file says the same. You run  setenforce 1  only. What holds after a restart?
++ Permissive, as the file still says so
+- Enforcing, as setenforce saves it
+- Disabled, as the two did not agree
+- Enforcing until the first denial
+h One command changes now, one file decides the boot.
+e setenforce changes the running system only. SELINUX=enforcing in /etc/selinux/config is needed for the next boot.
 = rocky-ex-se-permissive-test 2 @rhcsa-selinux-modes
 ? A service fails. After setenforce 0 it works. What have you learned?
 + SELinux is part of the cause, so read the denials
@@ -1942,23 +1942,23 @@ e Confined services are not allowed to read default_t. Add a rule with semanage 
 
 d 10
 # networking
-= rocky-ex-nmcli-show 1 @rhcsa-addresses
-? You want to know which saved network profile each interface is using. Which command lists them?
-+ nmcli connection show
-- nmcli device wifi
-- nmcli general status
-- ip -br link
-h Profiles are called connections.
-e nmcli connection show lists profiles. ip link shows network cards, not profiles.
+= rocky-ex-nmcli-show 2 @rhcsa-addresses
+? ip -br link shows enp1s0 is up, and you want to change its address with nmcli. What do you need to find first, and with which command?
++ Its profile name, with nmcli connection show
+- Its MAC address, with nmcli device show
+- Its driver, with nmcli general status
+- Its DNS server, with nmcli connection up
+h nmcli modify changes a saved profile, not an interface.
+e nmcli connection modify takes the name of a profile, and connection show lists which profile each device uses.
 = rocky-ex-nmcli-method 2 @rhcsa-addresses
-? Which value of ipv4.method uses only the address you typed yourself?
-+ manual
-- auto
-- shared
-- disabled
-h It is the opposite of getting one automatically.
-e manual uses static addresses. auto asks the network, and shared gives addresses to others. See nm-settings-nmcli(5).
-= rocky-ex-nmcli-v6 2 @rhcsa-addresses
+? A profile has ipv4.method auto. You add ipv4.addresses 192.0.2.20/24. Which addresses will the interface get?
++ The one from DHCP and 192.0.2.20 too
+- Only 192.0.2.20
+- Only the one from DHCP
+- None until the method is removed
+h auto does not stop you adding an address of your own.
+e With auto, DHCP still gives an address and the typed one is added. Set ipv4.method manual to use only your own.
+= rocky-ex-nmcli-v6 1 @rhcsa-addresses
 ? Which property holds a connection's static IPv6 address?
 + ipv6.addresses
 - ipv6.gateway
@@ -1966,14 +1966,14 @@ e manual uses static addresses. auto asks the network, and shared gives addresse
 - ip6.addr
 h It mirrors the name used for version 4.
 e ipv6.addresses takes the address with its prefix length. ipv6.gateway is the router.
-= rocky-ex-prefix 1 @rhcsa-addresses
-? How many host addresses can be used in an IPv4 network with prefix /24?
-+ 254
-- 256
-- 24
+= rocky-ex-prefix 2 @rhcsa-addresses
+? A network is 192.0.2.0/24. How many machines besides a router at .1 can still get an address of their own?
++ 253
+- 254
 - 255
-h Two addresses in the block are reserved.
-e /24 leaves 8 host bits, 256 addresses. The network and broadcast addresses cannot be given to hosts.
+- 256
+h Two addresses of the block are never given to a machine.
+e A /24 has 256 addresses. The network and broadcast addresses leave 254, and the router takes one of them.
 = rocky-ex-ip-route 2 @rhcsa-addresses
 ? In  default via 192.0.2.1 dev enp1s0  what is 192.0.2.1?
 + The gateway for other networks
@@ -1983,14 +1983,14 @@ e /24 leaves 8 host bits, 256 addresses. The network and broadcast addresses can
 h It follows the word "via".
 e The default route sends traffic for other networks via that router, out of enp1s0.
 = rocky-ex-ss-listen 2 @rocky-reachable
-? ss -tln shows  LISTEN 0 511 0.0.0.0:8080  What does 0.0.0.0 mean here?
-+ It accepts on every IPv4 address
-- It accepts from this machine only
-- No program is using the port yet
-- The address is not yet set
-h Compare it with 127.0.0.1.
-e 0.0.0.0 means all IPv4 addresses of the machine. 127.0.0.1 would accept local connections only.
-= rocky-ex-man-nmcli-examples 2 @rhcsa-addresses
+? ss -tln shows  0.0.0.0:8080  but another machine gets no answer at all, not even a refusal. What do you check next?
++ The firewall of the server
+- The address the service listens on
+- Whether the service was started
+- The name of the client machine
+h The service is listening on every IPv4 address already.
+e 0.0.0.0 means it accepts on all IPv4 addresses, so it runs. A silent timeout points to a firewall that drops the packets.
+= rocky-ex-man-nmcli-examples 1 @rhcsa-addresses
 ? You need to see a finished nmcli command that adds a static address, without the internet. Which command opens a page of them?
 + man nmcli-examples
 - man nm-settings
@@ -1998,31 +1998,31 @@ e 0.0.0.0 means all IPv4 addresses of the machine. 127.0.0.1 would accept local 
 - man nmtui
 h The page is named after the tool and after what you are looking for.
 e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every property.
-= rocky-ex-ssh-user 1 @rhcsa-ssh
-? Which command signs in to serverb as the user ops?
-+ ssh ops@serverb
-- ssh serverb@ops
-- ssh -u ops serverb
-- ssh -p ops serverb
-h The form looks like an e-mail address.
-e ssh takes user@host, or -l user. -p is the port.
-= rocky-ex-scp-r 1 @rhcsa-ssh
-? Which option makes scp copy a whole directory?
+= rocky-ex-ssh-user 2 @rhcsa-ssh
+? You are signed in to your laptop as lee and run  ssh serverb . As which user do you try to sign in there?
++ lee
+- root
+- ssh
+- serverb
+h Ask what ssh assumes when no name is written.
+e Without user@ or -l, and with nothing set in the ssh config, ssh uses your local user name.
+= rocky-ex-scp-r 2 @rhcsa-ssh
+? scp  notes  ops@serverb:  fails with "not a regular file". notes is a directory. Which option do you add?
 + -r
 - -a
 - -d
 - -P
-h It is short for "recursive".
-e scp -r copies directories. -P gives the port.
-= rocky-ex-sftp 1 @rhcsa-ssh
-? In an sftp session, which command copies a file from the server to your machine?
-+ get
-- put
-- lcd
-- lls
-h Think from your own side: fetching or sending.
-e get downloads and put uploads.
-= rocky-ex-sshd-test 2 @rhcsa-ssh
+h The same letter as cp uses for trees.
+e scp -r copies a directory and what is in it. -P sets the port.
+= rocky-ex-sftp 2 @rhcsa-ssh
+? In an sftp session you type  put report.txt . Which way does the file go?
++ From your machine to the server
+- From the server to your machine
+- From one server directory to another
+- Nowhere, it is only listed
+h Read the word from where you sit.
+e put sends a local file to the server and get fetches one.
+= rocky-ex-sshd-test 1 @rhcsa-ssh
 ? Which command checks the SSH server's configuration for mistakes before you reload it?
 + sshd -t
 - ssh -t
@@ -2031,13 +2031,13 @@ e get downloads and put uploads.
 h The server program has a test mode.
 e sshd -t tests the configuration and keys. ssh -t asks for a terminal, and ssh-keygen -t picks a key type.
 = rocky-ex-rsync-a 2 @rhcsa-ssh
-? What does rsync -a do that a plain rsync of a directory does not?
-+ Copies subdirectories and keeps permissions and times
-- Deletes files at the destination that the source lacks
-- Compresses the data while it is sent
-- Asks before it replaces each file
-h The letter is short for "archive".
-e -a is archive mode: recursive, keeping links, permissions, times, group, owner and device files. --delete removes extras and -z compresses.
+? You run  rsync -a site/ ops@serverb:web/  and then again with no change. What happens the second time?
++ Almost nothing is sent, as files match
+- Every file is sent again in full
+- The destination is emptied first
+- It refuses because web/ exists
+h rsync compares before it sends.
+e rsync sends only what differs, using size and time by default. -a keeps the times, which makes that comparison work.
 = rocky-ex-nmcli-up 2 @rhcsa-addresses
 ? You changed an address with nmcli connection modify. ip addr still shows the old one. What is next?
 + nmcli connection up NAME
@@ -2062,14 +2062,14 @@ e + adds to a list and - takes one away. Without a sign the whole value is repla
 - ipv4.never-default
 h Its name says that it connects by itself.
 e With no, the profile waits until somebody starts it. Set it to yes. autoconnect-priority decides when several profiles fit.
-= rocky-ex-no-gateway 2 @rhcsa-addresses
-? A server reaches machines in its own network, but no address outside it, not even by number. What is most likely missing?
-+ The default gateway
-- The DNS server
-- A second IPv4 address
-- The autoconnect setting
-h Traffic to other networks needs a router.
-e ip route should show a line that starts with default. Set it with ipv4.gateway and bring the connection up again.
+= rocky-ex-no-gateway 3 @rhcsa-addresses
+? A server can ping its neighbour 192.0.2.10 but not 198.51.100.7, and  ip route  has no default line. What is missing?
++ A gateway in the connection profile
+- A DNS server in the profile
+- A second address on the interface
+- A rule in the firewall
+h Ask how packets leave the local network.
+e Without a default route only addresses of its own network are reachable. Set ipv4.gateway and bring the connection up.
 = rocky-ex-ip-not-name 2 @rhcsa-hostnames
 ? ping 192.0.2.10 works, ping db.example.com says the name is not known. What do you check?
 + The DNS server in the connection profile
@@ -2144,13 +2144,13 @@ h Restarting sshd does not end open sessions.
 e Restarting sshd does not end open sessions. Check with sshd -t, restart, then sign in from another terminal before you leave.
 # name-resolution
 = rocky-ex-hostnamectl 2 @rhcsa-hostnames
-? Which command shows both the static and the transient name of this machine, and the operating system it runs?
-+ hostnamectl
-- hostname -f
-- uname -a
-- nmcli general hostname
-h One tool both shows and sets the name.
-e hostnamectl (or hostnamectl status) prints the static and transient names.
+? hostname shows web1 now but came back as localhost after a restart. Someone had used  hostname web1 . Which command sets it for good?
++ hostnamectl set-hostname web1
+- hostname -f web1
+- nmcli general hostname -t web1
+- echo web1 >> /etc/hosts
+h One command changes only the running name.
+e hostname web1 is lost at a restart. hostnamectl set-hostname writes it to /etc/hostname.
 = rocky-ex-getent-hosts 2 @rhcsa-hostnames
 ? Which command looks up a name the way most programs do, using /etc/hosts and then DNS?
 + getent hosts app1
@@ -2167,23 +2167,23 @@ e getent follows the order in /etc/nsswitch.conf. dig and host ask a DNS server 
 - Neither, as they do not agree
 h Look at the hosts line in /etc/nsswitch.conf.
 e files stands before dns there. dig with the full name would still show 10.0.0.9, because dig does not read /etc/hosts.
-= rocky-ex-set-hostname 1 @rhcsa-hostnames
-? You set a name with hostnamectl set-hostname web1.example.com. When does it count?
-+ At once, and after every restart
-- At once, but only until a restart
-- Only after the next restart
-- Only after it is added to DNS
-h The command does two things.
-e It changes the running name and writes /etc/hostname. The prompt shows the new name in the next shell. Other machines still need DNS or a hosts entry.
+= rocky-ex-set-hostname 2 @rhcsa-hostnames
+? You set a new name with hostnamectl, but the prompt of your open shell still shows the old one. What do you do?
++ Start a new login shell
+- Restart the server
+- Add the name to DNS
+- Run hostnamectl once more
+h The name is set already. The shell read it when it started.
+e hostnamectl changes it at once and keeps it. Your shell's prompt took the old name at login; sign in again.
 # firewalld
-= rocky-ex-fw-port-syntax 1 @rocky-firewalld
-? What is wrong with  firewall-cmd --permanent --add-port=8080 ?
-+ The protocol is missing, as in 8080/tcp
+= rocky-ex-fw-port-syntax 2 @rocky-firewalld
+? firewall-cmd --permanent --add-port=8080/tcp  ran without error, but another machine still cannot connect. Why?
++ The running firewall was not reloaded
+- The port also needs a service name
+- The protocol has to be written as TCP
 - Ports above 1024 need a rich rule
-- --permanent cannot add a port
-- The zone must always be given
-h A port number alone does not say what kind of traffic.
-e --add-port takes port/protocol, such as 8080/tcp. Without --zone the default zone is used.
+h --permanent writes the rule somewhere that is not in force yet.
+e A permanent rule takes effect after firewall-cmd --reload.
 = rocky-ex-fw-list-permanent 2 @rocky-firewalld
 ? Which command shows the saved rules of the default zone, which may differ from the running ones?
 + firewall-cmd --permanent --list-all
@@ -2192,7 +2192,7 @@ e --add-port takes port/protocol, such as 8080/tcp. Without --zone the default z
 - firewall-cmd --runtime-to-permanent
 h You need the flag that means "saved" and the full listing of a zone.
 e With --permanent the listing shows the saved configuration. Without it you see what runs now. --runtime-to-permanent saves the running rules over the saved ones.
-= rocky-ex-fw-rich-help 2 @rocky-firewalld
+= rocky-ex-fw-rich-help 1 @rocky-firewalld
 ? You need one firewalld rule that names a source network, a service and reject. Which manual page has the full syntax, with examples?
 + man 5 firewalld.richlanguage
 - man 5 firewalld.service
@@ -2225,30 +2225,30 @@ e A rule that accepts some does not refuse the others. First check that the rich
 h The saved rules replace what is running.
 e --reload loads the saved rules. Look at --list-all before you reload, in case something there was never saved.
 # authentication
-= rocky-ex-keygen-type 1 @rhcsa-ssh-keys
-? Which command creates an SSH key pair of the ed25519 kind?
-+ ssh-keygen -t ed25519
-- ssh-keygen -b ed25519
-- ssh-add -t ed25519
-- ssh-copy-id -t ed25519
-h One option sets the key type.
-e -t selects the type. -b is the number of bits, and ssh-add loads keys that exist.
-= rocky-ex-copy-id 1 @rhcsa-ssh-keys
-? Which command appends your public key to ops's authorized_keys on serverb?
-+ ssh-copy-id ops@serverb
-- ssh-keygen ops@serverb
-- scp ~/.ssh/id_ed25519 ops@serverb:
-- ssh-add ops@serverb
-h A helper command is made for exactly this.
-e ssh-copy-id installs the public key on the server. The scp line would copy the private key, which must never leave your machine.
+= rocky-ex-keygen-type 2 @rhcsa-ssh-keys
+? You run ssh-keygen -t ed25519 and give an empty passphrase. Which file must never leave your machine?
++ ~/.ssh/id_ed25519
+- ~/.ssh/id_ed25519.pub
+- ~/.ssh/known_hosts
+- ~/.ssh/config
+h One half of a pair is made to be handed out.
+e The private key, without .pub, proves who you are. The .pub file goes into authorized_keys on servers.
+= rocky-ex-copy-id 2 @rhcsa-ssh-keys
+? After  ssh-copy-id ops@serverb  works, what has been added, and where?
++ Your public key, to ops's authorized_keys
+- Your private key, to ops's .ssh directory
+- ops's public key, to your authorized_keys
+- Your password, to serverb's known_hosts
+h The server needs only the half that may be shared.
+e ssh-copy-id appends your public key to ~/.ssh/authorized_keys of that user on the server.
 = rocky-ex-auth-mode 2 @rhcsa-ssh-keys
-? sshd refuses a key file that other accounts can write to. Which mode do you give ~/.ssh/authorized_keys?
-+ 600
-- 660
-- 664
-- 622
-h Look at the write bit for group and for others in each.
-e With 600 only the owner can read and write the file. 660 and 664 let the group write, 622 lets group and others write, and sshd then ignores the key.
+? Key sign-in stopped working after someone ran  chmod 664 ~/.ssh/authorized_keys  on serverb. Why?
++ sshd refuses a file the group can write
+- sshd cannot read a file with mode 664
+- The key was rewritten by chmod
+- The mode must be 777 for sshd
+h Ask who else could now add a key.
+e With StrictModes sshd ignores a key file that others than the owner can write. chmod 600 puts it right.
 
 d 11
 # dnf

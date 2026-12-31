@@ -15,6 +15,7 @@ import type { Typed } from '../components/Terminal'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
 import Figure from '../components/Figures'
+import PartList from '../components/PartList'
 import Pitfalls from '../components/Pitfalls'
 import { Article } from '../components/Prose'
 import { commandOf, partsOf, wordsOf } from '../lib/prose'
@@ -269,13 +270,7 @@ function Lesson({ id }: { id: string }) {
       <aside className="lesson-side">
         <nav aria-label="In this lesson" className="max-lg:hidden">
           <p className="label mb-2">In this lesson</p>
-          <ol className="lesson-parts">
-            {places.map((place, i) => (
-              <li key={place.id} data-read={i <= at || undefined}>
-                <Link to={`#${place.id}`} state={here.state} replace aria-current={i === at ? 'step' : undefined}><span className="tabular-nums">{i < lesson.parts.length ? i + 1 : ''}</span><span>{place.title}</span></Link>
-              </li>
-            ))}
-          </ol>
+          <PartList parts={places} at={at} numbered={lesson.parts.length} />
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted lg:mt-5 lg:flex-col lg:items-start">
           <span className="max-lg:hidden">{skillName(lesson.skill)}</span>

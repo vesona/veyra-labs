@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import PartList from '../components/PartList'
 import Pitfalls from '../components/Pitfalls'
 import { Loading } from '../components/ui'
 import { useApi } from '../lib/api'
@@ -27,15 +28,7 @@ export default function PitfallsPage() {
   const at = useWhere(places.map((p) => p.id))
   if (!data) return <Loading error={error} />
 
-  const list = (
-    <ol className="lesson-parts">
-      {places.map((place, i) => (
-        <li key={place.id} data-read={i <= at || undefined}>
-          <Link to={`#${place.id}`} replace aria-current={i === at ? 'location' : undefined}><span /><span>{place.title}</span></Link>
-        </li>
-      ))}
-    </ol>
-  )
+  const list = <PartList parts={places} at={at} />
 
   return (
     <main id="main" className="lesson-room appear">

@@ -47,7 +47,7 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
               {works && !(tries && (lines.length > 1 || !lines[0].includes('\n'))) && <span className="code-why">{step.where ? 'Typed inside the program' : step.noTry ?? 'Type this one yourself'}</span>}
               {!step.where && <CopyButton label text={step.command} />}
             </>}>
-              <div className="code-body">
+              <div className="code-body space-y-1.5">
                 {lines.map((line, n) => (
                   <div key={n} className="flex items-center gap-2">
                     <code tabIndex={0}>{!step.where && <span className="code-mark">{prompt} </span>}{line}</code>
@@ -230,7 +230,8 @@ function Lesson({ id }: { id: string }) {
   const setOpen = useSteady(open, keepOpen)
   const [typed, setTyped] = useState<Typed>()
   const places = [...(lesson?.parts ?? []).map((part, i) => ({ id: `part-${i + 1}`, title: part.title })),
-    { id: 'check', title: 'Check yourself' }, { id: 'practice', title: lesson && workOf(lesson).length ? 'Now do it' : 'What next' }]
+    { id: 'check', title: 'Check yourself' }, { id: 'practice', title: lesson && workOf(lesson).length ? 'Now do it' : 'What next' },
+    ...(lesson?.sources.length ? [{ id: 'sources', title: 'Sources' }] : [])]
   const here = useLocation()
   const from = (here.state as { from?: CameFrom } | null)?.from
   const at = useWhere(places.map((p) => p.id))

@@ -36,7 +36,7 @@
 @container lesson (width >= 66rem) {
   .drawer[data-open] .drawer-port { display: block; }
 }
-.drawer-port { position: absolute; z-index: 1; top: var(--at, calc(50% - 0.75rem)); left: -0.8rem; background: var(--surface); padding: 1px; }
+.drawer-port { position: absolute; z-index: 1; top: var(--at, calc(50% - 0.75rem)); left: -1.1rem; background: var(--surface); padding: 1px; }
 .drawer-port .port { display: block; rotate: 90deg; }
 /* The cable, from the command block to the plug (useCable.ts). Unplugged, there is none. */
 .drawer-port > i { display: none; position: absolute; top: calc(50% - 1.5px); right: 100%; width: var(--reach); height: 3px; transform-origin: left; background: var(--good); }

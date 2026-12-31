@@ -304,14 +304,14 @@ e list-timers shows the next and last run of each timer.
 h You want to see parents and children, not only a list.
 e --forest draws each process under its parent. pstree does the same job.
 
-= pid-one-b 1
-? On a current Ubuntu server, which process has PID 1?
-+ systemd
-- systemctl
-- sshd
-- cron
-h It starts the services and is the first thing the kernel runs.
-e systemd is the init system, so it is process 1 and the parent of the services it starts.
+= pid-one-b 2
+? You kill the parent of a running process on Ubuntu. Which process usually takes the child over?
++ systemd, PID 1
+- sshd, PID 22
+- cron, PID 2
+- bash, PID 0
+h One process is the ancestor of all.
+e An orphaned process is adopted by the first process, systemd, or by a service manager above it.
 
 = kill-hup-b 3
 ? Which signal is traditionally sent to ask a daemon to read its configuration again?
@@ -390,13 +390,13 @@ h The command that turns swap on can also list it.
 e swapon --show lists each swap file or partition with its size and use. free shows only the totals.
 
 = tar-list-b 2
-? Which command lists what is inside backup.tar.gz without unpacking it?
+? You were handed backup.tar.gz and must see whether it holds etc/hosts before restoring. Which command shows that safely?
 + tar -tzf backup.tar.gz
 - tar -xzf backup.tar.gz
 - tar -czf backup.tar.gz
 - gzip -d backup.tar.gz
-h One letter stands for listing the table of contents.
-e t lists, x extracts and c creates. z handles gzip and f names the file.
+h One letter lists without writing.
+e -t lists. -x unpacks over files, -c would overwrite the archive and gzip -d only removes the compression.
 
 = tar-check-b 3
 ? Before relying on a backup archive, which step proves the most?
@@ -438,23 +438,23 @@ e is-enabled reports the boot setting. A service can be running now and still be
 h Boots are counted backwards from the current one.
 e -b -1 selects the previous boot. It needs the journal to be kept on disk. -b 0 is the current boot.
 
-= jc-since-b 1
-? Which command shows only the last hour of the journal?
+= jc-since-b 2
+? A fault started a few minutes ago and the journal is huge. Which command shows only the last hour?
 + journalctl --since "1 hour ago"
-- journalctl --lines=hour
-- journalctl -b 60
 - journalctl --until "1 hour ago"
-h Name the time the output should start from.
-e --since sets the start. --until would show everything before that moment instead.
+- journalctl -n 60
+- journalctl -b
+h -n counts lines, not minutes.
+e --since sets the earliest time. --until would show everything before it.
 
 = grep-context-b 2
-? Which grep option shows three lines after each match?
+? An error line in a log is followed by a three-line stack of causes. Which grep option shows them with each match?
 + -A 3
 - -B 3
 - -c 3
 - -v 3
-h Think of the words after and before.
-e -A prints lines after a match, -B before and -C both.
+h You want what comes after.
+e -A prints lines after a match and -B before it.
 
 = zgrep-b 3
 ? How do you search a rotated log that was compressed to app.log.2.gz?
@@ -520,14 +520,14 @@ e Running processes, memory and some logs are lost, and the fault may return wit
 - The screen, because it is the quicker of the two jobs to finish
 h Count who is stopped from working.
 e Order work by how many are affected and how badly, not by who asked first.
-= support-verify 1
-? You have fixed a mail setting. What do you do before closing the ticket?
-+ Have the user send and receive a test email
-- Delete the old history of the ticket
-- Restart every computer in the office
-- Nothing more, because the setting was saved without any error
-h Check the result the user needed, not only the setting.
-e Testing the task is the only proof it works for them.
+= support-verify 2
+? You changed a mail setting and your own test message arrives. The ticket is from a user. What do you do before closing it?
++ Have the user send and receive a message
+- Close it, as your own test has passed
+- Restart the user's computer once more
+- Delete the earlier notes in the ticket
+h Your test is not the user's problem.
+e The ticket is solved when the person who reported it can do what failed before.
 = support-identity 3
 ? A caller says they are the manager and wants their password reset now. What do you do?
 + Confirm who they are by the agreed method

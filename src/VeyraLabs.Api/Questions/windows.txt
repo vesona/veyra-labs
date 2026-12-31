@@ -1,13 +1,13 @@
 ; Windows Server questions. Same format as bank.txt.
 # windows-services
-= win-start-type 1
-? Which start type starts a Windows service when the server boots?
+= win-start-type 2
+? A service on a Windows server runs after you start it by hand, but is stopped after every restart. Which startup type makes it start by itself?
 + Automatic
 - Manual
 - Disabled
 - Running
-h Running describes now, not boot.
-e Automatic services are started at boot. Manual ones wait to be asked and Disabled ones cannot start.
+h One of these words is a state, not a setting.
+e Automatic starts the service at boot. Manual waits for something to start it and Disabled blocks it.
 = win-virtual-account 2
 ? Why run a service as NT SERVICE\name instead of LocalSystem?
 + It has its own account with very little access
@@ -45,13 +45,13 @@ h Each setting stops a sign-in on its own.
 e An expired account cannot sign in, whether or not it is enabled.
 # windows-scheduling
 = win-task-result 2
-? Which command shows when a scheduled task last ran and with what result?
+? A scheduled task seems to have done nothing last night. Which command shows when it last ran and with what result?
 + Get-ScheduledTaskInfo
-- Get-Service
-- Get-Process -IncludeUserName
-- Get-LocalUser
-h It is about information on a scheduled task.
-e Get-ScheduledTaskInfo reports LastRunTime, LastTaskResult and NextRunTime.
+- Get-ScheduledJob
+- Get-Process
+- Get-ScheduledTask
+h One command describes the task, another its runs.
+e Get-ScheduledTaskInfo shows LastRunTime and LastTaskResult. Get-ScheduledTask shows the definition and state.
 
 # log-analysis
 = win-correlate 2 !
@@ -64,22 +64,22 @@ h Look for an identifier shared by both.
 e The logon ID follows a session through its events.
 
 # authentication
-= win-logon-fail 1 !
-? Which Windows security event records a failed sign-in?
+= win-logon-fail 2 !
+? You look for someone guessing passwords on a Windows server. Which Security event ID do you filter for?
 + 4625
 - 4624
 - 4688
 - 7045
-h It is next to the number for a successful one.
-e 4624 is a successful sign-in, 4688 a new process and 7045 a new service.
-= win-logon-ok 1 !
-? Which Windows security event records a successful sign-in?
+h You want the failures, not the successes.
+e 4625 is a failed sign-in and 4624 a successful one. 4688 is a new process, 7045 a new service in the System log.
+= win-logon-ok 2 !
+? After many failed sign-ins on an account, you must find out whether any attempt got in. Which event ID do you look for?
 + 4624
 - 4625
 - 4720
 - 1102
-h It is next to the number for a failed one.
-e 4624 is success, 4720 a new account, 1102 the audit log cleared.
+h You want the event for a sign-in that worked.
+e 4624 records a successful sign-in. 4720 is a new account and 1102 a cleared Security log.
 = win-logon-type-10 2 !
 ? What does logon type 10 in a Windows sign-in event indicate?
 + A remote desktop sign-in
@@ -166,23 +166,23 @@ e A service often runs with high privilege and survives reboots.
 h Starting at boot and coming back after a failure are set in different places.
 e The Recovery tab of a service, or sc.exe failure, says what to do after each failure. The startup type only decides what happens at boot.
 
-= win-get-service 1
-? A web page on a Windows server is down and you suspect that the service W3SVC has stopped. Which command checks that?
-+ Get-Service
+= win-get-service 2
+? A web page on a Windows server is down, and you want to know whether the W3SVC service is running. Which command tells you?
++ Get-Service W3SVC
 - Get-Process W3SVC
-- Get-Website
+- Get-Website W3SVC
 - Get-ScheduledTask W3SVC
-h You are asking about a service, and a process has a different name.
-e Get-Service W3SVC shows its state. The process that does the work is svchost or w3wp, not W3SVC.
+h Services and processes have different names and commands.
+e Get-Service shows the status of a service. The process behind W3SVC is named svchost, so Get-Process W3SVC finds nothing.
 
-= win-set-startup 1
-? Which command makes the spooler service start on its own at every boot?
-+ Set-Service -Name spooler -StartupType Automatic
-- Start-Service -Name spooler -PassThru -ErrorAction Stop
-- Restart-Service -Name spooler -Force -ErrorAction Stop
-- Get-Service -Name spooler | Select-Object -Property StartType
-h One of these changes a setting. The others act once or only look.
-e Set-Service changes how the service is configured. Start-Service starts it now and changes nothing about the next boot.
+= win-set-startup 2
+? The spooler service works after you start it, but not after a reboot. Which command fixes that for good?
++ Set-Service spooler -StartupType Automatic
+- Start-Service spooler -PassThru
+- Restart-Service spooler -Force
+- Set-Service spooler -Status Running
+h Running now and starting at boot are different settings.
+e -StartupType sets what happens at boot. The other commands change only the current state.
 
 = win-disabled-start 1
 ? Start-Service fails because the service is Disabled. What must happen first?
@@ -204,14 +204,14 @@ e An account needs the Log on as a service user right to run a service. It is se
 
 # windows-permissions
 
-= win-icacls-show 1
-? Which command shows who has access to the folder D:\Data?
+= win-icacls-show 2
+? A user gets "Access is denied" on D:\Data. Before changing anything, which command shows who has what access?
 + icacls D:\Data
 - attrib D:\Data
 - dir D:\Data
 - whoami /priv
-h The tool's name ends in "acls".
-e icacls with only a path prints the access list. attrib shows file attributes and whoami /priv shows your own privileges.
+h You want the access list of the folder.
+e icacls prints the entries of a file or folder. attrib shows attributes, whoami /priv your own privileges.
 
 = win-deny-wins 2
 ? A user is in a group that is allowed to read a folder and in another that is explicitly denied. Both entries are set on the folder itself. What happens?
@@ -287,14 +287,14 @@ e Windows Defender Firewall blocks unsolicited inbound traffic unless a rule all
 h You are asking about connections and their state, not about rules.
 e Get-NetTCPConnection lists sockets. A firewall rule for a port says nothing about whether anything is listening there.
 
-= win-testnet 1
-? Which command checks whether TCP port 443 answers on web01 from your machine?
+= win-testnet 2
+? Users say the website on web01 does not load, yet ping web01 answers. Which command checks whether port 443 answers from your machine?
 + Test-NetConnection web01 -Port 443
-- ping web01
 - Get-NetTCPConnection -RemotePort 443
-- Resolve-DnsName web01 -Type A -Server 443
-h A plain echo request never touches a TCP port.
-e Test-NetConnection with -Port makes a TCP connection and reports TcpTestSucceeded. ping only tests ICMP.
+- Resolve-DnsName web01 -Server 443
+- Test-Connection web01 -Count 443
+h Ping says the machine is up, not that the port is open.
+e Test-NetConnection -Port tries a TCP connection. Get-NetTCPConnection lists your own existing connections.
 
 # windows-accounts
 
@@ -307,14 +307,14 @@ e Test-NetConnection with -Port makes a TCP connection and reports TcpTestSuccee
 h Local accounts have their own set of commands, apart from the domain ones.
 e New-LocalUser creates an account on this computer. New-ADUser creates one in Active Directory.
 
-= win-group-add 1
-? Which command adds the local user kim to the Backup Operators group?
-+ Add-LocalGroupMember -Group "Backup Operators" -Member kim
-- New-LocalGroup -Name "Backup Operators" -Description kim
-- Set-LocalUser -Name kim -FullName "Kim" -Description "Member of the Backup Operators group"
-- Enable-LocalUser -Name kim
-h The group already exists. Only its membership changes.
-e Add-LocalGroupMember adds a member to an existing group. New-LocalGroup would try to create another group.
+= win-group-add 2
+? kim must be able to run backups on one server without being an administrator. Which command does that?
++ Add-LocalGroupMember "Backup Operators" kim
+- Add-LocalGroupMember "Administrators" kim
+- New-LocalGroup "Backup Operators" kim
+- Set-LocalUser kim -Description "backups"
+h A built-in group already holds that right.
+e Backup Operators may back up and restore files without full administrator rights.
 
 = win-disable-not-delete 2
 ? Someone leaves the company. Why disable their account before deleting it?
@@ -345,14 +345,14 @@ e Lockout is applied by the account lockout policy after failed attempts. Disabl
 h Programs commonly use the same number to say all went well.
 e 0 is the usual success code. A task that has not yet run shows 0x41303, and one that is running shows 0x41301.
 
-= win-run-task-now 1
-? Which command runs an existing scheduled task immediately, to test it?
+= win-run-task-now 2
+? You changed a task that runs at 02:00 and want to see it work now. Which command runs it without changing its schedule?
 + Start-ScheduledTask
 - Register-ScheduledTask
-- Get-ScheduledTask
 - Enable-ScheduledTask
-h Enabling a task only lets its triggers fire.
-e Start-ScheduledTask runs the task now with its own account and settings, which is a better test than running the script yourself.
+- Set-ScheduledTask
+h One verb starts; the others define or change.
+e Start-ScheduledTask runs the task at once. Its result shows in Get-ScheduledTaskInfo.
 
 = win-missed-run 2
 ? A nightly task did not run because the server was off at the time. Which setting runs it after the server is back?
@@ -383,14 +383,14 @@ e A task registered with "do not store password" can only use local resources, b
 h Ask the event log service to do the filtering, not your pipeline.
 e -FilterHashtable filters at the source. An .evtx file is a binary format, so reading it as text does not work.
 
-= win-event-levels 1
-? Where do you read about a program that crashed on a Windows server?
+= win-event-levels 2
+? A line-of-business program on a Windows server closed by itself. Which log do you open first?
 + The Application log
 - The System log
 - The Security log
 - The Setup log
-h One of the classic logs is for programs, next to System and Security.
-e Applications record their errors and crashes in the Application log. Drivers and services write to System.
+h The logs are split by who writes to them.
+e Programs report crashes in the Application log. System is for Windows and its services and drivers.
 
 # authentication
 
@@ -461,14 +461,14 @@ e Autoruns lists Run keys, services, tasks, drivers and many other places where 
 
 # windows-shares
 
-= win-share-list 1
-? Which command lists the folders a Windows server shares?
+= win-share-list 2
+? Before retiring a file server you must list what it shares. Which command does that, run on the server?
 + Get-SmbShare
-- net use
 - Get-SmbMapping
 - Get-SmbSession
-h Windows file sharing goes by the protocol name SMB.
-e Get-SmbShare lists shares with their paths, including the hidden administrative ones ending in $.
+- Get-SmbOpenFile
+h Shares, connections and open files are three lists.
+e Get-SmbShare lists the shares of this machine. A mapping is a drive this machine uses, a session a connected user.
 
 = win-share-grant 2
 ? Which command changes who may use a share over the network?
@@ -508,14 +508,14 @@ e SMB runs directly over TCP 445. 3389 is remote desktop and 53 is DNS.
 
 # windows-storage
 
-= win-free-space 1
-? Which command shows the free space on each volume?
+= win-free-space 2
+? A program on a Windows server fails to save files. Which command shows how much room each drive letter has left?
 + Get-Volume
 - Get-Disk
 - Get-Partition
-- Get-SmbShare
-h Free space belongs to a file system, not to a physical drive.
-e Get-Volume shows each volume with its size and remaining space. Get-Disk describes the drives.
+- Get-PhysicalDisk
+h Free space belongs to the filesystem, not the hardware.
+e Get-Volume shows the size and remaining space of each volume. Disk and partition commands show layout.
 
 = win-new-disk 2
 ? A new empty disk is added to a server. What has to happen before a volume can be formatted on it?
@@ -546,14 +546,14 @@ e File Server Resource Manager (FSRM) can limit the size of a folder. NTFS disk 
 
 # windows-dns
 
-= win-resolve-dns 1
-? Which PowerShell command looks up a name in DNS?
+= win-resolve-dns 2
+? A new DNS record should point at 10.0.0.9. Which command asks DNS what a Windows client is given for that name?
 + Resolve-DnsName
+- Get-DnsClientCache
 - Test-Path
 - Get-NetRoute
-- Get-DnsClientCache
-h The verb is about turning a name into an answer.
-e Resolve-DnsName queries DNS and shows the records. Get-DnsClientCache only shows what has already been remembered.
+h A cache only holds what was asked before.
+e Resolve-DnsName performs the lookup. Get-DnsClientCache lists answers already stored.
 
 = win-flush-cache 1
 ? A record was corrected, but one server still gets the old address. Which command empties its local DNS cache?
@@ -604,14 +604,14 @@ e HTTP uses port 80 and HTTPS 443.
 
 # windows-remoting
 
-= win-remoting-enable 1
-? Which command turns on PowerShell remoting on a server?
+= win-remoting-enable 2
+? Invoke-Command to a new server fails as remoting is not set up there. Which command, run on that server, turns it on?
 + Enable-PSRemoting
-- Enable-LocalUser
+- Enter-PSSession
 - Set-ExecutionPolicy
 - Start-Transcript
-h The noun names remoting itself.
-e Enable-PSRemoting starts the WinRM service, creates a listener and adds a firewall rule.
+h You switch a feature on at the far end.
+e Enable-PSRemoting configures WinRM and the firewall rule. Enter-PSSession only connects.
 
 = win-winrm-port 2
 ? Which port does WinRM use for HTTP by default?

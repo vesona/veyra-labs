@@ -371,5 +371,10 @@ public static class FormerAnswers
         ("bank.pipe", "Pipes the first one's output into the second"),
         ("bank.which", "command -v <name>"),
         ("bank.shebang", "Names the interpreter that runs the script"),
+        ("bank.win-get-service", "Get-Service"),
+        ("bank.win-set-startup", "Set-Service -Name spooler -StartupType Automatic"),
+        ("bank.win-group-add", "Add-LocalGroupMember -Group \"Backup Operators\" -Member kim"),
+        ("bank.pid-one-b", "systemd"),
+        ("bank.support-verify", "Have the user send and receive a test email"),
     ];
 }

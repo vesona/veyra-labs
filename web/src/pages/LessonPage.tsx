@@ -7,7 +7,8 @@ import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
 import { useWhere } from '../lib/useWhere'
 import CopyButton from '../components/CopyButton'
-import { Ask, Code, Hint } from '../components/LessonBlocks'
+import { Ask, Code, Hint, partsOf } from '../components/LessonBlocks'
+import { AskStudy, Recap } from '../components/StudyHelp'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
 import { usePracticeOpen } from '../lib/practiceOpen'
 import type { Typed } from '../components/Terminal'
@@ -150,6 +151,11 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
   // A missed answer is not shown unless asked for: seeing it turns the next go into copying.
   const [showAnswers, setShowAnswers] = useState(false)
   const passed = !!result && result.right === result.total
+  const { state } = useLocation()
+  // The parts that the missed questions' hints name, to read again.
+  const reread = [...new Set(lesson.checks.flatMap((c, i) => (result && !result.answers[i].correct ? partsOf(c.hint ?? '') : [])))]
+    .map(Number).filter((n) => n >= 1 && n <= lesson.parts.length).sort((a, b) => a - b)
+  const picks = lesson.checks.map((c, i) => ({ id: c.id, choice: choices[i] }))
 
   const send = async (event: FormEvent) => {
     event.preventDefault()
@@ -170,7 +176,8 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
         const answer = result?.answers[i]
         const open = !!answer && (answer.correct || showAnswers)
         return (
-          <fieldset key={check.id} disabled={busy || !!result} className="mb-6" data-open-question={open ? undefined : check.id}>
+          <div key={check.id} className="mb-6">
+          <fieldset disabled={busy || !!result} data-open-question={open ? undefined : check.id}>
             <legend className="reading mb-2 font-semibold">{formatted(check.prompt)}</legend>
             {check.options.map((option) => (
               <Option key={option} name={check.id} text={option} chosen={choices[i] === option} locked={!!result}
@@ -180,6 +187,13 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
             {check.hint && !result && <Hint text={check.hint} />}
             {open && <Note tone={answer.correct ? 'good' : 'warn'} className="appear reading mt-2">{formatted(answer.why)}</Note>}
           </fieldset>
+          {/* Outside the fieldset, which is shut once checked. */}
+          {answer && (
+            <AskStudy className="mt-2" label={open ? 'Explain my answer' : 'Why is mine wrong?'}
+              text={answer.correct ? `Why is my answer to “${check.prompt}” right?` : `Why is my answer to “${check.prompt}” wrong?`}
+              study={{ kind: 'explain', picks: [picks[i]], revealed: showAnswers }} />
+          )}
+          </div>
         )
       })}
       <Alert>{failure}</Alert>
@@ -187,13 +201,17 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
         <div role="status">
           <p className="font-semibold">{passed ? 'Passed. This lesson is complete.' : `${result.right} of ${result.total} right. Get them all to complete the lesson.`}</p>
           {result.before !== result.after && <p className="text-sm text-muted">{skillName(result.skill)}: {result.before} to {result.after}</p>}
-          {!passed && !showAnswers && <p className="reading">Look back at the lesson for the ones marked as yours, then try again.</p>}
-          {!passed && (
-            <p className="mt-3 flex flex-wrap items-center gap-3">
-              <Button type="button" onClick={again}>Try the check again</Button>
-              {!showAnswers && <Button type="button" variant="ghost" onClick={() => setShowAnswers(true)}>Show the answers</Button>}
+          {!passed && (reread.length > 0 ? (
+            <p className="reading">
+              Read again:{reread.map((n, i) => <span key={n}>{i > 0 && ';'} <Link to={`#part-${n}`} replace state={state} className="link">{lesson.parts[n - 1].title}</Link></span>)}.
+              {!showAnswers && ' Then try again.'}
             </p>
-          )}
+          ) : !showAnswers && <p className="reading">Look back at the lesson for the ones marked as yours, then try again.</p>)}
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            {!passed && <Button type="button" onClick={again}>Try the check again</Button>}
+            {!passed && !showAnswers && <Button type="button" variant="ghost" onClick={() => setShowAnswers(true)}>Show the answers</Button>}
+            <AskStudy label="Sum up my answers" text={`Sum up how I did on the check of “${lesson.title}”.`} study={{ kind: 'summary', picks, revealed: showAnswers }} />
+          </div>
         </div>
       ) : (
         <>
@@ -265,6 +283,7 @@ function Lesson({ id }: { id: string }) {
           {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
           {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         </div>
+        <Recap lesson={lesson} className="mt-4 lg:self-start" />
         {machine && !open && (
           <Button type="button" variant="secondary" className="open-practice mt-5" onClick={() => { cue('plug'); setOpen(true) }}>
             <Port state="off" size={18} /> Open the practice terminal

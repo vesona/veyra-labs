@@ -40,14 +40,21 @@ export function onDesk(desk: DeskPartner) {
   return () => void desks.delete(desk)
 }
 
-/** Puts words in the lab partner's message box and opens it. Nothing is sent until the learner sends it. */
-export function askPartner(text: string) {
+/** Answers already given, or a whole lesson, to talk about. The server finds what is right and why. */
+export type Study = { kind: 'explain' | 'summary' | 'recap'; picks?: { id: string; choice: string }[]; revealed?: boolean }
+export type Asking = { text: string; study?: Study }
+
+/**
+ * Puts words in the lab partner's message box and opens it; nothing is sent until the learner sends it. With
+ * `study`, the button pressed said what it asks, so it is sent at once.
+ */
+export function askPartner(text: string, study?: Study) {
   const desk = deskPartner()
-  if (desk) desk.show(text)
-  else window.dispatchEvent(new CustomEvent<string>(ASK, { detail: text }))
+  if (desk && !study) desk.show(text)
+  else window.dispatchEvent(new CustomEvent<Asking>(ASK, { detail: { text, study } }))
 }
-export function onAskPartner(listener: (text: string) => void) {
-  const heard = (event: Event) => listener((event as CustomEvent<string>).detail)
+export function onAskPartner(listener: (asking: Asking) => void) {
+  const heard = (event: Event) => listener((event as CustomEvent<Asking>).detail)
   window.addEventListener(ASK, heard)
   return () => window.removeEventListener(ASK, heard)
 }

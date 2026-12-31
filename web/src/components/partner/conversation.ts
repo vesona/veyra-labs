@@ -1,9 +1,10 @@
+import type { Study } from '../../lib/labContext'
 // The lab partner's conversations and what may go with a question. Kept here and not in the chat, so that the panel,
 // a desktop's window and the phone all show the same ones, and a reply goes on arriving when its window is closed.
 import { useSyncExternalStore } from 'react'
 import type { Proposal } from '../../lib/settings'
 
-export type Msg = { id: string; role: 'user' | 'assistant'; text: string; running?: boolean; mode?: string; used?: string[]; settings?: Proposal; wish?: string; sent?: Sent; leftOut?: number }
+export type Msg = { id: string; role: 'user' | 'assistant'; text: string; running?: boolean; mode?: string; used?: string[]; settings?: Proposal; wish?: string; sent?: Sent; leftOut?: number; study?: Study }
 /** What went with a question about the screen or a picture: shown under it, and never stored. */
 export type Sent = { text: string; picture: string; note: string; added?: boolean }
 export type Include = { ticket: boolean; hypothesis: boolean; terminal: boolean; records?: boolean; succinct?: boolean }

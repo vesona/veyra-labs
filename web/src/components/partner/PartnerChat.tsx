@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, BookOpen, Check, Copy, ImagePlus, MessageCircleQues
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { reach, request, useApi, words } from '../../lib/api'
-import { readTerminal } from '../../lib/labContext'
+import { readTerminal, type Study } from '../../lib/labContext'
 import { asksAboutScreen, hasPicture, readPicture, screenPicture, screenText } from '../../lib/screen'
 import { shortModelName, useAiReady, useModels } from '../../lib/models'
 import AiModeBadge from '../AiModeBadge'
@@ -100,10 +100,10 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const remote = !!context && !context.local
   const screenAllowed = !remote || allowed === context!.server
 
-  const send = async (question: string, mode: 'ask' | 'stuck' | 'screen' = 'ask', earlier = messages, added = '') => {
-    if (mode === 'ask' && !added && asksAboutScreen(question)) mode = 'screen'
+  const send = async (question: string, mode: 'ask' | 'stuck' | 'screen' = 'ask', earlier = messages, added = '', study?: Study) => {
+    if (mode === 'ask' && !added && !study && asksAboutScreen(question)) mode = 'screen'
     // A picture they added goes with the questions after it too, until the chat is cleared.
-    const carried = added || (mode === 'ask' ? earlier.findLast((m) => m.sent?.added)?.sent?.picture : '') || ''
+    const carried = added || (mode === 'ask' && !study ? earlier.findLast((m) => m.sent?.added)?.sent?.picture : '') || ''
     if (turn.stop) return
     if (!ai.ready) { setFailure(ai.reason); return }
     const abort = (turn.stop = new AbortController())
@@ -112,7 +112,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     const asked = crypto.randomUUID()
     setFailure('')
     put({ running: thread })
-    update(thread, () => [...earlier, { id: asked, role: 'user', text: question, mode },
+    update(thread, () => [...earlier, { id: asked, role: 'user', text: question, mode, study },
       { id: reply, role: 'assistant', text: '', running: true }])
     let answer = ''
     // The model given a picture without knowing that it takes one.
@@ -122,7 +122,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       // An answer to "which do you mean?" is read with the line it answers, both typed by the learner.
       const before = messages.at(-1)?.wish
       const wish = before ? `${before}. ${question}` : question
-      if (mode === 'ask' && !carried && earlier === messages && wish.length <= 200 && !question.includes('\n')
+      if (mode === 'ask' && !carried && !study && earlier === messages && wish.length <= 200 && !question.includes('\n')
         && (before || mayBeSetting(question)) && !fromScreen.current.some((t) => question.includes(t))) {
         const plan = await askSettings(wish, abort.signal).catch(() => null)
         abort.signal.throwIfAborted()
@@ -177,6 +177,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           mode: mode === 'screen' ? 'ask' : mode, screen: sent?.added ? undefined : sent?.text, picture: sent?.picture || undefined, added: sent?.added, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
           allowRemote: remote && screenAllowed,
+          study,
           questions: [...document.querySelectorAll<HTMLElement>('[data-open-question]')].map((q) => q.dataset.openQuestion),
           history: earlier.map((m) => ({ role: m.role, content: m.text })),
           turn: reply,
@@ -201,7 +202,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       // A partial answer stays; with no answer at all, the conversation is as it was, so answering again never loses
       // the earlier answer. A new question goes back to the box.
       update(thread, (list) => answer ? list.map((m) => (m.id === reply ? { ...m, running: false } : m)) : messages)
-      if (!answer && !abort.signal.aborted && mode === 'ask' && earlier === messages) {
+      if (!answer && !abort.signal.aborted && mode === 'ask' && !study && earlier === messages) {
         runtime.thread.composer.setText(question)
         if (added && !refused.has(tried)) setPicture(added)
       }
@@ -241,7 +242,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     onReload: async () => {
       const last = messages.findLastIndex((m) => m.role === 'user')
       const asked = messages[last]
-      if (asked) await send(asked.text, asked.mode === 'stuck' || asked.mode === 'screen' ? asked.mode : 'ask', messages.slice(0, last), asked.sent?.added ? asked.sent.picture : '')
+      if (asked) await send(asked.text, asked.mode === 'stuck' || asked.mode === 'screen' ? asked.mode : 'ask', messages.slice(0, last), asked.sent?.added ? asked.sent.picture : '', asked.study)
     },
   })
 
@@ -254,6 +255,11 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   useEffect(() => {
     if (!explain) return
     onExplained()
+    if (explain.study) {
+      if (turn.stop) setFailure('Wait for this answer to finish, then press it again.')
+      else void send(explain.text, 'ask', messages, '', explain.study)
+      return
+    }
     fromScreen.current.push(...explain.text.split('\n').map((line) => line.trim()).filter((line) => line.length > 2))
     const typed = runtime.thread.composer.getState().text.trimEnd()
     runtime.thread.composer.setText(`${typed ? `${typed}\n` : ''}${explain.text}\n`.slice(0, 2000))

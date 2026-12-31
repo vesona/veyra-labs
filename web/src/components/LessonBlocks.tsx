@@ -31,11 +31,14 @@ export function Ask({ question, show, onShow }: { question: string; show: string
 /** How a hint ends when it names where to look: "Part 3." or "Parts 2 and 4." */
 const WHERE = /\s*\bParts? (\d+(?:(?:, | and | and part )\d+)*)\.$/
 
+/** The numbers of the lesson parts a hint ends by naming. */
+export const partsOf = (hint: string) => hint.match(WHERE)?.[1].match(/\d+/g) ?? []
+
 /** A question's hint, shut until it is asked for. The parts of the lesson it names are links to them. */
 export function Hint({ text }: { text: string }) {
   const [shown, setShown] = useState(false)
   const { state } = useLocation()
-  const parts = text.match(WHERE)?.[1].match(/\d+/g) ?? []
+  const parts = partsOf(text)
   return shown ? (
     <Note tone="accent" className="appear reading mt-2" role="status">
       {formatted(text.replace(WHERE, ''))}

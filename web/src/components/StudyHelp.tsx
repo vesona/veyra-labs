@@ -1,0 +1,61 @@
+import { Fragment, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { askPartner, type Study } from '../lib/labContext'
+import { useAiReady } from '../lib/models'
+import type { LessonView } from '../lib/lessons'
+import { wordsOf } from '../lib/prose'
+import { formatted } from './Debrief'
+import { Button, Modal } from './ui'
+
+/*
+ * What helps after answering, and after reading: the lab partner explaining an answer or summing up a round, and a
+ * lesson's recap. Each is one quiet button. Those that need a model are there only when one is ready.
+ */
+
+/** Sends `text` to the lab partner, which is given the app's own answer and explanation. */
+export function AskStudy({ text, study, label, className }: { text: string; study: Study; label: string; className?: string }) {
+  const { ready } = useAiReady()
+  if (!ready) return null
+  return <Button type="button" size="sm" variant="ghost" className={className} onClick={() => askPartner(text, study)}>{label}</Button>
+}
+
+/** The lesson in short, from its own text: what each part teaches and the commands it used. No model is needed. */
+export function Recap({ lesson, className }: { lesson: LessonView; className?: string }) {
+  const [open, setOpen] = useState(false)
+  const { state } = useLocation()
+  const { ready } = useAiReady()
+  return (
+    <>
+      <Button type="button" size="sm" variant="ghost" className={className} onClick={() => setOpen(true)}>Recap</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Recap" description={lesson.title} wide>
+        <ol>
+          {lesson.parts.map((part, i) => {
+            const words = wordsOf(part.text)
+            const steps = (part.walk ?? []).filter((s) => !s.where)
+            return (
+              <li key={part.title} className="border-t border-line py-3">
+                <Link to={`#part-${i + 1}`} replace state={state} className="link font-semibold" onClick={() => setOpen(false)}>{i + 1}. {part.title}</Link>
+                {words.length > 0 && <p className="mt-1 text-sm text-muted">{words.join(', ')}</p>}
+                {steps.length > 0 && (
+                  <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+                    {steps.map((step, n) => (
+                      <Fragment key={n}>
+                        <dt className="font-mono text-sm break-words whitespace-pre-wrap">{step.command}</dt>
+                        <dd className="text-sm max-sm:mb-2">{formatted(step.note)}</dd>
+                      </Fragment>
+                    ))}
+                  </dl>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        {ready && (
+          <Button type="button" variant="secondary" className="mt-3" onClick={() => { setOpen(false); askPartner(`Sum up the lesson “${lesson.title}” for me.`, { kind: 'recap' }) }}>
+            Ask the lab partner to sum it up
+          </Button>
+        )}
+      </Modal>
+    </>
+  )
+}

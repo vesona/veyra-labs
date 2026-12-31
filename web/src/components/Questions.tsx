@@ -14,6 +14,7 @@ import QuestionPicture from './QuestionPicture'
 import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
+import { AskStudy } from './StudyHelp'
 import { Alert, Button, Difficulty, KeepOptions, Modal, Note, Page, Title, Toggle, Waiting, cn } from './ui'
 import { AiWaiting } from './Working'
 
@@ -32,7 +33,7 @@ export default function Questions() {
   const [choice, setChoice] = useState('')
   const [result, setResult] = useState<Result>()
   // What came of each answer of this round, in order.
-  const [went, setWent] = useState<{ right: boolean; answer: string }[]>([])
+  const [went, setWent] = useState<Went[]>([])
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const [writing, setWriting] = useState(false)
@@ -77,7 +78,7 @@ export default function Questions() {
     try {
       const answered = await post<Result>('/api/questions/answer', { id: question.id, choice, hinted: hinted === question.id })
       setResult(answered)
-      setWent((all) => [...all, { right: answered.correct, answer: answered.answer }])
+      setWent((all) => [...all, { right: answered.correct, answer: answered.answer, choice }])
       cue(answered.correct ? 'right' : 'wrong')
     } catch (e) {
       setFailure((e as Error).message)
@@ -209,6 +210,8 @@ export default function Questions() {
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading"><KeepOptions text={result.explanation} /></p>
                 <SourceLink url={result.source} />
+                <AskStudy className="mt-1" label="Explain my answer" study={{ kind: 'explain', picks: [{ id: question.id, choice }] }}
+                  text={`Why is my answer to “${question.prompt}” ${result.correct ? 'right' : 'wrong'}?`} />
                 {result.before !== result.after && <p className="text-sm text-muted">Your {skillName(result.skill)} score went {result.after > result.before ? 'up' : 'down'} a little. <Link to="/skills" className="link">See your scores</Link></p>}
               </Note>
             )}
@@ -221,9 +224,15 @@ export default function Questions() {
       )}
 
       {done && (
-        <Sheet aria-label="Done" className="appear mx-auto max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
+        <Sheet aria-label="Done" className="appear mx-auto max-w-3xl" stub={
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={() => load(topic)}>More questions</Button>
+            <AskStudy label="Sum up my answers" text="Sum up how I did on these questions."
+              study={{ kind: 'summary', picks: set.questions.map((q, i) => ({ id: q.id, choice: went[i]?.choice ?? '' })) }} />
+          </div>
+        }>
           <Title size="lg">Done</Title>
-          <p className="reading mt-1" role="status">You got {went.filter((w) => w.right).length} of {set.questions.length} right.</p>
+          <p className="reading mt-1" role="status">You got {went.filter((w) => w.right).length} of {set.questions.length} right.{toRead(set.questions, went)}</p>
           <ol className="verdicts mt-4">
             {set.questions.map((q, i) => (
               <li key={q.id} className="cue-after flex gap-3 border-t border-line py-2.5" style={{ '--i': i * 2 } as React.CSSProperties}>
@@ -264,7 +273,13 @@ export default function Questions() {
   )
 }
 
-type Went = { right: boolean; answer: string }
+type Went = { right: boolean; answer: string; choice: string }
+
+/** The topics of the missed ones, to read up on. Said only where the round had more than one topic. */
+function toRead(questions: Question[], went: Went[]) {
+  const missed = [...new Set(questions.filter((_, i) => went[i] && !went[i].right).map((q) => skillName(q.category)))]
+  return missed.length && new Set(questions.map((q) => q.category)).size > 1 ? ` Read up on ${missed.join(', ')}.` : ''
+}
 
 /** The round as a row of ports: each lights as its question is answered. The words beside the answer say the same. */
 function Round({ questions, went, at }: { questions: Question[]; went: Went[]; at: number }) {

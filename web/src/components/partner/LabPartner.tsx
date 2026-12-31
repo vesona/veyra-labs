@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { useLocation } from 'react-router'
 import { Hint } from '../disclosure'
 import { Button, Waiting } from '../ui'
-import { deskPartner, onAskPartner } from '../../lib/labContext'
+import { deskPartner, onAskPartner, type Asking } from '../../lib/labContext'
 import { usePicked } from './usePicked'
 import { whereAmI } from './where'
 import { useModels } from '../../lib/models'
@@ -16,7 +16,7 @@ import './partner.css'
 // The chat and its library are downloaded the first time the partner is opened.
 const PartnerChat = preloaded(() => import('./PartnerChat'))
 
-export type Explain = { id: number; text: string }
+export type Explain = { id: number } & Asking
 
 const TIP = 'veyralabs.partner.tip'
 const HIGHLIGHTING = 'Highlight text on a page or in the terminal and choose Ask about this. It goes into your message, and nothing is sent until you press send.'
@@ -163,8 +163,8 @@ export default function LabPartner() {
   }, [open, prefs.partnerShortcut])
 
   // A page can ask for words to be put in the box, such as a lesson asking for another explanation.
-  useEffect(() => onAskPartner((text) => {
-    setExplain({ id: Date.now(), text })
+  useEffect(() => onAskPartner((asking) => {
+    setExplain({ id: Date.now(), ...asking })
     if (shown.current === 'closed') open()
   }), [open])
 

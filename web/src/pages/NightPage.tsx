@@ -6,7 +6,7 @@ import { Check, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Alert, Button, Page, cn } from '../components/ui'
+import { CloseX, Alert, Button, Page, cn } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
 import { useFill } from '../lib/useFill'
 import type { Open } from '../night/devices'
@@ -481,7 +481,8 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
 
       {printed && !open && (
         <section aria-label="Printout" className="absolute top-16 right-4 w-72 border border-[#b9b7ac] bg-[#e8e6da] p-4 text-sm text-[#1b1e1b]">
-          <h2 className="font-serif text-base font-semibold">Open tickets</h2>
+          <CloseX close={() => setPrinted(false)} className="absolute top-2 right-2 text-[#55594f]! hover:text-[#1b1e1b]!" />
+          <h2 className="pr-8 font-serif text-base font-semibold">Open tickets</h2>
           <ul className="mt-2 flex flex-col gap-2">
             {down.map((s) => <li key={s.name} className="border-t border-[#b9b7ac] pt-2"><strong>{s.name}</strong> is {s.real.trouble}: {s.real.thing}.</li>)}
             {down.length === 0 && <li>Nothing open. Every server is answering.</li>}

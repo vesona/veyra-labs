@@ -329,14 +329,14 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   await drawer.locator('.xterm textarea').focus()
   await page.keyboard.type('ls /home/student/here.txt\n')
   await expect(screen).toContainText('cannot access')
-  await drawer.getByRole('button', { name: /^Practice/ }).click()
+  await drawer.getByRole('button', { name: 'Close the practice terminal' }).click()
   await expect(screen).toBeHidden()
   // Put away and pulled out again, the line with the prompt is still whole.
   await opener.click()
   await expect(screen).toContainText('cannot access')
   await expect(screen).toContainText('[student@servera ~]$', { useInnerText: true })
   // Put away once more, so that the next page starts closed.
-  await drawer.getByRole('button', { name: /^Practice/ }).click()
+  await drawer.getByRole('button', { name: 'Close the practice terminal' }).click()
   await page.goto('/learn/windows-accounts')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(drawer).toHaveCount(0)

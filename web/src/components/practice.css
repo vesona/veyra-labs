@@ -7,9 +7,10 @@
 .drawer[data-open] { height: 55vh; }
 .drawer-front { display: flex; align-items: center; gap: 0.75rem; padding-right: 0.6rem; background: var(--head, var(--sunk)); }
 .drawer[data-open] .drawer-front { border-bottom: 1px solid var(--edge); }
-.drawer-pull { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 0.6rem; padding: 0.6rem 0.8rem; text-align: left; cursor: pointer; }
-.drawer-pull > svg { flex: none; align-self: center; rotate: 90deg; color: var(--accent); }
-.drawer-pull b { font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; }
+.drawer-title { display: flex; min-width: 0; align-items: baseline; gap: 0.6rem; padding: 0.6rem 0.8rem; text-align: left; }
+.drawer-title b { font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; }
+.drawer-pull { flex: 1; cursor: pointer; }
+.drawer-pull > svg { flex: none; align-self: center; color: var(--accent); }
 .drawer-pull:hover b { color: var(--accent); }
 .drawer-about { font-size: 0.875rem; color: var(--muted); }
 .drawer-inside { display: flex; flex: 1; min-height: 0; flex-direction: column; }
@@ -28,7 +29,6 @@
 @container lesson (width >= 66rem) {
   .lesson-desk[data-open] { grid-template-columns: 12rem minmax(0, 46rem) clamp(35rem, 38vw, 66rem); column-gap: 2.25rem; }
   .drawer[data-open] { grid-column: auto; top: 1rem; bottom: auto; align-self: start; height: max(20rem, calc(100vh - max(1rem, var(--top, 1rem)) - max(1rem, var(--below, 1rem)))); margin: 1rem 0 0; animation: drawer-out 220ms var(--move-ease); }
-  .drawer[data-open] .drawer-pull > svg { rotate: none; }
 }
 @keyframes drawer-out { from { clip-path: inset(0 0 0 85%); translate: 1.5rem; } to { clip-path: inset(0 0 0 -3rem); } }
 

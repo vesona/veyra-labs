@@ -288,7 +288,7 @@ export default function AccessJob() {
         </>} />
       {!open && !over && <PhoneButton unread={unread > 0} raise={answerPhone} />}
       {open && typeof open !== 'string' && !open.tool && (
-        <Sheet label={open.title}>
+        <Sheet label={open.title} close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">{open.title}</h2>
           {open.lines.length > 0 && <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{open.lines.join('\n')}</div>}
           {open.text.map((line) => <p key={line}>{line}</p>)}

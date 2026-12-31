@@ -76,6 +76,15 @@ export function Mastery({ value, label, names }: { value: number; label: string;
   )
 }
 
+/** The one way to shut a panel, window or notice: the last thing at its top right. */
+export function CloseX({ close, label = 'Close', title = label, className }: { close: () => void; label?: string; title?: string; className?: string }) {
+  return (
+    <button type="button" aria-label={label} title={title} onClick={close} className={cn('shrink-0 cursor-pointer p-1 text-muted hover:text-ink', className)}>
+      <X size={18} aria-hidden />
+    </button>
+  )
+}
+
 export function Modal({ open, onClose, title, description, wide, children }:
   { open: boolean; onClose: () => void; title: string; description?: string; wide?: boolean; children: ReactNode }) {
   // What the dialog said stays as it was while it closes, even after the caller has cleared it.

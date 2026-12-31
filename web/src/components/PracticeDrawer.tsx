@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CornerDownRight } from 'lucide-react'
+import { ChevronUp, CornerDownRight } from 'lucide-react'
 import { Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { post } from '../lib/api'
 import type { PracticeMachine } from '../lib/lessons'
@@ -7,7 +7,7 @@ import { cue } from '../lib/sounds'
 import ConfirmButton from './ConfirmButton'
 import { Port } from './Ports'
 import type { Typed } from './Terminal'
-import { Button } from './ui'
+import { Button, CloseX } from './ui'
 import './practice.css'
 
 const Terminal = preloaded(() => import('./Terminal'))
@@ -66,16 +66,24 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
     <aside ref={drawer} className="drawer" aria-label="Practice" data-open={open || undefined}>
       <span className="drawer-port" aria-hidden><i /><Port state={open ? 'on' : 'off'} size={22} /></span>
       <div className="drawer-front">
-        <button type="button" className="drawer-pull" aria-expanded={open} onClick={pull} title={open ? 'Close the practice terminal' : 'Open a terminal on a server for this lesson'}>
-          {open ? <ChevronRight size={18} aria-hidden /> : <ChevronLeft size={18} aria-hidden />}
-          <b>Practice</b>
-          <span className="drawer-about">{open ? 'A server for this lesson' : 'Open a terminal'}</span>
-        </button>
+        {open ? (
+          <h2 className="drawer-title"><b>Practice</b><span className="drawer-about">A server for this lesson</span></h2>
+        ) : (
+          <button type="button" className="drawer-title drawer-pull" aria-expanded={false} onClick={pull} title="Open a terminal on a server for this lesson">
+            <ChevronUp size={18} aria-hidden />
+            <b>Practice</b>
+            <span className="drawer-about">Open a terminal</span>
+          </button>
+        )}
         {open && (
-          <ConfirmButton key={id} size="sm" title="Start with a fresh server?" confirm="Start fresh" description="Everything you did on this one is gone. Your place in the lesson stays."
-            action={async () => { await post(`/api/lessons/${id}/machine/fresh`, {}); setSession(session + 1) }}>
-            Start fresh
-          </ConfirmButton>
+          <>
+            <ConfirmButton key={id} size="sm" title="Start with a fresh server?" confirm="Start fresh" description="Everything you did on this one is gone. Your place in the lesson stays."
+              action={async () => { await post(`/api/lessons/${id}/machine/fresh`, {}); setSession(session + 1) }}>
+              Start fresh
+            </ConfirmButton>
+            {/* Far from Start fresh: a slip between the two would wipe the server. */}
+            <CloseX close={pull} label="Close the practice terminal" title="Close. The server stays as it is." className="ml-auto" />
+          </>
         )}
       </div>
       {started && (

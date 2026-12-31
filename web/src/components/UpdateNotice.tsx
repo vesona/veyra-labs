@@ -4,7 +4,7 @@ import { useLocation } from 'react-router'
 import { chooseUpdates, headline, useUpdates, type NewRelease } from '../lib/updates'
 import CopyButton from './CopyButton'
 import UpdateNow from './UpdateNow'
-import { Alert, Button, cn } from './ui'
+import { CloseX, Alert, Button, cn } from './ui'
 
 /** Where to get a newer version, and how to tell the file arrived as published. */
 export function Release({ release }: { release: NewRelease }) {
@@ -55,12 +55,14 @@ export default function UpdateNotice() {
   if (!release || dismissed === release.version) return null
   return (
     <section aria-label="Update available" className={banner}>
-      <p className={cn('flex items-center gap-2 font-semibold', release.security && 'text-bad')}>
-        {release.security && <ShieldAlert size={18} aria-hidden className="shrink-0" />}
-        {headline(release)}
-      </p>
+      <div className="flex items-start justify-between gap-3">
+        <p className={cn('flex items-center gap-2 font-semibold', release.security && 'text-bad')}>
+          {release.security && <ShieldAlert size={18} aria-hidden className="shrink-0" />}
+          {headline(release)}
+        </p>
+        <CloseX close={() => { localStorage.setItem(DISMISSED, release.version); setDismissed(release.version) }} label="Hide this notice" />
+      </div>
       <Release release={release} />
-      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { localStorage.setItem(DISMISSED, release.version); setDismissed(release.version) }}>Hide this notice</Button>
     </section>
   )
 }

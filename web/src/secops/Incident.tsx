@@ -374,14 +374,14 @@ export default function Incident() {
       {!open && !over && <PhoneButton raise={answerPhone} />}
       {refused && <p role="alert" className="absolute bottom-24 left-1/2 -translate-x-1/2 border border-warn bg-surface/95 px-3 py-1.5 text-sm">{refused}</p>}
       {spot?.id.startsWith('p_') && (
-        <Sheet label={spot.title} size="broad">
+        <Sheet label={spot.title} close={() => setOpen(undefined)} size="broad">
           <h2 className="font-serif text-xl font-semibold">{spot.title}</h2>
           <ul className="flex flex-col gap-2">{papersAt(spot.id).map((x) => <li key={x.id} className="border border-line bg-[#f4f1e8] px-4 py-2 text-[#1c211f]"><span className="block text-xs font-semibold uppercase opacity-70">{x.kind} · {x.place}</span>{x.text}</li>)}</ul>
           <Button onClick={() => setOpen(undefined)}>Put them back <kbd>{keyName('e')}</kbd></Button>
         </Sheet>
       )}
       {spot && !spot.tool && spot.id !== 'locker' && !spot.id.startsWith('p_') && (
-        <Sheet label={spot.title}>
+        <Sheet label={spot.title} close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">{spot.title}</h2>
           {spot.lines.length > 0 && <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{spot.lines.join('\n')}</div>}
           {spot.text.map((line) => <p key={line}>{line}</p>)}
@@ -389,7 +389,7 @@ export default function Incident() {
         </Sheet>
       )}
       {spot?.id === 'locker' && world.site.gear!.imager !== 'full' && (
-        <Sheet label={spot.title}>
+        <Sheet label={spot.title} close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">{spot.title}</h2>
           {spot.text.map((line) => <p key={line}>{line}</p>)}
           <p>{world.site.gear!.imager === 'locker' ? 'One sealed disk: the copy of STO-RDS01.' : 'It is empty.'}</p>
@@ -456,7 +456,7 @@ export default function Incident() {
         ]} />
       )}
       {tool === 'report' && !over && (
-        <Sheet label="Report to the partners" size="wide">
+        <Sheet label="Report to the partners" close={() => setOpen(undefined)} size="wide">
           <h2 className="font-serif text-xl font-semibold">What will you tell the partners?</h2>
           <p className="text-sm">Choose three things to say. Each has to be true, and you need proof for it: a paper you have read and a log record you have pinned. Records pinned: {pins.length}. Papers read: {papers.filter((x) => found.includes(x.id)).length}. Goals met now: {holding} of {now.length}.</p>
           <div role="group" aria-label="Questions" className="flex flex-wrap gap-2">

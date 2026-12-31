@@ -332,7 +332,7 @@ function Room({ story }: { story: Case }) {
         </>
       )}
       {open === 'brief' && (
-        <Sheet label="The call" title={story.title}>
+        <Sheet label="The call" close={() => setOpen(undefined)} title={story.title}>
           <p>{story.brief}</p>
           <p className="text-sm">{Object.values(cases).filter((c) => c !== story).map((c) => <Link key={c.title} to={`/case/${c.exercise?.id ?? c.id}`} className="link block py-0.5">Also at {place.name.toLowerCase()}: {c.title}</Link>)}</p>
           <p className="text-sm text-muted">If something gets an outline when you look at it, you can read or use it. You can talk to people too, and {fingers() ? 'the Phone button' : keyName('p')} opens your phone. {story.questions.length ? `Read at least ${story.enough} things, then say what you think is wrong in the notebook.` : 'The work is done at the server and on the laptop.'}</p>
@@ -382,7 +382,7 @@ function Room({ story }: { story: Case }) {
         return <Desktop system="windows" clock={clinicTime} covered={(yes) => scene.current?.cover(yes)} name={serving ? 'File server' : open.title} note="Simulated computer" programs={programs} close={() => setOpen(undefined)} />
       })()}
       {sheetOpen && !computer && (
-        <Panel label={sheetOpen.title} className={sheet}>
+        <Panel label={sheetOpen.title} close={() => setOpen(undefined)} className={sheet}>
           <h2 className="font-serif text-xl font-semibold">{sheetOpen.title}</h2>
           {sheetOpen.text.map((line) => <p key={line} className={line.includes('\\') && line.length < 60 ? 'font-mono text-sm' : ''}>{line}</p>)}
           <p className="text-sm text-muted">Added to your notebook.</p>

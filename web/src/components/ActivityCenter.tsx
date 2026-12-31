@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { request, when } from '../lib/api'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
-import { Button, Modal, cn } from './ui'
+import { Button, CloseX, Modal, cn } from './ui'
 import SettingsButton from './SettingsButton'
 import { usePrefs } from '../lib/prefs'
 import Working from './Working'
@@ -150,10 +150,12 @@ export default function ActivityCenter() {
 
       {notice && !open && (
         <div key={notice.id} role="status" className={cn('appear fixed right-[calc(var(--partner-space,0px)+var(--partner-gutter,0px)+0.5rem)] bottom-4 z-50 w-[min(24rem,calc(100vw-2rem))] border border-rule border-l-4 bg-surface p-4', notice.error ? 'border-l-bad' : 'border-l-good')}>
-          <p className="font-semibold">{notice.error ? 'Failed' : 'Done'}: {notice.title}</p>
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-semibold">{notice.error ? 'Failed' : 'Done'}: {notice.title}</p>
+            <CloseX close={() => setNotice(undefined)} label="Dismiss" />
+          </div>
           <p className="text-sm break-words text-muted">{notice.error || notice.detail}</p>
           <div className="mt-2 flex justify-end gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setNotice(undefined)}>Dismiss</Button>
             <Button size="sm" variant="secondary" onClick={() => { setNotice(undefined); setOpen(true) }}>Open activity</Button>
           </div>
         </div>

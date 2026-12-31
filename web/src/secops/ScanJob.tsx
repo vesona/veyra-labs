@@ -130,7 +130,7 @@ export default function ScanJob() {
         sub={<>{left} finding{left === 1 ? '' : 's'} open</>}
         actions={<Button size="sm" onClick={() => { setFull(false); setOpen('night') }}>Let the night pass</Button>} />
       {open === 'brief' && (
-        <Sheet label="The job" title={TITLE}>
+        <Sheet label="The job" close={() => setOpen(undefined)} title={TITLE}>
           <p>{brief}</p>
           <p className="text-sm">The report is on the right analyst desk and the Linux servers are on the left one. The firewall and the file server are in the rack room. The copier stands under the cork board.</p>
           <p className="text-sm text-muted">When you are done, let the night pass. Everything here is simulated.</p>
@@ -138,7 +138,7 @@ export default function ScanJob() {
         </Sheet>
       )}
       {spot && !tool && (
-        <Sheet label={spot.title} title={spot.title}>
+        <Sheet label={spot.title} close={() => setOpen(undefined)} title={spot.title}>
           {spot.lines.length > 0 && <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{spot.lines.join('\n')}</div>}
           {spot.text.map((line) => <p key={line}>{line}</p>)}
           <Button onClick={() => setOpen(undefined)}>{spot.id === 'elena' ? 'Thank you' : 'Put it back'} <kbd>{keyName('e')}</kbd></Button>

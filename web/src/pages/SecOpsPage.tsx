@@ -222,7 +222,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
           <Button size="sm" disabled={!bay && !week.length} onClick={pass}>Let the night pass</Button>
         </>} />}
       {open === 'brief' && (
-        <Sheet label="The call">
+        <Sheet label="The call" close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">{incident.title}</h2>
           {bay ? (
             <>
@@ -246,7 +246,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
         </Sheet>
       )}
       {open && typeof open !== 'string' && !open.tool && (
-        <Sheet label={open.title}>
+        <Sheet label={open.title} close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">{open.title}</h2>
           {open.lines.length > 0 && (
             <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{open.lines.join('\n')}</div>
@@ -272,14 +272,14 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
           body: <Terminal key={opened} device={opened} site={site} onSite={setSite} lines={logs[opened] ?? []} onLines={(lines) => setLogs((all) => ({ ...all, [opened]: lines }))} /> }]} />
       )}
       {tool === 'cameras' && (
-        <Sheet label="Camera recordings" size="broad">
+        <Sheet label="Camera recordings" close={() => setOpen(undefined)} size="broad">
           <h2 className="font-serif text-xl font-semibold">Camera recordings</h2>
           <CameraReplay site={site} />
           {close}
         </Sheet>
       )}
       {tool === 'rule' && (
-        <Sheet label="Detection rule">
+        <Sheet label="Detection rule" close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">Detection rule</h2>
           <p className="text-sm text-muted">Catch the next attempt without flagging the people who work here.</p>
           <RuleEditor events={records} signals={incident.signals} saved={site.rules[0]} onSave={(rule) => setSite((s) => ({ ...s, rules: [rule] }))} />
@@ -294,7 +294,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
       )}
       {open === 'night' && shift && full && <ShiftReport {...shift} ai={<Told id={keptId} />} close={() => setFull(false)} actions={after} />}
       {tool === 'board' && (
-        <Sheet label="Evidence board">
+        <Sheet label="Evidence board" close={() => setOpen(undefined)}>
           <h2 className="font-serif text-xl font-semibold">Evidence board</h2>
           <p className="text-sm text-muted">Say what each record shows. Checked after you file the report.</p>
           <BoardEditor board={board} stages={story.stages} />
@@ -302,7 +302,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
         </Sheet>
       )}
       {tool === 'report' && (
-        <Sheet label="Incident report" size="broad">
+        <Sheet label="Incident report" close={() => setOpen(undefined)} size="broad">
           <h2 className="font-serif text-xl font-semibold">Incident report</h2>
           <Report attempt={attempt} story={story} board={board} onChanged={onChanged} reload={reload} />
           <div className="flex flex-wrap gap-2">{close}{attempt.status !== 'active' && <Button size="sm" onClick={again}>Start the case over</Button>}</div>

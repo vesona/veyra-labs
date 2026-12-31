@@ -64,7 +64,7 @@ export default function VmSwitch() {
         {label}
       </button>
 
-      {host && warning ? createPortal(warning, host) : warning}
+      {warning && createPortal(warning, host ?? document.body)}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Lab VMs" description="Experiment freely on a VM, outside any problem.">
         <ul className="divide-y divide-line border-y border-line">

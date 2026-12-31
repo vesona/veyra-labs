@@ -2,13 +2,13 @@
 import { useState, type ReactNode } from 'react'
 import type { LessonPart } from '../lib/lessons'
 import { LessonBlock } from './LessonBlocks'
-import { Button, cn } from './ui'
+import { Button, Note, cn } from './ui'
 
 function Frame({ children, verdict }: { children: ReactNode; verdict: ReactNode }) {
   return (
     <LessonBlock>
       <div className="space-y-3">{children}</div>
-      <div className="note mt-4 [--note:var(--accent)]" role="status">{verdict}</div>
+      <Note as="div" tone="accent" className="mt-4" role="status">{verdict}</Note>
     </LessonBlock>
   )
 }

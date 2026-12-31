@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { usePrefs } from '../lib/prefs'
 import { acceleration, drawing, type Drawing } from '../places/card'
-import { Button } from './ui'
+import { Button, TextButton, Title } from './ui'
 import Without3d from './Without3d'
 
 /** "Try anyway" was chosen on this computer. */
@@ -25,7 +25,7 @@ export default function NeedsCard({ children }: { children: ReactNode }) {
   const { browser, address, steps } = acceleration(navigator.userAgent)
   return (
     <main id="main" className="mx-auto max-w-2xl p-8">
-      <h1 className="font-serif text-2xl font-semibold">Turn on hardware acceleration in your browser</h1>
+      <Title as="h1" size="lg">Turn on hardware acceleration in your browser</Title>
       <p className="mt-2 text-muted">The 3D places need a graphics card, and {browser} is {state === 'none' ? 'not offering 3D graphics' : 'drawing without one'}.</p>
       <ol className="mt-4 list-decimal pl-5">{steps.map((step) => <li key={step} className="mb-1">{step}</li>)}</ol>
       {address && (
@@ -41,7 +41,7 @@ export default function NeedsCard({ children }: { children: ReactNode }) {
       </p>
       {again && <p role="status" className="mt-2 text-sm">Still no graphics card. Restart {browser} after changing the setting.</p>}
       {state === 'software' && (
-        <button type="button" className="link mt-6 cursor-pointer text-sm text-muted" onClick={() => { localStorage.setItem(KEY, '1'); setState('card') }}>Try anyway</button>
+        <TextButton className="mt-6 text-sm text-muted" onClick={() => { localStorage.setItem(KEY, '1'); setState('card') }}>Try anyway</TextButton>
       )}
     </main>
   )

@@ -40,6 +40,39 @@ It is deliberately not a software-as-a-service dashboard or a chat window. That 
 - oversized headings and large empty areas
 - emoji used as icons
 
+## Shared pieces
+
+What appears on more than one page is one piece, so a change reaches every page. Look here before writing classes for a
+button, a title or a frame. If a page needs something a piece cannot do, extend the piece. All are in `components/ui.tsx`
+unless a file is named.
+
+| Piece | What it is for |
+| --- | --- |
+| `Page` | A page with its title, what can be made there and its contents |
+| `SettingsFrame` (`settings.tsx`) | A page of settings, with its tabs and the column of its parts |
+| `Bench` | Work that fills the window: the task at the left, the machine or logs at the right |
+| `Section`, `Block` | A framed part of a page with its name on a strip. `Section` can fold |
+| `Sheet` (`Sheet.tsx`) | One piece of work, with the stub where it is taken |
+| `Filtered`, `ListAndSheet` | Every list to choose from: filters, order, tags, the list and the open item |
+| `ListActions` | New problem, New project and the like, beside the page's title |
+| `Modal` | A window over the page |
+| `CornerNote` | A message at the foot of the window that waits for an answer |
+| `Title` | The name of something on a page, in three sizes. The page's own name is in `Page` |
+| `RuledLabel` | The small name of a list, over a line |
+| `Button` | Every button. `primary` once per part, `secondary`, `ghost` for what is seldom needed, `danger`, `bare` on a terminal |
+| `TextButton` | An action in the middle of words, looking like a link |
+| `IconButton` | An action shown as a drawing only |
+| `CloseX` | Closes a panel, window or message, at its top right |
+| `SettingsButton` (`SettingsButton.tsx`) | From a menu or panel to its own part of Settings |
+| `Field` | What is asked for, with its box or list under it |
+| `Toggle`, `Tick` | A box to tick, with or without a line of help |
+| `SearchField` | The search box |
+| `Note` | Words set apart by a rule in the margin. `tone` says what they are |
+| `Alert`, `Done` | Something failed, something was saved |
+| `Waiting`, `Loading` | A part or a whole page that is still loading. Waiting for a model is `AiWaiting` (`Working.tsx`) |
+| `Difficulty`, `Mastery`, `Meter`, `Badge` | Level of a task, a score on its four stages, a plain bar, a small tag |
+| `TopBar` (`TopBar.tsx`) | The bar at the top, which leaves while one reads on |
+
 ## Type and colour
 
 | Use | Choice |
@@ -207,6 +240,11 @@ Pages scroll smoothly with [Lenis](https://github.com/darkroomengineering/lenis)
 compressed) that is downloaded only when smoothing is on and draws frames only while the page moves. The terminal,
 logs and other lists inside a page scroll natively, as does everything when motion is reduced. Under Settings,
 Appearance, the learner can choose standard scrolling, how long the glide is, and whether a back to top button shows.
+
+The top bar (`components/TopBar.tsx`) slides out of the window while the page scrolls down. It comes back when the page is
+scrolled up a little, when the mouse rests at the top edge and when the keyboard moves into it. It keeps its room in the page,
+so nothing under it moves, and the docked lab partner moves with it (`partner/slide.ts`). Whatever sticks to the top of the
+window starts below it: `top: calc(var(--bar) + …)`. The 3D places keep the bar as it was.
 
 Paths, commands, addresses and key fingerprints have a copy button that says when it has copied. Secrets, such as a
 saved API key, never do.

@@ -17,6 +17,7 @@ import { useFullScreenKey } from './places/full'
 import { ServerGone } from './places/ServerGone'
 import NeedsCard, { OfficeNeedsCard } from './components/NeedsCard'
 import SideSwitch from './components/SideSwitch'
+import TopBar from './components/TopBar'
 import UpdateNotice from './components/UpdateNotice'
 import VmSwitch from './components/VmSwitch'
 import LabPartner from './components/partner/LabPartner'
@@ -113,7 +114,7 @@ export default function App() {
       {/* Filled by AiWaiting. */}
       <p id="ai-waiting" aria-live="polite" className="sr-only" />
       <a href="#main" className="sr-only z-50 bg-accent px-3 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
-      <header id="masthead" className="masthead flex min-h-(--masthead) flex-wrap items-stretch gap-x-2.5 lg:flex-nowrap border-b border-line bg-surface px-5 sm:gap-x-3 sm:px-8 min-[75rem]:gap-x-5 min-[87.5rem]:gap-x-6">
+      <TopBar still={walked}>
         <NavLink to="/" className="flex h-(--masthead) items-center gap-2.5" aria-label="Veyra Labs, today">
           <img src="/mark.svg" alt="" className="mark-light h-6 w-6" />
           <img src="/mark-dark.svg" alt="" className="mark-dark h-6 w-6" />
@@ -141,7 +142,7 @@ export default function App() {
             <Settings size={18} aria-hidden />
           </Link>
         </div>
-      </header>
+      </TopBar>
       {!inRoom && <RestartNotice />}
       {!inRoom && !atBench && <UpdateNotice />}
       <SlowNotice />

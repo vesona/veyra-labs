@@ -8,7 +8,7 @@ import { usePrefs } from '../lib/prefs'
 import { TOPICS } from '../lib/rhcsa'
 import { Chevron, Fold } from './disclosure'
 import type { Coming } from './TodayFrame'
-import { Block, Button, Section, cn } from './ui'
+import { Note, Block, Button, Section } from './ui'
 
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = {
@@ -122,7 +122,9 @@ export function PlanPace({ note, pace, saved }: { note?: string; pace: Pace; sav
   return (
     <div className="mt-3">
       {note && <p className="reading">{note}</p>}
-      {text && <p className={cn('mt-2 text-sm', pace.state === 'short' || pace.state === 'late' ? 'note [--note:var(--warn)]' : 'text-muted')} role="status">{text}</p>}
+      {text && (pace.state === 'short' || pace.state === 'late'
+        ? <Note role="status" tone="warn" className="mt-2 text-sm">{text}</Note>
+        : <p role="status" className="mt-2 text-sm text-muted">{text}</p>)}
       <Dates saved={saved} />
     </div>
   )

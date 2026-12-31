@@ -4,12 +4,13 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { useLocation } from 'react-router'
 import { Hint } from '../disclosure'
 import AiModeBadge from '../AiModeBadge'
-import { Badge, Button } from '../ui'
+import { Badge, Button, Waiting } from '../ui'
 import { deskPartner, onAskPartner } from '../../lib/labContext'
 import { usePicked } from './usePicked'
 import { whereAmI } from './where'
 import { useModels } from '../../lib/models'
 import { usePrefs } from '../../lib/prefs'
+import { followBar, settle } from './slide'
 import { morph, rectFor, saveLayout, loadLayout, pageSpace, clampFloat, DOCK_LIMITS, type Mode, type Layout, viewport } from './geometry'
 import './partner.css'
 
@@ -54,6 +55,7 @@ export default function LabPartner() {
     placedFor.current = viewport().width
     const rect = rectFor(next, at)
     Object.assign(element.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` })
+    settle(element, next === 'dock' && viewport().width >= 640)
     // The body keeps its final size while the surface opens around it, so no text is re-wrapped mid-way.
     if (next !== 'closed') {
       element.style.setProperty('--partner-w', `${rect.width}px`)
@@ -86,6 +88,8 @@ export default function LabPartner() {
     animation.current = moving
     moving.finished.then(() => {
       delete element.dataset.moving
+      // The top bar may have come or gone meanwhile.
+      place(mode, layout)
       reserve(mode, layout)
     }, () => {})
     // Only a change of shape animates; dragging and resizing place the surface themselves.
@@ -98,20 +102,23 @@ export default function LabPartner() {
       reserve(shown.current, layout)
     }
     window.addEventListener('resize', fit)
-    // The docked panel starts under the top bar, so it grows as the bar scrolls away.
-    const scrolled = () => { if (shown.current === 'dock' && !surface.current!.hasAttribute('data-moving')) place('dock', layout) }
-    window.addEventListener('scroll', scrolled, { passive: true })
     // A scroll bar arriving once a page has loaded narrows the window without a resize event.
     const narrowed = new ResizeObserver(() => { if (viewport().width !== placedFor.current) fit() })
     narrowed.observe(document.documentElement)
     return () => {
       window.removeEventListener('resize', fit)
-      window.removeEventListener('scroll', scrolled)
       narrowed.disconnect()
     }
   }, [layout, place])
 
   useEffect(() => () => { document.documentElement.style.removeProperty('--partner-space') }, [])
+
+  // The docked panel moves with the top bar.
+  useEffect(() => followBar(surface.current!, {
+    able: () => shown.current === 'dock' && viewport().width >= 640 && !surface.current!.hasAttribute('data-moving'),
+    place: () => place('dock', layout),
+    still,
+  }), [layout, place]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const focusInside = () => surface.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true })
 
@@ -292,7 +299,7 @@ export default function LabPartner() {
           {isOpen && (attemptId ? <div className="px-4 pb-1"><AiModeBadge attemptId={attemptId} /></div>
             : lessonId?.startsWith('rhcsa') && <div className="px-4 pb-1"><Badge className="border-line text-muted">AI: Concept</Badge></div>)}
           {opened && (
-            <Suspense fallback={<p className="delayed px-4 py-3 font-serif text-muted italic">Loading…</p>}>
+            <Suspense fallback={<Waiting className="px-4 py-3">Loading…</Waiting>}>
               <PartnerChat attemptId={attemptId} lessonId={lessonId} page={page} open={isOpen} explain={explain} picked={picked?.text ?? ''}
                 onExplained={() => setExplain(null)} onExplainPicked={explainPicked} />
             </Suspense>

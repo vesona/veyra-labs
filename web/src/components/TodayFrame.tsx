@@ -13,7 +13,7 @@ import { systemName } from '../lib/systems'
 import { Hint } from './disclosure'
 import { RunStop } from './Ports'
 import Trophy from './Trophy'
-import { Block, Button, Meter, Page, cn } from './ui'
+import { Block, Button, Meter, Page, Title, cn } from './ui'
 import './today.css'
 
 export default function TodayFrame({ subtitle, picture, caption: [place, note], children, side }: {
@@ -66,7 +66,7 @@ export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: Reac
   return (
     <section aria-label="Coming up" className="panel today-run">
       <div className="panel-head">
-        <h2 className="font-serif text-lg leading-snug font-semibold">Coming up</h2>
+        <Title size="sm">Coming up</Title>
         {aside}
       </div>
       <div className="panel-body">

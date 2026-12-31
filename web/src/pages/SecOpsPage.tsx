@@ -13,7 +13,7 @@ import type { Evidence, Place } from '../cases/types'
 import CaseDebrief from '../components/CaseDebrief'
 import { BoardEditor, useBoard } from '../components/EvidenceBoard'
 import LogExplorer from '../components/LogExplorer'
-import { Alert, Button, Loading, NoRoom } from '../components/ui'
+import { Alert, Button, Field, Loading, NoRoom, Title } from '../components/ui'
 import { post, request, useApi, type Attempt } from '../lib/api'
 import { stamp, type Case } from '../lib/investigation'
 import { useFill } from '../lib/useFill'
@@ -210,7 +210,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
       {/* Gone while the bay is walked, so that it hears no keys and cannot pause anything out of sight. */}
       {!searching && <Hud task={open === 'brief' ? undefined : task} title={incident.title} locked={locked} open={!!open} prompt={<Aimed at={aim}>{(aim) => <PromptLine>{aim && `${aim.tool ? 'Use' : 'Read'}: ${aim.name}`}</PromptLine>}</Aimed>} notebook={() => setOpen('notebook')} book={{ shown: open === 'notebook', close: () => setOpen(undefined), page: (
         <section aria-label="Notebook" className="flex max-w-xl flex-col gap-3">
-          <h2 className="font-serif text-2xl font-semibold">Notebook</h2>
+          <Title size="lg">Notebook</Title>
           {bay && <Help hints={bayHints} text={incident.brief} />}
           {found.length === 0 && <p className="text-muted">Nothing yet. What can be read is outlined when you look at it.</p>}
           <ul className="list-disc pl-5">{sheets.filter((s) => found.includes(s.id)).map((s) => <li key={s.id}>{s.clue}</li>)}</ul>
@@ -223,7 +223,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
         </>} />}
       {open === 'brief' && (
         <Sheet label="The call" close={() => setOpen(undefined)}>
-          <h2 className="font-serif text-xl font-semibold">{incident.title}</h2>
+          <Title>{incident.title}</Title>
           {bay ? (
             <>
               <p>{incident.brief}</p>
@@ -247,7 +247,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
       )}
       {open && typeof open !== 'string' && !open.tool && (
         <Sheet label={open.title} close={() => setOpen(undefined)}>
-          <h2 className="font-serif text-xl font-semibold">{open.title}</h2>
+          <Title>{open.title}</Title>
           {open.lines.length > 0 && (
             <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{open.lines.join('\n')}</div>
           )}
@@ -273,14 +273,14 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
       )}
       {tool === 'cameras' && (
         <Sheet label="Camera recordings" close={() => setOpen(undefined)} size="broad">
-          <h2 className="font-serif text-xl font-semibold">Camera recordings</h2>
+          <Title>Camera recordings</Title>
           <CameraReplay site={site} />
           {close}
         </Sheet>
       )}
       {tool === 'rule' && (
         <Sheet label="Detection rule" close={() => setOpen(undefined)}>
-          <h2 className="font-serif text-xl font-semibold">Detection rule</h2>
+          <Title>Detection rule</Title>
           <p className="text-sm text-muted">Catch the next attempt without flagging the people who work here.</p>
           <RuleEditor events={records} signals={incident.signals} saved={site.rules[0]} onSave={(rule) => setSite((s) => ({ ...s, rules: [rule] }))} />
           {close}
@@ -295,7 +295,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
       {open === 'night' && shift && full && <ShiftReport {...shift} ai={<Told id={keptId} />} close={() => setFull(false)} actions={after} />}
       {tool === 'board' && (
         <Sheet label="Evidence board" close={() => setOpen(undefined)}>
-          <h2 className="font-serif text-xl font-semibold">Evidence board</h2>
+          <Title>Evidence board</Title>
           <p className="text-sm text-muted">Say what each record shows. Checked after you file the report.</p>
           <BoardEditor board={board} stages={story.stages} />
           {close}
@@ -303,7 +303,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
       )}
       {tool === 'report' && (
         <Sheet label="Incident report" close={() => setOpen(undefined)} size="broad">
-          <h2 className="font-serif text-xl font-semibold">Incident report</h2>
+          <Title>Incident report</Title>
           <Report attempt={attempt} story={story} board={board} onChanged={onChanged} reload={reload} />
           <div className="flex flex-wrap gap-2">{close}{attempt.status !== 'active' && <Button size="sm" onClick={again}>Start the case over</Button>}</div>
         </Sheet>
@@ -343,19 +343,19 @@ function Report({ attempt, story, board, onChanged, reload }:
   return (
     <>
       {story.questions.map((q, i) => (
-        <label key={q.id} className="block font-semibold">{i + 1}. {q.prompt}
+        <Field key={q.id}>{i + 1}. {q.prompt}
           {q.options.length > 0
-            ? <select className="mt-1 block w-full font-normal" value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)}>
+            ? <select value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)}>
               <option value="">Choose…</option>
               {q.options.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}
             </select>
-            : <input className="mt-1 block w-full font-normal" maxLength={500} value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)} />}
-        </label>
+            : <input maxLength={500} value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)} />}
+        </Field>
       ))}
-      <label className="block font-semibold">What happened, and which records show it?
-        <textarea rows={4} className="mt-1 block w-full font-normal" value={explanation}
+      <Field>What happened, and which records show it?
+        <textarea rows={4} value={explanation}
           onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} />
-      </label>
+      </Field>
       <p className="text-sm text-muted">{free ? 'Writing is optional.' : 'At least 20 characters.'} {board.pins.length} records on your board.</p>
       <Alert>{failure}</Alert>
       <Button disabled={busy || (!free && explanation.trim().length < 20)} onClick={submit}>{busy ? 'Grading…' : 'File the report'}</Button>

@@ -1,7 +1,7 @@
 /** The windows the desk opens over the board: the switch console, the person on site, an update and the handover. */
 import { useState } from 'react'
 import { prompt, run, type Mode } from '../cases/warehouse/cli'
-import { Button } from '../components/ui'
+import { Button, Field } from '../components/ui'
 import Computer from '../places/Computer'
 import type { Site } from '../site/model'
 import { CHECKS, TEAMS, type Team } from './checks'
@@ -85,9 +85,9 @@ export function UpdateForm({ shift, send }: { shift: Shift; send: (teams: Team[]
           <label key={value} className="flex items-center gap-2"><input type="radio" name="state" checked={state === value} onChange={() => setState(value)} /> {label}</label>
         ))}
       </fieldset>
-      <label className="flex flex-col gap-1">Your line to them, if you like
+      <Field>Your line to them, if you like
         <input className={select} value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
-      </label>
+      </Field>
       {shift.updates.length > 0 && <p className="text-sm text-muted">Sent so far: {shift.updates.length}.</p>}
       <div><Button type="submit" disabled={!teams.length}>Send</Button></div>
     </form>
@@ -105,9 +105,9 @@ export function Handover({ shift, done }: { shift: Shift; done: (note: string) =
       {onBackup.length > 0 && <p className="text-muted">On the backup line: {onBackup.map((id) => SITES[id].name).join(', ')}.</p>}
       {shift.reported.length > 0 && <p className="text-muted">With the provider: {shift.reported.map((id) => SITES[id].name).join(', ')}.</p>}
       {untold.length > 0 && <p className="text-warn">Not told anything yet: {untold.join(', ')}.</p>}
-      <label className="flex flex-col gap-1">Note for the next shift
+      <Field>Note for the next shift
         <textarea className="min-h-24 border border-rule bg-surface p-2" value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      </Field>
       <div><Button type="submit">Hand over and see the report</Button></div>
     </form>
   )

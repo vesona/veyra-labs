@@ -5,7 +5,7 @@ import ProgressTransfer from '../components/ProgressTransfer'
 import CopyButton from '../components/CopyButton'
 import { WELCOME_KEY } from '../components/GettingStarted'
 import { Choice, SettingsFrame } from '../components/settings'
-import { Button, Section } from '../components/ui'
+import { Button, Done, Section } from '../components/ui'
 import VmFoldersSection from '../components/VmFoldersSection'
 import VmIdleSection from '../components/VmIdleSection'
 import VmLimitsSection from '../components/VmLimitsSection'
@@ -44,7 +44,7 @@ export default function AdvancedSettingsPage() {
           <div>
             <Button variant="secondary" onClick={() => { localStorage.removeItem(WELCOME_KEY); setNotice('The getting started list is on Today again, until its steps are done.') }}>Show getting started again</Button>
           </div>
-          {notice && <p role="status" className="note text-good [--note:var(--good)]">{notice}</p>}
+          <Done>{notice}</Done>
         </div>
       </Section>
 

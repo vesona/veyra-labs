@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createCaseScene } from '../cases/scene'
 import type { Evidence, Place } from '../cases/types'
-import { Button, NoRoom } from '../components/ui'
+import { Button, NoRoom, Title } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import { usePrefs } from '../lib/prefs'
 import { Aimed, useAim } from '../places/aim'
@@ -121,7 +121,7 @@ export default function ScanJob() {
         prompt={<Aimed at={aim}>{(aim) => <PromptLine>{aim && `${aim.tool ? 'Use' : 'Read'}: ${aim.name}`}</PromptLine>}</Aimed>}
         notebook={() => setOpen('notebook')} book={{ shown: open === 'notebook', close: () => setOpen(undefined), page: (
           <section aria-label="Notebook" className="flex max-w-xl flex-col gap-3">
-            <h2 className="font-serif text-2xl font-semibold">Notebook</h2>
+            <Title size="lg">Notebook</Title>
             <Help hints={hints} text={brief} />
             {found.length === 0 && <p className="text-muted">Nothing yet. What can be read is outlined when you look at it.</p>}
             <ul className="list-disc pl-5">{scanSpots.filter((x) => found.includes(x.id)).map((x) => <li key={x.id}>{x.clue}</li>)}</ul>

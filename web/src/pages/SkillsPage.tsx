@@ -3,7 +3,7 @@ import { Hint } from '../components/disclosure'
 import { RhcsaTopics } from '../components/RhcsaTrack'
 import SectionTabs from '../components/SectionTabs'
 import { AiSummary, QuestionCounts } from '../components/SkillSummaries'
-import { Loading, Mastery, Page, Section, band } from '../components/ui'
+import { Loading, Mastery, Page, Section, Title, band } from '../components/ui'
 import { skillName, useApi, when, type Dashboard, type Skill } from '../lib/api'
 import { practiceLink } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
@@ -15,7 +15,7 @@ function SkillList({ skills }: { skills: Skill[] }) {
       {skills.map((s) => (
         <li key={s.skill}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h3 className="font-serif text-lg font-semibold">{skillName(s.skill)}</h3>
+            <Title as="h3" size="sm">{skillName(s.skill)}</Title>
             {s.work > 0 && <Link to={practiceLink(s.skill)} aria-label={`Practice this: ${skillName(s.skill)}`} className="link text-sm">Practice this</Link>}
           </div>
           {s.work > 0 && <>
@@ -65,7 +65,7 @@ export default function SkillsPage() {
         {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
         <div className="mb-8">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h3 className="font-serif text-lg font-semibold">Overall</h3>
+            <Title as="h3" size="sm">Overall</Title>
             <span className="text-muted">Level <b className="text-ink tabular-nums">{data.level}</b> · <span className="tabular-nums">{data.xp}</span> XP</span>
           </div>
           <p className="mt-1 text-sm text-muted">You earn XP for the work you hand in, in every area. New content never lowers it.</p>
@@ -74,7 +74,7 @@ export default function SkillsPage() {
           {data.areas.map((a) => (
             <li key={a.id} className="mb-4">
               <div className="mb-2 flex items-baseline justify-between gap-x-4">
-                <h3 className="font-serif text-lg font-semibold">{a.name}</h3>
+                <Title as="h3" size="sm">{a.name}</Title>
                 <span className="text-muted"><span className="sr-only">{band(a.score)}, </span><b className="text-ink tabular-nums">{a.score}</b> / 100</span>
               </div>
               <Mastery value={a.score} label={a.name} names />

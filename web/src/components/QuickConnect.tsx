@@ -2,7 +2,7 @@ import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { post } from '../lib/api'
 import { refreshModels, useModels } from '../lib/models'
-import { Alert, Button } from './ui'
+import { Alert, Button, Field } from './ui'
 
 export type Found = { name: string; endpoint: string; needsKey: boolean; models: number }
 export type Connection = { report: { ok: boolean; problem: string; message: string; models: string[] }; settings: unknown }
@@ -95,19 +95,19 @@ export default function QuickConnect({ current, onConnected, children }:
             <form key={server.endpoint} aria-label={`Connect to ${server.name}`} onSubmit={(e) => void connect(server, e)} className="border border-line p-3">
               <p className="font-semibold">{server.name} is running</p>
               {server.needsKey && (
-                <label className="mt-2 block text-sm">
+                <Field className="mt-2 text-sm">
                   <span className="block max-w-[68ch] text-muted">{KEY_STEPS[server.name] ?? 'It asks for a key. Paste the one it gave you.'}</span>
                   <input type="password" autoComplete="off" className="mt-2" placeholder={server.name === 'Unsloth' ? 'sk-unsloth-…' : 'Paste the key'}
                     value={keys[server.endpoint] ?? ''} onChange={(e) => setKeys({ ...keys, [server.endpoint]: e.target.value })} />
-                </label>
+                </Field>
               )}
               {server.needsKey && <KeyStorage encrypted={current.keysEncrypted} />}
               {choice?.endpoint === server.endpoint && (
-                <label className="mt-2 block text-sm">Model
-                  <select className="mt-1" value={choice.model} onChange={(e) => setChoice({ ...choice, model: e.target.value })}>
+                <Field className="mt-2 text-sm">Model
+                  <select value={choice.model} onChange={(e) => setChoice({ ...choice, model: e.target.value })}>
                     {choice.models.map((m) => <option key={m} value={m}>{m}</option>)}
                   </select>
-                </label>
+                </Field>
               )}
               <Button type="submit" className="mt-3" disabled={!!busy}>
                 {busy === server.endpoint && <Loader2 size={16} className="animate-spin" />} Connect to {server.name}

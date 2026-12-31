@@ -7,7 +7,7 @@ import { ExplanationReview, TutorChat } from './Debrief'
 import { Fold } from './disclosure'
 import SkillsLearned from './SkillsLearned'
 import { WhatYouDid } from './AfterJob'
-import { Alert, cn } from './ui'
+import { Alert, RuledLabel, Title, cn } from './ui'
 import { Score, reveal } from './visuals'
 
 /** The result of work on logs: the score, each answer against the record, and what really happened. */
@@ -31,7 +31,7 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
         ))}
       </dl>
 
-      <h3 className="label mt-6 border-b border-line pb-1">Your answers</h3>
+      <RuledLabel as="h3" className="mt-6">Your answers</RuledLabel>
       <ol>
         {attempt.debrief.questions?.map((r, i) => (
           <li key={r.id} className="flex gap-2.5 border-b border-line py-2">
@@ -56,12 +56,12 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
 
       {error && <Alert>{error}</Alert>}
       {board && check && <BoardResult check={check} {...board} />}
-      <h3 className="mt-7 font-serif text-lg font-semibold">What happened</h3>
+      <Title as="h3" size="sm" className="mt-7">What happened</Title>
       <p className="reading mt-1 whitespace-pre-line">{attempt.debrief.rootCause}</p>
       <AttackPath attemptId={attempt.id} fresh={fresh} found={check?.found} />
       {attempt.explanation && (
         <>
-          <h3 className="mt-6 font-serif text-lg font-semibold">Your explanation</h3>
+          <Title as="h3" size="sm" className="mt-6">Your explanation</Title>
           <blockquote className="reading mt-1 border-l-3 border-line pl-4 whitespace-pre-wrap text-muted">{attempt.explanation}</blockquote>
         </>
       )}

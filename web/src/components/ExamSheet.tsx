@@ -7,7 +7,7 @@ import { useRemembered } from '../lib/remember'
 import { TOPICS, topicName } from '../lib/rhcsa'
 import ConfirmButton from './ConfirmButton'
 import { Fold } from './disclosure'
-import { Alert, Button, KeepOptions, cn } from './ui'
+import { Alert, Button, KeepOptions, RuledLabel, Title, cn } from './ui'
 
 /** The worksheet of a timed mock exam: the clock and the tasks while it runs, then what passed. */
 export default function ExamSheet({ attempt, busy, failure, handIn, again }:
@@ -26,7 +26,7 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
   }, [running])
   return (
     <>
-      <h1 ref={top} tabIndex={-1} className="outline-none! font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+      <Title as="h1" ref={top} tabIndex={-1} size="lg" className="outline-none! leading-tight">{attempt.title}</Title>
       <Task text={attempt.ticket} className="mt-3 border-y border-ink py-4" />
       {running ? <Running attempt={attempt} busy={busy} handIn={handIn} />
         : attempt.debrief ? <Results tasks={exam.tasks} />
@@ -64,7 +64,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
   return (
     // The lab partner stays away while this is on the page.
     <div data-exam-running>
-      <div className="sticky top-0 z-10 lg:-top-6 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink bg-surface py-2">
+      <div className="exam-clock sticky z-10 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink bg-surface py-2">
         <p className={cn('font-mono text-2xl tabular-nums', left <= 600 && 'text-warn')}><span className="sr-only">Time left </span>{clock(left)}</p>
         <p role="status" className="sr-only">{under && `Less than ${under} ${under === 1 ? 'minute' : 'minutes'} left.`}</p>
         <p className="text-sm text-muted">{done.length} of {tasks.length} ticked</p>
@@ -105,7 +105,7 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
       </h2>
       <p className="text-muted">Graded after a restart. These are practice tasks, so this is not an exam score.</p>
 
-      <h3 className="label mt-6 border-b border-line pb-1">By area</h3>
+      <RuledLabel as="h3" className="mt-6">By area</RuledLabel>
       <ul>
         {byArea.map(({ area, name, all }) => {
           const good = all.filter((t) => t.passed).length
@@ -117,7 +117,7 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
         })}
       </ul>
 
-      <h3 className="label mt-6 border-b border-line pb-1">Task by task</h3>
+      <RuledLabel as="h3" className="mt-6">Task by task</RuledLabel>
       <ol>
         {tasks.map((task, i) => (
           <li key={task.id} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-line py-3">

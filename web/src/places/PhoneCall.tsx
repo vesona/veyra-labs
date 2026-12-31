@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 import { roomKeys } from './feel'
 import { spoke } from './people'
 import type { TalkScreen } from './TalkScreen'
+import { TextButton } from '../components/ui'
 
 export function PhoneCall({ name, note = 'on the phone', text, hint, leave, children }: Parameters<typeof TalkScreen>[0]) {
   const replies = useRef<HTMLDivElement>(null)
@@ -22,7 +23,7 @@ export function PhoneCall({ name, note = 'on the phone', text, hint, leave, chil
       <p role="status" className="leading-relaxed">{text}</p>
       {hint && <p className="hud-small text-muted">{hint}</p>}
       <div ref={replies} className="flex flex-col gap-2 [&>button]:h-auto [&>button]:justify-start [&>button]:py-2 [&>button]:text-left [&>button]:whitespace-normal">{children}</div>
-      {leave && <button type="button" onClick={leave} className="link cursor-pointer self-start text-sm">Hang up</button>}
+      {leave && <TextButton onClick={leave} className="self-start text-sm">Hang up</TextButton>}
     </section>
   )
 }

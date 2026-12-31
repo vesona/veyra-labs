@@ -1,8 +1,8 @@
 import TabsSetting from '../components/TabsSetting'
 import ThemeChoice from '../components/ThemeChoice'
 import ThemeEditor from '../components/ThemeEditor'
-import { Choice, SettingsFrame, Toggle } from '../components/settings'
-import { Section } from '../components/ui'
+import { Choice, SettingsFrame } from '../components/settings'
+import { Section, Toggle } from '../components/ui'
 import { defaults, usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
 

@@ -12,7 +12,7 @@ import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
 import TicketList, { about } from '../components/TicketList'
-import { Alert, Button, Loading, Modal, Page, Section } from '../components/ui'
+import { Alert, Button, Field, Loading, Modal, Note, Page, Section, TextButton, Waiting } from '../components/ui'
 import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
@@ -172,19 +172,19 @@ export default function ProblemsPage() {
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description="Choose where to work.">
         <div className="space-y-4">
           {chosen && <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>}
-          <label className="block font-semibold">
+          <Field>
             Where to practice
-            <select className="mt-1 font-normal" value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
+            <select value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
               {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
               {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
             </select>
-          </label>
+          </Field>
           {chosen && <AiNeeded needs={chosen.needs} />}
           {!lab && !simulation && (
-            <p className="note text-sm [--note:var(--warn)]">
+            <Note tone="warn" className="text-sm">
               This problem needs your own {systemName(system)} VM.{' '}
               <Link to="/settings" className="link">Set one up in Settings</Link>.
-            </p>
+            </Note>
           )}
           {!lab && simulation && (
             <p className="text-sm text-muted">
@@ -192,21 +192,21 @@ export default function ProblemsPage() {
               <Link to="/settings" className="link">register a lab VM</Link>.
             </p>
           )}
-          {lab && boxed === undefined && <p className="delayed text-sm text-muted">Checking {lab.name}…</p>}
+          {lab && boxed === undefined && <Waiting className="text-sm">Checking {lab.name}…</Waiting>}
           {lab && boxed && (
-            <p className="note appear text-sm [--note:var(--accent)]">
+            <Note tone="accent" className="appear text-sm">
               This problem gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>, with its own files and services. Other problems can stay
               open, it saves itself, and the VM and its snapshots are not changed.
-            </p>
+            </Note>
           )}
           {lab && boxed === false && (
-            <label className="note appear flex gap-3 text-sm [--note:var(--warn)]">
+            <Note as="label" tone="warn" className="appear flex gap-3 text-sm">
               <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} disabled={busy} />
               <span>
                 I approve changing <b>{lab.name}</b>. Veyra Labs will install a practice service and deliberately break it.
                 Restoring later takes the whole VM back to its baseline snapshot.<Hint about="a baseline snapshot">A saved copy of the VM in its clean state, made from Settings. Restoring returns to it.</Hint>
               </span>
-            </label>
+            </Note>
           )}
           {tabPlaces && chosen?.id.startsWith('win-') && (lab ? <Link to={`/case/${chosen.id}`} className="link text-sm">Investigate it in the clinic first</Link>
             : <Button asChild variant="secondary" className="w-full"><Link to={`/case/${chosen.id}`}>Investigate it in the clinic instead</Link></Button>)}
@@ -218,7 +218,7 @@ export default function ProblemsPage() {
           </Button>
           {!lab && simulation && (
             <p className="text-center text-sm">
-              <button type="button" className="link cursor-pointer" disabled={busy} onClick={() => start(true)}>Walk me through it</button>
+              <TextButton disabled={busy} onClick={() => start(true)}>Walk me through it</TextButton>
               <span className="text-muted"> · the app plays the solution and explains it. Counts as practice.</span>
             </p>
           )}

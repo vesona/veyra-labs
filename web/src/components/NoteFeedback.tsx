@@ -1,10 +1,11 @@
 import type { Debrief } from '../lib/api'
+import { Title } from './ui'
 
 /** What the ticket note may be missing, and which telling questions were not asked. No score, and no model. */
 export default function NoteFeedback({ note }: { note: NonNullable<Debrief['note']> }) {
   return (
     <section id="note-feedback" className="mt-6">
-      <h3 className="font-serif text-lg font-semibold">Your ticket note</h3>
+      <Title as="h3" size="sm">Your ticket note</Title>
       <p className="text-sm text-muted">This only looks for words, so read your note yourself too. Not scored.</p>
       <ul className="mt-2 space-y-2">
         {note.points.map((p) => (

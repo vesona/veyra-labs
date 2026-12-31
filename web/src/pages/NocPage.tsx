@@ -4,7 +4,7 @@ import NetworkMap from '../components/NetworkMap'
 import SectionTabs from '../components/SectionTabs'
 import ListAndSheet, { useWide } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
-import { Block, Button, Loading, Modal, Page, cn } from '../components/ui'
+import { Block, Button, Loading, Modal, Page, Title, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
 import { SITES, type SiteId } from '../noc/company'
@@ -76,7 +76,7 @@ function ChooseWork({ incidents, day, night }: { incidents: Work[]; day: () => v
           const w = all.find((x) => x.id === id)!
           return (
             <Sheet key={id} aria-label={w.title} className="appear" stub={<Button aria-label={w.start.says} onClick={w.start.go}>{w.start.label}</Button>}>
-              {titled && <h2 className="mb-3 font-serif text-2xl leading-snug font-semibold">{w.title}</h2>}
+              {titled && <Title size="lg" className="mb-3">{w.title}</Title>}
               {w.text}
               <p className="mt-4 text-sm text-muted">{w.note} No virtual machine (VM) needed.</p>
             </Sheet>
@@ -143,7 +143,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
       <SectionTabs set="Network" />
       <header className="desk-bar">
         <span className="desk-clock" aria-label="Time">{clock(shift.minute)}</span>
-        <h1 className="font-serif text-2xl leading-tight font-semibold">Network operations<span className="block font-sans text-sm font-normal text-muted">Kestrel Freight</span></h1>
+        <Title as="h1" size="lg" className="leading-tight">Network operations<span className="block font-sans text-sm font-normal text-muted">Kestrel Freight</span></Title>
         <span className="ml-auto" />
         {over ? <>
           <Button variant="secondary" size="sm" onClick={() => setTool('report')}>Report</Button>

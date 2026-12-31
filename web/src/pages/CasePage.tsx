@@ -24,7 +24,7 @@ import { PhoneButton } from '../places/PhoneShell'
 import { SoundControls } from '../places/SoundLevels'
 import type { Case, Evidence } from '../cases/types'
 import { addressFault, type Site } from '../site/model'
-import { Button, Loading, Page, NoRoom } from '../components/ui'
+import { Button, Loading, NoRoom, Page, TextButton, Title } from '../components/ui'
 import { useApi, type Exercise } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
 import { useFill } from '../lib/useFill'
@@ -257,7 +257,7 @@ function Room({ story }: { story: Case }) {
   function notebook() {
     return (
       <section aria-label="Notebook" className="flex max-w-xl flex-col gap-3">
-        <h2 className="font-serif text-2xl font-semibold">Notebook</h2>
+        <Title size="lg">Notebook</Title>
         {found.length === 0 && <p className="text-muted">Nothing yet. Look around and ask around.</p>}
         <ul className="list-disc pl-5 text-sm">{items.filter((e) => found.includes(e.id)).map((e) => <li key={e.id}>{e.clue}</li>)}</ul>
         {found.length < story.enough ? <p className="text-sm text-muted">Read {story.enough - found.length} more, then say here what you think is wrong.</p> : story.questions.map((q, i) => {
@@ -296,7 +296,7 @@ function Room({ story }: { story: Case }) {
       <Arrival id={places.find((p) => p.jobs.some((j) => j.id === (story.exercise?.id ?? story.id)))?.id ?? 'clinic'} />
       {failed && <NoRoom />}
       {!room.up && <Corner notices={<>{!open && <TaskCard task={task} full={() => room.show('task')} />}</>}>
-        <h1 className="font-serif text-lg font-semibold">{story.title}</h1>
+        <Title as="h1" size="sm">{story.title}</Title>
         {done
           ? <p className="text-sm font-semibold text-good">Job done, and it is safe.</p>
           : <p className="text-sm text-muted">{story.questions.length ? `${found.length} of ${clues} clues read` : `${fingers() ? 'The Phone button' : keyName('p')} shows the job${fingers() ? '' : ' on your phone'}`}</p>}
@@ -342,7 +342,7 @@ function Room({ story }: { story: Case }) {
       {open === 'phone' && (
         <Phone title={story.title} task={story.brief} hints={story.hints ?? []} messages={messages} sound={(next) => scene.current?.sound(next)} close={() => setOpen(undefined)}
           check={() => job && site ? <Graded job={job} site={site} />
-            : <p role="status">{solved ? 'Your theory holds.' : 'Read more, then give your theory.'} <button type="button" className="link cursor-pointer" onClick={() => setOpen('notebook')}>Open the notebook</button></p>} />
+            : <p role="status">{solved ? 'Your theory holds.' : 'Read more, then give your theory.'} <TextButton onClick={() => setOpen('notebook')}>Open the notebook</TextButton></p>} />
       )}
       {talk && site && characters[talk] && (
         <Talk key={talk} character={{ ...characters[talk], moments: job ? moments[job][talk] : undefined }} world={{ site, read: found, waiting: done ? 0 : waiting(clock.all) }} memory={people[talk]} remember={(memory) => setPeople((had) => ({ ...had, [talk]: memory }))} close={() => setOpen(undefined)} />
@@ -374,7 +374,7 @@ function Room({ story }: { story: Case }) {
           { id: 'about', title: open.title, dark: true, body: (
             <>
               {open.text.map((line) => <p key={line} className="text-sm">{line}</p>)}
-              {serving && <p className="text-sm text-muted">Work in the window, or type in Windows PowerShell (on the taskbar). Then try it from the computer in the consulting room. <button type="button" className="link cursor-pointer" onClick={restart}>Start the job again</button></p>}
+              {serving && <p className="text-sm text-muted">Work in the window, or type in Windows PowerShell (on the taskbar). Then try it from the computer in the consulting room. <TextButton onClick={restart}>Start the job again</TextButton></p>}
               {tried && <Graded job={job} site={site} />}
             </>
           ) },
@@ -383,7 +383,7 @@ function Room({ story }: { story: Case }) {
       })()}
       {sheetOpen && !computer && (
         <Panel label={sheetOpen.title} close={() => setOpen(undefined)} className={sheet}>
-          <h2 className="font-serif text-xl font-semibold">{sheetOpen.title}</h2>
+          <Title>{sheetOpen.title}</Title>
           {sheetOpen.text.map((line) => <p key={line} className={line.includes('\\') && line.length < 60 ? 'font-mono text-sm' : ''}>{line}</p>)}
           <p className="text-sm text-muted">Added to your notebook.</p>
           <Button onClick={() => setOpen(undefined)}>Put it back <kbd>{keyName('e')}</kbd></Button>

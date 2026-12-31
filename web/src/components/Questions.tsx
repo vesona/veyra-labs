@@ -13,7 +13,7 @@ import QuestionPicture from './QuestionPicture'
 import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, Modal, Page, cn } from './ui'
+import { Alert, Button, Difficulty, Modal, Note, Page, Title, Toggle, Waiting, cn } from './ui'
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
@@ -132,7 +132,7 @@ export default function Questions() {
     </Page>
   )
 
-  if (!set) return page(failure ? <Alert>{failure}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>)
+  if (!set) return page(failure ? <Alert>{failure}</Alert> : <Waiting />)
   const question = set.questions[at]
   const done = set.questions.length > 0 && at >= set.questions.length
   return page(
@@ -191,14 +191,14 @@ export default function Questions() {
               {(result?.picture || question.picture) && <QuestionPicture key={result?.picture || question.picture} spec={result?.picture || question.picture} />}
               <Answers options={question.options} choice={choice} result={result} pick={pick} />
             </fieldset>
-            {hinted === question.id && <p className="note appear mt-3 reading [--note:var(--accent)]" role="status">{question.hint}</p>}
+            {hinted === question.id && <Note tone="accent" className="appear mt-3 reading" role="status">{question.hint}</Note>}
             {result && (
-              <div role="status" className={cn('note cue-after mt-3', result.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')} style={{ '--i': 3 } as React.CSSProperties}>
+              <Note as="div" role="status" tone={result.correct ? 'good' : 'warn'} className="cue-after mt-3" style={{ '--i': 3 } as React.CSSProperties}>
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading">{result.explanation}</p>
                 <SourceLink url={result.source} />
                 {result.before !== result.after && <p className="text-sm text-muted">Your {skillName(result.skill)} score went {result.after > result.before ? 'up' : 'down'} a little. <Link to="/skills" className="link">See your scores</Link></p>}
-              </div>
+              </Note>
             )}
             {question.id.startsWith('bank.tldr-') && (
               <p className="mt-2 text-sm text-muted">Task and answer adapted from <a className="underline" href="https://github.com/tldr-pages/tldr" target="_blank" rel="noreferrer">tldr-pages</a>, <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
@@ -210,7 +210,7 @@ export default function Questions() {
 
       {done && (
         <Sheet aria-label="Done" className="appear mx-auto max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
-          <h2 className="font-serif text-2xl font-semibold">Done</h2>
+          <Title size="lg">Done</Title>
           <p className="reading mt-1" role="status">You got {went.filter((w) => w.right).length} of {set.questions.length} right.</p>
           <ol className="verdicts mt-4">
             {set.questions.map((q, i) => (
@@ -238,13 +238,8 @@ export default function Questions() {
           {writing ? <AiWaiting>Writing and checking…</AiWaiting> : 'Write new questions'}
         </Button>
         {note && <p className="mt-2 text-sm text-muted" role="status">{note}</p>}
-        <label className="mt-4 flex items-start gap-3">
-          <input type="checkbox" className="mt-1" checked={set.writing} onChange={(e) => void automatic(e.target.checked, set.every)} />
-          <span>
-            <span className="font-semibold">Add new ones now and then</span>
-            <span className="block text-sm text-muted">While you practice, using a model that is already loaded. It shows under Activity.</span>
-          </span>
-        </label>
+        <Toggle className="mt-4" label="Add new ones now and then" help="While you practice, using a model that is already loaded. It shows under Activity."
+          checked={set.writing} onChange={(on) => void automatic(on, set.every)} />
         <label className="mt-2 ml-7 flex flex-wrap items-center gap-2 text-sm font-semibold text-muted">
           At most once every
           <select className="w-36" value={set.every} disabled={!set.writing} onChange={(e) => void automatic(set.writing, Number(e.target.value))}>

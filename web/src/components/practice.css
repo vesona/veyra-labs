@@ -29,7 +29,7 @@ body:has(.drawer[data-open]) .to-top { display: none; }
 }
 @container lesson (width >= 66rem) {
   .lesson-desk[data-open] { grid-template-columns: 12rem minmax(0, 46rem) clamp(35rem, 38vw, 66rem); column-gap: 2.25rem; }
-  .drawer[data-open] { grid-column: auto; top: 1rem; bottom: auto; align-self: start; height: max(20rem, calc(100vh - max(1rem, var(--top, 1rem)) - max(1rem, var(--below, 1rem)))); margin: 1rem 0 0; animation: drawer-out 220ms var(--move-ease); }
+  .drawer[data-open] { grid-column: auto; top: calc(var(--bar) + 0.75rem); bottom: auto; align-self: start; height: max(20rem, calc(100vh - max(var(--bar) + 0.75rem, var(--top, 1rem)) - max(1rem, var(--below, 1rem)))); margin: 1rem 0 0; animation: drawer-out 220ms var(--move-ease); }
 }
 @keyframes drawer-out { from { clip-path: inset(0 0 0 85%); translate: 1.5rem; } to { clip-path: inset(0 0 0 -3rem); } }
 

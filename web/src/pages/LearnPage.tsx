@@ -3,7 +3,7 @@ import Filtered, { countOf, useFilters } from '../components/Filtered'
 import ListActions from '../components/ListActions'
 import ListAndSheet, { RowStatus, useWide, type Group } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
-import { Button, Difficulty, Loading, Page } from '../components/ui'
+import { Button, Difficulty, Loading, Page, Title } from '../components/ui'
 import { Task } from '../components/Prose'
 import { skillName, useApi } from '../lib/api'
 import { byLevel, byName, byState, easiest, hardest, usual } from '../lib/facets'
@@ -92,7 +92,7 @@ function LessonSheet({ lesson, titled, why }: { lesson: LessonSummary; titled: b
         <Link to={practiceLink(lesson.skill)} className="link text-sm">Practice {skillName(lesson.skill)}</Link>
       </div>}>
       {why && <p className="label text-accent">{why}</p>}
-      {titled && <h2 className="mt-1 font-serif text-2xl leading-snug font-semibold">{lesson.title}</h2>}
+      {titled && <Title size="lg" className="mt-1">{lesson.title}</Title>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{skillName(lesson.skill)}</span><Difficulty level={lesson.difficulty} /></p>
       <div className="mt-3"><Task text={lesson.summary} /></div>
       {whole && (
@@ -117,7 +117,7 @@ function LessonSheet({ lesson, titled, why }: { lesson: LessonSummary; titled: b
 function SetSheet({ room, titled }: { room: Room; titled: boolean }) {
   return (
     <Sheet aria-label={skillName(room.skill)} className="appear" stub={<Button asChild><Link to={`/rooms/${room.id}`}>Open the practice set</Link></Button>}>
-      {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{skillName(room.skill)}: {room.parts > 1 ? `practice set ${room.part}` : 'practice set'}</h2>}
+      {titled && <Title size="lg">{skillName(room.skill)}: {room.parts > 1 ? `practice set ${room.part}` : 'practice set'}</Title>}
       <p className="mt-1 text-sm text-muted">{room.done} of {room.tasks.length} tasks done</p>
       <ol className="mt-4 list-decimal space-y-1 pl-5 marker:text-muted">{room.tasks.map((t) => <li key={`${t.kind} ${t.id}`} className={t.done ? 'text-muted line-through' : undefined}>{t.title}</li>)}</ol>
     </Sheet>

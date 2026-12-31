@@ -2,7 +2,7 @@ import { Loader2, Pause, Play, Square } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { post, reach, request, words, difficultyName, type Attempt } from '../lib/api'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, Note, Title, Waiting, cn } from './ui'
 import { AiWaiting } from './Working'
 import { formatted } from './Debrief'
 import { ModelNeeded } from './ModelPicker'
@@ -83,8 +83,8 @@ export default function Walkthrough({ attempt, onRan, onTakeOver, onFinished }:
     return () => clearTimeout(timer)
   }, [playing, busy, done, total, next, last, run])
 
-  if (!view) return <><p className="delayed mt-6 font-serif text-muted italic">Laying out the steps…</p><Alert>{failure}</Alert></>
-  if (view.unavailable) return <p className="note mt-6 [--note:var(--warn)]">{view.unavailable}</p>
+  if (!view) return <><Waiting className="mt-6">Laying out the steps…</Waiting><Alert>{failure}</Alert></>
+  if (view.unavailable) return <Note tone="warn" className="mt-6">{view.unavailable}</Note>
   const finished = done >= total
 
   const finish = async () => {
@@ -101,7 +101,7 @@ export default function Walkthrough({ attempt, onRan, onTakeOver, onFinished }:
   return (
     <section aria-labelledby="walk-title" className="mt-6">
       <div className="flex items-baseline justify-between gap-3 border-b border-ink pb-1">
-        <h2 id="walk-title" className="font-serif text-lg font-semibold">Walkthrough</h2>
+        <Title id="walk-title" size="sm">Walkthrough</Title>
         <span className="text-sm text-muted tabular-nums">{finished ? `All ${total} steps run` : `Step ${done + 1} of ${total}`}</span>
       </div>
       <div className="h-0.5 bg-line" role="progressbar" aria-label="Steps run" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
@@ -119,14 +119,14 @@ export default function Walkthrough({ attempt, onRan, onTakeOver, onFinished }:
               <p className="label">{i + 1}. {kinds[step.kind]}</p>
               {(before || here) && (before
                 ? <p className="reading-face mt-1">{before.text}</p>
-                : <p className="delayed mt-1 font-serif text-muted italic"><AiWaiting>Thinking about why…</AiWaiting></p>)}
+                : <Waiting className="mt-1"><AiWaiting>Thinking about why…</AiWaiting></Waiting>)}
               <pre className={cn('mt-2 border-l-3 py-1 pl-3 font-mono text-sm break-all whitespace-pre-wrap', here ? 'border-accent' : 'border-line')}>{step.command}</pre>
               {here && before && <Source said={before} />}
               {step.ran && (
                 <>
                   <p className="label mt-3">What it showed</p>
                   {after ? <p className="reading-face mt-1">{after.text}</p>
-                    : i === done - 1 ? <p className="delayed mt-1 font-serif text-muted italic"><AiWaiting>Reading the output…</AiWaiting></p>
+                    : i === done - 1 ? <Waiting className="mt-1"><AiWaiting>Reading the output…</AiWaiting></Waiting>
                     : <p className="reading-face mt-1">{step.reading}</p>}
                   {after && i === done - 1 && <Source said={after} />}
                 </>

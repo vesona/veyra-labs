@@ -8,6 +8,8 @@
 - Every list works the same way: filters in a column beside it, a search box with the order beside it, and what you chose as tags
   you can take off again. The list and the open item share one frame that fits the window, and topics fold. New problem, New
   project and New questions are at the top of their pages and open over the list. The network drills use the width of the window.
+- The top bar is always within reach. It slides away while you scroll down. Scroll up a little, or rest the mouse at the top edge,
+  and it is back without losing your place.
 - Skills counts what you solved in each skill, on your own or with hints, in place of a score that was hard to read.
 - The alert queue lists your past shifts under it, with the result, the checks passed and the score of each.
 - Settings have their tabs under the title, and a column that shows what is on the page and takes you there.

@@ -3,10 +3,11 @@ import {
   Wrench, X, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { request, when } from '../lib/api'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
-import { Button, CloseX, Modal, cn } from './ui'
+import { Button, CloseX, Modal, Toggle, cn } from './ui'
 import SettingsButton from './SettingsButton'
 import { usePrefs } from '../lib/prefs'
 import Working from './Working'
@@ -130,16 +131,8 @@ export default function ActivityCenter() {
         </div>
         <div className="mt-3 border-t border-line pt-3">
           {supported ? (
-            <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1" checked={notify} onChange={(e) => void toggle(e.target.checked)} />
-              <span>
-                <span className="block font-semibold">Notify me when slow work ends</span>
-                <span className="block text-sm text-muted">
-                  A desktop notification while this tab is in the background. It needs Veyra Labs to stay open in the browser.
-                  {Notification.permission === 'denied' && ' Your browser is blocking notifications for this page.'}
-                </span>
-              </span>
-            </label>
+            <Toggle label="Notify me when slow work ends" checked={notify} onChange={(on) => void toggle(on)}
+              help={`A desktop notification while this tab is in the background. It needs Veyra Labs to stay open in the browser.${Notification.permission === 'denied' ? ' Your browser is blocking notifications for this page.' : ''}`} />
           ) : <p className="text-sm text-muted">This browser has no desktop notifications. Finished work is announced in the app.</p>}
           <div className="mt-3 flex items-center justify-between">
             <SettingsButton to="/settings/all?q=notices" what="notices" onClick={() => setOpen(false)} />
@@ -148,7 +141,7 @@ export default function ActivityCenter() {
         </div>
       </Modal>
 
-      {notice && !open && (
+      {notice && !open && createPortal(
         <div key={notice.id} role="status" className={cn('appear fixed right-[calc(var(--partner-space,0px)+var(--partner-gutter,0px)+0.5rem)] bottom-4 z-50 w-[min(24rem,calc(100vw-2rem))] border border-rule border-l-4 bg-surface p-4', notice.error ? 'border-l-bad' : 'border-l-good')}>
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold">{notice.error ? 'Failed' : 'Done'}: {notice.title}</p>
@@ -158,8 +151,7 @@ export default function ActivityCenter() {
           <div className="mt-2 flex justify-end gap-2">
             <Button size="sm" variant="secondary" onClick={() => { setNotice(undefined); setOpen(true) }}>Open activity</Button>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   )
 }

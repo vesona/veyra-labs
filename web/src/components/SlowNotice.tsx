@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 import { post, request } from '../lib/api'
 import { cardNearlyFull, type Gpu } from '../lib/gpu'
 import { inUse } from '../places/inUse'
-import { Button, CloseX } from './ui'
+import { Button, CloseX, CornerNote } from './ui'
 
 /** Set once a lower quality has been suggested, which happens one time only. */
 const suggested = 'veyralabs.places.suggested'
@@ -107,13 +107,13 @@ export default function SlowNotice() {
 
   return (
     // Along the bottom edge and one line high, out of the way of the room. A new message goes above it, and the phone in front.
-    <div role="status" data-slow-notice className="[body:has(.phone-up)_&]:hidden fixed right-2 bottom-2 z-40 flex max-w-[calc(100vw-1rem)] flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-surface py-1 pr-1 pl-3 text-sm shadow-lg">
+    <CornerNote data-slow-notice className="[body:has(.phone-up)_&]:hidden right-2 bottom-2 left-auto max-w-[calc(100vw-1rem)] flex-row flex-wrap items-center gap-x-3 gap-y-1 py-1 pr-1 pl-3">
       <p>{!model ? 'This place is running slowly. A lower 3D quality, under Settings in the menu, would help.'
         : failure || (model.slow
           ? `This place is running slowly. The AI model ${model.model.name} may be using the graphics card.`
           : `The AI model ${model.model.name} has nearly filled the graphics memory.`)}</p>
       {model?.unloads && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void unload()}>{busy ? 'Unloading…' : 'Unload'}</Button>}
       <CloseX close={dismiss} label="Dismiss" title={model ? 'Do not say this again for this model' : 'Dismiss'} />
-    </div>
+    </CornerNote>
   )
 }

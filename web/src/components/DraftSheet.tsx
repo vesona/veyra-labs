@@ -3,7 +3,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Draft } from '../lib/studio'
-import { Alert, Button, Difficulty } from './ui'
+import { Alert, Button, Difficulty, Note, Title } from './ui'
 
 /** A drafted exercise, set like a worksheet. The answer key stays folded so the learner can still solve it. */
 export default function DraftSheet({ draft, publish }: { draft: Draft; publish: () => Promise<void> }) {
@@ -26,7 +26,7 @@ export default function DraftSheet({ draft, publish }: { draft: Draft; publish: 
   return (
     <article className="appear mt-3 border border-line border-t-2 border-t-accent bg-surface p-5" aria-label={`Problem draft: ${draft.title}`}>
       <p className="label">Problem draft</p>
-      <h3 className="mt-1 font-serif text-xl leading-snug font-semibold">{draft.title}</h3>
+      <Title as="h3" className="mt-1">{draft.title}</Title>
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{draft.category}</span>
         <Difficulty level={draft.difficulty} />
@@ -34,10 +34,10 @@ export default function DraftSheet({ draft, publish }: { draft: Draft; publish: 
       <Task text={draft.ticket} className="mt-3" />
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer font-semibold text-muted hover:text-ink">Show the answer key (spoils the problem)</summary>
-        <div className="note mt-2">
+        <Note as="div" className="mt-2">
           <ul className="list-disc pl-5">{draft.faults.map((f) => <li key={f}>{f}</li>)}</ul>
           <p className="mt-2">{draft.rootCause}</p>
-        </div>
+        </Note>
       </details>
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
         {added ? (

@@ -19,7 +19,7 @@ import { cue } from '../lib/sounds'
 import '../components/lesson.css'
 import { Port } from '../components/Ports'
 import Sheet from '../components/Sheet'
-import { Alert, Button, Difficulty, Loading, cn } from '../components/ui'
+import { Alert, Button, Difficulty, Loading, Note, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import SourceList from '../components/SourceList'
@@ -187,7 +187,7 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
                 isAnswer={open && option === answer.answer} isMiss={!!answer && !answer.correct && option === choices[i]}
                 choose={() => setChoices(choices.map((c, n) => (n === i ? option : c)))} />
             ))}
-            {open && <p className={cn('note appear reading mt-2', answer.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>{formatted(answer.why)}</p>}
+            {open && <Note tone={answer.correct ? 'good' : 'warn'} className="appear reading mt-2">{formatted(answer.why)}</Note>}
           </fieldset>
         )
       })}

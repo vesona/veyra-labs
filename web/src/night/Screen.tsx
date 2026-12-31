@@ -2,7 +2,7 @@ import { Check, TriangleAlert } from 'lucide-react'
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import TicketPeople from '../components/TicketPeople'
-import { Alert, Button, cn } from '../components/ui'
+import { Alert, Button, TextButton, Waiting, cn } from '../components/ui'
 import { JobHelp } from '../components/JobHelp'
 import { request } from '../lib/api'
 import { Desktop, type Program } from '../screens/Desktop'
@@ -102,7 +102,7 @@ function Job({ server, opened }: { server: Server; opened: () => void }) {
   const anew = () => { setBusy(true); void again().finally(() => setBusy(false)) }
   if (choosing) return (
     <>
-      <button type="button" onClick={() => setChoosing(false)} className="link cursor-pointer self-start text-sm">Back to the ticket</button>
+      <TextButton onClick={() => setChoosing(false)} className="self-start text-sm">Back to the ticket</TextButton>
       <Chooser server={server} done={() => { setChoosing(false); opened() }} />
     </>
   )
@@ -121,10 +121,10 @@ function Job({ server, opened }: { server: Server; opened: () => void }) {
           <TicketPeople key={attempt.id} attempt={attempt.id} />
           {attempt.status !== 'active'
             ? <Button size="sm" disabled={busy} onClick={anew}>Break it again</Button>
-            : <button type="button" className="link cursor-pointer self-start text-sm" disabled={busy} onClick={anew}>Give up on this one and get another fault</button>}
+            : <TextButton className="self-start text-sm" disabled={busy} onClick={anew}>Give up on this one and get another fault</TextButton>}
         </>
       )}
-      <button type="button" onClick={() => setChoosing(true)} className="link cursor-pointer self-start text-sm">Choose problem</button>
+      <TextButton onClick={() => setChoosing(true)} className="self-start text-sm">Choose problem</TextButton>
     </>
   )
 }
@@ -212,7 +212,7 @@ function Shell({ server, show }: AppProps) {
     </div>
   )
   return (
-    <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}>
+    <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>
       <Terminal key={attempt.id} attemptId={attempt.id} host={name} />
     </Suspense>
   )

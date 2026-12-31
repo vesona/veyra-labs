@@ -5,7 +5,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
 import BackToProblems from '../components/BackToProblems'
-import { Alert, Button, Loading, Page, boxed, cn } from '../components/ui'
+import { Alert, Button, Field, IconButton, Loading, Note, Page, TextButton, Waiting, boxed, cn } from '../components/ui'
 import { AiWaiting } from '../components/Working'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
@@ -55,9 +55,9 @@ export default function CreatePage() {
   return (
     <Page title="Make a problem by chat" subtitle="Say what you want to practice. Your AI model writes a draft problem, you ask for changes until you like it, then you add it to Problems. This works for Linux only." back={<BackToProblems to="/problems?make" name="Make me a problem" />}>
       {models && !models.ready && (
-        <p className="note mb-6 [--note:var(--warn)]">
+        <Note tone="warn" className="mb-6">
           No model ready, and this page needs one. <Link to="/problems?make" className="link">Make me a problem</Link> works without AI.
-        </p>
+        </Note>
       )}
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-[13rem_minmax(0,1fr)]">
         <aside aria-label="Chats">
@@ -166,7 +166,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
   const count = session.data?.messages.length ?? 0
   useEffect(() => { if (count > 2 || sending) end.current?.scrollIntoView({ block: 'nearest' }) }, [count, sending])
 
-  if (!session.data) return <div><Alert>{session.error}</Alert>{!session.error && <p className="delayed font-serif text-muted italic">Loading…</p>}</div>
+  if (!session.data) return <div><Alert>{session.error}</Alert>{!session.error && <Waiting />}</div>
 
   const attach = async (chosen?: File) => {
     if (!chosen || noPictures) return
@@ -224,7 +224,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
         <div className="mb-6">
           <p className="reading">Say what you want to practice, how hard, and anything you keep getting wrong. Try one of these:</p>
           <ul className="mt-3 space-y-1">
-            {starters.map((s) => <li key={s}><button type="button" className="link cursor-pointer text-left" onClick={() => setText(s)}>{s}</button></li>)}
+            {starters.map((s) => <li key={s}><TextButton className="text-left" onClick={() => setText(s)}>{s}</TextButton></li>)}
           </ul>
           {faults.data && (
             <details className="mt-5 text-sm text-muted">
@@ -237,11 +237,11 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
 
       <ol className="space-y-6" aria-live="polite">
         {messages.map((m) => m.role === 'user' ? (
-          <li key={m.seq} className="note">
+          <Note as="li" key={m.seq}>
             <p className="label">You asked</p>
             <p className="mt-1 whitespace-pre-wrap">{m.content}</p>
             {m.image && <img src={m.image} alt="Picture you attached" className="mt-2 max-h-48 max-w-full border border-line" />}
-          </li>
+          </Note>
         ) : (
           <li key={m.seq} className="appear">
             <p className="reading whitespace-pre-wrap">{m.content}</p>
@@ -250,7 +250,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
         ))}
         {sending && (
           <>
-            <li className="note appear"><p className="label">You asked</p><p className="mt-1 whitespace-pre-wrap">{sending}</p></li>
+            <Note as="li" className="appear"><p className="label">You asked</p><p className="mt-1 whitespace-pre-wrap">{sending}</p></Note>
             <li className="appear flex flex-wrap items-center gap-3 text-muted">
               <AiWaiting size={18}>The model is drafting…</AiWaiting>
               <span>{seconds}s{seconds >= 15 && ' (the first request also loads the model)'}</span>
@@ -262,15 +262,15 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
       <div ref={end} />
 
       <form onSubmit={send} className="mt-6 border-t-2 border-ink pt-4">
-        <label className="block font-semibold">
+        <Field>
           {messages.length ? 'Ask for a change, or something else' : 'Your request'}
-          <textarea className="mt-1 font-normal" rows={3} maxLength={2000} value={text} disabled={!!sending}
+          <textarea rows={3} maxLength={2000} value={text} disabled={!!sending}
             onChange={(e) => setText(e.target.value)} onKeyDown={keys} onPaste={paste} placeholder="e.g. A medium problem where a service will not start after a reboot" />
-        </label>
+        </Field>
         {picture && (
           <div className="mt-2 flex items-start gap-2">
             <img src={picture} alt="Picture to send" className="max-h-24 border border-line" />
-            <button type="button" className="cursor-pointer p-1 text-muted hover:text-ink" aria-label="Remove picture" onClick={() => setPicture('')}><X size={16} /></button>
+            <IconButton label="Remove picture" onClick={() => setPicture('')}><X size={16} /></IconButton>
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">

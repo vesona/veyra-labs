@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { usePrefs } from '../lib/prefs'
 import { inUse } from '../places/inUse'
-import { Button } from './ui'
+import { Button, CornerNote } from './ui'
 import Without3d from './Without3d'
 
 /** What has been read: the general words, or those about a computer with no real graphics card. */
@@ -46,7 +46,7 @@ export default function GraphicsNotice() {
   if (!lost && !shown) return null
   return (
     // On a phone it sits at the top of a place, clear of the buttons of the panel a place opens with.
-    <div data-graphics-notice role={lost ? 'alert' : 'status'} className="fixed bottom-20 left-4 z-40 flex max-w-xs flex-col items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg max-sm:inset-x-2 max-sm:top-2 max-sm:bottom-auto max-sm:max-w-none">
+    <CornerNote data-graphics-notice role={lost ? 'alert' : 'status'} className="max-sm:inset-x-2 max-sm:top-2 max-sm:bottom-auto max-sm:max-w-none">
       <p>{lost
         ? 'The 3D view stopped because the graphics were lost, often when memory runs short. Your saved work is safe.'
         : shown === 'software'
@@ -57,6 +57,6 @@ export default function GraphicsNotice() {
       {lost
         ? <Button size="sm" onClick={() => location.reload()}>Reload</Button>
         : <Button size="sm" variant="secondary" onClick={() => setShown(undefined)}>OK</Button>}
-    </div>
+    </CornerNote>
   )
 }

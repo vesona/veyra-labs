@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { post, useApi, type Attempt, type Debrief } from '../lib/api'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, Note, cn } from './ui'
 
 type CauseQuestion = { prompt: string; choices: string[] }
 
@@ -43,9 +43,9 @@ export function CauseAsk({ attemptId, onAnswered }: { attemptId: string; onAnswe
 
 export function CauseMarked({ result }: { result: NonNullable<Debrief['cause']> }) {
   return (
-    <p className={cn('note reading mt-2', result.right ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>
+    <Note tone={result.right ? 'good' : 'warn'} className="reading mt-2">
       {result.right ? 'You named the cause: ' : result.chosen ? `You picked "${result.chosen}". The cause: ` : 'You were not sure. The cause: '}
       {result.answer}.
-    </p>
+    </Note>
   )
 }

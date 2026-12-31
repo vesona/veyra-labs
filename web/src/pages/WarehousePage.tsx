@@ -24,7 +24,7 @@ import { keepBehind, moved, PEOPLE, RATE, report_in, restart, signOff, site as m
 import { createWarehouse } from '../cases/warehouse/scene'
 import { read, type ReadId } from '../cases/warehouse/story'
 import NetworkMap from '../components/NetworkMap'
-import { CloseX, Button, NoRoom } from '../components/ui'
+import { Button, CloseX, NoRoom, Title } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import { addressFault, addressOf, cable, inPort, linked, reaches, setAddress, storm, vlanName, vlanOf, type Site, type Static } from '../site/model'
 import { grade } from '../site/scenario'
@@ -377,7 +377,7 @@ export default function WarehousePage() {
     const test = <Button variant={sign ? 'secondary' : 'primary'} onClick={() => setChecked(true)}>Test the network</Button>
     return (
       <section aria-label="Notebook" className="flex max-w-xl flex-col gap-4">
-        <h2 className="font-serif text-2xl font-semibold">Notebook</h2>
+        <Title size="lg">Notebook</Title>
         <Help key={`${job} ${variation}`} hints={hints} text={brief} />
         {found.length > 0 && <ul className="list-disc pl-5">{found.map((id) => <li key={id}>{read(id, net).note}</li>)}</ul>}
         {traced.length > 0 && <p className="text-muted">Traced: {devices.filter((d) => traced.includes(d.id as DeviceId)).map((d) => `A${d.panel} ${d.name.toLowerCase()}`).join(', ')}.</p>}
@@ -499,7 +499,7 @@ function UpsSheet({ net, close }: { net: Site; close: () => void }) {
     'Label: feeds the switch and the stock server. Output must be off to change the battery.']
   return (
     <section aria-label="Battery backup" className="absolute top-1/2 left-1/2 flex w-[min(30rem,92%)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 border border-line bg-surface p-5">
-      <h2 className="font-serif text-xl font-semibold">Battery backup</h2>
+      <Title>Battery backup</Title>
       {lines.map((line) => <p key={line} className="text-sm">{line}</p>)}
       <CloseX close={close} className="absolute top-2 right-2" />
     </section>
@@ -516,7 +516,7 @@ function Setup({ net, id, apply, close }: { net: Site; id: DeviceId; apply: (a: 
     <form aria-label={device(id).name} className="absolute top-1/2 left-1/2 flex w-[min(28rem,92%)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 border border-line bg-surface p-5"
       onSubmit={(e: FormEvent) => { e.preventDefault(); apply({ ip: a.ip.trim(), mask: a.mask.trim(), gateway: a.gateway.trim() }); setTested(true) }}>
       <CloseX close={close} className="absolute top-2 right-2" />
-      <h2 className="pr-8 font-serif text-xl font-semibold">{device(id).name}</h2>
+      <Title className="pr-8">{device(id).name}</Title>
       <p className="text-sm text-muted">{up ? `Link up, on ${vlanName(net, vlanOf(net, id))}.` : 'No link.'} Address now: {addressOf(net, id)}. Simulated device.</p>
       {([['ip', 'IP address'], ['mask', 'Subnet mask'], ['gateway', 'Gateway']] as const).map(([field, label]) => (
         <label key={field} className="flex items-center justify-between gap-3 text-sm whitespace-nowrap">{label}

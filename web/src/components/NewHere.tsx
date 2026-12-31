@@ -1,3 +1,4 @@
+import { Note } from './ui'
 import { Link } from 'react-router'
 import { useApi } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
@@ -7,9 +8,9 @@ export default function NewHere() {
   const lesson = useApi<LessonList>('/api/lessons').data?.lessons.find((l) => l.id === 'first-commands')
   if (!lesson || lesson.completed) return null
   return (
-    <li className="note mb-5 text-sm [--note:var(--accent)]">
+    <Note as="li" tone="accent" className="mb-5 text-sm">
       New to typing commands? The black box is a terminal: you type a command and press Enter.{' '}
       <Link to={`/learn/${lesson.id}`} className="link">{lesson.title}</Link> shows the ones to know. Your problem stays open.
-    </li>
+    </Note>
   )
 }

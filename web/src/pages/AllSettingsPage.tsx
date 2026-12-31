@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ModelNeeded } from '../components/ModelPicker'
 import SettingChanges from '../components/SettingChanges'
 import { SettingsFrame } from '../components/settings'
-import { Alert, Block, Button, Loading, Section, SearchField } from '../components/ui'
+import { Alert, Block, Button, Loading, Done, SearchField, Section } from '../components/ui'
 import { useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
@@ -134,7 +134,7 @@ export default function AllSettingsPage() {
         </Block>
         <div ref={result} className="space-y-2 empty:hidden">
           <Alert>{failure}</Alert>
-          {notice && <p role="status" className="note">{notice}</p>}
+          <Done>{notice}</Done>
           {proposal && <SettingChanges proposal={proposal} onChange={setProposal} />}
         </div>
       </div>

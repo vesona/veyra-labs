@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useApi, type Dashboard, type PathStep } from '../lib/api'
-import { Button } from './ui'
+import { Button, Note } from './ui'
 
 export const stepLink = (step: PathStep) =>
   step.kind === 'lesson' ? `/learn/${step.id}` : step.kind === 'review' ? '/problems?view=questions' : step.kind === 'exam' ? '/#mock-exams' : `/problems?start=${step.id}`
@@ -25,7 +25,7 @@ export default function NextStepAfter({ current }: { current: string }) {
   // The problem just worked on has its own buttons to run it again.
   if (!step || (step.kind === 'problem' && step.id === current)) return null
   return (
-    <section aria-label="Next step" className="note mt-6 [--note:var(--accent)]">
+    <Note as="section" aria-label="Next step" tone="accent" className="mt-6">
       <p className="label text-accent">Next step</p>
       <p className="mt-1 font-serif text-lg leading-snug font-semibold">{step.title}</p>
       <p className="mb-2 text-sm text-muted">{step.why}</p>
@@ -33,6 +33,6 @@ export default function NextStepAfter({ current }: { current: string }) {
         <Button asChild size="sm"><Link to={stepLink(step)}>{stepAction(step)}</Link></Button>
         {step.kind === 'problem' && instead?.kind === 'lesson' && <Link to={stepLink(instead)} className="link text-sm">Read the lesson first</Link>}
       </span>
-    </section>
+    </Note>
   )
 }

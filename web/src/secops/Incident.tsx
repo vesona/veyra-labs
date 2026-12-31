@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createCaseScene } from '../cases/scene'
 import type { Evidence, Place } from '../cases/types'
-import { Button, NoRoom } from '../components/ui'
+import { Button, NoRoom, TextButton, Title } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import Computer from '../places/Computer'
 import { forgetHints } from '../places/hintsAsked'
@@ -358,7 +358,7 @@ export default function Incident() {
         title="The server that calls out" locked={locked} open={!!open && !handled || over} prompt={<Aimed at={aim}>{(aim) => <PromptLine>{aim && aim.id !== (atDoor ? 'elena' : 'elena_door') ? `${aim.tool ? 'Use: ' : 'Read: '}${aim.name}` : undefined}</PromptLine>}</Aimed>}
         notebook={() => setOpen('notebook')} book={{ shown: open === 'notebook', close: () => setOpen(undefined), page: (
           <section aria-label="Notebook" className="flex max-w-xl flex-col gap-3">
-          <h2 className="font-serif text-2xl font-semibold">Notebook</h2>
+          <Title size="lg">Notebook</Title>
           {found.length === 0 && <p className="text-muted">Nothing yet. What can be read is outlined when you look at it.</p>}
           <ul className="list-disc pl-5">{beaconSpots.filter((x) => found.includes(x.id) && x.clue).map((x) => <li key={x.id}>{x.clue}</li>)}{papers.filter((x) => found.includes(x.id)).map((x) => <li key={x.id}><b>{x.place}:</b> {x.text}</li>)}</ul>
           {learned(world).length > 0 && (
@@ -375,14 +375,14 @@ export default function Incident() {
       {refused && <p role="alert" className="absolute bottom-24 left-1/2 -translate-x-1/2 border border-warn bg-surface/95 px-3 py-1.5 text-sm">{refused}</p>}
       {spot?.id.startsWith('p_') && (
         <Sheet label={spot.title} close={() => setOpen(undefined)} size="broad">
-          <h2 className="font-serif text-xl font-semibold">{spot.title}</h2>
+          <Title>{spot.title}</Title>
           <ul className="flex flex-col gap-2">{papersAt(spot.id).map((x) => <li key={x.id} className="border border-line bg-[#f4f1e8] px-4 py-2 text-[#1c211f]"><span className="block text-xs font-semibold uppercase opacity-70">{x.kind} · {x.place}</span>{x.text}</li>)}</ul>
           <Button onClick={() => setOpen(undefined)}>Put them back <kbd>{keyName('e')}</kbd></Button>
         </Sheet>
       )}
       {spot && !spot.tool && spot.id !== 'locker' && !spot.id.startsWith('p_') && (
         <Sheet label={spot.title} close={() => setOpen(undefined)}>
-          <h2 className="font-serif text-xl font-semibold">{spot.title}</h2>
+          <Title>{spot.title}</Title>
           {spot.lines.length > 0 && <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{spot.lines.join('\n')}</div>}
           {spot.text.map((line) => <p key={line}>{line}</p>)}
           <Button onClick={() => setOpen(undefined)}>Put it back <kbd>{keyName('e')}</kbd></Button>
@@ -390,7 +390,7 @@ export default function Incident() {
       )}
       {spot?.id === 'locker' && world.site.gear!.imager !== 'full' && (
         <Sheet label={spot.title} close={() => setOpen(undefined)}>
-          <h2 className="font-serif text-xl font-semibold">{spot.title}</h2>
+          <Title>{spot.title}</Title>
           {spot.text.map((line) => <p key={line}>{line}</p>)}
           <p>{world.site.gear!.imager === 'locker' ? 'One sealed disk: the copy of STO-RDS01.' : 'It is empty.'}</p>
           <Button onClick={() => setOpen(undefined)}>Close it <kbd>{keyName('e')}</kbd></Button>
@@ -457,7 +457,7 @@ export default function Incident() {
       )}
       {tool === 'report' && !over && (
         <Sheet label="Report to the partners" close={() => setOpen(undefined)} size="wide">
-          <h2 className="font-serif text-xl font-semibold">What will you tell the partners?</h2>
+          <Title>What will you tell the partners?</Title>
           <p className="text-sm">Choose three things to say. Each has to be true, and you need proof for it: a paper you have read and a log record you have pinned. Records pinned: {pins.length}. Papers read: {papers.filter((x) => found.includes(x.id)).length}. Goals met now: {holding} of {now.length}.</p>
           <div role="group" aria-label="Questions" className="flex flex-wrap gap-2">
             {questions.map((q, i) => {
@@ -473,7 +473,7 @@ export default function Incident() {
           </ul>
           <div aria-label="What you will say" className="border-t border-line pt-2 text-sm">
             <p className="font-semibold">You will say ({said.length} of 3):</p>
-            {said.length ? <ul className="list-disc pl-5">{said.map((id) => <li key={id}>{statements.find((x) => x.id === id)!.text} <button type="button" onClick={() => setSaid(said.filter((i) => i !== id))} className="link cursor-pointer">Remove</button></li>)}</ul> : <p className="text-muted">Nothing yet.</p>}
+            {said.length ? <ul className="list-disc pl-5">{said.map((id) => <li key={id}>{statements.find((x) => x.id === id)!.text} <TextButton onClick={() => setSaid(said.filter((i) => i !== id))}>Remove</TextButton></li>)}</ul> : <p className="text-muted">Nothing yet.</p>}
           </div>
           <div className="flex gap-2">
             <Button size="sm" disabled={said.length !== 3} onClick={present}>Tell them</Button>

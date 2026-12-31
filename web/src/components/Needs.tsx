@@ -1,5 +1,5 @@
 import { useAiReady } from '../lib/models'
-import { cn } from './ui'
+import { Note, cn } from './ui'
 
 /** What an exercise cannot do without, as the server says it (Exercises/Needs.cs). Nothing means the app is enough. */
 export type NeedsKind = 'vm' | 'ai'
@@ -21,7 +21,7 @@ export function NeedsLabel({ needs, className }: { needs?: NeedsKind | null; cla
 export function AiNeeded({ needs }: Listed) {
   const { ready } = useAiReady()
   if (needs !== 'ai' || ready) return null
-  return <p className="note text-sm [--note:var(--warn)]">This one needs an AI model, and none is ready. Choose one with the model button at the top of the page.</p>
+  return <Note tone="warn" className="text-sm">This one needs an AI model, and none is ready. Choose one with the model button at the top of the page.</Note>
 }
 
 export type NeedsFilter = '' | 'none' | NeedsKind

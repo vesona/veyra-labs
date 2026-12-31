@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
-import { Button } from '../components/ui'
+import { Button, Title } from '../components/ui'
 import { arriving, keyName, takeMouse, walkNames } from './feel'
 import { places } from './list'
 import { thrifty } from './thrifty'
@@ -68,7 +68,7 @@ export default function Arrival({ id }: { id: string }) {
       className="m-auto max-h-[96dvh] w-[min(34rem,94vw)] overflow-auto border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-[#0a0f19]">
       <img src={`/places/${id}.webp`} alt="" width={480} height={270} className="block h-auto w-full border-b border-line" />
       <div className="flex flex-col gap-3 p-5">
-        <h1 id="arrival-name" className="font-serif text-2xl font-semibold">{place?.name}</h1>
+        <Title as="h1" id="arrival-name" size="lg">{place?.name}</Title>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted">Look</dt><dd>Mouse. Click the room to look around, Esc to get the pointer back</dd>
           <dt className="text-muted">Controller</dt><dd>Left stick walks, right stick looks, A uses, Start opens the menu. Typing needs a keyboard</dd>

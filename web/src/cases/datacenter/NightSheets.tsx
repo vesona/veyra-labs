@@ -1,7 +1,7 @@
 /** The long shift's screens: the control desk, the manual, the phones, the notes and the end report. */
 import { Help } from '../../places/Help'
 import { useState } from 'react'
-import { Button } from '../../components/ui'
+import { Button, Field, Title } from '../../components/ui'
 import { Ending, ShiftReport } from '../../places/Ending'
 import { PhoneCall } from '../../places/PhoneCall'
 import { useKept } from '../../places/reports'
@@ -111,9 +111,9 @@ export function Desk({ state, change, manual, close, lines, setLines, covered }:
       <>
         <p className="text-sm">Read each one where it is, with your own eyes, and write it here.</p>
         {ROUND.map((r) => (
-          <label key={r.id} className="flex flex-col gap-1 text-sm">{r.ask} <span className="text-muted">({r.where})</span>
+          <Field key={r.id} className="text-sm">{r.ask} <span className="text-muted">({r.where})</span>
             <input value={night.round[r.id] ?? ''} onChange={(e) => change({ ...state, night: { ...night, round: { ...night.round, [r.id]: e.target.value } } })} className="border border-line bg-surface px-2 py-1" />
-          </label>
+          </Field>
         ))}
       </>
     ) },
@@ -140,7 +140,7 @@ export function Manual({ close }: { close: () => void }) {
   const [page, setPage] = useState(0)
   return (
     <>
-      <h2 className="font-serif text-xl font-semibold">Night manual · the clocks wait while you read</h2>
+      <Title>Night manual · the clocks wait while you read</Title>
       <div className="flex flex-wrap gap-1">
         {MANUAL.map((m, i) => <Button key={m.title} size="sm" variant={i === page ? 'primary' : 'secondary'} onClick={() => setPage(i)}>{m.title}</Button>)}
       </div>
@@ -151,10 +151,10 @@ export function Manual({ close }: { close: () => void }) {
   )
 }
 
-export function Note({ paper, close }: { paper: Paper; close: () => void }) {
+export function PaperNote({ paper, close }: { paper: Paper; close: () => void }) {
   return (
     <>
-      <h2 className="font-serif text-xl font-semibold">{paper.name[0].toUpperCase() + paper.name.slice(1)}</h2>
+      <Title>{paper.name[0].toUpperCase() + paper.name.slice(1)}</Title>
       {paper.pages.map((p) => <p key={p} className="border-l-3 border-line pl-3 text-sm">{p}</p>)}
       <Button onClick={close}>Put it back</Button>
     </>

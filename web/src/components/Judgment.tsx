@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Debrief } from '../lib/api'
 import { formatted } from './Debrief'
-import { cn } from './ui'
+import { Note, Title, cn } from './ui'
 
 type Call = NonNullable<Debrief['judgment']>[number]
 
@@ -20,7 +20,7 @@ function Decision({ call, name }: { call: Call; name: string }) {
           {choice && option === call.best && <span className="text-sm font-semibold">Best</span>}
         </label>
       ))}
-      {choice && <p role="status" className={cn('note appear reading mt-2', choice === call.best ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>{formatted(call.why)}</p>}
+      {choice && <Note role="status" tone={choice === call.best ? 'good' : 'warn'} className="appear reading mt-2">{formatted(call.why)}</Note>}
     </fieldset>
   )
 }
@@ -28,7 +28,7 @@ function Decision({ call, name }: { call: Call; name: string }) {
 export default function Judgment({ calls }: { calls: Call[] }) {
   return (
     <section>
-      <h3 className="mt-7 font-serif text-lg font-semibold">Before you close it</h3>
+      <Title as="h3" size="sm" className="mt-7">Before you close it</Title>
       <p className="text-sm text-muted">Decisions the machine cannot check. Not scored.</p>
       {calls.map((call, i) => <Decision key={call.question} call={call} name={`judgment-${i}`} />)}
     </section>

@@ -1,6 +1,6 @@
 /** Tonight's change: the plan as written, and what can be done about it apart from the work itself. */
 import { useState } from 'react'
-import { Block, Button } from '../components/ui'
+import { Block, Button, Field } from '../components/ui'
 import { changeOf, putBack, runChecks, saveCopy, WINDOW } from './night'
 import type { Shift } from './shift'
 
@@ -35,9 +35,9 @@ export function FinishNight({ shift, finish }: { shift: Shift; finish: (claim: '
         <label className="flex items-center gap-2"><input type="radio" name="claim" checked={claim === 'back'} onChange={() => setClaim('back')} /> I put things back as they were</label>
       </fieldset>
       {(!checked.at || checked.at < changedAt) && <p className="text-warn">Something has changed since the checks were last run.</p>}
-      <label className="flex flex-col gap-1">Note for the morning
+      <Field>Note for the morning
         <textarea className="min-h-24 border border-rule bg-surface p-2" value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      </Field>
       <div><Button type="submit" disabled={!claim}>Finish and see the report</Button></div>
     </form>
   )

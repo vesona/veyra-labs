@@ -2,7 +2,7 @@ import { Loader2, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { post, request } from '../lib/api'
 import { keptAs } from '../lib/kept'
-import { Alert, Button, Modal, cn } from './ui'
+import { Alert, Button, Modal, TextButton, Title, Waiting, cn } from './ui'
 
 type Part = { id: string; group: string; label: string; items: string; note: string; bytes: number; empty: boolean; warning: string }
 type Summary = { folder: string; parts: Part[]; blocker: string; phrase: string }
@@ -44,7 +44,7 @@ export default function ClearData() {
   const load = useCallback(() => request<Summary>('/api/data').then(setData, (e: Error) => setFailure(e.message)), [])
   useEffect(() => { void load() }, [load])
 
-  if (!data) return failure ? <Alert>{failure}</Alert> : <p className="delayed mt-4 text-muted">Measuring…</p>
+  if (!data) return failure ? <Alert>{failure}</Alert> : <Waiting className="mt-4">Measuring…</Waiting>
 
   const sizeOf = (p: Part) => p.bytes + browserBytes(p.id)
   const emptyPart = (p: Part) => p.empty && browserBytes(p.id) === 0
@@ -90,7 +90,7 @@ export default function ClearData() {
 
   return (
     <div className="mt-6">
-      <h3 className="font-serif text-lg font-semibold">Delete data</h3>
+      <Title as="h3" size="sm">Delete data</Title>
       <p className="text-sm text-muted">Tick what you want gone. Nothing is deleted until you confirm.</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold">Select:</span>
@@ -111,7 +111,7 @@ export default function ClearData() {
           <fieldset key={group} className="mt-4">
             <legend className="flex w-full items-center justify-between gap-3 border-b-2 border-ink pb-1">
               <span className="label">{group}</span>
-              {ids.length > 1 && <button type="button" className="link cursor-pointer text-sm" onClick={() => toggle(ids, !all)}>{all ? 'Untick these' : 'Tick all these'}</button>}
+              {ids.length > 1 && <TextButton className="text-sm" onClick={() => toggle(ids, !all)}>{all ? 'Untick these' : 'Tick all these'}</TextButton>}
             </legend>
             <ul className="space-y-1">
               {data.parts.filter((p) => p.group === group).map((p) => {

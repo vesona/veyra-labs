@@ -8,7 +8,7 @@ import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
 import { Search, X } from 'lucide-react'
-import { Fragment, useRef, type ComponentProps, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useRef, type ComponentProps, type ComponentPropsWithRef, type ElementType, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { difficultyName } from '../lib/api'
 import { Chevron, useRemembered } from './disclosure'
@@ -25,6 +25,8 @@ const button = cva(
         // For what is seldom needed. Its edge is fainter than the others', but it has one: words alone read as text.
         ghost: 'border-(--edge) text-muted hover:border-rule hover:bg-sunk hover:text-ink',
         danger: 'border-bad/60 text-bad hover:bg-bad/10',
+        // On a terminal, whose colors are its own.
+        bare: 'border-current/30 text-inherit hover:bg-transparent hover:text-inherit',
       },
       size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4', lg: 'h-11 px-5 text-base' },
     },
@@ -39,6 +41,36 @@ export function Button({ className, variant, size, asChild, ...props }:
   ComponentProps<'button'> & VariantProps<typeof button> & { asChild?: boolean }) {
   const Component = asChild ? Slot : 'button'
   return <Component className={cn(button({ variant, size }), className)} {...props} />
+}
+
+/** An action in the middle of words. It reads and looks like a link, and does something here. */
+export function TextButton({ className, ...props }: ComponentProps<'button'>) {
+  return <button type="button" className={cn('link cursor-pointer', className)} {...props} />
+}
+
+/** An action shown as a small drawing only. `label` says what it does. */
+export function IconButton({ label, className, ...props }: ComponentProps<'button'> & { label: string }) {
+  return <button type="button" aria-label={label} className={cn('cursor-pointer p-1 text-muted hover:text-ink', className)} {...props} />
+}
+
+const titleSizes = { sm: 'text-lg leading-snug', md: 'text-xl leading-snug', lg: 'text-2xl leading-snug' }
+
+/** The name of something on a page, in the serif face. The page's own name is in `Page`. */
+export function Title<T extends ElementType = 'h2'>({ as, size = 'md', className, ...props }:
+  { as?: T; size?: keyof typeof titleSizes } & Omit<ComponentPropsWithRef<T>, 'as' | 'size'>) {
+  const Tag: ElementType = as ?? 'h2'
+  return <Tag className={cn('font-serif font-semibold', titleSizes[size], className)} {...props} />
+}
+
+/** The small name of a list, over a line as wide as the list. */
+export function RuledLabel<T extends ElementType = 'p'>({ as, className, ...props }: { as?: T } & Omit<ComponentPropsWithRef<T>, 'as'>) {
+  const Tag: ElementType = as ?? 'p'
+  return <Tag className={cn('label border-b border-line pb-1', className)} {...props} />
+}
+
+/** Stands where something is still loading. It appears only when that is slow. */
+export function Waiting({ className, children = 'Loading…' }: { className?: string; children?: ReactNode }) {
+  return <p className={cn('delayed font-serif text-muted italic', className)}>{children}</p>
 }
 
 export function Badge({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
@@ -79,9 +111,7 @@ export function Mastery({ value, label, names }: { value: number; label: string;
 /** The one way to shut a panel, window or notice: the last thing at its top right. */
 export function CloseX({ close, label = 'Close', title = label, className }: { close: () => void; label?: string; title?: string; className?: string }) {
   return (
-    <button type="button" aria-label={label} title={title} onClick={close} className={cn('shrink-0 cursor-pointer p-1 text-muted hover:text-ink', className)}>
-      <X size={18} aria-hidden />
-    </button>
+    <IconButton label={label} title={title} onClick={close} className={cn('shrink-0', className)}><X size={18} aria-hidden /></IconButton>
   )
 }
 
@@ -100,8 +130,8 @@ export function Modal({ open, onClose, title, description, wide, children }:
           <div className="dialog-panel fixed inset-0 z-50 grid place-items-center p-4">
             <div className={cn('max-h-[90vh] w-full overflow-y-auto border border-rule border-t-4 border-t-accent bg-surface p-6', wide ? 'max-w-3xl' : 'max-w-lg')}>
               <div className="flex items-start justify-between gap-4">
-                <Dialog.Title className="font-serif text-xl font-semibold">{shown.title}</Dialog.Title>
-                <Dialog.Close aria-label="Close" className="cursor-pointer p-1 text-muted hover:text-ink"><X size={18} /></Dialog.Close>
+                <Dialog.Title asChild><Title>{shown.title}</Title></Dialog.Title>
+                <Dialog.Close asChild><IconButton label="Close"><X size={18} /></IconButton></Dialog.Close>
               </div>
               {shown.description && <Dialog.Description className="mt-1 text-muted">{shown.description}</Dialog.Description>}
               <div className="mt-5">{shown.children}</div>
@@ -131,6 +161,40 @@ export function Page({ title, subtitle, actions, back, wide, children }:
   )
 }
 
+/** What is asked for, with its box, list or text under it. */
+export function Field({ className, ...props }: ComponentProps<'label'>) {
+  return <label className={cn('field block font-semibold', className)} {...props} />
+}
+
+/** A box to tick with what it does. `help` adds a line under it for a choice that needs explaining. */
+export function Toggle({ label, help, checked, disabled, className, onChange }:
+  { label: string; help?: ReactNode; checked: boolean; disabled?: boolean; className?: string; onChange: (checked: boolean) => void }) {
+  return (
+    <label className={cn('flex cursor-pointer items-start gap-3', className)}>
+      <input type="checkbox" className="mt-1" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <span className="block font-semibold">{label}</span>
+        {help && <span className="block text-sm text-muted">{help}</span>}
+      </span>
+    </label>
+  )
+}
+
+/** One of several things to tick, in plain words. */
+export function Tick({ className, children, ...props }: ComponentProps<'input'>) {
+  return <label className={cn('flex items-center gap-2', className)}><input type="checkbox" {...props} /> <span>{children}</span></label>
+}
+
+/** Work that fills the window under the top bar: what is asked at the left, the machine or the logs at the right. */
+export const Bench = ({ children }: { children: ReactNode }) => (
+  <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">{children}</main>
+)
+
+/** A message at the foot of the window that waits to be answered or put away. */
+export function CornerNote({ className, ...props }: ComponentProps<'div'>) {
+  return <div role="status" className={cn('fixed bottom-20 left-4 z-40 flex max-w-xs flex-col items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg', className)} {...props} />
+}
+
 /** The one search box of the app. `className` sizes the box; everything else goes to the input. */
 export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -146,7 +210,7 @@ export function Block({ id, title, label = title, aside, flush, children }: { id
   return (
     <section aria-label={typeof label === 'string' ? label : undefined} id={id} className="panel scroll-mt-4">
       <div className="panel-head">
-        <h2 className="font-serif text-lg leading-snug font-semibold">{title}</h2>
+        <Title size="sm">{title}</Title>
         {aside}
       </div>
       <div className={cn('min-w-0', !flush && 'panel-body')}>{children}</div>
@@ -164,7 +228,7 @@ export function Section({ id, title, aside, children, className, fold }: {
 }) {
   const heading = (
     <>
-      <h2 className="font-serif text-lg leading-snug font-semibold">{title}</h2>
+      <Title size="sm">{title}</Title>
       {aside && <div className="text-sm text-muted">{aside}</div>}
     </>
   )
@@ -238,8 +302,23 @@ export function ShowMore({ shown, total, onMore }: { shown: number; total: numbe
   )
 }
 
+const tones = { accent: '[--note:var(--accent)]', good: '[--note:var(--good)]', warn: '[--note:var(--warn)]', bad: '[--note:var(--bad)]', line: '[--note:var(--line)]' }
+
+/** Words set apart by a rule in the margin. `tone` is what they are: advice (accent), right (good), mind this (warn), wrong (bad). */
+export function Note<T extends ElementType = 'p'>({ as, tone, className, ...props }:
+  { as?: T; tone?: keyof typeof tones } & Omit<ComponentPropsWithRef<T>, 'as' | 'tone'>) {
+  const Tag: ElementType = as ?? 'p'
+  return <Tag className={cn('note', tone && tones[tone], className)} {...props} />
+}
+
+/** Something failed. */
 export function Alert({ children }: { children: ReactNode }) {
-  return children ? <p role="alert" className="note appear text-bad [--note:var(--bad)]">{children}</p> : null
+  return children ? <Note role="alert" tone="bad" className="appear text-bad">{children}</Note> : null
+}
+
+/** Something was saved or finished. */
+export function Done({ children }: { children: ReactNode }) {
+  return children ? <Note role="status" tone="good" className="appear text-good">{children}</Note> : null
 }
 
 /** Shown over a 3D place that cannot be drawn. */
@@ -252,7 +331,7 @@ export function NoRoom({ what = '3D room' }: { what?: string }) {
 }
 
 export function Loading({ error }: { error?: string }) {
-  return <main id="main" className="mx-auto max-w-5xl p-8">{error ? <><Alert>{error}</Alert><p className="mt-3"><Link to="/" className="link">Go to Today</Link></p></> : <p className="delayed font-serif text-muted italic">Loading…</p>}</main>
+  return <main id="main" className="mx-auto max-w-5xl p-8">{error ? <><Alert>{error}</Alert><p className="mt-3"><Link to="/" className="link">Go to Today</Link></p></> : <Waiting />}</main>
 }
 
 export function Difficulty({ level }: { level: number }) {

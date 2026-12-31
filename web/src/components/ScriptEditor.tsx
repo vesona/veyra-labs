@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import { keepScriptCode, post, request, sendOnClose } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, Note, TextButton, cn } from './ui'
 
 type OneFile = { path: string; text: string | null; from?: string | null }
 type Ran = { text: string; output: string; error: string; code: number; files: OneFile[] | null }
@@ -171,7 +171,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
         )}
         <span role="status" className="ml-auto text-sm text-muted">{unsaved ? failure ? 'Not saved' : 'Saving…' : text === undefined ? failure ? 'Could not open' : 'Opening…' : 'Saved'}</span>
         {/* The box is off until the file is here, so trying again needs a button of its own. */}
-        {text === undefined && failure && <button type="button" className="link cursor-pointer text-sm" onClick={() => { setFailure(''); void load() }}>Try again</button>}
+        {text === undefined && failure && <TextButton className="text-sm" onClick={() => { setFailure(''); void load() }}>Try again</TextButton>}
       </div>
       {/* Only to be read: each run starts with these files as they are. */}
       {reading && <pre tabIndex={0} aria-label={`${reading.path}, to read`} className="m-0 min-h-0 flex-1 overflow-auto bg-surface px-3 py-2 font-mono text-sm leading-6">{reading.text}</pre>}
@@ -193,16 +193,16 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
         </Button>
       </form>
       {here && (!file.available ? (
-        <p className="note m-0 text-sm [--note:var(--warn)]">
+        <Note tone="warn" className="m-0 text-sm">
           Running {program} is switched off, because this copy of Veyra Labs can be reached from other computers.
-        </p>
+        </Note>
       ) : file.missing ? (
-        <div className="note text-sm [--note:var(--warn)]">
+        <Note as="div" tone="warn" className="text-sm">
           <p>{file.missing} You can already write the script here.</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={() => void load()}>Look again</Button>
-        </div>
+        </Note>
       ) : asking ? (
-        <form className="note text-sm [--note:var(--warn)]" onSubmit={(e) => { e.preventDefault(); void allow() }}>
+        <Note as="form" tone="warn" className="text-sm" onSubmit={(e) => { e.preventDefault(); void allow() }}>
           <p><b>{program} runs on this computer, as you.</b> A script can read, change or delete anything you can. Run, Check progress and Submit all run it in a new temporary folder, which does not protect your other files.</p>
           {!file.unlocked && (
             <>
@@ -213,7 +213,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
           <Button type="submit" size="sm" variant="secondary" className="mt-2 block" disabled={!file.unlocked && !code.trim()}>Allow for this task</Button>
           {/* Said here, because on a short screen the output below is out of sight. */}
           <Alert>{failure}</Alert>
-        </form>
+        </Note>
       ) : (
         <p className="m-0 border-t border-line px-3 py-1 text-sm text-muted">{program} runs on this computer. Each run gets a new folder{samples.length ? ' with the files above' : ''}.</p>
       ))}

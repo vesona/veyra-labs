@@ -2,7 +2,7 @@ import { Loader2, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { post, useApi } from '../lib/api'
-import { Alert, Button, Modal } from './ui'
+import { Alert, Button, Field, Modal, Tick } from './ui'
 
 const maximum = 3
 
@@ -46,13 +46,13 @@ function Form({ done }: { done: () => void }) {
 
   return (
     <form onSubmit={save} className="space-y-4">
-      <label className="block font-semibold">Title
-        <input required maxLength={80} className="mt-1 font-normal" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Orders page is failing" />
-      </label>
-      <label className="block font-semibold">Ticket <span className="font-normal text-muted">(optional)</span>
-        <textarea maxLength={700} rows={3} className="mt-1 font-normal" value={ticket} onChange={(e) => setTicket(e.target.value)}
+      <Field>Title
+        <input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Orders page is failing" />
+      </Field>
+      <Field>Ticket <span className="font-normal text-muted">(optional)</span>
+        <textarea maxLength={700} rows={3} value={ticket} onChange={(e) => setTicket(e.target.value)}
           placeholder="What a user reports. Describe symptoms, not causes." />
-      </label>
+      </Field>
       <fieldset>
         <legend className="font-semibold">What goes wrong <span className="font-normal text-muted">(one to {maximum})</span></legend>
         <Alert>{faults.error}</Alert>
@@ -64,12 +64,11 @@ function Form({ done }: { done: () => void }) {
               <ul className="mt-1 space-y-1">
                 {entries.map((f) => (
                   <li key={f.id}>
-                    <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" checked={picked.includes(f.id)}
+                    <Tick className="text-sm" checked={picked.includes(f.id)}
                         disabled={!picked.includes(f.id) && (picked.length >= maximum || (!!family && f.family !== family))}
-                        onChange={(e) => setPicked(e.target.checked ? [...picked, f.id] : picked.filter((p) => p !== f.id))} />
+                        onChange={(e) => setPicked(e.target.checked ? [...picked, f.id] : picked.filter((p) => p !== f.id))}>
                       {f.label}
-                    </label>
+                    </Tick>
                   </li>
                 ))}
               </ul>

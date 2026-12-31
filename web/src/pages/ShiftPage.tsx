@@ -7,7 +7,7 @@ import LogExplorer from '../components/LogExplorer'
 import ResponsePanel, { Clock, RecordActions } from '../components/ResponsePanel'
 import SessionControls from '../components/SessionControls'
 import DeskSheet from '../components/Sheet'
-import { Alert, Badge, Block, Button, Difficulty, Loading, cn } from '../components/ui'
+import { Alert, Badge, Bench, Block, Button, Difficulty, IconButton, Loading, Note, Title, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
 import { statusName, post, request, sendOnClose, useApi, type Attempt } from '../lib/api'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
@@ -28,7 +28,7 @@ export default function ShiftPage({ attempt, onChanged, reload }: { attempt: Att
   if (attempt.status === 'abandoned') {
     return (
       <main id="main" className="mx-auto max-w-3xl p-8">
-        <h1 className="font-serif text-2xl font-semibold">{attempt.title}</h1>
+        <Title as="h1" size="lg">{attempt.title}</Title>
         <p className="mt-2 text-muted">You stopped this shift, and its logs were deleted.</p>
         <Button asChild className="mt-4"><Link to="/soc">Back to the alert queue</Link></Button>
       </main>
@@ -196,7 +196,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   )
 
   return (
-    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
+    <Bench>
       {celebrate && <Celebration />}
       <section aria-label="Worksheet" className={cn('relative min-h-0 space-y-5 bg-bg p-5 sm:px-6 lg:shrink-0 lg:overflow-y-auto',
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last' : '')}>
@@ -206,7 +206,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             <Badge>SOC shift</Badge>
             {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
           </div>
-          <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+          <Title as="h1" size="lg" className="mt-3 leading-tight">{attempt.title}</Title>
           {active && open === shift.alerts.length && (
             <p className="mt-3 text-sm">
               You look after {shift.cases.length} companies. Start with any alert: read the logs, then escalate it (report it as a real attack)
@@ -243,7 +243,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         <section ref={detail} aria-label={`Alert ${alert.id}`} className="scroll-my-4">
           <DeskSheet tight className="bg-surface" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'}
             port={decision.verdict ? 'on' : active ? 'open' : 'off'} stub={(active || decision.note) && verdict}>
-            <h2 className="font-serif text-lg leading-snug font-semibold">{alert.id}. {alert.title}</h2>
+            <Title size="sm">{alert.id}. {alert.title}</Title>
             <p className="mt-1 text-sm text-muted">{alert.severity} severity · {company.organization} ({company.domain}) · {alert.host} · {stamp(alert.time)} UTC</p>
             <p className="reading mt-2">{alert.summary}</p>
             {alert.looks && <p className="mt-1 text-sm text-muted">The rule looks for: {alert.looks}</p>}
@@ -253,7 +253,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
                 <Button size="sm" variant="ghost" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
               )}
             </div>
-            {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
+            {alert.hints.map((h) => <Note key={h} tone="accent" className="appear mt-1.5 text-sm">{h}</Note>)}
             {active && prefs.socAi && (ai.ready
               ? <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />
               : <p className="mt-1 text-sm text-muted"><Link to="/settings" className="link">Set up a model</Link> to have alerts explained.</p>)}
@@ -304,7 +304,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
       <section ref={logs} aria-label="Logs" className={cn('flex h-[38rem] min-w-0 bg-bg p-5 lg:h-auto lg:flex-1', prefs.worksheetSide === 'right' ? 'lg:pr-0' : 'lg:pl-0')}>
         <div className="panel flex min-w-0 flex-1 flex-col">
           <div className="panel-head">
-            <h2 className="font-serif text-lg leading-snug font-semibold">Logs of {company.organization}</h2>
+            <Title size="sm">Logs of {company.organization}</Title>
             <p className="text-sm text-muted">
               {company.records.toLocaleString()} records {response?.clock ? 'so far,' : `over ${company.days} days`}{' '}
               from {stamp(company.windowStart)} UTC. Business hours are {company.timeZone}.
@@ -329,7 +329,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           </div>
         </div>
       </section>
-    </main>
+    </Bench>
   )
 }
 
@@ -369,9 +369,7 @@ function Timeline({ company, sheet, editable, wanted, fill, unpin }: {
                 <span className="font-mono text-xs text-muted">{stamp(p.event.time)}</span> {p.event.host}: {p.event.summary}
               </p>
               {editable && (
-                <button type="button" aria-label="Remove from the timeline" className="cursor-pointer text-muted hover:text-ink" onClick={() => unpin(p.pin.record)}>
-                  <X size={15} aria-hidden />
-                </button>
+                <IconButton label="Remove from the timeline" className="p-0" onClick={() => unpin(p.pin.record)}><X size={15} aria-hidden /></IconButton>
               )}
             </div>
             {editable ? (

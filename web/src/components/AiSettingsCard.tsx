@@ -8,7 +8,7 @@ import ThinkingSelect from './partner/ThinkingSelect'
 import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
 import QuickConnect, { KeyStorage, type Connection, type Found } from './QuickConnect'
-import { Alert, Button, Section } from './ui'
+import { Alert, Button, Note, Section } from './ui'
 
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
 type Provider = { name: string; endpoint: string; note: string }
@@ -170,7 +170,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
             {form.providers.map((p) => <option key={p.endpoint} value={p.endpoint}>{p.name}</option>)}
           </select>
         </label>
-        <div className="note space-y-2 text-sm [--note:var(--warn)] sm:col-span-3">
+        <Note as="div" tone="warn" className="space-y-2 text-sm sm:col-span-3">
           <p>What you use with AI leaves this computer and goes to {provider?.name}. That includes your questions and writing, the problem’s ticket, your hints and notes, and facts from the app. The lab partner sends screen and terminal text only if you allow it there.</p>
           <p>{provider?.name} may charge for each request. Never type real passwords or private details.</p>
           {provider?.note && <p>{provider.note}</p>}
@@ -178,17 +178,17 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
             <input type="checkbox" className="mt-0.5" required checked={confirmed} disabled={!!savedFor('cloud')} onChange={(e) => setAgreed(e.target.checked)} />
             <span>Send this to {provider?.name}</span>
           </label>
-        </div>
+        </Note>
         </>}
         {!cloud && <div className="sm:col-span-3">
           <label htmlFor="ai-endpoint">Server address</label><Hint about="the server address">LM Studio shows it on its Developer tab and usually uses port 1234. Unsloth usually uses 8888 or 8000, Basalt and its forks 8080, and Ollama 11434.</Hint>
           <input id="ai-endpoint" required type="url" placeholder="http://localhost:1234/v1" className="mt-1" value={form.endpoint} onChange={(e) => setForm({ ...form, endpoint: e.target.value })} />
         </div>}
         {remote && !cloud && (
-          <p className="note text-sm [--note:var(--warn)] sm:col-span-3">
+          <Note tone="warn" className="text-sm sm:col-span-3">
             This server is not on this computer. Your explanations and tutor questions will be sent to it, so leave out anything private.
             {form.endpoint.trim().toLowerCase().startsWith('http:') && ' It also uses plain http, so they and any API key travel unencrypted.'}
-          </p>
+          </Note>
         )}
         <label className="sm:col-span-2">Model
           <select className="mt-1" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })}>

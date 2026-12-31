@@ -2,6 +2,7 @@
 import Techniques from '../components/Techniques'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import '../night/hud.css'
+import { Title } from '../components/ui'
 
 /** The same green as the rest of the app, over the rooms' own lamp colour. */
 const green = { '--accent': '#86c5a0', '--on-accent': '#0f1b14' } as CSSProperties
@@ -66,7 +67,7 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, w
           <span>Shift report</span><button type="button" onClick={close} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest' })} aria-label="Close the report" className="cursor-pointer px-2">✕</button>
         </header>
         <div className="flex flex-col gap-3 p-5 sm:p-7">
-          <h2 className="font-serif text-2xl font-semibold">{title}</h2>
+          <Title size="lg">{title}</Title>
           <p className="text-muted">{job} · {results.filter((r) => r.ok).length} of {results.length} goals held</p>
           <div className="flex max-w-2xl flex-col gap-1.5">{summary.map((s) => <p key={s}>{s}</p>)}</div>
           {ai}

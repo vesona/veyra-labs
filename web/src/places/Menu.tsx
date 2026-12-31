@@ -5,7 +5,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link } from 'react-router'
-import { Button, cn } from '../components/ui'
+import { Button, Title, cn } from '../components/ui'
 import { keepTab } from '../lib/keepTab'
 import { usePrefs, type Prefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
@@ -112,7 +112,7 @@ function TaskPane({ task }: { task: Task }) {
   const part = (name: string, text?: ReactNode) => text && <div><h3 className="font-semibold text-muted">{name}</h3><p className="mt-0.5 text-base">{text}</p></div>
   return (
     <div className="flex max-w-xl flex-col gap-4">
-      <h2 className="font-serif text-2xl font-semibold">Task</h2>
+      <Title size="lg">Task</Title>
       {part('Goal', task.goal)}
       {part('Next', task.next)}
       {part('What happened', task.happened)}
@@ -130,7 +130,7 @@ function Settings({ extra, start }: { extra?: Extra; start: string }) {
   const marker = useMarker(tabs, group, 'bottom')
   return (
     <div className="flex max-w-xl flex-col gap-3">
-      <h2 className="font-serif text-2xl font-semibold">Settings</h2>
+      <Title size="lg">Settings</Title>
       <div ref={tabs} role="group" aria-label="Kind of setting" className="relative flex flex-wrap gap-x-1 border-b border-line">
         {groups.map((g) => (
           <button key={g.name} type="button" aria-pressed={g.name === group} onClick={() => setGroup(g.name)}
@@ -197,7 +197,7 @@ function Places({ here }: { here?: ReactNode }) {
   return (
     <div className="flex max-w-xl flex-col gap-2">
       {here}
-      <h2 className="font-serif text-2xl font-semibold">Places</h2>
+      <Title size="lg">Places</Title>
       <ul>
         {places.map((p) => (
           <li key={p.id} className="border-b border-line">

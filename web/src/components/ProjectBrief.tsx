@@ -2,7 +2,7 @@ import { Check, Circle, Loader2, X } from 'lucide-react'
 import { useState } from 'react'
 import { post, type Attempt, type Check as Outcome } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
-import { Alert, Button, KeepOptions, cn } from './ui'
+import { Alert, Button, KeepOptions, RuledLabel, cn } from './ui'
 
 /** What a project asks for. The learner can have the server checked against it as often as they like. */
 export default function ProjectBrief({ attempt, checkable, readOnly }: {
@@ -31,13 +31,13 @@ export default function ProjectBrief({ attempt, checkable, readOnly }: {
     <div className="mt-5 space-y-4">
       {([['Deliver', project.deliverables], ['Keep to', project.constraints]] as const).map(([title, lines]) => lines.length > 0 && (
         <div key={title}>
-          <p className="label border-b border-line pb-1">{title}</p>
+          <RuledLabel>{title}</RuledLabel>
           <ul className="list-disc pt-1 pl-5">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       ))}
       {(checkable || readOnly) && (
         <div>
-          <p className="label border-b border-line pb-1">Requirements</p>
+          <RuledLabel>Requirements</RuledLabel>
           <ul>
             {project.requirements.map((label, i) => {
               const outcome = outcomes?.[i]

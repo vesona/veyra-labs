@@ -3,7 +3,7 @@ import Filtered, { countOf, useFilters } from '../components/Filtered'
 import ListAndSheet, { RowStatus, useWide, type Group } from '../components/ListAndSheet'
 import { AiNeeded, NeedsLabel } from '../components/Needs'
 import Sheet from '../components/Sheet'
-import { Button, Difficulty, Loading, Page } from '../components/ui'
+import { Button, Difficulty, Loading, Page, Title } from '../components/ui'
 import { Task } from '../components/Prose'
 import { byLevel, byName, byNeeds, byState, easiest, hardest, usual } from '../lib/facets'
 import { KINDS, useOpenItem, usePractice, type PracticeItem } from '../lib/practice'
@@ -79,7 +79,7 @@ function ItemSheet({ item, titled }: { item: PracticeItem; titled: boolean }) {
   return (
     <Sheet aria-label={item.title} className="appear"
       stub={<Button onClick={() => void open(item)}>{item.state === 'begun' ? 'Continue' : item.kind === 'read' ? 'Read the lesson' : item.state === 'done' ? 'Do it again' : 'Start'} <ArrowRight size={16} aria-hidden /></Button>}>
-      {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{item.title}</h2>}
+      {titled && <Title size="lg">{item.title}</Title>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{about(item)}</span>{item.kind !== 'drill' && <Difficulty level={item.difficulty} />}<NeedsLabel needs={item.needs} /></p>
       <div className="mt-4">{item.about ? <Task text={item.about} /> : <p>{kind.note}</p>}</div>
       <AiNeeded needs={item.needs} />

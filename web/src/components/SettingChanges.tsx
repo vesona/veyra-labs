@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import type { Proposal } from '../lib/settings'
 import { useSettingChanges } from '../lib/useSettingChanges'
-import { Alert, Button } from './ui'
+import { Alert, Button, Note } from './ui'
 
 const words = { waiting: 'Not changed yet', done: 'Changed', undone: 'Undone', dismissed: 'Left as it was' }
 
@@ -39,7 +39,7 @@ export default function SettingChanges({ proposal, onChange }: { proposal: Propo
         ))}
       </ul>
       {proposal.skipped.length > 0 && <ul className="text-sm text-muted">{proposal.skipped.map((s) => <li key={s}>Left out: {s}</li>)}</ul>}
-      {waiting.some((c) => c.confirm) && <p className="note text-sm [--note:var(--warn)]">This reaches your VMs or the internet, so it waits for your yes.</p>}
+      {waiting.some((c) => c.confirm) && <Note tone="warn" className="text-sm">This reaches your VMs or the internet, so it waits for your yes.</Note>}
       <Alert>{failure}</Alert>
       <div className="flex flex-wrap gap-2 empty:hidden">
         {waiting.length > 0 && <>

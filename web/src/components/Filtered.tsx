@@ -4,7 +4,7 @@ import { useLocation, useSearchParams } from 'react-router'
 import { useRemembered } from '../lib/remember'
 import { useRemembered as useKeptOpen } from './disclosure'
 import { Menu, menuRow } from './NavMenu'
-import { SearchField, cn } from './ui'
+import { SearchField, TextButton, cn } from './ui'
 import './lists.css'
 
 /** Whether a text has every word typed, in any order. */
@@ -127,7 +127,7 @@ export default function Filtered<T extends { id: string }>({ filters, what, exam
                 {c.name}<X size={14} aria-hidden />
               </button>
             ))}
-            <button type="button" className="link cursor-pointer" onClick={clear}>Clear</button>
+            <TextButton onClick={clear}>Clear</TextButton>
           </div>
         )}
       </div>

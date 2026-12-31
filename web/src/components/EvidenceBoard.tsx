@@ -2,7 +2,7 @@ import { Check, Minus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { post } from '../lib/api'
 import { stamp, type LogEvent, type Option } from '../lib/investigation'
-import { Button, cn } from './ui'
+import { Button, Title, cn } from './ui'
 
 export interface Pin { record: string; time: string; host: string; summary: string; stage: string }
 export interface BoardCheck { pins: { record: string; verdict: 'right' | 'other' | 'notPart'; shows: string }[]; found: string[]; missed: string[]; steps: number }
@@ -91,7 +91,7 @@ export function useBoardCheck(attemptId: string, pins: Pin[] | undefined) {
 export function BoardResult({ check, pins, stages }: { check: BoardCheck; pins: Pin[]; stages: Option[] }) {
   return (
     <section aria-label="Your evidence board" className="appear mt-7">
-      <h3 className="font-serif text-lg font-semibold">Your evidence board</h3>
+      <Title as="h3" size="sm">Your evidence board</Title>
       <p className="text-muted">
         {check.steps === 0 ? 'There was no intrusion here, so none of these records belongs on a board. '
           : `Your board shows ${check.steps - check.missed.length} of ${check.steps} steps of the intrusion. `}

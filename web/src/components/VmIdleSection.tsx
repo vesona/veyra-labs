@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { request, useApi } from '../lib/api'
-import { Toggle } from './settings'
-import { Alert, Button, Section } from './ui'
+import { Alert, Button, Done, Field, Section, Toggle } from './ui'
 
 type Idle = { enabled: boolean; minutes: number }
 
@@ -31,10 +30,10 @@ export default function VmIdleSection() {
       <form onSubmit={save} className="space-y-3">
         <Toggle label="Shut down VMs that are not being used" checked={form.enabled} onChange={(enabled) => setForm({ ...form, enabled })}
           help="Only VMs registered in Veyra Labs. You are warned 2 minutes before, and the VM is shut down properly, not switched off." />
-        <label className="block max-w-48">Minutes without use
-          <input type="number" required className="mt-1" min={5} max={1440} disabled={!form.enabled} value={form.minutes}
+        <Field className="max-w-48">Minutes without use
+          <input type="number" required min={5} max={1440} disabled={!form.enabled} value={form.minutes}
             onChange={(e) => setForm({ ...form, minutes: Number(e.target.value) })} />
-        </label>
+        </Field>
         <p className="max-w-[68ch] text-sm text-muted">
           An open terminal or a running task counts as use. Work done directly in VMware or your own SSH window cannot be seen.
           Veyra Labs has to be running.
@@ -43,7 +42,7 @@ export default function VmIdleSection() {
       </form>
       <div className="mt-3 space-y-2">
         <Alert>{failure}</Alert>
-        {notice && <p role="status" className="note appear text-good [--note:var(--good)]">{notice}</p>}
+        <Done>{notice}</Done>
       </div>
     </Section>
   )

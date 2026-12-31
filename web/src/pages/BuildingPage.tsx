@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Button, Loading, NoRoom, Page, cn } from '../components/ui'
+import { Button, Loading, NoRoom, Page, TextButton, Title, cn } from '../components/ui'
 import { difficultyName, skillName, useApi } from '../lib/api'
 import { useOpenItem } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
@@ -55,7 +55,7 @@ function ListView({ floors, scene }: { floors: Floor[]; scene?: () => void }) {
         <details key={floor.id} className="border-b border-line py-3"
           onToggle={(e) => { const is = e.currentTarget.open; setShown((s) => { const next = new Set(s); if (is) next.add(floor.id); else next.delete(floor.id); return next }) }}>
           <summary className="cursor-pointer">
-            <h2 className="inline font-serif text-xl font-semibold">{floor.name}</h2>
+            <Title className="inline">{floor.name}</Title>
             <span className="ml-3 text-sm text-muted">{count(floor.items)}</span>
           </summary>
           {shown.has(floor.id) && [...new Set(floor.items.map((i) => i.group))].map((group) => (
@@ -64,7 +64,7 @@ function ListView({ floors, scene }: { floors: Floor[]; scene?: () => void }) {
               <ul className="divide-y divide-line">
                 {floor.items.filter((i) => i.group === group).map((item, n) => (
                   <li key={n} className="flex items-baseline justify-between gap-4 py-1">
-                    <button type="button" className="link cursor-pointer text-left" onClick={() => void open(item)}>{item.title}</button>
+                    <TextButton className="text-left" onClick={() => void open(item)}>{item.title}</TextButton>
                     <span className="shrink-0 text-sm text-muted">{item.difficulty ? `${difficultyName(item.difficulty)} · ` : ''}{stateName[item.state]}</span>
                   </li>
                 ))}
@@ -257,7 +257,7 @@ function SceneView({ floors, list }: { floors: Floor[]; list: () => void }) {
   return (
     <main ref={root} id="main" className="flex flex-col" onKeyDown={keys}>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line bg-surface px-5 py-2 sm:px-8">
-        <h1 className="font-serif text-xl font-semibold">{opened ? opened.name : 'The building'}</h1>
+        <Title as="h1">{opened ? opened.name : 'The building'}</Title>
         <p className="text-sm text-muted">{opened ? '' : 'All systems · '}{count(opened ? opened.items : floors.flatMap((f) => f.items))}</p>
         <ul aria-label="Key" className="ml-auto hidden gap-4 text-sm text-muted md:flex">
           {([['#f2cd8a', 'Lit: done'], ['#c9781f', 'Amber, blind down: in progress'], ['#17223a', 'Dark: not started']] as const).map(([colour, text]) => (

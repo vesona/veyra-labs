@@ -45,6 +45,14 @@ export function useModels() {
   return data
 }
 
+/** The model in use, in the words of the top bar. */
+export function modelLabel(data: ModelState) {
+  const nameOf = (key: string) => data.models.find((m) => m.key === key)?.name ?? key
+  if (data.loading) return `Loading ${nameOf(data.loading)}…`
+  if (data.current) return nameOf(data.current)
+  return data.ready ? 'AI model' : 'No model ready'
+}
+
 /** Whether AI actions can run, and if not, why. The server checks again, so unknown counts as ready. */
 export function useAiReady() {
   const data = useModels()

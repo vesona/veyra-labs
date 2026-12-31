@@ -76,6 +76,9 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
 async function violations(page: Page, name: string) {
   // Lets the page's own data arrive. A page that keeps asking for something is checked after three seconds.
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
+  // What has scrolled halfway under the top bar counts as covered, so every page is looked at from its top.
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.waitForTimeout(100)
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return result.violations.flatMap((v) => v.nodes.slice(0, 4)
     .map((n) => `${name}: ${v.id} (${v.nodes.length}) ${n.target.join(' ')} ${n.any[0]?.message ?? n.all[0]?.message ?? ''}`))

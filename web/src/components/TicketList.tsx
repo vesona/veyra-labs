@@ -15,7 +15,7 @@ import Sheet from './Sheet'
 import AtHand from './AtHand'
 import { Task } from './Prose'
 import { isRhcsa, topicName } from '../lib/rhcsa'
-import { Button, Difficulty } from './ui'
+import { Button, Difficulty, Title } from './ui'
 
 /** What a problem is about. Every RHCSA task is in one category, so there the exam topic says more. */
 export const about = (e: Exercise) => isRhcsa(e.id) ? topicName(e.id.split('-')[1]) : e.category
@@ -125,7 +125,7 @@ export default function TicketList({ all, count, empty, narrowed, groups, number
 function ServerJob({ job, heading }: { job: ListedJob; heading?: boolean }) {
   return (
     <Sheet id="ticket" aria-label={job.title} className="appear" stub={<Button asChild><Link to={job.to}>{job.begun ? 'Continue' : job.done ? 'Do it again' : 'Start'}</Link></Button>}>
-      {heading && <h2 className="font-serif text-2xl leading-snug font-semibold">{job.title}</h2>}
+      {heading && <Title size="lg">{job.title}</Title>}
       <p className="mt-1 text-sm text-muted">{job.where}</p>
       <p className="label mt-6 mb-1.5">The job</p>
       <p className="reading">{serverJobs.find((j) => jobId(j) === job.id)?.about}</p>
@@ -147,7 +147,7 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
         <MoreDelete title={exercise.title} action={() => remove(exercise.id)} />
       </div>
     }>
-      {heading && <h2 className="font-serif text-2xl leading-snug font-semibold">{exercise.title}</h2>}
+      {heading && <Title size="lg">{exercise.title}</Title>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{exercise.category === 'RHCSA' ? `RHCSA · ${about(exercise)}` : exercise.category}</span>
         <Difficulty level={exercise.difficulty} />

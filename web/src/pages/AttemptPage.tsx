@@ -15,7 +15,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, Part, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, cn } from '../components/ui'
+import { Alert, Badge, Bench, Button, Difficulty, KeepOptions, Loading, Modal, Note, RuledLabel, TextButton, Title, Waiting, cn } from '../components/ui'
 import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
@@ -164,10 +164,10 @@ export default function AttemptPage() {
   // Where to work, on the terminal's own bar, so that the screen under it loses no line to a second one.
   const where = problemDesk && attempt.environmentAvailable ? (
     <span role="group" aria-label="Where to work" className="flex gap-1">
-      <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
-      <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
+      <Button size="sm" variant="bare" className="aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
+      <Button size="sm" variant="bare" className="aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
     </span>
-  ) : desktopHere && !atDesk && <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" onClick={() => setDesktop(true)}>Desktop</Button>
+  ) : desktopHere && !atDesk && <Button size="sm" variant="bare" onClick={() => setDesktop(true)}>Desktop</Button>
   // What happened and what to take from it. Once the server has ended it stands in its place, beside the score.
   const review = attempt.debrief && card && !attempt.exam && !attempt.debrief.asking && (
     <>
@@ -210,7 +210,7 @@ export default function AttemptPage() {
         </div>
         <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={card && !attempt.debrief?.asking ? card.resolved ? 'on' : 'off' : active ? 'open' : 'off'}>
           <p className="label">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
-          <h1 className="mt-1 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+          <Title as="h1" size="lg" className="mt-1 leading-tight">{attempt.title}</Title>
           <Task text={attempt.ticket} className="mt-2.5" />
           {/* A task that comes back is done from memory, so it names no lesson. */}
           {active && !attempt.blindRetry && !walking && <AtHand during exercise={attempt.exerciseId} skills={[]} className="mt-4" />}
@@ -220,7 +220,7 @@ export default function AttemptPage() {
         <div className="mt-3 empty:hidden">{active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}</div>
         {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
           <p className="mt-2 text-sm">
-            {walked ? <><button type="button" className="link cursor-pointer" onClick={() => takeOver(false)}>Back to the walkthrough</button><span className="text-muted"> · this attempt counts as practice</span></>
+            {walked ? <><TextButton onClick={() => takeOver(false)}>Back to the walkthrough</TextButton><span className="text-muted"> · this attempt counts as practice</span></>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
                   description="The app plays the tested solution on your simulated server, one step at a time, and says why. This attempt then counts as practice, not as solved.">
                   Walk me through it
@@ -235,7 +235,7 @@ export default function AttemptPage() {
           <div ref={graded ? reveal : undefined} className="fade-in scroll-mt-5">
             {attempt.status === 'walked' ? (
               <>
-                <h2 className="mt-6 font-serif text-xl font-semibold">Walked through</h2>
+                <Title className="mt-6">Walked through</Title>
                 <p className="text-muted">{card.resolved ? 'The machine passes every check.' : 'The crosses below show what is still wrong.'} This counts as practice, not as solved.</p>
                 <WalkNext attempt={attempt} />
               </>
@@ -249,14 +249,14 @@ export default function AttemptPage() {
             </div>
             {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} support={attempt.exerciseId.startsWith('support-')} />}
             {card.resolved ? <NextStepAfter current={attempt.exerciseId} /> : (
-              <p className="note mt-6 [--note:var(--warn)]">
+              <Note tone="warn" className="mt-6">
                 The crosses below show what is still wrong. {rhcsa ? 'Read what the task was' : attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
-                {attempt.labId ? 'take the ticket again from Problems.' : <><button type="button" className="link cursor-pointer" disabled={!!busy} onClick={() => replay(attempt.seed)}>try this one again</button>.</>}
-              </p>
+                {attempt.labId ? 'take the ticket again from Problems.' : <><TextButton disabled={!!busy} onClick={() => replay(attempt.seed)}>try this one again</TextButton>.</>}
+              </Note>
             )}
             </>}
 
-            <h3 className="label mt-6 border-b border-line pb-1">Checked on the machine<Hint about="must still hold">Checks marked “must still hold” already passed when you started. They show your work broke nothing.</Hint></h3>
+            <RuledLabel as="h3" className="mt-6">Checked on the machine<Hint about="must still hold">Checks marked “must still hold” already passed when you started. They show your work broke nothing.</Hint></RuledLabel>
             <ul>
               {card.checks.map((c, i) => (
                 <li key={c.id} style={{ animationDelay: `${100 + i * 60}ms` }} className="fade-in flex gap-2.5 border-b border-line py-2">
@@ -301,10 +301,10 @@ export default function AttemptPage() {
 
             <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={!terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
-                  <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
+                  <Note key={h.level} tone="accent" className="unroll mb-2 reading-face whitespace-pre-line">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
                     {attempt.exerciseId.startsWith('rhcsa-') && h.level === attempt.hintCount ? <Answer text={h.text} /> : <KeepOptions text={h.text} />}
-                  </p>
+                  </Note>
                 ))}
               {!attempt.blindRetry && <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
@@ -343,7 +343,7 @@ export default function AttemptPage() {
               {attempt.labId ? <>Check the VM in <Link to="/settings" className="link">Settings</Link>, then start it again.</> : 'Try New variation below.'}</Alert>
           )}
           {attempt.status === 'paused' && (
-            <p className="note [--note:var(--accent)]">Saved and waiting. Resume it to load it back onto the VM.</p>
+            <Note tone="accent">Saved and waiting. Resume it to load it back onto the VM.</Note>
           )}
           {active && (
             <p className="text-sm text-muted">
@@ -375,7 +375,7 @@ export default function AttemptPage() {
   )
 
   return (
-    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
+    <Bench>
       <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
         // On a tall screen the request starts lower, at the height of the eyes rather than at the top edge.
         active && 'lg:pt-[clamp(1.5rem,calc(50vh-22rem),16rem)]',
@@ -413,25 +413,25 @@ export default function AttemptPage() {
         <div className="min-h-0 flex-1">
         {atDesk ? (
           <div className="grid h-full place-content-center justify-items-center gap-3 bg-sunk p-6 text-center">
-            <h2 className="font-serif text-xl font-semibold">This project has its own desktop</h2>
+            <Title>This project has its own desktop</Title>
             <p className="max-w-sm text-muted">Your files, open windows and progress stay as you leave them.</p>
             <Button onClick={() => setDesktop(true)}>Open the desktop</Button>
-            <button type="button" className="link cursor-pointer text-sm" onClick={() => setPlain(true)}>Use the terminal here instead</button>
+            <TextButton className="text-sm" onClick={() => setPlain(true)}>Use the terminal here instead</TextButton>
           </div>
-        ) : attempt.environmentAvailable ? (!desktop || shownFor === attempt.id) && <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} aside={where} /></Suspense> : (
+        ) : attempt.environmentAvailable ? (!desktop || shownFor === attempt.id) && <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}><Terminal key={session} attemptId={attempt.id} host={host} aside={where} /></Suspense> : (
           <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This server has ended.'}</div>
         )}
         </div>
       </section>
       )}
       {!terminal && !scripting && (
-        <p className="delayed m-0 grid flex-1 place-items-center bg-sunk p-6 text-center font-serif text-muted italic">
+        <Waiting className="m-0 grid flex-1 place-items-center bg-sunk p-6 text-center">
           {attempt.status === 'paused' ? 'Saved. Resume to get your script back.' : 'This task has ended.'}
-        </p>
+        </Waiting>
       )}
       </div>
 
-    </main>
+    </Bench>
   )
 }
 

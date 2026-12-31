@@ -1,5 +1,8 @@
 // Where the lab partner sits in each shape, and how it travels between them.
 
+/** Whether the top bar has slid out of the window. */
+export const barFolded = () => document.documentElement.hasAttribute('data-bar-folded')
+
 export type Mode = 'closed' | 'dock' | 'float'
 export type Box = { x: number; y: number; width: number; height: number }
 export type Layout = { shape: 'dock' | 'float'; dockWidth: number; float: Box }
@@ -45,8 +48,8 @@ export function rectFor(mode: Mode, layout: Layout): Rect {
   if (mode === 'dock') {
     // A narrow screen has no room beside the work, so the panel covers it.
     const width = view.width < 640 ? view.width : Math.min(layout.dockWidth, view.width)
-    // Always below the top bar. The tab the bar folds into then stands over the panel, so the panel never changes size.
-    const top = view.width < 640 ? 0 : Math.max(0, document.getElementById('masthead')?.getBoundingClientRect().bottom ?? 0)
+    // Below the top bar, or in its room once it has slid away (slide.ts).
+    const top = view.width < 640 || barFolded() ? 0 : Math.max(0, document.getElementById('masthead')?.getBoundingClientRect().bottom ?? 0)
     return { left: view.width - width, top, width, height: view.height - top }
   }
   const { x, y, width, height } = clampFloat(layout.float)

@@ -1,39 +1,28 @@
 /*
- * The top bar and the tab it folds into. The lane keeps the bar's place in the page and stays at the top of the window.
- * Folding moves the bar to the right and its content the same way back, so the bar seems to be drawn in from the left
- * while only `transform` and `opacity` change. Both are transitions, which turn around from wherever they have got to.
+ * The top bar. The lane keeps its place in the page and stays at the top of the window, and the bar slides out of it. Only
+ * `transform` changes, as a transition, which turns around from wherever it has got to.
  */
-/* An even start and end: across a wide screen the bar has far to go in few frames. */
-:root { --bar: 3.5rem; --fold: 240ms cubic-bezier(0.45, 0, 0.35, 1); }
-.bar-lane {
-  /* The tab's size. Over the docked lab partner it is as wide as the partner and as tall as the bar (data-docked). */
-  --tab-w: 19rem; --tab-h: 2.5rem;
-  position: sticky; top: 0; z-index: 37; overflow-x: clip; overflow-y: visible; pointer-events: none;
-}
-.bar-lane[data-still] { position: static; overflow: visible; }
-@media (width < 100rem) { .bar-lane { --tab-w: 15.5rem; } }
-@media (width < 40rem) { .bar-lane { --tab-w: 9.5rem; } }
-.bar-lane[data-docked] { --tab-w: var(--dock-w); --tab-h: 100%; }
-.bar { position: relative; pointer-events: auto; transition: transform var(--fold), overflow 0s 240ms allow-discrete; }
-.bar-inside { transition: transform var(--fold), opacity 160ms ease; }
-.bar-lane[data-folded] .bar { overflow: clip; transform: translate(calc(100% - var(--tab-w)), calc(var(--tab-h) - 100%)); transition-delay: 0s; }
-.bar-lane[data-folded] .bar-inside { opacity: 0; transform: translateX(calc(var(--tab-w) - 100%)); }
+:root { --bar: 3.5rem; --fold: 240ms cubic-bezier(0.4, 0, 0.2, 1); }
+.bar-lane { position: sticky; top: 0; z-index: 37; pointer-events: none; }
+.bar-lane[data-still] { position: static; }
+.bar { pointer-events: auto; transition: transform var(--fold); }
+.bar-lane[data-folded] .bar { transform: translateY(-100%); }
 
-.bar-tab {
-  position: absolute; bottom: 0; left: 0; display: flex; width: var(--tab-w); height: var(--tab-h); align-items: center; gap: 0.5rem;
-  padding-inline: 0.75rem; border-left: 1px solid var(--rule); box-shadow: inset 0 -1px var(--rule); background: var(--surface); color: var(--ink);
-  font-size: 0.875rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-  opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms;
-}
-.bar-lane[data-folded] .bar-tab { opacity: 1; visibility: visible; transition-delay: 60ms, 0s; }
-.bar-tab:hover { background: var(--sunk); }
-.bar-tab:focus-visible { outline-offset: -3px; }
-.bar-tab > i { flex: none; width: 0.5rem; height: 0.5rem; background: var(--accent); }
-.bar-model { display: flex; min-width: 0; align-items: center; gap: 0.4rem; padding-left: 0.6rem; border-left: 1px solid var(--rule); color: var(--muted); }
+/*
+ * The docked lab partner stands under the bar and takes its room when it leaves. The panel has its full height for as long
+ * as it moves (data-slide), and its foot moves the other way, so the foot stands still and nothing is laid out on the way.
+ * `data-pinned` is a conversation that is read at its end, which stands still with the foot.
+ */
+.partner[data-slide], .partner[data-slide] .pc-foot, .partner[data-slide][data-pinned] .pc-scroll { transition: transform var(--fold); }
+.partner[data-slide='start'], .partner[data-slide='start'] :is(.pc-foot, .pc-scroll) { transition: none !important; }
+:root:not([data-bar-folded]) .partner[data-slide], .partner[data-slide='start'] { transform: translateY(var(--bar)); }
+:root:not([data-bar-folded]) .partner[data-slide] .pc-foot, .partner[data-slide='start'] .pc-foot,
+:root:not([data-bar-folded]) .partner[data-slide][data-pinned] .pc-scroll, .partner[data-slide='start'][data-pinned] .pc-scroll { transform: translateY(calc(-1 * var(--bar))); }
+.partner[data-slide] :is(.partner-bar, .pc-strip, .pc-foot) { position: relative; z-index: 1; background: var(--surface); }
 
-/* The clock of a mock exam stays below the bar, and below the tab. In a wide window it sticks inside its own column. */
+/* The clock of a mock exam stays in sight. In a wide window it sticks inside its own column. */
 .exam-clock { top: var(--bar); transition: top var(--fold); }
-:root[data-bar-folded] .exam-clock { top: 2.5rem; }
+:root[data-bar-folded] .exam-clock { top: 0; }
 @media (width >= 64rem) { .exam-clock.exam-clock { top: -1.5rem; } }
 
 /* A link to a section, and the keyboard, leave room for the bar. */

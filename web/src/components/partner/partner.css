@@ -12,6 +12,9 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
   position: fixed; z-index: 35; overflow: hidden; contain: layout paint;
   background: var(--surface); color: var(--ink); border-left: 3px solid var(--accent);
 }
+/* Over the top bar: a window may be put anywhere, and on a phone the panel is the whole window. */
+.partner[data-mode='float'] { z-index: 38; }
+@media (width < 640px) { .partner:not([data-mode='closed']) { z-index: 38; } }
 .partner[data-mode='float'] { border: 1px solid var(--rule); border-top: 4px solid var(--accent); }
 .partner[data-mode='closed'] { border: 1px solid var(--accent); border-right: 0; background: var(--accent); color: var(--on-accent); }
 .partner[data-mode='closed']:not([data-moving]):hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }

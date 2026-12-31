@@ -10,6 +10,7 @@ import { usePicked } from './usePicked'
 import { whereAmI } from './where'
 import { useModels } from '../../lib/models'
 import { usePrefs } from '../../lib/prefs'
+import { followBar, settle } from './slide'
 import { morph, rectFor, saveLayout, loadLayout, pageSpace, clampFloat, DOCK_LIMITS, type Mode, type Layout, viewport } from './geometry'
 import './partner.css'
 
@@ -54,10 +55,7 @@ export default function LabPartner() {
     placedFor.current = viewport().width
     const rect = rectFor(next, at)
     Object.assign(element.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` })
-    // The top bar folds into a tab as wide as the docked panel under it.
-    const bar = document.getElementById('masthead')!
-    bar.toggleAttribute('data-docked', next === 'dock' && rect.top > 0)
-    bar.style.setProperty('--dock-w', `${rect.width}px`)
+    settle(element, next === 'dock' && viewport().width >= 640)
     // The body keeps its final size while the surface opens around it, so no text is re-wrapped mid-way.
     if (next !== 'closed') {
       element.style.setProperty('--partner-w', `${rect.width}px`)
@@ -90,6 +88,8 @@ export default function LabPartner() {
     animation.current = moving
     moving.finished.then(() => {
       delete element.dataset.moving
+      // The top bar may have come or gone meanwhile.
+      place(mode, layout)
       reserve(mode, layout)
     }, () => {})
     // Only a change of shape animates; dragging and resizing place the surface themselves.
@@ -112,6 +112,13 @@ export default function LabPartner() {
   }, [layout, place])
 
   useEffect(() => () => { document.documentElement.style.removeProperty('--partner-space') }, [])
+
+  // The docked panel moves with the top bar.
+  useEffect(() => followBar(surface.current!, {
+    able: () => shown.current === 'dock' && viewport().width >= 640 && !surface.current!.hasAttribute('data-moving'),
+    place: () => place('dock', layout),
+    still,
+  }), [layout, place]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const focusInside = () => surface.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true })
 

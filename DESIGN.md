@@ -69,7 +69,7 @@ unless a file is named.
 | `Alert`, `Done` | Something failed, something was saved |
 | `Waiting`, `Loading` | A part or a whole page that is still loading. Waiting for a model is `AiWaiting` (`Working.tsx`) |
 | `Difficulty`, `Mastery`, `Meter`, `Badge` | Level of a task, a score on its four stages, a plain bar, a small tag |
-| `TopBar` (`TopBar.tsx`) | The bar at the top and the tab it folds into |
+| `TopBar` (`TopBar.tsx`) | The bar at the top, which leaves while one reads on |
 
 ## Type and colour
 
@@ -239,10 +239,10 @@ compressed) that is downloaded only when smoothing is on and draws frames only w
 logs and other lists inside a page scroll natively, as does everything when motion is reduced. Under Settings,
 Appearance, the learner can choose standard scrolling, how long the glide is, and whether a back to top button shows.
 
-The top bar (`components/TopBar.tsx`) folds into a tab at the right of the window's top edge while the page scrolls down.
-The tab names the system and the AI model. Pressing it, scrolling up a little or moving the keyboard into the bar brings
-the bar back. It keeps its room in the page and only slides and fades, so nothing under it moves. Whatever sticks to the
-top of the window starts below it: `top: calc(var(--bar) + …)`. The 3D places keep the bar as it was.
+The top bar (`components/TopBar.tsx`) slides out of the window while the page scrolls down. It comes back when the page is
+scrolled up a little, when the mouse rests at the top edge and when the keyboard moves into it. It keeps its room in the page,
+so nothing under it moves, and the docked lab partner moves with it (`partner/slide.ts`). Whatever sticks to the top of the
+window starts below it: `top: calc(var(--bar) + …)`. The 3D places keep the bar as it was.
 
 Paths, commands, addresses and key fingerprints have a copy button that says when it has copied. Secrets, such as a
 saved API key, never do.

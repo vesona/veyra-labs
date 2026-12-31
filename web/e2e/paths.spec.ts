@@ -129,6 +129,9 @@ test('settings: a chosen theme survives a reload', async ({ page }) => {
   await page.waitForTimeout(800)
   await page.reload()
   await expect(page.getByRole('group', { name: 'Text size' }).first().getByRole('radio', { name: 'Large', exact: true })).toBeChecked()
+  // The groups that run after this one expect the usual size.
+  await page.getByRole('group', { name: 'Text size' }).first().getByText('Standard', { exact: true }).click()
+  await page.waitForTimeout(800)
 })
 
 test('the people behind a ticket can be asked, by button and in words', async ({ page }) => {

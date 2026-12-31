@@ -224,6 +224,16 @@ public sealed class HelperTests : IDisposable
     }
 
     [Theory]
+    [InlineData("A 3D place: Clinic\nThe job (the name of their ticket): Locked out", true)]
+    [InlineData("A 3D place: Tidewater Colocation\nLast looked at: rack 2", false)]
+    public async Task A_job_is_asked_about_only_when_a_ticket_is_open(string screen, bool job)
+    {
+        _model.Models = """{"data":[{"id":"tiny-model"}]}""";
+        await Ask(new { mode = "ask", question = "What's on my screen?", screen, picture = "data:image/jpeg;base64,AAAA" });
+        Assert.Equal(job, SentToModel.Contains("bears on the job"));
+    }
+
+    [Theory]
     [InlineData("https://example.com/a.png")]
     [InlineData("data:image/svg+xml;base64,AAAA")]
     public async Task Only_a_picture_taken_by_the_app_is_accepted(string picture)

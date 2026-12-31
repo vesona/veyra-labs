@@ -462,7 +462,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         manual={() => setOpen('manual')} close={() => setOpen(undefined)} />}
       {!open && <PhoneButton unread={!!night?.state.night.ringing} raise={() => setOpen(night?.state.night.ringing ? 'phone' : 'dial')} />}
       {(open === 'dial' || open === 'phone') && (
-        <WorkPhone key={open} title={title} task={night ? 'Keep the servers and their data safe until the morning shift arrives.' : 'Fix every server here that needs work.'} hints={night ? NIGHT_HINTS : floorHints[place]} messages={[]}
+        <WorkPhone key={open} title={title} ticket={false} task={night ? 'Keep the servers and their data safe until the morning shift arrives.' : 'Fix every server here that needs work.'} hints={night ? NIGHT_HINTS : floorHints[place]} messages={[]}
           sound={(next) => scene.current?.sound(next)} close={() => setOpen(undefined)} first={night ? 'call' : 'ticket'}
           answer={open === 'dial' && night?.state.night.ringing ? () => setOpen('phone') : undefined}
           people={!night ? undefined : open === 'phone' && night.state.night.ringing

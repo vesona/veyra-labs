@@ -17,10 +17,12 @@ export { Notice, type Message } from './Inbox'
  * The job phone, the same in every place: what was asked, hints one at a time, a check of the work, what people send
  * while you work, and the sound where the room has it here. H asks for a hint, C checks, P or Escape puts it away.
  */
-export function Phone({ title, task, hints: offered, messages, check, sound, close, people, first = 'ticket', answer, from }: {
+export function Phone({ title, ticket = true, task, hints: offered, messages, check, sound, close, people, first = 'ticket', answer, from }: {
   title: string; task: string; hints: string[]; messages: Message[]; check: () => ReactNode; sound?: (next: Levels) => void; close: () => void; people?: ReactNode; first?: PhoneTab
   /** Set while somebody is ringing: P then answers instead of putting the phone away. */
   answer?: () => void
+  /** False where the phone stands for the whole place and the title is not the name of a ticket. */
+  ticket?: boolean
   /** The conversation to open at, from a notification or a ringing call. */
   from?: string
 }) {
@@ -29,9 +31,9 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   const [app, setApp] = useState<PhoneTab>(from ? 'messages' : first)
   const unread = useUnread(messages)
   useEffect(() => {
-    here.job = title
+    here.job = ticket ? title : ''
     return () => { here.job = '' }
-  }, [title])
+  }, [title, ticket])
   const kept = offered.join('\n')
   const [given, setGiven] = useState(() => asked.get(kept) ?? 0)
   useEffect(() => { if (hints.length) asked.set(kept, given) }, [kept, given, hints.length])

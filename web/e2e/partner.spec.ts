@@ -83,3 +83,24 @@ test('the "+" menu holds the extras, and Escape closes it without closing the la
   await expect(page.getByRole('textbox', { name: 'Ask your lab partner' })).toBeVisible()
   await expect(partner).not.toHaveAttribute('data-mode', 'closed')
 })
+
+test('the data hall phone, which stands for no one ticket, sends no job', async ({ page }) => {
+  await page.route('**/api/ai/models', (route) => route.fulfill({ json: { managed: false, local: true, models: [], problem: '', selected: '', current: 'test', ready: true, reason: '', loading: '' } }))
+  await page.route('**/api/ai/capabilities**', (route) => route.fulfill({ json: { model: 'test', known: false, vision: false, thinking: false, contextLength: 0, choices: [], note: '' } }))
+  let sent: { screen?: string } = {}
+  await page.route('**/api/helper/chat', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ contentType: 'text/plain', body: 'A data hall.' }) })
+  await page.goto('/datacenter')
+  const anyway = page.getByRole('button', { name: 'Try anyway' })
+  const raise = page.getByRole('button', { name: /Raise the phone/ })
+  await expect(anyway.or(page.locator('[data-room]'))).toBeVisible()
+  if (await anyway.isVisible()) await anyway.click()
+  // The briefing is in front first.
+  await expect(page.locator('[data-room][data-drawn="true"]')).toBeVisible({ timeout: 60_000 })
+  await page.keyboard.press('Escape')
+  await raise.click()
+  const phone = page.getByRole('dialog', { name: 'Work phone' })
+  await phone.getByRole('button', { name: 'Partner', exact: true }).click()
+  await phone.getByRole('button', { name: 'What’s on my screen?' }).click()
+  await expect(phone.getByText('A data hall.')).toBeVisible()
+  expect(sent.screen).toMatch(/^A 3D place: Tidewater Colocation(\nLast looked at: .+)?$/)
+})

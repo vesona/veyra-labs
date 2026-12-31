@@ -23,9 +23,9 @@ import { useTopics } from '../lib/topics'
 
 /** The place each system's work starts in. */
 const ROOMS = {
-  linux: { room: 'office', about: 'The Operations Room. Go to its jobs', to: '/places#office' },
-  rocky: { room: 'basement', about: 'The basement server room. Go to its jobs', to: '/places#basement' },
-  windows: { room: 'clinic', about: 'The clinic. Go to its jobs', to: '/places#clinic' },
+  linux: { room: 'office', about: 'The Operations Room. Go to its jobs', to: '/places#office', caption: ['Wren House Operations Room', 'Your Linux servers. The racks light up as you pass lessons.'] },
+  rocky: { room: 'basement', about: 'The basement server room. Go to its jobs', to: '/places#basement', caption: ['Wren House Lower Ground', 'Your Rocky Linux server room. Its lamps come on as you finish today’s list.'] },
+  windows: { room: 'clinic', about: 'The clinic. Go to its jobs', to: '/places#clinic', caption: ['The clinic', 'Your Windows Server work. The lamps come on as you pass lessons.'] },
 } as const
 
 /** How many things are listed after the next one. */
@@ -89,7 +89,8 @@ export default function DashboardPage() {
 
   return (
     <TodayFrame subtitle={data.completed === 0 && !active ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}
-      picture={<RoomPicture {...place} lit={lit}
+      caption={place.caption}
+      picture={<RoomPicture room={place.room} about={place.about} to={place.to} lit={lit}
         // In the Operations Room, a server with a problem open on it is marked, one problem to a server.
         alerts={os === 'linux' ? realMachines.flatMap((machine) => {
           const attempt = open.find((a) => suits(machine, a.exerciseId))

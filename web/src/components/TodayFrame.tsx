@@ -16,12 +16,17 @@ import Trophy from './Trophy'
 import { Block, Button, Meter, Page, cn } from './ui'
 import './today.css'
 
-export default function TodayFrame({ subtitle, picture, children, side }: { subtitle: string; picture: ReactNode; children: ReactNode; side: ReactNode }) {
+export default function TodayFrame({ subtitle, picture, caption: [place, note], children, side }: {
+  subtitle: string; picture: ReactNode; /** The place in the picture, and why it is there. */ caption: readonly [place: string, note: string]; children: ReactNode; side: ReactNode
+}) {
   return (
     <Page title="Today" subtitle={subtitle}>
       <div className="today grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
         {/* The place stands beside the sheet, so the day starts somewhere and the work is still the first thing read. */}
-        <div className="relative aspect-video border border-rule bg-[#0a0f19] sm:aspect-auto sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">{picture}</div>
+        <figure className="lg:col-start-2 lg:self-start">
+          <div className="relative aspect-video border border-rule bg-[#0a0f19] sm:aspect-auto sm:h-52 lg:aspect-video lg:h-auto">{picture}</div>
+          <figcaption className="mt-2"><b className="font-serif text-lg">{place}</b><span className="block text-sm text-muted">{note}</span></figcaption>
+        </figure>
         <div className="min-w-0 space-y-8 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
         <aside aria-label="Your record" className="mt-8 space-y-8 lg:col-start-2">{side}</aside>
       </div>

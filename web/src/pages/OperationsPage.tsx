@@ -47,6 +47,7 @@ export default function OperationsPage() {
 
   return (
     <TodayFrame subtitle="Security, networks and the cloud: work that belongs to no one operating system."
+      caption={['The security room', 'Your network and security work. The lamps come on as you finish it.']}
       picture={<RoomPicture room="security" about="The operations room. Go to the places for networks and security" to="/operations/places"
         lit={items.length ? items.filter((i) => i.state === 'done').length / items.length : 0} />}
       side={<YourRecord data={data} numbers={[['Investigations solved', done('investigation')], ['Jobs done', done('job')], ['Rules tuned', done('tuning')]]} />}>

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, CornerDownRight } from 'lucide-react'
-import { Suspense, useState } from 'react'
+import { Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { post } from '../lib/api'
 import type { PracticeMachine } from '../lib/lessons'
 import { preloaded } from '../lib/preload'
@@ -11,6 +11,20 @@ import { Button } from './ui'
 import './practice.css'
 
 const Terminal = preloaded(() => import('./Terminal'))
+
+/** Tells practice.css how far down the window the drawer starts, so that an open one ends at the foot of the window. */
+function useTop(open: boolean) {
+  const drawer = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    if (!open) return
+    const measure = () => drawer.current?.style.setProperty('--top', `${Math.max(0, drawer.current.getBoundingClientRect().top)}px`)
+    measure()
+    addEventListener('scroll', measure, { passive: true })
+    addEventListener('resize', measure)
+    return () => { removeEventListener('scroll', measure); removeEventListener('resize', measure) }
+  }, [open])
+  return drawer
+}
 
 /** Beside a command of the lesson: puts it on the command line and leaves Enter to the learner. */
 export function TryIt({ line, type }: { line: string; type: (line: string) => void }) {
@@ -34,6 +48,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
   // One that was open before the page was does not take the keyboard from the reader.
   const [quiet] = useState(open)
   const [session, setSession] = useState(0)
+  const drawer = useTop(open)
   const names = Object.entries(machine.names)
   const pull = () => {
     if (!open) cue('plug')
@@ -41,7 +56,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
   }
 
   return (
-    <aside className="drawer" aria-label="Practice" data-open={open || undefined}>
+    <aside ref={drawer} className="drawer" aria-label="Practice" data-open={open || undefined}>
       <span className="drawer-port" aria-hidden><i /><Port state={open ? 'on' : 'off'} size={22} /></span>
       <div className="drawer-front">
         <button type="button" className="drawer-pull" aria-expanded={open} onClick={pull} title={open ? 'Close the practice terminal' : 'Open a terminal on a server for this lesson'}>

@@ -9,6 +9,8 @@ for (const [name, path] of places) {
     // The other tests draw next to nothing (playwright.config.ts); on high this one draws as a user would see it.
     if (quality === 'high') test.use({ storageState: { cookies: [], origins: [] } })
     test(`people move in ${name} on ${quality} quality`, async ({ page }) => {
+      // Without a graphics card, such as on a build server, a place asks first whether to go on.
+      await page.addInitScript(() => localStorage.setItem('veyralabs.places.anyway', '1'))
       await page.request.put('/api/preferences', { data: { nightQuality: quality } })
       await page.goto(path)
       // The warehouse asks which morning it is first.

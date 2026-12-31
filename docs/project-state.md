@@ -282,8 +282,7 @@ Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find 
   `mcr.microsoft.com/dotnet/sdk:11.0` image, and write the dotnet folder to `/etc/dotnet/install_location`.
   Do not retarget to an older .NET.
 - Playwright: point `executablePath` at the installed Chromium.
-- These fail only there: the `::1` test in `LoopbackConnectTests`, Veyra's `ScaleTests` memory limit and four
-  high-quality 3D tests in `people.spec.ts`.
+- These fail only there: the `::1` test in `LoopbackConnectTests` and Veyra's `ScaleTests` memory limit.
 - After changing the simulated PowerShell or merging, also run
   `npx playwright test -c playwright.world.config.ts` in `web`.
 - New things kept in the browser must be listed in `web/src/lib/kept.json`.

@@ -106,7 +106,7 @@
   ],
   "hints": [
     "Run it by hand: sudo systemctl start veyra-backup.service, then read journalctl -u veyra-backup.",
-    "First systemd has to be able to run the script. Then run the job again.",
+    "The journal names the step that failed. Deal with that one, then run the job again and read it once more.",
     "The job runs as backupsvc. Who owns the folder it writes to, and what is its mode?",
     "sudo chmod 755 /opt/veyralab/backup/backup.sh, then sudo chown backupsvc:backupsvc /var/backups/veyra"
   ],

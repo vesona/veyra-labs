@@ -103,6 +103,8 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       fontFamily: MONO,
       fontSize: Math.round(terminalFontSize * scaled.current),
       lineHeight: terminalLineHeight,
+      // Programs choose their own colors, some of them too dark or too light for this ground. Those are drawn readable.
+      minimumContrastRatio: 4.5,
       scrollback: terminalScrollback,
       theme: { ...colours.current, overviewRulerBorder: colours.current.background },
     })

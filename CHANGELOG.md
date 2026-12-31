@@ -5,6 +5,8 @@
 **Easier to use**
 - The number keys choose an answer right away, and commands inside answers look like commands.
 - The tab of what you are working on stays lit while you work. Search lists lessons and problems before questions.
+- A lesson, problem, project or question opened from a link shows the tabs of its own system.
+- Colors that programs print in the terminal are readable in every theme, your own included.
 - An incident at the network desk has the same frame as a shift. Answers in drills, cases and incidents look like those in Questions.
 - One name for one thing: New problem and Progress. Times over an hour are given in hours.
 - The report of a shift or an investigation shows what to do next under the score, not at the very end.

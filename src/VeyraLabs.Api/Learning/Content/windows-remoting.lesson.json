@@ -64,43 +64,43 @@
   "checks": [
     {
       "id": "port",
-      "prompt": "Remoting by name over HTTP times out. `Test-NetConnection` shows RDP on 3389 works. Which port do you test?",
-      "answer": "5985",
-      "wrong": ["5986", "445", "22"],
-      "why": "PowerShell remoting over HTTP uses 5985.",
-      "hint": "Which port has no certificate? Part 3."
+      "prompt": "`Enter-PSSession srv4` times out. Remote Desktop to `srv4` by the same name works. What has Remote Desktop already proved, and what do you test next?",
+      "answer": "The name resolves; test port 5985",
+      "wrong": ["WinRM runs; test your password", "Port 5985 is open; test the group", "Nothing at all; test DNS first"],
+      "why": "Remote Desktop used the same name, so it resolves and the server is up. It says nothing about WinRM's port.",
+      "hint": "Remote Desktop and remoting share a name but not a port. Parts 1 and 5."
     },
     {
       "id": "test",
-      "prompt": "The port answers, `Test-WSMan` answers, and your command says access is denied. What do you check?",
-      "answer": "Your account's groups on that server",
-      "wrong": ["The cabling and switch in between", "The DNS record of that server", "Whether that server is powered on"],
-      "why": "The path and service work, so it is the account.",
-      "hint": "Which of the four questions is left? Part 5."
+      "prompt": "Lee knows the password of a standard account on `srv1`. `Test-WSMan srv1` answers, but `Invoke-Command` says access is denied. What fixes it properly?",
+      "answer": "Add Lee to Remote Management Users",
+      "wrong": ["Run `Enable-PSRemoting` on `srv1`", "Allow unencrypted traffic on `srv1`", "Open port 3389 for Lee's machine"],
+      "why": "The service answers, so remoting is set up. A standard account needs the right to connect.",
+      "hint": "The service answered. So which step of the four is left? Parts 4 and 5."
     },
     {
       "id": "boot",
-      "prompt": "Remoting works until a restart, then fails until someone starts WinRM. What setting is wrong?",
-      "answer": "Its startup type",
-      "wrong": ["Its firewall profile", "Its certificate dates", "Its listener port"],
-      "why": "It must be set to start by itself.",
-      "hint": "What happens at boot? Part 3."
+      "prompt": "`Test-WSMan` worked on Friday. After a weekend restart it times out until someone signs in and starts a service. What do you change?",
+      "answer": "Set WinRM to start automatically",
+      "wrong": ["Add a second HTTP listener on 5985", "Set every host as trusted on the client", "Turn on recovery for Remote Desktop"],
+      "why": "A service that works once started, and not after a restart, has the wrong startup type.",
+      "hint": "It works as soon as it is started. What should have started it? Part 3."
     },
     {
       "id": "unsafe",
-      "prompt": "A guide says to allow unencrypted traffic and Basic sign-in to make remoting work. What should you say?",
-      "answer": "It hides the cause and drops protection",
-      "wrong": ["It is fine inside an office network", "It is fine if done only for a week", "It works only on client editions"],
-      "why": "Find the real cause instead.",
-      "hint": "What is given up to make it work? Part 6."
+      "prompt": "A script fails to connect by IP address outside a domain. A forum says to trust all hosts and allow Basic sign-in. What is the better route?",
+      "answer": "Set up HTTPS with a certificate",
+      "wrong": ["Do both, then limit who knows", "Use port 3389 for the script", "Turn the firewall off for a day"],
+      "why": "Those settings remove protections. Outside a domain, HTTPS with a certificate proves the server and encrypts.",
+      "hint": "What does Kerberos give in a domain that must be replaced here? Part 6."
     },
     {
       "id": "hop",
-      "prompt": "Inside a remote session to `srv1`, opening `\\\\srv2\\share` is refused, though your account may. Why?",
-      "answer": "`srv1` cannot pass on your sign-in",
-      "wrong": ["`srv2` blocks all administrators", "Scripts cannot open network shares", "The session lacks a screen"],
-      "why": "The second hop: the proof works for `srv1` alone.",
-      "hint": "What does `srv1` hold to show `srv2`? Part 4."
+      "prompt": "From a session on `srv1`, copying from `\\\\srv2\\share` is refused. The same copy works when you sit at `srv1`. What is the difference?",
+      "answer": "Remotely, `srv1` has no password to pass on",
+      "wrong": ["Your account loses its groups in a session", "`srv2` blocks every file copy on 5985", "The share is visible only on port 3389"],
+      "why": "This is the second hop. The proof sent to `srv1` works for `srv1` alone.",
+      "hint": "What did `srv1` receive when you connected? Part 4."
     }
   ],
   "practice": [

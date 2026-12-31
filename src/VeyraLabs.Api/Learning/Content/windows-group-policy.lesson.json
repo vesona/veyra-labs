@@ -62,43 +62,43 @@
   "checks": [
     {
       "id": "nearest",
-      "prompt": "A domain GPO sets a lock time of 30 minutes, the OU GPO 5, neither enforced. A PC in that OU uses?",
-      "answer": "5 minutes",
-      "wrong": ["30 minutes", "35 minutes", "No lock at all"],
-      "why": "Later applies wins: the OU is after the domain.",
-      "hint": "Which applies later? Part 2."
+      "prompt": "Lock time: domain GPO 30 minutes, `Staff` OU 15, its child `Lab` OU 5. None is enforced or blocked. A PC in `Staff`, not in `Lab`, uses?",
+      "answer": "15 minutes",
+      "wrong": ["5 minutes", "30 minutes", "No lock time"],
+      "why": "The `Lab` link does not reach a PC outside `Lab`. Of the two that reach it, the OU applies after the domain.",
+      "hint": "First find which links reach this PC, then their order. Parts 2 and 3."
     },
     {
       "id": "enforced",
-      "prompt": "A domain link is enforced; an OU blocks inheritance and sets the opposite value. Which applies?",
-      "answer": "The domain's value",
-      "wrong": ["The OU's value", "Neither value", "Both in turn"],
-      "why": "Enforced gets through a block.",
-      "hint": "Which is stronger, enforced or block? Part 4."
+      "prompt": "Domain GPO: USB blocked, link enforced. `Lab` OU: blocks inheritance, links a GPO allowing USB. What does a `Lab` PC get?",
+      "answer": "USB blocked",
+      "wrong": ["USB allowed", "No USB setting", "USB allowed until a restart"],
+      "why": "An enforced link gets through a block and cannot be overridden lower down.",
+      "hint": "Which is stronger, a block or an enforced link? Part 4."
     },
     {
       "id": "now",
-      "prompt": "You changed a GPO; a server still has the old setting after a minute. What do you run there?",
-      "answer": "`gpupdate`",
-      "wrong": ["`gpresult /r`", "`ipconfig /flushdns`", "`Restart-Service`"],
-      "why": "Background refresh takes about 90 minutes.",
-      "hint": "What asks for the policy now? Part 5."
+      "prompt": "`gpresult /r` on a server does not list the computer GPO you linked a minute ago. You were not running it as administrator. What two things do you do?",
+      "answer": "`gpupdate`, then `gpresult /r` as admin",
+      "wrong": ["Restart the domain controller, then wait", "Link it again, then sign out and in", "Set the value by hand, then check it"],
+      "why": "The refresh may not have happened, and without administrator rights the computer's part is missing from the report.",
+      "hint": "One thing about timing, one about the report. Parts 5 and 6."
     },
     {
       "id": "where",
-      "prompt": "A computer setting linked to the Sales users' OU does not reach Sales laptops. Why?",
-      "answer": "The computers are in another OU",
-      "wrong": ["Laptops never get policy", "Computer settings need servers", "The GPO name is too long"],
-      "why": "A computer policy follows where the computer account is.",
-      "hint": "Which account does the policy follow? Part 3."
+      "prompt": "A computer setting is linked to the OU of the Sales users. Their user settings arrive, the computer setting does not. Why?",
+      "answer": "The laptops' accounts are elsewhere",
+      "wrong": ["Computer settings need an enforced link", "Users must be in a group for that OU", "Sales is too low in the order"],
+      "why": "Computer settings follow the computer account, user settings the user account.",
+      "hint": "Which account does a computer setting follow? Part 3."
     },
     {
       "id": "merge",
-      "prompt": "Two GPOs on one PC set different things with no overlap. Which apply?",
-      "answer": "Both of them",
-      "wrong": ["Only the nearest OU one", "The one with link order 1", "Neither until a restart"],
-      "why": "Settings that do not conflict all apply.",
-      "hint": "Where does \"later wins\" matter? Part 2."
+      "prompt": "An OU GPO sets the wallpaper. A domain GPO sets the wallpaper and a firewall rule. A user in the OU gets which?",
+      "answer": "The OU's wallpaper and the rule",
+      "wrong": ["The OU's wallpaper, without the rule", "The domain's wallpaper and the rule", "Neither, as the two GPOs conflict"],
+      "why": "Only the setting that both set is decided by order. The rest all applies.",
+      "hint": "Settle each setting on its own. Part 2."
     }
   ],
   "practice": [

@@ -54,43 +54,43 @@
   "checks": [
     {
       "id": "type10",
-      "prompt": "A 4624 shows logon type 10 at 03:00 from an outside address. How did someone get in?",
-      "answer": "Over remote desktop",
-      "wrong": ["At the keyboard", "By a scheduled task", "By a service starting"],
-      "why": "Type 10 is remote desktop.",
-      "hint": "What do the types mean? Part 2."
+      "prompt": "At 03:00: a 4624 type `3`, then two seconds later a type `10`, same account and address. How do you read it?",
+      "answer": "One remote desktop sign-in",
+      "wrong": ["Two people using one account", "A share opened after a lock", "A service starting twice"],
+      "why": "A remote desktop sign-in may come with a type `3` just before it. Compare account, time and source.",
+      "hint": "Look at what the two records share. Part 2."
     },
     {
       "id": "spray",
-      "prompt": "One address fails once or twice on forty accounts. Why are none locked?",
-      "answer": "Too few tries per account",
-      "wrong": ["Sprays skip lockout rules", "The accounts are disabled", "The log stops at forty"],
-      "why": "Spraying spreads attempts to avoid lockouts.",
-      "hint": "Where does a lockout count? Part 4."
+      "prompt": "In ten minutes, one address has one 4625 on each of 60 accounts, then a 4624 on `jdoe`. What is the worry?",
+      "answer": "A sprayed password fitted `jdoe`",
+      "wrong": ["`jdoe` typed a wrong password 60 times", "The other 60 accounts are now locked", "A scheduled task retried an old one"],
+      "why": "Few tries on many names is spraying, and a success after it may mean one guess worked.",
+      "hint": "Many names or many tries? Then what does a success add? Part 4."
     },
     {
       "id": "svc",
-      "prompt": "One account fails every few minutes from one office laptop, all night. Before suspecting an attack, what do you check?",
-      "answer": "A saved old password on the laptop",
-      "wrong": ["Whether the account exists", "Whether the log is full", "Whether the server clock is right"],
-      "why": "A device may keep retrying an old password.",
-      "hint": "What acts at night with a password? Part 4."
+      "prompt": "One account has a 4625 every five minutes from one laptop, since the day its password was changed. What is the first thing to check?",
+      "answer": "An old password saved on that laptop",
+      "wrong": ["Password spraying from the internet", "The server's Security log size", "Whether the account has a 4672"],
+      "why": "One account, one source and a steady rhythm since a change point to a device that keeps trying the old password.",
+      "hint": "How many accounts and sources are involved, and what changed? Part 4."
     },
     {
       "id": "proof",
-      "prompt": "A new service appears (event 7045). What helps most to judge it?",
-      "answer": "Who was signed in then, and from where",
-      "wrong": ["How long its description is", "How much CPU it uses now", "Whether its name sounds like Windows"],
-      "why": "A new service is not proof by itself.",
-      "hint": "Which facts could a harmless install also give? Part 5."
+      "prompt": "A 7045 shows a new service at 14:02. A 4672 session of an admin began at 13:58 from the software team's PC. What do you do?",
+      "answer": "Ask whether an install was planned",
+      "wrong": ["Treat it as an attack and wipe it", "Ignore it, as admins may install", "Delete the service and its logs"],
+      "why": "A new service proves nothing by itself. The session and its source give the innocent explanation to test.",
+      "hint": "What is the innocent explanation, and how would you test it? Parts 5 and 6."
     },
     {
       "id": "chain",
-      "prompt": "A process event shows logon ID `0x5A3F`. How do you find how that session began?",
-      "answer": "Find the 4624 with the same logon ID",
-      "wrong": ["Find the newest 4625 event", "Search by the server's name", "Find the largest event log"],
-      "why": "The logon ID links events to their sign-in.",
-      "hint": "What number do they share? Part 5."
+      "prompt": "A change carries logon ID `0x5A3F`. You want to know from where that session came. Which record do you look for?",
+      "answer": "The 4624 with that logon ID",
+      "wrong": ["The 4625 just before the change", "The 7045 with that logon ID", "The newest 4624 of that account"],
+      "why": "Later events carry the session's logon ID, and the 4624 that made it names the source.",
+      "hint": "Which event begins a session and names its source? Parts 1 and 5."
     }
   ],
   "practice": [],

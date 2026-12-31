@@ -53,43 +53,43 @@
   "checks": [
     {
       "id": "two",
-      "prompt": "A service is Automatic and has no recovery actions. It crashes at noon. When does it run again?",
-      "answer": "At the next start of the computer",
-      "wrong": ["Within a minute, once Windows notices the crash", "When a user next signs in", "Never, until reinstalled"],
-      "why": "Startup type acts at boot; recovery acts after a crash.",
-      "hint": "Which setting acts at noon? Part 1."
+      "prompt": "`Sync` is Manual and recovery restarts it after each failure. The server reboots, nothing starts `Sync`, and no failure is logged. Is it running?",
+      "answer": "No, recovery only answers a failure",
+      "wrong": ["Yes, recovery starts it at boot", "Yes, after its one minute delay", "No, Manual removes the recovery"],
+      "why": "Startup type decides what happens at boot, and Manual starts nothing. Recovery acts only when a running service dies.",
+      "hint": "Which of the two settings speaks about boot? Part 1."
     },
     {
       "id": "stop",
-      "prompt": "An admin stops a service with `Stop-Service`. Recovery is set to restart it. What happens?",
-      "answer": "It stays stopped",
-      "wrong": ["It restarts at once", "It restarts after the delay", "Its counter resets to two"],
-      "why": "A normal stop is not a failure.",
-      "hint": "Did the program die without reporting? Part 3."
+      "prompt": "Recovery restarts `Sync`. At 09:00 an admin runs `Stop-Service Sync`; at 10:00 another service's crash makes users ask. Why is `Sync` still stopped?",
+      "answer": "A normal stop is not a failure",
+      "wrong": ["Recovery waits one full day", "The counter had reached zero", "Recovery works only at boot"],
+      "why": "A service stopped in the normal way reported that it stopped, so recovery leaves it alone.",
+      "hint": "What does recovery count as a failure? Part 3."
     },
     {
       "id": "flap2",
-      "prompt": "A service shows Running, but users lose unsaved work several times a day. Where do you look?",
-      "answer": "System log for unexpected stops",
-      "wrong": ["The status shown in the services list", "The service's display name and type", "The size of its program file"],
-      "why": "A crash and restart looks fine in the state.",
-      "hint": "What leaves a record of past stops? Part 4."
+      "prompt": "A service shows Running at every check, yet its System log holds six unexpected stops this week. What do you conclude?",
+      "answer": "It keeps crashing and being restarted",
+      "wrong": ["The log is old, as it runs now", "Someone stops it by hand each day", "Its startup type is set wrongly"],
+      "why": "Recovery hides crashes from checks that only ask whether it runs now.",
+      "hint": "How can both facts be true at once? Parts 2 and 4."
     },
     {
       "id": "cause2",
-      "prompt": "Recovery now restarts a crashing service each time, and nobody complains. What is true?",
-      "answer": "The fault is still there",
-      "wrong": ["The fault is fixed", "The service no longer crashes", "Recovery has removed the cause"],
-      "why": "A quiet restart hides it.",
-      "hint": "What did recovery change? Part 6."
+      "prompt": "Since recovery was set, the crashes of a billing service no longer reach users' attention. What should happen next?",
+      "answer": "Read its logs from before each stop",
+      "wrong": ["Close the ticket, as it restarts", "Raise the delay to hide the gaps", "Remove the alerts for that server"],
+      "why": "Recovery limits the harm while you look. It does not remove the fault.",
+      "hint": "What has recovery changed, and what has it left alone? Parts 4 and 5."
     },
     {
       "id": "pattern",
-      "prompt": "A service dies at about 02:00 each night. What is the soundest next step?",
-      "answer": "See what else runs at 02:00",
-      "wrong": ["Restart the server at 01:55", "Set recovery to restart it", "Rename the service"],
-      "why": "A pattern points at a cause.",
-      "hint": "What happens at that hour? Part 5."
+      "prompt": "A service stops about 20 minutes after every start, day or night. Which cause does this pattern point to least?",
+      "answer": "A scheduled task at 02:00",
+      "wrong": ["Memory that fills as it runs", "A queue that grows as it works", "A timer inside the program"],
+      "why": "The time follows the start, not the clock, so something tied to a clock time does not fit.",
+      "hint": "Does the trouble follow the clock or the start? Part 4."
     }
   ],
   "practice": [

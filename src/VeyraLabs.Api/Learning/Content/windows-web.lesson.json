@@ -64,43 +64,43 @@
   "checks": [
     {
       "id": "503",
-      "prompt": "All pages of one site return 503; other sites on the server are fine. What do you check first?",
-      "answer": "Its application pool",
-      "wrong": ["The site's DNS record at the registrar", "The visitor's browser and its cache", "The size of the page files on disk"],
-      "why": "A stopped pool makes its sites answer 503.",
-      "hint": "Which part serves one site only? Part 2."
+      "prompt": "`intra.lan` and `shop.lan` run on one server, each in its own pool. `shop.lan` answers 503 on every page, `intra.lan` is fine. What fits these facts?",
+      "answer": "The pool of `shop.lan` has stopped",
+      "wrong": ["Port 443 is closed by the server firewall", "One page of `shop.lan` has been deleted", "IIS itself is not running on the server"],
+      "why": "A stopped pool gives 503 for its own sites only. A closed port or a stopped IIS would hit both.",
+      "hint": "Which of these would also break the other site? Parts 2 and 3."
     },
     {
       "id": "identity",
-      "prompt": "A site's pool runs as ApplicationPoolIdentity and must read `D:\\site`. Who do you grant access to?",
-      "answer": "`IIS AppPool\\<pool name>`",
-      "wrong": ["`Administrators`", "The user who installed IIS", "`Everyone`, with full control"],
-      "why": "The identity is a virtual account named after the pool.",
-      "hint": "What is that account called? Part 3."
+      "prompt": "Site `Docs` uses pool `DocsPool` with the default identity. Pages in `D:\\docs` are refused to everyone. Which two accounts may need read access there?",
+      "answer": "`IIS AppPool\\DocsPool` and `IUSR`",
+      "wrong": ["`IIS AppPool\\Docs` and `Administrator`", "`DocsPool` and the visitor's own account", "`IUSR` and the built-in `Administrator`"],
+      "why": "The pool's virtual account is named after the pool, and anonymous visitors are `IUSR`.",
+      "hint": "Whose name is after `IIS AppPool\\`, and who is an anonymous visitor? Part 3."
     },
     {
       "id": "renew",
-      "prompt": "You import a renewed certificate, but browsers still show the old date. What do you change?",
-      "answer": "The site's HTTPS binding",
-      "wrong": ["The computer's clock and time zone", "The port number the site listens on", "The pool's identity and its password"],
-      "why": "Putting it in the store changes nothing until the binding points at it.",
-      "hint": "What tells a site which certificate to use? Part 5."
+      "prompt": "`Get-ChildItem` lists two certificates for `shop.lan`, ending next week and next year. Browsers show the date next week. What explains it?",
+      "answer": "The binding still names the old one",
+      "wrong": ["The new one is in the store, so wait", "The pool keeps both until it recycles", "The browser always picks the older one"],
+      "why": "Putting a certificate in the store changes nothing until the HTTPS binding points at it.",
+      "hint": "What decides which certificate a site hands out? Parts 4 and 5."
     },
     {
       "id": "name",
-      "prompt": "A certificate is in date and from a trusted authority, yet `https://shop.lan` is refused. What else is checked?",
-      "answer": "That it names `shop.lan`",
-      "wrong": ["That its file is large enough", "That the pool has the same name", "That the server restarted today"],
-      "why": "The name asked for must be on the certificate.",
-      "hint": "What three things does a client check? Part 4."
+      "prompt": "The certificate for `shop.lan` is valid and from a trusted authority. A colleague opens `https://192.168.4.20`, the same server, and is warned. Why?",
+      "answer": "The address is not the name on it",
+      "wrong": ["The certificate has no private key", "HTTPS cannot be used with an address", "The authority is trusted for names only on port 80"],
+      "why": "The client checks that the certificate names the host that was asked for, and the host asked for here is an address.",
+      "hint": "Which of the client's three checks can differ between the two addresses? Part 4."
     },
     {
       "id": "code",
-      "prompt": "One page gives 404 and the rest work. A colleague restarts IIS. Why is that unlikely to help?",
-      "answer": "404 points at that page's path",
-      "wrong": ["404 means the pool has stopped", "404 means a certificate error", "404 is always caused by DNS"],
-      "why": "A restart does not bring a missing file back.",
-      "hint": "What does the first digit say? Part 1."
+      "prompt": "After an edit, `/report` gives 500 and `/home` still gives 200. Where does the fault most likely lie?",
+      "answer": "In what handles `/report`",
+      "wrong": ["In the name `shop.lan` in DNS", "In a firewall before the port", "In the binding of the whole site"],
+      "why": "A 500 means the request arrived and something failed while handling it. DNS, the port and the binding are proved good by the 200.",
+      "hint": "What has the working page already proved? Parts 1 and 6."
     }
   ],
   "practice": [

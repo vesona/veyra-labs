@@ -32,7 +32,8 @@ Words: learn learning lesson lessons teach tutor study read explain topic check 
 The Learn tab has short lessons written by hand, so they need no model. A complete beginner starts with Your first
 commands, then What is an IP address?. Each has a few ideas, some with a model to
 try or commands to step through, then a knowledge check and the problems and projects that practise it. Passing the
-check first time is worth two points, on a later go one. The lab partner can see the lesson you are on; its
+check first time is worth two points, on a later go one. Most Linux lessons have a practice server: Open the practice
+terminal starts it beside the text, Try it on a command puts it there for you to run, and Start fresh gives a new server. The lab partner can see the lesson you are on; its
 buttons only put a request in the message box, and you send it. For a topic with no lesson, ask the partner to teach it.
 
 ## Problems and scoring
@@ -156,7 +157,7 @@ Everything is kept on this computer. Settings, Advanced shows where your data is
 Words: partner helper assistant panel window dock float shortcut explain stuck
 "What’s on my screen?" in the lab partner sends it the words visible in the app. In a 3D place it also sends the job, what you last looked at and a small picture of the view, unless the model cannot read pictures. It is sent only when asked, shown under the question, and not kept.
 
-Ctrl+J or the Lab partner button at the bottom right opens the lab partner; Esc closes it. It can be docked or dragged out as a window.
+Ctrl+J or the Lab partner button at the right edge opens the lab partner; Esc closes it. It can be docked or dragged out as a window.
 
 While a question on the Questions page or in a lesson check is still to be answered, the lab partner gives hints and explains, and does not say which choice is right. Help on a question counts as a hint. After you answer, it explains freely.
 Select text and choose Ask about this to put it in the message box, then type a question or just send it. The + button in the box holds I'm stuck, What's on my screen?, Short answers and What it reads, with its switches.

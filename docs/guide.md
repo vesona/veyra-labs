@@ -50,17 +50,21 @@ There are no containers, automatic VM creation or AI-written problems for Window
 
 ## Local AI (optional)
 
-Start the local server in LM Studio, then open **Settings** and press **Test connection** under **Local AI server**.
-You can also choose Unsloth, or another server that speaks the OpenAI format, such as Ollama.
+Start the local server in LM Studio, Unsloth or Basalt, then open **Settings**, General. The server that is running
+appears under **AI server**: press **Connect**. The app uses the model that is already loaded and never loads one by itself.
+**Set up by hand** has other servers that speak the OpenAI format, such as Ollama, and the online services, which need your
+own key.
 After you submit a problem you can have your explanation graded and ask the tutor follow-up
 questions. The model's grade is advice: the score comes only from checks on the machine, and the
 tutor is unavailable until you submit, so it cannot give the answer away.
 
 While a problem is open you can ask the **lab partner** (Ctrl+J) for help. It reads the ticket and your recent terminal
-lines, and is not given the root cause or hints you have not opened.
+lines, and is not given the root cause or hints you have not opened. While a question is still to be answered, it gives hints
+and does not say which choice is right. The name of the model in its box opens the choice of model and how much it
+thinks. In RHCSA practice the AI helps in steps, and it is off in mock exams.
 
-Under **Models and memory**, Settings lists the models in LM Studio with Load and Unload buttons, a live reading of
-graphics memory (NVIDIA only) and RAM, and a warning when a model is unlikely to fit.
+Under **Models and memory**, Settings lists the downloaded models with Load and Unload buttons (LM Studio, Unsloth and Basalt),
+a live reading of graphics memory (NVIDIA only) and RAM, and a warning when a model is unlikely to fit.
 
 Beside it, **active VMs** shows how many lab VMs are on. From there you can start or shut down a VM, or experiment on
 it freely: in a scratch container of its own where the VM supports containers, so open problems are not disturbed.
@@ -84,23 +88,26 @@ small unless plenty is free, packages come from a fixed list, and the model writ
 
 ## Finding a problem
 
-**Problems** covers a small web service, a team's shared folder and a nightly backup job.
-Search in plain words ("a short one about backups I have not solved"): your local model picks the matches, and without
-one the search matches words. Filter by difficulty, time and command, and filter **History** by when you did them.
-Commands are listed by kind of problem, so a filter does not give the fault away.
+**Problems** lists the tickets for the system you chose at the top, with the filters beside them: topic, difficulty, progress,
+command and what a ticket needs. Search in plain words ("a short one about backups I have not solved"): your local model picks
+the matches, and without one the search matches words. Commands are listed by kind of problem, so a filter does not give the
+fault away. **Find practice** lists every kind of work for every system in one place, and **History** what you did.
 
 Each problem lists the broad skills it can use before you start. After you submit, **Skills learned** shows what you
 practiced, how each skill level moved and what is worth remembering.
 
 ## Learn
 
-**Learn** has short Linux lessons with commands to step through, small models to try and a knowledge check, each leading
-into matching problems, projects and questions. They are written by hand and need no model. The lab partner can see the
-lesson you are reading, and can teach other topics with your model, which may get facts wrong.
+**Learn** has short lessons with commands to step through, small models to try and a knowledge check, each leading
+into matching problems, projects and questions. Most Linux lessons have a practice server: **Open the practice terminal**
+starts it beside the text, and **Try it** puts a command there for you to run. Each lesson ends with the pages its facts were
+checked against. The lessons need no model. The lab partner can see the lesson you are reading, and can teach other topics with
+your model, which may get facts wrong.
 
 ## SOC
 
-Everything about security work is under **SOC**. It runs on simulated Windows and network logs, so it needs no VM.
+The daily work of a SOC (security operations center) is under **Operations**, Security. It runs on simulated Windows and
+network logs, so it needs no VM.
 
 A **shift** puts alerts from several simulated companies in one queue. Some are intrusions and some only look like one.
 You search each company's logs, close or escalate each alert, build a timeline and write a short incident report.
@@ -127,7 +134,20 @@ More investigations are folders under `src/VeyraLabs.Api/Investigations/Scenario
 
 Under **Operations**, Network. A **shift** keeps a company's head office and warehouse working: find where the trouble is, fix
 it or pass it on, and tell the people it affects. A **change night** is one planned change after hours, with checks and
-a way back. It is all simulated and needs no VM.
+a way back. Beside them are the **network builder** and drills for routing and packet capture. It is all simulated and needs no
+VM.
+
+## Jobs in a terminal
+
+Under **Operations**, each on simulated machines: jobs in a practice AWS account (Cloud), jobs on routers between several
+sites (Network, Routers) and server security (Security, Security engineering). The request stays beside the machine, and **Check my
+work** looks at the result.
+
+## RHCSA practice
+
+Choose **Rocky Linux** at the top. **Today** then shows the study plan, and **Problems** has the tasks and five timed mock exams
+on a simulated server. **Real machines** there has tasks on two real Rocky Linux servers in VMware: the page shows what
+they need, and Veyra Labs can make them for you.
 
 ## Scripting
 

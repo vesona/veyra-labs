@@ -51,6 +51,35 @@ export function rowsOf(paragraphs: string[]) {
   return rows.filter((r) => r.pieces.length)
 }
 
+/** The paragraphs as written, the long ones cut between sentences. A list stays with the sentence before it. */
+export function paragraphsOf(paragraphs: string[]) {
+  return paragraphs.flatMap((paragraph) => {
+    const [prose, ...list] = paragraph.split('\n- ')
+    const pieces = ['']
+    for (const sentence of sentences(prose)) {
+      const piece = pieces.at(-1)!
+      if (piece && piece.length + sentence.length > 2 * ROOM) pieces.push(sentence)
+      else pieces[pieces.length - 1] = piece ? `${piece} ${sentence}` : sentence
+    }
+    if (list.length) pieces[pieces.length - 1] += ['', ...list].join('\n- ')
+    return pieces
+  })
+}
+
+/** The terms a text teaches: its short bold words. */
+export function wordsOf(paragraphs: string[]) {
+  const text = paragraphs.join(' ')
+  // One that only has its capital for starting a sentence gets its small letter back.
+  return [...new Set(rowsOf(paragraphs).flatMap((r) => r.terms).map((term) =>
+    new RegExp(`\\b${term.toLowerCase().replace(/[^\w ]/g, '.')}\\b`).test(text) ? term.toLowerCase() : term))]
+}
+
+/** The name of the program a command line runs, or nothing when it is not a plain one. */
+export function commandOf(line: string) {
+  const name = line.replace(/^sudo(\s+-\S+)*\s+/, '').trim().split(/\s+/)[0] ?? ''
+  return /^(?:[a-z][a-z0-9._+-]*|[A-Z][a-z]+-[A-Za-z]+)$/.test(name) && !/^(for|while|if|case)$/.test(name) ? name : ''
+}
+
 export type Task = { /** What to know before starting. */ intro: string[]; steps: string[]; /** Whether the order counts: "1: ... 2: ...". */ numbered: boolean; after: string[] }
 
 /** A request, taken apart into what is told and what is asked. Only marks the writer used count: "1: ", or a colon and semicolons. */

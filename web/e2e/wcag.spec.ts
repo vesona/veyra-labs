@@ -68,7 +68,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
   },
   'a lesson with its practice drawer open': async (page) => {
     await page.goto('/learn/file-permissions')
-    await page.getByRole('button', { name: /^Practice/ }).click()
+    await page.getByRole('button', { name: /^(Practice|Open the practice terminal)/ }).click()
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   },
 }

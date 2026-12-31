@@ -1,6 +1,6 @@
 import { terminalJobs } from '../lib/terminalJobs'
 import { Check, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
 import type { CameFrom } from '../components/LessonLink'
@@ -12,10 +12,13 @@ import type { Typed } from '../components/Terminal'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
 import Figure from '../components/Figures'
-import { Points } from '../components/Prose'
+import { Article } from '../components/Prose'
+import { commandOf, wordsOf } from '../lib/prose'
+import { cue } from '../lib/sounds'
+import '../components/lesson.css'
 import { Port } from '../components/Ports'
 import Sheet from '../components/Sheet'
-import { Alert, Block, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
+import { Alert, Button, Difficulty, Loading, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import SourceLink from '../components/SourceLink'
@@ -26,35 +29,82 @@ const promptOf = (lesson: LessonView) => lesson.id.startsWith('windows-') ? 'PS>
 /** Each line typed at the prompt gets its own. A script or a line that goes on is one command. */
 const linesOf = (command: string) => /<<|\\\n|\n\s|^(for|while|if|case) /m.test(command) || (command.match(/'/g)?.length ?? 0) % 2 ? [command] : command.split('\n')
 
-/** Commands taken one at a time, so there is a moment to guess what each will print. */
-function Walk({ id, steps, prompt, works, type }: { /** Under which what has been run is kept, for a reader who looks something up and comes back. */ id: string; steps: WalkStep[]; prompt: string
-  /** Which of them the practice machine knows. */ works?: boolean[]; /** Puts a line in its terminal. */ type: (line: string) => void }) {
-  const [run, setRun] = useRemembered(`walk.${id}`, 0)
+/** A block of code or output, with its name and what can be done with it in a bar. */
+function Code({ name, actions, children }: { name: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <ol aria-label="Commands" className="mt-4 space-y-4">
-      {steps.slice(0, run + 1).map((step, i) => (
-        <li key={i} className="shown appear">
-          <div className="shown-screen">
-            {(step.where ? [step.command] : linesOf(step.command)).map((line, n) => (
-              <div key={n} className="shown-line">
-                <code tabIndex={0}>
-                  {step.where ? <span className="mr-3 font-sans opacity-80">{step.where}</span> : <span className="shown-mark">{prompt} </span>}{line}
-                </code>
-                {works?.[i] && !step.where && !line.includes('\n') && <TryIt line={line} type={type} />}
-                {n === 0 && !step.where && <CopyButton text={step.command} />}
+    <div className="code">
+      <div className="code-bar"><span>{name}</span><span className="flex items-center gap-1">{actions}</span></div>
+      {children}
+    </div>
+  )
+}
+
+/** Each command of a part, with what it prints held back until it is asked for, so there is a moment to guess. */
+function Walk({ id, steps, prompt, works, type }: { /** Under which what has been shown is kept, for a reader who looks something up and comes back. */ id: string; steps: WalkStep[]; prompt: string
+  /** Which of them the practice machine knows. */ works?: boolean[]; /** Puts a line in its terminal. */ type: (line: string) => void }) {
+  const [shown, setShown] = useRemembered<number[]>(`shown.${id}`, [])
+  return (
+    <ol aria-label="Commands" className="walk">
+      {steps.map((step, i) => {
+        const lines = step.where ? [step.command] : linesOf(step.command)
+        const tries = !!works?.[i] && !step.where
+        return (
+          <li key={i} className="shown">
+            <Code name={step.where ?? (prompt === '$' ? 'Bash' : 'PowerShell')} actions={<>
+              {tries && lines.length === 1 && !lines[0].includes('\n') && <TryIt line={lines[0]} type={type} />}
+              {!step.where && <CopyButton label text={step.command} />}
+            </>}>
+              <div className="code-body">
+                {lines.map((line, n) => (
+                  <div key={n} className="flex items-start gap-2">
+                    <code tabIndex={0}>{!step.where && <span className="code-mark">{prompt} </span>}{line}</code>
+                    {tries && lines.length > 1 && !line.includes('\n') && <TryIt line={line} type={type} />}
+                  </div>
+                ))}
               </div>
-            ))}
-            {i < run && step.output && <pre tabIndex={0} className="shown-out appear">{step.output}</pre>}
-          </div>
-          {i < run ? <p className="shown-note reading-face appear">{formatted(step.note)}</p> : (
-            <div className="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
-              <Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}>{step.where ? 'Show what happens' : 'Show what it prints'}</Button>
-              {steps.length > 1 && <span className="text-sm text-muted">Command {i + 1} of {steps.length}</span>}
-            </div>
-          )}
-        </li>
-      ))}
+            </Code>
+            {shown.includes(i) ? (
+              <div className="appear">
+                {step.output && <Code name="Output" actions={<CopyButton label what="output" text={step.output} />}><pre tabIndex={0} className="code-body">{step.output}</pre></Code>}
+                <p className="code-note reading-face">{formatted(step.note)}</p>
+              </div>
+            ) : (
+              <p className="code-ask">
+                <span>{step.where ? 'What do you think happens?' : 'What do you think it prints?'}</span>
+                <Button size="sm" variant="secondary" onClick={() => setShown([...shown, i])}>{step.where ? 'Show what happens' : 'Show what it prints'}</Button>
+              </p>
+            )}
+          </li>
+        )
+      })}
     </ol>
+  )
+}
+
+/** A part of the article: a clear heading, and what belongs to it on the same left edge. */
+function Part({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section id={id} aria-label={title} className="lesson-part">
+      <h2>{title}</h2>
+      {children}
+      {aside && <div className="mt-3">{aside}</div>}
+    </section>
+  )
+}
+
+/** What the lesson holds, gathered from its own text and commands. */
+function Overview({ lesson }: { lesson: LessonView }) {
+  const words = wordsOf(lesson.parts.flatMap((p) => p.text))
+  const commands = [...new Set(lesson.parts.flatMap((p) => (p.walk ?? []).filter((s) => !s.where).map((s) => commandOf(s.command))).filter(Boolean))]
+  return (
+    <section aria-label="Lesson overview" className="overview">
+      <h2>Lesson overview</h2>
+      <p className="reading-face">{formatted(lesson.summary)}</p>
+      <dl>
+        {words.length > 0 && <div><dt>New words</dt><dd>{words.join(', ')}</dd></div>}
+        {commands.length > 0 && <div><dt>Commands you will use</dt><dd>{commands.map((c) => <code key={c}>{c}</code>)}</dd></div>}
+      </dl>
+    </section>
   )
 }
 
@@ -90,7 +140,7 @@ function useSteady(open: boolean, set: (open: boolean) => void) {
   }, [open])
   return (next: boolean) => {
     const pressed = document.activeElement?.closest('.shown')
-    const lines = [...document.querySelectorAll('.lesson-desk :is(.point, .shown, fieldset)')]
+    const lines = [...document.querySelectorAll('.lesson-article :is(.prose > *, .shown, fieldset)')]
     // At the head of the page there is nothing to hold.
     const line = pressed ?? (scrollY > 0 ? lines.find((l) => l.getBoundingClientRect().top > 60) : undefined)
     if (line && next !== open) held.current = { line, top: line.getBoundingClientRect().top }
@@ -208,15 +258,13 @@ function Lesson({ id }: { id: string }) {
   const tryIn = lesson.practice.find((p) => p.id.startsWith('rhcsa-'))
 
   return (
-    <Page wide={!!machine} back={from && <BackToProblems to={from.to} name={`Back to ${from.title}`} />} title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={
-      <Link to={lesson.operations ? '/operations/learn' : '/learn'} className="link text-sm">All lessons</Link>}>
-      <div className={cn('lesson-place -mx-5 mb-5 px-5 py-2 text-sm sm:-mx-8 sm:px-8', !beside && 'lg:hidden')} style={{ '--read': `${(at + 1) / places.length * 100}%` } as CSSProperties}>
+    <main id="main" className="lesson-room appear">
+      {!beside && <div className="lesson-place lg:hidden" style={{ '--read': `${(at + 1) / places.length * 100}%` } as CSSProperties}>
         <span className="text-muted tabular-nums">{at + 1} of {places.length}</span> <b className="ml-2">{places[at].title}</b>
-      </div>
-      <div className="lesson-room">
+      </div>}
       <div className="lesson-desk" data-machine={!!machine || undefined} data-open={beside || undefined}>
-      <aside className={cn('mb-6 text-sm', !beside && 'lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto')}>
-        <nav aria-label="In this lesson" className={cn('max-lg:hidden', beside && 'hidden')}>
+      <aside className="lesson-side">
+        <nav aria-label="In this lesson" className="max-lg:hidden">
           <p className="label mb-2">In this lesson</p>
           <ol className="lesson-parts">
             {places.map((place, i) => (
@@ -226,12 +274,17 @@ function Lesson({ id }: { id: string }) {
             ))}
           </ol>
         </nav>
-        <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted', !beside && 'lg:mt-5 lg:flex-col lg:items-start')}>
-          <span>{skillName(lesson.skill)}</span>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted lg:mt-5 lg:flex-col lg:items-start">
+          <span className="max-lg:hidden">{skillName(lesson.skill)}</span>
           <Difficulty level={lesson.difficulty} />
           {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
           {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         </div>
+        {machine && !open && (
+          <Button type="button" variant="secondary" className="open-practice mt-5" onClick={() => { cue('plug'); setOpen(true) }}>
+            <Port state="off" size={18} /> Open the practice terminal
+          </Button>
+        )}
         {/* The first lesson says this in its own text. */}
         {!machine && lesson.id !== 'first-commands' && lesson.parts.some((p) => p.walk) && (
           <div className="mt-5 border-t border-line pt-3 text-muted">
@@ -240,26 +293,33 @@ function Lesson({ id }: { id: string }) {
           </div>
         )}
       </aside>
-      <div className="min-w-0 space-y-6">
+      <article className="lesson-article">
+      <header className="lesson-head">
+        {from && <BackToProblems to={from.to} name={`Back to ${from.title}`} />}
+        <p className="crumbs"><Link to={lesson.operations ? '/operations/learn' : '/learn'} className="link">All lessons</Link><span aria-hidden>/</span>{skillName(lesson.skill)}</p>
+        <h1>{lesson.title}</h1>
+      </header>
+      <Overview lesson={lesson} />
       {lesson.parts.map((part, i) => (
-        <Block key={part.title} id={`part-${i + 1}`} title={part.title} aside={
-          <Button size="sm" variant="ghost" className="-my-1 px-0 text-muted" title="Ask the lab partner to explain this part with an example"
+        <Part key={part.title} id={`part-${i + 1}`} title={part.title} aside={
+          <Button size="sm" variant="ghost" className="-ml-2.5 px-2.5 text-muted" title="Ask the lab partner to explain this part with an example"
             onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>
             Explain it another way
           </Button>}>
-          <Points text={part.text} />
+          <Article text={part.text} />
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {part.demo && <Demo name={part.demo} />}
           {i === lesson.parts.length - 1 && <SourceLink url={lesson.source} />}
-        </Block>
+        </Part>
       ))}
-
-      <Section id="check" title="Check yourself" aside={`Pass on your first try to get ${lesson.points} points, or on a later try to get half`}>
+      <Part id="check" title="Check yourself">
+        <p className="mb-4 text-sm text-muted">Pass on your first try to get {lesson.points} points, or on a later try to get half.</p>
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
-      </Section>
+      </Part>
 
-      <Section id="practice" title={work.length ? 'Now do it' : 'What next'} aside={work.length ? 'Where this shows up for real' : undefined}>
+      <Part id="practice" title={work.length ? 'Now do it' : 'What next'}>
+        {work.length > 0 && <p className="mb-4 text-sm text-muted">Where this shows up for real.</p>}
         {first && (
           <Sheet tight port="off" className="mb-5">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -287,12 +347,11 @@ function Lesson({ id }: { id: string }) {
         {lesson.following && (
           <Button asChild variant="secondary" className="mt-4 h-auto max-w-full py-1.5 whitespace-normal"><Link to={`/learn/${lesson.following.id}`}>Next lesson: {lesson.following.title}</Link></Button>
         )}
-      </Section>
-      </div>
+      </Part>
+      </article>
       {machine && <PracticeDrawer id={lesson.id} machine={machine} open={open} setOpen={setOpen} typed={typed} />}
       </div>
-      </div>
-    </Page>
+    </main>
   )
 }
 

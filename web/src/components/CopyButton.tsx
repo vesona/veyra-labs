@@ -21,7 +21,7 @@ async function write(text: string) {
 }
 
 /** Copies something and shows that it did, since the clipboard itself gives no sign. `what` names it. */
-export default function CopyButton({ text, what = 'command' }: { text: string; what?: string }) {
+export default function CopyButton({ text, what = 'command', label }: { text: string; what?: string; /** Says Copy beside its mark. */ label?: boolean }) {
   const [state, setState] = useState<'copied' | 'failed'>()
   useEffect(() => {
     if (!state) return
@@ -34,7 +34,7 @@ export default function CopyButton({ text, what = 'command' }: { text: string; w
     <Button type="button" size="sm" variant="ghost" className="shrink-0 px-2" aria-label={`Copy ${what}`} title={`Copy ${what}`} onClick={copy}>
       {state === 'copied' ? <><Check size={14} strokeWidth={3} aria-hidden className="pop text-good" /><span className="text-good">Copied</span></>
         : state === 'failed' ? <span className="text-bad">Could not copy</span>
-        : <Copy size={14} aria-hidden />}
+        : <><Copy size={14} aria-hidden />{label && 'Copy'}</>}
       <span role="status" className="sr-only">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Could not copy' : ''}</span>
     </Button>
   )

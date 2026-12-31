@@ -1,0 +1,59 @@
+/*
+ * A lesson is an article on the page's own ground: headings, text and blocks share one left edge, with no box around
+ * them. The list of parts is at the left and the practice terminal, when it is open, at the right.
+ */
+.lesson-room { container: lesson / inline-size; width: 100%; padding: 0 1.25rem 6rem; }
+.lesson-desk { display: grid; justify-content: center; align-items: start; grid-template-columns: minmax(0, 48rem); }
+.lesson-side { font-size: 0.875rem; margin-bottom: 0.5rem; }
+.lesson-article { min-width: 0; container-type: inline-size; }
+.lesson-place { position: sticky; top: 0; margin: 0 -1.25rem; padding: 0.5rem 1.25rem; font-size: 0.875rem; }
+.open-practice { display: flex; height: auto; gap: 0.6rem; padding-block: 0.5rem; white-space: normal; text-align: left; }
+.open-practice .port { rotate: 90deg; }
+/* On a small window the drawer itself waits at the foot of it. */
+@media (width < 64rem) { .lesson-side .open-practice { display: none; } }
+@media (width >= 64rem) {
+  .lesson-room { padding-inline: 2rem; }
+  .lesson-desk { grid-template-columns: 14rem minmax(0, 48rem); column-gap: 3.5rem; }
+  .lesson-side { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; padding-top: 2.5rem; }
+}
+@media (width >= 125rem) {
+  .lesson-desk { grid-template-columns: 16rem minmax(0, 56rem); }
+  .lesson-article { font-size: 1.125rem; }
+  .lesson-article :is(.prose, .overview p) { font-size: 1.1875rem; }
+  .lesson-side { font-size: 0.9375rem; }
+}
+
+.lesson-head { padding-top: 2.5rem; }
+.lesson-head h1 { font-family: var(--font-serif); font-size: 2.375rem; font-weight: 600; line-height: 1.2; }
+.crumbs { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.875rem; color: var(--muted); }
+
+.overview { margin-top: 1.5rem; padding: 0.2rem 0 0.2rem 1.25rem; border-left: 3px solid var(--accent); }
+.overview h2 { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; }
+.overview p { margin-top: 0.35rem; }
+.overview dl > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 1rem; margin-top: 0.6rem; }
+.overview dt { color: var(--muted); }
+.overview dd code { display: inline-block; margin: 0 0.35rem 0.3rem 0; padding: 0 0.4rem; background: var(--sunk); font-family: var(--font-mono); font-size: 0.875em; }
+@container (width < 40rem) { .overview dl > div { grid-template-columns: minmax(0, 1fr); } }
+
+.lesson-part { margin-top: 3.25rem; scroll-margin-top: 1.5rem; }
+.lesson-part h2 { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; line-height: 1.25; margin-bottom: 1rem; }
+@media (width < 64rem) { .lesson-part { scroll-margin-top: 3.5rem; } }
+
+.prose { font-size: 1.0625rem; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 1rem; }
+.prose .points, .prose .meanings { margin-top: 0.6rem; }
+
+.walk { margin-top: 1.5rem; }
+.walk > li + li { margin-top: 2rem; }
+.code { margin-top: 0.75rem; overflow: hidden; border-radius: 6px; background: #0c1210; color: #d5e4d9; color-scheme: dark; border: 1px solid var(--line); }
+.code-bar { display: flex; min-height: 2.25rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.4rem 0 1rem; background: #18211d; font-size: 0.875rem; font-weight: 600; }
+.code-bar button { color: #a9bdb1; }
+.code-bar button:hover, .code-body button:hover { color: #fff; }
+.code-body { margin: 0; padding: 0.75rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.9375rem; line-height: 1.6; }
+.code-body code { min-width: 0; flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-body button { color: #a9bdb1; }
+pre.code-body { white-space: pre; color: #b9cabf; }
+.code-mark { color: #8fe0b0; user-select: none; }
+.code :focus-visible { outline-color: #8fe0b0; }
+.code-note { margin-top: 0.75rem; }
+.code-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.6rem; color: var(--muted); }

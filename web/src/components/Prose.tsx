@@ -1,6 +1,6 @@
 /** Text from lessons and tickets, laid out by lib/prose.ts. */
 import { Fragment } from 'react'
-import { LITERAL, rowsOf, taskOf } from '../lib/prose'
+import { LITERAL, paragraphsOf, taskOf } from '../lib/prose'
 import { formatted } from './Debrief'
 import { cn, KeepOptions } from './ui'
 import './prose.css'
@@ -21,20 +21,9 @@ function Piece({ text }: { text: string }) {
   return <>{prose && <p>{formatted(prose)}</p>}{list.length > 0 && <List items={list} />}</>
 }
 
-/** The text of one part of a lesson. A term stands in the margin beside the row that explains it. */
-export function Points({ text }: { text: string[] }) {
-  const rows = rowsOf(text)
-  return (
-    <div className="points-of reading-face" data-terms={rows.some((r) => r.terms.length) || undefined}>
-      {rows.map((row, i) => (
-        <div key={i} className="point">
-          {/* The same words are bold in the text, so they are not read out twice. */}
-          <p aria-hidden className="point-term">{row.terms.map((t) => <span key={t}>{t}</span>)}</p>
-          <div className="point-text">{row.pieces.map((piece) => <Piece key={piece} text={piece} />)}</div>
-        </div>
-      ))}
-    </div>
-  )
+/** The text of one part of a lesson, as the paragraphs of an article. */
+export function Article({ text }: { text: string[] }) {
+  return <div className="prose reading-face">{paragraphsOf(text).map((piece) => <Piece key={piece} text={piece} />)}</div>
 }
 
 /** Paths and addresses are set as what is typed. A press selects one whole, ready to copy. */

@@ -121,18 +121,20 @@ what is typed (`Task` in `Prose.tsx`). An RHCSA task names its lessons and manua
 
 ## Lessons
 
-A lesson on Linux has a practice machine in a drawer at its side (`components/PracticeDrawer.tsx`, `practice.css`). Shut, it is
-a narrow front marked Practice, with a port in its edge. Pulled out, the cable from the lesson runs into the port, the
-overview gives up its room and the terminal stands beside the text, at the middle of the window. No server is made before
+A lesson on Linux has a practice machine in a drawer at its side (`components/PracticeDrawer.tsx`, `practice.css`). Shut, a
+button under the list of parts opens it; on a small window it waits at the foot, marked Practice. Pulled out, the cable from the lesson runs into the port
+and the terminal stands beside the text, at the middle of the window. No server is made before
 that. It has the strongest edge on the page, since it is another machine and not more text. "Try it" beside a command types it
 and never runs it. Without room for both, it comes up from the foot of the window.
 
 One frame goes around each part of a page, and space keeps apart what is inside. No line between every two rows.
 
-A lesson reads top to bottom, one idea to a section, then a check and what to fix next. Its models and command
-walk-throughs sit in the text where the idea is, and nothing folds. It must never look like a wall of text: a new term starts a
-row of its own with the term beside it, long paragraphs are cut between sentences, and lists are lists (`lib/prose.ts`,
-which changes no word). A lesson named in any text is a link, and that lesson offers the way back to the same part. Lessons and their answer keys are written by hand
+A lesson is an article on the page's own ground, with no box around its text: headings, paragraphs, lists and blocks
+share one left edge, and the list of its parts stays at the left. It starts with an overview gathered from the lesson
+itself (`Overview` in `LessonPage.tsx`): its summary, its new words and its commands. A command stands in a block with a
+named bar, with Try it and Copy, and what it prints is a second block, held back until asked for. Terms are bold in their
+sentence, long paragraphs are cut between sentences (`lib/prose.ts`, which changes no word), and nothing folds.
+A lesson named in any text is a link, and that lesson offers the way back to the same part. Lessons and their answer keys are written by hand
 (`Learning/Content/*.lesson.json`), so they work with no model. The lab partner is the tutor: it is given the lesson on
 screen, and a lesson's "explain another way" only fills its message box. Lessons stay open while a problem is being
 worked on, like any reference, so they must teach the subject and never a particular exercise's answer.

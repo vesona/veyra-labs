@@ -63,14 +63,14 @@ test('a failed lesson check keeps its answers until they are asked for', async (
 
 test('a lesson named in a lesson is a link, and the way back leads to the same part', async ({ page }) => {
   await page.goto('/learn/rhcsa-first-commands')
-  await page.locator('#part-2').getByRole('button', { name: 'Show what it prints' }).click()
-  await expect(page.locator('#part-2')).toContainText('Command 2 of')
+  await page.locator('#part-2').getByRole('button', { name: 'Show what it prints' }).first().click()
+  await expect(page.locator('#part-2')).toContainText('Documents  projects')
   await page.getByRole('link', { name: 'sudo lesson' }).click()
   await expect(heading(page, 'Running commands as root with sudo')).toBeVisible()
   await page.getByRole('link', { name: 'Back to Your first commands on Rocky Linux' }).click()
   await expect(page).toHaveURL(/rhcsa-first-commands#part-6$/)
   await expect(page.locator('#part-6')).toBeInViewport()
-  await expect(page.locator('#part-2')).toContainText('Command 2 of')
+  await expect(page.locator('#part-2')).toContainText('Documents  projects')
 })
 
 test('the description stands at the middle of a tall window', async ({ page }) => {
@@ -302,7 +302,8 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   page.on('websocket', (socket) => { if (socket.url().includes('/hubs/terminal')) hubs.push(socket.url()) })
   await page.goto('/learn/rhcsa-links')
   const drawer = page.getByRole('complementary', { name: 'Practice' }), screen = drawer.locator('.xterm-rows')
-  await expect(drawer.getByRole('button', { name: /Practice/ })).toHaveAttribute('aria-expanded', 'false')
+  const opener = page.getByRole('button', { name: 'Open the practice terminal' })
+  await expect(opener).toBeVisible()
   // Reading alone starts no server.
   expect(hubs).toHaveLength(0)
   await page.getByRole('button', { name: 'Try it: mkdir ~/links' }).click()
@@ -331,7 +332,7 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   await drawer.getByRole('button', { name: /^Practice/ }).click()
   await expect(screen).toBeHidden()
   // Put away and pulled out again, the line with the prompt is still whole.
-  await drawer.getByRole('button', { name: /^Practice/ }).click()
+  await opener.click()
   await expect(screen).toContainText('cannot access')
   await expect(screen).toContainText('[student@servera ~]$', { useInnerText: true })
   // Put away once more, so that the next page starts closed.

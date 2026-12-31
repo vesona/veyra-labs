@@ -219,13 +219,13 @@ export function Block({ id, title, label = title, aside, flush, children }: { id
 }
 
 /** One answer of several, as a row to press. Once marked, `state` says how it went and `mark` says it in words. */
-export function Choice({ name, checked, onChoose, locked, state, mark, children }: {
-  name: string; checked: boolean; onChoose: () => void; locked?: boolean; state?: 'right' | 'wrong'; mark?: ReactNode; children: ReactNode
+export function Choice({ name, many, checked, onChoose, locked, state, mark, children }: {
+  name: string; /** More than one may be chosen. */ many?: boolean; checked: boolean; onChoose: () => void; locked?: boolean; state?: 'right' | 'wrong'; mark?: ReactNode; children: ReactNode
 }) {
   return (
     <label data-picked={checked || undefined}
       className={cn('choice mb-2 flex items-start gap-3 rounded-[3px] border border-(--edge) px-3 py-2 last:mb-0', !locked && 'cursor-pointer hover:border-rule hover:bg-sunk', state === 'right' && 'text-good', state === 'wrong' && 'text-bad')}>
-      <input type="radio" name={name} className="mt-1" checked={checked} disabled={locked} onChange={onChoose} />
+      <input type={many ? 'checkbox' : 'radio'} name={name} className="mt-1" checked={checked} disabled={locked} onChange={onChoose} />
       <span className="min-w-0 flex-1 break-words">{children}</span>
       {mark && <span className="text-sm font-semibold">{mark}</span>}
     </label>

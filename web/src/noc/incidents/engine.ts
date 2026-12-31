@@ -103,7 +103,7 @@ export const end = <F,>(incident: Incident<F>, run: Run<F>): Run<F> => ({ ...pas
 
 export function report<F>(incident: Incident<F>, run: Run<F>) {
   // One that was only watched is not scored, as with a change night left alone.
-  const results = incident.grade(run.facts, run).map((r) => run.acted ? r : { ...r, ok: false, points: 0, detail: 'Not scored.' })
+  const results = incident.grade(run.facts, run).map((r) => run.acted ? r : { ...r, ok: false, points: 0, detail: 'Not scored, because you took no action.' })
   return { results, score: results.reduce((sum, r) => sum + r.points, 0) }
 }
 

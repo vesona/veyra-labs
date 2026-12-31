@@ -1,6 +1,7 @@
 /** The network desk: a board of what people need at two sites, and the tools to get it back when it stops. */
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import NetworkMap from '../components/NetworkMap'
+import DeskPage from '../noc/DeskPage'
 import SectionTabs from '../components/SectionTabs'
 import ListAndSheet, { useWide } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
@@ -139,13 +140,8 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
   }, [over, shift, setShift])
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl outline-none px-5 pt-4 pb-16 sm:px-8">
-      <SectionTabs set="Network" />
-      <header className="desk-bar">
-        <span className="desk-clock" aria-label="Time">{clock(shift.minute)}</span>
-        <Title as="h1" size="lg" className="leading-tight">Network operations<span className="block font-sans text-sm font-normal text-muted">Kestrel Freight</span></Title>
-        <span className="ml-auto" />
-        {over ? <>
+    <DeskPage time={clock(shift.minute)} title="Network operations" actions={
+        over ? <>
           <Button variant="secondary" size="sm" onClick={() => setTool('report')}>Report</Button>
           <Button size="sm" onClick={again}>New shift</Button>
         </> : night ? <>
@@ -155,8 +151,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
           <Button variant="secondary" size="sm" onClick={() => setShift(wait(shift))}>Wait</Button>
           <Button variant="secondary" size="sm" disabled={early} aria-describedby={early ? 'locked' : undefined} onClick={() => setTool('handover')}>Hand over the shift</Button>
           {early && <p id="locked" className="order-last w-full text-sm text-muted">More can go wrong until {clock(EARLIEST)}, so you cannot hand over yet. Fix what is down, or press Wait.</p>}
-        </>}
-      </header>
+        </>}>
 
       <div className="grid grid-cols-1 items-start gap-6 pt-6 md:grid-cols-2 lg:grid-cols-[17rem_minmax(0,1fr)_20rem]">
         <div className="flex flex-col gap-6">
@@ -261,7 +256,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
         </Overlay>
       )}
       {tool === 'report' && over && <Report shift={shift} close={close} />}
-    </main>
+    </DeskPage>
   )
 }
 

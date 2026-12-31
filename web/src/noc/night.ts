@@ -164,7 +164,7 @@ export function gradeNight(shift: Shift): { results: Result[]; score: number; ca
   const ended = night.claim === 'done' ? done(shift) : back
   // A night left alone is not scored, and each line says so.
   const row = (name: string, of: number, ok: boolean, yes: string, no: string): Result =>
-    ({ name, of, ok: night.touched && ok, points: night.touched && ok ? of : 0, detail: !night.touched ? 'Not scored.' : ok ? yes : no })
+    ({ name, of, ok: night.touched && ok, points: night.touched && ok ? of : 0, detail: !night.touched ? 'Not scored, because you took no action.' : ok ? yes : no })
   const results = [
     row('Left working', 40, !red.length && !exposed.length, 'Everything people need works.', [...red.map((r) => `${r.title} is ${state(r, shift.company)}.`), ...exposed].join(' ')),
     row(night.claim === 'done' ? 'Change finished' : 'Put back as it was', 25, ended,

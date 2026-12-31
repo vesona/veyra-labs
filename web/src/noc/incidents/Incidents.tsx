@@ -1,10 +1,10 @@
 /** The incident list on the network operations page, and the desk that works one. */
 import { useEffect, useRef, useState } from 'react'
-import SectionTabs from '../../components/SectionTabs'
-import { Block, Button, cn, Page } from '../../components/ui'
+import { Block, Button, Choice, cn } from '../../components/ui'
 import { ShiftReport } from '../../places/Ending'
 import { act, clock, end, report, start, wait, type Act, type Incident, type Run } from './engine'
 import { INCIDENTS } from './index'
+import DeskPage from '../DeskPage'
 import Overlay from '../Overlay'
 
 /** The incidents as work to choose, for the list on the NOC page. */
@@ -23,7 +23,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   const incident = INCIDENTS.find((i) => i.id === run.incident)!
   const [showReport, setShowReport] = useState(run.ended)
   // When the button that was pressed is gone or switched off, the desk takes the keyboard. Closing the report gives it back.
-  const top = useRef<HTMLDivElement>(null)
+  const top = useRef<HTMLElement>(null)
   useEffect(() => {
     const at = document.activeElement
     if (!at || at === document.body || at.matches(':disabled')) top.current?.focus({ preventScroll: true })
@@ -41,19 +41,15 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   }, [incident, run, setRun])
   const finish = () => { setRun(end(incident, run)); setShowReport(true) }
   return (
-    <Page title={incident.title} subtitle="Kestrel Freight · network operations">
-      <SectionTabs set="Network" />
-      <div ref={top} tabIndex={-1} className="desk-bar mb-6 outline-none!">
-        <span className="desk-clock"><span className="sr-only">Time </span>{clock(incident, run.minute)}</span>
+    <DeskPage bar={top} time={clock(incident, run.minute)} title={incident.title} actions={<>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}
-        <span className="ml-auto" />
         {!over && <span className="text-sm text-muted">Finishing runs the clock to the end.</span>}
         {!over && <Button variant="secondary" size="sm" onClick={() => setRun(wait(incident, run))}>Wait</Button>}
         {run.ended ? <Button variant="secondary" size="sm" onClick={() => setShowReport(true)}>Report</Button>
           : <Button size="sm" onClick={finish}>Finish and see the report</Button>}
         <Button variant="ghost" size="sm" onClick={leave}>Leave</Button>
-      </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      </>}>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           <Block title="What you can see" flush>
           <ul className="divide-y divide-line">
@@ -84,7 +80,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
         </div>
       </div>
       {showReport && run.ended && <Report incident={incident} run={run} close={closeReport} again={() => { setRun(start(incident)); closeReport() }} leave={leave} />}
-    </Page>
+    </DeskPage>
   )
 }
 
@@ -106,10 +102,8 @@ function Action({ incident, action, disabled, go }: { incident: Incident; action
           <fieldset className="mb-2 flex flex-col gap-1">
             <legend className="sr-only">{action.label}</legend>
             {choices.map((c) => (
-              <label key={c.id} className="flex items-start gap-2">
-                <input className="mt-1.5" type={many ? 'checkbox' : 'radio'} name={name} checked={picked.includes(c.id)}
-                  onChange={(e) => setPicked(!many ? [c.id] : e.target.checked ? [...picked, c.id] : picked.filter((p) => p !== c.id))} /> {c.text}
-              </label>
+              <Choice key={c.id} many={many} name={name} checked={picked.includes(c.id)}
+                onChoose={() => setPicked(!many ? [c.id] : picked.includes(c.id) ? picked.filter((p) => p !== c.id) : [...picked, c.id])}>{c.text}</Choice>
             ))}
           </fieldset>
           <Button type="submit" size="sm" disabled={!picked.length}>Do it</Button>

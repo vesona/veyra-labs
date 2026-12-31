@@ -106,11 +106,11 @@ export default function ModelPicker({ placement = 'below', header }: { placement
               <p className="text-sm"><Link to="/settings" className="link" onClick={() => setOpen(false)}>Set up AI in Settings</Link></p>
             </>
           )}
-          {!data.managed && data.ready && <p className="text-sm text-muted">Models for this server are loaded in the server’s own app. Choose one in Settings.</p>}
+          {!data.managed && data.ready && <p className="text-sm text-muted">{data.problem}</p>}
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {chat.map((m) => {
               const loaded = m.instances.length > 0
-              const check = !loaded && data.local && machine ? fit(m, machine) : null
+              const check = !loaded && data.local && machine && m.sizeMb > 0 ? fit(m, machine) : null
               return (
                 <li key={m.key} className="py-2">
                   <div className="flex items-center justify-between gap-2">

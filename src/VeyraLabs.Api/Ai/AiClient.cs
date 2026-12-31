@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -168,9 +169,13 @@ public sealed partial class AiClient(HttpMessageHandler handler)
     /// Unsloth and Basalt do, or lists the running ones, as Ollama does. Null when the server says neither.
     /// </summary>
     public async Task<ModelInfo[]?> KnownModelsAsync(AiSettings settings, CancellationToken cancel) =>
-        settings.Cloud() is not null ? null : await ManagedModelsAsync(settings, cancel) ?? await ReportedModelsAsync(settings, cancel);
+        settings.Cloud() is not null ? null : await ManagedModelsAsync(settings, cancel) ?? (await ReportedModelsAsync(settings, cancel))?.Models;
 
-    private async Task<ModelInfo[]?> ReportedModelsAsync(AiSettings settings, CancellationToken cancel)
+    /// <summary>
+    /// What a server that is not LM Studio reports as loaded. Loads says it also loads and unloads on request: Unsloth,
+    /// Basalt and llama.cpp's router mark each model and share those two addresses, Ollama does neither.
+    /// </summary>
+    public async Task<(ModelInfo[] Models, bool Loads)?> ReportedModelsAsync(AiSettings settings, CancellationToken cancel)
     {
         using var listed = await TryGetAsync(settings, "/models", cancel);
         if (listed is null || Entries(listed, "data") is not { } data) return null;
@@ -186,12 +191,12 @@ public sealed partial class AiClient(HttpMessageHandler handler)
                 ? value == "loaded" : null;
 
         if (data.Any(e => Marked(e) is not null))
-            return data.Where(e => Name(e, "id").Length > 0).Select(e => Info(Name(e, "id"), Marked(e) == true)).ToArray();
+            return (data.Where(e => Name(e, "id").Length > 0).Select(e => Info(Name(e, "id"), Marked(e) == true)).ToArray(), true);
 
         using var running = await TryGetAsync(Root(settings), "/api/ps", cancel);
         if (running is null || Entries(running, "models") is not { } models) return null;
         var on = models.Select(e => Name(e, "name")).ToHashSet();
-        return data.Where(e => Name(e, "id").Length > 0).Select(e => Info(Name(e, "id"), on.Contains(Name(e, "id")))).ToArray();
+        return (data.Where(e => Name(e, "id").Length > 0).Select(e => Info(Name(e, "id"), on.Contains(Name(e, "id")))).ToArray(), false);
     }
 
     private static JsonElement[]? Entries(JsonDocument json, string name) =>
@@ -220,7 +225,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             return false;
         }
         var managed = await ManagedModelsAsync(settings, cancel);
-        var models = managed ?? await ReportedModelsAsync(settings, cancel);
+        var models = managed ?? (await ReportedModelsAsync(settings, cancel))?.Models;
         if (models is not null && Choose(models, model) is { Model.Length: 0 } missing) throw new LabException(missing.Reason, 409);
         return managed is null && models is not null;
     }
@@ -335,11 +340,29 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         }).ToArray();
     }
 
-    public Task LoadModelAsync(AiSettings settings, string key) =>
-        ManageAsync(settings, "/api/v1/models/load", new JsonObject { ["model"] = key });
+    public async Task LoadModelAsync(AiSettings settings, string key)
+    {
+        if (await ManagedModelsAsync(settings, CancellationToken.None) is not null)
+            await ManageAsync(settings, "/api/v1/models/load", new JsonObject { ["model"] = key });
+        else await ControlAsync(settings, "load", key);
+    }
 
-    public Task UnloadModelAsync(AiSettings settings, string instanceId) =>
-        ManageAsync(settings, "/api/v1/models/unload", new JsonObject { ["instance_id"] = instanceId });
+    public async Task UnloadModelAsync(AiSettings settings, string instanceId)
+    {
+        if (await ManagedModelsAsync(settings, CancellationToken.None) is not null)
+            await ManageAsync(settings, "/api/v1/models/unload", new JsonObject { ["instance_id"] = instanceId });
+        else await ControlAsync(settings, "unload", instanceId);
+    }
+
+    // Unsloth, Basalt and llama.cpp take the same request. Older versions of Unsloth have it under another address.
+    private async Task ControlAsync(AiSettings settings, string verb, string model)
+    {
+        try { await ManageAsync(settings, $"/models/{verb}", new JsonObject { ["model"] = model }); }
+        catch (AiServerException e) when (e.Answered is 404 or 405)
+        {
+            await ManageAsync(settings, $"/api/inference/{verb}", new JsonObject { ["model_path"] = model });
+        }
+    }
 
     // Not tied to the page's request: leaving Settings must not abandon a model half loaded.
     private async Task ManageAsync(AiSettings settings, string path, JsonObject body)
@@ -347,7 +370,29 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Max(settings.TimeoutSeconds, 600)));
         using var response = await SendAsync(Request(Root(settings), HttpMethod.Post, path, body),
             HttpCompletionOption.ResponseContentRead, limit.Token, CancellationToken.None);
+        // Unsloth lets a key that may only chat list the models and nothing more.
+        if (response.StatusCode == HttpStatusCode.Forbidden
+            && (await response.Content.ReadAsStringAsync(limit.Token)).Contains("inference only", StringComparison.OrdinalIgnoreCase))
+            throw new AiServerException("This key can only chat. Make a full access key in Unsloth, under Settings, API, and save it under AI server.", 403);
         await RequireSuccessAsync(response, limit.Token);
+        LateFailure(await response.Content.ReadAsStringAsync(limit.Token), settings.ApiKey);
+    }
+
+    // A slow load is answered 200 before it has finished, so Unsloth puts a failure in the reply itself.
+    private static void LateFailure(string reply, string key)
+    {
+        JsonDocument json;
+        try { json = JsonDocument.Parse(reply); }
+        catch (JsonException) { return; }
+        using (json)
+        {
+            if (json.RootElement.ValueKind != JsonValueKind.Object || !json.RootElement.TryGetProperty("_deferred_error", out var error)
+                || error.ValueKind != JsonValueKind.Object) return;
+            var said = error.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString()! : "";
+            if (key.Length > 0) said = said.Replace(key, "(key)");
+            var status = error.TryGetProperty("status_code", out var c) && c.TryGetInt32(out var code) ? code : 500;
+            throw new AiServerException($"The AI server could not do that (error {status}).{LabException.Said("It", said)}", status);
+        }
     }
 
     private static ModelCapabilities? Describe(JsonElement root, string model)
@@ -568,7 +613,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         var status = (int)response.StatusCode;
         if (claude) throw new AiServerException(ClaudeTrouble(response, detail), status);
         throw new AiServerException(status is 401 or 403
-            ? $"The AI server did not accept the key (error {status}). Check the key in Settings."
+            ? string.IsNullOrEmpty(key) ? "The AI server asks for a key. Paste it under AI server in Settings."
+                : $"The AI server did not accept the key (error {status}). Check the key in Settings."
             : $"The AI server could not answer (error {status}).{LabException.Said("It", Reason(detail))} Try again or pick another model.", status);
     }
 
@@ -578,7 +624,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         try
         {
             using var json = JsonDocument.Parse(body);
-            if (json.RootElement.ValueKind != JsonValueKind.Object || !json.RootElement.TryGetProperty("error", out var error)) return "";
+            if (json.RootElement.ValueKind != JsonValueKind.Object) return "";
+            if (!json.RootElement.TryGetProperty("error", out var error) && !json.RootElement.TryGetProperty("detail", out error)) return "";
             if (error.ValueKind == JsonValueKind.Object && !error.TryGetProperty("message", out error)) return "";
             return error.ValueKind == JsonValueKind.String ? error.GetString() ?? "" : "";
         }

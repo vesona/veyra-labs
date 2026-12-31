@@ -89,14 +89,14 @@ public sealed class LocalModels(AiClient ai, Store store, IVmHost host)
             var (current, reason) = AiClient.Choose(models, chosen);
             return new(true, local, models, "", chosen, current, current.Length > 0, reason, _loading);
         }
-        const string cannot = "This server cannot load or unload models from here. LM Studio 0.4 or newer can.";
-        if (await ai.KnownModelsAsync(settings, cancel) is { } reported)
+        if (await ai.ReportedModelsAsync(settings, cancel) is { } reported)
         {
-            var (current, _) = AiClient.Choose(reported, chosen);
-            // Listed so that loaded and unloaded can be told apart. Loading them is not offered.
-            return new(false, local, reported, cannot, chosen, current, current.Length > 0,
-                current.Length > 0 ? "" : "No usable model is loaded. Load one in your AI server.", "");
+            var (current, _) = AiClient.Choose(reported.Models, chosen);
+            return new(reported.Loads, local, reported.Models,
+                reported.Loads ? "" : "This server cannot be told to load or unload a model, so that is done in its own app.",
+                chosen, current, current.Length > 0, current.Length > 0 ? "" : "No model is loaded. Load one from the model menu.", _loading);
         }
+        const string cannot = "This server does not say which models are loaded, so Veyra Labs cannot load or unload them.";
         // No loaded state to go by: a chosen model is taken as it is, and so is the only one there is.
         var listed = await ai.ListModelsAsync(settings, cancel);
         var first = chosen.Length > 0 ? chosen : listed.Length == 1 ? listed[0] : "";
@@ -108,7 +108,9 @@ public sealed class LocalModels(AiClient ai, Store store, IVmHost host)
     {
         Forget();
         var list = await ListAsync(CancellationToken.None);
-        var model = list.Models.FirstOrDefault(m => m.Key == key) ?? throw new LabException("That model is not on the AI server.", 404);
+        // A server that cannot be listed, for want of a key for one, says so before anything about the model.
+        var model = list.Models.FirstOrDefault(m => m.Key == key)
+            ?? throw new LabException(list.Models.Length == 0 && list.Reason.Length > 0 ? list.Reason : "That model is not on the AI server.", 404);
         if (model.Instances.Length > 0) return list;
         // A second load of the same model would put a second copy in memory.
         if (Interlocked.CompareExchange(ref _loading, key, "") != "") throw new LabException("A model is already loading.", 409);

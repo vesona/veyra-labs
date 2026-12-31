@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- Load and Unload also work with Unsloth and Basalt. Where a server cannot do it, the model menu says why.
 - Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
   one under Settings, Appearance, where each theme now has a small picture.
 - Make your own theme there: sliders and color pickers, saved by name and shared as a line of text or a file.

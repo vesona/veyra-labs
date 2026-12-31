@@ -43,7 +43,7 @@ export function fit(model: Model, { ram, gpus }: Machine) {
 
 /** The model to use, and why, judged by what would be free once other models are unloaded. */
 function recommend(models: Model[], { ram, gpus }: Machine) {
-  const chat = models.filter((m) => !m.embedding).sort((a, b) => b.sizeMb - a.sizeMb)
+  const chat = models.filter((m) => !m.embedding && m.sizeMb > 0).sort((a, b) => b.sizeMb - a.sizeMb)
   if (!chat.length || (!ram && !gpus.length)) return null
   const loaded = chat.filter((m) => m.instances.length)
   const reclaim = loaded.reduce((sum, m) => sum + needs(m), 0)
@@ -160,14 +160,14 @@ export default function ModelMemory() {
           <ul className="mt-2 space-y-1">
             {list.data.models.map((m) => {
               const loaded = m.instances.length > 0
-              const check = !loaded && list.data!.local && reading ? fit(m, reading) : null
+              const check = !loaded && list.data!.local && reading && m.sizeMb > 0 ? fit(m, reading) : null
               const load = () => change(m.key, 'load', { model: m.key })
               return (
                 <li key={m.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0 flex-1 basis-64">
                     <p className="font-semibold">{m.name} {loaded && <span className="ml-1 text-sm text-good">Loaded</span>}</p>
                     <p className="text-sm text-muted">
-                      {gb(m.sizeMb)} on disk{m.embedding && <> · embedding model<Hint about="an embedding model">It turns text into numbers for searching. It cannot answer questions, and Veyra Labs does not use it.</Hint></>}{loaded && m.loadedContext > 0 && ` · ${m.loadedContext.toLocaleString()} token context`}
+                      {m.sizeMb > 0 ? `${gb(m.sizeMb)} on disk` : loaded ? '' : 'Not loaded'}{m.embedding && <> · embedding model<Hint about="an embedding model">It turns text into numbers for searching. It cannot answer questions, and Veyra Labs does not use it.</Hint></>}{loaded && m.loadedContext > 0 && ` · ${m.loadedContext.toLocaleString()} token context`}
                     </p>
                     {check && <p className={cn('text-sm', check.level === 'bad' ? 'text-bad' : check.level === 'warn' ? 'text-warn' : 'text-muted')}>{check.text}</p>}
                   </div>

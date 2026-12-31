@@ -167,7 +167,7 @@
           "output": "/home/student/glob/web1.log\n/home/student/glob/web10.log\n/home/student/glob/web2.log",
           "note": "Files whose name starts with `web`. `Web3.log` has a capital."
         },
-        {"command": "cd ~/glob\nfind . -name web*", "output": "find: paths must precede expression: `web1.log'", "note": "No quotes, so the shell replaced `web*` with three file names before `find` started. With `-name \"web*\"`, `find` receives the pattern itself."},
+        {"command": "cd ~/glob\nfind . -name web*", "output": "find: paths must precede expression: `web1.log'\nfind: possible unquoted pattern after predicate `-name'?", "note": "No quotes, so the shell replaced `web*` with three file names before `find` started. With `-name \"web*\"`, `find` receives the pattern itself."},
         {
           "command": "sudo find /etc -user root -name \"host*\" -type f",
           "output": "/etc/hosts\n/etc/host.conf\n/etc/hostname",

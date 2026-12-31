@@ -137,6 +137,16 @@ it or pass it on, and tell the people it affects. A **change night** is one plan
 a way back. Beside them are the **network builder** and drills for routing and packet capture. It is all simulated and needs no
 VM.
 
+## Bench
+
+**Bench**, under Operations, is a rack of your own, with no task and no grade. Add up to four machines (Ubuntu, Rocky Linux or a
+computer), a switch and a router, and press two ports to cable them. Each machine has a full terminal, and what you change on one
+is what the others meet: a closed port, a stopped service, a wrong address or a pulled cable.
+
+**On the wire** lists who asked whom and what came back. **Look inside** shows a machine's services, ports, disks and the files changed since the
+last mark. **Mark this moment** keeps how everything is now, and a mark takes you back to it. **Save setup** keeps the whole
+rack under a name. What is simulated, and what is not, is at the bottom of the page.
+
 ## Jobs in a terminal
 
 Under **Operations**, each on simulated machines: jobs in a practice AWS account (Cloud), jobs on routers between several

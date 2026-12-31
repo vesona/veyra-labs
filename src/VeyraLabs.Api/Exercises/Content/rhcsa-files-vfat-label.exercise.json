@@ -67,7 +67,7 @@
         "label": "{label}",
         "on": "{disk}"
       },
-      "ifNotMet": "`sudo blkid` shows the real type and label of each filesystem. Compare the label with the line in `/etc/fstab`, then run `sudo mount -a` and `findmnt` with the folder."
+      "ifNotMet": "`sudo blkid` shows the real type and label of each filesystem. Compare the label with the line in `/etc/fstab`, then run `sudo mount -a` and `findmnt <folder>`."
     },
     {
       "id": "boots",

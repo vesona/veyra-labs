@@ -19,7 +19,7 @@
     {
       "title": "Reading icacls",
       "text": [
-        "`icacls path` prints the list. The main rights are **F** full control, **M** modify (read, write and delete), **RX** read and run, **R** read and **W** write. Full control adds changing the permissions themselves.",
+        "`icacls <path>` prints the list. The main rights are **F** full control, **M** modify (read, write and delete), **RX** read and run, **R** read and **W** write. Full control adds changing the permissions themselves.",
         "Letters before the rights show how an entry travels. **(OI)** passes it to files inside, **(CI)** to folders inside, **(IO)** means it applies only to what is inside, and **(I)** means it was inherited from above."
       ],
       "walk": [
@@ -47,8 +47,8 @@
     {
       "title": "Granting just enough",
       "text": [
-        "`icacls path /grant \"name:(R)\"` adds one entry and keeps the rest. `/remove` takes away the entries set on that item. Inherited ones must be changed where they come from. `/grant:r` replaces that account's entries.",
-        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls path /save file /t` writes the lists of a folder and everything in it to a file. `icacls parentfolder /restore file`, run as administrator, puts them back."
+        "`icacls <path> /grant \"<name>:(R)\"` adds one entry and keeps the rest. `/remove` takes away the entries set on that item. Inherited ones must be changed where they come from. `/grant:r` replaces that account's entries.",
+        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls <path> /save <file> /t` writes the lists of a folder and everything in it to a file. `icacls <parent-folder> /restore <file>`, run as administrator, puts them back."
       ]
     },
     {

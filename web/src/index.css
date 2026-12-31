@@ -366,3 +366,10 @@ main[tabindex='-1']:focus-visible { outline: none; }
 /* The controls of the theme editor, where the rules for text boxes above would draw a box round them. */
 input[type='range'] { border: 0; background: transparent; padding: 0; accent-color: var(--accent); }
 input[type='color'] { width: 3rem; height: 2.25rem; padding: 2px; flex: none; }
+
+/* A word to replace, set apart from what is typed as it stands. */
+.placeholder { color: var(--warn); font-style: italic; }
+
+/* Commands and prompts show each sign by itself: a font may otherwise join pairs such as ]# into one shape. */
+:root { font-variant-ligatures: no-contextual; }
+.xterm { font-variant-ligatures: none; }

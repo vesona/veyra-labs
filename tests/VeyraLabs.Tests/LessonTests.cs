@@ -56,6 +56,10 @@ public sealed partial class LessonTests : IDisposable
     }
 
     [Fact]
+    public void No_command_to_try_or_copy_holds_a_placeholder() => Assert.All(LessonLibrary.All.SelectMany(l => l.Parts).SelectMany(p => p.Walk ?? []),
+        step => Assert.DoesNotMatch("<[a-z][a-z-]*>", step.Where is null ? step.Command : ""));
+
+    [Fact]
     public void A_practice_machine_keeps_its_state_until_a_fresh_one_is_asked_for()
     {
         var lab = LessonMachines.Open("rhcsa-links");

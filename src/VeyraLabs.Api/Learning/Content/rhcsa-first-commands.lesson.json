@@ -45,7 +45,8 @@
     {
       "title": "How a command is built",
       "text": [
-        "Most commands have the shape `name options arguments`. The **name** says which program to run. **Options** change how it behaves and start with `-`. **Arguments** say what to work on, usually a file or folder. Spaces separate the parts.",
+        "Most commands have the shape `<name> <options> <arguments>`. The **name** says which program to run. **Options** change how it behaves and start with `-`. **Arguments** say what to work on, usually a file or folder. Spaces separate the parts.",
+        "A word in angle brackets, such as `<path>`, stands for something real. Replace `<path>` with a real folder and do not type the brackets: the shell reads `<` and `>` as redirection.",
         "Short options can be joined: `-l -a` is the same as `-la`. Long options start with two dashes, such as `--all`. Capital letters matter everywhere: `ls`, `Ls` and `-A` against `-a` are all different things.",
         "An error message is information. Read it: it usually names the word it did not understand."
       ],
@@ -82,7 +83,7 @@
       "title": "Paths and moving around",
       "text": [
         "Files live in folders, also called **directories**, arranged as one tree that starts at `/`. A **path** is the route to a file. An **absolute path** starts with `/` and means the same from anywhere, such as `/var/log`. A **relative path** starts from the folder you are in, such as `Documents`.",
-        "Two commands are enough to move around:\n- `pwd`: prints where you are\n- `cd` and a path: changes to that folder\n- `cd ..`: goes up one level\n- `cd` or `cd ~`: goes home\n- `cd -`: goes back to the folder you were in before",
+        "Two commands are enough to move around:\n- `pwd`: prints where you are\n- `cd <path>`: changes to that folder\n- `cd ..`: goes up one level\n- `cd` or `cd ~`: goes home\n- `cd -`: goes back to the folder you were in before",
         "Your home folder is `/home/student`. The home of root is `/root`, which is not the same as `/`."
       ],
       "walk": [

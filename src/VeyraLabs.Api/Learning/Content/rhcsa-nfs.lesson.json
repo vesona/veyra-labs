@@ -42,7 +42,7 @@
     {
       "title": "Mounting and unmounting",
       "text": [
-        "Make a mount point, then `sudo mount -t nfs server:/path /mnt/name`. The `-t nfs` part may be left out when the source has the `server:/` form. `findmnt` or `df -hT` confirm it, and the type shows as `nfs4`. `sudo umount /mnt/name` detaches it.",
+        "Make a mount point, then `sudo mount -t nfs <server>:/<path> /mnt/<name>`. The `-t nfs` part may be left out when the source has the `server:/` form. `findmnt` or `df -hT` confirm it, and the type shows as `nfs4`. `sudo umount /mnt/<name>` detaches it.",
         "**Root is squashed** by default: files that root creates on the share belong to `nobody`, not to root. So `sudo` does not give you more rights there. Ordinary users are matched by number (UID), so the same name with a different UID is a different user."
       ],
       "walk": [

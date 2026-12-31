@@ -75,7 +75,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "XFS on {volume} is mounted on /mnt/{volume} by UUID after a restart",
-      "ifNotMet": "`findmnt` with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with `/etc/fstab`, then test with `sudo mount -a`. `sudo blkid` shows the UUID of the filesystem.",
+      "ifNotMet": "`findmnt <folder>` shows what is mounted there now. A hand mount is gone after a restart: compare with `/etc/fstab`, then test with `sudo mount -a`. `sudo blkid` shows the UUID of the filesystem.",
       "args": {
         "folder": "/mnt/{volume}",
         "fs": "xfs",

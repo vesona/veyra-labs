@@ -55,7 +55,8 @@
     {
       "title": "Changing it",
       "text": [
-        "`chmod 640 file` sets all nine bits at once. `chmod g+w file` changes one and leaves the rest. `chown user:group file` changes who the sets apply to.",
+        "`chmod 640 <file>` sets all nine bits at once. `chmod g+w <file>` changes one and leaves the rest. `chown <user>:<group> <file>` changes who the sets apply to.",
+        "A word in angle brackets, such as `<file>`, stands for something real. Replace `<file>` with the name of a real file and do not type the brackets: the shell reads `<` and `>` as redirection.",
         "Give the narrowest access that does the job. `777` makes a problem disappear by letting every account change the file, which is a new problem."
       ]
     },

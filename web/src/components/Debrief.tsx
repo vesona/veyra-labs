@@ -5,7 +5,7 @@ import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
 import ModelPicker, { ModelNeeded } from './ModelPicker'
 import { post, reach, words, type Attempt, type Review } from '../lib/api'
-import { Alert, Button, cn, Unbroken } from './ui'
+import { Alert, Button, cn, InlineCode } from './ui'
 import { AiWaiting } from './Working'
 
 /** The model's view of the written explanation. The machine checks above stay authoritative. */
@@ -79,7 +79,7 @@ const marked = (text: string): React.ReactNode[] => text
   .replace(/\n*(```[\s\S]*?```)\n*/g, '$1')
   .split(/(```[\s\S]*?```|`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) =>
     part.startsWith('```') && part.length >= 6 ? <CodeBlock key={i} code={part.replace(/^```\w*\n?|\n?```$/g, '')} />
-      : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i} className="bg-sunk px-1"><Unbroken text={part.slice(1, -1)} /></code>
+      : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <InlineCode key={i} text={part.slice(1, -1)} />
       : part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{marked(part.slice(2, -2))}</b> : part)
 
 /** Follow-up questions after submission, streamed as the model writes. */

@@ -50,7 +50,7 @@
     {
       "title": "Enable the timer",
       "text": [
-        "After writing or changing unit files run `sudo systemctl daemon-reload`. Then enable the **timer**, not the service: `systemctl enable --now name.timer`. `enable` makes it start at boot, `--now` starts it now."
+        "After writing or changing unit files run `sudo systemctl daemon-reload`. Then enable the **timer**, not the service: `systemctl enable --now <name>.timer`. `enable` makes it start at boot, `--now` starts it now."
       ],
       "walk": [
         {
@@ -68,7 +68,7 @@
     {
       "title": "Check the run",
       "text": [
-        "`systemctl start name.service` runs the job at once, which tests it without waiting. `journalctl -u name.service` shows its output and errors. `systemctl status name.timer` shows whether the timer is waiting."
+        "`systemctl start <name>.service` runs the job at once, which tests it without waiting. `journalctl -u <name>.service` shows its output and errors. `systemctl status <name>.timer` shows whether the timer is waiting."
       ],
       "walk": [
         {

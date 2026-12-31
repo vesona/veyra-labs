@@ -32,7 +32,7 @@
         {
           "command": "shutdown --show",
           "output": "No scheduled shutdown.",
-          "note": "Ask whether one is still waiting. The answer goes to standard error, so `> file` alone does not catch it. Use `2> file`."
+          "note": "Ask whether one is still waiting. The answer goes to standard error, so `> <file>` alone does not catch it. Use `2> <file>`."
         }
       ]
     },

@@ -23,7 +23,7 @@
     {
       "title": "Which door, and which way",
       "text": [
-        "A list does nothing until an interface uses it: `ip access-group NAME in` for what enters the router there, `out` for what leaves. Say it from the router’s side. What an office sends comes in at the office’s interface.",
+        "A list does nothing until an interface uses it: `ip access-group <name> in` for what enters the router there, `out` for what leaves. Say it from the router’s side. What an office sends comes in at the office’s interface.",
         "Most access lists **remember nothing**. When you allow a question, its answer is a new packet that comes in at the other side, and the list there has to allow it too. For TCP, `established` fits every packet that belongs to a conversation already begun. UDP has no such mark, so you name the server and the port that the answer comes from.",
         "Be careful with that. The sender chooses the source port. A line that lets in everything from port 53 lets in anybody who sets their source port to 53. Name the server as well.",
         "Signing in to the router itself is a separate matter. The router has one address on each interface, and all of them answer. `access-class` on the lines for signing in (`line vty 0 4`) covers all of them at once."

@@ -65,7 +65,7 @@
   ],
   "rootCause": "The job had a service, but nothing started it.",
   "takeaways": [
-    "`NAME.timer` starts `NAME.service`, because the names match.",
+    "`<name>.timer` starts `<name>.service`, because the names match.",
     "hourly and daily are short for full times: `systemd-analyze calendar daily` shows which.",
     "Prove it: how do you know the job will run after a restart? `systemctl is-enabled` on the timer, then `systemctl list-timers`."
   ],

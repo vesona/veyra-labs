@@ -26,7 +26,7 @@
         {
           "command": "help cd | head -n 6",
           "output": "cd: cd [-L|[-P [-e]] [-@]] [dir]\n    Change the shell working directory.\n    \n    Change the current directory to DIR.  The default DIR is the value of the\n    HOME shell variable. If DIR is \"-\", it is converted to $OLDPWD.\n    ",
-          "note": "Some commands are built into bash and are not separate programs. For those use `help name`. `type name` tells you which kind a command is."
+          "note": "Some commands are built into bash and are not separate programs. For those use `help <name>`. `type <name>` tells you which kind a command is."
         },
         {
           "command": "type cd ls pwd",
@@ -105,7 +105,7 @@
       "title": "Files under /usr/share/doc",
       "text": [
         "Packages also leave README files, change notes and sample configurations in `/usr/share/doc/package-name`. It is worth a look when a man page is thin. Read text files with `less`.",
-        "`rpm -qd package` lists a package's documentation and `rpm -qc package` lists its configuration files. `rpm -qf /path` says which package owns a file, when you know a file but not its package. The [RPM lesson](/learn/rocky-rpm) goes further."
+        "`rpm -qd <package>` lists a package's documentation and `rpm -qc <package>` lists its configuration files. `rpm -qf /<path>` says which package owns a file, when you know a file but not its package. The [RPM lesson](/learn/rocky-rpm) goes further."
       ],
       "walk": [
         {

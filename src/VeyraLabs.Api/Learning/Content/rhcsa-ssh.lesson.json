@@ -23,8 +23,8 @@
     {
       "title": "A shell on another machine",
       "text": [
-        "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh user@host` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session. In the examples `serverb` is that other machine, server B.",
-        "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R host`."
+        "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh <user>@<host>` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session. In the examples `serverb` is that other machine, server B.",
+        "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R <host>`."
       ],
       "walk": [
         {
@@ -37,7 +37,7 @@
     {
       "title": "Copy with scp",
       "text": [
-        "`scp source destination` copies over SSH. A side with `host:` in front of the path is remote. `host:` with nothing after it means your home folder there. `-r` copies a folder, `-p` keeps times and permissions, and `-P` sets the port (capital, while `ssh` uses `-p`). Without the colon, `scp` makes a local copy with an odd name."
+        "`scp <source> <destination>` copies over SSH. A side with `host:` in front of the path is remote. `host:` with nothing after it means your home folder there. `-r` copies a folder, `-p` keeps times and permissions, and `-P` sets the port (capital, while `ssh` uses `-p`). Without the colon, `scp` makes a local copy with an odd name."
       ],
       "walk": [
         {

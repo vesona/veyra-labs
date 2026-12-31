@@ -14,7 +14,7 @@
       "title": "Ask for less",
       "text": [
         "The journal holds what services print and what systemd says about them. Read all of it and you learn nothing, so narrow it first.",
-        "`-u name` keeps one unit, `-b` this boot, `--since \"15 min ago\"` a stretch of time, `-p err` errors and worse, `-n 20` the last 20 lines and `-f` follows new ones."
+        "`-u <name>` keeps one unit, `-b` this boot, `--since \"15 min ago\"` a stretch of time, `-p err` errors and worse, `-n 20` the last 20 lines and `-f` follows new ones."
       ],
       "walk": [
         {

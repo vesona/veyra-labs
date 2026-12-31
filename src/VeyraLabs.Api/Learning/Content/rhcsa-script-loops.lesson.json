@@ -14,7 +14,7 @@
     {
       "title": "for: once for each item",
       "text": [
-        "A **loop** runs the same commands several times. `for name in list; do ... done` sets `name` to each word of the list in turn. The list can be typed out, built by `{1..3}`, or matched by a pattern such as `*.log`.",
+        "A **loop** runs the same commands several times. `for <name> in <list>; do ... done` sets `name` to each word of the list in turn. The list can be typed out, built by `{1..3}`, or matched by a pattern such as `*.log`.",
         "`{1..$n}` does not work, because braces are expanded before variables. Use `$(seq 1 \"$n\")` for that."
       ],
       "walk": [
@@ -97,8 +97,8 @@
       "title": "Using what a command prints",
       "text": [
         "`$(command)` is **command substitution**: the shell runs the command and puts its output in its place. Store it in a variable, put it inside a string, or loop over it.",
-        "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < file` prints just the number, without the file name.",
-        "A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. On one line, leave a space after `{` and put a `;` before `}`. `stat -c %s FILE` prints a file's size in bytes, handy in a test."
+        "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < <file>` prints just the number, without the file name.",
+        "A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. On one line, leave a space after `{` and put a `;` before `}`. `stat -c %s <file>` prints a file's size in bytes, handy in a test."
       ],
       "walk": [
         {
@@ -131,7 +131,7 @@
     {
       "title": "while: line by line",
       "text": [
-        "`while command; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < file` handles a file one line at a time. A last line without a line end is skipped. `-r` leaves backslashes alone. `IFS=:` before `read` splits each line at `:`, and `read name team` puts the first piece in `name` and the rest in `team`.",
+        "`while <command>; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < <file>` handles a file one line at a time. A last line without a line end is skipped. `-r` leaves backslashes alone. `IFS=:` before `read` splits each line at `:`, and `read <name> <team>` puts the first piece in `name` and the rest in `team`.",
         "`until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
         "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them."
       ],
@@ -156,7 +156,7 @@
     {
       "title": "Two surprises: lost values and lost failures",
       "text": [
-        "With `command | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. Feed the loop from a file with `<` when you need the values later.",
+        "With `<command> | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. Feed the loop from a file with `<` when you need the values later.",
         "A loop ends with the status of its last round, so an early failure is forgotten. Set a variable before the loop, change it when something is wrong, and end the script with `exit` and that variable."
       ],
       "walk": [

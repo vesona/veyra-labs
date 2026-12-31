@@ -30,7 +30,7 @@
       "title": "Making and labelling",
       "text": [
         "`mkfs.xfs`, `mkfs.ext4` and `mkfs.vfat` do the work. A **label** is a short name you choose. A **UUID** is a long identifier made for you. The label option is `-L` for XFS and ext4, but `-n` for VFAT. XFS labels hold 12 characters, ext4 16, and VFAT 11.",
-        "`mkfs.xfs` refuses to overwrite an existing filesystem unless you add `-f`, and `mkfs.ext4` asks first in a terminal. `mkfs.vfat` overwrote an ext4 filesystem on our test disk without asking. To rename later, unmount first and use `xfs_admin -L name device`, `e2label device name` or `fatlabel device name`."
+        "`mkfs.xfs` refuses to overwrite an existing filesystem unless you add `-f`, and `mkfs.ext4` asks first in a terminal. `mkfs.vfat` overwrote an ext4 filesystem on our test disk without asking. To rename later, unmount first and use `xfs_admin -L <name> <device>`, `e2label <device> <name>` or `fatlabel <device> <name>`."
       ],
       "walk": [
         {
@@ -48,7 +48,7 @@
     {
       "title": "Mounting and using",
       "text": [
-        "`mount device folder` attaches a filesystem, and the folder must exist. Check with `findmnt folder` and `df -hT`. `umount folder` (one n) detaches it. `-o ro` mounts read-only, and `mount -o remount,rw folder` changes options in place. A hand mount is gone after a reboot; the lesson [Disks that are there after a reboot](/learn/rocky-mounts) covers `/etc/fstab`.",
+        "`mount <device> <folder>` attaches a filesystem, and the folder must exist. Check with `findmnt <folder>` and `df -hT`. `umount <folder>` (one n) detaches it. `-o ro` mounts read-only, and `mount -o remount,rw <folder>` changes options in place. A hand mount is gone after a reboot; the lesson [Disks that are there after a reboot](/learn/rocky-mounts) covers `/etc/fstab`.",
         "A new filesystem's top folder belongs to root. For XFS and ext4, give people access with `chown` or `chmod` after mounting, so the change is stored on the filesystem. VFAT cannot store owners, so set them as mount options, such as `-o uid=1000,gid=1000`."
       ],
       "walk": [
@@ -62,7 +62,7 @@
     {
       "title": "When umount says busy",
       "text": [
-        "A filesystem cannot be detached while something uses it: an open file, or a shell whose current folder is inside it. `cd` out, then try again. `sudo fuser -vm folder` or `sudo lsof folder` names the programs holding it (`sudo dnf install lsof` if it is missing).",
+        "A filesystem cannot be detached while something uses it: an open file, or a shell whose current folder is inside it. `cd` out, then try again. `sudo fuser -vm <folder>` or `sudo lsof <folder>` names the programs holding it (`sudo dnf install lsof` if it is missing).",
         "For a damaged filesystem, check it unmounted: `xfs_repair` for XFS and `fsck.ext4` for ext4. `xfs_repair -n` only looks and changes nothing."
       ],
       "walk": [

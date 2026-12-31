@@ -14,7 +14,7 @@
       "title": "What a signal does",
       "text": [
         "The kernel delivers a **signal** to a process. For each signal the process keeps the default action, ignores it, or runs its own handler.",
-        "`kill PID` sends `SIGTERM` unless you name another. A service can handle it: finish the current request, close files, then exit."
+        "`kill <pid>` sends `SIGTERM` unless you name another. A service can handle it: finish the current request, close files, then exit."
       ],
       "walk": [
         {
@@ -51,7 +51,7 @@
     {
       "title": "Finding processes and stopping services",
       "text": [
-        "`pgrep -a name` lists matching processes with their IDs, and `pkill name` signals all of them. Check with `pgrep` first, because a short name can match more than you meant.",
+        "`pgrep -a <name>` lists matching processes with their IDs, and `pkill <name>` signals all of them. Check with `pgrep` first, because a short name can match more than you meant.",
         "For a service, use `systemctl stop` and not `kill`. It signals every process of the service, waits, and sends `SIGKILL` only to what is still there after `TimeoutStopSec`, often 90 seconds. It also knows the service was stopped on purpose, so it does not restart it."
       ],
       "walk": [

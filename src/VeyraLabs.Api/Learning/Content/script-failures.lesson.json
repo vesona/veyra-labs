@@ -76,8 +76,8 @@
       "title": "Arguments, choices and loops",
       "text": [
         "The words after a script's name arrive as `$1`, `$2` and so on, and `$#` is how many there are. `exit 2` ends the script with that status.",
-        "`if command; then ... else ... fi` runs one of two blocks by whether the command succeeded. `[ -f \"$1\" ]` is such a command: true if the file exists. `-d` asks for a folder, `-z` for empty text, and `[ $# -ne 2 ]` compares numbers.",
-        "`for x in one two; do ... done` repeats for each word, and `while read -r line; do ... done < file` for each line. `case $x in a) ...;; *) ...;; esac` picks by pattern."
+        "`if <command>; then ... else ... fi` runs one of two blocks by whether the command succeeded. `[ -f \"$1\" ]` is such a command: true if the file exists. `-d` asks for a folder, `-z` for empty text, and `[ $# -ne 2 ]` compares numbers.",
+        "`for x in one two; do ... done` repeats for each word, and `while read -r line; do ... done < <file>` for each line. `case $x in a) ...;; *) ...;; esac` picks by pattern."
       ],
       "walk": [
         {

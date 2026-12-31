@@ -28,7 +28,7 @@
     {
       "title": "YAML: the spaces are the brackets",
       "text": [
-        "**YAML** uses indentation instead: what is indented further belongs to the line above it. Things of the same level start in the same column. Indent with spaces, never tabs. A line starting `- ` is one item of a list, `name: value` is a key and its value with a space after the colon, and `#` starts a comment. A short list may also be written on one line, as `[web, db]`.",
+        "**YAML** uses indentation instead: what is indented further belongs to the line above it. Things of the same level start in the same column. Indent with spaces, never tabs. A line starting `- ` is one item of a list, `<name>: <value>` is a key and its value with a space after the colon, and `#` starts a comment. A short list may also be written on one line, as `[web, db]`.",
         "A program that cannot read the file usually refuses all of it, not only the bad line. Its message usually gives the line and the column, and often the file. The mistake is at that place or just before it, so read the line above too."
       ],
       "walk": [
@@ -43,7 +43,7 @@
     {
       "title": "Asking JSON a question with jq",
       "text": [
-        "**jq** reads JSON and prints the part you ask for. `.` is the whole thing, `.printers` the value of a key, `[]` every item of a list, and `|` passes the result on. `jq . file` on its own shows the file laid out, or says where it stops being JSON."
+        "**jq** reads JSON and prints the part you ask for. `.` is the whole thing, `.printers` the value of a key, `[]` every item of a list, and `|` passes the result on. `jq . <file>` on its own shows the file laid out, or says where it stops being JSON."
       ],
       "walk": [
         {

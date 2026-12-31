@@ -76,7 +76,7 @@
   "takeaways": [
     "`renice` lasts only as long as the process.",
     "`Nice=` in a unit sets the priority at every start.",
-    "Prove it: how do you know the priority comes back after a restart? `systemctl cat` shows the setting; restart the service and look with `ps -C NAME -o pid,ni,cmd`."
+    "Prove it: how do you know the priority comes back after a restart? `systemctl cat` shows the setting; restart the service and look with `ps -C <name> -o pid,ni,cmd`."
   ],
   "cause": "The unit set no priority, so every start used the normal one",
   "causeOthers": [

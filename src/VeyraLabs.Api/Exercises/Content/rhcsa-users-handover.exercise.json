@@ -108,7 +108,7 @@
         "user": "{new}",
         "group": "releases"
       },
-      "ifNotMet": "`id` with the user name shows all groups. A change to the group list takes effect at the next login."
+      "ifNotMet": "`id <user>` name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "finance",
@@ -119,7 +119,7 @@
         "group": "finance"
       },
       "collateral": true,
-      "ifNotMet": "`id` with the user name shows all groups. A change to the group list takes effect at the next login. An option of `usermod` adds groups; without it the list is replaced."
+      "ifNotMet": "`id <user>` name shows all groups. A change to the group list takes effect at the next login. An option of `usermod` adds groups; without it the list is replaced."
     },
     {
       "id": "folder",

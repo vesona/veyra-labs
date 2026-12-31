@@ -14,8 +14,8 @@
     {
       "title": "grep basics",
       "text": [
-        "`grep pattern file` prints the lines that contain the pattern. Useful options: `-i` ignore case, `-v` lines that do **not** match, `-n` line numbers, `-c` count of matching lines, `-w` whole words, `-r` search a folder tree, `-l` names of files that match, `-o` print just the matching part, `-A 2` and `-B 2` lines after and before.",
-        "Capitals count unless you say `-i`. Save results with `>`: `grep pattern file > result.txt`."
+        "`grep <pattern> <file>` prints the lines that contain the pattern. Useful options: `-i` ignore case, `-v` lines that do **not** match, `-n` line numbers, `-c` count of matching lines, `-w` whole words, `-r` search a folder tree, `-l` names of files that match, `-o` print just the matching part, `-A 2` and `-B 2` lines after and before.",
+        "Capitals count unless you say `-i`. Save results with `>`: `grep <pattern> <file> > result.txt`."
       ],
       "walk": [
         {
@@ -78,7 +78,7 @@
       "title": "Regular expressions: position and any character",
       "text": [
         "A **regular expression** (regex) is a pattern that describes text. `^` means the start of a line and `$` the end. `.` is any single character. To mean a real dot, write `\\.`.",
-        "Always quote the pattern, so the shell does not treat `*` or `|` as its own. Single quotes `' '` are the safe habit: inside `\" \"` the shell still replaces `$` and a name or number, so `grep \"$5\" file` searches for nothing and prints every line. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
+        "Always quote the pattern, so the shell does not treat `*` or `|` as its own. Single quotes `' '` are the safe habit: inside `\" \"` the shell still replaces `$` and a name or number, so `grep \"$5\" <file>` searches for nothing and prints every line. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
       ],
       "walk": [
         {

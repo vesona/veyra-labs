@@ -56,7 +56,7 @@
       "title": "Data and passwords",
       "text": [
         "Find out where an image keeps its data before you mount a volume, and look again when you change version. The PostgreSQL image keeps it under `/var/lib/postgresql` from version 18 on, and in `/var/lib/postgresql/data` before that.",
-        "`compose.yaml` belongs in Git, so no password belongs in it. A **secret** shows a file from the server inside the container, under `/run/secrets`. A `.env` file beside `compose.yaml` fills in `${NAME}` instead. Neither file goes into Git."
+        "`compose.yaml` belongs in Git, so no password belongs in it. A **secret** shows a file from the server inside the container, under `/run/secrets`. A `.env` file beside `compose.yaml` fills in `${<name>}` instead. Neither file goes into Git."
       ]
     }
   ],

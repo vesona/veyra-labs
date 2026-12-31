@@ -74,7 +74,7 @@
   ],
   "hints": [
     "Which program is at the top when the list is sorted by processor use?",
-    "top, or `ps aux --sort=-%cpu | head`, shows it. Then find out what starts it: `systemctl status PID`, with the process number.",
+    "top, or `ps aux --sort=-%cpu | head`, shows it. Then find out what starts it: `systemctl status <pid>`, with the process number.",
     "Killing the process is not enough, because its service starts it again at boot. One systemctl command can stop a service and keep it from starting.",
     "sudo systemctl disable --now {name} && echo {name} | sudo tee /root/hog.txt"
   ],

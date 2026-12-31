@@ -14,7 +14,7 @@
       "title": "Signs of tampering",
       "text": [
         "In plain text logs such as `/var/log/auth.log` (Ubuntu) or `/var/log/secure` (Rocky Linux), an emptied file is blank, or starts much later than it should, with no rotation to explain it. Rotated copies stay unless the intruder removes them too. A deleted file is missing until the logging service creates it again.",
-        "In the journal, watch for sudden time gaps or missing boots. The oldest entries go first when it reaches its size limit, so missing old boots can be normal. Forward Secure Sealing (FSS) seals the journal so that later changes show. Where it was set up beforehand with `journalctl --setup-keys`, `journalctl --verify --verify-key=KEY` can check whether a journal file was altered. Rocky Linux 10 is built without it. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine."
+        "In the journal, watch for sudden time gaps or missing boots. The oldest entries go first when it reaches its size limit, so missing old boots can be normal. Forward Secure Sealing (FSS) seals the journal so that later changes show. Where it was set up beforehand with `journalctl --setup-keys`, `journalctl --verify --verify-key=<key>` can check whether a journal file was altered. Rocky Linux 10 is built without it. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine."
       ]
     },
     {

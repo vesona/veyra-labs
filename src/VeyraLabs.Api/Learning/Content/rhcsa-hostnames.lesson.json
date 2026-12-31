@@ -21,7 +21,7 @@
       "title": "The machine's own name",
       "text": [
         "The **hostname** is the name of this machine. A **fully qualified domain name** (FQDN) includes the domain, such as `web1.example.com`, where `web1` is the short name.",
-        "`hostnamectl set-hostname NAME` sets it now and writes it to `/etc/hostname`, so it survives a reboot. The older `hostname NAME` changes only the running system. Open a new shell to see the new name in the prompt."
+        "`hostnamectl set-hostname <name>` sets it now and writes it to `/etc/hostname`, so it survives a reboot. The older `hostname <name>` changes only the running system. Open a new shell to see the new name in the prompt."
       ],
       "walk": [
         {
@@ -58,7 +58,7 @@
       "title": "Fixed names in /etc/hosts",
       "text": [
         "Each line holds an address, then the full name, then any short aliases. It works without any DNS server, and only on this machine. Edit the file with sudo. IPv6 addresses go on their own lines.",
-        "`getent hosts NAME` looks a name up the way programs do. `dig` and `host` ask DNS servers directly and ignore `/etc/hosts`."
+        "`getent hosts <name>` looks a name up the way programs do. `dig` and `host` ask DNS servers directly and ignore `/etc/hosts`."
       ],
       "walk": [
         {
@@ -82,7 +82,7 @@
     {
       "title": "Pointing at DNS servers",
       "text": [
-        "`/etc/resolv.conf` lists the DNS servers and the **search domains** (endings tried after a short name). NetworkManager generates it, so a hand edit is overwritten. Set the values on the connection: `ipv4.dns`, `ipv4.dns-search` and `ipv6.dns`, then `nmcli connection up NAME`.",
+        "`/etc/resolv.conf` lists the DNS servers and the **search domains** (endings tried after a short name). NetworkManager generates it, so a hand edit is overwritten. Set the values on the connection: `ipv4.dns`, `ipv4.dns-search` and `ipv6.dns`, then `nmcli connection up <name>`.",
         "With DHCP, servers from the network are added to yours. `ipv4.ignore-auto-dns yes` leaves out those that came over IPv4, and `ipv6.ignore-auto-dns yes` those that came over IPv6."
       ],
       "walk": [

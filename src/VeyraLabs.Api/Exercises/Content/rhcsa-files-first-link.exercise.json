@@ -59,7 +59,7 @@
   ],
   "rootCause": "Nothing was broken: the links did not exist yet.",
   "takeaways": [
-    "`ln TARGET NAME`: what exists comes first.",
+    "`ln <target> <name>`: what exists comes first.",
     "A hard link cannot point to a folder; a soft link can.",
     "Prove it: how do you know which kind each is? `ls -l` shows where a soft link points, and `ls -li` shows that hard links share a number."
   ],

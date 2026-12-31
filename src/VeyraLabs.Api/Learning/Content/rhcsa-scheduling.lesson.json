@@ -29,7 +29,7 @@
       "title": "One time, with at",
       "text": [
         "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow` (`teatime` is 16:00). Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it.",
-        "A job belongs to the user who queued it and runs as that user. It starts in the folder it was queued from, so queue one for somebody else with `sudo -iu NAME at TIME`. `-i` starts in their home folder. From a folder they may not enter, the job ends at once. `sudo atq` shows everybody's jobs."
+        "A job belongs to the user who queued it and runs as that user. It starts in the folder it was queued from, so queue one for somebody else with `sudo -iu <name> at <time>`. `-i` starts in their home folder. From a folder they may not enter, the job ends at once. `sudo atq` shows everybody's jobs."
       ],
       "walk": [
         {
@@ -65,7 +65,7 @@
     {
       "title": "The five fields of cron",
       "text": [
-        "`crontab -e` edits your own table, `crontab -l` lists it, `crontab -r` removes all of it. Root can use `-u name` for another user. `crontab -e` opens the table in an editor, usually `vi`. When you save and leave, cron picks up the new table by itself. A line is five time fields and a command: **minute**, **hour**, **day of month**, **month**, **day of week** (0 and 7 are Sunday).",
+        "`crontab -e` edits your own table, `crontab -l` lists it, `crontab -r` removes all of it. Root can use `-u <name>` for another user. `crontab -e` opens the table in an editor, usually `vi`. When you save and leave, cron picks up the new table by itself. A line is five time fields and a command: **minute**, **hour**, **day of month**, **month**, **day of week** (0 and 7 are Sunday).",
         "`*` means every value. `1-5` is a range, `1,15` a list and `*/15` every 15th. `30 2 * * 1-5` is 02:30 Monday to Friday. A star in the minute field with a fixed hour runs 60 times in that hour. If both day fields are restricted, the job runs when **either** matches. `@reboot` and `@daily` replace all five fields."
       ],
       "walk": [
@@ -89,7 +89,7 @@
     {
       "title": "Cron is not your shell",
       "text": [
-        "A cron job starts with a short `PATH` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
+        "A cron job starts with a short `<path>` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
         "Without a mail server, output is written to the journal. `sudo journalctl -t CROND` or `sudo cat /var/log/cron` shows what ran and when."
       ],
       "walk": [
@@ -148,7 +148,7 @@
         "Scripts need the .sh ending",
         "The tool is locked while you are logged in"
       ],
-      "why": "Give full paths, or set `PATH` in the crontab."
+      "why": "Give full paths, or set `<path>` in the crontab."
     },
     {
       "id": "once",

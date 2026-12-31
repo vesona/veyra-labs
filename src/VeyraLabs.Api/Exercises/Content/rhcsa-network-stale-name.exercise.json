@@ -78,7 +78,7 @@
   ],
   "hints": [
     "Find out what answers when servera looks up a name.",
-    "`getent hosts NAME` shows the answer programs get. One local file is asked before any DNS server.",
+    "`getent hosts <name>` shows the answer programs get. One local file is asked before any DNS server.",
     "`/etc/hosts` holds an address and its names on each line. Change the line that is there. Do not add a second one.",
     "In /etc/hosts, change 192.168.50.{old} to 192.168.50.{new} on the line of {name}"
   ],

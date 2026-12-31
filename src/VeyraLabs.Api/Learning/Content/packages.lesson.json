@@ -44,8 +44,8 @@
     {
       "title": "Versions, holds and where packages come from",
       "text": [
-        "`apt-cache policy name` shows the installed version, the **candidate** that an upgrade would install and the repositories that offer it. A repository is trusted to install software as root, so add one only from a source you trust, with its signing key.",
-        "`apt-mark hold name` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone."
+        "`apt-cache policy <name>` shows the installed version, the **candidate** that an upgrade would install and the repositories that offer it. A repository is trusted to install software as root, so add one only from a source you trust, with its signing key.",
+        "`apt-mark hold <name>` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone."
       ],
       "walk": [
         {

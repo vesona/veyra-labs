@@ -28,7 +28,7 @@
     {
       "title": "Send output to a file",
       "text": [
-        "`> file` writes standard output to the file and **empties it first**. `>> file` adds to the end. `2>` and `2>>` do the same for errors.",
+        "`> <file>` writes standard output to the file and **empties it first**. `>> <file>` adds to the end. `2>` and `2>>` do the same for errors.",
         "Never send output to the file the command is reading: `sort list > list` leaves it empty. Write to a new file, then copy it back with `cp new list`. That keeps the owner, permissions and SELinux label of `list`, which a rename would replace.",
         "A single `>` in the wrong place destroys a configuration file. When you add a line to an existing file, use `>>` and read the file afterwards. `set -o noclobber` makes the shell refuse to overwrite with `>`, and `>|` forces it."
       ],
@@ -63,8 +63,8 @@
     {
       "title": "Both outputs together",
       "text": [
-        "`> file 2>&1` sends output to the file, then sends errors to the same place as output. Read `2>&1` as: channel 2 goes where channel 1 goes now. The `&` says that 1 is a channel. Without it, `2>1` writes the errors to a file named `1`. `&> file` is the short bash form, and `&>>` appends.",
-        "Order matters, because the shell reads redirections from left to right. In `2>&1 > file`, errors are pointed at the screen (where output points at that moment) before output moves to the file."
+        "`> <file> 2>&1` sends output to the file, then sends errors to the same place as output. Read `2>&1` as: channel 2 goes where channel 1 goes now. The `&` says that 1 is a channel. Without it, `2>1` writes the errors to a file named `1`. `&> <file>` is the short bash form, and `&>>` appends.",
+        "Order matters, because the shell reads redirections from left to right. In `2>&1 > <file>`, errors are pointed at the screen (where output points at that moment) before output moves to the file."
       ],
       "walk": [
         {
@@ -88,7 +88,7 @@
       "title": "Throw away, and read from a file",
       "text": [
         "`/dev/null` is a device that swallows whatever is written to it. `2>/dev/null` hides errors. Use it to tidy a search, not to hide a problem you are trying to solve.",
-        "`< file` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. It is a quick way to write a short file. The shell still fills in `$name`, `$1` and `$(...)` in those lines. When you write a script this way, quote the word, `<<'EOF'`, and the text is kept exactly."
+        "`< <file>` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. It is a quick way to write a short file. The shell still fills in `$name`, `$1` and `$(...)` in those lines. When you write a script this way, quote the word, `<<'EOF'`, and the text is kept exactly."
       ],
       "walk": [
         {

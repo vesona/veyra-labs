@@ -47,7 +47,7 @@
       "title": "UUID and label",
       "text": [
         "Names like `/dev/vdb1` depend on the order in which disks are found, so they can change when a disk is added or removed. A **UUID** (a long unique identifier) and a **label** (a short name you give) are stored in the filesystem itself, so they stay. The exam objective asks for one of these two.",
-        "`sudo blkid` and `lsblk -f` show both. Set a label with `xfs_admin -L name device` (XFS, unmounted), `e2label device name` (ext4) or `fatlabel device name` (VFAT). A UUID changes if you make the filesystem again, so copy it after `mkfs`."
+        "`sudo blkid` and `lsblk -f` show both. Set a label with `xfs_admin -L <name> <device>` (XFS, unmounted), `e2label <device> <name>` (ext4) or `fatlabel <device> <name>` (VFAT). A UUID changes if you make the filesystem again, so copy it after `mkfs`."
       ],
       "walk": [
         {

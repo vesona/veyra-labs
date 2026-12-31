@@ -27,7 +27,7 @@
     {
       "title": "Tokens",
       "text": [
-        "Most APIs want to know who is asking. A **token** is a long secret that stands for you or your program, often sent as `Authorization: Bearer TOKEN`. Treat it as a password. Take it from the environment or a secret store, and keep it out of the script, the log and the command line, where others can read it.",
+        "Most APIs want to know who is asking. A **token** is a long secret that stands for you or your program, often sent as `Authorization: Bearer <token>`. Treat it as a password. Take it from the environment or a secret store, and keep it out of the script, the log and the command line, where others can read it.",
         "401 means that the token is missing or wrong. 403 means that it is known, but not allowed to do this."
       ]
     },

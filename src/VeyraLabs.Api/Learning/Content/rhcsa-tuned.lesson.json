@@ -46,7 +46,7 @@
     {
       "title": "Switching and checking",
       "text": [
-        "`sudo tuned-adm profile NAME` switches. `sudo tuned-adm off` unloads tuning, and it stays off after a restart. `sudo tuned-adm auto_profile` goes back to the recommended one. The choice is saved in `/etc/tuned/active_profile` and applied again when the service starts.",
+        "`sudo tuned-adm profile <name>` switches. `sudo tuned-adm off` unloads tuning, and it stays off after a restart. `sudo tuned-adm auto_profile` goes back to the recommended one. The choice is saved in `/etc/tuned/active_profile` and applied again when the service starts.",
         "`tuned-adm verify` compares the running settings with the profile. On a virtual machine it can fail because some hardware setting does not exist there; `--ignore-missing` skips those, and `/var/log/tuned/tuned.log` says what failed."
       ],
       "walk": [
@@ -75,7 +75,7 @@
     {
       "title": "What is inside a profile",
       "text": [
-        "Shipped profiles are in `/usr/lib/tuned/profiles/`, one folder each, with a `tuned.conf`. `include=` builds on another profile. Your own go in `/etc/tuned/profiles/NAME/tuned.conf`, which wins over a shipped one of the same name. Switch to it with `sudo tuned-adm profile NAME`. Do not edit the shipped files, because an update can replace them."
+        "Shipped profiles are in `/usr/lib/tuned/profiles/`, one folder each, with a `tuned.conf`. `include=` builds on another profile. Your own go in `/etc/tuned/profiles/<name>/tuned.conf`, which wins over a shipped one of the same name. Switch to it with `sudo tuned-adm profile <name>`. Do not edit the shipped files, because an update can replace them."
       ],
       "walk": [
         {

@@ -13,7 +13,7 @@
       "title": "Work that runs by itself",
       "text": [
         "**Task Scheduler** runs programs without anyone clicking: backups, clean-ups, reports, updates. A task has a **trigger** (when), an **action** (what to run), a **principal** (as which account) and **settings** (the rules around it).",
-        "`Get-ScheduledTask` lists tasks. `(Get-ScheduledTask name).Actions`, `.Triggers` and `.Principal` show each piece."
+        "`Get-ScheduledTask` lists tasks. `(Get-ScheduledTask <name>).Actions`, `.Triggers` and `.Principal` show each piece."
       ]
     },
     {

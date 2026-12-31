@@ -201,8 +201,19 @@ function Folding({ id, className, heading, fold, children }: {
 
 /** A command breaks between its words. Only a word too long for a narrow column, such as a path, may break inside. */
 export const Unbroken = ({ text }: { text: string }) => <>{text.split(' ').map((word, i) => (
-  <Fragment key={i}>{i > 0 && ' '}<span className={word.length < 24 ? 'whitespace-nowrap' : 'wrap-anywhere'}>{word}</span></Fragment>
+  <Fragment key={i}>{i > 0 && ' '}<span className={word.length < 24 ? 'whitespace-nowrap' : 'wrap-anywhere'}>{
+    word.split(PLACEHOLDER).map((piece, n) => (n % 2 ? <span key={n} className="placeholder">{piece}</span> : piece))}</span></Fragment>
 ))}</>
+
+/** A word the reader replaces, written in angle brackets, such as <path>. */
+const PLACEHOLDER = /(<[a-z][a-z-]*>)/
+const PATTERN = /^<[a-z][a-z-]*>( <[a-z][a-z-]*>)+$/
+
+/** Code within a sentence. A shape of a command, all placeholders, shows each as a piece of its own. */
+export function InlineCode({ text, className }: { text: string; className?: string }) {
+  const pieces = PATTERN.test(text) ? text.split(' ') : [text]
+  return <>{pieces.map((piece, i) => <Fragment key={i}>{i > 0 && ' \u2002'}<code className={cn('bg-sunk px-1', className)}><Unbroken text={piece} /></code></Fragment>)}</>
+}
 
 /** Prose that names commands: an option such as --now is never broken across two lines. */
 export function KeepOptions({ text }: { text: string }) {
@@ -212,7 +223,7 @@ export function KeepOptions({ text }: { text: string }) {
 function Kept({ text }: { text: string }) {
   // Odd pieces are the commands between backticks and the options.
   return <>{text.split(/(`[^`]+`|(?<=\s)--?[A-Za-z][\w-]*)/).map((piece, i) => (
-    i % 2 === 0 ? piece : piece.startsWith('`') ? <code key={i} className="bg-sunk px-1 font-mono text-[0.9em]"><Unbroken text={piece.slice(1, -1)} /></code>
+    i % 2 === 0 ? piece : piece.startsWith('`') ? <InlineCode key={i} text={piece.slice(1, -1)} className="font-mono text-[0.9em]" />
       : <span key={i} className="whitespace-nowrap">{piece}</span>
   ))}</>
 }

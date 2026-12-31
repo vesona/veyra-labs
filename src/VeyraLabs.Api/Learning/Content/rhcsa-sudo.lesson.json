@@ -25,14 +25,14 @@
     {
       "title": "What sudo does",
       "text": [
-        "`sudo COMMAND` runs one command as root. It asks for **your own** password, checks a list of rules, and writes a record of what you ran. Nobody needs to share the root password. The password is remembered for a few minutes.",
-        "`sudo -i` opens a root login shell. `sudo -u NAME COMMAND` runs as another user. `sudo -l` lists what you may run, and `sudo -l -U NAME` (as root) lists it for someone else."
+        "`sudo <command>` runs one command as root. It asks for **your own** password, checks a list of rules, and writes a record of what you ran. Nobody needs to share the root password. The password is remembered for a few minutes.",
+        "`sudo -i` opens a root login shell. `sudo -u <name> <command>` runs as another user. `sudo -l` lists what you may run, and `sudo -l -U <name>` (as root) lists it for someone else."
       ]
     },
     {
       "title": "The wheel group",
       "text": [
-        "On Rocky, members of the group `wheel` may run any command. That comes from one line in `/etc/sudoers`. So the simplest way to make an administrator is `usermod -aG wheel NAME`. The user must log in again before it counts.",
+        "On Rocky, members of the group `wheel` may run any command. That comes from one line in `/etc/sudoers`. So the simplest way to make an administrator is `usermod -aG wheel <name>`. The user must log in again before it counts.",
         "A rule reads: who, on which hosts, as which user, which commands. `%` marks a group. In `%wheel ALL=(ALL) ALL` the group `wheel`, on all hosts, may act as anyone and run anything."
       ],
       "walk": [
@@ -46,9 +46,9 @@
     {
       "title": "Your own rules",
       "text": [
-        "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/NAME`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can cost you your sudo rights.",
-        "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v NAME` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins.",
-        "A rules file should belong to root with mode `0440`: root and its group may read it, and nobody else may do anything. The [permissions lesson](/learn/rhcsa-permissions) explains these numbers. For now, `sudo chmod 0440 FILE` sets it. On Rocky 10 a new file made with `visudo -f` can come out as `0640`, and one made with `tee` as `0644`. `visudo -c` without a file name checks the mode of each file as well as the syntax."
+        "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/<name>`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can cost you your sudo rights.",
+        "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v <name>` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins.",
+        "A rules file should belong to root with mode `0440`: root and its group may read it, and nobody else may do anything. The [permissions lesson](/learn/rhcsa-permissions) explains these numbers. For now, `sudo chmod 0440 <file>` sets it. On Rocky 10 a new file made with `visudo -f` can come out as `0640`, and one made with `tee` as `0644`. `visudo -c` without a file name checks the mode of each file as well as the syntax."
       ],
       "walk": [
         {
@@ -81,7 +81,7 @@
     {
       "title": "Verify and troubleshoot",
       "text": [
-        "Check the syntax with `visudo -c`, list the result with `sudo -l -U NAME`, then log in as that user and try one allowed and one forbidden command. The rules are files, so they survive a reboot.",
+        "Check the syntax with `visudo -c`, list the result with `sudo -l -U <name>`, then log in as that user and try one allowed and one forbidden command. The rules are files, so they survive a reboot.",
         "A refusal names its reason. It is also logged, in `journalctl _COMM=sudo` and `/var/log/secure`.",
         "Think before allowing a program that can start a shell or edit files, such as an editor. Running it as root gives away much more than the task."
       ],

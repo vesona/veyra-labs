@@ -119,7 +119,7 @@
   "takeaways": [
     "`cron.allow` wins over `cron.deny`.",
     "at has the same rule with `at.allow` and `at.deny`.",
-    "Prove it: how do you know the right people are refused? Run `crontab -l` as each account, and `sudo crontab -u USER -l` for the job."
+    "Prove it: how do you know the right people are refused? Run `crontab -l` as each account, and `sudo crontab -u <user> -l` for the job."
   ],
   "cause": "No allow list existed, so every account could schedule jobs",
   "causeOthers": [

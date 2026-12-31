@@ -53,8 +53,8 @@
       "text": [
         "`nmcli connection add` makes a new profile and `nmcli connection modify` changes one. `method manual` means you supply the address. `method auto` means it is learned from the network. The same settings exist under `ipv4.` and `ipv6.`.",
         "`con-name` is the name you give the profile. `ifname` is the network card. `ipv4.addresses` is the address with its prefix. `ipv4.gateway` is the way out. `ipv4.dns` is the server that answers names. The settings under `ipv6.` mean the same.",
-        "Changing a profile does not change the running interface. Apply it with `nmcli connection up NAME`. Be careful over SSH: activating a profile with a new address on the card you came in through drops your session.",
-        "If a device already has a profile, you can modify that one instead of adding another. Set `ipv4.method manual` together with the address, or DHCP stays on. With two profiles for one card, only one can be active. At boot the one with the higher `connection.autoconnect-priority` wins, and if they are equal, the one used most recently. To be certain, stop the old one from starting: `sudo nmcli connection modify \"OLD NAME\" connection.autoconnect no`."
+        "Changing a profile does not change the running interface. Apply it with `nmcli connection up <name>`. Be careful over SSH: activating a profile with a new address on the card you came in through drops your session.",
+        "If a device already has a profile, you can modify that one instead of adding another. Set `ipv4.method manual` together with the address, or DHCP stays on. With two profiles for one card, only one can be active. At boot the one with the higher `connection.autoconnect-priority` wins, and if they are equal, the one used most recently. To be certain, stop the old one from starting: `sudo nmcli connection modify \"<old-name>\" connection.autoconnect no`."
       ],
       "walk": [
         {
@@ -122,7 +122,7 @@
     {
       "title": "Will it survive a reboot?",
       "text": [
-        "`nmcli` writes each profile to a **keyfile** in `/etc/NetworkManager/system-connections`, readable by root. The old `ifcfg-` files under `/etc/sysconfig/network-scripts` are gone on Rocky 10. If you edit a keyfile by hand, run `nmcli connection reload` and then `nmcli connection up NAME`.",
+        "`nmcli` writes each profile to a **keyfile** in `/etc/NetworkManager/system-connections`, readable by root. The old `ifcfg-` files under `/etc/sysconfig/network-scripts` are gone on Rocky 10. If you edit a keyfile by hand, run `nmcli connection reload` and then `nmcli connection up <name>`.",
         "An address added with `ip addr add` lasts until a reboot, so it does not count. Check that `connection.autoconnect` is `yes` and that `NetworkManager` is enabled. Then reboot and look again."
       ],
       "walk": [

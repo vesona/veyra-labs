@@ -95,7 +95,7 @@
   "takeaways": [
     "The order is minute, hour, day of month, month, day of week.",
     "`crontab -e` edits the whole table, so leave the other lines alone.",
-    "Prove it: how do you know it will run after a restart? `sudo crontab -u USER -l`, and `systemctl is-enabled crond`."
+    "Prove it: how do you know it will run after a restart? `sudo crontab -u <user> -l`, and `systemctl is-enabled crond`."
   ],
   "solution": [
     "sudo crontab -u {user} -l > /tmp/jobs",

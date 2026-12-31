@@ -26,14 +26,14 @@
         {
           "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
           "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
-          "note": "`ln target linkname` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
+          "note": "`ln <target> <linkname>` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
         }
       ]
     },
     {
       "title": "Hard links",
       "text": [
-        "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed and no program has the file open any more. `find folder -samefile name` lists all names of one file.",
+        "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed and no program has the file open any more. `find <folder> -samefile <name>` lists all names of one file.",
         "Limits: inode numbers count only inside one filesystem, so a hard link cannot point into another one, and you cannot make one for a folder. An ordinary user can also be refused a hard link to somebody else's file (`Operation not permitted`). Use `sudo`, or a soft link.",
         "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it."
       ],
@@ -57,7 +57,7 @@
           "command": "ln hard.txt /dev/shm/x",
           "noTry": "The practice server is not set up for this",
           "output": "ln: failed to create hard link '/dev/shm/x' => 'hard.txt': Invalid cross-device link",
-          "note": "`/dev/shm` is another filesystem. `df path` shows which filesystem a path is on."
+          "note": "`/dev/shm` is another filesystem. `df <path>` shows which filesystem a path is on."
         }
       ]
     },

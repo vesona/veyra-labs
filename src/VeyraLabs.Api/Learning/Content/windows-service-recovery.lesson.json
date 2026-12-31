@@ -19,7 +19,7 @@
       "title": "Recovery actions",
       "text": [
         "For the first failure, the second and later ones, Windows can do nothing, restart the service, run a program or restart the computer, each after a delay. A counter of failures goes back to zero after a set time without trouble.",
-        "They are set on the **Recovery** tab of a service, or with `sc.exe failure`. Write `sc.exe` in PowerShell, because `sc` alone can mean something else. `sc.exe qfailure name` shows the current settings."
+        "They are set on the **Recovery** tab of a service, or with `sc.exe failure`. Write `sc.exe` in PowerShell, because `sc` alone can mean something else. `sc.exe qfailure <name>` shows the current settings."
       ],
       "walk": [
         {

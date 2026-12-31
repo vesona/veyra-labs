@@ -16,7 +16,7 @@
       "text": [
         "Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). `ls -l` shows them as ten characters. The first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
         "On a file, `r` reads it, `w` changes it, `x` runs it (a script needs `r` too). On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
-        "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld FOLDER` shows the folder itself."
+        "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld <folder>` shows the folder itself."
       ],
       "walk": [
         {
@@ -32,18 +32,18 @@
         {
           "command": "ls -l",
           "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
-          "note": "A folder and two files. `hello.sh` has no `x` yet. From a root shell, `su NAME` can test as other users without a password."
+          "note": "A folder and two files. `hello.sh` has no `x` yet. From a root shell, `su <name>` can test as other users without a password."
         }
       ]
     },
     {
       "title": "chmod with letters and numbers", "demo": "permissions",
       "text": [
-        "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r FILE` changes only what you name.",
-        "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' FILE` shows both forms.",
+        "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r <file>` changes only what you name.",
+        "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' <file>` shows both forms.",
         "Work out `640` one digit at a time. 6 is 4+2, so `rw-`. 4 is `r--`. 0 is `---`. Together that is `rw-r-----`.",
         "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
-        "`X` leaves the `x` on a file that already has one. To give folders one mode and files another, whatever they had before, let `find` pick them: `find FOLDER -type f -exec chmod 600 {} \\;`, then the same with `-type d` and the mode for folders."
+        "`X` leaves the `x` on a file that already has one. To give folders one mode and files another, whatever they had before, let `find` pick them: `find <folder> -type f -exec chmod 600 {} \\;`, then the same with `-type d` and the mode for folders."
       ],
       "walk": [
         {
@@ -71,14 +71,14 @@
     {
       "title": "chown and chgrp",
       "text": [
-        "`chown USER FILE` changes the owner, `chown USER:GROUP` both, `chown :GROUP` or `chgrp GROUP` only the group. `-R` works down a tree. Only root can give a file away. An owner may change the mode, and may change the group to one they belong to.",
+        "`chown <user> <file>` changes the owner, `chown <user>:<group>` both, `chown :<group>` or `chgrp <group>` only the group. `-R` works down a tree. Only root can give a file away. An owner may change the mode, and may change the group to one they belong to.",
         "From here on, the examples use two people, `ana` and `ben`, who are both in the group `garden`. Make them first if you want to type along."
       ],
       "walk": [
         {
           "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben\nchmod 644 plan.txt",
           "output": "",
-          "note": "If the group exists already, skip that line. If ana or ben exists, run `usermod -aG garden NAME` instead."
+          "note": "If the group exists already, skip that line. If ana or ben exists, run `usermod -aG garden <name>` instead."
         },
         {
           "command": "chown ben:garden plan.txt\nchown :ana plan.txt\nls -l plan.txt",
@@ -119,9 +119,9 @@
     {
       "title": "Diagnosing \"Permission denied\"",
       "text": [
-        "Test as that person with `su NAME`, not as root: root reads and writes whatever the bits say. Then work in this order:",
-        "1. Who is asking? `id NAME` shows the groups. A new group counts only after a new login.",
-        "2. What does each folder on the way allow? `namei -l PATH` shows them all.",
+        "Test as that person with `su <name>`, not as root: root reads and writes whatever the bits say. Then work in this order:",
+        "1. Who is asking? `id <name>` shows the groups. A new group counts only after a new login.",
+        "2. What does each folder on the way allow? `namei -l <path>` shows them all.",
         "3. Which of the three sets applies to that person?",
         "4. Change the smallest thing: usually one group or one bit. `chmod 777` is not a fix."
       ],

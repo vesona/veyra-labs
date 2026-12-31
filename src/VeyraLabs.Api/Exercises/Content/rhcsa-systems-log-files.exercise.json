@@ -86,7 +86,7 @@
   "rootCause": "Messages about signing in go to a file of their own.",
   "takeaways": [
     "Only root can read these files.",
-    "`sudo grep -r NAME /var/log` searches every log file when you do not know where to look.",
+    "`sudo grep -r <name> /var/log` searches every log file when you do not know where to look.",
     "Prove it: how do you know it is the right line? Read the file, and count its lines with `sudo wc -l`. sudo logs your commands in `/var/log/secure` too, so a search can find itself."
   ],
   "cause": "The message was in the log for sign-ins",

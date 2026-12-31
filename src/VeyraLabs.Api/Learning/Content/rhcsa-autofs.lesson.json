@@ -42,7 +42,7 @@
     {
       "title": "An indirect map", "figure": "autofs",
       "text": [
-        "A master line is `/parent /etc/auto.name`. Each map line is `key [-options] server:/path`, and the folder appears as `/parent/key`. autofs makes the parent folder itself. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
+        "A master line is `/<parent> /etc/auto.<name>`. Each map line is `<key> [-<options>] <server>:/<path>`, and the folder appears as `/parent/key`. autofs makes the parent folder itself. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
         "`--timeout=60` after the map name unmounts after 60 idle seconds; the default in `/etc/autofs.conf` here is 300. After a change to the master map, run `sudo systemctl restart autofs`."
       ],
       "walk": [
@@ -74,7 +74,7 @@
     {
       "title": "The wildcard",
       "text": [
-        "One line can serve any number of folders. The key `*` matches whatever name is asked for, and `&` in the location is replaced by that name. This is the usual way to give each user a home folder from a server: the map's parent folder plus the user name must equal the home directory in `getent passwd user`.",
+        "One line can serve any number of folders. The key `*` matches whatever name is asked for, and `&` in the location is replaced by that name. This is the usual way to give each user a home folder from a server: the map's parent folder plus the user name must equal the home directory in `getent passwd <user>`.",
         "With SELinux, home folders on NFS also need `sudo setsebool -P use_nfs_home_dirs on`."
       ],
       "walk": [

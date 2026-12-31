@@ -81,7 +81,7 @@
   "hints": [
     "The addresses in the ticket are what each repository needs.",
     "You can write a .repo file yourself or let `dnf config-manager` create one.",
-    "`dnf config-manager --add-repo URL` writes no key line, and installing then fails until you add one.",
+    "`dnf config-manager --add-repo <url>` writes no key line, and installing then fails until you add one.",
     "Write two sections in /etc/yum.repos.d/lab.repo with baseurl, gpgcheck=1 and gpgkey set to the address of the key."
   ],
   "rootCause": "The server had no repository it could reach.",

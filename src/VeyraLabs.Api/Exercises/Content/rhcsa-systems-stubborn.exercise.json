@@ -63,7 +63,7 @@
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
-      "label": "{user}'s cleanup job is still scheduled and will run", "ifNotMet": "The user's other scheduled job is gone, or crond, the service that runs these jobs, is off. `sudo crontab -u NAME -l` shows what is left; remove only the one line.",
+      "label": "{user}'s cleanup job is still scheduled and will run", "ifNotMet": "The user's other scheduled job is gone, or crond, the service that runs these jobs, is off. `sudo crontab -u <name> -l` shows what is left; remove only the one line.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find",
@@ -86,7 +86,7 @@
   "takeaways": [
     "SIGKILL (9) cannot be caught or ignored.",
     "cron's `@reboot` starts programs at boot, outside systemd.",
-    "Prove it: how do you know nothing will start it again? `sudo crontab -u USER -l`, `pgrep -af` with its name, and after a restart `pgrep` again."
+    "Prove it: how do you know nothing will start it again? `sudo crontab -u <user> -l`, `pgrep -af` with its name, and after a restart `pgrep` again."
   ],
   "cause": "A crontab line started the program at every boot",
   "causeOthers": [

@@ -33,7 +33,7 @@
     {
       "title": "Create",
       "text": [
-        "`mkdir name` makes a folder. `mkdir -p a/b/c` also makes the missing parents and does not complain if it exists already. `touch file` creates an empty file, or updates the time of one that exists.",
+        "`mkdir <name>` makes a folder. `mkdir -p a/b/c` also makes the missing parents and does not complain if it exists already. `touch <file>` creates an empty file, or updates the time of one that exists.",
         "Pick names without spaces when you can. If a task gives you an exact path, type it exactly: a file in the wrong folder or with a wrong capital letter scores nothing."
       ],
       "walk": [
@@ -52,7 +52,7 @@
     {
       "title": "Copy",
       "text": [
-        "`cp source target` copies a file. If the target is an existing folder, the copy goes inside it. Folders need `-r` (recursive). `-a` (archive) copies folders and also keeps permissions, times, links and SELinux labels. `-p` keeps mode and times. Both keep the owner only when root runs them.",
+        "`cp <source> <target>` copies a file. If the target is an existing folder, the copy goes inside it. Folders need `-r` (recursive). `-a` (archive) copies folders and also keeps permissions, times, links and SELinux labels. `-p` keeps mode and times. Both keep the owner only when root runs them.",
         "`cp` overwrites without asking. `-i` makes it ask first. On Rocky, a root shell has `cp`, `mv` and `rm` set up as aliases with `-i`. Ordinary users do not, and `sudo cp` does not ask either."
       ],
       "walk": [
@@ -87,9 +87,9 @@
     {
       "title": "Move, rename and delete",
       "text": [
-        "`mv` moves and renames: `mv old new`, or `mv file folder/`. It needs no `-r`. `rm file` deletes a file and `rm -r folder` a folder with everything in it. `-f` asks nothing and ignores missing files. `rmdir` removes empty folders only.",
+        "`mv` moves and renames: `mv old new`, or `mv <file> <folder>/`. It needs no `-r`. `rm <file>` deletes a file and `rm -r <folder>` a folder with everything in it. `-f` asks nothing and ignores missing files. `rmdir` removes empty folders only.",
         "There is **no undo** and no trash can. Run `ls` with the same path or pattern first, and be very careful with `sudo rm -rf`. A space in the wrong place turns one target into two: `rm -rf ~/work /old` instead of `~/work/old` deletes the whole `work` folder.",
-        "SELinux trap: a moved file **keeps** its old security label, and so does a copy made with `cp -a`. A plain copy to a new name gets the label of the place it lands in. A file moved from `/tmp` into a website or service folder may then be refused. `sudo restorecon -Rv path` fixes the label. The [SELinux lesson](/learn/rocky-selinux) explains it."
+        "SELinux trap: a moved file **keeps** its old security label, and so does a copy made with `cp -a`. A plain copy to a new name gets the label of the place it lands in. A file moved from `/tmp` into a website or service folder may then be refused. `sudo restorecon -Rv <path>` fixes the label. The [SELinux lesson](/learn/rocky-selinux) explains it."
       ],
       "walk": [
         {

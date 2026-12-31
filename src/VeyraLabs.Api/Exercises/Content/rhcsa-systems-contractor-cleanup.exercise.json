@@ -128,7 +128,7 @@
         "group": "deploy",
         "member": "no"
       },
-      "ifNotMet": "`id` with the user name shows all groups. A change to the group list takes effect at the next login."
+      "ifNotMet": "`id <user>` name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "developers",
@@ -139,7 +139,7 @@
         "group": "developers"
       },
       "collateral": true,
-      "ifNotMet": "`id` with the user name shows all groups. A change to the group list takes effect at the next login."
+      "ifNotMet": "`id <user>` name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "sudo",

@@ -72,8 +72,8 @@
   ],
   "rootCause": "The job ran at the normal priority and competed with everything else.",
   "takeaways": [
-    "`renice -n VALUE -p PID` sets the niceness to that value.",
-    "`ps -o pid,ni,cmd -p PID` shows it. Without `-p`, `ps` lists only what runs in your own terminal.",
+    "`renice -n <value> -p <pid>` sets the niceness to that value.",
+    "`ps -o pid,ni,cmd -p <pid>` shows it. Without `-p`, `ps` lists only what runs in your own terminal.",
     "Prove it: how do you know the process you changed is still the same one? `ps -o pid,ni,lstart,cmd -p` with its number, then `sudo cat /root/priority.txt`."
   ],
   "cause": "The job ran with the same priority as everything else",

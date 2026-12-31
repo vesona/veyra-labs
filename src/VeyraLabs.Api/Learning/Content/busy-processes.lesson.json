@@ -33,8 +33,8 @@
     {
       "title": "Act on the service, not just the process",
       "text": [
-        "A process often belongs to a service. `systemctl status PID` names it. If you only kill the process, the service can be started again at the next boot, or restarted at once.",
-        "When the work matters, you can limit it instead: `sudo systemctl set-property NAME CPUQuota=20%` caps the service at a fifth of one processor and keeps the limit after a restart. Adding `--runtime` makes it temporary: it is forgotten at the next restart."
+        "A process often belongs to a service. `systemctl status <pid>` names it. If you only kill the process, the service can be started again at the next boot, or restarted at once.",
+        "When the work matters, you can limit it instead: `sudo systemctl set-property <name> CPUQuota=20%` caps the service at a fifth of one processor and keeps the limit after a restart. Adding `--runtime` makes it temporary: it is forgotten at the next restart."
       ],
       "walk": [
         {
@@ -48,7 +48,7 @@
       "title": "Who goes first",
       "text": [
         "When the processor is full, **niceness** says which programs give way. It runs from -20 to 19: the higher the number, the less of the processor a program takes while others want it. It changes nothing on an idle machine. It compares programs in the same group, and Linux often groups them by service or sign-in session first, so test that it helps.",
-        "`nice -n 10 command` starts a program that way, and `renice -n 15 -p PID` changes a running one. Ordinary users may only make their own programs nicer. These two are not on the simulated server."
+        "`nice -n 10 command` starts a program that way, and `renice -n 15 -p <pid>` changes a running one. Ordinary users may only make their own programs nicer. These two are not on the simulated server."
       ],
       "walk": [
         {

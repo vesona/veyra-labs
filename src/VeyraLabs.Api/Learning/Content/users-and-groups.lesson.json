@@ -66,7 +66,7 @@
       "title": "Where accounts are recorded",
       "text": [
         "`getent passwd` prints one line for an account: name, a placeholder for the password, UID, primary GID, a comment, home folder and login shell. Password hashes are kept in `/etc/shadow`, which ordinary accounts cannot read.",
-        "Many services run under **system accounts** with low numbers. Nobody signs in to these: their shell is usually `/usr/sbin/nologin`. When a person leaves, **lock** the account first. That keeps their files and history. `passwd -l` locks the password only, and SSH keys still work, so also expire the account with `usermod --expiredate 1`. That stops new sign-ins, but not what is already running: check with `who` and `ps -u NAME`, and end it with `sudo pkill -u NAME`."
+        "Many services run under **system accounts** with low numbers. Nobody signs in to these: their shell is usually `/usr/sbin/nologin`. When a person leaves, **lock** the account first. That keeps their files and history. `passwd -l` locks the password only, and SSH keys still work, so also expire the account with `usermod --expiredate 1`. That stops new sign-ins, but not what is already running: check with `who` and `ps -u <name>`, and end it with `sudo pkill -u <name>`."
       ],
       "walk": [
         {

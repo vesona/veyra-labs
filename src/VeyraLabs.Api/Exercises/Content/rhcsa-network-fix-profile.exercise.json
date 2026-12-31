@@ -114,7 +114,7 @@
   ],
   "hints": [
     "Compare what the profile says with what the ticket says, one property at a time.",
-    "`nmcli connection show NAME` lists every property.",
+    "`nmcli connection show <name>` lists every property.",
     "Three things need changing: one stops it coming up at boot, one is the address, and the search domain was never set.",
     "sudo nmcli connection modify {name} ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example connection.autoconnect yes; sudo nmcli connection up {name}"
   ],

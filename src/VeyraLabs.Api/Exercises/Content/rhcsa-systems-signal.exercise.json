@@ -76,7 +76,7 @@
   "rootCause": "The program writes its report only when it receives SIGUSR1.",
   "takeaways": [
     "kill sends a signal, and not every signal ends a process.",
-    "`pkill NAME` finds a script by its name. `-f` searches whole command lines, so it also hits an editor that has the script open.",
+    "`pkill <name>` finds a script by its name. `-f` searches whole command lines, so it also hits an editor that has the script open.",
     "Prove it: how do you know the report is new and the service never stopped? `ls -l` the report, and `systemctl status` for the time it started."
   ],
   "cause": "The report is written only when the program receives a certain signal",

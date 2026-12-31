@@ -61,7 +61,7 @@
         "fs": "xfs",
         "device": "{group}/{volume}"
       },
-      "ifNotMet": "`findmnt` with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with `/etc/fstab`, then test with `sudo mount -a`."
+      "ifNotMet": "`findmnt <folder>` shows what is mounted there now. A hand mount is gone after a restart: compare with `/etc/fstab`, then test with `sudo mount -a`."
     },
     {
       "id": "boots",

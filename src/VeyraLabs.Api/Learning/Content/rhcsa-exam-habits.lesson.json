@@ -44,7 +44,7 @@
     {
       "title": "Test as the person who needs it",
       "text": [
-        "Root can read and write almost anything, so a test as root proves little about permissions. Become the user the task names with `su - NAME`, or run one command with `sudo -u NAME`, and try the real action. For sudo rules, `sudo -l -U NAME` lists what that user may run."
+        "Root can read and write almost anything, so a test as root proves little about permissions. Become the user the task names with `su - <name>`, or run one command with `sudo -u <name>`, and try the real action. For sudo rules, `sudo -l -U <name>` lists what that user may run."
       ]
     },
     {

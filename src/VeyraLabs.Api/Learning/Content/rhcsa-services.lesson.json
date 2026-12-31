@@ -26,7 +26,7 @@
       "title": "Units and states",
       "text": [
         "A **service** is a program that runs in the background. **systemd** is the first process on the system, and it starts and watches the others. Each thing it manages is a **unit**; a service is a unit ending in `.service`. `systemctl` is the command you use to control it.",
-        "`systemctl status NAME` shows whether it is loaded, whether it starts at boot, whether it runs now, its main process number and its last log lines. Press `q` to leave the viewer. `is-active` and `is-enabled` give one-word answers. With `--quiet` they print nothing and answer with the exit status alone, which suits scripts."
+        "`systemctl status <name>` shows whether it is loaded, whether it starts at boot, whether it runs now, its main process number and its last log lines. Press `q` to leave the viewer. `is-active` and `is-enabled` give one-word answers. With `--quiet` they print nothing and answer with the exit status alone, which suits scripts."
       ],
       "walk": [
         {
@@ -60,7 +60,7 @@
       "title": "Finding services and masking",
       "text": [
         "`systemctl list-units --type=service` shows the active and the failed ones; `--state=running` limits it to what runs now. `list-unit-files --type=service` shows every installed one with its boot setting. `systemctl --failed` lists what broke. A state of `static` means the unit has no boot setting of its own: something else starts it.",
-        "`mask NAME` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Masking does not stop a running service, so stop it first.",
+        "`mask <name>` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Masking does not stop a running service, so stop it first.",
         "Masking works for units that came with a package. It is refused for a unit file you wrote yourself in `/etc/systemd/system`, because the link would need that same name: `Failed to mask unit: File '/etc/systemd/system/ticker.service' already exists`. Use `disable --now` for those; they can still be started by hand."
       ],
       "walk": [
@@ -99,7 +99,7 @@
       "title": "Change one setting of a service",
       "text": [
         "Do not edit a unit file that came with a package: an update can replace it. Add a **drop-in** instead, a small file that holds just the lines you change, under the heading they belong to, such as `[Service]`. A new `ExecStart=` needs an empty `ExecStart=` line above it, which clears the old one.",
-        "`sudo systemctl edit NAME` opens an editor for it. Type where the cursor starts, above the line `### Edits below this comment will be discarded`. It is saved as `override.conf` in `/etc/systemd/system/NAME.service.d/`. You can also make that folder and a file ending in `.conf` yourself, and then run `sudo systemctl daemon-reload`.",
+        "`sudo systemctl edit <name>` opens an editor for it. Type where the cursor starts, above the line `### Edits below this comment will be discarded`. It is saved as `override.conf` in `/etc/systemd/system/<name>.service.d/`. You can also make that folder and a file ending in `.conf` yourself, and then run `sudo systemctl daemon-reload`.",
         "Either way, restart the service so that it runs with the new setting. `man systemd.service` and `man systemd.exec` list the settings."
       ],
       "walk": [
@@ -113,8 +113,8 @@
     {
       "title": "When a service will not start",
       "text": [
-        "Run `systemctl status NAME`, then `journalctl -I -u NAME` for the whole story of its last start. Read the first error there, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
-        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat NAME` shows the files on disk; a warning at the top means systemd has not read the last change yet."
+        "Run `systemctl status <name>`, then `journalctl -I -u <name>` for the whole story of its last start. Read the first error there, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
+        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat <name>` shows the files on disk; a warning at the top means systemd has not read the last change yet."
       ],
       "walk": [
         {

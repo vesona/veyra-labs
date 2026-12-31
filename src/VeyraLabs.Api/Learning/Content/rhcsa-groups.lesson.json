@@ -26,7 +26,7 @@
     {
       "title": "Creating, renaming and deleting",
       "text": [
-        "`sudo groupadd NAME` creates a group, and `-g` picks the GID. `groupmod -n NEW OLD` renames it, and `groupmod -g` changes its number. `groupdel NAME` deletes it. `getent group NAME` shows the line. Files keep the old number after a change of number or a delete: `sudo find / -nogroup` lists them, and `chgrp` gives them a group again.",
+        "`sudo groupadd <name>` creates a group, and `-g` picks the GID. `groupmod -n <new-name> <old-name>` renames it, and `groupmod -g` changes its number. `groupdel <name>` deletes it. `getent group <name>` shows the line. Files keep the old number after a change of number or a delete: `sudo find / -nogroup` lists them, and `chgrp` gives them a group again.",
         "You cannot delete a group while it is somebody's primary group. Change or remove that user first."
       ],
       "walk": [
@@ -50,8 +50,8 @@
     {
       "title": "Adding and removing members",
       "text": [
-        "`sudo usermod -aG GROUP USER` **adds** an extra group. `-G` means extra groups and `-a` means append. `gpasswd -a USER GROUP` adds one member too, and `gpasswd -d USER GROUP` removes one.",
-        "**The classic trap:** `usermod -G GROUP USER` without `-a` replaces the whole list of extra groups with what you typed. If the user was in `wheel` (the administrators group on Rocky), they lose it."
+        "`sudo usermod -aG <group> <user>` **adds** an extra group. `-G` means extra groups and `-a` means append. `gpasswd -a <user> <group>` adds one member too, and `gpasswd -d <user> <group>` removes one.",
+        "**The classic trap:** `usermod -G <group> <user>` without `-a` replaces the whole list of extra groups with what you typed. If the user was in `wheel` (the administrators group on Rocky), they lose it."
       ],
       "walk": [
         {
@@ -74,9 +74,9 @@
     {
       "title": "Primary group and when it takes effect",
       "text": [
-        "`usermod -g GROUP USER` (small g) changes the **primary** group. `useradd -g` sets it at creation, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
-        "Membership is read at login. A user who is already logged in keeps the old list until they log out and in again. `id USER` shows what the files say; plain `id` shows what your current session really has. `newgrp GROUP` starts a new shell with that group as primary, and only for that shell.",
-        "What `usermod`, `useradd`, `groupadd` and `gpasswd` change is written to files, so it survives a reboot. The member field in `/etc/group` lists only extra members, not users who have the group as primary: check those with `id USER`."
+        "`usermod -g <group> <user>` (small g) changes the **primary** group. `useradd -g` sets it at creation, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
+        "Membership is read at login. A user who is already logged in keeps the old list until they log out and in again. `id <user>` shows what the files say; plain `id` shows what your current session really has. `newgrp <group>` starts a new shell with that group as primary, and only for that shell.",
+        "What `usermod`, `useradd`, `groupadd` and `gpasswd` change is written to files, so it survives a reboot. The member field in `/etc/group` lists only extra members, not users who have the group as primary: check those with `id <user>`."
       ],
       "walk": [
         {

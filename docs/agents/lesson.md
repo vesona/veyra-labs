@@ -2,6 +2,28 @@
 
 **Add** `src/VeyraLabs.Api/Learning/Content/<id>.lesson.json`. It is found automatically.
 
+## The templates
+
+A lesson file holds words only. Everything that shows more than once comes from one template, so add no markup or layout
+of your own. A new kind of block is a new template in the app, used by every lesson that needs it.
+
+| You want | Write | Template |
+| --- | --- | --- |
+| A paragraph, with new terms | `text`, terms in `**bold**` | `Article` (`components/Prose.tsx`) |
+| A list, or things and what each means | lines that start with `- `, as `thing: meaning` | `Article` |
+| A command to run, with its output and a question first | a `walk` step: `command`, `output`, `note` | `Code` and `Ask` (`components/LessonBlocks.tsx`) |
+| Keys typed inside a program | the same, with `where` | the same |
+| A command that the practice server cannot do | `noTry`, a few words | the same, in the bar |
+| Code within a sentence | backticks, one command as it is typed | `InlineCode` (`components/ui.tsx`) |
+| The shape of a command, with words to replace | `` `cd <path>` ``, `` `<name> <options>` `` | `InlineCode` |
+| The parts of one line, each named | `figure` (`prompt`, `command`) | `Named` (`components/Figures.tsx`) |
+| A drawing | `figure` | `Drawing` |
+| A model to try | `demo` | `Frame` (`components/Demos.tsx`) |
+
+A word to replace is lowercase in angle brackets, with hyphens for spaces: `<new-name>`, never `NAME` or "a path". The
+first lesson of a track that uses one says not to type the brackets. A `walk` command never holds one. Text quoted from a
+man page or from real output stays as the system prints it.
+
 **Start** with `.\vl new lesson <id>`: a blank lesson where every `TODO` is yours to write. For Windows add `"os": "windows"`.
 Look at `ports.lesson.json` for a finished one.
 

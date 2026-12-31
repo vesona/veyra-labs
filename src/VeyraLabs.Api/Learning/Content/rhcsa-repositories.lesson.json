@@ -26,7 +26,7 @@
     {
       "title": "From a remote server",
       "text": [
-        "A task gives you one or two URLs. Make one file with a section for each, then test with `dnf repolist` and by installing something. `dnf config-manager --add-repo URL` writes a basic file for you, but it adds no `gpgkey`. Checking is still on through `/etc/dnf/dnf.conf`, so add a `gpgkey` line."
+        "A task gives you one or two URLs. Make one file with a section for each, then test with `dnf repolist` and by installing something. `dnf config-manager --add-repo <url>` writes a basic file for you, but it adds no `gpgkey`. Checking is still on through `/etc/dnf/dnf.conf`, so add a `gpgkey` line."
       ],
       "walk": [
         {
@@ -63,8 +63,8 @@
     {
       "title": "Your own folder, and signatures",
       "text": [
-        "Any folder of `.rpm` files becomes a repository with `createrepo_c folder` (package `createrepo_c`), which writes `repodata`. Run it again after adding packages, then `dnf clean all`.",
-        "With `gpgcheck=1`, dnf installs a package from a repository only if it is signed by a known key. An `.rpm` file you name yourself is not checked by default, so run `rpm -K` on it first. A signature shows who made the package and that nobody changed it. Give the key file with `gpgkey=`, or import it with `sudo rpm --import file`. Do not use `gpgcheck=0` to get past an error unless a task says the packages are unsigned.",
+        "Any folder of `.rpm` files becomes a repository with `createrepo_c <folder>` (package `createrepo_c`), which writes `repodata`. Run it again after adding packages, then `dnf clean all`.",
+        "With `gpgcheck=1`, dnf installs a package from a repository only if it is signed by a known key. An `.rpm` file you name yourself is not checked by default, so run `rpm -K` on it first. A signature shows who made the package and that nobody changed it. Give the key file with `gpgkey=`, or import it with `sudo rpm --import <file>`. Do not use `gpgcheck=0` to get past an error unless a task says the packages are unsigned.",
         "The example installs the same package three times. First the package is not signed. Then it is signed, but dnf does not know the key. Last, `gpgkey=` is added to the repository file."
       ],
       "walk": [

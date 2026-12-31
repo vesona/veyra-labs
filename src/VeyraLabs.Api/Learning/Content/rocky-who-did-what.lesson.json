@@ -41,7 +41,7 @@
     {
       "title": "What was run",
       "text": [
-        "Each sudo command is logged with the person, the directory they were in (`PWD`), the user they became (`USER`) and the command (`COMMAND`)."
+        "Each sudo command is logged with the person, the directory they were in (`PWD`), the user they became (`<user>`) and the command (`<command>`)."
       ],
       "walk": [
         {

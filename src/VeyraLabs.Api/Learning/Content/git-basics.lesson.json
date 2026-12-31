@@ -65,7 +65,7 @@
     {
       "title": "Undoing",
       "text": [
-        "`git restore file` throws away changes you have not staged, and they cannot be brought back. `git restore --staged file` only takes a file off the staging area.",
+        "`git restore <file>` throws away changes you have not staged, and they cannot be brought back. `git restore --staged <file>` only takes a file off the staging area.",
         "`git revert` makes a new commit that undoes an older one, so the history stays true and others can follow it. `git reset --hard` throws away for good every uncommitted change to the files git keeps. Given an older commit, it also takes the later commits off the branch, so never do that to shared history."
       ],
       "walk": [

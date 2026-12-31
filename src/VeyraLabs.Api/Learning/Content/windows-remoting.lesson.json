@@ -21,7 +21,7 @@
     {
       "title": "Using a session",
       "text": [
-        "`Enter-PSSession -ComputerName name` gives you a prompt on the other computer until `Exit-PSSession`. `Invoke-Command -ComputerName a, b -ScriptBlock { Get-Service WinRM }` runs one command on several.",
+        "`Enter-PSSession -ComputerName <name>` gives you a prompt on the other computer until `Exit-PSSession`. `Invoke-Command -ComputerName a, b -ScriptBlock { Get-Service WinRM }` runs one command on several.",
         "Check which computer the prompt names before you change anything."
       ]
     },

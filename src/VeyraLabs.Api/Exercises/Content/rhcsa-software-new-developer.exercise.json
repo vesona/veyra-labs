@@ -132,7 +132,7 @@
         "user": "{who}",
         "group": "{group}"
       },
-      "ifNotMet": "`id` with the user name shows all groups. A change to the group list takes effect at the next login."
+      "ifNotMet": "`id <user>` name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "shell",

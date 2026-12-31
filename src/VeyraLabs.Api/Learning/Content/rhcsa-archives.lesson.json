@@ -38,7 +38,7 @@
     {
       "title": "The tar options",
       "text": [
-        "Choose one action: `-c` create, `-t` list, `-x` extract. Then: `-f file` names the archive (put `f` last in a group, because the file name must follow it), `-v` show names. Compression: `-z` gzip, `-j` bzip2, `-J` xz. `-a` picks by the file name's ending.",
+        "Choose one action: `-c` create, `-t` list, `-x` extract. Then: `-f <file>` names the archive (put `f` last in a group, because the file name must follow it), `-v` show names. Compression: `-z` gzip, `-j` bzip2, `-J` xz. `-a` picks by the file name's ending.",
         "`-j` runs the program `bzip2`, which a small installation may not have. `tar` then says `bzip2: command not found` and leaves an empty archive behind. Run `sudo dnf install bzip2`, make the archive again and list it with `tar -tf`.",
         "`man tar` and `tar --help` list them. Forgetting which letter is bzip2 is common, so learn to search there."
       ],
@@ -112,7 +112,7 @@
     {
       "title": "gzip, bzip2 and xz on single files",
       "text": [
-        "`gzip file` replaces `file` with `file.gz`. `bzip2` makes `.bz2` and `xz` makes `.xz`. Undo with `gunzip`, `bunzip2` and `unxz`. `-k` keeps the original. `zcat`, `bzcat` and `xzcat` print the content without unpacking the file on disk.",
+        "`gzip <file>` replaces `file` with `file.gz`. `bzip2` makes `.bz2` and `xz` makes `.xz`. Undo with `gunzip`, `bunzip2` and `unxz`. `-k` keeps the original. `zcat`, `bzcat` and `xzcat` print the content without unpacking the file on disk.",
         "They compress each file on its own and cannot pack a folder into one file: use `tar` for that. As a rule of thumb `gzip` is quickest, while `bzip2` and `xz` usually squeeze harder."
       ],
       "walk": [

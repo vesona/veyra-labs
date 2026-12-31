@@ -141,7 +141,7 @@
     {
       "title": "Asking for input, and finding mistakes",
       "text": [
-        "`read name` waits for a line and stores it in `name`. `-p` shows a prompt, `-s` hides what is typed, and `-r` keeps backslashes as they are. `help read` lists the options.",
+        "`read <name>` waits for a line and stores it in `name`. `-p` shows a prompt, `-s` hides what is typed, and `-r` keeps backslashes as they are. `help read` lists the options.",
         "`bash -n script.sh` checks the syntax without running anything. `bash -x script.sh` prints each command as it runs, with variables filled in. `cannot execute: required file not found` means that the program in the first line does not exist. Look for a typing mistake there, or for Windows line endings: `cat -A` shows them as `^M`, and `sed -i 's/\\r$//' script.sh` removes them. Test a script with good input, bad input and no input, and check `echo $?` each time."
       ],
       "walk": [

@@ -24,7 +24,7 @@
     {
       "title": "Building",
       "text": [
-        "`pvcreate` marks the device. `vgcreate name devices` makes the group. `lvcreate -n name -L 1G vgname` makes a volume of a given size. The volume is then `/dev/vgname/name`, which is the same device as `/dev/mapper/vgname-name`. It is empty until you run `mkfs` or `mkswap`."
+        "`pvcreate` marks the device. `vgcreate <name> <devices>` makes the group. `lvcreate -n <name> -L 1G <vg>` makes a volume of a given size. The volume is then `/dev/vgname/name`, which is the same device as `/dev/mapper/vgname-name`. It is empty until you run `mkfs` or `mkswap`."
       ],
       "walk": [
         {
@@ -60,8 +60,8 @@
     {
       "title": "Adding and taking away disks",
       "text": [
-        "`vgextend vg device` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce vg device` takes an empty one out, and `pvremove device` erases its LVM label. LVM refuses to remove a PV that is still in a group.",
-        "A disk that holds data has to be emptied before `vgreduce` takes it out. `pvmove device` moves its extents to free space on the other disks of the group. The filesystems stay mounted while it runs."
+        "`vgextend <vg> <device>` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce <vg> <device>` takes an empty one out, and `pvremove <device>` erases its LVM label. LVM refuses to remove a PV that is still in a group.",
+        "A disk that holds data has to be emptied before `vgreduce` takes it out. `pvmove <device>` moves its extents to free space on the other disks of the group. The filesystems stay mounted while it runs."
       ],
       "walk": [
         {
@@ -74,7 +74,7 @@
     {
       "title": "Removing, in order",
       "text": [
-        "Unmount the filesystem and remove its fstab line. Then `lvremove /dev/vg/lv`, `vgremove vg` and `pvremove device`. Removing a volume destroys its data, so LVM asks first. It refuses a volume with a mounted filesystem.",
+        "Unmount the filesystem and remove its fstab line. Then `lvremove /dev/vg/lv`, `vgremove vg` and `pvremove <device>`. Removing a volume destroys its data, so LVM asks first. It refuses a volume with a mounted filesystem.",
         "If `lvcreate` says an old filesystem signature was found and asks to wipe it, the space held data before. `y` wipes the signature and makes the volume. `n` makes no volume. Answer `y` only if the old data is not needed."
       ],
       "walk": [

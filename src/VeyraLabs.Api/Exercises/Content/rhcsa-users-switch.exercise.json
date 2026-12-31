@@ -84,13 +84,13 @@
   "hints": [
     "Become the other user before you create anything.",
     "su and sudo can both start a shell as another user. One form also loads that user's own environment.",
-    "`su - NAME` asks for that user's password and starts a login shell. exit brings you back.",
+    "`su - <name>` asks for that user's password and starts a login shell. exit brings you back.",
     "su - {user}, then mkdir inbox; echo ready > inbox/note.txt; id > inbox/id.txt; exit"
   ],
   "rootCause": "The files had to be made by the user who will own them.",
   "takeaways": [
-    "`su - NAME` starts in the user's home folder with their own PATH. `su NAME` keeps your folder and PATH.",
-    "`sudo -i -u NAME` does the same with your own password, if sudo allows it.",
+    "`su - <name>` starts in the user's home folder with their own PATH. `su <name>` keeps your folder and PATH.",
+    "`sudo -i -u <name>` does the same with your own password, if sudo allows it.",
     "Prove it: how do you know who owns them? `ls -l /home/<user>/inbox`, using sudo."
   ],
   "cause": "The work had to be done as that user",

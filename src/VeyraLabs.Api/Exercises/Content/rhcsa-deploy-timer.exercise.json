@@ -64,7 +64,7 @@
   ],
   "rootCause": "There was no unit to start the script.",
   "takeaways": [
-    "`NAME.timer` starts `NAME.service`.",
+    "`<name>.timer` starts `<name>.service`.",
     "Enable and start the timer. `systemctl list-timers` shows when it runs next.",
     "Prove it: how do you know the timer is there after a restart? `systemctl is-enabled` on the timer, and `systemctl list-timers`."
   ],

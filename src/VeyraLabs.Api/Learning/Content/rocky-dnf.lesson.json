@@ -26,8 +26,8 @@
     {
       "title": "Finding and installing",
       "text": [
-        "`dnf search word` looks in names and summaries. `dnf info name` describes a package. `dnf provides '*/name'` finds which package supplies a file or command you are missing. `sudo dnf install name` installs, `remove` takes away, and `upgrade` updates one package or, with no name, everything. `-y` answers yes. `dnf list --installed` and `dnf check-upgrade` show what you have and what is newer.",
-        "`sudo dnf install ./file.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file.",
+        "`dnf search word` looks in names and summaries. `dnf info <name>` describes a package. `dnf provides '*/<name>'` finds which package supplies a file or command you are missing. `sudo dnf install <name>` installs, `remove` takes away, and `upgrade` updates one package or, with no name, everything. `-y` answers yes. `dnf list --installed` and `dnf check-upgrade` show what you have and what is newer.",
+        "`sudo dnf install ./<file>.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file.",
         "Without a repository to fetch from, dnf can use only the files you name. Give it a package and what it needs in one command, for example with `./*.rpm`."
       ],
       "walk": [

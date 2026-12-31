@@ -121,9 +121,9 @@
   ],
   "rootCause": "Both files belonged to root and could be read and changed by everyone.",
   "takeaways": [
-    "`chown USER:GROUP FILE` sets both at once.",
+    "`chown <user>:<group> <file>` sets both at once.",
     "`chmod` takes numbers, such as 640, or letters, such as `u=rw,g=r,o=`.",
-    "Prove it: how do you know who can read a file? `ls -l` shows the rule. `sudo -u USER cat FILE` tries it as that user."
+    "Prove it: how do you know who can read a file? `ls -l` shows the rule. `sudo -u <user> cat <file>` tries it as that user."
   ],
   "cause": "Files open to everyone",
   "solution": [

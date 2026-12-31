@@ -49,7 +49,7 @@
   "hints": [
     "A tuning service keeps one profile active.",
     "`tuned-adm` lists the profiles and switches between them.",
-    "`tuned-adm list`, `tuned-adm active` and `tuned-adm profile NAME`.",
+    "`tuned-adm list`, `tuned-adm active` and `tuned-adm profile <name>`.",
     "sudo tuned-adm profile {profile}"
   ],
   "rootCause": "The server ran a different profile.",

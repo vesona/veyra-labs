@@ -64,7 +64,7 @@
       "text": [
         "The **next hop** after `via` is normally on a network your machine is directly attached to. It only hands the packet on. Each router after it makes the same decision again with its own table.",
         "Replies need a route too. If the far side has no route back to you, your packets arrive and the answers are lost, which looks like a timeout.",
-        "`traceroute -n ADDRESS` lists the routers a packet passes. Where the list stops is a good place to look next. A `*` only means no answer came from that step; some routers never answer."
+        "`traceroute -n <address>` lists the routers a packet passes. Where the list stops is a good place to look next. A `*` only means no answer came from that step; some routers never answer."
       ]
     },
     {

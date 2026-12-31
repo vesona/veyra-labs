@@ -48,8 +48,8 @@
     {
       "title": "Adding a remote",
       "text": [
-        "`sudo flatpak remote-add --if-not-exists NAME LOCATION`. The location is usually a URL of a `.flatpakrepo` file, which holds the address and signing key. These examples use a small test repository in a local folder, so they turn signature checks off with `--no-gpg-verify`. Do not do that with a real remote.",
-        "`flatpak remotes --show-details` shows what is set up. `flatpak remote-delete NAME` removes one. A task normally gives you the name and URL."
+        "`sudo flatpak remote-add --if-not-exists <name> <location>`. The location is usually a URL of a `.flatpakrepo` file, which holds the address and signing key. These examples use a small test repository in a local folder, so they turn signature checks off with `--no-gpg-verify`. Do not do that with a real remote.",
+        "`flatpak remotes --show-details` shows what is set up. `flatpak remote-delete <name>` removes one. A task normally gives you the name and URL."
       ],
       "walk": [
         {
@@ -68,8 +68,8 @@
     {
       "title": "Install, list, remove",
       "text": [
-        "`flatpak search word` searches, `flatpak remote-ls NAME` lists what a remote has, and `sudo flatpak install NAME APP-ID` installs. `flatpak list --app` shows apps, `flatpak info APP-ID` details, `flatpak run APP-ID` starts one and `sudo flatpak update` updates.",
-        "`sudo flatpak uninstall APP-ID` removes an app. Its runtime stays, so `sudo flatpak uninstall --unused` clears runtimes nothing needs. `-y` skips the questions."
+        "`flatpak search word` searches, `flatpak remote-ls <name>` lists what a remote has, and `sudo flatpak install <name> <app-id>` installs. `flatpak list --app` shows apps, `flatpak info <app-id>` details, `flatpak run <app-id>` starts one and `sudo flatpak update` updates.",
+        "`sudo flatpak uninstall <app-id>` removes an app. Its runtime stays, so `sudo flatpak uninstall --unused` clears runtimes nothing needs. `-y` skips the questions."
       ],
       "walk": [
         {

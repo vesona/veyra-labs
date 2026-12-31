@@ -15,7 +15,7 @@
       "title": "What a firewall decides",
       "text": [
         "A packet that arrives is aimed at a **port**, the number that picks which program a connection is for. The firewall decides whether it is let through. **firewalld** is the service that manages those rules, and you talk to it with `firewall-cmd`. It must run now and at boot: `sudo systemctl enable --now firewalld`.",
-        "A **service** in firewalld is a name for a set of ports, such as `http` for 80/tcp. Opening a port starts nothing. A program still has to be listening. `--get-services` lists the names and `--info-service=NAME` shows their ports."
+        "A **service** in firewalld is a name for a set of ports, such as `http` for 80/tcp. Opening a port starts nothing. A program still has to be listening. `--get-services` lists the names and `--info-service=<name>` shows their ports."
       ],
       "walk": [
         {
@@ -52,7 +52,7 @@
     {
       "title": "Allow and remove",
       "text": [
-        "`--add-service=NAME` and `--add-port=NUMBER/tcp` (or `/udp`) allow traffic. A range is `5000-5010/tcp`. `--remove-service` and `--remove-port` take them away. A port without `/tcp` or `/udp` is refused."
+        "`--add-service=<name>` and `--add-port=NUMBER/tcp` (or `/udp`) allow traffic. A range is `5000-5010/tcp`. `--remove-service` and `--remove-port` take them away. A port without `/tcp` or `/udp` is refused."
       ],
       "walk": [
         {
@@ -95,7 +95,7 @@
       "title": "Limit who can connect",
       "text": [
         "Give a zone a source, and traffic from there follows that zone's rules instead. It now meets only the rules of `internal`, so open the port there with `--zone=internal` too.",
-        "A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=NAME` moves a card to another zone.",
+        "A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=<name>` moves a card to another zone.",
         "Do you work over SSH? Then first check that the zone your address or card moves to allows `ssh`. Otherwise you lock yourself out."
       ],
       "walk": [

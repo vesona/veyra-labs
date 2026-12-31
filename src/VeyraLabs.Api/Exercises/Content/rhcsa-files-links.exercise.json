@@ -61,7 +61,7 @@
   "hints": [
     "There are two kinds of link. One is another name for the same data, the other is a pointer to a path.",
     "`ln` makes a hard link and `ln -s` a symbolic one. `ls -l` shows where a soft link points; `ls -li` shows inode numbers.",
-    "The order is `ln [-s] TARGET LINKNAME`. To replace an existing link use `ln -sfn`.",
+    "The order is `ln [-s] <target> LINKNAME`. To replace an existing link use `ln -sfn`.",
     "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current ; sudo ln /srv/data/prices.csv /root/{keep} ; ln -s /srv/data ~/{link}"
   ],
   "rootCause": "The link pointed at a release that no longer exists.",

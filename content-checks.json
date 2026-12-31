@@ -830,7 +830,7 @@
     "question/sec-depth": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://csrc.nist.gov/glossary/term/defense_in_depth","hash":"35ac3a0878"},
     "question/sec-encrypt-vs-hash": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html","hash":"5639b3e614"},
     "question/sec-fast-hash": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html","hash":"7a3090b087"},
-    "question/sec-length": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://pages.nist.gov/800-63-4/sp800-63b/passwords/","hash":"8234cfe51a"},
+    "question/sec-length": {"version":"NIST SP 800-63B-4","on":"2026-12-31","source":"https://pages.nist.gov/800-63-4/sp800-63b.html","hash":"b80c0617a7"},
     "question/sec-obscurity": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"section 2.4, Open Design; https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-123.pdf#page=15","hash":"dbcb98a345"},
     "question/sec-off-host-logs": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"AU-9(2); https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf#page=101","hash":"4331dc9bf9"},
     "question/sec-password-off": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://manpages.ubuntu.com/manpages/resolute/man5/sshd_config.5.html","hash":"814d0f0747"},

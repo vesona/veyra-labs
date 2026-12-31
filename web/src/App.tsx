@@ -110,7 +110,7 @@ export default function App() {
         <NavLink to="/" className="flex h-(--masthead) items-center gap-2.5" aria-label="Veyra Labs, today">
           <img src="/mark.svg" alt="" className="mark-light h-6 w-6" />
           <img src="/mark-dark.svg" alt="" className="mark-dark h-6 w-6" />
-          <span className="hidden font-serif text-lg font-bold whitespace-nowrap md:inline">Veyra Labs</span>
+          <span className="hidden font-serif text-lg font-bold whitespace-nowrap md:inline lg:max-[1120px]:hidden">Veyra Labs</span>
         </NavLink>
         <SideSwitch />
         <nav aria-label="Main" className="tabs order-last flex w-full min-w-0 flex-wrap items-stretch lg:order-none lg:w-auto lg:flex-nowrap lg:overflow-x-auto text-[0.9rem] lg:h-(--masthead) min-[1400px]:text-base">
@@ -118,7 +118,7 @@ export default function App() {
             const here = within(section, location.pathname)
             return (
               <Link key={section.label} to={section.to} aria-current={here ? 'page' : undefined}
-                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5 lg:max-[1200px]:mr-3.5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
+                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5 lg:max-[1360px]:mr-3.5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
                 {section.label}
               </Link>
             )

@@ -11,13 +11,17 @@
   .today-scene { display: grid; min-height: 36rem; }
   .today-picture { position: absolute; inset: 0; aspect-ratio: auto; }
   .today-lead { align-self: center; }
-  /* The page's own ground lies over the left of the room, so the words read in both themes and the room has no edge. */
+  /* The page's own ground lies over the left of the room, so the words read in every theme and the room has no edge. It
+     holds until the words end, wherever that is in the window, and then lets the room through. */
   .today-scene::after {
+    --words-end: calc(max(0px, (100% - 72rem) / 2) + 32rem);
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(to right, var(--bg) 0%, color-mix(in srgb, var(--bg) 93%, transparent) 32%, color-mix(in srgb, var(--bg) 55%, transparent) 46%, transparent 62%),
+    background: linear-gradient(to right, var(--bg) 0%, color-mix(in srgb, var(--bg) 94%, transparent) calc(var(--words-end) - 6rem), color-mix(in srgb, var(--bg) 84%, transparent) var(--words-end), transparent calc(var(--words-end) + 14rem)),
       linear-gradient(to top, var(--bg) 0%, transparent 28%);
   }
   .today-lead { z-index: 1; }
+  /* Quieter words have a picture behind them here, so they are not as quiet as on the page. */
+  .today-lead .text-muted { color: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
 }
 /* The room runs on under the lab partner's tab to the edge of the window. */
 body:has(.partner:not([data-hidden])) .today-picture,

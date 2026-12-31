@@ -117,7 +117,7 @@ export default function ActivityCenter() {
         className={cn('ml-auto flex h-(--masthead) cursor-pointer items-center gap-2 text-[0.9rem] font-semibold whitespace-nowrap sm:text-base', running.length ? 'text-accent' : 'text-muted hover:text-ink')}>
         {running.length > 0 ? <Working size={18} /> : <Activity size={16} aria-hidden />}
         {/* On a phone the picture stands for the word, so the row fits beside the longest system name. */}
-        <span className="max-md:sr-only lg:max-[1200px]:sr-only">Activity{running.length > 0 && ` · ${running.length} running`}</span>
+        <span className="max-md:sr-only lg:max-[1360px]:sr-only">Activity{running.length > 0 && ` · ${running.length} running`}</span>
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Activity" description="What Veyra Labs is doing in the background, and what it has done.">

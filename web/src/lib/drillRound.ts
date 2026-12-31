@@ -1,3 +1,5 @@
+import { lasting } from './clock'
+
 /** A timed round of drills: ten questions, scored on how many are right and then on how long they took. */
 
 export const ROUND = 10
@@ -17,7 +19,4 @@ export const beats = (round: Round, best: Round | undefined) =>
   !best || round.right > best.right || (round.right === best.right && round.ms < best.ms)
 
 /** 75 000 ms as 1:15. */
-export const clock = (ms: number) => {
-  const seconds = Math.floor(ms / 1000)
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-}
+export const clock = (ms: number) => lasting(Math.floor(ms / 1000))

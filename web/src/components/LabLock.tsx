@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useEffect, useState } from 'react'
 import { request } from '../lib/api'
+import { lasting } from '../lib/clock'
 import { useOverlayHost } from '../lib/overlayHost'
 
 type Status = { step: string | null; startedAt: string | null }
@@ -49,7 +50,7 @@ export default function LabLock() {
           </div>
           <p className="mt-2 flex justify-between gap-3">
             <span role="status">{status.step}</span>
-            <span className="text-muted tabular-nums">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
+            <span className="text-muted tabular-nums">{lasting(seconds)}</span>
           </p>
         </Dialog.Content>
       </Dialog.Portal>

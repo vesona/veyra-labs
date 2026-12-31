@@ -5,11 +5,12 @@ import { Fold } from './disclosure'
 import CopyButton from './CopyButton'
 import { KeepOptions, cn } from './ui'
 import type { Attempt } from '../lib/api'
+import { lasting } from '../lib/clock'
 
-/** Minutes and seconds since the job was started. */
+/** The time since the job was started. */
 const since = (from: string, at: string) => {
   const seconds = Math.max(0, Math.round((Date.parse(at) - Date.parse(from)) / 1000))
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+  return lasting(seconds)
 }
 
 /** What was wrong, or one way to build it. A script task's answer is a line and then the script, shown as code. */

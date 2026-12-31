@@ -18,6 +18,7 @@ import { OtherWays, Part, RootCause, WhatYouDid } from '../components/AfterJob'
 import { Alert, Badge, Bench, Button, Difficulty, KeepOptions, Loading, Modal, Note, RuledLabel, TextButton, Title, Waiting, cn } from '../components/ui'
 import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
+import { lasting } from '../lib/clock'
 import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
@@ -219,7 +220,7 @@ export default function AttemptPage() {
         {/* A practice task for the exam has nobody behind it to ask. */}
         <div className="mt-3 empty:hidden">{active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}</div>
         {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
-          <p className="mt-2 text-sm">
+          <p className="mt-3 text-sm">
             {walked ? <><TextButton onClick={() => takeOver(false)}>Back to the walkthrough</TextButton><span className="text-muted"> · this attempt counts as practice</span></>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
                   description="The app plays the tested solution on your simulated server, one step at a time, and says why. This attempt then counts as practice, not as solved.">
@@ -476,5 +477,5 @@ export function Timer({ since }: { since: string }) {
     return () => clearInterval(timer)
   }, [])
   const seconds = Math.max(0, Math.floor((now - Date.parse(since)) / 1000))
-  return <span className="ml-auto font-mono text-sm text-muted tabular-nums"><span className="sr-only">Time on this problem </span>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
+  return <span className="ml-auto font-mono text-sm text-muted tabular-nums"><span className="sr-only">Time on this problem </span>{lasting(seconds)}</span>
 }

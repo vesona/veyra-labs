@@ -5,6 +5,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { request, when } from '../lib/api'
+import { lasting } from '../lib/clock'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
 import { Button, CloseX, Modal, Toggle, cn } from './ui'
@@ -38,7 +39,7 @@ const WORTH_TELLING_MS = 5000
 
 const lasted = (job: Job, now: number) => {
   const seconds = Math.max(0, Math.round(((job.endedAt ? Date.parse(job.endedAt) : now) - Date.parse(job.startedAt)) / 1000))
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+  return lasting(seconds)
 }
 const supported = typeof Notification !== 'undefined'
 

@@ -46,6 +46,9 @@ function ahead(lessons: LessonSummary[], exercises: Exercise[], shown: Set<strin
 }
 
 /** Today for the chosen system. Its layout is TodayFrame's, the same for each. */
+/** 1164 minutes as 19 h 24 min. */
+const practiced = (minutes: number) => minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+
 export default function DashboardPage() {
   const { prefs } = usePrefs()
   const os = prefs.system
@@ -96,7 +99,7 @@ export default function DashboardPage() {
           const attempt = open.find((a) => suits(machine, a.exerciseId))
           return attempt ? [{ server: machine.name, to: `/attempts/${attempt.id}`, label: `Resume ${attempt.title} at ${machine.name}` }] : []
         }) : undefined} />}
-      side={<YourRecord data={data} numbers={[['Problems solved', data.resolved], ['Days practiced', data.daysPracticed], ['Minutes practiced', data.minutesPracticed]]} />}>
+      side={<YourRecord data={data} numbers={[['Problems solved', data.resolved], ['Days practiced', data.daysPracticed], ['Time practiced', practiced(data.minutesPracticed)]]} />}>
       <Sheet aria-labelledby="next-title" stub={
         <>
           <div className="flex flex-wrap items-center gap-2">

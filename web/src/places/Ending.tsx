@@ -2,6 +2,7 @@
 import Techniques from '../components/Techniques'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import '../night/hud.css'
+import { lasting } from '../lib/clock'
 import { Title } from '../components/ui'
 
 /** The same green as the rest of the app, over the rooms' own lamp colour. */
@@ -10,7 +11,7 @@ const green = { '--accent': '#86c5a0', '--on-accent': '#0f1b14' } as CSSProperti
 export type Fact = { at: number; to?: number; stamp?: string; text: string; tone?: 'you' | 'sign' | 'good' | 'harm' }
 export type Result = { ok: boolean; name: string; detail: string }
 
-const when = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+const when = lasting
 
 /**
  * Waits while the room plays it out, then darkens. Any key or a click skips the wait.

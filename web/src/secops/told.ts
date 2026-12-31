@@ -1,9 +1,10 @@
 /** The job put into words, from its record: what a person would say happened. No AI is needed for any of it. */
+import { lasting } from '../lib/clock'
 import type { Fact } from '../places/Ending'
 import type { Entry, World } from '../world/engine'
 import { home } from '../world/remote'
 
-const at = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+const at = lasting
 const after = (seconds: number) => seconds < 90 ? `${seconds} seconds` : `${Math.round(seconds / 60)} minutes`
 
 const intruder = (w: World) => w.record.find((e) => e.rule === 'scan')?.text.split(' ')[0] ?? 'a stranger'

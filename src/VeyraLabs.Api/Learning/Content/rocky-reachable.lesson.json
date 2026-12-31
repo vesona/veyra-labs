@@ -109,11 +109,11 @@
     },
     {
       "id": "zone",
-      "prompt": "You open a port in a zone with no card or source. Callers time out as before. Why?",
-      "answer": "No traffic uses that zone",
-      "wrong": ["It needs `--permanent` twice", "Only default zones hold ports", "It waits for a reboot"],
-      "why": "Traffic is sorted by source, card, then default.",
-      "hint": "What puts traffic into a zone? Part 3."
+      "prompt": "Both cards are in `public`. A colleague opened 7080 in `dmz` and it seems to work from one machine. What explains that?",
+      "answer": "That machine's address is a `dmz` source",
+      "wrong": ["`dmz` rules apply to all cards as well", "The port was opened in every zone", "`public` copies the rules of `dmz`"],
+      "why": "Traffic goes to a zone by its source address first, then by card. Only a listed source would reach `dmz`.",
+      "hint": "How is a packet given a zone? Part 3."
     },
     {
       "id": "local2",

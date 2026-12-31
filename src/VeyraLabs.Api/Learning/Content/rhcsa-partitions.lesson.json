@@ -108,11 +108,11 @@
     },
     {
       "id": "add",
-      "prompt": "`/dev/vdb1` is mounted with data and the disk has free space. A task says to add storage non-destructively. Which is it?",
-      "answer": "`mkpart` in the free space after `vdb1`",
-      "wrong": ["`mklabel gpt`, then two new partitions", "`rm 1`, then one larger partition", "`mkfs.xfs /dev/vdb` to claim the space"],
-      "why": "Adding a partition in free space does not touch the others.",
-      "hint": "Which of these leaves what is already there alone? Part 4."
+      "prompt": "A disk has `vdb1` with files on it and free space after it. Someone proposes `parted mklabel gpt`, then two new partitions. What happens to the files?",
+      "answer": "`vdb1` is no longer listed in the table",
+      "wrong": ["They stay, as only free space is used", "They stay, but `vdb1` gets a new number", "They move to the first new partition"],
+      "why": "`mklabel` writes a new, empty table, and `parted` writes at once. Adding storage safely uses `mkpart` alone.",
+      "hint": "What does `mklabel` do to a table that already has entries? Parts 3 and 4."
     },
     {
       "id": "stale",

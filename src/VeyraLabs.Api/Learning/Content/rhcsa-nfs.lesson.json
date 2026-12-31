@@ -121,19 +121,19 @@
     },
     {
       "id": "boot",
-      "prompt": "The NFS server is off and your server has the share in `/etc/fstab`. Which option lets your server still start?",
-      "answer": "`nofail`",
-      "wrong": ["`_netdev`", "`noexec`", "`defaults`"],
-      "why": "`nofail` lets the boot go on when the device is missing. `_netdev` only says that the network is needed.",
-      "hint": "Which option speaks about failure? Part 4."
+      "prompt": "An fstab line reads `nas:/docs /mnt/docs nfs defaults,nofail 0 0` and the NAS is off at boot. What do you find after sign-in?",
+      "answer": "The system up and `/mnt/docs` empty",
+      "wrong": ["An emergency shell asking for root", "The last copy of the files cached", "A start that is still waiting"],
+      "why": "`nofail` lets the start go on without the share.",
+      "hint": "What does `nofail` allow? Part 4."
     },
     {
       "id": "probe",
-      "prompt": "`showmount -e nas` gets no answer, but `ping nas` works. A colleague says there are no shares. What do you try?",
-      "answer": "Mount `nas:/` and look around",
-      "wrong": ["`exportfs -v` on your own machine", "`dnf install nfs-server` on your machine", "`ssh` to `nas` with port 2049"],
-      "why": "`showmount` uses an older helper that an NFS 4 server may not offer.",
-      "hint": "Does no answer to that one command prove anything? Part 2."
+      "prompt": "You mount `nas:/` and see a folder `exports/docs`. A task wants those files on `/mnt/docs`. What do you mount?",
+      "answer": "`nas:/exports/docs` on `/mnt/docs`",
+      "wrong": ["`nas:/` on `/mnt/docs`", "`/exports/docs` on `/mnt/docs`", "`nas:/docs` on `/mnt/docs`"],
+      "why": "The source is the server, a colon and the path you found below its top.",
+      "hint": "What is the form of an NFS source? Parts 1 and 2."
     }
   ],
   "practice": ["rhcsa-network-nfs-first", "rhcsa-network-nfs-mount"]

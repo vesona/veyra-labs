@@ -125,19 +125,19 @@
     },
     {
       "id": "reboot",
-      "prompt": "Your disc repository worked yesterday. After a reboot dnf cannot download its metadata. What is the likely cause?",
-      "answer": "The disc image is not mounted again",
-      "wrong": ["The repository key expired overnight", "The repo file is deleted at each boot", "dnf needs the server to be registered"],
-      "why": "A hand mount does not survive a reboot. Add it to fstab.",
-      "hint": "What was done by hand does not always come back. Part 3."
+      "prompt": "You add an fstab line for your ISO repository, and `mount -a` runs with no error. The ISO file is in `/tmp`. What risk is left?",
+      "answer": "The file may be gone after a restart",
+      "wrong": ["ISO files cannot be listed in fstab", "The repository needs `createrepo_c`", "`dnf` cannot read a mounted image"],
+      "why": "The line mounts the file at start. If `/tmp` has been cleared, there is nothing to mount.",
+      "hint": "What does the fstab line depend on? Part 3."
     },
     {
       "id": "stops",
-      "prompt": "One of three repositories has a mistyped URL and `dnf install` fails. What gets the install done while you look?",
-      "answer": "Add --disablerepo with that repo's id",
-      "wrong": ["Add --nogpgcheck to the same command", "Run dnf history undo and try again", "Delete the /var/lib/rpm database folder"],
-      "why": "Disabling the broken one lets dnf use the others. Then fix the URL.",
-      "hint": "`dnf` can leave one repository out for a single run. Part 5."
+      "prompt": "One repository has a mistyped URL. You use `--disablerepo` and the install works. What happens at your next plain `dnf install`?",
+      "answer": "It fails on the same repository",
+      "wrong": ["It works, as `dnf` remembers", "It skips that repository quietly", "It asks whether to keep it off"],
+      "why": "The option lasts for one command. Fix the URL or switch the repository off.",
+      "hint": "How long does `--disablerepo` last? Part 5."
     },
     {
       "id": "key",
@@ -149,11 +149,11 @@
     },
     {
       "id": "cdn",
-      "prompt": "A new RHEL 10 server has no repositories at all. What gives it Red Hat's content?",
-      "answer": "Registering with subscription-manager",
-      "wrong": ["Running `createrepo_c` in /etc/yum.repos.d", "Running `dnf makecache` to fetch the list", "Setting `gpgcheck=1` in /etc/dnf/dnf.conf"],
-      "why": "Registration connects the system to the CDN.",
-      "hint": "Part 6 is about Red Hat servers."
+      "prompt": "A Rocky 10 server has no usable repositories. A colleague says to run `subscription-manager register`. What is wrong with that?",
+      "answer": "Rocky has no registration",
+      "wrong": ["It needs a disc mounted first", "It only works before install", "It removes the `.repo` files"],
+      "why": "Registration belongs to RHEL. Rocky uses repository files.",
+      "hint": "Which system does the CDN serve? Part 6."
     }
   ],
   "practice": ["rhcsa-software-first-repo", "rhcsa-software-local-repo", "rhcsa-software-web-repo"]

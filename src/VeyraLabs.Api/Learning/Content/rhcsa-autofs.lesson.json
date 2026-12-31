@@ -98,11 +98,11 @@
   "checks": [
     {
       "id": "enable",
-      "prompt": "You ran `systemctl start autofs`, and the mounts work. After a reboot the folders are gone. What did you skip?",
-      "answer": "`systemctl enable autofs`",
-      "wrong": ["An `/etc/fstab` line for each share", "`systemctl restart autofs` at boot", "A `--timeout=0` in the master map"],
-      "why": "`start` acts now, `enable` acts at boot.",
-      "hint": "Running now and starting at boot are two things. Part 1."
+      "prompt": "`systemctl is-enabled autofs` says `enabled` and `is-active` says `inactive`. A user opens a mapped folder. What happens?",
+      "answer": "Nothing is mounted until it starts",
+      "wrong": ["It mounts, as it is enabled", "It mounts after the idle timeout", "It starts the service by itself"],
+      "why": "`enabled` is about the next boot. Now the service is not running, so nothing watches the folder.",
+      "hint": "`enable` and `start` answer different questions. Part 1."
     },
     {
       "id": "empty",
@@ -130,11 +130,11 @@
     },
     {
       "id": "where",
-      "prompt": "You changed a map and autofs still uses the old location. `sudo automount -m` shows the new one. What is left to do?",
-      "answer": "`sudo systemctl restart autofs`",
-      "wrong": ["`sudo mount -a`", "`sudo systemctl daemon-reload`", "Add the share to `/etc/fstab`"],
-      "why": "`automount -m` reads the files as they are now. The running service still needs a restart.",
-      "hint": "What does that command read: the files or the service? Part 5."
+      "prompt": "You edit a direct map and run only `sudo automount -m`. It shows the new server. Does the running service use it yet?",
+      "answer": "Not for sure until it is restarted",
+      "wrong": ["Yes, as `-m` loads the maps", "Yes, after the next `ls` of the path", "No, until the machine reboots"],
+      "why": "`automount -m` reads the files as they are written now. The service may still hold the old ones.",
+      "hint": "What does `-m` read, and what does the service hold? Part 5."
     }
   ],
   "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]

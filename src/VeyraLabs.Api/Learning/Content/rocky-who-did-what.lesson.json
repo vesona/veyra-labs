@@ -73,11 +73,11 @@
   "checks": [
     {
       "id": "file",
-      "prompt": "A Rocky server has no `/var/log/secure`. What do you use?",
-      "answer": "`journalctl`",
-      "wrong": ["`last`", "`sudo -l`", "`ls -a /var/log`"],
-      "why": "`rsyslog` writes the file; if it is missing, the journal still has it.",
-      "hint": "Who writes that file? Part 2."
+      "prompt": "On a server without `rsyslog` you need yesterday's failed SSH sign-ins. What do you run?",
+      "answer": "`sudo journalctl -u sshd --since yesterday`",
+      "wrong": ["`sudo grep Failed /var/log/secure`", "`sudo tail /var/log/auth.log`", "`sudo -l` for the `sshd` account"],
+      "why": "Without `rsyslog` there is no secure file. The journal still has the service's messages.",
+      "hint": "Where do messages go when the file is not written? Parts 2 and 4."
     },
     {
       "id": "sudo",
@@ -105,19 +105,19 @@
     },
     {
       "id": "how4",
-      "prompt": "A user with root rights clears `/var/log/secure`. What still shows it?",
-      "answer": "Copies on another server",
-      "wrong": ["A second local copy", "`sudo -l` for that user", "A longer password"],
-      "why": "Whoever owns the machine can change its logs.",
-      "hint": "Where can the user not reach? Part 1."
+      "prompt": "A server's logs go to a log server. An intruder with root clears `/var/log/secure` and stops `rsyslog`. What is missing from the log server?",
+      "answer": "What happened after sending stopped",
+      "wrong": ["Everything from before the wipe", "Only the lines about sign-ins", "Nothing, as the journal resends"],
+      "why": "Lines already sent are safe. Once nothing sends them, later actions never arrive.",
+      "hint": "Which lines left the machine before the change? Part 1."
     },
     {
       "id": "self",
-      "prompt": "`sudo grep -i useradd /var/log/secure` shows only your own `grep`. What does it mean?",
-      "answer": "Nothing else mentions `useradd`",
-      "wrong": ["You added a user just then", "The search cleared the log", "`grep` found its own manual"],
-      "why": "Your `sudo` command is logged and matches itself.",
-      "hint": "What was logged by your search? Part 2."
+      "prompt": "`sudo grep -c useradd /var/log/secure` prints `1` on a server you are checking. What can you conclude?",
+      "answer": "Little: it may be your own search",
+      "wrong": ["One account was added", "One person tried to add a user", "The log was cleared once"],
+      "why": "The search is itself logged with the word in it, so one match can be the search.",
+      "hint": "What does your own command leave in the log? Part 2."
     }
   ],
   "practice": ["rocky-moved-page"]

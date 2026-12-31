@@ -123,11 +123,11 @@
     },
     {
       "id": "resolv",
-      "prompt": "You add a DNS server to `/etc/resolv.conf` by hand. It works, then disappears after `nmcli connection up`. Why?",
-      "answer": "`NetworkManager` writes that file from the profile",
-      "wrong": ["The line belongs in `/etc/hosts`, since `resolv.conf` is ignored", "`resolv.conf` is read only at a reboot", "The server has to be IPv6"],
-      "why": "Set `ipv4.dns` on the connection instead.",
-      "hint": "Who writes that file? Part 4."
+      "prompt": "A task wants `192.0.2.53` to be the DNS server after a reboot. You typed it into `/etc/resolv.conf` and lookups work. What should you do?",
+      "answer": "Set `ipv4.dns` on the connection",
+      "wrong": ["Leave it, as lookups already work", "Add it to `/etc/hosts` as well", "Make the file read-only with `chmod`"],
+      "why": "NetworkManager writes that file again from the profiles, so only the profile's setting lasts.",
+      "hint": "Who writes `resolv.conf`? Part 4."
     },
     {
       "id": "dig",

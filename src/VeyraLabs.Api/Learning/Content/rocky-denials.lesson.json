@@ -151,11 +151,11 @@
     },
     {
       "id": "fix2",
-      "prompt": "`restorecon` on a new `/web` changes nothing useful. What is missing?",
-      "answer": "A `semanage fcontext` rule",
-      "wrong": ["A reboot of the server before anything else", "A boolean on", "A wider `chmod`"],
-      "why": "The policy does not know `/web`.",
-      "hint": "What does `restorecon` go by? Part 5."
+      "prompt": "You added a `semanage fcontext` rule for `/site`, but `ls -Z` still shows `default_t` and the page gives 403. What do you run?",
+      "answer": "`restorecon -R /site`",
+      "wrong": ["`setsebool -P` for `httpd`", "`chmod -R 755 /site`", "`semanage fcontext -l`"],
+      "why": "A rule only records what the label should be. `restorecon` puts it on the files.",
+      "hint": "Does adding a rule change any file? Part 5."
     },
     {
       "id": "bind",

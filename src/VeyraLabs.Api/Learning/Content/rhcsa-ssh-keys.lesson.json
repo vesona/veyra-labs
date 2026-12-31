@@ -127,11 +127,11 @@
     },
     {
       "id": "sudo",
-      "prompt": "As `student` you ran `sudo ssh-keygen`, then plain `ssh-copy-id ben@beta`. It finds no key. Why?",
-      "answer": "The pair was made in the home of `root`",
-      "wrong": ["`ssh-keygen` needs a passphrase to save", "`ssh-copy-id` needs `sudo` as well", "The key is made on `beta`, not here"],
-      "why": "`sudo` makes `ssh-keygen` run as root, so the files are in `/root/.ssh`.",
-      "hint": "Whose home folder does a command run with `sudo` write to? Part 1."
+      "prompt": "You ran `sudo ssh-keygen`, then `sudo ssh-copy-id ben@beta`. It worked. What happens when you run plain `ssh ben@beta` as `student`?",
+      "answer": "It asks for `ben`'s password",
+      "wrong": ["It signs in with no prompt", "It asks for the key's passphrase", "It fails with no route to host"],
+      "why": "The key is in `/root/.ssh`. Your own `ssh` looks in your home and finds no key to offer.",
+      "hint": "Whose home holds the private key? Part 1."
     },
     {
       "id": "label",

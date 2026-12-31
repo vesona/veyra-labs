@@ -135,11 +135,11 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "`sshd` is told to use port 2222 and fails with `Permission denied`; the firewall allows the port. What is left?",
-      "answer": "Label 2222 with `semanage port`",
-      "wrong": ["Open 2222 in the firewall again", "Start `sshd` with `sudo`", "Change the config file's mode"],
-      "why": "SELinux lets a service listen only on ports of its types. `ssh_port_t` must hold 2222.",
-      "hint": "Is this about reaching it or listening? Part 2."
+      "prompt": "You labelled port 2222 with `ssh_port_t` and `sshd` now starts. From another machine `ssh -p 2222` says `No route to host`. What is left?",
+      "answer": "Open 2222 in the firewall",
+      "wrong": ["Label 2222 a second time", "Turn on a boolean for SSH", "Restart `sshd` once more"],
+      "why": "`sshd` is listening, so SELinux is done. The firewall decides who can reach the port.",
+      "hint": "SELinux and the firewall decide different things. Which one is this? Part 3."
     },
     {
       "id": "lasting",

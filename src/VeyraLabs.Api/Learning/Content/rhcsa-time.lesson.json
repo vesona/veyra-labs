@@ -93,19 +93,19 @@
   "checks": [
     {
       "id": "restart",
-      "prompt": "A colleague added a `server` line to `chrony.conf` last week and restarted nothing. Today the machine is rebooted. Which file contents does `chronyd` use now?",
-      "answer": "The edited ones, with the new line",
-      "wrong": ["The old ones, from before the edit", "Neither, until you restart it by hand", "The old ones, plus the new line later"],
-      "why": "The service reads the file when it starts, and a reboot starts it.",
-      "hint": "When does `chronyd` read its file? Part 3."
+      "prompt": "You comment out the `pool` line and add your `server` line, and restart nothing. Which servers is the running `chronyd` using?",
+      "answer": "Still the ones from the pool",
+      "wrong": ["Only your new server line", "None until the next reboot", "Both, until the pool times out"],
+      "why": "The running service read the file when it started. It reads it again only when restarted.",
+      "hint": "When was the file last read? Part 3."
     },
     {
       "id": "mark",
-      "prompt": "`chronyc sources` shows `^?` with Reach `0` for your server, and `getent hosts` on its name prints nothing. Where is the fault?",
-      "answer": "The name of the server does not resolve",
-      "wrong": ["The time zone is set wrongly", "A client must open UDP port 123", "The clock is too far off to be read"],
-      "why": "No address means no request can reach it. A client needs no open port.",
-      "hint": "Which step of the checking order failed? Part 5."
+      "prompt": "`getent hosts ntp.corp.lan` prints an address, but `chronyc sources` shows it as `^?` with Reach `0`. What do you check next?",
+      "answer": "That UDP port 123 gets through",
+      "wrong": ["The spelling of the server's name", "The time zone set on this machine", "The `allow` line on this client"],
+      "why": "The name resolves, so no answer points at the path to the server, such as a firewall in between.",
+      "hint": "Which cause has already been ruled out? Part 5."
     },
     {
       "id": "zone",

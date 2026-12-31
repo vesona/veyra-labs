@@ -157,11 +157,11 @@
     },
     {
       "id": "copy",
-      "prompt": "You mount a new filesystem on `/var/www/html` and copy pages there. All give 403. What did you skip?",
-      "answer": "`restorecon` after mounting",
-      "wrong": ["A boolean for `httpd`", "A label for port 80", "`chcon` on the sources"],
-      "why": "A new filesystem has no labels.",
-      "hint": "What label does its top folder have? Part 2."
+      "prompt": "A new disk is mounted on `/var/www/html`. You `cp` pages there and they give 403. Which type will `ls -Z` show on them?",
+      "answer": "`unlabeled_t`",
+      "wrong": ["`httpd_sys_content_t`", "`user_tmp_t`", "`var_t`"],
+      "why": "A copy takes the folder's type, and a new filesystem has no label to give.",
+      "hint": "What type does the top folder of a new filesystem have? Part 2."
     },
     {
       "id": "preview",

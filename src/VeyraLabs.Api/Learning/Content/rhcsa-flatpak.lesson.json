@@ -103,27 +103,27 @@
     },
     {
       "id": "unused",
-      "prompt": "After `sudo flatpak uninstall` of your only app, the disk has freed less than you hoped. What is left, and how is it removed?",
-      "answer": "Its runtime; `flatpak uninstall --unused`",
-      "wrong": ["Its remote; remove it with `flatpak remote-delete`", "Its package; `dnf remove flatpak`", "Its ID; `flatpak info` then `rm`"],
-      "why": "The runtime is installed with the app and stays behind.",
-      "hint": "What came with the app besides the app? Parts 1 and 5."
+      "prompt": "Two apps share one runtime. You uninstall one and run `flatpak uninstall --unused`. What happens to the runtime?",
+      "answer": "It stays, as the other app uses it",
+      "wrong": ["It goes, and the other app breaks", "It goes, and is fetched on next run", "It stays only if installed with `-y`"],
+      "why": "`--unused` removes only runtimes that no installed app needs.",
+      "hint": "What makes a runtime unused? Part 5."
     },
     {
       "id": "other",
-      "prompt": "You ran `flatpak remote-add --user apps <url>` as yourself. A colleague cannot see it. Why?",
-      "answer": "A user remote belongs to one account",
-      "wrong": ["Remotes are hidden until the next boot", "The remote needs a firewall rule added", "Colleagues must be in the flatpak group"],
-      "why": "--user settings are stored in your home. Use a system remote for everyone.",
-      "hint": "Who can see what was added with `--user`? Part 2."
+      "prompt": "`omar` adds a remote with `--user`. An admin must give the same app to every account. What do they need first?",
+      "answer": "A system remote of their own",
+      "wrong": ["`omar` to log in and share it", "`sudo` with `--user` on each command", "A copy of `omar`'s app list"],
+      "why": "The two sets are separate. An install for everyone needs the remote added system-wide.",
+      "hint": "Who can see a user remote? Part 2."
     },
     {
       "id": "name",
-      "prompt": "You ran `flatpak remote-add --user hub <url>`. Then `sudo flatpak install hub org.x.App` does not find `hub`. Why?",
-      "answer": "With `sudo` it looks system-wide, where `hub` was not added",
-      "wrong": ["A remote added by one command is forgotten before the next install runs", "`install` needs the remote's URL in place of its name", "The app ID has to be written before the remote name"],
-      "why": "A remote added with `--user` belongs to that account. Use `flatpak install --user hub org.x.App`.",
-      "hint": "Compare who added the remote with who installs. Part 2."
+      "prompt": "`flatpak remote-add --user hub <url>` worked. `flatpak install --user hub org.x.App` works too. What does `sudo flatpak list` show?",
+      "answer": "Nothing about this app",
+      "wrong": ["The app, marked as `user`", "The app, marked as `system`", "An error that `hub` exists"],
+      "why": "With `sudo` you look at the system set and root's own, not at yours.",
+      "hint": "Use the same word on every command. Which set does `sudo` see? Part 2."
     }
   ],
   "practice": ["rhcsa-software-first-flatpak", "rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]

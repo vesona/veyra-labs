@@ -123,19 +123,19 @@
     },
     {
       "id": "free",
-      "prompt": "`vgs` shows 2 GiB free in `appvg`. You want one new volume to use all of it. Which command?",
-      "answer": "`lvcreate -n logs -l 100%FREE appvg`",
-      "wrong": ["`lvcreate -n logs -L 100%FREE appvg`", "`lvcreate -n logs -l 100 appvg`", "`vgextend appvg -l 100%FREE`"],
-      "why": "`%FREE` counts in extents, so it goes with the small `-l`.",
-      "hint": "Which of `-l` and `-L` counts extents? Part 3."
+      "prompt": "After `lvcreate -n rest -l 100%FREE appvg` you also want a 100 MiB volume in `appvg`. What happens when you create it?",
+      "answer": "It fails: the group has no free space",
+      "wrong": ["It takes 100 MiB out of `rest`", "It is made, and `rest` shrinks to fit", "It is made with whatever size is left"],
+      "why": "`100%FREE` gave `rest` every free extent. LVM does not take space from a volume by itself.",
+      "hint": "What does `VFree` show after that command? Part 3."
     },
     {
       "id": "remove",
-      "prompt": "You want `/dev/sdc` out of the group `datavg`, which holds a mounted volume with data partly on it. Which order works?",
-      "answer": "`pvmove /dev/sdc`, then `vgreduce datavg /dev/sdc`",
-      "wrong": ["`vgreduce datavg /dev/sdc`, then `pvmove /dev/sdc`", "`pvremove /dev/sdc`, then `vgreduce datavg /dev/sdc`", "`lvremove` the volume, then `pvcreate /dev/sdc`"],
-      "why": "Move the data off first. The other disks need room, and the filesystem may stay mounted.",
-      "hint": "What is still on the disk you want to take out? Part 4."
+      "prompt": "`datavg` has two full disks. You want `/dev/sdc` out of it, and `pvmove /dev/sdc` answers that there is no free space. What do you do first?",
+      "answer": "Add another disk with `vgextend`",
+      "wrong": ["Run `vgreduce --force` on `sdc`", "Unmount the volumes, then `pvmove`", "Run `pvremove` on `/dev/sdc`"],
+      "why": "`pvmove` needs room on the other disks of the group for everything on `sdc`.",
+      "hint": "Where does `pvmove` put the data? Part 4."
     }
   ],
   "practice": ["rhcsa-storage-first-volume", "rhcsa-files-ext4", "rhcsa-storage-lvm", "rhcsa-storage-remove"]

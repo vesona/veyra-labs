@@ -79,19 +79,19 @@
   "checks": [
     {
       "id": "full",
-      "prompt": "`/srv/data` is full, the group has no free space, `/dev/sdd` is empty. Which commands, in order?",
-      "answer": "`vgextend` then `lvextend -r`",
-      "wrong": ["`lvextend -r` then `vgextend`", "`mkfs` then `lvextend -r`", "`lvcreate` then `mount`"],
-      "why": "Add the disk to the group, then grow the volume and filesystem.",
-      "hint": "Where must the new space go first? Part 2."
+      "prompt": "`vgs` shows `VFree 0`. You run `vgextend appvg /dev/sdd`, and it succeeds. What does `df -h /srv/data` show now?",
+      "answer": "The same size and use as before",
+      "wrong": ["A filesystem that is larger by the disk", "A new empty filesystem on `sdd`", "The old size, with less space used"],
+      "why": "`vgextend` only adds space to the group. The volume and its filesystem grow with `lvextend -r`.",
+      "hint": "Which layer did that command change? Parts 1 and 2."
     },
     {
       "id": "shrink",
-      "prompt": "An XFS volume is too big and its space is needed elsewhere. What can you do?",
-      "answer": "Back up, remake it smaller",
-      "wrong": ["`lvextend -r -L -2G`", "Unmount, then `xfs_growfs`", "`resize2fs` while mounted"],
-      "why": "XFS cannot shrink.",
-      "hint": "Which direction can XFS go? Part 3."
+      "prompt": "An XFS volume of 5 GiB holds 3 GiB. You want it at 2 GiB by copying the files off and making it again. What stops you?",
+      "answer": "The files will not fit in 2 GiB",
+      "wrong": ["XFS cannot be made that small", "The group keeps the old size", "`mkfs.xfs` refuses a used disk"],
+      "why": "A new, smaller filesystem can be made, but 3 GiB of files cannot be copied back into 2 GiB.",
+      "hint": "Compare what must go back with the room there will be. Part 3."
     },
     {
       "id": "norm2",

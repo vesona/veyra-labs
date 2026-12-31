@@ -143,11 +143,11 @@
     },
     {
       "id": "after",
-      "prompt": "The file says `enforcing`, `setenforce 1` works, but each reboot comes up permissive. Where do you look?",
-      "answer": "`/proc/cmdline`, for `enforcing=0`",
-      "wrong": ["`SELINUXTYPE=` in the config file", "`ps -eZ`, for the domain", "`ls -Z /etc/selinux`"],
-      "why": "A saved `enforcing=0` on the kernel line wins over the file.",
-      "hint": "Something ranks above the file. Part 4."
+      "prompt": "`/proc/cmdline` holds `enforcing=0` and the file says `enforcing`. You run `setenforce 1` and reboot. What do `sestatus`'s two mode lines show?",
+      "answer": "Current permissive, config enforcing",
+      "wrong": ["Current enforcing, config enforcing", "Current permissive, config permissive", "Current enforcing, config permissive"],
+      "why": "`setenforce` lasts until the reboot. Then the kernel argument wins over the file, which is unchanged.",
+      "hint": "Which of the three settings survives a reboot and wins? Part 4."
     },
     {
       "id": "domain",

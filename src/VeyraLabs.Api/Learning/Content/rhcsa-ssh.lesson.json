@@ -130,11 +130,11 @@
     },
     {
       "id": "colon",
-      "prompt": "`scp report.txt student@serverb` finishes at once and asks for no password. You then look on `serverb` for the file. What do you find?",
-      "answer": "Nothing: a local file named `student@serverb` was made",
-      "wrong": ["The file, copied into the home folder of `student` on `serverb`", "The file in `/tmp` on `serverb`", "An empty file named `report.txt`"],
-      "why": "Without the colon there is no remote side, so `scp` copied locally.",
-      "hint": "What makes one side of `scp` remote? Part 2."
+      "prompt": "`report.txt` and a folder `serverb` are in your home. You run `scp report.txt serverb`. Where does the copy end up?",
+      "answer": "In your local folder `serverb`",
+      "wrong": ["In your home on `serverb`", "In `/tmp` on `serverb`", "Nowhere: it asks for a host"],
+      "why": "Without a colon nothing is remote, so it is an ordinary local copy into that folder.",
+      "hint": "What marks a side as remote? Part 2."
     },
     {
       "id": "port",
@@ -146,11 +146,11 @@
     },
     {
       "id": "hostkey",
-      "prompt": "You reinstalled `serverb` yourself this morning, and `ssh` now warns that its host key changed. What do you do?",
-      "answer": "Remove the old entry with `ssh-keygen -R serverb`",
-      "wrong": ["Set `PermitRootLogin yes` on `serverb`", "Run `ssh -v` once to renew the saved key", "Delete your own private key and make a new one"],
-      "why": "The key changed for a known reason. Remove the saved one, then accept the new one.",
-      "hint": "Which side saved the old identity, and is the change explained? Part 1."
+      "prompt": "`ssh` warns that the host key of `db1` has changed. Nobody you know of has reinstalled or changed `db1`. What do you do?",
+      "answer": "Find out why before connecting",
+      "wrong": ["Run `ssh-keygen -R db1` and retry", "Delete the whole `known_hosts` file", "Connect with password sign-in off"],
+      "why": "A changed key with no known reason may mean something sits in between. Remove the old entry only once you know why.",
+      "hint": "What two things can a changed key mean? Part 1."
     },
     {
       "id": "conf",

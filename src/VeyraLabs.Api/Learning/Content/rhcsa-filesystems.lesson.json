@@ -104,19 +104,19 @@
     },
     {
       "id": "owner",
-      "prompt": "You run `chgrp team /srv/team` and `chmod 2770 /srv/team`, then mount a new XFS filesystem there. The team cannot save files. Why?",
-      "answer": "The top folder of the new filesystem shows now, and it is root's",
-      "wrong": ["XFS does not keep a setgid bit on the top folder of a filesystem", "`mount` resets the mode of the disk to read-only", "The setgid bit stops members from saving in it"],
-      "why": "Mounting hides the old folder. Set group and mode after mounting, so they are stored on the new filesystem.",
-      "hint": "After `mount`, whose owner and mode does the folder show? Part 3."
+      "prompt": "`/srv/share` is `root:team` with mode `2770`, and the team saves files there. You mount a new ext4 filesystem on it. What must you do so they can again?",
+      "answer": "Run `chgrp` and `chmod` on it again",
+      "wrong": ["Remount it with the option `rw`", "Add the team's users to a new group", "Unmount and mount it a second time"],
+      "why": "The folder now shows the new filesystem's top folder, which is root's. Set its group and mode while it is mounted.",
+      "hint": "Whose owner and mode do you see while a filesystem is mounted there? Part 3."
     },
     {
       "id": "force",
-      "prompt": "`mkfs.ext4` asks before it writes over an old filesystem. You then try `mkfs.vfat` on another used partition. What should you expect?",
-      "answer": "It overwrites without asking",
-      "wrong": ["It refuses until you add `-f`", "It asks for confirmation in the same way", "It only adds a label"],
-      "why": "`mkfs.vfat` overwrote a filesystem on the test disk without asking, so check with `lsblk -f` first.",
-      "hint": "The three tools are not equally careful. Part 2."
+      "prompt": "A script runs `mkfs.xfs` on `vdc1` and then `mkfs.vfat` on `vdc2`. Both hold old filesystems, and nothing is typed. What is on them afterwards?",
+      "answer": "Old data on `vdc1`, new FAT on `vdc2`",
+      "wrong": ["New filesystems on both of them", "Old data still on both of them", "New XFS on `vdc1`, old data on `vdc2`"],
+      "why": "`mkfs.xfs` refuses without `-f`. `mkfs.vfat` writes over the old filesystem without asking.",
+      "hint": "Which of the two tools has a safety net? Part 2."
     }
   ],
   "practice": [

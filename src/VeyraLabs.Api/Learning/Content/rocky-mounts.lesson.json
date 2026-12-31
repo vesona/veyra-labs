@@ -142,19 +142,19 @@
     },
     {
       "id": "how4",
-      "prompt": "`/srv/data` held files before you mounted a disk on it. How do you see them again?",
-      "answer": "Unmount the disk",
-      "wrong": ["Run `mount -a`", "Copy from the new disk", "Restore a backup"],
-      "why": "They are hidden, not deleted.",
-      "hint": "What sits on top of them? Part 1."
+      "prompt": "`df` shows `/` filling up. A program wrote to `/srv/data` for a week while the disk meant for it was not mounted. You mount the disk. What is true now?",
+      "answer": "The week's files still take space on `/`",
+      "wrong": ["The week's files moved onto the disk", "The week's files were deleted by `mount`", "The disk now shows the files and `/` is free"],
+      "why": "Mounting hides what is in the folder. The files stay where they were written, on `/`.",
+      "hint": "Where were the files written, and what does mounting do to them? Part 1."
     },
     {
       "id": "label",
-      "prompt": "You re-ran `mkfs.xfs` and `LABEL=backup` in fstab no longer mounts. Why?",
-      "answer": "The new filesystem has no label",
-      "wrong": ["Labels need quotes in fstab", "XFS ignores labels", "`daemon-reload` removed it"],
-      "why": "A label is stored in the filesystem.",
-      "hint": "What did `mkfs` erase? Part 3."
+      "prompt": "`/etc/fstab` uses `LABEL=archive`. You run `mkfs.ext4 -F` on that volume and restore the files, but skip `e2label`. What does `mount -a` report?",
+      "answer": "It cannot find `LABEL=archive`",
+      "wrong": ["Nothing, as the files are back", "A wrong filesystem type", "It mounts it under the UUID"],
+      "why": "A new filesystem has no label until you give it one, so nothing matches the line.",
+      "hint": "What did `blkid` print right after `mkfs`? Part 3."
     }
   ],
   "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rhcsa-storage-first-partition"]

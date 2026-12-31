@@ -153,19 +153,19 @@
     },
     {
       "id": "keep",
-      "prompt": "Several unsaved rules work and must survive reboot. Shortest safe way?",
-      "answer": "`--runtime-to-permanent`",
-      "wrong": ["`--reload`", "`--permanent --reload`", "`systemctl enable firewalld`"],
-      "why": "It saves the running setup.",
-      "hint": "What saves what is running now? Part 4."
+      "prompt": "The running firewall has a test port 5555 you opened by hand, plus changes you want to keep. You run `--runtime-to-permanent`. What about 5555?",
+      "answer": "It is saved along with the rest",
+      "wrong": ["It is dropped, as it was a test", "It is kept only until a reload", "It is skipped, as ports need a flag"],
+      "why": "The command saves the whole running setup. Remove what you do not want before you use it.",
+      "hint": "How much of the running setup does the command save? Part 4."
     },
     {
       "id": "how4",
-      "prompt": "Port 80 is open in the active zone but `curl` from outside says `Connection refused` at once. Why?",
-      "answer": "Nothing listens on port 80",
-      "wrong": ["The zone drops it silently", "The rule is not permanent", "The client has no route"],
-      "why": "A refusal means the packet got in.",
-      "hint": "What does a quick refusal prove? Part 1."
+      "prompt": "You install a program that listens on port 9000. From outside you get `Connection refused`, then you start the program and get `No route to host`. What is missing now?",
+      "answer": "A firewall rule for port 9000",
+      "wrong": ["A service file for the program", "A second start of the program", "A rule for `127.0.0.1` only"],
+      "why": "Now that something listens, the refusal comes from the firewall, which still has the port closed.",
+      "hint": "Opening a port and running a program are separate. Which one is done? Part 1."
     },
     {
       "id": "source",

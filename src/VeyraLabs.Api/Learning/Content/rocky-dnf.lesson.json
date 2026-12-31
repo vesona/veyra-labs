@@ -117,19 +117,19 @@
   "checks": [
     {
       "id": "list",
-      "prompt": "`dnf info htop` finds nothing, yet a `.repo` file on the server should offer it. What do you run?",
-      "answer": "`dnf repolist --all`",
-      "wrong": ["`dnf list --installed`", "`dnf check-upgrade`", "`dnf history info 1`"],
-      "why": "It shows whether each repository is on.",
-      "hint": "What lists repositories, on and off? Part 3."
+      "prompt": "`dnf info htop` finds nothing, and `dnf repolist` lists only BaseOS. The server has a `.repo` file for more. What is the likely reason?",
+      "answer": "That repository is switched off",
+      "wrong": ["The package database is damaged", "`htop` has to be installed first", "`dnf info` only searches installed"],
+      "why": "`repolist` shows the repositories that are on. A file can describe one that is off.",
+      "hint": "Which command shows the ones that are off too? Part 6."
     },
     {
       "id": "gpg",
-      "prompt": "A repo has `gpgcheck=0`. Someone replaces a package on its mirror. What happens at your next install?",
-      "answer": "It installs their version",
-      "wrong": ["`dnf` refuses the name", "It asks for `-y` first", "The size check stops it"],
-      "why": "Nothing checks who made it.",
-      "hint": "What would the check have compared? Part 3."
+      "prompt": "A repository has `gpgcheck=1`. Its owner rebuilds a package and forgets to sign it. What happens when you install it?",
+      "answer": "`dnf` refuses the unsigned package",
+      "wrong": ["It installs, as the repo is known", "It installs after a warning line", "It installs the older version"],
+      "why": "With checking on, a package needs a signature that matches a known key.",
+      "hint": "What does `gpgcheck=1` ask of every package? Part 3."
     },
     {
       "id": "hidden2",
@@ -141,19 +141,19 @@
     },
     {
       "id": "unsigned2",
-      "prompt": "An install stops as the signature cannot be checked. What is safe?",
-      "answer": "Find the right key first",
-      "wrong": ["Set `gpgcheck=0` for good", "Fetch it from another site", "Run it again with `-y`"],
-      "why": "Leave the check on.",
-      "hint": "What is the check protecting? Part 3."
+      "prompt": "A vendor's repository fails the signature check. A web page suggests `gpgcheck=0`. What do you lose if you follow it?",
+      "answer": "Proof of who made each package",
+      "wrong": ["The ability to update later", "The check for dependencies", "The package's configuration files"],
+      "why": "The signature shows who built the package and that nobody changed it. Without the check, a swapped package installs.",
+      "hint": "What does the signature prove? Part 3."
     },
     {
       "id": "how4",
-      "prompt": "You copy a program to `/usr/local/bin` by hand. Which command cannot help you later?",
-      "answer": "`dnf upgrade` for it",
-      "wrong": ["`rm` of the file", "`ls -l` of the file", "`dnf list --installed`"],
-      "why": "dnf keeps records only of what it installed.",
-      "hint": "What does `dnf` know about that file? Part 1."
+      "prompt": "You copied a tool to `/usr/local/bin` last year. Today `dnf upgrade` runs with no errors and the tool has an open security hole. Why?",
+      "answer": "`dnf` has no record of that file",
+      "wrong": ["`dnf` skips `/usr/local` when busy", "The tool was already the newest", "`dnf` needs `-y` to update it"],
+      "why": "`dnf` updates only what it installed and recorded.",
+      "hint": "How does `dnf` know what is on the machine? Parts 1 and 2."
     },
     {
       "id": "provides",

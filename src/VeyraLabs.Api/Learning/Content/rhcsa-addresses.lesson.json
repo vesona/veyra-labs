@@ -154,11 +154,11 @@
     },
     {
       "id": "plus",
-      "prompt": "A server is `192.0.2.20/24` with gateway `192.0.3.1`. It reaches its neighbours and nothing else. What is wrong?",
-      "answer": "The gateway is outside its own network",
-      "wrong": ["The prefix should be `/32`", "The address ends in a number that is too low", "A DNS server is missing"],
-      "why": "With `/24` the first three numbers are the network, and the gateway must be inside it.",
-      "hint": "Compare the first three numbers of the two addresses. Part 1."
+      "prompt": "A card at `10.0.5.20/16` has gateway `10.0.9.1` and works. You change the prefix to `/24` and nothing else. What breaks?",
+      "answer": "Traffic to other networks",
+      "wrong": ["Only names, not addresses", "Nothing, the gateway is near", "The address is refused"],
+      "why": "With `/24` the network is `10.0.5`, so `10.0.9.1` is outside it and cannot be used as the way out.",
+      "hint": "Which numbers name the network at `/24`? Parts 1 and 4."
     },
     {
       "id": "gateway",

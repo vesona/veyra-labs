@@ -130,11 +130,11 @@
     },
     {
       "id": "name",
-      "prompt": "A colleague used to Ubuntu runs `systemctl restart apache2` on Rocky. What is it here?",
-      "answer": "`httpd`",
-      "wrong": ["`apache`", "`apache2d`", "`www`"],
-      "why": "On Rocky the package and service are `httpd`.",
-      "hint": "What is Apache called here? Part 2."
+      "prompt": "A guide for Ubuntu says to edit files in `/etc/apache2` and restart `apache2`. On Rocky, where do your own settings go?",
+      "answer": "`/etc/httpd/conf.d/`",
+      "wrong": ["`/etc/apache2/conf.d/`", "`/var/www/html/`", "`/usr/lib/httpd/`"],
+      "why": "Rocky calls the server `httpd`, and its settings live under `/etc/httpd`.",
+      "hint": "What is the server called here? Part 2."
     },
     {
       "id": "after2",
@@ -154,11 +154,11 @@
     },
     {
       "id": "how4",
-      "prompt": "`httpd` will not start after `Listen 7443`. What status do visitors see?",
-      "answer": "None at all",
-      "wrong": ["403", "404", "500"],
-      "why": "No server is listening, so there is no response.",
-      "hint": "Who would send a code? Part 6."
+      "prompt": "After `Listen 7443`, `httpd` fails to start. The firewall has 7443 open. From outside, what do you get?",
+      "answer": "`Connection refused`",
+      "wrong": ["A page with status 403", "A page with status 500", "The test page, status 200"],
+      "why": "No program is listening, so there is no server to send a status code.",
+      "hint": "Who sends a status code? Parts 1 and 6."
     },
     {
       "id": "outside",

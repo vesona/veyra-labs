@@ -132,19 +132,19 @@
     },
     {
       "id": "how4",
-      "prompt": "You changed a program file and a config file, then ran `dnf reinstall`. What is left of your edits?",
-      "answer": "The config edit",
-      "wrong": ["Both edits", "Neither edit", "The program edit"],
-      "why": "Program files are put back; edited configs are kept.",
-      "hint": "Which kind of file is expected to be edited? Part 5."
+      "prompt": "`rpm -V` flags a program file and a config file that you changed. You run `dnf reinstall`. What does `rpm -V` still list?",
+      "answer": "The config file only",
+      "wrong": ["Both files, as before", "The program file only", "Nothing at all"],
+      "why": "Reinstalling puts the program back and normally leaves your edited settings, which still differ from the record.",
+      "hint": "Which kind of file does a reinstall keep? Part 5."
     },
     {
       "id": "pfile",
-      "prompt": "Before installing `app.rpm` you want to see if it puts files in `/etc`. Which command?",
+      "prompt": "You have `app.rpm` and have not installed it. `rpm -ql app` says it is not installed. Which command lists its files?",
       "answer": "`rpm -qpl app.rpm`",
-      "wrong": ["`rpm -ql app`", "`rpm -qc app`", "`rpm -K app.rpm`"],
-      "why": "`-p` asks a file not yet installed; `-l` lists.",
-      "hint": "What can you ask about before installing? Part 4."
+      "wrong": ["`rpm -ql app.rpm`", "`rpm -qf app.rpm`", "`rpm -V app.rpm`"],
+      "why": "`-p` tells `rpm` to read the package file instead of its database.",
+      "hint": "Where does `rpm` look without `-p`? Part 4."
     }
   ],
   "practice": ["rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm", "rocky-repo"]

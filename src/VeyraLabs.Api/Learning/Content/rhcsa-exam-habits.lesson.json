@@ -78,27 +78,27 @@
     },
     {
       "id": "asuser",
-      "prompt": "You made a shared folder and `touch` works there with `sudo`. Why does that not prove the group can write?",
-      "answer": "Root may write almost anywhere",
-      "wrong": ["`touch` does not make real files", "`sudo` changes the folder's group", "The group is added only at a reboot"],
-      "why": "Become a member and try it, with `su - <name>` or `sudo -u <name>`.",
-      "hint": "Who did the test run as? Part 3."
+      "prompt": "A folder must be writable by `ana` only. `sudo -u ana touch` works. Which test is still needed?",
+      "answer": "That another user is refused",
+      "wrong": ["That root can write there too", "That `ana` can read `/root`", "That `sudo` asks for a password"],
+      "why": "Only shows that `ana` can. The word only also needs someone else to fail.",
+      "hint": "The task says two things. Which one have you tested? Part 3."
     },
     {
       "id": "fstab",
-      "prompt": "You edited `/etc/fstab` for a new mount and for swap. Which checks do you run before a reboot?",
-      "answer": "`findmnt --verify`, `mount -a`, `swapon -a`",
-      "wrong": ["`findmnt`, `lsblk` and `free -h`, to see what is mounted", "`systemctl daemon-reload` alone", "`mount -a`, then `reboot` to see"],
-      "why": "`mount -a` does not turn on swap, so it has its own check.",
-      "hint": "One check for the lines, one for mounts, one for swap. Parts 2 and 4."
+      "prompt": "After editing fstab you run `findmnt --verify` and `mount -a` with no errors. The new swap line has a wrong UUID. What would show it?",
+      "answer": "`swapoff -a`, then `swapon -a`",
+      "wrong": ["`mount -a` a second time", "`findmnt` on `/`", "`free -h` before and after"],
+      "why": "`mount -a` never tries swap lines. `swapon -a` does, for swap that is not already on.",
+      "hint": "Which command turns on swap from fstab? Part 2."
     },
     {
       "id": "stuck",
-      "prompt": "You have 40 minutes left, a stuck task, and three easy ones undone. What is the better order?",
-      "answer": "Easy ones first, then the stuck one, then restart",
-      "wrong": ["Stay on the stuck one until it works, then do the easy ones", "Restart now and do no more tasks", "Stuck one first, and skip the restart"],
-      "why": "Do what you know, and keep time at the end to restart and prove it.",
-      "hint": "What must still fit at the end? Parts 1 and 4."
+      "prompt": "It is near the end and your stuck task is a half-edited `/etc/fstab` line. You will not finish it. What do you do before you stop?",
+      "answer": "Take the line out and run `mount -a`",
+      "wrong": ["Leave it, as partial work may count", "Restart at once to see what breaks", "Add a second line that also tries it"],
+      "why": "A bad fstab line can stop the next start, which costs far more than one unfinished task.",
+      "hint": "Which mistake is the worst one to leave behind? Part 4."
     }
   ],
   "practice": ["rhcsa-storage-emergency", "rhcsa-security-selinux-docroot"]

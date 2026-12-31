@@ -32,12 +32,15 @@ export function SettingsFrame({ subtitle, children }: { subtitle: string; childr
   }, [])
   useEffect(() => {
     const look = () => {
-      const foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0
-      setAt(foot ? parts.length - 1 : Math.max(0, parts.findLastIndex(({ panel }) => panel.getBoundingClientRect().top < innerHeight / 3)))
+      if (scrollY < 4) return setAt(0)
+      const foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+      setAt(foot ? parts.length - 1 : Math.max(0, parts.findLastIndex(({ panel }) => panel.getBoundingClientRect().top < 128)))
     }
-    look()
+    // Parts grow when their contents arrive, so where they stand is read again then.
+    const grown = new ResizeObserver(look)
+    grown.observe(room.current!)
     addEventListener('scroll', look, { passive: true })
-    return () => removeEventListener('scroll', look)
+    return () => { grown.disconnect(); removeEventListener('scroll', look) }
   }, [parts])
   return (
     <Page wide title="Settings" subtitle={subtitle}>

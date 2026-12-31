@@ -43,7 +43,8 @@
 - Load and Unload also work with Unsloth, Basalt and llama.cpp. Where a server cannot do it, the model menu says so.
 - The lab partner does not answer a question for you while it is still to be answered, on the Questions page or in a lesson's
   check. It explains and gives a hint, and help on a question counts as a hint.
-- When you answer something the lab partner asked, it says how you did and moves on. Questions and thanks are not judged.
+- When you answer something the lab partner asked, it works out the right answer first and then says how yours compares.
+  Questions, remarks and thanks are not judged.
 - The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
 - The model menu, the lab partner's options, Activity and the terminal each have a Settings button that opens their own part.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
@@ -70,6 +71,8 @@
 - The work phone has a clear frame, a title bar on every screen, a back button, framed messages and one screen for talking to
   people. Drag it by the handle at its top to anywhere along the bottom; it comes back there. Shift with the arrow keys moves it too.
 - The work phone in the 3D places has a larger size for reading: press the button at its top, or L. It remembers the choice.
+- The 3D places can fill the whole screen: press Full screen, or F9. The key can be changed.
+- A 3D place says when a loaded AI model has nearly filled the graphics memory, and offers to unload it.
 - The lab partner has its own app on the phone, in every place, the Wren House Operations Room included.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.

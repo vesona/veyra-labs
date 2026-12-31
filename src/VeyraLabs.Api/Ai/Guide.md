@@ -10,12 +10,13 @@ Cloud and Progress. Going back to a menu returns to the page that was left. Sett
 Activity, which shows background work.
 
 ## Places
-Words: places place building room walk 3d clinic warehouse security hosting hall basement datacenter wren tidewater colocation lower ground operations job jobs phone
+Words: places place building room walk 3d clinic warehouse security hosting hall basement datacenter wren tidewater colocation lower ground operations job jobs phone full screen fullscreen f9
 Places, in the top bar, lists six places: Wren House Operations Room, the clinic, the warehouse, the security room,
 Tidewater Colocation and Wren House Lower Ground. Choose a job and press Start. You walk in first person. The work phone has calls, messages,
 hints and the lab partner, each an app along its bottom. Drag the phone by the handle at its top to move it, and make it larger with the button there or L. Two jobs in Wren House Lower Ground need your own Rocky Linux VM. The 3D places are simulations with simplified networks.
 Progress and reports for the places are kept in the browser. Keys, mouse, sound and picture quality are under Settings,
-All settings. If a place is slow, lower 3D quality there.
+All settings. Full screen, or F9, leaves only the room on the screen. If a place is slow, lower 3D quality there, or unload the
+AI model: a loaded one can fill the graphics memory, and the place says so when it does.
 
 ## Wren House Operations Room
 Words: office night server room rack web-01 3d scene plain view raining

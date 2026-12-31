@@ -177,7 +177,7 @@ export default function BenchPage() {
             <summary className="cursor-pointer">What is simulated here, and what is not</summary>
             <p className="mt-1">Cables, the switch’s VLANs, the router’s addresses, names and rules, ping, traceroute, curl, wget, nc, ssh, services, files and firewalls. A PostgreSQL container answers psql from another machine.</p>
             <p className="mt-1">Only between two Rocky servers: ssh keys, scp and sftp. Elsewhere ssh asks for the password.</p>
-            <p className="mt-1">Not simulated: https, apt on Ubuntu (run servers with Docker), a database on a Rocky server, delay and speed, and anything on the internet beyond ping.</p>
+            <p className="mt-1">Not simulated: port security and spanning tree loops on the switch, https, apt on Ubuntu (run servers with Docker), a database on a Rocky server, delay and speed, and anything on the internet beyond ping.</p>
           </details>}
         </div>
       </div>

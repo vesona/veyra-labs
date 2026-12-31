@@ -46,7 +46,7 @@ export function SwitchConsole({ view, id, kept, keep, change }: {
 }) {
   const now = kept ?? { mode: { at: 'exec' } as Mode, lines: [`${id}, a simulated switch. Type ? for the commands.`] }
   return (
-    <div className="p-4 text-sm">
+    <div className="bench-console p-4 text-sm">
       <p className="mb-2 text-muted">VLANs and trunks work as they do in the network builder. Port security and spanning tree loops are not simulated here.</p>
       <Computer book="switch" prompt={prompt(now.mode, id)} lines={now.lines} send={(line) => {
         const w = asWired(view), site = siteOf(w, id), next = run(site, now.mode, line)

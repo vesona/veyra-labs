@@ -342,7 +342,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
             .Select(c => new OpenQuestion(c.Id, c.Prompt, c.Answer, c.Wrong, ""));
         if (onPage.Count == 0 && _asked.IsEmpty) return [.. checks];
         var bank = Pool().Offered.Select(c => c.Question)
-            .Where(q => onPage.Contains(q.Id) || _asked.ContainsKey(q.Id) && said.Contains(q.Prompt.TrimEnd('?', '.'), StringComparison.OrdinalIgnoreCase))
+            .Where(q => onPage.Contains(q.Id) || _asked.ContainsKey(q.Id) && said.Contains(q.Prompt.Replace("`", "").TrimEnd('?', '.'), StringComparison.OrdinalIgnoreCase))
             .Select(q => new OpenQuestion(q.Id, q.Prompt, q.Answer, q.Wrong, q.Hint));
         return [.. checks, .. bank];
     }

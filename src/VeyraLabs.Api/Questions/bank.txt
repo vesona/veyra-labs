@@ -2,6 +2,7 @@
 ; "# skill" starts a topic. Each question is:
 ;   = id difficulty [faults it would give away, comma separated] [!investigation]
 ;   ? question   + right answer   - wrong answer (three)   h hint, which must not give the answer   e explanation
+; Put `backticks` around commands, paths and output, also when they are a whole answer.
 ; Faults: access service hosts value program member folder timer script owner rival dropin unit.
 
 # linux-permissions

@@ -109,6 +109,9 @@ public static partial class Scoring
     public static double Overall(IEnumerable<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<QuestionAnswer>? answers = null,
         IEnumerable<LessonRun>? lessons = null) => Replay(attempts, library, answers, lessons).Overall;
 
+    /// <summary>An answer without the marks around its commands, so that adding them to a question loses nobody's progress.</summary>
+    private static string Unmarked(string answer) => answer.Replace("`", "");
+
     // A model's rewording of a bank question keeps its skill and answer, so it earns what the original would, once.
     private static readonly Dictionary<(string, string), string> Originals = ByAnswer();
 
@@ -116,7 +119,7 @@ public static partial class Scoring
     private static Dictionary<(string, string), string> ByAnswer()
     {
         var skills = QuestionBank.All.DistinctBy(q => q.Id).ToDictionary(q => q.Id, q => q.Skill);
-        return QuestionBank.All.Select(q => (q.Skill, q.Answer, q.Id))
+        return QuestionBank.All.Select(q => (q.Skill, Answer: Unmarked(q.Answer), q.Id))
             .Concat(FormerAnswers.All.Where(f => skills.ContainsKey(f.Id)).Select(f => (Skill: skills[f.Id], f.Answer, f.Id)))
             .DistinctBy(q => (q.Skill, q.Answer)).ToDictionary(q => (q.Skill, q.Answer), q => q.Id);
     }
@@ -198,7 +201,7 @@ public static partial class Scoring
             while (asked.TryPeek(out var answer) && answer.At <= until)
             {
                 asked.Dequeue();
-                if (RhcsaQuestions.Contains(Originals.GetValueOrDefault((answer.Skill, answer.Answer)) ?? answer.QuestionId) != rhcsa
+                if (RhcsaQuestions.Contains(Originals.GetValueOrDefault((answer.Skill, Unmarked(answer.Answer))) ?? answer.QuestionId) != rhcsa
                     && RhcsaQuestions.Contains(answer.QuestionId) != rhcsa) continue;
                 // Another system's question is in the history but not in the score of the one being shown.
                 if (answer.Source == "drill")
@@ -212,7 +215,7 @@ public static partial class Scoring
                     }
                 }
                 // A question that counts in its own right earns under its own id, even if another has the same answer.
-                else if ((content.ContainsKey(answer.QuestionId) ? answer.QuestionId : Originals.GetValueOrDefault((answer.Skill, answer.Answer))) is { } id
+                else if ((content.ContainsKey(answer.QuestionId) ? answer.QuestionId : Originals.GetValueOrDefault((answer.Skill, Unmarked(answer.Answer)))) is { } id
                     && content.ContainsKey(id))
                 {
                     // The latest answer counts: getting it wrong takes the point back. With a hint it is worth half.

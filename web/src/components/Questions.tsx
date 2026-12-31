@@ -1,5 +1,5 @@
 import { Check, Volume2, VolumeX, X } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
@@ -13,7 +13,7 @@ import QuestionPicture from './QuestionPicture'
 import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, Modal, Note, Page, Title, Toggle, Waiting, cn } from './ui'
+import { Alert, Button, Difficulty, KeepOptions, Modal, Note, Page, Title, Toggle, Waiting, cn } from './ui'
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
@@ -112,6 +112,20 @@ export default function Questions() {
     setChoice(option)
     cue('plug')
   }
+  // 1 to 4 choose, as the keys beside the answers say, without a press on the question first.
+  const form = useRef<HTMLFormElement>(null)
+  const press = useEffectEvent((e: KeyboardEvent) => {
+    const option = !result && !busy && !e.ctrlKey && !e.metaKey && !e.altKey ? set?.questions[at]?.options[Number(e.key) - 1] : undefined
+    const typing = (e.target as Element).closest('input:not([type=radio]), textarea, select, [contenteditable], [role=dialog], .partner')
+    if (!option || typing || document.querySelector('[role=dialog]:not(.partner)')) return
+    e.preventDefault()
+    pick(option)
+    form.current?.querySelectorAll<HTMLInputElement>('input[name="answer"]')[Number(e.key) - 1].focus()
+  })
+  useEffect(() => {
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [])
   const next = () => {
     if (at + 1 === set!.questions.length) cue('done')
     setAt(at + 1)
@@ -161,14 +175,7 @@ export default function Questions() {
       )}
 
       {question && (
-        <form key={question.id} onSubmit={check} onKeyDown={(e) => {
-          // 1 to 4 choose, as the keys beside the answers say.
-          const option = !result && !e.ctrlKey && !e.metaKey && !e.altKey ? question.options[Number(e.key) - 1] : undefined
-          if (!option) return
-          e.preventDefault()
-          pick(option)
-          e.currentTarget.querySelectorAll<HTMLInputElement>('input[name="answer"]')[Number(e.key) - 1].focus()
-        }} className="appear mx-auto max-w-3xl">
+        <form ref={form} key={question.id} onSubmit={check} className="appear mx-auto max-w-3xl">
           <p className="flex flex-wrap items-center gap-4 text-sm font-semibold text-muted">
             <span>Question {at + 1} of {set.questions.length}</span>
             <Round questions={set.questions} went={went} at={at} />
@@ -189,15 +196,15 @@ export default function Questions() {
             </p>
             {/* The lab partner reads which question is still to be answered, and does not answer it for you. */}
             <fieldset disabled={busy || !!result} data-open-question={result ? undefined : question.id}>
-              <legend className="mb-4 font-serif text-xl leading-snug font-semibold">{question.prompt}</legend>
+              <legend className="mb-4 font-serif text-xl leading-snug font-semibold"><KeepOptions text={question.prompt} /></legend>
               {(result?.picture || question.picture) && <QuestionPicture key={result?.picture || question.picture} spec={result?.picture || question.picture} />}
               <Answers options={question.options} choice={choice} result={result} pick={pick} />
             </fieldset>
-            {hinted === question.id && <Note tone="accent" className="appear mt-3 reading" role="status">{question.hint}</Note>}
+            {hinted === question.id && <Note tone="accent" className="appear mt-3 reading" role="status"><KeepOptions text={question.hint} /></Note>}
             {result && (
               <Note as="div" role="status" tone={result.correct ? 'good' : 'warn'} className="cue-after mt-3" style={{ '--i': 3 } as React.CSSProperties}>
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
-                <p className="reading">{result.explanation}</p>
+                <p className="reading"><KeepOptions text={result.explanation} /></p>
                 <SourceLink url={result.source} />
                 {result.before !== result.after && <p className="text-sm text-muted">Your {skillName(result.skill)} score went {result.after > result.before ? 'up' : 'down'} a little. <Link to="/skills" className="link">See your scores</Link></p>}
               </Note>
@@ -219,10 +226,10 @@ export default function Questions() {
               <li key={q.id} className="cue-after flex gap-3 border-t border-line py-2.5" style={{ '--i': i * 2 } as React.CSSProperties}>
                 <span className="pt-1"><span className="cue-lit block" style={{ animationDelay: `${i * 140 + 200}ms` }}><Port state={went[i]?.right ? 'on' : 'open'} size={16} /></span></span>
                 <span className="min-w-0">
-                  <span className="block font-serif break-words">{q.prompt}</span>
+                  <span className="block font-serif break-words"><KeepOptions text={q.prompt} /></span>
                   {went[i]?.right
                     ? <span className="text-sm text-muted">Right</span>
-                    : <span className="block text-sm break-words text-muted">Missed. The answer: <span className="text-ink">{went[i]?.answer}</span></span>}
+                    : <span className="block text-sm break-words text-muted">Missed. The answer: <span className="text-ink"><KeepOptions text={went[i]?.answer ?? ''} /></span></span>}
                 </span>
               </li>
             ))}
@@ -307,7 +314,7 @@ function Answers({ options, choice, result, pick }: { options: string[]; choice:
               {is && <span aria-hidden className="cue-ring absolute inset-0" style={{ animationDelay: result.correct ? '300ms' : '480ms' }} />}
               <input type="radio" name="answer" checked={choice === option} onChange={() => pick(option)} />
             </span>
-            <span className="min-w-0 flex-1 font-serif break-words">{option}</span>
+            <span className="min-w-0 flex-1 font-serif break-words"><KeepOptions text={option} /></span>
             {!result && <kbd aria-hidden>{i + 1}</kbd>}
             {is && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
             {missed && <span className="inline-flex items-center gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden /> Yours</span>}

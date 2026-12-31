@@ -296,7 +296,7 @@ public static partial class Scoring
         while (days.Contains(day)) { streak++; day = day.AddDays(-1); }
 
         // Time on an attempt is capped so an exercise left open overnight does not count as study.
-        var minutes = (int)attempts.Where(a => a.EndedAt is not null && a.Status != "failed").Sum(a => Math.Min(120, (a.EndedAt!.Value - a.StartedAt).TotalMinutes));
+        var minutes = (int)attempts.Where(a => a.EndedAt is not null && a.Status != "failed").Sum(a => Math.Min(120, a.Worked().TotalMinutes));
 
         var solvedIds = resolved.Select(a => a.ExerciseId).ToHashSet();
         bool IsProject(AttemptRecord a) => library.Find(a.ExerciseId)?.Project == true;

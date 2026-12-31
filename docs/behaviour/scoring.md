@@ -40,4 +40,5 @@ Each system has its own score, and RHCSA is scored apart.
 ## Other numbers
 
 - The streak counts days in a row with a submitted attempt.
-- Time practiced counts at most two hours for one attempt.
+- Time practiced counts at most two hours for one attempt, without the time its clock was stopped
+  ([grading.md](grading.md#the-clock)).

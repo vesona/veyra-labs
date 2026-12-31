@@ -20,6 +20,7 @@ import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { lasting } from '../lib/clock'
 import { useDraft } from '../lib/draft'
+import { useAway, type Away } from '../lib/away'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
 import SessionControls from '../components/SessionControls'
@@ -88,6 +89,8 @@ export default function AttemptPage() {
   const [sure, setSure] = useState(false)
   const [took, setTook] = useState(() => localStorage.getItem(`veyralabs.took.${id}`) === 'yes')
   const takeOver = (on: boolean) => { setTook(on); localStorage.setItem(`veyralabs.took.${id}`, on ? 'yes' : '') }
+  // Investigations and shifts have pages of their own, which do this themselves.
+  const away = useAway(attempt?.investigation ? undefined : attempt)
 
   if (!attempt) return <Loading error={error} />
   if (attempt.exerciseId === 'soc.shift') return <ShiftPage key={attempt.id} attempt={attempt} onChanged={setData} reload={reload} />
@@ -207,7 +210,7 @@ export default function AttemptPage() {
             {!attempt.labId && terminal && <Hint about="a simulated server">A practice machine built into Veyra Labs. It supports a limited set of commands; type help in the terminal.</Hint>}
             {attempt.exerciseId.startsWith('win-') && prefs.tabPlaces && <Link to={`/case/${attempt.exerciseId}`} className="link text-sm">Investigate it in the clinic</Link>}
           </span>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
+          {active ? prefs.showTimer && <Timer since={attempt.startedAt} away={away} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={card && !attempt.debrief?.asking ? card.resolved ? 'on' : 'off' : active ? 'open' : 'off'}>
           <p className="label">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
@@ -470,12 +473,18 @@ export function Step({ number, title, help, htmlFor, done, last, children }:
   )
 }
 
-export function Timer({ since }: { since: string }) {
+export function Timer({ since, away }: { since: string; away: Away }) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
-  const seconds = Math.max(0, Math.floor((now - Date.parse(since)) / 1000))
-  return <span className="ml-auto font-mono text-sm text-muted tabular-nums"><span className="sr-only">Time on this problem </span>{lasting(seconds)}</span>
+  const seconds = Math.max(0, Math.floor((now - Date.parse(since)) / 1000) - away.seconds)
+  return (
+    <span className="relative ml-auto font-mono text-sm text-muted tabular-nums">
+      <span className="sr-only">Time on this problem </span>{lasting(seconds)}
+      {/* Under the clock and out of the flow, so that nothing moves when it comes and goes. */}
+      <span role="status" className="absolute top-full right-0 font-sans text-xs whitespace-nowrap">{away.justBack && 'Paused while you were away'}</span>
+    </span>
+  )
 }

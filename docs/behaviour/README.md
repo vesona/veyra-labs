@@ -6,7 +6,7 @@ Never add task answers, causes or fixes to these pages.
 | A question about | Read |
 | --- | --- |
 | Which kinds of questions exist, multiple select, how questions are picked and repeated, lesson checks | [questions.md](questions.md) |
-| Doing a ticket, project, mock exam, investigation or SOC shift: hints, checking, grading | [grading.md](grading.md) |
+| Doing a ticket, project, mock exam, investigation or SOC shift: hints, checking, grading, the clock | [grading.md](grading.md) |
 | Points, XP, levels, skill scores, streaks | [scoring.md](scoring.md) |
 | When solved work comes back, and what Today suggests | [coming-back.md](coming-back.md) |
 | The RHCSA study plan: what a day holds, dates, hours and days a week | [guide: The study plan](../guide.md#the-study-plan) |

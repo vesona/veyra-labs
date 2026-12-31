@@ -32,6 +32,7 @@ public sealed class ProgressTransferTests : IDisposable
             ResultJson = System.Text.Json.JsonSerializer.Serialize(new Debrief(card, "cause", ["learn"], ["systemd"]), AppJson.Default.Debrief),
         });
         store.SaveHint(new(new string('a', 32), 1, now));
+        store.SetAwaySeconds(new string('a', 32), 90);
         store.AddEvent(new string('a', 32), "Submitted", "Passed.");
         store.AddQuestionAnswer(new QuestionAnswer("bank.one", "systemd", 1, true, now, "p", "c", "c", "built in"));
         store.AddLessonRun(new LessonRun("services", 4, 4, now));
@@ -47,6 +48,7 @@ public sealed class ProgressTransferTests : IDisposable
         Assert.Equal(new ImportResult(1, 1, 1, 0, 0), await Import(to, _library, bytes));
         var attempt = Assert.Single(to.Attempts());
         Assert.Equal((100, 75, true), (attempt.Score, attempt.Xp, attempt.Resolved));
+        Assert.Equal(90, attempt.AwaySeconds);
         Assert.Contains("\"rootCause\"", attempt.ResultJson);
         Assert.Single(to.Hints(attempt.Id));
         Assert.Single(to.Events(attempt.Id));

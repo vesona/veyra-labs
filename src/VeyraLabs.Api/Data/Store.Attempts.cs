@@ -32,7 +32,27 @@ public sealed partial class Store
     public bool CountHints(string id) => Execute(
         "UPDATE attempts SET hints=(SELECT COUNT(*) FROM hints WHERE attempt_id=$id) WHERE id=$id AND status='active'", ("$id", id)) > 0;
 
-    private const string SelectAttempts = "SELECT *, EXISTS(SELECT 1 FROM writing_optional w WHERE w.attempt_id = attempts.id) FROM attempts";
+    private const string SelectAttempts = """
+        SELECT *, EXISTS(SELECT 1 FROM writing_optional w WHERE w.attempt_id = attempts.id),
+            (SELECT seconds FROM attempt_away a WHERE a.attempt_id = attempts.id),
+            (SELECT since FROM attempt_away a WHERE a.attempt_id = attempts.id)
+        FROM attempts
+        """;
+
+    /// <summary>The page of an attempt went out of sight. Told twice, the first time counts.</summary>
+    public void LeftSight(string id, DateTimeOffset at) => Execute(
+        "INSERT INTO attempt_away VALUES($id,0,$at) ON CONFLICT(attempt_id) DO UPDATE SET since=COALESCE(since,$at)",
+        ("$id", id), ("$at", Text(at)));
+
+    /// <summary>It is in sight again: the time between is added up.</summary>
+    public void BackInSight(string id, DateTimeOffset at) => Execute("""
+        UPDATE attempt_away SET seconds = seconds + MAX(0, CAST(ROUND((julianday($at) - julianday(since)) * 86400) AS INTEGER)), since = NULL
+        WHERE attempt_id=$id AND since IS NOT NULL
+        """, ("$id", id), ("$at", Text(at)));
+
+    /// <summary>Time away that came with an imported attempt.</summary>
+    public void SetAwaySeconds(string id, int seconds) => Execute(
+        "INSERT OR REPLACE INTO attempt_away VALUES($id,$s,NULL)", ("$id", id), ("$s", seconds));
 
     public AttemptRecord? FindAttempt(string id) => Query($"{SelectAttempts} WHERE id=$id", ReadAttempt, ("$id", id)).FirstOrDefault();
 

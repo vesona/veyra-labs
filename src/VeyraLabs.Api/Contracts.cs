@@ -65,6 +65,8 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(ApiError))]
 [JsonSerializable(typeof(StartRequest))]
 [JsonSerializable(typeof(TextRequest))]
+[JsonSerializable(typeof(AwayRequest))]
+[JsonSerializable(typeof(AwayTotal))]
 [JsonSerializable(typeof(SubmitRequest))]
 [JsonSerializable(typeof(CauseRequest))]
 [JsonSerializable(typeof(Services.CauseQuestion))]

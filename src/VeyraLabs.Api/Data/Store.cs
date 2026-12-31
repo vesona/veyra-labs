@@ -50,6 +50,7 @@ public sealed partial class Store
             if (!columns.Contains(name)) Execute($"ALTER TABLE attempts ADD COLUMN {name} {type}");
         // Apart from the attempts table: earlier versions add a row by position, and a new column would stop them.
         Execute("CREATE TABLE IF NOT EXISTS writing_optional(attempt_id TEXT PRIMARY KEY)");
+        Execute("CREATE TABLE IF NOT EXISTS attempt_away(attempt_id TEXT PRIMARY KEY, seconds INTEGER NOT NULL, since TEXT)");
         Execute("""
             CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, title TEXT NOT NULL, detail TEXT NOT NULL, step TEXT NOT NULL,
                 started_at TEXT NOT NULL, ended_at TEXT NOT NULL, error TEXT NOT NULL)
@@ -93,6 +94,7 @@ public sealed partial class Store
         Xp = r.GetInt32(13), ResultJson = r.GetString(14), NeedsRestore = r.GetBoolean(15),
         Failure = r.GetString(16), SaveName = r.GetString(17), SavedAt = r.IsDBNull(18) ? null : Time(r.GetString(18)), SavedRunning = r.GetBoolean(19),
         Box = r.GetString(20), WritingOptional = r.GetBoolean(21),
+        AwaySeconds = r.IsDBNull(22) ? 0 : r.GetInt32(22), AwaySince = r.IsDBNull(23) ? null : Time(r.GetString(23)),
     };
 
     private static string Text(DateTimeOffset time) => time.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);

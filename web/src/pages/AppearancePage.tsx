@@ -70,7 +70,7 @@ export default function AppearancePage() {
             options={[{ value: 'left', label: 'Left of the terminal' }, { value: 'right', label: 'Right of the terminal' }]} />
           <Choice legend="Worksheet width" value={prefs.worksheetWidth} onChange={(worksheetWidth) => set({ worksheetWidth })}
             options={[{ value: 'narrow', label: 'Narrow' }, { value: 'standard', label: 'Standard' }, { value: 'wide', label: 'Wide' }]} />
-          <Toggle label="Show the timer" help="Time is still recorded when it is hidden." checked={prefs.showTimer} onChange={(showTimer) => set({ showTimer })} />
+          <Toggle label="Show the timer" help="Time is counted with it off too. The clock stops while you cannot see the app, except in mock exams and on real VMs." checked={prefs.showTimer} onChange={(showTimer) => set({ showTimer })} />
         </div>
       </Section>
 

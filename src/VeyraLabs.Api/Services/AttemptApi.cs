@@ -14,6 +14,7 @@ public static class AttemptApi
         api.MapGet("/attempts/{id}/ai-mode", (string id, AttemptService attempts) => attempts.ModeOf(id));
         api.MapGet("/attempts/{id}/health", (string id, AttemptService attempts) => attempts.HealthAsync(id));
         api.MapPost("/attempts/{id}/power", (string id, PowerRequest r, AttemptService attempts) => attempts.PowerAsync(id, r.On));
+        api.MapPost("/attempts/{id}/away", (string id, AwayRequest r, AttemptService attempts) => attempts.SetAway(id, r.Away));
         api.MapPost("/attempts/{id}/leave", (string id, AttemptService attempts) => attempts.LeaveAsync(id));
         api.MapGet("/attempts/{id}/look/{view}", (string id, string view, string unit, AttemptService attempts) => attempts.LookAsync(id, view, unit));
         api.MapPost("/attempts/{id}/hypothesis", (string id, TextRequest r, AttemptService attempts) => attempts.SetHypothesis(id, r.Text));

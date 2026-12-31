@@ -14,6 +14,7 @@ import { useSaveOnClose } from '../lib/useSaveOnClose'
 import { stamp, type LogEvent } from '../lib/investigation'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
+import { useAway } from '../lib/away'
 import { optionsOf, saved, workOf, type ActionKind, type CaseSheet, type Alert as QueueAlert, type Sheet, type Shift, type Verdict, type Work } from '../lib/soc'
 import { Timer, worksheetWidths } from './AttemptPage'
 
@@ -58,6 +59,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   const [failure, setFailure] = useState('')
   const [celebrate, setCelebrate] = useState(false)
   const [graded, setGraded] = useState(false)
+  const away = useAway(attempt)
   const navigate = useNavigate()
   const { prefs } = usePrefs()
   const ai = useAiReady()
@@ -204,7 +206,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {shift.cases.length >= 4 ? <Difficulty level={attempt.difficulty} /> : <span className="text-sm text-muted">{shift.cases.length === 1 ? '1 company' : `${shift.cases.length} companies`}</span>}
             <Badge>SOC shift</Badge>
-            {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
+            {active ? prefs.showTimer && <Timer since={attempt.startedAt} away={away} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
           </div>
           <Title as="h1" size="lg" className="mt-3 leading-tight">{attempt.title}</Title>
           {active && open === shift.alerts.length && (

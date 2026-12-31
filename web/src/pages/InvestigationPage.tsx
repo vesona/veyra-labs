@@ -14,6 +14,7 @@ import { statusName, post, useApi, type Attempt } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import { stamp, type Case, type Question } from '../lib/investigation'
 import { usePrefs } from '../lib/prefs'
+import { useAway } from '../lib/away'
 import { Saved, Step, Timer, worksheetWidths } from './AttemptPage'
 
 const formats: Record<string, string> = {
@@ -49,6 +50,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
   const [failure, setFailure] = useState('')
   const [celebrate, setCelebrate] = useState(false)
   const [graded, setGraded] = useState(false)
+  const away = useAway(attempt)
   const navigate = useNavigate()
   const { prefs } = usePrefs()
   const board = useBoard(attempt.id)
@@ -93,7 +95,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Difficulty level={attempt.difficulty} />
           <Badge>Investigation</Badge>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
+          {active ? prefs.showTimer && <Timer since={attempt.startedAt} away={away} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={active ? 'open' : attempt.debrief?.card.resolved ? 'on' : 'off'}>
           <p className="label">The request</p>

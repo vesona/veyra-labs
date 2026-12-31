@@ -20,6 +20,16 @@ Grading reads the result, never the commands you typed. Any way that works passe
 - An open simulated problem is kept when the app restarts.
 - With Consequences on, a rack's ticket that you close unresolved can come back in that room.
 
+## The clock
+
+The time shown on a ticket, project, investigation or SOC shift runs from its start, less the time you could not see
+the app: minimised, covered by another window, in a background tab, behind a locked screen or closed from that page.
+
+- A window that is only out of focus still counts, so reading a manual on a second screen is time worked.
+- Leaving for another page of the app does not stop it. Opening that page in another tab does.
+- **Mock exams** never stop. Neither does a ticket on a **real VM**, which is worked in the VM's own window.
+- It stops with the timer turned off too. The clock changes no score.
+
 ## Projects and scripting
 
 A project lists its requirements from the start. **Check progress** shows what is left without ending it.

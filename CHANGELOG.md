@@ -23,6 +23,8 @@
 - The line above every terminal says which machine you are on, and whether it is simulated or real.
 - A line above "Check yourself" and the questions asks you to work them out before trying them in a terminal.
 - Two RHCSA tasks, "One card, two addresses" and "A report made from command output", are a little closer to real work.
+- The clock on a ticket, project, investigation or SOC shift stops while you cannot see the app. Mock exams and real
+  VMs run on.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

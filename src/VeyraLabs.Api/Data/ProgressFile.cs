@@ -18,7 +18,8 @@ public sealed record SavedAttempt(string Id, string ExerciseId, int ExerciseVers
     DateTimeOffset StartedAt, DateTimeOffset EndedAt, string Hypothesis, string Explanation, int Hints, int? Score, bool Resolved,
     int Xp, Debrief? Result, SavedHint[] HintTimes, AttemptEvent[] Events, Review? Review,
     // Left out when there is none, so a file without records still opens in an earlier version.
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ChangeRecord? Change = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ChangeRecord? Change = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int AwaySeconds = 0);
 
 /// <summary>
 /// Finished work, as one file to back up or move to another computer. <c>Places</c> is what the browser kept for the 3D
@@ -75,7 +76,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
             a.Explanation, a.Hints, a.Score, a.Resolved, a.Xp,
             a.ResultJson.Length == 0 ? null : JsonSerializer.Deserialize(a.ResultJson, AppJson.Default.Debrief),
             [.. store.Hints(a.Id).Select(h => new SavedHint(h.Level, h.RequestedAt))], store.Events(a.Id), store.FindReview(a.Id),
-            store.FindChangeRecord(a.Id)))],
+            store.FindChangeRecord(a.Id), a.AwaySeconds))],
         [.. store.QuestionAnswers()], [.. store.LessonRuns()], places ?? [], ChangedPlaceSettings());
 
     private JsonObject SavedSettings() => JsonNode.Parse(store.Preferences()) as JsonObject ?? [];
@@ -171,6 +172,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
             Require(a.Status == "completed" ? a.Score is not null : a.Xp == 0 && !a.Resolved, "a result that does not match its status");
             Require(All(a.HintTimes, 200, h => h.Level is >= 0 and <= 1000 && Time(h.RequestedAt)), "a hint that cannot be read");
             Require(All(a.Events, 2000, e => Time(e.At) && Text(e.Action, 200) && Text(e.Result)), "a log entry that cannot be read");
+            Require(a.AwaySeconds >= 0, "a time away out of range");
             if (a.Change is { } c)
                 Require(Time(c.SavedAt) && new[] { c.Wrong, c.Changed, c.Checked, c.Undo }.All(t => Text(t, ChangeRecords.Longest)), "a change record that cannot be read");
             if (a.Result is { } r)
@@ -209,6 +211,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
                 ResultJson = a.Result is null ? "" : JsonSerializer.Serialize(a.Result, AppJson.Default.Debrief),
             });
             foreach (var e in a.Events) store.AddEvent(a.Id, e.Action, e.Result, e.Failed, e.At);
+            if (a.AwaySeconds > 0) store.SetAwaySeconds(a.Id, a.AwaySeconds);
             added++;
         }
 

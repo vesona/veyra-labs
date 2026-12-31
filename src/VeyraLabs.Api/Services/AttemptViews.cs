@@ -29,7 +29,7 @@ public sealed partial class AttemptService
         return new AttemptView(a.Id, a.ExerciseId, kind.Title, kind.Difficulty, file?.Briefing ?? kind.Teaser, a.Seed, "Investigation", null,
             a.Status, a.StartedAt, a.EndedAt, a.Hypothesis, a.Explanation, hints, file?.Questions.Sum(q => q.Hints.Length) ?? 0, false, false,
             Shown(a.ResultJson), rows.Review(a.Id),
-            rows.Tutor(a.Id), a.Failure, null, rows.Events(a.Id), [], false, true) { WritingOptional = a.WritingOptional };
+            rows.Tutor(a.Id), a.Failure, null, rows.Events(a.Id), [], false, true) { WritingOptional = a.WritingOptional, AwaySeconds = a.AwaySeconds };
     }
 
     // The last hint of an RHCSA task is "Show answer": the tested commands, not a sentence about them.
@@ -53,7 +53,7 @@ public sealed partial class AttemptService
             hints, exercise?.Hints.Length ?? 0, Available(a, rows), a.NeedsRestore,
             Shown(a.ResultJson), rows.Review(a.Id), rows.Tutor(a.Id), a.Failure, a.SaveName.Length > 0 ? a.SavedAt : null, rows.Events(a.Id), [], a.Box.Length > 0)
         {
-            Os = definition?.Os, WritingOptional = a.WritingOptional, BlindRetry = a.Status == "active" && IsBlindRetry(a),
+            Os = definition?.Os, WritingOptional = a.WritingOptional, BlindRetry = a.Status == "active" && IsBlindRetry(a), AwaySeconds = a.AwaySeconds,
             Job = definition?.WritingOptional == true,
             Exam = ExamOf(a, exercise, Shown(a.ResultJson) is { Asking: false } done ? done : null),
             TicketNote = definition?.AsksForNote == true,

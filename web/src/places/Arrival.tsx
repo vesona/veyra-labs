@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Button, Title } from '../components/ui'
 import { arriving, keyName, takeMouse, walkNames } from './feel'
 import { places } from './list'
+import { here } from '../lib/screen'
 import { thrifty } from './thrifty'
 
 /** Places already entered in this visit to the app. They come back quickly, and are not asked about twice. */
@@ -28,6 +29,12 @@ export default function Arrival({ id }: { id: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const actions = useRef<HTMLParagraphElement>(null)
   const gone = skipped || entered
+
+  // For the lab partner, which is told the place by name.
+  useEffect(() => {
+    here.place = places.find((p) => p.id === id)?.name ?? ''
+    return () => { here.place = '' }
+  }, [id])
 
   useEffect(() => {
     if (gone) return

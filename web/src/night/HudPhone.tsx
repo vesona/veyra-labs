@@ -8,6 +8,7 @@ import type { Server } from './useServer'
 import { useTicket } from './useTicket'
 import PhoneBar from '../places/PhoneBar'
 import { Inbox, PartnerScreen, type Message } from '../places/Inbox'
+import { here } from '../lib/screen'
 import PhoneShell, { PhoneButton, type PhoneTab } from '../places/PhoneShell'
 import { keyName, keyOf, padUse } from '../places/feel'
 
@@ -25,6 +26,11 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
 }) {
   const [app, setApp] = useState<PhoneTab>('ticket')
   const { note, hints, left, check, hint } = useTicket(current)
+  const job = current.attempt?.title ?? ''
+  useEffect(() => {
+    here.job = job
+    return () => { here.job = '' }
+  }, [job])
   const { choice, choose, track, skip, progress } = sounds
   const on = choice.music
   const level = (n: number) => choose({ ...choice, musicVolume: Math.round(Math.min(1, Math.max(0, n)) * 100) / 100 })

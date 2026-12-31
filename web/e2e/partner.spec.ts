@@ -67,9 +67,8 @@ test('"What’s on my screen?" from the phone in a place sends the room and the 
   await phone.getByRole('button', { name: 'What’s on my screen?' }).click()
   await expect(phone.getByText('A clinic.')).toBeVisible()
   expect(sent.picture).toMatch(/^data:image\/jpeg;base64,/)
-  expect(sent.screen).toContain('The job: ')
-  expect(sent.screen).not.toContain('Put away')
-  expect(sent.screen).not.toContain('Ask about what is in front of you')
+  // Only the place, the job's name and what was last looked at: more words would drown out the picture.
+  expect(sent.screen).toMatch(/^A 3D place: .+\nThe job \(the name of their ticket\): Back from leave, locked out(\nLast looked at: .+)?$/)
 })
 
 test('the "+" menu holds the extras, and Escape closes it without closing the lab partner', async ({ page }) => {

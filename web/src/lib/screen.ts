@@ -4,10 +4,14 @@
 const MOST = 4000
 
 /** What a 3D place knows about where the person is. Only names and tickets they can read themselves: never a cause or a fix. */
-export const here = { looked: '', job: '' }
+export const here = { place: '', job: '', looked: '' }
 
-/** The words visible in the page or an open dialog right now. Text in boxes and scrolled out of sight is not read. */
+/**
+ * The words visible in the page or an open dialog right now. Text in boxes and scrolled out of sight is not read. In a
+ * 3D place the picture says what is there, so only a few words go with it: more would drown it out.
+ */
 export function screenText() {
+  if (drawnView()) return placeLines()
   const lines: string[] = []
   let last: Element | null = null
   // Something that covers the whole window, such as a full screen terminal in the office, is all that is on screen.
@@ -27,15 +31,14 @@ export function screenText() {
       last = element
     }
   }
-  return [...placeLines(), ...lines].join('\n').slice(0, MOST)
+  return lines.join('\n').slice(0, MOST)
 }
 
-function placeLines() {
-  const view = drawnView()
-  if (!view) return []
-  const place = view.closest('[aria-label]')?.getAttribute('aria-label')
-  return [`A 3D place${place ? `: ${place}` : ''}`, here.job && `The job: ${here.job}`, here.looked && `Last looked at: ${here.looked}`].filter((line) => !!line) as string[]
-}
+const placeLines = () => [
+  `A 3D place${here.place && `: ${here.place}`}`,
+  here.job && `The job (the name of their ticket): ${here.job}`,
+  here.looked && `Last looked at: ${here.looked}`,
+].filter(Boolean).join('\n')
 
 /** Whether the page holds a drawn view, such as the night office, that words alone do not describe. */
 export const hasPicture = () => !!drawnView()

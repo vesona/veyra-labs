@@ -35,3 +35,17 @@ test('a star turns while the model prepares its answer, and leaves with the firs
   await expect(page.locator('.working-star')).toHaveCount(0)
   await expect(page.locator('#ai-waiting')).toBeEmpty()
 })
+
+test('the model menu offers Unload only for a server that can unload', async ({ page }) => {
+  let managed = false
+  const model = (key: string, loaded: boolean) => ({ key, name: key, sizeMb: 0, embedding: false, instances: loaded ? [key] : [], loadedContext: 0 })
+  await page.route('**/api/ai/models', (route) => route.fulfill({ json: { managed, local: true, models: [model('qwen', true), model('gemma', false)], problem: '', selected: '', current: 'qwen', ready: true, reason: '', loading: '' } }))
+  const menu = page.getByRole('dialog', { name: 'AI models' })
+  for (managed of [false, true]) {
+    await page.goto('/')
+    await page.getByRole('banner').getByRole('button', { name: /^AI model:/ }).click()
+    await expect(menu.getByText('loaded · in use')).toBeVisible()
+    await expect(menu.getByText('not loaded')).toBeVisible()
+    await expect(menu.getByRole('button', { name: /^(Load|Unload)$/ })).toHaveCount(managed ? 2 : 0)
+  }
+})

@@ -123,7 +123,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
                         : loaded ? (
                           <>
                             {m.key !== data.current && <Button type="button" size="sm" onClick={() => void run(() => chooseModel(m.key))}>Use</Button>}
-                            <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => unloadModel(m.instances[0]))}>Unload</Button>
+                            {data.managed && <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => unloadModel(m.instances[0]))}>Unload</Button>}
                           </>
                         ) : !data.managed ? null
                         : check && check.level !== 'ok' && !data.loading ? (

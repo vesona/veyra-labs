@@ -109,7 +109,7 @@
       "id": "norm2",
       "prompt": "After `lvextend -L +1G`, `lvs` shows 3 GiB and `df` shows 2 GiB on XFS. What finishes?",
       "answer": "`xfs_growfs` on the mount point",
-      "wrong": ["`resize2fs` on the device", "`lvextend -L +1G` again", "`mkfs.xfs` on the volume"],
+      "wrong": ["`resize2fs` on the device that holds it", "`lvextend -L +1G` again", "`mkfs.xfs` on the volume"],
       "why": "Without `-r` only the volume grew.",
       "hint": "Which layer is still the old size? Part 3."
     },

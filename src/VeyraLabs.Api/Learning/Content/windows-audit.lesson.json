@@ -98,7 +98,7 @@
       "id": "prove",
       "prompt": "You set the audit policy. What proves events are written?",
       "answer": "Do the action and find the event",
-      "wrong": ["Read the policy name", "Check the log file exists", "Count the subcategories"],
+      "wrong": ["Read the policy name", "Check the log file exists", "Count the subcategories that are now set"],
       "why": "Test by doing the thing once.",
       "hint": "What could be set yet still not write? Part 6."
     }

@@ -144,7 +144,7 @@
       "id": "which2",
       "prompt": "AVC: `comm=\"httpd\"`, `tcontext` ends `user_home_t`, `permissive=0`. What happened?",
       "answer": "`httpd` was refused a home-labelled file",
-      "wrong": ["A user was refused the web folder", "It was logged but allowed", "`httpd` was refused a port"],
+      "wrong": ["A user was refused when opening the web folder", "It was logged but allowed", "`httpd` was refused a port"],
       "why": "`comm` is who, `tcontext` is the thing's label.",
       "hint": "Read who, what and whether it was allowed. Part 2."
     },
@@ -152,7 +152,7 @@
       "id": "fix2",
       "prompt": "`restorecon` on a new `/web` changes nothing useful. What is missing?",
       "answer": "A `semanage fcontext` rule",
-      "wrong": ["A reboot first", "A boolean on", "A wider `chmod`"],
+      "wrong": ["A reboot of the server before anything else", "A boolean on", "A wider `chmod`"],
       "why": "The policy does not know `/web`.",
       "hint": "What does `restorecon` go by? Part 5."
     },

@@ -31,7 +31,7 @@
       "id": "event",
       "prompt": "A Security log starts with event 1102. What does the event itself tell you?",
       "answer": "Who cleared it, with a logon id",
-      "wrong": ["Which events were lost", "Why it was cleared", "Whether it was an attack"],
+      "wrong": ["Which of the earlier events were lost from it", "Why it was cleared", "Whether it was an attack"],
       "why": "It names the account and its logon id, and nothing about why.",
       "hint": "What does the event name? Part 1."
     },

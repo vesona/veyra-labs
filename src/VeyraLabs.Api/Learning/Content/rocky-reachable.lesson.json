@@ -132,7 +132,7 @@
       "id": "how4",
       "prompt": "`curl -v` from outside waits, then times out. Which cannot be the cause?",
       "answer": "Nothing listening on an open port",
-      "wrong": ["A firewall dropping packets", "No route to the network", "An address no machine has"],
+      "wrong": ["A firewall dropping packets", "No route from your machine to the server's network", "An address no machine has"],
       "why": "Nothing listening gets refused at once.",
       "hint": "Which failure answers at once? Part 1."
     },
@@ -140,7 +140,7 @@
       "id": "boot",
       "prompt": "After reboot a site is down though `--list-all` still shows the rule. What was missed?",
       "answer": "`systemctl enable` for the service",
-      "wrong": ["`--permanent` on the rule", "`--reload` after reboot", "An SELinux port label"],
+      "wrong": ["`--permanent` on the firewall rule that opens it", "`--reload` after reboot", "An SELinux port label"],
       "why": "Running is not the same as enabled.",
       "hint": "The rule survived; what did not? Part 5."
     }

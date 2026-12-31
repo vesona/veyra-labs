@@ -141,7 +141,7 @@
       "id": "last",
       "prompt": "A `chcon` fix is lost after a relabel. What lasts?",
       "answer": "`semanage fcontext`, then `restorecon`",
-      "wrong": ["`chcon -R` once more", "`restorecon` on its own", "Copying with `cp -a`"],
+      "wrong": ["`chcon -R` once more", "`restorecon` on its own", "Copying the files back with `cp -a` afterward"],
       "why": "`chcon` records nothing in the policy.",
       "hint": "Where must the rule be written? Parts 3 and 4."
     },

@@ -87,7 +87,7 @@
       "id": "result2",
       "prompt": "Last result is `0`, but the file the task should make is missing. What do you check?",
       "answer": "What it runs and where it writes",
-      "wrong": ["Its name in the list", "Whether the CPU is busy", "The size of its old output"],
+      "wrong": ["Its name in the list and when it was made", "Whether the CPU is busy", "The size of its old output"],
       "why": "A script can end without error and still write elsewhere.",
       "hint": "What does `0` actually report? Parts 3 and 5."
     },
@@ -103,7 +103,7 @@
       "id": "missed",
       "prompt": "A 2 a.m. task never runs because the PC is off then. Which setting helps?",
       "answer": "Run as soon as possible after a missed start",
-      "wrong": ["Run whether or not signed in", "Do not store password", "Repeat every hour until signed in"],
+      "wrong": ["Run whether or not anyone is signed in at the time", "Do not store password", "Repeat every hour until signed in"],
       "why": "A missed run is skipped unless the task says to catch up.",
       "hint": "What happens to a missed time? Part 2."
     }

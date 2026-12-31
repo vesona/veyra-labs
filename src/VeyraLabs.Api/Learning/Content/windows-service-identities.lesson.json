@@ -65,7 +65,7 @@
       "id": "system",
       "prompt": "A web service must read one folder. It runs as LocalSystem. What is the real risk?",
       "answer": "A takeover gives nearly all the computer",
-      "wrong": ["It cannot read the folder", "It stops when users sign out", "Its password expires yearly"],
+      "wrong": ["It cannot read folders that other people have made", "It stops when users sign out", "Its password expires yearly"],
       "why": "Whoever takes over the program gets its rights.",
       "hint": "What rights does the account have? Part 1."
     },

@@ -55,7 +55,7 @@
       "id": "two",
       "prompt": "A service is Automatic and has no recovery actions. It crashes at noon. When does it run again?",
       "answer": "At the next start of the computer",
-      "wrong": ["Within a minute of the crash", "When a user next signs in", "Never, until reinstalled"],
+      "wrong": ["Within a minute, once Windows notices the crash", "When a user next signs in", "Never, until reinstalled"],
       "why": "Startup type acts at boot; recovery acts after a crash.",
       "hint": "Which setting acts at noon? Part 1."
     },

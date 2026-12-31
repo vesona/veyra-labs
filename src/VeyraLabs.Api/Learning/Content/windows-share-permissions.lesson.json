@@ -83,7 +83,7 @@
       "id": "hidden",
       "prompt": "A share is named `payroll$`. Who can open it by typing its path?",
       "answer": "Anyone the permissions allow",
-      "wrong": ["Only administrators", "Only its creator", "No one, as it is hidden"],
+      "wrong": ["Only members of the Administrators group", "Only its creator", "No one, as it is hidden"],
       "why": "`$` hides it from browsing and protects nothing.",
       "hint": "What does hidden mean here? Part 1."
     },

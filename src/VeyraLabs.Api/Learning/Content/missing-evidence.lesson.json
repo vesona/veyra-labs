@@ -48,7 +48,7 @@
       "id": "cmdline",
       "prompt": "You have 4688 events, but the command lines are empty. What must be switched on?",
       "answer": "The command-line policy for process events",
-      "wrong": ["A bigger Security log", "The Audit Logon policy", "The Event Log service restart"],
+      "wrong": ["A bigger Security log", "The Audit Logon policy for successful sign-ins", "The Event Log service restart"],
       "why": "Include command line is a separate setting.",
       "hint": "Which two settings are there? Part 3."
     },

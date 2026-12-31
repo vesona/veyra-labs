@@ -59,7 +59,7 @@
       "id": "cleared",
       "prompt": "The Security log begins at 11:42 with 1102, and the problem was at 10:00. What can you still say from it?",
       "answer": "Nothing about 10:00; it was cleared",
-      "wrong": ["Nothing happened at 10:00", "The log was full at 10:00", "Auditing was off at 10:00"],
+      "wrong": ["Nothing at all happened on the server at 10:00", "The log was full at 10:00", "Auditing was off at 10:00"],
       "why": "1102 means earlier records are gone.",
       "hint": "What comes before the first record? Part 5."
     },
@@ -91,7 +91,7 @@
       "id": "absent",
       "prompt": "A user says they signed in at 09:00; no 4624 is there. What can you say?",
       "answer": "Only if it would be recorded and kept",
-      "wrong": ["They did not sign in", "An attacker removed it", "The server clock is wrong"],
+      "wrong": ["They did not sign in", "An attacker removed it", "The server's clock must have been wrong then"],
       "why": "A missing event may mean off, overwritten, removed or not done.",
       "hint": "What else must be ruled out? Part 5."
     }

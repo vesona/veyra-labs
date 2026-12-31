@@ -76,7 +76,7 @@
       "id": "lead",
       "prompt": "A startup entry has a familiar name and runs from `C:\\Users\\Public`. What do you check first?",
       "answer": "Its signature and who added it",
-      "wrong": ["Only its file name", "Whether it uses much CPU", "Its size on disk"],
+      "wrong": ["Only the name of its file and of its folder", "Whether it uses much CPU", "Its size on disk"],
       "why": "Names are free to choose.",
       "hint": "What cannot be faked by choosing a name? Part 4."
     },

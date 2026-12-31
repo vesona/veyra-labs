@@ -72,7 +72,7 @@
       "id": "icacls",
       "prompt": "A file moved within one drive is unreadable among readable neighbours. What fixes it?",
       "answer": "Give it the folder's permissions",
-      "wrong": ["Copy it back again", "Make it smaller", "Rename it"],
+      "wrong": ["Copy it back over the network and try again", "Make it smaller", "Rename it"],
       "why": "A move keeps old entries; a copy takes the folder's.",
       "hint": "What travels with a moved file? Part 3."
     },
@@ -88,7 +88,7 @@
       "id": "clue2",
       "prompt": "You can open a file but a service cannot. What is the likely difference?",
       "answer": "The service runs as another account",
-      "wrong": ["The file has a long name", "The file is too big", "The service runs at night"],
+      "wrong": ["The file's name is too long for a service to read", "The file is too big", "The service runs at night"],
       "why": "Your own test proves little.",
       "hint": "Who is really asking? Part 6."
     },

@@ -85,7 +85,7 @@
       "id": "local2",
       "prompt": "A page answers on the server itself but not from another PC. What did the local test miss?",
       "answer": "Whether the firewall lets others in",
-      "wrong": ["Whether the program listens", "Whether the page has content", "Whether the program runs"],
+      "wrong": ["Whether the program listens", "Whether the page has any content on it to show", "Whether the program runs"],
       "why": "A request to itself skips the inbound rules.",
       "hint": "Which step is skipped locally? Part 5."
     },
@@ -101,7 +101,7 @@
       "id": "reply",
       "prompt": "A server has no inbound rule for web answers, yet it browses fine. Why?",
       "answer": "Replies to its own requests are let in",
-      "wrong": ["Outbound traffic opens all ports", "The browser disables the firewall", "Web ports are never checked"],
+      "wrong": ["Outbound traffic opens every inbound port for a time", "The browser disables the firewall", "Web ports are never checked"],
       "why": "Replies to an allowed connection need no rule.",
       "hint": "Who started the connection? Part 1."
     }

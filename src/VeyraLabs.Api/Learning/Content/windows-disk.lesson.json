@@ -73,7 +73,7 @@
       "id": "first",
       "prompt": "`D:` is full. Which first step is safest?",
       "answer": "Find what fills it and who writes it",
-      "wrong": ["Delete the largest file", "Format and restore `D:`", "Restart the server"],
+      "wrong": ["Delete the largest file that you can find", "Format and restore `D:`", "Restart the server"],
       "why": "Size says nothing about need.",
       "hint": "What do you need to know before removing anything? Part 4."
     },

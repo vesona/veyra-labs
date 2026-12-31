@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -63,6 +64,8 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     // One writer at a time, whether it was asked for or not.
     private readonly SemaphoreSlim _writing = new(1, 1);
     private DateTimeOffset _lastAutomatic = DateTimeOffset.MinValue;
+    // Handed to the page and not answered since, so the lab partner knows one when it is quoted.
+    private readonly ConcurrentDictionary<string, byte> _asked = new();
     public const string Mix = "";
     public const string History = "history";
     public const string FromModel = "model";
@@ -254,6 +257,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         var named = offered.Where(c => c.Question.Id == first).ToList();
         var size = Math.Clamp(store.PreferenceNumber("questionsPerSet", SetSize), 1, 15);
         List<Candidate> picked = [.. named, .. Best(chosen.Except(named), size - named.Count)];
+        foreach (var c in picked) _asked.TryAdd(c.Question.Id, 0);
         store.MarkShown(picked.Select(c => c.Question.Id), store.ShownQuestions().Values.DefaultIfEmpty().Max() + 1);
         var questions = picked.Select(c => new QuestionView(c.Question.Id, c.Question.Skill,
             c.Question.Difficulty, c.Question.Prompt,
@@ -297,6 +301,31 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
             .Where(a => !a.Correct && offered.Contains(a.QuestionId)).OrderByDescending(a => a.At).Take(count).Select(a => a.Prompt).ToArray();
     }
 
+    /// <summary>
+    /// The questions the learner is being asked and has not answered: those the page names, from this set or the check of
+    /// a lesson, and any handed out earlier whose words are quoted in <paramref name="said"/>.
+    /// </summary>
+    public OpenQuestion[] Unanswered(string[] named, string? lessonId, string said)
+    {
+        var onPage = named.ToHashSet();
+        var lesson = lessonId is null ? null : LessonLibrary.Find(lessonId);
+        var checks = (lesson?.Checks ?? []).Where(c => onPage.Contains(c.Id))
+            .Select(c => new OpenQuestion(c.Id, c.Prompt, c.Answer, c.Wrong, ""));
+        if (onPage.Count == 0 && _asked.IsEmpty) return [.. checks];
+        var bank = Pool().Offered.Select(c => c.Question)
+            .Where(q => onPage.Contains(q.Id) || _asked.ContainsKey(q.Id) && said.Contains(q.Prompt.TrimEnd('?', '.'), StringComparison.OrdinalIgnoreCase))
+            .Select(q => new OpenQuestion(q.Id, q.Prompt, q.Answer, q.Wrong, q.Hint));
+        return [.. checks, .. bank];
+    }
+
+    /// <summary>Notes that help was given on these, which their answers then carry as a hint does.</summary>
+    public void Helped(IEnumerable<OpenQuestion> open)
+    {
+        var had = store.HelpedQuestions();
+        string[] all = [.. had.Union(open.Select(q => q.Id))];
+        if (all.Length > had.Length) store.SaveHelpedQuestions(all);
+    }
+
     public AnswerResult Answer(AnswerRequest request)
     {
         // Looked up again, so a question held back since it was shown cannot be answered for its explanation.
@@ -308,7 +337,10 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         double Proficiency() => Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns(), Scoring.AreaOf(q)).FirstOrDefault(s => s.Skill == q.Skill)?.Proficiency ?? 0;
         var before = Proficiency();
         var correct = request.Choice == q.Answer;
-        store.AddQuestionAnswer(new(q.Id, q.Skill, q.Difficulty, correct, DateTimeOffset.UtcNow, q.Prompt, request.Choice, q.Answer, found.Source, request.Hinted));
+        var helped = store.HelpedQuestions();
+        store.AddQuestionAnswer(new(q.Id, q.Skill, q.Difficulty, correct, DateTimeOffset.UtcNow, q.Prompt, request.Choice, q.Answer, found.Source, request.Hinted || helped.Contains(q.Id)));
+        _asked.TryRemove(q.Id, out _);
+        if (helped.Contains(q.Id)) store.SaveHelpedQuestions([.. helped.Where(id => id != q.Id)]);
         return new(correct, q.Answer, q.Explanation, q.Skill, before, Proficiency(), Sources.Question(q.Id), q.Picture);
     }
 

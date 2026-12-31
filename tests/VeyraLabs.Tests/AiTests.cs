@@ -17,6 +17,8 @@ public sealed class FakeModelServer : HttpMessageHandler
     public bool RejectSchema;
     public bool Garbled;
     public string Models = """{"data":[{"id":"text-embedding-x"},{"id":"tiny-model"}]}""";
+    /// <summary>What a streamed reply says, where a test needs its own words.</summary>
+    public string? Stream;
     public string Reply = """{"causeScore":3,"strengths":"You found the permissions.","gaps":"You skipped boot.","nextStep":"Check is-enabled."}""";
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
@@ -30,7 +32,7 @@ public sealed class FakeModelServer : HttpMessageHandler
         {
             if (Garbled) return new(HttpStatusCode.OK) { Content = new StringContent("data: {\"choices\":[{\n\n") };
             var sse = new StringBuilder();
-            foreach (var piece in new[] { "<thi", "nk>secret plan</th", "ink>Use stat ", "to read the mode. a <" })
+            foreach (var piece in Stream is { } own ? [own] : new[] { "<thi", "nk>secret plan</th", "ink>Use stat ", "to read the mode. a <" })
                 sse.Append("data: ").Append(JsonSerializer.Serialize(new { choices = new[] { new { delta = new { content = piece } } } })).Append("\n\n");
             return new(HttpStatusCode.OK) { Content = new StringContent(sse.Append("data: [DONE]\n\n").ToString()) };
         }

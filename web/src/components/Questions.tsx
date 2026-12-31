@@ -185,7 +185,8 @@ export default function Questions() {
               <span>{skillName(question.category)}</span><Difficulty level={question.difficulty} />
               {question.reason && <span>{question.reason}.</span>}
             </p>
-            <fieldset disabled={busy || !!result}>
+            {/* The lab partner reads which question is still to be answered, and does not answer it for you. */}
+            <fieldset disabled={busy || !!result} data-open-question={result ? undefined : question.id}>
               <legend className="mb-4 font-serif text-xl leading-snug font-semibold">{question.prompt}</legend>
               {(result?.picture || question.picture) && <QuestionPicture key={result?.picture || question.picture} spec={result?.picture || question.picture} />}
               <Answers options={question.options} choice={choice} result={result} pick={pick} />

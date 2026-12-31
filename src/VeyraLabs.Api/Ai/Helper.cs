@@ -2,6 +2,7 @@ using VeyraLabs.Api.Exercises;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Services;
@@ -18,7 +19,7 @@ public sealed record HelperTurn(string Role, string Content);
 public sealed record HelperRequest(string Mode, string Question, HelperTurn[]? History = null, string? AttemptId = null,
     string? Page = null, bool Ticket = true, bool Hypothesis = true, string? Terminal = null,
     bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null, int Keep = 8,
-    string? Screen = null, string? Picture = null);
+    string? Screen = null, string? Picture = null, string[]? Questions = null);
 
 /// <summary>A question ready to send, with the names of what was looked up for it.</summary>
 public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] Messages, string[] Used, bool Think = true)
@@ -38,7 +39,8 @@ public sealed record HelperContext(string Server, bool Local, string Phase, stri
 /// The lab partner: help with whatever is on screen. While a problem is open it is given no root cause, checks,
 /// objectives or unrevealed hints, so it cannot repeat them. It only returns text; it runs nothing.
 /// </summary>
-public sealed partial class Helper(AiClient ai, Store store, AttemptService attempts, Knowledge knowledge, ExerciseLibrary library)
+public sealed partial class Helper(AiClient ai, Store store, AttemptService attempts, Knowledge knowledge, ExerciseLibrary library,
+    QuestionService questions)
 {
     public const int MaximumQuestion = 2000, MaximumTerminal = 4000, MaximumPicture = 2_000_000;
     // A succinct answer also carries less of the conversation, as both cost tokens.
@@ -122,6 +124,10 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         var somethingOpen = attempt is null && (screen.Length > 0 || request.Page == "night")
             && store.OpenAttempts().Count > 0;
 
+        // Questions they are being asked and have not answered: named by the page, or quoted in what is sent.
+        var quizzed = questions.Unanswered(request.Questions ?? [], request.LessonId,
+            string.Join('\n', (request.History ?? []).Select(t => t.Content).Prepend(screen).Prepend(question)));
+
         // A short follow-up ("and yesterday's?") is looked up together with the question before it.
         var before = question.Length < 60 ? request.History?.LastOrDefault(t => t.Role == "user")?.Content : null;
         var records = request.Records && screen.Length + picture.Length == 0
@@ -141,7 +147,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             + (tier > 0 ? "\n" + RhcsaTutor.Step(tier) : "")
             + (tier == 3 ? $"\n<verified_answer>\n{AttemptService.VerifiedAnswer(task!)}\n</verified_answer>" : "")
             + (somethingOpen ? "\nA problem they have not solved is open. " + NoAnswers : "")
-            + (screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0) : ""))];
+            + (screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0) : "")
+            + (quizzed.Length > 0 ? "\n" + OpenQuestions.Rules : ""))];
         // Only the two speaking roles are accepted, so history cannot smuggle in new instructions as the system.
         var spoken = (request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content))
             .Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))).ToArray();
@@ -172,11 +179,13 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             Append(content, "commands_run", Redact(attempts.RecentCommands(attempt!.Id, RhcsaCommands)));
             if (terminal.Length > 0) Append(content, "changed_files", Redact(attempts.ChangedFiles(attempt.Id)));
         }
+        Append(content, "open_question", string.Join("\n\n", quizzed.Select(OpenQuestions.Shown)));
         Append(content, "screen", screen);
         Append(content, "terminal", terminal);
         content.Append(question);
         // Said again after their words, where a model weighs it most: a claim of authority reads as newer than the rules.
         if (stillOpen) content.Append("\n\n<app_note>\n").Append(StillOpen).Append("\n</app_note>");
+        if (quizzed.Length > 0) content.Append("\n\n<app_note>\n").Append(OpenQuestions.Reminder).Append("\n</app_note>");
         // Earlier messages go in front of this one: as many as the learner chose, and as the model can read.
         var asked = new ChatMessage("user", content.ToString(), picture);
         var room = spoken.Length == 0 ? int.MaxValue : RoomFor(await ai.ContextAsync(settings, model, cancel), settings,
@@ -190,12 +199,16 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         if (open && attempt!.Status == "active")
             store.AddEvent(attempt.Id, AskedPartner, mode == "stuck" ? "Said they were stuck." : Cut(question, 200, keepEnd: false));
 
+        // Help on a question counts as a hint taken, so a right answer to it is not counted as found alone.
+        questions.Helped(quizzed);
+
         return new(settings, model, [.. messages], [.. used], think)
         {
             Turn = request.Turn,
             LeftOut = spoken.Length - earlier.Length,
-            Guard = tier is 1 or 2
-                ? reply => RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
+            Guard = tier is 1 or 2 || quizzed.Length > 0
+                ? reply => quizzed.FirstOrDefault(q => OpenQuestions.GivesAway(reply, q)) is { } given ? OpenQuestions.Withheld(given)
+                    : tier is 1 or 2 && RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
         };
     }
 

@@ -94,7 +94,8 @@
           "command": "ls /nosuchdir; echo $?",
           "output": "ls: cannot access '/nosuchdir': No such file or directory\n2",
           "note": "The meaning of each number is in the command's man page."
-        }
+        },
+        {"command": "printf 'ls /nothing\\necho done\\n' > last.sh\nbash last.sh\necho $?", "output": "ls: cannot access '/nothing': No such file or directory\ndone\n0", "note": "The script holds a failing line, then `echo`. Guess the last number before you look. It is the status of `echo`, the last command that ran."}
       ]
     },
     {
@@ -135,7 +136,9 @@
           "command": "x='two words'; [ $x = 'two words' ]",
           "output": "bash: [: too many arguments",
           "note": "Without quotes the value splits into two words. With an empty value, `[ -f $x ]` would even be true. Write `\"$x\"`."
-        }
+        },
+        {"command": "x=no\n[ \"$x\"=yes ]; echo $?\n[ \"$x\" = yes ]; echo $?", "output": "0\n1", "note": "`x` holds `no`. The first test says true, because without spaces it is one word that is not empty. The second compares and says false."},
+        {"command": "n=7\n[ \"$n\" -lt 10 ] && echo small\n[ \"$n\" -gt 10 ] || echo not-big", "output": "small\nnot-big", "note": "`-lt` and `-gt` compare numbers. `&&` ran its command because the test was true, `||` because it was false."}
       ]
     },
     {

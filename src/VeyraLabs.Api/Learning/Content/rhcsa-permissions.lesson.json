@@ -89,7 +89,8 @@
           "command": "su ben -c 'chown ana plan.txt'",
           "output": "chown: changing ownership of 'plan.txt': Operation not permitted",
           "note": "Even its owner cannot hand a file to someone else."
-        }
+        },
+        {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. Predict both answers first. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
       ]
     },
     {
@@ -113,7 +114,8 @@
           "command": "chmod 711 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'",
           "output": "ls: cannot open directory '/srv/demo/box': Permission denied\nhi",
           "note": "The reverse: no listing, but the known name opens."
-        }
+        },
+        {"command": "mkdir drop\ntouch drop/old\nchown ana drop/old\nchmod 755 drop\nsu ana -c 'rm -f drop/old'", "output": "rm: cannot remove 'drop/old': Permission denied", "note": "`ana` owns the file and still cannot delete it. Deleting changes the folder, and on `drop` only `root` has `w`."}
       ]
     },
     {

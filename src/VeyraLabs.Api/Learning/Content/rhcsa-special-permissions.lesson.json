@@ -89,7 +89,8 @@
       "title": "Capital letters, numbers and removing", "figure": "special-bits",
       "text": [
         "A capital `S` or `T` means the special bit is set but the execute bit under it is **not**. `S` is usually a mistake. `T` is normal on a team folder with mode `3770`.",
-        "In four-digit octal the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, GNU `chmod 0770` clears sticky but not setgid. Use `g-s`. Search with `find <path> -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot. On a program `chown` and `chgrp` clear them, so run those first."
+        "In four-digit octal the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, GNU `chmod 0770` clears sticky but not setgid. Use `g-s`. Search with `find <path> -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot. On a program `chown` and `chgrp` clear them, so run those first.",
+        "So the order matters. After `chmod 4755 tool`, running `chown ana tool` leaves plain `755`. Run `chown` first and `chmod` second, and the `s` stays."
       ],
       "walk": [
         {

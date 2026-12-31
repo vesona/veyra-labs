@@ -221,7 +221,11 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
 
         </header>
 
-        <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} />
+        <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} unnumbered
+          next={<>
+            <Button disabled={!!busy} onClick={again}>{busy === 'again' ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : 'New shift'}</Button>
+            <Button asChild variant="ghost"><Link to="/soc">Back to the alert queue</Link></Button>
+          </>} />
 
         <Block flush label="Alert queue" title={<span className="flex items-baseline justify-between gap-4">
           Alert queue <span className="font-sans text-sm font-normal text-muted">{open ? `${open} of ${shift.alerts.length} open` : 'All decided'}</span>
@@ -291,12 +295,6 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           {active && <p className="text-sm text-muted">Your verdicts, timelines and reports are saved on this computer as you go.</p>}
           <div className="flex flex-wrap gap-2">
             <SessionControls attempt={attempt} onChanged={onChanged} />
-            {!active && (
-              <>
-                <Button disabled={!!busy} onClick={again}>{busy === 'again' ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : 'New shift'}</Button>
-                <Button asChild variant="ghost"><Link to="/soc">Back to the alert queue</Link></Button>
-              </>
-            )}
           </div>
         </div>
       </section>

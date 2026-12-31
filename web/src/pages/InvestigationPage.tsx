@@ -105,7 +105,11 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
           </p>
         </Sheet>
 
-        <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} board={{ pins: board.pins, stages: data.stages }} />
+        <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} board={{ pins: board.pins, stages: data.stages }}
+          next={<>
+            <Button disabled={!!busy} onClick={again}>New variation</Button>
+            <Button asChild variant="ghost"><Link to="/soc?view=investigations">Back to investigations</Link></Button>
+          </>} />
 
         {active && (
           <ol className="mt-6">
@@ -181,12 +185,6 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
           {active && <p className="text-sm text-muted">This investigation is kept on this computer. Your unsent answers are kept in this browser.</p>}
           <div className="flex flex-wrap gap-2">
             <SessionControls attempt={attempt} onChanged={onChanged} />
-            {!active && (
-              <>
-                <Button disabled={!!busy} onClick={again}>New variation</Button>
-                <Button asChild variant="ghost"><Link to="/soc?view=investigations">Back to investigations</Link></Button>
-              </>
-            )}
           </div>
         </div>
       </section>

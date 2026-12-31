@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { Attempt } from '../lib/api'
 import AttackPath from './AttackPath'
 import { BoardResult, useBoardCheck, type Pin } from './EvidenceBoard'
@@ -11,8 +12,9 @@ import { Alert, RuledLabel, Title, cn } from './ui'
 import { Score, reveal } from './visuals'
 
 /** The result of work on logs: the score, each answer against the record, and what really happened. */
-export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }:
-  { attempt: Attempt; fresh: boolean; onChanged: (next: Attempt) => void; reload: () => void; board?: { pins: Pin[]; stages: Option[] } }) {
+export default function CaseDebrief({ attempt, fresh, onChanged, reload, board, next, unnumbered }:
+  { attempt: Attempt; fresh: boolean; onChanged: (next: Attempt) => void; reload: () => void; board?: { pins: Pin[]; stages: Option[] }
+    /** What to do now. Under the score, because the rest is long. */ next?: ReactNode; /** The prompts name their own alert or report. */ unnumbered?: boolean }) {
   const { check, error } = useBoardCheck(attempt.id, attempt.debrief ? board?.pins : undefined)
   const card = attempt.debrief?.card
   if (!attempt.debrief || !card) return null
@@ -31,13 +33,15 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
         ))}
       </dl>
 
+      {next && <div className="mt-4 flex flex-wrap gap-2">{next}</div>}
+
       <RuledLabel as="h3" className="mt-6">Your answers</RuledLabel>
       <ol>
         {attempt.debrief.questions?.map((r, i) => (
           <li key={r.id} className="flex gap-2.5 border-b border-line py-2">
             {r.correct ? <Check size={18} strokeWidth={3} aria-label="Right" className="mt-0.5 shrink-0 text-good" /> : <X size={18} strokeWidth={3} aria-label="Wrong" className="mt-0.5 shrink-0 text-bad" />}
             <div className="min-w-0 break-words">
-              <p>{i + 1}. {r.prompt}</p>
+              <p>{!unnumbered && `${i + 1}. `}{r.prompt}</p>
               <p className="text-sm text-muted">You: {r.given || 'no answer'}</p>
               {!r.correct && <p className="text-sm">Right answer: <b>{r.answer}</b></p>}
               {(r.explanation || r.evidence.length > 0) && (

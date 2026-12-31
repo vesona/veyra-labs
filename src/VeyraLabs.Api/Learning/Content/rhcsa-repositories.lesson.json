@@ -149,11 +149,11 @@
     },
     {
       "id": "cdn",
-      "prompt": "A Rocky 10 server has no usable repositories. A colleague says to run `subscription-manager register`. What is wrong with that?",
-      "answer": "Rocky has no registration",
-      "wrong": ["It needs a disc mounted first", "It only works before install", "It removes the `.repo` files"],
-      "why": "Registration belongs to RHEL. Rocky uses repository files.",
-      "hint": "Which system does the CDN serve? Part 6."
+      "prompt": "All the `.repo` files on a Rocky 10 practice server were deleted. How do you get `dnf` working again?",
+      "answer": "Write `.repo` files with a `baseurl`",
+      "wrong": ["Register with `subscription-manager`", "Attach a subscription to the server", "Run `dnf makecache` to rebuild them"],
+      "why": "Rocky has no registration. Its repositories are described only by `.repo` files.",
+      "hint": "Does this system have registration? Parts 1 and 6."
     }
   ],
   "practice": ["rhcsa-software-first-repo", "rhcsa-software-local-repo", "rhcsa-software-web-repo"]

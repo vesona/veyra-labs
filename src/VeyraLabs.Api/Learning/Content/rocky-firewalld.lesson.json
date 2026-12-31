@@ -161,10 +161,10 @@
     },
     {
       "id": "how4",
-      "prompt": "You install a program that listens on port 9000. From outside you get `Connection refused`, then you start the program and get `No route to host`. What is missing now?",
+      "prompt": "A program on port 9000 is running and answers `curl localhost:9000` on the server. Another machine is turned away. What is missing?",
       "answer": "A firewall rule for port 9000",
       "wrong": ["A service file for the program", "A second start of the program", "A rule for `127.0.0.1` only"],
-      "why": "Now that something listens, the refusal comes from the firewall, which still has the port closed.",
+      "why": "The program works, so what is left is the path from outside. The firewall has not opened the port.",
       "hint": "Opening a port and running a program are separate. Which one is done? Part 1."
     },
     {

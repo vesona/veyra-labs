@@ -151,11 +151,11 @@
     },
     {
       "id": "fix2",
-      "prompt": "You added a `semanage fcontext` rule for `/site`, but `ls -Z` still shows `default_t` and the page gives 403. What do you run?",
-      "answer": "`restorecon -R /site`",
-      "wrong": ["`setsebool -P` for `httpd`", "`chmod -R 755 /site`", "`semanage fcontext -l`"],
-      "why": "A rule only records what the label should be. `restorecon` puts it on the files.",
-      "hint": "Does adding a rule change any file? Part 5."
+      "prompt": "`/site` has its rule and works. You `cp` its pages to a new folder `/web2`, serve that, and get 403. Why?",
+      "answer": "No rule covers `/web2`",
+      "wrong": ["`cp` kept the old labels", "The rule for `/site` expired", "`httpd` needs a new boolean"],
+      "why": "A copy takes the type of where it lands, and the policy knows nothing special about `/web2`.",
+      "hint": "Where does a copied file's type come from? Part 5."
     },
     {
       "id": "bind",

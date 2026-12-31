@@ -135,11 +135,11 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "You labelled port 2222 with `ssh_port_t` and `sshd` now starts. From another machine `ssh -p 2222` says `No route to host`. What is left?",
-      "answer": "Open 2222 in the firewall",
-      "wrong": ["Label 2222 a second time", "Turn on a boolean for SSH", "Restart `sshd` once more"],
-      "why": "`sshd` is listening, so SELinux is done. The firewall decides who can reach the port.",
-      "hint": "SELinux and the firewall decide different things. Which one is this? Part 3."
+      "prompt": "`sshd` goes back to port 22 only. You added a label and a firewall rule for port 2222 earlier. What do you remove?",
+      "answer": "The port label and the firewall rule",
+      "wrong": ["The boolean and the port label", "The `ssh` service and the label", "The label on `sshd_config`"],
+      "why": "Both were added for 2222: SELinux lets `sshd` listen there, and the firewall lets others reach it.",
+      "hint": "Which two changes did the move need? Part 3."
     },
     {
       "id": "lasting",

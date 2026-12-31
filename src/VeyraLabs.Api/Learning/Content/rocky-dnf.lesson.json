@@ -117,11 +117,11 @@
   "checks": [
     {
       "id": "list",
-      "prompt": "`dnf info htop` finds nothing, and `dnf repolist` lists only BaseOS. The server has a `.repo` file for more. What is the likely reason?",
-      "answer": "That repository is switched off",
-      "wrong": ["The package database is damaged", "`htop` has to be installed first", "`dnf info` only searches installed"],
-      "why": "`repolist` shows the repositories that are on. A file can describe one that is off.",
-      "hint": "Which command shows the ones that are off too? Part 6."
+      "prompt": "`dnf info htop` finds nothing. `dnf repolist --all` has no line at all for the repository that should offer it. What do you check?",
+      "answer": "That its `.repo` file is there",
+      "wrong": ["That its `enabled` line is 1", "That `gpgcheck` is set to 0", "That `htop` is not excluded"],
+      "why": "`--all` shows disabled repositories too. One that is not listed has not been described to `dnf`.",
+      "hint": "What tells `dnf` that a repository exists? Parts 3 and 6."
     },
     {
       "id": "gpg",
@@ -149,11 +149,11 @@
     },
     {
       "id": "how4",
-      "prompt": "You copied a tool to `/usr/local/bin` last year. Today `dnf upgrade` runs with no errors and the tool has an open security hole. Why?",
-      "answer": "`dnf` has no record of that file",
-      "wrong": ["`dnf` skips `/usr/local` when busy", "The tool was already the newest", "`dnf` needs `-y` to update it"],
-      "why": "`dnf` updates only what it installed and recorded.",
-      "hint": "How does `dnf` know what is on the machine? Parts 1 and 2."
+      "prompt": "You copied a tool into `/usr/local/bin` by hand. A colleague now wants it gone. What works?",
+      "answer": "Delete its files by hand",
+      "wrong": ["`sudo dnf remove` with its name", "`sudo dnf history undo last`", "`sudo rpm -e` with its name"],
+      "why": "Neither `dnf` nor `rpm` has a record of it, so they cannot remove it.",
+      "hint": "What does `dnf` know about a file it did not install? Parts 1 and 2."
     },
     {
       "id": "provides",

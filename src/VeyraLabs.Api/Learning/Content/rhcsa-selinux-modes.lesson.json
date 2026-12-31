@@ -143,11 +143,11 @@
     },
     {
       "id": "after",
-      "prompt": "`/proc/cmdline` holds `enforcing=0` and the file says `enforcing`. You run `setenforce 1` and reboot. What do `sestatus`'s two mode lines show?",
-      "answer": "Current permissive, config enforcing",
-      "wrong": ["Current enforcing, config enforcing", "Current permissive, config permissive", "Current enforcing, config permissive"],
-      "why": "`setenforce` lasts until the reboot. Then the kernel argument wins over the file, which is unchanged.",
-      "hint": "Which of the three settings survives a reboot and wins? Part 4."
+      "prompt": "A server started permissive because of `enforcing=0`. You remove that argument with `grubby` and do nothing else. What does `getenforce` say now?",
+      "answer": "Permissive",
+      "wrong": ["Enforcing", "Disabled", "Unlabeled"],
+      "why": "`grubby` changes what the next start gets. The running system keeps its mode until `setenforce 1` or a reboot.",
+      "hint": "Does `grubby` change the running kernel? Parts 3 and 4."
     },
     {
       "id": "domain",

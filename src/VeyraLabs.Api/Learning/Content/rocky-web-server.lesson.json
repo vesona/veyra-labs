@@ -154,11 +154,11 @@
     },
     {
       "id": "how4",
-      "prompt": "After `Listen 7443`, `httpd` fails to start. The firewall has 7443 open. From outside, what do you get?",
-      "answer": "`Connection refused`",
-      "wrong": ["A page with status 403", "A page with status 500", "The test page, status 200"],
-      "why": "No program is listening, so there is no server to send a status code.",
-      "hint": "Who sends a status code? Parts 1 and 6."
+      "prompt": "`httpd` is running on port 7443, and visitors get status 403. Where do you look?",
+      "answer": "File permissions and labels",
+      "wrong": ["The SELinux port label", "The firewall rule for 7443", "Whether `httpd` is enabled"],
+      "why": "It answered, so the port and the firewall are fine. 403 means it may not give out that file.",
+      "hint": "What has to work for any status code to arrive? Part 6."
     },
     {
       "id": "outside",

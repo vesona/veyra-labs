@@ -140,11 +140,11 @@
     },
     {
       "id": "pfile",
-      "prompt": "You have `app.rpm` and have not installed it. `rpm -ql app` says it is not installed. Which command lists its files?",
-      "answer": "`rpm -qpl app.rpm`",
-      "wrong": ["`rpm -ql app.rpm`", "`rpm -qf app.rpm`", "`rpm -V app.rpm`"],
-      "why": "`-p` tells `rpm` to read the package file instead of its database.",
-      "hint": "Where does `rpm` look without `-p`? Part 4."
+      "prompt": "Before installing `app.rpm`, you want to know which of its files are configuration files. Which command?",
+      "answer": "`rpm -qpc app.rpm`",
+      "wrong": ["`rpm -qc app.rpm`", "`rpm -qpl app.rpm`", "`rpm -qc app`"],
+      "why": "`-c` lists configuration files, and `-p` reads the package file instead of the database.",
+      "hint": "Join the letter for a package file to the letter for settings. Parts 2 and 4."
     }
   ],
   "practice": ["rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm", "rocky-repo"]

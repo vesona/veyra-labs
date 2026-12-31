@@ -121,11 +121,11 @@
     },
     {
       "id": "boot",
-      "prompt": "An fstab line reads `nas:/docs /mnt/docs nfs defaults,nofail 0 0` and the NAS is off at boot. What do you find after sign-in?",
-      "answer": "The system up and `/mnt/docs` empty",
-      "wrong": ["An emergency shell asking for root", "The last copy of the files cached", "A start that is still waiting"],
-      "why": "`nofail` lets the start go on without the share.",
-      "hint": "What does `nofail` allow? Part 4."
+      "prompt": "Someone removes `nofail` from an NFS line in fstab while the server is up, and everything works. When would the change show?",
+      "answer": "At a start with the server down",
+      "wrong": ["At the next `mount -a`", "At the first write to the share", "At the next `daemon-reload`"],
+      "why": "`nofail` only matters when the share cannot be mounted at start.",
+      "hint": "In what situation is the option used? Part 4."
     },
     {
       "id": "probe",

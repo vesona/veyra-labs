@@ -86,11 +86,11 @@
     },
     {
       "id": "fstab",
-      "prompt": "After editing fstab you run `findmnt --verify` and `mount -a` with no errors. The new swap line has a wrong UUID. What would show it?",
-      "answer": "`swapoff -a`, then `swapon -a`",
-      "wrong": ["`mount -a` a second time", "`findmnt` on `/`", "`free -h` before and after"],
-      "why": "`mount -a` never tries swap lines. `swapon -a` does, for swap that is not already on.",
-      "hint": "Which command turns on swap from fstab? Part 2."
+      "prompt": "You add a swap line to fstab and run `sudo mount -a`, which prints nothing. `swapon --show` does not list the new swap. Why?",
+      "answer": "`mount -a` does not turn on swap",
+      "wrong": ["The line needs a mount point", "A swap line waits for a reboot", "`swapon --show` omits new swap"],
+      "why": "`mount -a` mounts filesystems. Swap lines are turned on by `swapon -a`.",
+      "hint": "Which command reads the swap lines? Part 2."
     },
     {
       "id": "stuck",

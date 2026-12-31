@@ -113,11 +113,11 @@
     },
     {
       "id": "self",
-      "prompt": "`sudo grep -c useradd /var/log/secure` prints `1` on a server you are checking. What can you conclude?",
-      "answer": "Little: it may be your own search",
-      "wrong": ["One account was added", "One person tried to add a user", "The log was cleared once"],
-      "why": "The search is itself logged with the word in it, so one match can be the search.",
-      "hint": "What does your own command leave in the log? Part 2."
+      "prompt": "You want the sudo lines that mention `useradd`, without your search adding one that does. Which command?",
+      "answer": "`sudo cat /var/log/secure | grep useradd`",
+      "wrong": ["`sudo grep useradd /var/log/secure | cat`", "`sudo tail /var/log/secure | sudo grep useradd`", "`sudo grep -i useradd /var/log/secure`"],
+      "why": "Only what runs through `sudo` is logged. Here the word is in the part that does not.",
+      "hint": "Which part of the line does `sudo` record? Part 2."
     }
   ],
   "practice": ["rocky-moved-page"]

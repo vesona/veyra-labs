@@ -130,11 +130,11 @@
     },
     {
       "id": "where",
-      "prompt": "You edit a direct map and run only `sudo automount -m`. It shows the new server. Does the running service use it yet?",
-      "answer": "Not for sure until it is restarted",
-      "wrong": ["Yes, as `-m` loads the maps", "Yes, after the next `ls` of the path", "No, until the machine reboots"],
-      "why": "`automount -m` reads the files as they are written now. The service may still hold the old ones.",
-      "hint": "What does `-m` read, and what does the service hold? Part 5."
+      "prompt": "You add a new indirect map for `/data` to the master map. `ls /data` says there is no such folder. What did you skip?",
+      "answer": "Restarting `autofs`",
+      "wrong": ["Making `/data` with `mkdir`", "Listing the share in fstab", "Mounting `/data` once by hand"],
+      "why": "The service reads the master map when it starts. It makes the parent folder itself.",
+      "hint": "Who creates the parent folder, and when does it read the map? Part 2."
     }
   ],
   "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]

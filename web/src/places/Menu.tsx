@@ -26,7 +26,7 @@ export type Extra = { group: string; rows: ReactNode }[]
 const groups: { name: string; ids: (keyof Prefs)[] }[] = [
   { name: 'Picture', ids: ['nightQuality', 'frameCap', 'brightness', 'fieldOfView', 'placeShadows', 'crosshair', 'aimOutline', 'nightFps'] },
   { name: 'Sound', ids: ['sound', 'typingSound', 'nightSound', 'nightVolume', 'roomVolume', 'callVolume', 'nightMusic', 'nightMusicVolume'] },
-  { name: 'Controls', ids: ['nightLook', 'invertLook', 'nightWalk', 'phoneAt', 'pauseHidden'] },
+  { name: 'Controls', ids: ['nightLook', 'invertLook', 'nightWalk', 'phoneLarge', 'phoneAt', 'pauseHidden'] },
   { name: 'Controller', ids: ['padOn', 'padLook', 'padPointer', ...actions.flatMap((a) => a.pad ? [a.pad] : []), 'padNotebook'] },
   { name: 'Text', ids: ['textSize', 'highContrast', 'reduceMotion'] },
   { name: 'Difficulty', ids: ['incidentPace', 'placeHints', 'jobEnds'] },

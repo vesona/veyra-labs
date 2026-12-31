@@ -13,6 +13,10 @@
   transition: transform 180ms ease-in, opacity 180ms ease-in, visibility 0s 180ms, translate 180ms ease-out;
 }
 .phone-up { transform: none; visibility: visible; opacity: 1; transition: transform 240ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 120ms, visibility 0s, translate 180ms ease-out; }
+/* For reading: a ticket or a long answer. Its height leaves the job's name at the top of the room in sight. */
+.phone.phone-large { width: min(32rem, calc(100% - 2rem)); height: min(56rem, calc(100% - 7rem)); }
+.phone-size { display: flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+.phone-size:hover { color: var(--ink); }
 /* Under the pointer it follows at once. */
 .phone.phone-dragging { transition: none; }
 .phone-glass {

@@ -2,7 +2,7 @@ import { asked } from './hintsAsked'
 import PhoneBar from './PhoneBar'
 import PhoneShell, { type PhoneTab } from './PhoneShell'
 import { Words } from './Help'
-import { keyName, keyOf, walkNames, roomKeys } from './feel'
+import { keyName, keyOf, padUse, walkNames, roomKeys } from './feel'
 import { usePrefs } from '../lib/prefs'
 import { Inbox, PartnerScreen, useUnread, type Message } from './Inbox'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -90,7 +90,7 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   )
 }
 
-const keys = (): [string, string][] => [[walkNames(), 'Walk'], [keyName('shift'), 'Run, held while walking'], ['Mouse', 'Look (click first)'], [keyName('e'), 'Read, use or talk to what you look at'], ['1 to 4', 'Say something, while talking'], [keyName('p'), 'Work phone'], ['Shift ← →', 'Move the phone, while it is up'], [keyName('h'), 'A hint, on the phone'], [keyName('c'), 'Check your fix, on the phone'], ['Tab', 'Notebook'], [keyName('m'), 'Music on or off'], ['?', 'These keys'], ['Esc', 'Put down what you hold, free the mouse']]
+const keys = (): [string, string][] => [[walkNames(), 'Walk'], [keyName('shift'), 'Run, held while walking'], ['Mouse', 'Look (click first)'], [keyName('e'), 'Read, use or talk to what you look at'], ['1 to 4', 'Say something, while talking'], [keyName('p'), 'Work phone'], ['Shift ← →', 'Move the phone, while it is up'], ...(padUse.now ? [] : [[keyName('l'), 'Larger or smaller phone, while it is up'] as [string, string]]), [keyName('h'), 'A hint, on the phone'], [keyName('c'), 'Check your fix, on the phone'], ['Tab', 'Notebook'], [keyName('m'), 'Music on or off'], ['?', 'These keys'], ['Esc', 'Put down what you hold, free the mouse']]
 
 export function KeyHelp({ close }: { close: () => void }) {
   return (

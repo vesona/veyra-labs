@@ -138,6 +138,7 @@ export type Prefs = {
   keyRun: string
   keyTask: string
   keyMusic: string
+  keyLarge: string
   /** A game controller in the 3D places. */
   padOn: boolean
   padLook: number
@@ -159,6 +160,7 @@ export type Prefs = {
   callVolume: number
   /** Where the work phone stands along the bottom: 0 left, 100 right. */
   phoneAt: number
+  phoneLarge: boolean
   incidentPace: 'calm' | 'normal' | 'fast'
   jobEnds?: boolean
   pauseHidden: boolean

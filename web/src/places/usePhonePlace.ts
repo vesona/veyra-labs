@@ -10,8 +10,10 @@ import { usePrefs } from '../lib/prefs'
 const EDGE = 16
 /** One press of an arrow key, in percent of the way. */
 const STEP = 10
+/** What can hold a reader's place on a screen of the phone. */
+const LINES = 'p, li, h2, h3, pre, dt, button'
 
-export function usePhonePlace() {
+export function usePhonePlace(large: boolean, still: boolean) {
   const { prefs, set } = usePrefs()
   const at = prefs.phoneAt ?? 100
   const phone = useRef<HTMLElement>(null)
@@ -20,8 +22,40 @@ export function usePhonePlace() {
   /** How far left of its corner it can go. Read from the page each time, so a smaller window keeps it in sight. */
   const room = () => Math.max(0, (phone.current?.offsetLeft ?? 0) - EDGE)
   const draw = (shift: number) => { if (phone.current) phone.current.style.translate = `${shift}px 0` }
-  const rest = () => draw(-(1 - at / 100) * room())
-  useLayoutEffect(rest)
+  const shift = () => -(1 - at / 100) * room()
+  const rest = () => draw(shift())
+
+  /** Where each scrolled screen is being read, noted before a new size moves every line. */
+  const lines = useRef<(() => void)[]>([])
+  const keepLines = () => {
+    const scrolled = [...(phone.current?.querySelectorAll<HTMLElement>('[data-page][aria-hidden=false], [data-page][aria-hidden=false] *') ?? [])].filter((e) => e.scrollTop > 0)
+    lines.current = scrolled.map((screen) => {
+      // At the end it stays at the end, as a conversation should.
+      if (screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 2) return () => { screen.scrollTop = screen.scrollHeight }
+      const top = screen.getBoundingClientRect().top
+      const line = [...screen.querySelectorAll(LINES)].find((e) => e.getBoundingClientRect().top >= top)
+      const down = line ? line.getBoundingClientRect().top - top : 0
+      return () => { if (line) screen.scrollTop += line.getBoundingClientRect().top - screen.getBoundingClientRect().top - down }
+    })
+  }
+
+  // The new size is laid out once and then grows from the old one by scale, from the corner that stays put.
+  const was = useRef<{ large: boolean; width: number; height: number; x: number }>(null)
+  useLayoutEffect(() => {
+    rest()
+    const el = phone.current
+    if (!el) return
+    const now = { large, width: el.offsetWidth, height: el.offsetHeight, x: shift() }
+    const old = was.current
+    was.current = now
+    if (!old || old.large === large) return
+    lines.current.splice(0).forEach((back) => back())
+    if (still || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.animate([
+      { scale: `${old.width / now.width} ${old.height / now.height}`, translate: `${old.x}px 0`, transformOrigin: '100% 100%' },
+      { scale: '1', translate: `${now.x}px 0`, transformOrigin: '100% 100%' },
+    ], { duration: 200, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' })
+  })
   useEffect(() => {
     const around = phone.current?.parentElement
     if (!around) return
@@ -40,7 +74,7 @@ export function usePhonePlace() {
   const move = (by: number) => keep(at + by * STEP)
 
   return {
-    phone, at, move,
+    phone, at, move, keepLines,
     grip: {
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
         if (e.button) return

@@ -1,7 +1,8 @@
-import { GripHorizontal, MessageCircleQuestion, MessageSquare, Music, PhoneCall, Server, Settings, Smartphone, Ticket, Map as MapIcon } from 'lucide-react'
+import { GripHorizontal, Maximize2, MessageCircleQuestion, MessageSquare, Minimize2, Music, PhoneCall, Server, Settings, Smartphone, Ticket, Map as MapIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../components/ui'
-import { keyName } from './feel'
+import { usePrefs } from '../lib/prefs'
+import { elsewhere, keyName, keyOf, padUse } from './feel'
 import { usePhonePlace } from './usePhonePlace'
 import '../night/hud.css'
 import '../night/phone.css'
@@ -45,7 +46,10 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
   alert?: boolean; still?: boolean; className?: string
 }) {
   const body = useRef<HTMLDivElement>(null)
-  const { phone, move, grip } = usePhonePlace()
+  const { prefs, set } = usePrefs()
+  const large = !!prefs.phoneLarge
+  const { phone, move, grip, keepLines } = usePhonePlace(large, !!still)
+  const resize = () => { keepLines(); set({ phoneLarge: !large }) }
   const apps = tabs.filter((t) => pages[t.id] !== undefined)
   const at = Math.max(0, apps.findIndex((a) => a.id === app))
   // The keys go to the phone while it is up, not to the room behind it.
@@ -55,7 +59,12 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
 
   const latest = useRef<(e: KeyboardEvent) => void>(undefined)
   latest.current = (e) => {
-    if (!up || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !e.key.startsWith('Arrow')) return
+    if (!up || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+    if (keyOf(e) === 'l' && !elsewhere(e.target) && !(e.target instanceof Element && e.target.closest('input:not([type=range], [type=checkbox]), textarea, select, [contenteditable=true], .xterm'))) {
+      e.preventDefault()
+      return resize()
+    }
+    if (!e.key.startsWith('Arrow')) return
     // An empty message box has no use for them, so the arrows still lead out of the lab partner.
     const empty = e.target instanceof HTMLTextAreaElement && !e.target.value && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
     if (!empty && e.target instanceof Element && e.target.closest('input:not([type=range], [type=checkbox]), textarea, select, [contenteditable=true], .xterm')) return
@@ -86,10 +95,15 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
   }, [])
 
   return (
-    <section ref={phone} role="dialog" aria-label="Work phone" inert={!up} className={cn('night-hud phone', up && 'phone-up', alert && 'phone-alert', still && 'phone-still', className)}>
+    <section ref={phone} role="dialog" aria-label="Work phone" inert={!up} className={cn('night-hud phone', large && 'phone-large', up && 'phone-up', alert && 'phone-alert', still && 'phone-still', className)}>
       <div className="phone-glass">
         <header className="phone-top hud-small">
-          <span className="font-semibold text-accent">{title}</span>
+          <span className="flex items-center gap-2">
+            <span className="font-semibold text-accent">{title}</span>
+            <button type="button" onClick={resize} aria-label={large ? 'Make the phone smaller' : 'Make the phone larger'} title={large ? 'Smaller phone' : 'Larger phone'} className="phone-size">
+              {large ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />} {!padUse.now && <kbd>{keyName('l')}</kbd>}
+            </button>
+          </span>
           <button type="button" {...grip} data-pad-slides aria-label="Move the phone. Left and right arrows move it, End puts it back." title="Drag to move. Double-click puts it back. Shift and the arrows also move it." className="phone-grip">
             <GripHorizontal size={20} aria-hidden />
           </button>

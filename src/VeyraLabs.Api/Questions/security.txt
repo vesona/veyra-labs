@@ -76,13 +76,13 @@ e Salts stop shared work and precomputed tables. A weak password can still be gu
 h Count how many guesses per second an attacker gets.
 e Password schemes such as Argon2id are deliberately expensive.
 = sec-argon 2
-? Which of these is designed for storing passwords?
+? A new application must store its users' passwords. Which should the developer use for them?
 + Argon2id
 - Base64
 - CRC32
 - AES-256-GCM
-h One is an encoding, one a checksum, one a cipher.
-e Argon2id is a password hashing scheme with adjustable time and memory cost. Base64 is only an encoding.
+h It must be one way and deliberately slow.
+e Argon2id is made for password storage. Base64 and AES can be undone, and CRC32 only detects errors.
 = sec-base64 1
 ? A settings file holds a password written in Base64. How protected is it?
 + Not at all, anyone can decode it
@@ -213,14 +213,14 @@ e It vouches only for itself. Install it, or the CA that signed it, as trusted w
 - The server marks the certificate as no longer valid
 h What was the failed check for?
 e Skipping verification removes authentication, so an interceptor's certificate is accepted.
-= sec-sym 1
-? What is true of symmetric encryption?
-+ The same key encrypts and decrypts
-- A public key encrypts and a private key decrypts
-- Each side makes its own secret and never shares it
-- The result has a fixed length and cannot be reversed
-h The name suggests two sides alike.
-e Both sides must share the key, which is why TLS first agrees on one.
+= sec-sym 2
+? Two servers encrypt backups to each other with symmetric encryption. What must they solve before the first one?
++ Both need the same key, sent safely
+- Each needs the other's public key only
+- Each makes a private key and keeps it
+- Nothing, as the data carries the key
+h Ask what one side needs in order to read what the other locked.
+e With symmetric encryption one secret key does both, so it has to reach both sides without being seen.
 
 # incident-response
 = sec-shared-account 2

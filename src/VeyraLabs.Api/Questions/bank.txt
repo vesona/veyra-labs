@@ -476,7 +476,7 @@ e Resolution comes before connecting.
 h The difference is on one machine only.
 e A difference on one machine points to something local to it.
 = resolv 2
-? ping db1 says the name is not known, on this server only. Which file shows which DNS server it asks?
+? On a Rocky Linux server, ping db1 says the name is not known, and only there. Which file shows which DNS server it asks?
 + /etc/resolv.conf
 - /etc/hosts
 - /etc/hostname
@@ -1158,7 +1158,7 @@ h A reader must be able to check you.
 e Separate observation from interpretation. If the evidence fits more than one explanation, say so.
 
 = sc-unknown-service 2
-? A server you look after has a new service nobody remembers installing. It is running now. What do you do first?
+? A server you look after has a new service nobody remembers installing. It is running now. Before you change anything, what do you do?
 + Note what it runs, who installed it and when
 - Stop and disable it, then look into what it was
 - Remove its unit file so that it cannot start again

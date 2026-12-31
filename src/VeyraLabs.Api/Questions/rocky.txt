@@ -428,7 +428,7 @@ e sealert, from setroubleshoot-server, analyses audit records. Judge its suggest
 
 = rocky-disable-bad 1
 ? A service is being refused by SELinux. Which is the poorest way to deal with it?
-+ Disable SELinux on the whole server
++ Disabling SELinux on the whole server
 - Setting it to permissive while you read the denials
 - Giving the files the type the service expects
 - Turning on the boolean meant for that use

@@ -376,5 +376,12 @@ public static class FormerAnswers
         ("bank.win-group-add", "Add-LocalGroupMember -Group \"Backup Operators\" -Member kim"),
         ("bank.pid-one-b", "systemd"),
         ("bank.support-verify", "Have the user send and receive a test email"),
+        ("bank.win-perm-inherit", "It is inherited from a parent folder"),
+        ("bank.win-c-group-type", "Security"),
+        ("bank.win-c-gpresult", "gpresult"),
+        ("bank.sec-sym", "The same key encrypts and decrypts"),
+        ("bank.int-status-zero", "It reported success"),
+        ("bank.int-devnull", "Discards standard error"),
+        ("bank.rocky-disable-bad", "Disable SELinux on the whole server"),
     ];
 }

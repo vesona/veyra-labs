@@ -35,22 +35,22 @@ h Think about which machine keeps the account and counts the bad tries.
 e The domain controller holds domain accounts and records their lockouts, with the computer the attempts came from.
 
 = win-log-1102 2
-? Which Security event ID says the audit log was cleared?
+? Your Security log on a server starts abruptly at 02:10 last night. Which event ID would show that someone cleared it?
 + 1102
 - 4624
 - 7045
 - 4740
-h It is a four-digit number starting with 1.
-e Event 1102 is written when the Security log is cleared.
+h Clearing the log leaves one entry behind.
+e 1102 records that the audit log was cleared, and by which account. 4740 is a lockout, 7045 a new service.
 
 = win-log-7045 2
-? Which System log event records that a new service was installed?
+? You suspect that malware installed itself as a service yesterday. Which System log event ID do you search for?
 + 7045
 - 7036
 - 4720
 - 6005
-h It is in the 7000s with the Service Control Manager.
-e The Service Control Manager writes 7045 for a new service.
+h You want installations, not state changes.
+e 7045 records that a new service was installed. 7036 records a service starting or stopping.
 
 # windows-permissions
 = win-c-share-ntfs 2
@@ -86,14 +86,14 @@ e Network users must pass both lists, so careful NTFS entries still limit them. 
 h The child takes something from its parent.
 e Inheritable entries on a folder pass to the files and folders created inside it.
 
-= win-perm-inherit 1
-? What does (I) mean beside an entry in icacls output?
-+ It is inherited from a parent folder
-- That permission is being denied
-- Only files get that permission
-- It is an integrity label on the file
-h The letter starts the word.
-e (I) marks an inherited entry.
+= win-perm-inherit 2
+? You try to remove an entry marked (I) from one folder and Windows refuses. Where must the change be made?
++ At the parent folder, or stop inheriting
+- On each file inside this folder
+- In the share permissions of the server
+- In the local group of the user
+h The mark says where the entry comes from.
+e (I) means inherited. Change it where it was set, or disable inheritance on this folder.
 
 = win-perm-groups 2
 ? One group gives a user Read on a folder and another gives them Modify. There is no deny entry. What can they do at the server?
@@ -155,14 +155,14 @@ e A service's dependencies must start first, and a disabled one cannot.
 h It is named after the event it handles.
 e sc.exe failure sets the recovery actions.
 
-= win-svc-type 1
-? Which startup type stops a service from being started at all?
+= win-svc-type 2
+? A service must not start at all, not even when another program asks for it. Which startup type do you set?
 + Disabled
 - Manual
 - Automatic
-- Delayed
-h One type refuses even a manual start.
-e A disabled service cannot be started until its type changes.
+- Delayed start
+h One of these still allows a start on request.
+e Manual lets programs or people start it. Disabled blocks every start.
 
 # windows-scheduling
 = win-c-task-startup 1
@@ -207,14 +207,14 @@ e HKCU holds the current user's settings. HKLM holds the machine's.
 - Sending one email to everyone in a department
 h It is a container, not something you put on an access list.
 e OUs hold objects for administration and Group Policy. Access is granted to accounts and security groups.
-= win-c-group-type 1
-? Which group type can be given permissions on a folder?
-+ Security
-- Distribution
-- Organizational
-- Mailing
-h One type exists for mail only.
-e Security groups can appear in access lists. Distribution groups cannot.
+= win-c-group-type 2
+? A new AD group was made so that staff can open a shared folder, but it cannot be chosen in the folder's permissions. Which type was it made as?
++ Distribution
+- Security
+- Global
+- Universal
+h One group type is for mail only.
+e Permissions can only be given to security groups. Global and universal are scopes, not types.
 = win-c-group-nesting 3
 ? In the usual pattern, where do you put the permission on a shared resource?
 + On a domain local group that holds global groups
@@ -264,13 +264,13 @@ e Link order 1 has the highest precedence within a container.
 h One link setting is stronger than the block.
 e Enforced links apply despite a block.
 = win-c-gpresult 2
-? You want to know which policies a server actually applied. What do you use?
-+ gpresult
-- gpupdate
-- ipconfig
-- tasklist
-h One command reports and another refreshes.
-e gpresult reports the applied policy. gpupdate fetches and applies it again.
+? A setting from a new policy is not in effect on one server. Which command shows which policies the server actually applied?
++ gpresult /r
+- gpupdate /force
+- ipconfig /all
+- tasklist /v
+h One command applies policy; another reports it.
+e gpresult shows the applied and filtered-out policies. gpupdate only refreshes them.
 = win-c-loopback 3
 ? Users on a kiosk server must get settings chosen by that server rather than by their own OU. Which policy feature does this?
 + Loopback processing

@@ -41,14 +41,14 @@ e Sourcing reads the file in the current shell without starting another process 
 - The script waits and then restarts the app
 h Think about which process the service manager is watching.
 e No shell is left in between, so signals sent to that process ID reach the app.
-= int-status-zero 1
-? A command ends with exit status 0. What does that mean?
-+ It reported success
-- It printed nothing
-- It was killed
-- It used no processor time
-h Programs report this number to whoever started them.
-e By convention 0 is success and any other value is a kind of failure.
+= int-status-zero 2
+? A backup script prints "disk full" and ends with exit status 0. What does a scheduler that runs it conclude?
++ That the backup succeeded
+- That the backup failed
+- That it must be run again
+- That the disk is now free
+h A scheduler does not read the messages.
+e Status 0 means success to whoever called the script. A script has to exit with another code when its work fails.
 = int-status-127 1
 ? A script fails with status 127 on one line. What should you check first?
 + That the command named there is on the PATH
@@ -147,14 +147,14 @@ e When memory cannot be freed any other way the kernel picks a process and kills
 - cmd | all.log
 h Redirections are applied from left to right.
 e Output is pointed at the file first, and then errors are pointed at the same place.
-= int-devnull 1
-? What does 2>/dev/null do?
-+ Discards standard error
-- Saves standard error to a file
-- Stops the command from failing
-- Discards standard output only
-h Look at which descriptor number is redirected.
-e Descriptor 2 is standard error, and anything written to /dev/null is discarded. The exit status is unchanged.
+= int-devnull 2
+? A cron line ends with  2>/dev/null . The job starts failing. What do you see of its error messages?
++ Nothing, they were thrown away
+- They arrive by mail as before
+- They are saved in /dev/null
+- They go to the normal output
+h Ask what that device does with what it is given.
+e /dev/null discards everything written to it, so the reason for the failure is lost. Send errors to a log file instead.
 = int-pipe-status 2
 ? cmd-that-fails | sort ends with status 0. Why?
 + A pipeline reports the status of its last command

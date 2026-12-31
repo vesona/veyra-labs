@@ -302,14 +302,15 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     }
 
     /// <summary>
-    /// The questions the learner is being asked and has not answered: those the page names, from this set or the check of
-    /// a lesson, and any handed out earlier whose words are quoted in <paramref name="said"/>.
+    /// The questions the learner is being asked and has not answered: those the page names and any handed out earlier whose
+    /// words are quoted in <paramref name="said"/>. A lesson's check is under the whole lesson, so it counts only where
+    /// what is asked now, <paramref name="asking"/>, is about it.
     /// </summary>
-    public OpenQuestion[] Unanswered(string[] named, string? lessonId, string said)
+    public OpenQuestion[] Unanswered(string[] named, string? lessonId, string asking, string said)
     {
         var onPage = named.ToHashSet();
         var lesson = lessonId is null ? null : LessonLibrary.Find(lessonId);
-        var checks = (lesson?.Checks ?? []).Where(c => onPage.Contains(c.Id))
+        var checks = (lesson?.Checks ?? []).Where(c => onPage.Contains(c.Id) && OpenQuestions.IsAbout(asking, c.Prompt))
             .Select(c => new OpenQuestion(c.Id, c.Prompt, c.Answer, c.Wrong, ""));
         if (onPage.Count == 0 && _asked.IsEmpty) return [.. checks];
         var bank = Pool().Offered.Select(c => c.Question)

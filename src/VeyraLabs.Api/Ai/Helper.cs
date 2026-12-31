@@ -125,7 +125,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             && store.OpenAttempts().Count > 0;
 
         // Questions they are being asked and have not answered: named by the page, or quoted in what is sent.
-        var quizzed = questions.Unanswered(request.Questions ?? [], request.LessonId,
+        var quizzed = questions.Unanswered(request.Questions ?? [], request.LessonId, $"{question}\n{screen}",
             string.Join('\n', (request.History ?? []).Select(t => t.Content).Prepend(screen).Prepend(question)));
 
         // A short follow-up ("and yesterday's?") is looked up together with the question before it.

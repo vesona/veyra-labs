@@ -29,6 +29,15 @@ public static partial class OpenQuestions
     public static string Shown(OpenQuestion question) =>
         question.Prompt + "\nChoices:\n" + string.Join('\n', question.Wrong.Append(question.Answer).Order(StringComparer.Ordinal).Select(o => "- " + o));
 
+    /// <summary>Whether what is asked is for an answer, or repeats most of the question's own words.</summary>
+    public static bool IsAbout(string asking, string prompt)
+    {
+        var said = Plain(asking);
+        if (ForAnAnswer().IsMatch(said)) return true;
+        var words = Words(Plain(prompt)).Where(w => !Common.Contains(w)).Distinct().ToArray();
+        return words.Length > 0 && words.Count(w => Holds(said, w)) >= words.Length * 0.7;
+    }
+
     /// <summary>
     /// Whether a reply gives the question away: the right choice itself, its number, the part that sets it apart from
     /// the others, or every wrong one, which leaves only the right one. A careful paraphrase can still get through.
@@ -59,6 +68,9 @@ public static partial class OpenQuestions
     // As a whole word or phrase, so that the answer "cat" is not found in "concatenate".
     private static bool Holds(string text, string phrase) => phrase.Length > 0
         && Regex.IsMatch(text, $@"(?<![\w-]){Regex.Escape(phrase)}(?![\w-])", RegexOptions.CultureInvariant);
+
+    [GeneratedRegex(@"\b(answers?|correct|solve|which (one|of|option|choice)|right (one|choice|option))\b")]
+    private static partial Regex ForAnAnswer();
 
     [GeneratedRegex(@"[`""'*“”‘’]")]
     private static partial Regex Marks();

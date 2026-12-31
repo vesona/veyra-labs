@@ -74,6 +74,9 @@ public sealed class OpenQuestionTests : IDisposable
         var check = lesson.Checks[0];
         _model.Stream = $"The right one is {check.Answer}.";
         Assert.Contains("held that answer back", await Ask("which one is it?", [check.Id], lesson.Id));
+        Assert.Contains("held that answer back", await Ask(check.Prompt, [check.Id], lesson.Id));
+        // The check sits under the lesson, so a question about the lesson itself is answered as usual.
+        Assert.Contains(check.Answer, await Ask("Explain the first idea again, more simply.", [check.Id], lesson.Id));
         Assert.Contains(check.Answer, await Ask("which one is it?", [], lesson.Id));
     }
 

@@ -24,7 +24,6 @@ rhcsa-logs: logger -p user.warning "backup drive is almost full" ; journalctl -p
 rhcsa-logs: ls -d /var/log/journal /run/log/journal
 rhcsa-logs: sudo systemctl restart systemd-journald ; sudo journalctl --flush ; ls -d /var/log/journal /run/log/journal
 rhcsa-nfs: sudo mkdir -p /mnt/projects ; sudo mount -t nfs localhost:/srv/nfs-demo/projects /mnt/projects ; findmnt /mnt/projects
-rhcsa-nfs: touch /mnt/projects/mine ; sudo touch /mnt/projects/byroot ; ls -l /mnt/projects
 rhcsa-partitions: sudo fdisk /dev/vdb
 rhcsa-processes: ps aux --sort=-%mem | head -3
 rhcsa-processes: uptime ; nproc ; free -h

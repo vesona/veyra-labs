@@ -61,6 +61,11 @@ public sealed class BenchTests : IDisposable
         Assert.Equal(["switch1", "web01"], Names(view));
         Assert.Equal("one server", view.GetProperty("setups")[0].GetProperty("name").GetString());
 
+        // The marks are there too, and still lead back.
+        var kept = view.GetProperty("marks")[0];
+        Assert.Equal("cabled", kept.GetProperty("label").GetString());
+        await Post(reopened, "clear", new { });
+        Assert.Equal(["switch1", "web01"], Names(await Post(reopened, "rewind", new { id = kept.GetProperty("id").GetString() })));
         await Post(reopened, "clear", new { });
         Assert.Equal(["switch1", "web01"], Names(await Post(reopened, "open", new { name = "one server" })));
     }

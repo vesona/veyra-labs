@@ -10,6 +10,8 @@ public sealed record BenchBar(string Folder, int Percent);
 public sealed record BenchFront(string Id, BenchLight[] Lights, BenchBar[] Disks);
 public sealed record BenchMark(string Id, DateTime At, string Label, bool Own);
 public sealed record BenchSetup(string Name, DateTime At);
+/// <summary>A mark as it is written down: the whole rack as it then was.</summary>
+public sealed record BenchStoredMark(DateTime At, string Label, bool Own, BenchState State);
 public sealed record BenchView(int Epoch, string? Name, BenchNode[] Nodes, BenchCable[] Cables,
     Dictionary<string, SwitchSettings> Switches, Dictionary<string, RouterSettings> Routers, BenchAddress[] Addresses,
     BenchFront[] Fronts, BenchExchange[] Lines, BenchMark[] Marks, BenchSetup[] Setups, string Password);
@@ -31,6 +33,7 @@ public sealed record BenchNameRequest(string Name);
 [JsonSerializable(typeof(BenchInside))]
 [JsonSerializable(typeof(BenchLog))]
 [JsonSerializable(typeof(BenchState))]
+[JsonSerializable(typeof(BenchStoredMark))]
 [JsonSerializable(typeof(BenchKindRequest))]
 [JsonSerializable(typeof(BenchIdRequest))]
 [JsonSerializable(typeof(BenchPlugRequest))]

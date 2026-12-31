@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Text.RegularExpressions;
 using Veyra.Labs.Bench;
 using Veyra.Labs.Simulated;
@@ -8,7 +9,8 @@ namespace VeyraLabs.Api.OpenBench;
 
 /// <summary>
 /// The one bench of this computer: the rack in memory, its marks, and the setups saved in the data folder. What is in the
-/// rack is written down every few seconds, so closing the app loses nothing. What reaches what is the engine's business.
+/// rack is written down every few seconds and each mark as it is made, so closing the app loses neither. What reaches what
+/// is the engine's business.
 /// </summary>
 public sealed partial class BenchService : IDisposable
 {
@@ -19,7 +21,7 @@ public sealed partial class BenchService : IDisposable
 
     private readonly Lock _gate = new();
     private readonly string _folder;
-    private readonly List<(string Id, DateTime At, string Label, bool Own, BenchState State)> _marks = [];
+    private readonly List<(int Number, BenchStoredMark Kept)> _marks = [];
     private readonly Timer _saver;
     private SimBench _bench;
     private volatile bool _dirty;
@@ -34,13 +36,14 @@ public sealed partial class BenchService : IDisposable
         var now = Path.Combine(_folder, "now" + Ending);
         if (File.Exists(now))
         {
-            try { _bench.Import(Read(now)); }
+            try { _bench.Import(Read(now, BenchJson.Default.BenchState)); }
             catch (Exception e) when (e is IOException or JsonException or InvalidDataException)
             {
                 File.Move(now, now + ".unreadable", overwrite: true);
                 _bench = New();
             }
         }
+        ReadMarks();
         _saver = new Timer(_ => Keep(), null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
     }
 
@@ -57,7 +60,7 @@ public sealed partial class BenchService : IDisposable
                 nodes.Where(n => n.Kind == BenchKind.Switch).ToDictionary(n => n.Id, n => _bench.Switch(n.Id)!),
                 nodes.Where(n => n.Kind == BenchKind.Router).ToDictionary(n => n.Id, n => _bench.Router(n.Id)!),
                 _bench.Addresses(), [.. nodes.Where(n => BenchKind.IsMachine(n.Kind)).Select(n => Glance(n.Id))], _bench.Lines(after),
-                [.. _marks.Select(m => new BenchMark(m.Id, m.At, m.Label, m.Own))], Setups(), SimBench.Password);
+                [.. _marks.Select(m => new BenchMark(Id(m.Number), m.Kept.At, m.Kept.Label, m.Kept.Own))], Setups(), SimBench.Password);
         }
     }
 
@@ -83,10 +86,10 @@ public sealed partial class BenchService : IDisposable
         lock (_gate)
         {
             // Compared with the last mark the person made, and otherwise with the oldest one there is.
-            var own = _marks.FindLastIndex(m => m.Own);
+            var own = _marks.FindLastIndex(m => m.Kept.Own);
             var at = own >= 0 ? own : _marks.Count > 0 ? 0 : -1;
-            return new(Look(id), at < 0 ? [] : [.. _bench.ChangedSince(id, _marks[at].State).Select(c => new BenchChange(c.Path, c.Change))],
-                at < 0 ? null : _marks[at].Label);
+            return new(Look(id), at < 0 ? [] : [.. _bench.ChangedSince(id, _marks[at].Kept.State).Select(c => new BenchChange(c.Path, c.Change))],
+                at < 0 ? null : _marks[at].Kept.Label);
         }
     }
 
@@ -127,29 +130,52 @@ public sealed partial class BenchService : IDisposable
         {
             if (_bench.Nodes.Length == 0) throw new LabException("The rack is empty. There is nothing to mark yet.", 409);
             label = label?.Trim();
-            Note(string.IsNullOrEmpty(label) ? $"Mark {_marks.Count(m => m.Own) + 1}" : label[..Math.Min(label.Length, 40)], own: true);
+            Note(string.IsNullOrEmpty(label) ? $"Mark {_marks.Count(m => m.Kept.Own) + 1}" : label[..Math.Min(label.Length, 40)], own: true);
         }
     }
 
     // The oldest mark the app made itself goes first, and a mark of the person's only when there is no other.
     private void Note(string label, bool own)
     {
-        _marks.Add(($"m{++_markNumber}", DateTime.Now, label, own, _bench.Export()));
+        var mark = (Number: ++_markNumber, Kept: new BenchStoredMark(DateTime.Now, label, own, _bench.Export()));
+        _marks.Add(mark);
+        // Without room on the disk the mark still holds until the app closes.
+        try { Write(PathOfMark(mark.Number), mark.Kept, BenchJson.Default.BenchStoredMark); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         if (_marks.Count <= MostMarks) return;
-        var spare = _marks.FindIndex(m => !m.Own);
-        _marks.RemoveAt(spare >= 0 && spare < _marks.Count - 1 ? spare : 0);
+        var spare = _marks.FindIndex(m => !m.Kept.Own);
+        var gone = spare >= 0 && spare < _marks.Count - 1 ? spare : 0;
+        File.Delete(PathOfMark(_marks[gone].Number));
+        _marks.RemoveAt(gone);
+    }
+
+    private static string Id(int number) => $"m{number}";
+    private string PathOfMark(int number) => Path.Combine(_folder, "marks", Id(number) + Ending);
+
+    // A mark that cannot be read any more is left where it is and not shown.
+    private void ReadMarks()
+    {
+        var folder = new DirectoryInfo(Path.Combine(_folder, "marks"));
+        if (!folder.Exists) return;
+        foreach (var file in folder.GetFiles("m*" + Ending))
+        {
+            if (!int.TryParse(file.Name[1..^Ending.Length], out var number)) continue;
+            _markNumber = Math.Max(_markNumber, number);
+            try { _marks.Add((number, Read(file.FullName, BenchJson.Default.BenchStoredMark))); }
+            catch (Exception e) when (e is IOException or JsonException or InvalidDataException) { }
+        }
+        _marks.Sort((a, b) => a.Number.CompareTo(b.Number));
     }
 
     public void Rewind(string mark)
     {
         lock (_gate)
         {
-            var found = _marks.FindIndex(m => m.Id == mark);
+            var found = _marks.FindIndex(m => Id(m.Number) == mark);
             if (found < 0) throw new LabException("That mark is gone.", 404);
-            var state = _marks[found].State;
-            var label = _marks[found].Label;
-            Note($"Before going back to {label}", own: false);
-            Put(state);
+            var kept = _marks[found].Kept;
+            Note($"Before going back to {kept.Label}", own: false);
+            Put(kept.State);
         }
     }
 
@@ -194,7 +220,7 @@ public sealed partial class BenchService : IDisposable
             var path = PathOf(name);
             if (_bench.Nodes.Length == 0) throw new LabException("The rack is empty. There is nothing to save yet.", 409);
             if (!File.Exists(path) && Setups().Length >= MostSetups) throw new LabException($"There are {MostSetups} saved setups. Delete one first.", 409);
-            Write(path, _bench.Export());
+            Write(path, _bench.Export(), BenchJson.Default.BenchState);
             _name = name.Trim();
         }
     }
@@ -206,7 +232,7 @@ public sealed partial class BenchService : IDisposable
             var path = PathOf(name);
             if (!File.Exists(path)) throw new LabException("That setup is gone.", 404);
             BenchState state;
-            try { state = Read(path); }
+            try { state = Read(path, BenchJson.Default.BenchState); }
             catch (Exception e) when (e is IOException or JsonException or InvalidDataException) { throw new LabException("That setup cannot be read.", 409); }
             if (_bench.Nodes.Length > 0) Note($"Before opening {name.Trim()}", own: false);
             Put(state);
@@ -240,23 +266,23 @@ public sealed partial class BenchService : IDisposable
             if (!_dirty) return;
             _dirty = false;
             // A full or locked disk must not stop the app. The next change tries again.
-            try { Write(Path.Combine(_folder, "now" + Ending), _bench.Export()); }
+            try { Write(Path.Combine(_folder, "now" + Ending), _bench.Export(), BenchJson.Default.BenchState); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _dirty = true; }
         }
     }
 
-    private static BenchState Read(string path)
+    private static T Read<T>(string path, JsonTypeInfo<T> shape)
     {
         using var zip = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
-        return JsonSerializer.Deserialize(zip, BenchJson.Default.BenchState) ?? throw new InvalidDataException("The file is empty.");
+        return JsonSerializer.Deserialize(zip, shape) ?? throw new InvalidDataException("The file is empty.");
     }
 
-    private static void Write(string path, BenchState state)
+    private static void Write<T>(string path, T content, JsonTypeInfo<T> shape)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var half = path + ".tmp";
         using (var zip = new GZipStream(File.Create(half), CompressionLevel.Fastest))
-            JsonSerializer.Serialize(zip, state, BenchJson.Default.BenchState);
+            JsonSerializer.Serialize(zip, content, shape);
         File.Move(half, path, overwrite: true);
     }
 

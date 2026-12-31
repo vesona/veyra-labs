@@ -34,7 +34,8 @@
           "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
           "note": "A folder and two files. `hello.sh` has no `x` yet. From a root shell, `su <name>` can test as other users without a password."
         }
-      ]
+      ],
+      "exercise": {"task": "Show the rights of the folder `/tmp` itself, not of what is in it.", "command": "ls -ld /tmp", "output": "drwxrwxrwt. 2 root root 6 Dec 31 23:38 /tmp", "note": "The first letter says it is a folder. The nine after it are the rights."}
     },
     {
       "title": "chmod with letters and numbers", "demo": "permissions",
@@ -66,7 +67,8 @@
           "output": "tree:\ntotal 0\ndrwxr-x---. 2 root root 15 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 root root 0 Dec 29 17:33 f",
           "note": "The folder got `x`, the file did not."
         }
-      ]
+      ],
+      "exercise": {"task": "Make an empty file `memo`, set it so that you can read and write it, your group can read it and others get nothing, and check the number.", "command": "touch memo\nchmod 640 memo\nstat -c '%a %A' memo", "output": "640 -rw-r-----"}
     },
     {
       "title": "chown and chgrp",
@@ -91,7 +93,8 @@
           "note": "Even its owner cannot hand a file to someone else."
         },
         {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "builds": true, "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
-      ]
+      ],
+      "exercise": {"task": "Make a file `rota` and a group `crew`, give the file to that group only, and check.", "command": "sudo groupadd crew\ntouch rota\nsudo chgrp crew rota\nls -l rota", "output": "-rw-r--r--. 1 student crew 0 Dec 31 23:38 rota", "note": "The owner stays `student` and the group becomes `crew`."}
     },
     {
       "title": "Folders: the parts people get wrong",
@@ -116,7 +119,8 @@
           "note": "The reverse: no listing, but the known name opens."
         },
         {"command": "mkdir drop\ntouch drop/old\nchown ana drop/old\nchmod 755 drop\nsu ana -c 'rm -f drop/old'", "output": "rm: cannot remove 'drop/old': Permission denied", "note": "`ana` owns the file and still cannot delete it. Deleting changes the folder, and on `drop` only `root` has `w`."}
-      ]
+      ],
+      "exercise": {"task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it.", "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list", "output": "cat: shelf/list: Permission denied\ntea", "note": "The file's own rights never changed."}
     },
     {
       "title": "Diagnosing \"Permission denied\"",
@@ -161,7 +165,8 @@
           "output": "rm: cannot remove 'locked': Operation not permitted\n----i----------------- locked",
           "note": "The `i` attribute, not the mode, is stopping root."
         }
-      ]
+      ],
+      "exercise": {"task": "Lock an empty file `seal` so that even root cannot delete it, try, then unlock it and delete it.", "command": "touch seal\nsudo chattr +i seal\nsudo rm -f seal\nsudo chattr -i seal\nrm seal", "output": "rm: cannot remove 'seal': Operation not permitted"}
     }
   ],
   "pitfalls": [

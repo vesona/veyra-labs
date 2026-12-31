@@ -24,7 +24,8 @@
           "output": "drwxrwxrwt. 16 root root  4096 Dec 29 17:45 /tmp\n-rwsr-xr-x.  1 root root 91424 May 15  2026 /usr/bin/passwd\n-rwxr-sr-x.  1 root tty  24160 Sep 16 00:00 /usr/bin/write",
           "note": "One example of each: sticky on `/tmp`, setuid on `passwd`, setgid on `write`."
         }
-      ]
+      ],
+      "exercise": {"task": "Show whether the program `/usr/bin/su` runs with its owner's rights.", "command": "ls -l /usr/bin/su", "output": "-rwsr-xr-x. 1 root root 57344 Sep 14 00:00 /usr/bin/su", "note": "An `s` in the owner's execute place says yes."}
     },
     {
       "title": "setgid: the group, and shared folders",
@@ -53,7 +54,8 @@
           "output": "-rw-rw----. 1 ana garden 0 Dec 29 17:33 /srv/team/b.txt",
           "note": "With a friendlier umask the team can edit it."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a group `lab` and a folder `/srv/lab` for it, in which new files get the group `lab`.", "command": "sudo groupadd lab\nsudo mkdir /srv/lab\nsudo chgrp lab /srv/lab\nsudo chmod 2770 /srv/lab\nls -ld /srv/lab", "output": "drwxrws---. 2 root lab 6 Dec 31 23:38 /srv/lab", "note": "Look for the `s` in the group's execute place."}
     },
     {
       "title": "The sticky bit",
@@ -76,7 +78,8 @@
           "output": "rm: cannot remove '/srv/team/a.txt': Operation not permitted",
           "note": "ana makes the file again, and ben can no longer remove it."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a folder `open` that everyone may write to, where only a file's owner can delete it.", "command": "mkdir open\nchmod 1777 open\nls -ld open", "output": "drwxrwxrwt. 2 root root 6 Dec 31 23:38 open", "note": "The last place shows `t`."}
     },
     {
       "title": "Capital letters, numbers and removing", "figure": "special-bits",

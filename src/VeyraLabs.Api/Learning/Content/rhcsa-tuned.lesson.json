@@ -42,7 +42,8 @@
           "output": "virtual-guest",
           "note": "This machine is a virtual machine."
         }
-      ]
+      ],
+      "exercise": {"task": "Find out which profile is in use and which one TuneD suggests.", "command": "tuned-adm active\nsudo tuned-adm recommend", "output": "Current active profile: virtual-guest\nvirtual-guest"}
     },
     {
       "title": "Switching and checking",
@@ -71,7 +72,8 @@
           "output": "Verification succeeded, current system settings match the preset profile.\nSee TuneD log file ('/var/log/tuned/tuned.log') for details.",
           "note": "Plain `verify` had failed here on a CPU setting that the virtual machine lacks."
         }
-      ]
+      ],
+      "exercise": {"task": "Switch to the profile `powersave`, check, then go back to the suggested one.", "command": "sudo tuned-adm profile powersave\ntuned-adm active\nsudo tuned-adm auto_profile\ntuned-adm active", "output": "Current active profile: powersave\nCurrent active profile: virtual-guest"}
     },
     {
       "title": "What is inside a profile",

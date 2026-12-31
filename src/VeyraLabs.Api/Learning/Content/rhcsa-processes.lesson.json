@@ -41,7 +41,8 @@
           "output": "7743 sudo -u student python3 /home/student/collect.py\n7754 python3 /home/student/collect.py",
           "note": "The script, and the `sudo` that started it. In a terminal you see two `sudo` lines. Read the list before you send a signal."
         }
-      ]
+      ],
+      "exercise": {"task": "Start `sleep 500` in the background and find its process number by name.", "command": "sleep 500 &\npgrep -l sleep", "output": "[2] 711\n711 sleep", "note": "Your number differs."}
     },
     {
       "title": "Load and memory",
@@ -55,7 +56,8 @@
           "output": " 17:34:28 up 20 min,  4 users,  load average: 2.53, 2.08, 1.47\n4\n               total        used        free      shared  buff/cache   available\nMem:           5.5Gi       667Mi       3.7Gi       4.9Mi       1.4Gi       4.9Gi\nSwap:             0B          0B          0B",
           "note": "Load 2.5 on 4 CPUs, with plenty of memory available."
         }
-      ]
+      ],
+      "exercise": {"task": "Find out how many CPUs this server has, then look at its load.", "command": "nproc\nuptime", "output": "2\n 23:38:29 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45", "note": "Compare each load figure with the number of CPUs."}
     },
     {
       "title": "Stopping processes",
@@ -77,7 +79,8 @@
           "output": "[1] 2400\n[1]+  Terminated              sleep 600\n1",
           "note": "A throwaway `sleep`, ended by name. `pgrep` then found nothing, so it printed nothing and returned 1."
         }
-      ]
+      ],
+      "exercise": {"task": "Start `sleep 500` in the background, stop it with the usual signal and check that it is gone.", "command": "sleep 500 &\npkill sleep\npgrep -l sleep", "output": "[2] 711\n[2]+  Terminated              sleep 500", "note": "`pgrep` prints nothing when nothing matches."}
     },
     {
       "title": "nice and renice",
@@ -102,7 +105,8 @@
           "output": "renice: failed to set priority for 2392 (process ID): Permission denied",
           "note": "The owner cannot take priority back."
         }
-      ]
+      ],
+      "exercise": {"task": "Start `sleep 500` in the background with a nice value of 15, and check it.", "command": "nice -n 15 sleep 500 &\nps -o pid,ni,comm -C sleep", "output": "[2] 711\n    PID  NI COMMAND\n    711  15 sleep"}
     },
     {
       "title": "Other scheduling controls",

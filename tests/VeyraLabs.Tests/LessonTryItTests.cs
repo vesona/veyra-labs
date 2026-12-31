@@ -38,7 +38,8 @@ public partial class LessonTryItTests
         foreach (var lesson in LessonLibrary.All)
             foreach (var exercise in lesson.Parts.Select(p => p.Exercise).OfType<Exercise>())
             {
-                var lines = exercise.Command.Split('\n');
+                var command = exercise.Command;
+                var lines = Longer().IsMatch(command) ? [command] : command.Split('\n');
                 if (lines.Any(l => l.StartsWith("nano ", StringComparison.Ordinal) || l.StartsWith("vim ", StringComparison.Ordinal))) continue;
                 if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
                 LessonMachines.Forget(lesson.Id);

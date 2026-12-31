@@ -34,7 +34,8 @@
           "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Tue 2026-12-29 17:34:12 UTC; 2s ago\n   Main PID: 2525 (ticker.sh)\n\nDec 29 17:34:12 servera systemd[1]: Started ticker.service - Ticker demo service.\nDec 29 17:34:12 servera ticker.sh[2525]: tick",
           "note": "A made-up service, trimmed. To type along, use `chronyd` in place of `ticker`. `enabled` is about boot, `active` is about now."
         }
-      ]
+      ],
+      "exercise": {"task": "Ask in one word each whether `chronyd` runs now and whether it starts at boot.", "command": "systemctl is-active chronyd\nsystemctl is-enabled chronyd", "output": "active\nenabled"}
     },
     {
       "title": "Now and at boot are separate", "demo": "service",
@@ -55,7 +56,8 @@
           "note": "Stopped now, and still due to start at the next boot."
         },
         {"command": "sudo systemctl disable --now ticker\nsudo systemctl start ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker", "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'.\nactive\ndisabled", "note": "The other half of the pair. A disabled service can still be started by hand: it runs now, and it will not come back after a boot."}
-      ]
+      ],
+      "exercise": {"task": "Make `ticker` run now and also start at boot, with one command, and check both.", "command": "sudo systemctl enable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker", "output": "active\nenabled"}
     },
     {
       "title": "Finding services and masking",
@@ -76,7 +78,8 @@
           "note": "Do not skip this if you typed along with `chronyd`: a masked service stays off, even after a reboot."
         },
         {"command": "sudo systemctl mask ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker\nsudo systemctl unmask ticker", "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nactive\nmasked\nRemoved '/etc/systemd/system/ticker.service'.", "note": "This time `ticker` was running when it was masked, and it went on running. `mask` only stops new starts."}
-      ]
+      ],
+      "exercise": {"task": "Make it impossible to start `ticker`, try to, then make it possible again.", "command": "sudo systemctl stop ticker\nsudo systemctl mask ticker\nsudo systemctl start ticker\nsudo systemctl unmask ticker", "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.\nRemoved '/etc/systemd/system/ticker.service'.", "note": "The start is refused while the unit is masked."}
     },
     {
       "title": "A service of your own",

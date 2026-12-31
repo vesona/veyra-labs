@@ -40,7 +40,8 @@
           "output": "bash: hello.sh: command not found",
           "note": "Without a path, the shell searches only the folders listed in `$PATH`. The current folder is not one of them."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a script `today.sh` that prints your user name, make it executable and run it.", "command": "printf '#!/bin/bash\\nwhoami\\n' > today.sh\nchmod +x today.sh\n./today.sh", "output": "student", "note": "You may write the two lines with an editor instead."}
     },
     {
       "title": "Where to keep it, and variables",
@@ -71,7 +72,8 @@
           "output": "script: ./args.sh\nfirst:  dark blue\nsecond: \ncount:  1\nall:    dark blue",
           "note": "One argument, because of the quotes."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a script `greet.sh` that prints `hello` and then its first argument. Run it for `Sam`.", "command": "printf '#!/bin/bash\\necho \"hello $1\"\\n' > greet.sh\nbash greet.sh Sam", "output": "hello Sam"}
     },
     {
       "title": "Exit status",
@@ -96,7 +98,8 @@
           "note": "The meaning of each number is in the command's man page."
         },
         {"command": "printf 'ls /nothing\\necho done\\n' > last.sh\nbash last.sh\necho $?", "output": "ls: cannot access '/nothing': No such file or directory\ndone\n0", "note": "The script holds a failing line, then `echo`. It is the status of `echo`, the last command that ran."}
-      ]
+      ],
+      "exercise": {"task": "Print `found` only if `/etc/hosts` mentions `localhost`, in one line and without `if`.", "command": "grep -q localhost /etc/hosts && echo found", "output": "found"}
     },
     {
       "title": "Deciding with if and test",
@@ -138,7 +141,8 @@
           "note": "Without quotes the value splits into two words. With an empty value, `[ -f $x ]` would even be true. Write `\"$x\"`."
         },
         {"command": "n=7\n[ \"$n\" -lt 10 ] && echo small\n[ \"$n\" -gt 10 ] || echo not-big", "output": "small\nnot-big", "note": "`-lt` and `-gt` compare numbers. `&&` ran its command because the test was true, `||` because it was false."}
-      ]
+      ],
+      "exercise": {"task": "Test whether `/etc/ssh` is a folder, and print `folder` if it is.", "command": "[ -d /etc/ssh ] && echo folder", "output": "folder", "note": "Mind the spaces inside the brackets."}
     },
     {
       "title": "Asking for input, and finding mistakes",

@@ -54,7 +54,8 @@
           "output": "",
           "note": "Back to the root shell. The mask of that login is gone with it."
         }
-      ]
+      ],
+      "exercise": {"task": "Set your umask to `077`, make a file `private.txt` and a folder `private`, and check the modes.", "command": "umask 077\ntouch private.txt\nmkdir private\nls -ld private.txt private", "output": "drwx------. 2 root root 6 Dec 31 23:38 private\n-rw-------. 1 root root 0 Dec 31 23:38 private.txt", "note": "The file gets `600` and the folder `700`. Type `umask 022` afterwards to put the usual one back."}
     },
     {
       "title": "Making it last",
@@ -102,7 +103,8 @@
           "output": "drwx------. 2 dina dina 62 Dec 29 17:33 /home/dina",
           "note": "`UMASK` is 027 here, but the home mode follows `HOME_MODE`. The last line restores the default."
         }
-      ]
+      ],
+      "exercise": {"task": "Find the umask and the mode for new home folders that the system is set to.", "command": "grep -E '^(UMASK|HOME_MODE)' /etc/login.defs", "output": "UMASK\t\t022\nHOME_MODE\t0700"}
     },
     {
       "title": "Verify and watch out",
@@ -110,7 +112,8 @@
         "A umask affects only files made **after** it is set. Existing files keep their mode; use `chmod` for those. To check your work, open a fresh login with `su - <name>`, run `umask`, create a file and look at it.",
         "For example, under `umask 022` a copy of a `664` file comes out as `644`: the mask takes group `w` away from the original's mode.",
         "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and the mask still takes bits away from the new copy. `cp -p` keeps the mode whatever the mask."
-      ]
+      ],
+      "exercise": {"task": "With umask `022`, make `a.txt`. Then set umask `027` and make `b.txt`. Compare the two.", "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt", "output": "-rw-r--r--. 1 root root 0 Dec 31 23:38 a.txt\n-rw-r-----. 1 root root 0 Dec 31 23:38 b.txt", "note": "`a.txt` keeps the mode it was made with."}
     }
   ],
   "checks": [

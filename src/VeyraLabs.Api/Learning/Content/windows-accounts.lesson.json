@@ -64,69 +64,51 @@
   "checks": [
     {
       "id": "expired",
-      "prompt": "An account is enabled, the password is correct, and its end date was yesterday. What happens at sign-in?",
-      "answer": "It is refused, because the account has expired",
-      "wrong": [
-        "It works, because the account is still enabled",
-        "It works once, then asks for a new end date",
-        "It works, but it is given only the rights of an ordinary user"
-      ],
-      "why": "Each setting is checked on its own, and any one can refuse."
+      "prompt": "An account is enabled, password correct, end date yesterday. What happens?",
+      "answer": "Sign-in is refused",
+      "wrong": ["Sign-in works normally", "Sign-in asks for a new date", "Sign-in works, with fewer rights"],
+      "why": "Expired is its own setting, apart from enabled.",
+      "hint": "Which gate did it fail? Part 3."
     },
     {
       "id": "least",
-      "prompt": "Someone's new job includes managing stock, and a group already grants that. What do you do?",
-      "answer": "Add their account to that group",
-      "wrong": [
-        "Add their account to Administrators",
-        "Give the rights to their account by hand",
-        "Let them use a colleague's account"
-      ],
-      "why": "The group gives what the job needs, and leaves a record of why."
+      "prompt": "Sam now manages stock. A `Stock` group already has the rights. What do you do?",
+      "answer": "Add Sam to `Stock`",
+      "wrong": ["Add Sam to `Administrators`", "Grant each folder to Sam", "Let Sam use a teammate's account"],
+      "why": "Give rights to groups and add people.",
+      "hint": "Where do the rights already live? Part 4."
     },
     {
       "id": "two2",
-      "prompt": "You add a signed-in person to a group, and they are still refused. What is the likeliest reason?",
-      "answer": "Their access token was built before the change",
-      "wrong": [
-        "Groups only count after the server is restarted",
-        "The group must be renamed to match the folder",
-        "A person can only be a member of one group"
-      ],
-      "why": "Signing out and in again builds a new token."
+      "prompt": "You add a signed-in user to a group; access is still refused. What do you ask them to do?",
+      "answer": "Sign out and back in",
+      "wrong": ["Restart the server", "Change their password", "Rename the group"],
+      "why": "The token is built at sign-in.",
+      "hint": "When does the group list get read? Part 4."
     },
     {
       "id": "least2",
-      "prompt": "An account was deleted by mistake, then created again with the same name. Why is its old access gone?",
-      "answer": "The new account has a different SID",
-      "wrong": [
-        "The password history was not restored",
-        "Windows blocks a name it has seen before",
-        "Group rights are removed every night"
-      ],
-      "why": "Permissions point at the SID, and a new account gets a new one."
+      "prompt": "An account was deleted and made again with the same name. Old files refuse it. Why?",
+      "answer": "It has a new SID",
+      "wrong": ["The password differs", "The name is blocked", "The groups expire nightly"],
+      "why": "Permissions store the SID, not the name.",
+      "hint": "What do permissions actually record? Part 2."
     },
     {
       "id": "authz",
-      "prompt": "A person signs in without trouble, but one program says access is denied. Which question failed?",
-      "answer": "Authorization: what this account may do",
-      "wrong": [
-        "Authentication: who this account is",
-        "Neither, so the computer needs a restart",
-        "Both of them, so the password should be reset first"
-      ],
-      "why": "They are already known to the computer. The program refused what they tried to do."
+      "prompt": "Sign-in works, but a program says access is denied. Which failed?",
+      "answer": "Authorization",
+      "wrong": ["Authentication", "Both of them", "Neither; restart it"],
+      "why": "Authorization is what you may do once known.",
+      "hint": "Did the computer accept who you are? Part 1."
     },
     {
       "id": "leaver",
-      "prompt": "You find a disabled account that someone asks you to switch on. What do you do first?",
-      "answer": "Find out why it was disabled",
-      "wrong": [
-        "Set its password to a known one",
-        "Switch it on, then watch the logs",
-        "Delete it and make a new one"
-      ],
-      "why": "It may have been switched off for a good reason, such as a leaver."
+      "prompt": "A ticket asks to enable a disabled account for a teammate's use. What first?",
+      "answer": "Ask why it was disabled",
+      "wrong": ["Enable it for one day", "Set a shared password", "Delete and recreate it"],
+      "why": "It may belong to someone who has left.",
+      "hint": "Who decided to switch it off? Part 3."
     }
   ],
   "practice": [

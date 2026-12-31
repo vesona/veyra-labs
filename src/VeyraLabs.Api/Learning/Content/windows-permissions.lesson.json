@@ -62,58 +62,43 @@
   "checks": [
     {
       "id": "grant",
-      "prompt": "A backup program's account needs to read one folder and nothing more. What do you grant?",
-      "answer": "That account read and run on the folder",
-      "wrong": [
-        "The Everyone group full control over it and what is inside",
-        "The Users group the right to modify everything on that folder",
-        "Everyone full control of the folder"
-      ],
-      "why": "It gives the one account the one right the job needs."
+      "prompt": "A backup account must read one folder and nothing more. Which grant?",
+      "answer": "RX on that folder for that account",
+      "wrong": ["F for Everyone on that folder", "M for the Users group", "F for the account on the drive"],
+      "why": "Grant the one account and only what it needs.",
+      "hint": "Who needs it, and how much? Part 5."
     },
     {
       "id": "icacls",
-      "prompt": "A file was moved from another folder on the same drive, and people who can read its neighbours cannot read it. Why?",
-      "answer": "It kept the entries from its old folder",
-      "wrong": [
-        "Copying keeps every entry the file had",
-        "Moving a file takes its owner and all its entries away",
-        "The new folder has a size limit"
-      ],
-      "why": "A move within a volume keeps the old list."
+      "prompt": "A file moved within one drive is unreadable among readable neighbours. What fixes it?",
+      "answer": "Give it the folder's permissions",
+      "wrong": ["Copy it back again", "Make it smaller", "Rename it"],
+      "why": "A move keeps old entries; a copy takes the folder's.",
+      "hint": "What travels with a moved file? Part 3."
     },
     {
       "id": "everyone2",
-      "prompt": "A person is in two groups. One allows read and the other allows modify. What can they do?",
-      "answer": "Modify, because allowed rights add up",
-      "wrong": [
-        "Read only, because the lower one wins",
-        "Nothing, because the groups conflict",
-        "Whatever the older of the two allows"
-      ],
-      "why": "Rights from every matching entry are combined."
+      "prompt": "A user's groups give Read and Modify; no deny exists. What can they do?",
+      "answer": "Modify",
+      "wrong": ["Read only", "Nothing", "Full control"],
+      "why": "Allowed rights add up.",
+      "hint": "How do entries combine? Part 4."
     },
     {
       "id": "clue2",
-      "prompt": "You can open a file yourself, but a program still reports access denied on it. What do you check?",
-      "answer": "Which account the program runs as",
-      "wrong": [
-        "Whether your screen is scaled",
-        "Whether the file has a long name",
-        "How large the file has grown"
-      ],
-      "why": "Permissions are checked for the account that asks."
+      "prompt": "You can open a file but a service cannot. What is the likely difference?",
+      "answer": "The service runs as another account",
+      "wrong": ["The file has a long name", "The file is too big", "The service runs at night"],
+      "why": "Your own test proves little.",
+      "hint": "Who is really asking? Part 6."
     },
     {
       "id": "deny",
-      "prompt": "A group has an allow entry, and one of its members has a deny entry for the same right, both set directly on the file. What happens for that member?",
-      "answer": "The right is refused",
-      "wrong": [
-        "The right is allowed",
-        "The group entry is removed",
-        "The newer entry decides"
-      ],
-      "why": "A deny normally beats an allow."
+      "prompt": "Inherited deny on a file, and a direct allow for the same user and right. What happens?",
+      "answer": "Allowed",
+      "wrong": ["Refused, as deny always wins", "Refused until inheritance stops", "It asks the owner"],
+      "why": "An entry set on the item counts before an inherited one.",
+      "hint": "Which is more direct? Part 4."
     }
   ],
   "practice": [

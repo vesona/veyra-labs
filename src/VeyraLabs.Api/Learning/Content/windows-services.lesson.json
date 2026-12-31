@@ -69,58 +69,43 @@
   "checks": [
     {
       "id": "disabled",
-      "prompt": "A service is Disabled. What happens when you run `Start-Service` on it?",
-      "answer": "It fails until the start type is changed",
-      "wrong": [
-        "It starts once, and stays Disabled after the next restart",
-        "It starts and becomes Automatic",
-        "It starts, but it runs without any of its rights"
-      ],
-      "why": "Disabled means it may not be started at all."
+      "prompt": "A service is Disabled. You run `Start-Service`. What must come first?",
+      "answer": "Change the start type",
+      "wrong": ["Run it twice", "Restart the server", "Stop a dependent service"],
+      "why": "Disabled refuses starting.",
+      "hint": "What does start type say about starting? Part 2."
     },
     {
       "id": "boot",
-      "prompt": "A service is running and its start type is Manual. What can you expect after the server restarts?",
-      "answer": "It stays stopped unless something asks for it",
-      "wrong": [
-        "It starts as before, because it was running",
-        "It is removed from the list of services",
-        "It changes itself to Automatic"
-      ],
-      "why": "The state now says nothing about the next start. The start type does."
+      "prompt": "A service runs now with start type Manual. After a restart, with nothing asking for it, what happens?",
+      "answer": "It stays stopped",
+      "wrong": ["It starts as before", "It becomes Automatic", "It is deleted"],
+      "why": "State is now; start type is later.",
+      "hint": "Which setting decides the next boot? Part 2."
     },
     {
       "id": "auto2",
-      "prompt": "You are about to stop a service on a busy server. What should you look at first?",
-      "answer": "Which services and people depend on it",
-      "wrong": [
-        "How long the server has been running since its last restart",
-        "Which user was last signed in to it",
-        "Whether your window is wide enough"
-      ],
-      "why": "Stopping it can stop others, and interrupts whoever is using it."
+      "prompt": "You will stop a service on a busy server. Which command shows what would stop with it?",
+      "answer": "`Get-Service <name> -DependentServices`",
+      "wrong": ["`Get-Service <name> -RequiredServices`", "`Get-Process` for the service", "`Set-Service <name> -StartupType Manual`"],
+      "why": "Dependents need it; required ones are needed by it.",
+      "hint": "Which direction are you asking about? Part 3."
     },
     {
       "id": "account2",
-      "prompt": "A program works when you run it yourself but fails as a service. What differs first of all?",
-      "answer": "The account it runs as",
-      "wrong": [
-        "The version of the program",
-        "The speed of the processor",
-        "The size of the screen"
-      ],
-      "why": "A service uses its own account, with its own rights."
+      "prompt": "A program works when you run it, fails as a service with access denied. What do you check?",
+      "answer": "The account the service uses",
+      "wrong": ["The program's version", "The service's display name", "The processor speed"],
+      "why": "A service can do only what its account can.",
+      "hint": "Who is asking now? Part 4."
     },
     {
       "id": "log",
-      "prompt": "A service stops right after starting. Where do you look for the reason?",
-      "answer": "The System and Application logs",
-      "wrong": [
-        "The list of firewall rules",
-        "The DNS server's zone",
-        "The printer queue"
-      ],
-      "why": "The Service Control Manager and the program record what went wrong."
+      "prompt": "A service stops right after starting. The message is short. Where is the reason likely written?",
+      "answer": "The System or Application log",
+      "wrong": ["The Security log only", "The DNS server log", "The firewall log"],
+      "why": "The SCM writes to System; programs often write to Application.",
+      "hint": "Who tried to start it, and who is it? Part 5."
     }
   ],
   "practice": [

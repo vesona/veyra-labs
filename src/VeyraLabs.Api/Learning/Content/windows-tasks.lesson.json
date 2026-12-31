@@ -69,58 +69,43 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "A task's script was moved to another folder. What happens at the next run?",
-      "answer": "It tries the old path and fails",
-      "wrong": [
-        "It follows the script to the new folder",
-        "It removes itself from the list",
-        "It waits for you to choose the file"
-      ],
-      "why": "The action is stored as text, and nothing updates it."
+      "prompt": "A task runs `C:\\jobs\\clean.ps1`. You move the script to `D:\\jobs`. What happens at the next run?",
+      "answer": "It fails on the old path",
+      "wrong": ["It follows the file", "It deletes itself", "It waits for a choice"],
+      "why": "The action is stored as text.",
+      "hint": "What does the task store? Part 3."
     },
     {
       "id": "result",
-      "prompt": "You have fixed a nightly task. What is the soundest way to know that it works?",
-      "answer": "Run it now and look at what it produced",
-      "wrong": [
-        "Check that it is still marked as enabled",
-        "Wait a week and see whether anyone complains",
-        "Restart the server and read the task list"
-      ],
-      "why": "Running it and checking the output is the proof."
+      "prompt": "You fixed a nightly report task. What proves it now works?",
+      "answer": "Run it now and open the report",
+      "wrong": ["The task shows as enabled", "The last result is `0`", "No one complains for a week"],
+      "why": "A `0` is not proof; look at what it should make.",
+      "hint": "What was the task for? Part 5."
     },
     {
       "id": "result2",
-      "prompt": "The last result is `0`, but the file the task should make is missing. What do you do?",
-      "answer": "Read what it runs and where it writes",
-      "wrong": [
-        "Accept it, because 0 means the file exists",
-        "Make a new task with a different name",
-        "Give the task's account more rights at once"
-      ],
-      "why": "0 says the program ended quietly, not that it did what you wanted."
+      "prompt": "Last result is `0`, but the file the task should make is missing. What do you check?",
+      "answer": "What it runs and where it writes",
+      "wrong": ["Its name in the list", "Whether the CPU is busy", "The size of its old output"],
+      "why": "A script can end without error and still write elsewhere.",
+      "hint": "What does `0` actually report? Parts 3 and 5."
     },
     {
       "id": "off2",
-      "prompt": "A script works when you run it and fails as a task with a mapped drive letter in it. Why?",
-      "answer": "The task's account has no such drive mapping",
-      "wrong": [
-        "Tasks only run while someone is watching",
-        "Drive letters only work during the daytime",
-        "Task Scheduler cannot read files that are kept on another computer"
-      ],
-      "why": "Drive mappings belong to a signed-in user. Use the full network path."
+      "prompt": "A script using `Z:\\` works when you run it, fails as a task. What fixes it?",
+      "answer": "Use the full `\\\\server\\share` path",
+      "wrong": ["Map `Z:` again each morning", "Run it while you watch", "Give the task a longer time limit"],
+      "why": "Mapped letters belong to your sign-in.",
+      "hint": "What does the task's sign-in lack? Part 4."
     },
     {
       "id": "missed",
-      "prompt": "A task is set for 2 a.m. and the computer was switched off then. What decides whether it runs later?",
-      "answer": "Its setting for missed starts",
-      "wrong": [
-        "The size of the script file",
-        "The order in the task list",
-        "Whether a user has a window open"
-      ],
-      "why": "Without that setting the run is simply missed."
+      "prompt": "A 2 a.m. task never runs because the PC is off then. Which setting helps?",
+      "answer": "Run as soon as possible after a missed start",
+      "wrong": ["Run whether or not signed in", "Do not store password", "Repeat every hour until signed in"],
+      "why": "A missed run is skipped unless the task says to catch up.",
+      "hint": "What happens to a missed time? Part 2."
     }
   ],
   "practice": [

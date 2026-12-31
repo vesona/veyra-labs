@@ -48,47 +48,35 @@
   "checks": [
     {
       "id": "silent",
-      "prompt": "Two routers should build a tunnel. The log on one says that nobody answered, again and again. What do you check first?",
-      "answer": "Whether UDP port 500 reaches the other router’s outside address",
-      "wrong": [
-        "Whether both sides use the same transform set",
-        "Whether the route to the other office points at the tunnel on both routers",
-        "Whether perfect forward secrecy is on at both ends"
-      ],
-      "why": "No answer comes before any agreement. Settings that differ would give an error, not silence."
+      "prompt": "A tunnel log repeats that nobody answered. Which should you check first?",
+      "answer": "UDP 500 to the far outside address",
+      "wrong": ["The transform sets on both ends", "The route to the other office", "Perfect forward secrecy settings"],
+      "why": "No answer at all points to address, route or filter.",
+      "hint": "Have the two sides spoken at all? Part 3."
     },
     {
       "id": "empty",
-      "prompt": "The tunnel is up at both ends. Nothing gets from one office to the other, and both counters stay at zero. What is missing?",
-      "answer": "A route to the other office through the tunnel",
-      "wrong": [
-        "The same secret key has been entered on both of the routers",
-        "A common group in both proposals",
-        "A line that allows UDP port 500"
-      ],
-      "why": "The tunnel is up, so the agreement worked. Counters at zero mean that no packet was ever sent into it."
+      "prompt": "The tunnel is up on both routers, yet both packet counters stay at zero. What is missing?",
+      "answer": "A route into the tunnel",
+      "wrong": ["A matching pre-shared key", "A common group in the proposals", "A rule that allows UDP 500"],
+      "why": "Nothing is being sent in. The tunnel already agreed, so keys and proposals are fine.",
+      "hint": "What do zero counters mean? Part 3."
     },
     {
       "id": "weak",
-      "prompt": "One end offers group 19, the other group 2. The agreed sheet says 19. A colleague suggests offering both on both sides. What do you do?",
-      "answer": "Correct the one end to group 19, and offer nothing else",
-      "wrong": [
-        "Offer both, since the routers always pick the stronger one",
-        "Use group 2 on both, since every router knows it",
-        "Leave the group out, since the key protects the tunnel"
-      ],
-      "why": "Offering an old method means that it can be chosen. The sheet is right, so the end that differs is corrected."
+      "prompt": "The sheet says group 19. One end offers only group 2. A colleague suggests offering both on both. What do you do?",
+      "answer": "Fix that end to offer only 19",
+      "wrong": ["Offer both, the best is chosen", "Use group 2, which all know", "Drop the group and use the key"],
+      "why": "Offering many lets an old one be chosen unnoticed.",
+      "hint": "What happens when two ends settle on the old choice? Part 4."
     },
     {
       "id": "esp",
-      "prompt": "A filter on the internet side now allows UDP 500. The routers agree on their keys, but no traffic arrives. What does the filter still stop?",
-      "answer": "ESP, which is a protocol of its own",
-      "wrong": [
-        "TCP port 500 for the encrypted traffic",
-        "The answers to UDP 500",
-        "Ordinary pings between the two routers' outside addresses"
-      ],
-      "why": "The talk about keys uses UDP 500. The sealed packets are ESP, which is neither TCP nor UDP."
+      "prompt": "UDP 500 is allowed, the routers agree on keys, but no traffic crosses. What may still be blocked?",
+      "answer": "ESP",
+      "wrong": ["TCP 500", "UDP 123", "ICMP"],
+      "why": "ESP is its own protocol beside TCP and UDP.",
+      "hint": "What carries the sealed packets? Part 1."
     }
   ],
   "practice": [],

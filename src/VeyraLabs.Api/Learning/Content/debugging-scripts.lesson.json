@@ -70,47 +70,35 @@
   "checks": [
     {
       "id": "first",
-      "prompt": "You are given a script of 300 lines that sends wrong totals. What is the best first step?",
-      "answer": "Run it on a copy of the data and find one total that is wrong",
-      "wrong": [
-        "Write it anew",
-        "Read all 300 lines in order and fix whatever looks wrong on the way",
-        "Add a try around the main part"
-      ],
-      "why": "One wrong result gives you something to follow. It also shows later that the repair works."
+      "prompt": "A 300 line script has sent wrong totals since Monday. What do you do first?",
+      "answer": "Run it on copied data and find one wrong total",
+      "wrong": ["Rewrite the part that adds up", "Read every line and tidy what looks odd", "Wrap the main part in a `try`"],
+      "why": "Start from what goes in and what comes out.",
+      "hint": "What do you know about the fault before reading code? Part 1."
     },
     {
       "id": "repr",
-      "prompt": "`print(name)` shows `anna`, but `name == \"anna\"` is false. What helps?",
+      "prompt": "`print(name)` shows `anna`, yet `name == \"anna\"` is false. What would show why?",
       "answer": "`print(repr(name))`",
-      "wrong": [
-        "`print(name)` once more",
-        "Restarting the computer",
-        "`name = \"anna\"`"
-      ],
-      "why": "It shows spaces, line ends and invisible characters."
+      "wrong": ["`print(name)` again", "`print(len(\"anna\"))`", "`name = \"anna\"` before the test"],
+      "why": "`repr` shows spaces and odd characters a plain print hides.",
+      "hint": "What can be there that you cannot see? Part 2."
     },
     {
       "id": "test",
-      "prompt": "You wrote a test for a fault and it passed at once, before any repair. What does that mean?",
-      "answer": "The test does not show the fault, so it proves nothing yet",
-      "wrong": [
-        "The fault has gone by itself, so the test can be kept as it is",
-        "The test is finished",
-        "Tests cannot find this kind of fault"
-      ],
-      "why": "See it fail for the right reason first."
+      "prompt": "You write a test for a bug. It passes before you change any code. What do you conclude?",
+      "answer": "The test does not show the bug",
+      "wrong": ["The bug is already fixed", "The test is finished and good", "Tests cannot catch this bug"],
+      "why": "A test must fail because of the fault first.",
+      "hint": "What should a test of a bug do before the fix? Part 4."
     },
     {
       "id": "edge",
-      "prompt": "A rule says that files older than 30 days are deleted. Which test finds a mistake in it most surely?",
-      "answer": "Files of 30 and of 31 days",
-      "wrong": [
-        "A file that is 5 days old and another that is 300 days old",
-        "A file of 300 days",
-        "Ten files of today"
-      ],
-      "why": "Mistakes sit where the answer changes."
+      "prompt": "A rule deletes files older than 30 days. Which pair of files finds an off-by-one mistake?",
+      "answer": "Ages 30 and 31 days",
+      "wrong": ["Ages 5 and 300 days", "Ages 0 and 1 day", "Ages 29 and 290 days"],
+      "why": "Test the last day that counts and the first that does not.",
+      "hint": "Where does the rule change its answer? Part 4."
     }
   ],
   "practice": [

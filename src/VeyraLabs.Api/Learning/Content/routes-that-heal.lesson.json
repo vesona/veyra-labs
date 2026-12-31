@@ -75,47 +75,35 @@
   "checks": [
     {
       "id": "cost",
-      "prompt": "Site A reaches site B over a radio link of cost 1, or over two fibres of cost 1 each. The radio should be the spare. What do you change?",
-      "answer": "The cost of the radio, at both ends, to more than 2",
-      "wrong": [
-        "The cost of both fibres to 0",
-        "The cost of the radio at A to 2",
-        "The greeting interval on the radio to 60 seconds"
-      ],
-      "why": "The way around costs 2. A cost of 2 would be equal, and both would be used. B’s answers follow B’s own cost."
+      "prompt": "Two fibre links of cost 1 each, and a radio link of cost 1, join A and B. The radio must be the spare. What cost?",
+      "answer": "Over 2 on the radio, both ends",
+      "wrong": ["0 on both of the fibres", "2 on the radio at one end", "1 on the radio, but slower hellos"],
+      "why": "Fibre path costs 2. The radio must be higher, set where packets leave.",
+      "hint": "What is the fibre path's total? Part 2."
     },
     {
       "id": "neighbour",
-      "prompt": "Two routers share a line and can ping each other. OSPF runs on both, but neither lists the other. What is a likely reason?",
-      "answer": "They greet each other at different intervals",
-      "wrong": [
-        "One of them has a higher cost on the line",
-        "One of them has no default route",
-        "Their packet sizes (MTU) differ"
-      ],
-      "why": "The timers have to agree before a neighbour is listed. A different MTU shows later: they are listed and stay at ExStart."
+      "prompt": "Two routers ping each other, both run OSPF, but list no neighbour. What could cause it?",
+      "answer": "Different hello intervals",
+      "wrong": ["A higher cost on the link", "No default route on one", "No BGP on either router"],
+      "why": "Neighbours must agree on address, mask, area and greeting times.",
+      "hint": "What must match before two routers become neighbours? Part 2."
     },
     {
       "id": "leak",
-      "prompt": "A company with two providers sets up BGP with both and adds no filters. Everything works. Why is it not finished?",
-      "answer": "Each provider may send traffic for the other through it",
-      "wrong": [
-        "Its own addresses are announced twice over",
-        "It can use only one of the two lines",
-        "The providers cannot tell its AS number"
-      ],
-      "why": "Without a filter it passes on what it learns. Then it looks like a road between the two."
+      "prompt": "A company with two providers runs BGP with no filters and all works. What is the hidden risk?",
+      "answer": "Providers may route through it",
+      "wrong": ["Its prefix is announced twice", "It can use only one line at once", "Its AS number is hidden"],
+      "why": "Without a filter it tells each neighbour what it learned from the other.",
+      "hint": "What does it tell provider B about provider A? Part 5."
     },
     {
       "id": "incoming",
-      "prompt": "You prefer provider A with a higher local preference. Customers still reach you through B. Why?",
-      "answer": "Local preference decides only about what you send",
-      "wrong": [
-        "Local preference has to be set lower than B's to win",
-        "B has the shorter routes to you in OSPF",
-        "The preference counts only after a restart"
-      ],
-      "why": "Others choose their own way to you. A longer looking path through B is a way to ask them."
+      "prompt": "You raise local preference for provider A. Traffic to you still comes in by B. Why?",
+      "answer": "It only steers what you send",
+      "wrong": ["Lower values are preferred", "OSPF overrides BGP inside", "It applies after a reboot"],
+      "why": "Local preference is yours, for outgoing traffic.",
+      "hint": "Whose decision is the route back to you? Part 4."
     }
   ],
   "practice": [],

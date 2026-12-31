@@ -41,47 +41,35 @@
   "checks": [
     {
       "id": "apipa",
-      "prompt": "A PC shows the address `169.254.17.5`. What does that tell you?",
-      "answer": "It did not get an address from the network",
-      "wrong": [
-        "Its DNS server is set to the wrong address",
-        "It is connected and working normally",
-        "The website it is trying to open is down just now"
-      ],
-      "why": "Windows gives itself a `169.254.` address when no DHCP server answers."
+      "prompt": "`ipconfig` shows `169.254.17.5`. What should you check first?",
+      "answer": "Cable or Wi-Fi, then DHCP",
+      "wrong": ["The DNS server setting", "The website you wanted", "The proxy in the browser"],
+      "why": "No DHCP answer: the PC made up an address.",
+      "hint": "What gives out addresses? Part 2."
     },
     {
       "id": "names",
-      "prompt": "A PC can ping `10.0.0.20` but not `files.office.lan`, which is that machine. What do you check?",
-      "answer": "DNS: what `nslookup` says for the name",
-      "wrong": [
-        "The network cable, or the switch port it is plugged into",
-        "The gateway",
-        "Whether the file server is switched on"
-      ],
-      "why": "The address answers, so the cable, the path and the server are fine."
+      "prompt": "`ping 10.0.0.20` works, `ping files.office.lan` fails. What next?",
+      "answer": "`nslookup files.office.lan`",
+      "wrong": ["Change the network cable", "`ipconfig /renew` again", "Restart the gateway"],
+      "why": "The way is fine; the name lookup is not.",
+      "hint": "What does a number skip? Part 3."
     },
     {
       "id": "order",
-      "prompt": "A PC has no internet. Which order of checks finds the fault soonest?",
-      "answer": "Its own address, then the gateway, then an outside address, then a name",
-      "wrong": [
-        "A name, then reinstall the browser, then check its own address again",
-        "Restart the router, then the server, then the PC",
-        "Change the DNS server, then the address, then the cable"
-      ],
-      "why": "Each step depends on the one before, so the first failure shows where to look."
+      "prompt": "No internet. You see a proper address; ping to the gateway fails. What is next?",
+      "answer": "Look between PC and router",
+      "wrong": ["Flush the DNS cache", "Change the DNS server", "Reinstall the browser"],
+      "why": "Gateway is the first hop; the fault is before it.",
+      "hint": "How far did you get? Part 2."
     },
     {
       "id": "all",
-      "prompt": "Three PCs in the same room lose the network at once. What is the likeliest place to look?",
-      "answer": "What they share: switch, router or DHCP",
-      "wrong": [
-        "The browser settings on each of the three PCs",
-        "One user's password",
-        "The DNS cache kept on the first PC that failed"
-      ],
-      "why": "Three computers rarely fail alone at the same moment."
+      "prompt": "Three PCs in one room lose the network at once. What is unlikely?",
+      "answer": "Each PC's own settings",
+      "wrong": ["A switch", "The router", "The DHCP server"],
+      "why": "A shared fault has a shared cause.",
+      "hint": "What do the three have in common? Part 4."
     }
   ],
   "practice": [],

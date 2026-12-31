@@ -50,47 +50,35 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "A list ends in: 20 deny ip 10.8.1.0 0.0.0.255 any, 30 permit ip any any. You add “permit tcp host 10.8.1.9 any eq 443” without a number. What happens?",
-      "answer": "Nothing changes, because line 20 decides first",
-      "wrong": [
-        "10.8.1.9 reaches port 443, because its line is more exact",
-        "The router puts the line above line 20 by itself",
-        "Line 20 stops working, because two lines now overlap"
-      ],
-      "why": "A line without a number goes to the end. The first line that fits decides, not the most exact one."
+      "prompt": "A list has `20 deny ip 10.8.1.0 0.0.0.255 any`, `30 permit ip any any`. You add a permit for host `10.8.1.9` with no number. What happens?",
+      "answer": "Nothing changes, line 20 wins",
+      "wrong": ["The host gets through", "The router reorders the lines", "Line 20 is removed"],
+      "why": "The first line that fits decides, and the new line lands at the end.",
+      "hint": "Where does a line with no number go? Part 1."
     },
     {
       "id": "answers",
-      "prompt": "A camera asks a time server over UDP 123. The list where the camera’s packets come in allows it. The server gets the question, and the camera hears nothing. Where do you look?",
-      "answer": "At the list where the server’s answer comes in",
-      "wrong": [
-        "At the camera’s list, for a line with established",
-        "At the camera’s default route",
-        "At the time server’s own clock"
-      ],
-      "why": "The question arrived, so the way there is fine. The answer is a new packet and meets the list on the server’s side."
+      "prompt": "A camera's NTP request passes the inbound list on its side, yet the camera hears nothing. Where do you look?",
+      "answer": "The list where the reply arrives",
+      "wrong": ["The camera's own list again", "The route on the camera", "The time server's clock"],
+      "why": "Lists remember nothing, and UDP has no `established`.",
+      "hint": "Is the reply the same packet as the question? Part 2."
     },
     {
       "id": "source",
-      "prompt": "Somebody wrote “permit udp any eq 53 any” on the internet side so that DNS answers come back. What is wrong with it?",
-      "answer": "Anybody can send from port 53 and get past it",
-      "wrong": [
-        "DNS answers go to port 53, not from it",
-        "UDP packets never match a line with any",
-        "The router needs established for DNS to work"
-      ],
-      "why": "The sender chooses the source port. Naming the DNS server as the source closes the gap."
+      "prompt": "An internet list has `permit udp any eq 53 any` for DNS answers. What can an attacker do?",
+      "answer": "Send from port 53 and pass",
+      "wrong": ["Read your DNS answers", "Change your router's clock", "Stop all DNS answers"],
+      "why": "The sender picks the source port; name the server as well.",
+      "hint": "Who chooses a source port? Part 2."
     },
     {
       "id": "static",
-      "prompt": "A web server listens on port 8080 inside. Customers should reach it on port 80 of the public address. SSH on the server must stay private. Which rule fits?",
-      "answer": "A static rule for TCP, from port 80 outside to 8080 inside",
-      "wrong": [
-        "A static rule for the server’s whole address",
-        "Overload with the server’s address in the list",
-        "A static rule for TCP, from port 8080 outside to 80 inside"
-      ],
-      "why": "A rule for one port publishes that port alone. Overload only helps conversations that begin inside."
+      "prompt": "A web server listens on 8080 inside. Customers must reach it on 80; SSH must stay private. Which rule?",
+      "answer": "Static TCP: outside 80 to inside 8080",
+      "wrong": ["Static for the whole server address", "Overload with the server in the list", "Static TCP: outside 8080 to inside 80"],
+      "why": "Publish one port; a whole-address rule publishes SSH too.",
+      "hint": "Which port is asked, and which answers? Part 3."
     }
   ],
   "practice": [],

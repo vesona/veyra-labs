@@ -67,58 +67,43 @@
   "checks": [
     {
       "id": "wins",
-      "prompt": "A port has one enabled allow rule and one enabled block rule for the same traffic. What happens?",
-      "answer": "It is blocked",
-      "wrong": [
-        "It is allowed",
-        "The newer rule wins",
-        "Windows asks an administrator"
-      ],
-      "why": "Block rules take precedence over allow rules."
+      "prompt": "An allow and a block rule both match inbound TCP 5050. What happens?",
+      "answer": "Blocked",
+      "wrong": ["Allowed", "The newer one wins", "Windows asks the user"],
+      "why": "A block beats an allow.",
+      "hint": "Which rule wins when both match? Part 4."
     },
     {
       "id": "fix",
-      "prompt": "A program listens on the right port and has an allow rule for Private networks, yet others cannot connect. What do you check?",
-      "answer": "Which profile the network is in",
-      "wrong": [
-        "Whether the rule name is spelled well",
-        "How much free memory the server has at the moment",
-        "Whether the program has a window"
-      ],
-      "why": "A rule only applies in the profiles it names."
+      "prompt": "An allow rule is for Private only. `Get-NetConnectionProfile` shows Public. What happens to visitors?",
+      "answer": "They are not let in",
+      "wrong": ["They are let in anyway", "They are redirected", "Only the server can connect"],
+      "why": "A rule applies only in the profiles it names.",
+      "hint": "Which profile is in force? Part 3."
     },
     {
       "id": "local2",
-      "prompt": "A page answers on the server itself but not from another computer. What has the local test not shown?",
-      "answer": "That other computers are let in",
-      "wrong": [
-        "That the program is listening on the port",
-        "That the page has some content on it",
-        "That the program behind the page is running"
-      ],
-      "why": "The request never had to come in from outside."
+      "prompt": "A page answers on the server itself but not from another PC. What did the local test miss?",
+      "answer": "Whether the firewall lets others in",
+      "wrong": ["Whether the program listens", "Whether the page has content", "Whether the program runs"],
+      "why": "A request to itself skips the inbound rules.",
+      "hint": "Which step is skipped locally? Part 5."
     },
     {
       "id": "off2",
-      "prompt": "A colleague suggests turning the firewall off because one program is blocked. Why not?",
-      "answer": "Everything else that listens would be exposed",
-      "wrong": [
-        "It can never be turned on again afterwards",
-        "The program needs the firewall in order to run",
-        "It erases the network settings of the server"
-      ],
-      "why": "Change the rules for that one port or program."
+      "prompt": "A colleague will turn the firewall off to fix one program. What is a better step?",
+      "answer": "Add a narrow rule for it",
+      "wrong": ["Turn it off only at night", "Delete all block rules", "Switch every network to Public"],
+      "why": "Keep it on; allow only what is needed.",
+      "hint": "What is the smallest change? Part 6."
     },
     {
       "id": "reply",
-      "prompt": "A server can browse to other sites although it has no inbound rule for the answers. Why?",
-      "answer": "Replies to its own connections are let back in",
-      "wrong": [
-        "Web traffic is never checked by the firewall on a server",
-        "Outbound connections open every inbound port",
-        "The firewall turns off while a browser is open"
-      ],
-      "why": "The firewall keeps track of connections that were allowed."
+      "prompt": "A server has no inbound rule for web answers, yet it browses fine. Why?",
+      "answer": "Replies to its own requests are let in",
+      "wrong": ["Outbound traffic opens all ports", "The browser disables the firewall", "Web ports are never checked"],
+      "why": "Replies to an allowed connection need no rule.",
+      "hint": "Who started the connection? Part 1."
     }
   ],
   "practice": [

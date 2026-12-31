@@ -76,69 +76,51 @@
   "checks": [
     {
       "id": "verb",
-      "prompt": "Which of these only reads and changes nothing?",
-      "answer": "Get-Service",
-      "wrong": [
-        "Restart-Service",
-        "Set-Service",
-        "Stop-Service"
-      ],
-      "why": "Get is the verb for reading."
+      "prompt": "Which of these can you run on a busy server without changing anything?",
+      "answer": "`Get-Service`",
+      "wrong": ["`Set-Service`", "`Stop-Service`", "`Restart-Service`"],
+      "why": "`Get-` commands only read.",
+      "hint": "Which verb only reads? Part 6."
     },
     {
       "id": "whatif",
-      "prompt": "You are about to delete files that a pattern matches. How do you see which ones first?",
-      "answer": "Add `-WhatIf` to the command",
-      "wrong": [
-        "Add `-Force` to the command",
-        "Run it, then check the folder",
-        "Run it with output turned off"
-      ],
-      "why": "`-WhatIf` lists what would be changed without doing it."
+      "prompt": "You are about to remove all files matching `*.tmp`. How do you see the list first?",
+      "answer": "Add `-WhatIf`",
+      "wrong": ["Add `-Force`", "Add `-Verbose` after", "Add `-Confirm:$false`"],
+      "why": "`-WhatIf` shows what would happen and does nothing.",
+      "hint": "Which option previews? Part 6."
     },
     {
       "id": "find2",
-      "prompt": "You want to work with scheduled tasks but do not know the commands. What helps?",
+      "prompt": "You know you want scheduled tasks but no command names. What lists them?",
       "answer": "`Get-Command -Noun ScheduledTask`",
-      "wrong": [
-        "`Get-Service ScheduledTask`",
-        "`Get-Member -Examples`",
-        "`Remove-ScheduledTask -WhatIf`"
-      ],
-      "why": "Commands are named Verb-Noun, so list those for the noun."
+      "wrong": ["`Get-Service ScheduledTask`", "`Get-Member ScheduledTask`", "`Get-Help Get-Service`"],
+      "why": "Verb-Noun names let you search by noun.",
+      "hint": "Which tool searches commands? Part 1."
     },
     {
       "id": "pipe2",
-      "prompt": "What does `Get-Service | Where-Object Status -eq Stopped` show?",
-      "answer": "The services that are stopped",
-      "wrong": [
-        "Every service, after stopping it",
-        "The services that you stopped",
-        "The first stopped service only"
-      ],
-      "why": "`Get-` reads, and `Where-Object` keeps what matches."
+      "prompt": "What does `Get-Service | Where-Object Status -eq Stopped` change?",
+      "answer": "Nothing; it only lists",
+      "wrong": ["It stops the running services", "It starts the stopped ones", "It deletes stopped services"],
+      "why": "`Where-Object` only keeps matching objects.",
+      "hint": "Which part would have to change something? Parts 3 and 6."
     },
     {
       "id": "member",
-      "prompt": "A table from a command does not show the value you need. What do you try?",
-      "answer": "List all its properties with `Format-List *`",
-      "wrong": [
-        "Restart PowerShell as an administrator and run the same line",
-        "Widen the window until every column of the table appears",
-        "Copy the table into a text editor"
-      ],
-      "why": "The table shows only a few properties of each object."
+      "prompt": "A table shows Name and Status but you need the start type. What do you run?",
+      "answer": "Pipe it to `Format-List *`",
+      "wrong": ["Run it as administrator", "Widen the window and rerun", "Sort by `Name` first"],
+      "why": "A table shows only a few properties.",
+      "hint": "Where are the hidden ones? Part 2."
     },
     {
       "id": "format",
-      "prompt": "A pipeline works until `Format-Table` is placed before `Sort-Object`. Why?",
-      "answer": "Formatting turns objects into layout for reading",
-      "wrong": [
-        "Sorting can only be done on text files",
-        "Tables are limited to ten rows",
-        "Sorting works on text files, and a table is not saved to a file"
-      ],
-      "why": "Keep the objects as they are until the end."
+      "prompt": "`... | Format-Table | Sort-Object CPU` gives nonsense. Why?",
+      "answer": "The table is layout, not data",
+      "wrong": ["CPU cannot be sorted", "Sorting needs `-Descending`", "Tables show ten rows only"],
+      "why": "Format commands go last.",
+      "hint": "What does `Format-Table` produce? Part 3."
     }
   ],
   "practice": [

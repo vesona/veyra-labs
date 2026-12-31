@@ -54,58 +54,43 @@
   "checks": [
     {
       "id": "type10",
-      "prompt": "A 4624 event has logon type 10. How did the person get in?",
+      "prompt": "A 4624 shows logon type 10 at 03:00 from an outside address. How did someone get in?",
       "answer": "Over remote desktop",
-      "wrong": [
-        "At the keyboard",
-        "By opening a share",
-        "As a scheduled task"
-      ],
-      "why": "Type 10 is remote interactive."
+      "wrong": ["At the keyboard", "By a scheduled task", "By a service starting"],
+      "why": "Type 10 is remote desktop.",
+      "hint": "What do the types mean? Part 2."
     },
     {
       "id": "spray",
-      "prompt": "One outside address fails against forty accounts, once or twice each. What does this suggest?",
-      "answer": "Password spraying",
-      "wrong": [
-        "One forgetful user",
-        "A full disk",
-        "A planned backup"
-      ],
-      "why": "Few tries for each account avoid lockouts."
+      "prompt": "One address fails once or twice on forty accounts. Why are none locked?",
+      "answer": "Too few tries per account",
+      "wrong": ["Sprays skip lockout rules", "The accounts are disabled", "The log stops at forty"],
+      "why": "Spraying spreads attempts to avoid lockouts.",
+      "hint": "Where does a lockout count? Part 4."
     },
     {
       "id": "svc",
-      "prompt": "One account fails every few minutes, day and night, from one office laptop. What is a likely explanation?",
-      "answer": "Something on it is using an old saved password",
-      "wrong": [
-        "An attacker is spraying many accounts",
-        "The Security log is writing the same event again",
-        "The domain controller has stopped checking"
-      ],
-      "why": "A steady rhythm from a known device often means a stored password."
+      "prompt": "One account fails every few minutes from one office laptop, all night. Before suspecting an attack, what do you check?",
+      "answer": "A saved old password on the laptop",
+      "wrong": ["Whether the account exists", "Whether the log is full", "Whether the server clock is right"],
+      "why": "A device may keep retrying an old password.",
+      "hint": "What acts at night with a password? Part 4."
     },
     {
       "id": "proof",
-      "prompt": "A new service you do not recognize appears. What helps most to judge it?",
-      "answer": "Who was signed in when it was installed, and from where",
-      "wrong": [
-        "Whether it has a long description filled in",
-        "Whether it uses much processor time today",
-        "Whether its display name sounds like something that Windows itself would use"
-      ],
-      "why": "The same event can be an installer or an intruder."
+      "prompt": "A new service appears (event 7045). What helps most to judge it?",
+      "answer": "Who was signed in then, and from where",
+      "wrong": ["How long its description is", "How much CPU it uses now", "Whether its name sounds like Windows"],
+      "why": "A new service is not proof by itself.",
+      "hint": "Which facts could a harmless install also give? Part 5."
     },
     {
       "id": "chain",
-      "prompt": "You have an event made by a process and want the sign-in it belongs to. What links them?",
-      "answer": "The logon ID",
-      "wrong": [
-        "The event level",
-        "The log's size",
-        "The server's name"
-      ],
-      "why": "Events from one session carry the same logon ID."
+      "prompt": "A process event shows logon ID `0x5A3F`. How do you find how that session began?",
+      "answer": "Find the 4624 with the same logon ID",
+      "wrong": ["Find the newest 4625 event", "Search by the server's name", "Find the largest event log"],
+      "why": "The logon ID links events to their sign-in.",
+      "hint": "What number do they share? Part 5."
     }
   ],
   "practice": [],

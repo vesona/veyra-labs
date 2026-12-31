@@ -55,9 +55,28 @@ export function useKeptSide() {
   }, [side, pathname, search])
 }
 
-/** For a page of both halves that knows, once loaded, which one its work is from. */
-export function useBelongs(side: Side | undefined) {
-  useEffect(() => { if (side) enter(side) }, [side])
+// The page whose tab stays lit while work taken from it is open.
+let from: string | undefined
+function comeFrom(page: string | undefined) {
+  if (page === from) return
+  from = page
+  for (const l of listeners) l()
+}
+
+/** The page the open one belongs under in the menu: itself, or the list its work was taken from. */
+export function useMenuPage() {
+  const { pathname } = useLocation()
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => from) ?? pathname
+}
+
+/** For a page of both halves that knows, once loaded, which one its work is from, and which list it was taken from. */
+export function useBelongs(side: Side | undefined, list?: string) {
+  useEffect(() => {
+    if (!side) return
+    enter(side)
+    comeFrom(list)
+    return () => comeFrom(undefined)
+  }, [side, list])
 }
 
 /** For a page whose work is of one system: that system becomes the chosen one, however the page was opened. */

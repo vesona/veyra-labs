@@ -28,7 +28,7 @@ import ProblemsPage from './pages/ProblemsPage'
 import SkillsPage from './pages/SkillsPage'
 import { sections, shownSections, within } from './lib/menus'
 import { usePrefs } from './lib/prefs'
-import { everywhere, useKeptSide, useSide } from './lib/side'
+import { everywhere, useKeptSide, useMenuPage, useSide } from './lib/side'
 import { startPages } from './lib/startPages'
 import { preloadAll, preloaded } from './lib/preload'
 import { myPages } from './mine/pages'
@@ -78,6 +78,7 @@ function MakeProblem() {
 export default function App() {
   const location = useLocation()
   const side = useSide()
+  const menuPage = useMenuPage()
   useKeptSide()
   useSmoothScrolling()
   useEffect(preloadAll, [])
@@ -104,9 +105,11 @@ export default function App() {
   useLayoutEffect(() => { document.documentElement.dataset.area = side === 'operations' ? side : prefs.system }, [side, prefs.system])
   useEffect(() => {
     jumpToTop()
-    const section = sections.find((s) => s.to !== '/' && within(s, page))
-    document.title = [section && 'side' in section ? `${section.label}, Operations` : section?.label, copy, 'Veyra Labs'].filter(Boolean).join(' · ')
   }, [page])
+  useEffect(() => {
+    const section = sections.find((s) => s.to !== '/' && within(s, menuPage))
+    document.title = [section && 'side' in section ? `${section.label}, Operations` : section?.label, copy, 'Veyra Labs'].filter(Boolean).join(' · ')
+  }, [menuPage])
   useLinkedSection()
   useKeptPlace()
   return (
@@ -123,7 +126,7 @@ export default function App() {
         <SideSwitch />
         <nav aria-label="Main" className="tabs order-last flex w-full min-w-0 flex-wrap items-stretch lg:order-none lg:w-auto lg:flex-nowrap lg:overflow-x-auto text-[0.9rem] lg:h-(--masthead) min-[1400px]:text-base">
           {shownSections(prefs, side).map((section) => {
-            const here = within(section, location.pathname)
+            const here = within(section, menuPage)
             return (
               <Link key={section.label} to={section.to} aria-current={here ? 'page' : undefined}
                 className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5 lg:max-[1360px]:mr-3.5', here ? 'text-ink' : 'text-muted hover:text-ink')}>

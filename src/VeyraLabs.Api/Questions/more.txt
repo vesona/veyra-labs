@@ -79,8 +79,8 @@ e `>` empties the file first. `>>` adds to the end.
 ? `find / -name app.conf` fills the screen with `Permission denied` lines. Which addition hides those and keeps the results?
 + `2>/dev/null`
 - `>/dev/null`
-- `1>/dev/null`
-- `</dev/null`
+- `&>/dev/null`
+- `2>&1`
 h Results and complaints leave on different streams.
 e Stream 2 is standard error. The results go to stream 1 and stay on the screen.
 
@@ -105,9 +105,9 @@ e Lists that are old or empty do not name newer packages.
 = more-autoremove 2
 ? After removing a large program, `apt` suggests `apt autoremove`. What should you do before agreeing?
 + Read the list of what it will remove
-- Run `apt update` to make it safe
-- Restart so that nothing is in use
-- Purge the program a second time
+- Nothing, as it only removes what is unused
+- Run `apt update`, so that the list is safe
+- Purge the program you removed a second time
 h It works out for itself what it thinks nobody needs.
 e autoremove offers packages installed only as dependencies that nothing needs now. The list can include things you still use directly.
 = more-hold 2
@@ -352,7 +352,7 @@ h Without it, an error page still counts as a successful transfer.
 e -f (--fail) makes HTTP status codes of 400 and above fail the command, which matters in scripts and health checks.
 
 = curl-follow-b 1
-? `curl http://example.com/app` prints nothing and the status is 301. A browser shows the page. What do you add to `curl`?
+? `curl http://example.com/app` does not show the page, and the status is 301. A browser shows it. What do you add to `curl`?
 + `-L`
 - `-I`
 - `-k`

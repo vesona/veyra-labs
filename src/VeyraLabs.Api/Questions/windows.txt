@@ -73,13 +73,13 @@ e The logon ID follows a session through its events.
 h You want the tries that did not get in, not the lockout that may follow.
 e 4625 is a failed sign-in. 4740 records only the lockout, and 4624 a success.
 = win-logon-ok 2 !
-? After many failed sign-ins on an account, you must find out whether any attempt got in. Which event ID do you look for?
-+ 4624
-- 4625
-- 4720
-- 1102
-h You want the event for a sign-in that worked.
-e 4624 records a successful sign-in. 4720 is a new account and 1102 a cleared Security log.
+? An account shows fifty 4625 events from one address and then a 4624 from the same address. What has probably happened?
++ The password was guessed
+- The account was locked out
+- The attacker gave up
+- The server rejected the last try
+h Read the two numbers as a failure and its opposite.
+e 4624 is a successful sign-in. After many failures from one source it means the guessing worked.
 = win-logon-type-10 2 !
 ? A 4624 event at 03:00 has logon type 10. The admin says they were asleep. What should you conclude was done with the account?
 + Someone signed in over Remote Desktop
@@ -89,21 +89,21 @@ e 4624 records a successful sign-in. 4720 is a new account and 1102 a cleared Se
 h The type tells you how the person got in.
 e Logon type 10 is RemoteInteractive, which is what Remote Desktop uses.
 = win-logon-type-3 2 !
-? Which logon type is used when a file share is accessed over the network?
+? A user opens a file share on your server from their desk. Which logon type do you expect in the server's 4624 event?
 + 3
 - 2
-- 5
 - 10
-h It is neither the keyboard nor remote desktop.
-e Type 3 is a network logon.
+- 5
+h The person is neither at the server's keyboard nor on a remote desktop.
+e Type 3 is a network logon, such as reaching a share. Type 2 is at the keyboard and 10 is Remote Desktop.
 = win-lockout-event 2 !
-? Which Windows event records that an account was locked out?
+? A user says their account is locked each morning. You want the event that names the computer the bad tries came from. Which do you look for on the domain controller?
 + 4740
 - 4624
-- 4688
-- 4698
-h It is in the 47xx account management range.
-e 4740 names the locked account and often the computer the attempts came from.
+- 4720
+- 4672
+h You want the record of the lockout itself.
+e Event 4740 records a lockout and includes the caller computer name.
 
 # incident-response
 = win-new-account-event 1 !
@@ -139,32 +139,32 @@ e The events are identical either way. An intruder can pick an ordinary name and
 h Think about what clearing one log does not touch.
 e 1102 says who cleared the log but not what was in it. Other logs on the machine and records already sent elsewhere are not removed with it.
 = win-log-cleared 2 !
-? Why is Windows event 1102 worth attention?
-+ It records that the security audit log was cleared
-- It records that the event log service started
-- It records that the audit policy was read
-- It records that the log reached its size limit
-h Think about what someone hiding their tracks might do.
-e Clearing the log is rarely part of normal work.
+? The Security log starts with event 1102 at 02:10. The only admin on duty says they did not clear it. What does the event still give you?
++ The account that cleared the log
+- A list of the events that were removed
+- The reason the log was cleared
+- A copy of the log as it was before
+h The event is written after the old records are gone.
+e Event 1102 names the account that cleared the log, which is where to look next.
 = win-new-service 2 !
-? Why is an unexpected new service (event 7045) suspicious?
-+ Services are a common persistence method
-- A new service always means that the server must be restarted
-- Windows only logs this event when a service fails to start
-- Services run as the person who is signed in at the console
-h Consider what a service gets to do.
-e A service often runs with high privilege and survives reboots.
+? Event 7045 shows a new service `WinUpdSvc` whose program is in `C:\Users\Public`. What makes this suspicious before you know anything else?
++ A service program in a folder any user can write to
+- A new service appearing on a server at all
+- A service name that is shorter than usual
+- A System log entry that was not made by you
+h Look at where the program lives.
+e Real services are installed under protected folders. Attackers often drop programs where ordinary rights are enough.
 
 # windows-services
 
 = win-recovery 1
-? Where do you tell Windows to restart a service by itself after it crashes?
-+ The service's Recovery settings
-- The startup type of the service, set to Automatic
-- The entry for it under the Run key in the registry
-- The inbound rules of the firewall
-h Starting at boot and coming back after a failure are set in different places.
-e The Recovery tab of a service, or sc.exe failure, says what to do after each failure. The startup type only decides what happens at boot.
+? An agent service crashes once or twice a week, and someone has to start it by hand. What do you set so that Windows does it?
++ Recovery actions of the service
+- The startup type to Automatic
+- A Run key for the program
+- A higher process priority
+h Starting at boot and coming back after a crash are two settings.
+e The Recovery tab, or `sc.exe failure`, says what happens after a service fails.
 
 = win-get-service 2
 ? A web page on a Windows server is down. Which command shows whether the service behind IIS, `W3SVC`, is running?
@@ -185,13 +185,13 @@ h Running now and starting at boot are different settings.
 e -StartupType sets what happens at boot. The other commands change only the current state.
 
 = win-disabled-start 1
-? Start-Service fails because the service is Disabled. What must happen first?
-+ Its startup type is changed to Manual or Automatic
-- Its recovery settings are set to restart it
-- It is started once by hand from services.msc
-- Its account is given the right to log on as a service
-h The setting itself is what refuses the start.
-e A disabled service cannot be started by anyone until its startup type allows it.
+? `Start-Service spooler` fails on a server. `Get-Service` shows the start type as `Disabled`. What has to come first?
++ `Set-Service spooler -StartupType Manual`
+- `Restart-Service spooler -Force`
+- `Start-Service spooler` run as SYSTEM
+- `Set-Service spooler -Status Running`
+h A disabled service is refused every start.
+e Change the startup type to Manual or Automatic, then start it.
 
 = win-logon-as-service 3
 ? A service is changed to run as a user account and then fails with a logon failure. The password is right. What is a likely cause?
@@ -232,33 +232,33 @@ h The flags in front decide what passes to new things.
 e Without (OI) or (CI) an entry applies to that folder only.
 
 = win-modify-vs-full 2
-? What can someone with Full control do on a file that someone with Modify cannot?
-+ Change its permissions and take ownership
-- Delete the file and put a new one there
-- Rename the file or move it elsewhere
-- Write new content into the file
-h Think about who decides who else gets in.
-e Modify covers reading, writing and deleting. Changing permissions and taking ownership come only with Full control.
+? A team has Modify on a folder. One member wants to give a colleague from another team access to a file in it. Why can they not?
++ Changing permissions needs Full control
+- Modify does not allow opening files
+- Only the folder's creator can share files
+- Access is set on the share only
+h Ask which right lets a person rewrite the list of rights.
+e Modify covers reading, writing and deleting. Changing permissions and taking ownership need Full control.
 
 = win-takeown 2
-? An administrator cannot open or change the permissions of a folder left by a deleted account. Which tool takes ownership of it?
-+ takeown
-- chkdsk
-- gpupdate
-- sfc
-h The command says what it does.
-e takeown gives ownership to you or to the Administrators group. An owner may then change the permissions.
+? You are an administrator and `icacls` on a former employee's folder says `Access is denied`. What is the first step?
++ `takeown` on the folder
+- `gpupdate /force`
+- `sfc /scannow`
+- `attrib -r` on the folder
+h Whoever owns a folder can set its permissions.
+e An administrator can take ownership, and as owner can then grant access.
 
 # windows-firewall
 
 = win-profiles 1
-? Which three profiles does Windows Defender Firewall have?
-+ Domain, Private and Public
-- Home, Work and Public
-- Local, Site, Domain and Forest
-- Inbound, Outbound and Forwarded
-h They describe the kind of network the computer is on.
-e Each network connection is assigned one of these profiles, and a rule can apply to any of them.
+? A server in a domain cannot reach its domain controllers after a restart, and the network shows as Public. Why do some inbound rules stop working?
++ They apply to the Domain profile only
+- Public networks switch the firewall off
+- Rules are deleted when a network changes
+- A Public network allows only outbound rules
+h The connection's kind has changed, and rules can be tied to kinds.
+e Windows picks Domain, Private or Public for each connection, and a rule limited to one does nothing on another.
 
 = win-rule-profile 2
 ? A rule allowing port 8080 worked until the server was moved to another network. Now connections time out, and the rule is still enabled. What do you check?
@@ -270,13 +270,13 @@ h A rule can be tied to a kind of network.
 e A rule limited to Domain does nothing while the connection is classed Private or Public.
 
 = win-default-inbound 1
-? With the default settings, what happens to an inbound connection that no rule mentions?
-+ It is blocked
-- It is allowed
-- The user of the server is asked to approve every packet
-- It is allowed only from the same subnet
-h Think of what a new service needs before others can reach it.
-e Windows Defender Firewall blocks unsolicited inbound traffic unless a rule allows it, and allows outbound traffic by default.
+? You install a program that listens on port 9000. No firewall rule mentions it, and the settings are the default. Can other machines connect?
++ No, unmatched inbound traffic is blocked
+- Yes, a listening program is allowed
+- Yes, but only from its own subnet
+- No, until the server is restarted
+h Ask what happens to what no rule speaks of.
+e By default Windows Firewall blocks inbound connections that no rule allows. An installer may add a rule of its own.
 
 = win-listen-check 2
 ? Which PowerShell command shows the TCP ports this server is listening on?
@@ -299,13 +299,13 @@ e Test-NetConnection -Port tries a TCP connection. Get-NetTCPConnection lists yo
 # windows-accounts
 
 = win-new-localuser 1
-? Which PowerShell command creates a local user account?
-+ New-LocalUser
-- New-ADUser
-- Add-LocalGroupMember
-- Enable-LocalUser
-h Local accounts have their own set of commands, apart from the domain ones.
-e New-LocalUser creates an account on this computer. New-ADUser creates one in Active Directory.
+? You must add the same local account on a server that has no desktop. Which command does it?
++ `New-LocalUser`
+- `New-ADUser`
+- `Enable-LocalUser`
+- `Add-LocalGroupMember`
+h A local account lives on the server itself, and it does not exist yet.
+e New-LocalUser creates a local account. New-ADUser makes one in the domain.
 
 = win-group-add 2
 ? kim must be able to run backups on one server without being an administrator. Which command does that?
@@ -395,22 +395,22 @@ e Programs report crashes in the Application log. System is for Windows and its 
 # authentication
 
 = win-logon-type-5 2
-? What does logon type 5 in a sign-in event indicate?
-+ A service starting
-- A person at the keyboard
-- A remote desktop sign-in
-- A file share being opened
-h No person is involved in this kind.
-e Type 2 is interactive, 3 is network, 4 is a batch job, 5 is a service and 10 is remote interactive.
+? A 4624 event for `svc_backup` has logon type 2 at 03:00, but it is a service account. Why does that deserve a look?
++ Someone typed its password at the machine
+- Services always sign in with type 2 at night
+- The service was restarted by Windows
+- The account opened a share on the server
+h Compare the type you see with the one a service would use.
+e A service signs in with type 5. Type 2 is an interactive sign-in, which a service account should not do.
 
 = win-logon-type-2 1
-? What does logon type 2 in a sign-in event indicate?
-+ An interactive sign-in at the machine
-- A scheduled task
-- A network file access
-- A cached domain sign-in over a slow link
-h Somebody is sitting in front of it, or at its console.
-e Logon type 2 is interactive. A virtual machine's console counts as the keyboard too.
+? You want only the sign-ins where someone came in over Remote Desktop. Which logon type do you filter for?
++ 10
+- 2
+- 3
+- 5
+h Each way of getting in has its own number.
+e Logon type 10 is RemoteInteractive.
 
 = win-explicit-cred 3
 ? Which Security event records that someone used another account's credentials, as with runas?
@@ -480,13 +480,13 @@ h Share permissions are separate from the folder's own permissions.
 e Grant-SmbShareAccess changes share permissions. icacls and Set-Acl change NTFS permissions on the folder.
 
 = win-hidden-share 1
-? What does a $ at the end of a share name do?
-+ Hides the share from ordinary browsing
-- Encrypts the share
-- Makes the share read only
-- Limits the share to one user
-h It affects what you see, not who is allowed in.
-e A hidden share is still reachable by anyone with permission who knows its name, so it is not a protection.
+? A share is named `Backups$`. A colleague says that this keeps it safe. What do you answer?
++ It is only hidden, and permissions still decide
+- It is encrypted, so only admins can open it
+- It can only be opened from the server itself
+- It is read only for everyone but its creator
+h Think about someone who already knows the name.
+e A $ hides the share from browsing. Anyone who types the name is checked against the permissions, nothing more.
 
 = win-smb-open 2
 ? Which command shows the files that people currently have open over the network?
@@ -498,13 +498,13 @@ h You want files, not shares.
 e Get-SmbOpenFile lists open files with the user and computer holding them, which helps before restarting a file server.
 
 = win-share-port 1
-? Which TCP port does Windows file sharing use?
-+ 445
-- 80
-- 3389
-- 53
-h It is not one of the web, remote desktop or name lookup ports.
-e SMB runs directly over TCP 445. 3389 is remote desktop and 53 is DNS.
+? Users cannot open `\\files01\data`, but `ping files01` answers. Which check is the most useful next?
++ `Test-NetConnection files01 -Port 445`
+- `Test-NetConnection files01 -Port 80`
+- `Resolve-DnsName files01`
+- `ping -n 100 files01`
+h The name and the network answer. Ask about the service itself.
+e File sharing uses TCP 445.
 
 # windows-storage
 
@@ -556,13 +556,13 @@ h A cache only holds what was asked before.
 e Resolve-DnsName performs the lookup. Get-DnsClientCache lists answers already stored.
 
 = win-flush-cache 1
-? A record was corrected, but one server still gets the old address. Which command empties its local DNS cache?
-+ Clear-DnsClientCache
-- Restart-Computer -Force
-- Set-DnsClientServerAddress
-- Remove-NetRoute
-h Old answers are remembered for a while.
-e Clear-DnsClientCache, or ipconfig /flushdns, drops cached answers so the next lookup asks again.
+? A DNS record was corrected an hour ago. `Resolve-DnsName app -DnsOnly -Server dc01` shows the new address, but the server still connects to the old one. What do you run?
++ `Clear-DnsClientCache`
+- `ipconfig /release`
+- `Restart-Service W3SVC`
+- `Set-DnsClientServerAddress`
+h The DNS server is right. The old answer is kept somewhere closer.
+e The client keeps answers until their time to live ends. Clearing its cache makes it ask again.
 
 = win-dns-record-add 2
 ? Which record type maps a name to an IPv4 address?
@@ -594,13 +594,13 @@ h The web server is answering, but nothing is there to do the work.
 e A stopped application pool is a common cause of 503. The Windows event logs usually record why the pool stopped.
 
 = win-iis-default-port 1
-? Which port does a new website normally use for plain HTTP?
-+ 80
-- 443
-- 8530
-- 25
-h It is the default the browser assumes without s.
-e HTTP uses port 80 and HTTPS 443.
+? A new IIS site fails to start, saying the port is in use. The default site is running. What is the likely clash?
++ Both sites are bound to port 80
+- Both sites use the same folder
+- Both sites use the same application pool
+- Both sites have the same start page
+h Two listeners cannot claim the same address and port without something to tell them apart.
+e A new HTTP site defaults to port 80, as the default site does. Change the port or give each a host name.
 
 # windows-remoting
 
@@ -614,12 +614,12 @@ h You switch a feature on at the far end.
 e Enable-PSRemoting configures WinRM and the firewall rule. Enter-PSSession only connects.
 
 = win-winrm-port 2
-? Which port does WinRM use for HTTP by default?
+? `Invoke-Command` to a server fails, though remoting is turned on there. A firewall sits between. Which port must it pass for HTTP?
 + 5985
-- 22
 - 3389
-- 1433
-h It is not SSH, remote desktop or SQL Server.
+- 445
+- 135
+h PowerShell remoting has ports of its own.
 e WinRM listens on 5985 for HTTP and 5986 for HTTPS.
 
 = win-invoke-command 1

@@ -130,13 +130,13 @@ e Linux also counts tasks in state D, which are waiting and cannot be interrupte
 h Unused memory does no work.
 e Linux fills spare memory with cached file data and gives it back when programs need it.
 = int-oom 2
-? A service vanishes now and then, and its own log simply stops with no error. Where do you find out whether the kernel killed it for memory?
-+ In the kernel log, with `journalctl -k`
-- In the service's own configuration file
-- In the shell history of the user
-- In the output of `df -h`
+? A service vanishes now and then, and its own log simply stops with no error. You suspect the server ran out of memory. Which command can confirm that it was killed for this?
++ `journalctl -k`
+- `free -h`
+- `systemctl cat app`
+- `df -h`
 h A program that is killed outright writes nothing about it. Who did the killing?
-e The kernel logs what its OOM killer ends. The program itself gets no chance to write.
+e The kernel logs what its OOM killer ends. `free` only shows memory as it is now.
 
 # shell
 = int-both-streams 2

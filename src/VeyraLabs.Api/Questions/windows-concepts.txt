@@ -18,13 +18,13 @@ e The Service Control Manager writes its events, such as 7000 and 7034, to the S
 h The policy counts per account.
 e One guess per account stays under every account's limit. This is a password spray.
 = win-c-absence 2
-? There is no 4688 event for a program you know ran. What is the soundest explanation to check first?
-+ Process creation auditing was not on
-- The program left no trace because it was signed
-- Event 4688 is written only for failures
-- Windows writes process starts to the System log instead
-h An event is only written if something was told to record it.
-e 4688 depends on audit policy. A missing record is not proof that nothing ran.
+? You find no 4688 event for a program that you know ran on a server. What do you check before concluding that the log was tampered with?
++ Whether process creation auditing was on
+- Whether the program was signed by its maker
+- Whether the Application log holds it instead
+- Whether the user has administrator rights
+h An event is only written if something asked for it.
+e 4688 is recorded only when process creation auditing is enabled. `auditpol /get /category:*` shows it.
 = win-c-lockout-where 3
 ? A domain user's account locks out. Where is the lockout event 4740 normally found?
 + On a domain controller

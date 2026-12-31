@@ -80,7 +80,7 @@ function Attempts() {
                   </p>
                 </div>
                 {/* With its buttons it needs a line of its own, until the window is wide. */}
-                <div className={cn('flex flex-wrap items-baseline gap-3', portOf(a) === 'open' ? 'sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:justify-end' : 'sm:justify-end')}>
+                <div className={cn('flex flex-wrap items-center gap-3', portOf(a) === 'open' ? 'sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:justify-end' : 'sm:justify-end')}>
                   {a.debrief && a.status !== 'walked' ? (
                     <span className={cn('font-semibold whitespace-nowrap', a.debrief.card.resolved ? 'text-good' : 'text-warn')}>
                       {a.debrief.card.resolved ? 'Resolved' : 'Unresolved'} · <span className="tabular-nums">{a.debrief.card.score}</span>

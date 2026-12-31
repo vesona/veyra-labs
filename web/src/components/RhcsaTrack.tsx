@@ -242,8 +242,8 @@ export function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string)
           {list.map((e) => {
             const running = open(e.id), result = best(e.id)
             return (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-                <span>
+              <li key={e.id} className="flex items-center justify-between gap-x-4 py-2">
+                <span className="min-w-0">
                   <b>{e.title}</b>
                   <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : e.comingSoon ? 'Coming soon. Its tasks are still being checked.' : 'Not taken yet'}</span>
                 </span>

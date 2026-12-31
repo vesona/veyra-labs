@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { audit, type Fault } from './layout/audit'
 import { exceptions } from './layout/exceptions'
-import { addresses, screens } from './layout/pages'
+import { addresses, screens, workIn } from './layout/pages'
 
 const sizes = [
   { name: 'laptop', width: 1366, height: 768, text: '' },
@@ -84,7 +84,7 @@ test('every page lines up at every size', async ({ page, request, browser, baseU
   for (const [name, open] of Object.entries(screens)) {
     if (only && !only.includes(name)) continue
     // A screen that carries on from the one before keeps its system.
-    if (!/^(inside|the hand in|a mock exam result|a network incident report|a problem in a narrow)/.test(name)) await request.patch('/api/preferences', { data: { system: 'linux' } })
+    if (!/^(inside|the hand in|a mock exam result|a network incident report|a problem in a narrow)/.test(name)) await workIn(page, 'linux')
     await page.setViewportSize(sizes[1])
     await test.step(name, () => open(page))
     await measure(page, name, found)

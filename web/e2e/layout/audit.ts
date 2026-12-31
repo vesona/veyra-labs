@@ -28,12 +28,15 @@ export function audit(): Fault[] {
     const box = el.getBoundingClientRect()
     return box.width > 1 && box.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) && !el.closest(free)
   }
-  // The window itself too: a simulated desktop is one, and scrolls when its bar is too wide.
+  // The window itself too, as it can scroll.
   const all = [root, ...root.querySelectorAll('*')].filter(shown)
 
   const scrolls = (el: Element, axis: 'X' | 'Y') => /auto|scroll/.test(css(el)[`overflow${axis}`])
   const clips = (el: Element, axis: 'X' | 'Y') => /hidden|clip/.test(css(el)[`overflow${axis}`])
-  const up = function* (el: Element) { for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) yield e }
+  /** The parents that can cut or scroll it. None can past a thing fixed to the screen, such as a simulated desktop. */
+  const up = function* (el: Element) {
+    for (let e = el; css(e).position !== 'fixed' && e.parentElement && e.parentElement !== document.documentElement;) yield e = e.parentElement
+  }
   /** What of this box can be seen, after every parent that cuts or scrolls it. */
   const seen = (el: Element, box: DOMRect) => {
     let { left, right, top, bottom } = box

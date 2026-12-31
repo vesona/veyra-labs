@@ -29,9 +29,23 @@ export async function addresses(request: APIRequestContext, app: string, menus: 
   return [...new Set([...routes.flatMap((r) => r.includes(':') ? examples[r] : [r]), ...linked])]
 }
 
+/**
+ * Chooses the system, also in the page's own copy of the settings: the app draws a page again when the two differ, and
+ * that would shut the window a link has just opened.
+ */
+export async function workIn(page: Page, system: string, more: Record<string, unknown> = {}) {
+  const data = { system, ...more }
+  await page.request.patch('/api/preferences', { data })
+  if (page.url() === 'about:blank') return
+  await page.evaluate((data) => {
+    const kept = JSON.parse(localStorage.getItem('veyralabs.prefs') ?? '{}') as object
+    localStorage.setItem('veyralabs.prefs', JSON.stringify({ ...kept, ...data }))
+  }, data)
+}
+
 /** Today, the lists, lessons and places show each system's own work. */
 const onSystem = (system: string, path: string) => async (page: Page) => {
-  await page.request.patch('/api/preferences', { data: { system } })
+  await workIn(page, system)
   await page.goto(path)
   await expect(page.locator('h1').first()).toBeVisible()
 }
@@ -58,7 +72,7 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByRole('region', { name: /^Inside / })).toBeVisible()
   },
   'a mock exam': async (page) => {
-    await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
+    await workIn(page, 'rocky')
     const exam = await (await page.request.post('/api/attempts', { data: { exerciseId: 'rhcsa-exam-1' } })).json() as { id: string }
     await page.goto(`/attempts/${exam.id}`)
     await connected(page)
@@ -73,12 +87,12 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
   },
   // The RHCSA plan with dates: the review days row under them, and Today on one of those days.
   'Today with review days to choose': async (page) => {
-    await page.request.patch('/api/preferences', { data: { system: 'rocky', examDate: day(60), studyReview: true } })
+    await workIn(page, 'rocky', { examDate: day(60), studyReview: true })
     await page.goto('/')
     await expect(page.getByText('How many')).toBeAttached()
   },
   'Today on a review day': async (page) => {
-    await page.request.patch('/api/preferences', { data: { system: 'rocky', examDate: day(1), studyReview: true } })
+    await workIn(page, 'rocky', { examDate: day(1), studyReview: true })
     await page.goto('/')
     await expect(page.locator('h1').first()).toBeVisible()
   },
@@ -153,7 +167,7 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByLabel('Light or dark')).toBeVisible()
   },
   'the window that starts a project': async (page) => {
-    await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
+    await workIn(page, 'rocky')
     await page.goto('/projects?start=project-rocky-web-server')
     await expect(page.getByRole('dialog').getByLabel('Timer')).toBeVisible()
   },

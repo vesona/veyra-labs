@@ -71,6 +71,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
     void run('save', async () => {
       saved.setData(await request<Settings>('/api/ai/settings', 'PUT', body()))
       setApiKey('')
+      await refreshModels()
       setNotice('Saved.')
     })
   }
@@ -103,7 +104,13 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
     if (prefs.aiAutoConnect && (known || (server !== 'cloud' && server !== 'other'))) await connect(next)
   }
   /** Saves the choice and uses the loaded model, without loading one. Says why where it cannot. */
-  const connect = (next: Settings) => run('connect', async () => {
+  const connect = async (next: Settings) => {
+    // The list just used is switched off meanwhile and loses the keyboard, which goes back to it afterwards.
+    const list = document.activeElement as HTMLElement | null
+    await run('connect', () => connectTo(next))
+    requestAnimationFrame(() => { if (document.activeElement === document.body) list?.focus() })
+  }
+  const connectTo = async (next: Settings) => {
     const { report, settings } = await post<Connection>('/api/ai/connect', { ...next, apiKey: null })
     setModels(report.models)
     // A local server that works is already said above, by the connected line.
@@ -112,7 +119,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
     if (!settings) return
     saved.setData(settings as Settings)
     await refreshModels()
-  })
+  }
   const chooseProvider = (endpoint: string) => {
     const next = { ...form, endpoint, model: '' }
     setForm(next)

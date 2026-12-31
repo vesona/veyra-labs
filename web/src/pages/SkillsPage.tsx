@@ -13,7 +13,7 @@ function SkillList({ skills }: { skills: Skill[] }) {
   return (
     <ul>
       {skills.map((s) => (
-        <li key={s.skill} className="py-5 first:pt-0">
+        <li key={s.skill} className="py-3.5 first:pt-0">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
             <h3 className="font-serif text-lg font-semibold">{skillName(s.skill)}</h3>
             <span className="text-muted"><b className="text-ink tabular-nums">{s.proficiency}</b> of a possible {s.ceiling}</span>
@@ -41,8 +41,11 @@ export default function SkillsPage() {
   const { prefs } = usePrefs()
   if (!data) return <Loading error={error} />
   return (
-    <Page title="Skills" subtitle="Each score is how much of that area you have done, from 0 to 100.">
+    <Page wide title="Skills" subtitle="Each score is how much of that area you have done, from 0 to 100.">
       <SectionTabs set="Progress" />
+      {/* The scores and what is behind them on the left, each skill with its next step on the right. */}
+      <div className="grid items-start gap-x-8 lg:grid-cols-2">
+      <div>
       <Section title="Your scores" aside={<>Four stages<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
         {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
         <div className="mb-8">
@@ -64,6 +67,13 @@ export default function SkillsPage() {
           ))}
         </ul>
       </Section>
+      <div className="mb-8 space-y-8">
+        <YourRecord data={data} numbers={[['Problems solved', data.resolved], ['Days practiced', data.daysPracticed], ['Minutes practiced', data.minutesPracticed]]} />
+      </div>
+      <QuestionCounts />
+      <AiSummary />
+      </div>
+      <div>
       {data.skills.length > 0 && (
         <Section title={`${data.areas.find((a) => a.id === prefs.system)?.name ?? 'Your'} skills`} aside={<>{data.skills.length} practiced so far</>}>
           <SkillList skills={data.skills} />
@@ -76,12 +86,9 @@ export default function SkillsPage() {
       )}
       {prefs.system === 'rocky' && <RhcsaTopics />}
       {prefs.system === 'rocky' && <MockExams />}
-      <div className="mb-8 space-y-8">
-        <YourRecord data={data} numbers={[['Problems solved', data.resolved], ['Days practiced', data.daysPracticed], ['Minutes practiced', data.minutesPracticed]]} />
       </div>
-      <QuestionCounts />
-      <AiSummary />
-      <Section id="scoring" title="How this is scored">
+      </div>
+      <Section id="scoring" title="How this is scored" fold={{ id: 'skills.scoring' }}>
         <p className="reading mb-3">
           For the system you chose there are {data.totals.lessons} lessons, {data.totals.problems} problems, {data.totals.projects} projects, {data.totals.investigations} investigations, the SOC alert queue
           and {data.totals.questions} questions, worth {data.totals.points} points. It fills slowly. The RHCSA exam practice is scored apart, so it does not change your Rocky Linux score.

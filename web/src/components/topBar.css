@@ -4,7 +4,8 @@
  */
 :root { --bar: 3.5rem; --fold: 240ms cubic-bezier(0.4, 0, 0.2, 1); }
 .bar-lane { position: sticky; top: 0; z-index: 37; pointer-events: none; }
-.bar-lane[data-still] { position: static; }
+/* In a 3D place a computer's screen fills the window, over the bar. The bar is a flex item, so z-index counts here too. */
+.bar-lane[data-still] { position: static; z-index: auto; }
 .bar { pointer-events: auto; transition: transform var(--fold); }
 .bar-lane[data-folded] .bar { transform: translateY(-100%); }
 

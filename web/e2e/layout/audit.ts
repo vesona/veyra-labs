@@ -28,7 +28,8 @@ export function audit(): Fault[] {
     const box = el.getBoundingClientRect()
     return box.width > 1 && box.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) && !el.closest(free)
   }
-  const all = [...root.querySelectorAll('*')].filter(shown)
+  // The window itself too: a simulated desktop is one, and scrolls when its bar is too wide.
+  const all = [root, ...root.querySelectorAll('*')].filter(shown)
 
   const scrolls = (el: Element, axis: 'X' | 'Y') => /auto|scroll/.test(css(el)[`overflow${axis}`])
   const clips = (el: Element, axis: 'X' | 'Y') => /hidden|clip/.test(css(el)[`overflow${axis}`])

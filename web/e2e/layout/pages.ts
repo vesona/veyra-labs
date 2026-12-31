@@ -121,14 +121,36 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: /^(Practice|Open the practice terminal)/ }).click()
     await connected(page)
   },
+  'the window that starts a problem': async (page) => {
+    await page.goto('/problems?start=backup-not-running')
+    await expect(page.getByRole('dialog').getByLabel('Timer')).toBeVisible()
+  },
   'a problem being worked on': async (page) => {
     await page.goto('/problems?start=backup-not-running')
     await page.getByRole('button', { name: /^(Start|Continue) problem/ }).click()
     await connected(page)
   },
+  'inside a problem after a while away': async (page) => {
+    // The note under the clock comes after ten seconds away and is gone again in five, so it is put there.
+    await page.getByRole('region', { name: 'Worksheet' }).getByText('Time on this problem').locator('..').getByRole('status')
+      .evaluate((note) => { note.textContent = 'Paused while you were away' })
+  },
   'a problem in a narrow terminal with the lab partner': async (page) => {
     await connected(page)
     await page.keyboard.press('Control+j')
+  },
+  'the appearance of a problem desktop': async (page) => {
+    await page.goto('/problems?start=backup-not-running')
+    await page.getByRole('button', { name: /^(Start|Continue) problem/ }).click()
+    await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+    await page.locator('.os-desktop button', { hasText: 'Settings' }).dispatchEvent('dblclick')
+    await page.locator('.os-window.os-front').getByRole('button', { name: 'Appearance' }).or(page.getByRole('tab', { name: 'Appearance' })).click()
+    await expect(page.getByLabel('Light or dark')).toBeVisible()
+  },
+  'the window that starts a project': async (page) => {
+    await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
+    await page.goto('/projects?start=project-rocky-web-server')
+    await expect(page.getByRole('dialog').getByLabel('Timer')).toBeVisible()
   },
   'a network incident': async (page) => {
     await page.goto('/noc')

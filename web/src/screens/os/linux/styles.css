@@ -55,7 +55,7 @@
 @media (max-width: 600px) {
   .os-linux[data-dock='panel'] .os-tasks > button { --dock: 30px; }
   .os-linux[data-dock='panel'] .os-tasks { overflow-x: auto; scrollbar-width: none; }
-  .os-linux[data-dock='panel'] .os-taskbar .lx-clock, .os-linux[data-dock='panel'] .os-taskbar .lx-spaces, .os-linux[data-dock='panel'] .os-taskbar .lx-leave kbd { display: none; }
+  .os-linux[data-dock='panel'] .os-taskbar .lx-clock, .os-linux[data-dock='panel'] .os-taskbar .lx-spaces { display: none; }
 }
 
 /* Tiles: square, close and lettered like a terminal. The front window is marked by a line, not a shadow. */
@@ -109,11 +109,11 @@
 
 /* The choices, in the Settings window and from the panel. */
 .os-choices { display: flex; flex-direction: column; gap: 8px; }
-.os-choices label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.os-choices select { width: 15rem; }
+/* In a narrow window the names take a second line, and the boxes keep one left edge. */
+.os-choices label { display: grid; grid-template-columns: minmax(5em, 1fr) minmax(0, 17em); align-items: center; gap: 12px; }
+.os-choices select { width: 100%; font-size: inherit; }
 .os.os-linux .os-choices select { min-height: 30px; border: 1px solid var(--field-line); border-radius: var(--small); background: var(--field); padding: 3px 10px; color: var(--ink-face); }
 .os.os-linux .lx-popup .os-choices { flex: none; padding: 0 4px; }
-.os.os-linux .lx-popup .os-choices select { flex: none; width: 13.5rem; }
 .os.os-linux .lx-popup .os-choices button { border: 1px solid var(--shell-line); border-radius: var(--small); background: var(--field); color: var(--ink-face); }
 
 @media (prefers-reduced-motion: reduce) { .os-linux[data-style='pop'] .os-bar button:hover { scale: none; } }

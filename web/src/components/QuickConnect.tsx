@@ -1,11 +1,11 @@
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { post, request } from '../lib/api'
+import { post } from '../lib/api'
 import { refreshModels, useModels } from '../lib/models'
 import { Alert, Button } from './ui'
 
 export type Found = { name: string; endpoint: string; needsKey: boolean; models: number }
-type Report = { ok: boolean; problem: string; message: string }
+export type Connection = { report: { ok: boolean; problem: string; message: string; models: string[] }; settings: unknown }
 type Current = { endpoint: string; temperature: number; maxTokens: number; timeoutSeconds: number; keysEncrypted: boolean }
 
 const origin = (address: string) => { try { return new URL(address).origin } catch { return address } }
@@ -39,6 +39,8 @@ export default function QuickConnect({ current, onConnected, children }:
   const [busy, setBusy] = useState('')
   const [failure, setFailure] = useState('')
   const [opened, setOpened] = useState<boolean>()
+  // A server that does not say which model is loaded gets a list to choose from.
+  const [choice, setChoice] = useState<{ endpoint: string; models: string[]; model: string }>()
 
   const look = useCallback(() => { void post<Found[]>('/api/ai/find').then(setFound, () => {}) }, [])
   // Looks again every few seconds, so a server started now simply appears.
@@ -54,15 +56,20 @@ export default function QuickConnect({ current, onConnected, children }:
     setBusy(server.endpoint)
     setFailure('')
     try {
-      // No model named: whichever one is loaded is used. No key typed: a saved one is used.
+      // No model named: the one chosen before for this server, or the loaded one. No key typed: a saved one is used.
       const settings = {
-        endpoint: server.endpoint, server: CHOICE[server.name] ?? 'other', model: '', apiKey: keys[server.endpoint]?.trim() || null,
+        endpoint: server.endpoint, server: CHOICE[server.name] ?? 'other', model: choice?.endpoint === server.endpoint ? choice.model : '', apiKey: keys[server.endpoint]?.trim() || null,
         temperature: current.temperature, maxTokens: current.maxTokens, timeoutSeconds: current.timeoutSeconds,
       }
-      const report = await post<Report>('/api/ai/test', settings)
-      // A server with no model loaded is still the right server, so it is saved.
-      if (!report.ok && report.problem !== 'no-model') return setFailure(report.message)
-      onConnected(await request('/api/ai/settings', 'PUT', settings))
+      const { report, settings: saved } = await post<Connection>('/api/ai/connect', settings)
+      if (report.problem === 'choose') {
+        setChoice({ endpoint: server.endpoint, models: report.models, model: report.models[0] })
+        return setFailure(report.message)
+      }
+      // A server with no model loaded is still the right server, so it was saved.
+      if (!saved) return setFailure(report.message)
+      onConnected(saved)
+      setChoice(undefined)
       setKeys({})
       await refreshModels()
     } catch (e) {
@@ -95,6 +102,13 @@ export default function QuickConnect({ current, onConnected, children }:
                 </label>
               )}
               {server.needsKey && <KeyStorage encrypted={current.keysEncrypted} />}
+              {choice?.endpoint === server.endpoint && (
+                <label className="mt-2 block text-sm">Model
+                  <select className="mt-1" value={choice.model} onChange={(e) => setChoice({ ...choice, model: e.target.value })}>
+                    {choice.models.map((m) => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                </label>
+              )}
               <Button type="submit" className="mt-3" disabled={!!busy}>
                 {busy === server.endpoint && <Loader2 size={16} className="animate-spin" />} Connect to {server.name}
               </Button>

@@ -56,6 +56,32 @@ public static class ServerCheck
         }
     }
 
+    /// <summary>
+    /// For connecting without being asked about a model: the one the learner chose for this server, or the one it has
+    /// loaded. Problem "choose" means the app would have to guess, so the learner is asked. Nothing is ever loaded.
+    /// </summary>
+    public static async Task<ServerReport> ConnectAsync(AiClient ai, AiSettings settings, CancellationToken cancel)
+    {
+        // An online service charges and has nothing loaded, so only a model chosen before connects by itself.
+        if (settings.Cloud() is { } online && settings.Model.Length == 0 && settings.ApiKey.Length > 0)
+        {
+            var report = await RunAsync(ai, settings, cancel);
+            return report.Ok ? report with { Ok = false, Problem = "choose", Message = $"Choose a model for {online.Name}, then save." } : report;
+        }
+        if (settings.Cloud() is { } cloud && AiClient.CloudMissing(settings, cloud) is { Length: > 0 } why)
+            return new(false, "key", why, []);
+        var tested = await RunAsync(ai, settings, cancel);
+        if (!tested.Ok) return tested;
+        var model = settings.Model;
+        if (model.Length == 0)
+        {
+            if (await ai.KnownModelsAsync(settings, cancel) is { } known) model = AiClient.Choose(known, "").Model;
+            else if (tested.Models is [var only]) model = only;
+            else return tested with { Ok = false, Problem = "choose", Message = "This server does not say which model is loaded. Choose one." };
+        }
+        return tested with { Message = $"Connected. Using {model}." };
+    }
+
     /// <summary>Asks each usual port for its models. No key is sent: a saved key belongs to one address only.</summary>
     public static async Task<FoundServer[]> FindAsync(AiClient ai, CancellationToken cancel)
     {

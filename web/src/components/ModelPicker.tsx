@@ -106,7 +106,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
               <p className="text-sm"><Link to="/settings" className="link" onClick={() => setOpen(false)}>Set up AI in Settings</Link></p>
             </>
           )}
-          {!data.managed && data.ready && <p className="text-sm text-muted">Models for this server are chosen in Settings.</p>}
+          {!data.managed && data.ready && <p className="text-sm text-muted">Models for this server are loaded in the server’s own app. Choose one in Settings.</p>}
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {chat.map((m) => {
               const loaded = m.instances.length > 0
@@ -116,7 +116,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{m.name}</p>
-                      <p className="text-xs text-muted">{gb(m.sizeMb)}{loaded && ' · loaded'}{m.key === data.current && ' · in use'}</p>
+                      <p className="text-xs text-muted">{m.sizeMb > 0 && `${gb(m.sizeMb)} · `}{loaded ? 'loaded' : 'not loaded'}{m.key === data.current && ' · in use'}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
                       {data.loading === m.key ? <span role="status" className="text-xs text-muted">Loading…</span>
@@ -125,7 +125,8 @@ export default function ModelPicker({ placement = 'below', header }: { placement
                             {m.key !== data.current && <Button type="button" size="sm" onClick={() => void run(() => chooseModel(m.key))}>Use</Button>}
                             <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => unloadModel(m.instances[0]))}>Unload</Button>
                           </>
-                        ) : check && check.level !== 'ok' && !data.loading ? (
+                        ) : !data.managed ? null
+                        : check && check.level !== 'ok' && !data.loading ? (
                           <ConfirmButton size="sm" title={`Load ${m.name}?`} confirm="Load anyway" description={check.text}
                             action={async () => { void load(m) }}>Load</ConfirmButton>
                         ) : <Button type="button" size="sm" variant="secondary" disabled={!!data.loading} onClick={() => void load(m)}>Load</Button>}

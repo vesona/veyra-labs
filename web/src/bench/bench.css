@@ -94,3 +94,25 @@ main:has(.bench-grid) { max-width: 160rem; }
   .bench-unit { min-height: 6rem; }
   .bench-unit.is-machine { min-height: 8rem; }
 }
+
+/* An ordinary laptop, 768 pixels high: the rack, the terminal, the wire and the way back are all in sight. */
+@media (min-width: 64rem) and (max-height: 56rem) {
+  main:has(.bench-grid) { padding-block: 0.75rem 0.5rem; }
+  main:has(.bench-grid) > header { margin-bottom: 0.5rem; }
+  main:has(.bench-grid) > header h1 { font-size: 1.5rem; }
+  main:has(.bench-grid) > header p { display: none; }
+  .bench-grid { height: clamp(26rem, calc(100dvh - 13rem), 64rem); }
+  .bench-rewind { margin-top: 0.5rem; padding-top: 0.5rem; }
+  .bench-rack { gap: 0.35rem; padding-block: 0.5rem; }
+  .bench-unit { min-height: 3.5rem; padding-block: 0.35rem; }
+  .bench-unit.is-machine { min-height: 4.25rem; }
+  .bench-unit.is-switch { padding-bottom: 1.5rem; }
+  .bench-side { gap: 0.5rem; }
+  .bench-side .panel-head { padding-block: 0.3rem; }
+  .bench-device > .panel-head + div { padding-block: 0.25rem; }
+  .bench-terminal { min-height: 10rem; }
+  .bench-wire { flex-basis: 0; flex-grow: 3; min-height: 13rem; }
+  .bench-wire td { padding-block: 0.1rem; }
+  .bench-wire th { padding-block: 0.2rem; }
+  .bench-wire > div:last-child { padding-block: 0.25rem; }
+}

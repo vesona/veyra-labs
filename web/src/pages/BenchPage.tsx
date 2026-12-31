@@ -152,7 +152,7 @@ export default function BenchPage() {
             {palette}
             {setups}
           </div> : node && (
-            <section className={cn('panel bench-device flex flex-col', !isMachine(node.kind) && 'is-box')}>
+            <section key={node.id} className={cn('panel bench-device flex flex-col', !isMachine(node.kind) && 'is-box')}>
               <div className="panel-head items-center">
                 <h2 className="font-serif text-lg font-semibold">{node.id}</h2>
                 <span className="flex gap-2">
@@ -182,7 +182,7 @@ export default function BenchPage() {
         </div>
       </div>
 
-      {!empty && <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+      {!empty && <div className="bench-rewind mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
         <span className="font-semibold">Rewind</span>
         <ol className="bench-timeline">
           {view.marks.map((m) => <li key={m.id}>

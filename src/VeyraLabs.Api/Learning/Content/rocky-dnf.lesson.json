@@ -114,19 +114,19 @@
   "checks": [
     {
       "id": "list",
-      "prompt": "Which command shows repositories that are switched off too?",
+      "prompt": "`dnf info htop` finds nothing, but you know a repository file on the server has it. What do you run to see whether that repository is off?",
       "answer": "`dnf repolist --all`",
-      "wrong": ["`dnf list installed`", "`dnf update`", "`rpm -qa`"],
-      "why": "repolist alone shows only the enabled ones.",
-      "hint": "A switched-off repository is left out unless you ask. Part 3."
+      "wrong": ["`dnf list --installed`", "`dnf check-upgrade`", "`dnf history info 1`"],
+      "why": "`--all` also shows the repositories that are switched off.",
+      "hint": "A switched-off repository gives no packages. How do you see one? Part 3."
     },
     {
       "id": "gpg",
-      "prompt": "What does gpgcheck=1 protect against?",
-      "answer": "Installing a package without a trusted signature",
-      "wrong": ["Running out of disk space during the install", "Downloading from a mirror that is very slow", "Removing a package that something else needs"],
-      "why": "The signature shows who published it and that it was not changed.",
-      "hint": "A signature says who made a package. Part 3."
+      "prompt": "An `.repo` file has `gpgcheck=0`. Someone swaps a package on the mirror for their own. What happens at your next install of it?",
+      "answer": "It installs, as no signature is checked",
+      "wrong": ["`dnf` refuses it, as the name is known", "It installs only after `-y` is added", "`dnf` notices the new size and stops"],
+      "why": "The signature check is what shows who made a package and that nobody changed it.",
+      "hint": "What was switched off, and what did it protect against? Part 3."
     },
     {
       "id": "hidden2",
@@ -146,11 +146,11 @@
     },
     {
       "id": "how4",
-      "prompt": "Why install a program through dnf rather than copying its files into place?",
-      "answer": "It can then be updated and removed cleanly",
-      "wrong": ["Copied programs are not able to run on Rocky", "It makes the program use a good deal less memory", "Only dnf is able to write files to the disk"],
-      "why": "The record of files and versions is what makes later care possible.",
-      "hint": "Think about what is recorded at install, and used later. Part 1."
+      "prompt": "You copied a program into `/usr/local/bin` by hand. Which job will `dnf` not do for it?",
+      "answer": "Update it or remove it cleanly",
+      "wrong": ["Stop you from running it", "Let you delete it with `rm`", "List the other packages"],
+      "why": "`dnf` manages only what it recorded at install.",
+      "hint": "What does `dnf` know about a file it did not install? Part 1."
     },
     {
       "id": "provides",

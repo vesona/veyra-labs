@@ -153,19 +153,19 @@
     },
     {
       "id": "why",
-      "prompt": "A service shows `failed`. Where do you find the program's own error message?",
-      "answer": "`journalctl -u <name>`",
-      "wrong": ["`systemctl cat <name>`", "`systemctl list-unit-files`", "`systemctl is-enabled <name>`"],
-      "why": "The journal keeps what the service printed. `-u` limits it to one unit.",
-      "hint": "One command collects what services write. Part 6."
+      "prompt": "A service of your own runs after `systemctl start`, but after a reboot it is off, although you ran `enable`. What in the unit file explains it?",
+      "answer": "It has no `[Install]` part",
+      "wrong": ["It has no `User=` line", "`ExecStart=` gives the full path", "The file name ends in `.service`"],
+      "why": "`enable` uses `WantedBy=` under `[Install]`. Without it no link is made.",
+      "hint": "What does `enable` read in order to make its link? Part 4."
     },
     {
       "id": "stopped",
-      "prompt": "`systemctl stop <name>` was run on an enabled service. What happens at the next boot?",
-      "answer": "It starts again",
-      "wrong": ["It stays stopped", "It becomes masked", "It gets disabled"],
-      "why": "Stop acts on the present. The boot setting did not change.",
-      "hint": "`stop` changes what runs now. Part 2."
+      "prompt": "You run `sudo systemctl disable --now web`, and a colleague then runs `sudo systemctl start web`. What happens, now and at the next boot?",
+      "answer": "It runs now, and is off after the boot",
+      "wrong": ["It runs now, and starts at the boot", "It refuses to start at all", "It stays off now, and starts at the boot"],
+      "why": "Disabling removes the start at boot. A start by hand still works, unlike with `mask`.",
+      "hint": "`disable` and `start` act on different things. Parts 2 and 3."
     }
   ],
   "practice": ["rhcsa-deploy-first-service", "rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]

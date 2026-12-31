@@ -123,27 +123,27 @@
     },
     {
       "id": "persist",
-      "prompt": "In every new login, also after a reboot, a user's new files must be private. Where do you put `umask 077`?",
-      "answer": "In that user's ~/.bashrc",
-      "wrong": ["At that user's prompt once", "In the file /etc/fstab", "In a root shell before su"],
-      "why": "A command typed at a prompt is gone when the shell ends. The file is read at each login and by each new terminal.",
-      "hint": "Which file is read again at each new login? Part 2."
+      "prompt": "`/etc/profile.d/umask.sh` sets `027`. `ana` puts `umask 077` in her own `~/.bashrc`. Which applies at her next login?",
+      "answer": "`077`, as her own file is read later",
+      "wrong": ["`027`, as the system file outranks hers", "`077` for folders and `027` for files", "`022`, as two settings cancel out"],
+      "why": "A line in the user's own `.bashrc` is read later and wins.",
+      "hint": "Both are read. Which is read last? Part 2."
     },
     {
       "id": "old",
-      "prompt": "You tightened the umask, but `report.txt`, made last week, is still readable by others. Why?",
-      "answer": "The umask applies to files made from now on",
-      "wrong": ["The new value is read only after a reboot", "Text files ignore the umask of the user", "The umask needs sudo to reach old files"],
-      "why": "Change existing files with `chmod`.",
-      "hint": "When does a mask have its effect? Part 4."
+      "prompt": "`ana` runs `umask 077`, then `cp report.txt copy.txt` where `report.txt` is `644`, and `touch new.txt`. What are the two modes?",
+      "answer": "`copy.txt` 600, `new.txt` 600",
+      "wrong": ["`copy.txt` 644, `new.txt` 600", "`copy.txt` 600, `new.txt` 644", "`copy.txt` 644, `new.txt` 644"],
+      "why": "`cp` starts from the mode of the original, and the mask still takes bits away from it. `cp -p` would keep `644`.",
+      "hint": "`cp` starts from another mode than `touch`, but what does the mask do to both? Parts 1 and 4."
     },
     {
       "id": "exec",
-      "prompt": "With `umask 000`, you `touch new.sh`. Can you run it as `./new.sh`?",
-      "answer": "No, a new file is not given execute bits",
-      "wrong": ["Yes, an empty mask grants rwx to everyone", "Yes, the name ending in .sh makes it run", "No, a umask of 000 blocks the creation"],
-      "why": "`touch` asks for 666. The mask only removes bits.",
-      "hint": "What can a mask do: take bits away, or add them? Part 1."
+      "prompt": "With `umask 000` you make `new.sh` with `touch`. `./new.sh` is refused. Why?",
+      "answer": "A new file starts at `666`, with no `x`",
+      "wrong": ["The mask `000` removes every `x` bit", "A script needs `umask 022` to run", "`touch` leaves a file without an owner"],
+      "why": "A mask only takes away. A plain file is never created executable.",
+      "hint": "What mode does a program ask for when it makes a file? Part 1."
     }
   ],
   "practice": [

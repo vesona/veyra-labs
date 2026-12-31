@@ -98,11 +98,11 @@
   "checks": [
     {
       "id": "owner",
-      "prompt": "Which command names the package that installed /usr/sbin/httpd?",
-      "answer": "`rpm -qf /usr/sbin/httpd`",
-      "wrong": ["`rpm -ql /usr/sbin/httpd`", "`dnf search /usr/sbin/httpd`", "`rpm -e /usr/sbin/httpd`"],
-      "why": "-qf asks which package owns a file.",
-      "hint": "You have a file and want its package. Part 3."
+      "prompt": "`/usr/sbin/httpd` misbehaves. You want to know which of its package's settings files exist. Which two steps?",
+      "answer": "`rpm -qf` on the file, then `rpm -qc` on the package",
+      "wrong": ["`rpm -qc` on the file, then `rpm -qf`", "`rpm -ql` on the file, then `rpm -qd`", "`rpm -V` on the file, then `rpm -qi`"],
+      "why": "`-qf` takes a file and gives the package. `-qc` takes a package and lists its configuration files.",
+      "hint": "Which question takes a file and which takes a package? Parts 2 and 3."
     },
     {
       "id": "denied",
@@ -122,27 +122,27 @@
     },
     {
       "id": "quiet2",
-      "prompt": "`rpm -V httpd-core` prints nothing. What does that tell you?",
-      "answer": "The files match what the package recorded",
-      "wrong": ["The package is not installed", "The command needs `sudo` before it will show any differences", "The web server is installed, running and answering correctly"],
-      "why": "No output means no difference. It says nothing about whether the service works.",
-      "hint": "`rpm -V` reports differences. Part 5."
+      "prompt": "You changed the mode of a program file of `httpd-core` by hand. What does `rpm -V httpd-core` show for it?",
+      "answer": "A line with `M` for that file",
+      "wrong": ["Nothing, as the content is the same", "A line with `5` for that file", "A line with `c` for that file"],
+      "why": "`M` is mode and permissions. `5` would mean the content changed.",
+      "hint": "Which letter stands for which kind of change? Part 5."
     },
     {
       "id": "how4",
-      "prompt": "How can the system tell that an installed file was changed?",
-      "answer": "By comparing it with what the package recorded",
-      "wrong": ["By comparing its date with the date the server was installed", "By comparing it with the copy in the online repository", "By reading the system journal for edits to it"],
-      "why": "The record holds what each file looked like when installed.",
-      "hint": "Part 1 says what is kept about each package."
+      "prompt": "`sudo dnf reinstall` is run on a package whose program file and settings file you both changed. What should you expect?",
+      "answer": "The program is put back; your settings are kept",
+      "wrong": ["Both files are put back as shipped", "Both files stay as you left them", "Only the settings file is put back"],
+      "why": "Reinstall restores program files. Edited configuration files are normally kept.",
+      "hint": "The two kinds of file are treated differently. Part 5."
     },
     {
       "id": "pfile",
-      "prompt": "You have a downloaded file app.rpm, not yet installed. Which command lists what it would put on disk?",
+      "prompt": "Before installing `app.rpm` you want to see whether it brings a file that would go in `/etc`. Which command?",
       "answer": "`rpm -qpl app.rpm`",
-      "wrong": ["`rpm -ql app.rpm`", "`rpm -qf app.rpm`", "`rpm -Vp app`"],
-      "why": "-p reads the package file itself. Without it rpm looks in the installed database.",
-      "hint": "One letter turns a question about installed packages into one about a file. Part 4."
+      "wrong": ["`rpm -ql app.rpm`", "`rpm -qc app`", "`rpm -K app.rpm`"],
+      "why": "`-p` asks the file itself, and `-l` lists its files. Without `-p`, rpm looks in the installed database.",
+      "hint": "The package is not installed yet. Which letter says so? Part 4."
     }
   ],
   "practice": ["rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm", "rocky-repo"]

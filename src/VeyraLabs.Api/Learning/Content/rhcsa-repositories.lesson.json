@@ -114,11 +114,11 @@
   "checks": [
     {
       "id": "path",
-      "prompt": "A disc is mounted on /mnt/dvd and has BaseOS/repodata inside it. Which baseurl is right for BaseOS?",
-      "answer": "file:///mnt/dvd/BaseOS",
-      "wrong": ["file:///mnt/dvd/BaseOS/repodata", "file://mnt/dvd/BaseOS", "http:///mnt/dvd/BaseOS"],
-      "why": "baseurl names the folder holding repodata, and a local path needs file:// plus /.",
-      "hint": "The address points at the folder that holds `repodata`, not inside it. Part 3."
+      "prompt": "A disc is mounted on `/mnt/dvd` with `BaseOS/repodata` inside. You wrote `baseurl=file://mnt/dvd/BaseOS`. Why does it fail?",
+      "answer": "It needs a third `/` before `mnt`",
+      "wrong": ["It should end in `/repodata`", "`file:` only works for an ISO file", "It should point at `/mnt/dvd` alone"],
+      "why": "`file://` is followed by a full path that starts with `/`, so there are three slashes.",
+      "hint": "Count the slashes and check what the path starts with. Parts 1 and 2."
     },
     {
       "id": "reboot",
@@ -138,11 +138,11 @@
     },
     {
       "id": "key",
-      "prompt": "dnf says the public key for a package is not installed. What is the right fix?",
-      "answer": "Point gpgkey at the right key file",
-      "wrong": ["Set gpgcheck=0 and leave it that way", "Run createrepo_c on your own system", "Reboot so that dnf reloads its keys"],
-      "why": "The signature is there but the key that checks it is not.",
-      "hint": "Signature checking needs a key from somewhere. Part 4."
+      "prompt": "`rpm -K` on a package says it is signed, yet `dnf install` from your repository fails on the signature. What is the usual fix?",
+      "answer": "Give the key with `gpgkey=` in the repo file",
+      "wrong": ["Set `gpgcheck=0` in the repo file", "Run `createrepo_c` on the folder again", "Run `dnf clean all` and try it again"],
+      "why": "Signed is not enough: `dnf` must know the public key.",
+      "hint": "A signature is checked with something. Part 4."
     },
     {
       "id": "cdn",

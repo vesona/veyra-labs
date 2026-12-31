@@ -103,19 +103,19 @@
     },
     {
       "id": "boot",
-      "prompt": "The right profile is active now, but after a reboot no tuning applies. What should you check?",
-      "answer": "That the tuned service is enabled",
-      "wrong": ["That the profile was verified once", "That the profile is in the output of `tuned-adm list`", "That the last command was run as root"],
-      "why": "The service applies the saved profile when it starts. An unenabled service does not start at boot.",
-      "hint": "Something has to apply the profile after a start. Part 1."
+      "prompt": "The profile is right today. After a reboot `tuned-adm active` shows no tuning, and you never ran `off`. What is the likely miss?",
+      "answer": "The service was started, not enabled",
+      "wrong": ["The profile was not verified", "The profile has no `include=` line", "`recommend` was run without `sudo`"],
+      "why": "Nothing applies the saved choice at boot if `tuned` does not start.",
+      "hint": "Something has to run after the reboot. Part 1."
     },
     {
       "id": "own",
-      "prompt": "You want to change one value of a shipped profile and keep it through updates. What do you do?",
-      "answer": "Make a profile under /etc/tuned/profiles that includes it",
-      "wrong": ["Edit the tuned.conf file below /usr/lib/tuned/profiles", "Run sysctl once after each boot to set the value", "Turn tuning off and hope the default value is right"],
-      "why": "Your profile can use `include=` and override the value. Shipped files can be replaced by updates.",
-      "hint": "Where do files go that an update leaves alone? Part 4."
+      "prompt": "You edit `tuned.conf` of a shipped profile under `/usr/lib/tuned/profiles`. It works, but weeks later your change is gone. Why, and where should it go?",
+      "answer": "An update replaced it; use `/etc/tuned/profiles`",
+      "wrong": ["A reboot reset it; use `/usr/lib/tuned/active`", "`tuned-adm verify` undid it; use `sysctl`", "`auto_profile` removed it; use `/var/log/tuned`"],
+      "why": "Shipped files belong to the package. Your own profile, with `include=`, survives updates.",
+      "hint": "Who else writes to that folder? Part 4."
     },
     {
       "id": "latency",

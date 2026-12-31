@@ -173,19 +173,19 @@
     },
     {
       "id": "path",
-      "prompt": "`data.txt` is mode 644, yet a user cannot read `/srv/a/b/data.txt`. What should you check next?",
-      "answer": "Whether each folder above it grants x",
-      "wrong": ["Whether the file has the x bit set", "Whether the file is owned by root", "Whether the user's shell is bash"],
-      "why": "Reaching a file needs execute on every folder in the path. `namei -l` shows them.",
-      "hint": "Reading a file also means getting to it. Part 4."
+      "prompt": "`data.txt` in `/srv/a/b` has mode `644`. `ls -l` of `b` works for `ana`, but `cat` of the file is refused. What is missing for `ana`?",
+      "answer": "`x` on the folder `b`",
+      "wrong": ["`r` on the file `data.txt`", "`r` on the folder `b`", "`w` on the folder `b`"],
+      "why": "`r` on a folder shows the names. Opening anything in it needs `x`.",
+      "hint": "What the listing shows and what opening needs are two rights. Part 4."
     },
     {
       "id": "delete",
-      "prompt": "A file is mode 400 and owned by root. It sits in your own folder, which has mode 700. Can you delete it?",
-      "answer": "Yes, deleting depends on the folder's rights",
-      "wrong": ["No, a file without w is protected from removal", "No, only its owner is able to remove it", "Yes, but only after you change its mode"],
-      "why": "Removing a name changes the folder, not the file. `rm` may ask first. In `/tmp` you could not: with its sticky bit, you must own the file.",
-      "hint": "Deleting changes a folder, not the file. Part 4."
+      "prompt": "`notes` is mode `400` and owned by root, in your folder of mode `500`. You own the folder. Can you `rm` it as you are?",
+      "answer": "No, deleting needs `w` on the folder",
+      "wrong": ["Yes, the folder belongs to you", "No, the file itself has no `w`", "Yes, as you can read the file"],
+      "why": "Removing a name changes the folder. Its mode `500` gives you no `w`.",
+      "hint": "Which object changes when a name is removed, and what are your rights on it? Parts 2 and 4."
     },
     {
       "id": "owner",
@@ -197,11 +197,11 @@
     },
     {
       "id": "bigx",
-      "prompt": "You want group members to enter every folder in a tree and read the files, without making files executable. Which fits?",
-      "answer": "`chmod -R g+rX tree`",
-      "wrong": ["`chmod -R g+rx tree`", "`chmod -R g+w tree`", "`chown -R :rx tree`"],
-      "why": "Capital `X` adds execute to folders, and to files that already have it.",
-      "hint": "One letter gives `x` only where it makes sense. Part 2."
+      "prompt": "A tree holds folders, text files and one script of mode `750`. You run `chmod -R g=rX` on it. What can the group do with the files?",
+      "answer": "Read them all, and run the script only",
+      "wrong": ["Read them all, and run every one", "Read and change all of them", "Read the script, but no text file"],
+      "why": "`X` gives execute to folders, and to files that someone can already execute.",
+      "hint": "What does the capital `X` look at before it adds anything? Part 2."
     }
   ],
   "practice": ["rhcsa-files-first-modes", "rhcsa-users-private-files"]

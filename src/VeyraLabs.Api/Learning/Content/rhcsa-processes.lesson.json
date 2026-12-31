@@ -142,27 +142,27 @@
     },
     {
       "id": "renice",
-      "prompt": "A backup is slowing other work. It is already running. What is the right step?",
-      "answer": "renice it to a higher nice value",
-      "wrong": ["renice it to a lower nice value", "nice -n -10 with its PID number", "chrt it to a real-time policy"],
-      "why": "A higher nice value means lower priority. `nice` starts new programs, `renice` changes running ones.",
-      "hint": "Think about which way the nice numbers run, and whether the job is already going. Part 4."
+      "prompt": "A backup runs at nice 0 and slows a web server. Which change helps, and could its owner, not root, later undo it?",
+      "answer": "`renice` it to 10; the owner cannot lower it again",
+      "wrong": ["`renice` it to 10; the owner can set 0 again", "`renice` it to -10; the owner can set 0 again", "Start it again with `nice -n -10`"],
+      "why": "A higher number gives way. Ordinary users may only raise it.",
+      "hint": "Two things to decide: the direction, and who may go back. Part 4."
     },
     {
       "id": "user",
-      "prompt": "An ordinary user set their job to nice 10 and now wants it back at 0. What happens?",
-      "answer": "It is refused unless root does it",
-      "wrong": ["It works because they own the job", "It works if they run nice again", "It works while the job is paused"],
-      "why": "Without extra rights a user can only make their processes nicer.",
-      "hint": "An ordinary user may move the number in one direction only. Part 4."
+      "prompt": "A script keeps coming back a minute after you `kill` it. `systemctl status <pid>` names no service. Where do you look next?",
+      "answer": "In the crontabs of users and the system",
+      "wrong": ["In `/proc` for its old process number", "In the unit files under `/etc` again", "In the output of `nice` and `renice`"],
+      "why": "Something starts it. Besides services, scheduled jobs do: `crontab -u`, `/etc/crontab` and `/etc/cron.d`.",
+      "hint": "What else can start a program without you? Part 3."
     },
     {
       "id": "memory",
-      "prompt": "`free -h` shows little `free` memory but a large `available` figure. What is the right conclusion?",
-      "answer": "Memory is fine, much of it is reclaimable cache",
-      "wrong": ["The server is out of memory and needs swap now", "A process is leaking and should be killed today", "The buffer cache is broken and must be cleared"],
-      "why": "`available` estimates what programs can still get.",
-      "hint": "Part 2 explains the two figures."
+      "prompt": "`free -h` shows 150 MB `free` and 3 GB `available`, and a new program needs 1 GB. What should you expect?",
+      "answer": "It gets the memory, as cache is given back",
+      "wrong": ["It fails, as only 150 MB can be used", "It runs only after you add swap", "It runs after the cache is cleared by hand"],
+      "why": "`available` counts memory that the cache releases when needed.",
+      "hint": "Which of the two figures tells what a new program can get? Part 2."
     }
   ],
   "practice": [

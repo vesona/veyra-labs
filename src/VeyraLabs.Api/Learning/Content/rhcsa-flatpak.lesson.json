@@ -101,19 +101,19 @@
     },
     {
       "id": "remote",
-      "prompt": "`flatpak install` finds no remote that has your app. What do you check first?",
-      "answer": "The output of `flatpak remotes`",
-      "wrong": ["The output of `dnf repolist --all`", "The files under /etc/yum.repos.d/", "The packages that `rpm -qa` lists"],
-      "why": "Flatpak has its own remotes, separate from dnf repositories.",
-      "hint": "Part 3 is about where apps come from."
+      "prompt": "`dnf search` and `rpm -qa` show nothing of an app that a colleague says is installed. Which command shows it?",
+      "answer": "`flatpak list --app`",
+      "wrong": ["`dnf list --installed`", "`flatpak remotes`", "`rpm -ql flatpak`"],
+      "why": "`dnf` and `rpm` do not see Flatpak apps. `remotes` lists sources, not apps.",
+      "hint": "Which tool keeps the record of these apps? Parts 1 and 5."
     },
     {
       "id": "unused",
-      "prompt": "You removed the only Flatpak app, but its runtime is still listed. What clears it?",
-      "answer": "`flatpak uninstall --unused`",
-      "wrong": ["`flatpak remote-delete --all`", "`dnf autoremove flatpak`", "`flatpak update --unused`"],
-      "why": "--unused removes runtimes that no installed app needs.",
-      "hint": "Part 5 shows removing."
+      "prompt": "After `sudo flatpak uninstall` of your only app, the disk has freed less than you hoped. What is left, and how is it removed?",
+      "answer": "Its runtime; `flatpak uninstall --unused`",
+      "wrong": ["Its remote; `flatpak remote-delete`", "Its package; `dnf remove flatpak`", "Its ID; `flatpak info` then `rm`"],
+      "why": "The runtime is installed with the app and stays behind.",
+      "hint": "What came with the app besides the app? Parts 1 and 5."
     },
     {
       "id": "other",

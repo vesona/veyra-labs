@@ -100,11 +100,11 @@
   "checks": [
     {
       "id": "previous",
-      "prompt": "A server rebooted overnight and you need the messages from before the restart. `journalctl -b -1` finds nothing. Why?",
-      "answer": "The journal was kept in memory only",
-      "wrong": ["The -b option needs a service name", "Messages are erased once they are read", "The kernel does not write to the journal"],
-      "why": "Without persistent storage, `/run/log/journal` is cleared at boot. Turn it on before you need it.",
-      "hint": "Where is the journal kept unless you say otherwise? Part 3."
+      "prompt": "`ls -d /var/log/journal` finds nothing, and there is no setting of your own. A server has rebooted. What does `journalctl -b -1` give?",
+      "answer": "Nothing from before: it was kept in memory",
+      "wrong": ["The last boot, read from `/var/log/messages`", "The last boot, as `auto` always keeps one", "This boot, shown a second time"],
+      "why": "`auto` writes to disk only if `/var/log/journal` exists. Memory is cleared at a reboot.",
+      "hint": "What does the default setting do when that folder is missing? Part 3."
     },
     {
       "id": "persist",
@@ -124,19 +124,19 @@
     },
     {
       "id": "secure",
-      "prompt": "A user says their SSH login was refused. Which text file is most useful?",
-      "answer": "/var/log/secure",
-      "wrong": ["/var/log/cron", "/var/log/maillog", "/var/log/boot.log"],
-      "why": "Authentication messages go to `secure`. `journalctl -u sshd` shows most of them too.",
-      "hint": "Part 1 says which text file holds which kind of message."
+      "prompt": "`sudo journalctl -u sshd` shows little about a refused login last week, and the journal was lost at a reboot. Where else can you look?",
+      "answer": "`/var/log/secure`",
+      "wrong": ["`/var/log/cron`", "`/var/log/maillog`", "`/run/log/journal`"],
+      "why": "rsyslog writes logins and sudo to `secure` as text, which a reboot does not clear.",
+      "hint": "A second program writes text files. Which one is for logins? Parts 1 and 3."
     },
     {
       "id": "follow",
-      "prompt": "You are about to restart a service and want to watch its messages as they arrive. Which command do you start first?",
-      "answer": "`journalctl -f -u <name>`",
-      "wrong": ["`journalctl -n 0 -b <name>`", "`journalctl --list-boots`", "`journalctl --disk-usage -u <name>`"],
-      "why": "`-f` keeps printing new lines until you press Ctrl+C.",
-      "hint": "One option keeps the journal open. Part 2."
+      "prompt": "You want only the new lines about `httpd` while you restart it, in a second terminal. Which command?",
+      "answer": "`sudo journalctl -f -u httpd`",
+      "wrong": ["`sudo journalctl -n 20 -u httpd`", "`sudo journalctl -k -f`", "`sudo journalctl -b -p err`"],
+      "why": "`-f` stays open and shows new lines, `-u` keeps to one service.",
+      "hint": "One option follows, one chooses the service. Part 2."
     }
   ],
   "practice": ["rhcsa-systems-journal-window", "rhcsa-systems-journal-keep", "rhcsa-systems-journal-errors", "rhcsa-docs-journal-size"]

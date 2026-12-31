@@ -121,11 +121,11 @@
     },
     {
       "id": "sticky",
-      "prompt": "Anyone may add files to `/srv/drop`, but users must not delete each other's files. Which mode does that?",
-      "answer": "1777",
-      "wrong": ["4777", "0755", "2770"],
-      "why": "The leading 1 is the sticky bit. The rest lets everyone add files.",
-      "hint": "Decide who may add, then what stops them deleting. Part 3."
+      "prompt": "`/srv/drop` is mode `1777` and owned by `ana`. `ben` puts a file in it. Who besides root can delete that file?",
+      "answer": "`ben` and `ana`",
+      "wrong": ["Only `ben`", "Anyone who can write there", "Only `ana`"],
+      "why": "With the sticky bit, the owner of the file and the owner of the folder may remove it.",
+      "hint": "Part 3 names everyone who may."
     },
     {
       "id": "capS",
@@ -137,11 +137,11 @@
     },
     {
       "id": "suid",
-      "prompt": "Why can an ordinary user change their own password, though `/etc/shadow` is closed to them?",
-      "answer": "passwd is setuid and runs as root",
-      "wrong": ["Users may write their own line in it", "The shell keeps a copy and edits that", "They are members of the wheel group"],
-      "why": "The program runs with its owner's rights and limits what the caller can change.",
-      "hint": "A program can run with another account than yours. Part 1."
+      "prompt": "You copy a root-owned setuid program, then run `chown ana` on the copy and `chmod 4755`. Whose rights does it run with now?",
+      "answer": "Those of `ana`, for everyone who runs it",
+      "wrong": ["Those of root, as before", "Those of whoever starts it", "Those of `ana` and root together"],
+      "why": "setuid runs a program with the rights of the file's owner, whoever that is.",
+      "hint": "Whose rights does setuid borrow? Part 1."
     }
   ],
   "practice": ["rhcsa-files-first-shared-folder", "rhcsa-files-team-folder"]

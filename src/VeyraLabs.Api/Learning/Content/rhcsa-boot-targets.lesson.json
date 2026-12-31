@@ -104,27 +104,27 @@
   "checks": [
     {
       "id": "persist",
-      "prompt": "A task says the server must boot into the text sign-in from now on. It currently boots to a graphical screen. What do you run?",
-      "answer": "`systemctl set-default multi-user.target`",
-      "wrong": ["`systemctl isolate multi-user.target`", "`systemctl enable multi-user.service`", "`systemctl start multi-user.target --now`"],
-      "why": "`set-default` is what survives a reboot. `isolate` switches the running system and is forgotten.",
-      "hint": "One command changes the target now, another changes it for every start. Part 3 and part 4."
+      "prompt": "`get-default` says `graphical.target`. You run `systemctl isolate multi-user.target` and report that the task is done. What will the marker see after a reboot?",
+      "answer": "The graphical screen again",
+      "wrong": ["The text sign-in, as you asked", "A rescue shell", "No sign-in screen at all"],
+      "why": "`isolate` changes the running system only. `set-default` changes the next boot.",
+      "hint": "Does `isolate` last over a restart? Parts 3 and 4."
     },
     {
       "id": "isolate",
-      "prompt": "You ran `systemctl isolate multi-user.target` and the desktop went away. After a reboot the desktop is back. Why?",
-      "answer": "isolate changes the running system, not the boot setting",
-      "wrong": ["isolate is undone whenever an administrator signs out", "The desktop packages reinstalled themselves at boot", "multi-user.target includes the graphical sign-in"],
-      "why": "The default target was still graphical. Change it with `set-default`.",
-      "hint": "Part 4 tells the two apart."
+      "prompt": "Over SSH you run `sudo systemctl isolate rescue.target` on a remote server. What is the main risk?",
+      "answer": "SSH stops, so you cannot sign in again",
+      "wrong": ["The default target becomes rescue", "The disks are unmounted at once", "The server powers off after a minute"],
+      "why": "Rescue starts only basic services. Isolate it from the console.",
+      "hint": "What does `isolate` do to services that the target does not need? Part 4."
     },
     {
       "id": "cancel",
-      "prompt": "A reboot was scheduled with `shutdown -r +30`. The plan changes and the server must stay up. What do you run?",
-      "answer": "`shutdown -c`",
-      "wrong": ["`shutdown -h 0`", "`systemctl stop reboot`", "`shutdown -r never`"],
-      "why": "`-c` cancels a waiting shutdown. `-h 0` would power off at once.",
-      "hint": "Part 1 shows how a planned shutdown is handled."
+      "prompt": "At 10:00 you run `shutdown -r +30`, at 10:10 `shutdown -r +60`. When does the server restart?",
+      "answer": "At 11:10",
+      "wrong": ["At 10:30", "At 10:30, and again at 11:10", "At 11:00"],
+      "why": "A new plan replaces the old one, and `+60` counts from when it is typed.",
+      "hint": "Part 1 says what a second plan does."
     },
     {
       "id": "once",
@@ -136,11 +136,11 @@
     },
     {
       "id": "locked",
-      "prompt": "You boot with `systemd.unit=rescue.target` and read `Cannot open access to console, the root account is locked.` What does it mean?",
-      "answer": "Rescue mode wants a root password that works",
-      "wrong": ["The disk holding root is mounted read-only", "SELinux has refused to start the rescue shell", "The kernel line was typed with a wrong target"],
-      "why": "Rescue mode signs you in as root, so it needs root's password. [The next lesson](/learn/rhcsa-boot-recovery) shows how to get in without it.",
-      "hint": "What does rescue mode ask for before it gives you a shell? Part 4."
+      "prompt": "Root is locked. You add `systemd.unit=rescue.target` for one boot to repair a server. What should you expect?",
+      "answer": "No shell, as rescue asks for root's password",
+      "wrong": ["A root shell with no password asked", "A normal boot, as the option is ignored", "A shell for your own account instead"],
+      "why": "Rescue and emergency ask for the root password. A locked account has none that works.",
+      "hint": "What does rescue ask for, and what does a locked account lack? Part 4."
     }
   ],
   "practice": ["rhcsa-systems-boot-target", "rhcsa-systems-planned-restart", "rhcsa-systems-rescue-once"]

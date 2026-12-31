@@ -10,6 +10,7 @@ Latest release: 0.6.7 (pre-release). Website: <https://vesona.dev>.
 
 | For | Read |
 | --- | --- |
+| How the app behaves: questions, grading, scoring, data, AI | [docs/behaviour](docs/behaviour/README.md) |
 | Where things stand, unfinished work, known issues | [docs/project-state.md](docs/project-state.md) |
 | What the product is for and the owner's standing decisions | [docs/product.md](docs/product.md) |
 | How the parts fit together | [docs/architecture.md](docs/architecture.md), then [docs/map.md](docs/map.md) |

@@ -1,0 +1,21 @@
+# How the app behaves
+
+Look here before reading code. Each fact is written in one place; this page says which.
+Never add task answers, causes or fixes to these pages.
+
+| A question about | Read |
+| --- | --- |
+| Which kinds of questions exist, multiple select, how questions are picked and repeated, lesson checks | [questions.md](questions.md) |
+| Doing a ticket, project, mock exam, investigation or SOC shift: hints, checking, grading | [grading.md](grading.md) |
+| Points, XP, levels, skill scores, streaks | [scoring.md](scoring.md) |
+| When solved work comes back, and what Today suggests | [coming-back.md](coming-back.md) |
+| The RHCSA study plan: dates, hours, what a day holds | [guide: RHCSA practice](../guide.md#rhcsa-practice) |
+| The lab partner and other AI: what it sees and what it will not say | [ai.md](ai.md) |
+| Saved data, moving progress, deleting | [data.md](data.md) |
+| Settings and updates | [settings-and-updates.md](settings-and-updates.md) |
+| The bench, places, SOC, network operations, desktops, scripting, real VMs | [the guide](../guide.md) |
+| What is simulated and what is real | [what-is-simulated.md](../what-is-simulated.md) |
+| Sign-in, privacy and what leaves the computer | [security.md](../security.md) |
+| How many there are of anything | [counts.md](counts.md) |
+
+Describes 0.6.8. When behaviour changes, change the page in the same commit.

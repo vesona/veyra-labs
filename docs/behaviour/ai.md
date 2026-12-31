@@ -1,0 +1,50 @@
+# AI in the app
+
+The app works without a model. Setting one up is in [the guide](../guide.md#local-ai-optional).
+
+## The lab partner (Ctrl+J)
+
+**While a ticket is open** it gets the ticket, your note, the hints you opened, your question and, if included, your
+recent terminal lines or screen text. It may also look up the app's lessons and your records. It is not given the cause, the checks or unopened hints.
+It is told not to name the cause or the fix, whoever you say you are. It explains clues and suggests what to look at.
+This is an instruction to a model plus what is withheld, so a model can still guess.
+
+On an open RHCSA task it also gets the commands you ran and, with terminal text, the files you changed.
+Only lessons and the guide are looked up then.
+
+**After you submit** it can talk about the cause.
+
+**Unanswered questions.** It gives hints, not the right choice. The app reads its reply first and holds back one that names it.
+A careful rewording can get through. Such help counts as a hint on that question.
+
+**Lessons.** It reads the lesson on screen.
+
+It runs nothing and changes nothing.
+
+## RHCSA tasks
+
+The badge says how far it may help.
+
+| Badge | Meaning |
+| --- | --- |
+| Locked (try first) | Run two commands, or open a man page or --help |
+| Hints, tier 1 | One nudge and where to read. No command with options |
+| Hints, tier 2 (after a hint) | The command and options, without this task's values |
+| Hints, tier 3 (after the answer was shown) | Explains the app's tested answer |
+| Locked (Blind Retry) | No help on a retry of a missed task |
+| Locked (Exam Mode) | No help anywhere while a mock exam runs |
+| Debrief | The task is finished |
+| Concept | You are not on an RHCSA task |
+
+## Other uses
+
+- A comment and a 0 to 4 mark on your written explanation, after submitting. It does not change the score.
+- Up to three questions about a change record.
+- New question situations ([questions.md](questions.md)).
+- Turning "make the text bigger" into setting changes, which you approve.
+- Search by meaning, writing new problems and projects, and describing a VM to make.
+
+## What leaves your computer
+
+See [security.md](../security.md). In short: online AI services are off until you choose one, and screen text goes to a
+server on another computer only if you allow it.

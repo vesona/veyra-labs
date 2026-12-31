@@ -1,0 +1,43 @@
+# Points, XP and skills
+
+Progress, under "How this is scored", shows this in the app. The rules are `Scoring` in `Services/Checking.cs` and `Services/Progress.cs`.
+
+## A ticket's score, 0 to 100
+
+| Part | Points |
+| --- | --- |
+| Share of the conditions that needed work and are met | up to 100 |
+| Each thing you broke | -15 |
+| Each hint | -10 |
+| Cause named wrong | -10 |
+| "Not sure" about the cause | -5 |
+
+Unresolved work scores at most 40. An investigation is the share of right answers, minus hints, with the same cap.
+
+## XP and level
+
+- XP only for resolved work: difficulty × score ÷ 2.
+- A bonus of difficulty × 25 for no hints, nothing broken and no points lost on the cause.
+- Solving something again pays a quarter.
+- Level n starts at 100 × (n−1)² XP.
+- A SOC shift with fewer than four companies earns less.
+
+## Skill scores
+
+A score is out of everything there is to do in that area, so 100 means all of it. Skills rise slowly by design.
+Each system has its own score, and RHCSA is scored apart.
+
+| Item | Worth |
+| --- | --- |
+| Ticket, project, investigation, job | difficulty × 5, times your score |
+| Lesson check | 2 on the first go, 1 if passed later |
+| Question or drill | 1, or half with a hint |
+
+- Your best result stands.
+- Failing something you had solved halves it until you solve it again.
+- A wrong answer to a question takes its point back.
+
+## Other numbers
+
+- The streak counts days in a row with a submitted attempt.
+- Time practiced counts at most two hours for one attempt.

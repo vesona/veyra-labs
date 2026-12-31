@@ -1,0 +1,30 @@
+# Your data
+
+## Where it is
+
+On your computer: `%LOCALAPPDATA%\VeyraLabs` on Windows (the variable `VEYRALABS_DATA` picks another folder).
+`veyralabs.db` holds history and settings. The folder also holds investigations, the bench and the lab SSH key.
+The 3D places and the jobs checked in the page keep their progress in the browser.
+
+A version ending in `-dev` uses `VeyraLabs-test` and port 5190. The first time, it copies the released app's database
+and lab key. It never changes the original.
+
+## Moving progress
+
+Settings, Advanced: **Export progress** on one copy, **Import progress** on the other.
+
+| In the file | Not in the file |
+| --- | --- |
+| Finished and given-up attempts, with scores and change records | Open attempts |
+| Question answers and lesson checks | Tutor chats and the bench |
+| Progress in places and page jobs | Keys, AI settings, VMs |
+| Settings for the 3D places | All other settings, including RHCSA dates and hours |
+| | Problems you made |
+
+Import only adds. What is already there stays, except that a finished job in a place replaces a started one. A damaged file imports nothing.
+Real machine passes are kept in the data folder and are not in the file either.
+
+## Deleting
+
+Settings, Advanced, **Delete data** removes chosen parts after you type the phrase shown. It never touches VMs,
+snapshots or AI models.

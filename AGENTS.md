@@ -10,6 +10,9 @@ are approximate (exports only). Open the whole file when you edit it or `outline
 
 ## Where things are
 
+**A question about how the app behaves: start at [docs/behaviour](docs/behaviour/README.md), not the code.** When you change
+behaviour, change its page in the same commit.
+
 [docs/what-is-simulated.md](docs/what-is-simulated.md) says what is real. [docs/map.md](docs/map.md) says what each folder does and how a problem travels from its file to its score.
 
 - `../Veyra`: a second repository, needed to build. `src/Veyra.Labs` (lab operations, checks, simulator) and the log

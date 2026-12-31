@@ -28,18 +28,21 @@
           "output": "cd: cd [-L|[-P [-e]] [-@]] [dir]\n    Change the shell working directory.\n    \n    Change the current directory to DIR.  The default DIR is the value of the\n    HOME shell variable. If DIR is \"-\", it is converted to $OLDPWD.\n    ",
           "note": "Some commands are built into bash and are not separate programs. For those use `help <name>`. `type <name>` tells you which kind a command is."
         },
+        {"command": "cp --help | head -n 3", "output": "Usage: cp [OPTION]... [-T] SOURCE DEST\n  or:  cp [OPTION]... SOURCE... DIRECTORY\n  or:  cp [OPTION]... -t DIRECTORY SOURCE...", "note": "Each `or:` line is another way to call it. `cp a b` fits the first line. `cp a b c` can only fit a line that allows several sources. `[OPTION]...` may be left out, `SOURCE` may not."},
         {
           "command": "type cd ls pwd",
           "output": "cd is a shell builtin\nls is aliased to `ls --color=auto'\npwd is a shell builtin",
           "note": "An **alias** is a short name that stands for a longer command."
-        }
+        },
+        {"command": "type man help", "output": "man is /usr/bin/man\nhelp is a shell builtin", "note": "Predict first. `man` is a program on disk, so it has its own manual page. `help` is part of the shell, so `help help` describes it."}
       ]
     },
     {
       "title": "Manual pages",
       "text": [
         "`man ls` opens the full manual for `ls`. It is shown in a pager called `less`. Keys: **Space** forward a screen, **b** back, **/word** search forward from where you are, **n** next match, **N** previous match, **g** top, **G** end, **q** quit, **h** help.",
-        "For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
+        "For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part.",
+        "A `/` search looks only from where you are toward the end. After `G`, searching for a word that stands near the top answers `Pattern not found`, although the page holds it."
       ],
       "walk": [
         {
@@ -62,6 +65,7 @@
           "output": "passwd (1)           - change user password\npasswd (1ossl)       - OpenSSL application commands\npasswd (5)           - password file",
           "note": "`whatis` (the same as `man -f`) prints the one line description of each page with that name. A section can have a suffix: `1ossl` holds the pages of OpenSSL."
         },
+        {"command": "whatis crontab", "output": "crontab (1)          - maintains crontab files for individual users\ncrontab (5)          - files used to schedule the execution of programs", "note": "One name, two pages again. Before reading on, decide which number you would give `man` to learn how to write the file, and which to learn the options of the command."},
         {
           "command": "man 5 passwd",
           "output": "passwd(5)                              File Formats Manual                              passwd(5)\n\nNAME\n       passwd - password file\n\nDESCRIPTION\n       The /etc/passwd file is a text file that describes user login accounts for the system.  It\n       should  have  read  permission allowed for all users (many utilities, like ls(1) use it to\n       map user IDs to usernames), but write access only for the superuser.",
@@ -124,7 +128,8 @@
           "noTry": "The practice server answers differently",
           "output": "/usr/share/doc/tar/AUTHORS\n/usr/share/doc/tar/ChangeLog\n/usr/share/doc/tar/NEWS\n/usr/share/doc/tar/README\n/usr/share/doc/tar/THANKS\n/usr/share/info/tar.info-1.gz\n/usr/share/info/tar.info-2.gz\n/usr/share/info/tar.info-3.gz\n/usr/share/info/tar.info.gz\n/usr/share/man/man1/gtar.1.gz\n/usr/share/man/man1/tar.1.gz",
           "note": "All the documentation that came with `tar`: notes, info files and man pages."
-        }
+        },
+        {"command": "rpm -qf /usr/bin/tar", "output": "tar-1.35-13.el10_2.x86_64", "note": "The other direction: from a file to its package. The name before the version, `tar`, is what `rpm -qd` and `rpm -qc` take."}
       ]
     }
   ],

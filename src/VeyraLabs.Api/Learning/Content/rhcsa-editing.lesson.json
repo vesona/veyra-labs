@@ -71,7 +71,8 @@
       "text": [
         "`vim` is the editor to know. `vi` is always there, even on a minimal install, as a smaller version of it. If `vim` is not found, use `vi`, or add it with `sudo dnf install vim-enhanced`. Start it with `vim filename`.",
         "vim opens in **normal mode**, where keys are commands, not text. Press `i` to enter **insert mode** and type. The bottom line shows `-- INSERT --`. Press **Esc** to go back to normal mode. Then `:` starts a command at the bottom line.",
-        "Lost? Press **Esc**, then type `:q!` and Enter to leave without saving. `vimtutor` is a half hour practice course that comes with `vim`: do it more than once."
+        "Lost? Press **Esc**, then type `:q!` and Enter to leave without saving. `vimtutor` is a half hour practice course that comes with `vim`: do it more than once.",
+        "Text typed in normal mode is read as keys. `xp` deletes a character and pastes it back one place later, so two letters swap. `ohello` opens a new line with `o` and then types `hello` into it."
       ],
       "walk": [
         {
@@ -113,7 +114,9 @@
       "title": "Change, search and undo",
       "text": [
         "In normal mode: `x` deletes a character, `dw` a word, `dd` a line, `yy` copies a line (yank), `p` pastes below what you last copied or deleted. A number repeats: `3dd`. `u` undoes, `Ctrl+r` redoes.",
-        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file: `%` means every line, not only the one you are on, and `g` means every match on a line, not only the first. Add `c` at the end (`gc`) to confirm each one. For paths, use another separator so that `/` is not special: `:%s#/old/dir#/new/dir#g`. `:set number` shows line numbers, which helps when an error message names a line."
+        "Each `u` takes back one command, not one line. `3dd` is one command, so one `u` returns all three lines. `dd` typed three times needs three.",
+        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file: `%` means every line, not only the one you are on, and `g` means every match on a line, not only the first. Add `c` at the end (`gc`) to confirm each one. For paths, use another separator so that `/` is not special: `:%s#/old/dir#/new/dir#g`. `:set number` shows line numbers, which helps when an error message names a line.",
+        "A substitute has a reach along two directions. `:s/a/b/` changes the first `a` of the current line, `:%s/a/b/` the first `a` of every line, and `:%s/a/b/g` all of them."
       ],
       "walk": [
         {

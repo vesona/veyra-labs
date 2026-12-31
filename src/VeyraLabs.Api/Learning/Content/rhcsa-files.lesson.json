@@ -71,6 +71,8 @@
           "output": "backup\n├── 2026\n│   ├── feb.txt\n│   └── jan.txt\n├── 2027\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n6 directories, 4 files",
           "note": "The same command again. Now `backup` exists, so the copy lands **inside** it. This surprises people."
         },
+        {"command": "mkdir conf plain whole\ntouch conf/app.ini conf/.secret\ncp -r conf/* plain/\nls -a plain", "output": ".  ..  app.ini", "note": "Predict what `plain` holds before you look. The shell turned `conf/*` into the names without a leading dot, so `.secret` was never handed to `cp`."},
+        {"command": "cp -a conf/. whole/\nls -a whole", "output": ".  ..  app.ini  .secret", "note": "`conf/.` means everything inside `conf`. No pattern is involved, so the hidden file comes too."},
         {
           "command": "touch a.txt b.txt",
           "output": "",
@@ -147,6 +149,7 @@
           "output": "file1.txt file2.txt file3.txt file4.txt",
           "note": "Braces. `echo` shows what the shell would pass on, which is a good way to test a pattern before `rm`."
         },
+        {"command": "echo rm -r web *", "output": "rm -r web db1.log readme.md web10.log web1.log web2.log Web3.log", "note": "`echo` only prints, so nothing is deleted. The space made `*` an argument of its own, which stands for every name here. Without `echo`, all of them would go."},
         {
           "command": "ls *.xml",
           "output": "ls: cannot access '*.xml': No such file or directory",
@@ -168,6 +171,7 @@
           "output": "/home/student/glob/web1.log\n/home/student/glob/web10.log\n/home/student/glob/web2.log",
           "note": "Files whose name starts with `web`. `Web3.log` has a capital."
         },
+        {"command": "cd ~/glob\nfind . -name web*", "output": "find: paths must precede expression: `web1.log'", "note": "No quotes, so the shell replaced `web*` with three file names before `find` started. With `-name \"web*\"`, `find` receives the pattern itself."},
         {
           "command": "sudo find /etc -user root -name \"host*\" -type f",
           "output": "/etc/hosts\n/etc/host.conf\n/etc/hostname",

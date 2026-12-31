@@ -14,6 +14,9 @@
   }
   .today-lead { z-index: 1; }
 }
+/* The room runs on under the lab partner's tab to the edge of the window. */
+body:has(.partner:not([data-hidden])) .today-picture,
+body:has(.partner:not([data-hidden])) .today-scene::after { margin-right: calc(-1 * var(--partner-gutter, 0px)); }
 /* Below the room, a block is a heading and its rows. A frame stays only where something must be kept apart. */
 .today-rest .panel { border: 0; background: none; }
 .today-rest .panel-head { background: none; border-bottom: 1px solid var(--line); padding-inline: 0; }

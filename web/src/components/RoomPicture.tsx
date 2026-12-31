@@ -7,7 +7,7 @@ import './room.css'
 
 /** Where the lamps are in each picture: left and top, in percent. */
 const LAMPS: Record<string, [x: number, y: number][]> = {
-  basement: [[26.6, 14], [68, 5.5], [46.1, 32.6], [61.9, 31.4]],
+  basement: [[33.6, 26.5], [62.5, 25.3], [42.1, 33.5], [55.6, 37.6]],
 }
 
 export type Room = 'office' | 'clinic' | 'basement' | 'warehouse' | 'security' | 'hall'

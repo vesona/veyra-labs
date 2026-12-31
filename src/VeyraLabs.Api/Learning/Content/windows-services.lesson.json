@@ -20,6 +20,7 @@
       "title": "State and start type",
       "text": [
         "The **state** says what is happening now: running or stopped. The **start type** says what happens later. **Automatic** starts it when the computer starts. **Automatic (delayed start)** does so a little after. **Manual** waits until something asks. **Disabled** refuses even that.",
+        "For example, `Set-Service Spooler -StartupType Disabled` leaves a running print spooler running until it is stopped or the server restarts.",
         "They are separate settings, so check both. `Get-Service <name> | Format-List *` shows them. `Set-Service <name> -StartupType Manual` changes the second without touching the first, and `Start-Service` changes the first."
       ],
       "walk": [
@@ -34,7 +35,8 @@
       "title": "Services lean on each other",
       "text": [
         "A service can **depend** on others. Windows starts what it needs first. Stopping one that others need stops them too, and PowerShell refuses unless you add `-Force`.",
-        "`Get-Service <name> -RequiredServices` shows what it needs, and `-DependentServices` shows what needs it. Look before you stop or restart something on a busy server."
+        "`Get-Service <name> -RequiredServices` shows what it needs, and `-DependentServices` shows what needs it. Look before you stop or restart something on a busy server.",
+        "For example, before restarting `LanmanServer` you see that `Netlogon` depends on it on this domain controller."
       ],
       "walk": [
         {
@@ -48,6 +50,7 @@
       "title": "The account behind it",
       "text": [
         "Every service runs as some account, and can do what that account can. So two copies of the same program can behave differently when their accounts differ.",
+        "For example, a report service fails to read `D:\\data`, though you can, because its account was never given that folder.",
         "**LocalSystem** can do nearly anything on the computer. Services made to run with less limit what a fault or an attacker can reach. [A later lesson](/learn/windows-service-identities) compares the accounts."
       ]
     },
@@ -55,6 +58,7 @@
       "title": "When it will not start",
       "text": [
         "Read the whole error, then the **System** log, where the Service Control Manager writes why a start failed. Many programs also write their own reason to the **Application** log.",
+        "For example, the System log says a service failed to start, and the Application log from the same second says `port 8080 is already in use`.",
         "Common kinds of cause are a missing file, a setting the program cannot read, a port that is already taken, an account that cannot sign in and a needed service that is not running. Each leaves different words in the logs."
       ]
     },

@@ -20,6 +20,7 @@
       "title": "Triggers",
       "text": [
         "A task can start at a time, at startup, when someone signs in, when an event is logged, or only when you ask. It can have several triggers, or repeat every so often.",
+        "For example, a laptop that was shut at 12:00 runs its noon task when it is next opened, if that setting is on.",
         "A **disabled** task ignores all of them. A computer that was off at the chosen time misses the run, unless the task is set to start as soon as possible after a missed start."
       ]
     },
@@ -27,6 +28,7 @@
       "title": "The action",
       "text": [
         "The action is stored as text: a program and its arguments. Nothing checks that the files still exist until it runs. PowerShell scripts are run by giving `powershell.exe` the script's path with `-File`.",
+        "For example, after a folder is renamed from `C:\\scripts` to `C:\\ops`, the task still names `C:\\scripts` and its next run fails.",
         "Use full paths. A task does not start in the folder you would expect, so a script that looks for files by their short names may find nothing. `Set-ScheduledTask` with `New-ScheduledTaskAction` changes an action."
       ],
       "walk": [
@@ -41,6 +43,7 @@
       "title": "The account",
       "text": [
         "The task has only its account's rights, on this computer and across the network. When it runs outside your own sign-in, it also lacks your mapped drive letters, because those belong to the sign-in that made them, so use the full network path. A task saved with \"Do not store password\" cannot use its account on other computers, such as for `\\\\server\\share`.",
+        "For example, a task that copies to `\\\\nas\\backup` as `SYSTEM` is refused unless the computer's account may write there.",
         "A task can be set to run whether or not the user is signed in, or only while they are. One that works when you watch and fails at night often differs in exactly this."
       ]
     },
@@ -48,7 +51,8 @@
       "title": "Did it work?",
       "text": [
         "`Get-ScheduledTaskInfo` shows the last run time, the last result and the next run. A result of **0** means the program ended without reporting a problem. Other numbers come from Windows or from the program. Most are error codes, but `267009` means the task is running now, and `267011` that it has not run yet.",
-        "A result of 0 is not proof. Look for what the task should have made: the file, its date and what is in it. After a change, `Start-ScheduledTask` runs it now, so you do not wait until tomorrow."
+        "A result of 0 is not proof. Look for what the task should have made: the file, its date and what is in it. After a change, `Start-ScheduledTask` runs it now, so you do not wait until tomorrow.",
+        "For example, an export task ends with `0` and the file it wrote is empty, because it read from a folder that has moved."
       ],
       "walk": [
         {
@@ -62,6 +66,7 @@
       "title": "Reading a task you did not write",
       "text": [
         "Tasks often do more than their name says. Open the script it runs and see what it stops, moves or deletes, and what it needs.",
+        "For example, a task called `Cleanup` turns out to open a script that also stops the database for an hour.",
         "Attackers also use tasks to start their programs again. An unfamiliar task deserves the same questions as an unfamiliar service: what does it run, as whom, and who made it?"
       ]
     }

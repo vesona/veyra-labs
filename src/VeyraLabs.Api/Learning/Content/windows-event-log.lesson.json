@@ -22,6 +22,7 @@
       "title": "What an event holds",
       "text": [
         "Each event has a time, a level such as Error or Warning, a **source** (who wrote it), an **ID** number and a message with details. A number only means something together with its log and source, because two sources can use the same one.",
+        "For example, ID 41 from `Kernel-Power` and ID 41 from a backup program have nothing to do with each other.",
         "Events are stored in UTC and shown in the time zone of the computer you read them on. Some programs write their own local times inside messages, so check clocks and zones when you compare machines."
       ]
     },
@@ -29,7 +30,9 @@
       "title": "Asking the right question",
       "text": [
         "A busy server writes a great many events, so filter. `Get-WinEvent -FilterHashtable` takes a log name and can narrow by `Id`, `ProviderName`, `Level` and `StartTime`. `-MaxEvents` limits how many come back.",
-        "Start from what you know, usually the time the trouble began. Read a few minutes before it, not only the first red line. Errors that repeat every day were probably there while things still worked."
+        "Start from what you know, usually the time the trouble began. Read a few minutes before it, not only the first red line. Errors that repeat every day were probably there while things still worked.",
+        "For example, a certificate warning written at every start since spring is unlikely to explain a fault that began this morning.",
+        "For example, users lost a share at 08:15. You read from 08:10 and find the disk warning that came before the errors."
       ]
     },
     {
@@ -50,7 +53,9 @@
       "title": "What is not there",
       "text": [
         "Many security events are written only if auditing for them is switched on. Logs also have a size limit, and old events are overwritten.",
-        "So a missing event can mean it did not happen, was not being recorded, has been overwritten or was removed. Say which of these you have ruled out."
+        "For example, a log that starts at 1102 cannot show who changed a group the day before.",
+        "So a missing event can mean it did not happen, was not being recorded, has been overwritten or was removed. Say which of these you have ruled out.",
+        "For example, the oldest Security event on a busy server is from 10:30, so a missing sign-in at 09:00 may simply have been overwritten."
       ]
     }
   ],

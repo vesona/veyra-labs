@@ -22,6 +22,7 @@
       "title": "Using a session",
       "text": [
         "`Enter-PSSession -ComputerName <name>` gives you a prompt on the other computer until `Exit-PSSession`. `Invoke-Command -ComputerName a, b -ScriptBlock { Get-Service WinRM }` runs one command on several.",
+        "For example, the prompt `[srv2]: PS C:\\>` tells you that a restart typed now would restart `srv2`.",
         "Check which computer the prompt names before you change anything."
       ]
     },
@@ -29,6 +30,7 @@
       "title": "What has to be in place",
       "text": [
         "Remoting uses the **WinRM** service. It has to be running and set to start by itself, to have a **listener** (HTTP on port 5985, HTTPS on 5986) and a firewall rule that lets the right machines in. `Enable-PSRemoting` sets up the HTTP listener and firewall rules; HTTPS needs a certificate and its own listener.",
+        "For example, a server where WinRM is set to **Manual** answers until its next restart and then stays silent.",
         "Windows Server has remoting on by default. Client editions of Windows do not."
       ]
     },
@@ -36,13 +38,16 @@
       "title": "Who may connect",
       "text": [
         "Knowing a password is not enough. By default only members of the **Administrators** or **Remote Management Users** groups may connect. Anyone else has to be given that right on the server.",
-        "From inside a remote session, reaching a third computer often fails. The first server is given proof of who you are that works for it alone, not your password, so it has nothing to show the next one. This is called the **second hop** problem."
+        "For example, an account in neither group gets `Access is denied` although the password is right.",
+        "From inside a remote session, reaching a third computer often fails. The first server is given proof of who you are that works for it alone, not your password, so it has nothing to show the next one. This is called the **second hop** problem.",
+        "For example, in a session on `srv1`, asking `srv3` for its services is refused, though the same command works from your own PC."
       ]
     },
     {
       "title": "Testing in order",
       "text": [
         "Can the name be resolved? Does the port answer (`Test-NetConnection` with `-Port 5985`)? Does the service answer (`Test-WSMan` with `-ComputerName`)? Then, is the account allowed?",
+        "For example, Remote Desktop by name connects and `Test-NetConnection` with `-Port 5985` fails: the name is fine, and you look at WinRM and its firewall rule.",
         "A timeout, a refusal and an \"access denied\" are three different failures. The words of the error tell you which step to look at."
       ],
       "walk": [
@@ -57,7 +62,8 @@
       "title": "Keep the protections",
       "text": [
         "In a domain, when you connect by computer name, **Kerberos** proves who both sides are. The traffic is encrypted, even over port 5985. Outside a domain more has to be set up, ideally HTTPS with a certificate.",
-        "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing a protection. Look for the real cause. Also limit who can reach management ports, and never open them to the internet."
+        "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing a protection. Look for the real cause. Also limit who can reach management ports, and never open them to the internet.",
+        "For example, to reach a server outside the domain you give it a certificate, open port 5986 from your admin PC only and connect by the name on the certificate."
       ]
     }
   ],

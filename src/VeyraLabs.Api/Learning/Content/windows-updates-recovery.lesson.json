@@ -16,13 +16,15 @@
       "title": "Why updates matter",
       "text": [
         "Updates close security holes and fix faults. Once a hole is published, attackers look for computers that have not been patched. So patching late is a risk, and patching carelessly is another.",
-        "**Quality updates** come monthly, usually on the second Tuesday, and are **cumulative**: the newest holds the earlier fixes. **Feature updates** bring a new version."
+        "**Quality updates** come monthly, usually on the second Tuesday, and are **cumulative**: the newest holds the earlier fixes. **Feature updates** bring a new version.",
+        "For example, a PC left off since March needs only the newest monthly quality update to get the fixes from the months between."
       ]
     },
     {
       "title": "Running them on purpose",
       "text": [
         "A single computer uses **Windows Update**. A company controls many with Group Policy and a management service, so that a few machines get an update first and the rest follow.",
+        "For example, ten PCs in IT get the update on Tuesday, and accounting, with its old payroll app, only after one of them has run it.",
         "`Get-HotFix` lists many of the installed updates, each with a **KB** number you can look up. Plan when servers restart, tell the people who use them and have a way back. Until a required restart happens, the update is not finished."
       ],
       "walk": [
@@ -37,13 +39,15 @@
       "title": "How a computer starts",
       "text": [
         "The **firmware** (**UEFI**, or the older BIOS) checks the hardware and finds a boot device. **Windows Boot Manager** reads the boot settings and loads Windows. Then drivers and services start, and you can sign in.",
-        "Where the start stops tells you where to look. Nothing on screen points at power or hardware. \"No boot device\" points at the disk or the boot order. A crash or a loop after the logo points at a driver, an update or damaged files."
+        "Where the start stops tells you where to look. Nothing on screen points at power or hardware. \"No boot device\" points at the disk or the boot order. A crash or a loop after the logo points at a driver, an update or damaged files.",
+        "For example, a PC with no lights and no fan has not reached the firmware, so you look at power first."
       ]
     },
     {
       "title": "Recovery tools",
       "text": [
         "The **Windows Recovery Environment** (WinRE) is a small separate system for repair. From it you can remove a recent update, start in **Safe Mode** with only the essentials, restore a system image or open a command prompt.",
+        "For example, a driver installed yesterday crashes Windows at sign-in. In Safe Mode it is not loaded, and you remove it.",
         "On a running computer, `sfc /scannow` checks Windows' own files and restores damaged ones from a store that Windows keeps. `DISM /Online /Cleanup-Image /RestoreHealth` repairs that store. Run DISM first and then sfc, because sfc cannot restore a good file from a damaged store."
       ]
     },
@@ -58,6 +62,7 @@
       "title": "Backups come first",
       "text": [
         "A repair can make things worse. Before a risky step, have a backup you have tested. A virtual machine **snapshot** is a quick way back for a short change, but it is not a backup, because it lives on the same storage.",
+        "For example, a snapshot taken before an update is lost along with the VM when the storage under both fails.",
         "**BitLocker** encrypts the disk. Recovery may ask for its **recovery key**, so know where that is kept before you need it."
       ]
     }

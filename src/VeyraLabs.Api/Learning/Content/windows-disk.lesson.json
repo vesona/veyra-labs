@@ -29,6 +29,7 @@
       "title": "How full is it?",
       "text": [
         "`Get-Volume` shows each volume's size and the space left. A full volume breaks things in ways that do not mention disks: programs cannot save, databases stop, updates fail and logs go quiet.",
+        "For example, a backup on a server reports success for months, then fails with an unclear error the week `C:` runs out of room.",
         "A full system volume is the most serious, because Windows itself needs room to work."
       ],
       "walk": [
@@ -43,27 +44,31 @@
       "title": "Find what grew",
       "text": [
         "`Get-ChildItem -Recurse -File` piped to `Sort-Object Length -Descending` lists files, largest first. It leaves out hidden files. Also look at when they changed: what grew recently is more telling than what has always been large.",
-        "Size says nothing about whether a file is needed. Data, audit records and backups are often the largest and the ones to keep. Ask what writes a file and who reads it."
+        "Size says nothing about whether a file is needed. Data, audit records and backups are often the largest and the ones to keep. Ask what writes a file and who reads it.",
+        "For example, a folder of 40 GB `.bak` files turns out to be the only copies of the finance database. You ask its owner before moving anything."
       ]
     },
     {
       "title": "Free space safely",
       "text": [
         "Remove only what you understand, such as old temporary files or logs past the time they must be kept. When unsure, move it to another volume instead of deleting it.",
-        "A program may still hold a file open. Deleting it then may fail, or the space may not come back until the program lets go."
+        "A program may still hold a file open. Deleting it then may fail, or the space may not come back until the program lets go.",
+        "For example, a log viewer left open keeps a deleted file's room taken until you close it."
       ]
     },
     {
       "title": "Make it stop coming back",
       "text": [
         "Deleting by hand buys time. Then ask why it filled. Something may be writing far more than usual, or a clean-up that should run may not be running.",
-        "Check the scheduled task or the program setting that is meant to trim the data: is it enabled, when did it last run, and with what result?"
+        "Check the scheduled task or the program setting that is meant to trim the data: is it enabled, when did it last run, and with what result?",
+        "For example, a task that deletes IIS logs older than 14 days was disabled during a test and never switched back on."
       ]
     },
     {
       "title": "Making room",
       "text": [
         "If the data is all needed, the answer is more space. A volume can be extended with `Resize-Partition` when there is free space right after it on the disk. A virtual disk has to be made larger in the hypervisor first.",
+        "For example, on a VM you grow the virtual disk from 100 GB to 200 GB in the hypervisor, and only then does `Resize-Partition` have room to use.",
         "Extending is far easier than shrinking. Have a backup before you change partitions, and set an alert for low space so you hear before users do."
       ]
     }

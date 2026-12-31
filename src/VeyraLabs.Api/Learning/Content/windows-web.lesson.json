@@ -22,13 +22,15 @@
       "title": "Sites, bindings and pools",
       "text": [
         "A **site** is a folder of content with one or more **bindings**: protocol, port, address and host name that it answers on. Two sites can share port 443 when their host names differ. With a certificate each, turn on **Server Name Indication** on the bindings.",
-        "Requests are handled by an **application pool**, one or more worker processes named `w3wp.exe`. Separate pools keep one crashing site from taking the others down."
+        "Requests are handled by an **application pool**, one or more worker processes named `w3wp.exe`. Separate pools keep one crashing site from taking the others down.",
+        "For example, one site's code crashes its pool five times and only that site answers 503."
       ]
     },
     {
       "title": "The pool's identity",
       "text": [
         "By default a pool runs as **ApplicationPoolIdentity**, a virtual account called `IIS AppPool\\` followed by the pool name. That account needs to read the site's files and settings. Anonymous visitors are by default the built-in **IUSR** account, which needs read access to the content too.",
+        "For example, a site with pool `HRPool` serves pages from `E:\\hr` once `IIS AppPool\\HRPool` and `IUSR` may read that folder.",
         "A pool that cannot start, or has stopped after repeated failures, makes its sites answer **503 Service Unavailable**. The System log usually says why. A **500** means a request was handled and something went wrong in it. **401** and **403** mean the server refused, often because of who is asking."
       ]
     },
@@ -36,6 +38,7 @@
       "title": "HTTPS and certificates",
       "text": [
         "HTTPS encrypts the connection and lets the client check who it reached. The binding names one **certificate** from the computer's store. The client checks that it is in date, that it names the host that was asked for, and that it chains to an authority the client trusts.",
+        "For example, a certificate that names `www.example.com` causes a warning when the site is opened as `example.com` and that name is not on it.",
         "A **self-signed** certificate encrypts but is trusted by nobody unless it is added by hand."
       ]
     },
@@ -43,6 +46,7 @@
       "title": "Renewing",
       "text": [
         "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the site's HTTPS binding points at it, which you set under **Bindings** in IIS Manager. **Automatic certificate rebind**, if turned on, does that for you. `Get-ChildItem Cert:\\LocalMachine\\My` lists the certificates. Pipe it to `Format-List Subject,NotAfter` to see their names and end dates.",
+        "For example, you import the new certificate on Monday, and visitors still get the old one until you select it in the site's binding.",
         "Keep a list of end dates and renew early. Remember that the private key has to be there too."
       ],
       "walk": [
@@ -57,6 +61,7 @@
       "title": "Narrowing a fault",
       "text": [
         "Go from the outside in. Does the name give the right address? Does the port answer? Which status code comes back? Is the pool running? What do the IIS logs, under `C:\\inetpub\\logs`, and the event logs say?",
+        "For example, `/login` returning 500 while pictures load tells you the site and pool are up, and you read what `/login` runs.",
         "Test with the real host name, because a binding with a host name does not answer to the address alone."
       ]
     }

@@ -13,6 +13,7 @@
       "title": "Two questions, every time",
       "text": [
         "Signing in is two separate questions. **Authentication** asks who you are: a name and something only you should know, such as a password. **Authorization** asks what you may do once you are known. A person can pass the first and still be refused at the second.",
+        "For example, a wrong password stops you at the sign-in screen. A correct one followed by a refusal from the payroll program is authorization.",
         "So find out which one failed. \"I cannot sign in\" is about the account. \"I signed in and it says access denied\" is about rights."
       ]
     },
@@ -20,7 +21,8 @@
       "title": "Local accounts",
       "text": [
         "A **local account** is kept on one computer, in its **SAM** database, and means nothing on any other. `Get-LocalUser` lists them, and `Get-LocalUser <name> | Format-List *` shows most settings of one, but not whether it is locked out: `net user <name>` shows that, and event 4740 records it.",
-        "Behind each name is a **SID**, a long number that is never reused. Permissions store the SID, not the name. Rename an account and its access stays. Delete it and make a new one with the same name, and the new one has none of the old access."
+        "Behind each name is a **SID**, a long number that is never reused. Permissions store the SID, not the name. Rename an account and its access stays. Delete it and make a new one with the same name, and the new one has none of the old access.",
+        "For example, `Rename-LocalUser` turns `jsmith` into `jdoe`, and every folder that allowed `jsmith` still allows the same person."
       ],
       "walk": [
         {
@@ -35,7 +37,8 @@
       "text": [
         "Each of these is its own setting. A **disabled** account was switched off by an administrator. An **expired** account passed its end date, often set for contractors and students. A **locked out** account had too many wrong passwords, and unlocks after a set time or by an administrator. An **expired password** must be changed before work can go on. A **wrong password** is only one possibility among these.",
         "The message on screen may not say which one it was, on purpose, so that a stranger learns little. Read the account's settings instead of guessing from the message.",
-        "`Enable-LocalUser` switches an account back on. `Set-LocalUser` changes settings such as the end date. Before you reverse any of these, ask why it was set. An account that was switched off may belong to someone who has left."
+        "`Enable-LocalUser` switches an account back on. `Set-LocalUser` changes settings such as the end date. Before you reverse any of these, ask why it was set. An account that was switched off may belong to someone who has left.",
+        "For example, a contractor's account passed its end date on Friday. Their manager confirms the work goes on, and you set a new date with `Set-LocalUser`."
       ]
     },
     {
@@ -43,7 +46,9 @@
       "text": [
         "A **group** is a named list of accounts. Give the rights to the group once, and then add or remove people. When someone changes job you change their groups, not every folder and program.",
         "`Get-LocalGroup` lists the groups, `Get-LocalGroupMember` shows who is in one, and `Add-LocalGroupMember` and `Remove-LocalGroupMember` change it. The built-in **Administrators** group can do nearly anything on the computer. **Users** is for ordinary work.",
-        "At sign-in Windows builds an **access token**, a list of who you are and which groups you are in. It is built once. A group added while someone is signed in counts from their next sign-in."
+        "For example, a person who moves from the help desk to accounts is removed from `Helpdesk` and added to `Accounts`, and no folder is edited.",
+        "At sign-in Windows builds an **access token**, a list of who you are and which groups you are in. It is built once. A group added while someone is signed in counts from their next sign-in.",
+        "For example, you remove Kim from **Administrators** while Kim is signed in. Kim's running session keeps the old token until sign-out."
       ],
       "walk": [
         {

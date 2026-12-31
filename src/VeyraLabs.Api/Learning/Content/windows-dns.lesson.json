@@ -20,6 +20,7 @@
       "title": "Who asks whom",
       "text": [
         "Your computer asks the DNS server in its network settings. That server either holds the answer itself, or finds it by asking others, or passes the question to a **forwarder**, another DNS server it trusts.",
+        "For example, a laptop that uses `1.1.1.1` opens public websites and cannot find `intranet.corp.example`.",
         "A server that holds the real records for a name is **authoritative** for it. In a company the internal DNS server is authoritative for internal names, and public DNS knows nothing about them. A computer pointed at the wrong DNS server can reach the internet and still find no internal system."
       ]
     },
@@ -27,6 +28,7 @@
       "title": "Records in zones",
       "text": [
         "A **zone** holds the records for a domain. An **A** record gives a name an IPv4 address and **AAAA** an IPv6 one. **CNAME** makes a name an alias of another name. **MX** says where mail goes. **PTR** gives the name for an address. **SRV** says which server offers a service, which Active Directory relies on.",
+        "For example, `mail` has an A record `10.0.0.8`, and `webmail` is a CNAME to `mail`. Change the one address and both names follow.",
         "On a Windows DNS server, `Get-DnsServerResourceRecord -ZoneName` lists them."
       ],
       "walk": [
@@ -54,6 +56,7 @@
       "title": "Old answers stay for a while",
       "text": [
         "Each record has a **time to live**. Until it runs out, a client or server may keep using the answer it has. That is why a change reaches different people at different moments.",
+        "For example, after a server moved, one laptop kept reaching the old address until `Clear-DnsClientCache` was run on it.",
         "`Get-DnsClientCache` shows what a computer remembers and `Clear-DnsClientCache` empties it. `Clear-DnsServerCache` does so on a DNS server. A \"this name does not exist\" answer can be remembered too."
       ]
     },
@@ -61,13 +64,15 @@
       "title": "The hosts file",
       "text": [
         "Each computer has a `hosts` file that maps names to addresses by hand, and it is used before DNS is asked. It is handy for a test.",
-        "As a repair it helps one computer, hides the real fault from everyone else and is easily forgotten. When one machine gets a different answer from all the others, look there."
+        "As a repair it helps one computer, hides the real fault from everyone else and is easily forgotten. When one machine gets a different answer from all the others, look there.",
+        "For example, a `hosts` line added during a migration still points at the old server a year later."
       ]
     },
     {
       "title": "Narrowing it down",
       "text": [
-        "Separate the two halves. Does the address answer? Then is the name giving the right address? Compare the answer on this computer, the answer straight from the server, and what the record really holds. Where they first differ is where to look."
+        "Separate the two halves. Does the address answer? Then is the name giving the right address? Compare the answer on this computer, the answer straight from the server, and what the record really holds. Where they first differ is where to look.",
+        "For example, `Resolve-DnsName app -Server dns1` gives the new address and plain `Resolve-DnsName app` gives the old one. The server is right, and this PC is holding on to something."
       ]
     }
   ],

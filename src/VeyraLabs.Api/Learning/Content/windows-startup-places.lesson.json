@@ -16,7 +16,8 @@
       "title": "Why this matters",
       "text": [
         "Something that starts by itself keeps running after a restart. That is what you want for a backup agent, and what an intruder wants for their program. Knowing the places lets you explain slow sign-ins, strange windows and things that come back.",
-        "**Services** can start with the computer, before anyone signs in. **Scheduled tasks** start on a trigger. **Run** keys and the **Startup** folder start programs when a user signs in."
+        "**Services** can start with the computer, before anyone signs in. **Scheduled tasks** start on a trigger. **Run** keys and the **Startup** folder start programs when a user signs in.",
+        "For example, a chat program in the Startup folder appears only after its user signs in, while the database service is already running."
       ]
     },
     {
@@ -30,6 +31,7 @@
       "title": "Run and RunOnce",
       "text": [
         "`...\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` exists under both HKLM and HKCU. Its entries run at every sign-in: for every user from HKLM, and for that one user from HKCU. **RunOnce** entries run a single time and are removed.",
+        "For example, a toolbar that opens for every user who signs in is likely under HKLM's `Run`, and one that opens only for Kim under Kim's HKCU.",
         "A service's settings are under `HKLM\\SYSTEM\\CurrentControlSet\\Services`, where `Start` is 2 for automatic, 3 for manual and 4 for disabled."
       ],
       "walk": [
@@ -44,6 +46,7 @@
       "title": "Judging an entry",
       "text": [
         "Ask the same questions of each: what does it run, from where, as whom, when did it appear and who put it there? A program in a folder that any user can write to deserves a closer look, and so does a long command meant to be unreadable.",
+        "For example, `updater.exe` in a user's `AppData\\Temp` with no signature, added yesterday, is looked into even though its name sounds normal.",
         "A familiar name proves nothing, since names are free to choose. The file's **digital signature**, checked with `Get-AuthenticodeSignature`, says who signed it."
       ]
     },
@@ -51,7 +54,8 @@
       "title": "Removing something",
       "text": [
         "Note the name, command and place first, and keep a copy of the file if it may be evidence. Disable before you delete where you can.",
-        "If it was hostile, removing the entry is only part of the work. Find how it got there, or it may come back."
+        "If it was hostile, removing the entry is only part of the work. Find how it got there, or it may come back.",
+        "For example, a removed `Run` value returns every hour, and a scheduled task turns out to write it again."
       ]
     }
   ],

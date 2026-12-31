@@ -20,6 +20,7 @@
       "title": "Reading icacls",
       "text": [
         "`icacls <path>` prints the list. The main rights are **F** full control, **M** modify (read, write and delete), **RX** read and run, **R** read and **W** write. Full control adds changing the permissions themselves.",
+        "For example, a user who must run a tool but never change it gets **RX**, not **M** or **F**.",
         "Letters before the rights show how an entry travels. **(OI)** passes it to files inside, **(CI)** to folders inside, **(IO)** means it applies only to what is inside, and **(I)** means it was inherited from above."
       ],
       "walk": [
@@ -34,27 +35,32 @@
       "title": "Inheritance",
       "text": [
         "A new file takes its entries from the folder it is made in. That is why you set permissions on folders, and on single files only when there is a reason.",
-        "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. A move only changes the folder that lists the file, so the file and its list stay as they were. A copy is a new file, and a new file takes its list from where it is made. So a file moved in from somewhere else can be unreadable in a folder where everything else works."
+        "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. A move only changes the folder that lists the file, so the file and its list stay as they were. A copy is a new file, and a new file takes its list from where it is made. So a file moved in from somewhere else can be unreadable in a folder where everything else works.",
+        "For example, a report moved from your own folder into the team share keeps your private list, and the team cannot open it."
       ]
     },
     {
       "title": "How entries add up",
       "text": [
         "A person gets the rights of every entry that matches them: their own and each of their groups'. If no entry gives a right, it is refused.",
-        "A **deny** entry normally beats an allow. The exception: an entry set on the item itself counts before an inherited one, so a direct allow wins over an inherited deny. Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough."
+        "For example, Kim has **R** from one group and **W** from another, and so can read and write.",
+        "A **deny** entry normally beats an allow. The exception: an entry set on the item itself counts before an inherited one, so a direct allow wins over an inherited deny. Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough.",
+        "For example, a folder's inherited deny for `Interns` is overridden on one file by an allow set directly on that file for the same group."
       ]
     },
     {
       "title": "Granting just enough",
       "text": [
         "`icacls <path> /grant \"<name>:(R)\"` adds one entry and keeps the rest. `/remove` takes away the entries set on that item. Inherited ones must be changed where they come from. `/grant:r` replaces that account's entries.",
-        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls <path> /save <file> /t` writes the lists of a folder and everything in it to a file. `icacls <parent-folder> /restore <file>`, run as administrator, puts them back."
+        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls <path> /save <file> /t` writes the lists of a folder and everything in it to a file. `icacls <parent-folder> /restore <file>`, run as administrator, puts them back.",
+        "For example, `icacls D:\\logs /grant \"svc-mon:(OI)(CI)(R)\"` lets one monitoring account read the folder and what is in it."
       ]
     },
     {
       "title": "When access is refused",
       "text": [
         "Find out which account is really asking. A program or service may run as a different account from the one you are signed in with, so your own test proves little.",
+        "For example, a script runs by hand and fails as a scheduled task, because the task runs as `SYSTEM` or another account without rights on the share.",
         "Then read that file's list, and the folders above it. Error messages and the event logs often give the full path."
       ]
     }

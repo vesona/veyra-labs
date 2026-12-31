@@ -22,6 +22,7 @@
       "title": "Successes and failures",
       "text": [
         "Failures show attempts that were stopped, such as wrong passwords. Successes show what really happened, such as who got in. An investigation usually needs both.",
+        "For example, with only successes recorded, a thousand wrong passwords against `admin` leave nothing in the log.",
         "More is not always better. A subcategory that writes constantly fills the log and buries what matters. Choose what you would want to know after something went wrong."
       ],
       "walk": [
@@ -36,6 +37,7 @@
       "title": "Who sets the policy",
       "text": [
         "On a single computer you set it locally. In a domain it normally comes from **Group Policy**, which is applied again from time to time and replaces what you typed by hand. Change it where it is set.",
+        "For example, a setting you turned on at noon is gone by two o'clock, because the domain's policy was applied again.",
         "Some events need more than auditing. A new process is recorded as event 4688 when process creation auditing is on, and its command line is included only with a further policy setting. Command lines can hold passwords, so think about who reads the log."
       ]
     },
@@ -43,6 +45,7 @@
       "title": "Size decides how far back you can see",
       "text": [
         "Each log has a maximum size. By default the oldest events are overwritten when it is full, so a small log on a busy server may hold only hours.",
+        "For example, a 20 MB Security log on a busy domain controller may start at 11:00 the same morning.",
         "`wevtutil gl Security` shows the settings of a log and `wevtutil sl Security /ms:` sets the size in bytes. To keep records longer, or safe from someone on that machine, send copies to another one with **Windows Event Forwarding** or a log collector."
       ],
       "walk": [
@@ -57,6 +60,7 @@
       "title": "Before you need it",
       "text": [
         "Auditing applies from the moment it is set. It cannot recover the past. So decide before an incident what to record and for how long, then check that the events really appear, by doing the thing once and finding it in the log.",
+        "For example, after turning on account management auditing you create a test user and look for 4720.",
         "A few object types, such as access to particular files, also need an audit entry on the object itself before anything is written."
       ]
     }

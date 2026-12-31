@@ -15,28 +15,32 @@
       "title": "One directory for many computers",
       "text": [
         "With local accounts, ten servers mean ten lists of users to keep in step. **Active Directory Domain Services** keeps users, computers and groups in one directory. Servers that hold it are **domain controllers**.",
-        "A computer **joins** the **domain** and gets an account of its own. A domain account can then sign in on the domain's computers and is managed in one place. A local account still exists only on its own machine."
+        "A computer **joins** the **domain** and gets an account of its own. A domain account can then sign in on the domain's computers and is managed in one place. A local account still exists only on its own machine.",
+        "For example, `maria` added with `New-LocalUser` on `FS1` can sign in on `FS1` only, while `CORP\\maria` can sign in on any joined computer."
       ]
     },
     {
       "title": "Domain controllers and DNS",
       "text": [
         "A domain normally has at least two domain controllers that copy changes to each other, called **replication**. If one is down the other carries on, and a change made on one takes a little while to reach the rest.",
-        "Computers find a domain controller through **DNS**. The domain lists its controllers in its own DNS, which public servers do not have. So a domain member that points at a public DNS server cannot find its domain."
+        "Computers find a domain controller through **DNS**. The domain lists its controllers in its own DNS, which public servers do not have. So a domain member that points at a public DNS server cannot find its domain.",
+        "For example, a laptop set to use a home router for DNS reaches websites and cannot find `corp.example`."
       ]
     },
     {
       "title": "Kerberos and tickets",
       "text": [
         "Domain sign-in mostly uses **Kerberos**. A domain controller checks you once and gives you **tickets**, which you present to services, so your password is not sent to each one.",
-        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so that a copied one cannot be used long afterwards. For that reason a computer whose clock is more than a few minutes off (five by default) is refused. Windows clients can often correct for this as they sign in, but other systems and copying between domain controllers may fail, so keep time synchronised."
+        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so that a copied one cannot be used long afterwards. For that reason a computer whose clock is more than a few minutes off (five by default) is refused. Windows clients can often correct for this as they sign in, but other systems and copying between domain controllers may fail, so keep time synchronised.",
+        "For example, a test VM restored from a snapshot wakes with last month's time and is refused until its clock is set."
       ]
     },
     {
       "title": "Units and groups",
       "text": [
         "An **organizational unit** (OU) is a folder in the directory for organizing objects, handing out administration and linking Group Policy. It does not grant access to files.",
-        "A **security group** is what permissions name. A **distribution group** is for mail lists and cannot be used in permissions. Moving a user to another OU does not change their groups."
+        "A **security group** is what permissions name. A **distribution group** is for mail lists and cannot be used in permissions. Moving a user to another OU does not change their groups.",
+        "For example, you move `sam` from the Sales OU to the Marketing OU, and Sam's share access is the same as before."
       ]
     },
     {
@@ -50,7 +54,8 @@
       "title": "Day to day",
       "text": [
         "`Get-ADUser`, `Get-ADGroupMember` and `Search-ADAccount` are in the **ActiveDirectory** module, on domain controllers and on computers with the management tools. `Unlock-ADAccount` and `Set-ADAccountPassword` are common help desk actions.",
-        "Check who is asking before you reset a password. Attackers ring help desks. Delegate that right on one OU instead of making support staff domain administrators, and keep **Domain Admins** very small."
+        "Check who is asking before you reset a password. Attackers ring help desks. Delegate that right on one OU instead of making support staff domain administrators, and keep **Domain Admins** very small.",
+        "For example, someone emails from a private address asking for a new password. You ring the number the company already has for that person."
       ]
     }
   ],

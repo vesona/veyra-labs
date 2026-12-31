@@ -22,6 +22,7 @@
       "title": "The order",
       "text": [
         "Policies apply in this order: **local**, then **site**, **domain** and **OU**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does. The exception: password and lockout rules for domain accounts come from the domain level. Linked to an OU, they affect only local accounts on the computers there. Settings that do not conflict all apply.",
+        "For example, the domain sets the screen saver to 20 minutes and the `Kiosk` OU sets 2. A PC in `Kiosk` uses 2, and still gets the domain's other settings.",
         "Where several are linked to one place, **link order 1** has the highest precedence."
       ]
     },
@@ -29,25 +30,29 @@
       "title": "Which objects it reaches",
       "text": [
         "A linked policy reaches what is in that OU and below. A user policy follows where the user account is, and a computer policy where the computer account is. The exception is **loopback processing**, which applies user settings chosen by the computer's location. A group does not count as an OU.",
+        "For example, a mapped drive (a user setting) linked to the servers' OU does not appear for a user whose account is in `Staff`.",
         "**Security filtering** can limit a policy to certain groups, and a **WMI filter** to computers that match a test, such as a version of Windows."
       ]
     },
     {
       "title": "The exceptions",
       "text": [
-        "**Block inheritance** on an OU or domain stops policies from above. An **enforced** link cannot be overridden lower down and gets through a block. Use both rarely, because they make the result hard to predict."
+        "**Block inheritance** on an OU or domain stops policies from above. An **enforced** link cannot be overridden lower down and gets through a block. Use both rarely, because they make the result hard to predict.",
+        "For example, an OU that blocks inheritance still receives the domain's enforced audit policy."
       ]
     },
     {
       "title": "When it takes effect",
       "text": [
-        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers check every five minutes. `gpupdate` asks now. Some settings, such as software installation, need a restart or a new sign-in."
+        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers check every five minutes. `gpupdate` asks now. Some settings, such as software installation, need a restart or a new sign-in.",
+        "For example, you link a new policy and on one test PC run `gpupdate`, rather than wait up to two hours."
       ]
     },
     {
       "title": "Seeing the result",
       "text": [
         "Do not guess from the console. Ask the machine what it applied: `gpresult /r` summarizes, and `gpresult /h report.html` writes a full report that names the policy behind each setting. Run `gpresult /r` as administrator, or the computer's part is missing.",
+        "For example, `gpresult /h report.html` shows that the home page you keep changing comes from a GPO called `Browser-Standards`.",
         "A setting that keeps returning after you change it by hand is usually coming from a policy. Change the policy instead."
       ],
       "walk": [

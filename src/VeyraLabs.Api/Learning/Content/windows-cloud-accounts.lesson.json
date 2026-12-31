@@ -22,6 +22,7 @@
       "title": "Cloud only or synchronized",
       "text": [
         "An account can be made in the cloud, or **synchronized** from a company's own Active Directory. For a synchronized account most details are changed on the local side and then copied up. Editing it in the cloud is often blocked, or undone by the next sync.",
+        "For example, a phone number you edit in the cloud for a synchronized user is back to the old one after the next sync.",
         "So the first thing to learn about an account is where it comes from."
       ]
     },
@@ -29,14 +30,17 @@
       "title": "Licences and roles",
       "text": [
         "An account can sign in and still have no mailbox or app. A **licence** is what switches a service on for a person, and it is often given through a group.",
-        "**Roles** give administrative rights, such as **Helpdesk Administrator** or **User Administrator**. Give the narrowest one. **Global Administrator** can do nearly everything and should be held by very few."
+        "For example, someone added to the group that gives the licence gets a mailbox a little later, with nothing changed on the account itself.",
+        "**Roles** give administrative rights, such as **Helpdesk Administrator** or **User Administrator**. Give the narrowest one. **Global Administrator** can do nearly everything and should be held by very few.",
+        "For example, a colleague who creates and deletes user accounts gets **User Administrator**, not **Global Administrator**."
       ]
     },
     {
       "title": "More than a password",
       "text": [
         "**Multifactor authentication** asks for a second proof, such as an app on a phone or a security key. A stolen password alone is then not enough.",
-        "Attackers try to get people to approve a prompt they did not start. An unexpected prompt should be refused and reported. **Conditional Access** adds rules, such as asking for more when a sign-in comes from an unusual place or device."
+        "Attackers try to get people to approve a prompt they did not start. An unexpected prompt should be refused and reported. **Conditional Access** adds rules, such as asking for more when a sign-in comes from an unusual place or device.",
+        "For example, a prompt appears while someone is on a train and signing in to nothing. They press deny and tell the help desk, and their password is changed."
       ]
     },
     {
@@ -50,7 +54,8 @@
       "title": "Devices and leavers",
       "text": [
         "A device can be joined or registered to Entra ID and managed with **Intune**, Microsoft's device management service.",
-        "When someone leaves, block sign-in and end their open sessions first. For a synchronized account, start in Active Directory: disable it and reset its password there, then block it and end its sessions in the cloud. Some apps may keep access for about an hour. Then deal with their mail, files and licence. Changing only the password can leave sessions working for a while."
+        "When someone leaves, block sign-in and end their open sessions first. For a synchronized account, start in Active Directory: disable it and reset its password there, then block it and end its sessions in the cloud. Some apps may keep access for about an hour. Then deal with their mail, files and licence. Changing only the password can leave sessions working for a while.",
+        "For example, a cloud only contractor finishes on Friday. You block sign-in and end the sessions in the admin center, because there is no local account to disable."
       ]
     }
   ],

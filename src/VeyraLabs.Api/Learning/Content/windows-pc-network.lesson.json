@@ -13,13 +13,15 @@
       "text": [
         "Check the simple things first: is the cable in, or is Wi-Fi on and joined to the right network? Is flight mode off?",
         "Then run `ipconfig /all` in a terminal, such as PowerShell, where you type commands on Windows. It shows each network adapter with its address, subnet mask, **gateway** (the router that leads out) and **DNS servers** (which turn names into addresses).",
-        "An address starting `169.254.` means the PC asked for an address and got no answer, so it made one up. Look at the cable, the Wi-Fi, or the service that hands out addresses (**DHCP**). `ipconfig /renew` asks again."
+        "An address starting `169.254.` means the PC asked for an address and got no answer, so it made one up. Look at the cable, the Wi-Fi, or the service that hands out addresses (**DHCP**). `ipconfig /renew` asks again.",
+        "For example, a docking station with a loose cable gives the laptop `169.254.88.2` while the Wi-Fi is off."
       ]
     },
     {
       "title": "Then go outward, one step at a time",
       "text": [
         "`ping` followed by an address asks that machine to answer. Ping the gateway first. If it does not answer, the trouble is probably between the PC and the router.",
+        "For example, the gateway answers and `ping 1.1.1.1` does not: the PC and router are fine, and the fault is further out.",
         "Then try an address beyond the router, and then a name. Some machines are set not to answer `ping`, so no answer is a clue rather than proof.",
         "To test one service, `Test-NetConnection` with `-ComputerName` and `-Port` in PowerShell tries to connect to that port."
       ]
@@ -28,13 +30,15 @@
       "title": "Names",
       "text": [
         "If addresses work and names do not, look at DNS. `nslookup` followed by a name asks the DNS server for its address.",
+        "For example, `nslookup intranet` answers `Non-existent domain`, so the DNS server has no such name.",
         "Windows remembers earlier answers. After a record has changed, `ipconfig /flushdns` makes it forget them."
       ]
     },
     {
       "title": "One PC or all of them",
       "text": [
-        "Ask a neighbour before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it."
+        "Ask a neighbour before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it.",
+        "For example, the whole second floor loses the network after a cleaner's visit: you look at the switch on that floor, not at anyone's adapter."
       ]
     }
   ],

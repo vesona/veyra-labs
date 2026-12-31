@@ -13,6 +13,7 @@
       "title": "What it filters",
       "text": [
         "**Windows Firewall** checks network traffic on the computer itself. **Inbound** traffic is a connection that someone else starts towards this computer. **Outbound** is one that this computer starts. Replies to a connection that was allowed come back without a rule of their own.",
+        "For example, a server downloads updates with no inbound rule at all, because the answers belong to connections it started.",
         "By default, inbound connections that no rule allows are blocked, and outbound ones are allowed. A blocked attempt usually gets no answer at all, so the caller waits and times out."
       ]
     },
@@ -27,6 +28,7 @@
       "title": "Profiles",
       "text": [
         "Each network a computer is on is put in a **profile**. **Domain** means the computer can reach its domain. **Private** is a trusted network such as home. **Public** is the strictest, for places like a café. A rule applies only in the profiles it names.",
+        "For example, a server whose connection to the domain fails after a restart may be put in **Public**, and its **Domain** rules stop applying.",
         "`Get-NetConnectionProfile` shows which profile each network is in now. A rule can be correct and still not apply, because the network is in another profile."
       ],
       "walk": [
@@ -46,6 +48,7 @@
       "title": "Who wins",
       "text": [
         "A **block** rule beats an allow rule for the same traffic. So when something is allowed and still refused, look for a second rule, not only the one you expect.",
+        "For example, an old rule blocking TCP 3389 from everywhere defeats your new rule allowing it from the admin network.",
         "`Get-NetFirewallRule -PolicyStore ActiveStore` lists the rules from every source, including Group Policy; without that option you see only the local ones. Both lists also show disabled rules. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
       ]
     },
@@ -53,13 +56,15 @@
       "title": "Testing properly",
       "text": [
         "Think of the path in order. Is the program running? Is it **listening**, and on which address? `Get-NetTCPConnection -State Listen` shows that. Then does the firewall let others in?",
-        "A request from the server to itself skips most of that last step. Test from another computer with `Test-NetConnection` and `-Port`. A Windows computer with its firewall on normally does not answer on a port where nothing listens, so a long wait can mean a firewall or a stopped program. Check on the server that the program is listening. A quick refusal means the request reached something that rejected it."
+        "A request from the server to itself skips most of that last step. Test from another computer with `Test-NetConnection` and `-Port`. A Windows computer with its firewall on normally does not answer on a port where nothing listens, so a long wait can mean a firewall or a stopped program. Check on the server that the program is listening. A quick refusal means the request reached something that rejected it.",
+        "For example, `Invoke-WebRequest http://localhost:8080` succeeds on the server while `Test-NetConnection` with `-Port 8080` from a PC times out."
       ]
     },
     {
       "title": "Changing it safely",
       "text": [
         "`New-NetFirewallRule` adds a rule, and `Enable-NetFirewallRule` and `Disable-NetFirewallRule` switch one. Keep the firewall on. Turning it off exposes everything that listens, to fix one thing.",
+        "For example, a backup program needs TCP 9000, so you allow that port from the backup server's address only.",
         "Before changing rules over the network, make sure you will not block the connection you are working through."
       ]
     }

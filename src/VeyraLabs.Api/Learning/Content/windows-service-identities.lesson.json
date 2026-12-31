@@ -15,6 +15,7 @@
       "title": "Why the account matters",
       "text": [
         "A service acts with the rights of its account. If someone takes over the program, they get those rights. So the question for every service is: what is the least it needs to do its job?",
+        "For example, a print tool taken over while running as an account that may only write its spool folder can spoil that folder and little else.",
         "It needs those rights in two places: on its own computer, and on other computers that it reaches over the network."
       ]
     },
@@ -22,6 +23,7 @@
       "title": "Built-in accounts",
       "text": [
         "**LocalSystem** has very wide rights on the computer. **NetworkService** and **LocalService** have few. On the network, LocalSystem and NetworkService appear as the computer's own account, and LocalService connects anonymously.",
+        "For example, a service on server `APP1` running as NetworkService reaches a file server, and that server sees `APP1$`, the computer's account.",
         "None of them has a password for you to manage."
       ],
       "walk": [
@@ -35,20 +37,23 @@
     {
       "title": "Virtual accounts",
       "text": [
-        "A **virtual account**, written `NT SERVICE\\name`, belongs to one service and needs no password. Permissions can name it, so only that service gets the access. On the network it too appears as the computer."
+        "A **virtual account**, written `NT SERVICE\\name`, belongs to one service and needs no password. Permissions can name it, so only that service gets the access. On the network it too appears as the computer.",
+        "For example, `icacls D:\\inv /grant \"NT SERVICE\\inventory:(OI)(CI)M\"` lets one service change that folder and no other service."
       ]
     },
     {
       "title": "Domain accounts for services",
       "text": [
         "A service that must act under one identity on several computers needs a domain account. An ordinary user account used this way has a password that someone has to set and change in every place it is stored.",
-        "A **group managed service account** solves that. The domain creates and changes its password, and only the computers you name may use it."
+        "A **group managed service account** solves that. The domain creates and changes its password, and only the computers you name may use it.",
+        "For example, a backup service on two database servers runs as one such account, and nobody ever types or changes its password."
       ]
     },
     {
       "title": "Stored passwords go stale",
       "text": [
         "When a service or a web application pool runs as a named account, Windows keeps the password with it, because it has to sign the account in with nobody there to type it. If the account's password changes and the stored one does not, the next start fails. The account may then be locked by the repeated attempts.",
+        "For example, someone resets `svc-report` on Monday. The service keeps running all week and fails after Saturday's restart.",
         "A named service account also needs the right to **log on as a service**. A named pool account needs **log on as a batch job**, which membership of `IIS_IUSRS` gives."
       ]
     },

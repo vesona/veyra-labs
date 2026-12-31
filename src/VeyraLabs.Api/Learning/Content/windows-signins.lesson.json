@@ -20,6 +20,7 @@
       "title": "How someone got in",
       "text": [
         "The **logon type** says how. `2` is at the keyboard, `3` over the network, such as opening a share, `4` a scheduled task, `5` a service, `7` unlocking the screen and `10` remote desktop.",
+        "For example, opening a mapped drive leaves a type `3` on the file server and no type `10`.",
         "The same person can leave several of these within seconds. A remote desktop sign-in may come with a type `3` just before it. Compare times, accounts and source addresses before you read them as separate events."
       ]
     },
@@ -33,6 +34,8 @@
       "title": "Patterns",
       "text": [
         "Many failures on one account suggest someone guessing its password, or a saved old password that a device keeps trying. Failures from one source across many names suggest **password spraying**: a few common passwords against many accounts, so that none locks.",
+        "For example, a phone that still holds last month's password fails at the same interval, day and night, from the same address.",
+        "For example, 300 failures on `administrator` from one address point to guessing one account, not to spraying.",
         "A success after many failures matters most. It may mean the guess worked."
       ]
     },
@@ -40,6 +43,7 @@
       "title": "What happens after",
       "text": [
         "Each sign-in has a **logon ID**, a number that later events on that computer carry too. It ties what was done to the session that did it. **4672** marks a session with administrator-level privileges.",
+        "For example, a 4720 carrying `0x88F1` leads to the 4624 with `0x88F1`, which names the source address.",
         "Event **7045** in the System log means a new service was installed. A new service is not proof of anything, since installing software adds them too. Ask who was signed in then, from where, and whether anyone expected it."
       ]
     },
@@ -47,7 +51,8 @@
       "title": "Put it in order",
       "text": [
         "Start with what worries you and work back in time: the change, then the session that made it, then how that session began. Note each time, account and address.",
-        "Then try the innocent explanation: planned work, a colleague, a tool that signs in by itself. Keep the one that fits every record."
+        "Then try the innocent explanation: planned work, a colleague, a tool that signs in by itself. Keep the one that fits every record.",
+        "For example, a new service at 02:00 from the backup server matches the maintenance ticket for that night, so you record that and close it."
       ]
     }
   ],

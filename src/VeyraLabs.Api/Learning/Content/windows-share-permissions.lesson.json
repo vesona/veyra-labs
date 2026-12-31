@@ -15,7 +15,8 @@
       "title": "What a share is",
       "text": [
         "A **share** makes a folder reachable over the network, under a name such as `\\\\server\\plans`. The protocol is **SMB**, which normally uses TCP port 445.",
-        "`Get-SmbShare` lists the shares of a server and the folder behind each. Names ending in `$` are hidden from browsing, not protected."
+        "`Get-SmbShare` lists the shares of a server and the folder behind each. Names ending in `$` are hidden from browsing, not protected.",
+        "For example, `\\\\server\\admin$` does not show when you browse the server, and an administrator who types it gets in."
       ]
     },
     {
@@ -36,7 +37,9 @@
       "title": "Working it out",
       "text": [
         "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow, because the request has to get past the share and then past the folder. So share Read with NTFS Modify gives read, and share Full Control with NTFS Read also gives read.",
-        "Opening the folder by its local path on the server does not use the share list at all. That is why a test on the server can succeed while users fail."
+        "For example, with share **Full Control** and NTFS **Read**, a user opens a document from their PC and cannot save it.",
+        "Opening the folder by its local path on the server does not use the share list at all. That is why a test on the server can succeed while users fail.",
+        "For example, you sign in on the server, save into `D:\\plans` as yourself and it works, while the same person is refused from `\\\\server\\plans`."
       ]
     },
     {
@@ -50,7 +53,8 @@
       "title": "Who is connected",
       "text": [
         "Over the network the server has to know who you are. Your groups are read when you sign in, and Windows may reuse an existing connection, so a changed group may not count until you sign out and in again. `Get-SmbSession` shows who is connected and `Get-SmbOpenFile` which files are open.",
-        "If nobody can reach the share at all, think of the path before permissions: the name, port 445 through the firewall and the Server service."
+        "If nobody can reach the share at all, think of the path before permissions: the name, port 445 through the firewall and the Server service.",
+        "For example, after a new firewall policy every PC times out on `Test-NetConnection` to port 445, and no permission was touched."
       ]
     }
   ],

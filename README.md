@@ -175,7 +175,7 @@ version of Veyra that this version of Veyra Labs was built and tested with:
 
 ```powershell
 git clone https://github.com/vesona/Veyra
-git -C Veyra checkout da23d07
+git -C Veyra checkout bec2342
 git clone https://github.com/vesona/veyra-labs
 cd veyra-labs
 .\start.ps1

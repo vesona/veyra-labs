@@ -94,58 +94,43 @@
   "checks": [
     {
       "id": "form",
-      "prompt": "Server files.example.com exports /exports/docs. Which command mounts it on /mnt/docs?",
-      "answer": "mount -t nfs files.example.com:/exports/docs /mnt/docs",
-      "wrong": [
-        "mount -t nfs /mnt/docs files.example.com:/exports/docs",
-        "mount -t nfs files.example.com/exports/docs /mnt/docs",
-        "mount -t nfs files.example.com /exports/docs:/mnt/docs"
-      ],
-      "why": "The source is server, colon, path. The mount point comes last."
+      "prompt": "`showmount -e files` lists `/exports/docs`. You make `/mnt/docs`. Which command mounts it, and as what type will `findmnt` show it?",
+      "answer": "`mount -t nfs files:/exports/docs /mnt/docs`, type `nfs4`",
+      "wrong": ["`mount files/exports/docs /mnt/docs`, type `nfs`", "`mount -t nfs /mnt/docs files:/exports/docs`, type `nfs4`", "`mount -t nfs4 files /exports/docs /mnt/docs`, type `xfs`"],
+      "why": "The source is `server:/path`, then the mount point. NFS 4 shows as `nfs4`.",
+      "hint": "Check the order and the colon, then the version. Part 3."
     },
     {
       "id": "fstab",
-      "prompt": "You mounted an NFS share by hand. It must still be there after a restart, always mounted. What do you do?",
-      "answer": "Add a line for it to /etc/fstab",
-      "wrong": [
-        "Run exportfs -ra on your own machine",
-        "Enable the nfs-server service on it",
-        "Add the server's name to /etc/hosts"
-      ],
-      "why": "fstab is read at boot. exportfs and nfs-server belong to the server side."
+      "prompt": "You mount a share by hand, add its line to `/etc/fstab` and run `mount -a` with no errors. Has the line been tested?",
+      "answer": "No, the share was mounted already; unmount it first",
+      "wrong": ["Yes, `mount -a` checks each line", "Yes, as long as `findmnt` shows it", "No, `mount -a` skips all NFS lines"],
+      "why": "`mount -a` mounts what is listed and not yet mounted. A mounted share is skipped.",
+      "hint": "What does `mount -a` do with something already mounted? Part 4."
     },
     {
       "id": "squash",
-      "prompt": "A file you created with sudo on an NFS share is owned by nobody. Why?",
-      "answer": "The server squashes root to nobody",
-      "wrong": [
-        "Your root password has expired",
-        "The share is mounted read-only",
-        "SELinux renamed the file's owner"
-      ],
-      "why": "Root squash is the default, so a client's root has no special rights on the server."
+      "prompt": "On an NFS share you run `sudo touch report`. Then `ls -l` shows the owner as `nobody`. Why?",
+      "answer": "The server squashes `root` to `nobody`",
+      "wrong": ["`touch` makes every file as `nobody`", "Your UID differs on the server", "The share is mounted read-only"],
+      "why": "Root on the client gets no special rights on the share.",
+      "hint": "Who did the command run as? Part 3."
     },
     {
       "id": "boot",
-      "prompt": "A server must still boot when the NFS server is down. Which fstab option helps?",
-      "answer": "nofail",
-      "wrong": [
-        "noexec",
-        "hard",
-        "exec"
-      ],
-      "why": "nofail lets boot go on without the mount. hard is about retrying requests."
+      "prompt": "The NFS server is off and your server has the share in `/etc/fstab`. Which option lets your server still start?",
+      "answer": "`nofail`",
+      "wrong": ["`_netdev`", "`noexec`", "`defaults`"],
+      "why": "`nofail` lets the boot go on when the device is missing. `_netdev` only says that the network is needed.",
+      "hint": "Which option speaks about failure? Part 4."
     },
     {
       "id": "probe",
-      "prompt": "`showmount -e nas` gets no answer, but the share is said to exist. What is a sound next step?",
-      "answer": "Try mounting nas:/ and list what is inside",
-      "wrong": [
-        "Decide that the server exports no folders",
-        "Run exportfs -v on your own client machine",
-        "Install a second NFS client package first"
-      ],
-      "why": "NFS 4 does not need the helper that showmount talks to."
+      "prompt": "`showmount -e nas` gets no answer, but `ping nas` works. A colleague says there are no shares. What do you try?",
+      "answer": "Mount `nas:/` and look around",
+      "wrong": ["`exportfs -v` on your own machine", "`dnf install nfs-server` on your machine", "`ssh` to `nas` with port 2049"],
+      "why": "`showmount` uses an older helper that an NFS 4 server may not offer.",
+      "hint": "Does no answer to that one command prove anything? Part 2."
     }
   ],
   "practice": ["rhcsa-network-nfs-first", "rhcsa-network-nfs-mount"]

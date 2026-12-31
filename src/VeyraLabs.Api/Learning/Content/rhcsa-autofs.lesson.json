@@ -96,58 +96,43 @@
   "checks": [
     {
       "id": "enable",
-      "prompt": "Your autofs mounts work, but after a reboot the folders stay empty. What is the likely cause?",
-      "answer": "The autofs service was not enabled",
-      "wrong": [
-        "The map file lacks a matching fstab entry",
-        "The share was not first mounted by hand",
-        "The idle timeout was set much too short"
-      ],
-      "why": "A started service does not come back by itself. enable makes it start at boot."
+      "prompt": "You ran `systemctl start autofs`, and the mounts work. After a reboot the folders are gone. What did you skip?",
+      "answer": "`systemctl enable autofs`",
+      "wrong": ["An `/etc/fstab` line for each share", "`systemctl restart autofs` at boot", "A `--timeout=0` in the master map"],
+      "why": "`start` acts now, `enable` acts at boot.",
+      "hint": "Running now and starting at boot are two things. Part 1."
     },
     {
       "id": "empty",
-      "prompt": "`ls /remote` shows nothing for your indirect map, which has the key docs. What should you try?",
-      "answer": "List /remote/docs by its full name",
-      "wrong": [
-        "Create the folder /remote/docs first",
-        "Add the docs share to /etc/fstab too",
-        "Change the key to a full path instead"
-      ],
-      "why": "Indirect keys appear once they are used. Naming the path triggers the mount."
+      "prompt": "The master line is `/remote /etc/auto.remote` and the map has the key `docs`. `ls /remote` is empty. Is it broken?",
+      "answer": "Not yet known: try `ls /remote/docs`",
+      "wrong": ["Yes, the key should show at once", "Yes, `/remote/docs` must be made by hand", "No, it works only for `root`"],
+      "why": "A key of an indirect map appears when its full path is used.",
+      "hint": "When does autofs mount? Part 2."
     },
     {
       "id": "direct",
-      "prompt": "Which master line starts a direct map?",
-      "answer": "/-  /etc/auto.direct",
-      "wrong": [
-        "/  /etc/auto.direct",
-        "*  /etc/auto.direct",
-        "/direct  /etc/auto.direct"
-      ],
-      "why": "/- means the map keys are full paths."
+      "prompt": "A task wants a share at `/srv/reports`, and `/srv` holds other folders that must stay. Which master line fits best?",
+      "answer": "`/- /etc/auto.direct`",
+      "wrong": ["`/srv /etc/auto.srv`", "`/srv/reports /etc/auto.direct`", "`* /etc/auto.direct`"],
+      "why": "A direct map puts mounts at full paths and does not take over the parent folder.",
+      "hint": "One exact path is asked. Which kind of map is for that? Part 3."
     },
     {
       "id": "wild",
-      "prompt": "A map line reads `* -rw nas:/home/&`. What happens when someone opens /people/ana under it?",
-      "answer": "nas:/home/ana is mounted there",
-      "wrong": [
-        "Every home on nas is mounted",
-        "A folder named & is mounted",
-        "The line matches only root"
-      ],
-      "why": "* matches the asked name, and & is replaced by it."
+      "prompt": "The master line is `/people /etc/auto.people` and the map says `* -rw nas:/home/&`. What is mounted when `ana` opens `/people/ben`?",
+      "answer": "`nas:/home/ben`",
+      "wrong": ["`nas:/home/ana`", "`nas:/home`", "`nas:/people/ben`"],
+      "why": "`*` matches the name asked for and `&` is replaced by it, whoever asks.",
+      "hint": "Which name takes the place of `&`: the user or the folder? Part 4."
     },
     {
       "id": "where",
-      "prompt": "Autofs does not mount your share. Which command lists the maps the way autofs finds them in its files?",
-      "answer": "sudo automount -m",
-      "wrong": [
-        "sudo exportfs -v",
-        "sudo mount --fake",
-        "sudo findmnt --verify"
-      ],
-      "why": "automount -m reads the master map and lists every map it leads to."
+      "prompt": "You changed a map and autofs still uses the old location. `sudo automount -m` shows the new one. What is left to do?",
+      "answer": "`sudo systemctl restart autofs`",
+      "wrong": ["`sudo mount -a`", "`sudo systemctl daemon-reload`", "Add the share to `/etc/fstab`"],
+      "why": "`automount -m` reads the files as they are now. The running service still needs a restart.",
+      "hint": "What does that command read: the files or the service? Part 5."
     }
   ],
   "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]

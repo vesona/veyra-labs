@@ -137,58 +137,43 @@
   "checks": [
     {
       "id": "up",
-      "prompt": "You changed `ipv4.addresses` with `nmcli con mod`, but `ip addr` still shows the old address. What now?",
-      "answer": "Run nmcli connection up on that profile",
-      "wrong": [
-        "Run systemctl daemon-reload first",
-        "Delete the interface and add it again",
-        "Edit /etc/resolv.conf to match"
-      ],
-      "why": "`modify` saves the profile. `up` applies it."
+      "prompt": "You ran `nmcli con mod` with a new `ipv4.addresses`. `nmcli con show` has the new one, `ip -br addr` the old one. Why?",
+      "answer": "The profile has not been applied with `con up`",
+      "wrong": ["`NetworkManager` needs `daemon-reload`", "`ip` reads `/etc/resolv.conf` for it", "The change needs `ip addr add` too"],
+      "why": "A profile is a saved set. `nmcli connection up` applies it to the card.",
+      "hint": "Saved and applied are two things. Part 4."
     },
     {
       "id": "persist",
-      "prompt": "A task asks for a second IPv4 address that is still there after a reboot. Which approach meets it?",
-      "answer": "nmcli con mod with +ipv4.addresses, then con up",
-      "wrong": [
-        "ip addr add on the interface, then ping it",
-        "ifconfig alias typed in at the command line",
-        "an ifcfg file in the network-scripts directory"
-      ],
-      "why": "Only a saved profile is applied at boot. Rocky 10 does not read ifcfg files."
+      "prompt": "A card has `192.0.2.20/24`. A task wants `192.0.2.21/24` as well, after reboots too. Which meets it?",
+      "answer": "`nmcli con mod web +ipv4.addresses 192.0.2.21/24`, then `con up`",
+      "wrong": ["`ip addr add 192.0.2.21/24 dev enp0s3`, then `ping` it", "`nmcli con mod web ipv4.addresses 192.0.2.21/24`, then `con up`", "`nmcli con add con-name web ipv4.addresses 192.0.2.21/24`"],
+      "why": "`+` adds one item. A plain value replaces the list, and `ip addr add` is lost at a reboot.",
+      "hint": "Add, not replace, and saved. Parts 5 and 6."
     },
     {
       "id": "plus",
-      "prompt": "A profile has `192.0.2.20/24`. You run `nmcli con mod web ipv4.addresses 192.0.2.30/24`. What does it hold now?",
-      "answer": "The .30 address alone",
-      "wrong": [
-        "Both, with .20 listed first",
-        "The .20 address until the next reboot",
-        "Both, with .30 used for new traffic only"
-      ],
-      "why": "Without `+` the value replaces the list."
+      "prompt": "A server is `192.0.2.20/24` with gateway `192.0.3.1`. It reaches its neighbours and nothing else. What is wrong?",
+      "answer": "The gateway is outside its own network",
+      "wrong": ["The prefix should be `/32`", "The address ends in a number that is too low", "A DNS server is missing"],
+      "why": "With `/24` the first three numbers are the network, and the gateway must be inside it.",
+      "hint": "Compare the first three numbers of the two addresses. Part 1."
     },
     {
       "id": "gateway",
-      "prompt": "A server reaches machines on its own network and nothing beyond it. Its address and prefix are right. What do you check first?",
-      "answer": "Whether ip route shows a default gateway",
-      "wrong": [
-        "Whether the hostname has a domain in it",
-        "Whether the interface has a link-local address",
-        "Whether sshd is enabled to start at boot"
-      ],
-      "why": "Traffic for other networks goes to the default gateway."
+      "prompt": "A machine can `ping` a neighbour by address but not a server on another network by address. Which command shows the likely gap?",
+      "answer": "`ip route`",
+      "wrong": ["`nmcli device status`", "`cat /etc/resolv.conf`", "`hostnamectl`"],
+      "why": "Other networks are reached through the default route. Names are not involved, as an address was used.",
+      "hint": "Is this about names, the card or the way out? Parts 1 and 3."
     },
     {
       "id": "v6",
-      "prompt": "Which is a correct short form of `2001:0db8:0000:0000:00a0:0000:0000:0005`?",
-      "answer": "2001:db8::a0:0:0:5",
-      "wrong": [
-        "2001:db8::a0::5",
-        "2001:db8::a:0:0:5",
-        "21:db8::a0:0:0:5"
-      ],
-      "why": "`::` may be used once. Leading zeros can go, trailing zeros in a group cannot."
+      "prompt": "Which of these is the same address as `2001:0db8:0000:0050:0000:0000:0000:0005`?",
+      "answer": "`2001:db8:0:50::5`",
+      "wrong": ["`2001:db8::50::5`", "`2001:db8::5:0:5`", "`2001:db8:0:5::5`"],
+      "why": "Leading zeros go, and one run of all-zero groups becomes `::`. Zeros at the end of a group stay.",
+      "hint": "Write out each choice as eight groups. Part 2."
     }
   ],
   "practice": ["rhcsa-network-static-address", "rhcsa-network-first-ipv6", "rhcsa-network-ipv6-gateway", "rhcsa-network-dual-stack"]

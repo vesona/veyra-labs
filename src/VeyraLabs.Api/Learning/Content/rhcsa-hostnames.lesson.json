@@ -113,58 +113,43 @@
   "checks": [
     {
       "id": "persist",
-      "prompt": "A task gives the server the name `db2.example.com`, and it must stay after a reboot. What do you run?",
-      "answer": "hostnamectl set-hostname db2.example.com",
-      "wrong": [
-        "hostname db2.example.com as the root user",
-        "export HOSTNAME=db2.example.com in the shell",
-        "nmcli con add con-name db2.example.com"
-      ],
-      "why": "`hostnamectl` writes `/etc/hostname`. The others do not set the name for good."
+      "prompt": "A colleague set the name with `hostname db2`. It shows now. What will the name be after a reboot?",
+      "answer": "The old one again",
+      "wrong": ["`db2`", "`localhost`", "Whatever `/etc/hosts` says first"],
+      "why": "`hostname` changes the running system only. `hostnamectl set-hostname` writes it down.",
+      "hint": "Which of the two commands writes a file? Part 1."
     },
     {
       "id": "resolv",
-      "prompt": "You added a `nameserver` line to `/etc/resolv.conf`. After a reboot it is gone. Where should the server be set?",
-      "answer": "In ipv4.dns on the NetworkManager connection",
-      "wrong": [
-        "In /etc/nsswitch.conf, on the line for hosts",
-        "In /etc/hostname, after the name of the host",
-        "In /etc/hosts, as a line starting nameserver"
-      ],
-      "why": "NetworkManager writes resolv.conf from its profiles."
+      "prompt": "You add a DNS server to `/etc/resolv.conf` by hand. It works, then disappears after `nmcli connection up`. Why?",
+      "answer": "`NetworkManager` writes that file from the profile",
+      "wrong": ["The line must be in `/etc/hosts`", "`resolv.conf` is read only at a reboot", "The server has to be IPv6"],
+      "why": "Set `ipv4.dns` on the connection instead.",
+      "hint": "Who writes that file? Part 4."
     },
     {
       "id": "dig",
-      "prompt": "A name is in `/etc/hosts` and `ping` uses it, but `dig` returns no answer. What explains this?",
-      "answer": "dig asks DNS and skips the hosts file",
-      "wrong": [
-        "The hosts file needs a reload",
-        "dig needs root to read that file",
-        "The entry must list the short name first"
-      ],
-      "why": "Use `getent hosts` to see what programs will get."
+      "prompt": "`/etc/hosts` maps `app1` to `192.0.2.60`. `ping app1` works, `dig app1` finds nothing. Is something broken?",
+      "answer": "No, `dig` asks DNS and skips the hosts file",
+      "wrong": ["Yes, the hosts line has the wrong order", "Yes, `nsswitch.conf` is missing `files`", "No, `dig` only takes addresses"],
+      "why": "`getent hosts` looks names up the way programs do.",
+      "hint": "Which sources does each tool ask? Part 2."
     },
     {
       "id": "format",
-      "prompt": "Which line in `/etc/hosts` is written correctly?",
-      "answer": "192.0.2.60 app1.example.com app1",
-      "wrong": [
-        "app1.example.com app1 192.0.2.60",
-        "192.0.2.60:app1.example.com:app1",
-        "app1 = 192.0.2.60 app1.example.com"
-      ],
-      "why": "Address first, then the full name, then aliases, separated by spaces."
+      "prompt": "A line reads `192.0.2.60 app1 app1.example.com`. A task wants the full name to be the main one. What do you change?",
+      "answer": "Put `app1.example.com` before `app1`",
+      "wrong": ["Put the address at the end", "Add a colon after the address", "Split it into two lines with one name each"],
+      "why": "A line is the address, then the full name, then short aliases.",
+      "hint": "What is the order in a line? Part 3."
     },
     {
       "id": "order",
-      "prompt": "A name has one address in `/etc/hosts` and a different one in DNS. With the default order, what does a program get?",
-      "answer": "The address written in /etc/hosts",
-      "wrong": [
-        "The address that the DNS server returns",
-        "An error, because the two do not agree",
-        "Each address in turn, one per lookup"
-      ],
-      "why": "`files` comes before `dns` in nsswitch.conf."
+      "prompt": "`/etc/hosts` has an old address for `web1`, and DNS has the new one. `host web1` shows the new one. What does `curl http://web1/` use?",
+      "answer": "The old address from `/etc/hosts`",
+      "wrong": ["The new address from DNS", "Both, one after the other", "Neither, as they disagree"],
+      "why": "Programs ask `/etc/hosts` first. `host` asks DNS only.",
+      "hint": "Does `host` look things up the way programs do? Part 2."
     }
   ],
   "practice": ["rhcsa-network-hostname"]

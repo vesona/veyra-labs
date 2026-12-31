@@ -96,58 +96,43 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "You have a new empty disk and need a mounted volume on it. Which order is right?",
-      "answer": "pvcreate, vgcreate, lvcreate, mkfs",
-      "wrong": [
-        "vgcreate, pvcreate, mkfs, lvcreate",
-        "lvcreate, vgcreate, pvcreate, mkfs",
-        "mkfs, pvcreate, vgcreate, lvcreate"
-      ],
-      "why": "Each layer sits on the one before, and the filesystem goes on the finished volume."
+      "prompt": "`vgcreate datavg /dev/sdb1` worked without a `pvcreate` first. You then run `mount /dev/datavg/web /srv/web` after `lvcreate`, and it fails. What is missing?",
+      "answer": "A filesystem on the volume, made with `mkfs`",
+      "wrong": ["A second physical volume in the group", "A partition table on the logical volume", "A `pvcreate` on the new logical volume"],
+      "why": "A new logical volume is empty. It needs `mkfs` before it can be mounted.",
+      "hint": "What is on a volume just after `lvcreate`? Part 2."
     },
     {
       "id": "extent",
-      "prompt": "A task asks for a group with 8 MiB extents. Which command does it?",
-      "answer": "vgcreate -s 8M datavg /dev/sdb1",
-      "wrong": [
-        "vgcreate -l 8M datavg /dev/sdb1",
-        "lvcreate -s 8M datavg /dev/sdb1",
-        "pvcreate -s 8M datavg /dev/sdb1"
-      ],
-      "why": "-s on vgcreate sets the physical extent size."
+      "prompt": "A task asks for a volume of 30 extents of 8 MiB in a new group `vg1`. Which pair does it?",
+      "answer": "`vgcreate -s 8M vg1 /dev/sdb1`, then `lvcreate -l 30`",
+      "wrong": ["`vgcreate -s 8M vg1 /dev/sdb1`, then `lvcreate -L 30`", "`vgcreate vg1 /dev/sdb1`, then `lvcreate -l 30 -s 8M`", "`vgcreate -l 8M vg1 /dev/sdb1`, then `lvcreate -L 30`"],
+      "why": "`-s` sets the extent size when the group is made. Small `-l` counts extents, capital `-L` is a size.",
+      "hint": "Two letters matter: one for the group, one for the volume. Part 3."
     },
     {
       "id": "count",
-      "prompt": "A group has 16 MiB extents. `lvcreate -n web -l 20 webvg` runs. How big is the volume?",
-      "answer": "320 MiB",
-      "wrong": [
-        "20 MiB",
-        "20 GiB",
-        "80 MiB"
-      ],
-      "why": "20 extents times 16 MiB is 320 MiB."
+      "prompt": "A group has 16 MiB extents. You run `lvcreate -n web -L 100M webvg`. How big is the volume?",
+      "answer": "112 MiB",
+      "wrong": ["100 MiB", "96 MiB", "1600 MiB"],
+      "why": "A volume is a whole number of extents. 100 MiB needs seven of 16 MiB.",
+      "hint": "Can a volume hold part of an extent? Part 3."
     },
     {
       "id": "free",
-      "prompt": "You want one volume to use the space still free in appvg. Which option fits?",
-      "answer": "-l 100%FREE",
-      "wrong": [
-        "-L 100%FREE",
-        "-l 100",
-        "-L FREE"
-      ],
-      "why": "Percentages go with small -l. -L wants a size with a unit."
+      "prompt": "`vgs` shows 2 GiB free in `appvg`. You want one new volume to use all of it. Which command?",
+      "answer": "`lvcreate -n logs -l 100%FREE appvg`",
+      "wrong": ["`lvcreate -n logs -L 100%FREE appvg`", "`lvcreate -n logs -l 100 appvg`", "`vgextend appvg -l 100%FREE`"],
+      "why": "`%FREE` counts in extents, so it goes with the small `-l`.",
+      "hint": "Which of `-l` and `-L` counts extents? Part 3."
     },
     {
       "id": "remove",
-      "prompt": "`vgremove datavg` should succeed without prompts about live data. What do you do before it?",
-      "answer": "Unmount, drop fstab lines, then lvremove",
-      "wrong": [
-        "Run pvremove on each disk in the group",
-        "Delete the partitions with parted first",
-        "Format the volumes again to empty them"
-      ],
-      "why": "Take the stack apart from the top. Leftover fstab lines would break the next boot."
+      "prompt": "You want `/dev/sdc` out of the group `datavg`, which holds a mounted volume with data partly on it. Which order works?",
+      "answer": "`pvmove /dev/sdc`, then `vgreduce datavg /dev/sdc`",
+      "wrong": ["`vgreduce datavg /dev/sdc`, then `pvmove /dev/sdc`", "`pvremove /dev/sdc`, then `vgreduce datavg /dev/sdc`", "`lvremove` the volume, then `pvcreate /dev/sdc`"],
+      "why": "Move the data off first. The other disks need room, and the filesystem may stay mounted.",
+      "hint": "What is still on the disk you want to take out? Part 4."
     }
   ],
   "practice": ["rhcsa-storage-first-volume", "rhcsa-files-ext4", "rhcsa-storage-lvm", "rhcsa-storage-remove"]

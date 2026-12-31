@@ -30,7 +30,8 @@
 - Most lessons on Linux have a practice server of their own beside the text, with the files, users and disks the lesson
   talks about. "Try it" puts a command from the lesson in the terminal and leaves Enter to you.
 - Each lesson ends with its sources: up to three of the pages its facts were checked against.
-- Each question in the RHCSA lessons has a hint, and asks only about what the lessons so far have taught.
+- Most questions in lessons have a hint that links to the part of the lesson it is about. In the RHCSA lessons they ask only
+  about what the lessons so far have taught.
 - Questions ask one thing in plain words, and more of them make you think: their wrong answers are mistakes people really make.
 - Some explanations are drawn, and the end of a round lists what you missed. Keys 1 to 4 choose an answer.
 

@@ -25,3 +25,16 @@ test('every word of every ticket is still there, in order', () => {
 test('numbered requests become steps', () => {
   expect(taskOf('servera needs two things. 1: create the file /etc/a. 2: start it.')).toMatchObject({ intro: ['servera needs two things.'], steps: ['Create the file /etc/a.', 'Start it.'], numbered: true })
 })
+
+test('a hint in a lesson links to the part it names, and the answers chosen so far stay', async ({ page }) => {
+  await page.goto('/learn/rhcsa-ssh-keys')
+  const first = page.locator('#check').getByRole('radio').first()
+  await first.check()
+  await page.getByRole('button', { name: 'Show a hint' }).first().click()
+  const link = page.locator('#check').getByRole('link', { name: /^part \d$/ }).first()
+  const part = (await link.textContent())!.replace(' ', '-')
+  await link.click()
+  await expect(page).toHaveURL(new RegExp(`#${part}$`))
+  await expect(page.locator(`#${part}`)).toBeInViewport()
+  await expect(first).toBeChecked()
+})

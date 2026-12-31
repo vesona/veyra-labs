@@ -8,7 +8,7 @@
 
 **Lessons and questions**
 - Lessons are easier to read, with each command in its own block. Most Linux lessons have a practice server beside the text.
-- Every lesson names the pages its facts were checked against. The RHCSA lessons have hints.
+- Every lesson names the pages its facts were checked against. Most questions in a lesson have a hint.
 - Many questions are rewritten: plain words, one thing at a time, and wrong answers that people really give.
 
 **New work, with 17 lessons before it**

@@ -362,10 +362,10 @@ e -L (--location) repeats the request at the address in the Location header. -k 
 
 = ip-route-get-b 3
 ? Which command shows which route and network card would be used to reach 10.20.0.5?
-+ ip route get 10.20.0.5
-- ip addr show 10.20.0.5
-- ss -rn 10.20.0.5
-- ip link set 10.20.0.5
++ `ip route get 10.20.0.5`
+- `ip addr show 10.20.0.5`
+- `ss -rn 10.20.0.5`
+- `ip link set 10.20.0.5`
 h Ask the routing table about one destination.
 e ip route get prints the chosen gateway, device and source address for that destination.
 
@@ -373,28 +373,28 @@ e ip route get prints the chosen gateway, device and source address for that des
 
 = du-top-b 2
 ? Which command lists the sizes of the directories directly under /var, largest last?
-+ sudo du -h --max-depth=1 /var | sort -h
-- sudo df -h --output=target,used /var | sort -h
-- sudo ls -lS --block-size=M /var | sort -h
-- sudo lsblk -o NAME,SIZE,MOUNTPOINT /var | sort -h
++ `sudo du -h --max-depth=1 /var | sort -h`
+- `sudo df -h --output=target,used /var | sort -h`
+- `sudo ls -lS --block-size=M /var | sort -h`
+- `sudo lsblk -o NAME,SIZE,MOUNTPOINT /var | sort -h`
 h One tool adds up directory contents, another orders human-readable sizes.
 e du adds up what is in each directory and sort -h orders values such as 20M and 1G correctly. ls shows only the size of a directory's own entry.
 
 = swap-show-b 2
 ? Which command shows the swap areas that are in use?
-+ swapon --show
-- lsblk -f /swap
-- free -d
-- mount --swap
++ `swapon --show`
+- `lsblk -f /swap`
+- `free -d`
+- `mount --swap`
 h The command that turns swap on can also list it.
 e swapon --show lists each swap file or partition with its size and use. free shows only the totals.
 
 = tar-list-b 2
 ? You were handed backup.tar.gz and must see whether it holds etc/hosts before restoring. Which command shows that safely?
-+ tar -tzf backup.tar.gz
-- tar -xzf backup.tar.gz
-- tar -czf backup.tar.gz
-- gzip -d backup.tar.gz
++ `tar -tzf backup.tar.gz`
+- `tar -xzf backup.tar.gz`
+- `tar -czf backup.tar.gz`
+- `gzip -d backup.tar.gz`
 h One letter lists without writing.
 e -t lists. -x unpacks over files, -c would overwrite the archive and gzip -d only removes the compression.
 
@@ -411,19 +411,19 @@ e A restore test shows that the files can actually be recovered and are the ones
 
 = sc-isactive-b 2
 ? In a script, which command succeeds only if the nginx service is running?
-+ systemctl is-active --quiet nginx
-- systemctl is-enabled --quiet nginx
-- systemctl list-units nginx
-- systemctl cat nginx
++ `systemctl is-active --quiet nginx`
+- `systemctl is-enabled --quiet nginx`
+- `systemctl list-units nginx`
+- `systemctl cat nginx`
 h You want an answer in the exit status, with no output to read.
 e is-active returns 0 when the unit is active, and --quiet suppresses the printed word.
 
 = sc-enabled-b 1
 ? Which command tells you whether a service will start at boot?
-+ systemctl is-enabled
-- systemctl is-active
-- systemctl daemon-reload
-- journalctl -b
++ `systemctl is-enabled`
+- `systemctl is-active`
+- `systemctl daemon-reload`
+- `journalctl -b`
 h Running now and starting at boot are two different questions.
 e is-enabled reports the boot setting. A service can be running now and still be disabled.
 
@@ -431,19 +431,19 @@ e is-enabled reports the boot setting. A service can be running now and still be
 
 = jc-boot-b 2
 ? Which command shows the log messages from the boot before this one?
-+ journalctl -b -1
-- journalctl -b 0
-- journalctl -k
-- journalctl --since=boot
++ `journalctl -b -1`
+- `journalctl -b 0`
+- `journalctl -k`
+- `journalctl --since=boot`
 h Boots are counted backwards from the current one.
 e -b -1 selects the previous boot. It needs the journal to be kept on disk. -b 0 is the current boot.
 
 = jc-since-b 2
 ? A fault started a few minutes ago and the journal is huge. Which command shows only the last hour?
-+ journalctl --since "1 hour ago"
-- journalctl --until "1 hour ago"
-- journalctl -n 60
-- journalctl -b
++ `journalctl --since "1 hour ago"`
+- `journalctl --until "1 hour ago"`
+- `journalctl -n 60`
+- `journalctl -b`
 h -n counts lines, not minutes.
 e --since sets the earliest time. --until would show everything before it.
 
@@ -469,19 +469,19 @@ e zgrep searches compressed files. cat would feed the compressed bytes to grep, 
 
 = ssh-copyid-b 1
 ? You made a key pair and want to sign in to a server with it. Which command puts the right half in the right place?
-+ ssh-copy-id user@server
-- scp ~/.ssh/id_ed25519 user@server:.ssh/
-- ssh-add user@server
-- ssh-keygen -c user@server
++ `ssh-copy-id user@server`
+- `scp ~/.ssh/id_ed25519 user@server:.ssh/`
+- `ssh-add user@server`
+- `ssh-keygen -c user@server`
 h The server needs one half of the pair, added to a list it reads.
 e ssh-copy-id appends your public key to authorized_keys on the server. The file without .pub is the private key and never leaves your machine.
 
 = sshd-test-b 3
 ? Which command checks the SSH server's configuration for mistakes before you restart it?
-+ sudo sshd -t
-- sudo ssh -t localhost
-- sudo systemctl status ssh
-- ssh-keygen -l
++ `sudo sshd -t`
+- `sudo ssh -t localhost`
+- `sudo systemctl status ssh`
+- `ssh-keygen -l`
 h The server program has its own test mode.
 e sshd -t validates the configuration and keys. Keep your current session open while you restart, in case sign-in stops working.
 

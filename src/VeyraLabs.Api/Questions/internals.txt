@@ -148,7 +148,7 @@ e When memory cannot be freed any other way the kernel picks a process and kills
 h Redirections are applied from left to right.
 e Output is pointed at the file first, and then errors are pointed at the same place.
 = int-devnull 2
-? A cron line ends with  2>/dev/null . The job starts failing. What do you see of its error messages?
+? A cron line ends with `2>/dev/null` . The job starts failing. What do you see of its error messages?
 + Nothing, they were thrown away
 - They arrive by mail as before
 - They are saved in /dev/null

@@ -173,10 +173,10 @@ h Compare it with moving something into a directory that is already there.
 e When the target directory exists, cp makes a copy with the same name inside it. If /backup did not exist, it would itself become the copy.
 = rocky-ex-find-exec 3 @rhcsa-files
 ? `find /srv -name '*.tmp' -exec rm {} \;` is run. Which statement is true?
-+ `rm is run once for each file that is found`
-- `rm is run once, with *.tmp as its argument`
-- `rm is run on /srv each time a file matches`
-- `rm asks about each file before removing it`
++ rm is run once for each file that is found
+- rm is run once, with *.tmp as its argument
+- rm is run on /srv each time a file matches
+- rm asks about each file before removing it
 h Think about what the braces stand for, and where the command ends.
 e {} is replaced by the path of one match and \; ends the command, so rm runs once per file. Nothing is asked: run find without -exec first to see the matches.
 
@@ -336,10 +336,10 @@ h A hard link is tied to the data, not to the other name.
 e copy and the old notes were two names for one inode. The new notes gets an inode of its own. A soft link would have shown the new contents.
 = rocky-ex-tar-target 2 @rhcsa-archives
 ? home.tar holds `ana/plan.txt` . You run `tar -xf home.tar -C /restore` and /restore does not exist. What happens?
-+ `tar fails and unpacks nothing`
-- `tar makes /restore and unpacks into it`
-- `tar unpacks into the current directory`
-- `tar unpacks into / with the same names`
++ tar fails and unpacks nothing
+- tar makes /restore and unpacks into it
+- tar unpacks into the current directory
+- tar unpacks into / with the same names
 h Ask what -C does before the unpacking starts.
 e -C changes into that directory first, so it has to exist. mkdir /restore, then run the command again.
 = rocky-ex-tar-list 1 @rhcsa-archives
@@ -352,10 +352,10 @@ h Only one action reads the list without writing anything.
 e -t lists. -x unpacks, with or without the names shown by -v, and -c would make a new archive under that name.
 = rocky-ex-tar-leading-slash 3 @rhcsa-archives
 ? As root you run `tar -cf /root/e.tar /etc/hosts` , then `cd /tmp` and `tar -xf /root/e.tar` . Where is the unpacked file?
-+ `/tmp/etc/hosts`
-- `/etc/hosts, replacing the real one`
-- `/tmp/hosts`
-- `/root/etc/hosts`
++ /tmp/etc/hosts
+- /etc/hosts, replacing the real one
+- /tmp/hosts
+- /root/etc/hosts
 h Look at how tar stores a name that starts with a slash.
 e tar removes the leading / when it stores the name, so unpacking writes etc/hosts below the current directory.
 
@@ -751,10 +751,10 @@ h Look at the characters around the equals sign.
 e An assignment has no spaces: count=0. With spaces the shell runs a command named count with two arguments.
 = rocky-ex-exit-zero 2 @rhcsa-script-basics
 ? A script runs `grep -q admin users.txt` and then `echo $?` prints 1. What does that say?
-+ `grep ran and found no matching line`
-- `grep found the word exactly once`
-- `grep could not open users.txt`
-- `grep is still searching the file`
++ grep ran and found no matching line
+- grep found the word exactly once
+- grep could not open users.txt
+- grep is still searching the file
 h Zero stands for success, and each command gives its other numbers a meaning.
 e grep exits with 0 when it finds a match, 1 when it finds none and 2 when something goes wrong, such as a missing file.
 = rocky-ex-arg-count 3 @rhcsa-script-basics
@@ -1680,10 +1680,10 @@ h The filesystem has to be in use while it grows.
 e xfs_growfs /data grows it to fill the volume. XFS grows only while mounted. resize2fs takes the device of an ext4 volume.
 = rocky-ex-vg-full 2 @rocky-lvm
 ? vgs shows 0 free in data, and a volume in it must grow. A new disk /dev/sdd is empty. What is the shortest way?
-+ `vgextend data /dev/sdd, then lvextend`
-- `lvextend onto /dev/sdd, then vgextend`
-- `mkfs on /dev/sdd, then lvextend`
-- `vgcreate data /dev/sdd, then lvextend`
++ vgextend data /dev/sdd, then lvextend
+- lvextend onto /dev/sdd, then vgextend
+- mkfs on /dev/sdd, then lvextend
+- vgcreate data /dev/sdd, then lvextend
 h The group needs the space before a volume can take it.
 e vgextend adds the disk to the group and prepares it if needed. Then the volume can grow.
 # disk-space
@@ -2506,10 +2506,10 @@ h Ask where the web server looks unless you tell it otherwise.
 e The default document root is /var/www/html. Move the page there, or change DocumentRoot and label the new directory.
 = rocky-ex-web-order 3 @rocky-web-server
 ? A page works with `curl localhost` on the server but not from another machine. `firewall-cmd --list-services` does not show http. Which command fixes that?
-+ `firewall-cmd --add-service=http --permanent, then reload`
-- `setsebool -P httpd_can_network_connect on, then restart`
-- `restorecon -R /var/www/html, then reload the service`
-- `chmod -R 755 /var/www/html, then restart the service`
++ firewall-cmd --add-service=http --permanent, then reload
+- setsebool -P httpd_can_network_connect on, then restart
+- restorecon -R /var/www/html, then reload the service
+- chmod -R 755 /var/www/html, then restart the service
 h The page itself is served, so think of what stands between the machines.
 e The server answers itself, so files and labels are right. The port has to be opened in the firewall.
 = rocky-ex-web-forbidden 3 @rocky-web-server

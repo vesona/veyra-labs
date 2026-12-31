@@ -39,10 +39,10 @@ h The service should read but not change it, and nobody else should see it.
 e The service reads through its group, cannot change the file, and other users get nothing.
 = sudo-test 2 access,program
 ? How can you check whether the user svc can read /etc/app.conf without signing in as svc?
-+ sudo -u svc bash -c '[ -r /etc/app.conf ]' && echo yes
-- sudo cat /etc/app.conf
-- ls -l /etc/app.conf && getent passwd svc | cut -d: -f1
-- chmod --check svc /etc/app.conf
++ `sudo -u svc bash -c '[ -r /etc/app.conf ]' && echo yes`
+- `sudo cat /etc/app.conf`
+- `ls -l /etc/app.conf && getent passwd svc | cut -d: -f1`
+- `chmod --check svc /etc/app.conf`
 h The check has to run as the user in question.
 e Testing as that user takes ownership, groups and directory permissions into account. Reading as root proves nothing about svc.
 = chmod-600 2 access,program
@@ -71,10 +71,10 @@ h In symbolic mode, the letter before the plus says who.
 e g is the group, + adds, r is read. Other bits are untouched.
 = chown-group 2 access,owner
 ? A web server running as group web must read /srv/app.conf, mode 640, owned root:root. Which command gives it that and nothing more?
-+ sudo chown root:web /srv/app.conf
-- sudo chmod 644 /srv/app.conf
-- sudo chown web:web /srv/app.conf
-- sudo chmod 660 /srv/app.conf
++ `sudo chown root:web /srv/app.conf`
+- `sudo chmod 644 /srv/app.conf`
+- `sudo chown web:web /srv/app.conf`
+- `sudo chmod 660 /srv/app.conf`
 h The mode already lets the group read.
 e Making web the file's group lets the group bits apply. 644 lets everyone read, and owning the file would let the service change it.
 = delete-needs 3
@@ -153,10 +153,10 @@ e %a is the octal mode. %U and %G give the owner and group.
 # systemd
 = unit-effective 3 dropin,unit
 ? A unit file has Restart=no, yet the service restarts itself after a crash. Which command most likely shows why?
-+ systemctl cat name.service
-- cat /etc/systemd/system/name.service
-- systemctl is-active name.service
-- journalctl -k
++ `systemctl cat name.service`
+- `cat /etc/systemd/system/name.service`
+- `systemctl is-active name.service`
+- `journalctl -k`
 h One command shows more than the main file.
 e A drop-in can override a setting. systemctl cat prints the unit with every drop-in.
 = unit-dropin 2 dropin
@@ -184,7 +184,7 @@ e daemon-reload makes systemd read unit files again. Then restart the service.
 h The error says something about the port, not about your service.
 e sudo ss -tlnp shows who holds it. Then decide which of the two should have it.
 = enable-start 2 service,timer
-? You run  systemctl enable httpd  on a stopped service and then test the site. It does not answer. Why?
+? You run `systemctl enable httpd` on a stopped service and then test the site. It does not answer. Why?
 + Enable only arranges the start at boot
 - Enable fails on a stopped service
 - The service needs a daemon-reload first
@@ -193,18 +193,18 @@ h Two different moments: now and next boot.
 e enable creates the links for boot. Use enable --now, or start it as well.
 = status 1
 ? A service is not answering. What is a good first command?
-+ systemctl status <name>
-- sudo systemctl restart <name>
-- sudo systemctl enable <name>
-- sudo systemctl daemon-reload
++ `systemctl status <name>`
+- `sudo systemctl restart <name>`
+- `sudo systemctl enable <name>`
+- `sudo systemctl daemon-reload`
 h Look before you change anything.
 e status shows whether it runs, why it stopped and its last log lines.
 = daemon-reload 2
 ? You edited a unit file. What makes systemd read the change?
-+ systemctl daemon-reload
-- systemctl reload <name>
-- journalctl --flush
-- systemctl status <name>
++ `systemctl daemon-reload`
+- `systemctl reload <name>`
+- `journalctl --flush`
+- `systemctl status <name>`
 h It is systemd itself that has the old copy.
 e systemd keeps unit files in memory until told to reload them. The service still needs a restart.
 = unit-user 2 access,program,owner
@@ -225,18 +225,18 @@ h Consider what this type of service is for.
 e A oneshot unit runs to completion. A failure shows as failed, with the reason in the journal.
 = is-active 1 service
 ? Which command answers only whether a service is running now?
-+ systemctl is-active <name>
-- systemctl is-enabled <name>
-- systemctl list-unit-files
-- journalctl -u <name>
++ `systemctl is-active <name>`
+- `systemctl is-enabled <name>`
+- `systemctl list-unit-files`
+- `journalctl -u <name>`
 h Running now and set to run at boot are two different questions.
 e is-active reports the current state; is-enabled reports the boot setting.
 = restart-reload 3
 ? A service has many open downloads. You changed one setting in its configuration file. Which action keeps the downloads running, if the service supports it?
-+ systemctl reload name
-- systemctl restart name
-- systemctl daemon-reload
-- systemctl reenable name
++ `systemctl reload name`
+- `systemctl restart name`
+- `systemctl daemon-reload`
+- `systemctl reenable name`
 h One action asks the running program to reread.
 e reload keeps the process. daemon-reload only makes systemd reread unit files.
 = failed-list 1
@@ -249,10 +249,10 @@ h It is a filter on systemctl's unit list.
 e It is a quick look at what is wrong after a boot.
 = cat-unit 1
 ? Which command prints a unit's file from disk, together with any overrides?
-+ systemctl cat <name>
-- systemctl show-file <name>
-- cat /var/log/<name>
-- journalctl -u <name>
++ `systemctl cat <name>`
+- `systemctl show-file <name>`
+- `cat /var/log/<name>`
+- `journalctl -u <name>`
 h It borrows the name of the usual command for printing files.
 e systemctl cat prints the unit and its drop-ins with their paths.
 = restart-policy 2
@@ -296,7 +296,7 @@ e enable creates a link in the target's wants directory.
 h It is stronger than disabled.
 e A mask points the unit at /dev/null, so nothing can start it.
 = exit-203 3 script,program
-? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with  bash script.sh . What is the likeliest cause?
+? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with `bash script.sh` . What is the likeliest cause?
 + It lacks execute permission or a #! line
 - The service user has no home directory
 - The unit is masked by another unit
@@ -305,20 +305,20 @@ h bash script.sh does not need two things that direct running does.
 e Running a file directly needs the execute bit and a first line naming the interpreter.
 = show-property 2
 ? Which command prints a single setting of a unit, such as its user?
-+ systemctl show -p User --value <name>
-- systemctl get-property --unit=<name> User
-- journalctl -p User <name>
-- id <name>
++ `systemctl show -p User --value <name>`
+- `systemctl get-property --unit=<name> User`
+- `journalctl -p User <name>`
+- `id <name>`
 h One subcommand shows a unit's properties.
 e show -p selects a property and --value prints just its value.
 
 # log-analysis
 = journal-unit 1
 ? A service called web failed last night. Which command shows only what that service logged?
-+ journalctl -u web
-- journalctl -t systemd
-- journalctl -k
-- systemctl status web -n 0
++ `journalctl -u web`
+- `journalctl -t systemd`
+- `journalctl -k`
+- `systemctl status web -n 0`
 h The journal holds every program's messages, so you need to narrow it to one unit.
 e -u picks one unit. -t filters by a program's identifier, -k shows kernel messages and -n 0 asks for no log lines.
 = first-error 2
@@ -331,18 +331,18 @@ h Later errors may only be consequences.
 e Find where things changed, then read forward.
 = journal-since 2
 ? A problem began this morning. How do you limit the journal to that time?
-+ journalctl --since today
-- journalctl --limit morning
-- systemctl status --today
-- journalctl -u today
++ `journalctl --since today`
+- `journalctl --limit morning`
+- `systemctl status --today`
+- `journalctl -u today`
 h There is an option for a starting time.
 e --since and --until accept dates, times and words such as today.
 = journal-follow 1
 ? Which command shows new log lines as they arrive?
-+ journalctl -f
-- journalctl -e
-- journalctl -r
-- journalctl -b
++ `journalctl -f`
+- `journalctl -e`
+- `journalctl -r`
+- `journalctl -b`
 h The same letter works with tail.
 e -f follows the journal. -r shows newest first.
 = journal-boot 2
@@ -354,7 +354,7 @@ e -f follows the journal. -r shows newest first.
 h Think of the first letter of what you want to limit to.
 e -b limits to this boot, and -b -1 to the one before.
 = journal-priority 3
-? journalctl -u web -p err  prints nothing, yet the service logged "cache disabled" as a warning. Why?
+? `journalctl -u web -p err` prints nothing, yet the service logged "cache disabled" as a warning. Why?
 + -p err leaves out levels below error
 - -p err shows only the word err
 - Warnings are not kept in the journal
@@ -363,18 +363,18 @@ h Levels are ordered, and the option cuts at one.
 e -p err shows err and more serious. Use -p warning to include warnings.
 = grep-i 2
 ? A log holds "Denied", "DENIED" and "denied". grep denied finds only some lines. Which command finds all of them?
-+ grep -i denied app.log
-- grep -v denied app.log
-- grep -w denied app.log
-- grep -c denied app.log
++ `grep -i denied app.log`
+- `grep -v denied app.log`
+- `grep -w denied app.log`
+- `grep -c denied app.log`
 h The problem is capitals.
 e -i ignores case. -w matches whole words and -c counts.
 = grep-context 2
 ? How do you see the lines just before and after each match?
-+ grep -C 3 pattern file
-- grep -n pattern file
-- grep -l pattern file
-- grep -o pattern file
++ `grep -C 3 pattern file`
+- `grep -n pattern file`
+- `grep -l pattern file`
+- `grep -o pattern file`
 h The option stands for context.
 e -C shows lines on both sides; -B and -A show one side.
 = tail 1
@@ -395,18 +395,18 @@ h uniq only counts neighbouring lines, and the result still needs ordering.
 e sort brings equal lines together, uniq -c counts them, sort -rn puts the largest first and head keeps three.
 = var-log 1
 ? Where are traditional text logs usually kept on Linux?
-+ /var/log
-- /etc/log
-- /usr/log
-- /home/log
++ `/var/log`
+- `/etc/log`
+- `/usr/log`
+- `/home/log`
 h It is under the directory for data that changes.
 e /var holds changing data, and logs live in /var/log.
 = auth-log 2 !
 ? On Ubuntu, which file traditionally records sign-ins and sudo use?
-+ /var/log/auth.log
-- /var/log/kern.log
-- /etc/passwd
-- /var/log/dpkg.log
++ `/var/log/auth.log`
+- `/var/log/kern.log`
+- `/etc/passwd`
+- `/var/log/dpkg.log`
 h The name is short for proving who you are.
 e auth.log holds authentication messages. The journal has them too.
 = timeline 2 !
@@ -477,10 +477,10 @@ h The difference is on one machine only.
 e A difference on one machine points to something local to it.
 = resolv 2
 ? On a Rocky Linux server, ping db1 says the name is not known, and only there. Which file shows which DNS server it asks?
-+ /etc/resolv.conf
-- /etc/hosts
-- /etc/hostname
-- /etc/services
++ `/etc/resolv.conf`
+- `/etc/hosts`
+- `/etc/hostname`
+- `/etc/services`
 h You want the file about asking, not the one with fixed entries.
 e /etc/resolv.conf names the DNS server that programs ask. Where it names a local address such as 127.0.0.53, resolvectl status shows the servers behind it.
 = dig 2
@@ -525,10 +525,10 @@ h Compare what the two tests have in common.
 e The path to the host is fine; turning the name into an address is what fails.
 = nsswitch 3 hosts
 ? /etc/hosts and DNS give different addresses for one name, and a server picks DNS first. Which file decides that order?
-+ /etc/nsswitch.conf
-- /etc/resolv.conf
-- /etc/hosts
-- /etc/host.conf.d
++ `/etc/nsswitch.conf`
+- `/etc/resolv.conf`
+- `/etc/hosts`
+- `/etc/host.conf.d`
 h The order of sources is set apart from the sources themselves.
 e The hosts line of /etc/nsswitch.conf lists the sources in order.
 = ptr 2
@@ -647,10 +647,10 @@ h One of them sets up a connection first.
 e TCP keeps order and resends lost data. Neither encrypts by itself.
 = curl-i 2
 ? Which command shows the HTTP status and headers of a response?
-+ curl -i http://localhost:8080/
-- curl -s http://localhost:8080/
-- curl -O http://localhost:8080/
-- curl -L http://localhost:8080/
++ `curl -i http://localhost:8080/`
+- `curl -s http://localhost:8080/`
+- `curl -O http://localhost:8080/`
+- `curl -L http://localhost:8080/`
 h One curl option includes what comes before the body.
 e -i includes the response headers, and the first line has the status.
 = 404-500 1
@@ -687,10 +687,10 @@ h The listening line names one address, not the whole machine.
 e A program that listens on one address takes connections to that address only. `0.0.0.0` would take them on every IPv4 address.
 = ufw 2
 ? On Ubuntu, which command shows the simple firewall's rules?
-+ sudo ufw status
-- sudo ss -f
-- ip firewall
-- systemctl rules
++ `sudo ufw status`
+- `sudo ss -f`
+- `ip firewall`
+- `systemctl rules`
 h The tool's name is short for uncomplicated firewall.
 e ufw status lists whether it is on and what it allows.
 
@@ -751,10 +751,10 @@ e A refusal usually means nothing is listening there, or a rule rejects it.
 # users-groups
 = usermod-a 1 member
 ? How do you add sam to the group reports and keep sam's other groups?
-+ sudo usermod -aG reports sam
-- sudo usermod -G reports sam
-- sudo groupadd reports sam
-- sudo chown -R sam:reports /home/sam
++ `sudo usermod -aG reports sam`
+- `sudo usermod -G reports sam`
+- `sudo groupadd reports sam`
+- `sudo chown -R sam:reports /home/sam`
 h One letter means append.
 e Without -a, -G replaces the whole list of supplementary groups.
 = id 2 member
@@ -791,10 +791,10 @@ h Think about when a session learns its groups.
 e Group membership is read when a session starts. Sign out and in again.
 = passwd-file 1
 ? Which file lists local user accounts?
-+ /etc/passwd
-- /etc/users
-- /etc/security/users.conf
-- /var/users
++ `/etc/passwd`
+- `/etc/users`
+- `/etc/security/users.conf`
+- `/var/users`
 h Its name suggests passwords, which are now kept elsewhere.
 e /etc/passwd lists accounts; password hashes are in /etc/shadow.
 = shadow 2
@@ -823,10 +823,10 @@ h Think about what an attacker would get.
 e A narrow account limits the damage a faulty or attacked service can do.
 = sudo-l 2
 ? Before asking for more rights, you want to see which commands sudo already lets you run. Which command?
-+ sudo -l
-- sudo -v
-- sudo -k
-- sudo -i
++ `sudo -l`
+- `sudo -v`
+- `sudo -k`
+- `sudo -i`
 h You want a list, not a shell.
 e sudo -l lists your allowed commands. -v refreshes the password time, -k forgets it and -i opens a root shell.
 = visudo 2
@@ -839,10 +839,10 @@ h Consider what a small typing mistake could do to your own access.
 e sudo skips a rule it cannot read. If that rule gave you your rights, you lose them.
 = lock-account 2 !
 ? An employee is away for months. Password sign-in must stop, but the account and files stay. Which command?
-+ sudo passwd -l sam
-- sudo passwd -d sam
-- sudo passwd -e sam
-- sudo userdel sam
++ `sudo passwd -l sam`
+- `sudo passwd -d sam`
+- `sudo passwd -e sam`
+- `sudo userdel sam`
 h One option removes the password, which is the opposite of locking.
 e passwd -l locks the password. -d deletes it, leaving none, -e only forces a change and userdel removes the account. SSH keys still work until the account is expired.
 = root-uid 2
@@ -882,10 +882,10 @@ e -G alone sets the whole list.
 # scheduling
 = timer-unit 1 timer
 ? A nightly job is run by a systemd timer, not by cron. How do you see when it runs next?
-+ systemctl list-timers
-- crontab -l
-- systemctl status cron.d
-- journalctl --timers
++ `systemctl list-timers`
+- `crontab -l`
+- `systemctl status cron.d`
+- `journalctl --timers`
 h These are systemd's own timers, not cron jobs.
 e crontab shows cron jobs only.
 = persistent 3 timer
@@ -1251,18 +1251,18 @@ h The kernel protects itself when memory runs out.
 e The OOM killer chooses a process to end. Check dmesg or journalctl -k.
 = free 2
 ? A server feels slow and you suspect it is swapping. Which command shows memory and swap in use?
-+ free -h
-- df -h
-- du -sh /proc
-- lsblk
++ `free -h`
+- `df -h`
+- `du -sh /proc`
+- `lsblk`
 h Disk tools report files and filesystems.
 e free -h shows RAM and swap. df is about filesystems.
 = nice 2
 ? A nightly backup slows the website. How do you start it so that other programs get the processor first?
-+ nice -n 15 ./backup.sh
-- nice -n -15 ./backup.sh
-- ./backup.sh &
-- kill -19 ./backup.sh
++ `nice -n 15 ./backup.sh`
+- `nice -n -15 ./backup.sh`
+- `./backup.sh &`
+- `kill -19 ./backup.sh`
 h A higher number means the program is more polite.
 e A higher niceness lowers priority. A negative value raises it and needs root. & only frees your shell.
 = background 1
@@ -1303,10 +1303,10 @@ e A process stuck waiting for the disk raises the load without using the process
 # storage
 = df 2
 ? Writes start to fail on a server. Which command shows which filesystem is full?
-+ df -h
-- du -h
-- free -h
-- lsblk
++ `df -h`
+- `du -h`
+- `free -h`
+- `lsblk`
 h You want how full each filesystem is, not the size of files.
 e df -h shows use per filesystem. du adds up files, and lsblk shows devices and sizes.
 = du 2
@@ -1335,18 +1335,18 @@ h Removing a name is not the same as removing the data.
 e The space is freed when the last process closes it. lsof +L1 finds such files.
 = fstab 2
 ? Which file lists filesystems to mount at boot?
-+ /etc/fstab
-- /etc/mtab.d
-- /etc/disks
-- /boot/mounts
++ `/etc/fstab`
+- `/etc/mtab.d`
+- `/etc/disks`
+- `/boot/mounts`
 h Its name is short for filesystem table.
 e A mistake there can stop a machine booting cleanly, so test with mount -a.
 = lsblk 1
 ? Which command lists disks and partitions as a tree?
-+ lsblk
-- df -h
-- blkid
-- mount
++ `lsblk`
+- `df -h`
+- `blkid`
+- `mount`
 h It lists block devices.
 e lsblk shows devices, sizes and mount points.
 = logrotate 2
@@ -1375,10 +1375,10 @@ h The link stores a path.
 e A dangling link names a path that no longer exists. A hard link would keep the data.
 = find-big 3
 ? Which command finds files over 100 MB under /var?
-+ sudo find /var -type f -size +100M
-- sudo grep -size 100M /var
-- find /var -type f -newer 100M -exec ls {} \;
-- du --over 100M
++ `sudo find /var -type f -size +100M`
+- `sudo grep -size 100M /var`
+- `find /var -type f -newer 100M -exec ls {} \;`
+- `du --over 100M`
 h One command searches by what a file is like.
 e find tests type and size; the plus means larger than.
 
@@ -1403,10 +1403,10 @@ e Very many small files can use every inode while blocks remain. A long name giv
 # shell
 = pipe 2
 ? A log is too long to read. Which line shows only the lines with "error" among its last 100?
-+ tail -n 100 app.log | grep error
-- grep error app.log > tail -n 100
-- tail -n 100 app.log > grep error
-- grep error | tail -n 100 app.log
++ `tail -n 100 app.log | grep error`
+- `grep error app.log > tail -n 100`
+- `tail -n 100 app.log > grep error`
+- `grep error | tail -n 100 app.log`
 h The output of one command has to become the input of the next.
 e The pipe sends tail's output into grep. > would write a file instead.
 = redirect 1
@@ -1451,10 +1451,10 @@ h The name is short for the thing you want to read.
 e man pages describe options and files.
 = which 2
 ? Two python3 programs are installed and the wrong one seems to run. Which command shows the one your shell starts?
-+ command -v python3
-- find / -name python3
-- man python3
-- ls python3
++ `command -v python3`
+- `find / -name python3`
+- `man python3`
+- `ls python3`
 h You want the one found along PATH.
 e command -v prints the path the shell will use. find lists every file with the name.
 = glob 2
@@ -1549,10 +1549,10 @@ h It updates what apt knows, not what is installed.
 e apt upgrade installs the newer versions.
 = apt-upgrade 1
 ? Which command installs newer versions of installed packages?
-+ sudo apt upgrade
-- sudo apt update
-- sudo apt list --upgradable
-- sudo apt show
++ `sudo apt upgrade`
+- `sudo apt update`
+- `sudo apt list --upgradable`
+- `sudo apt show`
 h Refreshing the list comes first; this comes second.
 e upgrade applies what update found.
 = dpkg-s 3

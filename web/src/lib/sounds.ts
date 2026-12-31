@@ -20,15 +20,24 @@ const cues: Record<Cue, Tone[]> = {
 }
 
 let on = true
-let context: AudioContext | undefined
+let context: AudioContext | undefined, resting: number | undefined
+
+/** Where every sound outside the rooms goes. It rests after half a minute of quiet, so that a laptop's sound can sleep. */
+export function output() {
+  if (typeof AudioContext === 'undefined') return
+  context ??= new AudioContext()
+  if (context.state !== 'running') void context.resume()
+  window.clearTimeout(resting)
+  resting = window.setTimeout(() => void context?.suspend(), 30_000)
+  return context
+}
 
 export const setSounds = (wanted: boolean) => { on = wanted }
 
 /** Plays one. Call it from something the learner did: a browser allows no sound before that. */
 export function cue(name: Cue) {
-  if (!on || !feel.sound || typeof AudioContext === 'undefined') return
-  context ??= new AudioContext()
-  void context.resume()
+  const context = on && feel.sound ? output() : undefined
+  if (!context) return
   const now = context.currentTime + 0.005
   for (const tone of cues[name]) {
     const from = now + tone.at, until = from + tone.length

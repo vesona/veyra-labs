@@ -9,7 +9,7 @@ import { rackX } from './rackList'
 import { createMusic } from './playlist'
 import { rainBed, thunder } from '../places/rain'
 import { things } from './things'
-import { feel, room as rooms, pause, onPause } from '../places/feel'
+import { feel, onFeel, room as rooms, pause, onPause } from '../places/feel'
 
 type Point = readonly [number, number, number]
 export type Floor = 'wood' | 'metal' | 'tile'
@@ -100,6 +100,12 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
   const music = () => player.set(choice.music && feel.sound && gestured && !document.hidden, choice.musicVolume)
 
   const loudness = () => (choice.muted || !feel.sound ? 0 : choice.volume * choice.volume * 2)
+  const apply = () => {
+    music()
+    if (ctx) master.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.05)
+  }
+  // All sounds can be switched while the room is open.
+  const unhear = onFeel(apply)
 
   /** A place in the room that sounds come from. */
   const from = (at: Point, out: AudioNode = master) => {
@@ -275,10 +281,10 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
     choose(next: SoundChoice) {
       choice = next
       localStorage.setItem(KEY, JSON.stringify(next))
-      music()
-      if (ctx) master.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.05)
+      apply()
     },
     dispose() {
+      unhear()
       unpause?.()
       window.removeEventListener('pointerdown', start)
       window.removeEventListener('keydown', start)

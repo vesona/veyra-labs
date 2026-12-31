@@ -2,17 +2,19 @@
 // key fields are silent. Settings: All sounds and Typing sounds; in a room, the room's own Sound switch too.
 import { useEffect } from 'react'
 import { feel, room } from '../places/feel'
+import { output } from './sounds'
 
 const keys = ['key-0', 'key-1']
-// Fetched and decoded ahead, so a key press only has to start a sound.
-let audio: AudioContext | undefined
+let asked = false
 let sounds: AudioBuffer[] = []
 
 const level = () => (feel.sound && feel.typingSound && (!room.open || feel.nightSound) ? 0.4 * (feel.nightVolume / 100) ** 2 : 0)
 
+// Fetched and decoded ahead, so a key press only has to start a sound. Decoding this way opens no sound device.
 function load() {
-  if (audio || typeof AudioContext === 'undefined') return
-  const context = (audio = new AudioContext())
+  if (asked || typeof OfflineAudioContext === 'undefined') return
+  asked = true
+  const context = new OfflineAudioContext(1, 1, 48000)
   void Promise.all(keys.map((name) => fetch(`/night/sfx/${name}.ogg`).then((r) => r.arrayBuffer()).then((data) => context.decodeAudioData(data))))
     .then((decoded) => { sounds = decoded }).catch(() => {})
 }
@@ -32,10 +34,9 @@ function typed(e: KeyboardEvent) {
   if (!gain || e.repeat || silent.includes(e.key) || !written(e.target)) return
   if ((e.key === 'Tab' || e.key === 'Escape') && !(e.target as Element).closest('.xterm')) return
   load()
-  if (!audio) return
-  if (audio.state === 'suspended') void audio.resume()
   const buffer = sounds[Math.floor(Math.random() * sounds.length)]
-  if (!buffer) return
+  const audio = buffer && output()
+  if (!audio) return
   const out = new GainNode(audio, { gain })
   const source = new AudioBufferSourceNode(audio, { buffer })
   source.connect(out).connect(audio.destination)

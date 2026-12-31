@@ -115,45 +115,33 @@
       "id": "shared",
       "prompt": "Files that team members make in `/srv/proj` keep getting each person's own group. What should you set on the folder?",
       "answer": "The setgid bit, with the team as its group",
-      "wrong": [
-        "The setuid bit, with root as the owner",
-        "The sticky bit, with mode 1777 on it",
-        "A umask line in the folder's .bashrc file"
-      ],
-      "why": "setgid on a folder passes the folder's group to new files. Existing files need `chgrp`."
+      "wrong": ["The setuid bit, with root as the owner", "The sticky bit, with mode 1777 on it", "A umask line in the folder's .bashrc file"],
+      "why": "setgid on a folder passes the folder's group to new files. Existing files need `chgrp`.",
+      "hint": "One bit decides which group a new file gets. Part 2."
     },
     {
       "id": "sticky",
       "prompt": "Anyone may add files to `/srv/drop`, but users must not delete each other's files. Which mode does that?",
       "answer": "1777",
-      "wrong": [
-        "4777",
-        "0755",
-        "2770"
-      ],
-      "why": "The leading 1 is the sticky bit. The rest lets everyone add files."
+      "wrong": ["4777", "0755", "2770"],
+      "why": "The leading 1 is the sticky bit. The rest lets everyone add files.",
+      "hint": "Decide who may add, then what stops them deleting. Part 3."
     },
     {
       "id": "capS",
       "prompt": "`ls -l` shows `-rwSr-xr-x` on a program. What does the capital `S` mean?",
       "answer": "setuid is set without the owner's execute bit",
-      "wrong": [
-        "setuid is set together with the owner's execute bit",
-        "The file is locked against changes by its owner",
-        "setgid is set while the group may execute it too"
-      ],
-      "why": "Lower case `s` means execute and the special bit together. Capital means the bit alone."
+      "wrong": ["setuid is set together with the owner's execute bit", "The file is locked against changes by its owner", "setgid is set while the group may execute it too"],
+      "why": "Lower case `s` means execute and the special bit together. Capital means the bit alone.",
+      "hint": "The capital letter says something about the bit underneath. Part 4."
     },
     {
       "id": "suid",
       "prompt": "Why can an ordinary user change their own password, though `/etc/shadow` is closed to them?",
       "answer": "passwd is setuid and runs as root",
-      "wrong": [
-        "Users may write their own line in it",
-        "The shell keeps a copy and edits that",
-        "They are members of the wheel group"
-      ],
-      "why": "The program runs with its owner's rights and limits what the caller can change."
+      "wrong": ["Users may write their own line in it", "The shell keeps a copy and edits that", "They are members of the wheel group"],
+      "why": "The program runs with its owner's rights and limits what the caller can change.",
+      "hint": "A program can run with another account than yours. Part 1."
     }
   ],
   "practice": ["rhcsa-files-first-shared-folder", "rhcsa-files-team-folder"]

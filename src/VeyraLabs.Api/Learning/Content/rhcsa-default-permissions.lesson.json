@@ -117,45 +117,33 @@
       "id": "calc",
       "prompt": "With `umask 027`, what mode does a newly made folder get?",
       "answer": "750",
-      "wrong": [
-        "640",
-        "755",
-        "027"
-      ],
-      "why": "A folder starts at 777. Removing group write and all of others leaves 750."
+      "wrong": ["640", "755", "027"],
+      "why": "A folder starts at 777. Removing group write and all of others leaves 750.",
+      "hint": "Start from the mode a new folder can have, then take the mask away. Part 1."
     },
     {
       "id": "persist",
       "prompt": "In every new login, also after a reboot, a user's new files must be private. Where do you put `umask 077`?",
       "answer": "In that user's ~/.bashrc",
-      "wrong": [
-        "At that user's prompt once",
-        "In the file /etc/fstab",
-        "In a root shell before su"
-      ],
-      "why": "A command typed at a prompt is gone when the shell ends. The file is read at each login and by each new terminal."
+      "wrong": ["At that user's prompt once", "In the file /etc/fstab", "In a root shell before su"],
+      "why": "A command typed at a prompt is gone when the shell ends. The file is read at each login and by each new terminal.",
+      "hint": "Which file is read again at each new login? Part 2."
     },
     {
       "id": "old",
       "prompt": "You tightened the umask, but `report.txt`, made last week, is still readable by others. Why?",
       "answer": "The umask applies to files made from now on",
-      "wrong": [
-        "The new value is read only after a reboot",
-        "Text files ignore the umask of the user",
-        "The umask needs sudo to reach old files"
-      ],
-      "why": "Change existing files with `chmod`."
+      "wrong": ["The new value is read only after a reboot", "Text files ignore the umask of the user", "The umask needs sudo to reach old files"],
+      "why": "Change existing files with `chmod`.",
+      "hint": "When does a mask have its effect? Part 4."
     },
     {
       "id": "exec",
       "prompt": "With `umask 000`, you `touch new.sh`. Can you run it as `./new.sh`?",
       "answer": "No, a new file is not given execute bits",
-      "wrong": [
-        "Yes, an empty mask grants rwx to everyone",
-        "Yes, the name ending in .sh makes it run",
-        "No, a umask of 000 blocks the creation"
-      ],
-      "why": "`touch` asks for 666. The mask only removes bits."
+      "wrong": ["Yes, an empty mask grants rwx to everyone", "Yes, the name ending in .sh makes it run", "No, a umask of 000 blocks the creation"],
+      "why": "`touch` asks for 666. The mask only removes bits.",
+      "hint": "What can a mask do: take bits away, or add them? Part 1."
     }
   ],
   "practice": [

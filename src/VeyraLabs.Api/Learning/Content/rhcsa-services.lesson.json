@@ -131,56 +131,41 @@
       "id": "reboot",
       "prompt": "A web service works, but after a reboot it is down. `systemctl is-enabled` says `disabled`. What was missed?",
       "answer": "It was started but not enabled",
-      "wrong": [
-        "It was enabled but not started",
-        "It was masked before the reboot",
-        "It needed a daemon-reload first"
-      ],
-      "why": "`systemctl enable --now` does both steps at once."
+      "wrong": ["It was enabled but not started", "It was masked before the reboot", "It needed a daemon-reload first"],
+      "why": "`systemctl enable --now` does both steps at once.",
+      "hint": "Running now and starting at boot are set apart from each other. Part 2."
     },
     {
       "id": "mask",
       "prompt": "A service must not be started by anyone, not even as a dependency. Which command does that, once it is stopped?",
-      "answer": "systemctl mask NAME",
-      "wrong": [
-        "systemctl disable NAME",
-        "systemctl reload NAME",
-        "systemctl is-active NAME"
-      ],
-      "why": "Disable only removes the boot link. A masked unit refuses to start."
+      "answer": "`systemctl mask <name>`",
+      "wrong": ["`systemctl disable <name>`", "`systemctl reload <name>`", "`systemctl stop <name>`"],
+      "why": "Disable only removes the boot link. A masked unit refuses to start.",
+      "hint": "Turning off the start at boot still allows a start by hand. Part 3."
     },
     {
       "id": "reload",
       "prompt": "You edited a `.service` file and restarting still runs the old command, with a warning. What should you run?",
-      "answer": "systemctl daemon-reload",
-      "wrong": [
-        "systemctl reload NAME",
-        "systemctl reload-or-restart NAME",
-        "systemctl reset-failed NAME"
-      ],
-      "why": "`daemon-reload` makes systemd read unit files again. `reload` is for the service's own settings."
+      "answer": "`systemctl daemon-reload`",
+      "wrong": ["`systemctl reload <name>`", "`systemctl reload-or-restart <name>`", "`systemctl reset-failed <name>`"],
+      "why": "`daemon-reload` makes systemd read unit files again. `reload` is for the service's own settings.",
+      "hint": "Who holds the old copy of the unit file? Part 4."
     },
     {
       "id": "why",
       "prompt": "A service shows `failed`. Where do you find the program's own error message?",
-      "answer": "journalctl -u NAME",
-      "wrong": [
-        "systemctl list-units",
-        "cat /etc/fstab",
-        "systemctl get-default"
-      ],
-      "why": "The journal keeps what the service printed. `-u` limits it to one unit."
+      "answer": "`journalctl -u <name>`",
+      "wrong": ["`systemctl cat <name>`", "`systemctl list-unit-files`", "`systemctl is-enabled <name>`"],
+      "why": "The journal keeps what the service printed. `-u` limits it to one unit.",
+      "hint": "One command collects what services write. Part 6."
     },
     {
       "id": "stopped",
-      "prompt": "`systemctl stop NAME` was run on an enabled service. What happens at the next boot?",
+      "prompt": "`systemctl stop <name>` was run on an enabled service. What happens at the next boot?",
       "answer": "It starts again",
-      "wrong": [
-        "It stays stopped",
-        "It becomes masked",
-        "It gets disabled"
-      ],
-      "why": "Stop acts on the present. The boot setting did not change."
+      "wrong": ["It stays stopped", "It becomes masked", "It gets disabled"],
+      "why": "Stop acts on the present. The boot setting did not change.",
+      "hint": "`stop` changes what runs now. Part 2."
     }
   ],
   "practice": ["rhcsa-deploy-first-service", "rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]

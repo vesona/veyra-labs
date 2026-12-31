@@ -96,46 +96,34 @@
     {
       "id": "suggest",
       "prompt": "You do not know which profile suits a new server. Which command suggests one?",
-      "answer": "tuned-adm recommend",
-      "wrong": [
-        "tuned-adm active",
-        "tuned-adm verify",
-        "tuned-adm off"
-      ],
-      "why": "`recommend` proposes. `active` only reports what is set."
+      "answer": "`tuned-adm recommend`",
+      "wrong": ["`tuned-adm active`", "`tuned-adm verify`", "`tuned-adm off`"],
+      "why": "`recommend` proposes. `active` only reports what is set.",
+      "hint": "Part 2 is about looking before you choose."
     },
     {
       "id": "boot",
       "prompt": "The right profile is active now, but after a reboot no tuning applies. What should you check?",
       "answer": "That the tuned service is enabled",
-      "wrong": [
-        "That the profile was verified once",
-        "That top shows the tuned process",
-        "That the list command was run as root"
-      ],
-      "why": "The service applies the saved profile when it starts. An unenabled service does not start at boot."
+      "wrong": ["That the profile was verified once", "That the profile is in the output of `tuned-adm list`", "That the last command was run as root"],
+      "why": "The service applies the saved profile when it starts. An unenabled service does not start at boot.",
+      "hint": "Something has to apply the profile after a start. Part 1."
     },
     {
       "id": "own",
       "prompt": "You want to change one value of a shipped profile and keep it through updates. What do you do?",
       "answer": "Make a profile under /etc/tuned/profiles that includes it",
-      "wrong": [
-        "Edit the tuned.conf file below /usr/lib/tuned/profiles",
-        "Run sysctl once after each boot to set the value",
-        "Turn tuning off and hope the default value is right"
-      ],
-      "why": "Your profile can use `include=` and override the value. Shipped files can be replaced by updates."
+      "wrong": ["Edit the tuned.conf file below /usr/lib/tuned/profiles", "Run sysctl once after each boot to set the value", "Turn tuning off and hope the default value is right"],
+      "why": "Your profile can use `include=` and override the value. Shipped files can be replaced by updates.",
+      "hint": "Where do files go that an update leaves alone? Part 4."
     },
     {
       "id": "latency",
       "prompt": "A task says to use the profile that favours throughput for server work. Which command applies it?",
-      "answer": "tuned-adm profile throughput-performance",
-      "wrong": [
-        "tuned-adm recommend throughput-performance",
-        "systemctl enable throughput-performance",
-        "tuned-adm verify throughput-performance"
-      ],
-      "why": "`profile` switches to the named profile."
+      "answer": "`tuned-adm profile throughput-performance`",
+      "wrong": ["`tuned-adm recommend throughput-performance`", "`systemctl enable throughput-performance`", "`tuned-adm verify throughput-performance`"],
+      "why": "`profile` switches to the named profile.",
+      "hint": "`tuned-adm` has one action that switches. Part 3."
     }
   ],
   "practice": ["rhcsa-systems-tuned"]

@@ -116,56 +116,41 @@
       "id": "path",
       "prompt": "A disc is mounted on /mnt/dvd and has BaseOS/repodata inside it. Which baseurl is right for BaseOS?",
       "answer": "file:///mnt/dvd/BaseOS",
-      "wrong": [
-        "file:///mnt/dvd/BaseOS/repodata",
-        "file://mnt/dvd/BaseOS",
-        "http:///mnt/dvd/BaseOS"
-      ],
-      "why": "baseurl names the folder holding repodata, and a local path needs file:// plus /."
+      "wrong": ["file:///mnt/dvd/BaseOS/repodata", "file://mnt/dvd/BaseOS", "http:///mnt/dvd/BaseOS"],
+      "why": "baseurl names the folder holding repodata, and a local path needs file:// plus /.",
+      "hint": "The address points at the folder that holds `repodata`, not inside it. Part 3."
     },
     {
       "id": "reboot",
       "prompt": "Your disc repository worked yesterday. After a reboot dnf cannot download its metadata. What is the likely cause?",
       "answer": "The disc image is not mounted again",
-      "wrong": [
-        "The repository key expired overnight",
-        "The repo file is deleted at each boot",
-        "dnf needs the server to be registered"
-      ],
-      "why": "A hand mount does not survive a reboot. Add it to fstab."
+      "wrong": ["The repository key expired overnight", "The repo file is deleted at each boot", "dnf needs the server to be registered"],
+      "why": "A hand mount does not survive a reboot. Add it to fstab.",
+      "hint": "What was done by hand does not always come back. Part 3."
     },
     {
       "id": "stops",
       "prompt": "One of three repositories has a mistyped URL and `dnf install` fails. What gets the install done while you look?",
       "answer": "Add --disablerepo with that repo's id",
-      "wrong": [
-        "Add --nogpgcheck to the same command",
-        "Run dnf history undo and try again",
-        "Delete the /var/lib/rpm database folder"
-      ],
-      "why": "Disabling the broken one lets dnf use the others. Then fix the URL."
+      "wrong": ["Add --nogpgcheck to the same command", "Run dnf history undo and try again", "Delete the /var/lib/rpm database folder"],
+      "why": "Disabling the broken one lets dnf use the others. Then fix the URL.",
+      "hint": "`dnf` can leave one repository out for a single run. Part 5."
     },
     {
       "id": "key",
       "prompt": "dnf says the public key for a package is not installed. What is the right fix?",
       "answer": "Point gpgkey at the right key file",
-      "wrong": [
-        "Set gpgcheck=0 and leave it that way",
-        "Run createrepo_c on your own system",
-        "Reboot so that dnf reloads its keys"
-      ],
-      "why": "The signature is there but the key that checks it is not."
+      "wrong": ["Set gpgcheck=0 and leave it that way", "Run createrepo_c on your own system", "Reboot so that dnf reloads its keys"],
+      "why": "The signature is there but the key that checks it is not.",
+      "hint": "Signature checking needs a key from somewhere. Part 4."
     },
     {
       "id": "cdn",
       "prompt": "A new RHEL 10 server has no repositories at all. What gives it Red Hat's content?",
       "answer": "Registering with subscription-manager",
-      "wrong": [
-        "Running createrepo_c in /etc/yum.repos.d",
-        "Installing the flatpak package first",
-        "Enabling the firewalld service at boot"
-      ],
-      "why": "Registration connects the system to the CDN."
+      "wrong": ["Running `createrepo_c` in /etc/yum.repos.d", "Running `dnf makecache` to fetch the list", "Setting `gpgcheck=1` in /etc/dnf/dnf.conf"],
+      "why": "Registration connects the system to the CDN.",
+      "hint": "Part 6 is about Red Hat servers."
     }
   ],
   "practice": ["rhcsa-software-first-repo", "rhcsa-software-local-repo", "rhcsa-software-web-repo"]

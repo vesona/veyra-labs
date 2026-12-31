@@ -115,68 +115,50 @@
     {
       "id": "list",
       "prompt": "Which command shows repositories that are switched off too?",
-      "answer": "dnf repolist --all",
-      "wrong": [
-        "dnf list installed",
-        "dnf update",
-        "rpm -qa"
-      ],
-      "why": "repolist alone shows only the enabled ones."
+      "answer": "`dnf repolist --all`",
+      "wrong": ["`dnf list installed`", "`dnf update`", "`rpm -qa`"],
+      "why": "repolist alone shows only the enabled ones.",
+      "hint": "A switched-off repository is left out unless you ask. Part 3."
     },
     {
       "id": "gpg",
       "prompt": "What does gpgcheck=1 protect against?",
       "answer": "Installing a package without a trusted signature",
-      "wrong": [
-        "Running out of disk space during the install",
-        "Downloading from a mirror that is very slow",
-        "Removing a package that something else needs"
-      ],
-      "why": "The signature shows who published it and that it was not changed."
+      "wrong": ["Running out of disk space during the install", "Downloading from a mirror that is very slow", "Removing a package that something else needs"],
+      "why": "The signature shows who published it and that it was not changed.",
+      "hint": "A signature says who made a package. Part 3."
     },
     {
       "id": "hidden2",
       "prompt": "A repository is enabled and holds the package, but `dnf install` says there is no match. What is one thing to check?",
       "answer": "An `excludepkgs` line that hides it",
-      "wrong": [
-        "Whether the package is already running as a service",
-        "Whether `gpgcheck` is set to 1",
-        "Whether the server has been restarted since"
-      ],
-      "why": "Excluded packages stay hidden even when their repository is fine."
+      "wrong": ["Whether the package is already running as a service", "Whether `gpgcheck` is set to 1", "Whether the server has been restarted since"],
+      "why": "Excluded packages stay hidden even when their repository is fine.",
+      "hint": "A repository file can hide packages by name. Part 6."
     },
     {
       "id": "unsigned2",
       "prompt": "An install fails because a signature cannot be checked. What is the safe response?",
       "answer": "Find the right key, or why it is unsigned",
-      "wrong": [
-        "Set `gpgcheck=0` in the repository file and leave it off",
-        "Download the same package from another site that has it",
-        "Run the same command again, this time with `-y`"
-      ],
-      "why": "The check is what stops a changed package. Turning it off removes the protection."
+      "wrong": ["Set `gpgcheck=0` in the repository file and leave it off", "Download the same package from another site that has it", "Run the same command again, this time with `-y`"],
+      "why": "The check is what stops a changed package. Turning it off removes the protection.",
+      "hint": "What is the check there to protect you from? Part 6."
     },
     {
       "id": "how4",
       "prompt": "Why install a program through dnf rather than copying its files into place?",
       "answer": "It can then be updated and removed cleanly",
-      "wrong": [
-        "Copied programs are not able to run on Rocky",
-        "It makes the program use a good deal less memory",
-        "Only dnf is able to write files to the disk"
-      ],
-      "why": "The record of files and versions is what makes later care possible."
+      "wrong": ["Copied programs are not able to run on Rocky", "It makes the program use a good deal less memory", "Only dnf is able to write files to the disk"],
+      "why": "The record of files and versions is what makes later care possible.",
+      "hint": "Think about what is recorded at install, and used later. Part 1."
     },
     {
       "id": "provides",
       "prompt": "A script needs the `semanage` command, which is not installed. How do you find the package?",
-      "answer": "dnf provides '*/semanage'",
-      "wrong": [
-        "dnf search semanage",
-        "rpm -qf /usr/sbin/semanage",
-        "rpm -ql semanage"
-      ],
-      "why": "`provides` searches repositories for a file. `rpm -qf` and `rpm -ql` know installed packages alone, and `search` reads names and summaries."
+      "answer": "`dnf provides '*/semanage'`",
+      "wrong": ["`dnf search semanage`", "`rpm -qf /usr/sbin/semanage`", "`rpm -ql semanage`"],
+      "why": "`provides` searches repositories for a file. `rpm -qf` and `rpm -ql` know installed packages alone, and `search` reads names and summaries.",
+      "hint": "You know the command, not the package. Part 2."
     }
   ],
   "practice": ["rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update", "rocky-repo"]

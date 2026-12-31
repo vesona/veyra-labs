@@ -99,68 +99,50 @@
     {
       "id": "owner",
       "prompt": "Which command names the package that installed /usr/sbin/httpd?",
-      "answer": "rpm -qf /usr/sbin/httpd",
-      "wrong": [
-        "rpm -ql /usr/sbin/httpd",
-        "dnf search /usr/sbin/httpd",
-        "rpm -e /usr/sbin/httpd"
-      ],
-      "why": "-qf asks which package owns a file."
+      "answer": "`rpm -qf /usr/sbin/httpd`",
+      "wrong": ["`rpm -ql /usr/sbin/httpd`", "`dnf search /usr/sbin/httpd`", "`rpm -e /usr/sbin/httpd`"],
+      "why": "-qf asks which package owns a file.",
+      "hint": "You have a file and want its package. Part 3."
     },
     {
       "id": "denied",
       "prompt": "rpm -V run as an ordinary user reports files as missing (Permission denied). What should you do first?",
       "answer": "Run it again with sudo",
-      "wrong": [
-        "Reinstall the operating system",
-        "Delete the files listed",
-        "Disable the repository"
-      ],
-      "why": "The check could not look, which is not the same as the file being gone."
+      "wrong": ["Reinstall the package with `sudo dnf reinstall`", "Set each listed file to mode 644 with `chmod`", "Run `rpm -qf` on each file listed"],
+      "why": "The check could not look, which is not the same as the file being gone.",
+      "hint": "Look at why the files could not be read. Part 5."
     },
     {
       "id": "config2",
       "prompt": "`rpm -V` marks a file with `c` as changed. What does that usually mean?",
       "answer": "A settings file was edited, often on purpose",
-      "wrong": [
-        "The package is damaged and has to be removed and installed again",
-        "An attacker has certainly changed the program",
-        "The file is compressed"
-      ],
-      "why": "`c` marks configuration. It is a lead to read, not proof of harm."
+      "wrong": ["The package is damaged and has to be removed and installed again", "An attacker has certainly changed the program", "The file is compressed"],
+      "why": "`c` marks configuration. It is a lead to read, not proof of harm.",
+      "hint": "Which files are you expected to change? Part 5."
     },
     {
       "id": "quiet2",
       "prompt": "`rpm -V httpd-core` prints nothing. What does that tell you?",
       "answer": "The files match what the package recorded",
-      "wrong": [
-        "The package is not installed",
-        "The command needs `sudo` before it will show any differences",
-        "The web server is installed, running and answering correctly"
-      ],
-      "why": "No output means no difference. It says nothing about whether the service works."
+      "wrong": ["The package is not installed", "The command needs `sudo` before it will show any differences", "The web server is installed, running and answering correctly"],
+      "why": "No output means no difference. It says nothing about whether the service works.",
+      "hint": "`rpm -V` reports differences. Part 5."
     },
     {
       "id": "how4",
       "prompt": "How can the system tell that an installed file was changed?",
       "answer": "By comparing it with what the package recorded",
-      "wrong": [
-        "By asking every user who last opened it",
-        "By reading the file's name a second time",
-        "By checking how long the server has run"
-      ],
-      "why": "The record holds what each file looked like when installed."
+      "wrong": ["By comparing its date with the date the server was installed", "By comparing it with the copy in the online repository", "By reading the system journal for edits to it"],
+      "why": "The record holds what each file looked like when installed.",
+      "hint": "Part 1 says what is kept about each package."
     },
     {
       "id": "pfile",
       "prompt": "You have a downloaded file app.rpm, not yet installed. Which command lists what it would put on disk?",
-      "answer": "rpm -qpl app.rpm",
-      "wrong": [
-        "rpm -ql app.rpm",
-        "rpm -qf app.rpm",
-        "rpm -Vp app"
-      ],
-      "why": "-p reads the package file itself. Without it rpm looks in the installed database."
+      "answer": "`rpm -qpl app.rpm`",
+      "wrong": ["`rpm -ql app.rpm`", "`rpm -qf app.rpm`", "`rpm -Vp app`"],
+      "why": "-p reads the package file itself. Without it rpm looks in the installed database.",
+      "hint": "One letter turns a question about installed packages into one about a file. Part 4."
     }
   ],
   "practice": ["rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm", "rocky-repo"]

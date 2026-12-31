@@ -102,56 +102,41 @@
       "id": "previous",
       "prompt": "A server rebooted overnight and you need the messages from before the restart. `journalctl -b -1` finds nothing. Why?",
       "answer": "The journal was kept in memory only",
-      "wrong": [
-        "The -b option needs a service name",
-        "Messages are erased once they are read",
-        "The kernel does not write to the journal"
-      ],
-      "why": "Without persistent storage, `/run/log/journal` is cleared at boot. Turn it on before you need it."
+      "wrong": ["The -b option needs a service name", "Messages are erased once they are read", "The kernel does not write to the journal"],
+      "why": "Without persistent storage, `/run/log/journal` is cleared at boot. Turn it on before you need it.",
+      "hint": "Where is the journal kept unless you say otherwise? Part 3."
     },
     {
       "id": "persist",
       "prompt": "Which setting in a journald drop-in keeps the journal across reboots?",
       "answer": "Storage=persistent",
-      "wrong": [
-        "Storage=volatile",
-        "Compress=yes",
-        "ForwardToWall=yes"
-      ],
-      "why": "`persistent` stores it under `/var/log/journal` and creates the folder."
+      "wrong": ["`Storage=volatile`", "`Storage=persist`", "`Persistent=true`"],
+      "why": "`persistent` stores it under `/var/log/journal` and creates the folder.",
+      "hint": "Part 4 shows the drop-in file."
     },
     {
       "id": "prio",
       "prompt": "You want errors and anything worse from the current boot. Which command does that?",
-      "answer": "journalctl -b -p err",
-      "wrong": [
-        "journalctl -p debug",
-        "journalctl --list-boots",
-        "journalctl -k -f"
-      ],
-      "why": "`-p err` includes `crit`, `alert` and `emerg`. `-b` limits it to this boot."
+      "answer": "`journalctl -b -p err`",
+      "wrong": ["`journalctl -p debug`", "`journalctl --list-boots`", "`journalctl -k -f`"],
+      "why": "`-p err` includes `crit`, `alert` and `emerg`. `-b` limits it to this boot.",
+      "hint": "Part 2 shows how to choose by priority and by boot."
     },
     {
       "id": "secure",
       "prompt": "A user says their SSH login was refused. Which text file is most useful?",
       "answer": "/var/log/secure",
-      "wrong": [
-        "/var/log/cron",
-        "/var/log/maillog",
-        "/var/log/boot.log"
-      ],
-      "why": "Authentication messages go to `secure`. `journalctl -u sshd` shows most of them too."
+      "wrong": ["/var/log/cron", "/var/log/maillog", "/var/log/boot.log"],
+      "why": "Authentication messages go to `secure`. `journalctl -u sshd` shows most of them too.",
+      "hint": "Part 1 says which text file holds which kind of message."
     },
     {
       "id": "follow",
       "prompt": "You are about to restart a service and want to watch its messages as they arrive. Which command do you start first?",
-      "answer": "journalctl -f -u NAME",
-      "wrong": [
-        "journalctl -n 0 -b NAME",
-        "journalctl --list-boots",
-        "journalctl --disk-usage -u NAME"
-      ],
-      "why": "`-f` keeps printing new lines until you press Ctrl+C."
+      "answer": "`journalctl -f -u <name>`",
+      "wrong": ["`journalctl -n 0 -b <name>`", "`journalctl --list-boots`", "`journalctl --disk-usage -u <name>`"],
+      "why": "`-f` keeps printing new lines until you press Ctrl+C.",
+      "hint": "One option keeps the journal open. Part 2."
     }
   ],
   "practice": ["rhcsa-systems-journal-window", "rhcsa-systems-journal-keep", "rhcsa-systems-journal-errors", "rhcsa-docs-journal-size"]

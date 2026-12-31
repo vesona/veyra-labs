@@ -105,57 +105,42 @@
     {
       "id": "persist",
       "prompt": "A task says the server must boot into the text sign-in from now on. It currently boots to a graphical screen. What do you run?",
-      "answer": "systemctl set-default multi-user.target",
-      "wrong": [
-        "systemctl isolate multi-user.target",
-        "systemctl enable multi-user.service",
-        "systemctl start multi-user.target --now"
-      ],
-      "why": "`set-default` is what survives a reboot. `isolate` switches the running system and is forgotten."
+      "answer": "`systemctl set-default multi-user.target`",
+      "wrong": ["`systemctl isolate multi-user.target`", "`systemctl enable multi-user.service`", "`systemctl start multi-user.target --now`"],
+      "why": "`set-default` is what survives a reboot. `isolate` switches the running system and is forgotten.",
+      "hint": "One command changes the target now, another changes it for every start. Part 3 and part 4."
     },
     {
       "id": "isolate",
       "prompt": "You ran `systemctl isolate multi-user.target` and the desktop went away. After a reboot the desktop is back. Why?",
       "answer": "isolate changes the running system, not the boot setting",
-      "wrong": [
-        "isolate is undone whenever an administrator signs out",
-        "The desktop packages reinstalled themselves at boot",
-        "multi-user.target includes the graphical sign-in"
-      ],
-      "why": "The default target was still graphical. Change it with `set-default`."
+      "wrong": ["isolate is undone whenever an administrator signs out", "The desktop packages reinstalled themselves at boot", "multi-user.target includes the graphical sign-in"],
+      "why": "The default target was still graphical. Change it with `set-default`.",
+      "hint": "Part 4 tells the two apart."
     },
     {
       "id": "cancel",
       "prompt": "A reboot was scheduled with `shutdown -r +30`. The plan changes and the server must stay up. What do you run?",
-      "answer": "shutdown -c",
-      "wrong": [
-        "shutdown -h 0",
-        "systemctl stop reboot",
-        "shutdown -r never"
-      ],
-      "why": "`-c` cancels a waiting shutdown. `-h 0` would power off at once."
+      "answer": "`shutdown -c`",
+      "wrong": ["`shutdown -h 0`", "`systemctl stop reboot`", "`shutdown -r never`"],
+      "why": "`-c` cancels a waiting shutdown. `-h 0` would power off at once.",
+      "hint": "Part 1 shows how a planned shutdown is handled."
     },
     {
       "id": "once",
       "prompt": "A server must start in rescue mode once, for a repair, and boot normally afterwards. What is the clean way?",
       "answer": "Add systemd.unit=rescue.target to the kernel line in GRUB",
-      "wrong": [
-        "Run systemctl set-default rescue.target and leave it",
-        "Delete the default.target link and then restart it",
-        "Run systemctl mask multi-user.target before restart"
-      ],
-      "why": "An edit in the GRUB editor lasts for that one boot."
+      "wrong": ["Run systemctl set-default rescue.target and leave it", "Delete the default.target link and then restart it", "Run systemctl mask multi-user.target before restart"],
+      "why": "An edit in the GRUB editor lasts for that one boot.",
+      "hint": "A change for one start is typed where the start happens. Part 4."
     },
     {
       "id": "locked",
       "prompt": "You boot with `systemd.unit=rescue.target` and read `Cannot open access to console, the root account is locked.` What does it mean?",
       "answer": "Rescue mode wants a root password that works",
-      "wrong": [
-        "The disk holding root is mounted read-only",
-        "SELinux has refused to start the rescue shell",
-        "The kernel line was typed with a wrong target"
-      ],
-      "why": "Rescue mode signs you in as root, so it needs root's password. [The next lesson](/learn/rhcsa-boot-recovery) shows how to get in without it."
+      "wrong": ["The disk holding root is mounted read-only", "SELinux has refused to start the rescue shell", "The kernel line was typed with a wrong target"],
+      "why": "Rescue mode signs you in as root, so it needs root's password. [The next lesson](/learn/rhcsa-boot-recovery) shows how to get in without it.",
+      "hint": "What does rescue mode ask for before it gives you a shell? Part 4."
     }
   ],
   "practice": ["rhcsa-systems-boot-target", "rhcsa-systems-planned-restart", "rhcsa-systems-rescue-once"]

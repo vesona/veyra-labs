@@ -167,56 +167,41 @@
       "id": "octal",
       "prompt": "A file must be readable and writable by its owner, readable by its group, and closed to others. Which mode is that?",
       "answer": "640",
-      "wrong": [
-        "644",
-        "460",
-        "750"
-      ],
-      "why": "Owner 4+2, group 4, others 0."
+      "wrong": ["644", "460", "750"],
+      "why": "Owner 4+2, group 4, others 0.",
+      "hint": "Work out one digit for each of the three sets. Part 2."
     },
     {
       "id": "path",
       "prompt": "`data.txt` is mode 644, yet a user cannot read `/srv/a/b/data.txt`. What should you check next?",
       "answer": "Whether each folder above it grants x",
-      "wrong": [
-        "Whether the file has the x bit set",
-        "Whether the file is owned by root",
-        "Whether the user's shell is bash"
-      ],
-      "why": "Reaching a file needs execute on every folder in the path. `namei -l` shows them."
+      "wrong": ["Whether the file has the x bit set", "Whether the file is owned by root", "Whether the user's shell is bash"],
+      "why": "Reaching a file needs execute on every folder in the path. `namei -l` shows them.",
+      "hint": "Reading a file also means getting to it. Part 4."
     },
     {
       "id": "delete",
       "prompt": "A file is mode 400 and owned by root. It sits in your own folder, which has mode 700. Can you delete it?",
       "answer": "Yes, deleting depends on the folder's rights",
-      "wrong": [
-        "No, a file without w is protected from removal",
-        "No, only its owner is able to remove it",
-        "Yes, but only after you change its mode"
-      ],
-      "why": "Removing a name changes the folder, not the file. `rm` may ask first. In `/tmp` you could not: with its sticky bit, you must own the file."
+      "wrong": ["No, a file without w is protected from removal", "No, only its owner is able to remove it", "Yes, but only after you change its mode"],
+      "why": "Removing a name changes the folder, not the file. `rm` may ask first. In `/tmp` you could not: with its sticky bit, you must own the file.",
+      "hint": "Deleting changes a folder, not the file. Part 4."
     },
     {
       "id": "owner",
       "prompt": "A file is mode 077 and you own it. You try to read it as an ordinary user. What happens?",
       "answer": "Denied, the owner set applies to you",
-      "wrong": [
-        "Allowed, the others set includes you",
-        "Allowed, owners can read their files",
-        "Denied, mode 077 is not a valid mode"
-      ],
-      "why": "Only one set is used. As owner you get the empty one, though you could change the mode."
+      "wrong": ["Allowed, the others set includes you", "Allowed, owners can read their files", "Denied, mode 077 is not a valid mode"],
+      "why": "Only one set is used. As owner you get the empty one, though you could change the mode.",
+      "hint": "Linux picks one set of bits for you, and only one. Part 1 and part 5."
     },
     {
       "id": "bigx",
       "prompt": "You want group members to enter every folder in a tree and read the files, without making files executable. Which fits?",
-      "answer": "chmod -R g+rX tree",
-      "wrong": [
-        "chmod -R g+rx tree",
-        "chmod -R g+w tree",
-        "chown -R :rx tree"
-      ],
-      "why": "Capital `X` adds execute to folders, and to files that already have it."
+      "answer": "`chmod -R g+rX tree`",
+      "wrong": ["`chmod -R g+rx tree`", "`chmod -R g+w tree`", "`chown -R :rx tree`"],
+      "why": "Capital `X` adds execute to folders, and to files that already have it.",
+      "hint": "One letter gives `x` only where it makes sense. Part 2."
     }
   ],
   "practice": ["rhcsa-files-first-modes", "rhcsa-users-private-files"]

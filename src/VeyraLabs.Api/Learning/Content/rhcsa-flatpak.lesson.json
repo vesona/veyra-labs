@@ -94,57 +94,42 @@
     {
       "id": "user",
       "prompt": "A task says one user, without root, must have an app for herself. Which command fits?",
-      "answer": "flatpak install --user hub org.x.App",
-      "wrong": [
-        "flatpak install --system hub org.x.App",
-        "sudo flatpak install hub org.x.App",
-        "sudo dnf install --user org.x.App"
-      ],
-      "why": "--user installs into her home. The remote must be added with --user too."
+      "answer": "`flatpak install --user hub org.x.App`",
+      "wrong": ["`flatpak install --system hub org.x.App`", "`sudo flatpak install hub org.x.App`", "`sudo dnf install --user org.x.App`"],
+      "why": "--user installs into her home. The remote must be added with --user too.",
+      "hint": "An install is for the system or for one account. Part 2."
     },
     {
       "id": "remote",
       "prompt": "`flatpak install` finds no remote that has your app. What do you check first?",
       "answer": "The output of `flatpak remotes`",
-      "wrong": [
-        "The output of `dnf repolist --all`",
-        "The files under /etc/yum.repos.d/",
-        "The packages that `rpm -qa` lists"
-      ],
-      "why": "Flatpak has its own remotes, separate from dnf repositories."
+      "wrong": ["The output of `dnf repolist --all`", "The files under /etc/yum.repos.d/", "The packages that `rpm -qa` lists"],
+      "why": "Flatpak has its own remotes, separate from dnf repositories.",
+      "hint": "Part 3 is about where apps come from."
     },
     {
       "id": "unused",
       "prompt": "You removed the only Flatpak app, but its runtime is still listed. What clears it?",
-      "answer": "flatpak uninstall --unused",
-      "wrong": [
-        "flatpak remote-delete --all",
-        "dnf autoremove flatpak",
-        "flatpak update --unused"
-      ],
-      "why": "--unused removes runtimes that no installed app needs."
+      "answer": "`flatpak uninstall --unused`",
+      "wrong": ["`flatpak remote-delete --all`", "`dnf autoremove flatpak`", "`flatpak update --unused`"],
+      "why": "--unused removes runtimes that no installed app needs.",
+      "hint": "Part 5 shows removing."
     },
     {
       "id": "other",
-      "prompt": "You ran `flatpak remote-add --user apps URL` as yourself. A colleague cannot see it. Why?",
+      "prompt": "You ran `flatpak remote-add --user apps <url>` as yourself. A colleague cannot see it. Why?",
       "answer": "A user remote belongs to one account",
-      "wrong": [
-        "Remotes are hidden until the next boot",
-        "The remote needs a firewall rule added",
-        "Colleagues must be in the flatpak group"
-      ],
-      "why": "--user settings are stored in your home. Use a system remote for everyone."
+      "wrong": ["Remotes are hidden until the next boot", "The remote needs a firewall rule added", "Colleagues must be in the flatpak group"],
+      "why": "--user settings are stored in your home. Use a system remote for everyone.",
+      "hint": "Who can see what was added with `--user`? Part 2."
     },
     {
       "id": "name",
       "prompt": "What does this command call the remote?  `flatpak remote-add apps https://pkg.example.com/x.flatpakrepo`",
       "answer": "apps",
-      "wrong": [
-        "x.flatpakrepo",
-        "pkg.example.com",
-        "remote-add"
-      ],
-      "why": "The name comes first, then the location."
+      "wrong": ["x.flatpakrepo", "pkg.example.com", "remote-add"],
+      "why": "The name comes first, then the location.",
+      "hint": "Look at the order of the words after `remote-add`. Part 3."
     }
   ],
   "practice": ["rhcsa-software-first-flatpak", "rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]

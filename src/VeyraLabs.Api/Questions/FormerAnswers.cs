@@ -418,5 +418,18 @@ public static class FormerAnswers
         ("bank.cron-weekday", "At 09:00 every Monday"),
         ("bank.oncalendar", "Run once a day, at midnight"),
         ("bank.exit-code", "0"),
+        ("bank.sec-blast-radius", "The permissions of the service's account"),
+        ("bank.sec-depth", "A firewall rule and a sign-in on the service behind it"),
+        ("bank.sec-argon", "Argon2id"),
+        ("bank.sec-length", "Long passwords, checked against leaked ones"),
+        ("bank.sec-reuse", "Attackers try the same password elsewhere"),
+        ("bank.sec-ssh-proof", "A signature made with it"),
+        ("bank.sec-password-off", "Guessing passwords over the network"),
+        ("bank.sec-tls-expired", "The connection is refused"),
+        ("bank.sec-tls-san", "The subject alternative name"),
+        ("bank.sec-tls-self", "No authority they already trust has signed it"),
+        ("bank.sec-sym", "Both need the same key, sent safely"),
+        ("bank.sec-shared-account", "The logs cannot say which person acted"),
+        ("bank.sec-patching", "Test it and apply it soon"),
     ];
 }

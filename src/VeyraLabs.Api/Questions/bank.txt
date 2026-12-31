@@ -461,10 +461,10 @@ h Choose one that follows the system's own lookup order.
 e getent follows nsswitch.conf, as programs do. nslookup sends a DNS query instead.
 = nxdomain 2 value,hosts
 ? `curl http://intranet.example.com` says `Could not resolve host`. A colleague wants to open port 80 in the web server's firewall. What do you tell them?
-+ No connection was tried yet, so fix the name first
-- Open it, as a closed port gives this message
-- Open port 443 too, as curl tries both
-- Restart the web server before touching anything
++ The name failed, so nothing reached the server yet
+- The port is closed, so open port 80 as you suggest
+- The server is down, so restart it before anything else
+- The page is missing, so check the web server's files
 h Ask how far curl got.
 e Without an address there is nothing to connect to, so no packet reached the web server.
 = stale-dns 3 hosts
@@ -517,10 +517,10 @@ h A cache kept the answer before you changed anything.
 e Those caches stored the old answer with 86400 seconds. Lower the TTL a day before a planned change.
 = ping-name 2 hosts,value
 ? A server can ping `192.0.2.10` but `ping files.example.com` says the name is not known. Another server resolves the name. What do you compare between them?
-+ Their resolver settings and hosts files
++ Their DNS settings and hosts files
+- Their IP addresses and subnet masks
 - Their default routes and gateways
-- Their firewall rules for ping
-- Their network cards and cables
+- Their time zones and system clocks
 h The path to the address already works.
 e Reaching the address proves the network path. What differs is how each server turns names into addresses.
 = nsswitch 3 hosts
@@ -656,9 +656,9 @@ e -i includes the response headers, and the first line has the status.
 = 404-500 1
 ? A page that worked yesterday now answers 500, while other pages still load. Where do you look first?
 + In the server's error log for that request
-- In the DNS record for the site
-- In the firewall rules for port 80
-- In the browser's list of saved addresses
+- In the DNS record for the site's name
+- In the certificate that the site presents
+- In the firewall's rule for the web port
 h The number says on which side it went wrong.
 e A 500 means the server received the request and failed while handling it. The cause is usually in its log.
 = private-range 2

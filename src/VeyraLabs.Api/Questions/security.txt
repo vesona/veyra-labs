@@ -2,13 +2,13 @@
 
 # linux-permissions
 = sec-blast-radius 2
-? A web service is compromised. What mostly decides how much damage follows?
-+ The permissions of the service's account
-- How long the service has been running
-- The number of its process
-- The language it is written in
-h The attacker's code runs under some identity.
-e Code run through the service has the service account's access, so limiting that account limits the damage.
+? Two web apps have the same flaw. One runs as root, the other as its own account that can only read the site. An attacker uses the flaw. What differs?
++ How much the attacker can reach afterwards
+- How easily the flaw can be used at all
+- Whether the attack shows up in any log
+- Whether the flaw needs a password first
+h The way in is the same. Think about what comes after it.
+e The process an attacker takes over keeps its account's rights and no more.
 = sec-write-own-code 3
 ? Why should a service account not be able to write to its own program files?
 + A compromised service could modify its own code
@@ -26,13 +26,13 @@ e If the service can rewrite its program, an attacker can make the change perman
 h Give no more than the task needs, for no longer than it takes.
 e A rule for one command lets them restart the service and nothing else, and it is removed when the task is done. wheel and the root password give far more.
 = sec-depth 2
-? Which pair is the better example of defense in depth?
-+ A firewall rule and a sign-in on the service behind it
-- Two passwords of the same kind typed one after the other
-- A long file name kept inside a hidden system directory
-- The same firewall rule written twice in the same firewall
-h The two should not fail for the same reason.
-e Independent controls cover for each other. Copies of one control fail together.
+? An attacker gets past your firewall. Which of these can still stop them at the database?
++ The database asking for its own sign-in
+- A second copy of the same firewall rule
+- Hiding the database on an unusual port
+- A longer name for the database server
+h Look for a barrier of a different kind from the one already passed.
+e Defense in depth means separate controls, so that one failure does not open everything.
 = sec-obscurity 2
 ? A service is moved to an unusual port and nothing else changes. What has that achieved?
 + Less noise from simple scans, but no real access control
@@ -76,13 +76,13 @@ e Salts stop shared work and precomputed tables. A weak password can still be gu
 h Count how many guesses per second an attacker gets.
 e Password schemes such as Argon2id are deliberately expensive.
 = sec-argon 2
-? A new application must store its users' passwords. Which should the developer use for them?
-+ Argon2id
-- Base64
-- CRC32
-- AES-256-GCM
-h It must be one way and deliberately slow.
-e Argon2id is made for password storage. Base64 and AES can be undone, and CRC32 only detects errors.
+? A developer stores passwords with `AES-256` and keeps the key on the same server. The server is broken into. What can the attacker do?
++ Decrypt every password with the key
+- Nothing, as AES-256 cannot be broken
+- Only guess passwords one at a time
+- Read just the passwords of signed-in users
+h Ask what the attacker took besides the data.
+e Encryption can be undone with the key. Passwords should be stored with a slow one-way hash such as Argon2id.
 = sec-base64 1
 ? A settings file holds a password written in Base64. How protected is it?
 + Not at all, anyone can decode it
@@ -100,21 +100,21 @@ e Base64 is a way to write bytes as text. It uses no key.
 h It helps when only the database is stolen.
 e Without the pepper, the stolen hashes cannot be tested.
 = sec-length 2
-? Which change does current NIST guidance favor?
-+ Long passwords, checked against leaked ones
-- At least one symbol in every password
-- A new password at the start of each month
-- Passwords of no more than twelve characters
-h Composition rules lead to predictable patterns.
-e SP 800-63B asks for length and a blocklist, and rules out composition rules.
+? A rule makes everyone change their password each month. What does current NIST guidance say about it?
++ Drop it, and change only after a leak
+- Keep it, and add a symbol rule as well
+- Keep it, but make the period two months
+- Drop it, and allow shorter passwords
+h Think what people do when they must invent a new password again and again.
+e NIST SP 800-63B says not to require periodic changes, but to force one when there is evidence of compromise.
 = sec-reuse 1
-? A password leaks from one website. Why are the person's other accounts at risk?
-+ Attackers try the same password elsewhere
-- Websites all keep passwords in one shared database
-- The leak changes their other passwords
-- Hashes are the same on every site
-h People remember only so much.
-e Trying leaked pairs on other services is called credential stuffing. Unique passwords and a second factor stop it.
+? Your company was not broken into, yet many accounts are signed in to with the right password on the first try, from addresses never seen before. What explains this best?
++ Passwords reused from a leak elsewhere
+- A brute force attack on each account
+- A stolen copy of your password hashes
+- A password spray with common words
+h Count the tries per account, and ask where a right password could come from.
+e Attackers try leaked name and password pairs on other sites. It is called credential stuffing.
 = sec-rate-limit 2
 ? What do limits on failed sign-ins protect against that slow hashing does not?
 + Guessing through the sign-in page itself
@@ -132,13 +132,13 @@ e Limits slow online guessing. Offline guessing against stolen hashes never touc
 h Who receives what is typed?
 e A fake page can pass the code on at once. Passkeys and security keys are tied to the real site's name.
 = sec-ssh-proof 2
-? What does your machine send to prove it holds an SSH private key?
-+ A signature made with it
-- The private key itself
-- The passphrase
-- A copy of authorized_keys
-h The private key is never sent.
-e The server checks the signature with the public key.
+? You sign in by SSH key to a server that an attacker controls. Can they now use your key to sign in elsewhere?
++ No, the private key never left your machine
+- Yes, the server received a copy of the key
+- Yes, the signature can be replayed anywhere
+- No, but only if the key has no passphrase
+h Ask what actually travels during sign-in.
+e The client signs data bound to this session. The server sees the signature and the public key, never the private key.
 = sec-ssh-passphrase 2
 ? Where is an SSH key's passphrase checked?
 + On your own machine, to unlock the key file
@@ -156,13 +156,13 @@ e The passphrase decrypts the local file. The server only sees the key being use
 h Someone other than the owner could change what is there.
 e sshd checks ownership and modes before trusting the file.
 = sec-password-off 2
-? What does turning SSH password sign-in off mainly prevent?
-+ Guessing passwords over the network
-- Theft of a private key file from a laptop
-- Misuse of a session that is already signed in
-- Sign-ins with keys that were never removed
-h It removes one way in.
-e With keys only there is no password to guess. Keyboard-interactive sign-in has its own setting and should be checked too.
+? SSH password sign-in is off, and a laptop with a private key that has no passphrase is stolen. Does the setting protect the server?
++ No, whoever has the key can sign in
+- Yes, a password is asked before the key
+- Yes, the key only works from that network
+- No, because the setting also turns off keys
+h The setting removes one way in. Which way does the thief use?
+e The key file is all that is needed. Remove its public key from authorized_keys, and use a passphrase in future.
 
 # networking
 = sec-tls-gives 2
@@ -174,13 +174,13 @@ e With keys only there is no password to guess. Keyboard-interactive sign-in has
 h It protects the path, and identifies one end.
 e A scam site can have a valid certificate for its own name.
 = sec-tls-expired 1
-? A certificate's end date passed yesterday. What happens in a client that verifies it?
-+ The connection is refused
-- It works for another year
-- It continues without encryption
-- The certificate renews itself
-h Validity has two ends.
-e Expired certificates fail verification. Automating renewal avoids it.
+? A monitoring script has run for a year. This morning every HTTPS call from it fails, and nothing on your side changed. The site still opens with `curl -k`. What is the likeliest cause?
++ The site's certificate has expired
+- The site's DNS record was removed
+- A firewall now blocks port 443
+- The web server process has stopped
+h `-k` only switches off one thing. Ask what is left that could fail.
+e If the request works without checking the certificate, the network and the server are fine. Certificates fail on a date.
 = sec-tls-clock 3
 ? A new certificate is reported as not yet valid on one machine only. What should you check first?
 + That machine's clock
@@ -190,21 +190,21 @@ e Expired certificates fail verification. Automating renewal avoids it.
 h Validity dates are compared with something on each machine.
 e Validity is judged against the client's own time.
 = sec-tls-san 2
-? Where does a client look for the names a certificate is valid for?
-+ The subject alternative name
-- The name of the certificate file
-- The issuer's common name
-- The certificate's serial number
-h It is an extension listing DNS names.
-e Modern clients match the requested name against the subject alternative name entries.
+? A certificate names `www.example.com` only. A browser opens `https://example.com`, which reaches the same server. What happens?
++ A warning that the name does not match
+- No warning, as both are one server
+- No warning, as `www` covers its parent domain
+- The page loads over plain HTTP instead
+h The browser compares what you typed with a list in the certificate.
+e The name in the address must be in the subject alternative names. Sharing a server or a parent domain is not enough.
 = sec-tls-self 3
-? Why does a self-signed certificate fail verification on other machines?
-+ No authority they already trust has signed it
-- A self-signed one cannot encrypt
-- A self-signed one has no public key
-- A self-signed one is always expired
-h Trust has to start somewhere.
-e It vouches only for itself. Install it, or the CA that signed it, as trusted where that is intended.
+? An internal site uses a certificate from your company's own authority. Laptops trust it, a new test server does not. What is the fix on the test server?
++ Add the company's root certificate to its trust store
+- Add the site's private key to its trust store
+- Run every client on it with `curl -k`
+- Set its clock back by one day
+h Ask what the laptops have been given that the new server has not.
+e A client accepts a chain that ends at a root it already trusts. Private keys are never handed out for that.
 = sec-tls-k 2
 ? A script uses curl -k to get past a certificate error. What risk remains?
 + Another machine could pose as the server unnoticed
@@ -214,31 +214,31 @@ e It vouches only for itself. Install it, or the CA that signed it, as trusted w
 h What was the failed check for?
 e Skipping verification removes authentication, so an interceptor's certificate is accepted.
 = sec-sym 2
-? Two servers encrypt backups to each other with symmetric encryption. What must they solve before the first one?
-+ Both need the same key, sent safely
-- Each needs the other's public key only
-- Each makes a private key and keeps it
-- Nothing, as the data carries the key
-h Ask what one side needs in order to read what the other locked.
-e With symmetric encryption one secret key does both, so it has to reach both sides without being seen.
+? Ten servers must each send backups that only the backup host can read. Why is a public key easier here than one shared secret?
++ A broken-into sender holds nothing that can decrypt
+- A public key makes the files much smaller
+- A public key encrypts large files faster
+- A shared secret cannot encrypt a whole file
+h Imagine one of the ten is taken over, and ask what the thief now holds.
+e With public key encryption the senders hold only the public key. A shared secret on any sender could read every backup it reaches.
 
 # incident-response
 = sec-shared-account 2
-? Why are shared administrator accounts a problem during an investigation?
-+ The logs cannot say which person acted
-- They make the logs much larger, and harder to store and search
-- They cannot be protected with a password
-- Events stop being recorded for shared accounts
-h Think about what a log entry names.
-e Individual accounts with elevation when needed keep actions attributable.
+? The log says `admin` deleted a share at 14:02. Four people know that password. What can you prove from this entry?
++ Only that someone used the `admin` account
+- Which of the four was at work then
+- Which person typed the command
+- That the password was stolen by an outsider
+h Separate what the log records from what you would like it to say.
+e A log names the account. With a shared account that does not name a person.
 = sec-patching 1
-? A fix for a serious flaw in an exposed service is available. What reduces the risk most?
-+ Test it and apply it soon
-- Wait a year for it to mature
-- Rename the service, so that attackers cannot find it
-- Turn off logging
-h Published flaws get attention quickly.
-e Once a flaw is public, attackers look for unpatched systems.
+? A serious flaw in your public web server has a fix, but testing it takes two days. What do you do in the meantime?
++ Limit who can reach the flaw, and watch for it
+- Wait, as the two days change nothing
+- Turn off the logs so attackers learn less
+- Rename the server so it is harder to find
+h You cannot fix it yet. Ask what else lowers the chance that it is used.
+e A temporary measure such as a rule, a filter or closing a feature buys time until the tested fix is in.
 = sec-off-host-logs 2
 ? Why send logs to a second machine as well?
 + An attacker on the first cannot erase that copy

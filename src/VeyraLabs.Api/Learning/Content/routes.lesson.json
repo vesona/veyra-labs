@@ -98,80 +98,59 @@
   "checks": [
     {
       "id": "unreachable",
-      "prompt": "`ping` answers `Network is unreachable` at once. What does that mean?",
-      "answer": "This machine has no route to the address",
-      "wrong": [
-        "The other machine refused the connection",
-        "A firewall on the other side dropped it",
-        "The name could not be resolved"
-      ],
-      "why": "The message comes before anything is sent."
+      "prompt": "One command fails at once with `Network is unreachable`, another waits and times out. Which means your machine has no route?",
+      "answer": "The one that fails at once",
+      "wrong": ["The one that times out", "Both mean the same", "Neither is about routes"],
+      "why": "With no route there is nowhere to send the packet.",
+      "hint": "Who gave up first, your machine or the far side? Part 3."
     },
     {
       "id": "default",
-      "prompt": "What is the default route for?",
-      "answer": "Addresses that no other route covers",
-      "wrong": [
-        "The loopback address only",
-        "Addresses on the same network as this one",
-        "Choosing the DNS server"
-      ],
-      "why": "It is the fallback, usually pointing at a router."
+      "prompt": "A table has only `192.168.1.0/24 dev ens33`. What can this machine reach?",
+      "answer": "Only hosts in `192.168.1.x`",
+      "wrong": ["Hosts in `192.168.x.x`", "Any host, after a short wait", "Only the router"],
+      "why": "With no default route, other addresses have no way out.",
+      "hint": "Which addresses does the one route cover? Parts 1 and 2."
     },
     {
       "id": "prefix",
-      "prompt": "In `10.1.0.0/16`, which part names the network?",
-      "answer": "`10.1`",
-      "wrong": [
-        "`10`",
-        "`10.1.0`",
-        "`0.0`"
-      ],
-      "why": "16 bits are the first two numbers."
+      "prompt": "A route says `10.1.0.0/16`. Which address is not covered by it?",
+      "answer": "`10.2.0.5`",
+      "wrong": ["`10.1.0.5`", "`10.1.200.5`", "`10.1.255.1`"],
+      "why": "The first 16 bits, `10.1`, name the network.",
+      "hint": "Compare the first two numbers. Part 1."
     },
     {
       "id": "ask",
-      "prompt": "Which command shows the route one address would take?",
+      "prompt": "One address fails and its neighbours work. Several routes could fit it. Which command tells you the route it really takes?",
       "answer": "`ip route get ADDRESS`",
-      "wrong": [
-        "`ss -ltnp`",
-        "`getent hosts ADDRESS`",
-        "`ip -br address`"
-      ],
-      "why": "It asks the kernel for its decision."
+      "wrong": ["`ip route add ADDRESS`", "`ping ADDRESS`", "`traceroute` to the router"],
+      "why": "It asks the table without sending anything.",
+      "hint": "Which command asks and changes nothing? Parts 4 and 6."
     },
     {
       "id": "persist",
-      "prompt": "A route you added by hand worked, and a week later it has gone. What is the likely reason?",
-      "answer": "The machine restarted and the route was not saved",
-      "wrong": [
-        "Routes added by hand expire after about a day",
-        "The router removed it from this machine's table",
-        "`ip route get` deletes a route after it is used"
-      ],
-      "why": "`ip route add` changes only the running system."
+      "prompt": "`ip route add` fixed a site today. After the power cut it is broken again. Where should the route be?",
+      "answer": "In a file under `/etc/netplan/`",
+      "wrong": ["In `/etc/hosts`", "In a second `ip route add`", "In `/etc/nsswitch.conf`"],
+      "why": "A route added by hand is gone at restart.",
+      "hint": "Where do permanent network settings live? Part 6."
     },
     {
       "id": "narrow",
-      "prompt": "A table has `default via 10.9.0.1` and `172.16.4.0/24 via 10.9.0.2`. Where does a packet for `172.16.4.9` go?",
-      "answer": "To `10.9.0.2`, the more specific route",
-      "wrong": [
-        "To `10.9.0.1`, because default comes first",
-        "To both routers, one copy to each of them",
-        "Nowhere, because two routes cover it"
-      ],
-      "why": "The longest prefix that covers the address wins."
+      "prompt": "A table has `default via 10.9.0.1`, `172.16.0.0/16 via 10.9.0.2` and `172.16.4.0/24 via 10.9.0.3`. Where does `172.16.4.9` go?",
+      "answer": "To `10.9.0.3`",
+      "wrong": ["To `10.9.0.2`", "To `10.9.0.1`", "To all three"],
+      "why": "The longest prefix that covers the address wins.",
+      "hint": "Which routes cover it, and which is the narrowest? Part 4."
     },
     {
       "id": "back",
-      "prompt": "Your packets reach a server in another office, but no reply ever arrives. Which is a likely cause?",
-      "answer": "That side has no route back to you",
-      "wrong": [
-        "Your machine has no default route",
-        "Your own route table is read-only",
-        "The next hop is in your own network"
-      ],
-      "why": "Both directions need a route."
+      "prompt": "A ping to another office times out. A capture there shows your packets arriving. What is likely?",
+      "answer": "That office has no route back to you",
+      "wrong": ["Your machine has no route to them", "Their machine does not listen on a port", "Your DNS has the old address"],
+      "why": "The packets arrive, so the way there works. The replies need a route too.",
+      "hint": "Which direction has been shown to work? Part 5."
     }
   ],
   "builder": true,

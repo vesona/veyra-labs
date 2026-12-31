@@ -60,69 +60,51 @@
   "checks": [
     {
       "id": "unit",
-      "prompt": "Which shows only the messages of `web.service`?",
-      "answer": "`journalctl -u web.service`",
-      "wrong": [
-        "`journalctl -b`",
-        "`systemctl list-units`",
-        "`journalctl -p web.service`"
-      ],
-      "why": "`-u` selects a unit."
+      "prompt": "`web.service` failed ten minutes ago on a busy server. Which command shows just what you need?",
+      "answer": "`journalctl -u web.service -b`",
+      "wrong": ["`journalctl -p debug`", "`journalctl --disk-usage`", "`journalctl -f`"],
+      "why": "`-u` keeps one unit and `-b` this boot. `-f` shows only new lines.",
+      "hint": "Narrow by who and when. Part 1."
     },
     {
       "id": "first",
-      "prompt": "A log shows “cannot connect to database”, then twenty “request failed” lines. Where do you start?",
-      "answer": "The first error, the failed connection",
-      "wrong": [
-        "The last line that was written to the log",
-        "The line that appears most often in the log",
-        "Restarting the service to see if it clears"
-      ],
-      "why": "The rest follow from it."
+      "prompt": "A log shows at 09:00 \"cannot connect to database\", then fifty \"request failed\" lines. You restart the web service and they come back. Why?",
+      "answer": "The database problem that causes them is still there",
+      "wrong": ["The journal must be cleared first", "Restarting a service hides new errors", "Fifty lines mean fifty separate faults"],
+      "why": "Later errors are often consequences of the first one.",
+      "hint": "Which line came first, and did the restart touch its cause? Part 2."
     },
     {
       "id": "priority",
-      "prompt": "Why can `-p err` mislead you?",
-      "answer": "A program may not mark its reason as an error",
-      "wrong": [
-        "It only ever shows warnings and no errors",
-        "It deletes the lower lines from the journal",
-        "It only works after the machine has restarted"
-      ],
-      "why": "Filtering by priority hides ordinary output, which is often where the reason is."
+      "prompt": "A service stops, `journalctl -p err -u app` shows nothing, and the program does log. What do you try?",
+      "answer": "Read the unit's lines without `-p`",
+      "wrong": ["Add `-p emerg` to the command", "Restart the journal service", "Delete the old log files"],
+      "why": "The sender chooses the priority. A fatal problem may be marked `info`.",
+      "hint": "Who decides how serious a line is? Part 3."
     },
     {
       "id": "since",
-      "prompt": "How do you see what was logged in the last quarter hour?",
+      "prompt": "A fault showed up a quarter of an hour ago and is still going. Which command shows only what happened since then?",
       "answer": "`journalctl --since \"15 min ago\"`",
-      "wrong": [
-        "`journalctl -n 15`",
-        "`journalctl -f --lines=15`",
-        "`journalctl -b 15`"
-      ],
-      "why": "`-n` counts lines, not minutes."
+      "wrong": ["`journalctl -n 15`", "`journalctl -b`", "`journalctl --disk-usage`"],
+      "why": "`-n 15` is fifteen lines, not fifteen minutes.",
+      "hint": "Is the limit a number of lines or a time? Part 1."
     },
     {
       "id": "how4",
-      "prompt": "A web server's requests are not in its journal. Where do you look?",
-      "answer": "In its own files under `/var/log`",
-      "wrong": [
-        "In the list of installed packages",
-        "In the output of `df -h`",
-        "In the file `/etc/hosts`"
-      ],
-      "why": "Not every program sends everything to the journal."
+      "prompt": "`journalctl -u web` shows the service starting and nothing about the pages people asked for. What do you conclude?",
+      "answer": "The requests are logged in its own files",
+      "wrong": ["No one has visited the site", "The journal is full", "The service is not running"],
+      "why": "Some programs keep their own files under `/var/log`.",
+      "hint": "Does every program write everything to the journal? Part 3."
     },
     {
       "id": "kept",
-      "prompt": "You need to know what happened before the last restart, and the journal starts at that restart. What is the likely reason?",
-      "answer": "The journal is kept only in memory on this machine",
-      "wrong": [
-        "A restart always erases every log on a Linux machine",
-        "The journal lists the newest boot first and hides it",
-        "Logrotate compresses the journal each time it restarts"
-      ],
-      "why": "A journal kept only in memory, under `/run`, is gone after a restart."
+      "prompt": "`journalctl --list-boots` shows one boot only, although the server restarted this morning. What explains it?",
+      "answer": "The journal is kept in memory only",
+      "wrong": ["`logrotate` ran this morning", "The disk has no free space", "`-p err` was in the command"],
+      "why": "With `Storage=volatile` the journal is lost at restart.",
+      "hint": "Where must the journal live to survive? Part 4."
     }
   ],
   "practice": [

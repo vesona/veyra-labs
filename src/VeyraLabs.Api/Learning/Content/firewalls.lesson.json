@@ -46,47 +46,35 @@
   "checks": [
     {
       "id": "silent",
-      "prompt": "`ss` shows a service listening, but requests to it time out. What is the likeliest cause?",
-      "answer": "A firewall is dropping the packets",
-      "wrong": [
-        "The service is not running",
-        "Another program already holds that port",
-        "The URL path is wrong"
-      ],
-      "why": "Nothing listening would refuse at once; a silent drop makes the client wait."
+      "prompt": "`ss` shows your service on `0.0.0.0:8081`, `curl` from the server works, and from another PC it waits and times out. What next?",
+      "answer": "Look at the firewall rules",
+      "wrong": ["Restart the service", "Change the listening address", "Check the DNS record"],
+      "why": "The program is fine. Silence points at something dropping packets.",
+      "hint": "What did the local test already prove? Part 1."
     },
     {
       "id": "policy",
-      "prompt": "A chain says `policy drop`. What happens to a packet that no rule mentions?",
-      "answer": "It is dropped",
-      "wrong": [
-        "It is accepted",
-        "It is logged and accepted",
-        "It is sent to the next machine"
-      ],
-      "why": "The policy is what applies when no rule decides."
+      "prompt": "A chain has `policy drop` and accepts port 22 only. You then start a web server. What happens to visitors?",
+      "answer": "Their packets are dropped",
+      "wrong": ["They are refused at once", "They get the page", "They get a 503 page"],
+      "why": "No rule accepts 80, so the policy decides. Dropped packets give no answer.",
+      "hint": "Which rule matches a request for port 80? Part 2."
     },
     {
       "id": "boot",
-      "prompt": "The nftables service is enabled. You remove a rule with `nft` and everything works. What happens at the next restart?",
-      "answer": "The rule returns if the file still has it",
-      "wrong": [
-        "The rule stays removed for good after that",
-        "The firewall stays off until someone starts it",
-        "The service behind it is disabled at boot"
-      ],
-      "why": "Where the nftables service is enabled, it loads `/etc/nftables.conf` at boot."
+      "prompt": "You delete a blocking rule with `nft`. The service works until the next restart, then is blocked again. Why?",
+      "answer": "The rule is still in `/etc/nftables.conf`",
+      "wrong": ["`nft` keeps changes until Sunday", "The firewall service is disabled", "`ufw` removes `nft` changes at boot"],
+      "why": "`nft` changes the running rules only. The file is loaded again at boot.",
+      "hint": "Where do the rules come from at boot? Part 3."
     },
     {
       "id": "fix",
-      "prompt": "One service is blocked. What is the best fix?",
-      "answer": "Change the one rule and keep the firewall on",
-      "wrong": [
-        "Remove every rule with `nft flush ruleset`",
-        "Disable the nftables service at boot",
-        "Move the service to listen on port 22"
-      ],
-      "why": "Give the narrowest access that does the job."
+      "prompt": "A new service on 8081 is blocked. A colleague says \"disable the firewall, it works then\". What is the better step?",
+      "answer": "Accept port 8081 and keep the rest",
+      "wrong": ["Set the chain to `policy accept`", "Restart the `nftables` service twice", "Listen on `127.0.0.1` instead"],
+      "why": "Turning the firewall off removes every other protection too.",
+      "hint": "What is the smallest change? Part 3."
     }
   ],
   "practice": [

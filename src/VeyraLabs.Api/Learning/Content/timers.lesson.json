@@ -65,58 +65,43 @@
   "checks": [
     {
       "id": "enable",
-      "prompt": "Which unit do you enable so a job runs every night?",
-      "answer": "The `.timer`",
-      "wrong": [
-        "The `.service`",
-        "Both must be running all day",
-        "Neither, cron reads them"
-      ],
-      "why": "The timer starts the service."
+      "prompt": "`systemctl enable backup.service` succeeds, but no backup runs at night. What should you have enabled?",
+      "answer": "`backup.timer`",
+      "wrong": ["`backup.service` with `--now`", "`multi-user.target`", "The script itself"],
+      "why": "The timer says when. The service only says what.",
+      "hint": "Which of the two files holds the time? Part 1."
     },
     {
       "id": "persistent",
-      "prompt": "What does `Persistent=true` add?",
-      "answer": "A missed run happens once the machine is up",
-      "wrong": [
-        "The service keeps running between the runs",
-        "The old backups are kept and never deleted",
-        "The timer keeps working after it is disabled"
-      ],
-      "why": "It covers times when the machine was off."
+      "prompt": "A laptop is off every night. Its backup timer says `OnCalendar=daily`. What happens without `Persistent=true`?",
+      "answer": "The missed runs are skipped",
+      "wrong": ["They run when it starts", "The timer fails and stops", "They pile up and run at once"],
+      "why": "`Persistent=true` runs a missed job after boot.",
+      "hint": "What happens to a time that passes while the machine is off? Part 1."
     },
     {
       "id": "user",
-      "prompt": "A script works when you run it but fails from its timer. What do you check first?",
-      "answer": "What the service’s account may read, write and run",
-      "wrong": [
-        "What colors the terminal is set to use",
-        "Whether DNS holds a record with the name of the timer",
-        "How many users are signed in at that time"
-      ],
-      "why": "You and the service account usually have different access."
+      "prompt": "A script copies `/srv/data` and works from your shell. From its timer it gets `Permission denied`. The unit says `User=backup`. What is wrong?",
+      "answer": "`backup` may not read the source or write the target",
+      "wrong": ["Timers cannot copy files", "The script needs `OnBootSec=`", "`Persistent=true` is missing"],
+      "why": "The job runs as the account in `User=`.",
+      "hint": "Who runs the script now, and who ran it before? Part 2."
     },
     {
       "id": "success",
-      "prompt": "The job reports success every night. What still needs checking?",
-      "answer": "That the output is new and holds the right data",
-      "wrong": [
-        "Nothing, success is enough",
-        "That the timer is stopped",
-        "That the script can be changed by every account on the server"
-      ],
-      "why": "A job can exit cleanly after copying the wrong thing."
+      "prompt": "A backup timer shows exit status `0` every night. The restore fails. How can both be true?",
+      "answer": "It succeeded at copying the wrong thing",
+      "wrong": ["A status of `0` means it failed", "The timer never ran the service", "The restore needs `User=root`"],
+      "why": "The status says the command ran, not that the result is what you wanted.",
+      "hint": "What does the status measure? Part 2."
     },
     {
       "id": "test",
-      "prompt": "You wrote a new `OnCalendar=` line for a monthly job. How do you check it without waiting a month?",
-      "answer": "Pass it to `systemd-analyze calendar`",
-      "wrong": [
-        "Set the line to `daily` and keep it that way",
-        "Start the service by hand and read its status",
-        "Restart the machine and see whether it runs"
-      ],
-      "why": "Starting the service tests the job itself. Only the calendar tool tests when the timer will fire."
+      "prompt": "You wrote `OnCalendar=Mon *-*-01 03:00` meaning the first Monday of the month. How do you find out what it really does?",
+      "answer": "`systemd-analyze calendar` and read the next run",
+      "wrong": ["Wait for the next month", "Run `systemctl start` on the service", "Check `journalctl -u` for yesterday"],
+      "why": "The command shows when an expression next matches. This one means a Monday that is the 1st.",
+      "hint": "Which tool reads a time expression? Part 3."
     }
   ],
   "practice": [

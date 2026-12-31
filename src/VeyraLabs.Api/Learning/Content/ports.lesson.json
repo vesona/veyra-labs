@@ -57,58 +57,43 @@
   "checks": [
     {
       "id": "local",
-      "prompt": "A service listens on `127.0.0.1:8080`. Another computer cannot reach it. Why?",
-      "answer": "It only accepts connections from its own machine",
-      "wrong": [
-        "Port 8080 is reserved for the system to use",
-        "The service is not enabled to start at boot",
-        "HTTP only works when the server uses port 80"
-      ],
-      "why": "The loopback address is not reachable from outside."
+      "prompt": "A service listens on `127.0.0.1:8080`. `curl` on the server works. A colleague gets \"refused\". What must change?",
+      "answer": "The address the service listens on",
+      "wrong": ["The port number", "The firewall rule only", "The DNS name of the server"],
+      "why": "It only accepts connections from its own machine.",
+      "hint": "Who may reach that address? Part 2."
     },
     {
       "id": "ss",
-      "prompt": "Which command shows the listening TCP ports and their programs?",
+      "prompt": "A web server will not start: \"address already in use\" on port 80. What do you run to find the culprit?",
       "answer": "`sudo ss -ltnp`",
-      "wrong": [
-        "`ip route`",
-        "`getent hosts`",
-        "`systemctl list-timers`"
-      ],
-      "why": "`-l` listening, `-t` TCP, `-n` numbers, `-p` process."
+      "wrong": ["`sudo ss -lunp`", "`curl http://localhost/`", "`sudo lsof /etc`"],
+      "why": "Web servers use TCP, and `-p` names the program.",
+      "hint": "Which protocol does a web server use? Part 1."
     },
     {
       "id": "refused",
-      "prompt": "A request is refused immediately. What is the likeliest reason?",
-      "answer": "Nothing is listening on that address and port",
-      "wrong": [
-        "A firewall is silently dropping the request on the way",
-        "The network is slow",
-        "The page does not exist"
-      ],
-      "why": "A silent drop would make you wait instead."
+      "prompt": "One request is refused at once, another waits and times out. Which points to nothing listening?",
+      "answer": "The one refused at once",
+      "wrong": ["The one that times out", "Both of them equally", "Neither of them"],
+      "why": "A refusal is an answer: no one is there. Silence usually means dropped packets.",
+      "hint": "Which of the two got an answer back? Part 4."
     },
     {
       "id": "503",
-      "prompt": "You ask a service's health check directly, with no proxy in between, and it returns 503. What do you know?",
-      "answer": "The service is reachable but cannot do its job",
-      "wrong": [
-        "That nothing is listening on the port",
-        "That the name of the server did not resolve",
-        "That a firewall has blocked the request"
-      ],
-      "why": "Only a running server can send a status code."
+      "prompt": "A health check asked directly returns 503. A request for a wrong page returns 404. Which shows the fault in the server?",
+      "answer": "The 503",
+      "wrong": ["The 404", "Both of them", "Neither of them"],
+      "why": "Codes from 500 up are trouble in the server. 4xx points to the request.",
+      "hint": "Compare the first digits. Part 4."
     },
     {
       "id": "how4",
-      "prompt": "A service will not start and its log says the address is already in use. What do you look for?",
-      "answer": "The program already listening on that port",
-      "wrong": [
-        "A second network card with the same address",
-        "A missing record for the server in DNS",
-        "A user who is signed in to the server from that address"
-      ],
-      "why": "Someone else holds the address and port."
+      "prompt": "DNS uses UDP port 53 and another program uses TCP port 53. Do they clash?",
+      "answer": "No, TCP and UDP ports are counted apart",
+      "wrong": ["Yes, one port can have one program", "Yes, unless one is on loopback only", "No, ports below 1000 are shared"],
+      "why": "The same number can be in use for both.",
+      "hint": "Is a port number alone enough to name a socket? Part 1."
     }
   ],
   "practice": [

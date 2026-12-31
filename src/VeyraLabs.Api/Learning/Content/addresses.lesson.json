@@ -46,58 +46,43 @@
   "checks": [
     {
       "id": "all",
-      "prompt": "A service listens on `0.0.0.0:8080`. Who can try to connect?",
-      "answer": "Anyone who can reach any of the machine's IPv4 addresses",
-      "wrong": [
-        "Only programs on the machine",
-        "Only the first computer that connects",
-        "Nobody, until a firewall rule has been added for that port"
-      ],
-      "why": "0.0.0.0 means every IPv4 address the machine has. IPv6 addresses are not included."
+      "prompt": "A server has `127.0.0.1`, `192.168.1.20` and `10.0.0.5`. A service listens on `0.0.0.0:8080`. Where can it be reached?",
+      "answer": "On all three addresses",
+      "wrong": ["On `127.0.0.1` only", "On `192.168.1.20` only", "On no address until it is set"],
+      "why": "`0.0.0.0` means every IPv4 address of the machine.",
+      "hint": "What does `0.0.0.0` stand for? Part 2."
     },
     {
       "id": "loop",
-      "prompt": "A service should be reachable only from its own machine. Which address should it listen on?",
-      "answer": "127.0.0.1",
-      "wrong": [
-        "0.0.0.0",
-        "192.168.1.20",
-        "10.0.0.5"
-      ],
-      "why": "It is the loopback address."
+      "prompt": "A database must be used by a web program on the same server and by no other machine. Which address should it listen on?",
+      "answer": "`127.0.0.1`",
+      "wrong": ["`0.0.0.0`", "`192.168.1.20`", "`255.255.255.0`"],
+      "why": "Only programs on the machine can use the loopback address.",
+      "hint": "Which address is never reachable from outside? Part 3."
     },
     {
       "id": "cmd",
-      "prompt": "Which command shows the address each TCP service listens on?",
+      "prompt": "A colleague is refused at once. You want to see whether the service claimed `127.0.0.1` or every address. What do you run?",
       "answer": "`sudo ss -ltnp`",
-      "wrong": [
-        "`ip route`",
-        "`getent hosts`",
-        "`systemctl is-enabled`"
-      ],
-      "why": "The local address column shows it."
+      "wrong": ["`ping 127.0.0.1`", "`getent hosts localhost`", "`ip route`"],
+      "why": "`ss` lists each listening address and program.",
+      "hint": "Which tool shows what programs claim? Part 1."
     },
     {
       "id": "both",
-      "prompt": "A service listens on `0.0.0.0` but other computers still time out. What is a likely reason?",
-      "answer": "A firewall drops their packets",
-      "wrong": [
-        "The loopback address is missing",
-        "The port number is too high",
-        "The hosts file of the server is empty"
-      ],
-      "why": "Listening is one layer; the firewall is another."
+      "prompt": "A service listens on `0.0.0.0` and `curl` on the server works. A PC times out, not refused. What is likely?",
+      "answer": "A firewall drops its packets",
+      "wrong": ["It listens on loopback only", "The service is stopped", "The PC uses the wrong port"],
+      "why": "The program is reachable, so silence points elsewhere. A wrong port or loopback would refuse.",
+      "hint": "What would a loopback address answer? Parts 1 and 3."
     },
     {
       "id": "how4",
-      "prompt": "A page loads with `curl` on the server itself, but a colleague's PC is refused at once. What is a likely cause?",
-      "answer": "It listens only on the loopback address",
-      "wrong": [
-        "The service is not enabled to start at boot",
-        "A firewall silently drops the packets on the way",
-        "The server has no default route set at all"
-      ],
-      "why": "Loopback answers only the machine itself."
+      "prompt": "A program listens only on `::1`. You run `curl http://127.0.0.1:8080` on the same server. What happens?",
+      "answer": "It is refused",
+      "wrong": ["It works, as both are loopback", "It times out after a while", "It is forwarded to the router"],
+      "why": "`::1` is the IPv6 loopback. An IPv4 request does not reach it.",
+      "hint": "Are `127.0.0.1` and `::1` the same address? Part 1."
     }
   ],
   "practice": [

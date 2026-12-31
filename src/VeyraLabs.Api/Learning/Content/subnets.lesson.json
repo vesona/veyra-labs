@@ -58,47 +58,35 @@
   "checks": [
     {
       "id": "same",
-      "prompt": "A computer is `192.168.1.20/24`. Where does it send something for `192.168.2.20`?",
-      "answer": "To its gateway, because that address is in another network",
-      "wrong": [
-        "Straight there, because both addresses start `192.168.`",
-        "Straight there, because both end in `.20`",
-        "Nowhere, because private addresses cannot reach each other"
-      ],
-      "why": "With `/24`, the first three numbers name the network. `192.168.1` and `192.168.2` differ."
+      "prompt": "A computer is `192.168.1.20/16`, gateway `192.168.1.1`. Where does it send a packet for `192.168.2.20`?",
+      "answer": "Straight to it, as both share the first 16 bits",
+      "wrong": ["To the gateway", "To the broadcast address", "Nowhere, as the third number differs"],
+      "why": "With `/16` the first two numbers name the network.",
+      "hint": "How many numbers name the network here? Parts 1 and 2."
     },
     {
       "id": "size",
-      "prompt": "A room needs 50 computers in one network. Which is the smallest that holds them?",
-      "answer": "`/26`",
-      "wrong": [
-        "`/27`",
-        "`/24`",
-        "`/28`"
-      ],
-      "why": "A `/26` has room for 62. A `/27` has room for only 30."
+      "prompt": "A network needs 70 devices and a router. Which is the smallest that fits?",
+      "answer": "`/25`",
+      "wrong": ["`/26`", "`/27`", "`/24`"],
+      "why": "A `/26` holds 62 usable addresses, a `/25` 126.",
+      "hint": "Two addresses of each block are taken. Part 3."
     },
     {
       "id": "block",
-      "prompt": "Which network is `192.168.1.200/26` in?",
-      "answer": "`192.168.1.192/26`",
-      "wrong": [
-        "`192.168.1.0/26`",
-        "`192.168.1.128/26`",
-        "`192.168.1.200/32`"
-      ],
-      "why": "A `/26` has blocks of 64 addresses: they start at 0, 64, 128 and 192. 200 is in the last."
+      "prompt": "`192.168.1.70/26` sends to `192.168.1.130`. Straight, or to the gateway?",
+      "answer": "To the gateway",
+      "wrong": ["Straight to it", "Straight, as both start `192.168.1`", "To the broadcast address"],
+      "why": "Blocks of `/26` start at 0, 64, 128 and 192. 70 and 130 are in different ones.",
+      "hint": "Find the block of each address. Part 3."
     },
     {
       "id": "wrong",
-      "prompt": "One PC reaches the internet, but not a printer at `192.168.1.200`. The PC is `192.168.1.20/25` and everyone else uses `/24`. What is wrong?",
-      "answer": "Its `/25` leaves the printer outside its network",
-      "wrong": [
-        "The printer's address is not a real one, because `.200` is too big",
-        "A `/25` network cannot use a router",
-        "The printer needs a public address before this PC can use it"
-      ],
-      "why": "A `/25` here covers only `.0` to `.127`. The PC thinks the printer at `.200` is far away and sends to the router. Here, that does not get it to the printer."
+      "prompt": "PC `192.168.1.20/25` reaches the internet but not the printer at `192.168.1.200` on the same cable. Why?",
+      "answer": "It sends the printer's traffic to the router",
+      "wrong": ["The printer is in another building", "The gateway is down", "The printer needs DNS"],
+      "why": "With `/25` the block ends at 127, so 200 looks far away.",
+      "hint": "What does the PC think about `.200`? Part 4."
     }
   ],
   "practice": [],

@@ -35,6 +35,7 @@
       "walk": [
         {
           "command": "sudo journalctl -u chronyd -n 4",
+          "noTry": "The practice server answers differently",
           "output": "Dec 29 17:15:22 localhost systemd[1]: Starting chronyd.service - NTP client/server...\nDec 29 17:15:23 localhost chronyd[972]: chronyd version 4.8 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 +DEBUG)\nDec 29 17:15:23 localhost chronyd[972]: Loaded seccomp filter (level 2)\nDec 29 17:15:23 localhost systemd[1]: Started chronyd.service - NTP client/server.",
           "note": "Time, host, program with PID, message."
         },
@@ -64,6 +65,7 @@
         },
         {
           "command": "sudo journalctl -b -1",
+          "noTry": "The practice server is not set up for this",
           "output": "Specifying boot ID or boot offset has no effect, no persistent journal was found.",
           "note": "Nothing from an earlier boot is available."
         }
@@ -78,6 +80,7 @@
       "walk": [
         {
           "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nsudo vi /etc/systemd/journald.conf.d/persistent.conf\ncat /etc/systemd/journald.conf.d/persistent.conf",
+          "noTry": "The practice server has no such command",
           "output": "[Journal]\nStorage=persistent",
           "note": "The whole file."
         },

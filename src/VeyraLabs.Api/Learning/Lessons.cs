@@ -10,7 +10,7 @@ namespace VeyraLabs.Api.Learning;
 
 /// <summary>A command in a guided walk-through, what it prints and what to notice. Where names the program that takes
 /// the keys, such as "In vim", when it is not typed at the prompt.</summary>
-public sealed record WalkStep(string Command, string Output, string Note, string? Where = null)
+public sealed record WalkStep(string Command, string Output, string Note, string? Where = null, string? NoTry = null)
 {
     /// <summary>The line as it is typed, for the search and the lab partner.</summary>
     public string Typed() => Where is null ? $"$ {Command}" : $"{Where}: {Command}";

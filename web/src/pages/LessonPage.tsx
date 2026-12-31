@@ -6,6 +6,7 @@ import BackToProblems from '../components/BackToProblems'
 import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
 import CopyButton from '../components/CopyButton'
+import { Ask, Code } from '../components/LessonBlocks'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
 import { usePracticeOpen } from '../lib/practiceOpen'
 import type { Typed } from '../components/Terminal'
@@ -29,16 +30,6 @@ const promptOf = (lesson: LessonView) => lesson.id.startsWith('windows-') ? 'PS>
 /** Each line typed at the prompt gets its own. A script or a line that goes on is one command. */
 const linesOf = (command: string) => /<<|\\\n|\n\s|^(for|while|if|case) /m.test(command) || (command.match(/'/g)?.length ?? 0) % 2 ? [command] : command.split('\n')
 
-/** A block of code or output, with its name and what can be done with it in a bar. */
-function Code({ name, actions, children }: { name: string; actions?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="code">
-      <div className="code-bar"><span>{name}</span><span className="flex items-center gap-1">{actions}</span></div>
-      {children}
-    </div>
-  )
-}
-
 /** Each command of a part, with what it prints held back until it is asked for, so there is a moment to guess. */
 function Walk({ id, steps, prompt, works, type }: { /** Under which what has been shown is kept, for a reader who looks something up and comes back. */ id: string; steps: WalkStep[]; prompt: string
   /** Which of them the practice machine knows. */ works?: boolean[]; /** Puts a line in its terminal. */ type: (line: string) => void }) {
@@ -52,6 +43,8 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
           <li key={i} className="shown">
             <Code name={step.where ?? (prompt === '$' ? 'Bash' : 'PowerShell')} actions={<>
               {tries && lines.length === 1 && !lines[0].includes('\n') && <TryIt line={lines[0]} type={type} />}
+              {/* A block with no Try it says why, where the button would be. */}
+              {works && !(tries && (lines.length > 1 || !lines[0].includes('\n'))) && <span className="code-why">{step.where ? 'Typed inside the program' : step.noTry ?? 'Type this one yourself'}</span>}
               {!step.where && <CopyButton label text={step.command} />}
             </>}>
               <div className="code-body">
@@ -69,10 +62,8 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
                 <p className="code-note reading-face">{formatted(step.note)}</p>
               </div>
             ) : (
-              <p className="code-ask">
-                <span>{step.where ? 'What do you think happens?' : 'What do you think it prints?'}</span>
-                <Button size="sm" variant="secondary" onClick={() => setShown([...shown, i])}>{step.where ? 'Show what happens' : 'Show what it prints'}</Button>
-              </p>
+              <Ask question={step.where ? 'What do you think happens?' : 'What do you think it prints?'} show={step.where ? 'Show what happens' : 'Show what it prints'}
+                onShow={() => setShown([...shown, i])} />
             )}
           </li>
         )

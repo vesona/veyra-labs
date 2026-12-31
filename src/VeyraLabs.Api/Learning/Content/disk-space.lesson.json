@@ -29,6 +29,7 @@
       "walk": [
         {
           "command": "cp /tmp/orders.txt /srv/shop/cache/orders.txt",
+          "noTry": "The practice server is not set up for this",
           "output": "cp: error writing '/srv/shop/cache/orders.txt': No space left on device",
           "note": "Copying a tiny file fails. The place it writes to is the trouble."
         }

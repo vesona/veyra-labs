@@ -96,11 +96,13 @@
       "walk": [
         {
           "command": "ls notes/*.txt",
+          "noTry": "The practice server lacks these files",
           "output": "notes/a.txt  notes/b.txt",
           "note": "The shell picked the names that end in `.txt`."
         },
         {
           "command": "find . -name \"*.log\"",
+          "noTry": "The practice server is not set up for this",
           "output": "./notes/old.log",
           "note": "Found one folder down."
         }

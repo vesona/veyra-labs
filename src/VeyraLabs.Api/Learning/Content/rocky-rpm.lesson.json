@@ -36,6 +36,7 @@
         },
         {
           "command": "rpm -qd tree",
+          "noTry": "The practice server is not set up for this",
           "output": "/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
           "note": "Documentation that came with the package."
         }
@@ -81,11 +82,13 @@
       "walk": [
         {
           "command": "sudo rpm -V openssh-server\nsudo rpm -V tree",
+          "noTry": "The practice server is not set up for this",
           "output": "S.5....T.  c /etc/ssh/sshd_config\n.M.......  d /usr/share/doc/tree/README",
           "note": "A line was added to the settings file, and the mode of the README was changed."
         },
         {
           "command": "rpm -V openssh-server",
+          "noTry": "The practice server is not set up for this",
           "output": "S.?....T.  c /etc/ssh/sshd_config\nmissing   c /etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf (Permission denied)\nmissing   c /etc/ssh/sshd_config.d/50-redhat.conf (Permission denied)\n..?......  c /etc/sysconfig/sshd",
           "note": "Run without sudo: `?` and `Permission denied` mark files it may not read, not damage. The `S` and `T` are the earlier edit."
         }

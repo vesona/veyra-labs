@@ -34,6 +34,7 @@
       "walk": [
         {
           "command": "namei -l /srv/team/plan.txt",
+          "noTry": "The practice server has no such command",
           "output": "f: /srv/team/plan.txt\ndrwxr-xr-x root root    /\ndrwxr-xr-x root root    srv\ndrwxrwx--- root editors team\n-rw-rw---- sam  editors plan.txt",
           "note": "Every step of the path at once. The first one that refuses you is the one to fix."
         }
@@ -70,6 +71,7 @@
         },
         {
           "command": "ls -l /srv/team",
+          "noTry": "The practice server answers differently",
           "output": "total 8\n-rw-rw-r-- 1 sam sam     4 Dec 27 19:17 old.txt\n-rw-rw---- 1 sam editors 5 Dec 27 19:17 plan.txt",
           "note": "Files that were there before keep their group. Change those with `chgrp`."
         }

@@ -93,6 +93,7 @@
         },
         {
           "command": "sudo cat /etc/shadow",
+          "noTry": "The practice server answers differently",
           "output": "[sudo] password for omar: \nSorry, user omar is not allowed to execute '/bin/cat /etc/shadow' as root on servera.",
           "note": "Run by omar, whose rule does not include `cat`."
         }

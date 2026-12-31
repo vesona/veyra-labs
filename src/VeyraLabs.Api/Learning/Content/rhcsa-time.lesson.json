@@ -51,6 +51,7 @@
       "walk": [
         {
           "command": "grep -E \"^(server|pool)\" /etc/chrony.conf",
+          "noTry": "The practice server answers differently",
           "output": "server ntp1.example.com iburst",
           "note": "A made-up server, set in the file."
         },

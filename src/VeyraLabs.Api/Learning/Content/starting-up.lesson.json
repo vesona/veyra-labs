@@ -68,6 +68,7 @@
       "walk": [
         {
           "command": "sudo findmnt --verify",
+          "noTry": "The practice server answers differently",
           "output": "/srv\n   [E] unreachable on boot required source: UUID=1a9f4c6e-88b1-4d2f-b0a3-5e7c2d9f6a11\n\n0 parse errors, 1 error, 0 warnings",
           "note": "A line naming a disk that is not there. It would stop the next start."
         },

@@ -71,6 +71,7 @@
       "walk": [
         {
           "command": "diff todo.bak todo.txt",
+          "noTry": "The practice server is not set up for this",
           "output": "3c3\n< - Tidy the shared drive\n---\n> - Clean the shared drive",
           "note": "Line 3 changed. `<` is the first file, `>` the second."
         }

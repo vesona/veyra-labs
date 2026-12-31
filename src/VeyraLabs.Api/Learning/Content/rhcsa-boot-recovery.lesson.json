@@ -43,6 +43,7 @@
       "walk": [
         {
           "command": "mount -o remount,rw /\npasswd root\ntouch /.autorelabel\nexec /usr/sbin/init",
+          "noTry": "Only at the boot rescue prompt",
           "output": "New password: \nRetype new password: \npasswd: password updated successfully",
           "note": "Enter each line on its own: `passwd` throws away lines pasted behind it. Nothing shows while you type the password. The boot messages that follow are left out."
         }
@@ -59,6 +60,7 @@
       "walk": [
         {
           "command": "mount | grep sysroot",
+          "noTry": "Only at the boot rescue prompt",
           "output": "/dev/mapper/rocky-lvroot on /sysroot type xfs (ro,relatime,attr2,inode64,logbufs=8,logbsize=32k,noquota)",
           "note": "The real system, read-only."
         },
@@ -69,11 +71,13 @@
         },
         {
           "command": "chroot /sysroot",
+          "noTry": "Only at the boot rescue prompt",
           "output": "",
           "note": "From here `/` is your installed system."
         },
         {
           "command": "passwd root",
+          "noTry": "Only at the boot rescue prompt",
           "output": "New password: \nRetype new password: \npasswd: password updated successfully",
           "note": "Nothing shows while you type."
         }
@@ -94,6 +98,7 @@
         },
         {
           "command": "touch /.autorelabel",
+          "noTry": "Only at the boot rescue prompt",
           "output": "",
           "note": "Ask for a relabel. Then carry on the boot."
         },
@@ -115,6 +120,7 @@
       "walk": [
         {
           "command": "sudo findmnt --verify",
+          "noTry": "The practice server answers differently",
           "output": "/data9\n   [E] unreachable on boot required source: UUID=0000-missing\n   [W] your fstab has been modified, but systemd still uses the old version;\n       use 'systemctl daemon-reload' to reload\n\n0 parse errors, 1 error, 1 warning",
           "note": "Run this before rebooting and the problem never reaches the boot. Here the UUID does not exist."
         }

@@ -45,6 +45,7 @@
       "walk": [
         {
           "command": "sudo systemctl enable --now ticker",
+          "noTry": "The practice server is not set up for this",
           "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.",
           "note": "Enabling makes a link that the boot process follows. If the link is there already, nothing is printed. `--now` also started it."
         },
@@ -118,6 +119,7 @@
       "walk": [
         {
           "command": "sudo systemctl daemon-reload\nsudo systemctl restart ticker\nsystemctl status ticker",
+          "noTry": "The practice server answers differently",
           "output": "× ticker.service - Ticker demo service\n     Active: failed (Result: exit-code) since Tue 2026-12-29 17:33:52 UTC; 994ms ago\n    Process: 2325 ExecStart=/usr/local/bin/tickr.sh (code=exited, status=203/EXEC)\n\nDec 29 17:33:52 servera (tickr.sh)[2325]: ticker.service: Unable to locate executable '/usr/local/bin/tickr.sh': No such file or directory",
           "note": "Trimmed. `restart` printed nothing, so always look at `status`. The unit names a file that does not exist: `203/EXEC`."
         }

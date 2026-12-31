@@ -18,6 +18,7 @@
       "walk": [
         {
           "command": "sqlite3 lib.db .tables",
+          "noTry": "The practice server is not set up for this",
           "output": "books",
           "note": "`.tables` lists what there is. `.schema books` shows a table's columns."
         }
@@ -31,6 +32,7 @@
       "walk": [
         {
           "command": "sqlite3 -header -column lib.db 'SELECT title, shelf FROM books WHERE lent = 0'",
+          "noTry": "The practice server answers differently",
           "output": "title     shelf\n--------  -----\nNetworks  A\nCooking   B",
           "note": "The books that are not lent out."
         }

@@ -54,6 +54,7 @@
       "walk": [
         {
           "command": "su - labuser",
+          "noTry": "The practice server answers differently",
           "output": "Your account has expired; please contact your system administrator.\nsu: Authentication failure",
           "note": "Trying to sign in as that account. After fixing the date, the shell would still refuse."
         }

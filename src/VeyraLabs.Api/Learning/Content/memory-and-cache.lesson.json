@@ -37,6 +37,7 @@
       "walk": [
         {
           "command": "grep -E 'Dirty|Writeback:' /proc/meminfo",
+          "noTry": "The practice server lacks these files",
           "output": "Dirty:               184 kB\nWriteback:             0 kB",
           "note": "A little data is waiting to be written."
         }

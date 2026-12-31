@@ -85,6 +85,7 @@
       "walk": [
         {
           "command": "sudo findmnt --verify",
+          "noTry": "The practice server answers differently",
           "output": "Success, no errors or warnings detected",
           "note": "Run it with sudo so that it can read the devices."
         },

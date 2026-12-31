@@ -38,6 +38,7 @@
         },
         {
           "command": "set -o pipefail\nfalse | true\necho $?",
+          "noTry": "The practice server has no such command",
           "output": "1",
           "note": "Now any failing part makes the whole pipeline fail."
         }
@@ -59,11 +60,13 @@
       "walk": [
         {
           "command": "bash -x ok.sh",
+          "noTry": "The practice server cannot do this",
           "output": "+ name=web\n+ echo 'check web'\ncheck web",
           "note": "Lines starting with `+` show what is about to run."
         },
         {
           "command": "bash t.sh; echo $?",
+          "noTry": "The practice server lacks these files",
           "output": "working\ncleaning up\n1",
           "note": "A script with `set -e` and an `EXIT` trap: a command failed, the script stopped, and the trap still ran."
         }

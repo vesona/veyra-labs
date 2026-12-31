@@ -23,7 +23,7 @@
     {
       "title": "A shell on another machine",
       "text": [
-        "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh user@host` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session.",
+        "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh user@host` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session. In the examples `serverb` is that other machine, server B.",
         "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R host`."
       ],
       "walk": [
@@ -104,6 +104,7 @@
       "walk": [
         {
           "command": "sudo sshd -t",
+          "noTry": "The practice server is not set up for this",
           "output": "/etc/ssh/sshd_config.d/10-typo.conf: line 1: Bad configuration option: PasswordAuthentcation\n/etc/ssh/sshd_config.d/10-typo.conf: terminating, 1 bad configuration options",
           "note": "A misspelled setting, found before it can break the service."
         },

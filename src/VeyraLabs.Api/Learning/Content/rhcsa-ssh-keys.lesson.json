@@ -62,16 +62,19 @@
       "walk": [
         {
           "command": "eval $(ssh-agent)",
+          "noTry": "The practice server has no such command",
           "output": "Agent pid 634",
           "note": "Start an agent for this shell."
         },
         {
           "command": "ssh-add ~/.ssh/work_key",
+          "noTry": "The practice server has no such command",
           "output": "Enter passphrase for /home/student/.ssh/work_key: \nIdentity added: /home/student/.ssh/work_key (student@servera)",
           "note": "Unlock the key once."
         },
         {
           "command": "ssh-add -l",
+          "noTry": "The practice server has no such command",
           "output": "256 SHA256:S0FfdXR27EziolJyFhgEZ+D3hIuSFESX1GLex+WitvI student@servera (ED25519)",
           "note": "What the agent holds."
         }
@@ -86,6 +89,7 @@
       "walk": [
         {
           "command": "sudo journalctl -n 20 --no-pager | grep -i refused",
+          "noTry": "The practice server is not set up for this",
           "output": "Dec 29 18:33:07 web1.example.com sshd-session[2139]: Authentication refused: bad ownership or modes for file /home/maria/.ssh/authorized_keys\nDec 29 18:33:09 web1.example.com sshd-session[2153]: Authentication refused: bad ownership or modes for directory /home/maria",
           "note": "The server says which path is too open."
         },

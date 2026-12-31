@@ -34,6 +34,7 @@
       "walk": [
         {
           "command": "sudo netplan generate",
+          "noTry": "The practice server answers differently",
           "output": "/etc/netplan/60-lab.yaml:4:1: Invalid YAML: tabs are not allowed for indent:\n\tenp3s0:\n^",
           "note": "Line 4, column 1: a tab was used to indent. netplan reads the network settings of an Ubuntu server from YAML."
         }

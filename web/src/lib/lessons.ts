@@ -4,7 +4,7 @@ export type LessonSummary = {
 }
 export type LessonList = { lessons: LessonSummary[]; next: { id: string; title: string; reason: string } | null }
 /** `where` names the program that takes the keys, such as "In vim", when a step is not typed at the prompt. */
-export type WalkStep = { command: string; output: string; note: string; where?: string | null }
+export type WalkStep = { command: string; output: string; note: string; where?: string | null; /** Why it has no Try it, when the practice machine cannot do it. */ noTry?: string | null }
 export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | null; demo: 'permissions' | 'service' | 'resolver' | 'ports' | null
   figure: 'prompt' | 'command' | 'volumes' | 'links' | 'umask' | 'special-bits' | 'boot' | 'selinux-labels' | 'firewall-rules' | 'autofs' | null }
 export type LessonView = {

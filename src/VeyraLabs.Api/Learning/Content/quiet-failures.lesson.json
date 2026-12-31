@@ -31,6 +31,7 @@
         },
         {
           "command": "cat /opt/demo/export.sh",
+          "noTry": "The practice server lacks these files",
           "output": "#!/bin/sh\nexec 2>>/tmp/export.log\ncp /etc/hostname /srv/exports/list.txt",
           "note": "The second line sends every error to a file."
         }
@@ -48,6 +49,7 @@
         },
         {
           "command": "ls -ld /srv/exports",
+          "noTry": "The practice server lacks these files",
           "output": "drwxr-xr-x 2 root root 4096 Dec 27 18:35 /srv/exports",
           "note": "Only `root` may create files here, and the job runs as `jobs`."
         }

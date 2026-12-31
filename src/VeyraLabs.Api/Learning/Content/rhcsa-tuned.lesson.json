@@ -80,6 +80,7 @@
       "walk": [
         {
           "command": "cat /usr/lib/tuned/profiles/virtual-guest/tuned.conf",
+          "noTry": "The practice server answers differently",
           "output": "[main]\nsummary=Optimize for running inside a virtual guest\ninclude=throughput-performance\n\n[vm]\ndirty_bytes = 30%\n\n[sysctl]\nvm.swappiness = 30",
           "note": "Trimmed of comments."
         },

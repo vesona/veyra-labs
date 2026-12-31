@@ -73,6 +73,7 @@
         },
         {
           "command": "host files1.example.com",
+          "noTry": "The practice server answers differently",
           "output": "Host files1.example.com not found: 3(NXDOMAIN)",
           "note": "DNS has never heard of it. Both answers are correct."
         }

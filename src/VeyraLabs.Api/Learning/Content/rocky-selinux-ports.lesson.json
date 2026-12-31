@@ -40,11 +40,13 @@
       "walk": [
         {
           "command": "sudo journalctl -u httpd -n 8 --no-pager",
+          "noTry": "The practice server answers differently",
           "output": "Dec 29 17:43:09 localhost httpd[24454]: (13)Permission denied: AH00072: make_sock: could not bind to address [::]:7443\nDec 29 17:43:09 localhost httpd[24454]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:7443",
           "note": "Permission denied, although the service starts as root."
         },
         {
           "command": "sudo ausearch -m avc -ts recent | grep 7443 | tail -1",
+          "noTry": "The practice server is not set up for this",
           "output": "type=AVC msg=audit(1798566209.641:2955): avc:  denied  { name_bind } for  pid=24560 comm=\"httpd\" src=7443 scontext=system_u:system_r:httpd_t:s0 tcontext=system_u:object_r:unreserved_port_t:s0 tclass=tcp_socket permissive=0",
           "note": "`src` is the port, and `tcontext` is the port's current type."
         }

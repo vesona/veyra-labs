@@ -39,16 +39,19 @@
         },
         {
           "command": "atq",
+          "noTry": "The practice server answers differently",
           "output": "1\tTue Dec 29 18:36:00 2026 a student\n2\tTue Dec 29 23:00:00 2026 a student\n3\tWed Dec 30 16:00:00 2026 a student",
           "note": "Three jobs waiting. The last word is the owner."
         },
         {
           "command": "atrm 2",
+          "noTry": "The practice server is not set up for this",
           "output": "",
           "note": "Removed."
         },
         {
           "command": "cat /home/student/at.log",
+          "noTry": "The practice server lacks these files",
           "output": "Tue Dec 29 18:36:00 UTC 2026",
           "note": "Job 1 ran."
         },
@@ -92,6 +95,7 @@
       "walk": [
         {
           "command": "sudo journalctl -t CROND -n 3",
+          "noTry": "The practice server is not set up for this",
           "output": "Dec 29 18:36:05 web1.example.com CROND[2400]: (maria) CMD (echo tick; echo $PATH > /tmp/cronpath; date +%H > /tmp/pct)\nDec 29 18:36:05 web1.example.com CROND[2385]: (maria) CMDOUT (tick)\nDec 29 18:36:05 web1.example.com CROND[2385]: (maria) CMDEND (echo tick; echo $PATH > /tmp/cronpath; date +%H > /tmp/pct)",
           "note": "Who ran what, and what it printed."
         },
@@ -116,6 +120,7 @@
         },
         {
           "command": "crontab -l",
+          "noTry": "The practice server answers differently",
           "output": "You (maria) are not allowed to use this program (crontab)\nSee crontab(1) for more information",
           "note": "Run as maria while her name was in `/etc/cron.deny`."
         }

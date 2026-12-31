@@ -80,11 +80,13 @@
       "walk": [
         {
           "command": "sudo lvremove /dev/lessonvg/logs",
+          "noTry": "The practice server is not set up for this",
           "output": "  Logical volume lessonvg/logs contains a filesystem in use.",
           "note": "Mounted. Run umount first."
         },
         {
           "command": "sudo umount /srv/logs\nsudo lvremove /dev/lessonvg/logs",
+          "noTry": "The practice server answers differently",
           "output": "Do you really want to remove active logical volume lessonvg/logs? [y/n]: y\n  Logical volume \"logs\" successfully removed.",
           "note": "-y answers for you, so read the name before using it. Before these examples `logs` was given a filesystem and mounted at `/srv/logs`."
         }

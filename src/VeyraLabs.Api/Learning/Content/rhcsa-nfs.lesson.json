@@ -33,6 +33,7 @@
       "walk": [
         {
           "command": "showmount -e localhost",
+          "noTry": "The practice server answers differently",
           "output": "Export list for localhost:\n/srv/nfs-demo/home     localhost\n/srv/nfs-demo/projects localhost",
           "note": "These examples use a machine that exports to itself. The second column says who may mount."
         }
@@ -57,6 +58,7 @@
         },
         {
           "command": "sudo mount -t nfs localhost:/srv/nfs-demo/nothing /mnt/projects",
+          "noTry": "The practice server answers differently",
           "output": "mount.nfs: access denied by server while mounting localhost:/srv/nfs-demo/nothing",
           "note": "A wrong path reads like a refusal. Check the spelling against the export list."
         }
@@ -71,6 +73,7 @@
       "walk": [
         {
           "command": "tail -1 /etc/fstab",
+          "noTry": "The practice server answers differently",
           "output": "localhost:/srv/nfs-demo/projects /mnt/projects nfs _netdev 0 0",
           "note": "The source takes the place of a device or UUID."
         },

@@ -28,6 +28,7 @@
       "walk": [
         {
           "command": "getent hosts db.shop.example",
+          "noTry": "The practice server is not set up for this",
           "output": "192.0.2.10      db.shop.example",
           "note": "The name step: compare this with the address the database really has."
         },
@@ -48,6 +49,7 @@
         },
         {
           "command": "curl -sS -i http://127.0.0.1:9100/health",
+          "noTry": "The practice server answers differently",
           "output": "HTTP/1.0 503 Service Unavailable",
           "note": "The program answers but cannot do its work. Check its log for the reason. Header lines left out."
         }
@@ -61,6 +63,7 @@
       "walk": [
         {
           "command": "curl -sS -i http://127.0.0.1:9000/health",
+          "noTry": "The practice server answers differently",
           "output": "curl: (7) Failed to connect to 127.0.0.1 port 9000 after 0 ms: Could not connect to server",
           "note": "The symptom. It is an address, not a name, so the name step cannot be the cause. Failing at once, on this same machine, points at listening."
         },
@@ -81,6 +84,7 @@
         },
         {
           "command": "curl -sS -i http://127.0.0.1:9000/health",
+          "noTry": "The practice server answers differently",
           "output": "HTTP/1.0 200 OK\nContent-type: application/octet-stream\nContent-Length: 3\n\nok",
           "note": "Proof from the same request that failed. Some header lines left out."
         }

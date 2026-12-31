@@ -42,6 +42,7 @@
         },
         {
           "command": "ip -br addr",
+          "noTry": "The practice server answers differently",
           "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \nenp0s2           UP             10.0.2.15/24 fec0::5054:ff:feaa:1/64 fe80::5054:ff:feaa:1/64 \nenp0s3           UP             10.0.3.15/24 fd00:3::5054:ff:feaa:2/64 fe80::5054:ff:feaa:2/64 ",
           "note": "The addresses in use. These came automatically. **DHCP** is how a network gives a machine its address, gateway and DNS servers. For IPv6, messages from the router can do it."
         }
@@ -78,6 +79,7 @@
         },
         {
           "command": "ip -br addr show enp0s3",
+          "noTry": "The practice server answers differently",
           "output": "enp0s3           UP             192.0.2.10/24 2001:db8:10::10/64 fe80::5054:ff:feaa:2/64 ",
           "note": "Both families are set. The link-local address is added by itself."
         },

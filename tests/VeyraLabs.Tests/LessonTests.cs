@@ -39,6 +39,23 @@ public sealed partial class LessonTests : IDisposable
     }
 
     [Fact]
+    public void A_command_with_no_Try_it_says_why()
+    {
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        List<string> wrong = [];
+        foreach (var lesson in LessonLibrary.All)
+        {
+            if (LessonMachines.View(lesson) is not { } machine) continue;
+            foreach (var (step, works) in lesson.Parts.Zip(machine.Works).SelectMany(p => (p.First.Walk ?? []).Zip(p.Second)))
+            {
+                if (step.Where is null && !works && string.IsNullOrWhiteSpace(step.NoTry)) wrong.Add($"{lesson.Id}: \"{step.Command}\" does not work on the practice machine. Fix its setup, or say why in \"noTry\".");
+                if (works && step.NoTry is not null) wrong.Add($"{lesson.Id}: \"{step.Command}\" works now. Remove its \"noTry\".");
+            }
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
     public void A_practice_machine_keeps_its_state_until_a_fresh_one_is_asked_for()
     {
         var lab = LessonMachines.Open("rhcsa-links");

@@ -8,13 +8,18 @@
   "minutes": 18,
   "summary": "Start from zero: what the shell is, how to read the prompt, how a command is built and how to move around.",
   "after": [],
+  "machine": {
+    "setup": [
+      "hostnamectl set-hostname servera"
+    ]
+  },
   "parts": [
     {
       "title": "The shell and the prompt",
       "text": [
         "Rocky Linux is a free operating system built to behave like Red Hat Enterprise Linux (RHEL), the system the RHCSA exam is about. You control a server mostly by typing. The program that reads what you type and runs it is the **shell**. On Rocky the usual shell is **bash**.",
         "There are three ways to reach a shell:\n- sign in at the machine's own screen\n- open the Terminal program on a graphical desktop\n- from another computer, run `ssh student@servera` (the [SSH lesson](/learn/rhcsa-ssh) covers that)",
-        "When the shell is ready it shows a **prompt**, such as `[student@servera ~]$`. Type after it and press Enter.",
+        "When the shell is ready it shows a **prompt**, such as `[student@servera ~]$`. Type after it and press Enter. Here `servera` is the machine's name. It stands for server A, written as one lowercase word.",
         "A `$` at the end means an ordinary account. A `#` means you are **root**, the administrator account that may change anything.",
         "In these lessons you type the command, not the prompt. `exit` or `Ctrl+D` signs out of the shell."
       ],

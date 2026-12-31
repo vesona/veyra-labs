@@ -39,6 +39,7 @@
       "walk": [
         {
           "command": "nproc",
+          "noTry": "The practice server has no such command",
           "output": "4",
           "note": "Four processors can each run one thing at a time."
         },

@@ -20,6 +20,7 @@
       "walk": [
         {
           "command": "sudo ls /boot/loader/entries",
+          "noTry": "The practice server answers differently",
           "output": "4cb6369e985e46e9888ee931c8ebb552-0-rescue.conf\n4cb6369e985e46e9888ee931c8ebb552-6.12.0-264.16.1.el10_3.x86_64.conf",
           "note": "One normal entry and one rescue entry."
         }
@@ -33,6 +34,7 @@
       "walk": [
         {
           "command": "sudo grubby --default-kernel",
+          "noTry": "The practice server answers differently",
           "output": "/boot/vmlinuz-6.12.0-264.16.1.el10_3.x86_64",
           "note": "The kernel that boots unless you choose another."
         },

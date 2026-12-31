@@ -68,6 +68,7 @@
       "walk": [
         {
           "command": "cd /mnt/reports\nsudo umount /mnt/reports",
+          "noTry": "The practice server lacks these files",
           "output": "umount: /mnt/reports: target is busy.",
           "note": "The shell you are typing in is the user of the filesystem."
         }

@@ -39,6 +39,7 @@
         },
         {
           "command": "ip route get 8.8.8.8",
+          "noTry": "The practice server answers differently",
           "output": "RTNETLINK answers: Network is unreachable",
           "note": "No route covers it."
         }
@@ -76,11 +77,13 @@
       "walk": [
         {
           "command": "ip route get 10.0.0.5",
+          "noTry": "The practice server answers differently",
           "output": "RTNETLINK answers: Network is unreachable",
           "note": "No route covers the address."
         },
         {
           "command": "sudo ip route add 10.0.0.0/24 via 192.168.50.1",
+          "noTry": "The practice server cannot do this",
           "output": "",
           "note": "It prints nothing when it works."
         },

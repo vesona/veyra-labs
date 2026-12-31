@@ -78,6 +78,7 @@
         },
         {
           "command": "cp -i a.txt b.txt",
+          "noTry": "The practice server is not set up for this",
           "output": "cp: overwrite 'b.txt'? n",
           "note": "Answer `n` to keep the old file."
         }
@@ -93,6 +94,7 @@
       "walk": [
         {
           "command": "rmdir reports",
+          "noTry": "The practice server is not set up for this",
           "output": "rmdir: failed to remove 'reports': Directory not empty",
           "note": "A safety net."
         },

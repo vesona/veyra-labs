@@ -67,11 +67,13 @@
       "walk": [
         {
           "command": "sudo journalctl -t setroubleshoot --no-pager | grep 'run: sealert' | tail -1",
+          "noTry": "The practice server is not set up for this",
           "output": "Dec 29 17:52:54 localhost setroubleshoot[35965]: SELinux is preventing /usr/sbin/httpd from open access on the file /var/www/html/menu.html. For complete SELinux messages run: sealert -l af3bd96a-a013-4009-927a-79b8fa8858ac",
           "note": "Copy the command at the end."
         },
         {
           "command": "sudo sealert -l af3bd96a-a013-4009-927a-79b8fa8858ac",
+          "noTry": "The practice server answers differently",
           "output": "SELinux is preventing /usr/sbin/httpd from open access on the file /var/www/html/menu.html.\n\n*****  Plugin restorecon (92.2 confidence) suggests   ************************\n\nIf you want to fix the label. \n/var/www/html/menu.html default label should be httpd_sys_content_t.\nThen you can run restorecon. The access attempt may have been stopped due to insufficient permissions to access a parent directory in which case try to change the following command accordingly.\nDo\n# /sbin/restorecon -v /var/www/html/menu.html",
           "note": "The first and strongest suggestion. The report goes on with others."
         }

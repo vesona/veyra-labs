@@ -1,14 +1,15 @@
 // Small models a lesson can be tried on. Each works out its answer here from a few rules; nothing runs anywhere.
 import { useState, type ReactNode } from 'react'
 import type { LessonPart } from '../lib/lessons'
+import { LessonBlock } from './LessonBlocks'
 import { Button, cn } from './ui'
 
 function Frame({ children, verdict }: { children: ReactNode; verdict: ReactNode }) {
   return (
-    <div className="mt-5 mb-2">
+    <LessonBlock>
       <div className="space-y-3">{children}</div>
       <div className="note mt-4 [--note:var(--accent)]" role="status">{verdict}</div>
-    </div>
+    </LessonBlock>
   )
 }
 

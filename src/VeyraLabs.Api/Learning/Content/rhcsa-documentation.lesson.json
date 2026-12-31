@@ -58,6 +58,7 @@
       "walk": [
         {
           "command": "whatis passwd",
+          "noTry": "The practice server answers differently",
           "output": "passwd (1)           - change user password\npasswd (1ossl)       - OpenSSL application commands\npasswd (5)           - password file",
           "note": "`whatis` (the same as `man -f`) prints the one line description of each page with that name. A section can have a suffix: `1ossl` holds the pages of OpenSSL."
         },
@@ -109,6 +110,7 @@
       "walk": [
         {
           "command": "ls /usr/share/doc/bash",
+          "noTry": "The practice server answers differently",
           "output": "bash.html  bashref.html  FAQ  INTRO  RBASH  README",
           "note": "What bash ships."
         },
@@ -119,6 +121,7 @@
         },
         {
           "command": "rpm -qd tar",
+          "noTry": "The practice server answers differently",
           "output": "/usr/share/doc/tar/AUTHORS\n/usr/share/doc/tar/ChangeLog\n/usr/share/doc/tar/NEWS\n/usr/share/doc/tar/README\n/usr/share/doc/tar/THANKS\n/usr/share/info/tar.info-1.gz\n/usr/share/info/tar.info-2.gz\n/usr/share/info/tar.info-3.gz\n/usr/share/info/tar.info.gz\n/usr/share/man/man1/gtar.1.gz\n/usr/share/man/man1/tar.1.gz",
           "note": "All the documentation that came with `tar`: notes, info files and man pages."
         }

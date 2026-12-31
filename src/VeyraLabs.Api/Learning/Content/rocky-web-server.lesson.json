@@ -51,6 +51,7 @@
       "walk": [
         {
           "command": "sudo httpd -t",
+          "noTry": "The practice server answers differently",
           "output": "AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ::1. Set the 'ServerName' directive globally to suppress this message\nSyntax OK",
           "note": "A warning, then Syntax OK. Safe to restart."
         }

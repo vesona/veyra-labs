@@ -43,11 +43,13 @@
         },
         {
           "command": "sudo dnf --disablerepo='*' install -y ./tcpdump*.rpm",
+          "noTry": "The practice server answers differently",
           "output": "Error: \n Problem: conflicting requests\n  - nothing provides libpcap.so.1()(64bit) needed by tcpdump-14:4.99.4-10.el10.x86_64 from @commandline",
           "note": "With every repository off, one file is not enough. The message names what is missing."
         },
         {
           "command": "sudo dnf --disablerepo='*' install -y ./*.rpm",
+          "noTry": "The practice server answers differently",
           "output": "Installed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  tcpdump-14:4.99.4-10.el10.x86_64     \n\nComplete!",
           "note": "The last lines. The two libraries were in the same folder."
         }
@@ -88,6 +90,7 @@
       "walk": [
         {
           "command": "sudo dnf history undo last -y",
+          "noTry": "The practice server answers differently",
           "output": "Removed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  nmap-ncat-4:7.92-5.el10.x86_64       \n\nComplete!",
           "note": "Here the last change had installed nmap-ncat and two packages it needs. Undo removed all three."
         }
@@ -101,6 +104,7 @@
       "walk": [
         {
           "command": "sudo dnf install -y nmap-ncat",
+          "noTry": "The practice server answers differently",
           "output": "All matches were filtered out by exclude filtering for argument: nmap-ncat\nError: Unable to find a match: nmap-ncat",
           "note": "With excludepkgs=nmap* set. --disableexcludes=all ignores it for one command."
         }

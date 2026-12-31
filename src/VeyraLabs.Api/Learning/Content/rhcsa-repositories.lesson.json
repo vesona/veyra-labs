@@ -44,6 +44,7 @@
       "walk": [
         {
           "command": "sudo mkdir -p /mnt/disc\nsudo mount -o loop,ro /srv/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
+          "noTry": "The practice server is not set up for this",
           "output": "TARGET    SOURCE     FSTYPE  OPTIONS\n/mnt/disc /dev/loop0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8",
           "note": "To keep it after a reboot, keep the image somewhere lasting, not in `/tmp`, and add a line such as: /srv/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
         },
@@ -69,16 +70,19 @@
       "walk": [
         {
           "command": "sudo dnf install -y hello-lesson",
+          "noTry": "The practice server answers differently",
           "output": "Package hello-lesson-1.0-1.noarch.rpm is not signed\nError: GPG check FAILED",
           "note": "A home-made package without a signature."
         },
         {
           "command": "sudo dnf install -y hello-lesson",
+          "noTry": "The practice server answers differently",
           "output": "Public key for hello-lesson-1.0-1.noarch.rpm is not installed\nError: GPG check FAILED",
           "note": "Now signed, but the repo file gives no gpgkey."
         },
         {
           "command": "sudo dnf install -y hello-lesson",
+          "noTry": "The practice server answers differently",
           "output": "Importing GPG key 0xE9741830:\n Userid     : \"Lesson Signer <signer@example.com>\"\n Fingerprint: 51DF 57C4 4CF1 9237 478F 938E 1284 DE46 E974 1830\n From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-lesson\nKey imported successfully",
           "note": "With gpgkey= added. dnf imports it once, then installs."
         }
@@ -93,6 +97,7 @@
       "walk": [
         {
           "command": "dnf makecache",
+          "noTry": "The practice server answers differently",
           "output": "Errors during downloading metadata for repository 'disc-appstream':\n  - Curl error (37): Could not read a file:// file for file:///mnt/disc/Appstream/repodata/repomd.xml [Couldn't open file /mnt/disc/Appstream/repodata/repomd.xml]\nError: Failed to download metadata for repo 'disc-appstream': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried",
           "note": "One letter wrong: Appstream instead of AppStream."
         }

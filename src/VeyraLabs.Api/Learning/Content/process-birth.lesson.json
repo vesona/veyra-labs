@@ -24,6 +24,7 @@
         },
         {
           "command": "bash -c 'exec echo replaced; echo never'",
+          "noTry": "The practice server cannot do this",
           "output": "replaced",
           "note": "exec replaced the shell, so nothing was left to run the second command."
         }
@@ -43,6 +44,7 @@
         },
         {
           "command": "./notes.txt; echo $?",
+          "noTry": "The practice server has no such command",
           "output": "bash: ./notes.txt: Permission denied\n126",
           "note": "Found, but there is no execute permission."
         }

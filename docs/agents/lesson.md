@@ -19,7 +19,7 @@ Look at `ports.lesson.json` for a finished one.
   (`"/dev/vdd": "/dev/vdb"`), and `root: true` says that the lesson works in a root shell. Leave it out when the plain
   server is enough: a file shown with `cat` is placed there by itself. A lesson gets a server when at least half of its
   commands answer there as written, or when it has a `machine`. Only commands that do get a **Try it** button
-  (`Learning/LessonMachines.cs`). Windows lessons have none.
+  (`Learning/LessonMachines.cs`); any other says why in its `noTry`, in a few words, and a test checks that. Windows lessons have none.
 - `checks`: `prompt`, `answer`, three `wrong`, and `why`.
 - `practice`: ids of problems or projects. `investigations`: investigation ids. At least one of the two, or `jobs`.
 - `jobs`: ids of cloud, network and security jobs in `PlaceJobs.cs`, such as `cloud-network`. They count as something to practice.

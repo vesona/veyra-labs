@@ -45,6 +45,7 @@
         },
         {
           "command": "sudo journalctl _COMM=sudo -n 1 --no-pager",
+          "noTry": "The practice server answers differently",
           "output": "Dec 27 19:25:43 web01 sudo[189]: student : TTY=/dev/pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/usr/bin/journalctl _COMM=sudo -n 1 --no-pager",
           "note": "Who, from where, as whom, and exactly what."
         }

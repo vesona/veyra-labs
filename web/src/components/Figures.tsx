@@ -12,15 +12,16 @@
 import { Fragment, type ReactNode } from 'react'
 import type { LessonPart } from '../lib/lessons'
 import { formatted } from './Debrief'
+import { LessonBlock } from './LessonBlocks'
 import { cn } from './ui'
 
 function Drawing({ title, says, children }: { title: string; says: string[]; children: ReactNode }) {
   return (
-    <figure className="mt-6 mb-5 max-w-[42rem]">
+    <LessonBlock as="figure">
       <figcaption className="mb-4 font-semibold">{title}</figcaption>
       <div aria-hidden className="@container text-sm">{children}</div>
       <ul className="sr-only">{says.map((line) => <li key={line}>{formatted(line)}</li>)}</ul>
-    </figure>
+    </LessonBlock>
   )
 }
 

@@ -98,6 +98,7 @@
         },
         {
           "command": "sudo tar -cjf /root/etc-ssh.tar.bz2 -C /etc ssh; sudo tar -tjf /root/etc-ssh.tar.bz2 | head -n 4",
+          "noTry": "The practice server answers differently",
           "output": "ssh/\nssh/sshd_config\nssh/moduli\nssh/sshd_config.d/",
           "note": "Names start at `ssh/`."
         },

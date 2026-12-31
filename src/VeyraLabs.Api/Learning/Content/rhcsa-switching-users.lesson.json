@@ -53,11 +53,13 @@
       "walk": [
         {
           "command": "sudo su - backupbot",
+          "noTry": "The practice server answers differently",
           "output": "su: warning: cannot change directory to /home/backupbot: No such file or directory\nThis account is currently not available.",
           "note": "The shell is `/sbin/nologin`, and there is no home folder."
         },
         {
           "command": "su - omar -c id",
+          "noTry": "The practice server is not set up for this",
           "output": "Password: \nsu: Authentication failure",
           "note": "The password given did not match."
         }

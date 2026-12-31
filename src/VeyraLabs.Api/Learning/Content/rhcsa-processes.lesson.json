@@ -41,6 +41,7 @@
         },
         {
           "command": "pgrep -af collect",
+          "noTry": "The practice server is not set up for this",
           "output": "7743 sudo -u student python3 /home/student/collect.py\n7754 python3 /home/student/collect.py",
           "note": "The script, and the `sudo` that started it. In a terminal you see two `sudo` lines. Read the list before you send a signal."
         }
@@ -115,6 +116,7 @@
       "walk": [
         {
           "command": "chrt -p 2392",
+          "noTry": "The practice server is not set up for this",
           "output": "pid 2392's current scheduling policy: SCHED_OTHER\npid 2392's current scheduling priority: 0",
           "note": "An ordinary process."
         }

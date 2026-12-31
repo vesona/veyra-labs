@@ -22,6 +22,7 @@
       "walk": [
         {
           "command": "crontab -l",
+          "noTry": "The practice server is not set up for this",
           "output": "# m h dom mon dow command\n30 2 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1",
           "note": "Every day at 02:30, keeping output and errors."
         }

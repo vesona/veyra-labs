@@ -38,6 +38,7 @@
       "walk": [
         {
           "command": "sort names.txt | uniq -c",
+          "noTry": "The practice server lacks these files",
           "output": "      2 alpha\n      1 beta",
           "note": "Count how often each line appears."
         }

@@ -157,6 +157,7 @@
         },
         {
           "command": "bash -n broken.sh",
+          "noTry": "The practice server lacks these files",
           "output": "broken.sh: line 4: syntax error: unexpected end of file",
           "note": "An `if` without its `fi`, in a file of three lines. The number is the end of the file, not the place of the mistake."
         },

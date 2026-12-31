@@ -62,7 +62,7 @@ public static partial class LessonMachines
         {
             var full = path.StartsWith("~/", StringComparison.Ordinal) ? $"/home/{Student}/{path[2..]}" : path.StartsWith('/') ? path : $"/home/{Student}/{path}";
             var mine = full.StartsWith($"/home/{Student}/", StringComparison.Ordinal);
-            if (!lab.Machine.Files.ContainsKey(full)) lab.Machine.Put(full, text + "\n", mine ? Student : "root", mine ? Student : "root", "644");
+            if (!lab.Machine.Files.ContainsKey(full)) lab.Machine.Put(full, text + "\n", mine ? Student : "root", mine ? Student : "root", Runs(lesson, path) ? "755" : "644");
         }
         return lab;
     }
@@ -78,6 +78,10 @@ public static partial class LessonMachines
             said += step.Command + "\n";
         }
     }
+
+    /// <summary>A script the lesson runs by its name and never makes executable is made so from the start.</summary>
+    private static bool Runs(Lesson lesson, string path) =>
+        Steps(lesson).Any(s => s.Command.Contains($"./{path}", StringComparison.Ordinal)) && !Steps(lesson).Any(s => s.Command.Contains($"chmod +x {path}", StringComparison.Ordinal));
 
     private static IEnumerable<WalkStep> Steps(Lesson lesson) => lesson.Parts.SelectMany(p => p.Walk ?? []);
 
@@ -116,7 +120,10 @@ public static partial class LessonMachines
     private static string[] Lines(string command) =>
         Longer().IsMatch(command) || command.Count(c => c == '\'') % 2 == 1 ? [command] : command.Split('\n');
 
-    private static HashSet<string> Words(string text) => [.. Word().Matches(text.ToLowerInvariant()).Select(m => m.Value)];
+    private static HashSet<string> Words(string text) => [.. Word().Matches(Number().Replace(text.ToLowerInvariant(), "0")).Select(m => m.Value)];
+
+    [GeneratedRegex(@"\d+")]
+    private static partial Regex Number();
 
     [GeneratedRegex(@"[a-z][a-z0-9_./-]+")]
     private static partial Regex Word();

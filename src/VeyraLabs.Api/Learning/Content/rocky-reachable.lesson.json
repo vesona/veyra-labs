@@ -70,6 +70,7 @@
       "walk": [
         {
           "command": "sudo journalctl -u httpd -n 6 --no-pager",
+          "noTry": "The practice server answers differently",
           "output": "Dec 29 19:20:05 web1.example.com httpd[25229]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:7085\nDec 29 19:20:05 web1.example.com httpd[25229]: no listening sockets available, shutting down\nDec 29 19:20:05 web1.example.com httpd[25229]: AH00015: Unable to open logs\nDec 29 19:20:05 web1.example.com systemd[1]: httpd.service: Main process exited, code=exited, status=1/FAILURE\nDec 29 19:20:05 web1.example.com systemd[1]: httpd.service: Failed with result 'exit-code'.\nDec 29 19:20:05 web1.example.com systemd[1]: Failed to start httpd.service - The Apache HTTP Server.",
           "note": "The program could not open its port."
         }

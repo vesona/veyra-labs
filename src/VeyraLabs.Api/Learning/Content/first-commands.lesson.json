@@ -74,6 +74,7 @@
       "walk": [
         {
           "command": "mkdir --help",
+          "noTry": "The practice server answers differently",
           "output": "Create the given DIRECTORY(ies) if they do not exist\n\nUsage: mkdir [OPTION]... DIRECTORY...",
           "note": "The first lines. Square brackets mean optional, and `...` means more than one is allowed."
         }

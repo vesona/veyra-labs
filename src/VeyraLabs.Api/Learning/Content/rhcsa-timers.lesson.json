@@ -73,6 +73,7 @@
       "walk": [
         {
           "command": "sudo journalctl -u heartbeat.service -n 3",
+          "noTry": "The practice server answers differently",
           "output": "Dec 29 18:40:06 web1.example.com systemd[1]: Starting heartbeat.service - Write a heartbeat line...\nDec 29 18:40:06 web1.example.com systemd[1]: heartbeat.service: Deactivated successfully.\nDec 29 18:40:06 web1.example.com systemd[1]: Finished heartbeat.service - Write a heartbeat line.",
           "note": "A oneshot service that succeeded ends as inactive. That is normal."
         }

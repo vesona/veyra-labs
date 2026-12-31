@@ -48,6 +48,7 @@
         },
         {
           "command": "export greeting; bash -c 'echo \"[$greeting]\"'",
+          "noTry": "The practice server answers differently",
           "output": "[hi]",
           "note": "Exported, so it is passed on."
         }
@@ -62,6 +63,7 @@
       "walk": [
         {
           "command": "systemctl show ssh -p Environment -p EnvironmentFiles",
+          "noTry": "The practice server is not set up for this",
           "output": "Environment=\nEnvironmentFiles=/etc/default/ssh (ignore_errors=yes)",
           "note": "What this service is given."
         }

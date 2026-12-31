@@ -55,6 +55,7 @@
         },
         {
           "command": "ln hard.txt /dev/shm/x",
+          "noTry": "The practice server is not set up for this",
           "output": "ln: failed to create hard link '/dev/shm/x' => 'hard.txt': Invalid cross-device link",
           "note": "`/dev/shm` is another filesystem. `df path` shows which filesystem a path is on."
         }

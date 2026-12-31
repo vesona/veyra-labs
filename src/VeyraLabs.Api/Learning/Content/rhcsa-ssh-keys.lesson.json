@@ -33,7 +33,8 @@
           "output": "Generating public/private ed25519 key pair.\nEnter file in which to save the key (/home/student/.ssh/id_ed25519): \nEnter passphrase for \"/home/student/.ssh/id_ed25519\" (empty for no passphrase): \nEnter same passphrase again: \nYour identification has been saved in /home/student/.ssh/id_ed25519\nYour public key has been saved in /home/student/.ssh/id_ed25519.pub",
           "note": "Enter three times accepts the default name and no passphrase. A fingerprint and a small picture of the key follow. Run it as the user who will sign in, not with sudo."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a key pair of the type `ed25519` in a file called `try_key`, with an empty passphrase, and list both files.", "command": "ssh-keygen -t ed25519 -f try_key -N ''\nls try_key*", "output": "try_key\ntry_key.pub", "note": "The `.pub` file is the one you may give out."}
     },
     {
       "title": "Install the public key",

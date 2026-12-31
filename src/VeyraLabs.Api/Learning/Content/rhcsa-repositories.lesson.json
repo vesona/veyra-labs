@@ -103,7 +103,8 @@
           "output": "Errors during downloading metadata for repository 'disc-appstream':\n  - Curl error (37): Could not read a file:// file for file:///mnt/disc/Appstream/repodata/repomd.xml [Couldn't open file /mnt/disc/Appstream/repodata/repomd.xml]\nError: Failed to download metadata for repo 'disc-appstream': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried",
           "note": "One letter wrong: Appstream instead of AppStream."
         }
-      ]
+      ],
+      "exercise": {"task": "Find every repository this server knows, also the ones switched off.", "command": "dnf repolist --all", "output": "repo id                         repo name                      status\nappstream                       Rocky Linux 10 - AppStream     enabled\nbaseos                          Rocky Linux 10 - BaseOS        enabled\ncrb                             Rocky Linux 10 - CRB           disabled\ndisc-appstream                  Disc AppStream                 enabled\ndisc-baseos                     Disc BaseOS                    enabled\nextras                          Rocky Linux 10 - Extras        enabled"}
     },
     {
       "title": "Red Hat's CDN",

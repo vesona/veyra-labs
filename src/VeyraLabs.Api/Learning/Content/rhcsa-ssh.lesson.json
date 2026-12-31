@@ -116,7 +116,8 @@
           "output": "enabled",
           "note": "It will start at boot."
         }
-      ]
+      ],
+      "exercise": {"task": "Check the SSH server's settings for mistakes, then find which port is in force.", "command": "sudo sshd -t\nsudo sshd -T | grep \"^port\"", "output": "port 22", "note": "`sshd -t` prints nothing when all is well."}
     }
   ],
   "pitfalls": [

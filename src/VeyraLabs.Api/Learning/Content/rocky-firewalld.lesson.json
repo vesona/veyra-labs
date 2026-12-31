@@ -29,7 +29,8 @@
           "output": "http\n  ports: 80/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers: ",
           "note": "What the name stands for."
         }
-      ]
+      ],
+      "exercise": {"task": "Find which port the service `https` stands for.", "command": "sudo firewall-cmd --info-service=https", "output": "https\n  ports: 443/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers:", "note": "Read the `ports` line."}
     },
     {
       "title": "Zones",
@@ -93,7 +94,8 @@
         },
         {"command": "sudo firewall-cmd --add-port=6100/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\n7080/tcp", "note": "6100 was added without `--permanent`, so the reload dropped it."},
         {"command": "sudo firewall-cmd --add-port=6200/tcp\nsudo firewall-cmd --runtime-to-permanent\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\nsuccess\n6200/tcp 7080/tcp", "note": "This time the running rules were saved first, so 6200 is still there after the reload."}
-      ]
+      ],
+      "exercise": {"task": "Open port `8123/tcp` so that it stays after a reboot and works now, then check.", "command": "sudo firewall-cmd --permanent --add-port=8123/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\n8123/tcp"}
     },
     {
       "title": "Limit who can connect",

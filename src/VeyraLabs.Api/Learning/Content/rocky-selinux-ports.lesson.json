@@ -30,7 +30,8 @@
           "output": "http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010\nhttp_cache_port_t              udp      3130\nhttp_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000\nhttp_port_t                    udp      80, 443\nssh_port_t                     tcp      22",
           "note": "Ports for the web server and for SSH."
         }
-      ]
+      ],
+      "exercise": {"task": "Find which ports the type `ssh_port_t` holds.", "command": "sudo semanage port -l | grep ssh_port_t", "output": "ssh_port_t                     tcp      22"}
     },
     {
       "title": "A refused port",
@@ -106,7 +107,8 @@
           "output": "httpd_enable_homedirs          (off  ,  off)  Allow httpd to enable homedirs",
           "note": "The first value is the current one, the second the saved one."
         }
-      ]
+      ],
+      "exercise": {"task": "Find out whether web servers may serve home folders.", "command": "getsebool httpd_enable_homedirs", "output": "httpd_enable_homedirs --> off"}
     },
     {
       "title": "setsebool -P",

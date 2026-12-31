@@ -36,7 +36,8 @@
           "output": "lesson\tsystem,no-gpg-verify\nmine\tuser,no-gpg-verify",
           "note": "The same user sees both sets. lesson is a system remote, added as the next part shows."
         }
-      ]
+      ],
+      "exercise": {"task": "List the remotes that are set up for you alone.", "command": "flatpak remotes --user", "output": "", "note": "Nothing listed means none yet."}
     },
     {
       "title": "Adding a remote",

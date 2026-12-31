@@ -66,7 +66,8 @@
           "output": "setenforce:  security_setenforce() failed:  Permission denied",
           "note": "Without sudo it is refused."
         }
-      ]
+      ],
+      "exercise": {"task": "Switch SELinux to permissive, check, and switch it back.", "command": "sudo setenforce 0\ngetenforce\nsudo setenforce 1\ngetenforce", "output": "Permissive\nEnforcing"}
     },
     {
       "title": "Changing the mode for every boot",
@@ -121,7 +122,8 @@
           "output": "unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
           "note": "Your own login is not confined."
         }
-      ]
+      ],
+      "exercise": {"task": "Find the label of the folder `/tmp` itself and of your own shell.", "command": "ls -dZ /tmp\nid -Z", "output": "system_u:object_r:tmp_t:s0 /tmp\nunconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023", "note": "The third part of each is the type."}
     }
   ],
   "pitfalls": [

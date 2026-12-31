@@ -49,7 +49,8 @@
           "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                              \nLISTEN 0      5            0.0.0.0:7080      0.0.0.0:*    users:((\"python3\",pid=24928,fd=3))\nLISTEN 0      5          127.0.0.1:7090      0.0.0.0:*    users:((\"python3\",pid=24929,fd=3))",
           "note": "7080 can be reached from outside, 7090 cannot."
         }
-      ]
+      ],
+      "exercise": {"task": "List what is listening on this server, with the programs.", "command": "sudo ss -tlnp", "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))", "note": "Look at the address: `127.0.0.1` answers this machine only."}
     },
     {
       "title": "Then the firewall",
@@ -95,7 +96,8 @@
           "output": "disabled",
           "note": "It would not come back after a reboot."
         }
-      ]
+      ],
+      "exercise": {"task": "Find out whether `sshd` runs now and starts at boot.", "command": "systemctl is-active sshd\nsystemctl is-enabled sshd", "output": "active\nenabled"}
     }
   ],
   "checks": [

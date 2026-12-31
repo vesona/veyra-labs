@@ -40,14 +40,16 @@
           "output": "Success, no errors or warnings detected",
           "note": "Checks `/etc/fstab` before a restart does."
         }
-      ]
+      ],
+      "exercise": {"task": "Prove whether `chronyd` will still run after a restart.", "command": "systemctl is-enabled chronyd\nsystemctl is-active chronyd", "output": "enabled\nactive", "note": "`enabled` is about the next start, `active` about now."}
     },
     {
       "title": "Test as the person who needs it",
       "text": [
         "Root can read and write almost anything, so a test as root proves little about permissions. Become the user the task names with `su - <name>`, or run one command with `sudo -u <name>`, and try the real action. For sudo rules, `sudo -l -U <name>` lists what that user may run.",
         "For example, `sudo touch /srv/team/x` works even when the folder is `root:root` with mode `700`. `sudo -u ana touch /srv/team/x` is refused, and that is the answer the task cares about."
-      ]
+      ],
+      "exercise": {"task": "Make a user `vera`, then test as `vera` whether they can write in `/root`.", "command": "sudo useradd vera\nsudo -u vera touch /root/x", "output": "touch: cannot touch '/root/x': Permission denied", "note": "The refusal is the answer."}
     },
     {
       "title": "Keep time for a restart",

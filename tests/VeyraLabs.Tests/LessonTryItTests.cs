@@ -12,6 +12,7 @@ namespace VeyraLabs.Tests;
 /// prints with what the lesson shows. Dates, numbers, IDs, spacing and line order may differ. Every word the lesson
 /// shows must be there. The differences already known are in TryItDiffers.txt, so that the list can only get shorter.
 /// </summary>
+[Collection("Lesson machines")]
 public partial class LessonTryItTests
 {
     [Fact]
@@ -42,6 +43,9 @@ public partial class LessonTryItTests
                 var lines = Longer().IsMatch(command) ? [command] : command.Split('\n');
                 if (lines.Any(l => l.StartsWith("nano ", StringComparison.Ordinal) || l.StartsWith("vim ", StringComparison.Ordinal))) continue;
                 if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
+                // The learner types this by hand, so it uses the practice server's own names.
+                if (view.Names.Keys.FirstOrDefault(n => command.Contains(n, StringComparison.Ordinal)) is { } said)
+                    broken.Add($"{lesson.Id}: {exercise.Task}: uses the lesson's name {said}");
                 LessonMachines.Forget(lesson.Id);
                 var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
                 if (view.Root) shell.Run("sudo -i");

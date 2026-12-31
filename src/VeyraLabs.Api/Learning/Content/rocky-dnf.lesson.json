@@ -54,7 +54,8 @@
           "output": "Installed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  tcpdump-14:4.99.4-10.el10.x86_64     \n\nComplete!",
           "note": "The last lines. The two libraries were in the same folder."
         }
-      ]
+      ],
+      "exercise": {"task": "Find out which package brings the command `semanage`.", "command": "dnf provides '*/semanage'", "output": "policycoreutils-python-utils-3.11-1.el10.noarch : SELinux policy core python utilities"}
     },
     {
       "title": "Repositories",
@@ -69,7 +70,8 @@
           "output": "[veyra-internal]\nname=Internal packages\nbaseurl=file:///var/lib/veyralab/repo\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10",
           "note": "A repository can be a folder on the disk, with the index createrepo_c makes. This lab signs its packages with Rocky's key. A repository of your own would name your own key."
         }
-      ]
+      ],
+      "exercise": {"task": "List the repositories that are switched on.", "command": "dnf repolist", "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\nextras                          Rocky Linux 10 - Extras\nveyra-internal                  Internal packages"}
     },
     {
       "title": "Groups",
@@ -96,7 +98,8 @@
           "output": "Removed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  nmap-ncat-4:7.92-5.el10.x86_64       \n\nComplete!",
           "note": "Here the last change had installed nmap-ncat and two packages it needs. Undo removed all three."
         }
-      ]
+      ],
+      "exercise": {"task": "Look at the list of past changes.", "command": "dnf history", "output": "ID     | Command line             | Date and time    | Action(s)      | Altered\n-------------------------------------------------------------------------------\n     2 | install -y createrepo_c  | 2026-12-31 23:46 | Install        |    2\n     1 | --config anaconda.conf i | 2026-11-21 23:46 | Install        |  285"}
     },
     {
       "title": "When a package is missing",

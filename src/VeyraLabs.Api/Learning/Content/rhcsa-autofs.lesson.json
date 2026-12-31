@@ -57,7 +57,8 @@
           "output": "byroot\nmine\nplan.txt\nprojects\nTARGET                    SOURCE                           FSTYPE\n/srv/demo-remote/projects localhost:/srv/nfs-demo/projects nfs4",
           "note": "The first ls printed nothing. Naming the key mounted it, and then it was listed."
         }
-      ]
+      ],
+      "exercise": {"task": "Open the folder `/srv/demo-remote/projects` and then look for the mount.", "command": "ls /srv/demo-remote/projects\nfindmnt -t nfs4 -o TARGET,SOURCE,FSTYPE", "output": "plan.txt\nTARGET                    SOURCE                         FSTYPE\n/srv/demo-remote/projects serverb:/srv/nfs-demo/projects nfs4", "note": "The mount appears because you used the path."}
     },
     {
       "title": "A direct map",
@@ -92,7 +93,8 @@
         "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps as they are written now. The service itself may still need a restart to read them. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
         "For example, you change the server name in a direct map and the folder still shows the old server's files. `automount -m` prints the new line. After `sudo systemctl restart autofs` the folder shows the new server's files.",
         "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
-      ]
+      ],
+      "exercise": {"task": "Think of `/srv/demo-remote/projects` as not mounting. Check the service, then read the two files that describe it.", "command": "systemctl is-active autofs\ncat /etc/auto.master.d/lessondemo.autofs\ncat /etc/auto.lessondemo", "output": "active\n/srv/demo-remote /etc/auto.lessondemo --timeout=60 nobind\nprojects -rw serverb:/srv/nfs-demo/projects"}
     }
   ],
   "pitfalls": [

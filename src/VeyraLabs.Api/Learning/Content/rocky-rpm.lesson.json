@@ -40,7 +40,8 @@
           "output": "/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
           "note": "Documentation that came with the package."
         }
-      ]
+      ],
+      "exercise": {"task": "Find where the package `openssh-server` keeps its settings.", "command": "rpm -qc openssh-server", "output": "/etc/pam.d/sshd\n/etc/ssh/sshd_config\n/etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf\n/etc/ssh/sshd_config.d/50-redhat.conf\n/etc/sysconfig/sshd"}
     },
     {
       "title": "Who owns this file?",
@@ -53,7 +54,8 @@
           "output": "httpd-core-2.4.63-20.el10_3.1.x86_64",
           "note": "The program is in httpd-core, not in the package named httpd."
         }
-      ]
+      ],
+      "exercise": {"task": "Find which package the file `/etc/passwd` came from.", "command": "rpm -qf /etc/passwd", "output": "setup-2.14.5-7.el10.noarch"}
     },
     {
       "title": "Package files",

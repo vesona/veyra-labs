@@ -36,7 +36,8 @@
           "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html",
           "note": "The third field is the type. `httpd_sys_content_t` is web content the web server may read."
         }
-      ]
+      ],
+      "exercise": {"task": "Find the type of the folder the web server sends files from.", "command": "ls -dZ /var/www/html", "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html"}
     },
     {
       "title": "Where a label comes from",
@@ -57,7 +58,8 @@
           "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/about.html\nunconfined_u:object_r:user_tmp_t:s0 /tmp/news.html",
           "note": "Two files with a temporary-file label."
         }
-      ]
+      ],
+      "exercise": {"task": "Ask what label the policy expects for `/var/log` and for `/home`.", "command": "matchpathcon /var/log /home", "output": "/var/log\tsystem_u:object_r:var_log_t:s0\n/home\tsystem_u:object_r:home_root_t:s0"}
     },
     {
       "title": "A lasting rule: semanage fcontext",

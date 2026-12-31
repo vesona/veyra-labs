@@ -56,7 +56,8 @@
           "output": "AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ::1. Set the 'ServerName' directive globally to suppress this message\nSyntax OK",
           "note": "A warning, then Syntax OK. Safe to restart."
         }
-      ]
+      ],
+      "exercise": {"task": "Test the web server's settings for mistakes.", "command": "sudo httpd -t", "output": "Syntax OK"}
     },
     {
       "title": "Running, enabled and listening",
@@ -79,7 +80,8 @@
           "output": "LISTEN 0      511                *:80              *:*    users:((\"httpd\",pid=16961,fd=4),(\"httpd\",pid=16960,fd=4),(\"httpd\",pid=16957,fd=4),(\"httpd\",pid=16864,fd=4))",
           "note": "Listening on port 80 on every address."
         }
-      ]
+      ],
+      "exercise": {"task": "Make the web server run now and at boot, and check that it listens.", "command": "sudo systemctl enable --now httpd\nsystemctl is-enabled httpd\nsudo ss -tlnp | grep httpd", "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nenabled\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=711,fd=4))"}
     },
     {
       "title": "Firewall and SELinux",
@@ -116,7 +118,8 @@
           "output": "403",
           "note": "A new install without a page of its own."
         }
-      ]
+      ],
+      "exercise": {"task": "Ask your own web server for its page and print only the status code.", "command": "sudo systemctl start httpd\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/", "output": "403", "note": "`403` means the server answered and refused: it has no page to show yet."}
     }
   ],
   "checks": [

@@ -47,7 +47,8 @@
           "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \nenp0s2           UP             10.0.2.15/24 fec0::5054:ff:feaa:1/64 fe80::5054:ff:feaa:1/64 \nenp0s3           UP             10.0.3.15/24 fd00:3::5054:ff:feaa:2/64 fe80::5054:ff:feaa:2/64 ",
           "note": "The addresses in use. These came automatically. **DHCP** is how a network gives a machine its address, gateway and DNS servers. For IPv6, messages from the router can do it."
         }
-      ]
+      ],
+      "exercise": {"task": "List the network devices and their addresses.", "command": "nmcli device status\nip -br addr", "output": "DEVICE  TYPE      STATE                   CONNECTION \nenp1s0  ethernet  connected               enp1s0\nenp2s0  ethernet  disconnected            --\nlo      loopback  connected (externally)  lo\nlo               UNKNOWN        127.0.0.1/8 ::1/128\nenp1s0           UP             172.25.250.10/24\nenp2s0           UP"}
     },
     {
       "title": "Set static addresses",
@@ -89,7 +90,8 @@
           "output": "2001:db8:10::/64 dev enp0s3 proto kernel metric 101 pref medium\nfe80::/64 dev enp0s2 proto kernel metric 1024 pref medium\nfe80::/64 dev enp0s3 proto kernel metric 1024 pref medium\nfec0::/64 dev enp0s2 proto ra metric 100 pref medium\ndefault via fe80::2 dev enp0s2 proto ra metric 100 pref medium\ndefault via 2001:db8:10::1 dev enp0s3 proto static metric 101 pref medium",
           "note": "`default via` shows the gateway. Use `ip route` for IPv4."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a profile `try-net` for `enp2s0` with the address `192.0.2.50/24`, without switching to it, then delete it.", "command": "sudo nmcli connection add type ethernet con-name try-net ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.50/24\nnmcli -f ipv4.addresses connection show try-net\nsudo nmcli connection delete try-net", "output": "Connection 'try-net' (5759662b-2a16-7172-315c-3df71fb5a83b) successfully added.\nipv4.addresses:                         192.0.2.50/24\nConnection 'try-net' (5759662b-2a16-7172-315c-3df71fb5a83b) successfully deleted."}
     },
     {
       "title": "Change, add, remove",

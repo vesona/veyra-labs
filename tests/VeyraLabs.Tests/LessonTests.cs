@@ -9,6 +9,8 @@ using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Tests;
 
+// Both use the same practice machines, so they take turns.
+[Collection("Lesson machines")]
 public sealed partial class LessonTests : IDisposable
 {
     private readonly AppFactory _app = new();

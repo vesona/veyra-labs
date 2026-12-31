@@ -63,7 +63,8 @@
           "output": "mount.nfs: access denied by server while mounting localhost:/srv/nfs-demo/nothing",
           "note": "A wrong path reads like a refusal. Check the spelling against the export list."
         }
-      ]
+      ],
+      "exercise": {"task": "Mount the share `serverb:/srv/nfs-demo/projects` on a new folder `/mnt/look`, check the type, and unmount it.", "command": "sudo mkdir -p /mnt/look\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/look\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/look\nsudo umount /mnt/look", "output": "TARGET    SOURCE                         FSTYPE\n/mnt/look serverb:/srv/nfs-demo/projects nfs4", "note": "`serverb` is the practice server's name for the lesson's `localhost`."}
     },
     {
       "title": "Keeping it after a reboot",

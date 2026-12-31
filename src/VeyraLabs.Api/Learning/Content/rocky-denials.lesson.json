@@ -95,7 +95,8 @@
           "output": "Enforcing",
           "note": "Back on at once."
         }
-      ]
+      ],
+      "exercise": {"task": "Without changing any file, find out which mode SELinux is in before you test anything.", "command": "getenforce", "output": "Enforcing", "note": "After a test with `setenforce 0`, this must say `Enforcing` again."}
     },
     {
       "title": "Putting the label right",

@@ -14,7 +14,7 @@
 - The box for allowing an online AI service now says what it allows.
 
 **Your turn**
-- The first four lessons of the RHCSA plan now have small goals to type yourself in the practice terminal, with one way
+- The lessons of the RHCSA plan now have small goals to type yourself in the practice terminal, with one way
   to do each shown when you ask. Nothing is graded.
 
 **Common pitfalls**

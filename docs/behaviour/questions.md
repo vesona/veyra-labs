@@ -46,7 +46,7 @@ A question that would give away a problem or investigation that is still open is
 
 ## Your turn, in a lesson
 
-- The first four lessons of day 1 end some parts with a small goal to type in the practice terminal.
+- In the lessons of the RHCSA plan, some parts end with a small goal to type in the practice terminal.
 - Nothing checks it and it gives no points. A lesson is completed by its check alone.
 - **Show one way** shows one set of commands, what they print and what to look for. Any other way is as good.
 

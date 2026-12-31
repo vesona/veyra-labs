@@ -182,7 +182,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
         <textarea id="script" wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" value={text ?? ''} disabled={text === undefined}
           aria-describedby="script-keys" onChange={(e) => type(e.target.value)} onKeyDown={keys} onFocus={() => void load()}
           onScroll={(e) => { numbers.current!.scrollTop = e.currentTarget.scrollTop }}
-          className="code min-h-0 flex-1 px-3 py-2 text-sm whitespace-pre" />
+          className="script-text min-h-0 flex-1 px-3 py-2 text-sm whitespace-pre" />
       </div>
       <p id="script-keys" className="sr-only">Ctrl and Enter runs the script. Press Escape and then Tab to leave the editor.</p>
       <form className="flex items-center gap-2 border-t border-line px-3 py-2" onSubmit={(e) => { e.preventDefault(); void run() }}>

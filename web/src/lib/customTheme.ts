@@ -200,8 +200,7 @@ export function deriveTheme(t: CustomTheme, highContrast = false): Derived {
       '--head': tint ? `color-mix(in srgb, var(--accent) ${tint}%, var(--surface))` : 'var(--sunk)',
       '--night-sky': night(0.07), '--night-wall': night(0.16), '--night-wall2': night(0.21), '--night-edge': night(0.42),
       '--night-ground': night(0.32), '--night-hover': night(0.2), '--night-hover2': night(0.26), '--night-off': night(0.11),
-      '--night-lit': '#ffc85a', '--night-ink': '#eef3fa', '--night-muted': night(0.75), '--night-cool': '#6fc3a8',
-      '--night-dim': night(0.28), '--night-screen': night(0.1), '--night-net': night(0.48),
+      '--night-lit': '#ffc85a', '--night-ink': '#eef3fa', '--night-muted': night(0.75),
     },
   }
 }

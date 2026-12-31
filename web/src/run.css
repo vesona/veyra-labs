@@ -60,7 +60,6 @@
 :root {
   --night-sky: #0a0f19; --night-wall: #1a2331; --night-wall2: #243042; --night-edge: #3a4a61; --night-ground: #2b3648;
   --night-hover: #223047; --night-hover2: #2d3d55; --night-off: #0f1621; --night-lit: #f3c676; --night-ink: #cfd6dd; --night-muted: #97a3af;
-  --night-cool: #6fa8a0; --night-dim: #35445a; --night-screen: #0d1522; --night-net: #4f6c80;
 }
 .town { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); row-gap: 0; 
   background: radial-gradient(circle at 50% 7%, #cfd8e6 0 7px, transparent 8px),
@@ -78,10 +77,6 @@
 .step-line { display: flex; gap: 3px; height: 5px; }
 .step-line > span { flex-basis: 0; background: var(--rule); }
 .step-line > span > span { display: block; height: 100%; background: var(--good); transition: width 300ms ease; }
-
-/* The watch room on the Today page of Operations (components/Scenes.tsx). */
-.watch-lit { fill: var(--night-lit); } .watch-cool { fill: var(--night-cool); } .watch-dim { fill: var(--night-dim); } .watch-screen { fill: var(--night-screen); }
-.watch-net { fill: none; stroke: var(--night-net); stroke-width: 2; }
 
 /* The bar over a running shift: its clock like one on the wall, what it is, and what can be done with the whole of it. */
 .desk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); padding: 0.75rem 1.125rem; }

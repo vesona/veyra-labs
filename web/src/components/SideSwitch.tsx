@@ -6,8 +6,10 @@ import { lastPage, useSide, useSystemChange } from '../lib/side'
 import { systems } from '../lib/systems'
 import { Menu, menuRow } from './NavMenu'
 import { cn } from './ui'
+import './sideSwitch.css'
 
 type System = (typeof systems)[number]
+
 
 /**
  * The room for the longest name is always kept, so the bar stays still when another system is chosen. A phone shows the
@@ -40,7 +42,7 @@ export default function SideSwitch() {
       <div className="side" data-here={inSystem || undefined}>
         {/* From Operations the name leads back to where one was. The arrow beside it always opens the list. */}
         {!inSystem && <Link to={lastPage('system')} className="flex h-full items-center pl-2 sm:pl-3" aria-label={`Back to ${current.name}`}><Name of={current} /></Link>}
-        <Menu name="Operating system" label={inSystem ? <><span className="sr-only">Operating system: </span><Name of={current} /></> : <span className="sr-only">Operating systems</span>}
+        <Menu name="Operating system" panelClass="menu-sides" label={inSystem ? <><span className="sr-only">Operating system: </span><Name of={current} /></> : <span className="sr-only">Operating systems</span>}
           className={cn('flex h-full items-center gap-1 pr-1.5 sm:gap-1.5 sm:pr-2', inSystem ? 'pl-2 sm:pl-3' : 'pl-1 sm:pl-1.5')}>
           {(close) => (
             <ul className="py-1 font-normal" aria-label="Operating systems">

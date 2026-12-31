@@ -3,8 +3,8 @@ import { useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import { cn } from './ui'
 
 /** A button that opens a small panel under itself. A native popover, so Escape and a click elsewhere close it. */
-export function Menu({ name, label, className, children, arrow = true }:
-  { name: string; label?: ReactNode; className: string; arrow?: boolean; children: (close: () => void) => ReactNode }) {
+export function Menu({ name, label, className, panelClass, children, arrow = true }:
+  { name: string; label?: ReactNode; className: string; panelClass?: string; arrow?: boolean; children: (close: () => void) => ReactNode }) {
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -16,7 +16,7 @@ export function Menu({ name, label, className, children, arrow = true }:
         {label}
         {arrow && <ChevronDown size={14} aria-hidden />}
       </button>
-      <div ref={panel} id={id} popover="auto" className="nav-menu" onToggle={(e) => button.current?.toggleAttribute('data-open', (e.nativeEvent as ToggleEvent).newState === 'open')} style={{ positionAnchor: anchor } as CSSProperties}>
+      <div ref={panel} id={id} popover="auto" className={cn('nav-menu', panelClass)} onToggle={(e) => button.current?.toggleAttribute('data-open', (e.nativeEvent as ToggleEvent).newState === 'open')} style={{ positionAnchor: anchor } as CSSProperties}>
         {children(() => panel.current?.hidePopover())}
       </div>
     </>

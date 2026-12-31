@@ -269,18 +269,6 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
 details:not([open]) > .panel-head { border-bottom: 0; }
 .panel-body { padding: 0.75rem 1.125rem; }
 
-/* The two menus at the top, joined. A plate slides behind the one you are in. */
-.sides { position: relative; display: flex; height: 2.125rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); anchor-scope: --side; isolation: isolate; }
-.side { position: relative; display: flex; align-items: stretch; color: var(--muted); transition: color 180ms ease; }
-.side + .side { border-left: 1px solid var(--rule); }
-.side:hover { color: var(--ink); }
-.side[data-here] { anchor-name: --side; color: var(--on-accent); }
-.sides::before {
-  content: ''; position: absolute; z-index: -1; position-anchor: --side; left: anchor(left); right: anchor(right); top: -1px; bottom: -1px;
-  background: var(--accent); transition: left 220ms ease, right 220ms ease, background-color 220ms ease;
-}
-@supports not (anchor-scope: --side) { .sides::before { display: none; } .side[data-here] { background: var(--accent); } }
-
 /* A tab's menu hangs under its arrow, and stays on screen near the edges. */
 .nav-menu {
   position: fixed; inset: auto; margin: 4px 0 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-inline;

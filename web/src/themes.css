@@ -14,7 +14,6 @@
   --head: #1b3d6c;
   --night-sky: #06142b; --night-wall: #163a69; --night-wall2: #1f4a82; --night-edge: #4d7ab5; --night-ground: #3a639a;
   --night-hover: #1d477d; --night-hover2: #285895; --night-off: #0a1f3d; --night-lit: #ffd873; --night-ink: #eaf3ff; --night-muted: #a9c1e4;
-  --night-cool: #63e2b2; --night-dim: #2f5284; --night-screen: #0a1c38; --night-net: #6e93c6;
 }
 /* The night office under Wren House: teal walls, warm paper and a lamp. */
 :root[data-theme='wren'] {
@@ -24,7 +23,6 @@
   --head: #1a4543;
   --night-sky: #071c1f; --night-wall: #154042; --night-wall2: #1d5052; --night-edge: #3f7c78; --night-ground: #8a5a32;
   --night-hover: #1b4e50; --night-hover2: #256063; --night-off: #0b2729; --night-lit: #ffbd5c; --night-ink: #f8eeda; --night-muted: #a9c6bb;
-  --night-cool: #6fc3a8; --night-dim: #2c5a58; --night-screen: #092325; --night-net: #5d9690;
 }
 /* A rack of cables: near black, and each system in its own bright jacket. */
 :root[data-theme='patch'] {
@@ -34,7 +32,6 @@
   --head: color-mix(in srgb, var(--accent) 15%, var(--surface));
   --night-sky: #0a0b10; --night-wall: #1c2030; --night-wall2: #272c40; --night-edge: #4fb8ff; --night-ground: #3ddc97;
   --night-hover: #252a3e; --night-hover2: #313752; --night-off: #12141d; --night-lit: #ffc24a; --night-ink: #f1f3f8; --night-muted: #a7aec0;
-  --night-cool: #3ddc97; --night-dim: #343b56; --night-screen: #0c0e15; --night-net: #f590d4;
 }
 /* A printed field manual: cream stock, strong inks, and a cover in the color of the system. */
 :root[data-theme='manual'] {
@@ -44,7 +41,6 @@
   --head: color-mix(in srgb, var(--accent) 13%, var(--surface));
   --night-sky: #1d2440; --night-wall: #38406a; --night-wall2: #474f7e; --night-edge: #7c84ad; --night-ground: #c2552f;
   --night-hover: #434c7a; --night-hover2: #555e90; --night-off: #252c4e; --night-lit: #ffcb52; --night-ink: #fff3d8; --night-muted: #c3c7dc;
-  --night-cool: #7cc4a8; --night-dim: #4a5380; --night-screen: #1a2038; --night-net: #8d95bd;
 }
 /* A bright room by the sea: white work on clear aqua, under a navy bar. */
 :root[data-theme='daylight'] {
@@ -54,7 +50,6 @@
   --head: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --night-sky: #0c2b4a; --night-wall: #18466e; --night-wall2: #215884; --night-edge: #5e93b8; --night-ground: #2f9c95;
   --night-hover: #1e537f; --night-hover2: #2a679a; --night-off: #0f3256; --night-lit: #ffd45e; --night-ink: #eef8ff; --night-muted: #b4d0e6;
-  --night-cool: #5fd1bd; --night-dim: #2b5478; --night-screen: #0a2440; --night-net: #5e93b8;
 }
 
 /* Every part wears a full line of its system's color in these themes, not a short bar. */

@@ -1,0 +1,52 @@
+/* Today reads as one page: the room runs into it, the next step stands on the room, and little else has a frame. */
+
+/* One set of sizes for Today and Places: the page's name, the job's name, the parts, then text. */
+.today-type { --text-sm: 0.9375rem; }
+.page-name { font-family: var(--font-serif); font-size: 3rem; line-height: 1.1; font-weight: 600; }
+.job-name { font-family: var(--font-serif); font-size: 2.125rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+.today-scene { position: relative; }
+.today-picture { position: relative; aspect-ratio: 16 / 9; isolation: isolate; }
+.today-lead { position: relative; }
+@media (min-width: 64rem) {
+  .today-scene { display: grid; min-height: 36rem; }
+  .today-picture { position: absolute; inset: 0; aspect-ratio: auto; }
+  .today-lead { align-self: center; }
+  /* The page's own ground lies over the left of the room, so the words read in both themes and the room has no edge. */
+  .today-scene::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to right, var(--bg) 0%, color-mix(in srgb, var(--bg) 93%, transparent) 32%, color-mix(in srgb, var(--bg) 55%, transparent) 46%, transparent 62%),
+      linear-gradient(to top, var(--bg) 0%, transparent 28%);
+  }
+  .today-lead { z-index: 1; }
+}
+/* The room runs on under the lab partner's tab to the edge of the window. */
+body:has(.partner:not([data-hidden])) .today-picture,
+body:has(.partner:not([data-hidden])) .today-scene::after { margin-right: calc(-1 * var(--partner-gutter, 0px)); }
+/* Below the room, a block is a heading and its rows. A frame stays only where something must be kept apart. */
+.today-rest .panel { border: 0; background: none; }
+.today-rest .panel-head { background: none; border-bottom: 1px solid var(--line); padding-inline: 0; }
+.today-rest .panel-head::before { display: none; }
+.today-rest .panel-body { padding-inline: 0; }
+.today-rest #mock-exams .panel { border: 1px solid var(--edge); background: var(--surface); }
+.today-rest #mock-exams :is(.panel-head, .panel-body) { padding-inline: 1.125rem; }
+
+/* The study days as ports on one cable. */
+.day-cable { display: flex; align-items: center; min-width: 0; }
+.day-cable li { display: flex; flex: 1; align-items: center; }
+.day-cable li:first-child { flex: none; }
+.day-cable li::before { content: ''; flex: 1; height: 3px; background: var(--line); }
+.day-cable li:first-child::before { display: none; }
+.day-cable li[data-on='true']::before { background: var(--good); }
+
+/* The jobs of a room as the fronts of its servers: a lamp, what is wrong, and how far it is. */
+.job-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.4rem; }
+.job-plate {
+  display: flex; gap: 0.75rem; align-items: center; min-height: 3.75rem; padding: 0.5rem 0.75rem; cursor: pointer;
+  border: 1px solid var(--edge); background: var(--surface); transition: translate 160ms var(--move-ease), border-color 160ms ease;
+}
+.job-plate:hover { translate: 0 -2px; border-color: var(--rule); }
+.job-plate:has(:checked) { border: 2px solid var(--accent); padding: calc(0.5rem - 1px) calc(0.75rem - 1px); background: var(--sunk); }
+.job-plate:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.job-lamp { flex: none; width: 0.6rem; height: 1.6rem; background: var(--warn); }
+.job-plate[data-state='started'] .job-lamp { background: var(--accent); }
+.job-plate[data-state='done'] .job-lamp { background: var(--good); }

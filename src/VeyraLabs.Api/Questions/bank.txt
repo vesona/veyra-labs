@@ -475,14 +475,14 @@ e Resolution comes before connecting.
 - That server's default gateway
 h The difference is on one machine only.
 e A difference on one machine points to something local to it.
-= resolv 1
-? Which file tells a Linux machine which DNS server to ask?
+= resolv 2
+? ping db1 says the name is not known, on this server only. Which file shows which DNS server it asks?
 + /etc/resolv.conf
 - /etc/hosts
 - /etc/hostname
-- /etc/network/dns-servers
-h Its name is short for resolver.
-e It lists the DNS servers to ask. It may only point to a local service that passes queries on.
+- /etc/services
+h You want the file about asking, not the one with fixed entries.
+e /etc/resolv.conf names the DNS servers. /etc/hosts holds fixed name entries and /etc/hostname the machine's own name.
 = dig 2
 ? Which command asks DNS directly and shows the full answer?
 + dig <name>
@@ -491,22 +491,22 @@ e It lists the DNS servers to ask. It may only point to a local service that pas
 - ss <name>
 h It is a tool made for DNS only.
 e dig sends a DNS query and shows records and their lifetimes. It does not read /etc/hosts itself, though Ubuntu's local resolver may answer from it.
-= a-record 1
-? What does a DNS A record hold?
-+ An IPv4 address for a name
-- Another name that this name stands for
-- The mail server for a domain
-- The host name that belongs to an address
-h The A stands for address.
-e A is IPv4, AAAA is IPv6.
+= a-record 2
+? shop.example.com must reach the web server at 203.0.113.7. Which kind of DNS record holds that?
++ An A record
+- A CNAME record
+- A PTR record
+- An MX record
+h The record joins a name to an IPv4 address.
+e An A record maps a name to an IPv4 address. A CNAME points a name at another name, PTR goes from address to name and MX is for mail.
 = cname 2
-? What is a CNAME record?
-+ An alias pointing one name at another
-- An IPv6 address, and the name that it belongs to
-- A record of who owns the domain and how to reach them
-- A list of name servers, and the order to ask them in
-h C is for canonical.
-e Looking up the alias leads to the canonical name's records.
+? www.example.com should always follow wherever web1.example.com points, even if that address changes. Which record do you make for www?
++ A CNAME to web1.example.com
+- An A record with the same address
+- A PTR record to web1.example.com
+- An MX record to web1.example.com
+h You want one name to follow another, not a copied number.
+e A CNAME is an alias, so it follows web1's address. A copied A record goes stale when the address changes.
 = ttl 2
 ? A DNS record was changed, but some machines still get the old address. What is the usual reason?
 + They cached the old answer until its time to live runs out
@@ -524,21 +524,21 @@ e Resolvers cache records for the TTL the server gave.
 h Compare what the two tests have in common.
 e The path to the host is fine; turning the name into an address is what fails.
 = nsswitch 3 hosts
-? Which file sets the order in which Linux tries sources such as files and DNS?
+? /etc/hosts and DNS give different addresses for one name, and a server picks DNS first. Which file decides that order?
 + /etc/nsswitch.conf
 - /etc/resolv.conf
-- /etc/networks
+- /etc/hosts
 - /etc/host.conf.d
-h Its name is about switching between name services.
-e The hosts: line lists the sources in order.
-= ptr 3
-? What does a reverse DNS lookup find?
-+ The name registered for an address
-- The address that is registered for a name, and how long it lasts
-- The list of routers that lie between the two hosts
-- The maker of the network card behind it
-h It runs the usual lookup backwards.
-e A PTR record gives the name for an address.
+h The order of sources is set apart from the sources themselves.
+e The hosts line of /etc/nsswitch.conf lists the sources in order.
+= ptr 2
+? A log shows only 192.0.2.44 and you want the name registered for it. Which kind of lookup is that?
++ A reverse lookup, of a PTR record
+- A forward lookup, of an A record
+- A lookup of the zone's MX record
+- A lookup of a CNAME alias
+h You start from the address.
+e A reverse lookup asks for the PTR record of an address.
 
 # networking
 = firewall-silence 2 firewall
@@ -565,14 +565,14 @@ e On Ubuntu, the nftables service loads /etc/nftables.conf at boot when it is en
 - The service enabled at boot
 h Think about what happens to traffic no rule mentions.
 e With policy drop, only what a rule accepts gets in.
-= listening 1 value
-? Which command lists the ports this server is listening on?
-+ ss -ltnp
-- ping localhost
-- ip route
-- systemctl list-ports
-h It is the tool for looking at sockets.
-e -l listening, -t TCP, -n numbers, -p the process.
+= listening 2 value
+? A web service is said to run on port 8080. Which command shows whether anything on this server listens there, and which program?
++ sudo ss -ltnp
+- ping -c 3 localhost
+- ip route show
+- systemctl list-units
+h You need sockets with their programs.
+e ss -ltnp lists listening TCP sockets with numbers and process names. ping only tests that the machine answers.
 = loopback 2
 ? A service listens on 127.0.0.1 only. Who can connect to it?
 + Programs on the same machine
@@ -605,14 +605,14 @@ e Any HTTP status means something accepted the connection and replied.
 - The server answered with an HTTP error status
 h A refusal is a reply; this is silence.
 e Silence often means a firewall that drops, a wrong route or a machine that is off.
-= ip-addr 1
-? Which command shows this machine's IP addresses?
+= ip-addr 2
+? A server has two network cards and you must tell which holds 10.0.0.5. Which command shows the addresses per card?
 + ip addr
+- ip route
 - ss -a
 - hostname -d
-- route add
-h The ip tool has a word for each kind of thing.
-e ip addr lists interfaces and their addresses.
+h Routes and sockets are other things.
+e ip addr lists each interface with its addresses. ip route shows where packets go.
 = default-route 2
 ? A server reaches its own subnet but nothing beyond it, not even by address. What do you check first?
 + The default route
@@ -629,14 +629,14 @@ e ip route should show a default gateway.
 - SMTP
 h You use it to administer servers remotely.
 e 22 is SSH, 80 HTTP, 443 HTTPS, 53 DNS, 25 SMTP.
-= port-443 1
-? Which port is normally used for HTTPS?
+= port-443 2
+? A firewall allows only port 80, and visitors to https://shop.example.com time out. Which port is missing?
 + 443
-- 80
-- 8443
 - 22
-h It is not the plain web port.
-e HTTPS uses 443 by default.
+- 8080
+- 53
+h The s in the address chooses another port.
+e HTTPS uses TCP port 443. Port 80 carries plain HTTP, 22 SSH and 53 DNS.
 = tcp-udp 2
 ? What does TCP provide that UDP does not?
 + Ordered delivery with retransmission
@@ -662,21 +662,21 @@ e -i includes the response headers, and the first line has the status.
 h The first digit says whose fault it is.
 e 5xx are server errors; 404 means the thing asked for was not found.
 = private-range 2
-? Which of these is a private IPv4 address?
-+ 192.168.10.5
-- 8.8.8.8
-- 172.200.1.1
-- 100.200.10.1
-h Three blocks are set aside for use inside an organization.
-e The private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They are not routed on the public internet.
+? A laptop shows the address 172.31.4.9. A colleague says the internet can reach it directly. Are they right?
++ No, that address is in a private range
+- Yes, only 192.168 addresses are private
+- Yes, only 10 addresses are private
+- No, it is the loopback address
+h There are three private blocks, and one of them starts with 172.
+e 172.16.0.0 to 172.31.255.255 is private, like 10/8 and 192.168/16. Such addresses are not routed on the internet.
 = cidr 3
-? How many addresses does a /24 network contain?
-+ 256
-- 255
+? A /24 network is split into two /25 networks. How many usable host addresses does each have?
++ 126
+- 128
+- 127
 - 254
-- 512
-h 32 bits in all, 24 of them fixed.
-e 8 bits remain, giving 256 addresses, of which 254 can usually be given to hosts.
+h Halve the block, then take away the two that no host gets.
+e A /25 has 128 addresses, less the network and broadcast addresses.
 = bind-one 3
 ? A server has the addresses `10.0.0.5` and `192.168.1.5`. `ss` shows a program listening on `10.0.0.5:8080`. A client connects to `192.168.1.5:8080`. What happens?
 + It is refused, as nothing listens on that address
@@ -757,14 +757,14 @@ e A refusal usually means nothing is listening there, or a rule rejects it.
 - sudo chown -R sam:reports /home/sam
 h One letter means append.
 e Without -a, -G replaces the whole list of supplementary groups.
-= id 1 member
-? Which command shows the groups a user belongs to?
-+ id <user>
-- who <user>
-- passwd -S <user>
-- ls -l /home/<user>
-h It is about a user's identity.
-e id prints the user, primary group and every supplementary group.
+= id 2 member
+? lee says they were added to the group reports but still gets "Permission denied". Which command shows what the account's groups are on record?
++ id lee
+- who lee
+- passwd -S lee
+- ls -l /home/lee
+h You want group membership, not who is signed in.
+e id lee lists the groups from the account records. The running session may still be older.
 = new-file-group 2 folder
 ? A user creates a file in an ordinary shared directory. Which group does the file get?
 + The user's primary group
@@ -798,13 +798,13 @@ e Group membership is read when a session starts. Sign out and in again.
 h Its name suggests passwords, which are now kept elsewhere.
 e /etc/passwd lists accounts; password hashes are in /etc/shadow.
 = shadow 2
-? Where are local password hashes stored?
-+ /etc/shadow
-- /etc/passwd
-- /etc/group
-- /var/log/auth.log
-h It is a file ordinary users cannot read.
-e Keeping hashes in a root-only file protects them from being cracked.
+? Someone who is not root copies /etc/passwd. Why does that not give them the password hashes?
++ The hashes are kept in /etc/shadow
+- The hashes in it are encrypted twice
+- The file shows hashes only to root
+- The hashes are kept in /etc/group
+h The passwd file is readable by all, on purpose.
+e /etc/passwd holds account details with an x in the password field. The hashes sit in /etc/shadow, which ordinary users cannot read.
 = group-file 1 member
 ? Which command lists the members of the group reports, where users may also come from a directory server?
 + getent group reports
@@ -822,13 +822,13 @@ e The last field of the line lists supplementary members.
 h Think about what an attacker would get.
 e A narrow account limits the damage a faulty or attacked service can do.
 = sudo-l 2
-? Which command shows what you are allowed to run with sudo?
+? Before asking for more rights, you want to see which commands sudo already lets you run. Which command?
 + sudo -l
-- sudo -h
-- who -a
-- id -s
-h The option is short for list.
-e sudo -l lists your allowed commands.
+- sudo -v
+- sudo -k
+- sudo -i
+h You want a list, not a shell.
+e sudo -l lists your allowed commands. -v refreshes the password time, -k forgets it and -i opens a root shell.
 = visudo 2
 ? Why edit sudo rules with visudo?
 + It checks the syntax before it saves the rules
@@ -838,21 +838,21 @@ e sudo -l lists your allowed commands.
 h Consider what a small typing mistake could do to your own access.
 e sudo skips a rule it cannot read. If that rule gave you your rights, you lose them.
 = lock-account 2 !
-? Which command locks a local account's password?
-+ sudo passwd -l <user>
-- sudo passwd -d <user>
-- sudo passwd -e <user>
-- sudo usermod -U <user>
-h Locking should be possible to undo.
-e -l locks the password. SSH keys still work, so expire the account too when that matters.
-= root-uid 1
-? What makes an account the superuser?
-+ Having UID 0
-- Being named admin
-- Being in the users group
-- Being created first after installing
-h It is a number rather than a name.
-e The kernel treats user ID 0 as root whatever the account is called.
+? An employee is away for months. Password sign-in must stop, but the account and files stay. Which command?
++ sudo passwd -l sam
+- sudo passwd -d sam
+- sudo passwd -e sam
+- sudo userdel sam
+h One option removes the password, which is the opposite of locking.
+e passwd -l locks the password. -d deletes it, leaving none, -e only forces a change and userdel removes the account. SSH keys still work until the account is expired.
+= root-uid 2
+? An account called helper has UID 0 in /etc/passwd. What can it do?
++ Everything that root can do
+- Only what the group helper may do
+- Read all files but change none
+- Nothing more than other users
+h The system goes by the number.
+e The superuser is whoever has UID 0, whatever the name. Treat such an account as root.
 = supplementary 2 member,folder
 ? A directory belongs to root:reports with mode 2770. Who can create files in it?
 + Root and members of reports
@@ -1018,14 +1018,14 @@ e Spreading attempts across accounts keeps each below its limit.
 - Too few accounts on the system
 h Something may not know about the change.
 e Phones, mapped drives and saved passwords keep retrying the old password. Each failed try counts toward the lockout limit. Correct sign-ins, password length and the number of accounts do not.
-= mfa 1 !
-? Why does multi-factor authentication help when a password is stolen?
-+ The password alone is no longer enough to sign in
-- It forces the stolen password to be longer than before
-- It encrypts the disk where the password was stored
-- It stops the phishing messages from reaching the inbox
-h The word factor is the clue.
-e A second kind of proof is needed. It reduces the risk, though not to zero.
+= mfa 2 !
+? A user's password was phished, and the account has multi-factor authentication with an authenticator app. What still stands in the attacker's way?
++ The second factor on the user's device
+- The length of the phished password
+- The encryption of the mail inbox
+- The lock of the user's screen
+h The attacker has one thing of two.
+e The password alone is not enough. A code or approval from the device is needed as well, though users can be tricked into approving, so report it and change the password.
 = hashing 2
 ? Why do systems store password hashes rather than passwords?
 + A stolen store does not directly reveal the passwords
@@ -1042,14 +1042,14 @@ e A hash is checked by hashing the attempt; salting and slow hashes resist guess
 - A password, versus a key
 h One question comes before the other.
 e Identity is established first; permissions are applied to it.
-= ssh-key 1
-? With SSH key sign-in, which key goes on the server?
-+ The public key
-- The private key
-- Both keys
-- Neither, only a password
-h One of the two is safe to hand out.
-e The public key goes in authorized_keys; the private key stays with you.
+= ssh-key 2
+? You want to sign in to a new server with your key. Which of the two files do you send there?
++ The .pub file, the public key
+- The file without .pub, the private key
+- Both files, kept in one folder
+- Neither, the server makes its own
+h One half may be shared with anyone.
+e The server keeps your public key in authorized_keys. The private key never leaves your machine.
 = authorized-keys 2
 ? Where does OpenSSH look for a user's accepted public keys by default?
 + ~/.ssh/authorized_keys
@@ -1185,14 +1185,14 @@ h Stop the access while keeping the record.
 e Deleting the account removes evidence and the person’s work. Clearing the log destroys the trail. Waiting leaves the intruder inside. Disabling and ending sessions stops them and can be undone.
 
 # processes
-= ps-aux 1
-? Which command lists all running processes with their users?
+= ps-aux 2
+? Something uses too much memory and may belong to another user. Which command lists every process with its owner and memory use?
 + ps aux
-- ls /bin
-- who
-- jobs
-h The command's name is short for process status.
-e ps aux shows every process, its user, CPU and memory use.
+- jobs -l
+- who -a
+- ps
+h The plain form only shows your own shell's processes.
+e ps aux lists all processes with user, CPU and memory. jobs covers your shell's background jobs.
 = kill-term 2
 ? What does kill send by default?
 + SIGTERM, asking the process to stop
@@ -1209,14 +1209,14 @@ e SIGTERM can be handled; SIGKILL (-9) cannot.
 - It also deletes the program from the disk
 h Think about which signals a program can handle.
 e SIGKILL ends the process immediately, which can leave files half written.
-= pgrep 1
-? Which command finds the process IDs of programs named nginx?
+= pgrep 2
+? A script needs only the process IDs of every nginx process. Which command gives just that?
 + pgrep nginx
-- grep nginx /bin
-- find -name nginx
-- top nginx
-h It joins the words process and grep.
-e pgrep matches process names and prints their IDs.
+- ps aux nginx
+- which nginx
+- top -p nginx
+h You want numbers, not a table.
+e pgrep prints the IDs of matching processes. which shows the path of the program.
 = top 1
 ? Which tool gives a live view of what is using the CPU?
 + top
@@ -1249,22 +1249,22 @@ e It holds only a table entry until the parent waits for it.
 - systemd stopped it for using too much processor time
 h The kernel protects itself when memory runs out.
 e The OOM killer chooses a process to end. Check dmesg or journalctl -k.
-= free 1
-? Which command shows how much memory is free?
+= free 2
+? A server feels slow and you suspect it is swapping. Which command shows memory and swap in use?
 + free -h
 - df -h
-- du -h
-- mem --free
-h The command's name is what you are looking for.
-e free reports RAM and swap; df is for disk space.
-= nice 3
-? What does raising a process's nice value do?
-+ Lowers its scheduling priority
-- Raises its priority
-- Gives it a larger share of memory
-- Protects it from being stopped when memory runs low
-h A nicer process gives way to others.
-e Nice runs from -20 to 19; higher means less urgent.
+- du -sh /proc
+- lsblk
+h Disk tools report files and filesystems.
+e free -h shows RAM and swap. df is about filesystems.
+= nice 2
+? A nightly backup slows the website. How do you start it so that other programs get the processor first?
++ nice -n 15 ./backup.sh
+- nice -n -15 ./backup.sh
+- ./backup.sh &
+- kill -19 ./backup.sh
+h A higher number means the program is more polite.
+e A higher niceness lowers priority. A negative value raises it and needs root. & only frees your shell.
 = background 1
 ? What does adding & to the end of a command do?
 + Runs it in the background so the shell is free
@@ -1301,22 +1301,22 @@ h Linux counts more than running processes in the load.
 e A process stuck waiting for the disk raises the load without using the processor. ps shows it in state D. Idle sign-ins and open files add nothing.
 
 # storage
-= df 1
-? Which command shows how full each filesystem is?
+= df 2
+? Writes start to fail on a server. Which command shows which filesystem is full?
 + df -h
 - du -h
 - free -h
-- ls -h
-h It stands for disk free.
-e df reports filesystems; du measures directories.
+- lsblk
+h You want how full each filesystem is, not the size of files.
+e df -h shows use per filesystem. du adds up files, and lsblk shows devices and sizes.
 = du 2
-? Which command shows the total size of a directory?
-+ du -sh /var/log
-- df /var/log --sum
-- ls -l /var/log
-- wc -c /var/log
-h It stands for disk usage.
-e -s gives one total and -h prints readable units. ls -l lists files one by one and does not add up what is in subdirectories.
+? /var is nearly full. Which command shows how much each directory directly under it takes?
++ du -sh /var/*
+- df -h /var/*
+- ls -lh /var
+- wc -c /var/*
+h You need the total of the contents of each directory.
+e du -s sums each directory. ls shows only the size of the directory entry itself, and df reports whole filesystems.
 = inodes 3
 ? Writes fail with No space left, yet df shows free space. What else do you check?
 + Whether the inodes have run out, with df -i
@@ -1401,14 +1401,14 @@ h Each file needs something besides space for its contents.
 e Very many small files can use every inode while blocks remain. A long name gives a different error, and neither the clock nor swap affects creating files on disk.
 
 # shell
-= pipe 1
-? What does the | symbol do between two commands?
-+ Pipes the first one's output into the second
-- Runs the second one only if the first one fails or is stopped
-- Saves the output of the first into a file named after the second
-- Runs both as root
-h The first command's output has to go somewhere.
-e A pipe connects one program's output to the next one's input.
+= pipe 2
+? A log is too long to read. Which line shows only the lines with "error" among its last 100?
++ tail -n 100 app.log | grep error
+- grep error app.log > tail -n 100
+- tail -n 100 app.log > grep error
+- grep error | tail -n 100 app.log
+h The output of one command has to become the input of the next.
+e The pipe sends tail's output into grep. > would write a file instead.
 = redirect 1
 ? What is the difference between > and >> ?
 + > replaces the file, >> adds to its end
@@ -1449,14 +1449,14 @@ e Use echo x | sudo tee /etc/file, so the program that writes is the one with ri
 - doc <program>
 h The name is short for the thing you want to read.
 e man pages describe options and files.
-= which 1
-? Which command shows the path of the program that will run?
-+ command -v <name>
-- find <name>
-- find / -name <name> -executable
-- ls <name>
-h Ask the shell how it would resolve the name.
-e command -v follows PATH and also reports built-ins and aliases.
+= which 2
+? Two python3 programs are installed and the wrong one seems to run. Which command shows the one your shell starts?
++ command -v python3
+- find / -name python3
+- man python3
+- ls python3
+h You want the one found along PATH.
+e command -v prints the path the shell will use. find lists every file with the name.
 = glob 2
 ? What does the shell do with *.log before running a command?
 + Expands it to the matching file names
@@ -1473,14 +1473,14 @@ e The program receives the file names. Quote the pattern to pass it through.
 - Neither one ever expands a variable
 h Try echoing a variable with each.
 e '$HOME' prints as written; "$HOME" prints the directory.
-= history 1
-? Which key searches back through earlier commands in bash?
+= history 2
+? You typed a long command an hour ago and want it again. Which key searches back through earlier commands as you type?
 + Ctrl+R
 - Ctrl+C
-- Ctrl+D
+- Ctrl+L
 - Ctrl+Z
-h R is for reverse search.
-e Type part of the command after Ctrl+R.
+h The key stands for reverse.
+e Ctrl+R searches the history backwards. Ctrl+C cancels, Ctrl+L clears the screen and Ctrl+Z pauses a job.
 = set-e 3 script
 ? What does set -e do in a shell script?
 + Stops the script when a command fails
@@ -1490,13 +1490,13 @@ e Type part of the command after Ctrl+R.
 h The e is short for errexit.
 e It stops errors being passed over; set -x prints commands.
 = shebang 2 script
-? What does the line #!/bin/sh at the top of a script do?
-+ Names the interpreter that runs the script
-- Comments out the whole file, so that nothing in it is run
-- Makes the file executable without chmod
-- Loads the system settings before the script
-h The kernel reads it when you run the file directly.
-e Without execute permission it still cannot be run as ./script.
+? A script starts with #!/bin/sh and uses a bash-only test. You run ./script and it fails, but bash script works. Why?
++ The first line has it run by sh
+- The file lacks execute permission
+- The test needs root to be run
+- ./ runs scripts without any shell
+h Ask which program reads the file in each case.
+e With ./script the first line picks the interpreter. bash script ignores that line.
 = json-trailing-comma 2
 ? A service will not read its JSON settings, and the error points at the closing } after the last entry. What is a likely cause?
 + A comma after the last entry

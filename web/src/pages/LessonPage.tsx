@@ -119,12 +119,15 @@ function useWhere(ids: string[]) {
 
 /** The text gets narrower or wider as the drawer opens and shuts. The line being read, or the command just sent over, stays where it was. */
 function useSteady(open: boolean, set: (open: boolean) => void) {
-  const held = useRef<{ line: Element; top: number }>(null)
+  const held = useRef<{ line: Element; top: number; sent: boolean }>(null)
   useLayoutEffect(() => {
     if (held.current?.line.isConnected) {
       const line = held.current.line.getBoundingClientRect(), drawer = document.querySelector('.drawer')!.getBoundingClientRect()
       // At the foot of a small window the drawer would cover it, so it moves up to stay in sight.
-      const top = drawer.left < line.right ? Math.min(held.current.top, innerHeight - drawer.height - line.height - 8) : held.current.top
+      const covered = drawer.left < line.right
+      const top = covered ? Math.min(held.current.top, innerHeight - drawer.height - line.height - 8)
+        // Beside it, a command sent over from the very top comes down to where the cable reaches it.
+        : held.current.sent ? Math.max(held.current.top, drawer.top + 8) : held.current.top
       scrollBy({ top: line.top - top, behavior: 'instant' })
     }
     held.current = null
@@ -134,7 +137,7 @@ function useSteady(open: boolean, set: (open: boolean) => void) {
     const lines = [...document.querySelectorAll('.lesson-article :is(.prose > *, .shown, fieldset)')]
     // At the head of the page there is nothing to hold.
     const line = pressed ?? (scrollY > 0 ? lines.find((l) => l.getBoundingClientRect().top > 60) : undefined)
-    if (line && next !== open) held.current = { line, top: line.getBoundingClientRect().top }
+    if (line && next !== open) held.current = { line, top: line.getBoundingClientRect().top, sent: !!pressed }
     set(next)
   }
 }

@@ -43,35 +43,35 @@
   "checks": [
     {
       "id": "first",
-      "prompt": "\"The shared drive is broken,\" a caller says. Which first question narrows it fastest?",
-      "answer": "\"Is anyone else affected, or only you?\"",
-      "wrong": ["\"Have you restarted your computer yet?\"", "\"Which version of Windows do you have?\"", "\"Can you send me your password to test?\""],
+      "prompt": "A caller says the shared drive is broken. You have one question before you touch anything. Which one rules out the most?",
+      "answer": "\"Can the others still open it?\"",
+      "wrong": ["\"Have you restarted your computer?\"", "\"Which drive letter does it use?\"", "\"How long have you worked here?\""],
       "why": "One person points to their computer or account. Everyone points to something shared.",
-      "hint": "Which answer cuts the number of suspects? Part 1."
+      "hint": "Which answer splits the possible causes in two? Part 1."
     },
     {
       "id": "scope",
-      "prompt": "You think the file server is down. Which check could prove that idea wrong?",
+      "prompt": "You believe the file server is down, as one user cannot open a file. Which check could show that you are wrong?",
       "answer": "A colleague opens the same file",
-      "wrong": ["The server's name is on the asset list", "The user says it failed again", "The user restarts and it still fails"],
-      "why": "Pick a check that would show you are wrong if you are.",
-      "hint": "Which result would be impossible if the server were down? Part 3."
+      "wrong": ["The user tries the same file again", "You restart the user's computer", "You ask when the fault began"],
+      "why": "A check that can only agree with you tells nothing. A colleague opening the file would disprove the idea.",
+      "hint": "Which result would be impossible if your idea were true? Part 3."
     },
     {
       "id": "one",
-      "prompt": "You changed the DNS setting, it did not help, and you then changed the proxy, which did. What should you have done first?",
-      "answer": "Put the DNS setting back",
-      "wrong": ["Changed both at once", "Restarted the computer twice", "Left both and written nothing"],
-      "why": "Undo a change that did not help, or you do not know what your changes did.",
-      "hint": "What is now different from before, besides the fix? Part 3."
+      "prompt": "You changed DNS: no help. You then changed the proxy, and it works. What do you owe the user before you write \"proxy was wrong\"?",
+      "answer": "Put DNS back and test once more",
+      "wrong": ["Nothing, as their task works now", "Change the proxy back and forth", "Restart their computer and leave"],
+      "why": "With both changes in place you do not know which mattered, and the DNS change may break something else.",
+      "hint": "How many things differ from before? Part 3."
     },
     {
       "id": "done",
-      "prompt": "Your command runs without an error and the service shows as running. The user wanted to print. When is it fixed?",
-      "answer": "When their document prints",
-      "wrong": ["Now, as there was no error", "When the service stays up for an hour", "When the ticket is closed"],
-      "why": "A fix is proven when the thing the person wanted works.",
-      "hint": "What did the person ask for? Part 4."
+      "prompt": "The print queue is cleared, the service shows running and your test page prints. The user needs a two-sided invoice. When is the ticket done?",
+      "answer": "When their invoice comes out right",
+      "wrong": ["Now, as your test page has printed", "When the service has run for a day", "When the queue stays empty for an hour"],
+      "why": "A fix is proven when what the person wanted to do works.",
+      "hint": "Whose task, on whose screen? Part 4."
     }
   ],
   "practice": [

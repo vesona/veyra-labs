@@ -55,51 +55,51 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "Payroll is down on payday, a mouse is broken, and a sign-in from abroad is happening right now on an admin account. What first?",
-      "answer": "The sign-in",
-      "wrong": ["Payroll, as it is payday", "The mouse, as it is quick", "Whoever asks the loudest"],
-      "why": "A security problem in progress goes to the front.",
-      "hint": "Which of these is getting worse by the minute? Part 5."
+      "prompt": "08:00 on payday: payroll is down for all, one director cannot print, and an admin account is signing in from abroad while its owner sits in the office. What gets the first person?",
+      "answer": "The sign-in: it may be spreading now",
+      "wrong": ["Payroll: it stops the most people today", "The director: the request came first", "Payroll: it is an outage, not a risk"],
+      "why": "A security problem in progress goes to the front. Payroll is next, and someone should be told so.",
+      "hint": "Weigh impact and urgency, then ask which of these gets worse by the minute. Part 5."
     },
     {
       "id": "rings",
-      "prompt": "A security update is out for 400 laptops and it is being attacked now. What is sound?",
-      "answer": "A small group first, then the rest soon",
-      "wrong": ["All 400 at once, at midday", "All of them at the next yearly review", "Only the laptops whose users ask"],
-      "why": "Rings catch a bad update while still being quick.",
-      "hint": "How do you stay fast and still catch a bad update? Part 2."
+      "prompt": "An update fixes a hole now under attack. It is needed on 400 laptops and on 3 servers that face the internet. Which plan fits?",
+      "answer": "Servers first after a short test, laptops in rings",
+      "wrong": ["All laptops at once, as there are more of them", "Rings over a month, to be safe with each group", "Servers after the laptops have proved it stable"],
+      "why": "The most exposed systems go first, and a small group still proves the update before the rest.",
+      "hint": "Which systems can an attacker reach first, and what protects you from a bad update? Part 2."
     },
     {
       "id": "back",
-      "prompt": "You will change the firewall of a server 300 km away. What must be in place first?",
-      "answer": "A way back in if it locks you out",
-      "wrong": ["A second copy of the new rule", "A larger disk for the logs", "A written promise it will work"],
-      "why": "Have a way back before the change.",
-      "hint": "What happens if the new rule blocks you? Part 4."
+      "prompt": "A new firewall rule for a server 300 km away is written down, approved and tested on a copy. It is Sunday night. What is still the gap?",
+      "answer": "A way in if the rule locks you out",
+      "wrong": ["A ticket for each user who may notice", "A second person to type the command", "A ping test from your desk afterwards"],
+      "why": "A tested rule can still cut your own way in. Plan the way back before you apply it.",
+      "hint": "If this goes wrong, what can you no longer do from your desk? Part 4."
     },
     {
       "id": "noise",
-      "prompt": "A team gets 300 alerts a day, most about disks at 71%. What is the best change?",
-      "answer": "Alert only when action is needed",
-      "wrong": ["Send them to more people", "Add a louder sound", "Turn monitoring off for a week"],
-      "why": "An alert should mean someone must act now.",
-      "hint": "Which of these need a person today? Part 3."
+      "prompt": "Of 300 alerts a day, 280 say a disk is 71% full, growing 1% a month. What do you change?",
+      "answer": "Make that a ticket, and alert near full",
+      "wrong": ["Send those alerts to a second person", "Raise every alert limit to 90 percent", "Turn disk monitoring off on those hosts"],
+      "why": "An alert means act now. A disk with months of room is planned work.",
+      "hint": "Does anyone have to act tonight? Part 3."
     },
     {
       "id": "ping",
-      "prompt": "Monitoring shows the server answering ping, but orders fail for an hour unnoticed. What was missing?",
-      "answer": "A check that loads the order page",
-      "wrong": ["A second ping from another room", "A newer ping program", "A longer server name"],
-      "why": "Test what the user does, not only that the machine answers.",
-      "hint": "What does ping prove? Part 3."
+      "prompt": "The shop answers ping and its web service shows as running, yet orders failed for an hour unnoticed. Which check would have caught it?",
+      "answer": "One that places a test order",
+      "wrong": ["One that pings it every ten seconds", "One that reads the free disk space", "One that confirms the process exists"],
+      "why": "Test what the user does. A machine and a process can both be there while the task fails.",
+      "hint": "What was the user unable to do? Part 3."
     },
     {
       "id": "blame",
-      "prompt": "After an outage caused by a mistyped command, which question helps most?",
-      "answer": "What allowed one typo to do this?",
-      "wrong": ["Who typed the wrong command?", "How long was the person on shift?", "Should they lose their access?"],
-      "why": "Fix the system, not the person.",
-      "hint": "Which answer prevents the next one? Part 6."
+      "prompt": "An admin ran a delete on the live server, thinking it was the test one. Which follow-up lowers the chance most?",
+      "answer": "Make the two prompts look clearly different",
+      "wrong": ["Ask the admin to be more careful next time", "Take the delete rights from that one admin", "Add a line to the yearly training about it"],
+      "why": "Change what allowed the mistake. The next person can make it too while both servers look the same.",
+      "hint": "What would stop a different, tired person from doing the same? Part 6."
     }
   ],
   "practice": []

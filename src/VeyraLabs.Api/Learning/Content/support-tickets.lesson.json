@@ -35,35 +35,35 @@
   "checks": [
     {
       "id": "best",
-      "prompt": "A note says: \"Sam cannot print since 08:40. Restarted the print service. Working.\" What is missing?",
-      "answer": "How you know it works",
-      "wrong": ["Who was affected", "What exactly was changed", "When it started"],
-      "why": "Who, what was seen, what was found and changed, and how you checked.",
-      "hint": "Count the five questions a note answers. Part 1."
+      "prompt": "\"Sam cannot print since 08:40. Queue was stuck. Restarted the print service.\" The next person on shift asks what is missing. What?",
+      "answer": "Proof that Sam can print now",
+      "wrong": ["The make and age of the printer", "Sam's password, to test it again", "The name of the print service"],
+      "why": "Who, what was seen, what was found and what was changed are there. How you know it works is not.",
+      "hint": "Check the note against the five questions. Part 1."
     },
     {
       "id": "secret",
-      "prompt": "A user emails you their password so you can test. What goes in the ticket, and what do you do with it?",
-      "answer": "Note the test; do not copy it; have it changed",
-      "wrong": ["Copy it, marked as secret", "Copy half of it", "Keep it in a text file to reuse"],
-      "why": "Many people read tickets and they are kept for years.",
-      "hint": "Who can read a ticket, and for how long? Part 1."
+      "prompt": "A user mails you their password so you can test, and you used it. What goes in the ticket, and what happens next?",
+      "answer": "Say a test was done; they change it",
+      "wrong": ["Paste the mail, so the test can be repeated", "Write the password in a private note field", "Leave the test out, and keep the mail"],
+      "why": "A password never goes in a ticket, and one that travelled by mail should be replaced.",
+      "hint": "Who can read a ticket, and for how long? Part 2."
     },
     {
       "id": "guess",
-      "prompt": "Which line states a fact and not a guess?",
-      "answer": "\"The log shows a refused connection at 09:12.\"",
-      "wrong": ["\"The update that ran last night is what broke it.\"", "\"Someone probably edited the file.\"", "\"The server is fed up again.\""],
-      "why": "A fact names what you saw, where and when.",
-      "hint": "Which one can someone else check? Part 2."
+      "prompt": "Which of these can go into a ticket as a fact, without \"I think\"?",
+      "answer": "\"09:12, log: connection refused.\"",
+      "wrong": ["\"The update broke the service.\"", "\"Sam probably edited the file.\"", "\"The network was slow all day.\""],
+      "why": "A logged line with its time was seen. The others are explanations or impressions.",
+      "hint": "Which could a colleague look up for themselves? Part 1."
     },
     {
       "id": "hand",
-      "prompt": "You hand over an unsolved fault. A colleague repeats your checks and loses an hour. What did your note lack?",
-      "answer": "What you ruled out",
-      "wrong": ["How hard it was", "Your shift times", "The user's mood"],
-      "why": "Say what you ruled out and what you would try next.",
-      "hint": "What would have stopped the repeat? Part 2."
+      "prompt": "You checked the cable and the address and both were fine. Your note says \"Still broken, please look.\" What will the colleague most likely do?",
+      "answer": "Check the cable and address again",
+      "wrong": ["Start from the server, as you did", "Close the ticket as already checked", "Ask the user to stop using it"],
+      "why": "Without what you ruled out, the next person starts from nothing.",
+      "hint": "What does the note let them skip? Part 2."
     }
   ],
   "practice": [

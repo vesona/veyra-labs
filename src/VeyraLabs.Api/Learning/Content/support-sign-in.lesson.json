@@ -74,51 +74,51 @@
   "checks": [
     {
       "id": "caller",
-      "prompt": "A caller says they are a manager and asks you to reset the password and read it to them. Caller ID shows their office number. What do you do?",
+      "prompt": "A caller says they are Sam, knows Sam's birthday and manager, and shows Sam's desk number. They need a reset now for a meeting. What do you do?",
       "answer": "Call back on the number on record",
-      "wrong": ["Reset it, as the number matches", "Ask for the old password", "Email it to the address they give"],
-      "why": "Confirm who is asking in the agreed way; an incoming number proves little.",
-      "hint": "What is the agreed method, and who started this call? Part 1."
+      "wrong": ["Reset it, as two facts are correct", "Reset it, and tell the manager later", "Mail the new password to Sam's inbox"],
+      "why": "Facts like these are easy to find and numbers can be faked. Use the agreed way to confirm who is asking.",
+      "hint": "What could a stranger also know or fake? Part 1."
     },
     {
       "id": "states",
-      "prompt": "`passwd -S` shows the password unlocked, yet the sign-in still fails. Which two things do you check next?",
-      "answer": "The expiry date and the login shell",
-      "wrong": ["The keyboard cable and the screen", "The DNS record and the route", "The printer queue and the spooler"],
-      "why": "Unlocking the password does not touch the end date or the shell.",
-      "hint": "Which gates are separate from the password? Part 2."
+      "prompt": "`passwd -S lee` shows `P`. `chage -l lee` shows `Account expires: Jan 31, 2026`, and today is in December. Why does sign-in fail?",
+      "answer": "The account itself has expired",
+      "wrong": ["The password is locked", "The password was never set", "The login shell is wrong"],
+      "why": "`P` means a usable password. The account's end date has passed.",
+      "hint": "Read what each command says, then compare the date. Part 2."
     },
     {
       "id": "again",
-      "prompt": "A user's account locks every ten minutes, even while they sit beside you doing nothing. What do you look for?",
-      "answer": "A device still using the old password",
-      "wrong": ["The unlock command did not run properly the first time", "A full disk on the server", "A too short password"],
-      "why": "Something keeps trying the old password.",
-      "hint": "Who else signs in for them? Part 4."
+      "prompt": "Kim's account locks every ten minutes, also while Kim sits beside you with the laptop shut. What do you look for?",
+      "answer": "Another device with the old password",
+      "wrong": ["A keyboard set to the wrong language", "A Caps Lock light on Kim's laptop", "A second account with the same name"],
+      "why": "Kim is not typing, so something else is trying, such as a phone or a mapped drive.",
+      "hint": "Who or what is typing the password? Part 4."
     },
     {
       "id": "disabled",
-      "prompt": "A colleague asks you to enable Lee's disabled account so they can fetch a file. What do you do first?",
-      "answer": "Ask why, and who may undo it",
-      "wrong": ["Enable it for an hour", "Enable it, as they work together", "Reset the password and share it"],
-      "why": "A disabled account may be that way on purpose.",
-      "hint": "Who owns the decision to disable it? Part 4."
+      "prompt": "Lee left last month. A colleague asks you to enable Lee's account to fetch one file, and says their manager agreed. What do you do?",
+      "answer": "Ask whoever owns that decision",
+      "wrong": ["Enable it for one hour, then disable", "Set a new password and hand it over", "Unlock it, as that changes less"],
+      "why": "A disabled account may be so on purpose. A second-hand yes is not the owner's yes.",
+      "hint": "Who decided it should be off? Part 4."
     },
     {
       "id": "handover",
-      "prompt": "A locked-out worker cannot reach their work mail. Where should the temporary password go?",
-      "answer": "By voice on their known number",
-      "wrong": ["To their work mail", "Into the ticket", "To the team chat"],
-      "why": "Only that person should be able to read or hear it.",
-      "hint": "Which route reaches only them, and works now? Part 6."
+      "prompt": "A locked-out worker is at home and can read mail only at work. Where do you send the temporary password?",
+      "answer": "Say it on a call to their known number",
+      "wrong": ["Send it to their work mail address", "Send it to the address they give now", "Put it in the ticket for them to read"],
+      "why": "Use a route that only they can receive and that does not need the account you are fixing.",
+      "hint": "Which route can this person reach, and nobody else? Part 6."
     },
     {
       "id": "prompts",
-      "prompt": "A user gets sign-in prompts at 02:00, and says they have only declined them. What does this mean?",
-      "answer": "Someone likely has their password",
-      "wrong": ["The phone is broken", "The server sends test prompts to check the phone", "Their account has expired"],
-      "why": "A prompt follows a correct password. Refuse, report and change it.",
-      "hint": "What must have been entered before a prompt appears? Part 5."
+      "prompt": "A user got five sign-in prompts at 02:00 and declined all. They ask you to turn the prompts off. What is the right reading?",
+      "answer": "Their password is likely known: change it",
+      "wrong": ["Their phone is faulty: set it up again", "The laptop sent them: nothing to do", "The prompts protected them: nothing to do"],
+      "why": "A prompt they did not start means someone is trying to get in, often with the right password.",
+      "hint": "What must someone already have for a prompt to appear? Part 5."
     }
   ],
   "practice": [

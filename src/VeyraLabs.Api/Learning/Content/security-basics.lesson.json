@@ -53,59 +53,59 @@
   "checks": [
     {
       "id": "boss",
-      "prompt": "Your manager emails: buy gift cards today, tell nobody. The sender address looks right. What do you do?",
-      "answer": "Call them on a number you have",
-      "wrong": ["Reply to the email and ask if it is real", "Buy one card first and then ask", "Ask a teammate to pay with you"],
-      "why": "Confirm by a route you already know, never one given in the message.",
-      "hint": "Can the reply prove anything? Part 2."
+      "prompt": "Your manager's real address asks you to buy gift cards today and tell nobody. What is the soundest step?",
+      "answer": "Phone them on a number you already have",
+      "wrong": ["Reply to the mail and ask if it is real", "Do it, as the sender address is right", "Call the number written under the mail"],
+      "why": "An address can be taken over. Confirm by a route you already know, never one given in the message.",
+      "hint": "Which routes might the sender control? Part 2."
     },
     {
       "id": "contain",
-      "prompt": "Files are being renamed and a ransom note appears. Why disconnect rather than switch off?",
-      "answer": "Memory may hold evidence",
-      "wrong": ["Switching off spreads it faster", "The note needs the network to show", "The disk is wiped at shutdown"],
-      "why": "Do not switch off or wipe: memory and disk hold evidence.",
-      "hint": "What is lost with power? Part 5."
+      "prompt": "Files are being renamed and a note demands payment. You can reach the network cable and the power button. What do you do?",
+      "answer": "Pull the cable and leave it running",
+      "wrong": ["Hold the power button at once", "Restart it to stop the program", "Run a scan before anything else"],
+      "why": "Taking it off the network contains it and keeps what is in memory and on disk.",
+      "hint": "Stop the spread without destroying evidence. Part 5."
     },
     {
       "id": "factor",
-      "prompt": "A thief has your password and a fake site asks for your text code. Which factor resists this?",
+      "prompt": "A fake page asks for password, then text code, and forwards both at once. Which of these would still keep the thief out?",
       "answer": "A security key",
-      "wrong": ["A longer text code", "A second password", "A code sent by email"],
-      "why": "A fake site can ask for a code, but a key or passkey only answers the real one.",
-      "hint": "Which of these can be typed into a fake page? Part 4."
+      "wrong": ["A code from an app", "A longer password", "A code by email"],
+      "why": "A key or passkey checks which site it is talking to. Any code you can type, a fake site can ask for.",
+      "hint": "Which one cannot be typed into the wrong page? Part 4."
     },
     {
       "id": "least",
-      "prompt": "A backup program runs as administrator but only reads one folder. A flaw is found in it. What can the attacker reach?",
-      "answer": "The whole machine",
-      "wrong": ["Only that one folder", "Nothing, it only reads", "Only the backup disk"],
-      "why": "A taken-over program has the rights it runs with.",
-      "hint": "Whose rights does the attacker get? Parts 4 and 6."
+      "prompt": "A backup job runs as administrator and only reads one folder. What would limit the harm if the job had a flaw?",
+      "answer": "An account that can read only that folder",
+      "wrong": ["A longer password for the administrator", "Running the job at night when it is quiet", "A second copy of the job on another host"],
+      "why": "Give each job the least rights it needs. A flaw then reaches no further than they do.",
+      "hint": "With whose rights would the attacker act? Part 4."
     },
     {
       "id": "which",
-      "prompt": "An intruder changes prices in a catalogue, and the site stays up and private. Which one was broken?",
+      "prompt": "Someone changes prices in your catalogue. The site stays up and no private data is read. Which of the three was broken?",
       "answer": "Integrity",
-      "wrong": ["Availability", "Confidentiality", "None, the site still works"],
-      "why": "The data was changed without the right to.",
-      "hint": "What happened to the data, and what did not? Part 1."
+      "wrong": ["Confidentiality", "Availability", "None of them"],
+      "why": "Data was changed by someone without the right to.",
+      "hint": "What happened to the data: read, changed or lost? Part 1."
     },
     {
       "id": "scan",
-      "prompt": "A supplier's server looks weak. You could test it to help them. What do you need first?",
-      "answer": "Their written permission",
-      "wrong": ["A faster scanning tool", "A quiet time of day", "A friendly reason to do it"],
-      "why": "Testing without permission is out of bounds, however kind the reason.",
-      "hint": "Whose decision is it? Part 6."
+      "prompt": "A supplier's server looks weak. Its admin, a friend, says on the phone to go ahead and test it. What do you still need?",
+      "answer": "Written permission to test it",
+      "wrong": ["Nothing, as the admin agreed", "A time when nobody uses it", "A tool that only reads pages"],
+      "why": "Permission is needed in writing, before you test or scan.",
+      "hint": "What form must permission take? Part 6."
     },
     {
       "id": "expiry",
-      "prompt": "A rule asks for a new password monthly with one symbol. What would be better?",
-      "answer": "Long ones, changed after a leak",
-      "wrong": ["Short ones, changed weekly", "One shared by the team", "More symbols, written on a note"],
-      "why": "NIST favours long passwords and change on signs of leak.",
-      "hint": "What makes a password hard to guess? Part 4."
+      "prompt": "Users add 1, then 2, then 3 to the same word at each forced monthly change. Which rule fixes the cause?",
+      "answer": "Long passwords, changed after a leak",
+      "wrong": ["Change them weekly with two symbols", "Forbid any digit at the end", "Keep monthly, with a longer history"],
+      "why": "Forced changes lead to small edits. Current guidance asks for long passwords and change on a sign of leaking.",
+      "hint": "What makes people do this? Part 4."
     }
   ],
   "practice": []

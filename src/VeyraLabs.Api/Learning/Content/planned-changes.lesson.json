@@ -66,51 +66,51 @@
   "checks": [
     {
       "id": "record",
-      "prompt": "A change record says what, why, when and who. A reviewer still refuses it. What is missing?",
-      "answer": "How to test and go back",
-      "wrong": ["A longer list of steps", "The admin password", "All the system logs"],
-      "why": "A record also says how it will be tested and how to undo it.",
-      "hint": "If it goes wrong at night, what would you want? Part 2."
+      "prompt": "A record says: new SSH port on `web1`, tonight 22:00, asked by Sam, users unaffected, test by signing in. What would a reviewer ask for first?",
+      "answer": "How you go back if sign-in fails",
+      "wrong": ["Which editor you will use for the file", "Why Sam did not do the work alone", "How long the old port was in use"],
+      "why": "The record names the test but not the way back, and this change can lock you out.",
+      "hint": "Compare the record with the list of what it should say. Part 1."
     },
     {
       "id": "approval",
-      "prompt": "Your approved change to one server turns out to need a second. It is 2am and no one answers. What do you do?",
-      "answer": "Stop and get approval",
-      "wrong": ["Change it, as it is small", "Change it and leave it out", "Treat it as a standard change"],
-      "why": "Approval is for what was described.",
-      "hint": "What did the approver agree to? Part 3."
+      "prompt": "You may patch `db1` tonight. Halfway, you see that `db2` has the same hole, nobody is attacking it, and the approver is asleep. What do you do?",
+      "answer": "Finish `db1`, then ask before `db2`",
+      "wrong": ["Patch both, as the fix is the same", "Patch `db2` and record it as an emergency", "Stop `db1` halfway until morning"],
+      "why": "Approval covers what was described. With no harm in progress there is no emergency.",
+      "hint": "What was approved, and is anything being harmed now? Part 2."
     },
     {
       "id": "emergency",
-      "prompt": "An attack is using a hole in your web server now. A planned window is in three days. What fits?",
-      "answer": "An emergency change, written up after",
-      "wrong": ["Wait for the window, it is planned", "A standard change with no record", "No change until a full review"],
-      "why": "An emergency change is made at once to stop harm, with approval, then recorded.",
-      "hint": "What happens during the three days? Part 2."
+      "prompt": "A flaw in your web server is being used against you right now. The next change window is Saturday. A manager can be phoned. What fits?",
+      "answer": "Phone, fix now, write it up after",
+      "wrong": ["Fix now and tell nobody until Saturday", "Wait, as unreviewed changes add risk", "Book a normal change for tomorrow"],
+      "why": "An emergency change is made at once to stop harm, with approval from whoever can give it, and written up afterwards.",
+      "hint": "Which of the three kinds of change is this, and what does it still need? Part 2."
     },
     {
       "id": "irreversible",
-      "prompt": "You are about to delete old rows. You have a backup file but never restored it. What is the risk?",
-      "answer": "It may not restore when needed",
-      "wrong": ["None, a file is enough", "The delete cannot then run", "The backup will delete too"],
-      "why": "Take a backup and test that it restores.",
-      "hint": "How do you know a copy works? Part 3."
+      "prompt": "Before deleting old orders you made a dump. It sits on the same disk as the database, and you have never loaded it. How many weaknesses has this way back?",
+      "answer": "Two: untested, and on the same disk",
+      "wrong": ["None: a dump was made before the change", "One: only that it was never loaded", "One: only that it shares the disk"],
+      "why": "A backup must restore, and it must be where the change or its failure cannot damage it.",
+      "hint": "Ask two things about the copy: does it work, and where is it? Part 3."
     },
     {
       "id": "ssh",
-      "prompt": "You edited the SSH settings. The syntax check passes and the service restarted. When do you close your session?",
-      "answer": "After a new sign-in works",
-      "wrong": ["Now, since the check passed", "After saving the file", "As soon as it shows active"],
-      "why": "Test a new session before you lose the old one.",
-      "hint": "What does the check not prove? Part 4."
+      "prompt": "You changed `sshd_config`. `sudo sshd -t` prints nothing and the service restarted. What do you do with your open session?",
+      "answer": "Keep it, and sign in from a new window",
+      "wrong": ["Close it, as the syntax check passed", "Close it, then sign in again to check", "Restart once more, then close it"],
+      "why": "A valid file can still refuse you. Test a new sign-in while you still have a way to undo.",
+      "hint": "What has been proved, and what has not? Part 4."
     },
     {
       "id": "check",
-      "prompt": "After a change, the web service shows active but serves the old folder. What would have caught this?",
-      "answer": "Loading the page as a user",
-      "wrong": ["Restarting it again", "Reading the unit file only", "Checking the service is enabled"],
-      "why": "Test from where the users are.",
-      "hint": "What does \"active\" prove? Part 4."
+      "prompt": "After moving a site, `systemctl` shows the web service active and port 80 listening, yet visitors see last year's pages. Which test was missing?",
+      "answer": "Loading a page and reading it",
+      "wrong": ["Checking the service is enabled", "Running the syntax check again", "Restarting the service once more"],
+      "why": "A running, listening service can serve the wrong folder. Only the page shows what users get.",
+      "hint": "Both checks passed. What did neither of them look at? Part 4."
     }
   ],
   "practice": [

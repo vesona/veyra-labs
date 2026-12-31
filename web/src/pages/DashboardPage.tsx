@@ -30,6 +30,17 @@ const ROOMS = {
   rocky: { id: 'basement', about: 'Wren House Lower Ground. Go to its jobs', to: '/places#basement' },
 } as const
 
+/** The first sentences of a ticket, whole ones, as many as stay short. */
+function opening(ticket: string) {
+  const [first, ...more] = ticket.split(/(?<=[.!?])\s+/)
+  let shown = first
+  for (const sentence of more) {
+    if (shown.length + sentence.length > 240) break
+    shown += ` ${sentence}`
+  }
+  return shown
+}
+
 /** What the lessons lead to in their order: a lesson that is not passed, then a problem that uses it. */
 function ahead(lessons: LessonSummary[], exercises: Exercise[], shown: Set<string>): Coming[] {
   const list: Coming[] = []
@@ -115,7 +126,7 @@ export default function DashboardPage() {
               {active && <SessionControls size="sm" attempt={active} onChanged={() => { reload(); reloadLabs() }} />}
             </>}>
             {/* Only the opening of the ticket: the whole of it is with the task, and the page is not to be a wall of text. */}
-            {ticket && <p className="reading mt-3 line-clamp-3">{ticket}</p>}
+            {ticket && <p className="reading mt-3">{opening(ticket)}</p>}
             {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
             <p className="mt-3 text-muted">{why}</p>
           </Lead>

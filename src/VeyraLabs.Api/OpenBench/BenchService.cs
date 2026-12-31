@@ -207,7 +207,7 @@ public sealed partial class BenchService : IDisposable
             var found = _marks.FindIndex(m => Id(m.Number) == mark);
             if (found < 0) throw new LabException("That mark is gone.", 404);
             var kept = _marks[found].Kept;
-            Note($"Before going back to {kept.Label}", own: false);
+            Note("Before going back", own: false);
             Put(kept.State);
         }
     }

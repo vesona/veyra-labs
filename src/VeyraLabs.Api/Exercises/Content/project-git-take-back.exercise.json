@@ -136,9 +136,9 @@
       "question": "A bad version is live, and you do not yet know why it is bad. What do you do first?",
       "best": "Go back to the last good version, then look for the cause",
       "others": [
-        "Look for the cause on the live server until you have it",
-        "Write a repair and send it live as fast as possible",
-        "Ask everyone to stop merging and wait for the author"
+        "Turn off the failing part by editing the files on the live server",
+        "Revert the newest commit, without checking what was deployed",
+        "Restart the services, and roll back if it happens again"
       ],
       "why": "People have a working page again after minutes, and you can investigate without pressure. Keep the bad version and its log to investigate."
     },
@@ -146,8 +146,8 @@
       "question": "You have to force-push a branch that a colleague also uses. What comes first?",
       "best": "Tell them, and use --force-with-lease",
       "others": [
-        "Push with --force, because the new history is cleaner",
-        "Delete the branch on the server and push it again",
+        "Push with --force, since your copy was updated this morning",
+        "Pull their commits first, then push with --force",
         "Wait until night, when nobody is working"
       ],
       "why": "--force-with-lease refuses when the server has commits you have not seen. Your colleague still has to move their copy to the new history, so they need to know."

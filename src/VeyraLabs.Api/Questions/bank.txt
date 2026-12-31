@@ -32,9 +32,9 @@ e x on a directory means passing through it. Listing names needs r.
 = least-privilege 2 access,program
 ? A service must read a file holding a secret. Which setup exposes it least?
 + Owner root, group the service's own group, mode 640
+- Owner the service user, group root, mode 600
 - Owner root, group root, mode 644
-- Owner the service user, mode 666
-- Mode 777, so that the service is certain to read it
+- Owner root, group the service's own group, mode 660
 h The service should read but not change it, and nobody else should see it.
 e The service reads through its group, cannot change the file, and other users get nothing.
 = sudo-test 2 access,program
@@ -314,13 +314,13 @@ e show -p selects a property and --value prints just its value.
 
 # log-analysis
 = journal-unit 1
-? Which command shows the log of just one service?
-+ journalctl -u <name>
-- cat /etc/<name>
-- systemctl list-units
-- dmesg <name>
-h One option of journalctl names a unit.
-e -u limits the journal to one unit.
+? A service called web failed last night. Which command shows only what that service logged?
++ journalctl -u web
+- journalctl -t systemd
+- journalctl -k
+- systemctl status web -n 0
+h The journal holds every program's messages, so you need to narrow it to one unit.
+e -u picks one unit. -t filters by a program's identifier, -k shows kernel messages and -n 0 asks for no log lines.
 = first-error 2
 ? A service logs hundreds of errors after failing. Which line usually says most about the cause?
 + The first error after it last worked
@@ -832,9 +832,9 @@ e sudo -l lists your allowed commands.
 = visudo 2
 ? Why edit sudo rules with visudo?
 + It checks the syntax before it saves the rules
-- It is the only editor that root is allowed to run
-- It encrypts the rules so other users cannot read them
-- It makes the rules apply to you without needing root
+- It applies the new rules to sessions that are already open
+- It keeps a copy of each version, so that you can go back
+- It encrypts the rules, so that other users cannot read them
 h Consider what a small typing mistake could do to your own access.
 e sudo skips a rule it cannot read. If that rule gave you your rights, you lose them.
 = lock-account 2 !

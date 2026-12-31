@@ -82,9 +82,9 @@ e blame orders units by start-up time. critical-chain shows the chain the boot w
 = tldr-analyze-security 3
 ? Which command scores how exposed each running service is?
 + systemd-analyze security
-- systemctl status --security
-- systemd-analyze verify *.service
-- journalctl --verify
+- systemd-analyze verify
+- systemd-analyze critical-chain
+- systemd-analyze blame
 h The tool that examines boot time examines other things about units too.
 e systemd-analyze security rates how well each service is locked down. verify checks unit files for mistakes.
 

@@ -149,9 +149,9 @@ e Clearing the log is rarely part of normal work.
 = win-new-service 2 !
 ? Why is an unexpected new service (event 7045) suspicious?
 + Services are a common persistence method
-- A service can never be removed once it is added
-- Windows never adds a service by itself, so a person must have
-- It is written only when the system disk is nearly full
+- A new service always means that the server must be restarted
+- Windows only logs this event when a service fails to start
+- Services run as the person who is signed in at the console
 h Consider what a service gets to do.
 e A service often runs with high privilege and survives reboots.
 
@@ -167,13 +167,13 @@ h Starting at boot and coming back after a failure are set in different places.
 e The Recovery tab of a service, or sc.exe failure, says what to do after each failure. The startup type only decides what happens at boot.
 
 = win-get-service 1
-? Which PowerShell command shows whether a service is running?
+? A web page on a Windows server is down and you suspect that the service W3SVC has stopped. Which command checks that?
 + Get-Service
-- Get-Process
-- Get-ScheduledTask
-- Get-WindowsFeature
-h The verb is Get and the noun names the thing you asked about.
-e Get-Service lists services with their status. Get-Process lists processes, which does not tell you which service is meant to be running.
+- Get-Process W3SVC
+- Get-Website
+- Get-ScheduledTask W3SVC
+h You are asking about a service, and a process has a different name.
+e Get-Service W3SVC shows its state. The process that does the work is svchost or w3wp, not W3SVC.
 
 = win-set-startup 1
 ? Which command makes the spooler service start on its own at every boot?
@@ -187,9 +187,9 @@ e Set-Service changes how the service is configured. Start-Service starts it now
 = win-disabled-start 1
 ? Start-Service fails because the service is Disabled. What must happen first?
 + Its startup type is changed to Manual or Automatic
-- The server is restarted
-- The service is uninstalled and installed again
-- The Windows firewall is turned off for the service
+- Its recovery settings are set to restart it
+- It is started once by hand from services.msc
+- Its account is given the right to log on as a service
 h The setting itself is what refuses the start.
 e A disabled service cannot be started by anyone until its startup type allows it.
 
@@ -464,9 +464,9 @@ e Autoruns lists Run keys, services, tasks, drivers and many other places where 
 = win-share-list 1
 ? Which command lists the folders a Windows server shares?
 + Get-SmbShare
-- Get-Disk
-- Get-ChildItem C:\
-- Get-NetAdapter
+- net use
+- Get-SmbMapping
+- Get-SmbSession
 h Windows file sharing goes by the protocol name SMB.
 e Get-SmbShare lists shares with their paths, including the hidden administrative ones ending in $.
 
@@ -491,9 +491,9 @@ e A hidden share is still reachable by anyone with permission who knows its name
 = win-smb-open 2
 ? Which command shows the files that people currently have open over the network?
 + Get-SmbOpenFile
+- Get-SmbSession
 - Get-SmbShare
-- Get-Process
-- Get-ChildItem
+- Get-SmbConnection
 h You want files, not shares.
 e Get-SmbOpenFile lists open files with the user and computer holding them, which helps before restarting a file server.
 

@@ -84,9 +84,9 @@
       "question": "A firewall that drops everything by default is in the way. A colleague says to switch it off until Monday. What do you do?",
       "best": "Keep it on and add only the rules the services need",
       "others": [
-        "Switch it off, as the network outside is trusted",
-        "Switch its default to accept, which is not the same as off",
-        "Switch it off, test, and leave it off if everything works"
+        "Open every port to the office network until Monday",
+        "Switch its default to accept and log what comes in",
+        "Stop it, make the change, and start it again on Monday"
       ],
       "why": "Each of the others leaves the server open to the network, and temporary openings tend to stay."
     },

@@ -1569,11 +1569,11 @@ d 8
 = rocky-ex-pvremove 2 @rhcsa-volumes
 ? vgreduce has taken /dev/sdc1 out of its group. Which command now wipes the LVM label, so that the partition can be used for something else?
 + pvremove /dev/sdc1
-- vgremove /dev/sdc1
+- vgreduce --removemissing data
 - lvremove /dev/sdc1
-- wipefs /dev/sdc
-h Name the LVM layer that the partition still belongs to.
-e The partition is still a physical volume, which pvremove undoes. vgremove and lvremove act on groups and volumes, and wipefs on /dev/sdc would act on the whole disk.
+- pvmove /dev/sdc1
+h The group is done with the partition, but the partition still carries LVM's own mark.
+e vgreduce leaves the partition as a physical volume, and pvremove wipes that label. pvmove only moves data, lvremove acts on logical volumes and --removemissing drops disks that have gone.
 = rocky-ex-vgreduce 2 @rhcsa-volumes
 ? Which command takes the unused disk /dev/sdc1 out of the volume group data?
 + vgreduce data /dev/sdc1

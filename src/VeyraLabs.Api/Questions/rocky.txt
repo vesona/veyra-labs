@@ -255,13 +255,13 @@ e dnf repolist shows the enabled repositories by default.
 h The directory still carries the name of the older tool.
 e Each .repo file there describes one or more repositories.
 = rocky-dnf-group 2
-? Which command installs a named set of related packages?
-+ dnf group install
-- dnf reinstall
-- dnf install --setopt=group
-- dnf mark install
-h You want several packages that belong together.
-e dnf group list shows the groups and group install installs one.
+? You want all the tools of the set "Development Tools" on a server. Which command installs them?
++ dnf group install "Development Tools"
+- dnf install --all "Development Tools"
+- dnf module install "Development Tools"
+- dnf group info "Development Tools"
+h Packages that belong together are collected under one name, with a subcommand of their own.
+e dnf group install takes a group's name and installs its packages. info only lists them, and a module is a different thing.
 = rocky-dnf-downgrade 2
 ? Since the last update a service fails to start. Which command goes back to the package's previous version?
 + dnf downgrade
@@ -456,13 +456,13 @@ h Two things are needed: the lasting flag and a change.
 e --permanent writes the rule to the configuration. It takes effect after a reload. Without the flag the rule is lost at restart.
 
 = rocky-remove-port 2
-? Which option closes a port that was opened with --add-port?
-+ --remove-port
-- --delete-port
-- --close-port
-- --drop-port
-h The counterpart of add.
-e firewall-cmd --remove-port=8081/tcp removes it, with --permanent for the saved configuration.
+? You opened a port with  firewall-cmd --permanent --add-port=8080/tcp  and now want it closed for good. What do you run?
++ firewall-cmd --permanent --remove-port=8080/tcp
+- firewall-cmd --remove-port=8080/tcp
+- firewall-cmd --permanent --remove-service=8080/tcp
+- firewall-cmd --permanent --query-port=8080/tcp
+h It was saved, so think about which set of rules you have to change, and what kind of rule it was.
+e --permanent changes the saved rules, so the removal needs it too. Without it only the running firewall changes. A port is not a service, and --query-port only asks. Reload afterwards.
 
 = rocky-zone-source 3
 ? How do you make traffic from 10.0.5.0/24 be handled by the zone "internal"?

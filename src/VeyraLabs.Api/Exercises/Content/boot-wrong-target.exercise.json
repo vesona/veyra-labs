@@ -105,7 +105,7 @@
       "question": "You find the target was set on purpose for repairs that are not finished. What do you do?",
       "best": "Ask who is working on it before changing it",
       "others": [
-        "Set it back now and tell them afterwards",
+        "Set it back, and write down what it was before",
         "Start each service by hand and leave it",
         "Restart the server and see what happens"
       ],

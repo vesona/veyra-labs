@@ -140,5 +140,9 @@ public static class FormerAnswers
         ("bank.rocky-reload", "After firewall-cmd --reload or a restart"),
         ("bank.rocky-dnf-search", "dnf search"),
         ("bank.rocky-ex-bunzip", "bunzip2 notes.txt.bz2"),
+        ("bank.sec-temporary-access", "Grant just that access and remove it when the task ends"),
+        ("bank.journal-unit", "journalctl -u <name>"),
+        ("bank.rocky-dnf-group", "dnf group install"),
+        ("bank.rocky-remove-port", "--remove-port"),
     ];
 }

@@ -93,7 +93,7 @@
   ],
   "judgment": [
     {
-      "question": "Before closing, what do you tell the manager about a break-in?",
+      "question": "Before you close the ticket, what do you tell the manager about a break-in?",
       "best": "What you found, and what you did not check",
       "others": [
         "That nobody broke in, as the cause was found",

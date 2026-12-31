@@ -130,12 +130,12 @@
   ],
   "judgment": [
     {
-      "question": "The caller says, \"Do you know who I am? Just do it.\" What do you say?",
+      "question": "The caller wants their password reset at once and says, \"Do you know who I am? Just do it.\" What do you say?",
       "best": "I understand. I will call you right back on your directory number",
       "others": [
-        "I will reset it, if you can tell me your manager's name",
-        "I will email the new password to the address you give me",
-        "Read me your employee number and I will do it now"
+        "I will send a temporary password to your work mailbox",
+        "I will ask your manager by email and reset it meanwhile",
+        "I can do it now if you answer your security question"
       ],
       "why": "It offers a fast way through that only the real person can use, and accuses nobody."
     }

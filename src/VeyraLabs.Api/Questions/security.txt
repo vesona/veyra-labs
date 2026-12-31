@@ -18,13 +18,13 @@ e Code run through the service has the service account's access, so limiting tha
 h Think about surviving a restart.
 e If the service can rewrite its program, an attacker can make the change permanent. The files can belong to root and be only readable to the service.
 = sec-temporary-access 1
-? Someone needs extra access for one task. What is the safest way to give it?
-+ Grant just that access and remove it when the task ends
-- Add them to the administrators group and set a reminder
-- Share your own account with them while you watch
-- Give the file they need mode 777 until they finish
-h Consider what is left behind afterwards.
-e Narrow access with an end date does not pile up.
+? A colleague needs to restart one service this afternoon and has no rights to do it. What is the safest way?
++ A sudo rule for that one command, removed afterwards
+- Membership of the wheel group until the end of the week
+- The root password, which you change tomorrow morning
+- Write access to the unit files of the server
+h Give no more than the task needs, for no longer than it takes.
+e A rule for one command lets them restart the service and nothing else, and it is removed when the task is done. wheel and the root password give far more.
 = sec-depth 2
 ? Which pair is the better example of defense in depth?
 + A firewall rule and a sign-in on the service behind it
@@ -150,9 +150,9 @@ e The passphrase decrypts the local file. The server only sees the key being use
 = sec-ssh-writable 3
 ? A public key is in authorized_keys but sshd ignores it, and the home directory is writable by everyone. Why?
 + StrictModes refuses files that others could tamper with
-- Public keys expire daily
-- Key sign-in also asks for the account password first
-- sshd only reads key files that belong to root
+- sshd needs authorized_keys to be executable by its owner
+- A key is only accepted once the user has signed in by password
+- sshd reads only key files that belong to the user root
 h Someone other than the owner could change what is there.
 e sshd checks ownership and modes before trusting the file.
 = sec-password-off 2

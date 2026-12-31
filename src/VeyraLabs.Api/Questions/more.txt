@@ -97,17 +97,17 @@ e $? is 0 after success and something else after failure.
 = more-list-stale 1
 ? apt install fails to find a package that you know exists. What is a sensible first step?
 + Refresh the package lists with apt update
-- Delete the directory /var/lib/dpkg
-- Reinstall the operating system
-- Run apt autoremove to tidy up
+- Run apt upgrade and install it afterwards
+- Remove the lock file in /var/lib/dpkg
+- Run apt autoremove and try the install again
 h apt only knows what it last downloaded.
 e Lists that are old or empty do not name newer packages.
 = more-autoremove 2
 ? What does apt autoremove offer to remove?
 + Dependencies that nothing needs any more
-- Every package that has not been used in the last month
-- All configuration files, including the ones you have edited
-- Packages that you installed by name, and have not used
+- Packages that have not been used for a month
+- Old settings files of packages you removed
+- Packages that have a newer version waiting
 h It looks at why each package was installed.
 e It removes packages brought in only for others that are now gone.
 = more-hold 2
@@ -137,9 +137,9 @@ e The new defaults are saved beside it, so you can merge at leisure.
 = more-script-trust 2
 ? Why is piping a downloaded script straight into sudo bash risky?
 + It runs unreviewed code as root
-- bash cannot run downloads
-- It breaks the package lists
-- It only works once
+- The download is not saved, so bash runs only its first line
+- sudo cannot check the certificate of the download for you
+- The script runs in your shell and can change your variables
 h Think about what you have seen of it before it runs.
 e Download it, read it, and prefer signed packages.
 
@@ -468,13 +468,13 @@ e zgrep searches compressed files. cat would feed the compressed bytes to grep, 
 # authentication
 
 = ssh-copyid-b 1
-? Which command installs your public key on a server so you can sign in with it?
+? You made a key pair and want to sign in to a server with it. Which command puts the right half in the right place?
 + ssh-copy-id user@server
-- ssh-keygen -t ed25519 -C user@server
-- scp ~/.ssh/id_ed25519 user@server:
-- ssh-add -L user@server
-h It copies the public half only.
-e ssh-copy-id appends the public key to the account's authorized_keys. Never copy the private key to a server.
+- scp ~/.ssh/id_ed25519 user@server:.ssh/
+- ssh-add user@server
+- ssh-keygen -c user@server
+h The server needs one half of the pair, added to a list it reads.
+e ssh-copy-id appends your public key to authorized_keys on the server. The file without .pub is the private key and never leaves your machine.
 
 = sshd-test-b 3
 ? Which command checks the SSH server's configuration for mistakes before you restart it?

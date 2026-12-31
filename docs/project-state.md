@@ -4,7 +4,7 @@ As of 2026-12-31. Update this when something here changes.
 
 ## Released
 
-0.6.7 is the latest (tag `v0.6.7`, Veyra 237f100 in the download). It adds a new look with two menus, a practice server beside
+0.6.7 is the latest (tag `v0.6.7`, Veyra 469ef38 in the download). It adds a new look with two menus, a practice server beside
 most Linux lessons, containers with Compose and PostgreSQL, a team's Git server with pipelines, a practice AWS account, networks across
 sites, server security, SQL and Python tasks, more jobs in the 3D places, and RHCSA tasks on real machines
 ([notes](release-notes-0.6.7.md)). Before it, 0.6.6 added the RHCSA track, seven Windows Server jobs and four network
@@ -237,6 +237,7 @@ So a person can take over the code. Nothing the app does was meant to change.
 - The 3D places need a strong computer with a graphics card.
 - Linux accounts cannot be given a password from the desktop (noted during testing, not rechecked).
 - The clinic's clock does not move, so its scheduled task triggers never fire by themselves.
+- In the simulated terminal, `ls` does not quote names with spaces when a subshell is on the same line: `ls t; (cd /tmp)`.
 - Simulator differences from Ubuntu: Veyra's `docs/simulator-known-gaps.md`.
 
 ## Not checked

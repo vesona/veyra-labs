@@ -167,6 +167,9 @@ make and undo, writes the ticket, and you refine it in the same chat. The applic
 and answer key itself, and proves on the simulated server that the draft breaks and can be fixed. Add it to
 **Problems** to play it, simulated or on a real VM.
 
+You can ask the lab partner about a picture, such as a screenshot or a diagram: paste it into the message box, or choose **+**,
+**Add a picture**. The model has to be one that reads pictures.
+
 With LM Studio, Veyra Labs asks what the chosen model can do. Attaching a picture and switching thinking off are only
 offered when the model reports them.
 

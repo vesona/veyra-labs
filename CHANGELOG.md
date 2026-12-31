@@ -1,30 +1,5 @@
 # What's new
 
-## 0.6.8 (not released)
-
-**Easier to use**
-- The number keys choose an answer right away, and commands inside answers look like commands.
-- In the RHCSA questions, commands, options and file names are marked everywhere, not only in some answers.
-- The tab of what you are working on stays lit while you work. Search lists lessons and problems before questions.
-- A lesson, problem, project or question opened from a link shows the tabs of its own system.
-- Colors that programs print in the terminal are readable in every theme, your own included.
-- An incident at the network desk has the same frame as a shift. Answers in drills, cases and incidents look like those in Questions.
-- One name for one thing: New problem and Progress. Times over an hour are given in hours.
-- The report of a shift or an investigation shows what to do next under the score, not at the very end.
-
-**Lab partner**
-- Paste or add a picture in the lab partner and ask about it. The model has to be one that reads pictures.
-
-**Practice**
-- The practice servers behave more like real ones: `ls` puts quotes around names with spaces, `sed -i` writes a new file, `chown`
-  takes away setuid, `cp` follows the umask, and `printf` pads numbers.
-- A typed line takes `[[ ]]`, arrays, `case`, functions and `$((2**10))` on every practice server.
-- `last`, `lastb` and `du --inodes` work. On the Rocky server small folders show the sizes XFS shows.
-- Emptying a leftover file frees a full disk, as removing it does.
-- More questions on Linux, Windows and security put you in a situation in place of asking for a word.
-- The general, Windows and later RHCSA lessons have more examples, for the things their questions ask. The questions ask
-  about another case than the examples show.
-
 ## 0.6.7 (2026-12-31, pre-release)
 
 **Finding your way**
@@ -33,19 +8,25 @@
 - A new look with the same layout on every system. Every part has a clear border, and everything you can press looks like it.
 - Today starts with your next step and the person who asks for it. The room beside it gets lighter as you finish the day's work.
 - Places shows the rooms of the building beside the jobs of the one you choose.
+- The tab of what you are working on stays lit while you work. What you open from a link shows the tabs of its own system.
 - Every list works the same way: filters in a column beside it, a search box, the order, and what you chose as tags you can
   take off again. New problem, New project and New questions are at the top of their pages.
 - Find practice lists everything there is to do by topic, difficulty, kind and system. Work that needs a virtual machine or an
   AI model says so.
+- Search lists lessons and problems before questions.
 - The top bar slides away while you scroll down. Scroll up a little, or rest the mouse at the top edge, and it is back.
 - The ticket moves with you to the terminal, with its steps numbered and its paths easy to copy. The review of a solved
   problem opens where the server was.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Skills counts what you solved in each skill, on your own or with hints, in place of a score that was hard to read.
 - The alert queue lists your past shifts, with the result, the checks passed and the score of each.
+- The report of a shift or an investigation shows what to do next right under the score. An incident at the network desk has
+  the same frame as a shift.
+- One name for one thing, such as New problem and Progress. Times over an hour are given in hours.
 - Settings have their tabs under the title, and a column that shows what is on the page and takes you there.
 - Five themes with color beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight.
 - Make your own theme under Settings, Appearance: sliders and color pickers, saved by name and shared as a line of text or a file.
+- Colors that programs print in the terminal are readable in every theme, your own included.
 - Typing makes a quiet key click in every terminal and text box, except password boxes. Settings, Appearance can turn off
   typing sounds, or all sounds of the app at once.
 
@@ -57,9 +38,13 @@
 - Each lesson ends with its sources: up to three of the pages its facts were checked against.
 - Every question in a lesson has a hint that links to the part of the lesson it is about. In the RHCSA lessons they ask only
   about what the lessons so far have taught.
-- The RHCSA lessons of the first study days have more examples to try, for the ideas their questions ask about.
-- Questions ask one thing in plain words, and more of them make you think: their wrong answers are mistakes people really make.
-- Some explanations are drawn, and the end of a round lists what you missed. Keys 1 to 4 choose an answer.
+- Most lessons have more examples, for the things their questions ask about. The questions ask about another case than the
+  examples show.
+- Questions ask one thing in plain words, and more of them put you in a situation in place of asking for a word. Their wrong
+  answers are mistakes people really make.
+- Some explanations are drawn, and the end of a round lists what you missed.
+- The number keys choose an answer right away, and commands inside answers look like commands. In the RHCSA questions,
+  commands, options and file names are marked everywhere. Answers in drills, cases and incidents look the same.
 
 **New work**
 - Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and back
@@ -81,6 +66,13 @@
 - More work in the 3D places: 12 more servers at Tidewater, 8 more in the Rocky basement, a switch and a router in the
   warehouse, a lost server and a nightly copy in the clinic, and a vulnerability scan in the security room.
 
+**Practice servers**
+- They behave more like real ones: `ls` puts quotes around names with spaces, `sed -i` writes a new file, `chown` takes away
+  setuid, `cp` follows the umask, and `printf` pads numbers.
+- A typed line takes `[[ ]]`, arrays, `case`, functions and `$((2**10))` on every practice server.
+- `last`, `lastb` and `du --inodes` work. On the Rocky server small folders show the sizes XFS shows.
+- Emptying a leftover file frees a full disk, as removing it does.
+
 **RHCSA**
 - **Real machines**: 23 tasks on two real Rocky Linux servers in VMware. Veyra Labs can make both servers for you, or you
   make them yourself with the steps on the page. Each task is checked on the machine itself.
@@ -99,6 +91,7 @@
   its own app on the phone, in every place.
 - It does not answer a question for you while it is still to be answered. It explains and gives a hint, and help on a question
   counts as a hint. When you answer something it asked, it works out the right answer first and then says how yours compares.
+- Paste or add a picture and ask about it. The model has to be one that reads pictures.
 - "What's on my screen?" from the phone in a 3D place sends a picture of the room, the job and what you last looked at.
 - Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model by
   itself. Load and Unload now also work with Unsloth, Basalt and llama.cpp.

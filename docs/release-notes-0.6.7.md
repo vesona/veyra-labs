@@ -4,13 +4,16 @@
 - Two menus: one for the operating system, and Operations for security, networks and the cloud. Every page has the same layout.
 - Today starts with your next step. Every list has its filters beside it, and Find practice shows everything in one list.
 - Five more themes, and sliders and color pickers to make your own.
+- Colors in the terminal are readable in every theme.
 - Quiet key clicks while you type. You can turn off any sound, or all of them.
 
 **Lessons and questions**
 - Lessons are easier to read, with each command in its own block. Most Linux lessons have a practice server beside the text.
 - Every lesson names the pages its facts were checked against. Every question in a lesson has a hint.
 - The questions in all lessons and in RHCSA practice are rewritten: plain words, one thing at a time, and wrong answers that
-  people really give. The RHCSA lessons of the first study days have more examples to try.
+  people really give. More of them put you in a situation.
+- Most lessons have more examples, for the things their questions ask about.
+- Commands in the RHCSA questions are marked, and the number keys choose an answer.
 
 **New work, with 17 lessons before it**
 - Eight projects: containers with Docker, a database and its backups, Git in a team, and pipelines.
@@ -19,6 +22,9 @@
 - More jobs in the 3D places.
 - 23 RHCSA tasks on two real Rocky Linux servers of your own, in VMware. Veyra Labs can make the servers.
 
+**Practice servers**
+- Common commands behave more like they do on a real server, and a typed line takes arrays, `case`, functions and `[[ ]]`.
+
 **3D places**
 - The work phone has clear screens with a back button. You can drag it along the bottom, and make it larger to read.
 - Full screen with F9.
@@ -26,6 +32,7 @@
 **AI (optional)**
 - The lab partner has a new panel, and its own app on the phone.
 - It gives hints and does not answer an open question for you.
+- You can paste or add a picture and ask about it, with a model that reads pictures.
 - The app connects to the model your AI server has loaded, and can load and unload one when you press the button.
 - You can choose how much the model thinks and how much of the chat it reads, and see how many tokens it used.
 
@@ -49,7 +56,7 @@
 
 Your progress stays in the same data folder.
 
-Built with Veyra 237f100.
+Built with Veyra 469ef38.
 
 **Windows:** download the zip, unzip it and double-click `Start Veyra Labs.cmd`.
 **Linux (x64, preview):** download the tar.gz.

@@ -74,11 +74,11 @@
     },
     {
       "id": "eof",
-      "prompt": "A program feeding a pipe exits, but the reader at the other end still waits. What is the likely reason?",
-      "answer": "Another process still holds the write end",
-      "wrong": ["The reader needs `SIGPIPE` to stop", "The pipe is full of old data", "The kernel has not yet noticed that the writing program is gone"],
-      "why": "End of file comes only when every writer has closed. A child may have inherited it.",
-      "hint": "How many processes may hold that descriptor? Parts 1 and 3."
+      "prompt": "`x=$(./start.sh)` never returns, though `start.sh` has finished. It started a job with `&`. What do you change?",
+      "answer": "Send the job's output to a file",
+      "wrong": ["Add `echo done` to the script", "Run the script with `bash -x`", "Make the job run more slowly"],
+      "why": "The job still holds the pipe that `$(...)` reads. With its output elsewhere, the pipe closes.",
+      "hint": "Who still has the pipe open? Part 3."
     }
   ],
   "practice": [

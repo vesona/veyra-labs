@@ -97,11 +97,11 @@
     },
     {
       "id": "oom",
-      "prompt": "The kernel ran out of memory and ended your program. Why is there no last message in the program's own log?",
-      "answer": "It got `SIGKILL` and could not write",
-      "wrong": ["The log was in swap and was lost", "The kernel deleted the log file", "The program had no right to log"],
-      "why": "`SIGKILL` ends a process at once. Only the kernel records why.",
-      "hint": "What signal does the victim get? Part 4."
+      "prompt": "A program logs `stopping` whenever it gets `SIGTERM`. Today it vanished with no such line. Which fits that?",
+      "answer": "The kernel killed it for memory",
+      "wrong": ["An admin ran plain `kill` on it", "Its service was stopped cleanly", "It was moved into swap"],
+      "why": "A plain kill and a clean stop send `SIGTERM`, which would be logged. The out of memory killer sends `SIGKILL`.",
+      "hint": "Which signal leaves no chance to write? Part 4."
     }
   ],
   "practice": [

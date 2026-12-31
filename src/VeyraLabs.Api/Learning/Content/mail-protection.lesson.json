@@ -23,6 +23,7 @@
       "text": [
         "**SPF** is a TXT record on the domain of the envelope address. It lists the servers that may use it, and ends with what to think of all others: `-all` means they are wrong, `~all` probably wrong, `?all` says nothing.",
         "There may be only one such record. A second one makes both an error, called permerror. The parts `include`, `a` and `mx` each cost the receiver a lookup, also inside the records you include. Above ten, that is an error too.",
+        "For example, a record with `mx` and one `include` that holds two more `include` parts costs four lookups.",
         "For example, a survey tool is added by putting its `include` into the record you already have, not by publishing a second one.",
         "SPF looks at the server that delivers. When somebody forwards your mail, it arrives from their server, and SPF fails through no fault of yours."
       ],
@@ -80,27 +81,27 @@
     },
     {
       "id": "two",
-      "prompt": "Your one SPF record, counting what its `include` parts bring in, now needs 12 lookups. What happens?",
-      "answer": "SPF gives an error",
-      "wrong": ["Only ten are looked up", "The last two are ignored", "SPF passes every server"],
-      "why": "Above ten lookups the record is an error, for your own servers too.",
-      "hint": "What is the limit? Part 2."
+      "prompt": "Your SPF record has `a`, `mx` and three `include` parts. Each of those includes holds two more. What does a receiver find?",
+      "answer": "11 lookups: an error",
+      "wrong": ["5 lookups: it is fine", "9 lookups: it is fine", "2 lookups: it is fine"],
+      "why": "`a` and `mx` are 2, the includes 3, and the ones inside them 6. That is above ten.",
+      "hint": "Count the inner includes too. Part 2."
     },
     {
       "id": "forward",
-      "prompt": "A mailing list adds a footer to each message and sends it on. Which check can this break that plain forwarding would not?",
-      "answer": "DKIM",
-      "wrong": ["SPF", "MX", "The envelope address"],
-      "why": "The signature covers the message. Changing the text breaks it, while plain forwarding leaves it alone.",
-      "hint": "What does the signature cover? Parts 3 and 5."
+      "prompt": "A forwarded message fails SPF, yet DMARC passes it. How can that be?",
+      "answer": "DKIM passed for the From domain",
+      "wrong": ["DMARC ignores forwarded mail", "The second server is in SPF", "The envelope address was blank"],
+      "why": "DMARC needs one of the two to pass for the From domain. The signature travels with the message.",
+      "hint": "How many of the two must pass? Parts 3 and 4."
     },
     {
       "id": "first",
-      "prompt": "For a month your DMARC reports show only strangers failing. What do you set `p` to next?",
-      "answer": "`quarantine`",
-      "wrong": ["`reject`", "`none`", "`-all`"],
-      "why": "The standard steps are `none`, then `quarantine`, and only then `reject`.",
-      "hint": "What comes between `none` and `reject`? Part 5."
+      "prompt": "Your reports show the payroll service failing, sending from its own address. You want to move to `quarantine`. What comes first?",
+      "answer": "Have it sign in your name",
+      "wrong": ["Add every address to SPF", "Change `p` to `reject` first", "Remove the `rua` address"],
+      "why": "Your own services need a signature in your name, or an envelope address below your domain, before failing mail is acted on.",
+      "hint": "Whose mail would be hit? Part 5."
     }
   ],
   "practice": [],

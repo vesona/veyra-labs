@@ -95,11 +95,11 @@
     },
     {
       "id": "leak",
-      "prompt": "A company has two providers. What should its outward BGP filter let through to each?",
-      "answer": "Only the company's own addresses",
-      "wrong": ["Everything heard from the other", "Only the other provider's routes", "A default route to the internet"],
-      "why": "Announcing anything else offers the company as a road for other people's traffic.",
-      "hint": "What does a router tell its neighbours with no filter? Part 5."
+      "prompt": "You add a filter outward, but a provider still lists routes you should not have sent. What do you run?",
+      "answer": "`clear ip bgp * soft`",
+      "wrong": ["`show ip route`", "`ping` to the provider", "`write memory`"],
+      "why": "A policy counts for what is said after it. Ask for everything to be said again.",
+      "hint": "When does a new policy take effect? Part 5."
     },
     {
       "id": "incoming",

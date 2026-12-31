@@ -75,11 +75,11 @@
     },
     {
       "id": "first",
-      "prompt": "A database restarts at night. The web service loses its connection and never gets it back. What is needed?",
-      "answer": "Retrying, or a `restart` rule",
-      "wrong": ["A longer `depends_on` list", "A second volume for the data", "A `ports` line on the database"],
-      "why": "`depends_on` helps only at the start. Later failures the program must handle.",
-      "hint": "What happens after the start? Part 3."
+      "prompt": "A web service has a `restart` rule and no healthcheck. On the very first start it exits once, then works. Why?",
+      "answer": "The database was ready by then",
+      "wrong": ["The volume was made twice", "The `.env` file was read late", "The image was pulled again"],
+      "why": "The first try came while the database was still preparing. The restart tried again later.",
+      "hint": "What takes longest on a first start? Part 3."
     },
     {
       "id": "down",

@@ -60,11 +60,11 @@
     },
     {
       "id": "empty",
-      "prompt": "Pings from office A cross the tunnel and reach office B, but no answer returns. Which route do you check?",
-      "answer": "B's route to A, via the tunnel",
-      "wrong": ["A's route to B, via the tunnel", "A's default route to the internet", "B's route to A's outside address"],
-      "why": "The question arrives, so A's route works. The answer needs B to send A's network into the tunnel.",
-      "hint": "Which direction fails? Part 3."
+      "prompt": "Office B adds the network `10.3.0.0/24`. A reaches `10.2.0.0/24` through the tunnel but not the new one. What is missing at A?",
+      "answer": "A route to it through the tunnel",
+      "wrong": ["A second tunnel to office B", "A new shared key for the IKE", "A rule that allows UDP 500"],
+      "why": "The tunnel is fine. A has no route saying that the new network is behind it.",
+      "hint": "How does a router know what goes into a tunnel? Part 3."
     },
     {
       "id": "weak",
@@ -76,11 +76,11 @@
     },
     {
       "id": "esp",
-      "prompt": "A filter allows protocols only by TCP or UDP port. Why can it not be made to pass the sealed packets that way?",
-      "answer": "ESP has no port number",
-      "wrong": ["ESP uses a random port", "ESP is inside TCP 443", "ESP is not an IP packet"],
-      "why": "ESP is a protocol beside TCP and UDP, so it is allowed by name.",
-      "hint": "What is ESP? Part 1."
+      "prompt": "IKE succeeds, then nothing crosses. A filter in between logs drops of packets that have no port number. What are they?",
+      "answer": "The sealed ESP packets",
+      "wrong": ["The IKE messages", "DNS replies", "The routers' pings"],
+      "why": "ESP is its own protocol, with no ports, so a rule made of ports does not let it in.",
+      "hint": "Which traffic here has no port? Part 1."
     }
   ],
   "practice": [],

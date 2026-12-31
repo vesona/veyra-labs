@@ -33,6 +33,7 @@
       "title": "What differs from your shell",
       "text": [
         "Cron starts commands with `/bin/sh` and a very small environment. Your aliases, profile and much of your `PATH` are missing, so use full paths.",
+        "For example, `echo one%two` in a crontab line runs `echo one`, and hands `two` to it as input.",
         "For example, a job that runs `env > /tmp/cron-env.txt` shows how short cron's `PATH` is.",
         "In the command, an unescaped `%` means a new line and what follows becomes the command's input. Write `\\%`, for instance in `date +\\%F`."
       ]

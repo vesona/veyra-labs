@@ -6,48 +6,86 @@ import { difficultyName, when } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { NeedsLabel } from '../components/Needs'
-import { Block, Button, Page } from '../components/ui'
+import { Block, Button } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
 import { ahead } from '../places/ahead'
 import { places, placesOf, type PlaceEntry } from '../places/list'
 import { useOpenItem } from '../lib/practice'
 import { useSide } from '../lib/side'
+import { machines } from '../night/rackList'
 import { systemName } from '../lib/systems'
 import { progressOf } from '../places/progress'
+import './places.css'
 
 /** The night office keeps its own saved state, so having any of it counts as begun. */
 const stateOf = (id: string) => id === 'night' ? (Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')) ? 'started' : null) : progressOf(id)
 
-function Place({ place }: { place: PlaceEntry }) {
+/** A room of the building, seen from the front: its light says whether work waits there. */
+function RoomFloor({ place, picked, pick }: { place: PlaceEntry; picked: boolean; pick: () => void }) {
+  const done = place.jobs.filter((j) => stateOf(j.id) === 'done').length
+  return (
+    <button type="button" className="cutaway-room" aria-pressed={picked} data-work={done < place.jobs.length} onClick={pick}
+      onPointerEnter={() => ahead(place.id)} onFocus={() => ahead(place.id)}>
+      <img src={`/places/${place.id}.webp`} alt="" width={960} height={540} />
+      <span aria-hidden className="cutaway-lamp" />
+      <span className="cutaway-name">
+        <b className="font-serif text-lg leading-tight">{place.name}</b>
+        <span className="text-sm text-muted">{done} of {place.jobs.length} done</span>
+      </span>
+    </button>
+  )
+}
+
+/** The jobs of the chosen room: the picked one with its Start button, and all of them in a tight list. */
+function Jobs({ place }: { place: PlaceEntry }) {
   const navigate = useNavigate()
   const [chosen, setChosen] = useState(() => place.jobs.find((j) => stateOf(j.id) === 'started') ?? place.jobs.find((j) => !stateOf(j.id)) ?? place.jobs[0])
   return (
-    <section id={place.id} aria-label={place.name} onPointerEnter={() => ahead(place.id)} onFocus={() => ahead(place.id)} className="panel mb-8 scroll-mt-20">
-      <div className="panel-head">
-        <h2 className="font-serif text-xl font-semibold">{place.name}</h2>
-        <span className="text-sm text-muted">{place.size} place. {place.note}</span>
+    <section id={place.id} aria-label={place.name} className="min-w-0 scroll-mt-20">
+      <div className="flex flex-wrap items-baseline gap-x-4">
+        <h2 className="font-serif text-2xl font-semibold">{place.name}</h2>
+        <p className="text-sm text-muted">{place.size} place. {place.note}</p>
       </div>
-      <div className="panel-body grid gap-x-6 gap-y-2 md:grid-cols-[18rem_minmax(0,1fr)]">
-      <img src={`/places/${place.id}.webp`} alt="" width={480} height={270} loading="lazy" className="block h-auto w-full self-start border border-line" />
-      <div>
-        {/* A place with many jobs keeps its list to itself, so the next place is not a long way down. */}
-        <fieldset className={place.jobs.length > 8 ? 'mt-2 max-h-96 overflow-y-auto border-y border-line pr-3' : ''}>
+      <div className="job-picked mt-2">
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-baseline gap-x-4 text-sm text-muted">
+            <span className="label text-accent">{stateOf(chosen.id) === 'started' ? 'Where you left off' : 'The job you picked'}</span>
+            {chosen.level && <span>{difficultyName(chosen.level)}</span>}
+            {chosen.vm === 'needed' && <NeedsLabel needs="vm" />}
+          </p>
+          <h3 className="mt-1 font-serif text-2xl leading-tight font-semibold">{chosen.title}</h3>
+          <p className="reading mt-1">{chosen.brief}</p>
+        </div>
+        <Button size="lg" aria-label={`Start: ${chosen.title}`} onClick={() => navigate(chosen.to)}>Start</Button>
+      </div>
+      {/* The night shift is one job over five servers, so the room says what stands in it. */}
+      {place.id === 'office' && (
+        <ul aria-label="Servers in this room" className="job-plates mt-3">
+          {machines.map((m) => <li key={m.name} className="server-plate"><b>{m.name}</b><span className="text-sm text-muted">{m.job}</span></li>)}
+        </ul>
+      )}
+      {place.jobs.length > 1 && (
+        <fieldset>
           <legend className="sr-only">Jobs in {place.name}</legend>
-          {place.jobs.map((job) => {
-            const progress = stateOf(job.id)
-            return (
-              <label key={job.id} className="flex cursor-pointer items-baseline gap-3 py-2">
-                <input type="radio" name={place.id} checked={chosen.id === job.id} onChange={() => setChosen(job)} />
-                <span className="grow"><b>{job.title}</b> <span className="text-sm text-muted">{job.brief}</span>
-                  {(job.level || job.vm === 'needed') && <span className="block text-sm text-muted">{job.level && difficultyName(job.level)}{job.level && job.vm === 'needed' && ' · '}{job.vm === 'needed' && <NeedsLabel needs="vm" />}</span>}</span>
-                <span className={progress === 'done' ? 'shrink-0 text-sm font-semibold text-good' : 'shrink-0 text-sm text-muted'}>{progress === 'done' ? 'Done' : progress ? 'In progress' : 'Not started'}</span>
-              </label>
-            )
-          })}
+          <div className="job-plates mt-3">
+            {place.jobs.map((job) => {
+              const progress = stateOf(job.id)
+              return (
+                <label key={job.id} className="job-plate" data-state={progress === 'done' ? 'done' : progress ? 'started' : 'new'}>
+                  <input type="radio" className="sr-only" name={place.id} checked={chosen.id === job.id} onChange={() => setChosen(job)} />
+                  <span aria-hidden className="job-lamp" />
+                  <span className="min-w-0">
+                    <span className="block text-[0.9375rem] leading-snug font-semibold">{job.title}</span>
+                    <span className="sr-only">. {progress === 'done' ? 'Done' : progress ? 'In progress' : 'Not started'}</span>
+                    {job.vm === 'needed' && <span className="block text-sm text-muted">Needs a VM</span>}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+          <p className="job-key mt-2 text-sm text-muted"><span data-state="new" /> not started <span data-state="started" /> in progress <span data-state="done" /> done</p>
         </fieldset>
-        <Button size="sm" className="mt-2 mb-1" onClick={() => navigate(chosen.to)}>Start: {chosen.title}</Button>
-      </div>
-      </div>
+      )}
     </section>
   )
 }
@@ -80,11 +118,12 @@ export default function PlacesPage() {
   const go = useOpenItem()
   // A link to a place that has moved to the other menu, or that belongs to another system, still finds it.
   const wanted = places.find((p) => p.id === hash.slice(1))
-  // A link to one place brings its jobs into view.
-  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   const operations = useSide() === 'operations'
   const os = operations ? null : prefs.system
   const list = placesOf(os)
+  // The room that is shown: the one a link names, or else one with a job under way.
+  const [picked, setPicked] = useState<string>()
+  const shown = list.find((p) => p.id === picked) ?? list.find((p) => p === wanted) ?? list.find((p) => p.jobs.some((j) => stateOf(j.id) === 'started')) ?? list[0]
   // The first on the page, which brings the code every place shares with it.
   const first = list[0].id
   const away = wanted && !list.includes(wanted)
@@ -93,16 +132,25 @@ export default function PlacesPage() {
   // Places of the other systems too: a job half done is never out of reach. Those here come first.
   const open = [...list, ...places.filter((p) => !list.includes(p))].flatMap((place) => place.jobs.filter((j) => stateOf(j.id) === 'started').map((job) => ({ place, job })))
   return (
-    <Page title="Places" subtitle={`${operations ? 'Places for work on networks and security.' : `Where the ${systemName(prefs.system)} work is.`} Choose a job, then press Start. Your progress is kept for each one.`}
-      actions={<Link to="/building" className="link text-sm">The building, floor by floor</Link>}>
+    <main id="main" className="places appear mx-auto w-full max-w-[96rem] px-5 pt-5 pb-16 sm:px-8">
+      <header className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <h1 className="font-serif text-5xl leading-tight font-semibold">Places</h1>
+        <p className="min-w-60 flex-1 text-muted">{operations ? 'Places for work on networks and security.' : `Where the ${systemName(prefs.system)} work is.`} Choose a job, then press Start.</p>
+        <Link to="/building" className="link text-sm">The building, floor by floor</Link>
+      </header>
       {open.length > 0 && (
-        <nav aria-label="Continue" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-4 text-sm">
+        <nav aria-label="Continue" className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
           <b>Continue:</b>
           {open.map(({ place, job }) => <a key={job.id} href={job.to} className="link" onClick={(e) => void go({ to: job.to, os: place.system ?? null }, e)}>{job.title} <span className="text-muted">({place.name}{(place.system ?? null) !== os && `, under ${place.system ? systemName(place.system) : 'Operations'}`})</span></a>)}
         </nav>
       )}
-      {list.map((place) => <Place key={place.id} place={place} />)}
-      <Past list={list} />
-    </Page>
+      <div className="mt-4 grid items-start gap-8 lg:grid-cols-[minmax(20rem,28rem)_minmax(0,1fr)]">
+        <div className="cutaway" role="group" aria-label="The building">
+          {list.map((place) => <RoomFloor key={place.id} place={place} picked={place === shown} pick={() => setPicked(place.id)} />)}
+        </div>
+        <Jobs key={shown.id} place={shown} />
+      </div>
+      <div className="mt-10"><Past list={list} /></div>
+    </main>
   )
 }

@@ -1,0 +1,26 @@
+/* The building cut open: a roof, and each place of the chosen system as a room on its own floor. */
+.cutaway { border: 0.5rem solid var(--edge); border-top-width: 1.25rem; background: var(--edge); display: flex; flex-direction: column; gap: 0.5rem; }
+.cutaway-room { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; text-align: left; cursor: pointer; background: var(--sunk); }
+.cutaway-room img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.8); transition: filter 200ms ease; }
+.cutaway-room:hover img, .cutaway-room[aria-pressed='true'] img { filter: brightness(1.1); }
+.cutaway-room[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: -3px; }
+.cutaway-room:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* The lamp over the door is on while work waits there. */
+.cutaway-lamp { position: absolute; top: 0.6rem; right: 0.6rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--good); }
+.cutaway-room[data-work='true'] .cutaway-lamp { background: var(--warn); box-shadow: 0 0 0.75rem 0.2rem var(--warn); }
+.cutaway-name { position: absolute; inset: auto 0 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding: 0.5rem 0.75rem; background: color-mix(in srgb, var(--bg) 88%, transparent); }
+
+.job-picked { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--edge)); border-top: 3px solid var(--accent); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface)); }
+
+/* The jobs as the fronts of the room's servers: a lamp and what is wrong. */
+.job-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.35rem; }
+.job-plate { display: flex; gap: 0.6rem; align-items: center; min-height: 3.25rem; padding: 0.35rem 0.6rem; cursor: pointer; border: 1px solid var(--edge); background: var(--surface); }
+.job-plate:hover { border-color: var(--rule); }
+.job-plate:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--sunk); }
+.job-plate:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.job-lamp, .job-key span { flex: none; width: 0.5rem; height: 1.5rem; background: var(--warn); }
+.job-key span { display: inline-block; height: 0.75rem; margin: 0 0.25rem 0 0.75rem; }
+.job-key span:first-child { margin-left: 0; }
+.job-plate[data-state='started'] .job-lamp, .job-key [data-state='started'] { background: var(--accent); }
+.job-plate[data-state='done'] .job-lamp, .job-key [data-state='done'] { background: var(--good); }
+.server-plate { display: flex; flex-direction: column; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); border-left: 0.5rem solid var(--edge); background: var(--surface); }

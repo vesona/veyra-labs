@@ -402,8 +402,8 @@ export default function WarehousePage() {
           <NetworkMap label="What is on the network" map={installed} uplinks={[{ name: 'Provider line', note: '', inUse: true, up: true }]} />
         </div>
         <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-3 text-sm">
-          <button type="button" className="link cursor-pointer" onClick={() => setOpen({ sheet: 'brief' })}>Other job</button>
-          <button type="button" className="link cursor-pointer" onClick={() => choose(job, true, morning?.variation)}>Start this job again</button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setOpen({ sheet: 'brief' })}>Other job</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => choose(job, true, morning?.variation)}>Start this job again</Button>
         </p>
       </section>
     )

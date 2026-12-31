@@ -96,17 +96,17 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
           {page?.fields.map((f) => <option key={f}>{f}</option>)}
         </select>
         {(filter.source || filter.host || filter.eventId || filter.text || filter.groupBy) && (
-          <Button type="button" size="sm" variant="ghost" className="col-span-6! justify-self-start px-0 2xl:col-span-5!" onClick={() => change({ source: '', host: '', eventId: '', text: '', groupBy: '' })}>
+          <Button type="button" size="sm" variant="ghost" className="col-span-6! justify-self-start 2xl:col-span-5!" onClick={() => change({ source: '', host: '', eventId: '', text: '', groupBy: '' })}>
             Clear filters
           </Button>
         )}
       </form>
 
       {alert && (
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line bg-sunk px-3 py-2 text-sm">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-sunk px-3 py-2 text-sm">
           <p className="min-w-0 flex-1"><b>The alert:</b> {alert.title}, on {alert.host} at {stamp(alert.time)}. Its records are marked.</p>
-          <button type="button" className="link cursor-pointer" onClick={() => setFilter(atAlert)}>Go to the alert</button>
-          <button type="button" className="link cursor-pointer" onClick={() => setFilter(everything)}>All records</button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setFilter(atAlert)}>Go to the alert</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setFilter(everything)}>All records</Button>
         </div>
       )}
       <Alert>{error}</Alert>

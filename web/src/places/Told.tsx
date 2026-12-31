@@ -20,5 +20,5 @@ export function Told({ id }: { id: string | undefined }) {
   )
   if (kept.ai) return <Button size="sm" variant="secondary" className="self-start" onClick={() => setShown(true)}>Read the AI version</Button>
   if (!ai.ready) return null
-  return <Button size="sm" variant="ghost" className="self-start px-0" disabled={busy} onClick={ask}>{busy ? <AiWaiting>The AI version is being written…</AiWaiting> : 'Ask your AI model to tell it'}</Button>
+  return <Button size="sm" variant="ghost" className="self-start" disabled={busy} onClick={ask}>{busy ? <AiWaiting>The AI version is being written…</AiWaiting> : 'Ask your AI model to tell it'}</Button>
 }

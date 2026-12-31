@@ -5,7 +5,7 @@ import { request } from '../lib/api'
 import { chooseModel, loadModel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
 import ConfirmButton from './ConfirmButton'
 import { fit, type Machine } from './ModelMemory'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, boxed, cn } from './ui'
 
 const gb = (mb: number) => `${(mb / 1024).toFixed(1)} GB`
 const LoadingBar = () => <div role="progressbar" aria-label="Loading the model" className="h-1 overflow-hidden bg-line"><div className="lab-progress h-full w-1/3 bg-accent" /></div>
@@ -88,7 +88,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
         setOpen(false)
       }}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} title="Choose the AI model"
-        className={cn('flex cursor-pointer items-center gap-2 text-sm font-semibold hover:text-ink', data.ready || header ? 'text-muted' : 'text-warn')}>
+        className={cn('cursor-pointer hover:text-ink', header ? 'flex items-center gap-2 text-sm font-semibold' : cn(boxed, 'hover:border-rule hover:bg-sunk'), data.ready || header ? 'text-muted' : 'text-warn')}>
         <Cpu size={16} aria-hidden className={cn(data.current && !data.loading && 'text-good')} />
         <span className="sr-only">AI model: </span>
         <span className={cn('max-w-44 truncate', header && 'hidden xl:inline')}>{label}</span>

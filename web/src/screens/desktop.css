@@ -21,7 +21,7 @@
 .term-main { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .4rem; }
 .term-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--dim); font-size: .8em; }
 .term-tools > span:first-child { margin-right: auto; }
-.term-tools button { cursor: pointer; border-radius: 6px; padding: .1rem .6rem; color: var(--ink-term); }
+.term-tools button { cursor: pointer; border: 1px solid var(--edge); border-radius: 6px; padding: .1rem .6rem; color: var(--ink-term); }
 .term-tools button:hover, .term-tools button[aria-pressed='true'] { background: var(--edge); }
 .term .term-tools input { width: 10rem; min-height: 0; border: 1px solid var(--edge); border-radius: 6px; background: transparent; color: var(--ink-term); padding: 0 .5rem; }
 .term-log { min-height: 0; flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }

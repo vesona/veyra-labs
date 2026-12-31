@@ -244,12 +244,12 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
         {!fingers() && (short || machine || aside ? <span className="ml-auto">{aside && <span className="hidden @2xl:inline">To leave: Ctrl+Shift+F, then Shift+Tab</span>}<Hint about="the list of keys">Ctrl+C copies a selection, Ctrl+V pastes, and Ctrl+Shift+F then Shift+Tab leaves the terminal.</Hint></span>
           : <span className="ml-auto"><span className="hidden @3xl:inline">Ctrl+C copies a selection · Ctrl+V pastes · </span><span className="hidden @lg:inline">To leave: Ctrl+Shift+F, then Shift+Tab</span></span>)}
         <span className="sr-only">Tab is used by the shell. To leave the terminal press Control Shift F, then Shift Tab.</span>
-        <Button size="sm" variant="ghost" className={cn('text-inherit hover:text-inherit max-sm:ml-auto', fingers() && 'ml-auto')} aria-expanded={finding}
+        <Button size="sm" variant="ghost" className={cn('border-current/30 text-inherit hover:bg-transparent hover:text-inherit max-sm:ml-auto', fingers() && 'ml-auto')} aria-expanded={finding}
           title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>
           <Search size={14} aria-hidden /> Find
         </Button>
         {(status === 'closed' || status === 'error') && (
-          <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit" onClick={() => setSession((s) => s + 1)}>
+          <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" onClick={() => setSession((s) => s + 1)}>
             <RotateCcw size={14} /> Reconnect
           </Button>
         )}
@@ -263,10 +263,10 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
           }}>
           <input aria-label="Find in the terminal" className="w-56! py-1!" autoFocus value={query}
             onChange={(e) => { setQuery(e.target.value); find(e.target.value, false, true) }} />
-          <Button type="submit" size="sm" variant="ghost" className="text-inherit hover:text-inherit" aria-label="Previous match" title="Previous match (Enter)"><ChevronUp size={14} /></Button>
-          <Button type="button" size="sm" variant="ghost" className="text-inherit hover:text-inherit" aria-label="Next match" title="Next match (Shift+Enter)" onClick={() => find(query, true)}><ChevronDown size={14} /></Button>
+          <Button type="submit" size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" aria-label="Previous match" title="Previous match (Enter)"><ChevronUp size={14} /></Button>
+          <Button type="button" size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" aria-label="Next match" title="Next match (Shift+Enter)" onClick={() => find(query, true)}><ChevronDown size={14} /></Button>
           <span role="status">{missing ? 'No match' : ''}</span>
-          <Button type="button" size="sm" variant="ghost" className="ml-auto text-inherit hover:text-inherit" aria-label="Close find" onClick={closeFind}><X size={14} /></Button>
+          <Button type="button" size="sm" variant="ghost" className="ml-auto border-current/30 text-inherit hover:bg-transparent hover:text-inherit" aria-label="Close find" onClick={closeFind}><X size={14} /></Button>
         </form>
       )}
       <div className="min-h-0 flex-1 p-2">

@@ -9,7 +9,7 @@ import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
 import Sheet from '../components/Sheet'
 import SectionTabs from '../components/SectionTabs'
-import { Block, Button, cn } from '../components/ui'
+import { Block, Button, boxed, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { Words } from '../places/Help'
 import { add, connect, linkAt, move, node, remove, unplug, type End, type Wired } from '../site/wired'
@@ -194,22 +194,23 @@ function Building({ job }: { job: Job }) {
     <main id="main" tabIndex={-1} onKeyDown={key} className="appear mx-auto w-full max-w-7xl px-5 pt-5 pb-12 outline-none sm:px-8">
       <SectionTabs set="Network" />
       <header className="desk-bar">
-        {/* The jobs stand on the title's baseline, while the bar centers the tray beside them. */}
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {/* Which job, then what to do with it: the parts, the view, going back, and the test. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
-        <nav aria-label="Jobs" className="flex flex-wrap gap-x-3 text-sm">
+        <nav aria-label="Jobs" className="flex flex-wrap gap-2">
           {JOBS.map((other) => {
             const finished = other === job ? saved.done : read(other)?.done
             return (
               <Link key={other.id} to={other === JOBS[0] ? '/builder' : `/builder/${other.id}`} aria-current={other === job ? 'page' : undefined}
-                className={cn('border-b-2 py-0.5', other === job ? 'border-accent font-semibold' : 'border-transparent text-muted hover:text-ink')}>
+                className={cn(boxed, other === job ? 'border-accent bg-sunk text-ink' : 'text-muted hover:border-rule hover:text-ink')}>
                 {other.title}{finished && <span className="text-good"> ✓<span className="sr-only"> done</span></span>}
               </Link>
             )
           })}
         </nav>
         </div>
-        <span className="ml-auto flex flex-wrap items-center gap-2">
+        <span className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2">
+          <span className="flex flex-wrap items-center gap-2 empty:hidden">
           {tray.length > 0 && <span className="text-sm text-muted">Tray:</span>}
           {tray.map((box) => (
             <Button key={box.kind} variant="secondary" size="sm" className="cursor-grab touch-none border-dashed select-none" disabled={!left(box)}
@@ -219,13 +220,16 @@ function Building({ job }: { job: Job }) {
               {box.name}<span className="font-normal text-muted">{left(box) ? 'drag me' : 'placed'}</span>
             </Button>
           ))}
+          </span>
           <span className="flex gap-2">
             <Button variant="secondary" size="sm" aria-label="Zoom out" onClick={() => setView({ ...view, z: Math.max(0.6, view.z / 1.25) })}>−</Button>
             <Button variant="secondary" size="sm" aria-label="Zoom in" onClick={() => setView({ ...view, z: Math.min(2.5, view.z * 1.25) })}>+</Button>
             <Button variant="secondary" size="sm" onClick={() => setView(home)}>Fit</Button>
           </span>
-          <Button variant="secondary" size="sm" disabled={!past.length} onClick={undo}>Undo</Button>
-          <Button variant="secondary" size="sm" onClick={() => restart(layout)}>Start over</Button>
+          <span className="flex gap-2">
+            <Button variant="secondary" size="sm" disabled={!past.length} onClick={undo}>Undo</Button>
+            <Button variant="secondary" size="sm" onClick={() => restart(layout)}>Start over</Button>
+          </span>
           <Button size="sm" onClick={test}>Test the network</Button>
         </span>
       </header>

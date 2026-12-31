@@ -1,6 +1,6 @@
 import { Check, Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Button } from './ui'
+import { Button, cn } from './ui'
 
 /** The clipboard can be refused, or missing when the app is opened over plain http from another computer. */
 async function write(text: string) {
@@ -31,7 +31,7 @@ export default function CopyButton({ text, what = 'command', label }: { text: st
 
   const copy = () => void write(text).then((done) => setState(done ? 'copied' : 'failed'))
   return (
-    <Button type="button" size="sm" variant="ghost" className="shrink-0 px-2" aria-label={`Copy ${what}`} title={`Copy ${what}`} onClick={copy}>
+    <Button type="button" size="sm" variant="ghost" className={cn('shrink-0', label ? 'px-2' : 'h-6 px-1')} aria-label={`Copy ${what}`} title={`Copy ${what}`} onClick={copy}>
       {state === 'copied' ? <><Check size={14} strokeWidth={3} aria-hidden className="pop text-good" /><span className="text-good">Copied</span></>
         : state === 'failed' ? <span className="text-bad">Could not copy</span>
         : <><Copy size={14} aria-hidden />{label && 'Copy'}</>}

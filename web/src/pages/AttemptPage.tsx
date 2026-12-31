@@ -164,10 +164,10 @@ export default function AttemptPage() {
   // Where to work, on the terminal's own bar, so that the screen under it loses no line to a second one.
   const where = problemDesk && attempt.environmentAvailable ? (
     <span role="group" aria-label="Where to work" className="flex gap-1">
-      <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
-      <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
+      <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
+      <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
     </span>
-  ) : desktopHere && !atDesk && <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit" onClick={() => setDesktop(true)}>Desktop</Button>
+  ) : desktopHere && !atDesk && <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" onClick={() => setDesktop(true)}>Desktop</Button>
   // What happened and what to take from it. Once the server has ended it stands in its place, beside the score.
   const review = attempt.debrief && card && !attempt.exam && !attempt.debrief.asking && (
     <>
@@ -219,7 +219,7 @@ export default function AttemptPage() {
         {/* A practice task for the exam has nobody behind it to ask. */}
         <div className="mt-3 empty:hidden">{active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}</div>
         {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
-          <p className="mt-1 ml-[0.6875rem] text-sm">
+          <p className="mt-2 text-sm">
             {walked ? <><button type="button" className="link cursor-pointer" onClick={() => takeOver(false)}>Back to the walkthrough</button><span className="text-muted"> · this attempt counts as practice</span></>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
                   description="The app plays the tested solution on your simulated server, one step at a time, and says why. This attempt then counts as practice, not as solved.">

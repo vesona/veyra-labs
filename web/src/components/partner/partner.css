@@ -41,7 +41,7 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
 /* Parts of the body arrive one after another as the panel opens. */
 .partner:not([data-mode='closed']) .partner-row { animation: appear 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(220ms + var(--row) * 70ms); }
 
-.partner-bar { display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1px solid var(--ink); touch-action: none; user-select: none; cursor: grab; }
+.partner-bar { display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; border-bottom: 1px solid var(--ink); touch-action: none; user-select: none; cursor: grab; }
 .partner-bar:active { cursor: grabbing; }
 .partner-icon { display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--muted); cursor: pointer; }
 .partner-icon:hover { color: var(--ink); background: var(--sunk); }
@@ -67,32 +67,26 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
 }
 .partner-chip:hover { background: var(--accent); color: var(--on-accent); }
 
-/* The chat: a strip saying what answers, the conversation, and one box to write in. */
-.pc-strip { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem 0.25rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
-.pc-model { display: flex; flex: 1 0 auto; min-width: 0; max-width: 100%; min-height: 1.75rem; align-items: center; gap: 0.5rem; margin: 0; color: var(--muted); }
-.pc-dot { width: 0.5rem; height: 0.5rem; flex: none; background: var(--warn); }
-.pc-dot[data-ready] { background: var(--good); }
-.pc-tool { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 1.75rem; padding: 0 0.5rem; border: 1px solid transparent; color: var(--muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.pc-tool:hover:not(:disabled), .pc-tool[aria-expanded='true'] { border-color: var(--rule); color: var(--ink); background: var(--sunk); }
-.pc-tool:disabled { opacity: 0.5; cursor: default; }
+/* The chat: the conversation, one box to write in, and under it the model and how it answers. Everything keeps one
+   left edge, with the panel's title. */
 /* An open drawer gets smaller before the box to write in loses its room. */
-.pc-drawer { display: flex; flex-direction: column; gap: 0.6rem; flex: 0 1 auto; min-height: 4.5rem; max-height: 19rem; overflow-y: auto; padding: 0.75rem; border-bottom: 1px solid var(--rule); background: var(--sunk); font-size: 0.875rem; }
+.pc-drawer { display: flex; flex-direction: column; gap: 0.6rem; flex: 0 1 auto; min-height: 4.5rem; max-height: 19rem; overflow-y: auto; padding: 0.75rem; border-top: 1px solid var(--rule); background: var(--sunk); font-size: 0.875rem; }
 .pc-drawer pre { background: var(--surface); }
-.pc-allow { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
+.pc-allow { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.75rem; border-top: 1px solid var(--line); font-size: 0.8125rem; }
 
 .pc { display: flex; min-height: 10.25rem; flex: 1; flex-direction: column; }
 .pc-scroll { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 0.75rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem; }
 .pc-scroll > * { flex: none; }
 
 /* The short accent line at the top left is the one the app's framed sections have. */
-.pc-start, .pc-answer { position: relative; border: 1px solid var(--line); }
-.pc-start::before, .pc-answer::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2rem; height: 2px; background: var(--accent); }
-.pc-start { display: flex; flex-direction: column; margin-top: auto; }
-.pc-start h3 { margin: 0; padding: 0.75rem 0.75rem 0.25rem; font-family: var(--reading-font); font-size: 1.0625rem; font-weight: 600; }
-.pc-start p { margin: 0; padding: 0 0.75rem 0.75rem; color: var(--muted); font-size: 0.875rem; }
-.pc-start button { padding: 0.5rem 0.75rem; border-top: 1px solid var(--line); text-align: left; font-weight: 600; cursor: pointer; }
-.pc-start button:hover:not(:disabled) { background: var(--sunk); color: var(--accent); }
-.pc-start button:disabled { opacity: 0.5; cursor: default; }
+.pc-answer { position: relative; border: 1px solid var(--line); }
+.pc-answer::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2rem; height: 2px; background: var(--accent); }
+/* Words outside the box start where the words inside it do. */
+.pc-start, .pc-note { padding-inline: calc(0.75rem + 1px); }
+.pc-start { margin-top: auto; }
+.pc-scroll:has(> .pc-start) { padding-inline: 0; padding-bottom: 0; }
+.pc-start h3 { margin: 0 0 0.25rem; font-family: var(--reading-font); font-size: 1.0625rem; font-weight: 600; }
+.pc-start p { margin: 0; color: var(--muted); font-size: 0.875rem; }
 
 .pc-asked { align-self: flex-end; max-width: 85%; padding: 0.5rem 0.75rem; border: 1px solid var(--rule); background: var(--sunk); overflow-wrap: anywhere; }
 .pc-head { display: flex; align-items: center; justify-content: space-between; min-height: 1.875rem; padding-left: 0.75rem; border-bottom: 1px solid var(--line); }
@@ -105,13 +99,42 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
 .pc-cut { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--muted); font-size: 0.75rem; }
 .pc-cut::before, .pc-cut::after { content: ''; flex: 1; border-top: 1px dashed var(--rule); }
 
-.pc-foot { padding: 0.5rem 0.75rem; border-top: 1px solid var(--line); }
-.pc-box { border: 1px solid var(--rule); background: var(--surface); }
+/* One line to press: a suggestion above the box, or a row of the "+" menu. The icons stand in one column. */
+.pc-row { display: flex; width: 100%; align-items: center; gap: 0.6rem; min-height: 2rem; padding: 0.25rem 0.75rem; text-align: left; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.pc-row svg { flex: none; color: var(--muted); }
+.pc-row small { margin-left: auto; color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+.pc-row[aria-pressed='true'] small { color: var(--accent); font-weight: 700; }
+.pc-row:hover:not(:disabled) { background: var(--sunk); }
+.pc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pc-row:disabled { opacity: 0.5; cursor: default; }
+
+.pc-foot { padding: 0.5rem 0.75rem; }
+.pc-mode { margin-bottom: 0.5rem; }
+.pc-mode:empty { display: none; }
+.pc-asks { margin-bottom: 0.5rem; }
+/* The icon of a suggestion stands over the "+" below it. */
+.pc-asks .pc-row { padding-inline: calc(0.75rem + 1px); }
+.pc-asks p { margin: 0; padding-inline: calc(0.75rem + 1px); color: var(--muted); font-size: 0.75rem; }
+
+/* One box holds the words and, under them, the "+", the model and Send. The box is the only frame. */
+.pc-box { display: flex; flex-direction: column; border: 1px solid var(--rule); background: var(--surface); }
 .pc-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.pc-box textarea, .pc.pc .pc-box.pc-box textarea { display: block; border: 0; background: transparent; resize: none; outline: none; box-shadow: none; }
+.pc-box textarea, .pc.pc .pc-box.pc-box textarea { display: block; width: 100%; border: 0; background: transparent; resize: none; outline: none; box-shadow: none; padding: 0.6rem 0.75rem; }
 .pc-box textarea:focus, .pc-box textarea:focus-visible, .os .pc-box textarea:focus-visible { outline: none; box-shadow: none; }
-.pc-actions { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; }
-.pc-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; margin: 0.35rem 0 0; color: var(--muted); font-size: 0.75rem; }
+.pc-actions { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem; }
+/* The "+" and the model have no frame. A faint fill says they can be pressed, a stronger one that they are under the pointer. */
+.pc-actions .pc-more, .pc-actions > div:nth-child(2) > button { display: flex; align-items: center; justify-content: center; height: 2rem; background: var(--sunk); color: var(--ink); }
+.pc-more { width: 2rem; }
+.pc-actions > div:nth-child(2) { display: flex; min-width: 0; margin-left: auto; }
+.pc-actions > div:nth-child(2) > button { min-width: 0; padding: 0 0.5rem; font-size: 0.8125rem; }
+.pc-actions > div:nth-child(2) > button span { max-width: 16rem; }
+.pc-actions .pc-more:hover, .pc-actions .pc-more[data-open], .pc-actions > div:nth-child(2) > button:hover, .pc-actions > div:nth-child(2) > button[aria-expanded='true'] { background: color-mix(in srgb, var(--accent) 22%, var(--sunk)); }
+.pc-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nav-menu.pc-menu { position-area: block-start span-inline-end; position-try-fallbacks: flip-block; margin: 0 0 4px; min-width: 15rem; padding-block: 0.25rem; }
+.pc-help { margin: 0.25rem 0 0; padding: 0.4rem 0.75rem 0.15rem; border-top: 1px solid var(--line); max-width: 18rem; color: var(--muted); font-size: 0.75rem; }
+.pc-help:empty { display: none; }
+.pc-note { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.75rem; }
+.pc-clear { height: 1.75rem; gap: 0.35rem; padding: 0 0.4rem; color: var(--muted); font-size: 0.8125rem; }
 
 /* A computer's desktop has the lab partner as one of its programs, so the app's own stays away while one is in sight. */
 :root:has(.os.desk:not(.desk-away .desk)) :is(.partner, .partner-chip, .partner-tip, .partner-dropzone) { display: none; }
@@ -133,3 +156,5 @@ p.desk-paper { margin: 0; }
 .desk-hint { margin: 0 0 10px; font-size: .8rem; color: var(--muted); }
 /* The app\u2019s dialogs and warnings, over a desktop, shaped like its own. */
 .os .dialog-panel > div, .os .desk-notice { border-radius: 14px; border: 1px solid var(--face-line); overflow: auto; background: var(--face); color: var(--ink); }
+/* The app balances headings over lines, which would undo "nowrap" on the narrowest panel. */
+.partner-bar h2 { white-space: nowrap; }

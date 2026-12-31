@@ -49,7 +49,8 @@
   Questions, remarks and thanks are not judged.
 - The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
 - What's on my screen? from the work phone in a 3D place now sends a picture of the room, the job and what you last looked at.
-- The model menu, the lab partner's options, Activity and the terminal each have a Settings button that opens their own part.
+- The lab partner is one box: a + button for the extras, the model and its settings in one menu, and Clear chat at the top.
+- The model menu, Activity and the terminal each have a Settings button that opens their own part.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for the problem list and the workbench: the ticket moves with you to the terminal. On Today, a small town shows how

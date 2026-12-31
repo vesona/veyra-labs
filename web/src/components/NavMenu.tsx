@@ -8,7 +8,8 @@ export function Menu({ name, label, className, panelClass, children, arrow = tru
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
-  const anchor = `--menu-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`
+  // The id keeps two menus of one name, such as two lab partners, from hanging on each other's button.
+  const anchor = `--menu-${(name + id).replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`
   return (
     <>
       <button ref={button} type="button" popoverTarget={id} aria-label={label && arrow ? undefined : `${name} menu`} style={{ anchorName: anchor } as CSSProperties}

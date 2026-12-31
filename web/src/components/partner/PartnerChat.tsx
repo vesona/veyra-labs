@@ -2,18 +2,19 @@ import {
   ActionBarPrimitive, AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useExternalStoreRuntime,
   type AppendMessage, type ThreadMessageLike,
 } from '@assistant-ui/react'
-import { ArrowDown, ArrowUp, BookOpen, Check, Copy, RotateCcw, SlidersHorizontal, Square } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUp, BookOpen, Check, Copy, MessageCircleQuestion, MonitorSmartphone, Plus, RotateCcw, Square, Trash2, Zap } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { reach, request, useApi, words } from '../../lib/api'
 import { readTerminal } from '../../lib/labContext'
 import { asksAboutScreen, hasPicture, screenPicture, screenText } from '../../lib/screen'
-import { useAiReady, useModels } from '../../lib/models'
-import { ModelNeeded } from '../ModelPicker'
-import SettingsButton from '../SettingsButton'
+import { shortModelName, useAiReady, useModels } from '../../lib/models'
+import AiModeBadge from '../AiModeBadge'
+import ModelPicker from '../ModelPicker'
 import { formatted } from '../Debrief'
-import { Hint } from '../disclosure'
 import { AiWaiting } from '../Working'
-import { Alert, Button } from '../ui'
+import { Menu } from '../NavMenu'
+import { Alert, Button, CloseX } from '../ui'
 import { usePrefs } from '../../lib/prefs'
 import { askSettings, mayBeSetting } from '../../lib/settings'
 import { useSettingChanges } from '../../lib/useSettingChanges'
@@ -21,7 +22,7 @@ import SettingChanges from '../SettingChanges'
 import type { Explain } from './LabPartner'
 import './partner.css'
 import { clear, count, put, turn, update, useConversations, type Include, type Msg, type Sent, type Usage } from './conversation'
-import { tokenLine, tokensShort } from '../../lib/tokens'
+import { tokenLine } from '../../lib/tokens'
 import ThinkingSelect from './ThinkingSelect'
 
 type Context = { server: string; local: boolean; phase: 'none' | 'open' | 'finished'; title: string; ticket: string; hypothesis: string; hints: string[] }
@@ -37,9 +38,11 @@ const convert = (m: Msg): ThreadMessageLike => ({
 const refused = new Set<string>()
 
 /** The conversation itself, built on assistant-ui. One is kept per problem, and one for everywhere else. */
-export default function PartnerChat({ attemptId, lessonId, page, open, explain, picked, onExplained, onExplainPicked }: {
+export default function PartnerChat({ attemptId, lessonId, page, open, explain, picked, onExplained, onExplainPicked, headerSlot }: {
   attemptId: string | null; lessonId: string | null; page: string; open: boolean; explain: Explain | null; picked: string
   onExplained: () => void; onExplainPicked: () => void
+  /** Where Clear goes, in the title bar, away from Close and Send. Without one it sits above the chat. */
+  headerSlot?: HTMLElement | null
 }) {
   // One conversation per problem and per lesson, and one for everywhere else.
   const key = attemptId ?? (lessonId ? `lesson:${lessonId}` : 'general')
@@ -53,9 +56,10 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const records = include.records ?? true
   const { prefs, set } = usePrefs()
   const ai = useAiReady()
-  const model = useModels()?.current
-  // Which of the two drawers under the top strip is open.
-  const [drawer, setDrawer] = useState<'reading' | 'options'>()
+  const models = useModels()
+  const model = models?.current
+  // Whether the list of what goes with a question is open above the box.
+  const [showReading, setShowReading] = useState(false)
   const { propose } = useSettingChanges()
   // Text put in the box from the screen. A message holding any of it is never read as a wish to change a setting.
   const fromScreen = useRef<string[]>([])
@@ -117,7 +121,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       setTerminal(lines)
       let sent: Sent | undefined
       if (mode === 'screen') {
-        if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending screen text to it first, under Reading.')
+        if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending screen text to it first, under What it reads.')
         sent = { text: screenText(), picture: '', note: '' }
         if (hasPicture()) {
           const can = await request<{ model: string; known: boolean; vision: boolean }>('/api/ai/capabilities').catch(() => null)
@@ -198,6 +202,10 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   })
 
   const input = useRef<HTMLTextAreaElement>(null)
+  // A chat that was cleared, or one not begun, is read from the top.
+  const scroller = useRef<HTMLDivElement>(null)
+  const empty = messages.length === 0
+  useEffect(() => { if (empty) scroller.current?.scrollTo(0, 0) }, [empty, key])
   // Highlighted text goes into the box, after anything already typed. Nothing is sent until the learner sends it.
   useEffect(() => {
     if (!explain) return
@@ -226,6 +234,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     return () => clearTimeout(timer)
   }, [open])
 
+  const thinking = useApi<{ thinking: string }>('/api/ai/settings')
+  const level = { off: 'Off', low: 'Low', medium: 'Medium', high: 'High' }[thinking.data?.thinking ?? '']
   const inProblem = context && context.phase !== 'none'
   const reading = [
     lessonId && 'this lesson',
@@ -238,87 +248,33 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const needsHypothesis = context?.phase === 'open' && !context.hypothesis
   // The newest answer says how many earlier messages did not go with its question.
   const leftOut = messages.findLast((m) => m.role === 'assistant')?.leftOut ?? 0
-  const toggle = (which: 'reading' | 'options') => setDrawer(drawer === which ? undefined : which)
-  // Escape closes the open drawer first, also from the button that opened it.
   const shut = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Escape' || !drawer) return
+    if (e.key !== 'Escape') return
     e.stopPropagation()
-    setDrawer(undefined)
+    setShowReading(false)
   }
   const stuck = () => void send('I’m stuck.', 'stuck')
   const lookAtScreen = () => void send('What’s on my screen?', 'screen')
 
+  const clearChat = (
+    <Button type="button" size="sm" variant="secondary" className="pc-clear" disabled={!messages.length || !!running} title="Remove this chat"
+      onClick={() => { setShowReading(false); void forget() }}>
+      <Trash2 size={14} aria-hidden /> Clear chat
+    </Button>
+  )
+  const current = model ? shortModelName(models?.models.find((m) => m.key === model)?.name ?? model) : ''
+  const spentHere = spent?.[key]
+
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <div className="pc-strip partner-row" onKeyDown={shut} style={{ '--row': 1 } as React.CSSProperties}>
-        <p className="pc-model" title={ai.ready ? model : ai.reason}>
-          <span className="pc-dot" data-ready={ai.ready || undefined} aria-hidden />
-          <span className="truncate">{ai.ready ? model || 'AI model' : 'No model ready'}</span>
-        </p>
-        <div className="flex gap-1">
-          <button type="button" className="pc-tool" aria-expanded={drawer === 'reading'} onClick={() => toggle('reading')}
-            title={reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}>
-            <BookOpen size={14} aria-hidden /> What it reads
-          </button>
-          <button type="button" className="pc-tool" aria-expanded={drawer === 'options'} onClick={() => toggle('options')}>
-            <SlidersHorizontal size={14} aria-hidden /> Options
-          </button>
-        </div>
-      </div>
-      {drawer === 'reading' && (
-        <div className="pc-drawer" onKeyDown={shut}>
-          <p className="font-semibold">{reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}</p>
-          {inProblem && (
-            <>
-              <Switch label="Ticket and hints you have seen" on={include.ticket} set={(ticket) => setInclude({ ...include, ticket })}
-                preview={[context.ticket, ...context.hints].join('\n')} />
-              <Switch label="Your hypothesis" on={include.hypothesis} set={(hypothesis) => setInclude({ ...include, hypothesis })}
-                preview={context.hypothesis || 'Not written yet.'} />
-            </>
-          )}
-          <Switch label="Terminal, last 40 lines" on={include.terminal} set={(on) => { setInclude({ ...include, terminal: on }); setTerminal(readTerminal()) }}
-            preview={terminal || 'No terminal open.'} />
-          <label className="flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-0.5 shrink-0" checked={records} onChange={(e) => setInclude({ ...include, records: e.target.checked })} />Your progress, problems, VMs, activity and settings</label>
-          <p className="text-muted">Only what a question is about is looked up, and each answer lists it. API keys are never read.</p>
-          <p className="text-muted">
-            Sent to {context?.server ?? 'your AI server'} only when you ask. Things that look like passwords or keys are blanked first, but check before sending.
-            {context?.phase === 'open' && ' The answer to this problem is not included.'}
-          </p>
-        </div>
-      )}
-      {drawer === 'options' && (
-        <div className="pc-drawer" onKeyDown={shut}>
-          <div className="flex items-center">
-            <label className="flex items-center gap-2 font-semibold">
-              <input type="checkbox" checked={prefs.aiSuccinct} onChange={(e) => set({ aiSuccinct: e.target.checked })} />
-              Short answers
-            </label>
-            <Hint about="short answers">Brief, to-the-point answers that use fewer tokens.</Hint>
-          </div>
-          <Thinking model={model ?? ''} />
-          {spent?.[key] && <p className="text-muted">{tokenLine('This chat', spent[key], spent[key].answers)}</p>}
-          {messages.length > 0 && !running && (
-            <div><Button size="sm" variant="secondary" onClick={() => { setDrawer(undefined); void forget() }}>Clear this chat</Button></div>
-          )}
-          <SettingsButton to="/settings/all#lab-partner-and-ai" what="the lab partner" />
-        </div>
-      )}
-      {remote && (
-        <label className="pc-allow">
-          <input type="checkbox" className="mt-0.5 shrink-0" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
-          <span>Your AI server is not on this computer. Allow sending terminal text, app records and what is on your screen to {context.server}.</span>
-        </label>
-      )}
-
-      <ThreadPrimitive.Root className="pc partner-row" style={{ '--row': 2 } as React.CSSProperties}>
-        <ThreadPrimitive.Viewport className="pc-scroll">
+      {headerSlot ? createPortal(clearChat, headerSlot) : <div className="px-3 pt-2">{clearChat}</div>}
+      <ThreadPrimitive.Root className="pc partner-row" style={{ '--row': 1 } as React.CSSProperties}>
+        {/* An empty chat is read from the top. A conversation follows its newest words. */}
+        <ThreadPrimitive.Viewport ref={scroller} className="pc-scroll" autoScroll={messages.length > 0}>
           {messages.length === 0 && (
             <div className="pc-start">
               <h3>Ask about what is in front of you</h3>
               <p>{context?.phase === 'open' ? 'I help you think it through, and leave finding the cause to you.' : 'Highlight a command, an error or a log line and choose Ask about this.'}</p>
-              <button type="button" disabled={!!running || !ai.ready} onClick={lookAtScreen}>What’s on my screen?</button>
-              <button type="button" disabled={!!running || needsHypothesis || !ai.ready} onClick={stuck}>I’m stuck</button>
-              {needsHypothesis && <p>Save a hypothesis first to say you are stuck.</p>}
             </div>
           )}
           <ThreadPrimitive.Messages>
@@ -348,7 +304,40 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           </ThreadPrimitive.ScrollToBottom>
         </ThreadPrimitive.Viewport>
 
+        {showReading && (
+          <div className="pc-drawer" onKeyDown={shut}>
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-semibold">{reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}</p>
+              <CloseX close={() => setShowReading(false)} label="Close what it reads" title="Close (Esc)" className="-mt-1 -mr-1" />
+            </div>
+            {inProblem && (
+              <>
+                <Switch label="Ticket and hints you have seen" on={include.ticket} set={(ticket) => setInclude({ ...include, ticket })}
+                  preview={[context.ticket, ...context.hints].join('\n')} />
+                <Switch label="Your hypothesis" on={include.hypothesis} set={(hypothesis) => setInclude({ ...include, hypothesis })}
+                  preview={context.hypothesis || 'Not written yet.'} />
+              </>
+            )}
+            <Switch label="Terminal, last 40 lines" on={include.terminal} set={(on) => { setInclude({ ...include, terminal: on }); setTerminal(readTerminal()) }}
+              preview={terminal || 'No terminal open.'} />
+            <label className="flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-0.5 shrink-0" checked={records} onChange={(e) => setInclude({ ...include, records: e.target.checked })} />Your progress, problems, VMs, activity and settings</label>
+            <p className="text-muted">Only what a question is about is looked up, and each answer lists it. API keys are never read.</p>
+            <p className="text-muted">
+              Sent to {context?.server ?? 'your AI server'} only when you ask. Things that look like passwords or keys are blanked first, but check before sending.
+              {context?.phase === 'open' && ' The answer to this problem is not included.'}
+            </p>
+          </div>
+        )}
+        {remote && (
+          <label className="pc-allow">
+            <input type="checkbox" className="mt-0.5 shrink-0" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
+            <span>Your AI server is not on this computer. Allow sending terminal text, app records and what is on your screen to {context.server}.</span>
+          </label>
+        )}
+
         <div className="pc-foot">
+          {/* Why the AI may not help here, when it may not. */}
+          {attemptId && <div className="pc-mode"><AiModeBadge attemptId={attemptId} onlyLocked /></div>}
           <Alert>{failure}</Alert>
           {picked && (
             <div className="appear mb-2 flex items-center gap-2 text-sm">
@@ -356,18 +345,39 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
               <Button size="sm" variant="secondary" onClick={onExplainPicked}>Add to message</Button>
             </div>
           )}
-          <div className="mb-2 empty:hidden"><ModelNeeded placement="above" /></div>
+          {!ai.ready && <p role="status" className="mb-2 text-sm text-warn">{ai.reason}</p>}
+          {messages.length === 0 && (
+            <div className="pc-asks" role="group" aria-label="Send right away">
+              <Row icon={<MessageCircleQuestion size={15} aria-hidden />} disabled={!!running || needsHypothesis || !ai.ready} onClick={stuck}>I’m stuck</Row>
+              <Row icon={<MonitorSmartphone size={15} aria-hidden />} disabled={!!running || !ai.ready} onClick={lookAtScreen}>What’s on my screen?</Row>
+              {needsHypothesis && <p>Save a hypothesis first to say you are stuck.</p>}
+            </div>
+          )}
           <ComposerPrimitive.Root className="pc-box">
             <ComposerPrimitive.Input ref={input} rows={1} maxRows={6} maxLength={2000} autoFocus={false} placeholder="Ask your lab partner" aria-label="Ask your lab partner" />
             <div className="pc-actions">
-              {messages.length > 0 && (
-                <>
-                  <button type="button" className="pc-tool" disabled={!!running || needsHypothesis || !ai.ready} title={needsHypothesis ? 'Save a hypothesis first' : undefined} onClick={stuck}>I’m stuck</button>
-                  <button type="button" className="pc-tool" disabled={!!running || !ai.ready} title="What’s on my screen?" onClick={lookAtScreen}>My screen</button>
-                </>
-              )}
-              {prefs.aiSuccinct && <span className="text-xs text-muted">Short answers</span>}
-              <span className="ml-auto" />
+              <div onKeyDown={(e) => { if (e.key === 'Escape' && e.currentTarget.querySelector(':popover-open')) e.stopPropagation() }}>
+                <Menu name="More" label={<Plus size={16} aria-hidden />} arrow={false} className="pc-more" panelClass="pc-menu">
+                  {(close) => (
+                    <>
+                      <Row icon={<MessageCircleQuestion size={15} aria-hidden />} disabled={!!running || needsHypothesis || !ai.ready}
+                        onClick={() => { close(); stuck() }} state={needsHypothesis ? 'save a hypothesis first' : undefined}>I’m stuck</Row>
+                      <Row icon={<MonitorSmartphone size={15} aria-hidden />} disabled={!!running || !ai.ready} onClick={() => { close(); lookAtScreen() }}>What’s on my screen?</Row>
+                      <Row icon={<Zap size={15} aria-hidden />} pressed={prefs.aiSuccinct} title="Brief answers that use fewer tokens"
+                        onClick={() => set({ aiSuccinct: !prefs.aiSuccinct })} state={prefs.aiSuccinct ? 'On' : 'Off'}>Short answers</Row>
+                      <Row icon={<BookOpen size={15} aria-hidden />} onClick={() => { close(); setShowReading(true) }}
+                        state={reading.length ? undefined : 'only what you type'}>What it reads</Row>
+                      {/* In the RHCSA track, how far the AI may help here. */}
+                      {attemptId ? <div className="pc-help"><AiModeBadge attemptId={attemptId} /></div>
+                        : lessonId?.startsWith('rhcsa') && <p className="pc-help">Help here: explains ideas, not your graded work.</p>}
+                    </>
+                  )}
+                </Menu>
+              </div>
+              <ModelPicker placement="above" text={current && `${current}${level ? ` · Thinking ${level.toLowerCase()}` : ''}`} settings="/settings/all#lab-partner-and-ai">
+                <Thinking saved={thinking} model={model ?? ''} />
+                <p className="mt-2 text-xs text-muted">{spentHere ? tokenLine('This chat', spentHere, spentHere.answers) : 'No token numbers for this chat.'}</p>
+              </ModelPicker>
               {running === key ? (
                 <ComposerPrimitive.Cancel asChild><Button size="sm" variant="secondary" aria-label="Stop" title="Stop"><Square size={13} aria-hidden /></Button></ComposerPrimitive.Cancel>
               ) : (
@@ -375,19 +385,26 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
               )}
             </div>
           </ComposerPrimitive.Root>
-          <p className="pc-note">
-            <span>AI answers can be wrong.</span>
-            {spent?.[key] && <span title={tokenLine('This chat', spent[key], spent[key].answers)}>{tokensShort(spent[key], spent[key].answers)}</span>}
-          </p>
+          <p className="pc-note">AI answers can be wrong.</p>
         </div>
       </ThreadPrimitive.Root>
     </AssistantRuntimeProvider>
   )
 }
 
+/** One line that does something or says how something is set: a suggestion above the box, or a row of the "+" menu. */
+function Row({ icon, state, pressed, children, ...button }: {
+  icon: ReactNode; state?: string; pressed?: boolean; children: ReactNode; disabled?: boolean; title?: string; onClick: () => void
+}) {
+  return (
+    <button type="button" className="pc-row" aria-pressed={pressed} {...button}>
+      {icon}<span>{children}</span>{state && <small>{state}</small>}
+    </button>
+  )
+}
+
 /** The same choice as in Settings, saved as soon as it is made. */
-function Thinking({ model }: { model: string }) {
-  const saved = useApi<{ thinking: string }>('/api/ai/settings')
+function Thinking({ saved, model }: { saved: ReturnType<typeof useApi<{ thinking: string }>>; model: string }) {
   const [failure, setFailure] = useState('')
   if (!saved.data) return null
   const choose = async (thinking: string) => {

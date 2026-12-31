@@ -71,3 +71,16 @@ test('"What’s on my screen?" from the phone in a place sends the room and the 
   expect(sent.screen).not.toContain('Put away')
   expect(sent.screen).not.toContain('Ask about what is in front of you')
 })
+
+test('the "+" menu holds the extras, and Escape closes it without closing the lab partner', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /lab partner/i }).first().click()
+  const partner = page.locator('.partner')
+  const short = page.getByRole('button', { name: /^Short answers/ })
+  await page.getByRole('button', { name: 'More menu' }).click()
+  await expect(short).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(short).toBeHidden()
+  await expect(page.getByRole('textbox', { name: 'Ask your lab partner' })).toBeVisible()
+  await expect(partner).not.toHaveAttribute('data-mode', 'closed')
+})

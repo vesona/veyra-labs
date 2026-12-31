@@ -1,6 +1,14 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { post, request } from './api'
 
+/** A model's name as a person would say it: "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF" reads "Nemotron 3.5 Bolt E4B". */
+export const shortModelName = (name: string) => name.split('/').pop()!
+  .replace(/\.gguf$/i, '')
+  .replace(/[-_.](UD-)?(I?Q\d\w*|BF16|F16|\d+bit)$/i, '')
+  .replace(/[-_](GGUF|MLX|it|instruct)\b/gi, '')
+  .replace(/^(NVIDIA|Meta|Google|Microsoft)[-_]/i, '')
+  .replace(/[-_]+/g, ' ').trim() || name
+
 export type Model = { key: string; name: string; sizeMb: number; embedding: boolean; instances: string[]; loadedContext: number }
 export type ModelState = {
   managed: boolean; local: boolean; models: Model[]; problem: string
@@ -45,9 +53,9 @@ export function useModels() {
   return data
 }
 
-/** The model in use, in the words of the top bar. */
+/** The model in use, by its short name, or what stands in its place. */
 export function modelLabel(data: ModelState) {
-  const nameOf = (key: string) => data.models.find((m) => m.key === key)?.name ?? key
+  const nameOf = (key: string) => shortModelName(data.models.find((m) => m.key === key)?.name ?? key)
   if (data.loading) return `Loading ${nameOf(data.loading)}…`
   if (data.current) return nameOf(data.current)
   return data.ready ? 'AI model' : 'No model ready'

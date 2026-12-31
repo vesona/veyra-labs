@@ -1,7 +1,7 @@
 import { ChevronDown, Cpu } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { request } from '../lib/api'
-import { chooseModel, loadModel, modelLabel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
+import { chooseModel, loadModel, modelLabel, refreshModels, shortModelName, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
 import ConfirmButton from './ConfirmButton'
 import SettingsButton from './SettingsButton'
 import { fit, type Machine } from './ModelMemory'
@@ -11,7 +11,15 @@ const gb = (mb: number) => `${(mb / 1024).toFixed(1)} GB`
 const LoadingBar = () => <div role="progressbar" aria-label="Loading the model" className="h-1 overflow-hidden bg-line"><div className="lab-progress h-full w-1/3 bg-accent" /></div>
 
 /** Shows the model AI features will use, and switches, loads or unloads it. */
-export default function ModelPicker({ placement = 'below', header }: { placement?: 'below' | 'above'; header?: boolean }) {
+export default function ModelPicker({ placement = 'below', header, text, settings = '/settings#model', children }: {
+  placement?: 'below' | 'above'; header?: boolean
+  /** What the button says in place of the model's full name. The full name then shows on hover. */
+  text?: string
+  /** Where the Settings button goes. */
+  settings?: string
+  /** More choices about the model, under the list. */
+  children?: ReactNode
+}) {
   const data = useModels()
   const [open, setOpen] = useState(false)
   const [machine, setMachine] = useState<Machine>()
@@ -64,6 +72,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
   if (!data) return null
   const chat = data.models.filter((m) => !m.embedding)
   const label = modelLabel(data)
+  const full = chat.find((m) => m.key === data.current)?.name ?? data.current
 
   const run = async (action: () => Promise<void>) => {
     setFailure('')
@@ -84,11 +93,11 @@ export default function ModelPicker({ placement = 'below', header }: { placement
         root.current?.querySelector('button')?.focus()
         setOpen(false)
       }}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} title="Choose the AI model"
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} title={full ? `${full}. Choose the AI model.` : 'Choose the AI model'}
         className={cn('cursor-pointer hover:text-ink', header ? 'flex items-center gap-2 text-sm font-semibold' : cn(boxed, 'hover:border-rule hover:bg-sunk'), data.ready || header ? 'text-muted' : 'text-warn')}>
-        <Cpu size={16} aria-hidden className={cn(data.current && !data.loading && 'text-good')} />
+        {!text && <Cpu size={16} aria-hidden className={cn(data.current && !data.loading && 'text-good')} />}
         <span className="sr-only">AI model: </span>
-        <span className={cn('max-w-44 truncate', header && 'hidden xl:inline')}>{label}</span>
+        <span className={cn('max-w-44 truncate', header && 'hidden xl:inline')}>{(!data.loading && text) || label}</span>
         {header && <span className="sr-only xl:hidden">{label}</span>}
         <ChevronDown size={14} aria-hidden />
       </button>
@@ -111,7 +120,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
                 <li key={m.key} className="py-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{m.name}</p>
+                      <p className="truncate text-sm font-semibold" title={m.name}>{shortModelName(m.name)}</p>
                       <p className="text-xs text-muted">{m.sizeMb > 0 && `${gb(m.sizeMb)} · `}{loaded ? 'loaded' : 'not loaded'}{m.key === data.current && ' · in use'}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
@@ -119,7 +128,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
                         : loaded ? (
                           <>
                             {m.key !== data.current && <Button type="button" size="sm" onClick={() => void run(() => chooseModel(m.key))}>Use</Button>}
-                            {data.managed && <Button type="button" size="sm" variant="ghost" onClick={() => void run(() => unloadModel(m.instances[0]))}>Unload</Button>}
+                            {data.managed && <Button type="button" size="sm" variant="secondary" onClick={() => void run(() => unloadModel(m.instances[0]))}>Unload</Button>}
                           </>
                         ) : !data.managed ? null
                         : check && check.level !== 'ok' && !data.loading ? (
@@ -135,7 +144,8 @@ export default function ModelPicker({ placement = 'below', header }: { placement
             })}
           </ul>
           <Alert>{failure}</Alert>
-          <SettingsButton to="/settings#model" what="the AI server" onClick={() => setOpen(false)} className="mt-2" />
+          {children && data.ready && <div className="mt-2 border-t border-line pt-2">{children}</div>}
+          <SettingsButton to={settings} what="the AI server" onClick={() => setOpen(false)} className="mt-2" />
         </div>
       )}
     </div>

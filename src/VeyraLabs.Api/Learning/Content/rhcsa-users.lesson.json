@@ -57,7 +57,8 @@
           "command": "sudo useradd temp1\nsudo userdel temp1\nls -ld /home/temp1",
           "output": "drwx------. 2 2351 2351 62 Dec 29 17:32 /home/temp1",
           "note": "The account is gone. The folder stayed, owned by a bare number."
-        }
+        },
+        {"command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1", "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1", "note": "Predict the owner first. The folder stores the number 2351, not a name, so whoever holds that number owns it."}
       ]
     },
     {
@@ -78,7 +79,8 @@
           "command": "sudo chage -E 2027-06-30 maria\nsudo chage -d 0 maria\nsudo chage -l maria",
           "output": "Last password change\t\t\t\t\t: password must be changed\nPassword expires\t\t\t\t\t: password must be changed\nPassword inactive\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jun 30, 2027",
           "note": "Trimmed. The account has an end date and the password must change at the next login."
-        }
+        },
+        {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970", "note": "Two lines, two different things. The password only has to be changed, but the account ended long ago, and an ended account refuses the login before any new password is asked for."}
       ]
     },
     {

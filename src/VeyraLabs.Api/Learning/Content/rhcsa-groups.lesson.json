@@ -83,7 +83,8 @@
           "command": "sudo useradd -g sales lee\nid lee",
           "output": "uid=1002(lee) gid=3100(sales) groups=3100(sales)",
           "note": "No private group: `sales` is the primary one."
-        }
+        },
+        {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go. `-aG` would not have done this."}
       ]
     }
   ],

@@ -18,7 +18,7 @@ export default function TodayFrame({ subtitle, picture, children, side }: { subt
     <Page title="Today" subtitle={subtitle}>
       <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
         {/* The place stands beside the sheet, so the day starts somewhere and the work is still the first thing read. */}
-        <div className="relative aspect-video border border-rule bg-[#0a0f19] sm:aspect-auto sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">{picture}</div>
+        <div className="relative aspect-video border border-rule bg-(--night-sky) sm:aspect-auto sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">{picture}</div>
         <div className="min-w-0 space-y-8 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
         <aside aria-label="Your record" className="mt-8 space-y-8 lg:col-start-2">{side}</aside>
       </div>

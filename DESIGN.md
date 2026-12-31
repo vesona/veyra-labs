@@ -86,7 +86,16 @@ What cannot be done without a virtual machine or an AI model carries one label e
 Four light themes (Paper, Chalk, Sepia, Mist) and four dark ones (Night, Midnight, Umber, Black), or one of each
 switched by the system setting. They only change surfaces and ink, so accents, the pointer, scroll bars and the
 terminal (on Match theme) follow. Body text, status colours and accents keep at least 4.5 to 1 contrast on every
-surface. Appearance choices are saved with the app's data (`/api/preferences`); the browser keeps a copy to draw the
+surface. Five more carry color in large areas (`web/src/themes.css`): Blueprint, Wren House and Patch Bay (dark), Field Manual
+and Daylight (light). Each gives the bar, the strip that names a part of a page, the night in the drawings and the
+terminal colors of its own, and its own shade of each system's accent, so Linux stays green, Windows Server blue, Rocky
+Linux plum and Operations warm. In Patch Bay and Field Manual the whole bar takes the system's color.
+
+A new or changed screen takes its colors from these names, never from a fixed value: `--bg`, `--surface`, `--sunk`,
+`--head`, `--line`, `--edge`, `--rule`, `--ink`, `--muted`, `--accent`, `--on-accent`, `--good`, `--warn`, `--bad`, and
+`--night-*` (`run.css`) in a drawing. In Tailwind: `bg-surface`, `text-muted`, `border-edge`, `bg-(--night-sky)`.
+
+Appearance choices are saved with the app's data (`/api/preferences`); the browser keeps a copy to draw the
 first screen.
 
 ## Descriptions

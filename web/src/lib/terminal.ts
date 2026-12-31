@@ -35,5 +35,14 @@ export function terminalScheme(choice: Prefs['terminalColours'], id: ThemeId): S
   const base = terminalSchemes[page.scheme]
   // Dark themes take the page's own black; light ones the slightly darker tint, so the terminal still reads as a panel.
   const background = page.scheme === 'dark' ? page.paper : page.sunk
-  return { name: 'Match theme', bar: base.bar, theme: { ...base.theme, background, foreground: page.ink, cursor: page.ink, cursorAccent: background } }
+  const theme = { ...base.theme, background, foreground: page.ink, cursor: page.ink, cursorAccent: background }
+  // A theme with color brings its own terminal, with its own sixteen colors.
+  if (!('terminal' in page)) return { name: 'Match theme', bar: base.bar, theme }
+  const own = page.terminal
+  return { name: 'Match theme', bar: base.bar, theme: { ...theme, ...own, ...brighter(own), cursor: own.foreground, cursorAccent: own.background } }
+}
+
+/** The bright half of the sixteen colors. These themes use the same color for both, so bold text stays as readable. */
+function brighter(c: Record<'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white' | 'foreground', string>) {
+  return { brightBlack: c.black, brightRed: c.red, brightGreen: c.green, brightYellow: c.yellow, brightBlue: c.blue, brightMagenta: c.magenta, brightCyan: c.cyan, brightWhite: c.foreground }
 }

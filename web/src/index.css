@@ -1,6 +1,7 @@
 @import './motion.css';
 @import './run.css';
 @import './cue.css';
+@import './themes.css';
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
 
@@ -34,7 +35,11 @@
   --rule: #8a8576;
   --ink: #1b201d;
   --muted: #555c56;
-  --accent: #1f5c46;
+  --accent-linux: #1f5c46;
+  --accent-windows: #22508a;
+  --accent-rocky: #6a3f86;
+  --accent-operations: #6a5536;
+  --accent: var(--accent-linux);
   --on-accent: #ffffff;
   --good: #24683f;
   --warn: #7d5700;
@@ -42,8 +47,12 @@
   color-scheme: light;
 }
 /* What every dark theme shares; each then sets its own surfaces and ink. */
-:root[data-scheme='dark'] {
-  --accent: #86c2a2;
+:root:where([data-scheme='dark']) {
+  --accent-linux: #86c2a2;
+  --accent-windows: #96bbe8;
+  --accent-rocky: #cda9e0;
+  --accent-operations: #dcc7a1;
+  --accent: var(--accent-linux);
   --on-accent: #10160f;
   --good: #8fcb8c;
   --warn: #dcb05a;
@@ -127,13 +136,11 @@
 :root[data-scheme='dark'][data-accent='ochre'] { --accent: #dcb461; }
 :root[data-scheme='dark'][data-accent='slate'] { --accent: #b9c4cf; }
 
-/* Each system and Operations has an accent of its own, unless you chose one. Linux keeps pine. */
-:root[data-accent='aurora'][data-area='windows'] { --accent: #22508a; }
-:root[data-accent='aurora'][data-area='rocky'] { --accent: #6a3f86; }
-:root[data-accent='aurora'][data-area='operations'] { --accent: #6a5536; }
-:root[data-scheme='dark'][data-accent='aurora'][data-area='windows'] { --accent: #96bbe8; }
-:root[data-scheme='dark'][data-accent='aurora'][data-area='rocky'] { --accent: #cda9e0; }
-:root[data-scheme='dark'][data-accent='aurora'][data-area='operations'] { --accent: #dcc7a1; }
+/* Each system and Operations has an accent of its own, unless you chose one. A theme sets the four colors. */
+:root[data-accent='aurora'] { --accent: var(--accent-linux); }
+:root[data-accent='aurora'][data-area='windows'] { --accent: var(--accent-windows); }
+:root[data-accent='aurora'][data-area='rocky'] { --accent: var(--accent-rocky); }
+:root[data-accent='aurora'][data-area='operations'] { --accent: var(--accent-operations); }
 
 /* The border of every part of a page: plain to see in every theme, quieter than the edge of a control. */
 :root { --edge: color-mix(in srgb, var(--rule) 62%, var(--bg)); }
@@ -256,7 +263,7 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
 .panel { position: relative; border: 1px solid var(--edge); background: var(--surface); }
 .panel-head {
   position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem;
-  padding: 0.55rem 1.125rem; border-bottom: 1px solid var(--edge); background: var(--sunk);
+  padding: 0.55rem 1.125rem; border-bottom: 1px solid var(--edge); background: var(--head, var(--sunk));
 }
 .panel-head::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2.5rem; height: 3px; background: var(--accent); }
 details:not([open]) > .panel-head { border-bottom: 0; }

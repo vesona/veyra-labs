@@ -1,9 +1,10 @@
 import TabsSetting from '../components/TabsSetting'
+import ThemeChoice from '../components/ThemeChoice'
 import { Choice, SettingsTabs, Toggle } from '../components/settings'
 import { Page, Section } from '../components/ui'
 import { defaults, usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
-import { themeIds, themes, type ThemeId } from '../lib/themes'
+import { themes } from '../lib/themes'
 
 // Swatches show each accent as it looks on light paper.
 const accents = [
@@ -19,10 +20,8 @@ export default function AppearancePage() {
   const terminal = terminalScheme(prefs.terminalColours, theme)
   const system = prefs.theme === 'system'
   const group = (scheme: 'light' | 'dark') => (
-    <Choice legend={system ? `When your system is ${scheme}` : scheme === 'light' ? 'Light themes' : 'Dark themes'}
-      value={system ? prefs[`${scheme}Theme`] : theme}
-      onChange={(id: ThemeId) => set(system ? { [`${scheme}Theme`]: id } : { theme: id })}
-      options={themeIds.filter((id) => themes[id].scheme === scheme).map((id) => ({ value: id, label: themes[id].name, swatch: themes[id].paper }))} />
+    <ThemeChoice legend={system ? `When your system is ${scheme}` : scheme === 'light' ? 'Light themes' : 'Dark themes'} scheme={scheme}
+      value={system ? prefs[`${scheme}Theme`] : theme} onChange={(id) => set(system ? { [`${scheme}Theme`]: id } : { theme: id })} />
   )
 
   return (

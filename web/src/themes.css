@@ -1,0 +1,100 @@
+/*
+ * The themes with color in the large areas. Each one sets the same names as the quiet ones in index.css, and also:
+ *   --accent-linux, -windows, -rocky, -operations   the color of each system and of Operations
+ *   --head                                           the strip that names each part of a page
+ *   --night-*                                        the night in the drawings (run.css)
+ * The bar at the top takes a color of its own, further down. themes.ts holds the same main colors for the settings.
+ */
+
+/* A drafting table: deep blue, white lines and bright pencils. */
+:root[data-theme='blueprint'] {
+  --bg: #0c2140; --surface: #122b50; --sunk: #183660; --line: #2a4c7c; --rule: #6e93c6; --ink: #edf4ff; --muted: #b4c8e6;
+  --accent-linux: #63e2b2; --accent-windows: #74cdff; --accent-rocky: #e9aef2; --accent-operations: #ffc56e;
+  --on-accent: #07162c; --good: #86e28c; --warn: #ffd25e; --bad: #ffa08c;
+  --head: #1b3d6c;
+  --night-sky: #06142b; --night-wall: #163a69; --night-wall2: #1f4a82; --night-edge: #4d7ab5; --night-ground: #3a639a;
+  --night-hover: #1d477d; --night-hover2: #285895; --night-off: #0a1f3d; --night-lit: #ffd873; --night-ink: #eaf3ff; --night-muted: #a9c1e4;
+  --night-cool: #63e2b2; --night-dim: #2f5284; --night-screen: #0a1c38; --night-net: #6e93c6;
+}
+/* The night office under Wren House: teal walls, warm paper and a lamp. */
+:root[data-theme='wren'] {
+  --bg: #0c2b2c; --surface: #113637; --sunk: #184445; --line: #2a6061; --rule: #6aa29c; --ink: #f8eeda; --muted: #c0d5ca;
+  --accent-linux: #7fe0a2; --accent-windows: #93ceff; --accent-rocky: #efb4e6; --accent-operations: #ffbf78;
+  --on-accent: #0a2021; --good: #9be58c; --warn: #ffca5c; --bad: #ffa48f;
+  --head: #1a4543;
+  --night-sky: #071c1f; --night-wall: #154042; --night-wall2: #1d5052; --night-edge: #3f7c78; --night-ground: #8a5a32;
+  --night-hover: #1b4e50; --night-hover2: #256063; --night-off: #0b2729; --night-lit: #ffbd5c; --night-ink: #f8eeda; --night-muted: #a9c6bb;
+  --night-cool: #6fc3a8; --night-dim: #2c5a58; --night-screen: #092325; --night-net: #5d9690;
+}
+/* A rack of cables: near black, and each system in its own bright jacket. */
+:root[data-theme='patch'] {
+  --bg: #101115; --surface: #17191f; --sunk: #22252e; --line: #343945; --rule: #737b8e; --ink: #f1f3f8; --muted: #b3b9c8;
+  --accent-linux: #3ddc97; --accent-windows: #4fb8ff; --accent-rocky: #f590d4; --accent-operations: #ffa640;
+  --on-accent: #0b0d12; --good: #7ee06f; --warn: #ffd147; --bad: #ff8a7a;
+  --head: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  --night-sky: #0a0b10; --night-wall: #1c2030; --night-wall2: #272c40; --night-edge: #4fb8ff; --night-ground: #3ddc97;
+  --night-hover: #252a3e; --night-hover2: #313752; --night-off: #12141d; --night-lit: #ffc24a; --night-ink: #f1f3f8; --night-muted: #a7aec0;
+  --night-cool: #3ddc97; --night-dim: #343b56; --night-screen: #0c0e15; --night-net: #f590d4;
+}
+/* A printed field manual: cream stock, strong inks, and a cover in the color of the system. */
+:root[data-theme='manual'] {
+  --bg: #f7ead0; --surface: #fff9ec; --sunk: #f1ddb4; --line: #e0c898; --rule: #8f7345; --ink: #231a0f; --muted: #574529;
+  --accent-linux: #096146; --accent-windows: #134f9f; --accent-rocky: #82297a; --accent-operations: #963a00;
+  --on-accent: #fff8e8; --good: #1d642b; --warn: #744800; --bad: #a82510;
+  --head: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  --night-sky: #1d2440; --night-wall: #38406a; --night-wall2: #474f7e; --night-edge: #7c84ad; --night-ground: #c2552f;
+  --night-hover: #434c7a; --night-hover2: #555e90; --night-off: #252c4e; --night-lit: #ffcb52; --night-ink: #fff3d8; --night-muted: #c3c7dc;
+  --night-cool: #7cc4a8; --night-dim: #4a5380; --night-screen: #1a2038; --night-net: #8d95bd;
+}
+/* A bright room by the sea: white work on clear aqua, under a navy bar. */
+:root[data-theme='daylight'] {
+  --bg: #dff0f3; --surface: #ffffff; --sunk: #d0e9ee; --line: #b4d5dd; --rule: #4f8390; --ink: #0d2531; --muted: #3d5a66;
+  --accent-linux: #006a4e; --accent-windows: #0857c3; --accent-rocky: #8e2295; --accent-operations: #944800;
+  --on-accent: #ffffff; --good: #126a33; --warn: #7a5000; --bad: #b3261e;
+  --head: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --night-sky: #0c2b4a; --night-wall: #18466e; --night-wall2: #215884; --night-edge: #5e93b8; --night-ground: #2f9c95;
+  --night-hover: #1e537f; --night-hover2: #2a679a; --night-off: #0f3256; --night-lit: #ffd45e; --night-ink: #eef8ff; --night-muted: #b4d0e6;
+  --night-cool: #5fd1bd; --night-dim: #2b5478; --night-screen: #0a2440; --night-net: #5e93b8;
+}
+
+/* Every part wears a full line of its system's color in these themes, not a short bar. */
+:root:is([data-theme='blueprint'], [data-theme='wren'], [data-theme='patch'], [data-theme='manual'], [data-theme='daylight']) .panel-head::before { right: -1px; width: auto; }
+
+/*
+ * The bar. Its parts read the same names as the page, so here the names get other colors. What opens out of the bar
+ * (menus and notices) gets the page's colors back. --page-* and --tone are read at the top, before anything changes.
+ */
+:root {
+  --page-bg: var(--bg); --page-surface: var(--surface); --page-sunk: var(--sunk); --page-line: var(--line); --page-rule: var(--rule);
+  --page-ink: var(--ink); --page-muted: var(--muted); --page-accent: var(--accent); --page-on-accent: var(--on-accent);
+  --page-good: var(--good); --page-warn: var(--warn); --page-bad: var(--bad);
+  /* The system's color, and what is written on it. */
+  --tone: var(--accent); --on-tone: var(--on-accent);
+}
+/* Patch Bay and Field Manual: the whole bar is the system's color. */
+:root:is([data-theme='patch'], [data-theme='manual']) .masthead {
+  --bg: var(--tone); --surface: var(--tone); --ink: var(--on-tone); --muted: color-mix(in srgb, var(--on-tone) 84%, var(--tone));
+  --sunk: color-mix(in srgb, var(--on-tone) 14%, var(--tone)); --line: var(--tone); --rule: color-mix(in srgb, var(--on-tone) 65%, var(--tone));
+  --accent: var(--on-tone); --on-accent: var(--tone); --good: var(--on-tone); --warn: var(--on-tone); --bad: var(--on-tone);
+  color: var(--ink);
+}
+/* The others keep one color for the bar, and the system's color marks where you are. */
+:root[data-theme='blueprint'] .masthead { --surface: #071730; --bg: #071730; --line: var(--tone); border-bottom-width: 3px; }
+:root[data-theme='wren'] .masthead { --surface: #3b2315; --bg: #3b2315; --sunk: #52331f; --muted: #e0c7ae; --rule: #a98466; --line: #a86b34; border-bottom-width: 3px; }
+:root[data-theme='daylight'] .masthead {
+  --surface: #0f2c47; --bg: #0f2c47; --sunk: #1b405f; --ink: #f2f9ff; --muted: #b9d2e6; --rule: #6f93b0; --line: var(--tone);
+  --accent: #ffd45e; --on-accent: #10283c; --good: #8fe0a0; --warn: #ffd45e; --bad: #ffb0a0; color: var(--ink); border-bottom-width: 4px;
+}
+:root[data-theme] .masthead :is(.nav-menu, [role='dialog'], [role='status'], [role='alert']) {
+  --bg: var(--page-bg); --surface: var(--page-surface); --sunk: var(--page-sunk); --line: var(--page-line); --rule: var(--page-rule);
+  --ink: var(--page-ink); --muted: var(--page-muted); --accent: var(--page-accent); --on-accent: var(--page-on-accent);
+  --good: var(--page-good); --warn: var(--page-warn); --bad: var(--page-bad); color: var(--ink);
+}
+/* The V has a version for dark ground, which a dark bar on a light theme needs, and the other way round. */
+:root:is([data-theme='manual'], [data-theme='daylight']) .masthead .mark-dark { display: inline; }
+:root:is([data-theme='manual'], [data-theme='daylight']) .masthead .mark-light { display: none; }
+:root[data-theme='patch'] .masthead .mark-dark { display: none; }
+:root[data-theme='patch'] .masthead .mark-light { display: inline; }
+
+/* Higher contrast, over these themes as over the others. */
+:root[data-theme][data-contrast='high'] .masthead { --muted: var(--ink); }

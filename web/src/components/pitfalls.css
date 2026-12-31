@@ -3,7 +3,7 @@
 .pitfalls > li:first-child { padding-top: 0; }
 .pitfalls > li + li { border-top: 1px solid var(--line); }
 .pitfalls h3 { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
-.pitfalls dl { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.25rem 1rem; margin-block: 0.5rem; }
+.pitfalls dl { display: grid; align-items: baseline; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.25rem 1rem; margin-block: 0.5rem; }
 .pitfalls dt { font-size: 0.875rem; color: var(--muted); }
 .pitfalls dd { min-width: 0; overflow-wrap: break-word; }
 @media (width < 30rem) {

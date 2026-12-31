@@ -44,10 +44,13 @@ export function Recap({ lesson, className }: { lesson: LessonView; className?: s
                 <Link to={`#part-${i + 1}`} replace state={state} className="link font-semibold" onClick={() => setOpen(false)}>{i + 1}. {part.title}</Link>
                 {words.length > 0 && <p className="mt-1 text-sm text-muted">{words.join(', ')}</p>}
                 {steps.length > 0 && (
-                  <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+                  <dl className="mt-2 grid items-baseline gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
                     {steps.map((step, n) => (
                       <Fragment key={n}>
-                        <dt className="font-mono text-sm break-words whitespace-pre-wrap">{step.command}</dt>
+                        {/* What wraps is set in, so that it does not read as the next command. */}
+                        <dt className="font-mono text-sm break-words whitespace-pre-wrap">
+                          {step.command.split('\n').map((line, at) => <span key={at} className="block pl-4 -indent-4">{line}</span>)}
+                        </dt>
                         <dd className="text-sm max-sm:mb-2">{formatted(step.note)}</dd>
                       </Fragment>
                     ))}

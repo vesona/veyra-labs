@@ -102,3 +102,8 @@ export function taskOf(ticket: string): Task {
 
 /** Paths, addresses and file names in a request, which are typed exactly as they stand. */
 export const LITERAL = /(`[^`]+`|(?<![\w/])(?:~|\/[\w.@{}-]+)(?:\/[\w.@{}+-]*[\w}])*\/?(?![\w/])|\bhttps?:\/\/[^\s,;)]*[\w/]|\b\d{1,3}(?:\.\d{1,3}){3}(?:\/\d+)?\b)/
+
+/** How a question's hint ends when it names where to look: "Part 3." or "Parts 2 and 4." */
+export const WHERE = /\s*\bParts? (\d+(?:(?:, | and | and part )\d+)*)\.$/
+/** The numbers of the lesson parts a hint ends by naming. */
+export const partsOf = (hint: string) => hint.match(WHERE)?.[1].match(/\d+/g) ?? []

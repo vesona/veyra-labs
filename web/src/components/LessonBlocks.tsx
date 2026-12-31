@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { formatted } from './Debrief'
+import { partsOf, WHERE } from '../lib/prose'
 import { Button, Note, cn } from './ui'
 
 /*
@@ -27,12 +28,6 @@ export function Ask({ question, show, onShow }: { question: string; show: string
     </p>
   )
 }
-
-/** How a hint ends when it names where to look: "Part 3." or "Parts 2 and 4." */
-const WHERE = /\s*\bParts? (\d+(?:(?:, | and | and part )\d+)*)\.$/
-
-/** The numbers of the lesson parts a hint ends by naming. */
-export const partsOf = (hint: string) => hint.match(WHERE)?.[1].match(/\d+/g) ?? []
 
 /** A question's hint, shut until it is asked for. The parts of the lesson it names are links to them. */
 export function Hint({ text }: { text: string }) {

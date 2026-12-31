@@ -5,7 +5,7 @@ import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
 import ModelPicker, { ModelNeeded } from './ModelPicker'
 import { post, reach, words, type Attempt, type Review } from '../lib/api'
-import { Alert, Button, Note, Unbroken, cn } from './ui'
+import { Alert, Button, Note, Title, Unbroken, cn } from './ui'
 import { AiWaiting } from './Working'
 
 /** The model's view of the written explanation. The machine checks above stay authoritative. */
@@ -32,7 +32,7 @@ export function ExplanationReview({ attempt, onReviewed }: { attempt: Attempt; o
 
   return (
     <section aria-labelledby="review-title" className="mt-7 border-t border-ink pt-4">
-      <h2 id="review-title" className="font-serif text-lg font-semibold">AI feedback on your explanation</h2>
+      <Title id="review-title" size="sm">AI feedback on your explanation</Title>
       {!review && !busy && <p className="text-sm text-muted">Graded by your local model. It never changes your score.</p>}
       {review && (
         <div className="fade-in mt-2 space-y-2">
@@ -125,7 +125,7 @@ export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswere
   ]
   return (
     <section aria-labelledby="tutor-title" className="mt-7 border-t border-ink pt-4">
-      <h2 id="tutor-title" className="font-serif text-lg font-semibold">Ask the tutor</h2>
+      <Title id="tutor-title" size="sm">Ask the tutor</Title>
       <div ref={log} className="mt-2 max-h-96 space-y-4 overflow-y-auto empty:hidden" aria-live="polite">
         {messages.map((m, i) => (
           <div key={i} className={cn('appear border-l-3 pl-3', m.role === 'user' ? 'border-line' : 'border-accent')}>

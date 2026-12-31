@@ -8,6 +8,7 @@ import { Inbox, PartnerScreen, useUnread, type Message } from './Inbox'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SoundControls, ViewControls } from './SoundLevels'
 import type { Levels } from './sound'
+import { TextButton, Title } from '../components/ui'
 
 export { Notice, type Message } from './Inbox'
 
@@ -95,9 +96,9 @@ const keys = (): [string, string][] => [[walkNames(), 'Walk'], [keyName('shift')
 export function KeyHelp({ close }: { close: () => void }) {
   return (
     <section aria-label="Keys" className="absolute top-1/2 left-1/2 w-[min(26rem,92%)] -translate-x-1/2 -translate-y-1/2 border border-line bg-surface p-5">
-      <h2 className="mb-3 font-serif text-xl font-semibold">Keys</h2>
+      <Title className="mb-3">Keys</Title>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">{keys().map(([key, does]) => <div key={key} className="contents"><dt><kbd>{key}</kbd></dt><dd>{does}</dd></div>)}</dl>
-      <button type="button" onClick={close} className="link mt-4 cursor-pointer text-sm">Close</button>
+      <TextButton onClick={close} className="mt-4 text-sm">Close</TextButton>
     </section>
   )
 }

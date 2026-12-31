@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stamp, type LogEvent } from '../lib/investigation'
 import type { ActionKind, ResponseCase, ResponseView } from '../lib/soc'
-import { Block, Button } from './ui'
+import { Block, Button, TextButton } from './ui'
 
 /** Minutes as a person would say them: a quiet night can jump a long way. */
 const spent = (minutes: number) => {
@@ -129,7 +129,7 @@ export default function ResponsePanel({ organization, panel, editable, busy, act
                 {d.undone && <span className="text-muted"> (taken back)</span>}
               </p>
               {editable && !d.undone && (d.kind === 'isolate' || d.kind === 'block') && (
-                <button type="button" className="link cursor-pointer" disabled={busy} onClick={() => undo(d.id)}>Take back</button>
+                <TextButton disabled={busy} onClick={() => undo(d.id)}>Take back</TextButton>
               )}
             </li>
           ))}

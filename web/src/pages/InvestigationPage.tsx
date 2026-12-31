@@ -7,7 +7,7 @@ import { BoardEditor, useBoard } from '../components/EvidenceBoard'
 import LogExplorer from '../components/LogExplorer'
 import SessionControls from '../components/SessionControls'
 import { Celebration } from '../components/visuals'
-import { Alert, Badge, Button, Difficulty, Loading, Meter, Note, cn } from '../components/ui'
+import { Alert, Badge, Button, Difficulty, Loading, Meter, Note, TextButton, Title, cn } from '../components/ui'
 import { statusName, post, useApi, type Attempt } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import { stamp, type Case, type Question } from '../lib/investigation'
@@ -25,7 +25,7 @@ export default function InvestigationPage({ attempt, onChanged, reload }: { atte
   if (gone) {
     return (
       <main id="main" className="mx-auto max-w-3xl p-8">
-        <h1 className="font-serif text-2xl font-semibold">{attempt.title}</h1>
+        <Title as="h1" size="lg">{attempt.title}</Title>
         <p className="mt-2 text-muted">You stopped this investigation, and its logs were deleted.</p>
         <Button asChild className="mt-4"><Link to="/soc?view=investigations">Back to investigations</Link></Button>
       </main>
@@ -93,7 +93,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
           <Badge>Investigation</Badge>
           {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
-        <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+        <Title as="h1" size="lg" className="mt-3 leading-tight">{attempt.title}</Title>
         <div className="mt-4 border-y border-ink py-4">
           <p className="label mb-1">The request</p>
           <p className="reading">{data.briefing}</p>
@@ -143,7 +143,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
                       </select>
                     ) : q.type === 'recordSelection' ? (
                       <p id={q.id} className="mt-1 text-sm text-muted">
-                        {answers[q.id] ? <>Record <span className="font-mono">{answers[q.id]}</span> chosen. <button type="button" className="link cursor-pointer" onClick={() => answer(q.id, '')}>Clear</button></>
+                        {answers[q.id] ? <>Record <span className="font-mono">{answers[q.id]}</span> chosen. <TextButton onClick={() => answer(q.id, '')}>Clear</TextButton></>
                           : 'Open a record in the logs and choose “Use as answer”.'}
                       </p>
                     ) : (

@@ -13,7 +13,7 @@ import QuestionPicture from './QuestionPicture'
 import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, Modal, Note, Page, cn } from './ui'
+import { Alert, Button, Difficulty, Modal, Note, Page, Title, Waiting, cn } from './ui'
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
@@ -131,7 +131,7 @@ export default function Questions() {
     </Page>
   )
 
-  if (!set) return page(failure ? <Alert>{failure}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>)
+  if (!set) return page(failure ? <Alert>{failure}</Alert> : <Waiting />)
   const question = set.questions[at]
   const done = set.questions.length > 0 && at >= set.questions.length
   return page(
@@ -208,7 +208,7 @@ export default function Questions() {
 
       {done && (
         <Sheet aria-label="Done" className="appear mx-auto max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
-          <h2 className="font-serif text-2xl font-semibold">Done</h2>
+          <Title size="lg">Done</Title>
           <p className="reading mt-1" role="status">You got {went.filter((w) => w.right).length} of {set.questions.length} right.</p>
           <ol className="verdicts mt-4">
             {set.questions.map((q, i) => (

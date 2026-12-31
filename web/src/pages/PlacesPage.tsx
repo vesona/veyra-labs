@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { KEY } from '../components/GraphicsNotice'
 import { NeedsLabel } from '../components/Needs'
-import { Block, Button } from '../components/ui'
+import { Block, Button, TextButton, Title } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
 import { ahead } from '../places/ahead'
 import { places, placesOf, type PlaceEntry } from '../places/list'
@@ -61,7 +61,7 @@ function Jobs({ place }: { place: PlaceEntry }) {
   return (
     <section id={place.id} aria-label={place.name} className="min-w-0 scroll-mt-20">
       <div className="flex flex-wrap items-baseline gap-x-4">
-        <h2 className="font-serif text-2xl font-semibold">{place.name}</h2>
+        <Title size="lg">{place.name}</Title>
         <p className="text-sm text-muted">{place.size} place. {place.note}</p>
       </div>
       <div className="job-picked mt-2">
@@ -71,7 +71,7 @@ function Jobs({ place }: { place: PlaceEntry }) {
             {chosen.level && <span>{difficultyName(chosen.level)}</span>}
             {chosen.vm === 'needed' && <NeedsLabel needs="vm" />}
           </p>
-          <h3 className="mt-1 font-serif text-2xl leading-tight font-semibold">{chosen.title}</h3>
+          <Title as="h3" size="lg" className="mt-1 leading-tight">{chosen.title}</Title>
           <p className="reading mt-1">{chosen.brief}</p>
         </div>
         <Button size="lg" aria-label={`Start: ${chosen.title}`} onClick={() => navigate(chosen.to)}>Start</Button>
@@ -120,7 +120,7 @@ function Past({ list }: { list: PlaceEntry[] }) {
   return (
     <Block title="Your reports">
       <ul className="flex flex-col gap-1">
-        {reports.map((r) => <li key={r.id}><button type="button" className="link cursor-pointer" onClick={() => setOpen(r.id)}>{r.title}</button> <span className="text-sm text-muted">{r.job} · {when(r.when)}</span></li>)}
+        {reports.map((r) => <li key={r.id}><TextButton onClick={() => setOpen(r.id)}>{r.title}</TextButton> <span className="text-sm text-muted">{r.job} · {when(r.when)}</span></li>)}
       </ul>
       {report && createPortal(
         <div className="fixed inset-0 z-50">

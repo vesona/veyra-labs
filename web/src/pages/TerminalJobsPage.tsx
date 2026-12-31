@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import ListAndSheet, { RowStatus, useWide } from '../components/ListAndSheet'
 import SectionTabs from '../components/SectionTabs'
 import Sheet from '../components/Sheet'
-import { Button, Difficulty, Page } from '../components/ui'
+import { Button, Difficulty, Page, Title } from '../components/ui'
 import { difficultyName } from '../lib/api'
 import { jobList } from '../lib/jobList'
 import { useRemembered } from '../lib/remember'
@@ -42,7 +42,7 @@ export default function TerminalJobsPage({ part }: { part: keyof typeof parts })
           const job = jobs.find((j) => j.id === id)!
           return (
             <Sheet key={id} aria-label={job.title} className="appear" stub={<Button asChild><Link to={job.to}>{job.begun ? 'Continue' : job.done ? 'Do it again' : 'Start'}</Link></Button>}>
-              {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{job.title}</h2>}
+              {titled && <Title size="lg">{job.title}</Title>}
               <p className="mt-1 text-sm text-muted"><Difficulty level={job.level} /></p>
               <p className="label mt-6 mb-1.5">The job</p>
               <p className="reading">{job.about}</p>

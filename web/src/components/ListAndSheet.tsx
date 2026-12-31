@@ -2,7 +2,7 @@ import { Check, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { useRemembered } from '../lib/remember'
 import { Port, type PortState } from './Ports'
-import { cn } from './ui'
+import { TextButton, cn } from './ui'
 import './lists.css'
 
 const wide = '(min-width: 1024px)'
@@ -78,7 +78,7 @@ export default function ListAndSheet({ name, count, groups, selected, choose, sh
           {(count || !all && groups.length > 3) && (
             <p className="flex min-h-8 items-center gap-4 px-[1.125rem] text-sm text-muted">
               <span role="status" className="flex-1 tabular-nums">{count}</span>
-              {!all && groups.length > 3 && <button type="button" className="link cursor-pointer" onClick={() => setFolds(Object.fromEntries(groups.map((g) => [g.title, !most])))}>{most ? 'Close all' : 'Open all'}</button>}
+              {!all && groups.length > 3 && <TextButton onClick={() => setFolds(Object.fromEntries(groups.map((g) => [g.title, !most])))}>{most ? 'Close all' : 'Open all'}</TextButton>}
             </p>
           )}
           {groups.map(({ title, aside, rows, shut }) => {

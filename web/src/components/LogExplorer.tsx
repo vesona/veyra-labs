@@ -6,7 +6,7 @@ import { usePrefs } from '../lib/prefs'
 import { useRemembered } from '../lib/remember'
 import AskModel from './AskModel'
 import CopyButton from './CopyButton'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, TextButton, cn } from './ui'
 
 const pageSize = 100
 // A value with spaces is quoted so it stays one search term.
@@ -117,7 +117,7 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
             {page.groups.map((g) => (
               <li key={g.value} className="flex gap-3">
                 <span className="w-14 shrink-0 text-right tabular-nums">{g.count}</span>
-                <button type="button" className="link min-w-0 cursor-pointer truncate text-left font-mono text-xs leading-5" title="Show only these" onClick={() => addTerm(filter.groupBy, g.value)}>{g.value}</button>
+                <TextButton className="min-w-0 truncate text-left font-mono text-xs leading-5" title="Show only these" onClick={() => addTerm(filter.groupBy, g.value)}>{g.value}</TextButton>
               </li>
             ))}
           </ul>
@@ -186,7 +186,7 @@ function Row({ event, marked, open, toggle, addTerm, around, jump, actions, lead
           <td colSpan={4} className="px-3 py-2">
             <p className="text-muted">{event.source}{event.eventId > 0 && ` · event ${event.eventId}`} · {event.host} · record <span className="font-mono text-xs">{event.id}</span>
               <CopyButton what="record" text={[`${stamp(event.time)} UTC ${event.host} ${event.source} ${event.id}`, event.summary, ...event.fields.map((f) => `${f.name}=${f.value}`)].join('\n')} />
-              <button type="button" className="link ml-3 cursor-pointer" onClick={() => around(event)}>Show what else {event.host} logged then</button>
+              <TextButton className="ml-3" onClick={() => around(event)}>Show what else {event.host} logged then</TextButton>
             </p>
             {lead?.(event)}
             <dl className="mt-1 grid grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)] gap-x-3 font-mono text-xs leading-6">

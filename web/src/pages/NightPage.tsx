@@ -6,7 +6,7 @@ import { Check, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Alert, Button, Page, cn } from '../components/ui'
+import { Alert, Button, Page, TextButton, cn } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
 import { useFill } from '../lib/useFill'
 import type { Open } from '../night/devices'
@@ -303,7 +303,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
         </label>
         <label className="flex min-h-12 items-center justify-between gap-4 border-b border-line py-2"><span className="text-base">Map while walking</span><input type="checkbox" className="h-5 w-5 shrink-0" checked={map} onChange={(e) => chooseMap(e.target.checked)} /></label>
       </>) },
-      { group: 'Sound', rows: volume.music && <p className="pt-2"><button type="button" className="link cursor-pointer" onClick={() => sound.current?.skip()}>Next track (N)</button></p> },
+      { group: 'Sound', rows: volume.music && <p className="pt-2"><TextButton onClick={() => sound.current?.skip()}>Next track (N)</TextButton></p> },
       { group: 'Difficulty', rows: <Row id="consequences" /> },
     ],
     here: (
@@ -315,8 +315,8 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
           </select></span>
         </label>
         <p className="flex flex-wrap gap-x-6">
-          {walking && <button type="button" className="link cursor-pointer" onClick={() => { go('overview'); room.show(undefined) }}>Map view</button>}
-          <button type="button" className="link cursor-pointer" onClick={onPlain}>Plain view</button>
+          {walking && <TextButton onClick={() => { go('overview'); room.show(undefined) }}>Map view</TextButton>}
+          <TextButton onClick={onPlain}>Plain view</TextButton>
         </p>
       </div>
     ),

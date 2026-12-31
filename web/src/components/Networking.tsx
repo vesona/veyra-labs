@@ -4,7 +4,7 @@ import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { FilterColumn } from './Filtered'
 import Sheet from './Sheet'
-import { Alert, Button, Note, cn } from './ui'
+import { Alert, Button, Note, Title, Waiting, cn } from './ui'
 
 type Kind = { id: string; topic: string; title: string }
 type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'choice'; choices: string[] | null }
@@ -96,7 +96,7 @@ export default function Networking() {
     { id: 'drill-topic', name: 'Topic', one: true, toggle: change, choices: [{ id: '', name: 'Mixed' }, ...topics.map((t) => ({ id: `topic:${t}`, name: t, count: all.filter((k) => k.topic === t).length }))].map((c) => ({ ...c, on: c.id === picked })) },
     { id: 'drill-one', name: 'One kind of drill', one: true, toggle: change, choices: all.map((k) => ({ id: k.id, name: k.title, on: k.id === picked })) },
   ]
-  if (!kinds) return error ? <Alert>{error}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>
+  if (!kinds) return error ? <Alert>{error}</Alert> : <Waiting />
   if (!kinds.length) return <p className="reading" role="status">No drills are available.</p>
 
   const answer = (at: number, value: string) => setAnswers((now) => now.map((a, i) => (i === at ? value : a)))
@@ -164,7 +164,7 @@ export default function Networking() {
                 : <Button key="check" type="submit" disabled={!complete || busy}>Check</Button>}
           </>}>
             <p className="label">{drill.topic}</p>
-            <h2 className="mt-1 mb-3 font-serif text-2xl leading-snug font-semibold">{drill.title}</h2>
+            <Title size="lg" className="mt-1 mb-3">{drill.title}</Title>
             {/* What the machine says and what is asked about it are side by side, so neither has to be remembered. */}
             <div className={cn(drill.output && 'grid items-start gap-x-10 xl:grid-cols-[minmax(0,1fr)_20rem]')}>
             <div>
@@ -226,7 +226,7 @@ export default function Networking() {
 
       <Alert>{failure}</Alert>
       {failure && !result && <Button variant="secondary" size="sm" className="mt-3" onClick={() => load(kinds, picked)}>Try another</Button>}
-      {!drill && !failure && <p className="delayed font-serif text-muted italic">Loading…</p>}
+      {!drill && !failure && <Waiting />}
     </div>
     </FilterColumn>
   )

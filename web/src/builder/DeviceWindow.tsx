@@ -2,7 +2,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { prompt, run, type Mode } from '../cases/warehouse/cli'
-import { Button, cn } from '../components/ui'
+import { Button, IconButton, Title, cn } from '../components/ui'
 import Computer from '../places/Computer'
 import { Words } from '../places/Help'
 import { addressOf, configureSwitch, farEnd, linkAt, node, portCount, reach, siteOf, type End, type Wired } from '../site/wired'
@@ -33,10 +33,10 @@ export default function DeviceWindow({ w, job, id, console: kept, keep, change, 
       className="appear panel text-sm">
       <div className="panel-head">
         <div>
-          <h3 className="font-serif text-lg leading-tight font-semibold">{n.name}</h3>
+          <Title as="h3" size="sm" className="leading-tight">{n.name}</Title>
           <p className="text-muted">{parts}</p>
         </div>
-        <button type="button" aria-label="Close" onClick={close} className="-mr-1 cursor-pointer p-1 text-muted hover:text-ink"><X size={18} /></button>
+        <IconButton label="Close" onClick={close} className="-mr-1"><X size={18} /></IconButton>
       </div>
       <div className="flex flex-col divide-y divide-line px-4">
         {n.kind === 'router' && <Part title="Networks"><Networks key={id} w={w} router={n} vlans={job.vlans} change={change} say={say} /></Part>}

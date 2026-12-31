@@ -22,7 +22,7 @@ import { PhoneButton } from '../places/PhoneShell'
 import { ride } from '../places/ride'
 import SessionControls from '../components/SessionControls'
 import { Desktop } from '../screens/Desktop'
-import { Button, NoRoom, Note } from '../components/ui'
+import { Button, NoRoom, Note, Title } from '../components/ui'
 import { JobHelp } from '../components/JobHelp'
 import { difficultyName, post, request, type Attempt, type Lab } from '../lib/api'
 import { preloaded } from '../lib/preload'
@@ -412,7 +412,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         task={{ goal: 'Keep the servers and their data safe until the morning shift arrives.', next: night?.state.night.ringing ? `Answer the phone${keyAfter('p')}.` : goingTo ? walk(goingTo) : 'Check the alerts at the control desk, then deal with the most urgent one.', careful: 'The shop depends on these servers. Read before you change anything.' }} />}
       {(open === 'desk' || open === 'brief') && (
         <Panel label="Job list" className={`${sheet} w-[min(38rem,94%)]`}>
-          <h2 className="font-serif text-xl font-semibold">Jobs on the floor</h2>
+          <Title>Jobs on the floor</Title>
           <p className="text-sm text-muted">{note}</p>
           {real && rocky && !rocky.length && (
             <Note tone="warn" className="text-sm">No Rocky Linux virtual machine is set up yet. <Link to="/settings" className="link">Set one up in Settings</Link>.</Note>
@@ -448,7 +448,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
       )}
       {open === 'drive' && (
         <Panel label="Drive job" className={`${sheet} w-[min(34rem,94%)]`}>
-          <h2 className="font-serif text-xl font-semibold"><span className="font-mono">{FAILED.server}</span> · A drive has failed</h2>
+          <Title><span className="font-mono">{FAILED.server}</span> · A drive has failed</Title>
           <p className="text-sm">Monitoring says bay {FAILED.bay + 1} of {FAILED.server} has failed. It was one of two drives holding the same data (a mirror), so only one copy is left. Swap the drive without touching a good one, send the old one back and leave the rack shut. The rack is in aisle B and spares are in the parts store.</p>
           <Help key="drive" hints={DRIVE_HINTS} text="mirror drive" />
           {check(site, Math.max(now, site.rebuilding ?? 0)).map((t) => <p key={t.name} className="text-sm"><b className={t.ok ? 'text-ok' : 'text-warn'}>{t.ok ? 'Pass' : 'Fail'}</b> · {t.name}: {t.detail}</p>)}
@@ -482,7 +482,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         close={() => { setNight(null); setOpen('desk') }} />}
       {open === 'power' && (
         <Panel label="Power job" className={`${sheet} w-[min(36rem,94%)]`}>
-          <h2 className="font-serif text-xl font-semibold">Cage 2 · Power feed B is lost</h2>
+          <Title>Cage 2 · Power feed B is lost</Title>
           <p className="text-sm">A customer&rsquo;s three web servers should have two power feeds each, A and B, so that one can fail. Feed B is down, and they are running on feed A alone. Find out why and fix it without cutting the power to a server. The cage key hangs in this room, the power room is through the service corridor at the far end of the floor, and spares are in the parts store.</p>
           <pre className="border border-line p-3 font-mono text-xs whitespace-pre-wrap">{'03:12  Board B, breaker B4 tripped: overcurrent\n03:14  B4 closed by night shift\n03:14  Board B, breaker B4 tripped: overcurrent\n03:15  Night shift: "left it off, something in cage 2"'}</pre>
           <Help key="power" hints={power.HINTS} text="feed B breaker" />
@@ -517,7 +517,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         <Panel label={job.server} className={`${sheet} w-[min(34rem,94%)]`}>
           <header className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold"><span className="font-mono">{job.server}</span> · {job.title}</h2>
+              <Title><span className="font-mono">{job.server}</span> · {job.title}</Title>
               <p className="text-sm text-muted">{!real ? 'Simulated Ubuntu server' : isRhcsa(job) ? 'Simulated Rocky server' : job.simulated ? 'Simulated server, or your Rocky Linux VM' : 'Real Rocky Linux VM'} · {words[stateOf(job).look]}</p>
             </div>
             <Button size="sm" variant="secondary" onClick={() => setOpen(undefined)}>Close</Button>

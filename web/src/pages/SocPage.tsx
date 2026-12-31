@@ -7,7 +7,7 @@ import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
 import Tuning from '../components/Tuning'
 import Sheet from '../components/Sheet'
-import { Alert, Block, Button, Difficulty, Loading, Note, Page, Section, cn } from '../components/ui'
+import { Alert, Block, Button, Difficulty, Loading, Note, Page, Section, Title, cn } from '../components/ui'
 import { post, request, skillName, useApi, when, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 import { useAiReady } from '../lib/models'
@@ -111,7 +111,7 @@ export default function SocPage() {
             <Button asChild variant="secondary"><Link to="/soc?view=settings"><Gear size={15} aria-hidden />Shift settings</Link></Button>
           </div>
         }>
-          <h2 id="queue-title" className="font-serif text-2xl leading-snug font-semibold">Alert queue</h2>
+          <Title id="queue-title" size="lg">Alert queue</Title>
           <p className="reading mt-3">
             A shift puts alerts from several companies in one queue. Some are attacks and some only look like one. Search each
             company's logs (records of what its computers did), close the false alarms and escalate the rest (report them as real).

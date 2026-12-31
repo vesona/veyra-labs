@@ -5,7 +5,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
 import BackToProblems from '../components/BackToProblems'
-import { Alert, Button, Loading, Note, Page, boxed, cn } from '../components/ui'
+import { Alert, Button, IconButton, Loading, Note, Page, TextButton, Waiting, boxed, cn } from '../components/ui'
 import { AiWaiting } from '../components/Working'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
@@ -166,7 +166,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
   const count = session.data?.messages.length ?? 0
   useEffect(() => { if (count > 2 || sending) end.current?.scrollIntoView({ block: 'nearest' }) }, [count, sending])
 
-  if (!session.data) return <div><Alert>{session.error}</Alert>{!session.error && <p className="delayed font-serif text-muted italic">Loading…</p>}</div>
+  if (!session.data) return <div><Alert>{session.error}</Alert>{!session.error && <Waiting />}</div>
 
   const attach = async (chosen?: File) => {
     if (!chosen || noPictures) return
@@ -224,7 +224,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
         <div className="mb-6">
           <p className="reading">Say what you want to practice, how hard, and anything you keep getting wrong. Try one of these:</p>
           <ul className="mt-3 space-y-1">
-            {starters.map((s) => <li key={s}><button type="button" className="link cursor-pointer text-left" onClick={() => setText(s)}>{s}</button></li>)}
+            {starters.map((s) => <li key={s}><TextButton className="text-left" onClick={() => setText(s)}>{s}</TextButton></li>)}
           </ul>
           {faults.data && (
             <details className="mt-5 text-sm text-muted">
@@ -270,7 +270,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
         {picture && (
           <div className="mt-2 flex items-start gap-2">
             <img src={picture} alt="Picture to send" className="max-h-24 border border-line" />
-            <button type="button" className="cursor-pointer p-1 text-muted hover:text-ink" aria-label="Remove picture" onClick={() => setPicture('')}><X size={16} /></button>
+            <IconButton label="Remove picture" onClick={() => setPicture('')}><X size={16} /></IconButton>
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">

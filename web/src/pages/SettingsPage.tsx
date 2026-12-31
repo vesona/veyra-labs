@@ -1,7 +1,7 @@
 import { copy } from '../lib/copy'
 import { Check, Loader2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Alert, Button, Done, Loading, Modal, Note, Section } from '../components/ui'
+import { Alert, Button, Done, Loading, Modal, Note, Section, Title } from '../components/ui'
 import { post, request, useApi, type Inspection, type Lab, type SystemStatus } from '../lib/api'
 import ConfirmButton from '../components/ConfirmButton'
 import { Fold, Hint } from '../components/disclosure'
@@ -121,14 +121,14 @@ export default function SettingsPage() {
           <Fold id="settings.newlab" title="Set up a lab VM by hand" note="3 steps" defaultOpen={!labs.data.length} className="mt-4">
           <ol className="*:py-5">
             <li>
-              <h3 className="font-serif text-lg font-semibold">1. Create the lab SSH key</h3>
+              <Title as="h3" size="sm">1. Create the lab SSH key</Title>
               {status.keyExists ? <p className="flex flex-wrap items-center gap-x-2 text-muted">Ready: <code className="min-w-0 break-all">{status.keyPath}</code><CopyButton text={status.keyPath} what="key path" /></p> : (
                 <Button size="sm" variant="secondary" className="mt-2" disabled={!!busy}
                   onClick={() => run('key', async () => { system.setData(await post<SystemStatus>('/api/system/ssh-key')) })}>Generate key</Button>
               )}
             </li>
             <li>
-              <h3 className="font-serif text-lg font-semibold">2. Prepare the VM</h3>
+              <Title as="h3" size="sm">2. Prepare the VM</Title>
               {windows ? (
                 <p className="text-muted">
                   Install your own copy of Windows Server (Microsoft offers a free 180-day evaluation; Server Core is enough).
@@ -151,7 +151,7 @@ export default function SettingsPage() {
               <p className="mt-2 text-muted">Then shut the VM down, set its adapter to Host-only, and power it on. Its address will change.</p>
             </li>
             <li>
-              <h3 className="font-serif text-lg font-semibold">3. Check the VM and register it</h3>
+              <Title as="h3" size="sm">3. Check the VM and register it</Title>
               <form onSubmit={register} className="mt-2 grid gap-3 sm:grid-cols-2">
                 {!!found.data?.length && (
                   <label className="sm:col-span-2">Your VMware VMs

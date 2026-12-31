@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Alert, Button } from '../components/ui'
+import { Alert, Button, Title } from '../components/ui'
 import { difficultyName, post, useApi, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 
@@ -36,7 +36,7 @@ export default function Security() {
       <ul className="divide-y divide-line border-b border-line">
         {waiting.map((i) => (
           <li key={i.id} className="py-3 first:pt-0">
-            <h3 className="font-serif text-lg font-semibold">{i.title}</h3>
+            <Title as="h3" size="sm">{i.title}</Title>
             <p className="text-sm text-muted">{difficultyName(i.difficulty)}</p>
             <p className="reading mt-1">{i.teaser}</p>
             <p className="mt-2">

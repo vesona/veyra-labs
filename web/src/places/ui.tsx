@@ -11,7 +11,7 @@ import type { Levels } from './sound'
 import { X } from 'lucide-react'
 import { fingers } from './touch'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, cn } from '../components/ui'
+import { Button, TextButton, Title, cn } from '../components/ui'
 
 export function Hud({ title, sub, prompt, locked, open, notebook, book, bookName, actions, notices, task }:
   { title: string; sub: ReactNode; prompt?: ReactNode; locked: boolean; open: boolean; notebook: () => void; actions?: ReactNode; sound?: (next: Levels) => void; notices?: ReactNode; task?: Task; book?: Book; bookName?: string }) {
@@ -21,7 +21,7 @@ export function Hud({ title, sub, prompt, locked, open, notebook, book, bookName
       {/* Notices stack under the title, on the side that has no controls, so they never cover one. */}
       {!room.up && (
         <Corner notices={<>{task && !open && <TaskCard task={task} full={() => room.show('task')} />}{notices}</>}>
-          <h1 className="font-serif text-lg font-semibold">{title}</h1>
+          <Title as="h1" size="sm">{title}</Title>
           <div className="text-sm text-muted">{sub}</div>
         </Corner>
       )}
@@ -162,7 +162,7 @@ export function TaskCard({ task, full: openFull }: { task: Task; full?: () => vo
           {task.items && <ul aria-label="Done and left">{task.items.map((i) => <li key={i.name} className={i.ok ? 'text-good' : ''}>{i.ok ? '✓' : '○'} {i.name}</li>)}</ul>}
         </>
       )}
-      <button type="button" aria-expanded={full} onClick={more} className="link cursor-pointer self-start">{full ? 'Show less' : 'Full task'} <kbd>{keyName('j')}</kbd></button>
+      <TextButton aria-expanded={full} onClick={more} className="self-start">{full ? 'Show less' : 'Full task'} <kbd>{keyName('j')}</kbd></TextButton>
     </section>
   )
 }
@@ -206,7 +206,7 @@ export function Sheet({ label, title, size = 'narrow', close, children }: { labe
         {close && <button type="button" onClick={close} aria-label="Close" className="cursor-pointer p-1"><X size={16} aria-hidden /></button>}
       </header>
       <div className={cn('flex min-h-0 flex-1 flex-col gap-3 p-5 text-base', size === 'wide' ? 'overflow-hidden' : 'overflow-y-auto sm:px-7')} data-lenis-prevent>
-        {title && <h2 className="font-serif text-2xl font-semibold">{title}</h2>}
+        {title && <Title size="lg">{title}</Title>}
         {children}
       </div>
     </Panel>

@@ -1,5 +1,5 @@
 import { skillName, type Attempt } from '../lib/api'
-import { Mastery } from './ui'
+import { Mastery, Title } from './ui'
 
 /** What an attempt practiced and how far each skill moved. Shown only once it has been checked. */
 export default function SkillsLearned({ attempt }: { attempt: Attempt }) {
@@ -7,9 +7,9 @@ export default function SkillsLearned({ attempt }: { attempt: Attempt }) {
   if (!debrief) return null
   return (
     <section aria-labelledby="skills-learned">
-      <h3 id="skills-learned" className="mt-6 font-serif text-lg font-semibold">
+      <Title as="h3" id="skills-learned" size="sm" className="mt-6">
         {debrief.card.resolved ? 'Skills learned' : 'Skills practiced'}
-      </h3>
+      </Title>
       <ul className="mt-1 divide-y divide-line">
         {debrief.skills.map((skill) => {
           const change = attempt.skillChanges.find((c) => c.skill === skill)

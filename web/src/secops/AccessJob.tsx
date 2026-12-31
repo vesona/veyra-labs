@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createCaseScene } from '../cases/scene'
 import type { Evidence, Place } from '../cases/types'
-import { Button, NoRoom } from '../components/ui'
+import { Button, NoRoom, Title } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import Computer from '../places/Computer'
 import { forgetHints } from '../places/hintsAsked'
@@ -271,7 +271,7 @@ export default function AccessJob() {
         title="Home by remote desktop" locked={locked} open={!!open || over} prompt={<Aimed at={aim}>{(aim) => <PromptLine>{aim && `${aim.tool ? 'Use' : 'Read'}: ${aim.name}`}</PromptLine>}</Aimed>}
         notebook={() => setOpen('notebook')} book={{ shown: open === 'notebook', close: () => setOpen(undefined), page: (
           <section aria-label="Notebook" className="flex max-w-xl flex-col gap-3">
-          <h2 className="font-serif text-2xl font-semibold">Notebook</h2>
+          <Title size="lg">Notebook</Title>
           {found.length === 0 && <p className="text-muted">Nothing yet. What can be read is outlined when you look at it.</p>}
           <ul className="list-disc pl-5">{accessSpots.filter((x) => found.includes(x.id)).map((x) => <li key={x.id}>{x.clue}</li>)}</ul>
           {learned(world).length > 0 && (
@@ -289,7 +289,7 @@ export default function AccessJob() {
       {!open && !over && <PhoneButton unread={unread > 0} raise={answerPhone} />}
       {open && typeof open !== 'string' && !open.tool && (
         <Sheet label={open.title}>
-          <h2 className="font-serif text-xl font-semibold">{open.title}</h2>
+          <Title>{open.title}</Title>
           {open.lines.length > 0 && <div className="border border-line bg-[#f4f1e8] px-4 py-3 font-mono text-base leading-relaxed whitespace-pre-wrap text-[#1c211f]">{open.lines.join('\n')}</div>}
           {open.text.map((line) => <p key={line}>{line}</p>)}
           <Button onClick={() => setOpen(undefined)}>Put it back <kbd>{keyName('e')}</kbd></Button>

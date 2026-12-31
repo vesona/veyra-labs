@@ -9,7 +9,7 @@ import { useSystemChange } from '../lib/side'
 import AddProblem from './AddProblem'
 import ModelPicker from './ModelPicker'
 import { Task } from './Prose'
-import { Alert, Button, Difficulty, Modal, Note, Section } from './ui'
+import { Alert, Button, Difficulty, Modal, Note, Section, TextButton, Title } from './ui'
 import Working from './Working'
 
 const examples = [
@@ -134,7 +134,7 @@ function Maker({ wish, made }: Props) {
         {!busy && !result && (
           <ul aria-label="Examples" className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
             {examples.map((example) => (
-              <li key={example}><button type="button" onClick={() => void ask(example)} className="link cursor-pointer text-left">{example}</button></li>
+              <li key={example}><TextButton onClick={() => void ask(example)} className="text-left">{example}</TextButton></li>
             ))}
           </ul>
         )}
@@ -194,7 +194,7 @@ function Maker({ wish, made }: Props) {
         <div className="appear">
           <Section title="Your problem" aside={event!.reading && <Understood reading={event!.reading} />}>
             {event!.note && <Note tone="warn" className="mb-4 text-sm">{event!.note}</Note>}
-            <h3 ref={heading} tabIndex={-1} className="font-serif text-2xl leading-snug font-semibold">{lab.title}</h3>
+            <Title as="h3" ref={heading} tabIndex={-1} size="lg">{lab.title}</Title>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
               <span>{lab.systemName}</span>
               <Difficulty level={lab.difficulty} />

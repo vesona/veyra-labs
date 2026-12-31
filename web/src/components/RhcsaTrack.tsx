@@ -8,7 +8,7 @@ import { usePrefs } from '../lib/prefs'
 import { TOPICS } from '../lib/rhcsa'
 import { Chevron, Fold } from './disclosure'
 import type { Coming } from './TodayFrame'
-import { Note, Block, Button, Section, cn } from './ui'
+import { Note, Block, Button, Section } from './ui'
 
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = {

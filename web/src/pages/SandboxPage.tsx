@@ -2,7 +2,7 @@ import { preloaded } from '../lib/preload'
 import { Suspense, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
-import { Alert, Button, Loading, Note } from '../components/ui'
+import { Alert, Button, Loading, Note, Waiting } from '../components/ui'
 import { post, useApi } from '../lib/api'
 import type { Vm } from '../components/VmSwitch'
 
@@ -53,7 +53,7 @@ export default function SandboxPage() {
       )}
       {ready && (
         <section aria-label="Terminal" className="h-[30rem] min-w-0 lg:h-auto lg:min-h-0 lg:flex-1">
-          <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}>
+          <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>
             <Terminal key={session} attemptId={`lab:${id}`} />
           </Suspense>
         </section>

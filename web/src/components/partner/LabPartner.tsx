@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { useLocation } from 'react-router'
 import { Hint } from '../disclosure'
 import AiModeBadge from '../AiModeBadge'
-import { Badge, Button } from '../ui'
+import { Badge, Button, Waiting } from '../ui'
 import { deskPartner, onAskPartner } from '../../lib/labContext'
 import { usePicked } from './usePicked'
 import { whereAmI } from './where'
@@ -290,7 +290,7 @@ export default function LabPartner() {
           {isOpen && (attemptId ? <div className="px-4 pb-1"><AiModeBadge attemptId={attemptId} /></div>
             : lessonId?.startsWith('rhcsa') && <div className="px-4 pb-1"><Badge className="border-line text-muted">AI: Concept</Badge></div>)}
           {opened && (
-            <Suspense fallback={<p className="delayed px-4 py-3 font-serif text-muted italic">Loading…</p>}>
+            <Suspense fallback={<Waiting className="px-4 py-3">Loading…</Waiting>}>
               <PartnerChat attemptId={attemptId} lessonId={lessonId} page={page} open={isOpen} explain={explain} picked={picked?.text ?? ''}
                 onExplained={() => setExplain(null)} onExplainPicked={explainPicked} />
             </Suspense>

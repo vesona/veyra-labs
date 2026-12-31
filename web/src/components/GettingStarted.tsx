@@ -5,7 +5,7 @@ import { useApi, type Lab } from '../lib/api'
 import type { ListedJob } from '../lib/jobList'
 import type { LessonSummary } from '../lib/lessons'
 import { usePrefs } from '../lib/prefs'
-import { Block, cn } from './ui'
+import { Block, IconButton, cn } from './ui'
 
 export const WELCOME_KEY = 'veyralabs.welcome-dismissed'
 
@@ -42,8 +42,8 @@ export default function GettingStarted({ solved, jobs, lessons }: { solved: bool
 
   return (
     <Block label="Getting started" title={<>Getting started <span className="ml-1 font-sans text-sm font-normal text-muted">{steps.filter((s) => s.done).length} of {steps.length}</span></>}
-      aside={<button aria-label="Hide getting started" title="Hide this list. Settings can bring it back." className="cursor-pointer p-1 text-muted hover:text-ink"
-        onClick={() => { localStorage.setItem(WELCOME_KEY, 'yes'); setDismissed(true) }}><X size={16} /></button>}>
+      aside={<IconButton label="Hide getting started" title="Hide this list. Settings can bring it back."
+        onClick={() => { localStorage.setItem(WELCOME_KEY, 'yes'); setDismissed(true) }}><X size={16} /></IconButton>}>
       <ol>
         {steps.map((step, i) => (
           <li key={step.title}>

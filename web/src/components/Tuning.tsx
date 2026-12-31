@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { post, useApi } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
 import Sheet from './Sheet'
-import { Alert, Block, Button, Loading, Note, cn } from './ui'
+import { Alert, Block, Button, Loading, Note, Title, cn } from './ui'
 
 type Setting = { id: string; label: string; choices: { value: string; label: string }[]; default: string }
 type Goal = { id: string; text: string }
@@ -96,7 +96,7 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
           {stale && <span className="text-sm text-muted" role="status">Settings changed. Run again to see the effect.</span>}
         </div>
       }>
-        <h2 className="font-serif text-2xl leading-snug font-semibold">{rule.title}</h2>
+        <Title size="lg">{rule.title}</Title>
         <p className="reading mt-3">{rule.about}</p>
         <div className="mt-4 grid gap-x-10 gap-y-2 sm:grid-cols-2">
           {rule.settings.map((s) => (

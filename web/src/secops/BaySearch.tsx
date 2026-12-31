@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { createWarehouse } from '../cases/warehouse/scene'
-import { Button, NoRoom } from '../components/ui'
+import { Button, NoRoom, Title } from '../components/ui'
 import { keyName, walkNames, padUse } from '../places/feel'
 import { useFill } from '../lib/useFill'
 import { dev } from '../lib/dev'
@@ -45,7 +45,7 @@ export default function BaySearch({ site, pull, back }: { site: Site; pull: () =
       <div ref={host} className="room-host absolute inset-0" />
       {failed && <NoRoom />}
       <div className="pointer-events-none absolute top-4 left-4 max-w-sm border border-line bg-surface/92 px-4 py-3" role="status">
-        <h1 className="font-serif text-lg font-semibold">Loading bay, next door</h1>
+        <Title as="h1" size="sm">Loading bay, next door</Title>
         <p className="text-sm">{plugged
           ? 'The cleaner saw a blinking light behind the cartons by the east wall. Move them and have a look.'
           : 'The lead is out. The security room’s switch port is now empty. Shut it there.'}</p>

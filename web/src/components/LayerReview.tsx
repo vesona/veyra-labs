@@ -1,4 +1,5 @@
 import type { Debrief } from '../lib/api'
+import { Title } from './ui'
 
 const when = { before: 'looked before changing anything', after: 'looked only after a change', never: 'not looked at' }
 
@@ -6,7 +7,7 @@ const when = { before: 'looked before changing anything', after: 'looked only af
 export default function LayerReview({ review }: { review: NonNullable<Debrief['layers']> }) {
   return (
     <section id="layer-review" className="mt-6">
-      <h3 className="font-serif text-lg font-semibold">How you narrowed it down</h3>
+      <Title as="h3" size="sm">How you narrowed it down</Title>
       <p className="text-sm text-muted">Before your first change you had looked at {review.before} of {review.layers.length} steps. This sees your commands, not what you learned from them.</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5">
         {review.layers.map((l) => (

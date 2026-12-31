@@ -3,7 +3,7 @@ import { WritingChoice } from '../components/Written'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { Alert, Button, Difficulty, Loading, Modal, Note, Page } from '../components/ui'
+import { Alert, Button, Difficulty, Loading, Modal, Note, Page, Title, Waiting } from '../components/ui'
 import { Hint } from '../components/disclosure'
 import ListActions, { MakeButton } from '../components/ListActions'
 import Filtered, { countOf, useFilters } from '../components/Filtered'
@@ -118,7 +118,7 @@ export default function ProjectsPage() {
                   {project.custom && <MoreDelete title={project.title} action={async () => { await request(`/api/exercises/${project.id}`, 'DELETE'); reload() }} />}
                 </div>
               }>
-                {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{project.title}</h2>}
+                {titled && <Title size="lg">{project.title}</Title>}
                 <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
                   <span>{project.category}</span>
                   <Difficulty level={project.difficulty} />
@@ -161,7 +161,7 @@ export default function ProjectsPage() {
               This project needs your own {systemName(system)} VM. <Link to="/settings" className="link">Set one up in Settings</Link>.
             </Note>
           )}
-          {lab && !chosen?.wholeVm && boxed === undefined && <p className="delayed text-sm text-muted">Checking {lab.name}…</p>}
+          {lab && !chosen?.wholeVm && boxed === undefined && <Waiting className="text-sm">Checking {lab.name}…</Waiting>}
           {lab && !chosen?.wholeVm && boxed && (
             <Note tone="accent" className="appear text-sm">
               The project gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>. The VM and its snapshots are not changed.

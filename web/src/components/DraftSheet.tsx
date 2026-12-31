@@ -3,7 +3,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Draft } from '../lib/studio'
-import { Alert, Button, Difficulty, Note } from './ui'
+import { Alert, Button, Difficulty, Note, Title } from './ui'
 
 /** A drafted exercise, set like a worksheet. The answer key stays folded so the learner can still solve it. */
 export default function DraftSheet({ draft, publish }: { draft: Draft; publish: () => Promise<void> }) {
@@ -26,7 +26,7 @@ export default function DraftSheet({ draft, publish }: { draft: Draft; publish: 
   return (
     <article className="appear mt-3 border border-line border-t-2 border-t-accent bg-surface p-5" aria-label={`Problem draft: ${draft.title}`}>
       <p className="label">Problem draft</p>
-      <h3 className="mt-1 font-serif text-xl leading-snug font-semibold">{draft.title}</h3>
+      <Title as="h3" className="mt-1">{draft.title}</Title>
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{draft.category}</span>
         <Difficulty level={draft.difficulty} />

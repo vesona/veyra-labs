@@ -7,7 +7,7 @@ import { cue } from '../lib/sounds'
 import ConfirmButton from './ConfirmButton'
 import { Port } from './Ports'
 import type { Typed } from './Terminal'
-import { Button } from './ui'
+import { Button, Waiting } from './ui'
 import './practice.css'
 
 const Terminal = preloaded(() => import('./Terminal'))
@@ -88,7 +88,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
             </ul>
           )}
           <div className="min-h-0 flex-1">
-            <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}>
+            <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>
               <Terminal key={session} attemptId={`lesson:${id}`} short quiet={quiet && session === 0} typed={typed} />
             </Suspense>
           </div>

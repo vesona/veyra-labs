@@ -10,7 +10,7 @@ import ListAndSheet, { RowStatus, useWide } from './ListAndSheet'
 import Filtered, { countOf, useFilters } from './Filtered'
 import MoreDelete from './MoreDelete'
 import Sheet from './Sheet'
-import { Alert, Button, Difficulty, Note } from './ui'
+import { Alert, Button, Difficulty, Note, Title } from './ui'
 
 /** The log investigations on the SOC page. Without Veyra they are shown greyed out, with how to turn them on. */
 export default function Investigations({ deleted, remove, shown }:
@@ -88,7 +88,7 @@ export default function Investigations({ deleted, remove, shown }:
                 <span className="ml-auto"><MoreDelete title={i.title} action={() => remove(id)} /></span>
               </div>
             }>
-              {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{i.title}</h2>}
+              {titled && <Title size="lg">{i.title}</Title>}
               <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
                 <Difficulty level={i.difficulty} />
                 {i.solved && <span className="font-semibold text-good">Solved · best {i.bestScore}</span>}

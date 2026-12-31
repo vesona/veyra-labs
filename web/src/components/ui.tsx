@@ -41,6 +41,36 @@ export function Button({ className, variant, size, asChild, ...props }:
   return <Component className={cn(button({ variant, size }), className)} {...props} />
 }
 
+/** An action in the middle of words. It reads and looks like a link, and does something here. */
+export function TextButton({ className, ...props }: ComponentProps<'button'>) {
+  return <button type="button" className={cn('link cursor-pointer', className)} {...props} />
+}
+
+/** An action shown as a small drawing only. `label` says what it does. */
+export function IconButton({ label, className, ...props }: ComponentProps<'button'> & { label: string }) {
+  return <button type="button" aria-label={label} className={cn('cursor-pointer p-1 text-muted hover:text-ink', className)} {...props} />
+}
+
+const titleSizes = { sm: 'text-lg leading-snug', md: 'text-xl leading-snug', lg: 'text-2xl leading-snug' }
+
+/** The name of something on a page, in the serif face. The page's own name is in `Page`. */
+export function Title<T extends ElementType = 'h2'>({ as, size = 'md', className, ...props }:
+  { as?: T; size?: keyof typeof titleSizes } & Omit<ComponentPropsWithRef<T>, 'as' | 'size'>) {
+  const Tag: ElementType = as ?? 'h2'
+  return <Tag className={cn('font-serif font-semibold', titleSizes[size], className)} {...props} />
+}
+
+/** The small name of a list, over a line as wide as the list. */
+export function RuledLabel<T extends ElementType = 'p'>({ as, className, ...props }: { as?: T } & Omit<ComponentPropsWithRef<T>, 'as'>) {
+  const Tag: ElementType = as ?? 'p'
+  return <Tag className={cn('label border-b border-line pb-1', className)} {...props} />
+}
+
+/** Stands where something is still loading. It appears only when that is slow. */
+export function Waiting({ className, children = 'Loading…' }: { className?: string; children?: ReactNode }) {
+  return <p className={cn('delayed font-serif text-muted italic', className)}>{children}</p>
+}
+
 export function Badge({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
   return <span className={cn('inline-flex items-center gap-1 rounded-[2px] border border-line px-1.5 text-xs leading-5 font-semibold whitespace-nowrap text-muted', className)} {...props} />
 }
@@ -91,8 +121,8 @@ export function Modal({ open, onClose, title, description, wide, children }:
           <div className="dialog-panel fixed inset-0 z-50 grid place-items-center p-4">
             <div className={cn('max-h-[90vh] w-full overflow-y-auto border border-rule border-t-4 border-t-accent bg-surface p-6', wide ? 'max-w-3xl' : 'max-w-lg')}>
               <div className="flex items-start justify-between gap-4">
-                <Dialog.Title className="font-serif text-xl font-semibold">{shown.title}</Dialog.Title>
-                <Dialog.Close aria-label="Close" className="cursor-pointer p-1 text-muted hover:text-ink"><X size={18} /></Dialog.Close>
+                <Dialog.Title asChild><Title>{shown.title}</Title></Dialog.Title>
+                <Dialog.Close asChild><IconButton label="Close"><X size={18} /></IconButton></Dialog.Close>
               </div>
               {shown.description && <Dialog.Description className="mt-1 text-muted">{shown.description}</Dialog.Description>}
               <div className="mt-5">{shown.children}</div>
@@ -137,7 +167,7 @@ export function Block({ id, title, label = title, aside, flush, children }: { id
   return (
     <section aria-label={typeof label === 'string' ? label : undefined} id={id} className="panel scroll-mt-4">
       <div className="panel-head">
-        <h2 className="font-serif text-lg leading-snug font-semibold">{title}</h2>
+        <Title size="sm">{title}</Title>
         {aside}
       </div>
       <div className={cn('min-w-0', !flush && 'panel-body')}>{children}</div>
@@ -155,7 +185,7 @@ export function Section({ id, title, aside, children, className, fold }: {
 }) {
   const heading = (
     <>
-      <h2 className="font-serif text-lg leading-snug font-semibold">{title}</h2>
+      <Title size="sm">{title}</Title>
       {aside && <div className="text-sm text-muted">{aside}</div>}
     </>
   )
@@ -247,7 +277,7 @@ export function NoRoom({ what = '3D room' }: { what?: string }) {
 }
 
 export function Loading({ error }: { error?: string }) {
-  return <main id="main" className="mx-auto max-w-5xl p-8">{error ? <><Alert>{error}</Alert><p className="mt-3"><Link to="/" className="link">Go to Today</Link></p></> : <p className="delayed font-serif text-muted italic">Loading…</p>}</main>
+  return <main id="main" className="mx-auto max-w-5xl p-8">{error ? <><Alert>{error}</Alert><p className="mt-3"><Link to="/" className="link">Go to Today</Link></p></> : <Waiting />}</main>
 }
 
 export function Difficulty({ level }: { level: number }) {

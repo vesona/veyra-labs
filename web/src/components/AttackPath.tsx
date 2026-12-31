@@ -2,7 +2,7 @@ import { useApi } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
 import Techniques from './Techniques'
 import { Fold } from './disclosure'
-import { Alert, cn } from './ui'
+import { Alert, RuledLabel, Title, cn } from './ui'
 
 type Step = { stage: string; title: string; explanation: string; technique: string; from: string; to: string; records: number; examples: LogEvent[] }
 type Path = { organization: string; attack: boolean; steps: Step[]; settled: LogEvent[] }
@@ -23,10 +23,10 @@ export default function AttackPath({ attemptId, fresh, found }: {
 
   return (
     <section aria-label="Attack path" className="mt-7">
-      <h3 className="font-serif text-lg font-semibold">{data.some((p) => p.attack) ? 'The attack path' : 'No attack path'}</h3>
+      <Title as="h3" size="sm">{data.some((p) => p.attack) ? 'The attack path' : 'No attack path'}</Title>
       {data.map((path, at) => (
         <div key={`${path.organization}.${at}`} className="mt-3">
-          {several && <p className="label border-b border-line pb-1">{path.organization}</p>}
+          {several && <RuledLabel>{path.organization}</RuledLabel>}
           {!path.attack && (
             <>
               <p className="reading mt-1">

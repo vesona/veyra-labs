@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Debrief } from '../lib/api'
 import { formatted } from './Debrief'
-import { Note, cn } from './ui'
+import { Note, Title, cn } from './ui'
 
 type Call = NonNullable<Debrief['judgment']>[number]
 
@@ -28,7 +28,7 @@ function Decision({ call, name }: { call: Call; name: string }) {
 export default function Judgment({ calls }: { calls: Call[] }) {
   return (
     <section>
-      <h3 className="mt-7 font-serif text-lg font-semibold">Before you close it</h3>
+      <Title as="h3" size="sm" className="mt-7">Before you close it</Title>
       <p className="text-sm text-muted">Decisions the machine cannot check. Not scored.</p>
       {calls.map((call, i) => <Decision key={call.question} call={call} name={`judgment-${i}`} />)}
     </section>

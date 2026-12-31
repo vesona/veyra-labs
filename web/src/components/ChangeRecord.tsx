@@ -1,7 +1,7 @@
 /** After a job: write down your own change, then set it beside a good one. Nothing here is scored. */
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Alert, Button, Loading } from './ui'
+import { Alert, Button, Loading, Title } from './ui'
 import { AiWaiting } from './Working'
 import { post, request, useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
@@ -89,7 +89,7 @@ export default function ChangeRecord({ attempt }: { attempt: string }) {
   const { data, error, setData } = useApi<{ record: ChangeText | null }>(`/api/attempts/${attempt}/record`)
   return (
     <section className="mt-6" aria-labelledby="change-record">
-      <h3 id="change-record" className="font-serif text-lg font-semibold">Change record</h3>
+      <Title as="h3" id="change-record" size="sm">Change record</Title>
       <p className="text-sm text-muted">Write down your change, so the next person can follow it or undo it. It is not scored. <Link to="/learn/planned-changes" className="link">What belongs in one</Link></p>
       {data ? <Form attempt={attempt} saved={data.record} onSaved={(record) => setData({ record })} /> : <Loading error={error} />}
     </section>

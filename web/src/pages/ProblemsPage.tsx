@@ -12,7 +12,7 @@ import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
 import TicketList, { about } from '../components/TicketList'
-import { Alert, Button, Loading, Modal, Note, Page, Section } from '../components/ui'
+import { Alert, Button, Loading, Modal, Note, Page, Section, TextButton, Waiting } from '../components/ui'
 import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
@@ -192,7 +192,7 @@ export default function ProblemsPage() {
               <Link to="/settings" className="link">register a lab VM</Link>.
             </p>
           )}
-          {lab && boxed === undefined && <p className="delayed text-sm text-muted">Checking {lab.name}…</p>}
+          {lab && boxed === undefined && <Waiting className="text-sm">Checking {lab.name}…</Waiting>}
           {lab && boxed && (
             <Note tone="accent" className="appear text-sm">
               This problem gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>, with its own files and services. Other problems can stay
@@ -218,7 +218,7 @@ export default function ProblemsPage() {
           </Button>
           {!lab && simulation && (
             <p className="text-center text-sm">
-              <button type="button" className="link cursor-pointer" disabled={busy} onClick={() => start(true)}>Walk me through it</button>
+              <TextButton disabled={busy} onClick={() => start(true)}>Walk me through it</TextButton>
               <span className="text-muted"> · the app plays the solution and explains it. Counts as practice.</span>
             </p>
           )}

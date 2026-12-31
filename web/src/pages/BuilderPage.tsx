@@ -9,7 +9,7 @@ import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
 import Sheet from '../components/Sheet'
 import SectionTabs from '../components/SectionTabs'
-import { Block, Button, Note, boxed, cn } from '../components/ui'
+import { Block, Button, Note, Title, boxed, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { Words } from '../places/Help'
 import { add, connect, linkAt, move, node, remove, unplug, type End, type Wired } from '../site/wired'
@@ -196,7 +196,7 @@ function Building({ job }: { job: Job }) {
       <header className="desk-bar">
         {/* Which job, then what to do with it: the parts, the view, going back, and the test. */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
+        <Title as="h1" size="lg">Network builder</Title>
         <nav aria-label="Jobs" className="flex flex-wrap gap-2">
           {JOBS.map((other) => {
             const finished = other === job ? saved.done : read(other)?.done

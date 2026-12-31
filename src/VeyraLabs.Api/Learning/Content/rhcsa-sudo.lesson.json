@@ -135,11 +135,11 @@
     },
     {
       "id": "relog",
-      "prompt": "A rule allows `%support` to restart `httpd`. You add `kim` with `usermod -aG support kim`. In the terminal Kim already had open, `sudo` still refuses. Why?",
-      "answer": "That session began before Kim joined the group",
-      "wrong": ["A rule for a group needs the user's name too", "`visudo` must be run again after each new member", "The rule has to name `kim` as the user in `(root)`"],
-      "why": "Groups are read at login. Kim must log out and in again.",
-      "hint": "When does a session learn its groups? Part 2."
+      "prompt": "A rule reads `%support ALL=(root) /usr/bin/systemctl restart httpd`. Kim, in `support`, runs `sudo systemctl stop httpd`. What happens?",
+      "answer": "Refused, as the rule names `restart` only",
+      "wrong": ["It runs, as the rule allows `systemctl`", "It runs, as the rule is about `httpd`", "Refused, as a group cannot be given rules"],
+      "why": "The command is allowed with exactly those words. `stop` is a different command line.",
+      "hint": "Read the command in the rule word by word. Part 3."
     }
   ],
   "practice": [

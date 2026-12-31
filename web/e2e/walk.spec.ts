@@ -342,11 +342,10 @@ test('full screen leaves only the room, is not heard while typing, and ends with
   await expect(bar).toBeVisible()
 
   const host = page.locator('[data-at]')
-  const start = await host.getAttribute('data-at')
   await goTo(page, 'web-01')
-  // The jump shows on the next drawn frame, and only then is the server within reach.
-  await expect(host).not.toHaveAttribute('data-at', start!)
   await host.focus()
+  // The office needs a drawn frame to jump, and one more to aim.
+  await expect(page.getByText('Open its terminal', { exact: true })).toBeVisible()
   await page.keyboard.press('e')
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   await page.locator('.xterm-helper-textarea').press('F9')

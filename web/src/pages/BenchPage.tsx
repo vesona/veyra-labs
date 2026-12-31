@@ -141,7 +141,7 @@ export default function BenchPage() {
           <Inside key={node.id} view={view} node={node} lines={lines} />
         </> : (
           <div className="panel flex min-h-96 flex-col">
-            {empty ? <p className="p-6 text-muted">The rack is empty. Add something from the list, or drag it here.</p> : null}
+            {empty ? <p className="p-5 text-muted">The rack is empty. Add something from the list, or drag it here.</p> : null}
             <Rack view={view} chosen={id} choose={setChosen} plugging={plugging} port={port} unplug={unplug} asking={asking} last={fresh} drop={add} />
           </div>
         )}
@@ -160,7 +160,7 @@ export default function BenchPage() {
                   <Button variant="ghost" size="sm" onClick={() => void send('remove', { id: node.id })}>Take out of the rack</Button>
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 border-b border-line px-4 py-2"><Cables view={view} id={node.id} plug={plug} unplug={unplug} />
+              <div className="flex flex-wrap items-center gap-x-4 border-b border-line px-(--inset) py-2"><Cables view={view} id={node.id} plug={plug} unplug={unplug} />
                 {isMachine(node.kind) && <p className="text-sm text-muted">To sign in with ssh: student, password <span className="font-mono">{view.password}</span>.</p>}</div>
               {node.kind === 'switch' && <SwitchConsole view={view} id={node.id} kept={consoles[node.id]} keep={(next) => setConsoles((had) => ({ ...had, [node.id]: next }))}
                 change={(settings) => void send('switch', { id: node.id, settings })} />}
@@ -194,7 +194,7 @@ export default function BenchPage() {
         </ol>
         <form className="ml-auto flex gap-2" onSubmit={(e) => { e.preventDefault(); void send('mark', { name: marking }).then(() => setMarking('')) }}>
           <input aria-label="Name of the mark" value={marking} maxLength={40} placeholder="Name, if you like" onChange={(e) => setMarking(e.target.value)} className={`${field} text-sm`} />
-          <Button type="submit" variant="secondary" size="sm">Mark this moment</Button>
+          <Button type="submit" variant="secondary">Mark this moment</Button>
         </form>
       </div>}
 

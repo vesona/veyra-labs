@@ -248,7 +248,7 @@ e reload keeps the process. daemon-reload only makes systemd reread unit files.
 h It is a filter on systemctl's unit list.
 e It is a quick look at what is wrong after a boot.
 = cat-unit 1
-? `web.service` says `Restart=no`. A drop-in file `web.service.d/override.conf` says `Restart=always`. The process crashes. What happens?
+? `web.service` says `Restart=no`. A drop-in file `web.service.d/override.conf` says `Restart=always`, and you have run `daemon-reload`. The process crashes. What happens?
 + It is started again, because the drop-in wins
 - It stays down, because the main file wins
 - It stays down until a `daemon-reload` is run

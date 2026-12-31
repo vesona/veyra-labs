@@ -12,6 +12,12 @@
 **Lab partner**
 - Paste or add a picture in the lab partner and ask about it. The model has to be one that reads pictures.
 
+**Practice**
+- The practice servers behave more like real ones: `ls` puts quotes around names with spaces, `sed -i` writes a new file, `chown`
+  takes away setuid, `cp` follows the umask, and `printf` pads numbers.
+- Emptying a leftover file frees a full disk, as removing it does.
+- More questions on Linux, Windows and security put you in a situation in place of asking for a word.
+
 ## 0.6.7 (2026-12-31, pre-release)
 
 **Finding your way**

@@ -120,51 +120,51 @@
   "checks": [
     {
       "id": "test",
-      "prompt": "You changed `httpd.conf` on a live site and want to find mistakes without disturbing visitors. What do you run?",
+      "prompt": "You edited `httpd.conf` on a live site. What finds mistakes without disturbing visitors?",
       "answer": "`sudo httpd -t`",
-      "wrong": ["`sudo systemctl restart httpd`", "`sudo systemctl status httpd`", "`curl http://localhost/`"],
-      "why": "`-t` reads the settings and leaves the running server alone.",
-      "hint": "Which of these does not touch the running server? Part 3."
+      "wrong": ["`systemctl restart httpd`", "`systemctl status httpd`", "`curl http://localhost/`"],
+      "why": "`-t` only reads the settings.",
+      "hint": "Which one changes nothing running? Part 3."
     },
     {
       "id": "name",
-      "prompt": "A colleague types `systemctl restart apache` on Rocky and it fails. What should it be?",
-      "answer": "`systemctl restart httpd`",
-      "wrong": ["`systemctl restart apache2`", "`systemctl restart www`", "`systemctl restart web`"],
-      "why": "On Rocky the package, service and program are all `httpd`.",
-      "hint": "What does Rocky call Apache? Part 2."
+      "prompt": "A colleague used to Ubuntu runs `systemctl restart apache2` on Rocky. What is it here?",
+      "answer": "`httpd`",
+      "wrong": ["`apache`", "`apache2d`", "`www`"],
+      "why": "On Rocky the package and service are `httpd`.",
+      "hint": "What is Apache called here? Part 2."
     },
     {
       "id": "after2",
-      "prompt": "`systemctl start httpd` and a firewall rule with `--permanent` and `--reload`. After a reboot the site is down. What was skipped?",
+      "prompt": "You `systemctl start httpd` and save the firewall rule. After a reboot the site is down. What was missed?",
       "answer": "`systemctl enable httpd`",
-      "wrong": ["`firewall-cmd --reload` once more", "A `<Directory>` block", "`httpd -t` before the start"],
-      "why": "Starting is not enabling. The firewall rule was saved.",
-      "hint": "Which of the two survives a reboot as written? Parts 4 and 5."
+      "wrong": ["A second `--reload`", "A `<Directory>` block", "`httpd -t`"],
+      "why": "Start is for now; enable is for boot.",
+      "hint": "Which of the two survived? Part 4."
     },
     {
       "id": "warn2",
-      "prompt": "You moved `DocumentRoot` to `/srv/site` and pages give 403. File modes and labels are right. What is missing?",
-      "answer": "A `<Directory>` block that allows it",
-      "wrong": ["A `Listen` line for the new folder", "A port label for port 80", "A virtual host name"],
-      "why": "Apache refuses folders it was not told to allow. Those under `/var/www` are allowed already.",
-      "hint": "Which folders does Apache allow from the start? Part 2."
+      "prompt": "`DocumentRoot` moves to `/srv/site`; modes and labels are right, but pages give 403. What is missing?",
+      "answer": "A `<Directory>` block",
+      "wrong": ["A second `Listen` line", "A port label", "A virtual host name"],
+      "why": "Apache refuses folders it was not told to allow.",
+      "hint": "What does Apache need to be told? Part 2."
     },
     {
       "id": "how4",
-      "prompt": "`httpd` will not start after you set `Listen 7443`. Which status code do visitors get?",
-      "answer": "None, as nothing is listening",
-      "wrong": ["403, as SELinux refuses", "404, as the page moved", "500, as the server failed"],
-      "why": "A refused port stops the start, so there is no server to answer.",
-      "hint": "Is there a running server to send a code? Part 5."
+      "prompt": "`httpd` will not start after `Listen 7443`. What status do visitors see?",
+      "answer": "None at all",
+      "wrong": ["403", "404", "500"],
+      "why": "No server is listening, so there is no response.",
+      "hint": "Who would send a code? Part 6."
     },
     {
       "id": "outside",
-      "prompt": "`curl http://localhost/` works, `ss` shows port 80 open to all, and other machines get no answer. What do you check?",
-      "answer": "Whether firewalld lets HTTP in",
-      "wrong": ["Whether `httpd -t` says Syntax OK", "Whether the service is running", "Whether `index.html` has mode 644"],
-      "why": "The server works locally, so the path to it is what is left.",
-      "hint": "What has the local test already proved? Parts 4 and 6."
+      "prompt": "Local `curl` works and `ss` shows 80 on all addresses; other machines get no answer. Check?",
+      "answer": "Whether firewalld allows HTTP",
+      "wrong": ["Whether `httpd -t` passes", "Whether the service runs", "Whether `index.html` is `644`"],
+      "why": "The server works; the path is left.",
+      "hint": "What stands between? Part 5."
     }
   ],
   "practice": ["rhcsa-security-selinux-web-port", "rocky-web-port", "rocky-team-site"]

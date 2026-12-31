@@ -30,47 +30,35 @@
   "checks": [
     {
       "id": "default",
-      "prompt": "A server has default audit settings and its log shows no 4688 events. What does that tell you about programs run there?",
-      "answer": "Nothing: program starts were not being recorded",
-      "wrong": [
-        "That no programs were run on it at all",
-        "That someone with admin rights deleted those events afterwards",
-        "That only programs that came with Windows were run on it"
-      ],
-      "why": "Process creation auditing is off by default."
+      "prompt": "A server with default audit settings shows 4624 events but no 4688 events. Did any program run?",
+      "answer": "The log cannot say",
+      "wrong": ["No program ran", "The events were deleted", "Only Windows programs ran"],
+      "why": "Program starts are not recorded by default.",
+      "hint": "Was anything recording them? Part 2."
     },
     {
       "id": "empty",
-      "prompt": "A 4688 event shows net.exe with an empty command line. What is known?",
-      "answer": "net.exe started, but not what it was asked to do",
-      "wrong": [
-        "net.exe started and then did nothing at all",
-        "The person only used it to list the users",
-        "The event is damaged and cannot be trusted"
-      ],
-      "why": "The command line is a separate policy."
+      "prompt": "4688 shows `net.exe` with an empty command line. A report says it \"listed users\". What is wrong?",
+      "answer": "What it did is not known",
+      "wrong": ["It never started at all", "4688 is not for programs", "`net.exe` cannot list users"],
+      "why": "The command line was not recorded.",
+      "hint": "What does the event prove, and what not? Part 3."
     },
     {
       "id": "cmdline",
-      "prompt": "What adds command lines to 4688 events?",
-      "answer": "The \"Include command line\" policy",
-      "wrong": [
-        "A larger size limit on the Security log",
-        "The \"Audit Logon\" policy setting",
-        "A restart of the Event Log service"
-      ],
-      "why": "It applies only while process creation is audited."
+      "prompt": "You have 4688 events, but the command lines are empty. What must be switched on?",
+      "answer": "The command-line policy for process events",
+      "wrong": ["A bigger Security log", "The Audit Logon policy", "The Event Log service restart"],
+      "why": "Include command line is a separate setting.",
+      "hint": "Which two settings are there? Part 3."
     },
     {
       "id": "later",
-      "prompt": "You turn the missing setting on after an incident. What do you get?",
-      "answer": "Records from now on, none from before",
-      "wrong": [
-        "The past events, filled in",
-        "The last day of events",
-        "Nothing until the logs are cleared"
-      ],
-      "why": "Events are written as things happen."
+      "prompt": "After an incident you enable process auditing. A colleague asks what ran last night. What do you say?",
+      "answer": "These logs cannot determine it",
+      "wrong": ["Wait for the events to appear", "Run `gpupdate` and look again", "Restart, then read them"],
+      "why": "A setting helps from that day on and recovers nothing.",
+      "hint": "Can a setting recover the past? Part 4."
     }
   ],
   "practice": [],

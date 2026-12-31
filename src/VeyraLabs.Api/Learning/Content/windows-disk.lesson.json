@@ -71,58 +71,43 @@
   "checks": [
     {
       "id": "first",
-      "prompt": "A data volume is full. What do you do first?",
-      "answer": "Find what is using the space and what writes it",
-      "wrong": [
-        "Format the volume, then restore what was on it from a backup",
-        "Delete the largest file that you can find on it",
-        "Restart the server to see whether space returns"
-      ],
-      "why": "The largest file may be the one that matters most."
+      "prompt": "`D:` is full. Which first step is safest?",
+      "answer": "Find what fills it and who writes it",
+      "wrong": ["Delete the largest file", "Format and restore `D:`", "Restart the server"],
+      "why": "Size says nothing about need.",
+      "hint": "What do you need to know before removing anything? Part 4."
     },
     {
       "id": "again",
-      "prompt": "You cleared old files, and a week later the volume is full again. What was missed?",
-      "answer": "The reason the files kept piling up",
-      "wrong": [
-        "A second restart of the server",
-        "A larger page file on the system drive",
-        "A different drive letter for the data volume"
-      ],
-      "why": "Fix the cause as well as the symptom."
+      "prompt": "You cleared old logs; a week later `D:` is full again. What was missed?",
+      "answer": "Why the files keep piling up",
+      "wrong": ["A restart of the server", "A bigger page file", "Another drive letter"],
+      "why": "Deleting buys time; fix the cause.",
+      "hint": "What made the files? Part 5."
     },
     {
       "id": "info",
-      "prompt": "A program starts failing to save, with an error that does not mention disks. Why check free space anyway?",
-      "answer": "A full volume causes many kinds of error",
-      "wrong": [
-        "Free space is always the cause of errors",
-        "Programs cannot report errors about disks",
-        "Checking it frees some of the space"
-      ],
-      "why": "It is quick to check and breaks many things."
+      "prompt": "A database stops with an odd error after updates fail. Why check free space?",
+      "answer": "A full volume breaks many things",
+      "wrong": ["Disk is always the cause", "Programs cannot log errors", "Checking frees space"],
+      "why": "The messages may not mention disks.",
+      "hint": "What can fail when nothing can be written? Part 2."
     },
     {
       "id": "extend",
-      "prompt": "You want to extend `D:`, and the disk has no free space after it. What must happen first?",
-      "answer": "The disk itself has to get more room",
-      "wrong": [
-        "The files on it have to be compressed first",
-        "All its files have to be opened",
-        "The volume has to be given a shorter name first"
-      ],
-      "why": "A partition can only grow into free space next to it."
+      "prompt": "You want to grow `D:`; there is no free space after it. The server is a VM. What first?",
+      "answer": "Enlarge the virtual disk",
+      "wrong": ["Run `Resize-Partition` again", "Compress the files", "Rename the volume"],
+      "why": "A volume grows into free space after it.",
+      "hint": "Where would the space come from? Part 6."
     },
     {
       "id": "held",
-      "prompt": "You delete a large log, but free space barely changes. What is a likely reason?",
-      "answer": "A running program still has the file open",
-      "wrong": [
-        "Deleted files are kept for a full year",
-        "Windows keeps every deleted file on the volume for a year",
-        "The volume letter was assigned twice"
-      ],
-      "why": "The space is released when the last user of the file lets go."
+      "prompt": "You delete a 20 GB log; free space is unchanged. What do you check?",
+      "answer": "Which program still holds it",
+      "wrong": ["Whether the letter is right", "Whether the trash has a year", "Whether `D:` is NTFS"],
+      "why": "An open file keeps its space.",
+      "hint": "Who may still be writing? Part 4."
     }
   ],
   "practice": [

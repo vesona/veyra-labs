@@ -57,58 +57,43 @@
   "checks": [
     {
       "id": "cleared",
-      "prompt": "The Security log begins with event 1102. What does that tell you?",
-      "answer": "The log was cleared, so earlier records are gone from it",
-      "wrong": [
-        "The computer was installed for the first time that day",
-        "Auditing was switched off, so nothing is being recorded",
-        "The log filled up and Windows made a fresh one"
-      ],
-      "why": "1102 records that the log was cleared, and by which account."
+      "prompt": "The Security log begins at 11:42 with 1102, and the problem was at 10:00. What can you still say from it?",
+      "answer": "Nothing about 10:00; it was cleared",
+      "wrong": ["Nothing happened at 10:00", "The log was full at 10:00", "Auditing was off at 10:00"],
+      "why": "1102 means earlier records are gone.",
+      "hint": "What comes before the first record? Part 5."
     },
     {
       "id": "command",
-      "prompt": "Two different sources both write an event with ID 1000. What can you conclude?",
-      "answer": "Nothing from the number alone: read the source and log",
-      "wrong": [
-        "The one that was written later replaces the one that was there",
-        "They report the same kind of fault, from two different parts of Windows",
-        "The second one replaces the first"
-      ],
-      "why": "An ID belongs to its source."
+      "prompt": "Two events have ID 1000 from different sources. A colleague says they are the same fault. Why not?",
+      "answer": "An ID needs its log and source",
+      "wrong": ["IDs are given in time order", "The newer one overrides it", "1000 is always an error"],
+      "why": "Two sources can use the same number.",
+      "hint": "What does a number mean alone? Part 2."
     },
     {
       "id": "service",
-      "prompt": "A program began failing at about 14:00. Where do you start reading?",
-      "answer": "The System and Application logs from shortly before",
-      "wrong": [
-        "The newest red line in any log, whatever its time",
-        "The Security log from the day the server was built",
-        "Only events that mention the word failed"
-      ],
-      "why": "Start from the time, and include what led up to it."
+      "prompt": "A program failed from about 14:00. The newest red line is at 16:30. Where do you read first?",
+      "answer": "Around 14:00, a few minutes before",
+      "wrong": ["At the 16:30 red line", "The Security log from the start", "Only lines saying \"failed\""],
+      "why": "Start from the time the trouble began.",
+      "hint": "Which time matters? Part 3."
     },
     {
       "id": "noise",
-      "prompt": "An error appears every night for months, and a new fault began today. What is the sound view of that error?",
-      "answer": "It is probably not the cause, unless something about it changed",
-      "wrong": [
-        "It is the cause, because nothing else in the log appears as often as that",
-        "It should be cleared from the log before going on",
-        "It proves that the logs can no longer be trusted"
-      ],
-      "why": "It was there while things still worked."
+      "prompt": "An error has appeared nightly for months; a new fault began today. What do you do with that error?",
+      "answer": "Set it aside unless it changed",
+      "wrong": ["Treat it as the cause", "Delete it from the log", "Decide the log is faulty"],
+      "why": "It was there while things worked.",
+      "hint": "Was it there when all was well? Part 3."
     },
     {
       "id": "absent",
-      "prompt": "You find no event for something a user says they did. What may you conclude?",
-      "answer": "Little, until you know it would have been recorded",
-      "wrong": [
-        "That the log has certainly been cleared",
-        "That an attacker removed the event",
-        "That the user did not do it, whatever they say about that morning"
-      ],
-      "why": "Absence means something only when recording is known to work."
+      "prompt": "A user says they signed in at 09:00; no 4624 is there. What can you say?",
+      "answer": "Only if it would be recorded and kept",
+      "wrong": ["They did not sign in", "An attacker removed it", "The server clock is wrong"],
+      "why": "A missing event may mean off, overwritten, removed or not done.",
+      "hint": "What else must be ruled out? Part 5."
     }
   ],
   "practice": [],

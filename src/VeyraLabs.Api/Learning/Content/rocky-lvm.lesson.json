@@ -91,51 +91,51 @@
   "checks": [
     {
       "id": "full",
-      "prompt": "`/srv/data` is full. `vgs` shows no free space, and a new empty disk `/dev/sdd` is attached. Which two commands grow it?",
-      "answer": "`vgextend`, then `lvextend -r`",
-      "wrong": ["`lvextend -r`, then `vgextend`", "`mkfs`, then `lvextend`", "`lvcreate`, then `mount`"],
-      "why": "The group needs the disk before the volume can take space from it.",
-      "hint": "Where does a volume get its space? Parts 1 and 2."
+      "prompt": "`/srv/data` is full, the group has no free space, `/dev/sdd` is empty. Which commands, in order?",
+      "answer": "`vgextend` then `lvextend -r`",
+      "wrong": ["`lvextend -r` then `vgextend`", "`mkfs` then `lvextend -r`", "`lvcreate` then `mount`"],
+      "why": "Add the disk to the group, then grow the volume and filesystem.",
+      "hint": "Where must the new space go first? Part 2."
     },
     {
       "id": "shrink",
-      "prompt": "A volume with XFS is far too big and the space is needed elsewhere. What is true?",
-      "answer": "XFS cannot shrink, so it must be remade",
-      "wrong": ["`lvextend -r -L -2G` will shrink it safely", "Unmounting it first allows `xfs_growfs` to shrink", "`resize2fs` shrinks it while mounted"],
-      "why": "XFS only grows. Copy the data away, make a smaller volume and copy it back.",
-      "hint": "Which filesystem can do what? Part 3."
+      "prompt": "An XFS volume is too big and its space is needed elsewhere. What can you do?",
+      "answer": "Back up, remake it smaller",
+      "wrong": ["`lvextend -r -L -2G`", "Unmount, then `xfs_growfs`", "`resize2fs` while mounted"],
+      "why": "XFS cannot shrink.",
+      "hint": "Which direction can XFS go? Part 3."
     },
     {
       "id": "norm2",
-      "prompt": "After `lvextend -L +1G` without `-r`, `lvs` shows 3 GiB and `df -h` still shows 2 GiB on XFS. What finishes the job?",
-      "answer": "`xfs_growfs` with the mount point",
-      "wrong": ["`resize2fs` with the device", "`lvextend -L +1G` a second time", "`mkfs.xfs` on the volume again"],
-      "why": "The volume grew, the filesystem did not. XFS grows with `xfs_growfs` while mounted.",
-      "hint": "Which of the two layers is still small, and which tool fits XFS? Part 3."
+      "prompt": "After `lvextend -L +1G`, `lvs` shows 3 GiB and `df` shows 2 GiB on XFS. What finishes?",
+      "answer": "`xfs_growfs` on the mount point",
+      "wrong": ["`resize2fs` on the device", "`lvextend -L +1G` again", "`mkfs.xfs` on the volume"],
+      "why": "Without `-r` only the volume grew.",
+      "hint": "Which layer is still the old size? Part 3."
     },
     {
       "id": "layers2",
-      "prompt": "`df -h` shows `/data` at 100 percent. Which command tells you whether you can simply `lvextend`?",
+      "prompt": "`/data` is at 100%. Which command says whether the group still has space to give?",
       "answer": "`vgs`",
       "wrong": ["`lvs`", "`df -i`", "`lsblk -f`"],
-      "why": "Free space for a volume is in its volume group.",
-      "hint": "Where would the new space come from? Part 1."
+      "why": "`vgs` shows free space in the group.",
+      "hint": "Which command looks at the pool? Part 1."
     },
     {
       "id": "plus",
-      "prompt": "A 2 GiB volume must become 3 GiB with its filesystem. Which command does not do it?",
+      "prompt": "A 2 GiB volume must become 3 GiB. Which command does not?",
       "answer": "`lvextend -r -L +3G /dev/vg/lv`",
       "wrong": ["`lvextend -r -L 3G /dev/vg/lv`", "`lvextend -r -L +1G /dev/vg/lv`", "`lvextend -r -L +1024M /dev/vg/lv`"],
-      "why": "With `+` the size is added, so `+3G` gives 5 GiB. Without `+` it is the new total.",
-      "hint": "Work out the final size of each. Part 2."
+      "why": "`+3G` adds three, making 5 GiB.",
+      "hint": "What does `+` change in the meaning? Part 2."
     },
     {
       "id": "ext",
-      "prompt": "You ran `lvextend` without `-r` on an unmounted ext4 volume. `resize2fs` refuses. What does it want first?",
-      "answer": "`e2fsck -f` on the device",
-      "wrong": ["`xfs_repair` on the device", "`mount` on an empty folder", "`lvreduce` back to the old size"],
-      "why": "Unmounted, `resize2fs` asks for a forced check first.",
-      "hint": "Part 3 names the check for ext4 when it is not mounted."
+      "prompt": "`resize2fs` refuses an unmounted ext4 volume you just extended. What does it want first?",
+      "answer": "`e2fsck -f`",
+      "wrong": ["`xfs_repair`", "`lvreduce`", "`mkswap`"],
+      "why": "Unmounted ext4 asks for a check first.",
+      "hint": "What checks ext4? Part 3."
     }
   ],
   "practice": ["rhcsa-storage-extend", "rhcsa-files-grow-ext4", "rocky-volume-full", "rocky-volume-boot"]

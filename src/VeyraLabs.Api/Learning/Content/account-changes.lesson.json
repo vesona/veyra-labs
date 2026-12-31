@@ -30,47 +30,35 @@
   "checks": [
     {
       "id": "created",
-      "prompt": "Which event says an account was created?",
-      "answer": "4720",
-      "wrong": [
-        "4732",
-        "4624",
-        "7045"
-      ],
-      "why": "4720 is account creation; 4732 is a group change."
+      "prompt": "A log shows 4720 and, a minute later, 4732 naming Administrators. What happened?",
+      "answer": "A new account was made an admin",
+      "wrong": ["An account was locked, then unlocked", "A service was installed and started", "Someone signed in twice in a minute"],
+      "why": "4720 creates an account, 4732 adds a member to a local group.",
+      "hint": "What does each number record? Part 1."
     },
     {
       "id": "join",
-      "prompt": "A 4732 names the group Administrators. What happened?",
-      "answer": "An account gained full control of that computer",
-      "wrong": [
-        "An account was locked after bad passwords",
-        "A new service was installed on the computer",
-        "Someone signed out of the computer"
-      ],
-      "why": "4732 adds a member to a local group."
+      "prompt": "A 4732 names only a SID as the new member. How do you find which account it is?",
+      "answer": "Match it to the `TargetSid` of the 4720",
+      "wrong": ["Match it to the logon id of the Subject", "Read the group's name in the event", "Search for a 4625 with the same time"],
+      "why": "`MemberSid` pairs with `TargetSid` of the account creation.",
+      "hint": "Which event gave the account its ID number? Part 1."
     },
     {
       "id": "trace",
-      "prompt": "How do you find how the person who created it had signed in?",
-      "answer": "Match the logon id in the event to a 4624",
-      "wrong": [
-        "Read the new account's name and description",
-        "Count how many 4720 events came before it",
-        "Look for a DNS query made at the same time"
-      ],
-      "why": "The subject logon id ties actions to one sign-in."
+      "prompt": "You have a 4720 with a Subject and its logon id. How do you learn from where that person connected?",
+      "answer": "Find the 4624 with the same logon id",
+      "wrong": ["Read the new account's description", "Count earlier 4720 events", "Find a DNS query at that time"],
+      "why": "The sign-in event records how and from where.",
+      "hint": "Which event is the start of that session? Part 1."
     },
     {
       "id": "judge",
-      "prompt": "Which fact best separates an intrusion from ordinary work here?",
-      "answer": "Where the session that made the account came from",
-      "wrong": [
-        "How long the account name is",
-        "That the account is an administrator",
-        "That the change was made with net.exe instead of a graphical tool"
-      ],
-      "why": "Both kinds use the same commands and rights; the session tells them apart."
+      "prompt": "`svc_backup` is created at 14:00 from the office by an admin. Is its dull name a good sign?",
+      "answer": "No, intruders pick dull names too",
+      "wrong": ["Yes, attackers pick odd names", "Yes, `svc` means it is a service", "No, admins never use dull names"],
+      "why": "Who made it, from where and whether it was expected decide.",
+      "hint": "What facts can be checked, and which cannot be trusted? Part 2."
     }
   ],
   "practice": [],

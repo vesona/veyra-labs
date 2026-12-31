@@ -64,58 +64,43 @@
   "checks": [
     {
       "id": "past",
-      "prompt": "Auditing of failed sign-ins is switched on today. What can it tell you about last week?",
-      "answer": "Nothing about it, since it was not recorded then",
-      "wrong": [
-        "Only the failures that administrator accounts have caused",
-        "Every attempt that was made since the server was first installed",
-        "Only the number of attempts, without names"
-      ],
-      "why": "A setting applies from the moment it is made."
+      "prompt": "You switch on failed sign-in auditing today. An intruder guessed passwords last week. What can it show?",
+      "answer": "Nothing about last week",
+      "wrong": ["Only the admin failures", "All of last week's tries", "The count without names"],
+      "why": "Auditing applies from the moment it is set.",
+      "hint": "Can auditing go back? Part 5."
     },
     {
       "id": "show",
-      "prompt": "You need to know who got into a server overnight, and only failures are recorded. What is missing?",
-      "answer": "Success auditing for sign-ins",
-      "wrong": [
-        "A larger page file",
-        "A second Security log",
-        "A restart of the server"
-      ],
-      "why": "Someone who guessed right leaves a success, not a failure."
+      "prompt": "You record only failures. An intruder guessed a password and got in. What do you lack?",
+      "answer": "The successful sign-in",
+      "wrong": ["The failed attempts", "The log's size limit", "A second log file"],
+      "why": "Successes show who got in.",
+      "hint": "Which outcome is the important one here? Part 2."
     },
     {
       "id": "full",
-      "prompt": "A server's Security log holds only the last three hours, and you need a week. What do you change?",
-      "answer": "Its maximum size, or send events elsewhere",
-      "wrong": [
-        "The time zone of the server",
-        "The time zone that the server is set to",
-        "The names that the event sources write under in the log"
-      ],
-      "why": "Retention is set by size and by how busy the server is."
+      "prompt": "A busy server's Security log holds three hours and you need a week. Which is safer than just a bigger size?",
+      "answer": "Also send events to a collector",
+      "wrong": ["Delete old events by hand", "Audit everything at once", "Change the time zone"],
+      "why": "A copy elsewhere survives the machine.",
+      "hint": "What could a person on that server do to a local log? Part 4."
     },
     {
       "id": "domain",
-      "prompt": "A local audit setting keeps changing back on a domain server. What is the likely reason?",
-      "answer": "A Group Policy keeps setting it again",
-      "wrong": [
-        "Local audit settings only last until the next person signs in",
-        "The Security log has grown too large",
-        "The clock of the server has drifted"
-      ],
-      "why": "Change it in the policy that sets it."
+      "prompt": "You run `auditpol /set` on a domain server; an hour later it reverts. What should you change?",
+      "answer": "The Group Policy",
+      "wrong": ["The local setting again", "The log file's size", "The server's clock"],
+      "why": "Policy replaces what you typed.",
+      "hint": "Who sets it in a domain? Part 3."
     },
     {
       "id": "prove",
-      "prompt": "You have set the audit policy you wanted. How do you know it works?",
-      "answer": "Do the action once and find its event",
-      "wrong": [
-        "Read the policy name in the console",
-        "Check that the log file exists",
-        "Count the subcategories that are set"
-      ],
-      "why": "Only a real event proves that recording works."
+      "prompt": "You set the audit policy. What proves events are written?",
+      "answer": "Do the action and find the event",
+      "wrong": ["Read the policy name", "Check the log file exists", "Count the subcategories"],
+      "why": "Test by doing the thing once.",
+      "hint": "What could be set yet still not write? Part 6."
     }
   ],
   "practice": [

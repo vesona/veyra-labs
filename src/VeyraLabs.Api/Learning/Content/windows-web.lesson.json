@@ -64,58 +64,43 @@
   "checks": [
     {
       "id": "503",
-      "prompt": "Every page of one site returns 503. What do you check first?",
-      "answer": "Whether its application pool is running",
-      "wrong": [
-        "Whether the DNS zone for the site has an MX record",
-        "Whether the visitor has a newer browser",
-        "Whether the page files are very large"
-      ],
-      "why": "A stopped pool has nothing to hand requests to."
+      "prompt": "All pages of one site return 503; other sites on the server are fine. What do you check first?",
+      "answer": "Its application pool",
+      "wrong": ["The site's DNS record at the registrar", "The visitor's browser and its cache", "The size of the page files on disk"],
+      "why": "A stopped pool makes its sites answer 503.",
+      "hint": "Which part serves one site only? Part 2."
     },
     {
       "id": "identity",
-      "prompt": "Why is ApplicationPoolIdentity usually better than a named user account?",
-      "answer": "It has no password and can be granted just what it needs",
-      "wrong": [
-        "It has administrator rights over the whole server, so nothing fails",
-        "It can read any file without permissions",
-        "It makes pages load several times faster"
-      ],
-      "why": "No password to expire or leak, and it starts with little."
+      "prompt": "A site's pool runs as ApplicationPoolIdentity and must read `D:\\site`. Who do you grant access to?",
+      "answer": "`IIS AppPool\\<pool name>`",
+      "wrong": ["`Administrators`", "The user who installed IIS", "`Everyone`, with full control"],
+      "why": "The identity is a virtual account named after the pool.",
+      "hint": "What is that account called? Part 3."
     },
     {
       "id": "renew",
-      "prompt": "A renewed certificate is in the store, but browsers still see the old one. Why?",
-      "answer": "The binding still uses the old certificate",
-      "wrong": [
-        "A new certificate takes about a week before browsers accept it",
-        "IIS cannot use a renewed certificate",
-        "The site has to move to a new port"
-      ],
-      "why": "The binding chooses which certificate is sent."
+      "prompt": "You import a renewed certificate, but browsers still show the old date. What do you change?",
+      "answer": "The site's HTTPS binding",
+      "wrong": ["The computer's clock and time zone", "The port number the site listens on", "The pool's identity and its password"],
+      "why": "Putting it in the store changes nothing until the binding points at it.",
+      "hint": "What tells a site which certificate to use? Part 5."
     },
     {
       "id": "name",
-      "prompt": "A trusted certificate that is in date is still rejected by browsers. What else do you check?",
-      "answer": "That it names the host they asked for",
-      "wrong": [
-        "That its file is larger than the old one",
-        "That the pool has the certificate's name",
-        "That the server has been restarted since today"
-      ],
-      "why": "The name in the certificate must match the name in the address."
+      "prompt": "A certificate is in date and from a trusted authority, yet `https://shop.lan` is refused. What else is checked?",
+      "answer": "That it names `shop.lan`",
+      "wrong": ["That its file is bigger than the old", "That the pool has the same name", "That the server restarted today"],
+      "why": "The name asked for must be on the certificate.",
+      "hint": "What three things does a client check? Part 4."
     },
     {
       "id": "code",
-      "prompt": "A site gives 404 for one page and works for the rest. Where is the fault likely to be?",
-      "answer": "In that page's path or file",
-      "wrong": [
-        "In the server's network card",
-        "In the pool's start setting",
-        "In the DNS server"
-      ],
-      "why": "The server answered, so the path to it works."
+      "prompt": "One page gives 404 and the rest work. A colleague restarts IIS. Why is that unlikely to help?",
+      "answer": "404 points at that page's path",
+      "wrong": ["404 means the pool has stopped", "404 means a certificate error", "404 is always caused by DNS"],
+      "why": "A restart does not bring a missing file back.",
+      "hint": "What does the first digit say? Part 1."
     }
   ],
   "practice": [

@@ -134,51 +134,51 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "`httpd` fails with `Permission denied` after you set `Listen 7443`. `ss -tlnp` shows nothing on 7443, and the firewall allows it. What is left?",
-      "answer": "Label port 7443 for web servers with `semanage`",
-      "wrong": ["Open port 7443 in the firewall a second time, permanently", "Start `httpd` with `sudo`", "Change the mode of the config file"],
-      "why": "SELinux decides which ports the web server may listen on.",
-      "hint": "Nothing else holds the port and the firewall is fine. Who else decides? Part 2."
+      "prompt": "`httpd` fails with `Permission denied` after `Listen 7443`; the firewall allows it. What is left?",
+      "answer": "Label 7443 with `semanage port`",
+      "wrong": ["Open 7443 in the firewall again", "Start `httpd` with `sudo`", "Change the config file's mode"],
+      "why": "SELinux decides which ports it may listen on.",
+      "hint": "Is this about reaching it or listening? Part 2."
     },
     {
       "id": "lasting",
-      "prompt": "`setsebool httpd_can_network_connect on` fixed a site yesterday. After a reboot it fails again. Which command should you use?",
-      "answer": "`sudo setsebool -P httpd_can_network_connect on`",
-      "wrong": ["`sudo getsebool httpd_can_network_connect`", "`sudo setenforce 0`", "`sudo semanage port -a -t http_port_t` for the port"],
-      "why": "Without `-P` the change lasts until the reboot.",
-      "hint": "What makes a boolean change last? Part 5."
+      "prompt": "A boolean fixed a site; after reboot it fails again. Which command was needed?",
+      "answer": "`setsebool -P ... on`",
+      "wrong": ["`getsebool ...`", "`setenforce 0`", "`semanage port -a ...`"],
+      "why": "`-P` saves it.",
+      "hint": "What survives a reboot? Part 5."
     },
     {
       "id": "both2",
-      "prompt": "`httpd` listens on 7443 and `curl` on the server works. Other machines cannot connect. What do you change?",
-      "answer": "Open `7443/tcp` in the firewall, permanently",
-      "wrong": ["Add port 7443 to `http_port_t` a second time, then restart", "Set a boolean for the web server", "Run `restorecon` on the pages"],
-      "why": "SELinux decides what a program may listen on, firewalld who can reach it.",
-      "hint": "It listens and answers locally. What stands between? Part 3."
+      "prompt": "`httpd` listens on 7443 and local `curl` works; others cannot. What do you change?",
+      "answer": "The firewall, with `--permanent`",
+      "wrong": ["The port's SELinux label again", "A boolean for the web server", "The labels of the pages"],
+      "why": "SELinux allowed listening; firewalld decides who reaches it.",
+      "hint": "What already works, and what does not? Part 3."
     },
     {
       "id": "reboot2",
-      "prompt": "`semanage boolean -l` shows `(on , off)` for a switch you set. What will it be after a restart?",
+      "prompt": "`semanage boolean -l` shows `(on , off)` for a switch. What is it after restart?",
       "answer": "Off",
-      "wrong": ["On", "Removed from the list", "Whatever the service asks for"],
-      "why": "The first is the state now, the second the saved one.",
-      "hint": "There are two values. Which one survives? Part 5."
+      "wrong": ["On", "Removed", "Set by the service"],
+      "why": "The first value is now, the second is saved.",
+      "hint": "Which of the two is the default at boot? Parts 4 and 5."
     },
     {
       "id": "taken",
-      "prompt": "`semanage port -a -t http_port_t -p tcp 8080` prints `already defined, modifying instead`. What did you just do?",
-      "answer": "Took 8080 away from its old type",
-      "wrong": ["Added 8080 to both types", "Changed nothing, as it was taken", "Removed 8080 from the firewall"],
-      "why": "A port has one type. Check with `semanage port -l | grep -w` first.",
-      "hint": "The message says what happens to the old definition. Part 3."
+      "prompt": "`semanage port -a -t http_port_t -p tcp 8080` says `modifying instead`. What happened?",
+      "answer": "8080 left its old type",
+      "wrong": ["8080 now has both types", "Nothing changed", "8080 was closed outside"],
+      "why": "On Rocky 10, `-a` moves a defined port.",
+      "hint": "Can a port keep its old type? Part 3."
     },
     {
       "id": "pair",
-      "prompt": "You must move SSH to port 2222 on a server with SELinux and a firewall. Which change is not needed?",
-      "answer": "A boolean switched on with `-P`",
-      "wrong": ["A `Port` line in the SSH settings", "A label of type `ssh_port_t` for 2222", "A firewall rule for `2222/tcp`"],
-      "why": "A port move needs the setting, the SELinux port label and the firewall rule.",
-      "hint": "Three things know about a port number. Part 3."
+      "prompt": "Moving SSH to 2222 with SELinux and a firewall: which step is not needed?",
+      "answer": "Switching on a boolean",
+      "wrong": ["A `Port` line for SSH", "An `ssh_port_t` label", "A firewall rule for 2222"],
+      "why": "A port needs a setting, a label and a rule.",
+      "hint": "What does each layer want? Part 3."
     }
   ],
   "practice": ["rhcsa-security-selinux-ssh-port", "rhcsa-security-selinux-boolean", "rocky-web-port", "rocky-proxy"]

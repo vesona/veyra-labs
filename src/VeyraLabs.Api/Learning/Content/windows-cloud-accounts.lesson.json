@@ -57,58 +57,43 @@
   "checks": [
     {
       "id": "licence",
-      "prompt": "A new starter signs in to Microsoft 365 but has no mailbox. What do you check first?",
-      "answer": "Which licences the account has",
-      "wrong": [
-        "Which OU their laptop is in",
-        "The speed of their home connection",
-        "The DNS cache of their laptop"
-      ],
-      "why": "Signing in and having a service are separate."
+      "prompt": "A new starter signs in to Microsoft 365 but Mail is missing. What do you check first?",
+      "answer": "Their licences",
+      "wrong": ["Their laptop's OU", "Their home internet", "Their DNS cache"],
+      "why": "A licence switches a service on for a person.",
+      "hint": "Signing in works, so what is a service tied to? Part 3."
     },
     {
       "id": "sync",
-      "prompt": "A synchronized user's job title is wrong. Where is it usually corrected?",
-      "answer": "In the company's own Active Directory",
-      "wrong": [
-        "In the user's mail program, under the account settings",
-        "In the Windows registry",
-        "In the firewall rules"
-      ],
-      "why": "The next sync copies the local value up."
+      "prompt": "A synchronized user's job title is wrong in Microsoft 365. Where do you change it?",
+      "answer": "The company's Active Directory",
+      "wrong": ["The Entra admin center", "The user's Outlook profile", "The laptop's registry"],
+      "why": "Edits in the cloud are blocked or undone by the next sync.",
+      "hint": "Where does the account come from? Part 2."
     },
     {
       "id": "prompt",
-      "prompt": "A user gets a sign-in approval prompt while not signing in. What should they do?",
-      "answer": "Refuse it and report it",
-      "wrong": [
-        "Approve it to stop the alerts",
-        "Ignore it and delete the app",
-        "Approve it once and then watch"
-      ],
-      "why": "Someone else may have their password."
+      "prompt": "A user gets three approval prompts at night and approves none. What else should happen?",
+      "answer": "Report it and change the password",
+      "wrong": ["Nothing; they were refused", "Delete the authenticator app", "Approve one to make them stop"],
+      "why": "Someone probably has the password.",
+      "hint": "What must happen before a prompt appears? Part 4."
     },
     {
       "id": "role",
-      "prompt": "A support person only needs to reset passwords. Which role do you give?",
-      "answer": "The narrowest one that allows that",
-      "wrong": [
-        "Global Administrator, to be safe",
-        "None, and share your own account",
-        "Every role that mentions users"
-      ],
-      "why": "Least privilege applies in the cloud too."
+      "prompt": "A help desk worker only resets passwords. Which role?",
+      "answer": "Helpdesk Administrator",
+      "wrong": ["Global Administrator", "Your own account, shared", "All user-related roles"],
+      "why": "Give the narrowest.",
+      "hint": "What does the work require, and no more? Part 3."
     },
     {
       "id": "leaver",
-      "prompt": "Someone has just been dismissed. Which step comes first?",
-      "answer": "Block sign-in and end their sessions",
-      "wrong": [
-        "Change their job title so that others know they left",
-        "Remove their licence at month end",
-        "Remove their licence and nothing else"
-      ],
-      "why": "Stop access first. Data and licences can follow."
+      "prompt": "A dismissed employee's account is synchronized. Where do you start?",
+      "answer": "Disable it in Active Directory",
+      "wrong": ["Remove the licence at month end", "Change their job title first", "Delete their mailbox first"],
+      "why": "Then block it and end sessions in the cloud.",
+      "hint": "Which directory owns the account? Part 6."
     }
   ],
   "practice": []

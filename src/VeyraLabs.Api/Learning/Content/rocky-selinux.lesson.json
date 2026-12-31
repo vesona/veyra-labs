@@ -131,43 +131,43 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "A page made in your home is moved with `mv` into `/var/www/html`, and `curl` answers 403. `ls -l` allows everyone to read. What do you run?",
-      "answer": "`sudo restorecon -v` on the file",
-      "wrong": ["`sudo chmod 777` on the file", "`sudo setenforce 0` for good", "`sudo systemctl restart httpd`"],
-      "why": "A moved file keeps its type. `restorecon` sets the one the folder expects.",
-      "hint": "Permissions are fine. What else did the file bring along? Part 2."
+      "prompt": "You `mv` a page from home into `/var/www/html`; `curl` gives 403 though all may read it. What fixes it?",
+      "answer": "`restorecon` on the file",
+      "wrong": ["`chmod 777` on the file", "`setenforce 0` for good", "Restarting `httpd`"],
+      "why": "A moved file keeps its old label.",
+      "hint": "Which label did it bring along? Part 2."
     },
     {
       "id": "last",
-      "prompt": "You fixed a folder with `chcon`. After a relabel the site is refused again. What should you have used?",
-      "answer": "`semanage fcontext -a`, then `restorecon`",
-      "wrong": ["`chcon -R` a second time, after the relabel", "`restorecon` alone on the folder", "`cp -a` to copy the files back"],
-      "why": "`chcon` records nothing. A rule in the policy survives relabelling.",
-      "hint": "Does `chcon` write the change into the policy? Parts 3 and 4."
+      "prompt": "A `chcon` fix is lost after a relabel. What lasts?",
+      "answer": "`semanage fcontext`, then `restorecon`",
+      "wrong": ["`chcon -R` once more", "`restorecon` on its own", "Copying with `cp -a`"],
+      "why": "`chcon` records nothing in the policy.",
+      "hint": "Where must the rule be written? Parts 3 and 4."
     },
     {
       "id": "noeffect",
-      "prompt": "`semanage fcontext -l -C` shows your rule, but `ls -Z` still shows the old type and pages give 403. Why?",
-      "answer": "No `restorecon` has applied the rule yet",
-      "wrong": ["The rule only takes effect after the server is rebooted", "`httpd` must be in permissive mode", "The pattern must not be quoted"],
+      "prompt": "`semanage fcontext -l -C` lists your rule, but `ls -Z` shows the old type. What was skipped?",
+      "answer": "Running `restorecon`",
+      "wrong": ["Rebooting the server", "Going to permissive mode", "Quoting the pattern"],
       "why": "Adding a rule changes no file.",
-      "hint": "What does adding a rule change? Part 3."
+      "hint": "What applies a rule to files? Part 3."
     },
     {
       "id": "copy",
-      "prompt": "You mount a new filesystem on `/var/www/html` and then copy pages there. Every page gives 403. What did you skip?",
-      "answer": "`restorecon` on the mounted folder",
-      "wrong": ["A boolean for `httpd`", "A port label for port 80", "`chcon` on the source files"],
-      "why": "A new filesystem has no labels, so files made on it are `unlabeled_t`.",
-      "hint": "What label does the top of a new filesystem have? Part 2."
+      "prompt": "You mount a new filesystem on `/var/www/html` and copy pages there. All give 403. What did you skip?",
+      "answer": "`restorecon` after mounting",
+      "wrong": ["A boolean for `httpd`", "A label for port 80", "`chcon` on the sources"],
+      "why": "A new filesystem has no labels.",
+      "hint": "What label does its top folder have? Part 2."
     },
     {
       "id": "preview",
-      "prompt": "A large folder may have wrong labels. You want to see what would change, and change nothing yet. Which command?",
-      "answer": "`sudo restorecon -Rnv /srv/data`",
-      "wrong": ["`sudo restorecon -Rv /srv/data`", "`ls -lR /srv/data`", "`sudo semanage fcontext -l`"],
-      "why": "`-n` shows without changing, `-v` lists, `-R` walks the tree.",
-      "hint": "One letter means \"do not change\". Part 4."
+      "prompt": "You suspect wrong labels in a big folder and want to see changes without making any. Which?",
+      "answer": "`restorecon -Rnv /srv/data`",
+      "wrong": ["`restorecon -Rv /srv/data`", "`ls -lR /srv/data`", "`semanage fcontext -l`"],
+      "why": "`-n` only shows.",
+      "hint": "Which option means do nothing? Part 4."
     }
   ],
   "practice": ["rhcsa-security-selinux-restore", "rocky-moved-page", "rocky-team-site", "rocky-upload"]

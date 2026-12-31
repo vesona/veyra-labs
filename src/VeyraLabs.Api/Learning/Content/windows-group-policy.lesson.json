@@ -62,58 +62,43 @@
   "checks": [
     {
       "id": "nearest",
-      "prompt": "A domain policy and an OU policy set one value differently. Neither is enforced. What applies to a computer in that OU?",
-      "answer": "The OU policy's value",
-      "wrong": [
-        "The domain policy's value",
-        "Neither of the two values",
-        "The value made first"
-      ],
-      "why": "The OU is processed after the domain, so it wins."
+      "prompt": "A domain GPO sets a lock time of 30 minutes, the OU GPO 5, neither enforced. A PC in that OU uses?",
+      "answer": "5 minutes",
+      "wrong": ["30 minutes", "35 minutes", "No lock at all"],
+      "why": "Later applies wins: the OU is after the domain.",
+      "hint": "Which applies later? Part 2."
     },
     {
       "id": "enforced",
-      "prompt": "The domain policy's link is enforced and the OU blocks inheritance. Does the domain setting apply?",
-      "answer": "Yes, enforced gets through the block",
-      "wrong": [
-        "No, blocking inheritance always wins over the domain",
-        "Only after two restarts",
-        "Only to user settings"
-      ],
-      "why": "Block inheritance does not stop enforced links."
+      "prompt": "A domain link is enforced; an OU blocks inheritance and sets the opposite value. Which applies?",
+      "answer": "The domain's value",
+      "wrong": ["The OU's value", "Neither value", "Both in turn"],
+      "why": "Enforced gets through a block.",
+      "hint": "Which is stronger, enforced or block? Part 4."
     },
     {
       "id": "now",
-      "prompt": "You changed a policy and want a server to take it without waiting. What do you run there?",
+      "prompt": "You changed a GPO; a server still has the old setting after a minute. What do you run there?",
       "answer": "`gpupdate`",
-      "wrong": [
-        "`gpresult /r`",
-        "`ipconfig /flushdns`",
-        "`Restart-Service Spooler`"
-      ],
-      "why": "gpupdate refreshes policy, and gpresult only reports it."
+      "wrong": ["`gpresult /r`", "`ipconfig /flushdns`", "`Restart-Service`"],
+      "why": "Background refresh takes about 90 minutes.",
+      "hint": "What asks for the policy now? Part 5."
     },
     {
       "id": "where",
-      "prompt": "A computer setting linked to the Sales users' OU does not reach the Sales team's laptops. Why?",
-      "answer": "The computer accounts are not in that OU",
-      "wrong": [
-        "Laptops never receive any Group Policy",
-        "Computer settings only apply to servers",
-        "The policy needs a shorter name"
-      ],
-      "why": "Computer settings follow where the computer account is."
+      "prompt": "A computer setting linked to the Sales users' OU does not reach Sales laptops. Why?",
+      "answer": "The computers are in another OU",
+      "wrong": ["Laptops never get policy", "Computer settings need servers", "The GPO name is too long"],
+      "why": "A computer policy follows where the computer account is.",
+      "hint": "Which account does the policy follow? Part 3."
     },
     {
       "id": "merge",
-      "prompt": "Two policies on one computer set different things, with no overlap. Which apply?",
+      "prompt": "Two GPOs on one PC set different things with no overlap. Which apply?",
       "answer": "Both of them",
-      "wrong": [
-        "Only the nearest",
-        "The one with the shortest name",
-        "Neither of them"
-      ],
-      "why": "Precedence only matters where settings conflict."
+      "wrong": ["Only the nearest OU one", "The one with link order 1", "Neither until a restart"],
+      "why": "Settings that do not conflict all apply.",
+      "hint": "Where does \"later wins\" matter? Part 2."
     }
   ],
   "practice": [

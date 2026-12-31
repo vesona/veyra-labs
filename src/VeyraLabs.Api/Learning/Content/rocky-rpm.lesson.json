@@ -98,51 +98,51 @@
   "checks": [
     {
       "id": "owner",
-      "prompt": "All you know is that `/usr/sbin/httpd` misbehaves. How do you list the settings files that came with its package?",
-      "answer": "`rpm -qf` on the file, then `rpm -qc` on the package",
-      "wrong": ["`rpm -qc` on the file, then `rpm -qf` on the package name", "`rpm -ql` on the file, then `rpm -qd`", "`rpm -V` on the file, then `rpm -qi`"],
-      "why": "`-qf` takes a file and gives the package. `-qc` takes a package and lists its configuration files.",
-      "hint": "Which question takes a file and which takes a package? Parts 2 and 3."
+      "prompt": "`/usr/sbin/httpd` misbehaves. How do you list its package's settings files?",
+      "answer": "`rpm -qf` the file, then `rpm -qc` the package",
+      "wrong": ["`rpm -qc` the file, then `rpm -qf` the package", "`rpm -ql` the file, then `rpm -qd` it", "`rpm -V` the file, then `rpm -qi` it"],
+      "why": "First find the owner, then ask for configuration files.",
+      "hint": "What do you need before you can ask about a package? Parts 2 and 3."
     },
     {
       "id": "denied",
-      "prompt": "rpm -V run as an ordinary user reports files as missing (Permission denied). What should you do first?",
-      "answer": "Run it again with sudo",
-      "wrong": ["Reinstall the package with `sudo dnf reinstall`", "Set each listed file to mode 644 with `chmod`", "Run `rpm -qf` on each file listed"],
-      "why": "The check could not look, which is not the same as the file being gone.",
-      "hint": "Look at why the files could not be read. Part 5."
+      "prompt": "`rpm -V` as you reports files \"missing (Permission denied)\". Before reinstalling, what?",
+      "answer": "Run it again with `sudo`",
+      "wrong": ["Run `dnf reinstall` at once", "Set the files to `644`", "Run `rpm -qf` on each"],
+      "why": "It could not read them.",
+      "hint": "Were the files checked at all? Part 5."
     },
     {
       "id": "config2",
-      "prompt": "`rpm -V openssh-server` prints `S.5....T.  c /etc/ssh/sshd_config`. What does it tell you?",
-      "answer": "A settings file's content changed, often on purpose",
-      "wrong": ["A program file's content changed and must be restored", "Only the permissions of a settings file were changed", "A settings file that the package needs is missing"],
-      "why": "`5` means the content differs and `c` marks a configuration file, which is expected to be edited.",
-      "hint": "Read the letter `c` and the `5` separately. Part 5."
+      "prompt": "`rpm -V openssh-server` shows `S.5....T. c /etc/ssh/sshd_config`. Should you restore it?",
+      "answer": "No, a config edit is expected",
+      "wrong": ["Yes, the program changed", "Yes, the mode changed", "No, the file is missing"],
+      "why": "`c` marks a configuration file; size, content and time changed.",
+      "hint": "What does the `c` mean? Part 5."
     },
     {
       "id": "quiet2",
-      "prompt": "You changed the mode of a program file of `httpd-core` by hand. What does `rpm -V httpd-core` show for it?",
-      "answer": "A line with `M` for that file",
-      "wrong": ["Nothing, as the content is the same", "A line with `5` for that file", "A line with `c` for that file"],
-      "why": "`M` is mode and permissions. `5` would mean the content changed.",
-      "hint": "Which letter stands for which kind of change? Part 5."
+      "prompt": "You `chmod` a program file of `httpd-core`. What does `rpm -V httpd-core` show?",
+      "answer": "A line with `M`",
+      "wrong": ["Nothing at all", "A line with `5`", "A line with `c`"],
+      "why": "`M` is mode.",
+      "hint": "Which letter stands for permissions? Part 5."
     },
     {
       "id": "how4",
-      "prompt": "`sudo dnf reinstall` is run on a package whose program file and settings file you both changed. What should you expect?",
-      "answer": "The program is put back; your settings are kept",
-      "wrong": ["Both files are put back to the way the package shipped them", "Both files stay as you left them", "Only the settings file is put back"],
-      "why": "Reinstall restores program files. Edited configuration files are normally kept.",
-      "hint": "The two kinds of file are treated differently. Part 5."
+      "prompt": "You changed a program file and a config file, then ran `dnf reinstall`. What is left of your edits?",
+      "answer": "The config edit",
+      "wrong": ["Both edits", "Neither edit", "The program edit"],
+      "why": "Program files are put back; edited configs are kept.",
+      "hint": "Which kind of file is expected to be edited? Part 5."
     },
     {
       "id": "pfile",
-      "prompt": "Before installing `app.rpm` you want to see whether it brings a file that would go in `/etc`. Which command?",
+      "prompt": "Before installing `app.rpm` you want to see if it puts files in `/etc`. Which command?",
       "answer": "`rpm -qpl app.rpm`",
-      "wrong": ["`rpm -ql app.rpm`", "`rpm -qc app`", "`rpm -K app.rpm`"],
-      "why": "`-p` asks the file itself, and `-l` lists its files. Without `-p`, rpm looks in the installed database.",
-      "hint": "The package is not installed yet. Which letter says so? Part 4."
+      "wrong": ["`rpm -ql app`", "`rpm -qc app`", "`rpm -K app.rpm`"],
+      "why": "`-p` asks a file not yet installed; `-l` lists.",
+      "hint": "What can you ask about before installing? Part 4."
     }
   ],
   "practice": ["rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm", "rocky-repo"]

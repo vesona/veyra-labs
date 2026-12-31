@@ -74,58 +74,43 @@
   "checks": [
     {
       "id": "a",
-      "prompt": "Which record gives a name an IPv4 address?",
-      "answer": "A",
-      "wrong": [
-        "CNAME",
-        "MX",
-        "PTR"
-      ],
-      "why": "AAAA does the same for IPv6."
+      "prompt": "You need `app.example.com` to reach `10.0.0.5`, and `www` to follow it. What records?",
+      "answer": "A on `app`, CNAME for `www`",
+      "wrong": ["MX on `app`, A for `www`", "PTR on `app`, A for `www`", "CNAME on `app`, MX for `www`"],
+      "why": "A gives an IPv4 address, CNAME an alias.",
+      "hint": "Which record gives an address, and which follows a name? Part 3."
     },
     {
       "id": "ttl",
-      "prompt": "A record was corrected, the server answers correctly, and one client still gets the old address. Why?",
-      "answer": "The client still remembers the old answer",
-      "wrong": [
-        "A record can only be changed once a day",
-        "The client never asks a DNS server",
-        "The server answers some clients from memory forever"
-      ],
-      "why": "It keeps the answer until the time to live runs out, or the cache is cleared."
+      "prompt": "A record was fixed; the server answers right, one PC still gets the old address. What do you run?",
+      "answer": "`Clear-DnsClientCache`",
+      "wrong": ["`Clear-DnsServerCache`", "Restart the DNS server", "Add a `hosts` entry"],
+      "why": "That PC still remembers the old answer.",
+      "hint": "Which computer holds the old answer? Part 5."
     },
     {
       "id": "hosts",
-      "prompt": "Why is a hosts file entry a poor repair for a wrong DNS record?",
-      "answer": "Only that one computer gets the new answer",
-      "wrong": [
-        "The hosts file is read after DNS has answered",
-        "It stops the DNS server from working",
-        "It can only hold IPv6 addresses"
-      ],
-      "why": "Everyone else still gets the wrong answer."
+      "prompt": "A colleague adds a `hosts` entry to fix one PC's wrong address. Why is that a poor repair?",
+      "answer": "It hides the real fault",
+      "wrong": ["It works for every PC", "It is read after DNS", "It only takes IPv6"],
+      "why": "Only that one computer changes, and it is easily forgotten.",
+      "hint": "Who else still gets the wrong answer? Part 6."
     },
     {
       "id": "ask",
-      "prompt": "One computer cannot find internal names but can browse the internet. What do you check?",
-      "answer": "Which DNS server it is set to use",
-      "wrong": [
-        "Whether its screen is turned on",
-        "The speed of its network cable",
-        "The certificate of the website"
-      ],
-      "why": "A public DNS server knows nothing of internal names."
+      "prompt": "One PC cannot find internal names but browses the web. What do you check?",
+      "answer": "Which DNS server it uses",
+      "wrong": ["Its network cable speed", "The web certificate", "The screen resolution"],
+      "why": "A public DNS knows nothing of internal names.",
+      "hint": "Who answers internal names? Part 2."
     },
     {
       "id": "split",
-      "prompt": "A name gives one address on your computer and another when you ask the server directly. What does that show?",
-      "answer": "Your computer is using something of its own",
-      "wrong": [
-        "The server holds two different zones for the one name",
-        "The network cable is damaged",
-        "The record does not exist"
-      ],
-      "why": "A cache or a hosts file on your computer is the next place to look."
+      "prompt": "A name gives one address on your PC and another from the server. Where is the difference likely?",
+      "answer": "In something on your PC",
+      "wrong": ["In two zones on the server", "In a broken cable", "Nowhere, DNS is random"],
+      "why": "A cache or `hosts` entry on your PC.",
+      "hint": "What is asked before the server? Parts 5 and 6."
     }
   ],
   "practice": [

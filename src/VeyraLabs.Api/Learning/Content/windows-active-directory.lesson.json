@@ -57,69 +57,51 @@
   "checks": [
     {
       "id": "ou",
-      "prompt": "You move a user into the Finance OU. Do they now have access to the Finance share?",
-      "answer": "Not from that alone: access comes from groups",
-      "wrong": [
-        "Yes, as soon as the move is saved",
-        "Yes, after they restart their computer",
-        "Only if the OU has the share's name"
-      ],
-      "why": "Permissions name accounts and security groups, not OUs."
+      "prompt": "You move a user into the Finance OU; they still cannot open the Finance share. What must change?",
+      "answer": "Their security group membership",
+      "wrong": ["The OU's name", "Their password", "The share's hidden flag"],
+      "why": "An OU organises; groups grant access.",
+      "hint": "What do permissions name? Part 4."
     },
     {
       "id": "distribution",
-      "prompt": "A group must appear on a folder's permission list. Which type does it have to be?",
-      "answer": "A security group",
-      "wrong": [
-        "A distribution group",
-        "An organizational unit",
-        "A contact list"
-      ],
-      "why": "Only security groups can be used in permissions."
+      "prompt": "A group `Sales-mail` is a distribution group. You cannot add it to a folder's permissions. Why?",
+      "answer": "Only security groups can be named there",
+      "wrong": ["It has too few members", "Its members are offline", "It must be an OU first"],
+      "why": "Distribution groups are for mail lists.",
+      "hint": "Which kind can permissions name? Part 4."
     },
     {
       "id": "local",
-      "prompt": "A local account of one server tries to sign in to a second server that has no account of that name. What happens?",
-      "answer": "The second server does not know that account",
-      "wrong": [
-        "It works, because every server in the domain trusts it",
-        "The domain controller copies the account across when asked",
-        "It works, but with fewer rights"
-      ],
-      "why": "A local account exists on its own machine."
+      "prompt": "User `bob` exists only on server A. He connects to server B. What happens?",
+      "answer": "B does not know him",
+      "wrong": ["B trusts him as domain user", "The DC copies him to B", "B gives him Guest rights"],
+      "why": "A local account exists only on its machine.",
+      "hint": "Where is this account kept? Part 1."
     },
     {
       "id": "dns",
-      "prompt": "A newly set up computer cannot join the domain, though it can browse the internet. What do you check first?",
-      "answer": "That it uses the domain's DNS server",
-      "wrong": [
-        "That its screen resolution matches the server's one",
-        "That the printer is switched on",
-        "That it has two network cables"
-      ],
-      "why": "A domain controller is found through DNS."
+      "prompt": "A new PC browses the web but cannot join the domain. It uses `8.8.8.8` for DNS. What do you change?",
+      "answer": "Use the domain's DNS server",
+      "wrong": ["Add a second gateway", "Turn off the firewall", "Renew its web certificate"],
+      "why": "Public DNS does not know the domain controllers.",
+      "hint": "How does the PC find a controller? Part 2."
     },
     {
       "id": "clock",
-      "prompt": "Why must the computers in a domain keep their clocks in step?",
-      "answer": "Kerberos rejects times that differ too much",
-      "wrong": [
-        "The DNS server stops answering for every computer",
-        "Its files become read only",
-        "Its group memberships are deleted"
-      ],
-      "why": "Each request carries a time, to stop an old one being used again."
+      "prompt": "A PC whose clock is 20 minutes off cannot sign in to the domain. Why?",
+      "answer": "Kerberos rejects the time gap",
+      "wrong": ["DNS stops answering it", "Its files become read-only", "Its groups are deleted"],
+      "why": "Tickets carry times.",
+      "hint": "What does a ticket contain? Part 3."
     },
     {
       "id": "reset",
-      "prompt": "Someone rings and asks for an urgent password reset for a manager. What comes first?",
-      "answer": "Confirm who is calling",
-      "wrong": [
-        "Reset it, since it is urgent",
-        "Add the caller to a group",
-        "Read them the old password"
-      ],
-      "why": "Urgency is a common trick. Confirm identity by an agreed way."
+      "prompt": "A caller says they are a director locked out and needs a new password now. What first?",
+      "answer": "Confirm who they are",
+      "wrong": ["Reset it at once", "Add them to Domain Admins", "Send the old password"],
+      "why": "Attackers ring help desks.",
+      "hint": "What proves who calls? Part 6."
     }
   ],
   "practice": [

@@ -98,51 +98,51 @@
   "checks": [
     {
       "id": "local",
-      "prompt": "`curl http://localhost/` works on the server, but other machines cannot connect. `ss -tlnp` shows `0.0.0.0:80`. What do you check next?",
-      "answer": "The zone the traffic lands in, and its rules",
-      "wrong": ["Which address the program is listening on, in its settings", "Whether the program is running at all", "The SELinux label of port 80"],
-      "why": "`0.0.0.0` accepts from anywhere and the program answers, so the firewall is the next step.",
-      "hint": "What have you already ruled out? Parts 2 and 3."
+      "prompt": "`curl localhost` works and `ss` shows `0.0.0.0:80`; other machines time out. What next?",
+      "answer": "The zone's rules",
+      "wrong": ["The listen address", "Whether it runs", "The SELinux label"],
+      "why": "The program is fine; the path is left.",
+      "hint": "Which checks passed already? Parts 2 and 3."
     },
     {
       "id": "zone",
-      "prompt": "A port is opened in a zone that is not the default and holds no card or source. Connections time out as before. Why?",
-      "answer": "No traffic is sorted into that zone",
-      "wrong": ["The rule needs `--permanent` twice", "Only the default zone may hold ports", "A zone applies after the next reboot"],
-      "why": "A zone only acts on traffic that reaches it, by source or card, or as the default.",
-      "hint": "Ask how a packet ends up in a zone. Part 3."
+      "prompt": "You open a port in a zone with no card or source. Callers time out as before. Why?",
+      "answer": "No traffic uses that zone",
+      "wrong": ["It needs `--permanent` twice", "Only default zones hold ports", "It waits for a reboot"],
+      "why": "Traffic is sorted by source, card, then default.",
+      "hint": "What puts traffic into a zone? Part 3."
     },
     {
       "id": "local2",
-      "prompt": "A colleague says the site is fine because `curl http://localhost/` on the server shows it. What has that not tested?",
-      "answer": "The path through the firewall zone",
-      "wrong": ["That the program is running", "That the program answers requests", "That the page file can be read"],
-      "why": "A local request does not pass the zone rules that an outside request meets.",
-      "hint": "Which part of the way does a local request skip? Part 3."
+      "prompt": "A colleague says the site works because `curl localhost` does. What is untested?",
+      "answer": "The firewall path",
+      "wrong": ["That it runs", "That it answers", "That the file reads"],
+      "why": "Local requests skip the outside rules.",
+      "hint": "Which step is skipped? Part 3."
     },
     {
       "id": "where2",
-      "prompt": "`ss -tlnp` shows your program on `127.0.0.1:8080`. You open 8080/tcp, permanent and reloaded. Why do others still fail?",
-      "answer": "It accepts from this machine only",
-      "wrong": ["The port also needs `udp`", "The zone has to list `127.0.0.1`", "A port above 1024 cannot be opened"],
-      "why": "The address it listens on limits who can connect, whatever the firewall says.",
-      "hint": "Read the address before the colon. Part 2."
+      "prompt": "`ss` shows `127.0.0.1:8080`; port 8080 is opened and reloaded. Callers still fail. Why?",
+      "answer": "It listens only locally",
+      "wrong": ["The port needs UDP too", "The zone must list loopback", "High ports cannot open"],
+      "why": "No firewall rule changes what the program listens on.",
+      "hint": "What does that address mean? Part 2."
     },
     {
       "id": "how4",
-      "prompt": "From another machine, `curl -v` waits and then times out. Which is the least likely cause?",
-      "answer": "Nothing listens, and the port is open",
-      "wrong": ["A firewall that drops packets", "No route to the server's network", "A wrong address that no machine has"],
-      "why": "With an open port and no program you would get refused at once. Silence means packets are dropped or lost.",
-      "hint": "Which of these would answer at once? Part 1."
+      "prompt": "`curl -v` from outside waits, then times out. Which cannot be the cause?",
+      "answer": "Nothing listening on an open port",
+      "wrong": ["A firewall dropping packets", "No route to the network", "An address no machine has"],
+      "why": "Nothing listening gets refused at once.",
+      "hint": "Which failure answers at once? Part 1."
     },
     {
       "id": "boot",
-      "prompt": "A site works. After a reboot it does not, although `--list-all` still shows the rule. What was probably missed?",
-      "answer": "`systemctl enable` for the web service",
-      "wrong": ["`--permanent` on the firewall rule", "`firewall-cmd --reload` after the reboot", "An SELinux label for the port"],
-      "why": "The rule survived, so look at the program: running is not the same as enabled.",
-      "hint": "Two things must survive. Which one is shown to have? Part 5."
+      "prompt": "After reboot a site is down though `--list-all` still shows the rule. What was missed?",
+      "answer": "`systemctl enable` for the service",
+      "wrong": ["`--permanent` on the rule", "`--reload` after reboot", "An SELinux port label"],
+      "why": "Running is not the same as enabled.",
+      "hint": "The rule survived; what did not? Part 5."
     }
   ],
   "practice": ["rhcsa-network-firewall-source", "rocky-zone", "project-rocky-web-server"]

@@ -57,58 +57,43 @@
   "checks": [
     {
       "id": "both",
-      "prompt": "The share gives a person Read and the folder gives them Full Control. What can they do over the network?",
-      "answer": "Read only",
-      "wrong": [
-        "Everything",
-        "Nothing at all",
-        "Change but not delete"
-      ],
-      "why": "Over the network both lists must allow it."
+      "prompt": "Share: Read. NTFS: Full Control. Over the network the person tries to save. What happens?",
+      "answer": "It is refused",
+      "wrong": ["It saves", "It saves once", "Windows asks them"],
+      "why": "Over the network both lists must allow.",
+      "hint": "Which is more limited? Part 3."
     },
     {
       "id": "local",
-      "prompt": "The same person signs in on the server and opens the folder directly. Which permissions apply?",
-      "answer": "The folder's NTFS list only",
-      "wrong": [
-        "The share's list only",
-        "Both lists, as before",
-        "Neither of the lists"
-      ],
-      "why": "The share list is used only for network access."
+      "prompt": "Share: Read. NTFS: Modify. On the server itself, using the local path, what can the person do?",
+      "answer": "Modify",
+      "wrong": ["Read only", "Nothing", "Full control"],
+      "why": "A local path does not use the share list.",
+      "hint": "Which lists does a local path pass? Part 3."
     },
     {
       "id": "edit",
-      "prompt": "A test as that user on the server saves fine, yet saving from their desk fails. Which list has not been tested?",
-      "answer": "The share's list",
-      "wrong": [
-        "The local group list",
-        "The DNS zone",
-        "The task list"
-      ],
-      "why": "The local test never passed through the share."
+      "prompt": "A save works as that user on the server, yet fails from their desk. Where do you look?",
+      "answer": "The share permissions",
+      "wrong": ["The folder's NTFS entries", "The server's DNS zone", "The scheduled tasks"],
+      "why": "The local test did not use the share list.",
+      "hint": "What did the test on the server skip? Part 3."
     },
     {
       "id": "hidden",
-      "prompt": "A share's name ends in `$`. What does that do?",
-      "answer": "Hides it from browsing, without limiting access",
-      "wrong": [
-        "Lets only members of the Administrators group open the folder",
-        "Encrypts the files inside it",
-        "Makes it read only for everyone who connects to it"
-      ],
-      "why": "Anyone who knows the name and has permission can still open it."
+      "prompt": "A share is named `payroll$`. Who can open it by typing its path?",
+      "answer": "Anyone the permissions allow",
+      "wrong": ["Only administrators", "Only its creator", "No one, as it is hidden"],
+      "why": "`$` hides it from browsing and protects nothing.",
+      "hint": "What does hidden mean here? Part 1."
     },
     {
       "id": "path",
-      "prompt": "Nobody at all can open a share, not even those with full rights. What do you check before permissions?",
-      "answer": "Whether the server can be reached on port 445",
-      "wrong": [
-        "Whether the files have short names",
-        "Whether each user owns the files",
-        "Whether every user is the owner of the files inside the folder"
-      ],
-      "why": "A failure for everyone points at the path to the server."
+      "prompt": "No one, not even admins with full rights, can open a share from any PC. What first?",
+      "answer": "Port 445 to the server",
+      "wrong": ["Each user's group list", "The file names in the share", "The NTFS owner of files"],
+      "why": "Think of the path before permissions.",
+      "hint": "What do all the failures share? Part 6."
     }
   ],
   "practice": [

@@ -53,58 +53,43 @@
   "checks": [
     {
       "id": "two",
-      "prompt": "A service is Automatic and it crashes at noon. What decides whether Windows starts it again?",
-      "answer": "Its recovery settings",
-      "wrong": [
-        "Its startup type",
-        "The firewall profile",
-        "The share permissions"
-      ],
-      "why": "The startup type is used when the computer starts."
+      "prompt": "A service is Automatic and has no recovery actions. It crashes at noon. When does it run again?",
+      "answer": "At the next start of the computer",
+      "wrong": ["Within a minute of the crash", "When a user next signs in", "Never, until reinstalled"],
+      "why": "Startup type acts at boot; recovery acts after a crash.",
+      "hint": "Which setting acts at noon? Part 1."
     },
     {
       "id": "stop",
-      "prompt": "An administrator stops a service in the normal way. Will its recovery actions restart it?",
-      "answer": "No, a requested stop is not a failure",
-      "wrong": [
-        "Yes, after the first failure's delay",
-        "Yes, straight away",
-        "Only if it is set to Manual"
-      ],
-      "why": "Recovery is for unexpected ends."
+      "prompt": "An admin stops a service with `Stop-Service`. Recovery is set to restart it. What happens?",
+      "answer": "It stays stopped",
+      "wrong": ["It restarts at once", "It restarts after the delay", "Its counter resets to two"],
+      "why": "A normal stop is not a failure.",
+      "hint": "Did the program die without reporting? Part 3."
     },
     {
       "id": "flap2",
-      "prompt": "A service shows as running, yet users keep losing work. What do you look at?",
-      "answer": "How often it has stopped, in the System log",
-      "wrong": [
-        "Only its current state and the way it is set to start",
-        "The order of the services in the list",
-        "The size of the program file and when it was last changed"
-      ],
-      "why": "A service that restarts itself looks up most of the time."
+      "prompt": "A service shows Running, but users lose unsaved work several times a day. Where do you look?",
+      "answer": "System log for unexpected stops",
+      "wrong": ["The status shown in the services list", "The service's display name and type", "The size of its program file"],
+      "why": "A crash and restart looks fine in the state.",
+      "hint": "What leaves a record of past stops? Part 4."
     },
     {
       "id": "cause2",
-      "prompt": "Recovery now restarts a crashing service every time. What is the state of the fault?",
-      "answer": "Hidden for now, and still to be found",
-      "wrong": [
-        "Fixed, because the service runs",
-        "Fixed once the server is restarted",
-        "Gone if nobody has complained"
-      ],
-      "why": "A restart hides a crash. It does not explain it."
+      "prompt": "Recovery now restarts a crashing service each time, and nobody complains. What is true?",
+      "answer": "The fault is still there",
+      "wrong": ["The fault is fixed", "The service no longer crashes", "Recovery has removed the cause"],
+      "why": "A quiet restart hides it.",
+      "hint": "What did recovery change? Part 6."
     },
     {
       "id": "pattern",
       "prompt": "A service dies at about 02:00 each night. What is the soundest next step?",
-      "answer": "See what else runs or happens at that time",
-      "wrong": [
-        "Restart the server every evening",
-        "Restart the server each evening, before the time it dies",
-        "Change the display name of the service so that it stands out"
-      ],
-      "why": "A regular time points at something scheduled."
+      "answer": "See what else runs at 02:00",
+      "wrong": ["Restart the server at 01:55", "Set recovery to restart it", "Rename the service"],
+      "why": "A pattern points at a cause.",
+      "hint": "What happens at that hour? Part 5."
     }
   ],
   "practice": [

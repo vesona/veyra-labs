@@ -64,58 +64,43 @@
   "checks": [
     {
       "id": "port",
-      "prompt": "You connect by PowerShell remoting over HTTP with default settings. Which port must be open?",
+      "prompt": "Remoting by name over HTTP times out. `Test-NetConnection` shows RDP on 3389 works. Which port do you test?",
       "answer": "5985",
-      "wrong": [
-        "3389",
-        "22",
-        "445"
-      ],
-      "why": "5986 is used for HTTPS, and 3389 is Remote Desktop."
+      "wrong": ["5986", "445", "22"],
+      "why": "PowerShell remoting over HTTP uses 5985.",
+      "hint": "Which port has no certificate? Part 3."
     },
     {
       "id": "test",
-      "prompt": "`Test-NetConnection` reaches the port, `Test-WSMan` answers, and your command says access is denied. Where do you look?",
-      "answer": "At what your account is allowed to do",
-      "wrong": [
-        "At the network cable and the switch",
-        "At the DNS record of the server",
-        "At whether the server is switched on"
-      ],
-      "why": "The service answered, so the path works. The account was refused."
+      "prompt": "The port answers, `Test-WSMan` answers, and your command says access is denied. What do you check?",
+      "answer": "Your account's groups on that server",
+      "wrong": ["The cabling and switch in between", "The DNS record of that server", "Whether that server is powered on"],
+      "why": "The path and service work, so it is the account.",
+      "hint": "Which of the four questions is left? Part 5."
     },
     {
       "id": "boot",
-      "prompt": "Remoting works until the server restarts, then fails until a service is started by hand. What do you check?",
-      "answer": "The service's startup type",
-      "wrong": [
-        "The size of the Security log",
-        "The permissions of the share",
-        "The certificate of the website"
-      ],
-      "why": "A service started by hand does not come back by itself."
+      "prompt": "Remoting works until a restart, then fails until someone starts WinRM. What setting is wrong?",
+      "answer": "Its startup type",
+      "wrong": ["Its firewall profile", "Its certificate dates", "Its listener port"],
+      "why": "It must be set to start by itself.",
+      "hint": "What happens at boot? Part 3."
     },
     {
       "id": "unsafe",
-      "prompt": "A guide says to allow unencrypted traffic and Basic sign-in to fix remoting. What is wrong with that?",
-      "answer": "It removes protection and leaves the cause",
-      "wrong": [
-        "It only works on Sundays",
-        "It only works until the server is next restarted by someone",
-        "It deletes the user's account"
-      ],
-      "why": "Find why the safe way fails."
+      "prompt": "A guide says to allow unencrypted traffic and Basic sign-in to make remoting work. What should you say?",
+      "answer": "It hides the cause and drops protection",
+      "wrong": ["It is fine inside an office network", "It is fine if done only for a week", "It works only on client editions"],
+      "why": "Find the real cause instead.",
+      "hint": "What is given up to make it work? Part 6."
     },
     {
       "id": "hop",
-      "prompt": "Inside a remote session, opening a share on a third server is refused, though you have rights to it. Why?",
-      "answer": "Your sign-in is not passed on to it",
-      "wrong": [
-        "Shares cannot be opened from a script",
-        "The third server blocks all administrators",
-        "The session has no keyboard"
-      ],
-      "why": "This is the second hop."
+      "prompt": "Inside a remote session to `srv1`, opening `\\\\srv2\\share` is refused, though your account may. Why?",
+      "answer": "`srv1` cannot pass on your sign-in",
+      "wrong": ["`srv2` blocks all administrators", "Scripts cannot open network shares", "The session lacks a screen"],
+      "why": "The second hop: the proof works for `srv1` alone.",
+      "hint": "What does `srv1` hold to show `srv2`? Part 4."
     }
   ],
   "practice": [

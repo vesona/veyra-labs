@@ -65,58 +65,43 @@
   "checks": [
     {
       "id": "cumulative",
-      "prompt": "A server missed two monthly quality updates. What does installing this month's one do?",
-      "answer": "Brings in the earlier fixes too",
-      "wrong": [
-        "Applies this month's fixes only",
-        "Fails until both are installed",
-        "Upgrades to a new Windows version"
-      ],
-      "why": "Quality updates are cumulative."
+      "prompt": "A server missed May and June quality updates. What does installing July's give?",
+      "answer": "All three months of fixes",
+      "wrong": ["Only July's fixes", "Nothing until May is done", "A new Windows version"],
+      "why": "Quality updates are cumulative.",
+      "hint": "What does the newest hold? Part 1."
     },
     {
       "id": "rollout",
-      "prompt": "An update must reach 200 computers. What is the soundest way?",
-      "answer": "A few first, then the rest if they are well",
-      "wrong": [
-        "All of them at once on a Monday morning",
-        "None until someone reports a problem",
-        "One person installs each by hand slowly"
-      ],
-      "why": "A small first group finds trouble while it is still cheap."
+      "prompt": "An update must reach 200 PCs, and some run an old app. Which plan is sound?",
+      "answer": "A few including the app first",
+      "wrong": ["All 200 on Monday morning", "Wait until someone complains", "Install by hand on each PC"],
+      "why": "A few first show trouble before all get it.",
+      "hint": "Who should be in the first group? Part 2."
     },
     {
       "id": "loop",
-      "prompt": "A computer restarts over and over since last night's update. What do you try first?",
-      "answer": "Remove that update from the recovery environment",
-      "wrong": [
-        "Format the disk and install Windows again from a new download",
-        "Replace the power supply and the memory",
-        "Reset the passwords of its local accounts"
-      ],
-      "why": "Undo the latest change before anything larger."
+      "prompt": "A PC loops at the logo since last night's update. What do you try first?",
+      "answer": "Uninstall it from WinRE",
+      "wrong": ["Reinstall Windows fully", "Replace the memory", "Reset all local passwords"],
+      "why": "Undo the latest change first.",
+      "hint": "Which tool works when Windows cannot start? Parts 4 and 5."
     },
     {
       "id": "nothing",
-      "prompt": "A computer powers on but says there is no boot device. Where do you look?",
-      "answer": "At the disk and the boot order",
-      "wrong": [
-        "At the user's password and account",
-        "At the DNS settings",
-        "At the printer queue"
-      ],
-      "why": "The firmware found nothing to start from."
+      "prompt": "A PC shows \"no boot device\" after a power cut. Which two things do you check?",
+      "answer": "The disk and the boot order",
+      "wrong": ["The password and the account", "The DNS server and gateway", "The printer queue and driver"],
+      "why": "That message points at the disk or the order.",
+      "hint": "How far did the start get? Part 3."
     },
     {
       "id": "snapshot",
-      "prompt": "Why is a virtual machine snapshot not a backup?",
-      "answer": "It depends on the same storage as the machine",
-      "wrong": [
-        "It can only be taken while the machine is off",
-        "It copies the user's files but leaves Windows itself out",
-        "It is removed at every restart"
-      ],
-      "why": "If that storage is lost, both are lost."
+      "prompt": "A VM's only copy is a snapshot. The host's storage fails. What can you restore?",
+      "answer": "Nothing",
+      "wrong": ["The VM from the snapshot", "The files, but not Windows", "Only the settings"],
+      "why": "A snapshot lives on the same storage.",
+      "hint": "Where is a snapshot kept? Part 6."
     }
   ],
   "practice": []

@@ -63,58 +63,43 @@
   "checks": [
     {
       "id": "system",
-      "prompt": "A small web service only needs to read one folder. Why not run it as LocalSystem?",
-      "answer": "A flaw in it would give away nearly the whole computer",
-      "wrong": [
-        "It would stop whenever a user signs out",
-        "LocalSystem services cannot start at boot",
-        "LocalSystem is not able to read folders that people have made themselves"
-      ],
-      "why": "The account's rights become the attacker's rights."
+      "prompt": "A web service must read one folder. It runs as LocalSystem. What is the real risk?",
+      "answer": "A takeover gives nearly all the computer",
+      "wrong": ["It cannot read the folder", "It stops when users sign out", "Its password expires yearly"],
+      "why": "Whoever takes over the program gets its rights.",
+      "hint": "What rights does the account have? Part 1."
     },
     {
       "id": "virtual",
-      "prompt": "A service running as `NT SERVICE\\app` opens a share on another server in the domain. Which identity does that server see?",
-      "answer": "The computer account",
-      "wrong": [
-        "An anonymous user",
-        "The signed-in person",
-        "A local user named app"
-      ],
-      "why": "A virtual account uses the computer's credentials on the network."
+      "prompt": "A service as `NT SERVICE\\app` reads a share on another server. What do you grant there?",
+      "answer": "The computer's account",
+      "wrong": ["`NT SERVICE\\app` there", "Everyone on that server", "The user signed in now"],
+      "why": "On the network it appears as the computer.",
+      "hint": "Who does the far server see? Part 3."
     },
     {
       "id": "gmsa",
-      "prompt": "The same application runs on three servers and needs one domain identity. What fits best?",
+      "prompt": "Three servers run one app needing one domain identity, with no passwords to hand-change. What fits?",
       "answer": "A group managed service account",
-      "wrong": [
-        "A shared administrator account for all three",
-        "The LocalService account",
-        "Three separate virtual accounts"
-      ],
-      "why": "One identity, limited to those servers, with the password handled by the domain."
+      "wrong": ["One admin user on all three", "The LocalService account", "A virtual account on each"],
+      "why": "The domain manages its password.",
+      "hint": "Who sets and changes the password? Part 4."
     },
     {
       "id": "stale",
-      "prompt": "A service ran for months, then failed at the next restart just after a password was changed. What do you suspect?",
-      "answer": "The service still holds the old password",
-      "wrong": [
-        "The server has run out of disk space",
-        "The service's program was deleted by the change of password",
-        "The service became Manual by itself"
-      ],
-      "why": "The stored password is only tried when the service starts."
+      "prompt": "A service ran for months and failed at the first restart after a password change. Why did it run until then?",
+      "answer": "It only signs in when it starts",
+      "wrong": ["The old password was still valid", "Services skip password checks", "The change takes months"],
+      "why": "The stored password is used at the next start.",
+      "hint": "When does a service use its password? Part 5."
     },
     {
       "id": "anon",
-      "prompt": "Which built-in service account connects to other computers without the computer's identity?",
-      "answer": "LocalService",
-      "wrong": [
-        "LocalSystem",
-        "NetworkService",
-        "Administrator"
-      ],
-      "why": "LocalService connects anonymously."
+      "prompt": "A service on LocalService tries to open a share on another server. What does that server see?",
+      "answer": "An anonymous connection",
+      "wrong": ["This computer's account", "`Administrator`", "The signed-in user"],
+      "why": "LocalService connects anonymously.",
+      "hint": "How do the built-ins differ on the network? Part 2."
     }
   ],
   "practice": [

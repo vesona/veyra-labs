@@ -58,58 +58,43 @@
   "checks": [
     {
       "id": "run",
-      "prompt": "When does a program listed in a Run key start?",
-      "answer": "When a user signs in",
-      "wrong": [
-        "When the computer boots, before sign-in",
-        "Only when an administrator opens it",
-        "Once every minute"
-      ],
-      "why": "Run keys are processed at sign-in."
+      "prompt": "A backup agent is put in an HKCU `Run` key. The server reboots overnight and nobody signs in. What happens?",
+      "answer": "It does not start",
+      "wrong": ["It starts at boot", "It starts for every user", "It runs once a minute"],
+      "why": "Run keys start when a user signs in.",
+      "hint": "What triggers a Run key? Part 3."
     },
     {
       "id": "boot",
-      "prompt": "Something must run after a restart with nobody signed in. Which of these cannot do it?",
-      "answer": "A Run key entry",
-      "wrong": [
-        "An automatic service",
-        "An at-startup task",
-        "A delayed-start service"
-      ],
-      "why": "Run keys wait for a sign-in."
+      "prompt": "Something must run after a restart with nobody signed in. Which choice fails?",
+      "answer": "A Run key",
+      "wrong": ["An automatic service", "An at-startup task", "A delayed-start service"],
+      "why": "Run keys need a sign-in.",
+      "hint": "Which of these waits for a person? Part 3."
     },
     {
       "id": "lead",
-      "prompt": "An entry runs a program from `C:\\Users\\Public` under a familiar name. What is the sound reading?",
-      "answer": "Worth checking before you decide",
-      "wrong": [
-        "Certainly malicious software",
-        "Certainly part of Windows",
-        "Unable to run from that folder"
-      ],
-      "why": "The place is a reason to look, not a verdict."
+      "prompt": "A startup entry has a familiar name and runs from `C:\\Users\\Public`. What do you check first?",
+      "answer": "Its signature and who added it",
+      "wrong": ["Only its file name", "Whether it uses much CPU", "Its size on disk"],
+      "why": "Names are free to choose.",
+      "hint": "What cannot be faked by choosing a name? Part 4."
     },
     {
       "id": "hive",
-      "prompt": "A program opens at sign-in for one person only, on a shared computer. Where do you look first?",
-      "answer": "In that user's own startup places",
-      "wrong": [
-        "In the list of services that are set to start by themselves",
-        "In the Recycle Bin of that user",
-        "In the firewall rules"
-      ],
-      "why": "HKCU and that user's Startup folder apply to them alone."
+      "prompt": "A program opens at sign-in for one person only on a shared PC. Where do you look?",
+      "answer": "That user's `HKCU` and Startup folder",
+      "wrong": ["HKLM `Run` and services", "The firewall rules", "The Recycle Bin"],
+      "why": "HKCU entries run for one user.",
+      "hint": "Which places are per user? Part 3."
     },
     {
       "id": "back",
-      "prompt": "You delete a startup entry and it is there again the next day. What does that suggest?",
-      "answer": "Something else is putting it back",
-      "wrong": [
-        "Deleting never works in the registry",
-        "The clock of the computer is wrong",
-        "The entry was in a firewall rule"
-      ],
-      "why": "Find what writes it, such as a task, a service or a policy."
+      "prompt": "You delete a startup entry; next day it is back. What must you find?",
+      "answer": "What writes it again",
+      "wrong": ["A newer registry editor", "The computer's clock time", "A firewall rule"],
+      "why": "Something else puts it back.",
+      "hint": "Who creates entries? Part 5."
     }
   ],
   "practice": [],

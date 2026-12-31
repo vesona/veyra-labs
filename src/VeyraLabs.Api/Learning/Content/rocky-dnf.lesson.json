@@ -114,51 +114,51 @@
   "checks": [
     {
       "id": "list",
-      "prompt": "`dnf info htop` finds nothing, but you know a repository file on the server has it. What do you run to see whether that repository is off?",
+      "prompt": "`dnf info htop` finds nothing, yet a `.repo` file on the server should offer it. What do you run?",
       "answer": "`dnf repolist --all`",
       "wrong": ["`dnf list --installed`", "`dnf check-upgrade`", "`dnf history info 1`"],
-      "why": "`--all` also shows the repositories that are switched off.",
-      "hint": "A switched-off repository gives no packages. How do you see one? Part 3."
+      "why": "It shows whether each repository is on.",
+      "hint": "What lists repositories, on and off? Part 3."
     },
     {
       "id": "gpg",
-      "prompt": "An `.repo` file has `gpgcheck=0`. Someone swaps a package on the mirror for their own. What happens at your next install of it?",
-      "answer": "It installs, as no signature is checked",
-      "wrong": ["`dnf` refuses it, as the name is known", "It installs only after `-y` is added", "`dnf` notices the new size and stops"],
-      "why": "The signature check is what shows who made a package and that nobody changed it.",
-      "hint": "What was switched off, and what did it protect against? Part 3."
+      "prompt": "A repo has `gpgcheck=0`. Someone replaces a package on its mirror. What happens at your next install?",
+      "answer": "It installs their version",
+      "wrong": ["`dnf` refuses the name", "It asks for `-y` first", "The size check stops it"],
+      "why": "Nothing checks who made it.",
+      "hint": "What would the check have compared? Part 3."
     },
     {
       "id": "hidden2",
-      "prompt": "A repository is enabled and holds the package, but `dnf install` says there is no match. What is one thing to check?",
-      "answer": "An `excludepkgs` line that hides it",
-      "wrong": ["Whether the package is already running as a service", "Whether `gpgcheck` is set to 1", "Whether the server has been restarted since"],
-      "why": "Excluded packages stay hidden even when their repository is fine.",
-      "hint": "A repository file can hide packages by name. Part 6."
+      "prompt": "A repo is enabled and holds `foo`, but `dnf install foo` says no match. What do you check?",
+      "answer": "`excludepkgs` in `dnf.conf`",
+      "wrong": ["Whether `foo` is running", "Whether `gpgcheck=1`", "The last reboot time"],
+      "why": "An exclude hides packages from a good repository.",
+      "hint": "What can hide one package? Part 6."
     },
     {
       "id": "unsigned2",
-      "prompt": "An install fails because a signature cannot be checked. What is the safe response?",
-      "answer": "Find the right key, or why it is unsigned",
-      "wrong": ["Set `gpgcheck=0` in the repository file and leave it off", "Download the same package from another site that has it", "Run the same command again, this time with `-y`"],
-      "why": "The check is what stops a changed package. Turning it off removes the protection.",
-      "hint": "What is the check there to protect you from? Part 6."
+      "prompt": "An install stops as the signature cannot be checked. What is safe?",
+      "answer": "Find the right key first",
+      "wrong": ["Set `gpgcheck=0` for good", "Fetch it from another site", "Run it again with `-y`"],
+      "why": "Leave the check on.",
+      "hint": "What is the check protecting? Part 3."
     },
     {
       "id": "how4",
-      "prompt": "You copied a program into `/usr/local/bin` by hand. Which job will `dnf` not do for it?",
-      "answer": "Update it or remove it cleanly",
-      "wrong": ["Stop you from running it", "Let you delete it with `rm`", "List the other packages"],
-      "why": "`dnf` manages only what it recorded at install.",
-      "hint": "What does `dnf` know about a file it did not install? Part 1."
+      "prompt": "You copy a program to `/usr/local/bin` by hand. Which command cannot help you later?",
+      "answer": "`dnf upgrade` for it",
+      "wrong": ["`rm` of the file", "`ls -l` of the file", "`dnf list --installed`"],
+      "why": "dnf keeps records only of what it installed.",
+      "hint": "What does `dnf` know about that file? Part 1."
     },
     {
       "id": "provides",
-      "prompt": "A script needs the `semanage` command, which is not installed. How do you find the package?",
+      "prompt": "`semanage` is missing. Which command tells you the package?",
       "answer": "`dnf provides '*/semanage'`",
-      "wrong": ["`dnf search semanage`", "`rpm -qf /usr/sbin/semanage`", "`rpm -ql semanage`"],
-      "why": "`provides` searches repositories for a file. `rpm -qf` and `rpm -ql` know installed packages alone, and `search` reads names and summaries.",
-      "hint": "You know the command, not the package. Part 2."
+      "wrong": ["`rpm -qf /usr/sbin/semanage`", "`dnf search semanage`", "`rpm -ql semanage`"],
+      "why": "`provides` searches which package supplies a file.",
+      "hint": "`rpm` only knows installed packages. Part 6."
     }
   ],
   "practice": ["rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update", "rocky-repo"]

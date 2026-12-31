@@ -126,51 +126,51 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "A page is mode 644, its folders allow everyone in, and the error log still says permission denied. Where do you look?",
-      "answer": "In the audit log, for SELinux refusals",
-      "wrong": ["In the error log again, after `chmod 777`", "In the firewall rules of the zone", "In the `DocumentRoot` setting"],
-      "why": "The ordinary permissions are fine, and the server cannot tell you about SELinux.",
-      "hint": "What has been ruled out, and what else checks access? Part 1."
+      "prompt": "A page is `644`, folders are open, and the error log says permission denied. Where next?",
+      "answer": "The audit log for AVC lines",
+      "wrong": ["`chmod 777` and retry", "The firewall's zone rules", "The `DocumentRoot` line"],
+      "why": "Ordinary permissions look right, so ask SELinux.",
+      "hint": "What else can refuse? Parts 1 and 2."
     },
     {
       "id": "why",
-      "prompt": "Two files from `/tmp` go into the web folder, one by `cp` and one by `mv`. Only one gives 403. Which command fixes it?",
-      "answer": "`sudo restorecon -v` on the moved file",
-      "wrong": ["`sudo restorecon -v` on the copied file", "`sudo setsebool -P` for the web server", "`sudo semanage port -a` for port 80"],
-      "why": "The moved file kept the label of `/tmp`. The copy took the folder's.",
-      "hint": "Which of the two kept a label from elsewhere? Parts 1 and 5."
+      "prompt": "From `/tmp`, one file was copied and one moved into the web folder. Which gives 403?",
+      "answer": "The moved one",
+      "wrong": ["The copied one", "Both of them", "Neither one"],
+      "why": "A copy takes the folder's label; a move keeps its own.",
+      "hint": "Which one brought its old label? Part 1 and the SELinux lesson."
     },
     {
       "id": "which2",
-      "prompt": "An AVC line shows `comm=\"httpd\"`, `tcontext` with `user_home_t`, `permissive=0`. What happened?",
-      "answer": "The web server was refused a file with a home label",
-      "wrong": ["A user was refused when reading the web server's own folder", "The action was logged and then allowed", "The web server was refused a port"],
-      "why": "`comm` is who asked, `tcontext` the thing's label, and `permissive=0` means refused.",
-      "hint": "Read the three fields one at a time. Part 2."
+      "prompt": "AVC: `comm=\"httpd\"`, `tcontext` ends `user_home_t`, `permissive=0`. What happened?",
+      "answer": "`httpd` was refused a home-labelled file",
+      "wrong": ["A user was refused the web folder", "It was logged but allowed", "`httpd` was refused a port"],
+      "why": "`comm` is who, `tcontext` is the thing's label.",
+      "hint": "Read who, what and whether it was allowed. Part 2."
     },
     {
       "id": "fix2",
-      "prompt": "You ran `restorecon` on `/web`, a new folder for pages, and pages there are still refused. Why?",
-      "answer": "The policy has no rule that gives `/web` a web type",
-      "wrong": ["`restorecon` only works under `/var`", "The label cannot take effect until the server has been rebooted", "The folder needs a boolean instead"],
-      "why": "For a folder the policy does not know, add a `semanage fcontext` rule first.",
-      "hint": "`restorecon` puts back what the policy expects. What does it expect there? Part 5."
+      "prompt": "`restorecon` on a new `/web` changes nothing useful. What is missing?",
+      "answer": "A `semanage fcontext` rule",
+      "wrong": ["A reboot first", "A boolean on", "A wider `chmod`"],
+      "why": "The policy does not know `/web`.",
+      "hint": "What does `restorecon` go by? Part 5."
     },
     {
       "id": "bind",
-      "prompt": "A service will not start, and the AVC line says `denied { name_bind }` with `src=7443`. Which fix fits?",
-      "answer": "Label port 7443 with `semanage port`",
-      "wrong": ["Open port 7443 with `firewall-cmd`", "Run `restorecon` on the config file", "Turn a boolean on with `setsebool -P`"],
-      "why": "`name_bind` means taking a port to listen on.",
-      "hint": "What was the service trying to do? Parts 2 and 5."
+      "prompt": "AVC says `denied { name_bind }` with `src=7443`. Which fix?",
+      "answer": "`semanage port`",
+      "wrong": ["`firewall-cmd`", "`restorecon`", "`setsebool -P`"],
+      "why": "`name_bind` is taking a port.",
+      "hint": "What does `name_bind` mean? Part 5."
     },
     {
       "id": "test",
-      "prompt": "After `setenforce 0` the service works, and the AVC lines show `permissive=1`. What do you do next?",
-      "answer": "`setenforce 1`, then fix what the lines name",
-      "wrong": ["Leave it permissive, since the service works again", "Delete the audit log and reboot", "Add a rule to `firewalld`"],
-      "why": "Permissive was a test. It showed SELinux is the cause; the fix is still to come.",
-      "hint": "Is the switch a test or a fix? Part 4."
+      "prompt": "In permissive mode it works, and lines show `permissive=1`. What next?",
+      "answer": "Enforce again and fix what they name",
+      "wrong": ["Leave it permissive", "Delete the audit log", "Add a firewall rule"],
+      "why": "Permissive is a test, not a fix.",
+      "hint": "What did the test prove? Part 4."
     }
   ],
   "practice": ["rhcsa-security-selinux-restore", "rocky-moved-page", "rocky-team-site"]

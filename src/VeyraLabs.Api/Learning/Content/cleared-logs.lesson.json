@@ -29,47 +29,35 @@
   "checks": [
     {
       "id": "event",
-      "prompt": "Which event records that the Security log was cleared?",
-      "answer": "1102",
-      "wrong": [
-        "4720",
-        "7045",
-        "4625"
-      ],
-      "why": "1102 is the log cleared event."
+      "prompt": "A Security log starts with event 1102. What does the event itself tell you?",
+      "answer": "Who cleared it, with a logon id",
+      "wrong": ["Which events were lost", "Why it was cleared", "Whether it was an attack"],
+      "why": "It names the account and its logon id, and nothing about why.",
+      "hint": "What does the event name? Part 1."
     },
     {
       "id": "after",
-      "prompt": "An intruder clears the log on a server that forwards its logs. What can you still read?",
-      "answer": "The entries the collector already received",
-      "wrong": [
-        "Nothing at all from before the moment it was cleared",
-        "Only failed sign-ins",
-        "Only DNS records"
-      ],
-      "why": "Clearing the server's log does not touch the copies on the collector."
+      "prompt": "A server forwards its logs. The local Security log is cleared at 03:00. A sign-in at 02:50 matters. Where is it?",
+      "answer": "At the log collector",
+      "wrong": ["Gone with the local log", "In the new log after 1102", "Only in the Application log"],
+      "why": "Clearing does not touch records already sent.",
+      "hint": "When was it sent? Part 3."
     },
     {
       "id": "who",
-      "prompt": "How do you find how the person who cleared it had signed in?",
-      "answer": "Match its logon id to a 4624",
-      "wrong": [
-        "Count how many 1102 events the log holds in all",
-        "Read the computer name",
-        "Look at the event level"
-      ],
-      "why": "The logon id ties the action to one sign-in."
+      "prompt": "A 1102 shows logon id `0x3E7A1`. Which event shows how that session began?",
+      "answer": "4624 with that logon id",
+      "wrong": ["4720 with that name", "7045 at that time", "4625 before it"],
+      "why": "The logon id leads back to the sign-in.",
+      "hint": "Which event records a successful sign-in? Part 1."
     },
     {
       "id": "judge",
-      "prompt": "Is a 1102 on its own proof of an intrusion?",
-      "answer": "No, check who did it, from where and why",
-      "wrong": [
-        "Yes, always",
-        "Yes, whenever it happens on a server",
-        "No, it never matters"
-      ],
-      "why": "The same event is written for planned maintenance."
+      "prompt": "An admin cleared the log at 09:00 on a planned day, from their usual PC. What is the sound call?",
+      "answer": "Likely planned; confirm it",
+      "wrong": ["Certainly an intrusion", "No need to check at all", "The log was forged"],
+      "why": "A 1102 alone proves neither. Who, from where and why decide.",
+      "hint": "Which facts would make it suspicious? Part 4."
     }
   ],
   "practice": [],

@@ -32,7 +32,8 @@ if (args is [Updater.VersionCheck])
 Veyra.Labs.Simulated.SimSqlite.Engine = new VeyraLabs.Api.Services.Sql.SandboxSqlite();
 
 var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = SingleFile.Active ? AppContext.BaseDirectory : null });
-var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+// Without the option, a Linux home without ~/.local/share gives nothing, and the data would land where the app was started.
+var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
 var dataDirectory = builder.Configuration["VEYRALABS_DATA"];
 if (dataDirectory is null)
 {

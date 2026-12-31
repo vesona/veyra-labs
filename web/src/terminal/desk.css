@@ -12,5 +12,5 @@
 @media (width >= 64rem) {
   .job-sheet .sheet-port::after { width: 2.1rem; }
   /* What can be done with the request stays in reach, however long it is. */
-  .job-sheet .sheet-stub { position: sticky; bottom: 0; z-index: 1; background: var(--surface); }
+  .job-sheet .sheet-stub { position: sticky; bottom: 0; z-index: 1; background: var(--surface); box-shadow: 0 -1rem .75rem -.5rem var(--surface); }
 }

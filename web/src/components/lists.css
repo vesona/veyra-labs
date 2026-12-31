@@ -75,5 +75,5 @@
   .work-open { display: grid; min-height: 0; overflow-y: auto; align-content: safe center; justify-items: center; padding: 1.5rem clamp(1.25rem, 3vw, 3.5rem); background: var(--bg); }
   .work-open > * { width: 100%; max-width: 54rem; }
   /* A long request moves behind its button, which is never out of sight. */
-  .work-open .sheet-stub { position: sticky; bottom: -1.5rem; z-index: 1; background: var(--surface); }
+  .work-open .sheet-stub { position: sticky; bottom: -1.5rem; z-index: 1; background: var(--surface); box-shadow: 0 -1rem .75rem -.5rem var(--surface); }
 }

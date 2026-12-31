@@ -22,6 +22,8 @@ const only = process.env.LAYOUT_ONLY?.split(',')
 
 async function measure(page: Page, what: string, found: (Fault & { where: string })[]) {
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
+  // What starts folded shut is measured open: it is read open.
+  await page.evaluate(() => { for (const fold of document.querySelectorAll('main details:not([open])')) (fold as HTMLDetailsElement).open = true })
   for (const size of sizes) {
     await page.setViewportSize(size)
     await page.evaluate((text) => { document.documentElement.style.fontSize = text; scrollTo(0, 0) }, size.text)
@@ -55,6 +57,8 @@ test.use({ reducedMotion: 'reduce' })
 
 test('every page lines up at every size', async ({ page, request, browser, baseURL }) => {
   test.setTimeout(900_000)
+  // A button that is not there fails the screen at once, by name.
+  page.setDefaultTimeout(30_000)
   await request.patch('/api/preferences', { data: { system: 'linux', textSize: 'standard' } })
   const list = (await addresses(request, readFileSync(resolve(import.meta.dirname, '../src/App.tsx'), 'utf8'), readFileSync(resolve(import.meta.dirname, '../src/lib/menus.ts'), 'utf8')))
     .filter((path) => !only || only.some((o) => path.startsWith(o)))
@@ -82,11 +86,24 @@ test('every page lines up at every size', async ({ page, request, browser, baseU
     // A screen that carries on from the one before keeps its system.
     if (!/^(inside|the hand in|a mock exam result|a network incident report|a problem in a narrow)/.test(name)) await request.patch('/api/preferences', { data: { system: 'linux' } })
     await page.setViewportSize(sizes[1])
-    await open(page)
+    await test.step(name, () => open(page))
     await measure(page, name, found)
   }
   await request.patch('/api/preferences', { data: { system: 'linux' } })
   expect(report(found)).toEqual([])
+})
+
+// Two rows of the top bar are for large text and small windows only. In an ordinary window it is one row, also with the
+// most tabs and a model with a long name.
+test('the top bar is one row in an ordinary window', async ({ page }) => {
+  await page.setViewportSize(sizes[1])
+  await page.goto('/bench')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.evaluate(() => { document.querySelector('#masthead .truncate')!.textContent = 'qwen3-coder-30b-instruct-q4' })
+  for (const size of [sizes[0], sizes[1]]) {
+    await page.setViewportSize(size)
+    await expect(page.locator('#masthead [data-crowded]'), size.name).toHaveCount(0)
+  }
 })
 
 // The check itself: faults put into a page on purpose have to be found, each by its own rule.
@@ -101,6 +118,8 @@ test('the alignment check finds faults put there on purpose', async ({ page }) =
     'nearly aligned': '<div style="border:1px solid;height:30px;width:300px">one</div><div style="border:1px solid;height:30px;width:300px;margin-left:4px">two</div>',
     'not on one line': '<div style="display:flex;align-items:flex-start"><button style="height:32px;border:1px solid">One</button><button style="height:40px;border:1px solid;margin-top:6px">Two</button></div>',
     'side by side, not level': '<div style="display:flex;align-items:flex-start;gap:16px"><div style="border:1px solid;height:80px;width:300px">one</div><div style="border:1px solid;height:80px;width:300px;margin-top:5px">two</div></div>',
+    'words not on one line': '<div style="display:flex;gap:20px;align-items:flex-start"><label>Keep review days</label><label style="display:flex;gap:8px;align-items:center">How many <input style="width:80px;height:34px" value="3"></label></div>',
+    'rows not alike': '<ul style="width:300px"><li><span style="display:flex;flex-wrap:wrap;gap:0 16px"><a href="#">Short title</a><span>solved before</span></span></li><li><span style="display:flex;flex-wrap:wrap;gap:0 16px"><a href="#">A much longer title of a task</a><span>solved before, now without help</span></span></li></ul>',
     'unequal heights': '<div style="display:flex;align-items:center"><button style="height:32px;border:1px solid">One</button><button style="height:40px;border:1px solid">Two</button></div>',
     'uneven gaps': '<div><div class="x">a</div><div class="x" style="margin-top:8px">b</div><div class="x" style="margin-top:14px">c</div></div>',
     'scrolls sideways': '<div style="overflow-x:auto;width:200px"><div style="width:400px;height:10px"></div></div>',
@@ -112,5 +131,11 @@ test('the alignment check finds faults put there on purpose', async ({ page }) =
     }, html)
     expect((await page.evaluate(audit)).map((f) => f.rule), rule).toContain(rule)
   }
+  // Inside a fold that starts shut.
+  await page.evaluate((html) => {
+    document.getElementById('planted')!.innerHTML = `<details><summary>More</summary>${html}</details>`
+    for (const fold of document.querySelectorAll('main details:not([open])')) (fold as HTMLDetailsElement).open = true
+  }, planted['words not on one line'])
+  expect((await page.evaluate(audit)).map((f) => f.rule), 'inside a fold').toContain('words not on one line')
   await page.evaluate(() => document.getElementById('planted')!.remove())
 })

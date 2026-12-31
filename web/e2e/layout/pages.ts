@@ -43,6 +43,8 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
   ...Object.fromEntries(['rocky', 'windows'].flatMap((system) => ['/', '/problems', '/learn', '/places', '/projects', '/skills', '/history']
     .map((path) => [`${path} on ${system}`, onSystem(system, path)]))),
   'a bench with machines': async (page) => {
+    // Other tests may have left machines in the rack.
+    await page.request.post('/api/bench/clear')
     await page.goto('/bench')
     await page.getByRole('button', { name: /^Switch/ }).click()
     await page.getByRole('button', { name: 'Add or open' }).click()
@@ -115,7 +117,7 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
   },
   'a SOC shift': async (page) => {
     await page.goto('/soc')
-    await page.getByRole('button', { name: /^(Start a shift|Continue|Back to the shift)/ }).first().click()
+    await page.getByRole('button', { name: 'Start a shift' }).or(page.getByRole('link', { name: 'Continue your shift' })).click()
     await page.waitForURL(/\/attempts\//)
     await page.getByRole('region', { name: 'Logs' }).locator('tbody button').first().click()
   },

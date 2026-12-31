@@ -117,11 +117,87 @@ export function audit(): Fault[] {
     }
   }
 
-  // 4. Edges that nearly line up. Boxes are compared with boxes and words with words.
   const boxed = (el: Element) => {
     const s = css(el)
     return ['Top', 'Right', 'Bottom', 'Left'].filter((side) => parseFloat(s.getPropertyValue(`border-${side.toLowerCase()}-width`)) > 0 && !/transparent|rgba\(0, 0, 0, 0\)/.test(s.getPropertyValue(`border-${side.toLowerCase()}-color`))).length >= 3
   }
+  // 4. Words in one row that do not stand on one line: a label beside another, or beside what is typed in a box.
+  const pen = document.createElement('canvas').getContext('2d')!
+  const metrics = (el: Element) => {
+    const s = css(el)
+    pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`
+    const m = pen.measureText('Hx')
+    return { up: m.fontBoundingBoxAscent, down: m.fontBoundingBoxDescent }
+  }
+  type Run = { el: Element; left: number; right: number; top: number; bottom: number; base: number; layer: Element; lines: number }
+  const runs: Run[] = []
+  for (const el of all) {
+    if (el.matches('select, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=hidden])')) {
+      const box = el.getBoundingClientRect(), { up, down } = metrics(el)
+      // What is typed stands in the middle of its box.
+      runs.push({ el, left: box.left, right: box.right, top: box.top, bottom: box.bottom, base: (box.top + box.bottom + up - down) / 2, layer: layer(el), lines: 1 })
+    } else if (!el.matches('textarea, option') && !el.closest('.hint')) for (const text of ownText(el)) {
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      const lines = range.getClientRects(), line = lines[0]
+      if (!line || line.width < 2) continue
+      const { up, down } = metrics(el)
+      runs.push({ el, left: line.left, right: line.right, top: line.top, bottom: line.bottom, base: line.top + (line.height - up - down) / 2 + up, layer: layer(el), lines: new Set([...lines].map((l) => Math.round(l.top))).size })
+    }
+  }
+  /** Whether two things share a row: a flex or grid box close above both, in which each of their parts is low. */
+  const shareRow = (a: Element, b: Element) => {
+    let left = a
+    for (let i = 0; i < 4 && left.parentElement && left.parentElement !== document.body; i++, left = left.parentElement) {
+      const row: Element = left.parentElement
+      if (!row.contains(b)) continue
+      if (!/flex|grid/.test(css(row).display) || css(row).flexDirection.startsWith('column')) return false
+      let right: Element = b
+      while (right.parentElement !== row) right = right.parentElement!
+      // A part with lines under each other, such as a name with its note, is a block and may be centred on.
+      const oneLine = (part: Element) => {
+        const inside = runs.filter((r) => part.contains(r.el))
+        return inside.every((r) => r.lines === 1 && inside.every((o) => r.top < o.bottom && o.top < r.bottom))
+      }
+      return left !== right && oneLine(left) && oneLine(right) ? row : false
+    }
+    return false
+  }
+  /** The frame a thing stands in, inside the row: two framed things are compared by their frames, not their words. */
+  const frame = (el: Element, row: Element) => {
+    for (let e: Element | null = el; e && e !== row; e = e.parentElement) if (boxed(e)) return e
+    return null
+  }
+  /** Small words centred on a large control, such as beside a clock, are meant to be level by their middles. */
+  const centred = (a: Element, b: Element, row: Element) => {
+    if (css(row).alignItems !== 'center' || Math.abs(parseFloat(css(a).fontSize) - parseFloat(css(b).fontSize)) <= 2) return false
+    return !!(frame(a, row) || frame(b, row))
+  }
+  for (const [i, a] of runs.entries()) for (const b of runs.slice(i + 1)) {
+    // A page's name is centred with what can be done there.
+    if (a.layer !== b.layer || a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el) || a.el.closest('h1') || b.el.closest('h1')) continue
+    const off = Math.abs(a.base - b.base)
+    if (off <= 2.5 || off >= 12 || (a.left < b.right - 1 && b.left < a.right - 1)) continue
+    const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+    const row = down > Math.min(a.bottom - a.top, b.bottom - b.top) / 2 && shareRow(a.el, b.el)
+    if (row && !centred(a.el, b.el, row) && !(frame(a.el, row) && frame(b.el, row))) add('words not on one line', b.el, `${px(off)} off the line of ${name(a.el)}`)
+  }
+
+  // 5. Rows of one list that are not laid out alike: what stands beside the title on one row is under it on the next.
+  const pairs = new Map<Element, Map<string, { beside: Element[]; under: Element[] }>>()
+  for (const el of all) {
+    if (!/flex/.test(css(el).display) || css(el).flexWrap !== 'wrap' || el.children.length !== 2) continue
+    const list = el.closest('ol, ul, tbody')
+    if (!list || !shown(el.children[0]) || !shown(el.children[1])) continue
+    const kind = `${el.tagName} ${el.getAttribute('class') ?? ''}`
+    const byKind = pairs.get(list) ?? pairs.set(list, new Map()).get(list)!
+    const rows = byKind.get(kind) ?? byKind.set(kind, { beside: [], under: [] }).get(kind)!
+    rows[el.children[1].getBoundingClientRect().top >= el.children[0].getBoundingClientRect().bottom - 2 ? 'under' : 'beside'].push(el)
+  }
+  for (const byKind of pairs.values()) for (const { beside, under } of byKind.values()) {
+    if (beside.length && under.length) add('rows not alike', under[0], `its second part is under the first; beside it on ${beside.length} other rows`)
+  }
+  // 6. Edges that nearly line up. Boxes are compared with boxes and words with words.
   const scroller = (el: Element) => { for (const p of up(el)) if (scrolls(p, 'Y') || scrolls(p, 'X')) return p; return document.body }
   const main = root === document.body ? (root.querySelector('main') ?? root) : root
   type Edge = { el: Element; left: number; right: number; top: number; bottom: number; layer: Element; scroller: Element }
@@ -160,7 +236,7 @@ export function audit(): Fault[] {
     if (box.top >= title.bottom - 1 && box.layer === title.layer && box.scroller === title.scroller && off > 1.5 && off < 8) add('nearly aligned', box.el, `box starts ${px(off)} from the page's name`)
   }
 
-  // 5. Controls in one row that are not on one line, or not one height.
+  // 7. Controls in one row that are not on one line, or not one height.
   const rows = new Map<Element, Element[]>()
   for (const el of all.filter((e) => e.matches('button, input:not([type=checkbox], [type=radio]), select, a[href]') && (boxed(e) || e.matches('button')))) {
     const holder = el.parentElement!
@@ -178,7 +254,7 @@ export function audit(): Fault[] {
     }
   }
 
-  // 6. Uneven gaps between equal items.
+  // 8. Uneven gaps between equal items.
   for (const parent of all) {
     const kin = new Map<string, Element[]>()
     for (const child of parent.children) {

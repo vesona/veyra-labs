@@ -85,12 +85,15 @@ script works out positions.
 | Height of a box, list or button in a form or bar | `--control`. A row of `sm` buttons is all `sm` |
 | Space between things | Tailwind's steps (4px each). No values in between |
 | Column widths | From `Page` (`wide` for lists and work beside a terminal), not set by a page |
+| Words in one row | On one line: `items-baseline` for plain words of different sizes |
+| A title and its note in a list | `pairs` around `paired` (`index.css`): every row alike, never wrapped by chance |
 | Left edges | Things above each other share one edge, or are clearly indented (8px or more) |
 | Narrow windows and larger text | Rows wrap. Only code, tables, tabs and drawings scroll sideways |
 
 `web/e2e/zlayout.spec.ts` opens every address the app has, and the screens that appear inside them, at 1366x768, 1464x832,
 2560 wide, phone width and with the largest text. It fails on anything wider than the window, cut-off text, overlaps,
-edges or tops a few pixels apart, controls off their row or of unequal height, and uneven gaps. A new page is covered by
+edges or tops a few pixels apart, controls off their row or of unequal height, words in one row on different lines, rows of
+one list laid out differently, and uneven gaps. Folds that start shut are measured open. A new page is covered by
 itself; an address with a part to fill in (`/thing/:id`) needs an example in `e2e/layout/pages.ts`, and a screen that only
 appears after a press needs a few lines there. When the check is wrong, mark the element `data-layout="free"` (it places
 its own contents) or `"sideways"` (it is meant to scroll), or add a line with its reason to `e2e/layout/exceptions.ts`.

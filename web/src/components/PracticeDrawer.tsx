@@ -8,6 +8,7 @@ import ConfirmButton from './ConfirmButton'
 import { Port } from './Ports'
 import type { Typed } from './Terminal'
 import { Button, CloseX } from './ui'
+import { useCable } from './useCable'
 import './practice.css'
 
 const Terminal = preloaded(() => import('./Terminal'))
@@ -56,6 +57,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
   const [quiet] = useState(open)
   const [session, setSession] = useState(0)
   const drawer = useRoom(open)
+  const joined = useCable(drawer, open)
   const names = Object.entries(machine.names)
   const pull = () => {
     if (!open) cue('plug')
@@ -64,7 +66,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
 
   return (
     <aside ref={drawer} className="drawer" aria-label="Practice" data-open={open || undefined}>
-      <span className="drawer-port" aria-hidden><i /><Port state={open ? 'on' : 'off'} size={22} /></span>
+      <span className="drawer-port" data-joined={joined || undefined} aria-hidden><i /><Port state={joined ? 'on' : 'off'} size={22} /></span>
       <div className="drawer-front">
         {open ? (
           <h2 className="drawer-title"><b>Practice</b><span className="drawer-about">A server for this lesson</span></h2>

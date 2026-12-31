@@ -36,8 +36,9 @@
 @container lesson (width >= 66rem) {
   .drawer[data-open] .drawer-port { display: block; }
 }
-.drawer-port { position: absolute; z-index: 1; top: calc(50% - 0.75rem); left: -0.8rem; background: var(--surface); padding: 1px; }
+.drawer-port { position: absolute; z-index: 1; top: var(--at, calc(50% - 0.75rem)); left: -0.8rem; background: var(--surface); padding: 1px; }
 .drawer-port .port { display: block; rotate: 90deg; }
-.drawer-port > i { position: absolute; top: calc(50% - 1.5px); right: 100%; width: 0.6rem; height: 3px; background: var(--rule); }
-.drawer[data-open] .drawer-port > i { width: 1.75rem; background: var(--good); animation: cue-run 320ms 120ms ease-in both; }
-.drawer[data-open] .drawer-port .port { fill: var(--good); stroke: var(--good); animation: cue-lit 260ms 400ms ease-out backwards; }
+/* The cable, from the command block to the plug (useCable.ts). Unplugged, there is none. */
+.drawer-port > i { display: none; position: absolute; top: calc(50% - 1.5px); right: 100%; width: var(--reach); height: 3px; transform-origin: left; background: var(--good); }
+.drawer-port[data-joined] > i { display: block; }
+.drawer-port[data-joined] .port { fill: var(--good); stroke: var(--good); }

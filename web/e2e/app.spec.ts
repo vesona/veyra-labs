@@ -308,6 +308,12 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   expect(hubs).toHaveLength(0)
   await page.getByRole('button', { name: 'Try it: mkdir ~/links' }).click()
   await expect(screen).toContainText('$ mkdir ~/links')
+  // The cable runs from the command just sent over to the plug, level with it and with its X at the top right.
+  const plug = drawer.locator('.drawer-port'), block = page.locator('.code', { has: page.getByRole('button', { name: 'Try it: mkdir ~/links' }) })
+  await expect(plug).toHaveAttribute('data-joined', 'true')
+  await expect.poll(async () => Math.abs((await plug.boundingBox())!.y - (await block.locator('.code-bar').boundingBox())!.y)).toBeLessThan(12)
+  const x = await drawer.getByRole('button', { name: 'Close the practice terminal' }).boundingBox(), box = await drawer.boundingBox()
+  expect(box!.x + box!.width - (x!.x + x!.width)).toBeLessThan(20)
   // A second one takes the place of the first, which was never run.
   await page.getByRole('button', { name: 'Try it: cd ~/links' }).click()
   await expect(screen).not.toContainText('mkdir')

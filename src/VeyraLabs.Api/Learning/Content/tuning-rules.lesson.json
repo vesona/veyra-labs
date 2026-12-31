@@ -28,47 +28,35 @@
   "checks": [
     {
       "id": "lower",
-      "prompt": "You lower a failed-logon threshold from 20 to 5. What is the likely effect?",
-      "answer": "Fewer misses and more false alarms",
-      "wrong": [
-        "Fewer misses and fewer false alarms",
-        "More misses and more false alarms",
-        "No change to either"
-      ],
-      "why": "A looser rule matches more of both kinds of activity."
+      "prompt": "A rule alerts on 20 failed logons. Analysts want fewer misses and set it to 5. What must they accept?",
+      "answer": "More alerts from ordinary mistakes",
+      "wrong": ["Fewer alerts of every kind", "No change in false alarms", "The rule stops seeing sprays"],
+      "why": "Loosening lowers misses and raises false alarms.",
+      "hint": "Who else types a password wrong five times? Part 1."
     },
     {
       "id": "slow",
-      "prompt": "An attacker fails one logon every four minutes, each on a different account. Which rule is most likely to miss this?",
-      "answer": "10 failures within 5 minutes",
-      "wrong": [
-        "10 failures within 1 hour",
-        "10 account names within 1 hour",
-        "5 failures within 30 minutes"
-      ],
-      "why": "Only two tries fit in any 5 minutes."
+      "prompt": "An attacker tries one password every four minutes on a new account. The rule is 10 failures within 5 minutes. What happens?",
+      "answer": "It never fires",
+      "wrong": ["It fires after 40 minutes", "It fires at the first failure", "It fires once per account"],
+      "why": "No 5 minute window ever holds ten.",
+      "hint": "How many failures fit in one window? Part 2."
     },
     {
       "id": "spray",
-      "prompt": "Which count separates a password spray from a phone with an old password?",
-      "answer": "Different account names from one address",
-      "wrong": [
-        "Failed logons in one day",
-        "Failed logons for one account across the whole day",
-        "The hour of the first failure"
-      ],
-      "why": "A phone only ever tries its owner's account."
+      "prompt": "One address fails 30 times in 10 minutes on a single account. Is that a spray?",
+      "answer": "Probably not; a spray spreads over accounts",
+      "wrong": ["Yes, any 30 failures are a spray", "Yes, because one address was used", "No, because it lasted 10 minutes"],
+      "why": "Many failures for one account may be a phone with an old password.",
+      "hint": "What does a spray count? Part 2."
     },
     {
       "id": "except",
-      "prompt": "A rule is changed to ignore administrator accounts. What is the risk?",
-      "answer": "An attacker using a stolen administrator password is not seen",
-      "wrong": [
-        "Ordinary users raise more alerts",
-        "The logs stop recording what administrators do on the servers from then on",
-        "The rule runs more slowly"
-      ],
-      "why": "An exception applies to whoever is using the account."
+      "prompt": "A rule ignores all administrator accounts to stop noise. Which attack now slips through?",
+      "answer": "Use of a stolen administrator password",
+      "wrong": ["A spray against ordinary users", "A slow guess of a user account", "Any failed logon at all"],
+      "why": "A condition hides everything that fits it.",
+      "hint": "What fits the exception besides the real admins? Part 2."
     }
   ],
   "practice": [],

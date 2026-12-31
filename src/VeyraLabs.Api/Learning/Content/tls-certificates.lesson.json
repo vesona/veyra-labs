@@ -69,47 +69,35 @@
   "checks": [
     {
       "id": "signed",
-      "prompt": "What does a certificate authority's signature vouch for?",
-      "answer": "That this public key belongs to these names",
-      "wrong": [
-        "That the website is safe to use",
-        "That the server behind it has no known flaws",
-        "That the private key was published"
-      ],
-      "why": "It binds a key to names."
+      "prompt": "A certificate is signed by a trusted CA for `shop.example`. An attacker copies it to their server. Can they pose as the shop?",
+      "answer": "No, they lack the private key",
+      "wrong": ["Yes, the signature is enough", "Yes, until the dates expire", "No, a copied file cannot be read"],
+      "why": "Anyone can copy a certificate; the server must prove it has the private key.",
+      "hint": "What must a server prove besides showing the certificate? Part 3."
     },
     {
       "id": "checks",
-      "prompt": "A certificate is unexpired and signed by a trusted CA, but for another name. What should a client do?",
-      "answer": "Refuse it",
-      "wrong": [
-        "Accept it, since the CA is trusted",
-        "Accept it without encryption",
-        "Change its own clock"
-      ],
-      "why": "All checks must pass."
+      "prompt": "`https://db.office.lan` shows a valid, trusted certificate for `files.office.lan`. What should you do?",
+      "answer": "Fix the certificate to name `db.office.lan`",
+      "wrong": ["Accept it, as the CA is trusted", "Use `curl -k` from now on", "Change the date on the client"],
+      "why": "The name asked for must be on the certificate.",
+      "hint": "Which of the three questions failed? Parts 2 and 3."
     },
     {
       "id": "k",
-      "prompt": "What is lost with `curl -k`?",
-      "answer": "Proof of who is at the other end",
-      "wrong": [
-        "All encryption of what is sent and received",
-        "The ability to send any data",
-        "The server's private key"
-      ],
-      "why": "Traffic is still encrypted, to whoever answered."
+      "prompt": "A script uses `curl -k` because of a certificate error. Traffic is still encrypted. What is the problem?",
+      "answer": "It may be encrypted to an attacker",
+      "wrong": ["The data is sent in plain text", "The server cannot decrypt it", "It only works on port 80"],
+      "why": "Verification gives the proof of who you talk to.",
+      "hint": "Encrypted to whom? Part 4."
     },
     {
       "id": "private",
-      "prompt": "Which part must stay on the server only?",
-      "answer": "The private key",
-      "wrong": [
-        "The certificate",
-        "The CA's certificate",
-        "The server's name"
-      ],
-      "why": "The certificate is public. Anyone with the private key can pretend to be the server."
+      "prompt": "A server's private key leaks, but the certificate is valid for a year. What can the thief do?",
+      "answer": "Pose as that server until it is replaced",
+      "wrong": ["Nothing, as the CA signed it", "Only read old logs", "Sign certificates for other names"],
+      "why": "The key is what proves the server is who the certificate says.",
+      "hint": "Who holds the proof now? Parts 2 and 3."
     }
   ],
   "practice": [

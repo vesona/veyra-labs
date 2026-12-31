@@ -51,47 +51,35 @@
   "checks": [
     {
       "id": "meaning",
-      "prompt": "What does least privilege ask for?",
-      "answer": "Only the access the task needs",
-      "wrong": [
-        "The same access for every service",
-        "No access for any service account",
-        "Administrator access, removed once a year"
-      ],
-      "why": "The job decides the access."
+      "prompt": "A backup job must read `/srv/data` and write `/backup`. Which access is right?",
+      "answer": "Read on the first, write on the second",
+      "wrong": ["Write on both, to be safe", "`root` on the whole server", "Read on both, nothing more"],
+      "why": "Only the access the task needs.",
+      "hint": "What does the job do with each folder? Part 1."
     },
     {
       "id": "owner",
-      "prompt": "A service only reads its settings file. What should it not have?",
-      "answer": "Write access to that file",
-      "wrong": [
-        "Read access to that file",
-        "An account of its own",
-        "A group of its own"
-      ],
-      "why": "A taken-over service could rewrite its own settings."
+      "prompt": "A web service reads `app.conf`. It is owned by the service account, mode `600`. What is the risk?",
+      "answer": "A taken-over service can change its settings",
+      "wrong": ["Other users can read the file", "The service cannot read it", "The file cannot be backed up"],
+      "why": "Owning a file means being able to change it. A service that only reads need not own it.",
+      "hint": "What can an owner do beyond reading? Part 1."
     },
     {
       "id": "layers",
-      "prompt": "Why keep a password on a database that is already behind a firewall?",
-      "answer": "One control can fail or be wrong",
-      "wrong": [
-        "A firewall needs a password to work",
-        "It makes queries faster",
-        "It replaces the need for logs"
-      ],
-      "why": "Each layer covers for a mistake in another."
+      "prompt": "A database is firewalled and needs a password. The web server's stored password is stolen from the web server itself. What is wrong with these two layers?",
+      "answer": "Both fail through that one server",
+      "wrong": ["Passwords are not a layer", "The firewall is too strict", "Two layers are always enough"],
+      "why": "Layers help only if they fail separately. The thief is on a machine the firewall already allows.",
+      "hint": "Does the firewall stop this thief? Part 2."
     },
     {
       "id": "remove",
-      "prompt": "An old account has no known purpose. What comes first?",
-      "answer": "Find out whether anything still depends on it",
-      "wrong": [
-        "Give it a longer password",
-        "Add it to the administrators",
-        "Leave it alone, since removing it could break something"
-      ],
-      "why": "Check, disable or remove, then test."
+      "prompt": "An old account `svc-sync` has no known purpose and is still a member of `admin` groups. What is the order?",
+      "answer": "Find what uses it, remove access, test the job",
+      "wrong": ["Delete it at once, then see", "Leave it, as nobody complains", "Change its name to see who notices"],
+      "why": "Find out what depends on it, remove, then test.",
+      "hint": "What could break, and how would you know? Part 3."
     }
   ],
   "practice": [

@@ -71,58 +71,43 @@
   "checks": [
     {
       "id": "default",
-      "prompt": "What does `kill 1234` send when no signal is named?",
-      "answer": "SIGTERM",
-      "wrong": [
-        "SIGKILL",
-        "SIGHUP",
-        "SIGSTOP"
-      ],
-      "why": "TERM is the default, a request the process can handle."
+      "prompt": "A program has a handler that saves its work on `SIGTERM`. You run `kill 1234`. What happens?",
+      "answer": "It saves, then exits",
+      "wrong": ["It ends at once without saving", "It pauses until `SIGCONT`", "Nothing, as a number is required"],
+      "why": "`kill` sends `SIGTERM` by default, which can be handled.",
+      "hint": "Which signal does plain `kill` send? Parts 1 and 2."
     },
     {
       "id": "first",
-      "prompt": "Why try SIGTERM before SIGKILL on a database?",
-      "answer": "It lets the database finish writing and close",
-      "wrong": [
-        "It is the only signal that root is able to send",
-        "Most database programs are written to ignore SIGKILL entirely",
-        "It frees more memory than SIGKILL would free"
-      ],
-      "why": "SIGKILL gives the process no chance to run any code."
+      "prompt": "A database is killed with `-9` during a write. What is the risk?",
+      "answer": "Files left half written",
+      "wrong": ["It restarts with no settings", "The signal is ignored", "Other services are killed too"],
+      "why": "`SIGKILL` gives no chance to clean up.",
+      "hint": "What can a handler do that `SIGKILL` prevents? Part 2."
     },
     {
       "id": "uncatchable",
-      "prompt": "Which pair can a process never catch or ignore?",
-      "answer": "SIGKILL and SIGSTOP",
-      "wrong": [
-        "SIGTERM and SIGINT",
-        "SIGHUP and SIGPIPE",
-        "SIGINT and SIGTSTP"
-      ],
-      "why": "The kernel acts on these two itself."
+      "prompt": "A stuck program ignores `SIGTERM` and Ctrl+C. Which signal still ends it?",
+      "answer": "`SIGKILL`",
+      "wrong": ["`SIGHUP`", "`SIGINT`", "`SIGPIPE`"],
+      "why": "It cannot be caught, blocked or ignored.",
+      "hint": "Which signals can a process not handle? Part 2."
     },
     {
       "id": "status",
-      "prompt": "A command's status is 137. What happened?",
-      "answer": "It was ended by signal 9",
-      "wrong": [
-        "It exited because of error 137 in its settings",
-        "It was ended by signal 15",
-        "The command was not found"
-      ],
-      "why": "The shell reports 128 plus the signal number."
+      "prompt": "A script ends with status 143. Which signal ended it?",
+      "answer": "`SIGTERM`, number 15",
+      "wrong": ["`SIGKILL`, number 9", "`SIGINT`, number 2", "None, 143 is a normal exit code"],
+      "why": "The shell reports 128 plus the signal number: 143 minus 128 is 15.",
+      "hint": "The status is above 128. Recall the rule in [the lesson on processes](/learn/process-birth)."
     },
     {
       "id": "service",
-      "prompt": "Why stop a service with `systemctl stop` instead of killing its main process?",
-      "answer": "systemd stops all of it and does not restart it",
-      "wrong": [
-        "`kill` is not able to signal a process that systemd started",
-        "It skips `SIGTERM` and ends everything at once with `SIGKILL`",
-        "It also removes the service so that it cannot start again"
-      ],
-      "why": "Killing one process can leave the others running, and a restart setting may bring the service back."
+      "prompt": "You `kill` the main process of a service that is set to restart when it dies. What happens?",
+      "answer": "systemd starts it again",
+      "wrong": ["It stays stopped for good", "Its other processes all stop too", "The service is disabled"],
+      "why": "systemd did not ask for the stop. `systemctl stop` tells it that you did.",
+      "hint": "How would systemd know you meant to stop it? Part 4."
     }
   ],
   "practice": [

@@ -61,47 +61,35 @@
   "checks": [
     {
       "id": "after-exec",
-      "prompt": "A shell forks, and the child calls exec to run `ls`. What is true of the child afterwards?",
-      "answer": "Same process ID, different program",
-      "wrong": [
-        "New process ID, same program",
-        "It shares the shell's variables and can change them",
-        "It is a thread inside the shell"
-      ],
-      "why": "exec replaces the program and keeps the process."
+      "prompt": "A shell with PID 200 runs `ls`, and the child has PID 201. What process is `ls`?",
+      "answer": "PID 201, the child after `exec`",
+      "wrong": ["PID 200, as `exec` replaces the shell", "A new PID 202 created by `exec`", "PID 201 and the shell at once"],
+      "why": "`exec` replaces the program inside a process and keeps the number.",
+      "hint": "What does `exec` keep? Part 1."
     },
     {
       "id": "126",
-      "prompt": "A script ends with status 126 as soon as you run it. What is the likely reason?",
-      "answer": "It was found but could not be executed",
-      "wrong": [
-        "It was not found",
-        "It was killed by signal number 126 while it was starting",
-        "It ran to the end and reported that it succeeded"
-      ],
-      "why": "126 is the shell's status for a command it cannot run."
+      "prompt": "`./backup.sh` ends with 126, and `./bakup.sh` with 127. What differs?",
+      "answer": "The first was found but cannot run",
+      "wrong": ["The first was not found", "Both were killed by a signal", "The second is not executable"],
+      "why": "127 is not found, 126 is found but not runnable.",
+      "hint": "Which number means the shell found nothing? Part 2."
     },
     {
       "id": "subshell",
-      "prompt": "`x=1; (x=2); echo $x` prints what, and why?",
-      "answer": "1, because the parentheses run in a child with its own copy",
-      "wrong": [
-        "2, because they share memory",
-        "2, because the last assignment wins",
-        "Nothing, because x is unset after the parentheses"
-      ],
-      "why": "A child's changes to its variables never reach the parent."
+      "prompt": "`x=1; (x=2); echo $x` prints what?",
+      "answer": "1",
+      "wrong": ["2", "Nothing", "1 and then 2"],
+      "why": "The parentheses run in a child with its own copy of the variable.",
+      "hint": "Which process set `x` to 2? Part 1."
     },
     {
       "id": "zombie-fix",
-      "prompt": "Many zombies all have the same parent. What actually needs attention?",
-      "answer": "The parent, which is not collecting its children",
-      "wrong": [
-        "The zombies, which need to be ended with kill -9",
-        "The disk, which they are filling",
-        "The memory, which they are holding"
-      ],
-      "why": "A zombie has already ended. Only a wait by its parent, or its new parent, removes it."
+      "prompt": "You `kill -9` a zombie and it stays. What would make it go away?",
+      "answer": "Its parent collecting it, or the parent ending",
+      "wrong": ["A second `kill -9`", "Restarting its memory", "Giving it more processor time"],
+      "why": "A zombie already ended; only a wait by the parent removes the entry.",
+      "hint": "Is there anything left running to kill? Part 3."
     }
   ],
   "practice": [

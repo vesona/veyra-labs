@@ -35,47 +35,35 @@
   "checks": [
     {
       "id": "rotation",
-      "prompt": "Which observation looks like normal `logrotate` behavior rather than tampering?",
-      "answer": "The newest rotated file ends where the current log starts",
-      "wrong": [
-        "`auth.log` is empty and there are no rotated copies",
-        "The `secure` file vanishes in the middle of the day",
-        "There is a three-hour gap inside one journal file"
-      ],
-      "why": "Normal rotation keeps previous files with continuous timestamps."
+      "prompt": "`auth.log.1` ends on Monday at 00:00. `auth.log` starts on Wednesday at 14:00, on a busy server. What does this suggest?",
+      "answer": "Entries were probably removed",
+      "wrong": ["Normal rotation at midnight", "The server was never used on Monday", "`auth.log.1` is the newer file"],
+      "why": "A current log normally starts right after the last line of the rotated one.",
+      "hint": "Where should the newer file begin? Part 2."
     },
     {
       "id": "verify",
-      "prompt": "What does `journalctl --verify` check if Forward Secure Sealing (FSS) was never set up?",
-      "answer": "Only the internal consistency of the journal file",
-      "wrong": [
-        "Who deleted old entries",
-        "Whether remote collectors received every line",
-        "Cryptographic authenticity against tampering"
-      ],
-      "why": "Checking authenticity requires FSS keys created beforehand and passed with `--verify-key=`."
+      "prompt": "`journalctl --verify` passes on a server without sealing. An admin says the logs are therefore genuine. Are they?",
+      "answer": "No, it only checks the file is consistent",
+      "wrong": ["Yes, verification proves every entry", "Yes, unless the server was restarted", "No, it only checks the text logs"],
+      "why": "Without Forward Secure Sealing it cannot show that entries are genuine.",
+      "hint": "What would have had to be set up beforehand? Part 1."
     },
     {
       "id": "collector",
-      "prompt": "An intruder truncates `/var/log/auth.log` on a server that forwards logs. What can you still read?",
-      "answer": "The entries the remote log collector already received",
-      "wrong": [
-        "Nothing at all from before the file was emptied",
-        "Only the password attempts that had failed",
-        "Only the rotated files still on that server"
-      ],
-      "why": "Emptying the file on the server does not touch the copies on a separate collector."
+      "prompt": "At 03:00 someone empties `auth.log`. The server forwards each line to a collector as it is written. What can you read from before 03:00?",
+      "answer": "The copies the collector already got",
+      "wrong": ["Nothing, as the source was emptied", "Only the lines from after 03:00", "Only the journal of the collector itself"],
+      "why": "Clearing the server does not touch copies already sent.",
+      "hint": "Where did the lines go before the file was emptied? Part 3."
     },
     {
       "id": "separate",
-      "prompt": "Why is `/var/log/wtmp` still worth checking when `/var/log/secure` is empty?",
-      "answer": "It is a separate file and may still hold login history",
-      "wrong": [
-        "`wtmp` puts back the lines of `secure` after a restart",
-        "`wtmp` records every shell command",
-        "`wtmp` stores remote collector copies"
-      ],
-      "why": "Clearing one log file does not clear the other log files on the system."
+      "prompt": "`/var/log/secure` is empty, yet `last` still lists a login at 02:47. How is that possible?",
+      "answer": "`last` reads a different file",
+      "wrong": ["`last` reads `secure` from memory", "Rotation copies `secure` into `last`", "The login must be false"],
+      "why": "Sign-in history is kept apart from the text logs.",
+      "hint": "Which file does `last` read? Part 3."
     }
   ],
   "practice": [],

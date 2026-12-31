@@ -35,47 +35,35 @@
   "checks": [
     {
       "id": "default",
-      "prompt": "A Linux server has default logging and no `auditd` rules for file reads. The logs show no read of `/etc/app/secret.conf`. What does that prove?",
-      "answer": "Nothing: file reads were not being recorded",
-      "wrong": [
-        "That nobody has read the file at all",
-        "That only the root user has ever opened or read the file",
-        "That someone has since wiped those lines from the logs"
-      ],
-      "why": "Absence of a record means nothing when that action was not being logged."
+      "prompt": "A file holds passwords. The logs show no read of it by anyone, and `auditd` has no rules. What can you report?",
+      "answer": "The logs cannot tell whether it was read",
+      "wrong": ["Nobody has read the file", "Only `root` could have read it", "The file was not changed either"],
+      "why": "File reads are not recorded by default, so silence proves nothing.",
+      "hint": "Was anything watching the file? Part 1."
     },
     {
       "id": "distro",
-      "prompt": "You need to know whether `auditd` is running on a server. What do you do?",
-      "answer": "Run `systemctl status auditd`",
-      "wrong": [
-        "Guess from the name of the Linux distribution",
-        "Read `~/.bash_history`",
-        "Run `journalctl -u ssh`"
-      ],
-      "why": "It shows whether the service is there and running. Running does not mean it records every program start or file read. That needs rules."
+      "prompt": "`auditd` is active with no rules added. Which of these would it still record?",
+      "answer": "A user signing in",
+      "wrong": ["A user reading `/etc/app.conf`", "A user starting `cat`", "A user opening a web page"],
+      "why": "Without rules it records events such as sign-ins and services. Program starts and reads need a rule.",
+      "hint": "What needs a rule, and what does not? Part 2."
     },
     {
       "id": "history",
-      "prompt": "Why is `~/.bash_history` not reliable proof of everything a user ran?",
-      "answer": "The user can edit it, switch it off or bypass it",
-      "wrong": [
-        "It only records the commands that have failed",
-        "systemd deletes it every hour while it runs",
-        "Only root is able to read what is in the file"
-      ],
-      "why": "Shell history is user-controlled and is not an audit log."
+      "prompt": "A user's `~/.bash_history` shows no copy command. A network log shows a large copy from that account. Which is more trustworthy?",
+      "answer": "The network log, as history is easy to skip",
+      "wrong": ["The history, as it lists every command", "Neither, so nothing happened", "Both, and they must then agree"],
+      "why": "History can be edited, switched off or bypassed.",
+      "hint": "Who controls the history file? Part 3."
     },
     {
       "id": "later",
-      "prompt": "You add an `auditd` rule for `execve` after an incident. What do you get?",
-      "answer": "Records from then on, none from before",
-      "wrong": [
-        "Past program runs filled in automatically",
-        "The previous day's `execve` calls",
-        "Nothing at all until the logs have been rotated once"
-      ],
-      "why": "Audit rules only record events that happen after the rule is loaded."
+      "prompt": "On Tuesday you add an `auditd` rule for `execve`. A question arises about Monday. What does the rule give you?",
+      "answer": "Nothing about Monday",
+      "wrong": ["Monday's program starts from the kernel cache", "A list of all past commands", "Monday's reads but not its starts"],
+      "why": "Rules record from that day on and recover nothing.",
+      "hint": "When does a rule start to work? Parts 2 and 3."
     }
   ],
   "practice": [],

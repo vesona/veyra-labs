@@ -56,47 +56,35 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "What is copied to the server?",
-      "answer": "The public key",
-      "wrong": [
-        "The private key",
-        "The passphrase",
-        "The agent"
-      ],
-      "why": "The private key never leaves your machine."
+      "prompt": "You want to sign in to a new server with a key. What goes onto the server?",
+      "answer": "The `.pub` file, into `authorized_keys`",
+      "wrong": ["The private key, into `~/.ssh`", "Both files, for safety", "Your passphrase, into `sshd_config`"],
+      "why": "The private key never leaves your machine.",
+      "hint": "Which half is safe to give away? Part 1."
     },
     {
       "id": "phrase",
-      "prompt": "What does a passphrase on a private key protect against?",
-      "answer": "Someone who copies the key file",
-      "wrong": [
-        "A changed host key",
-        "Another user's authorized_keys",
-        "A closed firewall port"
-      ],
-      "why": "It encrypts the file."
+      "prompt": "Your laptop is stolen. The key file has a strong passphrase and `ssh-agent` was not running. What protects you?",
+      "answer": "The thief still needs the passphrase",
+      "wrong": ["The server rejects stolen laptops", "The key expires within a day", "`known_hosts` blocks the thief"],
+      "why": "The passphrase encrypts the file.",
+      "hint": "What does a copied file need to be used? Part 2."
     },
     {
       "id": "strict",
-      "prompt": "Why does sshd distrust an authorized_keys file that others can write?",
-      "answer": "They could add their own key",
-      "wrong": [
-        "It would be too large",
-        "The server could not read it",
-        "The passphrase would be shown"
-      ],
-      "why": "Writing the file grants sign-in."
+      "prompt": "Key sign-in worked yesterday. Today you ran `chmod 777 ~` and it is refused. Why?",
+      "answer": "`sshd` ignores keys if others could change them",
+      "wrong": ["The key was deleted by `chmod`", "The passphrase was reset", "`sshd` stopped listening"],
+      "why": "`StrictModes` ignores keys when the home folder is writable by others.",
+      "hint": "Who could add a key now? Part 3."
     },
     {
       "id": "test",
-      "prompt": "You are about to turn password sign-in off. What protects you from locking yourself out?",
-      "answer": "Keep one session open while you test another",
-      "wrong": [
-        "Delete your own public key from the server first",
-        "Restart the server straight after the change",
-        "Remove the server from your known_hosts file"
-      ],
-      "why": "The open session can undo the change."
+      "prompt": "You set `PasswordAuthentication no` and restart. What should you do before closing your session?",
+      "answer": "Sign in again from a second window",
+      "wrong": ["Delete the private key", "Restart the server", "Empty `known_hosts`"],
+      "why": "The open session is your way back if the new settings fail.",
+      "hint": "How would you know it works, while you can still fix it? Part 3."
     }
   ],
   "practice": [

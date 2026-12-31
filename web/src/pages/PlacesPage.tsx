@@ -29,8 +29,8 @@ function Demanding() {
   const done = () => { localStorage.setItem(KEY, 'general'); setRead(true) }
   return (
     <p className="mt-2 text-sm text-muted">The 3D places are demanding. The rest of Veyra Labs, terminals included, does not need a graphics card.{' '}
-      <button type="button" className="link cursor-pointer" onClick={done}>OK</button>
-      {prefs.tabPlaces && <>{' '}· <Link to="/settings/appearance#tabs" className="link" onClick={done}>Hide the Places tab</Link></>}
+      {prefs.tabPlaces && <><Link to="/settings/appearance#tabs" className="link" onClick={done}>Hide the Places tab</Link>{' '}</>}
+      <Button type="button" size="sm" variant="ghost" className="ml-1" onClick={done}>OK</Button>
     </p>
   )
 }

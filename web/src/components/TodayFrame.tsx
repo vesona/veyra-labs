@@ -80,7 +80,7 @@ export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: Reac
             </RunStop>
           ))}
         </ol>
-        {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2 -ml-3" onClick={() => setAll(true)}>All {items.length} of the day{done > 0 && `, ${done} done`}</Button>}
+        {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll(true)}>All {items.length} of the day{done > 0 && `, ${done} done`}</Button>}
         {foot}
       </div>
     </section>
@@ -194,7 +194,7 @@ export function YourRecord({ data, numbers }: { data: Dashboard; numbers: [strin
           ))}
         </ul>
         {data.achievements.length > achievements.length || every ? (
-          <Button variant="ghost" size="sm" className="mt-2 -ml-3" aria-expanded={every} onClick={() => setEvery(!every)}>
+          <Button variant="ghost" size="sm" className="mt-2" aria-expanded={every} onClick={() => setEvery(!every)}>
             {every ? 'Show fewer' : `All ${data.achievements.length} achievements`}
           </Button>
         ) : null}

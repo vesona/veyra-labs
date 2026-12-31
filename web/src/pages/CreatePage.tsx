@@ -5,7 +5,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
 import BackToProblems from '../components/BackToProblems'
-import { Alert, Button, Loading, Page, cn } from '../components/ui'
+import { Alert, Button, Loading, Page, boxed, cn } from '../components/ui'
 import { AiWaiting } from '../components/Working'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
@@ -121,14 +121,14 @@ function SessionRow({ session, current, renamed, deleted }:
     )
   }
   return (
-    <li className={cn('flex items-center border-l-[3px] transition-colors', current ? 'border-accent bg-sunk' : 'border-transparent hover:bg-sunk')}>
+    <li className={cn('flex items-center border-l-[3px] pr-2 transition-colors', current ? 'border-accent bg-sunk' : 'border-transparent hover:bg-sunk')}>
       <Link to={`/create/${session.id}`} aria-current={current ? 'page' : undefined} className="min-w-0 flex-1 py-2 pr-1 pl-2.5">
         <span className="line-clamp-2 text-sm leading-snug font-semibold">{session.title}</span>
         <span className="text-xs text-muted">{when(session.updatedAt)}</span>
       </Link>
-      <button type="button" className="cursor-pointer p-1.5 text-muted hover:text-ink" title="Rename" onClick={() => setName(session.title)}>
+      <Button variant="ghost" size="sm" className="mr-1.5" title="Rename" onClick={() => setName(session.title)}>
         <Pencil size={14} aria-hidden /><span className="sr-only">Rename {session.title}</span>
-      </button>
+      </Button>
       <ConfirmButton variant="ghost" size="sm" title="Delete this chat?" confirm="Delete chat"
         description={`"${session.title}" is removed for good. Problems you added from it stay.`}
         action={async () => { await request(`/api/studio/sessions/${session.id}`, 'DELETE'); deleted() }}>
@@ -279,11 +279,13 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
           <Button type="button" variant="secondary" size="sm" disabled={!!noPictures || !!sending} title={noPictures || 'Add a screenshot or photo'} onClick={() => file.current?.click()}>
             <ImagePlus size={15} aria-hidden /> Add picture
           </Button>
-          <label className={cn('flex items-center gap-2 text-sm font-semibold', noThinking && 'opacity-45')} title={noThinking || 'Slower, usually better'}>
+          <span className={boxed}>
+          <label className={cn('flex items-center gap-2', noThinking && 'opacity-45')} title={noThinking || 'Slower, usually better'}>
             <input type="checkbox" checked={think && !noThinking} disabled={!!noThinking || !!sending} onChange={(e) => setThink(e.target.checked)} />
             Think first
           </label>
           <Hint about="Think first">The model reasons before it answers. Slower, usually a better draft.</Hint>
+          </span>
           <ModelPicker placement="above" />
           <Button type="submit" className="ml-auto" disabled={!text.trim() || !!sending || !ai.ready}>Write a draft</Button>
         </div>

@@ -151,7 +151,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
                     )}
                     {q.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
                     {q.hints.length < q.hintCount && (
-                      <Button size="sm" variant="ghost" className="px-0" disabled={!!busy || (!free && !attempt.hypothesis)} onClick={() => hint(q)}
+                      <Button size="sm" variant="ghost" className="mt-2" disabled={!!busy || (!free && !attempt.hypothesis)} onClick={() => hint(q)}
                         title={free || attempt.hypothesis ? undefined : 'Save a hypothesis first'}>
                         {q.hints.length ? 'Another hint' : 'Hint'}
                       </Button>

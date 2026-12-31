@@ -1,10 +1,11 @@
 import { usePrefs } from '../lib/prefs'
+import { boxed, cn } from './ui'
 
 /** Shown where a problem or investigation is started. The app reads the choice as it starts, and it is remembered. */
-export function WritingChoice({ label = 'Require a written hypothesis and explanation' }: { label?: string }) {
+export function WritingChoice({ label = 'Require a written hypothesis and explanation', plain }: { label?: string; /** Among other settings that share a frame. */ plain?: boolean }) {
   const { prefs, set } = usePrefs()
   return (
-    <label className="flex gap-3 text-sm">
+    <label className={plain ? 'flex items-center gap-2.5 font-semibold' : cn(boxed, 'w-fit')}>
       <input type="checkbox" checked={prefs.writing !== 'optional'} onChange={(e) => set({ writing: e.target.checked ? 'required' : 'optional' })} />
       <span>{label}</span>
     </label>

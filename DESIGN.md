@@ -53,6 +53,11 @@ name, so it is clear where one ends: `Section` and `Block` in `components/ui.tsx
 nothing else does. A panel never holds another panel. The sheet is the one thing on a page without a strip, because it is
 the work itself. Corners are nearly square. A note that needs setting apart gets a rule in its left margin.
 
+Whatever can be pressed has an edge or an underline; words alone are never a button. The main step is filled, the other
+steps have a border, and what is seldom needed (`ghost`) has a fainter one. A setting beside a button is `boxed`, several
+settings share one frame with a name, and groups of buttons in one bar stand further apart than the buttons in a group.
+The menu bar, tabs and filters keep their own look. Links in running text stay links.
+
 Every list to choose from is built the same (`Filtered` and `ListAndSheet`). The filters are a quiet column beside it, like
 "In this lesson" beside a lesson: a thin line, counts, and no frame. What is chosen is marked on the line and stands as tags
 under the search box, with the order beside the box. The list and the open item share one frame that fills the window; only

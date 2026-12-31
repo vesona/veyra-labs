@@ -88,11 +88,11 @@
     },
     {
       "id": "now",
-      "prompt": "A service is running and enabled. You run `sudo systemctl disable --now web.service`. What is true afterward?",
-      "answer": "It is stopped, and stays off at boot",
-      "wrong": ["It runs on, but will not start at boot", "It stops right now and comes back at the next boot", "Its unit file is removed"],
-      "why": "`--now` also stops it.",
-      "hint": "Two things happen with `--now`. Part 1."
+      "prompt": "A unit is enabled and running. You run `sudo systemctl stop web.service` only. The server restarts tonight. What do you find tomorrow?",
+      "answer": "It is running again",
+      "wrong": ["It is still stopped", "It is now disabled", "It has been removed"],
+      "why": "`stop` changes only what runs now. It is still enabled, so it starts at boot.",
+      "hint": "Which of the two switches did you change? Part 1."
     },
     {
       "id": "reload",

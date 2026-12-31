@@ -97,11 +97,11 @@
     },
     {
       "id": "how4",
-      "prompt": "`journalctl -u web` shows the service starting and nothing about the pages people asked for. What do you check next?",
-      "answer": "Its own files under `/var/log`",
-      "wrong": ["Whether the server has any visitors at all", "`journalctl --disk-usage`", "`systemctl enable web`"],
-      "why": "Some programs keep their own files.",
-      "hint": "Does every program write everything to the journal? Part 3."
+      "prompt": "Users say the web server gave errors at 14:00. `journalctl -u nginx` has nothing at that time. What does that tell you?",
+      "answer": "Little: requests are logged in files",
+      "wrong": ["The server had no errors at 14:00", "The server was stopped at 14:00", "The journal was cleared at 14:00"],
+      "why": "The journal holds what the service printed. A program may write its requests to its own files.",
+      "hint": "Who decides where a program writes? Part 3."
     },
     {
       "id": "kept",

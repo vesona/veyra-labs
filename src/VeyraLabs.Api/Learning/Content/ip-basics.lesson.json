@@ -61,27 +61,27 @@
   "checks": [
     {
       "id": "which",
-      "prompt": "A server lists `127.0.0.1/8` and `192.168.1.42/24`. A colleague types `127.0.0.1` to reach it from their laptop. What do they reach?",
-      "answer": "Their own laptop",
-      "wrong": ["The server, by its short address", "The router of the office", "Nothing, as the address is invalid"],
-      "why": "`127.0.0.1` always means this same computer. Others use `192.168.1.42`.",
-      "hint": "Who is \"this computer\" for the colleague? Part 1."
+      "prompt": "A web server listens only on `127.0.0.1`. A colleague on another computer asks for the server's `192.168.1.42` address. What happens?",
+      "answer": "It is refused: nothing listens there",
+      "wrong": ["The page opens, it is the same machine", "Their own computer answers instead", "The request goes to the gateway"],
+      "why": "`127.0.0.1` can only be reached from the server itself. A program listening there does not answer on the other address.",
+      "hint": "Who can reach loopback? Parts 1 and 3."
     },
     {
       "id": "dns",
-      "prompt": "`192.168.1.10` answers, but `files.office.lan` does not. Which of the five steps failed first?",
+      "prompt": "`ping nas.home` prints the address it found, `192.168.1.30`, and then gets no answer. Which step is already proven to work?",
       "answer": "Name",
-      "wrong": ["Way", "Listening", "Let through"],
-      "why": "The address works, so everything after the name is fine.",
-      "hint": "What differs between the two tries? Parts 2 and 4."
+      "wrong": ["Way", "Listening", "Answer"],
+      "why": "The name became an address. Whether the machine can be reached is still unknown.",
+      "hint": "Which step had to succeed for an address to be printed? Part 4."
     },
     {
       "id": "loop",
-      "prompt": "A page opens at `http://192.168.1.10:8080` on the server itself, but not from a laptop in the same office. Which step do you suspect first?",
+      "prompt": "A page opens from a laptop in the office. From the same laptop, the sign-in service on that server on port 22 waits and gets nothing. Which step do you suspect?",
       "answer": "Let through",
-      "wrong": ["Name", "Listening", "Way"],
-      "why": "A number was used and both are on one network. The server answers itself, so the program listens. A firewall is left.",
-      "hint": "Which steps has the test on the server already proved? Part 4."
+      "wrong": ["Name", "Way", "Answer"],
+      "why": "The laptop finds and reaches the server, as the page shows. Silence on one port points to a filter for that port.",
+      "hint": "Which steps has the page already proven? Part 4."
     },
     {
       "id": "port",

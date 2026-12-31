@@ -68,11 +68,11 @@
   "checks": [
     {
       "id": "enable",
-      "prompt": "`systemctl enable backup.service` succeeds, but no backup runs at night. What should you have enabled?",
-      "answer": "`backup.timer`",
-      "wrong": ["`backup.service` with `--now`", "`multi-user.target`", "The script itself"],
-      "why": "The timer says when. The service only says what.",
-      "hint": "Which of the two files holds the time? Part 1."
+      "prompt": "You enabled and started `backup.timer`. At noon `systemctl status backup.service` says `inactive`. What does that mean?",
+      "answer": "Normal: it runs only when due",
+      "wrong": ["The timer failed to start it", "You must also enable the service", "The last backup failed"],
+      "why": "The timer says when. The service runs briefly and is inactive the rest of the time.",
+      "hint": "What is each of the two units for? Part 1."
     },
     {
       "id": "persistent",

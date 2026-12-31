@@ -127,19 +127,19 @@
     },
     {
       "id": "diff",
-      "prompt": "You meant to change the port and ran `diff app.conf.bak app.conf`. It prints nothing. What now?",
-      "answer": "The change was not saved; edit it again",
-      "wrong": ["The change is correct; restart the service", "The backup is broken; delete it", "Run `diff` again with the two files given the other way round"],
-      "why": "No output means the two files are the same.",
-      "hint": "What would `diff` print if the port had changed? Part 3."
+      "prompt": "`diff app.conf.bak app.conf` shows `port=80` above and `port=8080` below, and one more changed line you did not intend. What does this tell you?",
+      "answer": "Something else changed too: check it",
+      "wrong": ["Nothing: `diff` always adds a line", "The backup was saved after the edit", "The service has not read the file"],
+      "why": "`diff` prints only real differences, so the second one is a real change.",
+      "hint": "What does `diff` print? Part 3."
     },
     {
       "id": "follow",
-      "prompt": "A request makes the service write one line. You run `tail app.log` and then send the request. You see no new line. Why?",
-      "answer": "`tail` had already finished",
-      "wrong": ["`tail` shows only the first lines", "The log needs `sudo` to grow", "`head` must be run after `tail`"],
-      "why": "`tail -f` keeps printing as lines arrive. Plain `tail` prints once.",
-      "hint": "Was anything still watching when the line arrived? Part 4."
+      "prompt": "You started `tail -f app.log`, sent a request, and no new line appears. What is the soundest reading?",
+      "answer": "The service wrote nothing to this file",
+      "wrong": ["`tail` had already finished", "`tail` shows only the first ten lines", "You must run `tail` once more"],
+      "why": "`tail -f` stays open and shows lines as they are added, so none was added here.",
+      "hint": "How does `tail -f` differ from `tail`? Part 4."
     }
   ],
   "practice": [

@@ -150,11 +150,11 @@
     },
     {
       "id": "back",
-      "prompt": "Your network is `192.168.50.0/24`. A far server answers its own neighbours, your pings arrive there and time out. Which route is added, and where?",
-      "answer": "On that server, one back to your network",
-      "wrong": ["On your machine, one to that server", "On your machine, a new default route", "On that server, one to its own network"],
-      "why": "Your packets already arrive. The answers need a way back to `192.168.50.0/24`.",
-      "hint": "Which direction is failing? Part 5."
+      "prompt": "Server B replies to everyone on its own network and has no default route. You reach it from another network through a router. What happens to your pings?",
+      "answer": "They arrive, and no reply returns",
+      "wrong": ["The router answers them for B", "They fail at once, unreachable", "B replies through the sender's card"],
+      "why": "B receives the ping but has no route covering your address, so the answer is never sent to you.",
+      "hint": "Does the far side know the way to you? Part 5."
     }
   ],
   "builder": true,

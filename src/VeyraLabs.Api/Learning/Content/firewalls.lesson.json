@@ -57,11 +57,11 @@
     },
     {
       "id": "policy",
-      "prompt": "A chain has `policy drop` and accepts port 22 only. You then start a web server. What happens to visitors?",
-      "answer": "Their packets are dropped",
-      "wrong": ["They are refused at once", "They get the page", "They get a 503 page"],
-      "why": "No rule accepts 80, so the policy decides. Dropped packets give no answer.",
-      "hint": "Which rule matches a request for port 80? Part 2."
+      "prompt": "A chain has `policy accept` and one rule that drops port 8081. You start a web server on port 80. What happens to visitors?",
+      "answer": "They get through",
+      "wrong": ["Their packets are dropped", "They are refused at once", "They wait for a rule first"],
+      "why": "Under `policy accept`, whatever no rule blocks is let in.",
+      "hint": "What does the policy decide? Part 2."
     },
     {
       "id": "boot",
@@ -73,11 +73,11 @@
     },
     {
       "id": "fix",
-      "prompt": "A firewall chain has `policy drop` and accepts 22 and 80. A new service on 8081 times out. What is the smallest change?",
-      "answer": "Add a rule that accepts port 8081",
-      "wrong": ["Set the chain to `policy accept`", "Turn the firewall off and on", "Listen on `127.0.0.1` instead"],
-      "why": "Turning filtering off removes every other protection too.",
-      "hint": "Which packets does the policy drop now? Parts 2 and 3."
+      "prompt": "Under `policy drop` you added an `accept` rule for 8081 with `nft`, and it works. The server is restarted tonight. What else is needed?",
+      "answer": "The rule in `/etc/nftables.conf`",
+      "wrong": ["Nothing, `nft` rules are kept", "A second `nft` rule for `lo`", "A new policy of `accept`"],
+      "why": "`nft` changes only the rules in force now. The file is what is loaded at start.",
+      "hint": "Where do rules come from after a restart? Part 3."
     }
   ],
   "practice": [

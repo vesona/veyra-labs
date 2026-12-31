@@ -3,14 +3,14 @@
 
 d 1
 # shell
-= rocky-ex-hidden 1 @rhcsa-first-commands
-? Which command lists every file in a directory, the hidden ones too, with owner, size and permissions?
+= rocky-ex-hidden 2 @rhcsa-first-commands
+? ls -l /home/ana does not show the file .bashrc, but the file is there. Which command lists it with its owner, size and permissions?
 + ls -la
-- ls -l
 - ls -a
-- ls -d
-h You need two letters: one for the long form, one for names that start with a dot.
-e -l prints one detailed line per file and -a includes names that start with a dot. ls -l leaves those out, and ls -a prints names only.
+- ls -ld
+- ls -lh
+h One option adds the details and another stops names being skipped.
+e Names that start with a dot are hidden unless -a is given, and -l prints the details. ls -a prints names only, and ls -ld describes the directory itself.
 = rocky-ex-history 1 @rhcsa-first-commands
 ? The history list shows your earlier command as number 214. What runs it again?
 + !214
@@ -28,29 +28,29 @@ e !214 runs entry 214 of the history. history -d would delete that entry, and # 
 h One kind of quote keeps every character as it is.
 e Single quotes keep the text exactly. Double quotes still let the shell put in the value of a variable.
 = rocky-ex-type 1 @rhcsa-first-commands
-? Which command tells you whether a name is a shell builtin, an alias or a program on disk?
+? A command named ll works in your shell, but you can find no program with that name. Which command tells you what ll is?
 + type
 - file
 - stat
-- whoami
-h The builtin is named after the question "what kind is it?".
+- man
+h Ask the shell itself how it would treat the name.
 e type says how the shell would treat the name. file describes the content of a file you name, and stat shows its details.
 = rocky-ex-man-section 1 @rhcsa-documentation
-? In which manual section are the commands for the administrator, such as useradd?
-+ Section 8
-- Section 1
-- Section 5
-- Section 3
-h It is not the section for ordinary user commands, nor the one for file formats.
-e man(1) lists the sections: 1 is user commands, 5 is file formats, 8 is system administration commands. That is why it is useradd(8).
-= rocky-ex-man-k 1 @rhcsa-documentation
-? Which command does the same search as man -k partition?
+? A search of the manual lists useradd(8). What does the 8 tell you?
++ It is a command for administering the system
+- It is a command that every user would run
+- It describes the format of a settings file
+- It is the eighth version of the manual page
+h The manual is divided into numbered sections by the kind of thing described.
+e Section 8 holds administration commands. Section 1 holds ordinary user commands and section 5 file formats.
+= rocky-ex-man-k 2 @rhcsa-documentation
+? You need a command that works on partitions and do not know its name. Which command searches the manual's names and short descriptions?
 + apropos partition
 - whatis partition
-- info partition
-- man -f partition
+- man partition
+- which partition
 h Its name is a word meaning "on the subject of".
-e apropos and man -k search the names and one-line descriptions. whatis and man -f only describe a name that matches exactly.
+e apropos, the same as man -k, searches names and descriptions. whatis needs the exact name, man opens a page with that name, and which looks for a program.
 = rocky-ex-usr-share-doc 2 @rhcsa-documentation
 ? A package may ship sample settings and notes that are not manual pages. Which command finds them for chrony?
 + rpm -qd chrony
@@ -59,14 +59,14 @@ e apropos and man -k search the names and one-line descriptions. whatis and man 
 - dnf info chrony
 h Ask the package database for only the documentation files.
 e rpm -qd lists a package's documentation files, many of them under /usr/share/doc. dnf info only describes the package.
-= rocky-ex-help-option 1 @rhcsa-documentation
-? A usage line shows  ls [OPTION]... [FILE]...  What do the square brackets mean?
-+ That part may be left out
-- That part must be typed with brackets
-- That part is required exactly once
-- That part is only for root
-h Think about running ls on its own.
-e Square brackets mark optional parts and three dots mean the part may be repeated.
+= rocky-ex-help-option 2 @rhcsa-documentation
+? The help of cp shows the line  cp [OPTION]... SOURCE... DIRECTORY  . What is the least you must give this form?
++ A source and a directory
+- An option, a source and a directory
+- Two sources and a directory
+- A directory and nothing else
+h Think about what the square brackets say about the part inside them.
+e Square brackets mark a part that may be left out. Three dots mean the part may be repeated, so one source is enough.
 = rocky-ex-cp-a 2 @rhcsa-files
 ? Which cp option copies a directory and keeps owners, permissions and times as far as it can?
 + -a
@@ -123,14 +123,14 @@ e dd cuts the current line and p puts it after the line the cursor is now on. yy
 - The h key
 h Keys in less are case-sensitive.
 e G goes to the end and g to the start. q leaves less and h shows its help.
-= rocky-ex-rel-path 1 @rhcsa-files
-? You are in /var/log and type  cd ../tmp  . Where are you now?
+= rocky-ex-rel-path 2 @rhcsa-files
+? You are in /var/log/audit and type  cd ../../tmp  . Where are you now?
 + /var/tmp
 - /tmp
 - /var/log/tmp
-- /home/tmp
-h Two dots mean the directory one level up.
-e From /var/log, .. is /var, so ../tmp is /var/tmp. A path that starts with / would not depend on where you are.
+- /var/log/audit/tmp
+h Follow the path one step at a time from where you stand.
+e Each .. goes up one level: from /var/log/audit to /var/log, then to /var, and tmp is below that.
 = rocky-ex-mkdir-p 1 @rhcsa-files
 ? The directory /srv/web does not exist yet. What does  mkdir -p /srv/web/2027/jan  do?
 + Makes jan and every missing directory above it
@@ -182,22 +182,22 @@ e find runs the command once for each file and writes its path where {} stands. 
 
 d 2
 # shell
-= rocky-ex-redirect-both 1 @rhcsa-redirection
-? Which form redirects both standard output and standard error of ./job to out.log, replacing the file?
+= rocky-ex-redirect-both 2 @rhcsa-redirection
+? A script runs ./job, and everything it prints, errors too, has to end up in out.log. Which line does that?
 + ./job &> out.log
 - ./job > out.log
 - ./job 2> out.log
-- ./job < out.log
-h One form redirects both streams together.
-e &> redirects standard output and standard error together. > moves only output, 2> only errors, and < feeds input.
-= rocky-ex-devnull 1 @rhcsa-redirection
-? Which part, added to a find command, hides only its error messages?
+- ./job 2>&1 > out.log
+h A program has two streams for what it prints, and both must be sent to the file.
+e &> sends standard output and standard error to the file. In 2>&1 > out.log, errors are pointed at the screen before output moves, so they stay there.
+= rocky-ex-devnull 2 @rhcsa-redirection
+? find / -name core  fills the screen with "Permission denied". What do you add so that only the files it finds are shown?
 + 2>/dev/null
 - >/dev/null
-- | /dev/null
-- < /dev/null
-h Standard error has its own file descriptor.
-e Channel 2 is standard error and /dev/null throws away what is written to it. Without the 2, the results would be hidden instead.
+- &>/dev/null
+- | grep -v denied
+h Those messages travel on another stream than the results.
+e 2> redirects standard error, and /dev/null discards it. > would discard the results, &> both, and a pipe passes on only standard output.
 = rocky-ex-pipe 1 @rhcsa-redirection
 ? What does  ps aux | wc -l  report?
 + How many lines ps printed
@@ -255,13 +255,13 @@ e -A prints lines after a match and -B lines before it. -m stops after a number 
 h A soft link stores only a path.
 e A soft link holds the path as text and does not keep the target alive. If nothing is at that path, the link is left dangling.
 = rocky-ex-hard-limit 2 @rhcsa-links
-? Which of these can a hard link NOT do?
-+ Point across two filesystems
-- Keep the data after one name is removed
-- Share the same inode number
-- Have a different name in the same directory
-h Inode numbers are only meaningful inside one place.
-e A hard link is another name for an inode, and inodes belong to one filesystem. ln also refuses hard links to directories.
+? ln /home/ana/report /mnt/usb/report  fails, because the USB disk is another filesystem. Which command gives the file a name there?
++ ln -s /home/ana/report /mnt/usb/report
+- ln -f /home/ana/report /mnt/usb/report
+- ln -r /home/ana/report /mnt/usb/report
+- sudo ln /home/ana/report /mnt/usb/report
+h One kind of link stores a path, the other points at the file's inode.
+e A hard link names an inode, and inodes belong to one filesystem. A soft link stores a path, so it can point anywhere. -f and root do not change that.
 = rocky-ex-tar-create 1 @rhcsa-archives
 ? Which command packs the directory site into a gzip archive named site.tar.gz?
 + tar -czf site.tar.gz site
@@ -433,14 +433,14 @@ e wheel is listed among the extra groups. On Rocky's default sudoers, its member
 - groupmod -n 4500 audit
 h The option letter matches the kind of number you set.
 e groupadd -g sets the GID. groupmod -n renames a group, and useradd -g picks a user's primary group.
-= rocky-ex-su-login 1 @rhcsa-switching-users
-? What is the difference that the hyphen makes in  su - ana ?
-+ You get ana's own login environment
-- No password is asked from anyone
-- The command runs as root instead
-- Your own directory and variables are kept
-h Think about what happens at a fresh sign-in.
-e With - (or -l), su starts a login shell: ana's home directory, PATH and variables. Without it much of your environment stays.
+= rocky-ex-su-login 2 @rhcsa-switching-users
+? After  su ana  a command still uses your own variables and directory. What do you type to get ana's own login environment?
++ su - ana
+- su ana -p
+- su -m ana
+- sudo -u ana bash
+h One short mark asks for a fresh sign-in.
+e The hyphen makes su start a login shell, with ana's home directory and variables. -p and -m keep your environment, and sudo -u without -i does not sign in afresh.
 = rocky-ex-sudo-i 1 @rhcsa-sudo
 ? Which command gives you a root shell with root's login environment, using your own password?
 + sudo -i
@@ -497,14 +497,14 @@ e useradd copies the value into /etc/shadow when it makes an account. Existing u
 - They list the shells that users may pick
 h It is short for skeleton.
 e useradd copies them when it makes the home directory. Homes that already exist are not changed.
-= rocky-ex-nologin 1 @rhcsa-users
-? What does the shell /sbin/nologin do for an account?
-+ It refuses to give the user a shell
-- It lets the user in with no password
-- It hides the user from other people
-- It signs the user out after an hour
-h The program's name says what happens.
-e Service accounts use it: programs can run as the user, but a sign-in gets a short message and ends.
+= rocky-ex-nologin 2 @rhcsa-users
+? The account web has the shell /sbin/nologin. What happens when someone runs  su - web ?
++ No shell opens, and a notice says why
+- A shell opens as web with no password
+- The account is removed at that moment
+- A shell opens, but it can only read files
+h Look at the name of the program that would be started as the shell.
+e /sbin/nologin prints that the account is not available and exits, so no shell stays open. Services can still run as the account.
 = rocky-ex-useradd-r 2 @rhcsa-users
 ? A backup program needs an account that no person signs in with. Which option of useradd makes a system account?
 + -r
@@ -749,14 +749,14 @@ e read -p prints the prompt and reads into the named variable. Options must come
 - count is a reserved shell word
 h Look at the characters around the equals sign.
 e An assignment has no spaces: count=0. With spaces the shell runs a command named count with two arguments.
-= rocky-ex-exit-zero 1 @rhcsa-script-basics
-? What does an exit code of 0 say about a command?
-+ It worked
-- It found nothing
-- It was stopped
-- It is still running
-h There is one way to be fine and many ways to fail.
-e 0 means success and any other number means some kind of failure. echo $? shows the code of the last command.
+= rocky-ex-exit-zero 2 @rhcsa-script-basics
+? A script runs  grep -q admin users.txt  and then  echo $?  prints 1. What does that say?
++ grep ran and found no matching line
+- grep found the word exactly once
+- grep could not open users.txt
+- grep is still searching the file
+h Zero stands for success, and each command gives its other numbers a meaning.
+e grep exits with 0 when it finds a match, 1 when it finds none and 2 when something goes wrong, such as a missing file.
 = rocky-ex-arg-count 2 @rhcsa-script-basics
 ? A script starts with  if [ $# -ne 2 ]; then  . When does the part after then run?
 + When it was not given exactly two arguments
@@ -841,13 +841,13 @@ e start acts now, enable acts at boot. systemctl enable --now does both.
 h systemd still has the old text in memory.
 e daemon-reload makes systemd read the unit files again. The running service keeps its old settings until you restart it.
 = rocky-ex-reload-restart 2 @rhcsa-services
-? What is the difference between systemctl reload and systemctl restart?
-+ reload reads the settings without stopping the service
-- reload also makes the service start at every boot
-- reload stops the service and leaves it switched off
-- reload reads the unit file, restart the settings
-h One of them keeps the open connections.
-e reload asks the program to read its own configuration again. Not every service can. Reading unit files again is daemon-reload.
+? You changed a setting of a busy web server and its open connections must not drop. The service can reload. What do you run?
++ systemctl reload httpd
+- systemctl restart httpd
+- systemctl daemon-reload
+- systemctl reenable httpd
+h One action has the running program read its settings again without stopping it.
+e reload asks the running service to read its settings again. restart stops it first, daemon-reload only reads unit files, and reenable only redoes the links used at boot.
 = rocky-ex-unit-user 2 @rhcsa-services
 ? Which line in a service file makes the program run as the account backup?
 + User=backup
@@ -1010,14 +1010,14 @@ e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journa
 - Keeps logs on disk only while there is enough room
 h The setting looks for a directory.
 e persistent makes the directory, volatile uses only memory. With auto, a new directory counts from the next start or journalctl --flush. Rocky's cloud images come with one.
-= rocky-ex-journal-follow 1 @rhcsa-logs
-? What does  journalctl -f -u sshd  do?
-+ Shows new messages of sshd as they arrive
-- Shows only failed messages of sshd so far
-- Writes the messages of sshd into a file
-- Shows the first messages sshd ever wrote
-h tail has the same letter.
-e -f follows. It is useful in a second terminal while you try to reproduce a problem. Ctrl+C ends it.
+= rocky-ex-journal-follow 2 @rhcsa-logs
+? You want to try a sign-in and watch what sshd logs about it as it happens. Which command do you leave running first?
++ journalctl -f -u sshd
+- journalctl -r -u sshd
+- journalctl -e -u sshd
+- systemctl status sshd -f
+h One option keeps the output open and adds new lines as they come.
+e -f follows the journal and -u picks the unit. -r lists the newest first and -e jumps to the end, but both stop there.
 = rocky-ex-messages-file 1 @rhcsa-logs
 ? Which plain text file gets most general system messages on Rocky Linux?
 + /var/log/messages
@@ -2018,8 +2018,8 @@ e scp -r copies directories. -P gives the port.
 ? In an sftp session, which command copies a file from the server to your machine?
 + get
 - put
-- mget-all
-- cp
+- lcd
+- lls
 h Think from your own side: fetching or sending.
 e get downloads and put uploads.
 = rocky-ex-sshd-test 2 @rhcsa-ssh
@@ -2063,11 +2063,11 @@ e + adds to a list and - takes one away. Without a sign the whole value is repla
 h Its name says that it connects by itself.
 e With no, the profile waits until somebody starts it. Set it to yes. autoconnect-priority decides when several profiles fit.
 = rocky-ex-no-gateway 2 @rhcsa-addresses
-? A server reaches machines in its own network but nothing outside. What is most likely missing?
+? A server reaches machines in its own network, but no address outside it, not even by number. What is most likely missing?
 + The default gateway
-- The host name
-- The loopback address
-- The broadcast address
+- The DNS server
+- A second IPv4 address
+- The autoconnect setting
 h Traffic to other networks needs a router.
 e ip route should show a line that starts with default. Set it with ipv4.gateway and bring the connection up again.
 = rocky-ex-ip-not-name 2 @rhcsa-hostnames
@@ -2242,13 +2242,13 @@ e -t selects the type. -b is the number of bits, and ssh-add loads keys that exi
 h A helper command is made for exactly this.
 e ssh-copy-id installs the public key on the server. The scp line would copy the private key, which must never leave your machine.
 = rocky-ex-auth-mode 2 @rhcsa-ssh-keys
-? Which mode should ~/.ssh/authorized_keys normally have?
+? sshd refuses a key file that other accounts can write to. Which mode do you give ~/.ssh/authorized_keys?
 + 600
-- 777
-- 666
+- 660
 - 664
-h Only its owner needs to write or even read it.
-e sshd with StrictModes refuses keys when others can write the file or directories above it. 600 keeps it private.
+- 622
+h Look at the write bit for group and for others in each.
+e With 600 only the owner can read and write the file. 660 and 664 let the group write, 622 lets group and others write, and sshd then ignores the key.
 
 d 11
 # dnf
@@ -2390,13 +2390,13 @@ h Apps share a base with libraries.
 e Flatpak brings the runtime by itself. After apps are removed, flatpak uninstall --unused takes away runtimes that nothing needs.
 # disk-space
 = rocky-ex-nfs-fstab 2 @rhcsa-nfs
-? Which type goes in the third field of an fstab line for an NFS share?
-+ nfs
-- xfs
-- autofs
-- cifs
-h It is named after the protocol.
-e The line reads server:/path, mount point, nfs, options. xfs is a local filesystem and cifs is for Windows shares.
+? Which fstab line mounts the directory /exports/docs of the server nas on /mnt/docs over NFS?
++ nas:/exports/docs /mnt/docs nfs defaults 0 0
+- //nas/exports/docs /mnt/docs nfs defaults 0 0
+- nas:/exports/docs /mnt/docs xfs defaults 0 0
+- /mnt/docs nas:/exports/docs nfs defaults 0 0
+h Check how the server is written, the order of the fields and the type.
+e The first field is server, colon and path, then comes the mount point, and the type is nfs. The double slash is how Windows shares are written.
 = rocky-ex-nfs-netdev 2 @rhcsa-nfs
 ? Which fstab option marks a mount as needing the network first?
 + _netdev

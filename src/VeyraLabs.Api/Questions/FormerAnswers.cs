@@ -115,5 +115,14 @@ public static class FormerAnswers
         ("bank.rocky-ex-se-fcontext-then", "Running restorecon -R on the folder"),
         ("bank.rocky-ex-se-cp-label", "The one that belongs to the target folder"),
         ("bank.rocky-ex-rsync-a", "Copies subfolders and keeps permissions and times"),
+        ("bank.rocky-ex-man-section", "Section 8"),
+        ("bank.rocky-ex-help-option", "That part may be left out"),
+        ("bank.rocky-ex-hard-limit", "Point across two filesystems"),
+        ("bank.rocky-ex-su-login", "You get ana's own login environment"),
+        ("bank.rocky-ex-nologin", "It refuses to give the user a shell"),
+        ("bank.rocky-ex-exit-zero", "It worked"),
+        ("bank.rocky-ex-reload-restart", "reload reads the settings without stopping the service"),
+        ("bank.rocky-ex-journal-follow", "Shows new messages of sshd as they arrive"),
+        ("bank.rocky-ex-nfs-fstab", "nfs"),
     ];
 }

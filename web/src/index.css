@@ -314,6 +314,14 @@ details:not([open]) > .panel-head { border-bottom: 0; }
 .dialog-panel[data-state='closed'] { animation: vanish 130ms ease-in forwards; }
 
 details { interpolate-size: allow-keywords; }
+/* Whatever opens has the same arrow in front, also where the page draws none of its own (Chevron in disclosure.tsx). */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:not(:has(.chevron))::before {
+  content: ''; display: inline-block; flex: none; width: 0.4rem; height: 0.4rem; margin: 0 0.6rem 0.15em 0.2rem;
+  border: solid var(--muted); border-width: 1.5px 1.5px 0 0; rotate: 45deg; transition: rotate 150ms;
+}
+details[open] > summary:not(:has(.chevron))::before { rotate: 135deg; }
 /* Turns with its own section only, not with one it happens to sit inside. */
 details[open] > summary .chevron { rotate: 90deg; }
 details::details-content { block-size: 0; overflow: clip; overflow-clip-margin: 4px; opacity: 0; transition: block-size 220ms ease, opacity 220ms ease, content-visibility 220ms allow-discrete; }

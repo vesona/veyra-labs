@@ -38,7 +38,6 @@
         },
         {
           "command": "set -o pipefail\nfalse | true\necho $?",
-          "noTry": "The practice server has no such command",
           "output": "1",
           "note": "Now any failing part makes the whole pipeline fail."
         }

@@ -24,7 +24,6 @@
         },
         {
           "command": "bash -c 'exec echo replaced; echo never'",
-          "noTry": "The practice server cannot do this",
           "output": "replaced",
           "note": "exec replaced the shell, so nothing was left to run the second command."
         }

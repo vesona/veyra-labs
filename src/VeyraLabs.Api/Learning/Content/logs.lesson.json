@@ -19,6 +19,7 @@
       "walk": [
         {
           "command": "journalctl -u web.service -n 4 --no-pager",
+          "noTry": "The practice server has no web service",
           "output": "Mar 03 09:12:01 demo systemd[1]: Started web.service - Demo web server.\nMar 03 09:12:01 demo web[812]: could not open /etc/demo/web.conf: Permission denied\nMar 03 09:12:01 demo systemd[1]: web.service: Main process exited, code=exited, status=1/FAILURE\nMar 03 09:12:01 demo systemd[1]: web.service: Failed with result 'exit-code'.",
           "note": "The last two lines only say that it failed. The line before them says why."
         },

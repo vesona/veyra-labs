@@ -12,7 +12,8 @@
       "title": "Servers and terminals",
       "text": [
         "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.",
-        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed. To try a command, press Try it above it. It appears in the practice terminal, and Enter runs it."
+        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed. To try a command, press Try it above it. It appears in the practice terminal, and Enter runs it.",
+        "For example, after `cd /var/log` the line reads `student@veyra-sim:/var/log$`, and `cd` with nothing after it brings back `~`."
       ],
       "walk": [
         {
@@ -30,7 +31,8 @@
     {
       "title": "Looking around",
       "text": [
-        "Folders hold files and more folders. Names are exact: a capital letter makes a different name. A **path** such as `/home/student` is the way to one: start at `/`, then go into each folder in turn."
+        "Folders hold files and more folders. Names are exact: a capital letter makes a different name. A **path** such as `/home/student` is the way to one: start at `/`, then go into each folder in turn.",
+        "For example, `cat Report.txt` answers `No such file or directory` when the file is called `report.txt`. From any folder `ls /var/log` lists the same files, while `ls log` works only inside `/var`."
       ],
       "walk": [
         {
@@ -54,7 +56,8 @@
       "title": "When something is wrong",
       "text": [
         "A command that fails says why. Read the message before trying again.",
-        "`sudo` in front of a command runs it as the administrator, an account called **root**. Your account needs permission to use it. Use it only when a task needs it, because root can break anything."
+        "`sudo` in front of a command runs it as the administrator, an account called **root**. Your account needs permission to use it. Use it only when a task needs it, because root can break anything.",
+        "For example, `sudo rm /etc/hosts` removes a file the computer needs, and nothing asks whether you meant it."
       ],
       "walk": [
         {
@@ -69,6 +72,7 @@
       "text": [
         "Most commands have the same shape: the name, then **options** that change how it works, usually starting with `-`, then what to work on, such as a file or folder.",
         "Nobody remembers every option. `--help` after a command prints a short summary, and `man` followed by the name opens the full manual, where `/word` searches and `q` leaves.",
+        "For example, inside `man cp`, typing `/recursive` and Enter jumps to that word, and `n` jumps to the next one.",
         "Press Tab to finish a name you have started typing, and the up arrow to bring back an earlier command. `Ctrl+C` stops a command that is still running."
       ],
       "walk": [

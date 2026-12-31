@@ -14,7 +14,8 @@
       "title": "Look first",
       "text": [
         "Before you change anything, see what is there. `ls -F` lists a folder and puts `/` after the name of every folder, so you can tell folders from files.",
-        "Names are exact. `Notes` and `notes` are two different things on Linux. A name with a space needs quotes around it, so many people use `-` instead. The program in the terminal that reads your command and runs it is the **shell**. On Ubuntu it is `bash`."
+        "Names are exact. `Notes` and `notes` are two different things on Linux. A name with a space needs quotes around it, so many people use `-` instead. The program in the terminal that reads your command and runs it is the **shell**. On Ubuntu it is `bash`.",
+        "For example, `mkdir Photos` beside `photos` makes a second folder without any complaint."
       ],
       "walk": [
         {
@@ -52,7 +53,8 @@
       "title": "Move and rename",
       "text": [
         "`mv` moves a file. Moving it to a new name in the same folder is how you rename it.",
-        "If a file with the new name is already there, `cp` and `mv` replace it without asking, and its old contents are lost. Check the name first, or add `-i` to be asked."
+        "If a file with the new name is already there, `cp` and `mv` replace it without asking, and its old contents are lost. Check the name first, or add `-i` to be asked.",
+        "For example, `cp new.conf app.conf` leaves `app.conf` holding the new text, and the old text cannot be brought back."
       ],
       "walk": [
         {
@@ -66,7 +68,8 @@
       "title": "Delete",
       "text": [
         "`rm` deletes a file. There is no bin and no undo, so read the command again before you press Enter.",
-        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls -A` on the same path first, to see what would go. `-A` includes hidden names, which start with a dot and which plain `ls` leaves out."
+        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls -A` on the same path first, to see what would go. `-A` includes hidden names, which start with a dot and which plain `ls` leaves out.",
+        "For example, in a folder holding `a.txt` and `.env`, `echo *` prints only `a.txt`."
       ],
       "walk": [
         {
@@ -91,6 +94,7 @@
       "text": [
         "A path that starts with `/` is **absolute** and means the same from anywhere. One that does not is **relative** and starts from the folder you are in. `.` is this folder and `..` is the one above it.",
         "`*` in a name stands for any run of characters, but not for a dot at the start. The shell replaces the pattern with the matching names before the command starts, so run `ls` with a pattern before you give it to `rm`.",
+        "For example, `ls *.conf` shows `web.conf`, and leaves out `.db.conf` and `conf.bak`.",
         "`ls` looks in one folder. `find` also looks in every folder under the one you name. Put the pattern in quotes so that `find` receives it unchanged."
       ],
       "walk": [

@@ -22,7 +22,8 @@
       "title": "Find the line",
       "text": [
         "Settings on Linux are mostly plain text files. `cat` shows a whole file. For a long one, `less` shows a screen at a time, and `q` leaves it.",
-        "`grep` shows only the lines that hold a word. Capital letters count, unless you add `-i`. `/etc` is the folder that holds the system's settings, and a **log** is a file where a program writes down what happened."
+        "`grep` shows only the lines that hold a word. Capital letters count, unless you add `-i`. `/etc` is the folder that holds the system's settings, and a **log** is a file where a program writes down what happened.",
+        "For example, `grep error app.log` misses a line that says `ERROR: disk full`, and `grep -i error app.log` finds it."
       ],
       "walk": [
         {
@@ -66,6 +67,7 @@
       "title": "Check what changed",
       "text": [
         "`diff` compares two files and prints only the lines that differ. It is the quickest way to see that you changed what you meant to, and nothing else.",
+        "For example, straight after `cp a.conf a.conf.bak`, `diff a.conf.bak a.conf` prints nothing, because nothing has been changed yet.",
         "If it is wrong, `cp todo.bak todo.txt` puts the old file back. `man ls` shows the manual page for `ls`, and `q` leaves it. Many commands have one."
       ],
       "walk": [
@@ -81,6 +83,7 @@
       "title": "Long files and clear differences",
       "text": [
         "Logs can run to millions of lines. `head` shows the start of a file and `tail` the end, ten lines unless `-n` says otherwise. `tail -f` keeps printing lines as they are added, until you press `Ctrl+C`.",
+        "For example, `tail -f app.log` stays open, and a line written a minute later appears below it. Plain `tail` has gone back to the prompt by then.",
         "`diff -u` shows each change with the lines around it. A line starting with `-` is only in the first file and a line starting with `+` is only in the second. Version control tools show changes the same way."
       ],
       "walk": [

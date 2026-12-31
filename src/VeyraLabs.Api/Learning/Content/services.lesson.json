@@ -20,7 +20,8 @@
       "title": "Two separate switches",
       "text": [
         "A **service** is a program that runs in the background with nobody sitting at it, such as a web server. On Ubuntu and most other Linux systems, **systemd** starts services and watches them. Each is described by a unit file, such as `web.service`. Its `ExecStart=` line holds the command that the service runs.",
-        "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other. `sudo systemctl disable --now <name>` stops a service and also keeps it from starting at boot."
+        "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other. `sudo systemctl disable --now <name>` stops a service and also keeps it from starting at boot.",
+        "For example, after `sudo systemctl disable --now cups`, `is-active` says `inactive` and `is-enabled` says `disabled`."
       ],
       "walk": [
         {
@@ -55,14 +56,16 @@
     {
       "title": "When it does not start",
       "text": [
-        "`systemctl status` shows the last few log lines, and `journalctl -u web.service` shows them all. After editing a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart the service."
+        "`systemctl status` shows the last few log lines, and `journalctl -u web.service` shows them all. After editing a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart the service.",
+        "For example, `journalctl -u ssh` goes back days, while `systemctl status ssh` ends with only about ten lines."
       ]
     },
     {
       "title": "What systemd actually runs",
       "text": [
         "A unit can be changed by **drop-in** files in a folder named after it, such as `web.service.d/`. The unit file alone may not be the whole story; `systemctl cat` prints it together with every drop-in.",
-        "For a setting with one value, the later one wins. Settings that hold a list add up. To replace `ExecStart=`, first set it to nothing and then give the new command. Dependencies such as `After=` can only be added to. After changing any of these files, run `sudo systemctl daemon-reload` before restarting."
+        "For a setting with one value, the later one wins. Settings that hold a list add up. To replace `ExecStart=`, first set it to nothing and then give the new command. Dependencies such as `After=` can only be added to. After changing any of these files, run `sudo systemctl daemon-reload` before restarting.",
+        "For example, a drop-in with `[Service]`, an empty `ExecStart=` line and then `ExecStart=/usr/bin/sleep 60` replaces the command of the unit."
       ]
     }
   ],
@@ -93,11 +96,11 @@
     },
     {
       "id": "reload",
-      "prompt": "You add a drop-in with a new `ExecStart=` line, reload and restart, but it fails: two commands are set. What is missing?",
-      "answer": "An empty `ExecStart=` line above it",
-      "wrong": ["A second `daemon-reload`", "An `enable` for the drop-in", "An `enable` of the drop-in file itself"],
-      "why": "List settings add up. Set it to nothing first.",
-      "hint": "Does a second value replace or add? Part 4."
+      "prompt": "A drop-in holds an empty `ExecStart=` line and nothing under it. After `daemon-reload`, what happens when you start the service?",
+      "answer": "It fails, as it has no command",
+      "wrong": ["It runs the command in the unit", "It runs the last command again", "It runs both commands in turn"],
+      "why": "The empty line clears the list of commands, and nothing was added after it.",
+      "hint": "What does the empty line do to the list? Part 4."
     }
   ],
   "practice": [

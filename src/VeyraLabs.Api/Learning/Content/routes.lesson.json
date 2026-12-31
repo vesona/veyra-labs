@@ -15,7 +15,8 @@
       "title": "The route table",
       "text": [
         "Every machine keeps a list of **routes**: for these addresses, send through this interface.",
-        "A route like `192.168.69.0/24 dev ens33` means: any address starting `192.168.69.` is on the same network as the card `ens33`, so send it directly. `/24` says the first 24 bits, the first three numbers, name the network. An **interface** is one of the machine's network connections, such as a card. `ping` asks another machine to answer."
+        "A route like `192.168.69.0/24 dev ens33` means: any address starting `192.168.69.` is on the same network as the card `ens33`, so send it directly. `/24` says the first 24 bits, the first three numbers, name the network. An **interface** is one of the machine's network connections, such as a card. `ping` asks another machine to answer.",
+        "For example, `172.20.0.0/16` covers `172.20.5.9` and `172.20.200.1`, but not `172.21.0.1`."
       ],
       "walk": [
         {
@@ -56,6 +57,7 @@
       "text": [
         "An address is often covered by more than one route. The **most specific** one wins: the one with the longest prefix. A `/32` route (one single address) beats a `/24`, a `/24` beats a `/16`, and `default` loses to all of them.",
         "So a route that is too narrow or too broad can send only some traffic the wrong way. When one address fails and its neighbours work, ask with `ip route get` which route that address really takes.",
+        "For example, with routes for `10.0.0.0/8` through one router and `10.0.5.0/24` through another, `ip route get 10.0.5.7` names the second, and `10.0.6.7` the first.",
         "Between routes with the same prefix, the one with the lower **metric** (a preference number) is used."
       ]
     },
@@ -64,6 +66,7 @@
       "text": [
         "The **next hop** after `via` is normally on a network your machine is directly attached to. It only hands the packet on. Each router after it makes the same decision again with its own table.",
         "Replies need a route too. If the far side has no route back to you, your packets arrive and the answers are lost, which looks like a timeout.",
+        "For example, your pings reach a server that has no route to your network. Watched on the server, they arrive one after another, and on your side every one times out.",
         "`traceroute -n <address>` lists the routers a packet passes. Where the list stops is a good place to look next. A `*` only means no answer came from that step; some routers never answer."
       ]
     },
@@ -72,6 +75,7 @@
       "text": [
         "`ip route add` adds a route at once: for these addresses, use this next machine, which is normally on a network you are attached to. `ip route get` then shows which route an address would use, without sending anything.",
         "A route added this way is gone after a restart. Permanent settings live in the network configuration, which on Ubuntu Server is usually a netplan file under `/etc/netplan/`. There a route is listed under its interface with `to:` (the addresses, or `default`) and `via:` (the next hop).",
+        "For example, a file under `/etc/netplan/` can list `- to: 10.20.0.0/16` with `via: 192.168.50.1` below `lan0`.",
         "`sudo netplan apply` puts the files into use. `sudo netplan try` does the same and then undoes it unless you confirm in time (120 seconds by default), which can save you from cutting your own connection. Afterwards check with `ip route`, because the file and the running table can differ."
       ],
       "walk": [
@@ -130,11 +134,11 @@
     },
     {
       "id": "persist",
-      "prompt": "`ip route add` fixed a site today. After the power cut it is broken again. Where should the route be?",
-      "answer": "In a file under `/etc/netplan/`",
-      "wrong": ["In `/etc/hosts`", "In a second `ip route add` command after it", "In a second `ip route add` run right afterward"],
-      "why": "A route added by hand is gone at restart.",
-      "hint": "Where do permanent network settings live? Part 6."
+      "prompt": "You add a route to a file under `/etc/netplan/`, and run no other command. What does `ip route` show now?",
+      "answer": "No new route yet",
+      "wrong": ["The new route, at once", "The new route, marked static", "An error about the file"],
+      "why": "The file is read when it is applied or at startup. Writing it changes nothing in the running table.",
+      "hint": "Which command puts the files into use? Part 6."
     },
     {
       "id": "narrow",
@@ -146,11 +150,11 @@
     },
     {
       "id": "back",
-      "prompt": "A ping to another office times out. A tool there shows your packets arriving. What is likely?",
-      "answer": "That office has no route back to you",
-      "wrong": ["Your machine has no route to them", "Their machine has no program listening on a port", "Your DNS has the old address"],
-      "why": "The way there works. The replies need a route too.",
-      "hint": "Which direction has been shown to work? Part 5."
+      "prompt": "Your network is `192.168.50.0/24`. A far server answers its own neighbours, your pings arrive there and time out. Which route is added, and where?",
+      "answer": "On that server, one back to your network",
+      "wrong": ["On your machine, one to that server", "On your machine, a new default route", "On that server, one to its own network"],
+      "why": "Your packets already arrive. The answers need a way back to `192.168.50.0/24`.",
+      "hint": "Which direction is failing? Part 5."
     }
   ],
   "builder": true,

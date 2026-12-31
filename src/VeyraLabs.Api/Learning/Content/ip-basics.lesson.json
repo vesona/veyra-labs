@@ -14,7 +14,8 @@
       "title": "An address for each computer",
       "text": [
         "Computers talk over a **network**. So that a message reaches the right one, each has an **IP address**. The common kind, IPv4, is four numbers from 0 to 255 with dots between, such as `192.168.1.20`. A newer, longer kind is called IPv6.",
-        "Addresses starting `10.`, `192.168.` or `172.16.` to `172.31.` are **private**: they are used inside a home or office. `127.0.0.1` is **loopback**, and always means this same computer. A **firewall** is a filter that lets some network traffic in and stops the rest."
+        "Addresses starting `10.`, `192.168.` or `172.16.` to `172.31.` are **private**: they are used inside a home or office. `127.0.0.1` is **loopback**, and always means this same computer. A **firewall** is a filter that lets some network traffic in and stops the rest.",
+        "For example, `ping 127.0.0.1` on a laptop is answered by the laptop, and the same command on a server is answered by the server."
       ],
       "walk": [
         {
@@ -28,7 +29,8 @@
       "title": "Names instead of numbers",
       "text": [
         "People remember names better than numbers. **DNS** is the service that turns a name such as `example.com` into an address.",
-        "A computer usually gets its address by itself when it joins a network, from a service called **DHCP**."
+        "A computer usually gets its address by itself when it joins a network, from a service called **DHCP**.",
+        "For example, you join a new Wi-Fi, type nothing, and `ip -br address` shows `192.168.4.23/24`. DHCP gave it that."
       ],
       "walk": [
         {
@@ -42,7 +44,8 @@
       "title": "Leaving the network, and ports",
       "text": [
         "To reach something outside its own network, a computer sends the message to the **gateway**, usually the router.",
-        "One computer can run many services. A **port** is the number that says which one you want: a website usually uses 80 or 443."
+        "One computer can run many services. A **port** is the number that says which one you want: a website usually uses 80 or 443.",
+        "For example, a machine lets you sign in on port 22 and refuses a connection to port 80: the same address, and two different doors."
       ]
     },
     {
@@ -50,7 +53,8 @@
       "text": [
         "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right. When you troubleshoot, check them in this order.",
         "**1. Name:** the name becomes an address. **2. Way:** your computer knows where to send it, straight there or through the gateway. **3. Listening:** a program on the other machine waits on that port. **4. Let through:** no firewall stops it. **5. Answer:** the program does its job and replies.",
-        "When something fails, you find the first of the five that goes wrong. The later lessons take them one at a time."
+        "When something fails, you find the first of the five that goes wrong. The later lessons take them one at a time.",
+        "For example, `ping nas.home` answers `Name or service not known`. Step 1 failed, and steps 2 to 5 have not been tried. A file server that answers itself while other computers wait and get nothing until its port is allowed failed at step 4."
       ]
     }
   ],

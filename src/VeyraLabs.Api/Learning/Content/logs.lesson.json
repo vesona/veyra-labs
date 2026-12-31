@@ -14,7 +14,8 @@
       "title": "Ask for less",
       "text": [
         "The journal holds what services print and what systemd says about them. Read all of it and you learn nothing, so narrow it first.",
-        "`-u <name>` keeps one unit, `-b` this boot, `--since \"15 min ago\"` a stretch of time, `-p err` errors and worse, `-n 20` the last 20 lines and `-f` follows new ones."
+        "`-u <name>` keeps one unit, `-b` this boot, `--since \"15 min ago\"` a stretch of time, `-p err` errors and worse, `-n 20` the last 20 lines and `-f` follows new ones.",
+        "For example, `journalctl -u ssh --since \"2 hours ago\"` shows what the sign-in service wrote in that time and nothing older."
       ],
       "walk": [
         {
@@ -33,13 +34,15 @@
     {
       "title": "Read it as a timeline",
       "text": [
-        "Find the first line that is unexpected. Later errors are often its consequences. Then note who reported it, `systemd` or the program itself, and check the claim yourself before changing anything: the file it names, the address, the account."
+        "Find the first line that is unexpected. Later errors are often its consequences. Then note who reported it, `systemd` or the program itself, and check the claim yourself before changing anything: the file it names, the address, the account.",
+        "For example, `disk full` at 03:00 is followed by a hundred `cannot write` lines. Freeing space ends all of them."
       ]
     },
     {
       "title": "Who writes, and how serious",
       "text": [
         "On a systemd server, the **journal** collects what services print, what the kernel reports and messages sent to the system log, each stamped with a time, the sender and a **priority** from emergency to debug. Some programs still keep their own files under `/var/log`.",
+        "For example, a web server writes each request to `/var/log/nginx/access.log`, while `journalctl -u nginx` shows only its starts and stops.",
         "Priority is whatever the sender chose. A program may call a fatal problem \"info\", so filtering by errors can hide the line you need."
       ]
     },
@@ -47,6 +50,7 @@
       "title": "How long logs are kept",
       "text": [
         "Logs take disk space, so old ones are thrown away. The journal limits its own size. `journalctl --disk-usage` shows what it takes now. On Ubuntu it is normally kept on disk in `/var/log/journal`, across restarts. If its settings say `Storage=volatile`, it lives in memory and is lost at restart.",
+        "For example, on a system set to `Storage=volatile`, `journalctl -b -1` after a restart finds nothing about the earlier start.",
         "Text files under `/var/log` are handled by **logrotate**, which renames a log, starts a new one, compresses old ones and deletes the oldest. Its rules are in `/etc/logrotate.d/`. How long you keep logs decides how far back you can investigate."
       ],
       "walk": [

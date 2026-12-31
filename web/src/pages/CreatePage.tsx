@@ -53,10 +53,10 @@ export default function CreatePage() {
   if (!sessions.data) return <Loading error={sessions.error} />
 
   return (
-    <Page title="Make a problem by chat" subtitle="Say what you want to practice. Your AI model writes a draft problem, you ask for changes until you like it, then you add it to Problems. This works for Linux only." back={<BackToProblems to="/problems?make" name="Make me a problem" />}>
+    <Page title="New problem by chat" subtitle="Say what you want to practice. Your AI model writes a draft problem, you ask for changes until you like it, then you add it to Problems. This works for Linux only." back={<BackToProblems to="/problems?make" name="New problem" />}>
       {models && !models.ready && (
         <Note tone="warn" className="mb-6">
-          No model ready, and this page needs one. <Link to="/problems?make" className="link">Make me a problem</Link> works without AI.
+          No model ready, and this page needs one. <Link to="/problems?make" className="link">New problem</Link> works without AI.
         </Note>
       )}
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-[13rem_minmax(0,1fr)]">

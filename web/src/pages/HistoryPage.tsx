@@ -58,7 +58,7 @@ function Attempts() {
   const days = [...new Set(data.slice(0, limit).map((a) => day(a.startedAt)))]
   const drawn = new Set(data.slice(0, limit))
   return (
-    <Page wide title="History" subtitle={operations ? 'Every shift and investigation, kept on this computer.' : `Every ${systemName(system)} attempt, kept on this computer.`}>
+    <Page wide title="Progress" subtitle={operations ? 'Every shift and investigation, kept on this computer.' : `Every ${systemName(system)} attempt, kept on this computer.`}>
       <SectionTabs set={operations ? 'Work' : 'Progress'} />
       {all.length === 0 && <p className="mb-8 text-muted">No attempts yet. <Link to={operations ? '/soc' : '/problems'} className="link">{operations ? 'Open the alert queue' : 'Take your first ticket'}</Link>.</p>}
       {all.length > 0 && <Filtered filters={filter} what="attempts">

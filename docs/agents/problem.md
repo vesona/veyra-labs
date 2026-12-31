@@ -102,7 +102,7 @@ For a database of the learner's: `home_sql_true` (`path`, `query` that answers 1
 A check that only guards against a
 side effect gets `"collateral": true`.
 
-## Make me a problem
+## New problem
 
 A new problem can be asked for straight away: its subjects come from the words in its id and from its skills
 (`Ai/LabPicker.cs`). A test fails if it ends up with none. For a new composable fault, add it to `FaultTopics` there.

@@ -56,7 +56,7 @@ export default function SkillsPage() {
   const { prefs } = usePrefs()
   if (!data) return <Loading error={error} />
   return (
-    <Page wide title="Skills" subtitle="How much of each area you have done, and what you solved in each skill.">
+    <Page wide title="Progress" subtitle="How much of each area you have done, and what you solved in each skill.">
       <SectionTabs set="Progress" />
       {/* The scores and what is behind them on the left, each skill with its next step on the right. */}
       <div className="grid items-start gap-x-8 lg:grid-cols-2">

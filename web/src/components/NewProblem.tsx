@@ -42,7 +42,7 @@ type Props = {
 /** Makes a problem from the learner's own words, in a window over the list of problems: /problems?make. */
 export default function NewProblem({ open, ...rest }: { open: boolean } & Props) {
   return (
-    <Modal wide open={open} onClose={rest.close} title="Make me a problem"
+    <Modal wide open={open} onClose={rest.close} title="New problem"
       description="Say what you want to practice. You get a ticket and a computer with that fault: a simulated one where possible, your own lab VM otherwise.">
       <Maker {...rest} />
     </Modal>
@@ -159,7 +159,7 @@ function Maker({ wish, made }: Props) {
           <ul>
             <li className="flex flex-wrap items-center justify-between gap-3 pb-4">
               <p className="min-w-0 flex-1 basis-72"><b>Chat about it.</b> Ask your AI model for changes until the problem is how you want it. Linux only, and needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
-              <Button asChild variant="secondary" size="sm"><Link to="/create">Make a problem by chat</Link></Button>
+              <Button asChild variant="secondary" size="sm"><Link to="/create">New problem by chat</Link></Button>
             </li>
             <li className="flex flex-wrap items-center justify-between gap-3 pt-4">
               <p className="min-w-0 flex-1 basis-72"><b>Choose the faults yourself.</b> Tick what should go wrong and write what the user reports. No AI needed.</p>

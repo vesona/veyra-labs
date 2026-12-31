@@ -45,8 +45,8 @@ export const sections = [
       { to: '/problems', label: 'Tickets', note: 'Reports of something broken, to fix' },
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
       { to: '/real/rhcsa-two-machines', label: 'Real machines', note: 'RHCSA tasks on two Rocky servers in VMware' },
-      { to: '/problems?make', label: 'Make me a problem', note: 'Create one: describe it, or choose the faults' },
-      { to: '/create', label: 'Make a problem by chat', note: 'In a conversation with your AI model' },
+      { to: '/problems?make', label: 'New problem', note: 'Create one: describe it, or choose the faults' },
+      { to: '/create', label: 'New problem by chat', note: 'In a conversation with your AI model' },
     ],
   },
   {

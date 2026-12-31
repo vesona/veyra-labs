@@ -144,8 +144,8 @@ export function useApi<T>(url: string | null) {
   return { data, error, reload, setData }
 }
 
-const skillNames: Record<string, string> = { 'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'users-groups': 'Users and Groups', selinux: 'SELinux', firewalld: 'firewalld', dnf: 'DNF', lvm: 'LVM', ssh: 'SSH', sshd: 'sshd', gpg: 'GPG', rpm: 'RPM', tar: 'tar', umask: 'umask', cron: 'cron', at: 'at', grep: 'grep', find: 'find', man: 'man pages', sudo: 'sudo', pipelines: 'Deployment pipelines', systemd: 'systemd', 'systemd timers': 'systemd timers', chrony: 'chrony', tuned: 'tuned', apis: 'Web APIs', sql: 'SQL', nat: 'NAT', vpn: 'VPN' }
-export const skillName = (id: string) => skillNames[id] ?? id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+const skillNames: Record<string, string> = { 'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'users-groups': 'Users and groups', 'active-directory': 'Active Directory', selinux: 'SELinux', firewalld: 'firewalld', dnf: 'DNF', lvm: 'LVM', ssh: 'SSH', sshd: 'sshd', gpg: 'GPG', rpm: 'RPM', tar: 'tar', umask: 'umask', cron: 'cron', at: 'at', grep: 'grep', find: 'find', man: 'man pages', sudo: 'sudo', pipelines: 'Deployment pipelines', systemd: 'systemd', 'systemd timers': 'systemd timers', chrony: 'chrony', tuned: 'tuned', apis: 'Web APIs', sql: 'SQL', nat: 'NAT', vpn: 'VPN' }
+export const skillName = (id: string) => skillNames[id] ?? (id[0].toUpperCase() + id.slice(1)).replaceAll('-', ' ')
 /** Whether an attempt is of this system, or with null, of Operations. One whose problem is gone for good shows under every system. */
 export const attemptOf = (a: Attempt, os: string | null) => os === null ? a.investigation : !a.investigation && (a.os ?? os) === os
 export const difficultyName = (level: number) => ['', 'Foundation', 'Intermediate', 'Advanced', 'Expert'][level] ?? String(level)

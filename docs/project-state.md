@@ -191,8 +191,8 @@ So a person can take over the code. Nothing the app does was meant to change.
 - Rule for wording: simpler must not cost clarity. Keep the real term (ticket, SOC, NOC, model, VM) and say what it
   means where a beginner first meets it. Replace words that are vague.
 - One word for the thing you fix: a problem. Its report is the ticket. "Lab" now only means a lab VM or the lab partner.
-- "Make me a problem" says what you get, with and without a model. Without one it no longer stops to ask first.
-- A beginner sees one next step on Today; "Make me a problem" joins it after the first solved problem.
+- "New problem" says what you get, with and without a model. Without one it no longer stops to ask first.
+- A beginner sees one next step on Today; "New problem" joins it after the first solved problem.
 - Not done: text inside the 3D places, text inside lessons, questions and problems, and a real beginner trying it.
 
 ## Security that 0.6.3 adds (from 12-27)

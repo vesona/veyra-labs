@@ -30,7 +30,7 @@ async function answer(page: Page, lesson: string, wrong: number[] = []) {
 }
 
 for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
-  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Make a problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'History'], ['/settings', 'Settings'],
+  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'New problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'History'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
   test(`${path} opens`, async ({ page }) => {
     await page.goto(path)
@@ -165,10 +165,10 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
   await expect(queue.getByRole('heading', { name: 'Your answers' })).toBeVisible()
 })
 
-test('Make me a problem is on Problems and in the search', async ({ page }) => {
+test('New problem is on Problems and in the search', async ({ page }) => {
   await page.goto('/problems')
   await page.getByRole('main').getByRole('link', { name: 'New problem' }).click()
-  const maker = page.getByRole('dialog', { name: 'Make me a problem' })
+  const maker = page.getByRole('dialog', { name: 'New problem' })
   await expect(maker.getByLabel('What do you want to practice?')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(maker).toBeHidden()
@@ -180,7 +180,7 @@ test('Make me a problem is on Problems and in the search', async ({ page }) => {
   await page.getByRole('button', { name: /Find anything/ }).click()
   await page.getByRole('combobox', { name: /Find a page/ }).fill('create')
   await expect(page.getByRole('option').first()).toContainText(/create/i)
-  await expect(page.getByRole('option', { name: /Make me a problem/ })).toBeVisible()
+  await expect(page.getByRole('option', { name: /New problem/ })).toBeVisible()
 })
 
 test('a room lists its tasks and leads to the next one', async ({ page }) => {

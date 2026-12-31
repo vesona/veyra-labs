@@ -3,7 +3,7 @@
   "extends": "account",
   "title": "Still no way in after a first try",
   "difficulty": 3,
-  "ticket": "{who} cannot sign in as labuser. A colleague has already unlocked the password, says the account looks fine, and has gone home. {who} still cannot sign in. Find everything that keeps labuser out, and fix it.",
+  "ticket": "{who} cannot sign in as labuser, which should open a bash shell as it always has. A colleague has already unlocked the password, says the account looks fine, and has gone home. {who} still cannot sign in. Find everything that keeps labuser out, and fix it.",
   "learningObjectives": [
     "Check every gate on an account, not only the first that fails"
   ],

@@ -32,7 +32,8 @@
     {
       "title": "The two that cannot be refused",
       "text": [
-        "`SIGKILL` and `SIGSTOP` cannot be caught, blocked or ignored. `SIGKILL` ends the process with no chance to clean up, so files may be left half written. `SIGSTOP` freezes it until `SIGCONT`."
+        "`SIGKILL` and `SIGSTOP` cannot be caught, blocked or ignored. `SIGKILL` ends the process with no chance to clean up, so files may be left half written. `SIGSTOP` freezes it until `SIGCONT`.",
+        "For example, a copy stopped with `kill -9` leaves half a file at the destination."
       ],
       "walk": [
         {
@@ -45,14 +46,16 @@
     {
       "title": "Signals you meet by accident",
       "text": [
-        "Ctrl+C sends `SIGINT` to the foreground programs and Ctrl+Z sends `SIGTSTP`. Closing a terminal sends `SIGHUP`, which many services also use to mean \"read your settings again\". Writing to a pipe that no one reads raises `SIGPIPE`."
+        "Ctrl+C sends `SIGINT` to the foreground programs and Ctrl+Z sends `SIGTSTP`. Closing a terminal sends `SIGHUP`, which many services also use to mean \"read your settings again\". Writing to a pipe that no one reads raises `SIGPIPE`.",
+        "Each signal has a number: `SIGINT` is 2, `SIGKILL` 9 and `SIGTERM` 15. For example, a shell shows `137`, which is 128 + 9, after `kill -9`."
       ]
     },
     {
       "title": "Finding processes and stopping services",
       "text": [
         "`pgrep -a <name>` lists matching processes with their IDs, and `pkill <name>` signals all of them. Check with `pgrep` first, because a short name can match more than you meant.",
-        "For a service, use `systemctl stop` and not `kill`. It signals every process of the service, waits, and sends `SIGKILL` only to what is still there after `TimeoutStopSec`, often 90 seconds. It also knows the service was stopped on purpose, so it does not restart it."
+        "For a service, use `systemctl stop` and not `kill`. It signals every process of the service, waits, and sends `SIGKILL` only to what is still there after `TimeoutStopSec`, often 90 seconds. It also knows the service was stopped on purpose, so it does not restart it.",
+        "For example, a worker that does not answer `SIGTERM` makes `systemctl restart` wait, and the journal then says it was killed with signal 9."
       ],
       "walk": [
         {

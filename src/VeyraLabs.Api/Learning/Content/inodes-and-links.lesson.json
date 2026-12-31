@@ -39,7 +39,9 @@
       "title": "What deleting does",
       "text": [
         "`rm` removes a name. The data is freed when no names are left **and** no process has the file open. That is why deleting a large log may free nothing until the program writing it closes the file or restarts.",
-        "Deleting a name needs write and search permission on the directory, not write permission on the file."
+        "For example, a video you delete while a player still has it open keeps its room until the player is closed.",
+        "Deleting a name needs write and search permission on the directory, not write permission on the file.",
+        "For example, another person's read-only file in a folder you can write to can still be removed by you."
       ]
     }
   ],

@@ -14,7 +14,9 @@
       "title": "Need and order are separate",
       "text": [
         "`Wants=other.service` asks for the other unit to be started too, and carries on if it fails. `Requires=` is stricter: stopping or restarting the other unit with `systemctl` stops or restarts this one too. If the other unit only exits or crashes by itself, this one can keep running.",
-        "Neither says which goes first. `After=other.service` does, and only that: it does not cause the other unit to start. A service that needs a database usually has both `Requires=` (or `Wants=`) and `After=`. With `Requires=` and `After=` together, a database that fails to start keeps the service from starting. A **database**, used in the example, is a program that stores records and answers questions about them."
+        "For example, a site that wants a mail relay still comes up on the day the relay fails to start.",
+        "Neither says which goes first. `After=other.service` does, and only that: it does not cause the other unit to start. A service that needs a database usually has both `Requires=` (or `Wants=`) and `After=`. With `Requires=` and `After=` together, a database that fails to start keeps the service from starting. A **database**, used in the example, is a program that stores records and answers questions about them.",
+        "For example, two units with `After=` between them and no `Wants=` start in that order only when something else starts both."
       ],
       "walk": [
         {
@@ -43,6 +45,7 @@
       "title": "Targets and boot",
       "text": [
         "A target is a named group of units. `WantedBy=multi-user.target` in `[Install]` tells `enable` which group to add the service to, and boot starts that group. A unit with no `[Install]` section cannot be enabled.",
+        "For example, `systemctl enable` on a unit without `[Install]` answers that it has no installation config, and adds no link for boot.",
         "After a reboot, check each link in the chain: is the service enabled, is what it needs enabled or wanted, and is the order right?"
       ]
     }

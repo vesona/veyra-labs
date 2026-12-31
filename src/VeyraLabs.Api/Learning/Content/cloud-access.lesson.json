@@ -25,6 +25,8 @@
       "text": [
         "A **policy** is a JSON document with statements. Each has an Effect (Allow or Deny), an Action and a Resource. The resource is written as an ARN, the full name of a thing in AWS.",
         "Without any policy the answer is no. An Allow that matches makes it yes. A Deny that matches always wins. All policies of a role are added together, so a careful new one changes nothing while a wide old one is still there.",
+        "For example, one policy allows `s3:DeleteObject` and another denies it. The delete is refused, whichever was added last.",
+        "For example, a role with an old `ec2:*` Allow and a new read-only policy can still stop instances.",
         "A role can have policies attached to it, which others may share, and policies written into it, called inline. They are listed by two different commands: `aws iam list-attached-role-policies` and `aws iam list-role-policies`."
       ]
     },
@@ -47,6 +49,7 @@
       "text": [
         "A bucket can carry a policy of its own. It also has a Principal: who it is about. That can be a role, or a service of AWS. Within one account an Allow in either place is enough. A `*` as the Principal means anyone on the internet.",
         "AWS services act for many customers under one name. A policy that lets in a service should therefore say for whom it may ask, with a condition such as `AWS:SourceArn`.",
+        "For example, a bucket that lets the log delivery service write names your own account's ARN in the condition.",
         "**Block Public Access** is a set of four settings above all of this. Two of them concern access lists, an older way to share. One refuses a new public bucket policy, and one takes the effect away from a public policy that is already there. New buckets have all four on. AWS's own services can still get in where the policy allows it."
       ]
     },

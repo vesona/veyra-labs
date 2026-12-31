@@ -14,7 +14,8 @@
       "title": "Two outputs",
       "text": [
         "A command writes results to **standard output** and error messages to **standard error**. Both show on your screen, which makes them look like one.",
-        "`>` sends standard output to a file and replaces what was there. `>>` adds to the end. `2>` does for errors what `>` does for results."
+        "`>` sends standard output to a file and replaces what was there. `>>` adds to the end. `2>` does for errors what `>` does for results.",
+        "For example, `ls /nosuch 2> err.txt` leaves the screen empty, and `date >> visits.log` run twice leaves two lines."
       ],
       "walk": [
         {
@@ -47,7 +48,8 @@
     {
       "title": "Redirection and sudo",
       "text": [
-        "Your shell opens the file **before** the command starts, as you. So `sudo echo x > /etc/file` runs `echo` as root but writes as you, and is refused. `echo x | sudo tee /etc/file` lets `tee` open it as root."
+        "Your shell opens the file **before** the command starts, as you. So `sudo echo x > /etc/file` runs `echo` as root but writes as you, and is refused. `echo x | sudo tee /etc/file` lets `tee` open it as root.",
+        "For example, `echo 'hi' | sudo tee -a /etc/motd` adds a line to a file that only root may write."
       ]
     },
     {

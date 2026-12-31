@@ -34,6 +34,7 @@
       "title": "Steps are layers",
       "text": [
         "Each step that changes files adds a **layer** on top of the ones before. Docker keeps finished layers, so a second build repeats only the first changed step and those after it. Put what rarely changes first, such as installing packages, and the program itself last.",
+        "For example, with `RUN apt-get install` above `COPY app.py .`, a one-line change to `app.py` rebuilds in seconds, because the install is reused.",
         "A layer never changes afterwards. Deleting a file in a later step hides it, but it still travels with the image. So never copy a password or key in. Copy files by name, or list what must stay out in a file called `.dockerignore`."
       ],
       "walk": [
@@ -49,7 +50,8 @@
       "text": [
         "The same image should run anywhere, so what differs per server comes from outside: settings as environment variables, data in a volume. `ENV` gives a setting a default, and `docker run -e` changes it.",
         "Inside a container, `localhost` is the container itself. A program that listens only there cannot be reached, even with a published port. It has to listen on `0.0.0.0`, which means every address the container has.",
-        "Without a `<user>` line most programs run as root in their container. An ordinary account limits the damage if someone breaks in. It must own every folder it writes to, so arrange that while building."
+        "Without a `<user>` line most programs run as root in their container. An ordinary account limits the damage if someone breaks in. It must own every folder it writes to, so arrange that while building.",
+        "For example, an app that writes to `/srv/uploads` needs a `RUN` line that creates the folder and gives it to that account."
       ],
       "walk": [
         {

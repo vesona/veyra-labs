@@ -14,7 +14,9 @@
       "title": "Shared or not decides how you undo",
       "text": [
         "Before a push, a commit is yours. You may change it (`git commit --amend`), move the branch back (`git reset`) or rebase. After a push, others may have it. Then undo by adding: `git revert` makes a new commit with the opposite change. Everyone gets it with the next pull.",
-        "A push that is not simply an addition is refused, because it would drop commits. `--force` does it anyway, and drops whatever is there, also what a colleague pushed a minute ago. If you really must replace a branch that is yours, use `--force-with-lease`: it stops when the server has something that you have not fetched."
+        "For example, a wrong version number that the team already pulled is fixed with a new commit made by `git revert`.",
+        "A push that is not simply an addition is refused, because it would drop commits. `--force` does it anyway, and drops whatever is there, also what a colleague pushed a minute ago. If you really must replace a branch that is yours, use `--force-with-lease`: it stops when the server has something that you have not fetched.",
+        "For example, you have not fetched since Monday and a colleague pushed on Tuesday. `--force-with-lease` refuses, where `--force` would drop their work."
       ]
     },
     {
@@ -51,7 +53,8 @@
       "title": "Commits that seem lost",
       "text": [
         "A branch is only a name that points to a commit. When the name moves, after a reset, a rebase or a forced push by someone else, the commits stay behind without a name. Git keeps such commits for weeks before it cleans up.",
-        "The **reflog** is a diary of where a name has been. `git reflog` shows it for `HEAD`, and `git reflog show origin/main` for what you last fetched. `HEAD@{1}` means: where HEAD was one move ago. It exists only in your own copy, and it knows commits only. A change that you never committed is not in it."
+        "The **reflog** is a diary of where a name has been. `git reflog` shows it for `HEAD`, and `git reflog show origin/main` for what you last fetched. `HEAD@{1}` means: where HEAD was one move ago. It exists only in your own copy, and it knows commits only. A change that you never committed is not in it.",
+        "For example, a file you edited, never added and then lost to `git reset --hard` cannot be brought back from the reflog."
       ],
       "walk": [
         {

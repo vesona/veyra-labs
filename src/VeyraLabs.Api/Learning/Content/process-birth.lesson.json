@@ -14,6 +14,7 @@
       "title": "Fork, then exec",
       "text": [
         "A process makes a new one by **forking**: the child begins as a copy of its parent, with its own process ID. Memory is not copied up front. Both share the same pages until one of them writes (copy-on-write).",
+        "For example, `bash -c 'cd /tmp'` changes folder in the child only. Your own shell is where it was.",
         "The child then usually calls **exec**, which replaces the program inside the process. The process ID stays the same. This is how your shell runs a command."
       ],
       "walk": [
@@ -53,6 +54,7 @@
       "title": "Zombies",
       "text": [
         "When a child exits, the kernel keeps its status until the parent collects it with a **wait** call. Until then it is a **zombie**, shown with state `Z`. It runs nothing and holds no memory of its own, only an entry in the process table.",
+        "For example, a service that starts helpers and never waits for them collects rows of `Z` in `ps`, and restarting that service clears them.",
         "If the parent exits first, the child is adopted by process 1 (or a nearer process that has asked to do this job), which waits for it."
       ]
     }

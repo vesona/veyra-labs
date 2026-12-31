@@ -25,6 +25,7 @@
       "title": "Public and private is a matter of routes",
       "text": [
         "Each subnet uses one **route table**. The most specific route that matches decides. A subnet is public when its table sends 0.0.0.0/0, everything else, to an **internet gateway**. Nothing else makes it public, and its name says nothing.",
+        "For example, a subnet named `public-a` whose table has no route to an internet gateway is private, whatever its name.",
         "To be reached from the internet, an instance needs a public address as well. To reach out without being reachable, it uses a **NAT gateway**: that stands in a public subnet, and the private subnet's table points at it. It lets connections begin from the inside only.",
         "A subnet that you link to no table uses the main table of the VPC. That is easy to miss, because nothing in the list says so."
       ],
@@ -41,7 +42,9 @@
       "text": [
         "A **security group** belongs to the instance. It holds only permissions: what no rule allows is refused. It is stateful, which means that it remembers a connection. An answer to something it let through may always leave.",
         "A rule can name another security group instead of addresses. It then counts for the private addresses of the instances in that group. That keeps working when servers are replaced, and it lets in nobody else.",
+        "For example, a database allows 5432 from the group `web-sg`, and a third web server added next month is let in without any change.",
         "A **network ACL** belongs to the subnet. It reads its rules from the lowest number up and stops at the first that fits, so a refusal before a permission wins. It is stateless: it remembers nothing. An answer needs a rule of its own, for the port the client chose.",
+        "For example, a server behind your own network ACL calls a website: the request needs an outbound rule for 443, and the answer an inbound rule for the client ports.",
         "Clients choose such a port at random, from a range that depends on the system. Linux often uses 32768 to 60999, Windows 49152 to 65535, and a NAT gateway 1024 to 65535. The default network ACL allows everything. One that you make yourself refuses everything until you add rules."
       ]
     },

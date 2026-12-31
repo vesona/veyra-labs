@@ -14,14 +14,16 @@
       "title": "Address and port together",
       "text": [
         "An **IP address** gets a request to the machine, and a **port** picks the program on it. A program that listens claims a pair of the two, and a request is answered only if it arrives at a claimed pair.",
-        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is usually refused at once. `::1` is the loopback address of IPv6, the newer kind of IP address, so a request to `127.0.0.1` does not reach a program listening only on `::1`."
+        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is usually refused at once. `::1` is the loopback address of IPv6, the newer kind of IP address, so a request to `127.0.0.1` does not reach a program listening only on `::1`.",
+        "For example, a program on `[::1]:9000` answers `curl http://[::1]:9000` and refuses `curl http://127.0.0.1:9000`."
       ]
     },
     {
       "title": "A machine has more than one address",
       "text": [
         "`127.0.0.1` is the **loopback** address: only programs on this machine can use it. A network card has its own address, such as `192.168.1.20`, which other computers use.",
-        "A program chooses which address it listens on. `0.0.0.0` means all of its IPv4 addresses."
+        "A program chooses which address it listens on. `0.0.0.0` means all of its IPv4 addresses.",
+        "For example, a `connection refused` arrives at once, while a packet that a firewall drops leaves you waiting."
       ],
       "walk": [
         {

@@ -57,6 +57,7 @@
       "title": "Build it one stage at a time",
       "text": [
         "Run the first command alone and look at what it prints. Add one stage, look again, and go on. When the result is wrong, you know which stage did it.",
+        "For example, `cut -d: -f1 /etc/passwd > /etc/passwd` would empty the accounts file before `cut` read a line.",
         "Use `head` to work on a few lines of a big file while you get it right. A pipeline only reads, so trying it costs nothing, until you redirect into a file: never redirect onto the file you are reading, because `>` empties it first."
       ]
     }

@@ -38,7 +38,8 @@
       "title": "Joining them: merge or rebase",
       "text": [
         "`git merge` ties both ends together with a new commit. Every commit stays as it was. `git rebase` takes your commits off, moves to the other end, and makes them again there. The history becomes one line, but your commits are new ones with new ids.",
-        "So rebase only what nobody else has. If others already have a commit and you replace it, their copy and yours no longer fit together. When in doubt, merge."
+        "So rebase only what nobody else has. If others already have a commit and you replace it, their copy and yours no longer fit together. When in doubt, merge.",
+        "For example, a branch you have shared with a tester is updated by merging, so their copy still fits yours."
       ],
       "walk": [
         {
@@ -64,6 +65,7 @@
       "title": "No conflict is not the same as correct",
       "text": [
         "A **conflict** only means that both sides changed the same lines. Git knows nothing about meaning. If you call a program by its name, and a colleague renames that program in another file, both changes merge without a word and the result does not work.",
+        "For example, one person changes a setting's name and another adds a line that reads the old name. Both merge cleanly and the program fails at start.",
         "For a conflict, find out what each side wanted: `git log --oneline HEAD..origin/main` lists what you do not have yet, and `git show` with its id prints one commit. Then write the lines that do both. After every merge, conflict or not, run the tests on the result."
       ]
     }

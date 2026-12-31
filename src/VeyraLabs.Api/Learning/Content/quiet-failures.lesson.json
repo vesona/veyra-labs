@@ -21,7 +21,8 @@
       "title": "When the journal is not enough",
       "text": [
         "A service or script may only report that it failed. Where its messages go is decided by the script, or by the unit that runs it, so read both.",
-        "In a unit, `StandardError=append:` followed by a path sends error messages to that file. `systemctl cat` shows the unit with its drop-ins."
+        "In a unit, `StandardError=append:` followed by a path sends error messages to that file. `systemctl cat` shows the unit with its drop-ins.",
+        "For example, a unit with `StandardError=append:/var/log/sync.log` leaves only the exit status in the journal, and the words are in that file."
       ],
       "walk": [
         {

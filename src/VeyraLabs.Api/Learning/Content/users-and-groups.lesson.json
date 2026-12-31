@@ -24,7 +24,8 @@
       "title": "What the system really checks",
       "text": [
         "Linux knows accounts and groups by numbers: the **UID** and **GID**. Names are for people, and the files `/etc/passwd` and `/etc/group` translate between them. Every file records an owner number and a group number.",
-        "When a program opens a file, the kernel compares the program's numbers with the file's. It uses the **owner** permissions if the UID matches, otherwise the **group** ones if one of its groups matches, otherwise those for **others**. A program that is running is a **process**, and the **kernel** is the core of the system that controls them all."
+        "When a program opens a file, the kernel compares the program's numbers with the file's. It uses the **owner** permissions if the UID matches, otherwise the **group** ones if one of its groups matches, otherwise those for **others**. A program that is running is a **process**, and the **kernel** is the core of the system that controls them all.",
+        "For example, a file that `omar` owns with mode `070` cannot be read by `omar`, even as a member of its group."
       ]
     },
     {
@@ -59,14 +60,16 @@
     {
       "title": "Sessions remember the old list",
       "text": [
-        "A program inherits its groups from whatever started it, ultimately your sign-in session. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason."
+        "A program inherits its groups from whatever started it, ultimately your sign-in session. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason.",
+        "For example, `id` in a terminal opened before the change lists the old groups, while `id nadia` reads the accounts and lists the new one."
       ]
     },
     {
       "title": "Where accounts are recorded",
       "text": [
         "`getent passwd` prints one line for an account: name, a placeholder for the password, UID, primary GID, a comment, home folder and login shell. Password hashes are kept in `/etc/shadow`, which ordinary accounts cannot read.",
-        "Many services run under **system accounts** with low numbers. Nobody signs in to these: their shell is usually `/usr/sbin/nologin`. When a person leaves, **lock** the account first. That keeps their files and history. `passwd -l` locks the password only, and SSH keys still work, so also expire the account with `usermod --expiredate 1`. That stops new sign-ins, but not what is already running: check with `who` and `ps -u <name>`, and end it with `sudo pkill -u <name>`."
+        "Many services run under **system accounts** with low numbers. Nobody signs in to these: their shell is usually `/usr/sbin/nologin`. When a person leaves, **lock** the account first. That keeps their files and history. `passwd -l` locks the password only, and SSH keys still work, so also expire the account with `usermod --expiredate 1`. That stops new sign-ins, but not what is already running: check with `who` and `ps -u <name>`, and end it with `sudo pkill -u <name>`.",
+        "For example, `ps -u kim` still shows a long copy running an hour after Kim's account was expired."
       ],
       "walk": [
         {

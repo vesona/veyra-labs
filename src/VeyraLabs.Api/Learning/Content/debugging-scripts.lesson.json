@@ -13,7 +13,8 @@
     {
       "title": "First, what it should do",
       "text": [
-        "Do not start with line 1. Start with what goes in, what comes out and who uses it. Read the comment at the top, the names of the functions and the main part. Then run it on a **copy** of real data. You now know what it does, and can compare that with what people expect."
+        "Do not start with line 1. Start with what goes in, what comes out and who uses it. Read the comment at the top, the names of the functions and the main part. Then run it on a **copy** of real data. You now know what it does, and can compare that with what people expect.",
+        "For example, a script reads `hosts.csv` and writes `down.txt`. You note those two and the person who reads `down.txt` before opening any function."
       ]
     },
     {
@@ -45,7 +46,9 @@
       "title": "Pin it down with a test",
       "text": [
         "A **test** runs a piece of code with a known input and compares the result with what is right. Write one that fails because of the fault, then repair the fault and watch the test pass. It stays, and warns the next person.",
-        "Test the edges: nothing, one, the last day that counts and the first that does not. Work out the right answer yourself, and not with the code you are testing."
+        "For example, a new test passes at once, so you break the function on purpose. The test still passes, which shows it never ran that code.",
+        "Test the edges: nothing, one, the last day that counts and the first that does not. Work out the right answer yourself, and not with the code you are testing.",
+        "For example, a rule for accounts unused for 90 days is tried with one unused for 90 and one for 91."
       ],
       "walk": [
         {

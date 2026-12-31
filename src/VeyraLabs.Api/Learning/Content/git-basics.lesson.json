@@ -23,6 +23,7 @@
       "text": [
         "**Git** keeps the history of a folder of text files. That folder, with its history in `.git`, is a **repository**.",
         "A change is recorded in two steps. `git add` puts it in the **staging area**, the list of what the next commit holds. `git commit` saves that list with your name, the time and a message saying why. `git status -s` shows what is new (`??`) or changed (`M`).",
+        "For example, you edit two files and add one. `git status -s` marks the other as changed and not yet staged.",
         "Before the first commit, tell git who you are with `git config --global user.name` and `user.email`."
       ],
       "walk": [
@@ -66,6 +67,7 @@
       "title": "Undoing",
       "text": [
         "`git restore <file>` throws away changes you have not staged, and they cannot be brought back. `git restore --staged <file>` only takes a file off the staging area.",
+        "For example, a key deleted in today's commit is still printed by `git show` on last week's commit.",
         "`git revert` makes a new commit that undoes an older one, so the history stays true and others can follow it. `git reset --hard` throws away for good every uncommitted change to the files git keeps. Given an older commit, it also takes the later commits off the branch, so never do that to shared history."
       ],
       "walk": [

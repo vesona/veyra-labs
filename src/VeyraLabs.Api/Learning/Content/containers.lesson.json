@@ -15,7 +15,8 @@
       "title": "Images and containers",
       "text": [
         "An **image** is a packaged program with the files it needs. A **container** is one running (or stopped) copy of an image. It sees its own files and network, while sharing the host's kernel, which makes it far lighter than a virtual machine.",
-        "`docker run` creates a container and starts it. `-d` leaves it running in the background and `--name` names it. Using docker normally takes root or the `docker` group, and membership of that group is as powerful as root."
+        "`docker run` creates a container and starts it. `-d` leaves it running in the background and `--name` names it. Using docker normally takes root or the `docker` group, and membership of that group is as powerful as root.",
+        "For example, anyone in the `docker` group can start a container that mounts the host's `/etc` and edit it as root."
       ],
       "walk": [
         {
@@ -29,7 +30,8 @@
       "title": "Ports and folders",
       "text": [
         "A container's ports are not open on the host until you publish them. `-p 8080:80` sends the host's port 8080 to port 80 inside. Anyone who can reach the host can then reach it, and a `ufw` rule will not stop them. `-p 127.0.0.1:8080:80` keeps it to this machine. Share only a folder whose every file may be seen.",
-        "`-v /srv/site:/path` shows a host folder inside the container, and `:ro` makes it read only there. Files a container writes elsewhere go when the container is removed. Some images, such as databases, keep their data in an unnamed volume that stays behind, but a new container will not pick it up, so give data you care about a named volume or a shared folder."
+        "`-v /srv/site:/path` shows a host folder inside the container, and `:ro` makes it read only there. Files a container writes elsewhere go when the container is removed. Some images, such as databases, keep their data in an unnamed volume that stays behind, but a new container will not pick it up, so give data you care about a named volume or a shared folder.",
+        "For example, notes saved inside a container with no volume are not there in the new container made from the same image."
       ],
       "walk": [
         {
@@ -43,6 +45,7 @@
       "title": "Looking after one",
       "text": [
         "`docker ps` lists running containers and `docker ps -a` stopped ones too. `docker logs` shows what the program printed, and `docker inspect` its settings and state.",
+        "For example, a container that quit at once shows in `docker ps -a` as `Exited (1)`, and `docker logs` shows the missing setting.",
         "`docker stop` asks it to end and `docker start` runs it again. `docker rm` deletes a stopped container. To update, pull a newer image and make a new container from it."
       ],
       "walk": [

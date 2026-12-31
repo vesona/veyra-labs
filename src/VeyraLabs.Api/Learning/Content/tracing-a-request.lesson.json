@@ -17,13 +17,15 @@
       "title": "Five questions, in order",
       "text": [
         "This is the journey from your [first networking lesson](/learn/ip-basics), now with a command for each step. Does the **name** turn into the right address? Is there a **way** to that address? Is something **listening** there? Do the packets **get through**? Does the service **answer** properly?",
-        "Stop at the first wrong answer, fix it, and start again from the top. Change nothing until you know which step fails: a change made on a guess can add a second fault."
+        "Stop at the first wrong answer, fix it, and start again from the top. Change nothing until you know which step fails: a change made on a guess can add a second fault.",
+        "For example, you suspect the port, so you change only the port and run the same request before touching anything else."
       ]
     },
     {
       "title": "One command each",
       "text": [
-        "The failure message already points to a layer: an unknown name, a refusal, a timeout or an error status."
+        "The failure message already points to a layer: an unknown name, a refusal, a timeout or an error status.",
+        "For example, a `timed out` that turns into an HTTP 500 after a fix means the packets now arrive and something answers."
       ],
       "walk": [
         {

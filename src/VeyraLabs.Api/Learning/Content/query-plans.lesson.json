@@ -55,6 +55,7 @@
       "text": [
         "An index on two columns is sorted by the first, and by the second within it. This one finds a shop, and a shop with its days in order. It does not help with a day alone, just as a phone book does not help to find a first name.",
         "So put the column that is compared with `=` first, and the one you sort by or take a range of after it.",
+        "For example, for `WHERE customer = ? ORDER BY day` the index is `(customer, day)`, not `(day, customer)`.",
         "An index holds the column as it is stored. If the query wraps the column in a function, the index does not fit: compare the column itself, or index the expression."
       ],
       "walk": [
@@ -73,7 +74,8 @@
     {
       "title": "What it costs",
       "text": [
-        "Every new, changed or deleted row has to be written to each index as well, and each takes room. Add the ones your questions need, measure again, and leave the rest out."
+        "Every new, changed or deleted row has to be written to each index as well, and each takes room. Add the ones your questions need, measure again, and leave the rest out.",
+        "For example, a table with six indexes writes seven places for each row added."
       ]
     }
   ],

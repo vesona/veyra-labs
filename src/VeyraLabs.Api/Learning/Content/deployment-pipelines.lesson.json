@@ -31,6 +31,7 @@
       "text": [
         "Jobs run side by side unless one names another under `needs`. Then it waits, and is skipped when the other fails. `if` adds a condition. In the example, a pull request is tested and never reported.",
         "Each job begins with its own folder and its own variables. What the next job needs must be handed on: a step writes `name=value` to the file `$GITHUB_OUTPUT`, the job lists it under `outputs`, and a later job reads it with `needs`. A value that is missing somewhere on this way is empty, and gives no error by itself.",
+        "For example, a job `report` that lists `needs: test` waits for the tests, and one without that line starts at once.",
         "A step fails when its command ends with a code other than 0, and the steps after it are skipped. A step with `if: always()` runs in any case, which is the place for cleaning up. A runner of your own keeps what a job leaves behind, such as containers and used ports."
       ]
     },
@@ -39,13 +40,15 @@
       "text": [
         "Go from the outside in: which run, which job, which step, and then the first error in its log. Later errors often follow from the first. Then do the same step in your own folder. That is quicker than sending a new commit for every try.",
         "Compare what is different on the runner: the files are fresh from Git, so a file that you forgot to commit is not there. The user is another one, and so are the variables and the rights.",
-        "A required check on main means that a red job stops the merge. Do not quieten it with `continue-on-error` or by removing the test. It is then green for everybody, and says nothing."
+        "A required check on main means that a red job stops the merge. Do not quieten it with `continue-on-error` or by removing the test. It is then green for everybody, and says nothing.",
+        "For example, a test that fails only on the runner turns out to read a file that was never committed."
       ]
     },
     {
       "title": "A safe deployment",
       "text": [
         "A deployment replaces something that works with something that may not. Good ones have this in common. They build once and put exactly that live, with a name that leads to the commit. They ask the new version whether it is healthy, not only whether it has started. They keep the old version until the new one has answered. And a failure is loud: the run is red and the old version is live.",
+        "For example, a new version that starts and then cannot reach its database answers its health check with an error, and the old one stays in place.",
         "There are several ways. **Blue-green** starts the new version beside the old one and then moves the visitors over. A **rolling** update replaces one copy at a time. A **canary** gives the new version to a few visitors first. For one small server, a trial on another port, or a quick way back, does the same.",
         "A bad version that is already live is a reason to go back first, and to look for the cause after that."
       ]

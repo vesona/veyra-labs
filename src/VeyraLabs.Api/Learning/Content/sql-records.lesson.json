@@ -13,7 +13,8 @@
     {
       "title": "Tables",
       "text": [
-        "A database keeps **tables**: named columns, and one **row** for each thing. A column that tells rows apart for certain, often `id`, is the **key**. **SQLite** keeps a whole database in one file, and its program is `sqlite3`: give it the file, then the question in quotes."
+        "A database keeps **tables**: named columns, and one **row** for each thing. A column that tells rows apart for certain, often `id`, is the **key**. **SQLite** keeps a whole database in one file, and its program is `sqlite3`: give it the file, then the question in quotes.",
+        "For example, two customers can both be called `Sam Lee`, and only their `id` tells them apart."
       ],
       "walk": [
         {
@@ -42,6 +43,7 @@
       "title": "Changing one row",
       "text": [
         "`UPDATE books SET lent = 0 WHERE id = 2` changes the rows that match the `WHERE`. **Without a `WHERE` it changes every row**, and `DELETE` is the same. So write the `SELECT` first, see that it gives the rows you mean, and keep its `WHERE`.",
+        "For example, `SELECT * FROM books WHERE author = 'Lee'` shows the three rows that an `UPDATE` with that `WHERE` would change.",
         "`changes()` says how many rows the last `INSERT`, `UPDATE` or `DELETE` changed. Compare it with the number you expected."
       ],
       "walk": [

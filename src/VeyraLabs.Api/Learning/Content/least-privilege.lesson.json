@@ -23,7 +23,8 @@
       "title": "Only what the job needs",
       "text": [
         "**Least privilege** means an account or program gets the access its task requires and nothing more. The point is not distrust of the program. It is that whoever takes over the program starts with the program's access.",
-        "Start from the job: which files must it read, which must it write, which port must it open? A service that only reads its settings does not need to own them."
+        "Start from the job: which files must it read, which must it write, which port must it open? A service that only reads its settings does not need to own them.",
+        "For example, a report job reads the sales table and writes one file, so it gets read on the table and write on that folder."
       ],
       "walk": [
         {
@@ -37,14 +38,16 @@
       "title": "Layers",
       "text": [
         "**Defense in depth** means several independent controls, so that one mistake is not enough. A firewall limits who can connect, the service checks who is asking, file permissions limit what a taken-over service can reach, and logs show what happened.",
-        "Layers only help if they fail separately. Two checks that both trust the same stolen password are closer to one check."
+        "Layers only help if they fail separately. Two checks that both trust the same stolen password are closer to one check.",
+        "For example, two locked doors that open with the same key are one lock to whoever copies the key."
       ]
     },
     {
       "title": "Removing what is left over",
       "text": [
         "Access tends to pile up: a group membership for one urgent task, a test account, a port opened while debugging. Review it, and remove what no longer has a reason.",
-        "Before removing, find out what depends on it. Then test that the job still works."
+        "Before removing, find out what depends on it. Then test that the job still works.",
+        "For example, before closing port 8081 you check what connects to it, and find a monitoring check that would start failing."
       ]
     }
   ],

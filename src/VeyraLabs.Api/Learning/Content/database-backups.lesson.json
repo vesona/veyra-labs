@@ -16,6 +16,7 @@
       "title": "Export, do not copy",
       "text": [
         "A running database changes its files all the time. A copy made meanwhile may hold pieces from different moments. The database's own export tool gives one clean moment. For PostgreSQL that is `pg_dump`, which prints the database as SQL commands: make the tables, fill them.",
+        "For example, an order saved halfway through a file copy can be in one table's file and missing from another's.",
         "In a container you run it with `docker compose exec`. Add `-T` when the output goes to a file, so that Docker does not treat it as a terminal."
       ],
       "walk": [
@@ -79,7 +80,8 @@
     {
       "title": "Prove it",
       "text": [
-        "Restore into an empty database now and then, and look at the data. That is the only proof, and it shows how long a real recovery takes. Keep several backups, because damage is often noticed late. Keep one on another machine, because a broken disk takes everything on it."
+        "Restore into an empty database now and then, and look at the data. That is the only proof, and it shows how long a real recovery takes. Keep several backups, because damage is often noticed late. Keep one on another machine, because a broken disk takes everything on it.",
+        "For example, you load last night's dump into a new database called `trial` and count the orders in it."
       ]
     }
   ],

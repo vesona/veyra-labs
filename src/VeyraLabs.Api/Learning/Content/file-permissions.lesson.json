@@ -25,7 +25,8 @@
       "title": "Three questions, asked three times",
       "text": [
         "Every file has an owner and a group. Its permissions answer three questions, whether it can be read (`r`), written (`w`) or run (`x`), once for the owner, once for the group and once for everyone else.",
-        "The system picks exactly one of the three sets. If you are the owner, only the owner set applies. Otherwise, if you are in the file’s group, only the group set applies. Otherwise the last set does. The sets are never added together."
+        "The system picks exactly one of the three sets. If you are the owner, only the owner set applies. Otherwise, if you are in the file’s group, only the group set applies. Otherwise the last set does. The sets are never added together.",
+        "For example, mode `604` lets everyone outside the group read a file, and refuses the members of its group."
       ],
       "walk": [
         {
@@ -64,6 +65,7 @@
       "title": "Folders, and what new files get",
       "text": [
         "On a folder the letters mean something else. `r` lists the names in it. `w`, together with `x`, adds, removes and renames entries. `x` lets you pass through to what is inside. `ls -ld <folder>` shows the permissions of the folder itself. To open a file you need `x` on every folder on the way to it.",
+        "For example, a file of mode `644` under `/home/kim`, a folder of mode `700`, cannot be opened by anyone else but root.",
         "New files get their permissions from the program that makes them, less whatever the **umask** takes away. With a umask of `022` a new file is usually `644`. With `027`, others get nothing."
       ],
       "walk": [

@@ -38,7 +38,8 @@
     {
       "title": "What the client checks",
       "text": [
-        "Three main questions about the certificate: does a chain of signatures lead to a CA I already trust, is today inside the validity dates, and is the name I asked for on it? One `no` is enough to refuse. The server must also prove it has the matching private key, because anyone can copy a certificate."
+        "Three main questions about the certificate: does a chain of signatures lead to a CA I already trust, is today inside the validity dates, and is the name I asked for on it? One `no` is enough to refuse. The server must also prove it has the matching private key, because anyone can copy a certificate.",
+        "For example, a server shows a copy of another site's certificate and then cannot sign with its key. The connection is dropped."
       ],
       "walk": [
         {
@@ -62,7 +63,9 @@
       "title": "Fix the cause, keep the check",
       "text": [
         "Switching verification off (`curl -k`) keeps the encryption but removes the proof of who you are talking to, so someone in the middle can answer instead. Renew the certificate, issue it for the right name, or install the CA that should be trusted.",
-        "Encryption also says nothing about whether the service itself is honest or safe."
+        "For example, with `-k` a machine on the café network can answer as your bank's test site, and `curl` shows the page without a word.",
+        "Encryption also says nothing about whether the service itself is honest or safe.",
+        "For example, if a mail server's private key is stolen in March, you revoke that certificate and make a new key, rather than wait for it to expire in December."
       ]
     }
   ],

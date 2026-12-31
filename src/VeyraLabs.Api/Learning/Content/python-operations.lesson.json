@@ -54,6 +54,7 @@
       "title": "Fit in with other programs",
       "text": [
         "Whoever starts your script, such as cron or a pipeline, sees only what it prints and its exit code. Print results with `print`, and messages for people with `print(..., file=sys.stderr)`. End with `sys.exit(0)` when all is well and with another number when it is not. A script that ends in an error it did not catch exits with 1.",
+        "For example, `python3 check.py && echo ok` prints `ok` only when the script exits with 0.",
         "`sys.argv[1:]` holds the words after the script’s name."
       ]
     }

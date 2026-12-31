@@ -29,7 +29,9 @@
       "title": "A directory is a list of names",
       "text": [
         "On a directory, `r` lets you list the names in it, `w` lets you add, remove and rename entries (together with `x`), and `x` lets you pass through to reach what is inside.",
-        "So reaching a file needs `x` on every directory above it. Deleting a file needs write and execute on its directory, not write on the file. The exception is a folder with the **sticky bit** (a leading 1, as on `/tmp`): there you can delete only your own files, unless you own the folder or are root."
+        "For example, with `r--` on a folder, `ls` prints the names and `cd` into it is refused.",
+        "So reaching a file needs `x` on every directory above it. Deleting a file needs write and execute on its directory, not write on the file. The exception is a folder with the **sticky bit** (a leading 1, as on `/tmp`): there you can delete only your own files, unless you own the folder or are root.",
+        "For example, a log that you may not write can still be removed if you have `w` and `x` on its folder."
       ],
       "walk": [
         {
@@ -51,7 +53,8 @@
       "title": "The setgid bit",
       "text": [
         "A new file normally takes its creator’s primary group, so in a shared folder the others may be shut out. Setting setgid on the directory (`chmod g+s`, or a leading 2 as in `2770`) makes new files take the directory’s group.",
-        "It decides only the group. What the group may do with a new file still depends on the permissions it was created with."
+        "It decides only the group. What the group may do with a new file still depends on the permissions it was created with.",
+        "For example, with a umask of `077`, a file made in a setgid folder gets the team's group and `rw-------`, so the team still cannot read it."
       ],
       "walk": [
         {

@@ -115,16 +115,16 @@
       "prompt": "You are in `/var/tmp` and want `app.log` there called `app-old.log`, with nothing else changed. What do you type?",
       "answer": "`mv app.log app-old.log`",
       "wrong": ["`cp app.log app-old.log`", "`mv app.log ~/app-old.log`", "`mv app-old.log app.log`"],
-      "why": "`cp` would leave the old name too, `~/` would move it home, and the order is old then new.",
-      "hint": "Say what each command leaves behind. Part 3."
+      "why": "`mv` with a new name in the same folder renames. `cp` would leave the old file, and `~` would move it elsewhere.",
+      "hint": "Old name first, new name second, and no other folder. Part 3."
     },
     {
       "id": "overwrite",
-      "prompt": "A folder has `plan.txt` (ten lines) and `draft.txt` (two lines). You run `cp draft.txt plan.txt`. What do the files hold?",
-      "answer": "Both hold the two lines",
-      "wrong": ["`plan.txt` holds twelve lines", "`plan.txt` keeps ten; a third file appears", "Nothing changes, as `plan.txt` exists"],
-      "why": "`cp` replaces the target without asking. `-i` would ask.",
-      "hint": "What happens to a file that is already there? Part 3."
+      "prompt": "`plan.txt` has ten lines and `draft.txt` has two. You run `mv draft.txt plan.txt`. What is left?",
+      "answer": "One `plan.txt` with two lines",
+      "wrong": ["Both files, each as it was", "One `plan.txt` with twelve lines", "One `plan.txt` with ten lines"],
+      "why": "`mv` gives the draft the name `plan.txt` and replaces what was there without asking.",
+      "hint": "What happens to a file that already has the new name? Part 3."
     },
     {
       "id": "before",
@@ -136,11 +136,11 @@
     },
     {
       "id": "safe",
-      "prompt": "`cp report.txt Backup/` says `No such file or directory`, but `ls` shows a folder `backup`. Why?",
-      "answer": "`Backup` and `backup` are different names",
-      "wrong": ["`cp` can copy into a folder only if the name ends without a slash", "The folder is full", "`report.txt` is hidden"],
-      "why": "Names are exact, capitals included.",
-      "hint": "Compare the two spellings. Part 1."
+      "prompt": "A folder holds `notes.txt` and an empty folder `backup`. You run `cp notes.txt Backup`. What do you have now?",
+      "answer": "A new file `Backup` beside `backup`",
+      "wrong": ["A copy of `notes.txt` inside `backup`", "An error, as `Backup` does not exist", "A second folder, named `Backup`"],
+      "why": "`Backup` is not `backup`, so `cp` treats it as a new file name and makes a copy called that.",
+      "hint": "Are `Backup` and `backup` the same name on Linux? Parts 1 and 2."
     },
     {
       "id": "pattern",

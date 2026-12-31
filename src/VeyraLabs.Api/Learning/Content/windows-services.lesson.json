@@ -69,19 +69,19 @@
   "checks": [
     {
       "id": "disabled",
-      "prompt": "A service is Disabled. You run `Start-Service`. What must come first?",
-      "answer": "Change the start type",
-      "wrong": ["Run it twice", "Restart the server", "Stop a dependent service"],
-      "why": "Disabled refuses starting.",
-      "hint": "What does start type say about starting? Part 2."
+      "prompt": "A service is `Stopped` and `Disabled`. You need it running now and after every restart. What do you do?",
+      "answer": "Set it to Automatic, then start it",
+      "wrong": ["Run `Start-Service` and nothing more", "Set it to Automatic and nothing more", "Set it to Manual, then start it"],
+      "why": "The start type decides what happens later, and starting it changes what happens now. You need both.",
+      "hint": "There are two settings. What does each of them decide? Part 2."
     },
     {
       "id": "boot",
-      "prompt": "A service runs now with start type Manual. After a restart, with nothing asking for it, what happens?",
-      "answer": "It stays stopped",
-      "wrong": ["It starts as before", "It becomes Automatic", "It is deleted"],
-      "why": "State is now; start type is later.",
-      "hint": "Which setting decides the next boot? Part 2."
+      "prompt": "A service shows `Running` and `Manual`: someone started it last month. Tonight the server restarts. What should you expect?",
+      "answer": "It stays stopped until something asks",
+      "wrong": ["It runs again, as it was running before", "It runs again after a short delay", "It is disabled until someone starts it"],
+      "why": "Manual waits until something asks. That it was running before the restart does not count.",
+      "hint": "Which of the two settings says what happens after a restart? Part 2."
     },
     {
       "id": "auto2",
@@ -93,19 +93,19 @@
     },
     {
       "id": "account2",
-      "prompt": "A program works when you run it, fails as a service with access denied. What do you check?",
-      "answer": "The account the service uses",
-      "wrong": ["The program's version", "The service's display name", "The processor speed"],
-      "why": "A service can do only what its account can.",
-      "hint": "Who is asking now? Part 4."
+      "prompt": "A copy job works when you run it, but as a service it gets `access denied` on a share. You can open that share. What do you check?",
+      "answer": "What the service's account may open",
+      "wrong": ["Whether your own account is locked", "Whether the service is set to Automatic", "Whether a needed service is stopped"],
+      "why": "The service does not run as you. It can do what its own account can.",
+      "hint": "Who is opening the share when you run it, and who when the service does? Part 4."
     },
     {
       "id": "log",
-      "prompt": "A service stops right after starting. The message is short. Where is the reason likely written?",
-      "answer": "The System or Application log",
-      "wrong": ["The Security log only", "The DNS server log", "The firewall log"],
-      "why": "The SCM writes to System; programs often write to Application.",
-      "hint": "Who tried to start it, and who is it? Part 5."
+      "prompt": "A service stops seconds after starting. The System log only says that it stopped unexpectedly. Where do you look next?",
+      "answer": "The Application log",
+      "wrong": ["The Security log", "The Setup log", "The start type"],
+      "why": "The Service Control Manager saw only that it stopped. The program may have written its own reason in the Application log.",
+      "hint": "Which log do programs write their own messages to? Part 5."
     }
   ],
   "practice": [

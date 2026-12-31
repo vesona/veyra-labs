@@ -64,27 +64,27 @@
   "checks": [
     {
       "id": "expired",
-      "prompt": "An account is enabled, password correct, end date yesterday. What happens?",
-      "answer": "Sign-in is refused",
-      "wrong": ["Sign-in works normally", "Sign-in asks for a new date", "Sign-in works, with fewer rights"],
-      "why": "Expired is its own setting, apart from enabled.",
-      "hint": "Which gate did it fail? Part 3."
+      "prompt": "`Get-LocalUser sam` shows `Enabled: True` and an `AccountExpires` date of yesterday. Sam's password is right. What gets Sam in?",
+      "answer": "A later end date, once agreed",
+      "wrong": ["Running `Enable-LocalUser sam`", "A new password set by you", "Unlocking the account"],
+      "why": "The account is enabled and not locked. Its end date has passed, so that is the setting in the way.",
+      "hint": "Each setting stops a sign-in on its own. Which one is in the way here? Part 3."
     },
     {
       "id": "least",
-      "prompt": "Sam now manages stock. A `Stock` group already has the rights. What do you do?",
-      "answer": "Add Sam to `Stock`",
-      "wrong": ["Add Sam to `Administrators`", "Grant each folder to Sam", "Let Sam use a teammate's account"],
-      "why": "Give rights to groups and add people.",
-      "hint": "Where do the rights already live? Part 4."
+      "prompt": "Sam moves from sales to stock. The `Sales` and `Stock` groups hold the rights to each folder. What is the whole change?",
+      "answer": "Add to `Stock`, remove from `Sales`",
+      "wrong": ["Add to `Stock`, and leave `Sales` as it is", "Give Sam rights on the stock folder itself", "Add to `Stock` and to `Administrators`"],
+      "why": "Sam needs the new rights and no longer the old ones. Both come from the groups.",
+      "hint": "Give what the job needs and no more. What does the old job no longer need? Part 5."
     },
     {
       "id": "two2",
-      "prompt": "You add a signed-in user to a group; access is still refused. What do you ask them to do?",
-      "answer": "Sign out and back in",
-      "wrong": ["Restart the server", "Change their password", "Rename the group"],
-      "why": "The token is built at sign-in.",
-      "hint": "When does the group list get read? Part 4."
+      "prompt": "Sam signs in at 09:00. At 10:00 you add Sam to `Finance`. At 11:00 Sam locks and unlocks the screen and is still refused. What is needed?",
+      "answer": "Sign out, then sign in again",
+      "wrong": ["Add Sam to `Finance` a second time", "Give Sam rights on the folder directly", "Restart the file sharing service"],
+      "why": "The list of groups is built at sign-in. Unlocking the screen does not build it again.",
+      "hint": "When does Windows read which groups you are in? Part 4."
     },
     {
       "id": "least2",
@@ -96,19 +96,19 @@
     },
     {
       "id": "authz",
-      "prompt": "Sign-in works, but a program says access is denied. Which failed?",
-      "answer": "Authorization",
-      "wrong": ["Authentication", "Both of them", "Neither; restart it"],
-      "why": "Authorization is what you may do once known.",
-      "hint": "Did the computer accept who you are? Part 1."
+      "prompt": "Sam types the password, sees the desktop, and then gets `Access is denied` on a report. What do you check first?",
+      "answer": "Which groups Sam is in",
+      "wrong": ["Whether the account is locked out", "Whether the password has expired", "Whether the account is disabled"],
+      "why": "Sam is signed in, so the account works. What is failing is the rights, and those come mostly from groups.",
+      "hint": "Did Windows refuse to let Sam in, or to let Sam do something? Part 1."
     },
     {
       "id": "leaver",
-      "prompt": "A ticket asks to enable a disabled account for a teammate's use. What first?",
-      "answer": "Ask why it was disabled",
-      "wrong": ["Enable it for one day", "Set a shared password", "Delete and recreate it"],
-      "why": "It may belong to someone who has left.",
-      "hint": "Who decided to switch it off? Part 3."
+      "prompt": "Lee has left and their account is disabled. A teammate needs one file from Lee's folder. What do you suggest?",
+      "answer": "With the owner's yes, copy that one file",
+      "wrong": ["Enable the account for one day only", "Reset the password and share it", "Make the teammate an administrator"],
+      "why": "The account was switched off on purpose. The teammate needs a file, not Lee's account or wide rights.",
+      "hint": "What is the smallest thing that gets the person what they need? Parts 3 and 5."
     }
   ],
   "practice": [

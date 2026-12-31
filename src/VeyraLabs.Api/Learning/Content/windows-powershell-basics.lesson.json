@@ -61,7 +61,7 @@
     {
       "title": "Looking before changing",
       "text": [
-        "Commands that start with `Get-` are meant only to read. Before a command that changes things, many accept `-WhatIf`, which says what would happen without doing it, and `-Confirm`, which asks each time.",
+        "Commands that start with `Get-` are meant only to read. Before a command that changes things, many accept `-WhatIf`, which says what would happen without doing it, and `-Confirm`, which asks each time. `-Recurse` is different: it takes in every folder under the one you name.",
         "First run the `Get-` half and read the list. Only then pipe it into the change. Some changes need PowerShell started with **Run as administrator**, and the error usually says access is denied."
       ]
     },
@@ -76,19 +76,19 @@
   "checks": [
     {
       "id": "verb",
-      "prompt": "Which of these can you run on a busy server without changing anything?",
-      "answer": "`Get-Service`",
-      "wrong": ["`Set-Service`", "`Stop-Service`", "`Restart-Service`"],
-      "why": "`Get-` commands only read.",
-      "hint": "Which verb only reads? Part 6."
+      "prompt": "You want to see what stopping the print service would do, on a busy server, without doing it. Which line is safe?",
+      "answer": "`Stop-Service Spooler -WhatIf`",
+      "wrong": ["`Stop-Service Spooler -Confirm:$false`", "`Restart-Service Spooler -Force`", "`Get-Service Spooler | Stop-Service`"],
+      "why": "`-WhatIf` only says what would happen. The other lines stop the service.",
+      "hint": "One option asks a command to describe its work and not do it. Part 6."
     },
     {
       "id": "whatif",
-      "prompt": "You are about to remove all files matching `*.tmp`. How do you see the list first?",
-      "answer": "Add `-WhatIf`",
-      "wrong": ["Add `-Force`", "Add `-Verbose` after", "Add `-Confirm:$false`"],
-      "why": "`-WhatIf` shows what would happen and does nothing.",
-      "hint": "Which option previews? Part 6."
+      "prompt": "`Get-ChildItem *.tmp` shows 5 files. `Get-ChildItem *.tmp -Recurse | Remove-Item -WhatIf` names 40. What happens without `-WhatIf`?",
+      "answer": "All 40 files are deleted",
+      "wrong": ["Only the 5 files shown first", "It stops and asks about each", "Nothing unless you add `-Force`"],
+      "why": "`-Recurse` found files in the folders below as well. Without `-WhatIf` every file named is removed.",
+      "hint": "Which of the two lines feeds `Remove-Item`? Part 6."
     },
     {
       "id": "find2",
@@ -100,11 +100,11 @@
     },
     {
       "id": "pipe2",
-      "prompt": "What does `Get-Service | Where-Object Status -eq Stopped` change?",
-      "answer": "Nothing; it only lists",
-      "wrong": ["It stops the running services", "It starts the stopped ones", "It deletes stopped services"],
-      "why": "`Where-Object` only keeps matching objects.",
-      "hint": "Which part would have to change something? Parts 3 and 6."
+      "prompt": "What do you get from `Get-Service | Where-Object Status -eq Stopped | Sort-Object Name | Select-Object -First 3`?",
+      "answer": "The first 3 stopped services by name",
+      "wrong": ["Stopped ones among the first 3 names", "The 3 services that stopped last", "Every stopped service, 3 at a time"],
+      "why": "The line reads left to right: keep the stopped ones, put them in name order, keep three.",
+      "hint": "Do the steps one at a time, in order. Part 3."
     },
     {
       "id": "member",

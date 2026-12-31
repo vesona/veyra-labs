@@ -33,7 +33,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
   const { prefs, theme } = usePrefs()
   // A computer in a 3D place has colours of its own, which give way to a choice made in Settings.
   const machine = useContext(MachineColours)
-  const set = terminalScheme(prefs.terminalColours, theme)
+  const set = terminalScheme(prefs.terminalColours, theme, prefs.customTheme)
   const scheme = chosen ?? (machine && prefs.terminalColours === 'theme' ? { ...set, bar: 'border-white/10 text-[#a3adc0]', theme: { ...set.theme, ...machine } } : set)
   const { terminalBlink, terminalCursor, terminalFontSize, terminalLineHeight, terminalScrollback, reduceMotion } = prefs
   const xterm = useRef<Xterm>(null)

@@ -1,10 +1,10 @@
 import { useId } from 'react'
-import { quietAccents, themeIds, themes, type ThemeId } from '../lib/themes'
+import { quietAccents, themeIds, themes, type ActiveTheme, type ThemeId } from '../lib/themes'
 import { cn } from './ui'
 
 /** The themes of one kind, each drawn small: the bar, a part of a page, the system colors and a terminal. */
 export default function ThemeChoice({ legend, scheme, value, onChange }:
-  { legend: string; scheme: 'light' | 'dark'; value: ThemeId; onChange: (id: ThemeId) => void }) {
+  { legend: string; scheme: 'light' | 'dark'; value: ActiveTheme; onChange: (id: ThemeId) => void }) {
   const name = useId()
   return (
     <fieldset>

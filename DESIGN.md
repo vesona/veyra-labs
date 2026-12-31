@@ -91,6 +91,12 @@ and Daylight (light). Each gives the bar, the strip that names a part of a page,
 terminal colors of its own, and its own shade of each system's accent, so Linux stays green, Windows Server blue, Rocky
 Linux plum and Operations warm. In Patch Bay and Field Manual the whole bar takes the system's color.
 
+A learner can also make their own theme (Settings, Appearance; `lib/customTheme.ts`). They choose the background, panels,
+text, a color for each system, how much of it is in the headings, and the bar. Everything else is worked out from those,
+and any color that would be hard to read is moved until it passes, with a note saying so. Right, warning and wrong are
+not theirs to choose. A theme is one line of text: it is saved, shared and changed by the AI in that form, and read as
+data only. `world-tests/themes.spec.ts` tries thousands of random ones.
+
 A new or changed screen takes its colors from these names, never from a fixed value: `--bg`, `--surface`, `--sunk`,
 `--head`, `--line`, `--edge`, `--rule`, `--ink`, `--muted`, `--accent`, `--on-accent`, `--good`, `--warn`, `--bad`, and
 `--night-*` (`run.css`) in a drawing. In Tailwind: `bg-surface`, `text-muted`, `border-edge`, `bg-(--night-sky)`.

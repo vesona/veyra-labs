@@ -1,6 +1,7 @@
 import type { ITheme } from '@xterm/xterm'
 import type { Prefs } from './prefs'
-import { themes, type ThemeId } from './themes'
+import { deriveTheme, readTheme } from './customTheme'
+import { themes, type ActiveTheme } from './themes'
 
 /** Terminal colour schemes. The light one restates the ANSI colours so prompts stay legible on paper. */
 type Scheme = { name: string; bar: string; theme: ITheme & { background: string; foreground: string } }
@@ -29,20 +30,29 @@ export const terminalSchemes: Record<Exclude<Prefs['terminalColours'], 'theme'>,
 }
 
 /** The colours to use. "Match theme" takes the page's paper and ink, with the light or dark ANSI colours. */
-export function terminalScheme(choice: Prefs['terminalColours'], id: ThemeId): Scheme {
+export function terminalScheme(choice: Prefs['terminalColours'], id: ActiveTheme, customTheme = ''): Scheme {
   if (choice !== 'theme') return terminalSchemes[choice] ?? terminalSchemes.dark
-  const page = themes[id]
+  const made = id === 'custom' ? readTheme(customTheme) : null
+  if (made) {
+    const { scheme, terminal } = deriveTheme(made)
+    return matching(terminalSchemes[scheme], terminal)
+  }
+  const page = themes[id === 'custom' ? 'dark' : id]
   const base = terminalSchemes[page.scheme]
   // Dark themes take the page's own black; light ones the slightly darker tint, so the terminal still reads as a panel.
   const background = page.scheme === 'dark' ? page.paper : page.sunk
   const theme = { ...base.theme, background, foreground: page.ink, cursor: page.ink, cursorAccent: background }
   // A theme with color brings its own terminal, with its own sixteen colors.
   if (!('terminal' in page)) return { name: 'Match theme', bar: base.bar, theme }
-  const own = page.terminal
-  return { name: 'Match theme', bar: base.bar, theme: { ...theme, ...own, ...brighter(own), cursor: own.foreground, cursorAccent: own.background } }
+  return matching(base, page.terminal)
 }
 
+type Colors = Record<'background' | 'foreground' | 'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white', string>
+const matching = (base: Scheme, own: Colors): Scheme => ({
+  name: 'Match theme', bar: base.bar, theme: { ...base.theme, ...own, ...brighter(own), cursor: own.foreground, cursorAccent: own.background },
+})
+
 /** The bright half of the sixteen colors. These themes use the same color for both, so bold text stays as readable. */
-function brighter(c: Record<'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white' | 'foreground', string>) {
+function brighter(c: Colors) {
   return { brightBlack: c.black, brightRed: c.red, brightGreen: c.green, brightYellow: c.yellow, brightBlue: c.blue, brightMagenta: c.magenta, brightCyan: c.cyan, brightWhite: c.foreground }
 }

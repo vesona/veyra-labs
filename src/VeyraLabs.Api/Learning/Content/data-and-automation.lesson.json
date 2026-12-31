@@ -61,69 +61,51 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "You must remove one old row. What do you run before the `DELETE`?",
-      "answer": "A `SELECT` with the same `WHERE`",
-      "wrong": [
-        "An `UPDATE` of every row first",
-        "The `DELETE` without any `WHERE`",
-        "A restart of the database"
-      ],
-      "why": "It shows exactly which rows will go."
+      "prompt": "You write `DELETE FROM staff;` meaning to remove one person. What happens?",
+      "answer": "Every row is deleted",
+      "wrong": ["Only the first row is deleted", "Nothing, as `WHERE` is required", "The table asks which row"],
+      "why": "Without `WHERE` the change applies to all rows.",
+      "hint": "What limits which rows change? Part 1."
     },
     {
       "id": "trans",
-      "prompt": "A money transfer takes from one account and adds to another. What stops half of it happening?",
-      "answer": "A transaction",
-      "wrong": [
-        "An index",
-        "A second database",
-        "A longer password"
-      ],
-      "why": "Both changes are kept, or neither."
+      "prompt": "A transfer takes 100 from one account, then the program crashes before adding it to the other. What would have prevented the loss?",
+      "answer": "Doing both in one transaction",
+      "wrong": ["An index on the balance", "A longer password", "A second database"],
+      "why": "A transaction makes changes succeed or fail together.",
+      "hint": "What makes two changes one? Part 1."
     },
     {
       "id": "secret",
-      "prompt": "A key was committed to a shared repository and removed in the next commit. Is it safe?",
-      "answer": "No, change the key, as history keeps it",
-      "wrong": [
-        "Yes, because the newest files do not have it",
-        "Yes, once everyone has pulled the change",
-        "Only if the message of the commit is changed too"
-      ],
-      "why": "Old commits can still be read."
+      "prompt": "A key was committed, then removed in the next commit. What do you do first?",
+      "answer": "Revoke or change the key",
+      "wrong": ["Delete the newest commit", "Tell people to pull again", "Make the repository private only"],
+      "why": "The history keeps it, so treat it as leaked.",
+      "hint": "Who may have copied it already? Part 3."
     },
     {
       "id": "twice",
-      "prompt": "A script adds a line to a settings file each time it runs. What should it do instead?",
-      "answer": "Add the line only if it is missing",
-      "wrong": [
-        "Add two lines to be certain",
-        "Delete the file, and write it again, before each run",
-        "Run only when somebody is watching it"
-      ],
-      "why": "Safe to run twice means the second run changes nothing."
+      "prompt": "A script runs `echo \"PermitRootLogin no\" >> file` every night. After a week, what is in the file?",
+      "answer": "The same line seven times",
+      "wrong": ["One line, updated", "Seven different settings", "An error in the script"],
+      "why": "`>>` appends each run. A safe script looks first.",
+      "hint": "What does the script check before adding? Part 5."
     },
     {
       "id": "rollout",
-      "prompt": "A new playbook will change forty servers. How do you start?",
-      "answer": "A dry run, then one server",
-      "wrong": [
-        "All forty at once, to save time",
-        "The most important server first",
-        "Without reading what it will change"
-      ],
-      "why": "Find the mistake where it costs least."
+      "prompt": "A playbook passes a dry run for 40 servers. What is the next step?",
+      "answer": "Run it on one server",
+      "wrong": ["Run it on all forty", "Skip testing, as dry runs prove it", "Delete the old settings first"],
+      "why": "A dry run cannot show what every task would do.",
+      "hint": "What can a dry run miss? Part 4."
     },
     {
       "id": "anchor",
-      "prompt": "A script must change the setting `port=` and leave `report_port=` alone. What makes the difference?",
-      "answer": "Starting the pattern with `^`",
-      "wrong": [
-        "Running the script with `sudo`",
-        "Putting the file name in quotes",
-        "Running the change two times"
-      ],
-      "why": "`^` ties the match to the start of the line."
+      "prompt": "`grep -n timeout= app.conf` lists both `timeout=30` and `read_timeout=90`. You want only the first. What pattern?",
+      "answer": "`^timeout=`",
+      "wrong": ["`timeout=$`", "`.timeout=`", "`timeout =`"],
+      "why": "`^` means the start of the line.",
+      "hint": "Where does the wanted setting begin? Part 5."
     }
   ],
   "practice": [

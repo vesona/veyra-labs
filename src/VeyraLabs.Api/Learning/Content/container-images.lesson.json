@@ -77,47 +77,35 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "Every build of a program takes minutes, because it installs all packages again after each small change in the code. What do you change?",
-      "answer": "Install the packages before copying the code",
-      "wrong": [
-        "Give the image the same tag every time",
-        "Put all the steps into one long RUN line",
-        "Delete the old image before each build"
-      ],
-      "why": "A changed step makes Docker repeat everything after it. Steps before it come from the layers it kept."
+      "prompt": "A `Dockerfile` copies all code, then installs packages. Each small code edit reinstalls everything. What fixes it?",
+      "answer": "Install before copying the code",
+      "wrong": ["Give the image the same tag", "Join every step into one line", "Delete old images first"],
+      "why": "Docker repeats the first changed step and all after it.",
+      "hint": "What changes most often, and where is it? Part 2."
     },
     {
       "id": "secret",
-      "prompt": "A key was copied into an image and deleted two steps later. The image is already on a shared registry. What is true?",
-      "answer": "Anyone who can pull the image can get the key",
-      "wrong": [
-        "The key is gone, because the last layer counts",
-        "Only root in the container can still read it",
-        "The key is safe until someone builds it again"
-      ],
-      "why": "The earlier layer still holds the file. Replace the key, then build an image that never had it."
+      "prompt": "A `Dockerfile` does `COPY key .`, then `RUN rm key`. Is the key in the image?",
+      "answer": "Yes, in an earlier layer",
+      "wrong": ["No, `rm` removed it", "Only while the build runs", "Only for the root user"],
+      "why": "A layer never changes; deleting hides the file but it travels with the image.",
+      "hint": "What does the earlier layer still hold? Part 2."
     },
     {
       "id": "listen",
-      "prompt": "A program answers with curl inside its container, but not through the published port on the server. What fits best?",
-      "answer": "It listens only on 127.0.0.1",
-      "wrong": [
-        "The image has no EXPOSE line",
-        "The container has no volume",
-        "It was built with the wrong tag"
-      ],
-      "why": "A published port arrives at the container's own address, not at its localhost. EXPOSE is only a note for people."
+      "prompt": "`curl` works inside the container; the published port gives nothing. The program listens on `127.0.0.1`. What must change?",
+      "answer": "Make it listen on `0.0.0.0`",
+      "wrong": ["Publish the port again", "Add a volume", "Rebuild with a new tag"],
+      "why": "`localhost` inside a container is the container itself.",
+      "hint": "Where does a published port deliver? Part 3."
     },
     {
       "id": "write",
-      "prompt": "A program works as root in its container. After you add USER, it stops with \"Permission denied\" when it saves a file. What do you do?",
-      "answer": "Let the new account own that folder in the image",
-      "wrong": [
-        "Go back to root, because the program needs it",
-        "Set the folder on the server to mode 777",
-        "Publish the port again with another number"
-      ],
-      "why": "The account needs one folder to write to. It does not need the rights of root for that."
+      "prompt": "After adding `USER app`, a program fails with `Permission denied` on `/data`. What is the narrow fix?",
+      "answer": "Give `app` that folder during the build",
+      "wrong": ["Go back to running as root", "Publish the port again", "Set every folder to `777`"],
+      "why": "An ordinary account must own the folders it writes to.",
+      "hint": "Who writes there, and who owns it? Part 3."
     }
   ],
   "practice": [

@@ -46,58 +46,43 @@
   "checks": [
     {
       "id": "lost",
-      "prompt": "A phone with company mail is left in a taxi. What comes first?",
-      "answer": "Lock or erase it remotely, and end its sign-ins",
-      "wrong": [
-        "Wait a week in case the driver brings it back",
-        "Send the owner a new charger for the next one",
-        "Change the Wi-Fi password at the office"
-      ],
-      "why": "The mail is open to whoever can unlock it."
+      "prompt": "A phone with company mail is left in a taxi. Its battery may die soon. What comes first?",
+      "answer": "Lock or erase it, and end sign-ins",
+      "wrong": ["Wait a day for the driver to call", "Change the office Wi-Fi password", "Ask the person to remember what was on it"],
+      "why": "Acting fast limits what a finder can reach.",
+      "hint": "What can a finder reach right now? Part 5."
     },
     {
       "id": "split",
-      "prompt": "An app on a phone cannot connect on office Wi-Fi but works on mobile data. What does that suggest?",
-      "answer": "The office network is blocking something",
-      "wrong": [
-        "The phone's battery is nearly worn right out",
-        "The app is not installed correctly",
-        "The phone has too little free storage left"
-      ],
-      "why": "The phone and app are the same in both tries."
+      "prompt": "An app fails on office Wi-Fi, works on mobile data, and other apps work on the Wi-Fi. What is likely?",
+      "answer": "The office network blocks this app",
+      "wrong": ["The phone has no internet at all", "The app is installed wrongly", "The phone's battery is worn"],
+      "why": "The phone and app work elsewhere, so the path differs.",
+      "hint": "What changed between the two tries? Part 3."
     },
     {
       "id": "factor",
-      "prompt": "Someone is about to trade in the phone that has their sign-in app. What do you do first?",
-      "answer": "Set up the app on the new phone while the old works",
-      "wrong": [
-        "Turn the second factor off on the account until the new phone works",
-        "Wipe the old phone as soon as possible",
-        "Write their password down for them"
-      ],
-      "why": "Otherwise the codes leave with the old phone."
+      "prompt": "A person wiped their old phone, then found the sign-in app was not moved. What happens at the next sign-in?",
+      "answer": "They are locked out",
+      "wrong": ["The new phone gets the codes by itself", "The password alone is enough", "The codes move with the SIM card"],
+      "why": "Move the second factor or keep another way in before replacing.",
+      "hint": "Where did the codes live? Part 5."
     },
     {
       "id": "byod",
-      "prompt": "Staff read mail on their own phones. How is company data removed without erasing their photos?",
-      "answer": "A separate work area that is removed alone",
-      "wrong": [
-        "A full erase of the whole phone",
-        "Asking each of them to delete their mail app",
-        "Changing the phone's screen lock"
-      ],
-      "why": "Company data is kept in its own area."
+      "prompt": "Staff use their own phones for mail. One leaves. What is removed, and what stays?",
+      "answer": "The work area; personal things stay",
+      "wrong": ["The whole phone is erased", "Only the screen lock is removed", "Nothing can be removed"],
+      "why": "A separate work area can be removed alone.",
+      "hint": "What does MDM keep apart? Part 4."
     },
     {
       "id": "vault",
-      "prompt": "A Mac's disk is encrypted and the person has forgotten their password. What saves the data?",
-      "answer": "The recovery key, or a backup",
-      "wrong": [
-        "Moving the disk into another Mac",
-        "Reinstalling the system over it",
-        "Holding the power button longer"
-      ],
-      "why": "Encryption means the disk is unreadable without the key."
+      "prompt": "FileVault is on, the password is forgotten and there is no recovery key. A colleague suggests moving the disk to another Mac. Why will that fail?",
+      "answer": "The data stays encrypted",
+      "wrong": ["The other Mac cannot read any disk", "FileVault erases it on moving", "The disk must be in `Disk Utility` first"],
+      "why": "Encryption goes with the disk. The key or a backup is needed.",
+      "hint": "What does the disk hold without the key? Part 2."
     }
   ],
   "practice": []

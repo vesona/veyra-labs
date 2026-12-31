@@ -80,47 +80,35 @@
   "checks": [
     {
       "id": "grow",
-      "prompt": "A page was quick a year ago and has become a little slower each month. Nothing in the program changed. What do you check first?",
-      "answer": "The plan of its query, to see whether it reads a whole table that has grown",
-      "wrong": [
-        "Whether the server has become too slow and needs a faster processor than the one it has",
-        "Whether somebody changed the password of the database",
-        "Whether the page has too many pictures"
-      ],
-      "why": "Work that grows with the data, without any change to the program, is what a scan looks like."
+      "prompt": "A page got slower month by month with no code change. The plan of its query says `SCAN orders`. Why the slowness?",
+      "answer": "The whole table grows daily",
+      "wrong": ["The server got older", "The database lost its index", "The password was changed"],
+      "why": "A scan reads every row, so more rows mean more time.",
+      "hint": "What does `SCAN` read, and what changes over time? Parts 1 and 3."
     },
     {
       "id": "order",
-      "prompt": "A page lists the last ten logins of one user. Which index fits best?",
-      "answer": "One on user, then time",
-      "wrong": [
-        "One on time, then user",
-        "One on time only",
-        "One on user and a second one on every other column"
-      ],
-      "why": "It goes straight to the user and finds the logins there already in order of time."
+      "prompt": "A page lists the last ten logins of one user. Which index suits it?",
+      "answer": "`(user, time)`",
+      "wrong": ["`(time, user)`", "`(time)` alone", "`(user, name)`"],
+      "why": "The column compared with `=` goes first, then the one you sort by.",
+      "hint": "Which column is fixed, and which is sorted? Part 4."
     },
     {
       "id": "wrap",
-      "prompt": "There is an index on email, but the plan for `WHERE lower(email) = ?` says SCAN. Why?",
-      "answer": "The index holds email as it is stored, and not lower(email)",
-      "wrong": [
-        "The index has become too old over time and needs to be built again from the start",
-        "Texts cannot be indexed",
-        "SCAN means that the index is being read"
-      ],
-      "why": "Store it in small letters and compare the column itself, or make an index on lower(email)."
+      "prompt": "An index on `email` exists, yet `WHERE lower(email) = ?` shows `SCAN`. Why?",
+      "answer": "The index holds the unchanged value",
+      "wrong": ["The index is out of date", "Text cannot be indexed", "`SCAN` means it used the index"],
+      "why": "A function around the column makes the index not fit.",
+      "hint": "What is stored in the index? Part 4."
     },
     {
       "id": "many",
-      "prompt": "A colleague suggests an index on every column, to be safe. What is wrong with that?",
-      "answer": "Every write then has to update all of them, and most are never used",
-      "wrong": [
-        "A table can hold only one index, so the others would be silently ignored by it",
-        "Queries would give other results",
-        "Nothing, since indexes cost nothing"
-      ],
-      "why": "An index makes some reads faster and every write a little slower."
+      "prompt": "Every column gets an index. Reading is fine, but saving orders is now slow. Why?",
+      "answer": "Each write updates every index",
+      "wrong": ["Indexes lock all reads", "The plan can use only one", "The table shrank"],
+      "why": "Every new or changed row is written to each index.",
+      "hint": "What happens on each insert? Part 5."
     }
   ],
   "practice": [

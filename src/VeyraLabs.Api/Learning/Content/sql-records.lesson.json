@@ -69,47 +69,35 @@
   "checks": [
     {
       "id": "first",
-      "prompt": "A colleague asks you to mark one order as paid. What do you run before the `UPDATE`?",
-      "answer": "A `SELECT` with the same `WHERE`, to see which rows it matches",
-      "wrong": [
-        "The `UPDATE` alone, and then undo whichever extra rows it changed by hand",
-        "`.tables`, which shows what the change will touch",
-        "Nothing, since the database warns about wide changes"
-      ],
-      "why": "The same test that picks the rows to change can show them first. The database does what it is told without asking."
+      "prompt": "A colleague says \"mark order 5 as paid\". Before the `UPDATE`, what proves your `WHERE` picks the right row?",
+      "answer": "A `SELECT` with the same `WHERE`",
+      "wrong": ["`.tables`, to see the tables", "`BEGIN`, which checks the rows", "The `UPDATE` run once without it"],
+      "why": "The `SELECT` shows which rows the `WHERE` matches.",
+      "hint": "How can you see the rows without changing them? Part 3."
     },
     {
       "id": "many",
-      "prompt": "Inside a transaction you expected to change 1 row and `changes()` says 58. What now?",
-      "answer": "`ROLLBACK`, then correct the `WHERE`",
-      "wrong": [
-        "`COMMIT`, then change 57 rows back by hand",
-        "Run the same `UPDATE` again",
-        "Close the window and hope it was not kept"
-      ],
-      "why": "Nothing is kept yet, so it can all be thrown away."
+      "prompt": "Inside a transaction `changes()` returns 58, but you meant one row. What now?",
+      "answer": "`ROLLBACK`",
+      "wrong": ["`COMMIT`", "Run the `UPDATE` again", "Close and reopen the database"],
+      "why": "Nothing is kept until `COMMIT`.",
+      "hint": "What throws the change away? Part 4."
     },
     {
       "id": "name",
-      "prompt": "Two people in a table are both called Alex Berg. How do you change the right one?",
-      "answer": "Pick the row by its key, after looking at both",
-      "wrong": [
-        "Pick by name and hope the first is the right one",
-        "Change both, so the right one is certainly done",
-        "Delete one of the two rows first"
-      ],
-      "why": "A name can belong to two rows. The key belongs to one."
+      "prompt": "`SELECT` finds two rows for `Alex Berg`. You must change one. What do you use in `WHERE`?",
+      "answer": "Its `id`",
+      "wrong": ["The name again", "`LIKE 'Al%'`", "`count(*)`"],
+      "why": "The key tells rows apart for certain.",
+      "hint": "What differs between the two rows for sure? Part 1."
     },
     {
       "id": "read",
-      "prompt": "Which of these cannot change any data?",
+      "prompt": "Which statement would be safe to run on a live database to try a `WHERE`?",
       "answer": "`SELECT * FROM users WHERE active = 1`",
-      "wrong": [
-        "`UPDATE users SET active = 1`",
-        "`DELETE FROM users WHERE active = 0`",
-        "`INSERT INTO users (name) VALUES ('x')`"
-      ],
-      "why": "`SELECT` only reads."
+      "wrong": ["`UPDATE users SET active = 1 WHERE active = 0`", "`DELETE FROM users WHERE active = 0`", "`INSERT INTO users (name) VALUES ('x')`"],
+      "why": "`SELECT` only reads.",
+      "hint": "Which one only reads? Parts 2 and 3."
     }
   ],
   "practice": [

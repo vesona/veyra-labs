@@ -63,47 +63,35 @@
   "checks": [
     {
       "id": "name",
-      "prompt": "A web service cannot reach its database at localhost:5432, although both run from one Compose file. What do you change?",
-      "answer": "Use the name of the database service",
-      "wrong": [
-        "Publish port 5432 on the server",
-        "Write the database's present address",
-        "Start both services in one container"
-      ],
-      "why": "Each container has its own localhost. The name of the service works on their shared network, whatever address it gets."
+      "prompt": "A web service in Compose uses `localhost:5432` for its database and fails. What should it use?",
+      "answer": "The database service's name",
+      "wrong": ["`127.0.0.1` instead", "The server's own IP with `ports`", "The container's present address"],
+      "why": "Services find each other by name; `localhost` is the container itself.",
+      "hint": "What does `localhost` mean in that container? Part 2."
     },
     {
       "id": "first",
-      "prompt": "A new stack fails on its first start, and works when you run up again. depends_on is set. What is the likely reason?",
-      "answer": "The database had started but was not ready yet",
-      "wrong": [
-        "The volume was full on the first try",
-        "The volume was still being created, so the first try found it full",
-        "The port was taken by the first try"
-      ],
-      "why": "The first start of a database takes longest. A health check to wait for removes the race."
+      "prompt": "A stack fails on its very first start and works when run again. `depends_on: [db]` is set. Why?",
+      "answer": "The database was not ready yet",
+      "wrong": ["The volume was full", "The image was broken", "The network was missing"],
+      "why": "A plain `depends_on` waits for start, not readiness.",
+      "hint": "What does a started container not guarantee? Part 3."
     },
     {
       "id": "down",
-      "prompt": "You want to remove a stack for maintenance and keep its data. Which command is safe?",
+      "prompt": "You want the stack stopped and the database records kept. Which is safe?",
       "answer": "`docker compose down`",
-      "wrong": [
-        "`docker compose down -v`",
-        "`docker volume prune -a`",
-        "`docker compose rm -v -s`"
-      ],
-      "why": "Without -v, named volumes stay and the next up uses them again."
+      "wrong": ["`docker compose down -v`", "`docker volume prune`", "`docker compose rm -v`"],
+      "why": "`-v` removes volumes and the data.",
+      "hint": "Which option deletes data? Part 1."
     },
     {
       "id": "secret",
-      "prompt": "A password must reach a container, and compose.yaml is in a shared Git repository. What do you do?",
-      "answer": "Keep it in a file that Git ignores, and refer to that",
-      "wrong": [
-        "Write it in compose.yaml and add a comment that asks people not to copy it",
-        "Encode it with base64 in compose.yaml",
-        "Build it into the image with ENV"
-      ],
-      "why": "Everyone who can read the repository or the image could read it otherwise. Base64 can be turned back by anyone."
+      "prompt": "`compose.yaml` is in a shared repository and needs a database password. Where does it go?",
+      "answer": "A secret file or `.env` kept out of Git",
+      "wrong": ["In the `compose.yaml` file itself", "Encoded in base64 in the file", "Baked into the image with `ENV`"],
+      "why": "Anything in Git or in an image can be read.",
+      "hint": "Who can read the repository? Part 4."
     }
   ],
   "practice": [

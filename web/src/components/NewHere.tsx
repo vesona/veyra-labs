@@ -9,7 +9,7 @@ export default function NewHere() {
   if (!lesson || lesson.completed) return null
   return (
     <Note as="li" tone="accent" className="mb-5 text-sm">
-      New to typing commands? The black box is a terminal: you type a command and press Enter.{' '}
+      New to typing commands? The large box is a terminal: you type a command and press Enter.{' '}
       <Link to={`/learn/${lesson.id}`} className="link">{lesson.title}</Link> shows the ones to know. Your problem stays open.
     </Note>
   )

@@ -250,7 +250,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
           <Search size={14} aria-hidden /> Find
         </Button>
         {/* Not on a computer in a 3D place, a desktop or a lesson, where leaving would take you out of it. */}
-        {!machine && !short && <SettingsButton to="/settings/all#terminal" what="the terminal" className="border-current py-0.5 font-sans text-xs text-inherit opacity-80 hover:text-inherit hover:opacity-100" />}
+        {!machine && !short && <SettingsButton to="/settings/all#terminal" what="the terminal" className="border-current py-0.5 font-sans text-xs text-inherit hover:text-inherit" />}
         {(status === 'closed' || status === 'error') && (
           <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" onClick={() => setSession((s) => s + 1)}>
             <RotateCcw size={14} /> Reconnect

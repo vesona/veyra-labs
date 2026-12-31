@@ -1330,13 +1330,13 @@ e mkfs makes a filesystem. e2label /dev/sdb1 BACKUP only changes the label.
 h The letter makes something new and empty.
 e g makes an empty GPT table. On a disk in use press p first and only add with n. Until w, q leaves everything as it was.
 = rocky-ex-fdisk-plus 2 @rhcsa-partitions
-? You need a partition of exactly 2 GiB. At the last sector prompt you type  2G  without a plus. What do you get?
-+ Not the size you want: it ends at the 2 GiB mark
-- A partition of 2 GiB from the first sector
-- A partition that is 2 GiB from the disk's end
-- An error, as a unit needs a sign before it
-h Without a sign, a number there is a place, not a length.
-e +2G is a length counted from the first sector. 2G is a position 2 GiB into the disk, so the size depends on where the partition starts.
+? In fdisk, what do you type as the last sector to get a partition of 2 GiB?
++ +2G
+- 2G
+- 2048
+- -2G
+h It is counted from the first sector.
+e +2G means 2 GiB after the start. -2G would leave 2 GiB free at the end of the disk.
 = rocky-ex-mib-mb 1 @rhcsa-partitions
 ? A task asks for 512 MiB. In fdisk you type  +512MB  at the last sector. What happens?
 + The partition comes out smaller than asked

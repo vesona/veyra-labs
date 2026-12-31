@@ -244,7 +244,6 @@ public static class FormerAnswers
         ("bank.rocky-ex-lsblk-f", "lsblk -f"),
         ("bank.rocky-ex-blkid", "blkid /dev/sdb1"),
         ("bank.rocky-ex-e2label", "e2label /dev/sdb1 BACKUP"),
-        ("bank.rocky-ex-fdisk-plus", "+2G"),
         ("bank.rocky-ex-mib-mb", "+512M"),
         ("bank.rocky-ex-fstab-fields", "The directory where it is mounted"),
         ("bank.rocky-ex-findmnt", "findmnt /data"),

@@ -269,7 +269,7 @@ function Building({ job }: { job: Job }) {
               {walk.at < walk.moves.length
                 ? <><p className="mb-2">Watching one way of doing it, move {walk.at + 1} of {walk.moves.length}.</p><Button size="sm" onClick={showNext}>Show the next move</Button></>
                 : <><p className="mb-2">That is one way, not the only one. Now build it yourself, laid out differently.</p><Button size="sm" onClick={() => restart(layout + 1)}>Start again, differently</Button></>}
-              <Button variant="ghost" size="sm" onClick={() => setWalk(undefined)}>Stop showing</Button>
+              <Button variant="ghost" size="sm" className="ml-2" onClick={() => setWalk(undefined)}>Stop showing</Button>
             </Note>
           ) : saved.done ? (
             <div><Button onClick={() => restart(layout + 1)}>Build it again, laid out differently</Button></div>

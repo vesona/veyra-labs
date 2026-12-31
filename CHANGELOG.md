@@ -1,118 +1,97 @@
 # What's new
 
-## Not released yet
+## 0.6.7 (2026-12-31, pre-release)
 
-- Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
-  one under Settings, Appearance, where each theme now has a small picture.
-- Make your own theme there: sliders and color pickers, saved by name and shared as a line of text or a file.
-- Every list works the same way: filters in a column beside it, a search box with the order beside it, and what you chose as tags
-  you can take off again. The list and the open item share one frame that fits the window, and topics fold. New problem, New
-  project and New questions are at the top of their pages and open over the list. The network drills use the width of the window.
-- The top bar is always within reach. It slides away while you scroll down. Scroll up a little, or rest the mouse at the top edge,
-  and it is back without losing your place.
-- Skills counts what you solved in each skill, on your own or with hints, in place of a score that was hard to read.
-- The alert queue lists your past shifts under it, with the result, the checks passed and the score of each.
-- Settings have their tabs under the title, and a column that shows what is on the page and takes you there.
-- Two menus beside the name: the operating system, and Operations for the work that belongs to none (security, networks and the
-  cloud). Each has its own tabs, and switching changes only the page. Going back returns to where you were.
-- Today and the other pages have the same layout on every system. Every part has a clear border, and each system has its own
-  color and its own picture.
-- Today starts with your next step and the person who asks for it. A cable runs from it to what comes after, and the room beside it
-  gets lighter as you finish the day's work.
+**Finding your way**
+- Two menus beside the name: the operating system, and Operations for the work that belongs to none (security, networks and
+  the cloud). Each has its own tabs. Going back returns to where you were, and everything is listed once.
+- A new look with the same layout on every system. Every part has a clear border, and everything you can press looks like it.
+- Today starts with your next step and the person who asks for it. The room beside it gets lighter as you finish the day's work.
 - Places shows the rooms of the building beside the jobs of the one you choose.
-- Everything you can press has an edge: hints, sounds, the AI model, the choices of a question and the jobs of the network
-  builder no longer look like plain text. Settings for a shift share one frame, apart from its description.
-- Jobs, shifts and results follow the same look. The cloud, security, router and Windows Server jobs keep the request beside
-  the machine. Network maps show drawn devices and a switch with its sockets. After a solved problem the review fills the half
-  of the screen where the server was. Change records, storage and the list of all settings have borders too.
-- Lessons read like a documentation article: an overview of the key words and commands, paragraphs with the terms in bold, and
-  each command in its own block with Copy. What it prints shows when you ask. A lesson named in a text is a link, with a way back.
-- Most lessons on Linux have a practice server of their own. Choose "Open the practice terminal" beside the lesson: its server
-  already has the files, users and disks the lesson talks about. "Try it" puts a command from the lesson in the terminal and
-  leaves Enter to you. "Start fresh" gives you a new server.
-- Tasks and lists have a frame around each part and no longer a line between all their rows.
-- The description of a task stands at the height of your eyes, beside the list and beside the terminal, with its steps numbered
-  and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
-- Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
-- Each lesson ends with its sources: up to three of the pages its facts were checked against, with their titles.
-- Each question in the RHCSA lessons has a hint, and asks only about what the lessons so far have taught. After a lesson, the
-  questions beside it are about that lesson.
-- Questions ask one thing in plain words, and more of them make you think: their wrong answers are mistakes people really make.
-- A command in a lesson that has no Try it says why. The practice terminal is plugged into the command you are working on.
-- Every panel and window closes with an X at its top right.
-- A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
-- Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model
-  by itself, and where a server does not say what is loaded, you choose.
+- Every list works the same way: filters in a column beside it, a search box, the order, and what you chose as tags you can
+  take off again. New problem, New project and New questions are at the top of their pages.
+- Find practice lists everything there is to do by topic, difficulty, kind and system. Work that needs a virtual machine or an
+  AI model says so.
+- The top bar slides away while you scroll down. Scroll up a little, or rest the mouse at the top edge, and it is back.
+- The ticket moves with you to the terminal, with its steps numbered and its paths easy to copy. The review of a solved
+  problem opens where the server was.
+- The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
+- Skills counts what you solved in each skill, on your own or with hints, in place of a score that was hard to read.
+- The alert queue lists your past shifts, with the result, the checks passed and the score of each.
+- Settings have their tabs under the title, and a column that shows what is on the page and takes you there.
+- Five themes with color beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight.
+- Make your own theme under Settings, Appearance: sliders and color pickers, saved by name and shared as a line of text or a file.
 - Typing makes a quiet key click in every terminal and text box, except password boxes. Settings, Appearance can turn off
   typing sounds, or all sounds of the app at once.
-- Load and Unload also work with Unsloth, Basalt and llama.cpp. Where a server cannot do it, the model menu says so.
-- The lab partner does not answer a question for you while it is still to be answered, on the Questions page or in a lesson's
-  check. It explains and gives a hint, and help on a question counts as a hint.
-- When you answer something the lab partner asked, it works out the right answer first and then says how yours compares.
-  Questions, remarks and thanks are not judged.
-- The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
-- What's on my screen? from the work phone in a 3D place now sends a picture of the room, the job and what you last looked at.
-- The lab partner is one box: a + button for the extras, the model and its settings in one menu, and Clear chat at the top.
-- The model menu, Activity and the terminal each have a Settings button that opens their own part.
-- Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
-- Today offers something to do before something to read once you have started, and shows the jobs you left open.
-- A new look for the problem list and the workbench: the ticket moves with you to the terminal. On Today, a small town shows how
-  far you are: every topic is a building whose lights come on as you finish its work.
-- Projects, lessons, Find practice, skills and history follow the same look. A project is read in full beside the list
-  before you start it, and each lesson ends with one thing to do.
-- The RHCSA study plan on Today is one sheet, and each topic is one line that fills as you solve its tasks. Investigations
-  and the work in network operations are read beside their list, and a round of questions shows how it is going.
-- Questions answer you: a lead runs to the answer you choose, some explanations are drawn, and the end of a round lists what
-  you missed. Keys 1 to 4 choose an answer. The quiet sounds that go with it can be turned off on the page and in Settings.
-- The same turning star shows everywhere that the AI is preparing an answer, and leaves when the first words arrive.
-- The lab partner has a calmer look: framed answers, one box to write in, and everything else behind two buttons.
-- Advanced settings has a Thinking choice for every AI server: the model's own, off, low, medium or high. What the model does not
-  offer is greyed out, with the reason. Short answers from the lab partner now think the least with online services too.
-- Basalt and its forks now say what their models can do.
-- The lab partner shows the tokens each chat has used, and Advanced settings shows the total since the app started. The numbers
-  are the AI server's own.
-- Long chats let the AI server reuse more of what it has already read.
-- You can choose how many earlier messages the lab partner reads. Fewer go along when the model cannot read that many, and the
-  chat says when older messages are no longer sent.
-- Clear in the lab partner now also takes what you asked out of the problem's timeline.
-- The work phone has a clear frame, a title bar on every screen, a back button, framed messages and one screen for talking to
-  people. Drag it by the handle at its top to anywhere along the bottom; it comes back there. Shift with the arrow keys moves it too.
-- The work phone in the 3D places has a larger size for reading: press the button at its top, or L. It remembers the choice.
-- The 3D places can fill the whole screen: press Full screen, or F9. The key can be changed.
-- A 3D place says when a loaded AI model has nearly filled the graphics memory, and offers to unload it.
-- The lab partner has its own app on the phone, in every place, the Wren House Operations Room included.
-- The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
-- Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
+
+**Lessons and questions**
+- Lessons read like a documentation article: the key words and commands first, short paragraphs, and each command in its own
+  block with Copy. What it prints shows when you ask.
+- Most lessons on Linux have a practice server of their own beside the text, with the files, users and disks the lesson
+  talks about. "Try it" puts a command from the lesson in the terminal and leaves Enter to you.
+- Each lesson ends with its sources: up to three of the pages its facts were checked against.
+- Each question in the RHCSA lessons has a hint, and asks only about what the lessons so far have taught.
+- Questions ask one thing in plain words, and more of them make you think: their wrong answers are mistakes people really make.
+- Some explanations are drawn, and the end of a round lists what you missed. Keys 1 to 4 choose an answer.
+
+**New work**
+- Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and back
+  that database up.
+- Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests, a
+  protected branch, and a pipeline that builds and starts containers.
 - Four jobs in a simulated AWS account, with the real names and commands of the AWS command line: build a network, repair
-  one, cut down a server's role, and take a storage bucket off the internet. Two lessons come before them.
+  one, cut down a server's role, and take a storage bucket off the internet.
 - Five network jobs on simulated routers with a command line like Cisco’s: change busy access lists, bring a site online
   behind one address, build an encrypted tunnel, finish an OSPF ring that survives a cut line, and connect to two
-  providers with BGP. Lines can be cut on the map. Three lessons come before them.
+  providers with BGP. Lines can be cut on the map.
 - Four security jobs on simulated Ubuntu servers: sort a scan's findings and fix what cannot wait, shield a program that has
-  no update yet, set up SPF, DKIM and DMARC, and find out why real mail is turned away. Two lessons come before them.
+  no update yet, set up SPF, DKIM and DMARC, and find out why real mail is turned away.
 - Six Python tasks: report which services kept their goals, fetch a list from a web API, keep accounts in step through an
   API, repair a script somebody else wrote, write the test that catches a mistake, and change a small web service. They
   run on your own computer after you allow it, and need Python 3.10 or newer.
-- A problem with a slow database: read the plans of three queries and make them fast. Four lessons come before all of these.
-- In a script task that runs on your computer you can read the sample files beside the script, and see what a run wrote.
-- Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and
-  back that database up. Three lessons come before them: images, Compose and database backups.
-- Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests,
-  a protected branch, and a pipeline that builds and starts containers. Three lessons come before them.
-- The web browser on the server's desktop follows links and sends forms.
+- A problem with a slow database: read the plans of three queries and make them fast.
+- 17 lessons that come before this work.
 - More work in the 3D places: 12 more servers at Tidewater, 8 more in the Rocky basement, a switch and a router in the
   warehouse, a lost server and a nightly copy in the clinic, and a vulnerability scan in the security room.
-- **Real machines**: 23 RHCSA tasks on two real Rocky Linux servers in VMware. Veyra Labs can make both servers for you, or
-  you make them yourself with the steps on the page. Each task is checked on the machine itself.
+
+**RHCSA**
+- **Real machines**: 23 tasks on two real Rocky Linux servers in VMware. Veyra Labs can make both servers for you, or you
+  make them yourself with the steps on the page. Each task is checked on the machine itself.
+- Study days 8 to 14 and the five mock exams were compared with a real Rocky Linux 10.3 server and corrected. More right
+  answers are accepted.
+- Tasks name their lesson and manual pages, except in a mock exam. Each topic on the study plan fills as you solve its tasks.
+
+**3D places and the work phone**
+- The work phone has a clear frame, a title bar with a back button on every screen, and one screen for talking to people. Drag
+  it anywhere along the bottom, and it comes back there. For reading, press the button at its top, or L, for a larger size.
+- The places can fill the whole screen: press Full screen, or F9. The key can be changed.
+- A place says when a loaded AI model has nearly filled the graphics memory, and offers to unload it.
+
+**The lab partner and AI (optional)**
+- The lab partner is one box: a + button for the extras, the model and its settings in one menu, and Clear chat at the top. It has
+  its own app on the phone, in every place.
+- It does not answer a question for you while it is still to be answered. It explains and gives a hint, and help on a question
+  counts as a hint. When you answer something it asked, it works out the right answer first and then says how yours compares.
+- "What's on my screen?" from the phone in a 3D place sends a picture of the room, the job and what you last looked at.
+- Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model by
+  itself. Load and Unload now also work with Unsloth, Basalt and llama.cpp.
+- A Thinking choice for every AI server: the model's own, off, low, medium or high. What the model does not offer is greyed
+  out, with the reason.
+- You can choose how many earlier messages it reads, and see the tokens each chat has used. Long chats let the AI server reuse more
+  of what it has already read.
+- Clear chat now also takes what you asked out of the problem's timeline.
+- The same turning star shows everywhere that the AI is preparing an answer.
+
+**Better and fixed**
+- Every panel and window closes with an X at its top right.
+- The web browser on the server's desktop follows links and sends forms.
+- In a script task that runs on your computer you can read the sample files beside the script, and see what a run wrote.
 - A script no longer stops at its time limit because the computer is busy with other things: only its own time counts.
-- RHCSA study days 8 to 14 and the five mock exams were compared with a real Rocky Linux 10.3 server and corrected. More
-  right answers are accepted.
 - "Check my work" no longer says that nothing has changed after RHCSA tasks about groups, passwords, SELinux labels, a restart
   or the second server.
-- A pipeline that pushes to its own branch no longer starts itself again and again.
+- A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
+- The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
 - Veyra Labs asks before it starts virtual machines that would leave this computer short of memory.
-- A virtual machine that installed is no longer deleted when its address cannot be found. VMware 26.5 can hide the address
-  of a Linux machine after a restart; it is now read in a second way.
 
 ## 0.6.6 (2026-12-30, pre-release)
 

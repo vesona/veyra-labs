@@ -2,9 +2,10 @@ import { createPortal } from 'react-dom'
 import { ShiftReport } from '../places/Ending'
 import { useReports } from '../places/reports'
 import { Told } from '../places/Told'
-import { difficultyName, when } from '../lib/api'
+import { difficultyName, useApi, when, type Exercise } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { KEY } from '../components/GraphicsNotice'
 import { NeedsLabel } from '../components/Needs'
 import { Block, Button } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
@@ -12,7 +13,7 @@ import { ahead } from '../places/ahead'
 import { places, placesOf, type PlaceEntry } from '../places/list'
 import { useOpenItem } from '../lib/practice'
 import { useSide } from '../lib/side'
-import { machines } from '../night/rackList'
+import { machines, rackProblems, realMachines, suits } from '../night/rackList'
 import { systemName } from '../lib/systems'
 import { progressOf } from '../places/progress'
 import './places.css'
@@ -20,17 +21,34 @@ import './places.css'
 /** The night office keeps its own saved state, so having any of it counts as begun. */
 const stateOf = (id: string) => id === 'night' ? (Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')) ? 'started' : null) : progressOf(id)
 
-/** A room of the building, seen from the front: its light says whether work waits there. */
-function RoomFloor({ place, picked, pick }: { place: PlaceEntry; picked: boolean; pick: () => void }) {
-  const done = place.jobs.filter((j) => stateOf(j.id) === 'done').length
+/** What the 3D places ask of a computer, said once: a quiet line under the rooms, not a box over them. */
+function Demanding() {
+  const { prefs } = usePrefs()
+  const [read, setRead] = useState(() => !!localStorage.getItem(KEY))
+  if (read) return null
+  const done = () => { localStorage.setItem(KEY, 'general'); setRead(true) }
   return (
-    <button type="button" className="cutaway-room" aria-pressed={picked} data-work={done < place.jobs.length} onClick={pick}
+    <p className="mt-2 text-sm text-muted">The 3D places are demanding. The rest of Veyra Labs, terminals included, does not need a graphics card.{' '}
+      <button type="button" className="link cursor-pointer" onClick={done}>OK</button>
+      {prefs.tabPlaces && <>{' '}· <Link to="/settings/appearance#tabs" className="link" onClick={done}>Hide the Places tab</Link></>}
+    </p>
+  )
+}
+
+/** A room of the building, seen from the front: its light says whether work waits there. */
+function RoomFloor({ place, picked, pick, fixed }: { place: PlaceEntry; picked: boolean; pick: () => void; /** For the office: its servers' problems, solved and in all. */ fixed?: [number, number] }) {
+  // The night shift never ends, so the office counts the problems of its servers, which do.
+  const [done, all] = place.id === 'office' ? fixed ?? [0, 0] : [place.jobs.filter((j) => stateOf(j.id) === 'done').length, place.jobs.length]
+  const work = done < all || place.id === 'office' && !all
+  const lamp = work ? 'Work is waiting here' : 'All done here'
+  return (
+    <button type="button" className="cutaway-room" aria-pressed={picked} data-work={work} onClick={pick}
       onPointerEnter={() => ahead(place.id)} onFocus={() => ahead(place.id)}>
       <img src={`/places/${place.id}.webp`} alt="" width={960} height={540} />
-      <span aria-hidden className="cutaway-lamp" />
+      <span className="cutaway-lamp" title={lamp}><span className="sr-only">{lamp}</span></span>
       <span className="cutaway-name">
         <b className="font-serif text-lg leading-tight">{place.name}</b>
-        <span className="text-sm text-muted">{done} of {place.jobs.length} done</span>
+        {all > 0 && <span className="text-sm text-muted">{done} of {all} {place.id === 'office' ? 'problems solved' : 'done'}</span>}
       </span>
     </button>
   )
@@ -121,6 +139,8 @@ export default function PlacesPage() {
   const operations = useSide() === 'operations'
   const os = operations ? null : prefs.system
   const list = placesOf(os)
+  const problems = useApi<Exercise[]>(os === 'linux' ? rackProblems : null).data?.filter((e) => realMachines.some((m) => suits(m, e.id)) && !e.comingSoon)
+  const fixed: [number, number] | undefined = problems && [problems.filter((e) => e.solved).length, problems.length]
   // The room that is shown: the one a link names, or else one with a job under way.
   const [picked, setPicked] = useState<string>()
   const shown = list.find((p) => p.id === picked) ?? list.find((p) => p === wanted) ?? list.find((p) => p.jobs.some((j) => stateOf(j.id) === 'started')) ?? list[0]
@@ -145,8 +165,11 @@ export default function PlacesPage() {
         </nav>
       )}
       <div className="mt-4 grid items-start gap-8 lg:grid-cols-[minmax(20rem,28rem)_minmax(0,1fr)]">
+        <div>
         <div className="cutaway" role="group" aria-label="The building">
-          {list.map((place) => <RoomFloor key={place.id} place={place} picked={place === shown} pick={() => setPicked(place.id)} />)}
+          {list.map((place) => <RoomFloor key={place.id} place={place} picked={place === shown} fixed={fixed} pick={() => setPicked(place.id)} />)}
+        </div>
+        <Demanding />
         </div>
         <Jobs key={shown.id} place={shown} />
       </div>

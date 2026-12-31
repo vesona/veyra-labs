@@ -55,7 +55,7 @@ export function WhatYouDid({ attempt: a, small }: { attempt: Attempt; small?: bo
         <ol className="border-l-2 border-line">
           {rows.map(({ at, step, hint }, i) => (
             <li key={i} className="grid grid-cols-[3rem_1fr] gap-x-2 py-1.5 pl-3">
-              <time dateTime={at} className="font-mono text-xs leading-5 text-muted tabular-nums">{since(a.startedAt, at)}</time>
+              <time dateTime={at} className="font-mono text-xs leading-5 text-muted tabular-nums">{!a.untimed && since(a.startedAt, at)}</time>
               {step ? (
                 <div className="min-w-0">
                   <code className="block font-mono text-sm break-words whitespace-pre-wrap">{step.did}</code>

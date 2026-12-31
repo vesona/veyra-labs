@@ -28,7 +28,11 @@ the app: minimised, covered by another window, in a background tab, behind a loc
 - A window that is only out of focus still counts, so reading a manual on a second screen is time worked.
 - Leaving for another page of the app does not stop it. Opening that page in another tab does.
 - **Mock exams** never stop. Neither does a ticket on a **real VM**, which is worked in the VM's own window.
-- It stops with the timer turned off too. The clock changes no score.
+- **Timer**, where a problem or project is started and in Settings, is On, Hidden or Off. The last choice is kept, and
+  one-click starts such as the study plan use it.
+- Hidden still counts time, and stops the same way. Off records none for what is started from then on. Mock exams are
+  timed whatever is chosen.
+- The clock changes no score.
 
 ## Projects and scripting
 

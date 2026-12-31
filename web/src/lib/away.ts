@@ -13,7 +13,7 @@ export type Away = { seconds: number; justBack: boolean }
  * total, and leaves mock exams and real VMs running. Call it from the page, so that it works with the timer turned off.
  */
 export function useAway(attempt: Attempt | undefined): Away {
-  const id = attempt?.status === 'active' && !attempt.exam && !attempt.labId ? attempt.id : undefined
+  const id = attempt?.status === 'active' && !attempt.exam && !attempt.labId && !attempt.untimed ? attempt.id : undefined
   const before = attempt?.awaySeconds ?? 0
   const [told, setTold] = useState({ id: '', seconds: 0 })
   const [justBack, setJustBack] = useState(false)

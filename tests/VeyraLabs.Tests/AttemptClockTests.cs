@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using VeyraLabs.Api.Data;
 using Xunit;
 
@@ -62,6 +63,22 @@ public sealed class AttemptClockTests(AppFactory factory) : IClassFixture<AppFac
         Assert.Equal(stops, total >= 1);
         var seen = JsonDocument.Parse(await client.GetStringAsync($"/api/attempts/{id}")).RootElement;
         Assert.Equal(total, seen.GetProperty("awaySeconds").GetInt32());
+    }
+
+    [Fact]
+    public async Task Started_with_the_timer_off_no_time_is_recorded()
+    {
+        var client = factory.CreateClient();
+        Assert.True((await client.PutAsJsonAsync("/api/preferences", new { system = "linux", timeProblems = false })).IsSuccessStatusCode);
+        var started = await Post(client, "/api/attempts", new { exerciseId = "backup-not-running" });
+        var id = started.GetProperty("id").GetString()!;
+        Assert.True(started.GetProperty("untimed").GetBoolean());
+
+        // Turning it on again changes what starts next, not this one.
+        Assert.True((await client.PutAsJsonAsync("/api/preferences", new { system = "linux" })).IsSuccessStatusCode);
+        await Post(client, $"/api/attempts/{id}/abandon", new { });
+        var store = factory.Services.GetRequiredService<Store>();
+        Assert.Equal((true, TimeSpan.Zero), (store.FindAttempt(id)!.Untimed, store.FindAttempt(id)!.Worked()));
     }
 
     private static async Task<JsonElement> Post(HttpClient client, string path, object body)

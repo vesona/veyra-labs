@@ -18,6 +18,8 @@ export type Attempt = {
   blindRetry?: boolean
   /** Seconds its page was out of sight, left out of its clock. */
   awaySeconds?: number
+  /** Started with the timer off: there is no clock. */
+  untimed?: boolean
   id: string; exerciseId: string; title: string; difficulty: number; ticket: string; seed: number
   /** The system its problem belongs to. Nothing for work under Operations. */
   os?: string | null

@@ -53,7 +53,7 @@ public sealed partial class AttemptService
             hints, exercise?.Hints.Length ?? 0, Available(a, rows), a.NeedsRestore,
             Shown(a.ResultJson), rows.Review(a.Id), rows.Tutor(a.Id), a.Failure, a.SaveName.Length > 0 ? a.SavedAt : null, rows.Events(a.Id), [], a.Box.Length > 0)
         {
-            Os = definition?.Os, WritingOptional = a.WritingOptional, BlindRetry = a.Status == "active" && IsBlindRetry(a), AwaySeconds = a.AwaySeconds,
+            Os = definition?.Os, WritingOptional = a.WritingOptional, BlindRetry = a.Status == "active" && IsBlindRetry(a), AwaySeconds = a.AwaySeconds, Untimed = a.Untimed,
             Job = definition?.WritingOptional == true,
             Exam = ExamOf(a, exercise, Shown(a.ResultJson) is { Asking: false } done ? done : null),
             TicketNote = definition?.AsksForNote == true,

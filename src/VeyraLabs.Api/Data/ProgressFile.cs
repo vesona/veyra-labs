@@ -19,7 +19,8 @@ public sealed record SavedAttempt(string Id, string ExerciseId, int ExerciseVers
     int Xp, Debrief? Result, SavedHint[] HintTimes, AttemptEvent[] Events, Review? Review,
     // Left out when there is none, so a file without records still opens in an earlier version.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ChangeRecord? Change = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int AwaySeconds = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int AwaySeconds = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Untimed = false);
 
 /// <summary>
 /// Finished work, as one file to back up or move to another computer. <c>Places</c> is what the browser kept for the 3D
@@ -76,7 +77,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
             a.Explanation, a.Hints, a.Score, a.Resolved, a.Xp,
             a.ResultJson.Length == 0 ? null : JsonSerializer.Deserialize(a.ResultJson, AppJson.Default.Debrief),
             [.. store.Hints(a.Id).Select(h => new SavedHint(h.Level, h.RequestedAt))], store.Events(a.Id), store.FindReview(a.Id),
-            store.FindChangeRecord(a.Id), a.AwaySeconds))],
+            store.FindChangeRecord(a.Id), a.AwaySeconds, a.Untimed))],
         [.. store.QuestionAnswers()], [.. store.LessonRuns()], places ?? [], ChangedPlaceSettings());
 
     private JsonObject SavedSettings() => JsonNode.Parse(store.Preferences()) as JsonObject ?? [];
@@ -207,7 +208,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
                 // The VM it ran on is not part of the file.
                 LabId = a.OnVm ? "imported" : null,
                 Status = a.Status, StartedAt = a.StartedAt, EndedAt = a.EndedAt, Hypothesis = a.Hypothesis, Explanation = a.Explanation,
-                Hints = a.Hints, Score = a.Score, Resolved = a.Resolved, Xp = a.Xp,
+                Hints = a.Hints, Score = a.Score, Resolved = a.Resolved, Xp = a.Xp, Untimed = a.Untimed,
                 ResultJson = a.Result is null ? "" : JsonSerializer.Serialize(a.Result, AppJson.Default.Debrief),
             });
             foreach (var e in a.Events) store.AddEvent(a.Id, e.Action, e.Result, e.Failed, e.At);

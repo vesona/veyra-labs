@@ -30,6 +30,8 @@ export type Prefs = {
   worksheetSide: 'left' | 'right'
   worksheetWidth: 'narrow' | 'standard' | 'wide'
   showTimer: boolean
+  /** Off means a problem started now has no clock and records no time. */
+  timeProblems: boolean
   /** The simulated desktops, described in settings.json and resolved in screens/os/choices.ts. */
   deskStyle: string
   deskShade: 'style' | 'light' | 'dark'

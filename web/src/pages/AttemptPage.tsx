@@ -210,7 +210,7 @@ export default function AttemptPage() {
             {!attempt.labId && terminal && <Hint about="a simulated server">A practice machine built into Veyra Labs. It supports a limited set of commands; type help in the terminal.</Hint>}
             {attempt.exerciseId.startsWith('win-') && prefs.tabPlaces && <Link to={`/case/${attempt.exerciseId}`} className="link text-sm">Investigate it in the clinic</Link>}
           </span>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} away={away} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
+          {active ? prefs.showTimer && !attempt.untimed && <Timer since={attempt.startedAt} away={away} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={card && !attempt.debrief?.asking ? card.resolved ? 'on' : 'off' : active ? 'open' : 'off'}>
           <p className="label">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>

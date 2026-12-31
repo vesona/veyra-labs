@@ -83,6 +83,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public bool BlindRetry { get; init; }
     /// <summary>Time its page was out of sight, left out of its clock.</summary>
     public int AwaySeconds { get; init; }
+    /// <summary>It has no clock.</summary>
+    public bool Untimed { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>

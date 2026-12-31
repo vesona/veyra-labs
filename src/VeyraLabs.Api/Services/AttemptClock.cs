@@ -22,5 +22,5 @@ public sealed partial class AttemptService
 
     // A mock exam runs on as the real one does. A real VM is worked in its own window, which covers this one.
     private bool ClockCanStop(AttemptRecord attempt) =>
-        attempt is { Status: "active", LabId: null } && library.Find(attempt.ExerciseId)?.Exam is null;
+        attempt is { Status: "active", LabId: null, Untimed: false } && library.Find(attempt.ExerciseId)?.Exam is null;
 }

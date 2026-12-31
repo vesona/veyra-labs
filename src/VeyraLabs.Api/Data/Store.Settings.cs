@@ -34,11 +34,17 @@ public sealed partial class Store
     /// <summary>Whether the learner chose, when starting, to leave the written parts out.</summary>
     public bool WritingOptional() => Preference("writing") == "optional";
 
+    /// <summary>Whether the learner chose, when starting, to have no time recorded.</summary>
+    public bool TimingOff() => IsOff("timeProblems");
+
     /// <summary>The faint preview of what Tab would fill in, on the simulated server. On unless turned off.</summary>
-    public bool TerminalSuggestions()
+    public bool TerminalSuggestions() => !IsOff("terminalSuggestions");
+
+    /// <summary>A preference that is on unless it was turned off.</summary>
+    private bool IsOff(string name)
     {
         using var saved = System.Text.Json.JsonDocument.Parse(Preferences());
-        return !saved.RootElement.TryGetProperty("terminalSuggestions", out var value) || value.ValueKind != System.Text.Json.JsonValueKind.False;
+        return saved.RootElement.TryGetProperty(name, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.False;
     }
 
     /// <summary>A preference that is a number, or what it is when none was saved.</summary>

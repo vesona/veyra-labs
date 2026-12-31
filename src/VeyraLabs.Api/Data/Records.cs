@@ -39,6 +39,8 @@ public sealed record AttemptRecord
     public bool SavedRunning { get; init; }
     /// <summary>The container inside the lab VM that holds this problem. Empty when it uses the whole VM or is simulated.</summary>
     public string Box { get; init; } = "";
+    /// <summary>Chosen at the start: no clock, and no time recorded for it.</summary>
+    public bool Untimed { get; init; }
     /// <summary>How long its page was out of sight, which is not time worked on it.</summary>
     public int AwaySeconds { get; init; }
     /// <summary>Set while its page is out of sight.</summary>
@@ -47,7 +49,7 @@ public sealed record AttemptRecord
     /// <summary>The time worked on a finished attempt.</summary>
     public TimeSpan Worked()
     {
-        if (EndedAt is not { } ended) return TimeSpan.Zero;
+        if (Untimed || EndedAt is not { } ended) return TimeSpan.Zero;
         // It can end while still away, when it is given up from another page.
         var stillAway = AwaySince is { } since && ended > since ? ended - since : TimeSpan.Zero;
         var worked = ended - StartedAt - TimeSpan.FromSeconds(AwaySeconds) - stillAway;

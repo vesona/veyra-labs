@@ -5,6 +5,7 @@ import { Choice, SettingsFrame } from '../components/settings'
 import { Section, Toggle } from '../components/ui'
 import { defaults, usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
+import { timerOptions, useTimerChoice } from '../components/TimerChoice'
 
 // Swatches show each accent as it looks on light paper.
 const accents = [
@@ -17,6 +18,7 @@ const accents = [
 
 export default function AppearancePage() {
   const { prefs, set, theme, scheme } = usePrefs()
+  const [timer, chooseTimer] = useTimerChoice()
   const terminal = terminalScheme(prefs.terminalColours, theme, prefs.customTheme)
   const system = prefs.theme === 'system'
   const group = (scheme: 'light' | 'dark') => (
@@ -70,7 +72,8 @@ export default function AppearancePage() {
             options={[{ value: 'left', label: 'Left of the terminal' }, { value: 'right', label: 'Right of the terminal' }]} />
           <Choice legend="Worksheet width" value={prefs.worksheetWidth} onChange={(worksheetWidth) => set({ worksheetWidth })}
             options={[{ value: 'narrow', label: 'Narrow' }, { value: 'standard', label: 'Standard' }, { value: 'wide', label: 'Wide' }]} />
-          <Toggle label="Show the timer" help="Time is counted with it off too. The clock stops while you cannot see the app, except in mock exams and on real VMs." checked={prefs.showTimer} onChange={(showTimer) => set({ showTimer })} />
+          <Choice legend="Timer" value={timer} onChange={chooseTimer} options={[...timerOptions]} />
+          <p className="text-sm text-muted">The clock stops while you cannot see the app. Mock exams and real VMs run on. Off applies to problems and projects you start from now on.</p>
         </div>
       </Section>
 

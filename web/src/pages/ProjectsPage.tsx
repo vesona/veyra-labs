@@ -1,5 +1,6 @@
 import { Task } from '../components/Prose'
 import { WritingChoice } from '../components/Written'
+import TimerChoice from '../components/TimerChoice'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -181,6 +182,7 @@ export default function ProjectsPage() {
           )}
           <Alert>{failure}</Alert>
           <WritingChoice />
+          <TimerChoice />
           <Button size="lg" className="w-full" onClick={start} disabled={busy || (!here && !lab && !simulation) || (!!lab && !chosen?.wholeVm && !boxed)}>
             {busy ? <><Loader2 size={18} className="animate-spin" /> Preparing the environment…</> : 'Start project'}
           </Button>

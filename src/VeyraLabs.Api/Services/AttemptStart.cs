@@ -24,6 +24,8 @@ public sealed partial class AttemptService
         {
             Id = Guid.NewGuid().ToString("n"), ExerciseId = definition.Id, ExerciseVersion = definition.Version, Seed = chosen,
             LabId = labId, Status = "preparing", StartedAt = DateTimeOffset.UtcNow, WritingOptional = definition.WritingOptional || store.WritingOptional(),
+            // A mock exam is timed whatever was chosen.
+            Untimed = definition.Exam is null && store.TimingOff(),
         };
 
         var gate = Gate(labId);

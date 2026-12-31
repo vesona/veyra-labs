@@ -35,7 +35,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
 
     private const string Work = "Your work", Setup = "App setup", Files = "Downloads and keys";
 
-    private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "events", "writing_optional", "attempt_away", "steps", "change_records"];
+    private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "events", "writing_optional", "attempt_away", "untimed", "steps", "change_records"];
     private static readonly string[] QuestionTables = ["question_answers", "shown_questions", "model_questions"];
     private static readonly string[] LessonTables = ["lesson_runs"];
     private static readonly string[] ChatTables = ["chat_sessions", "chat_messages"];

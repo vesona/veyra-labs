@@ -35,4 +35,8 @@
     <Using Include="Veyra.Labs.Simulated" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TryItDiffers.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

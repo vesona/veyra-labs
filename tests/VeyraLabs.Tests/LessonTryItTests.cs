@@ -1,0 +1,65 @@
+using System.Text.RegularExpressions;
+using Veyra.Labs.Simulated;
+using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api;
+using VeyraLabs.Api.Services;
+using VeyraLabs.Api.Learning;
+
+namespace VeyraLabs.Tests;
+
+/// <summary>
+/// Runs every "Try it" of the Rocky Linux lessons, in order, on the lesson's own practice server and compares what it
+/// prints with what the lesson shows. Dates, numbers, IDs, spacing and line order may differ. Every word the lesson
+/// shows must be there. The differences already known are in TryItDiffers.txt, so that the list can only get shorter.
+/// </summary>
+public partial class LessonTryItTests
+{
+    [Fact]
+    public void The_practice_server_prints_what_the_lesson_shows()
+    {
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        var differs = LessonLibrary.All.Where(l => l.Os == OperatingSystems.Rocky).SelectMany(Differences).ToHashSet();
+        var path = Path.Combine(AppContext.BaseDirectory, "TryItDiffers.txt");
+        var known = File.ReadAllLines(path).Where(l => l.Length > 0 && !l.StartsWith('#')).ToHashSet();
+
+        var added = differs.Except(known).Order().ToArray();
+        Assert.True(added.Length == 0, "Now prints something else than the lesson shows. Fix the lesson or the practice server:\n" + string.Join('\n', added));
+        var gone = known.Except(differs).Order().ToArray();
+        Assert.True(gone.Length == 0, "Matches now. Remove from TryItDiffers.txt:\n" + string.Join('\n', gone));
+    }
+
+    private static IEnumerable<string> Differences(Lesson lesson)
+    {
+        if (LessonMachines.View(lesson) is not { } view) yield break;
+        string Here(string text) => view.Names.Aggregate(text, (t, n) => t.Replace(n.Key, n.Value, StringComparison.Ordinal));
+        LessonMachines.Forget(lesson.Id);
+        var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
+        if (view.Root) shell.Run("sudo -i");
+        foreach (var (step, works) in lesson.Parts.Zip(view.Works).SelectMany(p => (p.First.Walk ?? []).Zip(p.Second)))
+        {
+            if (!works) continue;
+            var command = Here(step.Command);
+            var lines = Longer().IsMatch(command) || command.Count(c => c == '\'') % 2 == 1 ? [command] : command.Split('\n');
+            var said = string.Concat(lines.Select(l => shell.Run(l)).Select(r => r.Output + r.Error));
+            var there = Words(said).ToHashSet();
+            if (!Words(Here(step.Output)).All(there.Contains)) yield return $"{lesson.Id}: {step.Command.Replace("\n", " ; ")}";
+        }
+        LessonMachines.Forget(lesson.Id);
+    }
+
+    private static IEnumerable<string> Words(string text) =>
+        Number().Replace(Id().Replace(Day().Replace(text, "day"), "id"), "0")
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(w => w.TrimEnd('/', '@', '*'));
+
+    [GeneratedRegex(@"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b")]
+    private static partial Regex Day();
+
+    [GeneratedRegex("[0-9a-f]{8}-[0-9a-f-]{13,}|[0-9a-f]{32}")]
+    private static partial Regex Id();
+
+    [GeneratedRegex(@"\d+(\.\d+)?[KMGTi]*")]
+    private static partial Regex Number();
+
+    [GeneratedRegex(@"<<|\\\n|\n\s|^(?:for|while|if|case) ", RegexOptions.Multiline)]
+    private static partial Regex Longer();
+}

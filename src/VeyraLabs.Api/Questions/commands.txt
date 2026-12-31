@@ -6,13 +6,13 @@
 
 # linux-permissions
 = tldr-chmod-owner-exec 1 script
-? Which command lets the owner of job.sh execute it, and changes nothing else?
+? Which command lets the owner of `job.sh` execute it, and changes nothing else?
 + `chmod u+x job.sh`
 - `chmod o+x job.sh`
 - `chmod u=x job.sh`
 - `chown u+x job.sh`
 h The letters name who is affected, and a plus sign adds without taking anything away.
-e u is the owner and +x adds execute. o means others, = would replace the owner's rights, and chown changes ownership.
+e `u` is the owner and `+x` adds execute. `o` means others, `=` would replace the owner's rights, and `chown` changes ownership.
 = tldr-chmod-remove-others 2 access,folder
 ? Which command takes away every right that "others" have on a file named notes?
 + `chmod o= notes`
@@ -22,21 +22,21 @@ e u is the owner and +x adds execute. o means others, = would replace the owner'
 h One operator sets the rights to exactly what follows it, even when nothing follows.
 e o= sets the rights of others to nothing. o-r takes only reading, o+ adds nothing and u= strips the owner.
 = tldr-chown-user-group 1 owner
-? Which command makes alice the owner and devs the group of report.txt?
+? Which command makes alice the owner and devs the group of `report.txt`?
 + `sudo chown alice:devs report.txt`
 - `sudo chown devs:alice report.txt`
 - `sudo chgrp alice:devs report.txt`
 - `sudo chmod alice:devs report.txt`
 h One command sets both at once, written as two names joined together.
-e chown takes user:group. chgrp sets only a group, and chmod sets permissions.
+e `chown` takes `user:group`. `chgrp` sets only a group, and `chmod` sets permissions.
 = tldr-chgrp-recursive 1 folder
-? Which command gives the directory /srv/team and everything in it to the group devs?
+? Which command gives the directory `/srv/team` and everything in it to the group devs?
 + `sudo chgrp -R devs /srv/team`
 - `sudo chgrp devs /srv/team`
 - `sudo groupadd -R devs /srv/team`
 - `sudo chmod -R devs /srv/team`
 h Changing a directory alone leaves what is inside as it was.
-e chgrp -R works through the whole tree. Without -R only the directory itself changes.
+e `chgrp -R` works through the whole tree. Without `-R` only the directory itself changes.
 = tldr-stat-octal 2 access,script
 ? Which command prints a file's permissions as an octal number?
 + `stat -c "%a %n" app.conf`
@@ -44,7 +44,7 @@ e chgrp -R works through the whole tree. Without -R only the directory itself ch
 - `stat -f app.conf`
 - `wc -c app.conf`
 h A format string chooses which property is shown.
-e %a is the mode in octal and %n the name. %U and %G give owner and group, and -f reports on the filesystem.
+e `%a` is the mode in octal and `%n` the name. `%U` and `%G` give owner and group, and `-f` reports on the filesystem.
 
 # systemd
 = tldr-list-running 1 service
@@ -54,7 +54,7 @@ e %a is the mode in octal and %n the name. %U and %G give owner and group, and -
 - `systemctl list-units --type service --state failed`
 - `systemctl list-timers`
 h You need to narrow the list twice: by kind of unit and by state.
-e --type service keeps services and --state running keeps those running now. list-unit-files shows what is installed.
+e `--type service` keeps services and `--state running` keeps those running now. `list-unit-files` shows what is installed.
 = tldr-is-enabled 1 service,timer
 ? Which command answers whether nginx is set to start at boot?
 + `systemctl is-enabled nginx`
@@ -70,7 +70,7 @@ e is-enabled reports the boot setting. is-active reports whether it runs now, an
 - `systemctl edit backup.timer`
 - `systemctl list-units backup.timer`
 h It is named after the everyday command for printing a file.
-e systemctl cat prints the unit file with its path. show lists properties, and edit opens an editor.
+e `systemctl cat` prints the unit file with its path. `show` lists properties, and `edit` opens an editor.
 = tldr-analyze-blame 2
 ? Which command lists units by how long each took to start?
 + `systemd-analyze blame`
@@ -86,7 +86,7 @@ e blame orders units by start-up time. critical-chain shows the chain the boot w
 - `systemd-analyze critical-chain`
 - `systemd-analyze blame`
 h The tool that examines boot time examines other things about units too.
-e systemd-analyze security rates how well each service is locked down. verify checks unit files for mistakes.
+e `systemd-analyze security` rates how well each service is locked down. `verify` checks unit files for mistakes.
 
 # log-analysis
 = tldr-journal-follow-last 1
@@ -96,7 +96,7 @@ e systemd-analyze security rates how well each service is locked down. verify ch
 - `journalctl -p 50 -f`
 - `journalctl -r -n 50`
 h One option sets how many lines, another keeps the output open.
-e -n limits the lines and -f follows. -b picks a boot, -p a priority, and -r only reverses the order.
+e `-n` limits the lines and `-f` follows. `-b` picks a boot, `-p` a priority, and `-r` only reverses the order.
 = tldr-journal-pid 2
 ? Which command shows only the journal messages written by process 812?
 + `journalctl _PID=812`
@@ -104,7 +104,7 @@ e -n limits the lines and -f follows. -b picks a boot, -p a priority, and -r onl
 - `journalctl -u 812`
 - `journalctl -b 812`
 h The journal stores named fields that can be matched directly.
-e _PID matches the process id field. -p is a priority, -u a unit name and -b a boot.
+e `_PID` matches the process id field. `-p` is a priority, `-u` a unit name and `-b` a boot.
 = tldr-tail-from-line 2
 ? Which command prints a file starting at its line 200?
 + `tail -n +200 app.log`
@@ -112,7 +112,7 @@ e _PID matches the process id field. -p is a priority, -u a unit name and -b a b
 - `head -n 200 app.log`
 - `tail -c +200 app.log`
 h A plus sign changes the meaning of the number from "how many" to "from where".
-e +200 starts at line 200. Without the plus it is the last 200 lines, and -c counts bytes.
+e `+200` starts at line 200. Without the plus it is the last 200 lines, and `-c` counts bytes.
 = tldr-uniq-duplicates 2
 ? Which pipeline shows only the lines that appear more than once in a file?
 + `sort app.log | uniq -d`
@@ -120,7 +120,7 @@ e +200 starts at line 200. Without the plus it is the last 200 lines, and -c cou
 - `sort -u app.log`
 - `uniq -c app.log`
 h Matching lines must be next to each other first, and one option keeps only the repeats.
-e uniq -d prints duplicated lines from sorted input. -u keeps the lines that appear once.
+e `uniq -d` prints duplicated lines from sorted input. `-u` keeps the lines that appear once.
 = tldr-grep-only-matching 2
 ? Which command prints only the part of each line that matches, not the whole line?
 + `grep -o "10\.0\.[0-9.]*" app.log`
@@ -128,7 +128,7 @@ e uniq -d prints duplicated lines from sorted input. -u keeps the lines that app
 - `grep -v "10\.0\.[0-9.]*" app.log`
 - `grep -l "10\.0\.[0-9.]*" app.log`
 h Each of these options changes what is printed, and you want only the matched text.
-e -o prints the matched text. -c counts lines, -v inverts the match and -l names files.
+e `-o` prints the matched text. `-c` counts lines, `-v` inverts the match and `-l` names files.
 = tldr-last-reboot 2
 ? Which command lists this machine's past boots, with when each one started and ended?
 + `journalctl --list-boots`
@@ -136,17 +136,17 @@ e -o prints the matched text. -c counts lines, -v inverts the match and -l names
 - `uptime -p`
 - `systemctl list-units --type boot`
 h The journal keeps each boot apart and numbers them.
-e Each line is one boot the journal still holds. -b -1 then shows the messages of the one before this. Ubuntu 26.04 does not install the older last command.
+e Each line is one boot the journal still holds. `-b -1` then shows the messages of the one before this. Ubuntu 26.04 does not install the older `last` command.
 
 # name-resolution
 = tldr-getent-hosts 1 hosts
-? Which command looks a name up the way programs on this machine do, including /etc/hosts?
+? Which command looks a name up the way programs on this machine do, including `/etc/hosts`?
 + `getent hosts db.internal`
 - `dig +short @10.0.0.53 db.internal`
 - `getent services db.internal`
 - `hostname --fqdn db.internal`
 h You want the same lookup that programs use, not a question put to a DNS server.
-e getent follows the system's lookup order. dig sends a DNS query and does not read /etc/hosts itself.
+e `getent` follows the system's lookup order. `dig` sends a DNS query and does not read `/etc/hosts` itself.
 = tldr-dig-reverse 2
 ? Which command asks DNS for the name belonging to an IP address?
 + `dig -x 10.0.0.53`
@@ -154,15 +154,15 @@ e getent follows the system's lookup order. dig sends a DNS query and does not r
 - `dig +trace 10.0.0.53`
 - `dig @10.0.0.53`
 h One option performs a reverse lookup.
-e -x looks up the PTR record, which holds the name for an address. @ only chooses which server to ask.
+e `-x` looks up the `PTR` record, which holds the name for an address. `@` only chooses which server to ask.
 = tldr-curl-resolve 3 hosts
-? Which command requests http://shop.test from 127.0.0.1 without editing /etc/hosts?
+? Which command requests `http://shop.test` from `127.0.0.1` without editing `/etc/hosts`?
 + `curl --resolve shop.test:80:127.0.0.1 http://shop.test`
 - `curl --proxy shop.test:80:127.0.0.1 http://shop.test`
 - `curl --connect-timeout shop.test:80:127.0.0.1 http://shop.test`
 - `curl --header shop.test:127.0.0.1 http://shop.test`
 h You are supplying the answer to the name lookup for this one request.
-e --resolve gives curl an address for a name and port. --proxy names a go-between server, --connect-timeout is a time limit and --header only changes what is sent.
+e `--resolve` gives `curl` an address for a name and port. `--proxy` names a go-between server, `--connect-timeout` is a time limit and `--header` only changes what is sent.
 
 # networking
 = tldr-ip-brief 1
@@ -172,7 +172,7 @@ e --resolve gives curl an address for a name and port. --proxy names a go-betwee
 - `ip route`
 - `ip neighbor`
 h One option shortens the output, and the object decides which layer you see.
-e ip -br address lists IP addresses briefly. link shows the link layer with hardware addresses, route the routes and neighbor nearby machines.
+e `ip -br address` lists IP addresses briefly. `link` shows the link layer with hardware addresses, `route` the routes and `neighbor` nearby machines.
 = tldr-ss-filter-port 2 value
 ? Which command shows TCP sockets listening on local port 8080?
 + `ss -lt src :8080`
@@ -180,7 +180,7 @@ e ip -br address lists IP addresses briefly. link shows the link layer with hard
 - `ss -lt dst :8080`
 - `ss -t dst :8080`
 h You want listening TCP sockets, filtered by the port on this end.
-e -l is listening, -t is TCP and src is the local end. dst is the far end and -u is UDP.
+e `-l` is listening, `-t` is TCP and `src` is the local end. `dst` is the far end and `-u` is UDP.
 = tldr-ssh-forward 3
 ? Which command makes local port 9999 reach port 80 of example.org through the host gate?
 + `ssh -N -L 9999:example.org:80 gate`
@@ -188,7 +188,7 @@ e -l is listening, -t is TCP and src is the local end. dst is the far end and -u
 - `ssh -N -D 9999:example.org:80 gate`
 - `ssh -N -J 9999:example.org:80 gate`
 h The option letter stands for the end where the new port is opened.
-e -L opens a local port and forwards it. -R opens one on the far host, -D is a SOCKS proxy and -J jumps through a host.
+e `-L` opens a local port and forwards it. `-R` opens one on the far host, `-D` is a SOCKS proxy and `-J` jumps through a host.
 
 # users-groups
 = tldr-usermod-append 1 member
@@ -198,7 +198,7 @@ e -L opens a local port and forwards it. -R opens one on the far host, -D is a S
 - `sudo usermod -g devs sam`
 - `sudo useradd --groups devs --system sam`
 h Setting a list of groups and adding to it are different things.
-e -aG appends. -G alone replaces the supplementary groups, -g sets the primary group and useradd makes a new account.
+e `-aG` appends. `-G` alone replaces the supplementary groups, `-g` sets the primary group and `useradd` makes a new account.
 = tldr-getent-group 1 member
 ? Which command shows who is listed as a member of the group devs?
 + `getent group devs`
@@ -206,7 +206,7 @@ e -aG appends. -G alone replaces the supplementary groups, -g sets the primary g
 - `id devs`
 - `groups devs`
 h Ask the group database, not the user one.
-e getent group prints the group's entry with its members. id and groups take a user name.
+e `getent group` prints the group's entry with its members. `id` and `groups` take a user name.
 = tldr-useradd-system 2
 ? Which command creates an account for a service, without a home directory?
 + `sudo useradd -r appsvc`
@@ -214,7 +214,7 @@ e getent group prints the group's entry with its members. id and groups take a u
 - `sudo useradd -s appsvc`
 - `sudo usermod -r appsvc`
 h One option marks the account as belonging to the system.
-e -r creates a system account. -m creates a home directory and -s sets a shell.
+e `-r` creates a system account. `-m` creates a home directory and `-s` sets a shell.
 
 # authentication
 = tldr-usermod-lock 2
@@ -224,7 +224,7 @@ e -r creates a system account. -m creates a home directory and -s sets a shell.
 - `sudo usermod -l sam`
 - `sudo userdel -r sam`
 h Options are case-sensitive here.
-e -L locks and -U unlocks. -l renames an account, and userdel removes it. With UsePAM on, as on Ubuntu, a key can still sign in.
+e `-L` locks and `-U` unlocks. `-l` renames an account, and `userdel` removes it. With `UsePAM` on, as on Ubuntu, a key can still sign in.
 = tldr-keygen-remove-host 2
 ? A server was rebuilt and ssh warns that its key changed. Once you know why, which command forgets the old key?
 + `ssh-keygen -R server`
@@ -232,7 +232,7 @@ e -L locks and -U unlocks. -l renames an account, and userdel removes it. With U
 - `ssh-keygen -y -f server`
 - `ssh-add -d server`
 h The stored host keys are on your side, and one option removes a host's entry.
-e -R removes a host from known_hosts. -p changes a passphrase and -y prints a public key.
+e `-R` removes a host from `known_hosts`. `-p` changes a passphrase and `-y` prints a public key.
 = tldr-ssh-identity 1
 ? Which command signs in to server as ops using the key file lab_key?
 + `ssh -i lab_key ops@server`
@@ -240,7 +240,7 @@ e -R removes a host from known_hosts. -p changes a passphrase and -y prints a pu
 - `ssh -l lab_key ops@server`
 - `ssh -F lab_key ops@server`
 h The option stands for identity.
-e -i names the private key. -p is a port, -l a user name and -F a configuration file.
+e `-i` names the private key. `-p` is a port, `-l` a user name and `-F` a configuration file.
 
 # processes
 = tldr-pgrep-full 2
@@ -250,7 +250,7 @@ e -i names the private key. -p is a port, -l a user name and -F a configuration 
 - `pgrep -u "server.py --port"`
 - `pidof "server.py --port"`
 h A script started through python3 is listed by name as python3.
-e -f matches the full command line. -x requires an exact name and -u selects a user.
+e `-f` matches the full command line. `-x` requires an exact name and `-u` selects a user.
 = tldr-kill-hup 2
 ? Which command sends process 812 the hang-up signal, which many daemons treat as "reload"?
 + `kill -HUP 812`
@@ -266,7 +266,7 @@ e SIGHUP is signal 1. INT is what Ctrl+C sends, STOP pauses and TERM asks it to 
 - `ps -L -p 812`
 - `pgrep --list-full -P 812`
 h Ask for one column, for one process. Parent and child point in opposite directions.
-e -o ppid= prints the parent's id. pgrep -P lists the children of 812, and -L lists its threads.
+e `-o ppid=` prints the parent's id. `pgrep -P` lists the children of 812, and `-L` lists its threads.
 = tldr-lsof-file 2
 ? Which command shows the processes that have app.db open?
 + `lsof app.db`
@@ -274,7 +274,7 @@ e -o ppid= prints the parent's id. pgrep -P lists the children of 812, and -L li
 - `lsof -c app.db`
 - `stat app.db`
 h The tool lists open files, and can be asked about one.
-e lsof with a path lists who holds it open. -u selects a user, -c a command name, and stat describes the file.
+e `lsof` with a path lists who holds it open. `-u` selects a user, `-c` a command name, and `stat` describes the file.
 
 # storage
 = tldr-df-inodes 2
@@ -284,23 +284,23 @@ e lsof with a path lists who holds it open. -u selects a user, -c a command name
 - `df -T`
 - `du -i`
 h Free space and free inodes are counted separately.
-e df -i reports inodes. -h is sizes in readable units and -T adds the filesystem type.
+e `df -i` reports inodes. `-h` is sizes in readable units and `-T` adds the filesystem type.
 = tldr-du-depth 2
-? Which command shows the size of /var and of the directories one level below it?
+? Which command shows the size of `/var` and of the directories one level below it?
 + `du -h -d 1 /var`
 - `du -sh /var`
 - `du -ah /var --block-size=1`
 - `df -h /var`
 h One option limits how deep the listing goes.
-e -d 1 stops one level down. -s gives only the total, -a lists every file and df reports the filesystem.
+e `-d 1` stops one level down. `-s` gives only the total, `-a` lists every file and `df` reports the filesystem.
 = tldr-findmnt-verify 3
-? Which command checks /etc/fstab for mistakes before you reboot?
+? Which command checks `/etc/fstab` for mistakes before you reboot?
 + `findmnt --verify --verbose`
 - `findmnt --types fstab`
 - `lsblk --fs`
 - `mount --fake`
 h The tool that lists mounts can also check the table of them.
-e findmnt --verify reads fstab and reports problems. lsblk -f only shows the filesystems on devices.
+e `findmnt --verify` reads `fstab` and reports problems. `lsblk -f` only shows the filesystems on devices.
 
 # shell
 = tldr-xargs-each 3
@@ -310,15 +310,15 @@ e findmnt --verify reads fstab and reports problems. lsblk -f only shows the fil
 - `xargs -p _ cp _ /backup/`
 - `xargs -a _ cp _ /backup/`
 h One option names a placeholder that each line replaces.
-e -I sets the placeholder. -n limits arguments per run, -p asks first and -a reads arguments from a file.
+e `-I` sets the placeholder. `-n` limits arguments per run, `-p` asks first and `-a` reads arguments from a file.
 = tldr-tee-append 2
-? Which command shows a line on screen and also adds it to the end of app.log?
+? Which command shows a line on screen and also adds it to the end of `app.log`?
 + `echo done | tee -a app.log`
 - `echo done | tee --ignore-interrupts app.log`
 - `echo done >> app.log`
 - `echo done | cat > app.log`
 h It has to go two ways at once, without replacing what the file holds.
-e tee copies to the file and to the screen, and -a appends. >> appends but shows nothing.
+e `tee` copies to the file and to the screen, and `-a` appends. `>>` appends but shows nothing.
 = tldr-sed-inplace 2
 ? Which command replaces every "http:" with "https:" inside the file itself?
 + `sed -i 's/http:/https:/g' site.conf`
@@ -326,7 +326,7 @@ e tee copies to the file and to the screen, and -a appends. >> appends but shows
 - `sed -n 's/http:/https:/g' site.conf`
 - `sed -i 's/http:/https:/' site.conf`
 h Two things are needed: writing to the file, and every match on a line.
-e -i edits in place and g replaces every match. Without g only the first match on each line changes.
+e `-i` edits in place and `g` replaces every match. Without `g` only the first match on each line changes.
 
 # packages
 = tldr-dpkg-list-files 2
@@ -335,8 +335,8 @@ e -i edits in place and g replaces every match. Without g only the first match o
 - `dpkg -S nginx`
 - `dpkg -l nginx`
 - `dpkg -c nginx`
-h dpkg options are case-sensitive.
-e -L lists a package's files. -S finds which package owns a path, -l lists packages and -c reads a .deb file.
+h `dpkg` options are case-sensitive.
+e `-L` lists a package's files. `-S` finds which package owns a path, `-l` lists packages and `-c` reads a `.deb` file.
 = tldr-apt-search 1
 ? Which command searches package names and descriptions for "proxy"?
 + `apt search proxy`
@@ -348,13 +348,13 @@ e apt search looks through names and descriptions. show describes one known pack
 
 # incident-response
 = tldr-find-recent 3
-? Which command lists files under /etc changed within the last day?
+? Which command lists files under `/etc` changed within the last day?
 + `find /etc -type f -mtime -1`
 - `find /etc -type f -mtime +1`
 - `find /etc -type f -perm -1`
 - `find /etc -type f -size -1`
 h The sign before the number says whether you mean newer or older.
-e -mtime -1 means modified less than a day ago. +1 means at least two days ago.
+e `-mtime -1` means modified less than a day ago. `+1` means at least two days ago.
 = tldr-tar-list 2
 ? Before extracting an archive you were sent, which command only lists what is in it?
 + `tar tvf unknown.tar`

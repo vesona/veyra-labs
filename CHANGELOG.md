@@ -8,6 +8,7 @@
 - Watch who asks whom on the wire, look inside a machine while it runs, mark a moment and go back to it, and save setups.
 
 **Better and fixed**
+- Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says
   when a pattern was not quoted.

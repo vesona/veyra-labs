@@ -147,13 +147,13 @@ h The message points away from the service you were looking at.
 e A service cannot start while something it needs is stopped, failing or disabled.
 
 = win-svc-recover 1
-? Which sc.exe subcommand sets what happens when a service crashes?
+? Which `sc.exe` subcommand sets what happens when a service crashes?
 + `sc.exe failure`
 - `sc.exe config`
 - `sc.exe query`
 - `sc.exe control`
 h It is named after the event it handles.
-e sc.exe failure sets the recovery actions.
+e `sc.exe failure` sets the recovery actions.
 
 = win-svc-type 2
 ? A service must not start at all, not even when another program asks for it. Which startup type do you set?
@@ -270,7 +270,7 @@ e Enforced links apply despite a block.
 - `ipconfig /all`
 - `tasklist /v`
 h One command applies policy; another reports it.
-e gpresult shows the applied and filtered-out policies. gpupdate only refreshes them.
+e `gpresult` shows the applied and filtered-out policies. `gpupdate` only refreshes them.
 = win-c-loopback 3
 ? A kiosk server must show a locked-down desktop to anyone who signs in to it, whatever OU their account is in. Which policy setting does this?
 + Loopback processing

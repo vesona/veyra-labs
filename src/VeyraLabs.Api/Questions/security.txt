@@ -206,7 +206,7 @@ e The name in the address must be in the subject alternative names. Sharing a se
 h Ask what the laptops have been given that the new server has not.
 e A client accepts a chain that ends at a root it already trusts. Private keys are never handed out for that.
 = sec-tls-k 2
-? A script uses curl -k to get past a certificate error. What risk remains?
+? A script uses `curl -k` to get past a certificate error. What risk remains?
 + Another machine could pose as the server unnoticed
 - The data is then sent to the server as plain text
 - curl sends the request but drops the reply unread

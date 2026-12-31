@@ -15,7 +15,7 @@
 h Read the three digits as owner, group and everyone else.
 e 6 gives the owner read and write, 4 gives the group read, 0 gives everyone else nothing.
 = mode-execute 1 script
-? A script has mode 644. What happens when a user runs it as ./job.sh?
+? A script has mode `644`. What happens when a user runs it as `./job.sh`?
 + It is refused, because no one has execute permission
 - It runs, because the owner has read and write permission
 - It runs only if the file's owner is the user running it
@@ -39,7 +39,7 @@ e x on a directory means passing through it. Listing names needs r.
 h The service should read but not change it, and nobody else should see it.
 e The service reads through its group, cannot change the file, and other users get nothing.
 = sudo-test 2 access,program
-? How can you check whether the user svc can read /etc/app.conf without signing in as svc?
+? How can you check whether the user svc can read `/etc/app.conf` without signing in as svc?
 + `sudo -u svc bash -c '[ -r /etc/app.conf ]' && echo yes`
 - `sudo cat /etc/app.conf`
 - `ls -l /etc/app.conf && getent passwd svc | cut -d: -f1`
@@ -47,7 +47,7 @@ e The service reads through its group, cannot change the file, and other users g
 h The check has to run as the user in question.
 e Testing as that user takes ownership, groups and directory permissions into account. Reading as root proves nothing about svc.
 = chmod-600 2 access,program
-? notes.txt has mode 600 and belongs to ana. Another user, ben, is in the file's group. What can ben do with it?
+? `notes.txt` has mode `600` and belongs to ana. Another user, ben, is in the file's group. What can ben do with it?
 + Neither read nor change its contents
 - Read it but not change it
 - Change it but not read it
@@ -63,7 +63,7 @@ e 600 gives the owner read and write. The second and third digits are 0, so the 
 h 5 is made of two permissions. Name them.
 e Others have 5, read and execute. Writing needs 2, which only the owner has.
 = chmod-symbolic 1 access
-? What does chmod g+r notes.txt do?
+? What does `chmod g+r notes.txt` do?
 + The file's group gains read, and nothing else changes
 - Every user on the machine gains read, and nothing else
 - The file's group is changed to a group named r
@@ -71,7 +71,7 @@ e Others have 5, read and execute. Writing needs 2, which only the owner has.
 h In symbolic mode, the letter before the plus says who.
 e g is the group, + adds, r is read. Other bits are untouched.
 = chown-group 2 access,owner
-? A web server running as group web must read /srv/app.conf, mode 640, owned root:root. Which command gives it that and nothing more?
+? A web server running as group web must read `/srv/app.conf`, mode `640`, owned `root:root`. Which command gives it that and nothing more?
 + `sudo chown root:web /srv/app.conf`
 - `sudo chmod 644 /srv/app.conf`
 - `sudo chown web:web /srv/app.conf`
@@ -87,23 +87,23 @@ e Making web the file's group lets the group bits apply. 644 lets everyone read,
 h Ask where a file's name is stored.
 e A directory holds the names, so adding and removing them needs write on the directory.
 = sticky 1 folder
-? Why does /tmp have the sticky bit set?
+? Why does `/tmp` have the sticky bit set?
 + So users can only delete or rename their own files there
 - So that files put there are kept safe when the server is restarted
 - So new files take the directory's group
 - So only root can create files there
-h /tmp is writable by everyone; think about what that would otherwise allow.
+h `/tmp` is writable by everyone; think about what that would otherwise allow.
 e With the sticky bit, write access to the directory no longer lets you remove other people's files.
 = umask 2
-? With a umask of 027, what mode does a newly created ordinary file usually get?
+? With a umask of `027`, what mode does a newly created ordinary file usually get?
 + 640
 - 027
 - 750
 - 666
-h New files start from 666, and the umask takes bits away.
+h New files start from `666`, and the `umask` takes bits away.
 e 666 with the 027 bits removed is 640. Directories start from 777 and would get 750.
 = ls-l 1 access,program,script
-? ls -l shows -rwxr-x---. What can a user outside the owner and group do?
+? `ls -l` shows `-rwxr-x---`. What can a user outside the owner and group do?
 + Nothing with the file
 - Read it
 - Run it
@@ -125,7 +125,7 @@ e A setuid program runs as its owner, which is why such files deserve a close lo
 - Write permission on the directory that holds the file
 - Execute permission on the file that it opens
 h Opening a file means walking to it first.
-e Each directory on the way needs x for that user. namei -l shows them all.
+e Each directory on the way needs `x` for that user. `namei -l` shows them all.
 = namei 3 access,program
 ? Which command shows the permissions of every step in a path?
 + `namei -l /path/to/file`
@@ -159,19 +159,19 @@ e %a is the octal mode. %U and %G give the owner and group.
 - `systemctl is-active name.service`
 - `journalctl -k`
 h One command shows more than the main file.
-e A drop-in can override a setting. systemctl cat prints the unit with every drop-in.
+e A drop-in can override a setting. `systemctl cat` prints the unit with every drop-in.
 = unit-dropin 2 dropin
 ? A unit file sets User=web, and a drop-in for it sets User=batch. Who does the service run as?
 + batch, because the drop-in is read after the unit file
 - web, because a unit file takes priority over drop-ins
-- web, until the drop-in is enabled with systemctl enable
+- web, until the drop-in is enabled with `systemctl enable`
 - batch, but only after the server is restarted
 h Think about which of the two files systemd reads last.
 e For a setting that takes one value, the last one read wins, and drop-ins are read after the unit.
 = unit-reload 1 unit
 ? You edited a unit file. What must happen before a restart uses the new settings?
-+ sudo systemctl daemon-reload
-- sudo systemctl reload name
++ `sudo systemctl daemon-reload`
+- `sudo systemctl reload name`
 - A reboot of the server
 - Nothing, a restart always reads the file again
 h systemd keeps its own copy of what it has read.
@@ -183,7 +183,7 @@ e daemon-reload makes systemd read unit files again. Then restart the service.
 - Reboot the server, so that every port is released and can be used
 - Run the service as root
 h The error says something about the port, not about your service.
-e sudo ss -tlnp shows who holds it. Then decide which of the two should have it.
+e `sudo ss -tlnp` shows who holds it. Then decide which of the two should have it.
 = enable-start 2 service,timer
 ? You run `systemctl enable httpd` on a stopped service and then test the site. It does not answer. Why?
 + Enable only arranges the start at boot
@@ -191,7 +191,7 @@ e sudo ss -tlnp shows who holds it. Then decide which of the two should have it.
 - The service needs a daemon-reload first
 - Enable starts it after one minute
 h Two different moments: now and next boot.
-e enable creates the links for boot. Use enable --now, or start it as well.
+e `enable` creates the links for boot. Use `enable --now`, or start it as well.
 = status 1
 ? A service is not answering. What is a good first command?
 + `systemctl status <name>`
@@ -212,7 +212,7 @@ e systemd keeps unit files in memory until told to reload them. The service stil
 ? Where is it decided which user a systemd service runs as?
 + The User= line of its unit
 - The owner of the program named in ExecStart
-- The user who last ran systemctl start on it
+- The user who last ran `systemctl start` on it
 - The Group= line of its unit
 h The unit file describes how to run the service.
 e Without User= a system service runs as root.
@@ -246,7 +246,7 @@ e reload keeps the process. daemon-reload only makes systemd reread unit files.
 - `systemctl --broken`
 - `journalctl --failed-units`
 - `service --errors`
-h It is a filter on systemctl's unit list.
+h It is a filter on `systemctl`'s unit list.
 e It is a quick look at what is wrong after a boot.
 = cat-unit 1
 ? `web.service` says `Restart=no`. A drop-in file `web.service.d/override.conf` says `Restart=always`, and you have run `daemon-reload`. The process crashes. What happens?
@@ -265,19 +265,19 @@ e Drop-ins are read after the unit file and override its settings. `systemctl ca
 h It is about what happens after the process exits.
 e A clean stop is left alone; a crash or error exit is restarted.
 = execstart 2
-? A service file has ExecStart=backup.sh --all and the script is in /opt/tools. The service fails at once with status 203/EXEC. What do you fix?
+? A service file has `ExecStart=backup.sh --all` and the script is in `/opt/tools`. The service fails at once with status `203/EXEC`. What do you fix?
 + Give the full path of the script
 - Add the directory to your own PATH
 - Add User=root to the unit
-- Run systemctl enable on the unit
+- Run `systemctl enable` on the unit
 h systemd does not search your shell's places.
-e systemd does not use your shell's PATH, so write /opt/tools/backup.sh. The script also needs execute permission and a first line naming its interpreter.
+e systemd does not use your shell's `PATH`, so write `/opt/tools/backup.sh`. The script also needs execute permission and a first line naming its interpreter.
 = after-requires 3
-? What does After=network.target do on its own?
+? What does `After=network.target` do on its own?
 + Orders this unit after that one, without requiring it
-- Starts network.target first, and fails if that fails
+- Starts `network.target` first, and fails if that fails
 - Delays this unit until the network answers a ping
-- Stops this unit whenever network.target stops
+- Stops this unit whenever `network.target` stops
 h Ordering and depending are separate things in systemd.
 e After= only orders. Wants= or Requires= expresses a dependency.
 = wantedby 3 service,timer
@@ -295,14 +295,14 @@ e enable creates a link in the target's wants directory.
 - `systemctl daemon-reload`
 - `systemctl reset-failed nginx`
 h A mask is stronger than disabled, and it has its own way back.
-e A mask points the unit at /dev/null, so nothing can start it until `unmask` removes that link.
+e A mask points the unit at `/dev/null`, so nothing can start it until `unmask` removes that link.
 = exit-203 3 script,program
 ? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with `bash script.sh`. What is the likeliest cause?
 + It lacks execute permission or a #! line
 - The service user has no home directory
 - The unit is masked by another unit
 - The network was not up yet
-h bash script.sh does not need two things that direct running does.
+h `bash script.sh` does not need two things that direct running does.
 e Running a file directly needs the execute bit and a first line naming the interpreter.
 = show-property 1
 ? Which command prints a single setting of a unit, such as its user?
@@ -311,7 +311,7 @@ e Running a file directly needs the execute bit and a first line naming the inte
 - `journalctl -p User <name>`
 - `id <name>`
 h One subcommand shows a unit's properties.
-e show -p selects a property and --value prints just its value.
+e `show -p` selects a property and `--value` prints just its value.
 
 # log-analysis
 = journal-unit 1
@@ -321,7 +321,7 @@ e show -p selects a property and --value prints just its value.
 - `journalctl -k`
 - `systemctl status web -n 0`
 h The journal holds every program's messages, so you need to narrow it to one unit.
-e -u picks one unit. -t filters by a program's identifier, -k shows kernel messages and -n 0 asks for no log lines.
+e `-u` picks one unit. `-t` filters by a program's identifier, `-k` shows kernel messages and `-n 0` asks for no log lines.
 = first-error 2
 ? A service logs hundreds of errors after failing. Which line usually says most about the cause?
 + The first error after it last worked
@@ -345,7 +345,7 @@ e `--since` and `--until` accept dates, times and words such as today. `-b` mean
 - `journalctl -r`
 - `journalctl -b`
 h The same letter works with tail.
-e -f follows the journal. -r shows newest first.
+e `-f` follows the journal. `-r` shows newest first.
 = journal-boot 2
 ? The server restarted by itself in the night, and its journal is kept across restarts. Which command shows only what was logged in the boot before this one?
 + `journalctl -b -1`
@@ -356,20 +356,20 @@ h The current boot counts as number zero.
 e `-b -1` is the previous boot. `-b` alone is this one, and `-b 1` is the oldest boot the journal still holds.
 = journal-priority 3
 ? `journalctl -u web -p err` prints nothing, yet the service logged "cache disabled" as a warning. Why?
-+ -p err leaves out levels below error
-- -p err shows only the word err
++ `-p err` leaves out levels below `error`
+- `-p err` shows only the word `err`
 - Warnings are not kept in the journal
-- -u shows only messages from systemd
+- `-u` shows only messages from systemd
 h Levels are ordered, and the option cuts at one.
-e -p err shows err and more serious. Use -p warning to include warnings.
+e `-p err` shows `err` and more serious. Use `-p warning` to include warnings.
 = grep-i 2
-? A log holds "Denied", "DENIED" and "denied". grep denied finds only some lines. Which command finds all of them?
+? A log holds "Denied", "DENIED" and "denied". `grep denied` finds only some lines. Which command finds all of them?
 + `grep -i denied app.log`
 - `grep -v denied app.log`
 - `grep -w denied app.log`
 - `grep -c denied app.log`
 h The problem is capitals.
-e -i ignores case. -w matches whole words and -c counts.
+e `-i` ignores case. `-w` matches whole words and `-c` counts.
 = grep-context 2
 ? Each `connection lost` line in a log has its cause printed a few lines below it. Which command shows both?
 + `grep -A 5 "connection lost" app.log`
@@ -392,8 +392,8 @@ e tail prints the end of a file.
 - `uniq -c f | sort -rn | head -3`
 - `sort -u f | uniq -c | head -3`
 - `sort f | uniq -c | head -3`
-h uniq only counts neighbouring lines, and the result still needs ordering.
-e sort brings equal lines together, uniq -c counts them, sort -rn puts the largest first and head keeps three.
+h `uniq` only counts neighbouring lines, and the result still needs ordering.
+e `sort` brings equal lines together, `uniq -c` counts them, `sort -rn` puts the largest first and `head` keeps three.
 = var-log 1
 ? `journalctl -u nginx` shows that the service started, but none of the page requests. Where do you look for those?
 + Under `/var/log/nginx`
@@ -401,7 +401,7 @@ e sort brings equal lines together, uniq -c counts them, sort -rn puts the large
 - In `journalctl -k`
 - In `journalctl -b -1`
 h A web server usually writes its own files for requests.
-e nginx writes access.log and error.log under /var/log/nginx by default. The journal holds what the service manager and the program's output send there.
+e `nginx` writes `access.log` and `error.log` under `/var/log/nginx` by default. The journal holds what the service manager and the program's output send there.
 = auth-log 2 !
 ? On Ubuntu, which file traditionally records sign-ins and sudo use?
 + `/var/log/auth.log`
@@ -409,7 +409,7 @@ e nginx writes access.log and error.log under /var/log/nginx by default. The jou
 - `/etc/passwd`
 - `/var/log/dpkg.log`
 h The name is short for proving who you are.
-e auth.log holds authentication messages. The journal has them too.
+e `auth.log` holds authentication messages. The journal has them too.
 = timeline 1 !
 ? Why put events from different machines on one timeline in the same time zone?
 + So you can see what happened first and what followed
@@ -437,13 +437,13 @@ e Check that auditing or logging for that event was on before reading anything i
 
 # name-resolution
 = hosts-ignored 3 sources
-? /etc/hosts lists a name correctly, but getent cannot find it. Where do you look next?
+? `/etc/hosts` lists a name correctly, but `getent` cannot find it. Where do you look next?
 + The hosts line of the name service switch
-- The search line of /etc/resolv.conf
+- The search line of `/etc/resolv.conf`
 - The DNS record for that name on the server
-- The permissions of /etc/hostname
+- The permissions of `/etc/hostname`
 h Something decides whether the hosts file is read at all.
-e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, programs do not read /etc/hosts themselves, though systemd-resolved may still answer from it.
+e The `hosts` line of `/etc/nsswitch.conf` lists the sources to ask. Without `files`, programs do not read `/etc/hosts` themselves, though `systemd-resolved` may still answer from it.
 = hosts-order 1 hosts
 ? `/etc/hosts` says `10.0.0.9 db1`. DNS says db1 is `10.0.0.20`. On a server with the usual settings, where does `ping db1` go?
 + To `10.0.0.9`, from the hosts file
@@ -451,7 +451,7 @@ e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, 
 - To both, one packet after the other
 - Nowhere, as the two disagree
 h One of the two is asked first, and the search stops at the first answer.
-e The hosts line in /etc/nsswitch.conf normally lists files before dns.
+e The `hosts` line in `/etc/nsswitch.conf` normally lists `files` before `dns`.
 = getent 1 hosts,value
 ? Which command shows the address a name resolves to the way programs on this machine see it?
 + `getent hosts <name>`
@@ -459,7 +459,7 @@ e The hosts line in /etc/nsswitch.conf normally lists files before dns.
 - `hostname <name>`
 - `cat /etc/resolv.conf`
 h Choose one that follows the system's own lookup order.
-e getent follows nsswitch.conf, as programs do. nslookup sends a DNS query instead.
+e `getent` follows `nsswitch.conf`, as programs do. `nslookup` sends a DNS query instead.
 = nxdomain 2 value,hosts
 ? `curl http://intranet.example.com` says `Could not resolve host`. A colleague wants to open port 80 in the web server's firewall. What do you tell them?
 + The name failed, so nothing reached the server yet
@@ -470,7 +470,7 @@ h Ask how far curl got.
 e Without an address there is nothing to connect to, so no packet reached the web server.
 = stale-dns 3 hosts
 ? A name resolves on one server to an old address, but correctly everywhere else. Where do you look first?
-+ That server's /etc/hosts
++ That server's `/etc/hosts`
 - The DNS server's zone file
 - The record's time to live on the DNS server
 - That server's default gateway
@@ -483,7 +483,7 @@ e A difference on one machine points to something local to it.
 - `/etc/hostname`
 - `/etc/services`
 h You want the file about asking, not the one with fixed entries.
-e /etc/resolv.conf names the DNS server that programs ask. Where it names a local address such as 127.0.0.53, resolvectl status shows the servers behind it.
+e `/etc/resolv.conf` names the DNS server that programs ask. Where it names a local address such as `127.0.0.53`, `resolvectl status` shows the servers behind it.
 = dig 2
 ? `getent hosts web1` returns an old address. You want to see what the DNS server at 192.0.2.1 itself answers. Which command?
 + `dig web1.example.com @192.0.2.1`
@@ -491,7 +491,7 @@ e /etc/resolv.conf names the DNS server that programs ask. Where it names a loca
 - `ping -c 1 web1.example.com`
 - `grep web1 /etc/hosts`
 h Ask that server directly, past the local file and the local resolver.
-e `@192.0.2.1` sends the query to that server. Without it, a local resolver may answer, and it can read /etc/hosts.
+e `@192.0.2.1` sends the query to that server. Without it, a local resolver may answer, and it can read `/etc/hosts`.
 = a-record 2
 ? shop.example.com must reach the web server at 203.0.113.7. Which kind of DNS record holds that?
 + An A record
@@ -507,7 +507,7 @@ e An A record maps a name to an IPv4 address. A CNAME points a name at another n
 - A PTR record to web1.example.com
 - An MX record to web1.example.com
 h You want one name to follow another, not a copied number.
-e A CNAME is an alias, so it follows web1's address. A copied A record goes stale when the address changes.
+e A CNAME is an alias, so it follows `web1`'s address. A copied A record goes stale when the address changes.
 = ttl 3
 ? A record had a TTL of 86400. You changed its address at noon and lowered the TTL to 60 at the same time. Some clients still get the old address at 15:00. Why?
 + Their cached answer still has the old TTL
@@ -525,13 +525,13 @@ e Those caches stored the old answer with 86400 seconds. Lower the TTL a day bef
 h The path to the address already works.
 e Reaching the address proves the network path. What differs is how each server turns names into addresses.
 = nsswitch 3 hosts
-? /etc/hosts and DNS give different addresses for one name, and a server picks DNS first. Which file decides that order?
+? `/etc/hosts` and DNS give different addresses for one name, and a server picks DNS first. Which file decides that order?
 + `/etc/nsswitch.conf`
 - `/etc/resolv.conf`
 - `/etc/hosts`
 - `/etc/host.conf.d`
 h The order of sources is set apart from the sources themselves.
-e The hosts line of /etc/nsswitch.conf lists the sources in order.
+e The hosts line of `/etc/nsswitch.conf` lists the sources in order.
 = ptr 2
 ? `dig -x 192.0.2.44` answers `web7.example.com`, but `dig web7.example.com` answers `192.0.2.80`. What does this show?
 + The reverse and forward records do not match
@@ -549,15 +549,15 @@ e A PTR record and an A record are kept separately, so one can be left behind wh
 - Whether the service is enabled at boot
 - Whether another program uses the same port
 h Nothing answers at all, not even to refuse.
-e A dropped packet gets no reply, so the client waits. sudo nft list ruleset shows the rules.
+e A dropped packet gets no reply, so the client waits. `sudo nft list ruleset` shows the rules.
 = firewall-boot 2 firewall
-? An Ubuntu server does not use ufw, and loads its own rule file at boot. Where must a firewall change be written to survive a restart?
-+ /etc/nftables.conf
-- /etc/hosts
-- /etc/services
+? An Ubuntu server does not use `ufw`, and loads its own rule file at boot. Where must a firewall change be written to survive a restart?
++ `/etc/nftables.conf`
+- `/etc/hosts`
+- `/etc/services`
 - The unit file of the blocked service
-h nft itself changes only what is in force now.
-e On Ubuntu, the nftables service loads /etc/nftables.conf at boot when it is enabled. The other files list names and ports, or describe a service.
+h `nft` itself changes only what is in force now.
+e On Ubuntu, the `nftables` service loads `/etc/nftables.conf` at boot when it is enabled. The other files list names and ports, or describe a service.
 = firewall-default 3 firewall
 ? With a chain policy of drop, what does a new service need before anyone can reach it?
 + An accept rule for its port
@@ -573,7 +573,7 @@ e With policy drop, only what a rule accepts gets in.
 - `ip route show`
 - `systemctl list-units`
 h You need sockets with their programs.
-e ss -ltnp lists listening TCP sockets with numbers and process names. ping only tests that the machine answers.
+e `ss -ltnp` lists listening TCP sockets with numbers and process names. `ping` only tests that the machine answers.
 = loopback 2
 ? A database listens on `127.0.0.1:5432`. The web program on another server cannot reach it, though the firewall is open. What has to change?
 + The address the database listens on
@@ -653,7 +653,7 @@ e UDP has no acknowledgement or retransmission. Programs that need them add thei
 - `curl -O http://localhost:8080/`
 - `curl -L http://localhost:8080/`
 h One curl option includes what comes before the body.
-e -i includes the response headers, and the first line has the status.
+e `-i` includes the response headers, and the first line has the status.
 = 404-500 1
 ? A page that worked yesterday now answers 500, while other pages still load. Where do you look first?
 + In the server's error log for that request
@@ -693,7 +693,7 @@ e A program that listens on one address takes connections to that address only. 
 - `ip firewall`
 - `systemctl rules`
 h The tool's name is short for uncomplicated firewall.
-e ufw status lists whether it is on and what it allows.
+e `ufw status` lists whether it is on and what it allows.
 
 = route-none 2
 ? A command fails at once with "Network is unreachable". Where is the problem?
@@ -757,7 +757,7 @@ e Refused usually means the host was reached and nothing listens on the port, so
 - `sudo groupadd reports sam`
 - `sudo chown -R sam:reports /home/sam`
 h One letter means append.
-e Without -a, -G replaces the whole list of supplementary groups.
+e Without `-a`, `-G` replaces the whole list of supplementary groups.
 = id 2 member
 ? lee says they were added to the group reports but still gets "Permission denied". Which command shows what the account's groups are on record?
 + `id lee`
@@ -799,13 +799,13 @@ e Group membership is read when a session starts. Sign out and in again.
 h The local file is not the only place accounts can come from.
 e Name services such as SSSD can supply users from a directory. `getent passwd` shows them, the local file does not.
 = shadow 2
-? Someone who is not root copies /etc/passwd. Why does that not give them the password hashes?
-+ The hashes are kept in /etc/shadow
+? Someone who is not root copies `/etc/passwd`. Why does that not give them the password hashes?
++ The hashes are kept in `/etc/shadow`
 - The hashes in it are encrypted twice
 - The file shows hashes only to root
-- The hashes are kept in /etc/group
-h The passwd file is readable by all, on purpose.
-e /etc/passwd holds account details with an x in the password field. The hashes sit in /etc/shadow, which ordinary users cannot read.
+- The hashes are kept in `/etc/group`
+h The `passwd` file is readable by all, on purpose.
+e `/etc/passwd` holds account details with an `x` in the password field. The hashes sit in `/etc/shadow`, which ordinary users cannot read.
 = group-file 1 member
 ? Which command lists the members of the group reports, where users may also come from a directory server?
 + `getent group reports`
@@ -829,7 +829,7 @@ e A narrow account limits the damage a faulty or attacked service can do.
 - `sudo -k`
 - `sudo -i`
 h You want a list, not a shell.
-e sudo -l lists your allowed commands. -v refreshes the password time, -k forgets it and -i opens a root shell.
+e `sudo -l` lists your allowed commands. `-v` refreshes the password time, `-k` forgets it and `-i` opens a root shell.
 = visudo 2
 ? A colleague edits `/etc/sudoers` with plain `vi` and mistypes a rule. What would `visudo` have done that `vi` does not?
 + Checked the syntax before installing the file
@@ -845,7 +845,7 @@ e `visudo` parses the file when you leave the editor and warns you before a brok
 - `sudo passwd -e sam`
 - `sudo userdel sam`
 h One option removes the password, which is the opposite of locking.
-e passwd -l locks the password. -d deletes it, leaving none, -e only forces a change and userdel removes the account. SSH keys still work until the account is expired.
+e `passwd -l` locks the password. `-d` deletes it, leaving none, `-e` only forces a change and `userdel` removes the account. SSH keys still work until the account is expired.
 = root-uid 2
 ? Reviewing `/etc/passwd`, you find `backup:x:0:0::/home/backup:/bin/bash`. Why is this serious?
 + The account is root under another name
@@ -863,13 +863,13 @@ e The kernel looks at the UID, not the name. UID 0 has every right that root has
 h Read the three permission digits after the 2.
 e Owner and group have full access, others none; the 2 keeps new files in the group.
 = primary 3 folder
-? How do newgrp or sg differ from being added to a group with usermod?
+? How do `newgrp` or `sg` differ from being added to a group with `usermod`?
 + They change one session, not the account
 - They create a new group that lasts until the session ends
 - They remove the account from one group, and add it to another
 - They change which group owns a file, and nothing else
 h One change is temporary.
-e newgrp starts a shell with a different current group; usermod changes membership itself.
+e `newgrp` starts a shell with a different current group; `usermod` changes membership itself.
 
 = usermod-without-a 2
 ? What happens with `usermod -G labops sam`, without `-a`?
@@ -877,8 +877,8 @@ e newgrp starts a shell with a different current group; usermod changes membersh
 - sam is added to labops and stays in all the other groups as well
 - The command is refused, and sam stays in the same groups as before
 - labops is created
-h -a means append.
-e -G alone sets the whole list.
+h `-a` means append.
+e `-G` alone sets the whole list.
 
 # scheduling
 = timer-unit 1 timer
@@ -888,7 +888,7 @@ e -G alone sets the whole list.
 - `systemctl status cron.d`
 - `journalctl --timers`
 h These are systemd's own timers, not cron jobs.
-e crontab shows cron jobs only.
+e `crontab` shows cron jobs only.
 = persistent 3 timer
 ? What does Persistent=true do in a timer?
 + Runs a missed job after the machine starts again
@@ -926,7 +926,7 @@ e By default a timer starts the service with the same name. `Unit=` names anothe
 + Starting the timer now, with `--now` or `start`
 - Enabling `backup.service` as well
 - Running `systemctl mask` on the old cron job
-- Adding the timer to the root user's crontab
+- Adding the timer to the root user's `crontab`
 h Enabling speaks about the next boot.
 e `enable` only arranges the start at boot. `enable --now` also starts the timer at once.
 = cron-fields 2
@@ -947,12 +947,12 @@ h When both day fields are filled in, ask whether they narrow or add.
 e When day of month and day of week are both restricted, cron runs the job when either one matches.
 = crontab-e 1
 ? Which command edits your own cron jobs?
-+ crontab -e
-- cron --edit
-- nano /etc/cron
-- systemctl edit cron
++ `crontab -e`
+- `cron --edit`
+- `nano /etc/cron`
+- `systemctl edit cron`
 h It is one command with an option for editing.
-e crontab -e edits the current user's table and installs it.
+e `crontab -e` edits the current user's table and installs it.
 = cron-env 3 script
 ? A script runs in your terminal but fails from cron with command not found. Why?
 + Cron uses a short PATH and a minimal environment
@@ -1053,10 +1053,10 @@ h One half may be shared with anyone.
 e The server keeps your public key in authorized_keys. The private key never leaves your machine.
 = authorized-keys 1
 ? Where does OpenSSH look for a user's accepted public keys by default?
-+ ~/.ssh/authorized_keys
-- /etc/ssh/passwords
-- ~/.ssh/known_hosts_accepted
-- /var/ssh/keys
++ `~/.ssh/authorized_keys`
+- `/etc/ssh/passwords`
+- `~/.ssh/known_hosts_accepted`
+- `/var/ssh/keys`
 h The file name says what the keys are allowed to do.
 e known_hosts is the other direction: servers your client has seen.
 = known-hosts 3
@@ -1222,8 +1222,8 @@ e pgrep prints the IDs of matching processes. which shows the path of the progra
 ? Which tool gives a live view of what is using the CPU?
 + top
 - ps aux
-- uptime
-- free -h
+- `uptime`
+- `free -h`
 h It puts the busiest first.
 e top, or htop, refreshes and sorts by usage.
 = load 3
@@ -1249,7 +1249,7 @@ e It holds only a table entry until the parent waits for it.
 - The disk used for swap failed and the process was lost
 - systemd stopped it for using too much processor time
 h The kernel protects itself when memory runs out.
-e The OOM killer chooses a process to end. Check dmesg or journalctl -k.
+e The OOM killer chooses a process to end. Check `dmesg` or `journalctl -k`.
 = free 2
 ? A server feels slow and you suspect it is swapping. Which command shows memory and swap in use?
 + `free -h`
@@ -1257,7 +1257,7 @@ e The OOM killer chooses a process to end. Check dmesg or journalctl -k.
 - `du -sh /proc`
 - `lsblk`
 h Disk tools report files and filesystems.
-e free -h shows RAM and swap. df is about filesystems.
+e `free -h` shows RAM and swap. `df` is about filesystems.
 = nice 2
 ? A nightly backup slows the website. How do you start it so that other programs get the processor first?
 + `nice -n 15 ./backup.sh`
@@ -1281,7 +1281,7 @@ e The job runs while you carry on; jobs lists it.
 - `ping :8080`
 - `kill -l 8080`
 h One tool lists open files, and sockets count.
-e lsof -i filters to network connections; ss -ltnp also works.
+e `lsof -i` filters to network connections; `ss -ltnp` also works.
 
 = sc-kill-returns 2
 ? You kill a busy process and a new one with a different id appears within seconds. What explains it?
@@ -1309,18 +1309,18 @@ e A process stuck waiting for the disk raises the load without using the process
 - `free -h`
 - `lsblk`
 h You want how full each filesystem is, not the size of files.
-e df -h shows use per filesystem. du adds up files, and lsblk shows devices and sizes.
+e `df -h` shows use per filesystem. `du` adds up files, and `lsblk` shows devices and sizes.
 = du 2
-? /var is nearly full. Which command shows how much each directory directly under it takes?
-+ du -sh /var/*
-- df -h /var/*
-- ls -lh /var
-- wc -c /var/*
+? `/var` is nearly full. Which command shows how much each directory directly under it takes?
++ `du -sh /var/*`
+- `df -h /var/*`
+- `ls -lh /var`
+- `wc -c /var/*`
 h You need the total of the contents of each directory.
-e du -s sums each directory. ls shows only the size of the directory entry itself, and df reports whole filesystems.
+e `du -s` sums each directory. `ls` shows only the size of the directory entry itself, and `df` reports whole filesystems.
 = inodes 3
 ? Writes fail with No space left, yet df shows free space. What else do you check?
-+ Whether the inodes have run out, with df -i
++ Whether the inodes have run out, with `df -i`
 - The temperature of the processor
 - The DNS settings of the machine
 - The shell that the user signs in with
@@ -1333,7 +1333,7 @@ e Many tiny files can use every inode.
 - df only updates once a day, so it still shows yesterday's figure
 - Only a reboot frees any file
 h Removing a name is not the same as removing the data.
-e The space is freed when the last process closes it. lsof +L1 finds such files.
+e The space is freed when the last process closes it. `lsof +L1` finds such files.
 = fstab 1
 ? Which file lists filesystems to mount at boot?
 + `/etc/fstab`
@@ -1341,7 +1341,7 @@ e The space is freed when the last process closes it. lsof +L1 finds such files.
 - `/etc/disks`
 - `/boot/mounts`
 h Its name is short for filesystem table.
-e A mistake there can stop a machine booting cleanly, so test with mount -a.
+e A mistake there can stop a machine booting cleanly, so test with `mount -a`.
 = lsblk 1
 ? Which command lists disks and partitions as a tree?
 + `lsblk`
@@ -1349,9 +1349,9 @@ e A mistake there can stop a machine booting cleanly, so test with mount -a.
 - `blkid`
 - `mount`
 h It lists block devices.
-e lsblk shows devices, sizes and mount points.
+e `lsblk` shows devices, sizes and mount points.
 = logrotate 1
-? What is logrotate for?
+? What is `logrotate` for?
 + Keeping logs from growing without limit
 - Encrypting old logs, so that only administrators can read them
 - Collecting the logs of many servers in one place
@@ -1361,7 +1361,7 @@ e It renames, compresses and removes old logs on a schedule.
 = readonly 3
 ? A filesystem suddenly became read only. What is a likely reason?
 + The kernel hit filesystem errors and remounted it
-- Someone ran chmod -R a-w on the top directory
+- Someone ran `chmod -R a-w` on the top directory
 - The disk became completely full
 - The filesystem reached its inode limit
 h Check what the kernel logged.
@@ -1375,7 +1375,7 @@ e Disk or filesystem errors commonly trigger a read only remount.
 h The link stores a path.
 e A dangling link names a path that no longer exists. A hard link would keep the data.
 = find-big 3
-? Which command finds files over 100 MB under /var?
+? Which command finds files over 100 MB under `/var`?
 + `sudo find /var -type f -size +100M`
 - `sudo grep -size 100M /var`
 - `find /var -type f -newer 100M -exec ls {} \;`
@@ -1390,11 +1390,11 @@ e find tests type and size; the plus means larger than.
 - The filesystem shrank
 - df reports memory, not disk
 h Deleting removes a name. When is the space freed?
-e The space comes back only when the program closes the file. Find it with lsof +L1 and restart that service.
+e The space comes back only when the program closes the file. Find it with `lsof +L1` and restart that service.
 
 = sc-inodes 3
 ? Creating a file fails with "No space left on device", yet `df -h` shows 40% free. What should you check next?
-+ Whether the filesystem has run out of inodes, with df -i
++ Whether the filesystem has run out of inodes, with `df -i`
 - Whether the file name is longer than the filesystem allows a name to be
 - Whether the system clock is set correctly
 - Whether swap space is switched on or off
@@ -1409,7 +1409,7 @@ e Very many small files can use every inode while blocks remain. A long name giv
 - `tail -n 100 app.log > grep error`
 - `grep error | tail -n 100 app.log`
 h The output of one command has to become the input of the next.
-e The pipe sends tail's output into grep. > would write a file instead.
+e The pipe sends `tail`'s output into `grep`. `>` would write a file instead.
 = redirect 1
 ? What is the difference between > and >> ?
 + > replaces the file, >> adds to its end
@@ -1435,17 +1435,17 @@ e 1 is standard output and 2 is standard error.
 h Read it as "and then".
 e && continues on success; || continues on failure.
 = sudo-redirect 3 value,hosts
-? Why can sudo echo x > /etc/file be refused?
+? Why can `sudo echo x > /etc/file` be refused?
 + Your own shell writes the file, not sudo
 - sudo is not allowed to run the echo command
-- Nothing in /etc can be changed, even by root
+- Nothing in `/etc` can be changed, even by root
 - The file has to be empty before it is written
 h Work out which program opens the file.
-e Use echo x | sudo tee /etc/file, so the program that writes is the one with rights.
+e Use `echo x | sudo tee /etc/file`, so the program that writes is the one with rights.
 = man 1
 ? Which command shows the manual for a program?
 + man <program>
-- help --manual
+- `help --manual`
 - info-page <program>
 - doc <program>
 h The name is short for the thing you want to read.
@@ -1457,7 +1457,7 @@ e man pages describe options and files.
 - `man python3`
 - `ls python3`
 h You want the one found along PATH.
-e command -v prints the path the shell will use. find lists every file with the name.
+e `command -v` prints the path the shell will use. `find` lists every file with the name.
 = glob 1
 ? What does the shell do with *.log before running a command?
 + Expands it to the matching file names
@@ -1483,21 +1483,21 @@ e '$HOME' prints as written; "$HOME" prints the directory.
 h The key stands for reverse.
 e Ctrl+R searches the history backwards. Ctrl+C cancels, Ctrl+L clears the screen and Ctrl+Z pauses a job.
 = set-e 3 script
-? What does set -e do in a shell script?
+? What does `set -e` do in a shell script?
 + Stops the script when a command fails
 - Prints every line of the script before running it
 - Exports all variables
 - Runs the script as root
 h The e is short for errexit.
-e It stops errors being passed over; set -x prints commands.
+e It stops errors being passed over; `set -x` prints commands.
 = shebang 2 script
-? On Ubuntu, a script starts with #!/bin/sh and uses the bash test [[ ]]. ./script fails, but bash script works. Why?
+? On Ubuntu, a script starts with `#!/bin/sh` and uses the `bash` test `[[ ]]`. `./script` fails, but `bash script` works. Why?
 + The first line has it run by sh
 - The file lacks execute permission
 - The test needs root to be run
 - ./ runs scripts without any shell
 h Ask which program reads the file in each case.
-e With ./script the first line picks the interpreter, and /bin/sh on Ubuntu is dash, which has no [[ ]]. bash script ignores that line.
+e With `./script` the first line picks the interpreter, and `/bin/sh` on Ubuntu is `dash`, which has no `[[ ]]`. `bash script` ignores that line.
 = json-trailing-comma 2
 ? A service will not read its JSON settings, and the error points at the closing } after the last entry. What is a likely cause?
 + A comma after the last entry
@@ -1516,12 +1516,12 @@ h Think about how YAML shows that one thing is inside another.
 e There are no brackets in block YAML, so the columns carry the structure.
 = jq-raw 2
 ? A script needs a server's name from jq, without the quotes around it. What do you add?
-+ The -r option
-- The -c option
++ The `-r` option
+- The `-c` option
 - A second pipe to .name
 - Square brackets round the filter
 h The option is named after wanting the text as it is.
-e -r writes strings raw. -c only puts each result on one line.
+e `-r` writes strings raw. `-c` only puts each result on one line.
 = sql-where 1
 ? What does UPDATE users SET active = 0 do, with nothing after it?
 + Changes every row of the table
@@ -1558,12 +1558,12 @@ h Refreshing the list comes first; this comes second.
 e upgrade applies what update found.
 = dpkg-s 3
 ? Which command shows which package a file came from?
-+ dpkg -S /path/to/file
-- apt find /path/to/file
-- which /path/to/file
-- apt-get source /path/to/file
++ `dpkg -S /path/to/file`
+- `apt find /path/to/file`
+- which `/path/to/file`
+- `apt-get source /path/to/file`
 h The lower level package tool can search by file.
-e dpkg -S searches the installed packages' file lists.
+e `dpkg -S` searches the installed packages' file lists.
 = apt-remove 2
 ? How does apt purge differ from apt remove?
 + Purge also deletes the package's settings
@@ -1615,10 +1615,10 @@ h Plain upgrade is cautious about changing the set of installed packages.
 e Plain apt upgrade never removes a package, so it holds back an update that would need that. Ubuntu also holds some updates back while it releases them in stages. Read what a full upgrade would do before you run it.
 
 = sc-who-owns 2
-? A file in /usr/bin looks unfamiliar. How do you find which package installed it on Ubuntu?
+? A file in `/usr/bin` looks unfamiliar. How do you find which package installed it on Ubuntu?
 + `dpkg -S /usr/bin/name`
 - `apt update`
 - `dpkg -l /usr/bin/name`
 - `apt autoremove`
 h You want to search packages by file.
-e dpkg -S searches installed packages for a path. apt update refreshes lists, dpkg -l lists packages by name, and autoremove deletes unused packages.
+e `dpkg -S` searches installed packages for a path. `apt update` refreshes lists, `dpkg -l` lists packages by name, and `autoremove` deletes unused packages.

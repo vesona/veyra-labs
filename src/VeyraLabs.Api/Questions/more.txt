@@ -2,9 +2,9 @@
 
 # shell
 = more-stderr-pipe 1
-? A command's error message still appears on screen although you piped it into grep. Why?
+? A command's error message still appears on screen although you piped it into `grep`. Why?
 + The pipe carries standard output only
-- grep is unable to search error messages
+- `grep` is unable to search error messages
 - Errors are printed by the kernel
 - The pipe was closed early
 h Think about how many outputs a command has.
@@ -16,11 +16,11 @@ e Add 2>&1 before the pipe to include errors.
 - `rm` does nothing and reports nothing
 - bash stops the script before `rm` runs
 h Ask what `rm` is given when the pattern matches no file.
-e An unmatched pattern is passed on as it is written, so rm looks for a file with that name.
+e An unmatched pattern is passed on as it is written, so `rm` looks for a file with that name.
 = more-unquoted-var 2
-? A variable holds "my file.txt". What does rm $name try to delete?
-+ Two files, my and file.txt
-- One file named my file.txt
+? A variable holds `my file.txt`. What does `rm $name` try to delete?
++ Two files, `my` and `file.txt`
+- One file named `my file.txt`
 - Nothing at all
 - Every txt file
 h Consider what the shell does to an unquoted value that has a space.
@@ -42,9 +42,9 @@ e The shell takes the first match, unless an alias or function has that name.
 h Think about which places the shell looks in.
 e Run it as ./name.
 = more-cd-script 3
-? A script runs cd /tmp. After it finishes, where is your shell?
+? A script runs `cd /tmp`. After it finishes, where is your shell?
 + Where it was before
-- In /tmp
+- In `/tmp`
 - In your home directory
 - In the root directory
 h Ask which process changed directory.
@@ -58,7 +58,7 @@ e The script runs in its own process, which cannot change its parent's directory
 h A child process only gets what is put in its environment.
 e A variable written before a command goes into that command's environment. A plain shell variable is not passed on.
 = more-xargs-spaces 3
-? Why use find -print0 with xargs -0?
+? Why use `find -print0` with `xargs -0`?
 + Names with spaces or newlines stay whole
 - It runs faster when used as root
 - It leaves out all the directories
@@ -98,7 +98,7 @@ e `$?` holds the status of the last command, here `echo done`, which succeeded.
 ? apt install fails to find a package that you know exists. What is a sensible first step?
 + Refresh the package lists with apt update
 - Run apt upgrade and install it afterwards
-- Remove the lock file in /var/lib/dpkg
+- Remove the lock file in `/var/lib/dpkg`
 - Run apt autoremove and try the install again
 h apt only knows what it last downloaded.
 e Lists that are old or empty do not name newer packages.
@@ -115,7 +115,7 @@ e autoremove offers packages installed only as dependencies that nothing needs n
 + apt-mark hold on the package
 - apt purge on the package
 - Delete the package lists
-- chmod 000 on its files
+- `chmod 000` on its files
 h There is a marking tool for packages.
 e A held package is not upgraded until unheld. Plan to lift the hold, since it also blocks security fixes.
 = more-restart-after 2
@@ -153,13 +153,13 @@ e Download it, read it, and prefer signed packages.
 h Look for messages among the output.
 e Unreadable directories are skipped with an error. Use sudo to count them.
 = more-sparse 2
-? A file shows as 10 GB in ls -l but du reports 1 MB. What explains it?
+? A file shows as 10 GB in `ls -l` but `du` reports 1 MB. What explains it?
 + It is sparse: empty parts use no blocks
-- The ls command is showing a wrong number
+- The `ls` command is showing a wrong number
 - The file is split across two separate disks
 - The du command cannot count past 1 MB
 h One number is the length, the other the space used.
-e ls shows the file's length; du shows blocks actually allocated.
+e `ls` shows the file's length; `du` shows blocks actually allocated.
 = more-hardlink 2
 ? A file has two hard links and you delete one name. What happens to the data?
 + It stays, reachable by the other name
@@ -177,11 +177,11 @@ e The space is freed when the last link goes and no process holds it open.
 h The filesystem keeps something back for emergencies.
 e Reserved blocks let system services keep working on a full disk.
 = more-mount-hide 2
-? Files written to /mnt/backup yesterday are missing, and findmnt shows nothing mounted there now. Where should you look first?
+? Files written to `/mnt/backup` yesterday are missing, and `findmnt` shows nothing mounted there now. Where should you look first?
 + Whether the backup disk failed to mount
 - The shell history, and the commands that were run last
 - Whether the DNS settings were changed overnight
-- The umask of the user, and which shell they use
+- The `umask` of the user, and which shell they use
 h Think about what that directory is when no disk is attached.
 e Without the mount, the path is an ordinary directory on another filesystem.
 = more-raid-backup 2
@@ -215,7 +215,7 @@ e A deleted but open file still uses space. Fix rotation afterwards.
 + Several copies run at the same time
 - Cron waits for the first to end
 - The later runs are saved for tomorrow
-- The crontab is deleted
+- The `crontab` is deleted
 h Cron watches the clock, not the job.
 e Use a lock, such as flock, when runs must not overlap.
 = more-cron-silent 2
@@ -223,19 +223,19 @@ e Use a lock, such as flock, when runs must not overlap.
 + Log its output and check the result is new
 - Move the job to an hour when the server is less busy
 - Give the script mode 777 so anything can run it
-- Remove the comment lines, and blank lines, from the crontab
+- Remove the comment lines, and blank lines, from the `crontab`
 h A schedule firing is not the same as a job working.
 e Cron starts a job but does not follow how it goes. Watch the result, such as the age of the newest backup.
 = more-cron-user 2
-? A backup line works in root's crontab. Moved to `ana`'s crontab it runs on time and fails. What is the likeliest reason?
+? A backup line works in `root`'s `crontab`. Moved to `ana`'s `crontab` it runs on time and fails. What is the likeliest reason?
 + ana may not read what it backs up
-- ana's crontab counts time differently
+- ana's `crontab` counts time differently
 - Cron only runs jobs for root on time
 - The line needs a user name added to it
 h The time was fine. Ask what else changed with the move.
-e A job runs with the rights of the crontab's owner.
+e A job runs with the rights of the `crontab`'s owner.
 = more-system-crontab 3
-? What does a line in /etc/crontab have that a line from crontab -e lacks?
+? What does a line in `/etc/crontab` have that a line from `crontab -e` lacks?
 + A field naming the user to run as
 - A field giving the seconds to run at
 - A field giving the year it applies to
@@ -262,21 +262,21 @@ e Starting an already active unit does nothing.
 ? A timer was started but not enabled. What happens after a reboot?
 + It is not active until started again
 - It runs once for each time it was started
-- It is turned into an entry in the crontab
+- It is turned into an entry in the `crontab`
 - Its service is removed along with the timer
 h Starting affects now; the other word affects boot.
 e Enable makes it start at boot.
 = more-one-off 1
 ? What fits a command that must run once, later today?
 + The at command or systemd-run with a delay
-- A daily crontab line that you remove some day
-- A line in /etc/fstab with the time beside it
+- A daily `crontab` line that you remove some day
+- A line in `/etc/fstab` with the time beside it
 - A service with Restart=always and a long pause
 h You do not want it to repeat.
-e at and systemd-run --on-active schedule a single run.
+e `at` and `systemd-run --on-active` schedule a single run.
 
 = sc-cron-b 1
-? What does the crontab line "*/15 * * * *" mean?
+? What does the crontab line `*/15 * * * *` mean?
 + Every 15 minutes
 - At 15:00 every day
 - On the 15th of each month
@@ -302,7 +302,7 @@ e list-timers shows the next and last run of each timer.
 - `jobs -l --running`
 - `uptime`
 h You want to see parents and children, not only a list.
-e --forest draws each process under its parent. pstree does the same job.
+e `--forest` draws each process under its parent. `pstree` does the same job.
 
 = pid-one-b 2
 ? A script starts a long job in the background and exits. Later `ps -o ppid=` for the job shows a different parent. Why?
@@ -340,16 +340,16 @@ e SIGSTOP and SIGKILL cannot be caught. Ctrl+Z sends SIGTSTP, which a program ma
 - `hostname -I web01.example.com`
 - `ip route get web01.example.com`
 h Ask the DNS tool to leave out everything except the answer.
-e +short prints just the records. ping uses the system's lookup order, which may answer from /etc/hosts.
+e `+short` prints just the records. `ping` uses the system's lookup order, which may answer from `/etc/hosts`.
 
 = curl-fail-b 1
 ? Which curl option makes it exit with an error when the server answers 404 or 500?
-+ -f
-- -s
-- -L
-- -o
++ `-f`
+- `-s`
+- `-L`
+- `-o`
 h Without it, an error page still counts as a successful transfer.
-e -f (--fail) makes HTTP status codes of 400 and above fail the command, which matters in scripts and health checks.
+e `-f` (`--fail`) makes HTTP status codes of 400 and above fail the command, which matters in scripts and health checks.
 
 = curl-follow-b 1
 ? `curl http://example.com/app` does not show the page, and the status is 301. A browser shows it. What do you add to `curl`?
@@ -372,13 +372,13 @@ e ip route get prints the chosen gateway, device and source address for that des
 # storage
 
 = du-top-b 2
-? Which command lists the sizes of the directories directly under /var, largest last?
+? Which command lists the sizes of the directories directly under `/var`, largest last?
 + `sudo du -h --max-depth=1 /var | sort -h`
 - `sudo df -h --output=target,used /var | sort -h`
 - `sudo ls -lS --block-size=M /var | sort -h`
 - `sudo lsblk -o NAME,SIZE,MOUNTPOINT /var | sort -h`
 h One tool adds up directory contents, another orders human-readable sizes.
-e du adds up what is in each directory and sort -h orders values such as 20M and 1G correctly. ls shows only the size of a directory's own entry.
+e `du` adds up what is in each directory and `sort -h` orders values such as `20M` and `1G` correctly. `ls` shows only the size of a directory's own entry.
 
 = swap-show-b 1
 ? Which command shows the swap areas that are in use?
@@ -387,16 +387,16 @@ e du adds up what is in each directory and sort -h orders values such as 20M and
 - `free -d`
 - `mount --swap`
 h The command that turns swap on can also list it.
-e swapon --show lists each swap file or partition with its size and use. free shows only the totals.
+e `swapon --show` lists each swap file or partition with its size and use. `free` shows only the totals.
 
 = tar-list-b 2
-? You were handed backup.tar.gz and must see whether it holds etc/hosts before restoring. Which command shows that safely?
+? You were handed `backup.tar.gz` and must see whether it holds `etc/hosts` before restoring. Which command shows that safely?
 + `tar -tzf backup.tar.gz`
 - `tar -xzf backup.tar.gz`
 - `tar -czf backup.tar.gz`
 - `gzip -d backup.tar.gz`
 h One letter lists without writing.
-e -t lists. -x unpacks over files, -c would overwrite the archive and gzip -d only removes the compression.
+e `-t` lists. `-x` unpacks over files, `-c` would overwrite the archive and `gzip -d` only removes the compression.
 
 = tar-check-b 3
 ? Before relying on a backup archive, which step proves the most?
@@ -416,7 +416,7 @@ e A restore test shows that the files can actually be recovered and are the ones
 - `systemctl list-units nginx`
 - `systemctl cat nginx`
 h You want an answer in the exit status, with no output to read.
-e is-active returns 0 when the unit is active, and --quiet suppresses the printed word.
+e `is-active` returns 0 when the unit is active, and `--quiet` suppresses the printed word.
 
 = sc-enabled-b 1
 ? `nginx` runs fine today. You want to know whether it will still be running after tonight's reboot. Which command tells you?
@@ -436,7 +436,7 @@ e is-enabled reports whether the unit is set to start at boot.
 - `journalctl -k`
 - `journalctl --since=boot`
 h Boots are counted backwards from the current one.
-e -b -1 selects the previous boot. It needs the journal to be kept on disk. -b 0 is the current boot.
+e `-b -1` selects the previous boot. It needs the journal to be kept on disk. `-b 0` is the current boot.
 
 = jc-since-b 2
 ? A fault started a few minutes ago and the journal is huge. Which command shows only the last hour?
@@ -444,26 +444,26 @@ e -b -1 selects the previous boot. It needs the journal to be kept on disk. -b 0
 - `journalctl --until "1 hour ago"`
 - `journalctl -n 60`
 - `journalctl -b`
-h -n counts lines, not minutes.
-e --since sets the earliest time. --until would show everything before it.
+h `-n` counts lines, not minutes.
+e `--since` sets the earliest time. `--until` would show everything before it.
 
 = grep-context-b 2
-? An error line in a log is followed by a three-line stack of causes. Which grep option shows them with each match?
-+ -A 3
-- -B 3
-- -c 3
-- -v 3
+? An error line in a log is followed by a three-line stack of causes. Which `grep` option shows them with each match?
++ `-A 3`
+- `-B 3`
+- `-c 3`
+- `-v 3`
 h You want what comes after.
-e -A prints lines after a match and -B before it.
+e `-A` prints lines after a match and `-B` before it.
 
 = zgrep-b 3
-? How do you search a rotated log that was compressed to app.log.2.gz?
+? How do you search a rotated log that was compressed to `app.log.2.gz`?
 + `zgrep error app.log.2.gz`
 - `grep -z error app.log.2.gz`
 - `cat app.log.2.gz | grep error`
 - `tail -f app.log.2.gz`
 h There is a version of the search tool that unpacks as it reads.
-e zgrep searches compressed files. cat would feed the compressed bytes to grep, which finds nothing useful.
+e `zgrep` searches compressed files. `cat` would feed the compressed bytes to `grep`, which finds nothing useful.
 
 # authentication
 
@@ -483,7 +483,7 @@ e ssh-copy-id appends your public key to authorized_keys on the server. The file
 - `sudo systemctl status ssh`
 - `ssh-keygen -l`
 h The server program has its own test mode.
-e sshd -t validates the configuration and keys. Keep your current session open while you restart, in case sign-in stops working.
+e `sshd -t` validates the configuration and keys. Keep your current session open while you restart, in case sign-in stops working.
 
 = chage-b 3
 ? Which command shows when a user's password expires?
@@ -492,7 +492,7 @@ e sshd -t validates the configuration and keys. Keep your current session open w
 - `id sam`
 - `groups sam`
 h The tool is about the age of passwords.
-e chage -l lists the password and account expiry dates. passwd -l locks the password instead.
+e `chage -l` lists the password and account expiry dates. `passwd -l` locks the password instead.
 
 
 # support

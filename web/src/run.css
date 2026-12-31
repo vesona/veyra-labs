@@ -73,9 +73,6 @@
 .step-line > span { flex-basis: 0; background: var(--rule); }
 .step-line > span > span { display: block; height: 100%; background: var(--good); transition: width 300ms ease; }
 
-/* The watch room on the Today page of Operations (components/Scenes.tsx). */
-.watch-lit { fill: #f3c676; } .watch-cool { fill: #6fa8a0; } .watch-dim { fill: #35445a; } .watch-screen { fill: #0d1522; }
-.watch-net { fill: none; stroke: #4f6c80; stroke-width: 2; }
 
 /* The bar over a running shift: its clock like one on the wall, what it is, and what can be done with the whole of it. */
 .desk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); padding: 0.75rem 1.125rem; }

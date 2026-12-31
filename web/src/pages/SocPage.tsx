@@ -14,6 +14,50 @@ import { useAiReady } from '../lib/models'
 import { usePrefs, type Prefs } from '../lib/prefs'
 import { optionsOf, type ShiftOptions, type SocOverview } from '../lib/soc'
 
+/** How many past shifts are listed before History has the rest. */
+const listed = 12
+
+/** Every finished shift with how it went, newest first. */
+function PastShifts({ shifts }: { shifts: Attempt[] }) {
+  const best = Math.max(...shifts.map((a) => a.debrief?.card.score ?? 0))
+  return (
+    <Section title="Past shifts" aside={shifts.length > listed && <Link to="/operations/history" className="link">All {shifts.length} in History</Link>}>
+      {shifts.length === 0 && <p className="text-muted">None yet. When you finish a shift, its result stays here and you can read its report again.</p>}
+      {shifts.length > 0 && (
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Past shifts">
+          <table className="w-full text-left tabular-nums">
+            <thead className="text-sm text-muted">
+              <tr>
+                <th scope="col" className="pr-6 pb-2 font-semibold">Started</th>
+                <th scope="col" className="pr-6 pb-2 font-semibold">Result</th>
+                <th scope="col" className="pr-6 pb-2 font-semibold">Checks passed</th>
+                <th scope="col" className="pb-2 font-semibold">Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shifts.slice(0, listed).map((a) => {
+                const card = a.debrief?.card
+                return (
+                  <tr key={a.id}>
+                    <td className="py-1.5 pr-6 whitespace-nowrap"><Link to={`/attempts/${a.id}`} className="link">{when(a.startedAt)}</Link></td>
+                    <td className={cn('py-1.5 pr-6 font-semibold whitespace-nowrap', card?.resolved ? 'text-good' : 'text-warn')}>{card?.resolved ? 'Solved' : 'Not solved'}</td>
+                    <td className="py-1.5 pr-6 whitespace-nowrap">{card && `${card.checks.filter((c) => c.passed).length} of ${card.checks.length}`}</td>
+                    <td className="py-1.5"><span className="flex items-center gap-3">
+                      <b className="w-8">{card?.score}</b>
+                      <span aria-hidden className="h-1.5 min-w-16 flex-1 bg-line max-sm:hidden"><span className="block h-full bg-accent" style={{ width: `${card?.score ?? 0}%` }} /></span>
+                      <span className="w-10 text-sm text-muted">{shifts.length > 1 && card?.score === best && best > 0 && 'Best'}</span>
+                    </span></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Section>
+  )
+}
+
 /** Everything about security operations: the alert queue and its settings, past shifts and single investigations. */
 export default function SocPage() {
   const { data, error } = useApi<SocOverview>('/api/soc')
@@ -36,7 +80,7 @@ export default function SocPage() {
   const defaults = prefs.socCompanies === 4 && prefs.socHardest === 3 && !story
   const first = data.completed === 0 && defaults
   const easy = first && small
-  const past = attempts?.filter((a) => a.exerciseId === 'soc.shift' && a.status === 'completed') ?? []
+  const past = attempts?.filter((a) => a.exerciseId === 'soc.shift' && a.status === 'completed')
   const start = async () => {
     setBusy(true)
     setFailure('')
@@ -54,6 +98,7 @@ export default function SocPage() {
       <SectionTabs set="Security" />
 
       {view === 'queue' && <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-10">
         <Sheet aria-labelledby="queue-title" stub={
           <div className="flex flex-wrap items-center justify-between gap-3">
           {data.openAttemptId ? (
@@ -100,30 +145,17 @@ export default function SocPage() {
           </label>
         )}
         </Sheet>
+        {past && <PastShifts shifts={past} />}
+        </div>
         <aside aria-label="About this shift" className="space-y-10">
-          <Block title={data.openAttemptId ? 'Your shifts' : 'This shift'}>
+          <Block title="This shift">
             <ul className="space-y-1.5 text-muted">
               {!easy && <li><Difficulty level={data.difficulty} /></li>}
               <li>{easy ? 'Two companies, the easiest cases' : respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</li>
               <li>{data.skills.map(skillName).join(', ')}</li>
               <li>No virtual machine (VM) needed</li>
-              {data.completed > 0 && <li>{data.completed} finished · best {data.bestScore}</li>}
             </ul>
           </Block>
-          {past.length > 0 && (
-            <Block title="Past shifts">
-          <ul>
-            {past.slice(0, 10).map((a) => (
-              <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
-                <Link to={`/attempts/${a.id}`} className="link">{when(a.startedAt)}</Link>
-                <span className={cn('font-semibold', a.debrief?.card.resolved ? 'text-good' : 'text-warn')}>
-                  {a.debrief?.card.resolved ? 'Solved' : 'Not solved'} · <span className="tabular-nums">{a.debrief?.card.score}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-            </Block>
-          )}
         </aside>
       </div>}
 

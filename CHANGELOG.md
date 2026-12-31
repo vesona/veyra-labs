@@ -40,6 +40,7 @@
 - Load and Unload also work with Unsloth, Basalt and llama.cpp. Where a server cannot do it, the model menu says so.
 - The lab partner does not answer a question for you while it is still to be answered, on the Questions page or in a lesson's
   check. It explains and gives a hint, and help on a question counts as a hint.
+- When you answer something the lab partner asked, it says how you did and moves on. Questions and thanks are not judged.
 - The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
 - The model menu, the lab partner's options, Activity and the terminal each have a Settings button that opens their own part.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.

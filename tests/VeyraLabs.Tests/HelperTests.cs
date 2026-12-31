@@ -84,6 +84,19 @@ public sealed class HelperTests : IDisposable
         Assert.Empty(told);
     }
 
+    // A small model passes over an answer unless it is told, right beside it, that one may be coming.
+    [Theory]
+    [InlineData("Which part of ls -l is the option?", "-l is the option", true)]
+    [InlineData("Which part of ls -l is the option?", "why is it called an option?", false)]
+    [InlineData("Which part of ls -l is the option?", "thanks!", false)]
+    [InlineData("-l is the option. It asks for the long list.", "I see, the long list", false)]
+    public async Task An_answer_to_the_partners_question_is_said_to_be_one(string before, string words, bool noted)
+    {
+        await Ask(new { mode = "ask", question = words, history = new[] { new { role = "assistant", content = before } } });
+        var sent = JsonDocument.Parse(SentToModel).RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString()!;
+        Assert.Equal(noted, sent.Contains("your last message asked them something"));
+    }
+
     // What the model is asked to answer ends with the app's own reminder, which nobody else can write.
     [Fact]
     public async Task An_open_problem_is_said_to_be_open_after_the_learners_words()

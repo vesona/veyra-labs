@@ -334,7 +334,7 @@ function Lesson({ id }: { id: string }) {
         </ul>
         {lesson.drills && <p><Link to="/operations/drills" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
-        <p className="mt-3"><Link to={`/problems?view=questions&topic=${lesson.skill}`} className="link">Questions on {skillName(lesson.skill)}</Link></p>
+        <p className="mt-3"><Link to={`/problems?view=questions&topic=lesson:${lesson.id}`} className="link">Practice questions</Link></p>
         {lesson.id.startsWith('rhcsa-') || tryIn ? <p className="mt-3"><Link to="/" className="link">Back to the study plan</Link></p> : null}
         {lesson.following && (
           <Button asChild variant="secondary" className="mt-4 h-auto max-w-full py-1.5 whitespace-normal"><Link to={`/learn/${lesson.following.id}`}>Next lesson: {lesson.following.title}</Link></Button>

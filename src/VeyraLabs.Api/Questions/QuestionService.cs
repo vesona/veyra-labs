@@ -67,6 +67,8 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     // Handed to the page and not answered since, so the lab partner knows one when it is quoted.
     private readonly ConcurrentDictionary<string, byte> _asked = new();
     public const string Mix = "";
+    /// <summary>Starts the topic that holds one lesson's questions, such as lesson:rhcsa-files.</summary>
+    public const string LessonTopic = "lesson:";
     public const string History = "history";
     public const string FromModel = "model";
     private const string BuiltIn = "built-in";
@@ -180,9 +182,35 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         return card?.Checks.Any(c => !c.Earns && !c.Passed) == true;
     }
 
+    /// <summary>
+    /// The mix of a learner on the RHCSA plan asks only about lessons passed, or the first one before any is, beside
+    /// what was answered before and what their own work calls for. The whole plan passed, it asks everything.
+    /// </summary>
+    private IEnumerable<Candidate> Taught(IEnumerable<Candidate> pool)
+    {
+        if (library.Os != OperatingSystems.Rocky) return pool;
+        var planned = RhcsaStudy.Plan.Days.SelectMany(d => d.Lessons ?? []).ToHashSet();
+        var passed = PassedLessons();
+        if (planned.IsSubsetOf(passed)) return pool;
+        passed.IntersectWith(planned);
+        if (passed.Count == 0) passed.Add(RhcsaStudy.Plan.Days[0].Lessons![0]);
+        return pool.Where(c => c.Memory is not null || c.FromHistory || passed.Contains(c.Question.Lesson));
+    }
+
+    private HashSet<string> PassedLessons() => store.LessonRuns().Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+
+    /// <summary>A lesson's own questions, or those of its skill where none is marked with it.</summary>
+    private static IEnumerable<Candidate> OfLesson(IEnumerable<Candidate> pool, string lesson)
+    {
+        var all = pool.ToArray();
+        var own = all.Where(c => c.Question.Lesson == lesson).ToArray();
+        return own.Length > 0 ? own : all.Where(c => c.Question.Skill == LessonLibrary.Find(lesson)?.Skill);
+    }
+
     private static IEnumerable<Candidate> InCategory(IEnumerable<Candidate> pool, string category) => category switch
     {
         Mix => pool,
+        _ when category.StartsWith(LessonTopic, StringComparison.Ordinal) => OfLesson(pool, category[LessonTopic.Length..]),
         History => pool.Where(c => c.FromHistory),
         _ => pool.Where(c => c.Question.Skill == category),
     };
@@ -212,7 +240,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     private int StudyDay()
     {
         if (library.Os != OperatingSystems.Rocky) return 0;
-        var passed = store.LessonRuns().Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+        var passed = PassedLessons();
         var seen = new HashSet<string>();
         var reached = 0;
         var days = RhcsaStudy.Plan.Days;
@@ -251,7 +279,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     {
         var (offered, held) = Pool();
         var answers = store.QuestionAnswers();
-        var chosen = InCategory(offered, category).ToList();
+        var chosen = (category == Mix ? Taught(offered) : InCategory(offered, category)).ToList();
         // With nothing from history yet, that topic still has something to practice.
         if (category == History && chosen.Count == 0) chosen = offered;
         var named = offered.Where(c => c.Question.Id == first).ToList();

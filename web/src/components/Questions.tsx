@@ -120,6 +120,8 @@ export default function Questions() {
   }
 
   const topics = [
+    // Only where a lesson's page linked here.
+    ...topic.startsWith('lesson:') ? [{ id: topic, name: 'This lesson' }] : [],
     { id: '', name: 'A mix, chosen for you' }, { id: 'history', name: 'From your history', count: set?.fromHistory },
     ...set?.categories.map((c) => ({ id: c.id, name: skillName(c.id), count: c.count })) ?? [],
   ].map((t) => ({ ...t, on: t.id === topic }))
@@ -232,7 +234,7 @@ export default function Questions() {
       {set.held > 0 && <p className="mx-auto mt-4 max-w-3xl text-sm text-muted">Some questions are held back while a problem is open, so they cannot give it away.</p>}
 
       <Modal open={making} onClose={() => !writing && setMaking(false)} title="New questions" description="Written by your AI model.">
-        <p>Your model can put the questions of {topic && topic !== 'history' ? skillName(topic) : 'any topic'} into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
+        <p>Your model can put the questions of {topic.startsWith('lesson:') ? 'this lesson' : topic && topic !== 'history' ? skillName(topic) : 'any topic'} into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
         <div className="mt-3"><ModelNeeded /></div>
         <Button className="mt-3" onClick={() => void write()} disabled={!ready || writing}>
           {writing ? <AiWaiting>Writing and checking…</AiWaiting> : 'Write new questions'}

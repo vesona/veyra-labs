@@ -106,6 +106,9 @@ The web ones need `npm ci` in `web` once.
 - RHCSA daily recall is in `rhcsa.txt`. A line `d 3` puts the questions after it on study day 3, and new questions are asked
   in day order. When lessons move in `rhcsa.plan.json`, move these lines too. Once a lesson of the plan is passed, a set
   starts with missed questions, then new ones of the latest day, then reviews with the best known last.
+- `@lesson-id` on the `=` line names the lesson that teaches the answer, as in `= my-id 2 @rhcsa-files`. The lesson's
+  page asks those, and on the RHCSA plan the mix asks only lessons passed, or the first one before any is. A new
+  RHCSA question needs it, or the mix leaves it out until answered in its topic.
 - Difficulty is 1 to 3. Exactly three wrong answers. `e` comes last: it closes the question.
 - The hint must not contain the answer's words. No two questions of a skill share an answer.
 - A Windows question's id starts `win-`, a Rocky Linux one (`rocky.txt`) `rocky-`.

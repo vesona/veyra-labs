@@ -15,6 +15,8 @@ public sealed record Question(string Id, string Skill, int Difficulty, string Pr
     public bool Rhcsa { get; init; }
     /// <summary>The study day it belongs to. New questions are asked in this order; those with none come after.</summary>
     public int Day { get; init; } = int.MaxValue;
+    /// <summary>The lesson that teaches what it asks, as @lesson-id on its = line. Empty for none.</summary>
+    public string Lesson { get; init; } = "";
     /// <summary>What to draw with it, as pictures.txt writes it. Empty for none.</summary>
     public string Picture { get; init; } = "";
 
@@ -101,10 +103,11 @@ public static class QuestionBank
                 case 'e':
                     if (head is null || skill.Length == 0 || prompt.Length == 0 || answer.Length == 0 || hint.Length == 0 || wrong.Count != 3)
                         throw Bad("the question ending here is incomplete. It needs a # skill above it, then = id level, ? + h and exactly three - lines before e.");
-                    var faults = head.Skip(2).Where(h => h != "!").SelectMany(h => h.Split(',')).Select(Fault).ToArray();
+                    var faults = head.Skip(2).Where(h => h != "!" && h[0] != '@').SelectMany(h => h.Split(',')).Select(Fault).ToArray();
                     if (head.Length < 2 || !int.TryParse(head[1], out var level)) throw Bad("write = id level, such as = my-question 2.");
                     questions.Add(new("bank." + head[0], skill, level, prompt, answer, [.. wrong], rest, faults,
-                        head.Contains("!"), hint) { Day = day });
+                        head.Contains("!"), hint)
+                    { Day = day, Lesson = head.FirstOrDefault(h => h[0] == '@')?[1..] ?? "" });
                     head = null;
                     break;
                 default: throw Bad($"a line cannot start with \"{line[0]}\". Use # d = ? + - h or e.");

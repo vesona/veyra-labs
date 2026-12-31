@@ -39,11 +39,36 @@ public sealed class QuestionTests : IDisposable
     }
 
     [Fact]
+    public async Task The_mix_keeps_to_lessons_passed_and_a_lesson_has_its_own_questions()
+    {
+        _app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => OperatingSystems.Rocky;
+        _app.Services.GetRequiredService<Store>().SavePreferences("{\"questionsPerSet\":15}");
+        var lessons = RhcsaStudy.Plan.Days[0].Lessons!;
+        string LessonOf(QuestionView q) => QuestionBank.All.Single(x => x.Id == q.Id).Lesson;
+
+        Assert.All((await Set()).Questions, q => Assert.Equal(lessons[0], LessonOf(q)));
+        _app.Services.GetRequiredService<Store>().AddLessonRun(new(lessons[2], 4, 4, DateTimeOffset.UtcNow));
+        Assert.All((await Set()).Questions, q => Assert.Equal(lessons[2], LessonOf(q)));
+        var own = (await Set("lesson:" + lessons[1])).Questions;
+        Assert.NotEmpty(own);
+        Assert.All(own, q => Assert.Equal(lessons[1], LessonOf(q)));
+    }
+
+    [Fact]
+    public void Every_lesson_a_question_names_exists_and_every_planned_one_has_questions()
+    {
+        var named = QuestionBank.All.Select(q => q.Lesson).Where(l => l.Length > 0).ToHashSet();
+        Assert.All(named, id => Assert.NotNull(LessonLibrary.Find(id)));
+        Assert.All(RhcsaStudy.Plan.Days.SelectMany(d => d.Lessons ?? []), id => Assert.Contains(id, named));
+    }
+
+    [Fact]
     public async Task On_the_RHCSA_plan_missed_ones_come_first_then_the_day_s_new_ones_then_reviews()
     {
         _app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => OperatingSystems.Rocky;
         var store = _app.Services.GetRequiredService<Store>();
-        store.AddLessonRun(new(RhcsaStudy.Plan.Days[1].Lessons![0], 4, 4, DateTimeOffset.UtcNow));
+        foreach (var lesson in RhcsaStudy.Plan.Days.Take(2).SelectMany(d => d.Lessons!))
+            store.AddLessonRun(new(lesson, 4, 4, DateTimeOffset.UtcNow));
         void Answered(Question q, bool right, int daysAgo) => store.AddQuestionAnswer(new(q.Id, q.Skill, q.Difficulty, right,
             DateTimeOffset.UtcNow.AddDays(-daysAgo), q.Prompt, right ? q.Answer : q.Wrong[0], q.Answer, "built-in"));
 

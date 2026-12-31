@@ -8,7 +8,7 @@ const pages = [
   '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
   '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/networks/ring',
   '/networks/rules', '/skills', '/history', '/create', '/operations', '/operations/places', '/operations/learn', '/operations/security', '/operations/drills', '/operations/cloud', '/operations/progress', '/soc', '/soc?view=investigations',
-  '/soc?view=tuning', '/noc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings',
+  '/soc?view=tuning', '/noc', '/builder', '/bench', '/building', '/case/win-share-cannot-save', '/places', '/settings',
   '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all', '/real/rhcsa-two-machines',
 ]
 

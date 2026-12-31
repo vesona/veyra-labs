@@ -26,7 +26,7 @@ test('each menu has its own tabs, and going back returns to the page that was le
   await page.goto('/problems')
   await mark(page)
   await operations(page).click()
-  await expect(tabs(page)).toHaveText(['Today', 'Places', 'Learn', 'Security', 'Network', 'Cloud', 'Progress'])
+  await expect(tabs(page)).toHaveText(['Today', 'Places', 'Learn', 'Security', 'Network', 'Bench', 'Cloud', 'Progress'])
   await tabs(page).filter({ hasText: 'Cloud' }).click()
   await page.getByRole('link', { name: 'Back to Linux' }).click()
   await expect(page).toHaveURL(/\/problems$/)

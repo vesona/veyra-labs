@@ -161,7 +161,7 @@ export default function BenchPage() {
                 </span>
               </div>
               <div className="border-b border-line px-4 py-2"><Cables view={view} id={node.id} plug={plug} unplug={unplug} />
-                {node.kind === 'rocky' && <p className="text-sm text-muted">The password of the account student is <span className="font-mono">{view.password}</span>.</p>}</div>
+                {isMachine(node.kind) && <p className="text-sm text-muted">To sign in from another machine: student, password <span className="font-mono">{view.password}</span>.</p>}</div>
               {node.kind === 'switch' && <SwitchConsole view={view} id={node.id} kept={consoles[node.id]} keep={(next) => setConsoles((had) => ({ ...had, [node.id]: next }))}
                 change={(settings) => void send('switch', { id: node.id, settings })} />}
               {node.kind === 'router' && <RouterSetup key={asWired(view).nets.length} view={view} id={node.id} change={(settings) => void send('router', { id: node.id, settings })} />}
@@ -175,8 +175,9 @@ export default function BenchPage() {
           {!empty && !inside && <Wire view={view} lines={lines} asking={stillThere ? asking : undefined} ask={(next) => { setAsking(next); if (next) void send('ask', next) }} />}
           {!empty && !inside && <details className="text-sm text-muted">
             <summary className="cursor-pointer">What is simulated here, and what is not</summary>
-            <p className="mt-1">Cables, the switch’s VLANs, the router’s addresses, names and rules, ping, curl, wget, nc, ssh between Rocky servers, services, files and firewalls.</p>
-            <p className="mt-1">Not simulated: ssh to or from an Ubuntu machine, asking a database on another machine, https, apt on Ubuntu (run a web server with Docker), delay and speed, and anything on the internet beyond ping.</p>
+            <p className="mt-1">Cables, the switch’s VLANs, the router’s addresses, names and rules, ping, traceroute, curl, wget, nc, ssh, services, files and firewalls. A PostgreSQL container answers psql from another machine.</p>
+            <p className="mt-1">Only between two Rocky servers: ssh keys, scp and sftp. Elsewhere ssh asks for the password.</p>
+            <p className="mt-1">Not simulated: https, apt on Ubuntu (run servers with Docker), a database on a Rocky server, delay and speed, and anything on the internet beyond ping.</p>
           </details>}
         </div>
       </div>

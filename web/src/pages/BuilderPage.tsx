@@ -194,6 +194,8 @@ function Building({ job }: { job: Job }) {
     <main id="main" tabIndex={-1} onKeyDown={key} className="appear mx-auto w-full max-w-7xl px-5 pt-5 pb-12 outline-none sm:px-8">
       <SectionTabs set="Network" />
       <header className="desk-bar">
+        {/* The jobs stand on the title's baseline, while the bar centers the tray beside them. */}
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
         <nav aria-label="Jobs" className="flex flex-wrap gap-x-3 text-sm">
           {JOBS.map((other) => {
@@ -206,6 +208,7 @@ function Building({ job }: { job: Job }) {
             )
           })}
         </nav>
+        </div>
         <span className="ml-auto flex flex-wrap items-center gap-2">
           {tray.length > 0 && <span className="text-sm text-muted">Tray:</span>}
           {tray.map((box) => (

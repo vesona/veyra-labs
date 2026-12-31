@@ -7,8 +7,8 @@
 .drawer[data-open] { height: 55vh; }
 .drawer-front { display: flex; align-items: center; gap: 0.75rem; padding-right: 0.6rem; background: var(--head, var(--sunk)); }
 .drawer[data-open] .drawer-front { border-bottom: 1px solid var(--edge); }
-.drawer-pull { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; text-align: left; cursor: pointer; }
-.drawer-pull > svg { flex: none; rotate: 90deg; color: var(--accent); }
+.drawer-pull { display: flex; flex: 1; min-width: 0; align-items: baseline; gap: 0.6rem; padding: 0.6rem 0.8rem; text-align: left; cursor: pointer; }
+.drawer-pull > svg { flex: none; align-self: center; rotate: 90deg; color: var(--accent); }
 .drawer-pull b { font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; }
 .drawer-pull:hover b { color: var(--accent); }
 .drawer-about { font-size: 0.875rem; color: var(--muted); }

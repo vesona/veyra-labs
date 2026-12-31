@@ -2,9 +2,9 @@
 .findings { margin: 0; padding: 0; list-style: none; }
 .finding { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0 1rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
 .finding > * { grid-column: 2; }
-.finding-score { grid-column: 1; grid-row: 1 / span 2; font-family: var(--font-mono); font-size: 1.125rem; }
+.finding-score { grid-column: 1; grid-row: 1 / span 2; align-self: baseline; font-family: var(--font-mono); font-size: 1.125rem; }
 .finding-score small { display: block; font-family: var(--font-sans); font-size: .75rem; color: var(--color-muted); }
-.finding h3 { margin: 0; font-weight: 600; }
+.finding h3 { margin: 0; font-weight: 600; align-self: baseline; }
 .finding fieldset { margin-top: .6rem; }
 .finding fieldset legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .report { width: 100%; border-collapse: collapse; font-size: .875rem; }

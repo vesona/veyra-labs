@@ -297,7 +297,7 @@ e enable creates a link in the target's wants directory.
 h A mask is stronger than disabled, and it has its own way back.
 e A mask points the unit at /dev/null, so nothing can start it until `unmask` removes that link.
 = exit-203 3 script,program
-? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with `bash script.sh` . What is the likeliest cause?
+? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with `bash script.sh`. What is the likeliest cause?
 + It lacks execute permission or a #! line
 - The service user has no home directory
 - The unit is masked by another unit

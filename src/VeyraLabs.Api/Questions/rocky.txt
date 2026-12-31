@@ -140,7 +140,7 @@ e --get-active-zones lists the zones that have interfaces or sources. --get-zone
 h Two things are asked: run now, and run at boot.
 e enable --now does both. start alone is forgotten at a restart, and firewall-cmd cannot talk to a stopped service.
 = rocky-fw-list-all 2
-? A client cannot reach your web server. `firewall-cmd --list-all` shows `services: cockpit dhcpv6-client ssh` and `ports: 8080/tcp` . The server listens on port 80. What is missing?
+? A client cannot reach your web server. `firewall-cmd --list-all` shows `services: cockpit dhcpv6-client ssh` and `ports: 8080/tcp`. The server listens on port 80. What is missing?
 + The service http in the zone
 - The port 8080 in the zone
 - A second network card
@@ -180,7 +180,7 @@ e For example --timeout=5m. It cannot be combined with --permanent.
 h One command lists what is known, another what is already open.
 e --get-services lists every service definition. --list-services shows only those open in the zone.
 = rocky-fw-panic 3
-? You are signed in over SSH and run `firewall-cmd --panic-on` . What happens to your session?
+? You are signed in over SSH and run `firewall-cmd --panic-on`. What happens to your session?
 + It stops, as all packets are dropped
 - It stays, as open sessions are kept
 - It stays, as SSH is in the default zone
@@ -577,7 +577,7 @@ h The command name begins with the thing being made.
 e lvcreate takes a size with -L, a name with -n and the volume group.
 
 = rocky-mkfs-xfs 2
-? A new logical volume /dev/vg0/data gives `mount: wrong fs type` . blkid shows nothing for it. What is missing?
+? A new logical volume /dev/vg0/data gives `mount: wrong fs type`. blkid shows nothing for it. What is missing?
 + mkfs.xfs on the volume
 - pvcreate on the volume
 - partprobe on the disk
@@ -626,7 +626,7 @@ e On Red Hat style systems the package and service are httpd. On Ubuntu they are
 # users-groups
 
 = rocky-wheel 2
-? `id lee` shows `groups=1003(lee)` . lee must be able to run commands with sudo on a default Rocky Linux. Which command does it?
+? `id lee` shows `groups=1003(lee)`. lee must be able to run commands with sudo on a default Rocky Linux. Which command does it?
 + `usermod -aG wheel lee`
 - `usermod -aG sudo lee`
 - `usermod -g root lee`

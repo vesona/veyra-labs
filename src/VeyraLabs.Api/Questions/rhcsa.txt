@@ -60,7 +60,7 @@ e man -k, the same as apropos, searches names and short descriptions. man and wh
 h You are asking the package database about one package, and only about one kind of its files.
 e rpm -qd lists a package's documentation. -qc lists its settings files, -qf takes a path and names the package that owns it, and man -k searches manual pages only.
 = rocky-ex-help-option 2 @rhcsa-documentation
-? A help text shows `backup [-v] (full|quick) DIRECTORY...` . Which command fits it?
+? A help text shows `backup [-v] (full|quick) DIRECTORY...`. Which command fits it?
 + backup quick /etc /home
 - backup -v /etc
 - backup full quick /etc
@@ -124,7 +124,7 @@ e dd cuts line A and leaves the cursor on B. p puts the cut line below the curso
 h Keys in less are case-sensitive.
 e G goes to the end and g to the start. b goes back one screen and n repeats a search.
 = rocky-ex-rel-path 1 @rhcsa-files
-? You are in /var/log/audit and type `cd ../../tmp` . Where are you now?
+? You are in /var/log/audit and type `cd ../../tmp`. Where are you now?
 + `/var/tmp`
 - `/tmp`
 - `/var/log/tmp`
@@ -132,7 +132,7 @@ e G goes to the end and g to the start. b goes back one screen and n repeats a s
 h Follow the path one step at a time from where you stand.
 e Each .. goes up one level: from /var/log/audit to /var/log, then to /var, and tmp is below that.
 = rocky-ex-mkdir-p 3 @rhcsa-files
-? In an empty directory you run `mkdir -p web/{dev,test}/logs` . How many directories does it make?
+? In an empty directory you run `mkdir -p web/{dev,test}/logs`. How many directories does it make?
 + Five
 - Two
 - Three
@@ -199,7 +199,7 @@ e > out.log moves standard output, then 2>&1 sends errors to the same place. In 
 h Those messages travel on another stream than the results.
 e 2> redirects standard error, and /dev/null discards it. > would discard the results, &> both, and a pipe passes on only standard output.
 = rocky-ex-pipe 2 @rhcsa-redirection
-? There is no /nothing. You run `ls /etc/hosts /nothing | wc -l` . An error appears, and then a number. Which number?
+? There is no /nothing. You run `ls /etc/hosts /nothing | wc -l`. An error appears, and then a number. Which number?
 + 1
 - 0
 - 2
@@ -271,7 +271,7 @@ e A hard link names an inode, which belongs to one filesystem, and root does not
 h One letter tells tar that the next word is a file name.
 e -f names the archive and must come last in the group: tar -czf site.tar.gz site. -v only lists names, -x extracts and -C changes directory.
 = rocky-ex-tar-xz 2 @rhcsa-archives
-? A colleague runs `tar -cf site.tar.xz site` . What does `file site.tar.xz` say it is?
+? A colleague runs `tar -cf site.tar.xz site`. What does `file site.tar.xz` say it is?
 + A tar archive, not compressed
 - XZ compressed data
 - gzip compressed data
@@ -295,7 +295,7 @@ e gzip -k keeps the input and writes data.csv.gz beside it. Plain gzip removes t
 h The name of a file does not decide what is inside.
 e When reading, tar finds the compression by itself. -z forces gzip and -J xz, both wrong here, and gunzip cannot read bzip2 data.
 = rocky-ex-append 2 @rhcsa-redirection
-? You run `echo a > f; echo b >> f; echo c > f; echo d >> f` . What does f hold now, line by line?
+? You run `echo a > f; echo b >> f; echo c > f; echo d >> f`. What does f hold now, line by line?
 + c, d
 - a, b, c, d
 - a, b, d
@@ -319,7 +319,7 @@ e First standard output goes to the file, then 2>&1 sends errors to the same pla
 h The sign before the # ties it to one place in the line.
 e ^# is a # at the very start. The indented comment has spaces first, c # d starts with c and the empty line has no #.
 = rocky-ex-link-relative 3 @rhcsa-links
-? In /srv you have app/v2 and the directory links. You run `ln -s app/v2 links/current` . What does links/current point to?
+? In /srv you have app/v2 and the directory links. You run `ln -s app/v2 links/current`. What does links/current point to?
 + /srv/links/app/v2, which does not exist
 - /srv/app/v2, as you were in /srv then
 - /srv/app/v2, as ln stores the full path
@@ -335,7 +335,7 @@ e The text app/v2 is stored as it is and read from the directory of the link, /s
 h A hard link is tied to the data, not to the other name.
 e copy and the old notes were two names for one inode. The new notes gets an inode of its own. A soft link would have shown the new contents.
 = rocky-ex-tar-target 2 @rhcsa-archives
-? home.tar holds `ana/plan.txt` . You run `tar -xf home.tar -C /restore` and /restore does not exist. What happens?
+? home.tar holds `ana/plan.txt`. You run `tar -xf home.tar -C /restore` and /restore does not exist. What happens?
 + tar fails and unpacks nothing
 - tar makes /restore and unpacks into it
 - tar unpacks into the current directory
@@ -351,7 +351,7 @@ e -C changes into that directory first, so it has to exist. mkdir /restore, then
 h Only one action reads the list without writing anything.
 e -t lists. -x unpacks, with or without the names shown by -v, and -c would make a new archive under that name.
 = rocky-ex-tar-leading-slash 3 @rhcsa-archives
-? As root you run `tar -cf /root/e.tar /etc/hosts` , then `cd /tmp` and `tar -xf /root/e.tar` . Where is the unpacked file?
+? As root you run `tar -cf /root/e.tar /etc/hosts`, then `cd /tmp` and `tar -xf /root/e.tar`. Where is the unpacked file?
 + /tmp/etc/hosts
 - /etc/hosts, replacing the real one
 - /tmp/hosts
@@ -362,7 +362,7 @@ e tar removes the leading / when it stores the name, so unpacking writes etc/hos
 d 3
 # users-groups
 = rocky-ex-passwd-line 2 @rhcsa-users
-? `getent passwd ana` prints `ana:x:1001:2000::/home/ana:/sbin/nologin` . Which is true for ana?
+? `getent passwd ana` prints `ana:x:1001:2000::/home/ana:/sbin/nologin`. Which is true for ana?
 + Primary group 2000, and no login shell
 - Primary group 1001, and no login shell
 - Primary group 2000, and bash as shell
@@ -378,7 +378,7 @@ e The fields are name, password mark, UID, primary GID, comment, home directory 
 h Options are case-sensitive: one of the two sets the primary group.
 e -G lists supplementary groups. -g sets the primary group and -c only writes a comment.
 = rocky-ex-userdel-r 3 @rhcsa-users
-? You run `userdel kim` , keeping /home/kim, mode 700. The next new user, max, is given kim's old UID. What can max do there?
+? You run `userdel kim`, keeping /home/kim, mode 700. The next new user, max, is given kim's old UID. What can max do there?
 + Read and change everything that kim left
 - Nothing, as the directory stays kim's
 - List the names but not open the files
@@ -386,7 +386,7 @@ e -G lists supplementary groups. -g sets the primary group and -c only writes a 
 h Ask what a file records about its owner: a name, or something else.
 e Files store the number of their owner, so they now count as max's. userdel -r would have removed the directory.
 = rocky-ex-shadow-bang 2 @rhcsa-users
-? A line in /etc/shadow starts `dev1:!:20000:` . How can dev1 sign in?
+? A line in /etc/shadow starts `dev1:!:20000:`. How can dev1 sign in?
 + Not with a password, though a key may still work
 - With an empty password, until one is set
 - With the old password, which ! only hides
@@ -418,7 +418,7 @@ e -M 30 lets the password last 30 days, and -W 7 starts warning 7 days before th
 h The group password tool can also delete one member.
 e gpasswd -d removes one user from one group. groupdel removes the whole group and usermod -g changes the primary group.
 = rocky-ex-id 2 @rhcsa-groups
-? `id` shows `uid=1002(sam) gid=1002(sam) groups=1002(sam),3100(web)` . sam makes a file in their home. Which group does it get?
+? `id` shows `uid=1002(sam) gid=1002(sam) groups=1002(sam),3100(web)`. sam makes a file in their home. Which group does it get?
 + The group sam
 - The group web
 - The group wheel
@@ -426,7 +426,7 @@ e gpasswd -d removes one user from one group. groupdel removes the whole group a
 h One of the groups listed is used for new files.
 e New files get the primary group, shown as gid. The other groups only decide what sam may open. A set-GID directory would be the exception.
 = rocky-ex-groupadd-g 2 @rhcsa-groups
-? You change the ID of the group audit with `groupmod -g 4500 audit` . What do the files that belonged to it show now?
+? You change the ID of the group audit with `groupmod -g 4500 audit`. What do the files that belonged to it show now?
 + The old number, with no group name
 - audit, as files follow the name
 - 4500, as they are moved along
@@ -450,7 +450,7 @@ e The hyphen makes su start a login shell, with ana's home directory and variabl
 h One of these asks for your password and also starts afresh, as root signing in would.
 e sudo -i runs root's login shell after checking your password. sudo -s starts a shell without the fresh login, and su asks for root's password.
 = rocky-ex-sudoers-line 2 @rhcsa-sudo
-? lee is in the group ops. sudoers holds `%ops ALL=(ALL) NOPASSWD: ALL` . lee runs `sudo -u ana id` . What happens?
+? lee is in the group ops. sudoers holds `%ops ALL=(ALL) NOPASSWD: ALL`. lee runs `sudo -u ana id`. What happens?
 + id runs as ana, with no password asked
 - lee must first type the password of ana
 - lee must first type their own password
@@ -458,7 +458,7 @@ e sudo -i runs root's login shell after checking your password. sudo -s starts a
 h Read the part in brackets and the word before the last ALL.
 e % marks a group. (ALL) lets its members run as any user, ana too, and NOPASSWD removes sudo's question.
 = rocky-ex-visudo-c 3 @rhcsa-sudo
-? You made a correct rule in /etc/sudoers.d/ops with `sudo tee` . Now `sudo visudo -c` complains about the file. Why?
+? You made a correct rule in /etc/sudoers.d/ops with `sudo tee`. Now `sudo visudo -c` complains about the file. Why?
 + Its mode is not the 0440 that is expected
 - Its name has to end in .conf to be read
 - Its owner should be the group it names
@@ -498,7 +498,7 @@ e useradd copies the value into /etc/shadow when it makes an account. Existing u
 h Ask at which moment the contents of /etc/skel are used.
 e useradd copies /etc/skel into a home directory when it creates it. Homes that exist are not touched.
 = rocky-ex-nologin 3 @rhcsa-users
-? `su - web` says `This account is currently not available` . You have sudo rights. How do you run `id` as web?
+? `su - web` says `This account is currently not available`. You have sudo rights. How do you run `id` as web?
 + `sudo -u web id`
 - `sudo su - web -c id`
 - `su web -c id`
@@ -522,7 +522,7 @@ e -r makes a system account, with a UID below 1000 and no home. -M only leaves o
 h It sets the date of the last change to a very old one.
 e A last change of 0 means the password must be changed at once. chage -l kim shows it.
 = rocky-ex-lock-key 3 @rhcsa-users
-? You ran `usermod -L kim` . How could kim still get in?
+? You ran `usermod -L kim`. How could kim still get in?
 + With an SSH key, as only the password is locked
 - With the old password on the server's own screen
 - With sudo, as it does not look at locked users
@@ -546,7 +546,7 @@ e ls looks the name up in /etc/passwd and finds none. A new account with UID 100
 h Look at the name of the file, not at the rule.
 e sudo skips files in this directory whose name contains a dot or ends in ~. Name it ops. visudo -f /etc/sudoers.d/ops creates and checks it.
 = rocky-ex-sudo-limited 3 @rhcsa-sudo
-? sudoers holds `%web ALL=(ALL) /usr/bin/systemctl restart httpd, /usr/bin/journalctl` . Which is refused to a member of web?
+? sudoers holds `%web ALL=(ALL) /usr/bin/systemctl restart httpd, /usr/bin/journalctl`. Which is refused to a member of web?
 + `sudo systemctl stop httpd`
 - `sudo systemctl restart httpd`
 - `sudo journalctl -u sshd`
@@ -565,7 +565,7 @@ e sudo -l lists rules and -U says whose. sudo -l omar would ask whether you may 
 d 4
 # linux-permissions
 = rocky-ex-mode-read 2 @rhcsa-permissions
-? run.sh shows `-rw-r-----` . Which command makes it show `-rwxr-x---` ?
+? run.sh shows `-rw-r-----`. Which command makes it show `-rwxr-x---`?
 + `chmod 750 run.sh`
 - `chmod +x run.sh`
 - `chmod 755 run.sh`
@@ -589,7 +589,7 @@ e chgrp changes the group, and mode 660 already lets the group write. chown web 
 h On a directory, read and execute allow different things.
 e Read on a directory allows listing names. Entering it and reaching the files needs execute, which others do not have here.
 = rocky-ex-u-plus 2 @rhcsa-permissions
-? With umask 022, run.sh shows `-rw-r--r--` . What does it show after `chmod +x run.sh` ?
+? With umask 022, run.sh shows `-rw-r--r--`. What does it show after `chmod +x run.sh`?
 + -rwxr-xr-x
 - -rwxr--r--
 - -rw-r-xr-x
@@ -605,7 +605,7 @@ e +x with no u, g or o adds execute for all three, held back only by the umask, 
 h A new plain file starts from a mode without execute.
 e touch asks for 666 and the umask removes the bits it names: 007 removes everything for others, leaving 660. A new directory would be 770.
 = rocky-ex-umask-show 2 @rhcsa-default-permissions
-? `umask -S` prints `u=rwx,g=rx,o=` . What mode does `touch` give a new file now?
+? `umask -S` prints `u=rwx,g=rx,o=`. What mode does `touch` give a new file now?
 + 640
 - 750
 - 660
@@ -629,7 +629,7 @@ e The s is setgid. New files in such a directory take the directory's group, not
 h The mode of the file and the last letter of the directory answer two different things.
 e Mode 666 lets anyone write into the file. The t, the sticky bit, lets only a file's owner, the directory's owner or root remove or rename it.
 = rocky-ex-find-suid 2 @rhcsa-special-permissions
-? A program shows `-rwxr-sr-x` . Which test would `find` need in order to list it?
+? A program shows `-rwxr-sr-x`. Which test would `find` need in order to list it?
 + -perm -2000
 - -perm -4000
 - -perm -1000
@@ -709,7 +709,7 @@ e It belongs to the running shell. To keep it, write the line in ~/.bashrc for o
 h Ask where a directory starts before the umask takes bits away.
 e A directory starts from 777, a file from 666. Taking 027 away from 777 leaves 750.
 = rocky-ex-setgid-existing 3 @rhcsa-special-permissions
-? You ran `chmod g+s /srv/team` and `chgrp web /srv/team` . Which group do the files already in it have?
+? You ran `chmod g+s /srv/team` and `chgrp web /srv/team`. Which group do the files already in it have?
 + The same group as before
 - web, from that moment on
 - web, once they are edited
@@ -726,7 +726,7 @@ e setgid gives the directory's group to new files. For old ones run chgrp -R web
 h Ask what each test asks, and when || and && run what follows.
 e /etc/hosts is not a directory, so the first test fails and || runs echo one. It exists, so && runs echo two.
 = rocky-ex-var-dollar-zero 3 @rhcsa-script-basics
-? greet.sh holds `echo "$2 $#"` . What does `./greet.sh "Ana Ben" Cy` print?
+? greet.sh holds `echo "$2 $#"`. What does `./greet.sh "Ana Ben" Cy` print?
 + Cy 2
 - Ben 3
 - Cy 3
@@ -758,7 +758,7 @@ e An assignment has no spaces: count=0. With spaces the shell runs a command nam
 h Zero stands for success, and each command gives its other numbers a meaning.
 e grep exits with 0 when it finds a match, 1 when it finds none and 2 when something goes wrong, such as a missing file.
 = rocky-ex-arg-count 3 @rhcsa-script-basics
-? s.sh holds `if [ $# -ne 2 ]; then echo usage; else echo ok; fi` . What does `./s.sh "a b"` print?
+? s.sh holds `if [ $# -ne 2 ]; then echo usage; else echo ok; fi`. What does `./s.sh "a b"` print?
 + usage
 - ok
 - ok and then usage
@@ -774,7 +774,7 @@ e The quotes make a b one argument, so $# is 1. 1 is not equal to 2 and the then
 h bash hello.sh would work.
 e chmod +x hello.sh fixes it. ./ already says where the script is, so PATH does not matter here.
 = rocky-ex-bracket-space 2 @rhcsa-script-basics
-? What is wrong with `if ["$1" = "start"]; then` ?
+? What is wrong with `if ["$1" = "start"]; then`?
 + The brackets need spaces on their inner sides
 - The equals sign must be written twice here
 - The variable must stand without its quotes
@@ -790,7 +790,7 @@ e Without a space the bracket and the word become one name: with start as its ar
 h Inside [ ], ask what the shell does with that sign before [ ever sees it.
 e > is a redirection, so the shell makes a file named 10 and [ only checks that "5" is not empty. -gt compares numbers.
 = rocky-ex-exit-script 2 @rhcsa-script-basics
-? a.sh ends with `exit 3` . You type `./a.sh` , then `echo done` , then `echo $?` . What number is printed?
+? a.sh ends with `exit 3`. You type `./a.sh`, then `echo done`, then `echo $?`. What number is printed?
 + 0
 - 1
 - 2
@@ -817,7 +817,7 @@ e Active says what runs now. The first disabled says it does not start at boot; 
 h One command speaks of the next boot and the other of this moment.
 e is-enabled answers whether the service is set to start at boot. is-active answers how it is now. journalctl -u sshd would say why it failed.
 = rocky-ex-unmask 2 @rhcsa-services
-? httpd is masked. What happens when you run `systemctl enable --now httpd` ?
+? httpd is masked. What happens when you run `systemctl enable --now httpd`?
 + It fails until the unit is unmasked
 - It is unmasked, enabled and started
 - It is enabled now but not started
@@ -849,7 +849,7 @@ e systemd keeps its own copy of the unit files until daemon-reload. reload NAME 
 h Think about what reload asks the running program to do.
 e reload tells the running service to read its settings again, so its main process stays. restart would give it a new one.
 = rocky-ex-unit-user 3 @rhcsa-services
-? A service runs ./collect.sh as root. You add `User=backup` to its unit file and run `systemctl restart` . The script still runs as root. Why?
+? A service runs ./collect.sh as root. You add `User=backup` to its unit file and run `systemctl restart`. The script still runs as root. Why?
 + systemd has not read the changed file yet
 - User= only works for services of real people
 - The script itself has to name the account
@@ -1070,7 +1070,7 @@ e Ctrl+X (or F10) boots the edited entry. The change is not saved.
 h Kernel options go after the kernel.
 e The linux line loads the kernel and carries its options. initrd only names the initial RAM disk.
 = rocky-ex-grubby-info 2 @rhcsa-bootloader
-? You add a kernel option with `grubby --update-kernel=ALL` . The command succeeds, yet `cat /proc/cmdline` does not show it. Why?
+? You add a kernel option with `grubby --update-kernel=ALL`. The command succeeds, yet `cat /proc/cmdline` does not show it. Why?
 + The running kernel started before the change
 - grubby only changes entries for new kernels
 - grub.cfg must be edited by hand afterwards
@@ -1078,7 +1078,7 @@ e The linux line loads the kernel and carries its options. initrd only names the
 h Ask when the command line of a running kernel is set.
 e /proc/cmdline is what the running kernel was started with. After a restart it shows the option. grubby --info=ALL shows the entries at once.
 = rocky-ex-grubby-remove 3 @rhcsa-bootloader
-? A boot entry has the options `ro rhgb quiet` . You run grubby on it with `--remove-args="rhgb quiet" --args="nomodeset"` . Which options does it have now?
+? A boot entry has the options `ro rhgb quiet`. You run grubby on it with `--remove-args="rhgb quiet" --args="nomodeset"`. Which options does it have now?
 + ro nomodeset
 - nomodeset
 - ro rhgb quiet nomodeset
@@ -1126,7 +1126,7 @@ e The file /.autorelabel makes the next boot relabel the files, so that files wr
 h An edit made at the menu is not written anywhere.
 e The added option holds for that one start. To change what every boot does, use systemctl set-default.
 = rocky-ex-shutdown-plan 2 @rhcsa-boot-targets
-? You run `shutdown -r +10` and two minutes later `shutdown -c` . What happens?
+? You run `shutdown -r +10` and two minutes later `shutdown -c`. What happens?
 + Nothing restarts, as the plan was cancelled
 - The server restarts at once
 - The server restarts eight minutes later
@@ -1134,7 +1134,7 @@ e The added option holds for that one start. To change what every boot does, use
 h One letter takes back what was scheduled.
 e -r +10 plans a restart in ten minutes and -c cancels a planned shutdown.
 = rocky-ex-isolate-boot 2 @rhcsa-boot-targets
-? You ran `systemctl isolate rescue.target` . Where does the server start next time?
+? You ran `systemctl isolate rescue.target`. Where does the server start next time?
 + In the default target, as before
 - In rescue mode, until you change it
 - In the target before the default one
@@ -1182,7 +1182,7 @@ e passwd replaced the file while no policy was active, so it got no valid label.
 h The editor works on a copy in memory.
 e Such an edit counts for one start. Use grubby --update-kernel=ALL --args="..." to keep an option.
 = rocky-ex-grubby-args 2 @rhcsa-bootloader
-? A server has three kernel entries. You run `grubby --update-kernel=DEFAULT --args="quiet"` . Which entries get quiet?
+? A server has three kernel entries. You run `grubby --update-kernel=DEFAULT --args="quiet"`. Which entries get quiet?
 + Only the one that boots by default
 - All three of the entries
 - Only the newest installed one
@@ -1215,7 +1215,7 @@ h It is not a file on the disk.
 e /proc/cmdline holds the options the running kernel was started with. The other files only show what was meant to happen.
 # shell
 = rocky-ex-loop-args 3 @rhcsa-script-loops
-? A script holds `for a in $@; do echo "$a"; done` . You run it with `"my file" notes` . How many lines does it print?
+? A script holds `for a in $@; do echo "$a"; done`. You run it with `"my file" notes`. How many lines does it print?
 + Three
 - One
 - Two
@@ -1231,7 +1231,7 @@ e Without quotes the arguments are split at spaces again, giving my, file and no
 h Count the items in the list as the shell reads the quotes.
 e The quotes make a b one item, so the loop runs twice. Double quotes around <$n> still let the variable be replaced.
 = rocky-ex-cmd-subst 3 @rhcsa-script-loops
-? users.txt has three lines. After `n=$(wc -l users.txt)` , what does `echo "$n"` print?
+? users.txt has three lines. After `n=$(wc -l users.txt)`, what does `echo "$n"` print?
 + 3 users.txt
 - 3
 - wc -l users.txt
@@ -1239,7 +1239,7 @@ e The quotes make a b one item, so the loop runs twice. Double quotes around <$n
 h Ask what wc itself prints when it is given a file name.
 e wc prints the count and then the name, and the substitution keeps both. wc -l < users.txt gives only the number, as wc then sees no name.
 = rocky-ex-while-read 3 @rhcsa-script-loops
-? names.txt holds `ana` and `bob` , one per line. `while read -r n; do echo "hi $n"; done < names.txt` prints what?
+? names.txt holds `ana` and `bob`, one per line. `while read -r n; do echo "hi $n"; done < names.txt` prints what?
 + hi ana and hi bob, on two lines
 - hi ana bob, on one line
 - hi names.txt, on one line
@@ -1298,7 +1298,7 @@ e Changes stay in memory until w. q throws them away.
 h The kernel still holds the old table.
 e partprobe asks the kernel to read the partition table again.
 = rocky-ex-blkid 2 @rhcsa-filesystems
-? `blkid` prints for sdb1: `UUID="7f3a" TYPE="ext4"` . The fstab line you wrote is `UUID=7f3a /data xfs defaults 0 0` . What does `mount -a` do?
+? `blkid` prints for sdb1: `UUID="7f3a" TYPE="ext4"`. The fstab line you wrote is `UUID=7f3a /data xfs defaults 0 0`. What does `mount -a` do?
 + Fails, as the type named is wrong
 - Mounts it, as the UUID is right
 - Converts the filesystem to XFS
@@ -1306,7 +1306,7 @@ e partprobe asks the kernel to read the partition table again.
 h Compare each field of the line with what blkid reported.
 e The type field has to be ext4. The UUID only picks the device.
 = rocky-ex-xfs-label 3 @rhcsa-filesystems
-? `xfs_admin -L DATA /dev/sdb1` answers that the filesystem is mounted. You add `LABEL=DATA /data xfs defaults 0 0` to fstab anyway and run `umount /data; mount /data` . What happens?
+? `xfs_admin -L DATA /dev/sdb1` answers that the filesystem is mounted. You add `LABEL=DATA /data xfs defaults 0 0` to fstab anyway and run `umount /data; mount /data`. What happens?
 + It fails, as no filesystem has that label
 - It mounts, and the label is set by fstab
 - It mounts by the mount point alone
@@ -1314,7 +1314,7 @@ e The type field has to be ext4. The UUID only picks the device.
 h Ask whether the command before it changed anything.
 e The label was never written. Unmount, run xfs_admin -L, check with blkid, then mount.
 = rocky-ex-e2label 2 @rhcsa-filesystems
-? An ext4 filesystem holds data and needs the label BACKUP. A colleague suggests `mkfs.ext4 -L BACKUP /dev/sdb1` . What would that do?
+? An ext4 filesystem holds data and needs the label BACKUP. A colleague suggests `mkfs.ext4 -L BACKUP /dev/sdb1`. What would that do?
 + Make a new filesystem and destroy the data
 - Set the label and leave the data alone
 - Set the label after checking the filesystem
@@ -1370,7 +1370,7 @@ e mkfs.xfs will not overwrite an existing filesystem without -f. With -f the dat
 h Ask what a new filesystem gets that the old line cannot know.
 e mkfs gives a new UUID, so the old one is found nowhere and the boot waits for it. Put the value from blkid into the line.
 = rocky-ex-umount-busy 3 @rocky-mounts
-? `umount /data` says "target is busy". No program you know of uses it, and your prompt reads `[root@web1 data]#` . What is the cause?
+? `umount /data` says "target is busy". No program you know of uses it, and your prompt reads `[root@web1 data]#`. What is the cause?
 + Your own shell stands inside /data
 - The line in fstab locks the mount
 - root may not unmount its own disks
@@ -1379,7 +1379,7 @@ h Read the prompt: where are you?
 e A shell whose current directory is on the filesystem keeps it busy. cd out and unmount.
 # lvm
 = rocky-ex-fstab-fields 2 @rocky-mounts
-? In `UUID=1a2b /data xfs noexec 0 0` , a script stored on /data says "Permission denied" when run as ./job, though it has mode 755. Why?
+? In `UUID=1a2b /data xfs noexec 0 0`, a script stored on /data says "Permission denied" when run as ./job, though it has mode 755. Why?
 + The mount option forbids running programs
 - The type xfs cannot hold executable files
 - The two zeros switch off all execution
@@ -1411,7 +1411,7 @@ e The driver for FAT16 and FAT32 is called vfat.
 h Ask when the line in the file is read.
 e Editing fstab does not change what is mounted. mount -o remount /data applies the new options, and findmnt /data shows them.
 = rocky-ex-man-fstab 2 @rocky-mounts
-? An fstab line reads `nas:/docs /mnt/docs nfs ro,noauto 0 0` . The server restarts. What is at /mnt/docs afterwards?
+? An fstab line reads `nas:/docs /mnt/docs nfs ro,noauto 0 0`. The server restarts. What is at /mnt/docs afterwards?
 + Nothing is mounted until someone mounts it
 - The share is mounted and can only be read
 - The share is mounted when first opened
@@ -1443,7 +1443,7 @@ e A mount covers the directory. Unmount it and the files are there again. Move t
 h Ask what tells the server at boot what to mount where.
 e A mount made by hand lasts until the restart. Without a line in /etc/fstab the disk is not mounted again, so /data shows only what the root filesystem has there.
 = rocky-ex-fstab-last-fields 3 @rocky-mounts
-? An XFS data disk has the fstab line `UUID=1a2b /data xfs defaults 0 2` . What does the 2 ask for?
+? An XFS data disk has the fstab line `UUID=1a2b /data xfs defaults 0 2`. What does the 2 ask for?
 + A check at boot, after the root disk
 - Two attempts to mount the disk
 - A dump of the disk every two days
@@ -1460,7 +1460,7 @@ h Think about what mount -a tries, and what it skips.
 e mount -a mounts what is listed and not yet mounted. Look with findmnt that your directory is really there. A filesystem that is already mounted is skipped, so unmount it first to test its line.
 # scheduling
 = rocky-ex-cron-fields 2 @rhcsa-scheduling
-? A job has `*/10 8-17 * * 1-5` . When is its last run on a Friday?
+? A job has `*/10 8-17 * * 1-5`. When is its last run on a Friday?
 + 17:50
 - 17:00
 - 18:00
@@ -1500,7 +1500,7 @@ e Any year, any month, day 01, at 03:00.
 h By default a timer starts the service with its own name.
 e Without Unit= the timer starts report.service. Unit= names another.
 = rocky-ex-man-systemd-time 2 @rhcsa-timers
-? A timer holds `OnCalendar=Mon..Fri *-*-* 18:30` . It is Friday 19:00. When does it fire next?
+? A timer holds `OnCalendar=Mon..Fri *-*-* 18:30`. It is Friday 19:00. When does it fire next?
 + Monday at 18:30
 - Saturday at 18:30
 - Friday at once
@@ -1575,7 +1575,7 @@ d 8
 h The group is done with the partition, but the partition still carries LVM's own mark.
 e vgreduce leaves the partition as a physical volume, and pvremove wipes that label. pvmove only moves data, lvremove acts on logical volumes and --removemissing drops disks that have gone.
 = rocky-ex-vgreduce 2 @rhcsa-volumes
-? The group data has two disks and /dev/sdc1 holds nothing. You run `vgreduce data /dev/sdc1` . What happens to the size of the volumes in data?
+? The group data has two disks and /dev/sdc1 holds nothing. You run `vgreduce data /dev/sdc1`. What happens to the size of the volumes in data?
 + Nothing, only the group gets smaller
 - Each volume shrinks by the disk's share
 - The volumes are moved and grow to fill it
@@ -1591,7 +1591,7 @@ e Removing an unused disk takes free space from the group. The logical volumes a
 h The group comes first in both forms.
 e /dev/GROUP/VOLUME and /dev/mapper/GROUP-VOLUME point at the same device.
 = rocky-ex-lv-extents 2 @rhcsa-volumes
-? vgdisplay shows PE Size 4.00 MiB. You run `lvcreate -l 100` where you meant `-L 100M` . How big is the volume?
+? vgdisplay shows PE Size 4.00 MiB. You run `lvcreate -l 100` where you meant `-L 100M`. How big is the volume?
 + 400 MiB
 - 100 MiB
 - 104 MiB
@@ -1607,7 +1607,7 @@ e -l counts extents, so 100 extents of 4 MiB. -L takes a size.
 h One layer has a short report and a long one, and the long one counts extents.
 e lvdisplay shows each logical volume in full, with Current LE. lvs gives a short table of sizes, vgdisplay is about the group and lsblk knows nothing of extents.
 = rocky-ex-df-h 2 @rocky-lvm
-? After `lvextend` , lvs shows 3g for the volume but `df -h` shows 1.0G. What is true?
+? After `lvextend`, lvs shows 3g for the volume but `df -h` shows 1.0G. What is true?
 + The volume grew, the filesystem did not
 - The filesystem grew, the volume did not
 - Both grew, and df needs a restart to see it
@@ -1712,7 +1712,7 @@ e The partition type marks the intent. mkswap writes the header that swapon need
 h Think about what gets written into swap.
 e Swap holds pieces of running programs' memory, passwords too.
 = rocky-ex-swap-line 2 @rhcsa-swap
-? A swap line reads `UUID=9f3c /swap swap defaults 0 0` . What should the second field be?
+? A swap line reads `UUID=9f3c /swap swap defaults 0 0`. What should the second field be?
 + none
 - /
 - /dev/swap
@@ -1736,7 +1736,7 @@ e dd or fallocate makes the file. Then add a line with its path, none, swap, def
 h mount -a leaves this type alone.
 e swapon -a turns on every swap area in fstab. If it is on already, turn it off first with swapoff, or you test nothing.
 = rocky-ex-swap-second 2 @rhcsa-swap
-? Swap on /dev/sdb1 is on. You add a second area with `swapon -p 10 /dev/sdc1` . Which is filled first?
+? Swap on /dev/sdb1 is on. You add a second area with `swapon -p 10 /dev/sdc1`. Which is filled first?
 + /dev/sdc1, as its priority is higher
 - /dev/sdb1, as it was added first
 - Both equally, whatever the priority
@@ -1785,7 +1785,7 @@ e systemctl restart chronyd, then chronyc sources to see whether the new server 
 h Running and succeeding are two things.
 e Look at chronyc sources: no line with ^* means no source is followed. Check the server's name, the network and the firewall.
 = rocky-ex-set-ntp 2 @rhcsa-time
-? chronyd was disabled, and you run `timedatectl set-ntp true` . What is true after the next restart?
+? chronyd was disabled, and you run `timedatectl set-ntp true`. What is true after the next restart?
 + The time service starts by itself
 - The time service stays off
 - The clock is set once and then drifts
@@ -1804,7 +1804,7 @@ e cron follows local time. 09:00 in Paris in winter is 08:00 UTC.
 d 9
 # selinux
 = rocky-ex-context-parts 2 @rhcsa-selinux-modes
-? One page has `system_u:object_r:httpd_sys_content_t:s0` and another `unconfined_u:object_r:httpd_sys_content_t:s0` . Apache serves the first. What about the second?
+? One page has `system_u:object_r:httpd_sys_content_t:s0` and another `unconfined_u:object_r:httpd_sys_content_t:s0`. Apache serves the first. What about the second?
 + It is served too, as the type is the same
 - It is refused, as its user is unconfined
 - It is refused until the user is system_u
@@ -1812,7 +1812,7 @@ d 9
 h Ask which of the four parts the targeted policy mostly decides by.
 e The targeted policy decides mostly by the type, httpd_sys_content_t in both.
 = rocky-ex-fcontext-pattern 3 @rocky-selinux
-? `semanage fcontext -a -t httpd_sys_content_t "/srv/site"` and then `restorecon -R /srv/site` . The page files inside keep their old label. Why?
+? `semanage fcontext -a -t httpd_sys_content_t "/srv/site"` and then `restorecon -R /srv/site`. The page files inside keep their old label. Why?
 + The pattern names only the directory itself
 - restorecon never changes files, only dirs
 - The type is wrong for files of a web page
@@ -1884,7 +1884,7 @@ e restorecon and a full relabel put back what the rules say. Use chcon only to t
 h One command changes now, one file decides the boot.
 e setenforce changes the running system only. SELINUX=enforcing in /etc/selinux/config is needed for the next boot.
 = rocky-ex-se-permissive-test 2 @rhcsa-selinux-modes
-? A web page fails, then works after `setenforce 0` . You run `setenforce 1` again. Which command shows what was refused?
+? A web page fails, then works after `setenforce 0`. You run `setenforce 1` again. Which command shows what was refused?
 + ausearch -m AVC -ts recent
 - journalctl -u httpd -p err
 - getsebool -a
@@ -1959,7 +1959,7 @@ e nmcli connection modify takes the name of a profile, and connection show lists
 h auto does not stop you adding an address of your own.
 e With auto, DHCP still gives an address and the typed one is added. Set ipv4.method manual to use only your own.
 = rocky-ex-nmcli-v6 2 @rhcsa-addresses
-? You set ipv6.addresses on a profile and ran `nmcli connection up` , but kept ipv6.method auto. What does the interface have?
+? You set ipv6.addresses on a profile and ran `nmcli connection up`, but kept ipv6.method auto. What does the interface have?
 + Your address as well as automatic ones
 - Only the address that you typed in
 - Only the automatic addresses
@@ -1975,7 +1975,7 @@ e With method auto, addresses from the network are kept and yours is added.
 h Two addresses of the block are never given to a machine.
 e A /24 has 256 addresses. The network and broadcast addresses leave 254, and the router takes one of them.
 = rocky-ex-ip-route 1 @rhcsa-addresses
-? `ip route` shows `default via 192.0.2.1 dev enp1s0` . You ping 198.51.100.7. Where does the server send the packet first?
+? `ip route` shows `default via 192.0.2.1 dev enp1s0`. You ping 198.51.100.7. Where does the server send the packet first?
 + To 192.0.2.1 on the local network
 - Straight to 198.51.100.7 itself
 - To the DNS server of the profile
@@ -1991,7 +1991,7 @@ e Addresses outside the local networks go to the gateway named after via.
 h The service is listening on every IPv4 address already.
 e 0.0.0.0 means it accepts on all IPv4 addresses, so it runs. A silent timeout points to a firewall that drops the packets.
 = rocky-ex-man-nmcli-examples 2 @rhcsa-addresses
-? A half-typed command: `nmcli connection add type ethernet con-name lan ____ enp1s0` . What goes in the gap?
+? A half-typed command: `nmcli connection add type ethernet con-name lan ____ enp1s0`. What goes in the gap?
 + ifname
 - device
 - con-device
@@ -2015,7 +2015,7 @@ e Put the user before the host with @.
 h The same letter as cp uses for trees.
 e scp -r copies a directory and what is in it. -P sets the port.
 = rocky-ex-sftp 1 @rhcsa-ssh
-? In an sftp session you type `put report.txt` . Which way does the file go?
+? In an sftp session you type `put report.txt`. Which way does the file go?
 + From your machine to the server
 - From the server to your machine
 - From one server directory to another
@@ -2144,7 +2144,7 @@ h Restarting sshd does not end open sessions.
 e Restarting sshd does not end open sessions. Check with sshd -t, restart, then sign in from another terminal before you leave.
 # name-resolution
 = rocky-ex-hostnamectl 2 @rhcsa-hostnames
-? hostname shows web1 now but came back as localhost after a restart. Someone had used `hostname web1` . Which command sets it for good?
+? hostname shows web1 now but came back as localhost after a restart. Someone had used `hostname web1`. Which command sets it for good?
 + hostnamectl set-hostname web1
 - hostname -f web1
 - nmcli general hostname -t web1
@@ -2277,7 +2277,7 @@ e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so th
 h One tool reads the repositories and the other only the file you give it.
 e dnf installs the file and fetches what it needs. --nodeps installs it broken, and -U has the same dependencies to meet.
 = rocky-ex-config-manager 2 @rhcsa-repositories
-? A repository file holds `[lab] / baseurl=http://repo/os / enabled=1 / gpgcheck=0` . After `dnf config-manager --set-disabled lab` , which line reads differently?
+? A repository file holds `[lab] / baseurl=http://repo/os / enabled=1 / gpgcheck=0`. After `dnf config-manager --set-disabled lab`, which line reads differently?
 + enabled=1 becomes enabled=0
 - baseurl gets a # in front
 - [lab] is removed from the file
@@ -2293,7 +2293,7 @@ e Disabling writes enabled=0 for that repository. The rest stays.
 h The check is on, so think what it has to compare with.
 e Without the public key the signature cannot be verified. Name the key with gpgkey= or add it with rpm --import.
 = rocky-ex-flatpak-remote 2 @rhcsa-flatpak
-? `flatpak remotes` lists only a remote named company. You run `flatpak install flathub org.gimp.GIMP` . What happens?
+? `flatpak remotes` lists only a remote named company. You run `flatpak install flathub org.gimp.GIMP`. What happens?
 + It fails, as flathub is not set up here
 - It adds flathub and then installs
 - It installs the app from company
@@ -2301,7 +2301,7 @@ e Without the public key the signature cannot be verified. Name the key with gpg
 h The first word after install names a source.
 e The remote named has to exist. Add it with flatpak remote-add first.
 = rocky-ex-flatpak-list 2 @rhcsa-flatpak
-? A user ran `flatpak install --user` for an app. Another user runs `flatpak list` . Do they see it?
+? A user ran `flatpak install --user` for an app. Another user runs `flatpak list`. Do they see it?
 + No, it belongs to the first user only
 - Yes, every app is shared by all users
 - Yes, but it cannot be started by them
@@ -2309,7 +2309,7 @@ e The remote named has to exist. Add it with flatpak remote-add first.
 h Ask where --user puts things.
 e --user installs into that user's home directory. System-wide installs are seen by all.
 = rocky-ex-installed-not-on 3 @rocky-dnf
-? After `dnf install httpd` and `systemctl start httpd` , the site works. Which single command keeps it working after a restart?
+? After `dnf install httpd` and `systemctl start httpd`, the site works. Which single command keeps it working after a restart?
 + `systemctl enable httpd`
 - `systemctl reload httpd`
 - `dnf mark install httpd`
@@ -2365,7 +2365,7 @@ e Older kernels are kept, so the boot menu still offers them.
 h You need the repositories, not the local database.
 e dnf provides searches the repositories for a package that holds a file.
 = rocky-ex-flatpak-user 2 @rhcsa-flatpak
-? An exam task says: add the remote so that every user can use it. You typed `flatpak remote-add --user lab URL` . What has to change?
+? An exam task says: add the remote so that every user can use it. You typed `flatpak remote-add --user lab URL`. What has to change?
 + Run it as root without --user
 - Add --all in place of --user
 - Copy the URL into /etc/skel
@@ -2390,7 +2390,7 @@ h The entry is something no app needs any more.
 e Runtimes stay after their app is removed. uninstall --unused drops those that nothing uses.
 # disk-space
 = rocky-ex-nfs-fstab 2 @rhcsa-nfs
-? An NFS line reads `nas:/exports/docs /mnt/docs nfs defaults 0 0` . `mount -a` says the mount point does not exist. What do you run?
+? An NFS line reads `nas:/exports/docs /mnt/docs nfs defaults 0 0`. `mount -a` says the mount point does not exist. What do you run?
 + `mkdir -p /mnt/docs`
 - `mkdir -p /exports/docs`
 - `showmount -a nas`
@@ -2406,7 +2406,7 @@ e The second field is the local directory, and it has to exist. The path after t
 h The name joins two words: net and device.
 e _netdev marks a filesystem as needing the network, so it is mounted after the network is up.
 = rocky-ex-autofs-direct 2 @rhcsa-autofs
-? A direct map file holds `/mnt/reports` -ro `nas:/reports` . What must the master map name as the mount point for it?
+? A direct map file holds `/mnt/reports` -ro `nas:/reports`. What must the master map name as the mount point for it?
 + /-
 - /mnt
 - /mnt/reports
@@ -2414,7 +2414,7 @@ e _netdev marks a filesystem as needing the network, so it is mounted after the 
 h The full path is already in the map, so the master line gives no directory.
 e A direct map is named in the master map with /- and each key is a full path.
 = rocky-ex-autofs-options 1 @rhcsa-autofs
-? An indirect map holds `docs -ro nas:/exports/docs` under the master line `/shares /etc/auto.shares` . Which path gives the files?
+? An indirect map holds `docs -ro nas:/exports/docs` under the master line `/shares /etc/auto.shares`. Which path gives the files?
 + `/shares/docs`
 - `/shares`
 - `/exports/docs`
@@ -2470,7 +2470,7 @@ e This is root_squash, the default for an export. Write as a user that has right
 h autofs mounts on demand.
 e An indirect map does not list its keys by default. Using the full path mounts it. Do not make the directory yourself, autofs does that.
 = rocky-ex-autofs-home-map 3 @rhcsa-autofs
-? The master line is `/rhome /etc/auto.rhome` and the map holds `* -rw nas:/home/&` . You run `cd /rhome/ana` . What gets mounted there?
+? The master line is `/rhome /etc/auto.rhome` and the map holds `* -rw nas:/home/&`. You run `cd /rhome/ana`. What gets mounted there?
 + nas:/home/ana
 - nas:/home
 - nas:/home/&
@@ -2547,7 +2547,7 @@ e lastb reads the record of failed sign-ins and needs root. lastlog shows each a
 h Three of these are written to disk.
 e A rule without --permanent lives only in the running firewall.
 = rocky-ex-after-restart-first 2 @rhcsa-exam-habits
-? `systemctl --failed` lists one unit, `mnt-data.mount` . Where do you look first?
+? `systemctl --failed` lists one unit, `mnt-data.mount`. Where do you look first?
 + The line for /mnt/data in /etc/fstab
 - The service file of the web server
 - The firewall rules for the network

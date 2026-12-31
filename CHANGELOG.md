@@ -35,6 +35,9 @@
   and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
 - Each lesson ends with its sources: up to three of the pages its facts were checked against, with their titles.
+- Each question in the RHCSA lessons has a hint, and asks only about what the lessons so far have taught. After a lesson, the
+  questions beside it are about that lesson.
+- Questions ask one thing in plain words, and more of them make you think: their wrong answers are mistakes people really make.
 - A command in a lesson that has no Try it says why. The practice terminal is plugged into the command you are working on.
 - Every panel and window closes with an X at its top right.
 - A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.

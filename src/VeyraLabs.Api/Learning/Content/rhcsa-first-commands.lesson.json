@@ -35,11 +35,8 @@
           "output": "servera",
           "note": "The name of the machine. Check it before you change anything, so you work on the right one."
         },
-        {
-          "command": "cd /etc\npwd\ncd",
-          "output": "/etc",
-          "note": "`cd` moves you to another folder. The prompt follows and now reads `[student@servera etc]$`: its third part is the folder you are in. `cd` alone takes you home again."
-        }
+        {"command": "cd /etc\npwd", "output": "/etc", "note": "`cd` moves you to another folder and prints nothing. `pwd` prints where you are now. The prompt follows too and reads `[student@servera etc]$`: its third part is the folder you are in."},
+        {"command": "cd", "output": "", "note": "`cd` alone takes you home again."}
       ]
     },
     {
@@ -190,11 +187,7 @@
       "id": "prompt",
       "prompt": "What does the prompt `[root@web2 log]#` tell you?",
       "answer": "You are root on web2, in a folder named log",
-      "wrong": [
-        "You are web2 on root, in a folder named log",
-        "You are root on log, in a folder named web2",
-        "You are an ordinary user on web2, reading a log"
-      ],
+      "wrong": ["You are web2 on root, in a folder named log", "You are root on log, in a folder named web2", "You are an ordinary user on web2, reading a log"],
       "why": "The prompt is `[account@machine folder]`, and `#` means the account is root.",
       "hint": "Take the prompt apart at the `@` and the space. Part 1 names each piece."
     },
@@ -202,60 +195,40 @@
       "id": "notfound",
       "prompt": "You type `LS -L` and get `command not found`. Why?",
       "answer": "Linux commands are case-sensitive",
-      "wrong": [
-        "`ls` can only be run with `sudo`",
-        "Options must come before the name",
-        "`ls` is not installed on this server"
-      ],
+      "wrong": ["`ls` can only be run with `sudo`", "Options must come before the name", "`ls` is not installed on this server"],
       "why": "`LS` and `ls` are different names. `ls -l` works.",
       "hint": "Part 2 says how Linux compares names."
     },
     {
       "id": "quote",
-      "prompt": "You run `ls holiday photos` to list one folder named `holiday photos`. What happens?",
-      "answer": "`ls` gets two names, `holiday` and `photos`",
-      "wrong": [
-        "`ls` lists the folder, space and all",
-        "`ls` lists the folder you are in",
-        "The shell asks which name you meant"
-      ],
-      "why": "The shell splits a line at spaces. Quote the name: `ls \"holiday photos\"`.",
+      "prompt": "A folder holds two folders, `old` and `old files`. You run `ls old files`. What happens?",
+      "answer": "`ls` lists `old` and reports that `files` does not exist",
+      "wrong": ["`ls` lists what is inside the folder `old files`", "`ls` lists what is inside `old` and `old files`", "The shell answers `old: command not found`"],
+      "why": "The shell splits a line at spaces, so `ls` gets `old` and `files`. Quote the name: `ls \"old files\"`.",
       "hint": "Think about where the shell splits a line. Part 4 covers it."
     },
     {
       "id": "back",
-      "prompt": "You are in `/etc/ssh` and run `cd /var/log`. Which command takes you back?",
-      "answer": "`cd -`",
-      "wrong": [
-        "`cd ..`",
-        "`cd ~`",
-        "`cd /`"
-      ],
-      "why": "`cd -` returns to the previous folder. `cd ..` goes up, to `/var`.",
+      "prompt": "You are in `/etc`. You run `cd ssh`, then `cd /var/log`, then `cd -`. Where are you now?",
+      "answer": "`/etc/ssh`",
+      "wrong": ["`/etc`", "`/var`", "`/home/student`"],
+      "why": "`cd ssh` took you to `/etc/ssh`. `cd -` goes back to the folder you were in before the last move.",
       "hint": "Part 3 lists the short forms of `cd`."
     },
     {
       "id": "status",
-      "prompt": "A command printed nothing. How do you check that it worked?",
-      "answer": "Run `echo $?` and look for `0`",
-      "wrong": [
-        "Run `echo $?` and look for `1`",
-        "Run `history` and look for errors",
-        "Run `pwd` and look for a message"
-      ],
-      "why": "Many commands print nothing when they succeed. The exit status `0` means success.",
+      "prompt": "You run `cd /nowhere`, which fails, then `pwd`, then `echo $?`. What does `echo $?` print?",
+      "answer": "`0`, because it reports on `pwd`",
+      "wrong": ["`2`, because the `cd` before it failed", "`0`, because `cd` worked after all", "Your folder, because `pwd` ran last"],
+      "why": "`$?` holds the exit status of the last command only. `pwd` succeeded, so the failure of `cd` is gone.",
       "hint": "Every command leaves a number behind. Part 4 explains it."
     },
     {
       "id": "relative",
-      "prompt": "You are in `/var` and run `cd log`. Which folder are you in now?",
-      "answer": "`/var/log`",
-      "wrong": [
-        "`/log`",
-        "`/home/student/log`",
-        "`/var`, after an error"
-      ],
-      "why": "`log` has no `/` in front, so it is a relative path and starts from `/var`.",
+      "prompt": "You are in `/usr` and run `cd /share`. `/usr/share` exists, but `/share` does not. What happens?",
+      "answer": "It fails, because `/share` is looked for directly under `/`",
+      "wrong": ["You move to `/usr/share`, since you are in `/usr`", "You move to `/`, the closest folder that exists", "The shell makes `/share` and moves you into it"],
+      "why": "A path that starts with `/` is absolute: it means the same from anywhere. `cd share` would work here.",
       "hint": "Look at how the path starts. Part 3 explains the two kinds of path."
     }
   ],

@@ -88,8 +88,8 @@
       "title": "Move, rename and delete",
       "text": [
         "`mv` moves and renames: `mv old new`, or `mv <file> <folder>/`. It needs no `-r`. `rm <file>` deletes a file and `rm -r <folder>` a folder with everything in it. `-f` asks nothing and ignores missing files. `rmdir` removes empty folders only.",
-        "There is **no undo** and no trash can. Run `ls` with the same path or pattern first, and be very careful with `sudo rm -rf`. A space in the wrong place turns one target into two: `rm -rf ~/work /old` instead of `~/work/old` deletes the whole `work` folder.",
-        "SELinux trap: a moved file **keeps** its old security label, and so does a copy made with `cp -a`. A plain copy to a new name gets the label of the place it lands in. A file moved from `/tmp` into a website or service folder may then be refused. `sudo restorecon -Rv <path>` fixes the label. The [SELinux lesson](/learn/rocky-selinux) explains it."
+        "There is **no undo** and no trash can. Run `ls` with the same path or pattern first, and be very careful with `sudo rm -rf`. `ls -d <pattern>` shows the folders that match, instead of what is inside them. A space in the wrong place turns one target into two: `rm -rf ~/work /old` instead of `~/work/old` deletes the whole `work` folder.",
+        "SELinux trap: a moved file **keeps** its old security label, and so does a copy made with `cp -a`. A plain copy to a new name gets the label of the place it lands in. `ls -Z` shows the label of each file. A file moved from `/tmp` into a website or service folder may then be refused. `sudo restorecon -Rv <path>` fixes the label. The [SELinux lesson](/learn/rocky-selinux) explains it."
       ],
       "walk": [
         {
@@ -184,10 +184,10 @@
   "checks": [
     {
       "id": "into",
-      "prompt": "`cp -r site backup` is run when a folder `backup` already exists. Where do the files of `site` go?",
-      "answer": "Into `backup/site`",
-      "wrong": ["Straight into `backup`", "Into `site/backup`", "They replace `backup`"],
-      "why": "An existing target folder receives the copy inside it.",
+      "prompt": "There is no folder `backup`. You run `cp -r site backup`, then the same command again. Where is the second copy?",
+      "answer": "Inside the first one, in `backup/site`",
+      "wrong": ["Over the first one, directly in `backup`", "Beside the first one, in `backup-2`", "Nowhere, as `cp` refuses when `backup` exists"],
+      "why": "The first run made `backup` as the copy. An existing target folder receives the next copy inside it.",
       "hint": "Does `backup` exist before the command runs? Part 3 shows both cases."
     },
     {
@@ -208,10 +208,10 @@
     },
     {
       "id": "glob",
-      "prompt": "A folder holds `log1`, `log2`, `log10` and `Log3`. Which names does `ls log?` show?",
-      "answer": "`log1` and `log2`",
-      "wrong": ["`log1`, `log2` and `log10`", "`log1`, `log2` and `Log3`", "All four names"],
-      "why": "`?` is exactly one character, and capitals must match.",
+      "prompt": "A folder holds `log1`, `log2`, `log10`, `Log3` and `.log4`. Which names does `ls log*` show?",
+      "answer": "`log1`, `log2` and `log10`",
+      "wrong": ["`log1` and `log2`", "`log1`, `log2`, `log10` and `Log3`", "All five of the names"],
+      "why": "`*` is any run of characters, so `log10` matches. A capital is a different letter, and a name that starts with a dot is left out.",
       "hint": "Read the pattern one sign at a time. Part 5."
     },
     {
@@ -224,10 +224,10 @@
     },
     {
       "id": "findq",
-      "prompt": "Why write `find /etc -name \"*.conf\"` with quotes?",
-      "answer": "So `find` gets the pattern, not the shell",
-      "wrong": ["So `find` ignores upper and lower case", "So the search stays out of subfolders", "So `Permission denied` messages are hidden"],
-      "why": "Unquoted, the shell may replace `*.conf` with files from the current folder before `find` starts.",
+      "prompt": "A folder holds `a.log` and `b.log`. There, `find . -name *.log` ends with an error. Why?",
+      "answer": "The shell put both file names in place of `*.log`",
+      "wrong": ["`find` cannot search the folder that it starts in", "`-name` accepts only a name without a dot in it", "`*` is understood by `ls` but never by `find`"],
+      "why": "The shell expands the pattern before `find` starts, so `-name` is followed by two names. Quote it: `-name \"*.log\"`.",
       "hint": "Who reads a `*` first, the shell or `find`? Part 5."
     }
   ],

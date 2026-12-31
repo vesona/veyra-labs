@@ -156,7 +156,7 @@
       "id": "relative",
       "prompt": "From your home folder you run `ln -s notes.txt docs/n`, where `notes.txt` is in your home. Opening `docs/n` fails. Why?",
       "answer": "The target is looked up inside `docs`",
-      "wrong": ["Soft links can point at folders but not at text files", "The link was made without `sudo`, so it can't be followed", "`ln -s` takes the link name first, so they are swapped"],
+      "wrong": ["A soft link cannot cross from one folder into another", "`notes.txt` needs a hard link before it can have a soft one", "`ln -s` takes the link name first, so the two are swapped"],
       "why": "A relative target starts from the link's own folder. Use `../notes.txt` or an absolute path.",
       "hint": "From which folder is the target of a link read? Part 4."
     },

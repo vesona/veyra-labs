@@ -113,7 +113,7 @@
       "title": "Change, search and undo",
       "text": [
         "In normal mode: `x` deletes a character, `dw` a word, `dd` a line, `yy` copies a line (yank), `p` pastes below. A number repeats: `3dd`. `u` undoes, `Ctrl+r` redoes.",
-        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file. Add `c` at the end (`gc`) to confirm each one. For paths, use another separator so that `/` is not special: `:%s#/old/dir#/new/dir#g`. `:set number` shows line numbers, which helps when an error message names a line."
+        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file: `%` means every line, not only the one you are on, and `g` means every match on a line, not only the first. Add `c` at the end (`gc`) to confirm each one. For paths, use another separator so that `/` is not special: `:%s#/old/dir#/new/dir#g`. `:set number` shows line numbers, which helps when an error message names a line."
       ],
       "walk": [
         {
@@ -177,10 +177,10 @@
     },
     {
       "id": "replace",
-      "prompt": "Many lines of a file contain `test`, some more than once. Which command in `vim` changes every one to `prod`?",
-      "answer": "`:%s/test/prod/g`",
-      "wrong": ["`:s/test/prod/g`", "`:%s/test/prod`", "`/test/prod/g`"],
-      "why": "`%` means every line and `g` every match on a line. Without `%` only the current line changes, and without `g` only the first match of each line.",
+      "prompt": "The only line of a file is `test test`. In `vim` you run `:%s/test/prod`, with nothing after it. What does the line read?",
+      "answer": "`prod test`",
+      "wrong": ["`prod prod`", "`test prod`", "`test test`, because nothing runs"],
+      "why": "Without `g`, only the first match on each line is changed. `:%s/test/prod/g` changes both.",
       "hint": "Two things to cover: every line, and every place on a line. Part 5."
     },
     {

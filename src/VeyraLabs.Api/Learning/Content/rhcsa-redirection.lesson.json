@@ -88,7 +88,7 @@
       "title": "Throw away, and read from a file",
       "text": [
         "`/dev/null` is a device that swallows whatever is written to it. `2>/dev/null` hides errors. Use it to tidy a search, not to hide a problem you are trying to solve.",
-        "`< <file>` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. It is a quick way to write a short file. The shell still fills in `$name`, `$1` and `$(...)` in those lines. When you write a script this way, quote the word, `<<'EOF'`, and the text is kept exactly."
+        "`< <file>` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. Any word works in place of `EOF`, as long as the same word ends the text. It is a quick way to write a short file. The shell still fills in `$name`, `$1` and `$(...)` in those lines. When you write a script this way, quote the word, `<<'EOF'`, and the text is kept exactly."
       ],
       "walk": [
         {
@@ -188,19 +188,19 @@
     },
     {
       "id": "errors",
-      "prompt": "You run `find / -name hosts > found.txt` and `Permission denied` lines still fill the screen. Why?",
-      "answer": "`>` moves standard output, and errors use channel 2",
-      "wrong": ["`>` writes to the file after the screen has had a copy", "`find` refuses to let its messages go into a file", "The file `found.txt` became full after a few lines"],
-      "why": "Add `2>/dev/null` or `2> errors.txt` to deal with the errors.",
+      "prompt": "An ordinary user runs `find / -name hosts > found.txt`. What is on the screen, and what is in `found.txt`?",
+      "answer": "Errors on the screen, found paths in the file",
+      "wrong": ["Found paths on the screen, errors in the file", "Both on the screen, and the file stays empty", "Nothing on the screen, both kinds in the file"],
+      "why": "`>` moves standard output only. `Permission denied` lines come on standard error, channel 2.",
       "hint": "There are two outputs. Which of them does `>` move? Part 1 and part 2."
     },
     {
       "id": "order",
-      "prompt": "A script's output and errors must both end up in `run.log`. Which line does it?",
-      "answer": "`./job.sh > run.log 2>&1`",
-      "wrong": ["`./job.sh 2>&1 > run.log`", "`./job.sh 2> run.log > 1`", "`./job.sh > run.log > 2`"],
-      "why": "First point output at the file, then point errors where output goes.",
-      "hint": "The shell reads redirections from left to right. Part 3."
+      "prompt": "A script runs `./job.sh 2>&1 > run.log`. Where do the error messages of `job.sh` go?",
+      "answer": "To the screen, as before",
+      "wrong": ["Into `run.log`, with the normal output", "Nowhere, since they are thrown away", "Into `run.log`, over the normal output"],
+      "why": "Redirections are read from left to right. `2>&1` copies where output goes at that moment, the screen. Only then is output moved to the file.",
+      "hint": "The shell reads redirections from left to right. Ask where output went when `2>&1` was read."
     },
     {
       "id": "teeq",
@@ -212,10 +212,10 @@
     },
     {
       "id": "uniq",
-      "prompt": "`cut -d: -f7 users.txt | uniq -c` shows the same shell on several lines. What is missing?",
-      "answer": "A `sort` before `uniq`",
-      "wrong": ["A `sort` after `uniq`", "A `-d` option on `wc`", "A second `cut` command"],
-      "why": "`uniq` compares neighboring lines, so equal lines must be next to each other.",
+      "prompt": "A file holds five lines in this order: `bash`, `nologin`, `bash`, `bash`, `nologin`. How many lines does `uniq -c` print for it?",
+      "answer": "Four",
+      "wrong": ["Two", "Five", "Three"],
+      "why": "`uniq` joins only equal lines that stand next to each other: here only the third and fourth. Put `sort` first to get one line per shell.",
       "hint": "Which lines does `uniq` compare with each other? Part 5."
     },
     {

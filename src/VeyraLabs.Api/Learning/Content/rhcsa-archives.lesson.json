@@ -160,16 +160,16 @@
       "id": "forder",
       "prompt": "`tar -cfz site.tar.gz site` does not do what was meant. Why?",
       "answer": "`f` takes what follows it as the name, so the archive is `z`",
-      "wrong": ["`z` has to be typed before `c`, otherwise the archive is created but stays empty", "A folder cannot be archived and compressed by `tar` in one and the same step", "The archive name has to be written after the folder, as the last word of the line"],
+      "wrong": ["`z` must come before `c`, or nothing is compressed", "A folder needs the option `-r` as well, as with `cp`", "The archive name must be the last word of the line"],
       "why": "Everything right after `f` is read as the archive name. Write `-czf`.",
       "hint": "Which letter must the file name follow? Part 2."
     },
     {
       "id": "where",
-      "prompt": "You need the content of an archive to land in `/srv/restore`. What do you add to `tar -xf data.tar`?",
-      "answer": "`-C /srv/restore`",
-      "wrong": ["`-f /srv/restore`", "`-t /srv/restore`", "`-c /srv/restore`"],
-      "why": "`-C` changes into that folder before extracting. It has to exist.",
+      "prompt": "`etc.tar.gz` was made with `tar -czf etc.tar.gz /etc/hosts`. You run `tar -xzf etc.tar.gz -C /srv/restore`. Where is the file now?",
+      "answer": "`/srv/restore/etc/hosts`",
+      "wrong": ["`/srv/restore/hosts`", "`/etc/hosts`, written over", "`/srv/restore/etc.tar/hosts`"],
+      "why": "`tar` stores the path without the leading `/`, so `etc/hosts` is made under the folder given with `-C`.",
       "hint": "Part 3 says where extracted files land."
     },
     {

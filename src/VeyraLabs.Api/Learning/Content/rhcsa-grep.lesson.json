@@ -257,26 +257,26 @@
     },
     {
       "id": "star",
-      "prompt": "What lines does `grep 'ab*c' words` match?",
-      "answer": "Lines with `a`, any number of `b` (also none), then `c`",
-      "wrong": ["Lines with `ab`, followed by any characters at all, and then a `c` later on", "Lines with `a`, then at least one `b` or several of them, followed by a `c`", "Lines that begin with the letters `ab` and also end with the letter `c` itself"],
-      "why": "In a regex `*` repeats the item before it, zero or more times. It is not a file wildcard.",
+      "prompt": "A file has four lines: `ac`, `abc`, `abbbc` and `adc`. Which of them does `grep 'ab*c'` print?",
+      "answer": "`ac`, `abc` and `abbbc`",
+      "wrong": ["Only `abc` and `abbbc`", "All four of the lines", "Only the line `abc`"],
+      "why": "`b*` means any number of `b`, also none. The `d` in `adc` is not a `b`.",
       "hint": "In a pattern, `*` belongs to what stands before it. Part 3."
     },
     {
       "id": "dot",
-      "prompt": "`grep '10.1' hosts.txt` also prints a line with `1071`. Why?",
-      "answer": "The `.` matches any character",
-      "wrong": ["`grep` ignores dots in numbers", "The quotes turn the dot off", "`1` matches a longer number"],
-      "why": "Write `'10\\.1'` to mean a real dot.",
+      "prompt": "You search with `grep '10.1'`, and a line that holds `1071` is printed too. Which command matches only `10.1`?",
+      "answer": "`grep '10\\.1' hosts.txt`",
+      "wrong": ["`grep \"10.1\" hosts.txt`", "`grep '10.1$' hosts.txt`", "`grep -w '10*1' hosts.txt`"],
+      "why": "A `.` matches any character. `\\.` means a real dot. Quotes only protect the pattern from the shell.",
       "hint": "What does a dot stand for in a pattern? Part 3."
     },
     {
       "id": "script",
-      "prompt": "A script needs to know whether `access.log` mentions `zoe`, without printing anything. What should it use?",
-      "answer": "`grep -q zoe access.log` and check the exit status",
-      "wrong": ["`grep -c zoe access.log` and check the file afterward", "`grep -v zoe access.log` and count the blank lines", "`grep -l zoe access.log` and read the first line"],
-      "why": "`-q` is silent and exits `0` on a match, `1` on none.",
+      "prompt": "`grep -q zoe access.log; echo $?` prints `1`. What does that tell you?",
+      "answer": "No line of the file contains `zoe`",
+      "wrong": ["Exactly one line of the file contains `zoe`", "The file `access.log` could not be opened", "A line with `zoe` was found, and `1` means yes"],
+      "why": "`grep` returns `0` when it finds a match and `1` when it finds none. `-q` prints nothing.",
       "hint": "A script can use the result of a command without reading its output. Part 2."
     },
     {

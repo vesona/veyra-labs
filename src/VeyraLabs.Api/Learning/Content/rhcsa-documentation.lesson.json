@@ -39,7 +39,7 @@
       "title": "Manual pages",
       "text": [
         "`man ls` opens the full manual for `ls`. It is shown in a pager called `less`. Keys: **Space** forward a screen, **b** back, **/word** search, **n** next match, **N** previous match, **g** top, **G** end, **q** quit, **h** help.",
-        "For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
+        "For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
       ],
       "walk": [
         {
@@ -163,18 +163,18 @@
     },
     {
       "id": "brackets",
-      "prompt": "A usage line reads `tool [OPTION]... SOURCE... DIRECTORY`. Which call fits it?",
-      "answer": "`tool a.txt b.txt backup`",
-      "wrong": ["`tool backup`", "`tool [a.txt] backup`", "`tool -v a.txt`"],
-      "why": "Options are optional. There must be one or more sources, then one directory. Brackets are not typed.",
+      "prompt": "A usage line reads `tool [OPTION]... SOURCE... DIRECTORY`. Which call leaves out something it needs?",
+      "answer": "`tool -v backup`",
+      "wrong": ["`tool a.txt backup`", "`tool -v a.txt b.txt backup`", "`tool a.txt b.txt c.txt backup`"],
+      "why": "Options are optional. There must be at least one source and then a directory. `-v` is only an option, so one of the two is missing.",
       "hint": "Sort the usage line into what may be left out and what may not. Part 1."
     },
     {
       "id": "search",
-      "prompt": "You are reading `man cp` and want the part about `preserve`. What do you do?",
-      "answer": "Type `/preserve` and press Enter",
-      "wrong": ["Press `Ctrl+F` and type `preserve`", "Type `:preserve` and press Enter", "Press `q`, then run `man -k preserve`"],
-      "why": "The pager is `less`: `/` searches, `n` goes to the next match and `q` quits.",
+      "prompt": "In `man cp` you searched with `/preserve`. The first match is not the part you need. How do you reach the next one?",
+      "answer": "Press `n`",
+      "wrong": ["Press `g`", "Press `q`", "Press `h`"],
+      "why": "The pager is `less`: `n` goes to the next match and `N` to the one before. `g` jumps to the top, `h` is help and `q` quits.",
       "hint": "Which program shows a manual page? Part 2 lists its keys."
     }
   ],

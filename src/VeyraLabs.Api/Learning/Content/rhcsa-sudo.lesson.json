@@ -104,7 +104,7 @@
     {
       "id": "visudo",
       "prompt": "You need to add a sudo rule for a team. Which way of editing protects you from locking yourself out?",
-      "answer": "visudo -f /etc/sudoers.d/team",
+      "answer": "`visudo -f /etc/sudoers.d/team`",
       "wrong": ["vi /etc/sudoers.d/team", "echo 'rule' >> /etc/sudoers.d/team", "nano /etc/sudoers.team"],
       "why": "`visudo` checks the syntax and warns you before a broken file is saved.",
       "hint": "One editor checks the rules before it saves them. Part 3."
@@ -129,17 +129,17 @@
       "id": "narrow",
       "prompt": "The help desk must restart one service as root and nothing else. Which choice fits?",
       "answer": "A sudoers.d rule naming that exact systemctl command",
-      "wrong": ["Membership of wheel, with a written note about what to run", "The root password, shared with the whole help desk on paper", "A rule allowing /usr/bin/vim so they can edit the unit file"],
+      "wrong": ["A rule naming `/usr/bin/systemctl` with nothing after it", "Membership of `wheel`, with a note on what to run", "A rule allowing `/usr/bin/su` for the help desk group"],
       "why": "Name the command with its arguments. The other choices give far more than the job.",
       "hint": "Give as little as does the job. Part 3."
     },
     {
       "id": "relog",
-      "prompt": "You ran `usermod -aG wheel tess`. In her open terminal `sudo -i` is still refused. What is the next step?",
-      "answer": "Have her log out and back in",
-      "wrong": ["Run visudo and add wheel again", "Restart the sshd service once", "Set a new password for root"],
-      "why": "Her session still has the old list of groups.",
-      "hint": "When does a session learn which groups it has? Part 2 and part 4."
+      "prompt": "A file holds `%support ALL=(root) /usr/bin/systemctl restart httpd`. What does this rule allow?",
+      "answer": "Members of `support` may restart `httpd` as root",
+      "wrong": ["The user `support` may run any `systemctl` command", "Members of `support` may manage `httpd` in any way", "Anyone may restart `httpd` as the user `support`"],
+      "why": "`%` marks a group, `(root)` is the account the command runs as, and the command is allowed with exactly those words.",
+      "hint": "Read the rule piece by piece: who, as whom, which command. Part 3."
     }
   ],
   "practice": [

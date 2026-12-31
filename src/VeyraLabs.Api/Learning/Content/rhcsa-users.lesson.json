@@ -137,10 +137,10 @@
     },
     {
       "id": "newlogin",
-      "prompt": "Right after `useradd kim`, Kim cannot log in with any password. What is the most likely reason?",
-      "answer": "No password has been set yet",
-      "wrong": ["The home folder has not been filled yet", "Her UID is too high for a login prompt", "The shell is set to /bin/bash for her"],
-      "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`.",
+      "prompt": "You ran `sudo useradd kim`. `id kim` answers, but Kim cannot sign in with any password. What is missing?",
+      "answer": "A password, which `useradd` does not set",
+      "wrong": ["A home folder, which `useradd` does not make", "A login shell, which `useradd` leaves empty", "A group, which `useradd` does not create"],
+      "why": "A new account has no usable password until `passwd kim` sets one.",
       "hint": "What does `useradd` set up, and what does it leave out? Part 2 and part 3."
     }
   ],

@@ -100,7 +100,7 @@
       "id": "session",
       "prompt": "You added a logged-in user to a group, yet they still get \"Permission denied\" on the group's files. What should they do first?",
       "answer": "Log out and log in again",
-      "wrong": ["Run usermod -aG for them again", "Delete the group and remake it", "Change the file to mode 777"],
+      "wrong": ["Run `usermod -aG` for them once more", "Delete the group and make it again", "Change the files to mode 777"],
       "why": "A session keeps the groups it had at login.",
       "hint": "When does a session learn which groups it has? Part 4."
     },

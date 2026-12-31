@@ -30,7 +30,7 @@ async function answer(page: Page, lesson: string, wrong: number[] = []) {
 }
 
 for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
-  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'New problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'History'], ['/settings', 'Settings'],
+  ['/skills', 'Progress'], ['/history', 'Progress'], ['/create', 'New problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'Progress'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
   test(`${path} opens`, async ({ page }) => {
     await page.goto(path)

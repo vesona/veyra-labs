@@ -58,3 +58,21 @@ test('from work of one system, choosing another leads to its Today', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
   await expect(system(page)).toContainText('Rocky Linux')
 })
+
+test('Learn and Today put the same lesson forward, and the tab of the work stays lit', async ({ page }) => {
+  await page.goto('/learn')
+  await expect(page.getByText('Your next lesson')).toBeVisible()
+  await page.getByRole('link', { name: 'Read the lesson' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your first commands' })).toBeVisible()
+  await expect(tabs(page).filter({ hasText: 'Learn' })).toHaveAttribute('aria-current')
+  await page.goto('/')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Your first commands' }).or(page.getByRole('heading', { name: 'Your first commands' })).first()).toBeVisible()
+})
+
+test('a number key chooses an answer without a press on the question first', async ({ page }) => {
+  await page.goto('/problems?view=questions')
+  const choices = page.locator('.choice')
+  await expect(choices.first()).toBeVisible()
+  await page.keyboard.press('2')
+  await expect(choices.nth(1).getByRole('radio')).toBeChecked()
+})

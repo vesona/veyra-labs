@@ -14,7 +14,8 @@ is a **sheet** with a **port** in its edge, and a **cable** runs from it to the 
 | Town | Every topic as a building at night, each with its own shape. Its windows light as its work is done. Never one mark per exercise: many equal marks are clutter | `components/Town.tsx` |
 | Line | How far one has come where there are too many tasks to show each: one line, a part for each step, filled as far as it is done. The tasks are listed when it is opened | `.step-line` in `run.css` |
 | Sheet | The ticket. It has a stub to tear along, where it is taken. The same sheet is on Today, in the list and beside the terminal | `components/Sheet.tsx` |
-| Cable | From a rack or the wall switch to the sheet, and from the sheet to its terminal. Amber is under way, green is passed | `run.css`, `office2d/TodayPicture.tsx`, `components/Scenes.tsx` |
+| Cable | From the sheet to its terminal, and between the days of a study plan. Amber is under way, green is passed | `run.css`, `components/today.css` |
+| Room | A place as it looks in 3D, filling the width, with its lamps alive. In the night office a server with open work is lit | `components/RoomPicture.tsx`, `public/places` |
 
 A job with a terminal in the browser is a **job desk** (`terminal/JobDesk.tsx`): the request on its sheet at the left, the
 machine in a panel at the right, and what people outside meet below it. A running shift or the network builder has one bar
@@ -25,9 +26,10 @@ Use these marks for work and its state only, never as decoration. The state is a
 kind of work gets a port, not a new icon.
 
 **Learning and exploring** (Today, lists, lessons) has air, serif text and places to look at. Today is built the same everywhere
-(`components/TodayFrame.tsx`): the next step on a sheet, a picture beside it, what comes after, the town, and your record.
-Each has a picture of its own place: the night office for Linux, the clinic for Windows Server, the room under Wren House
-for Rocky Linux and a watch room for Operations (`components/Scenes.tsx`). **Technical work** (terminal, logs, scripts) has none of that: one bar above
+(`components/TodayFrame.tsx`): the next step large and free on the room of that system, then the map of the work and today's
+list, then what is open. It reads as a page: **a frame only where something must be kept apart**, such as an exam that starts a
+clock. Level, achievements and history are on Progress. Places shows each room the same way, with its jobs below as the fronts
+of its servers. **Technical work** (terminal, logs, scripts) has none of that: one bar above
 the terminal, no picture, nothing moving unless something happened. The sheet, the port and the cable are what they share.
 
 It is deliberately not a software-as-a-service dashboard or a chat window. That rules out:
@@ -61,7 +63,7 @@ settings for text size, reading typeface and line spacing.
 
 ## Navigation
 
-Two menus stand joined beside the name (`components/SideSwitch.tsx`). The first is the operating system, and everything under
+Two menus stand beside the name as one rack unit, a lit bay for where you are (`components/SideSwitch.tsx`). The first is the operating system, and everything under
 its tabs belongs to that system. The second is **Operations**, for work that belongs to none: security and network operations,
 networks between sites, and the cloud. Everything has one home. A place, job or lesson that needs one system goes under that
 system, and one that needs none, or several, goes under Operations. Nothing is listed under both.
@@ -141,13 +143,12 @@ Use `AiWaiting` wherever a model is asked. It goes when the first words arrive. 
 All motion is CSS (and one short count-up for a new score). There is no animation library.
 
 Motion shows that something arrived, left or opened. It is short, never makes anyone wait, and is turned off by the
-system's reduced-motion setting or the one under Settings, Appearance. Three moments get more, because something real changed:
+system's reduced-motion setting or the one under Settings, Appearance. Two moments get more, because something real changed:
 
 - Taking a ticket carries its sheet from the page to the workbench (`lib/morph.ts`, drawn by the browser).
-- Opening Today lays the cable from the server in trouble to its ticket, once.
 - A passed check sends power up the seam between the worksheet and the terminal: green when solved, amber when not yet.
 
-Everything else stays under 250 ms and moves only opacity and transform. Loading words appear only when something is
+The lamps of a room breathe slowly. Everything else stays under 250 ms and moves only opacity and transform. Loading words appear only when something is
 actually slow. A score counts up once, when it is earned.
 
 ### Answering

@@ -1,6 +1,6 @@
 /**
- * Today, the same for every system and for Operations: what to do next on a sheet with its picture beside it, what
- * comes after it, the town, and then what is under way and done. Only the content differs. Each part of it is here.
+ * Today, the same for every system and for Operations: what to do next, large, on the room it belongs to; then the
+ * map of the work and today's list; then what is under way and done. Only the content differs. Each part is here.
  */
 import { Check } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -10,19 +10,63 @@ import type { ListedJob } from '../lib/jobList'
 import { useOpenItem } from '../lib/practice'
 import { systemName } from '../lib/systems'
 import { Hint } from './disclosure'
-import { Port } from './Ports'
-import { Block, Button, Meter, Page, cn } from './ui'
+import type { Request } from '../lib/requests'
+import { Port, RunStop } from './Ports'
+import RoomPicture, { type Alert, type Room } from './RoomPicture'
+import { Block, Button, Meter, cn } from './ui'
+import './today.css'
 
-export default function TodayFrame({ subtitle, picture, children, side }: { subtitle: string; picture: ReactNode; children: ReactNode; side: ReactNode }) {
+export default function TodayFrame({ subtitle, room, alerts, lead, strip, map, list, children }: {
+  subtitle: string
+  /** The place the day starts in, and where pressing it goes. */ room: { id: Room; about: string; to: string }
+  alerts?: Alert[]
+  /** What to do next. It leads the page. */ lead: ReactNode; strip?: ReactNode; map?: ReactNode; list?: ReactNode; children: ReactNode
+}) {
+  const column = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
   return (
-    <Page title="Today" subtitle={subtitle}>
-      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
-        {/* The place stands beside the sheet, so the day starts somewhere and the work is still the first thing read. */}
-        <div className="relative aspect-video border border-rule bg-[#0a0f19] sm:aspect-auto sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">{picture}</div>
-        <div className="min-w-0 space-y-8 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
-        <aside aria-label="Your record" className="mt-8 space-y-8 lg:col-start-2">{side}</aside>
+    <main id="main" className="appear pb-20">
+      <div className="today-scene">
+        <div className="today-picture">
+          <RoomPicture room={room.id} alerts={alerts} />
+          <Link to={room.to} aria-label={room.about} className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent" />
+        </div>
+        <div className={cn(column, 'today-lead pointer-events-none py-8 lg:py-12')}>
+          <div className="pointer-events-auto lg:max-w-[30rem]">
+            <h1 className="font-serif text-2xl font-semibold">Today</h1>
+            <p className="text-sm text-muted">{subtitle}</p>
+            {lead}
+          </div>
+        </div>
       </div>
-    </Page>
+      <div className={cn(column, 'space-y-14')}>
+        {strip}
+        {(map || list) && <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="today-rest min-w-0">{map}</div><div className="today-rest min-w-0">{list}</div></div>}
+        <div className="today-rest space-y-8">{children}</div>
+      </div>
+    </main>
+  )
+}
+
+/** The next step, standing free on the room: who asks, what it is, and the button that starts it. */
+export function Lead({ label, meta, title, from, children, actions }: {
+  label: string; meta?: ReactNode; title: string; from?: Request; children?: ReactNode; actions: ReactNode
+}) {
+  return (
+    <section aria-labelledby="next-title" className="mt-7">
+      {from && (
+        <figure className="mb-7">
+          <blockquote className="reading-face text-xl leading-snug">“{from.says}”</blockquote>
+          <figcaption className="mt-2 text-sm text-muted"><b className="text-ink">{from.from}</b>, {from.role}</figcaption>
+        </figure>
+      )}
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="label text-accent">{label}</span>
+        {meta && <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted">{meta}</span>}
+      </p>
+      <h2 id="next-title" className="mt-2 font-serif text-4xl leading-[1.1] font-semibold text-balance">{title}</h2>
+      {children}
+      <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
+    </section>
   )
 }
 
@@ -52,6 +96,46 @@ export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: Reac
       {shown.length < items.length && <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setAll(true)}>All {items.length} of the day{first > 0 && `, ${items.filter((i) => i.done).length} done`}</Button>}
       {foot}
     </Block>
+  )
+}
+
+/** How far the study plan has come, a port for each of its days. */
+export function DayCable({ number, of, title, children }: { number: number; of: number; title?: string; children?: ReactNode }) {
+  return (
+    <section aria-label="Your study plan">
+      <p className="flex flex-wrap items-baseline gap-x-4"><b className="font-serif text-2xl font-semibold">Day {number} of {of}</b><span className="text-muted">{title}</span></p>
+      <ol aria-hidden className="day-cable mt-3">
+        {Array.from({ length: of }, (_, i) => <li key={i} data-on={i < number}><Port state={i < number - 1 ? 'on' : i === number - 1 ? 'open' : 'off'} size={20} /></li>)}
+      </ol>
+      {children}
+    </section>
+  )
+}
+
+/** Today's part of the plan, as a light list down the side. */
+export function DayList({ items }: { items: Coming[] }) {
+  const [all, setAll] = useState(false)
+  const first = Math.max(0, items.findIndex((i) => !i.done))
+  // What was just done stays in sight above what is next.
+  const from = Math.max(0, Math.min(first - 2, items.length - SHOWN))
+  const shown = all ? items : items.slice(from, from + SHOWN)
+  const done = items.filter((i) => i.done).length
+  return (
+    <section aria-labelledby="day-list">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="day-list" className="font-serif text-2xl font-semibold">Today’s list</h2>
+        <span className="text-sm text-muted">{done} of {items.length} done</span>
+      </div>
+      <ol className="mt-4">
+        {shown.map((item, i) => (
+          <RunStop key={item.kind + item.id} state={item.done ? 'on' : items.indexOf(item) === first ? 'open' : 'off'} last={i === shown.length - 1}>
+            <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
+            <span className="block text-sm text-muted">{item.kind}{item.done && ' · Done'}</span>
+          </RunStop>
+        ))}
+      </ol>
+      {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2 -ml-3" onClick={() => setAll(true)}>All {items.length} of the day</Button>}
+    </section>
   )
 }
 

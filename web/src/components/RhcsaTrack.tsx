@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { post, useApi, type Attempt, type Exercise } from '../lib/api'
-import type { LessonSummary } from '../lib/lessons'
+import type { LessonList, LessonSummary } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
 import { TOPICS } from '../lib/rhcsa'
@@ -112,6 +112,12 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
     // One task is asked for once, for its first reason.
     again: [...again(track.retries, 'missed last time, now without help'), ...again(track.due, 'solved before, due again without help'), ...again(track.weak, 'weak in your last mock exam')]
       .filter((e, i, list) => list.findIndex((x) => x.id === e.id) === i),
+    // How far each topic of the exam has come. A task solved before marks were kept counts as solved with help.
+    topics: TOPICS.map(([id]) => {
+      const list = tasks.filter((e) => e.id.split('-')[1] === id)
+      const alone = list.filter((e) => ['alone', 'later'].includes(track.marks.find((m) => m.id === e.id)?.mark ?? '')).length
+      return { id, total: list.length, alone, helped: list.filter((e) => e.solved).length - alone }
+    }).filter((t) => t.total > 0),
     exams: all.filter(isExam).sort((a, b) => a.id.localeCompare(b.id)), sat, openAttempt,
   }
 }
@@ -193,6 +199,19 @@ function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: M
       {next && <p className="pl-6 text-sm text-muted peer-open:hidden">Next: <Link to={taskLink(next.id)} className="link">{next.title}</Link></p>}
     </li>
   )
+}
+
+/** The mock exams with what they need, for a page that has none of it at hand. */
+export function MockExams() {
+  const { data: exercises } = useApi<Exercise[]>('/api/exercises')
+  const { data: attempts } = useApi<Attempt[]>('/api/attempts')
+  const lessons = useApi<LessonList>('/api/lessons').data?.lessons
+  const plan = useRhcsa(true, exercises, attempts, lessons)
+  const { hash } = useLocation()
+  // A link to the exams finds them, though they are read after the page.
+  const ready = !!plan
+  useEffect(() => { if (ready && hash === '#mock-exams') document.getElementById('mock-exams')?.scrollIntoView() }, [ready, hash])
+  return plan ? <div className="mb-8"><Exams list={plan.exams} sat={plan.sat} open={plan.openAttempt} /></div> : null
 }
 
 /** The mock exams. Starting one starts its clock at once, so it asks first. */

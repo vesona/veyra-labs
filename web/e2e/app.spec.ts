@@ -204,13 +204,12 @@ test('a saved 2D office view opens places and jobs', async ({ page }) => {
   await expect(page.locator('[data-ready=true]')).toBeVisible({ timeout: 60_000 })
 })
 
-test('Today has an accessible office picture that opens places', async ({ page }) => {
+test('Today has a named picture of the office that opens places', async ({ page }) => {
   await page.goto('/')
-  const places = page.getByRole('link', { name: 'Go to places and jobs' })
+  const places = page.getByRole('link', { name: 'The Operations Room. Go to its jobs' })
   await expect(places).toBeVisible()
-  await expect(places).toHaveAttribute('aria-describedby', 'today-office-description')
   await places.click()
-  await expect(page).toHaveURL(/\/places$/)
+  await expect(page).toHaveURL(/\/places#office$/)
 })
 
 test('an open problem lights its Today rack and opens from there', async ({ page }) => {

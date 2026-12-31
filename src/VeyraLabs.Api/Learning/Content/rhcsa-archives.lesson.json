@@ -52,8 +52,7 @@
           "command": "file site.tar site.tar.gz site.tar.bz2 site.tar.xz",
           "output": "site.tar:     POSIX tar archive (GNU)\nsite.tar.gz:  gzip compressed data, from Unix, original size modulo 2^32 20480\nsite.tar.bz2: bzip2 compressed data, block size = 900k\nsite.tar.xz:  XZ compressed data, checksum CRC64",
           "note": "`file` reads the content, not the name."
-        },
-        {"command": "tar -cfv out.tar site\nls v", "output": "tar: out.tar: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\nv", "note": "The letters are in the wrong order. `f` took the `v` after it as the archive name, so `out.tar` became something to pack. A file named `v` is left behind."}
+        }
       ]
     },
     {
@@ -73,7 +72,7 @@
           "output": "restore\n└── site\n    ├── css\n    │   └── main.css\n    ├── data.txt\n    └── index.html\n\n3 directories, 3 files",
           "note": "Extracted into `restore`."
         },
-        {"command": "echo old > note\ntar -cf note.tar note\necho new > note\ntar -xf note.tar\ncat note", "output": "old", "note": "What is in `note` at the end? The archived copy replaced the newer file, without a question."},
+        {"command": "echo old > note\ntar -cf note.tar note\necho new > note\ntar -xf note.tar\ncat note", "output": "old", "note": "The archived copy replaced the newer file, without a question."},
         {
           "command": "tar -xzf site.tar.gz -C missing",
           "output": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now",
@@ -98,7 +97,7 @@
           "output": "tar: Removing leading `/' from member names\netc/hosts",
           "note": "A warning, not an error. The stored name is relative."
         },
-        {"command": "tar -czf name.tar.gz /etc/hostname\nmkdir out\ntar -xzf name.tar.gz -C out\ntree out", "output": "out\n└── etc\n    └── hostname", "note": "Say the full path of the file before you look. The stored name `etc/hostname` is added under the folder you extract in."},
+        {"command": "tar -czf name.tar.gz /etc/hostname\nmkdir out\ntar -xzf name.tar.gz -C out\ntree out", "output": "out\n└── etc\n    └── hostname", "note": "The stored name `etc/hostname` is added under the folder you extract in."},
         {
           "command": "sudo tar -cjf /root/etc-ssh.tar.bz2 -C /etc ssh; sudo tar -tjf /root/etc-ssh.tar.bz2 | head -n 4",
           "noTry": "The practice server answers differently",
@@ -169,11 +168,11 @@
     },
     {
       "id": "where",
-      "prompt": "`etc.tar.gz` was made with `tar -czf etc.tar.gz /etc/hosts`. You run `tar -xzf etc.tar.gz -C /srv/restore`. Where is the file now?",
-      "answer": "`/srv/restore/etc/hosts`",
-      "wrong": ["`/srv/restore/hosts`", "`/etc/hosts`, written over", "`/srv/restore/etc.tar/hosts`"],
-      "why": "`tar` stores the path without the leading `/`, so `etc/hosts` is made under the folder given with `-C`.",
-      "hint": "Part 3 says where extracted files land."
+      "prompt": "`logs.tar` was made with `tar -cf logs.tar -C /var log`. You run `tar -xf logs.tar -C /srv/restore`. Where do the files land?",
+      "answer": "In `/srv/restore/log`",
+      "wrong": ["In `/srv/restore/var/log`", "Straight in `/srv/restore`", "Back in `/var/log` itself"],
+      "why": "`-C /var` made `tar` store names that start with `log/`. They are added under the folder given at extraction.",
+      "hint": "Which path is stored in the archive? Parts 3 and 4."
     },
     {
       "id": "slash",

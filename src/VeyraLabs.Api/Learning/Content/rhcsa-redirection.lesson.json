@@ -58,7 +58,7 @@
           "output": "three",
           "note": "`>` replaced it all."
         },
-        {"command": "printf 'beta\\nalpha\\n' > hosts.list; sort hosts.list > hosts.list; wc -c hosts.list", "output": "0 hosts.list", "note": "Predict the size. The shell emptied `hosts.list` to take the output, and only then did `sort` read it. `wc -c` counts bytes: none are left."}
+        {"command": "printf 'beta\\nalpha\\n' > hosts.list; sort hosts.list > hosts.list; wc -c hosts.list", "output": "0 hosts.list", "note": "The shell emptied `hosts.list` to take the output, and only then did `sort` read it. `wc -c` counts bytes: none are left."}
       ]
     },
     {
@@ -108,7 +108,7 @@
           "output": "alpha\nbeta",
           "note": "The shell showed `>` while waiting for more lines."
         },
-        {"command": "name=web\ncat > a.txt <<EOF\nhost is $name\nEOF\ncat > b.txt <<'EOF'\nhost is $name\nEOF\ncat a.txt b.txt", "output": "host is web\nhost is $name", "note": "`name=web` stores a word under a name. The same line was typed twice. Before looking, say which file holds `$name` itself."}
+        {"command": "name=web\ncat > a.txt <<EOF\nhost is $name\nEOF\ncat > b.txt <<'EOF'\nhost is $name\nEOF\ncat a.txt b.txt", "output": "host is web\nhost is $name", "note": "`name=web` stores a word under a name. The same line was typed twice. Only the quoted word kept `$name` as typed."}
       ]
     },
     {
@@ -194,11 +194,11 @@
     },
     {
       "id": "errors",
-      "prompt": "An ordinary user runs `find / -name hosts > found.txt`. What is on the screen, and what is in `found.txt`?",
-      "answer": "Errors on the screen, found paths in the file",
-      "wrong": ["Found paths on the screen, errors in the file", "Both on the screen, and the file stays empty", "Nothing on the screen, both kinds in the file"],
-      "why": "`>` moves standard output only. `Permission denied` lines come on standard error, channel 2.",
-      "hint": "There are two outputs. Which of them does `>` move? Part 1 and part 2."
+      "prompt": "An ordinary user runs `find / -name hosts 2> problems.txt`. What is on the screen, and what is in `problems.txt`?",
+      "answer": "Found paths on the screen, errors in the file",
+      "wrong": ["Errors on the screen, found paths in the file", "Both on the screen, and the file stays empty", "Nothing on the screen, both kinds in the file"],
+      "why": "`2>` moves standard error only, so the `Permission denied` lines go to the file.",
+      "hint": "There are two outputs. Which of them does `2>` move? Parts 1 and 2."
     },
     {
       "id": "order",

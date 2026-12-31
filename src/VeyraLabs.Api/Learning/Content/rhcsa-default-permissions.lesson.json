@@ -108,7 +108,7 @@
       "title": "Verify and watch out",
       "text": [
         "A umask affects only files made **after** it is set. Existing files keep their mode; use `chmod` for those. To check your work, open a fresh login with `su - <name>`, run `umask`, create a file and look at it.",
-        "For example, under `umask 077` a copy of a `664` file comes out as `600`, and a new file made by `touch` as `600` too. Under `umask 022` the copy is `644`, because the mask takes group `w` from the original's mode.",
+        "For example, under `umask 022` a copy of a `664` file comes out as `644`: the mask takes group `w` away from the original's mode.",
         "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and the mask still takes bits away from the new copy. `cp -p` keeps the mode whatever the mask."
       ]
     }
@@ -116,9 +116,9 @@
   "checks": [
     {
       "id": "calc",
-      "prompt": "With `umask 027`, you make a new file and a new folder. Which modes do they get?",
-      "answer": "File 640, folder 750",
-      "wrong": ["File 750, folder 750", "File 640, folder 640", "File 650, folder 750"],
+      "prompt": "With `umask 007`, you make a new file and a new folder. Which modes do they get?",
+      "answer": "File 660, folder 770",
+      "wrong": ["File 770, folder 770", "File 660, folder 660", "File 670, folder 770"],
       "why": "A file starts from 666 and a folder from 777. The mask takes its bits away from each.",
       "hint": "A file and a folder do not start from the same mode. Part 1."
     },

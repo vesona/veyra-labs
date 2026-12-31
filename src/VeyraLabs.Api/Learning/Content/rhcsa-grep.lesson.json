@@ -284,9 +284,9 @@
     },
     {
       "id": "recurse",
-      "prompt": "You want the names of all files under `/etc/ssh` that mention `MaxSessions`, and some are for root alone. Which command?",
-      "answer": "`sudo grep -rl MaxSessions /etc/ssh`",
-      "wrong": ["`grep -rl MaxSessions /etc/ssh`", "`sudo grep -l MaxSessions /etc/ssh`", "`sudo grep -r MaxSessions /etc/ssh`"],
+      "prompt": "You want the names of all files under `/etc/sysconfig` that mention `OPTIONS`, and some are for root alone. Which command?",
+      "answer": "`sudo grep -rl OPTIONS /etc/sysconfig`",
+      "wrong": ["`grep -rl OPTIONS /etc/sysconfig`", "`sudo grep -l OPTIONS /etc/sysconfig`", "`sudo grep -r OPTIONS /etc/sysconfig`"],
       "why": "`sudo` to read every file, `-r` for the whole tree and `-l` for names only.",
       "hint": "The task names three needs. Check each command against all of them. Parts 1 and 2."
     }

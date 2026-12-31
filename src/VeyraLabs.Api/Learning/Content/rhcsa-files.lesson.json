@@ -34,7 +34,8 @@
       "title": "Create",
       "text": [
         "`mkdir <name>` makes a folder. `mkdir -p a/b/c` also makes the missing parents and does not complain if it exists already. `touch <file>` creates an empty file, or updates the time of one that exists.",
-        "Pick names without spaces when you can. If a task gives you an exact path, type it exactly: a file in the wrong folder or with a wrong capital letter scores nothing."
+        "Pick names without spaces when you can. If a task gives you an exact path, type it exactly: a file in the wrong folder or with a wrong capital letter scores nothing.",
+        "Folder names are case-sensitive too: `mkdir Photos` beside `photos` makes a second folder."
       ],
       "walk": [
         {
@@ -71,7 +72,7 @@
           "output": "backup\n├── 2026\n│   ├── feb.txt\n│   └── jan.txt\n├── 2027\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n6 directories, 4 files",
           "note": "The same command again. Now `backup` exists, so the copy lands **inside** it. This surprises people."
         },
-        {"command": "mkdir conf plain whole\ntouch conf/app.ini conf/.secret\ncp -r conf/* plain/\nls -a plain", "output": ".  ..  app.ini", "note": "Predict what `plain` holds before you look. The shell turned `conf/*` into the names without a leading dot, so `.secret` was never handed to `cp`."},
+        {"command": "mkdir conf plain whole\ntouch conf/app.ini conf/.secret\ncp -r conf/* plain/\nls -a plain", "output": ".  ..  app.ini", "note": "The shell turned `conf/*` into the names without a leading dot, so `.secret` was never handed to `cp`."},
         {"command": "cp -a conf/. whole/\nls -a whole", "output": ".  ..  app.ini  .secret", "note": "`conf/.` means everything inside `conf`. No pattern is involved, so the hidden file comes too."},
         {
           "command": "touch a.txt b.txt",
@@ -149,7 +150,6 @@
           "output": "file1.txt file2.txt file3.txt file4.txt",
           "note": "Braces. `echo` shows what the shell would pass on, which is a good way to test a pattern before `rm`."
         },
-        {"command": "echo rm -r web *", "output": "rm -r web db1.log readme.md web10.log web1.log web2.log Web3.log", "note": "`echo` only prints, so nothing is deleted. The space made `*` an argument of its own, which stands for every name here. Without `echo`, all of them would go."},
         {
           "command": "ls *.xml",
           "output": "ls: cannot access '*.xml': No such file or directory",
@@ -204,11 +204,11 @@
     },
     {
       "id": "label",
-      "prompt": "In `/tmp` you make two pages. You `cp` one and `mv` the other into a web folder. Permissions match, but the server refuses one. Which, and why?",
-      "answer": "The moved one, which kept its label from `/tmp`",
-      "wrong": ["The copied one, which got a new label there", "The moved one, which lost its read permission", "The copied one, which you still own"],
-      "why": "`mv` keeps the label. A plain copy gets the label of the place it lands in. `restorecon` fixes it.",
-      "hint": "Besides permissions, what does a file carry, and which command keeps it? Part 4."
+      "prompt": "A page that you moved from `/tmp` into a web folder is refused, although its permissions are right. Which command puts it right?",
+      "answer": "`sudo restorecon -Rv <path>`",
+      "wrong": ["`sudo chmod -R 777 <path>`", "`sudo chown -R root <path>`", "`sudo touch <path>`"],
+      "why": "A moved file keeps the label it had in `/tmp`. `restorecon` gives it the label of its new place.",
+      "hint": "Besides permissions, what does a file carry? Part 4."
     },
     {
       "id": "glob",
@@ -228,10 +228,10 @@
     },
     {
       "id": "findq",
-      "prompt": "A folder holds `a.log` and `b.log`. There, `find . -name *.log` ends with an error. Why?",
-      "answer": "The shell put both file names in place of `*.log`",
-      "wrong": ["`find` cannot search the folder that it starts in", "`-name` accepts only a name without a dot in it", "`*` is understood by `ls` but never by `find`"],
-      "why": "The shell expands the pattern before `find` starts, so `-name` is followed by two names. Quote it: `-name \"*.log\"`.",
+      "prompt": "A folder holds only `a.log`. There, `find /var/log -name *.log` finds only files named `a.log`. Why?",
+      "answer": "The shell put `a.log` in place of `*.log`",
+      "wrong": ["`find` searches only for one file at a time", "`/var/log` allows only names that start with `a`", "`*` means a single letter when `find` reads it"],
+      "why": "The shell expands the pattern where you stand, before `find` starts. Quote it: `-name \"*.log\"`.",
       "hint": "Who reads a `*` first, the shell or `find`? Part 5."
     }
   ],

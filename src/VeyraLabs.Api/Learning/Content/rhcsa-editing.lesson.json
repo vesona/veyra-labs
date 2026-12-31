@@ -36,7 +36,8 @@
       "title": "Look before you edit",
       "text": [
         "Linux settings are plain text files. `cat` prints a whole file, `less` shows it a screen at a time (`/` searches, `q` quits), `head` and `tail` show the start or end (10 lines, or `-n` lines). `tail -f` keeps showing new lines of a growing log until `Ctrl+C`. `wc -l` counts lines.",
-        "Do not `cat` a huge or unknown file. `file name` tells you what it is first."
+        "Do not `cat` a huge or unknown file. `file name` tells you what it is first.",
+        "For example, to see what a restart writes, run `tail -f` on the log first and restart in a second terminal. A plain `tail` run before the restart shows none of the new lines."
       ],
       "walk": [
         {

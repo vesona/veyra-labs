@@ -35,7 +35,8 @@
       "text": [
         "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed and no program has the file open any more. `find <folder> -samefile <name>` lists all names of one file.",
         "Limits: inode numbers count only inside one filesystem, so a hard link cannot point into another one, and you cannot make one for a folder. An ordinary user can also be refused a hard link to somebody else's file (`Operation not permitted`). Use `sudo`, or a soft link.",
-        "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it."
+        "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it.",
+        "For example, `ls -li` shows one number for `a` and `b`. After `sed -i` on `a` it shows two different numbers."
       ],
       "walk": [
         {
@@ -122,7 +123,7 @@
           "output": "lrwxrwxrwx. 1 student student 4 Dec 29 17:43 abs-data -> data",
           "note": "The first command made a link with an absolute target. The second repointed it to the relative `data`."
         },
-        {"command": "mkdir docs\nln -sfn data docs\nls -l docs", "output": "lrwxrwxrwx. 1 student student 4 Dec 31 07:56 data -> data", "note": "Here `docs` is a real folder, not a link. Predict where the new link lands before you look. It went inside, under the name `data`, and there was no error."},
+        {"command": "mkdir docs\nln -sfn data docs\nls -l docs", "output": "lrwxrwxrwx. 1 student student 4 Dec 31 07:56 data -> data", "note": "Here `docs` is a real folder, not a link. It went inside, under the name `data`, and there was no error."},
         {
           "command": "ls -l /etc/system-release",
           "output": "lrwxrwxrwx. 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
@@ -139,10 +140,10 @@
   "checks": [
     {
       "id": "delete",
-      "prompt": "`b` is a hard link to `a`, and `c` is a soft link to `a`. You run `rm a`, then `echo new > a`. What do `b` and `c` show?",
-      "answer": "`b` the old text, `c` the new text",
-      "wrong": ["Both show the new text", "Both show the old text", "`b` the new text, `c` an error"],
-      "why": "`b` still names the old data. The new `a` is another file, and `c` follows the path to it.",
+      "prompt": "`b` is a hard link to `a`, and `c` is a soft link to `a`. You run `mv a d`. What do `b` and `c` show now?",
+      "answer": "`b` the text, `c` an error",
+      "wrong": ["Both still show the text", "Both of them show an error", "`b` an error, `c` the text"],
+      "why": "`b` names the data itself. `c` holds the path `a`, and nothing is at that path now.",
       "hint": "Ask for each link: does it remember the data or the path? Parts 2 and 3."
     },
     {
@@ -179,11 +180,11 @@
     },
     {
       "id": "order",
-      "prompt": "`/srv/web` is already a real folder. You run `ln -sfn /data/site /srv/web`. What happens?",
-      "answer": "A link called `site` is made inside `/srv/web`",
-      "wrong": ["`/srv/web` turns into a link to `/data/site`", "`ln` stops with an error that the folder exists", "The files of `/data/site` are copied into it"],
-      "why": "`-f` and `-n` replace a link, not a real folder. The link lands inside, without an error.",
-      "hint": "The name is a real folder, not a link. Part 5."
+      "prompt": "`/srv/web` is a real folder with old files. You want the name `/srv/web` to lead to `/data/site` instead. What do you do?",
+      "answer": "Move the folder away, then make the link",
+      "wrong": ["Run `ln -sfn /data/site /srv/web` as it is", "Run the same command with `-f` given twice", "Make a hard link from the folder to the name"],
+      "why": "`ln` puts a link inside a real folder. The name has to be free first.",
+      "hint": "What does `ln -sfn` do when the name is a real folder? Part 5."
     }
   ],
   "practice": ["rhcsa-files-first-link", "rhcsa-files-links"]

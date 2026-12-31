@@ -76,6 +76,7 @@
       "text": [
         "`usermod -g <group> <user>` (small g) changes the **primary** group. `useradd -g` sets it at creation, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
         "Membership is read at login. A user who is already logged in keeps the old list until they log out and in again. `id <user>` shows what the files say; plain `id` shows what your current session really has. `newgrp <group>` starts a new shell with that group as primary, and only for that shell.",
+        "So after `usermod -aG lab sam`, the terminal that `sam` already has open still cannot enter a `lab` folder, while a new `ssh` login can.",
         "What `usermod`, `useradd`, `groupadd` and `gpasswd` change is written to files, so it survives a reboot. The member field in `/etc/group` lists only extra members, not users who have the group as primary: check those with `id <user>`."
       ],
       "walk": [
@@ -84,7 +85,7 @@
           "output": "uid=1002(lee) gid=3100(sales) groups=3100(sales)",
           "note": "No private group: `sales` is the primary one."
         },
-        {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go. `-aG` would not have done this."}
+        {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go."}
       ]
     }
   ],

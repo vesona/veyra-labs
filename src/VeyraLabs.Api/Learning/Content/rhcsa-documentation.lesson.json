@@ -34,7 +34,7 @@
           "output": "cd is a shell builtin\nls is aliased to `ls --color=auto'\npwd is a shell builtin",
           "note": "An **alias** is a short name that stands for a longer command."
         },
-        {"command": "type man help", "output": "man is /usr/bin/man\nhelp is a shell builtin", "note": "Predict first. `man` is a program on disk, so it has its own manual page. `help` is part of the shell, so `help help` describes it."}
+        {"command": "type man help", "output": "man is /usr/bin/man\nhelp is a shell builtin", "note": "`man` is a program on disk, so it has its own manual page. `help` is part of the shell, so `help help` describes it."}
       ]
     },
     {
@@ -65,7 +65,7 @@
           "output": "passwd (1)           - change user password\npasswd (1ossl)       - OpenSSL application commands\npasswd (5)           - password file",
           "note": "`whatis` (the same as `man -f`) prints the one line description of each page with that name. A section can have a suffix: `1ossl` holds the pages of OpenSSL."
         },
-        {"command": "whatis crontab", "output": "crontab (1)          - maintains crontab files for individual users\ncrontab (5)          - files used to schedule the execution of programs", "note": "One name, two pages again. Before reading on, decide which number you would give `man` to learn how to write the file, and which to learn the options of the command."},
+        {"command": "whatis crontab", "output": "crontab (1)          - maintains crontab files for individual users\ncrontab (5)          - files used to schedule the execution of programs", "note": "One name, two pages again. Section 1 holds the command, section 5 the file."},
         {
           "command": "man 5 passwd",
           "output": "passwd(5)                              File Formats Manual                              passwd(5)\n\nNAME\n       passwd - password file\n\nDESCRIPTION\n       The /etc/passwd file is a text file that describes user login accounts for the system.  It\n       should  have  read  permission allowed for all users (many utilities, like ls(1) use it to\n       map user IDs to usernames), but write access only for the superuser.",
@@ -77,6 +77,7 @@
       "title": "When you do not know the name",
       "text": [
         "`apropos word` (the same as `man -k word`) searches the names and one line descriptions of all pages. Quote a phrase. Try another word if the first gives too much or too little. The match is on text, so `man -k tar` also finds words such as `start`.",
+        "So the two can disagree: `man widget` opens a page while `man -k widget` answers `nothing appropriate`. Then the index is behind.",
         "The search uses an index that the tool `mandb` builds. Installing packages normally updates it. If `apropos` answers `nothing appropriate` for something you know exists, run `sudo mandb` and search again."
       ],
       "walk": [

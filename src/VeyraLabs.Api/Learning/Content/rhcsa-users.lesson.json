@@ -58,7 +58,7 @@
           "output": "drwx------. 2 2351 2351 62 Dec 29 17:32 /home/temp1",
           "note": "The account is gone. The folder stayed, owned by a bare number."
         },
-        {"command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1", "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1", "note": "Predict the owner first. The folder stores the number 2351, not a name, so whoever holds that number owns it."}
+        {"command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1", "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1", "note": "The folder stores the number 2351, not a name, so whoever holds that number owns it."}
       ]
     },
     {
@@ -115,19 +115,19 @@
     },
     {
       "id": "force",
-      "prompt": "Sam should pick a new password at the next sign-in, but someone ran `chage -E 0 sam`. What will Sam meet?",
-      "answer": "A refusal, as the account has expired",
-      "wrong": ["A request to choose a new password", "A normal sign-in that ends after one day", "A normal sign-in, as nothing was locked"],
-      "why": "`-E` sets when the account ends, and day 0 is long past. `-d 0` is the one that forces a new password.",
-      "hint": "`-E` and `-d` set different dates. Part 4."
+      "prompt": "Sam should pick a new password at the next sign-in, but someone ran `chage -E 0 sam`. Which commands put this right?",
+      "answer": "`chage -E -1 sam`, then `chage -d 0 sam`",
+      "wrong": ["`chage -E -1 sam` and nothing more than that", "`chage -d 0 sam`, and leave the `-E` date", "`chage -E 1 sam`, then `passwd -S sam`"],
+      "why": "`-E 0` ended the account, so the date has to go. `-d 0` is what forces a new password.",
+      "hint": "Two dates are involved. Which one is wrong, and which one is still missing? Part 4."
     },
     {
       "id": "leftover",
-      "prompt": "You run `userdel bo`, whose UID was 1002. The next user, `cy`, is given 1002. What can `cy` do with `/home/bo`?",
-      "answer": "Use it as the owner, as the number matches",
-      "wrong": ["Nothing, as the folder went with the account", "Nothing, as the folder belongs to the name `bo`", "List it only, until `cy` has a password"],
-      "why": "Without `-r` the folder stays, and files record a number, not a name.",
-      "hint": "What stays after `userdel`, and how is its owner recorded? Parts 1 and 3."
+      "prompt": "You deleted `bo` without `-r`, and no one has been given UID 1002 yet. How do you list every file `bo` left anywhere?",
+      "answer": "`sudo find / -nouser`",
+      "wrong": ["`sudo find /home/bo -name bo`", "`sudo find / -user bo`", "`ls -l /home/bo`"],
+      "why": "The files still carry the number 1002, which now belongs to no account.",
+      "hint": "What do the files record, and does an account still match it? Parts 2 and 3."
     },
     {
       "id": "lockssh",

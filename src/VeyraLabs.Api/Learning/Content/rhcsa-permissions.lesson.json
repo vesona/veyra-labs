@@ -90,7 +90,7 @@
           "output": "chown: changing ownership of 'plan.txt': Operation not permitted",
           "note": "Even its owner cannot hand a file to someone else."
         },
-        {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. Predict both answers first. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
+        {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
       ]
     },
     {
@@ -167,11 +167,11 @@
   "checks": [
     {
       "id": "octal",
-      "prompt": "A file shows `-rw-r-----`. You run `chmod g+w,o+r` on it. What is its mode now, in numbers?",
-      "answer": "664",
-      "wrong": ["646", "644", "662"],
-      "why": "It starts as 640. `g+w` makes the group 6 and `o+r` makes others 4.",
-      "hint": "Turn the ten characters into three digits first, then add what `chmod` adds. Part 2."
+      "prompt": "A file shows `-r--r-----`. You run `chmod u+w,g-r,o+r` on it. What is its mode now, in numbers?",
+      "answer": "604",
+      "wrong": ["644", "624", "460"],
+      "why": "It starts as 440. `u+w` makes the owner 6, `g-r` empties the group and `o+r` makes others 4.",
+      "hint": "Turn the ten characters into three digits first, then apply each change. Part 2."
     },
     {
       "id": "path",

@@ -105,19 +105,19 @@
   "checks": [
     {
       "id": "visudo",
-      "prompt": "You write a correct rule with `echo` and `sudo tee` into `/etc/sudoers.d/team`, yet `visudo -c` complains. What is likely?",
-      "answer": "The file has mode `0644` and needs `0440`",
-      "wrong": ["`tee` added a dot to the name of the file", "A new rule is valid only after a reboot", "A rule for a group needs `NOPASSWD:`"],
-      "why": "`visudo -c` checks the mode of the files too, and `tee` makes a file readable by everyone.",
-      "hint": "The text is right, so what else does the check look at? Part 3."
+      "prompt": "You added `kim` to `wheel` while Kim was signed in. Kim's `sudo` is still refused in that session. What helps?",
+      "answer": "Kim signs out and in again",
+      "wrong": ["Restarting the `sudo` service", "Running `visudo -c` as root", "Setting a new password for Kim"],
+      "why": "Membership is read at login, so the open session does not have `wheel` yet.",
+      "hint": "When does a session learn about a new group? Part 2."
     },
     {
       "id": "dot",
-      "prompt": "The rule in `/etc/sudoers.d/ops.rules` passes `visudo -cf` but has no effect. What is the reason?",
-      "answer": "sudo skips file names that contain a dot",
-      "wrong": ["The file must be owned by the ops group", "The rule applies only after a reboot", "Files there must begin with a number"],
+      "prompt": "`visudo -cf /etc/sudoers.d/ana~` says `parsed OK`, yet `sudo -l -U ana` shows none of its rules. Why?",
+      "answer": "sudo skips file names that end in `~`",
+      "wrong": ["The file must be owned by `ana`", "The rule applies only after a reboot", "`visudo -cf` removes the rules it reads"],
       "why": "The include of that folder ignores names with a dot or a trailing `~`.",
-      "hint": "Part 3 says which file names in that folder are read."
+      "hint": "Look at the file's name. Part 3."
     },
     {
       "id": "whose",

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
 // Never the real model server: nothing listens here.
@@ -18,6 +20,15 @@ test.afterEach(() => expect(errors).toEqual([]))
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 
+/** Answers a lesson's check from the lesson's own file, so that new wording needs no change here. */
+async function answer(page: Page, lesson: string, wrong: number[] = []) {
+  const file = join(import.meta.dirname, `../../src/VeyraLabs.Api/Learning/Content/${lesson}.lesson.json`)
+  const { checks } = JSON.parse(readFileSync(file, 'utf8')) as { checks: { answer: string; wrong: string[] }[] }
+  for (const [i, check] of checks.entries())
+    await page.locator('#check fieldset').nth(i).getByRole('radio', { name: (wrong.includes(i) ? check.wrong[0] : check.answer).replaceAll('`', ''), exact: true }).check()
+  return checks.length
+}
+
 for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
   ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Make a problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'History'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
@@ -36,9 +47,7 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
   await page.getByRole('combobox', { name: 'The person asking' }).selectOption('2')
   await expect(page.getByText(/Only the\s+everyone else\s+set counts/)).toBeVisible()
 
-  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file as that account with sudo -u', 'A umask that removes the permissions for others']) {
-    await page.getByRole('radio', { name: answer, exact: true }).check()
-  }
+  await answer(page, 'file-permissions')
   await page.getByRole('button', { name: 'Check my answers' }).click()
   await expect(page.getByText('Passed. This lesson is complete.')).toBeVisible()
 
@@ -50,15 +59,12 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
 
 test('a failed lesson check keeps its answers until they are asked for', async ({ page }) => {
   await page.goto('/learn/file-permissions')
-  // Four right answers and one wrong one.
-  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file while signed in as root', 'A umask that removes the permissions for others']) {
-    await page.getByRole('radio', { name: answer, exact: true }).check()
-  }
+  const all = await answer(page, 'file-permissions', [3])
   await page.getByRole('button', { name: 'Check my answers' }).click()
-  await expect(page.getByText('4 of 5 right.', { exact: false })).toBeVisible()
-  await expect(page.getByText('Answer', { exact: true })).toHaveCount(4)
+  await expect(page.getByText(`${all - 1} of ${all} right.`, { exact: false })).toBeVisible()
+  await expect(page.getByText('Answer', { exact: true })).toHaveCount(all - 1)
   await page.getByRole('button', { name: 'Show the answers' }).click()
-  await expect(page.getByText('Answer', { exact: true })).toHaveCount(5)
+  await expect(page.getByText('Answer', { exact: true })).toHaveCount(all)
 })
 
 test('a lesson named in a lesson is a link, and the way back leads to the same part', async ({ page }) => {

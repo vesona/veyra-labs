@@ -332,10 +332,13 @@ function Answers({ options, choice, result, pick }: { options: string[]; choice:
               {is && <span aria-hidden className="cue-ring absolute inset-0" style={{ animationDelay: result.correct ? '300ms' : '480ms' }} />}
               <input type="radio" name="answer" checked={choice === option} onChange={() => pick(option)} />
             </span>
-            <span className="min-w-0 flex-1 font-serif break-words"><KeepOptions text={option} /></span>
-            {!result && <kbd aria-hidden>{i + 1}</kbd>}
-            {is && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
-            {missed && <span className="inline-flex items-center gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden /> Yours</span>}
+            {/* The words and the mark after them stand on one line, whatever face each is set in. */}
+            <span className="flex min-w-0 flex-1 items-baseline gap-3">
+              <span className="min-w-0 flex-1 font-serif break-words"><KeepOptions text={option} /></span>
+              {!result && <kbd aria-hidden>{i + 1}</kbd>}
+              {is && <span className="inline-flex items-baseline gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden className="self-center" /> Answer</span>}
+              {missed && <span className="inline-flex items-baseline gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden className="self-center" /> Yours</span>}
+            </span>
           </label>
         )
       })}

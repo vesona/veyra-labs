@@ -131,7 +131,7 @@ export default function App() {
             const here = within(section, menuPage)
             return (
               <Link key={section.label} to={section.to} aria-current={here ? 'page' : undefined}
-                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold last:mr-0 lg:h-auto whitespace-nowrap sm:mr-5 lg:max-[1360px]:mr-3.5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
+                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold last:mr-0 lg:h-auto whitespace-nowrap sm:mr-5 lg:max-[1600px]:mr-3.5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
                 {section.label}
               </Link>
             )

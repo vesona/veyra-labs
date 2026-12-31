@@ -182,7 +182,7 @@ export default function BenchPage() {
         </div>
       </div>
 
-      {!empty && <div className="bench-rewind mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+      {!empty && <div className="bench-rewind mt-3 flex flex-wrap items-baseline gap-3 border-t border-line pt-3">
         <span className="font-semibold">Rewind</span>
         <ol className="bench-timeline">
           {view.marks.map((m) => <li key={m.id}>

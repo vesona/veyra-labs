@@ -90,9 +90,11 @@ export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: Reac
 
 /** A line of a list: a link, and what is to be said of it at the other end. */
 export const TodayRow = ({ to, title, children }: { to: string; title: string; children: ReactNode }) => (
-  <li className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
-    <Link to={to} className="link">{title}</Link>
-    <span className="text-sm text-muted">{children}</span>
+  <li className="pairs py-2">
+    <span className="paired">
+      <Link to={to} className="link justify-self-start">{title}</Link>
+      <span className="text-sm text-muted">{children}</span>
+    </span>
   </li>
 )
 
@@ -166,7 +168,7 @@ export function YourRecord({ data, numbers }: { data: Dashboard; numbers: [strin
   return (
     <>
       <Block title="Your record">
-        <p className="flex items-center justify-between">
+        <p className="flex items-baseline justify-between">
           <span className="font-serif text-2xl font-semibold">Level {data.level}</span>
           <span className="flex items-center text-muted tabular-nums">{data.xp} XP<Hint about="XP">Experience points. Solve problems to earn them. Harder problems and fewer hints earn more.</Hint></span>
         </p>

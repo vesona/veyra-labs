@@ -207,9 +207,11 @@ function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: M
               <p className="label">{says}</p>
               <ul>
                 {tasks.map((e) => (
-                  <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1">
-                    <Link to={taskLink(e.id)} className="link">{e.title}</Link>
-                    {e.solved && <span className="inline-flex items-center gap-1 text-sm text-good"><Check size={14} strokeWidth={3} aria-hidden />{MARKS[marks.get(e.id) ?? 'help']}</span>}
+                  <li key={e.id} className="pairs py-1">
+                    <span className="paired">
+                      <Link to={taskLink(e.id)} className="link justify-self-start">{e.title}</Link>
+                      {e.solved && <span className="inline-flex items-center gap-1 text-sm text-good"><Check size={14} strokeWidth={3} aria-hidden />{MARKS[marks.get(e.id) ?? 'help']}</span>}
+                    </span>
                   </li>
                 ))}
               </ul>

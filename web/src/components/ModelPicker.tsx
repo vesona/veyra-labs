@@ -97,7 +97,7 @@ export default function ModelPicker({ placement = 'below', header, text, setting
         className={cn('cursor-pointer hover:text-ink', header ? 'flex items-center gap-2 text-sm font-semibold' : cn(boxed, 'hover:border-rule hover:bg-sunk'), data.ready || header ? 'text-muted' : 'text-warn')}>
         {!text && <Cpu size={16} aria-hidden className={cn(data.current && !data.loading && 'text-good')} />}
         <span className="sr-only">AI model: </span>
-        <span className={cn('max-w-44 truncate', header && 'hidden xl:inline')}>{(!data.loading && text) || label}</span>
+        <span className={cn('max-w-44 truncate', header && 'hidden max-2xl:max-w-28 xl:inline')}>{(!data.loading && text) || label}</span>
         {header && <span className="sr-only xl:hidden">{label}</span>}
         <ChevronDown size={14} aria-hidden />
       </button>

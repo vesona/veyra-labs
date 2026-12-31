@@ -1,7 +1,7 @@
 /* The drawing of the practice account: a network is a frame, its subnets are the parts of it, and servers stand in them. */
 .cloud-map { display: flex; flex-direction: column; gap: 1.25rem; font-size: .875rem; }
 .cloud-vpc { border: 1px solid var(--color-line); border-top: 3px solid var(--color-muted); padding: .75rem 1rem 1rem; }
-.cloud-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: 0; }
+.cloud-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin: 0; }
 .cloud-head > span:last-child, .cloud-ip, .cloud-id { font-family: var(--font-mono); font-size: .75rem; }
 .cloud-id { color: var(--color-muted); overflow-wrap: anywhere; }
 .cloud-ip { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }

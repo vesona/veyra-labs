@@ -226,8 +226,10 @@ export function Choice({ name, many, checked, onChoose, locked, state, mark, chi
     <label data-picked={checked || undefined}
       className={cn('choice mb-2 flex items-start gap-3 rounded-[3px] border border-(--edge) px-3 py-2 last:mb-0', !locked && 'cursor-pointer hover:border-rule hover:bg-sunk', state === 'right' && 'text-good', state === 'wrong' && 'text-bad')}>
       <input type={many ? 'checkbox' : 'radio'} name={name} className="mt-1" checked={checked} disabled={locked} onChange={onChoose} />
-      <span className="min-w-0 flex-1 break-words">{children}</span>
-      {mark && <span className="text-sm font-semibold">{mark}</span>}
+      <span className="flex min-w-0 flex-1 items-baseline gap-3">
+        <span className="min-w-0 flex-1 break-words">{children}</span>
+        {mark && <span className="text-sm font-semibold">{mark}</span>}
+      </span>
     </label>
   )
 }

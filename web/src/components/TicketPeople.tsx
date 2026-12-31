@@ -77,7 +77,7 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
       </div>
       <form onSubmit={send} className="mt-2 flex gap-2">
         <input className="min-w-0 flex-1" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="Or ask in your own words" aria-label={`Ask ${person.name}`} />
-        <Button type="submit" size="sm" variant="secondary" disabled={busy || !text.trim()}>Ask</Button>
+        <Button type="submit" variant="secondary" disabled={busy || !text.trim()}>Ask</Button>
       </form>
       {error && <Alert>{error}</Alert>}
     </div>

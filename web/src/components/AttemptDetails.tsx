@@ -81,8 +81,8 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
           )}
           <ol className="divide-y divide-line">
             {a.events.map((e, i) => (
-              <li key={i} className="py-1">
-                <span className="flex flex-wrap justify-between gap-x-3">
+              <li key={i} className="pairs py-1">
+                <span className="paired">
                   <b className={e.failed ? 'text-bad' : undefined}>{e.action}</b>
                   <time dateTime={e.at} className="text-muted">{when(e.at)}</time>
                 </span>

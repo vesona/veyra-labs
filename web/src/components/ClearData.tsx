@@ -121,8 +121,8 @@ export default function ClearData() {
                   <li key={p.id}>
                     <label className={cn('flex items-start gap-3 border-l-[3px] border-transparent py-2 pl-2', on && 'border-bad bg-bad/10', none && 'opacity-50')}>
                       <input type="checkbox" className="mt-1" checked={on} disabled={none} onChange={(e) => toggle([p.id], e.target.checked)} />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap justify-between gap-x-3">
+                      <span className="pairs min-w-0 flex-1">
+                        <span className="paired">
                           <span className="font-semibold">{p.label}</span>
                           <span className="shrink-0 text-sm tabular-nums">{none ? 'nothing stored' : `${p.items} · ${size(sizeOf(p))}`}</span>
                         </span>

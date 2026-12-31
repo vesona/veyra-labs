@@ -163,7 +163,7 @@ test('Make me a problem is on Problems and in the search', async ({ page }) => {
   await page.goto('/problems')
   await page.getByRole('main').getByRole('link', { name: 'New problem' }).click()
   const maker = page.getByRole('dialog', { name: 'Make me a problem' })
-  await expect(maker.getByLabel('What do you want to practice?')).toBeVisible()
+  await expect(maker.getByLabel('What do you want to practice?')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(maker).toBeHidden()
   await expect(page).toHaveURL(/\/problems$/)

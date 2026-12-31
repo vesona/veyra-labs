@@ -267,7 +267,7 @@ public static partial class Scoring
                 return new SkillState(v.Key, Score(v.Key), v.Value.Attempts, v.Value.Resolved, v.Value.Hints, v.Value.Last,
                     tally.GetValueOrDefault(v.Key).Asked, tally.GetValueOrDefault(v.Key).Right,
                     solved, mine.Length - questions - read, known, questions, OutOf(mine.Sum(id => content[id].Points), everything),
-                    passed, read) 
+                    passed, read)
                     {
                         Alone = mine.Count(alone.Contains),
                         WithHints = mine.Count(id => hinted.Contains(id) && !alone.Contains(id)),

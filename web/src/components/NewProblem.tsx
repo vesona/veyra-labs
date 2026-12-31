@@ -129,7 +129,7 @@ function Maker({ wish, made }: Props) {
       <form onSubmit={submit} className="pb-7">
         <label htmlFor="wish" className="block font-semibold">What do you want to practice?</label>
         <p className="text-sm text-muted">Use your own words, or press an example.</p>
-        <textarea id="wish" rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter}
+        <textarea id="wish" autoFocus rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter}
           placeholder="A hard one where users cannot reach the server after a restart" className="mt-2 w-full resize-none font-serif text-xl leading-snug" />
         {!busy && !result && (
           <ul aria-label="Examples" className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">

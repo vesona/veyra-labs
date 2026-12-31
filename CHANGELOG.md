@@ -88,6 +88,8 @@
 - The web browser on the server's desktop follows links and sends forms.
 - In a script task that runs on your computer you can read the sample files beside the script, and see what a run wrote.
 - A script no longer stops at its time limit because the computer is busy with other things: only its own time counts.
+- When a check fails it says where to look, without giving the answer. Mock exams stay silent.
+- Today and Learn name the same next lesson.
 - "Check my work" no longer says that nothing has changed after RHCSA tasks about groups, passwords, SELinux labels, a restart
   or the second server.
 - A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.

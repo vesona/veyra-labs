@@ -81,47 +81,35 @@
   "checks": [
     {
       "id": "x",
-      "prompt": "A directory's mode is `drwxrw----`. What happens when a member of its group tries to open a file in it?",
-      "answer": "Refused, as the group has no `x` to get through",
-      "wrong": [
-        "It opens, since the group is allowed to read",
-        "It opens, but only so that it can be read",
-        "Only the permissions of the file are checked"
-      ],
-      "why": "Without `x` on a directory nothing inside it can be reached."
+      "prompt": "A folder is `drwxr--r-x` and its group is `team`. A member of `team` runs `ls` on it and then `cat` on a file inside. What happens?",
+      "answer": "Names show, but the file cannot be opened",
+      "wrong": ["Both work, as `others` have `x`", "Both are refused", "The file opens, but names are hidden"],
+      "why": "The member gets the group set, `r--`: names yes, passing through no. The sets do not add up.",
+      "hint": "Which single set applies to a member? Part 1."
     },
     {
       "id": "delete",
-      "prompt": "In an ordinary team folder without the sticky bit, what decides whether you may delete a file?",
-      "answer": "Write and execute on the directory holding it",
-      "wrong": [
-        "Write permission on the file that is being deleted",
-        "Being the owner of the file, and having write permission on it",
-        "Read permission on the directory"
-      ],
-      "why": "Deleting changes the directory’s list of names."
+      "prompt": "`notes.txt` is mode `444`, owned by ana. Your group has `rwx` on its folder, which has no sticky bit. Can you delete it?",
+      "answer": "Yes, the folder lets you",
+      "wrong": ["No, the file is read only", "No, only ana can", "Yes, but only after `chmod` on the file"],
+      "why": "Deleting changes the folder, not the file.",
+      "hint": "Which object changes when a name is removed? Part 1."
     },
     {
       "id": "setgid",
-      "prompt": "What does setgid on a directory do?",
-      "answer": "New files in it take the directory’s group",
-      "wrong": [
-        "New files are owned by root",
-        "Only the group may enter",
-        "Files already in it move to its group at once"
-      ],
-      "why": "It applies to what is created afterwards."
+      "prompt": "A shared folder has setgid and group `team`. ana creates a file with mode `640`. What can another member do with it?",
+      "answer": "Read it, not change it",
+      "wrong": ["Read and change it", "Nothing at all", "Change it, not read it"],
+      "why": "setgid gives the group. The mode still decides what the group may do.",
+      "hint": "Two questions: which group, and which rights? Part 3."
     },
     {
       "id": "mode",
-      "prompt": "Which mode gives owner and group full use, shuts others out and keeps new files in the group?",
-      "answer": "2770",
-      "wrong": [
-        "0770",
-        "2777",
-        "1770"
-      ],
-      "why": "The leading 2 is setgid, and the final 0 leaves others nothing."
+      "prompt": "Files in a team folder keep getting each person's own group. The folder is `0770` with group `team`. What do you run?",
+      "answer": "`chmod g+s` on the folder",
+      "wrong": ["`chmod +t` on the folder", "`chmod 777` on the folder", "`chown` the folder to one member"],
+      "why": "setgid makes new files take the folder's group.",
+      "hint": "Which bit decides the group of new files? Part 3."
     }
   ],
   "practice": [

@@ -96,9 +96,9 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "`vgcreate datavg /dev/sdb1` worked without a `pvcreate` first. You then run `mount /dev/datavg/web /srv/web` after `lvcreate`, and it fails. What is missing?",
+      "prompt": "You run `pvcreate`, `vgcreate` and `lvcreate`, then `mount` the new volume on `/srv/web`. It fails. What is missing?",
       "answer": "A filesystem on the volume, made with `mkfs`",
-      "wrong": ["A second physical volume in the group", "A partition table on the logical volume", "A `pvcreate` on the new logical volume"],
+      "wrong": ["A second physical volume in the group", "A partition table on the logical volume", "A second `pvcreate`, on the logical volume"],
       "why": "A new logical volume is empty. It needs `mkfs` before it can be mounted.",
       "hint": "What is on a volume just after `lvcreate`? Part 2."
     },
@@ -112,10 +112,10 @@
     },
     {
       "id": "count",
-      "prompt": "A group has 16 MiB extents. You run `lvcreate -n web -L 100M webvg`. How big is the volume?",
-      "answer": "112 MiB",
-      "wrong": ["100 MiB", "96 MiB", "1600 MiB"],
-      "why": "A volume is a whole number of extents. 100 MiB needs seven of 16 MiB.",
+      "prompt": "A group has 16 MiB extents. You run `lvcreate -n web -L 50M webvg`. How big is the volume?",
+      "answer": "64 MiB",
+      "wrong": ["50 MiB", "48 MiB", "800 MiB"],
+      "why": "A volume is a whole number of extents. 50 MiB needs four of 16 MiB.",
       "hint": "Can a volume hold part of an extent? Part 3."
     },
     {

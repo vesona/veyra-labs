@@ -57,58 +57,43 @@
   "checks": [
     {
       "id": "which",
-      "prompt": "A server lists `lo 127.0.0.1/8` and `enp0s3 192.168.1.42/24`. Which address do other computers in the office use to reach it?",
-      "answer": "`192.168.1.42`",
-      "wrong": [
-        "`127.0.0.1`",
-        "`192.168.1.0`",
-        "`24`"
-      ],
-      "why": "`lo` is loopback and never leaves the machine. The network card holds the address others can reach."
+      "prompt": "A server lists `127.0.0.1/8` and `192.168.1.42/24`. A colleague types `127.0.0.1` to reach it from their laptop. What do they reach?",
+      "answer": "Their own laptop",
+      "wrong": ["The server, by its short address", "The router of the office", "Nothing, as the address is invalid"],
+      "why": "`127.0.0.1` always means this same computer. Others use `192.168.1.42`.",
+      "hint": "Who is \"this computer\" for the colleague? Part 1."
     },
     {
       "id": "dns",
-      "prompt": "You can reach a file server at `192.168.1.10`, but not by its name, `files.office.lan`. What is the likeliest trouble?",
-      "answer": "The name is not turned into the address",
-      "wrong": [
-        "The server is switched off",
-        "The network cable to the file server is broken",
-        "The server has run out of space for file names"
-      ],
-      "why": "The address works, so the machine and the path to it are fine. Turning a name into an address is the job of DNS."
+      "prompt": "`192.168.1.10` answers, but `files.office.lan` does not. Which of the five steps failed first?",
+      "answer": "Name",
+      "wrong": ["Way", "Listening", "Let through"],
+      "why": "The address works, so everything after the name is fine.",
+      "hint": "What differs between the two tries? Parts 2 and 4."
     },
     {
       "id": "loop",
-      "prompt": "A page at `http://127.0.0.1:8080` opens on the server. A colleague types the same address on their laptop and gets nothing. Why?",
-      "answer": "There, `127.0.0.1` means their own laptop",
-      "wrong": [
-        "Port 8080 can only be opened from a computer that runs a server",
-        "The page can only be opened once at a time",
-        "Their laptop needs administrator rights to open a web page"
-      ],
-      "why": "Loopback always means the computer you are on. To reach the server they need its network address, and the server must listen there."
+      "prompt": "A page opens at `http://192.168.1.10:8080` on the server itself, but not from a laptop in the same office. Which two steps do you suspect?",
+      "answer": "Listening or let through",
+      "wrong": ["Name and DHCP", "Gateway and DNS", "Name and gateway"],
+      "why": "A number was used and both are on one network, so no name or gateway is involved.",
+      "hint": "Cross out the steps this request does not use. Part 4."
     },
     {
       "id": "port",
-      "prompt": "One server shares files and runs a website, both at the same address. How does a computer say which of the two it wants?",
-      "answer": "By the port number",
-      "wrong": [
-        "By the IP address",
-        "By the gateway",
-        "By the name of the account"
-      ],
-      "why": "The address finds the computer and the port finds the service on it."
+      "prompt": "A server at one address runs a website and a file share. The site works, the share does not. Which part of the address differs between them?",
+      "answer": "The port number",
+      "wrong": ["The IP address", "The gateway", "The DNS name"],
+      "why": "The address picks the computer, the port picks the program.",
+      "hint": "What picks one service of many? Part 3."
     },
     {
       "id": "dhcp",
-      "prompt": "A laptop joins the office network and is given no address. Which service should have given it one?",
-      "answer": "DHCP",
-      "wrong": [
-        "DNS",
-        "SSH",
-        "HTTP"
-      ],
-      "why": "DHCP hands out addresses. DNS looks names up, which needs an address first."
+      "prompt": "A laptop has no address, so it cannot open any page. Which step do you check first?",
+      "answer": "Whether DHCP gave it an address",
+      "wrong": ["Whether DNS resolves the name", "Whether the site listens on 443", "Whether the firewall of the site blocks it"],
+      "why": "Without an address it cannot send anything, so nothing later can work.",
+      "hint": "What must a computer have before it can ask anyone? Part 2."
     }
   ],
   "practice": [],

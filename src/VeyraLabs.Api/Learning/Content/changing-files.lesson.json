@@ -100,58 +100,43 @@
   "checks": [
     {
       "id": "find",
-      "prompt": "A settings file has 300 lines. You want only the line about `timeout`, however it is capitalised. What do you type?",
+      "prompt": "A settings file has lines `Timeout=30` and `timeout_max=60`. Which command shows both?",
       "answer": "`grep -i timeout app.conf`",
-      "wrong": [
-        "`cat timeout app.conf`",
-        "`ls -i timeout app.conf`",
-        "`grep timeout app.conf -v`"
-      ],
-      "why": "`grep` picks out matching lines, and `-i` ignores capital letters."
+      "wrong": ["`grep timeout app.conf`", "`grep Timeout app.conf`", "`cat -i timeout app.conf`"],
+      "why": "Without `-i`, capitals count and only one of the two lines matches.",
+      "hint": "Check each choice against both lines. Part 1."
     },
     {
       "id": "denied",
-      "prompt": "You edit a file in `/etc` with `nano`, and saving says `Permission denied`. Why?",
-      "answer": "The file is root's, and you lacked `sudo`",
-      "wrong": [
-        "The file is too large for `nano` to save in one go",
-        "Files in `/etc` can never be changed",
-        "You must delete the file before saving a new one"
-      ],
-      "why": "Reading is often allowed where writing is not. Open it again with `sudo nano`."
+      "prompt": "`cat /etc/app.conf` works. `nano /etc/app.conf` opens it, but saving fails. Why?",
+      "answer": "Anyone may read it, but only root may write",
+      "wrong": ["`nano` cannot save files in `/etc`", "The file is being read by `cat`", "`Ctrl+O` only saves new files"],
+      "why": "System files belong to root. Use `sudo nano`.",
+      "hint": "Reading and writing are separate rights. Part 2."
     },
     {
       "id": "copy",
-      "prompt": "Why copy a settings file before you edit it?",
-      "answer": "To have a working version to put back",
-      "wrong": [
-        "Because `nano` can only open a copy of a settings file",
-        "So that the service can read both of the files",
-        "Because saving a file always deletes the old one first"
-      ],
-      "why": "A copy turns a mistake into a small one."
+      "prompt": "You copied `app.conf` to `app.conf.bak`, edited it, and the service now fails. What gets you back?",
+      "answer": "`cp app.conf.bak app.conf`",
+      "wrong": ["`cp app.conf app.conf.bak`", "`diff app.conf app.conf.bak`", "`rm app.conf.bak`"],
+      "why": "The copy holds the working version, so copy it over the broken one. The other way round destroys it.",
+      "hint": "Which file is the good one, and which way does `cp` go? Part 3."
     },
     {
       "id": "diff",
-      "prompt": "After an edit, `diff app.conf.bak app.conf` prints nothing. What does that tell you?",
-      "answer": "Nothing differs, so your change was not saved",
-      "wrong": [
-        "Your change was saved, and it has no errors in it",
-        "The backup file is missing",
-        "The two files are too different to be compared line by line"
-      ],
-      "why": "`diff` prints only differences. A missing file would give an error message."
+      "prompt": "You meant to change the port and ran `diff app.conf.bak app.conf`. It prints nothing. What now?",
+      "answer": "The change was not saved; edit it again",
+      "wrong": ["The change is correct; restart the service", "The backup is broken; delete it", "Run `diff` with the files swapped"],
+      "why": "No output means the two files are the same.",
+      "hint": "What would `diff` print if the port had changed? Part 3."
     },
     {
       "id": "follow",
-      "prompt": "You want to watch new lines arrive in a log while you try something. Which command does that?",
-      "answer": "`tail -f` on the log file",
-      "wrong": [
-        "`cat` on the log file, run one time",
-        "`head -n 20` on the log file",
-        "`diff -u` on the log and itself"
-      ],
-      "why": "`-f` follows the file and prints each new line as it is written."
+      "prompt": "A request makes the service write one line. You run `tail app.log` and then send the request. You see no new line. Why?",
+      "answer": "`tail` had already finished",
+      "wrong": ["`tail` shows only the first lines", "The log needs `sudo` to grow", "`head` must be run after `tail`"],
+      "why": "`tail -f` keeps printing as lines arrive. Plain `tail` prints once.",
+      "hint": "Was anything still watching when the line arrived? Part 4."
     }
   ],
   "practice": [

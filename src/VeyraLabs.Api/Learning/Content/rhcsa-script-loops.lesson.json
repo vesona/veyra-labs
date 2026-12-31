@@ -223,7 +223,7 @@
     },
     {
       "id": "empty",
-      "prompt": "`for f in /data/*.csv; do rm \"$f\"; done` runs in a folder with no csv file. What happens?",
+      "prompt": "`/data` holds no csv file. A script runs `for f in /data/*.csv; do rm \"$f\"; done`. What happens?",
       "answer": "`rm` fails on the name `/data/*.csv`",
       "wrong": ["The loop runs no times", "Every file in `/data` is removed", "The loop waits for a csv file"],
       "why": "With no match the pattern stays as it is and the loop runs once. Test with `[ -f \"$f\" ]`.",

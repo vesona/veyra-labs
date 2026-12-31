@@ -84,58 +84,43 @@
   "checks": [
     {
       "id": "prompt",
-      "prompt": "The terminal shows `student@veyra-sim:~/Documents$`. What does that line tell you?",
-      "answer": "You are `student`, in `Documents` inside your own folder",
-      "wrong": [
-        "You are signed in as `veyra-sim`, on a computer called `student`",
-        "A command called `Documents` is still running",
-        "You are signed in as the administrator"
-      ],
-      "why": "Account, then computer, then folder. `~` is your own folder, and `$` means it is ready for a command."
+      "prompt": "The terminal shows `student@veyra-sim:~$`. You type `cd /home`, and Enter. What does the line show now?",
+      "answer": "`student@veyra-sim:/home$`",
+      "wrong": ["`student@veyra-sim:~$`", "`student@home:~$`", "`root@veyra-sim:/home$`"],
+      "why": "The line shows the account, the computer and the folder. Only the folder changed, and `~` means your own folder.",
+      "hint": "Which part of the line changes when you move? Part 1."
     },
     {
       "id": "case",
-      "prompt": "`ls` shows a file called `todo.txt`, but `cat Todo.txt` answers `No such file or directory`. Why?",
-      "answer": "Capital letters matter, so that is another name",
-      "wrong": [
-        "`cat` can only read files that are in the `Documents` folder",
-        "The file is locked until you use `sudo`",
-        "`ls` also lists files that have already been deleted from disk"
-      ],
-      "why": "On Linux a name must match exactly. Read the message: it quotes the name it looked for."
+      "prompt": "`ls` shows `todo.txt` and `Notes`. You type `cat Todo.txt` and then `cd notes`. What happens?",
+      "answer": "Both fail, as the capitals do not match",
+      "wrong": ["Only the first fails", "Only the second fails", "Both work, as the names are close enough"],
+      "why": "A capital letter makes a different name, for files and for folders.",
+      "hint": "Compare each name letter by letter. Part 2."
     },
     {
       "id": "move",
-      "prompt": "You are in `/home/student` and want to see what is inside `Documents`. Which will do it?",
-      "answer": "`cd Documents`, then `ls`",
-      "wrong": [
-        "`cat Documents`, then `pwd`",
-        "`pwd Documents`, then `ls`",
-        "`ls`, then `cat Documents`"
-      ],
-      "why": "`cd` moves into the folder and `ls` lists it. `ls Documents` would also show it without moving."
+      "prompt": "You are in `/home/student/Documents` and want to list `/home`. Which works?",
+      "answer": "`ls /home`",
+      "wrong": ["`ls home`", "`ls Documents`", "`cd home`, then `ls`"],
+      "why": "A path that starts with `/` begins at the top, wherever you are.",
+      "hint": "Where does a path with no `/` in front start? Part 2."
     },
     {
       "id": "sudo",
-      "prompt": "A command answers `Permission denied`. What is the best thing to do first?",
-      "answer": "Read what was refused, and whether you should have it",
-      "wrong": [
-        "Run it again with `sudo` straight away",
-        "Restart the computer, then try exactly the same command again",
-        "Sign in as `root` and stay signed in for the rest of the work"
-      ],
-      "why": "A refusal is often correct. `sudo` is for tasks that need it, because root can break anything."
+      "prompt": "`cat /etc/shadow` answers `Permission denied`. A friend says \"just use sudo\". What should you decide first?",
+      "answer": "Whether you have a reason to read it",
+      "wrong": ["Which editor to open it with", "Whether `--help` lists a `-f` option", "Whether to sign in as root for the day"],
+      "why": "Root can break anything, so use `sudo` only when the task needs it. The message tells you what was refused.",
+      "hint": "Is being refused always something to get around? Part 3."
     },
     {
       "id": "help",
-      "prompt": "You know a command's name but not which option does what you need. What do you do first?",
-      "answer": "Read its `--help` or manual page",
-      "wrong": [
-        "Try options one at a time until one works",
-        "Run it with `sudo` so that it has more options",
-        "Restart the terminal and type the name again"
-      ],
-      "why": "The command describes itself, and reading costs nothing, while a guessed option can change files."
+      "prompt": "You want `ls` to show hidden files too and do not know the option. Which gets you there with the least risk?",
+      "answer": "`ls --help`, or search in `man ls`",
+      "wrong": ["Try `ls` with each letter in turn", "`sudo ls`, which shows everything", "Type `ls -h` and press Tab"],
+      "why": "The help lists the options. Guessing with a command can change things.",
+      "hint": "Where are the options written down? Part 4."
     }
   ],
   "practice": []

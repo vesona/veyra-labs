@@ -69,47 +69,35 @@
   "checks": [
     {
       "id": "enabled",
-      "prompt": "What does `enabled` mean?",
-      "answer": "It will be started at boot",
-      "wrong": [
-        "It is running now",
-        "It has started without any errors",
-        "Any user is allowed to start it"
-      ],
-      "why": "Running now is `active`."
+      "prompt": "`systemctl` says a service is `enabled` and `inactive`. What will a reboot do?",
+      "answer": "Start it",
+      "wrong": ["Leave it stopped", "Disable it", "Remove its unit file"],
+      "why": "Enabled means it is started at boot, whatever it does now.",
+      "hint": "Which word is about now and which about boot? Part 1."
     },
     {
       "id": "reboot",
-      "prompt": "A service was started with `systemctl start` but never enabled. What happens after a reboot?",
-      "answer": "It is not started",
-      "wrong": [
-        "It starts, as it was running before",
-        "It starts after a delay",
-        "systemd enables it on first use"
-      ],
-      "why": "systemd does not remember what you started by hand."
+      "prompt": "A service works all week after `systemctl start`. After a power cut it is down. What was missed?",
+      "answer": "It was never enabled",
+      "wrong": ["It needed `daemon-reload` daily", "It was never started", "Its unit file was deleted"],
+      "why": "`start` only acts now.",
+      "hint": "What does a power cut end with? Part 1."
     },
     {
       "id": "now",
-      "prompt": "Which command starts a service and makes it start at boot?",
-      "answer": "`systemctl enable --now name`",
-      "wrong": [
-        "`systemctl enable name`",
-        "`systemctl restart --now name`",
-        "`systemctl daemon-reload`"
-      ],
-      "why": "`enable` alone only affects the next boot."
+      "prompt": "A service is running and enabled. You run `sudo systemctl disable --now web.service`. What is true afterward?",
+      "answer": "It is stopped, and stays off at boot",
+      "wrong": ["It runs on, but will not start at boot", "It stops now and returns at boot", "Its unit file is removed"],
+      "why": "`--now` also stops it.",
+      "hint": "Two things happen with `--now`. Part 1."
     },
     {
       "id": "reload",
-      "prompt": "You edited a unit file. What must happen before systemd uses the change?",
-      "answer": "`systemctl daemon-reload`, then a restart",
-      "wrong": [
-        "Nothing, as the file is read for every command",
-        "Only `systemctl enable` run one more time",
-        "Deleting the old logs that the service wrote"
-      ],
-      "why": "systemd keeps the unit files it has already read."
+      "prompt": "You add a drop-in with a new `ExecStart=` line, reload and restart, but it fails: two commands are set. What is missing?",
+      "answer": "An empty `ExecStart=` line above it",
+      "wrong": ["A second `daemon-reload`", "An `enable` for the drop-in", "A `disable` before the restart"],
+      "why": "List settings add up. Set it to nothing first.",
+      "hint": "Does a second value replace or add? Part 4."
     }
   ],
   "practice": [

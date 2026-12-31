@@ -145,7 +145,7 @@
     },
     {
       "id": "order",
-      "prompt": "`/etc/hosts` has an old address for `web1`, and DNS has the new one. `host web1` shows the new one. What does `curl http://web1/` use?",
+      "prompt": "`/etc/hosts` has an old address for `web1`, and DNS has the new one. `host web1` shows the new one. Which address does `ping web1` use?",
       "answer": "The old address from `/etc/hosts`",
       "wrong": ["The new address from DNS", "Both, one after the other", "Neither, as they disagree"],
       "why": "Programs ask `/etc/hosts` first. `host` asks DNS only.",

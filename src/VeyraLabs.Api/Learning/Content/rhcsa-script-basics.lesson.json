@@ -100,7 +100,7 @@
     {
       "title": "Deciding with if and test",
       "text": [
-        "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[`, before `]` and on both sides of `=`**. `[ \"$a\"=yes ]` is always true. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
+        "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[`, before `]` and on both sides of `=`**. `[ \"$a\"=yes ]` is always true: without spaces it is one word, and a word that is not empty counts as true. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
         "Five tests cover most scripts. `[ -f \"$f\" ]`: it is a regular file. `[ -d \"$f\" ]`: it is a folder. `[ \"$a\" = yes ]`: the text is the same. `[ -z \"$a\" ]`: the text is empty. `[ \"$n\" -eq 3 ]`: the number is equal. `[ ! -d \"$f\" ]`, with spaces around `!`, reverses a test.",
         "The others work the same way. Files: `-e` exists, `-r` `-w` `-x` readable, writable, executable, `-s` not empty. Text: `!=` differs, `-n` not empty. Whole numbers: `-ne` not equal, `-lt` less than, `-le` less or equal, `-gt` greater than, `-ge` greater or equal. `help test` lists them all.",
         "You will also meet `[[ ... ]]`, a bash form that is more forgiving about quotes."

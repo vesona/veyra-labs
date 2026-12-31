@@ -66,7 +66,7 @@
     },
     {
       "id": "size",
-      "prompt": "A task asks for 500 MiB and you create 500 MB. What is wrong?",
+      "prompt": "A task asks for a partition of 500 MiB and you create one of 500 MB. What is wrong?",
       "answer": "The partition is smaller than asked",
       "wrong": ["The partition is larger than asked", "Nothing, the two are the same", "The tool will add the difference"],
       "why": "MiB counts in 1024s and MB in 1000s.",

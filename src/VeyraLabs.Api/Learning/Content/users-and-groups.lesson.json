@@ -80,69 +80,51 @@
   "checks": [
     {
       "id": "append",
-      "prompt": "What does leaving out `-a` in `usermod -aG designers nadia` do?",
-      "answer": "Removes nadia from every other extra group",
-      "wrong": [
-        "Nothing different",
-        "Removes the other members from the designers group",
-        "Makes designers nadia’s primary group"
-      ],
-      "why": "`-G` sets the whole list. `-a` adds to it instead."
+      "prompt": "nadia is in `sudo` and `staff`. Someone runs `sudo usermod -G designers nadia`. What can go wrong?",
+      "answer": "nadia can no longer use `sudo`",
+      "wrong": ["nadia is added to all three groups", "nadia cannot sign in at all", "`designers` is deleted"],
+      "why": "Without `-a`, `-G` replaces the whole list of extra groups.",
+      "hint": "What does `-a` change? Part 2."
     },
     {
       "id": "session",
-      "prompt": "nadia was just added to a group but still gets Permission denied in an open terminal. Why?",
-      "answer": "That shell still has the groups it started with",
-      "wrong": [
-        "The change only takes effect after the server reboots",
-        "Groups apply only to new files",
-        "The file has to be recreated"
-      ],
-      "why": "Signing in again starts a shell with the new list."
+      "prompt": "A web service account is added to the group `media`, but the service still gets Permission denied. What is needed?",
+      "answer": "Restart the service",
+      "wrong": ["Sign in again yourself", "`chmod 777` on the folder", "Add the account to the group twice"],
+      "why": "A program keeps the groups it started with.",
+      "hint": "Where does a running program get its groups? Part 3."
     },
     {
       "id": "why-group",
-      "prompt": "Five people need to edit one folder. What is the best way?",
-      "answer": "Put them in a group and give the group the access",
-      "wrong": [
-        "Let everyone write to the folder",
-        "Make each of them the owner of the folder when it is their turn",
-        "Give them all sudo"
-      ],
-      "why": "Membership is easy to change and grants nothing to anyone else."
+      "prompt": "Five people need to edit one folder, and the team changes often. What keeps the work small?",
+      "answer": "Give a group the access and manage members",
+      "wrong": ["Set the folder to mode 777", "Make one of them the owner for a week", "Give each person their own copy"],
+      "why": "Membership changes without touching the files.",
+      "hint": "What changes when someone joins? Part 2."
     },
     {
       "id": "list",
-      "prompt": "Which command lists the members of the group designers?",
+      "prompt": "A file is `-rw-rw---- root designers`. You want to know who can edit it besides root. Which command helps most?",
       "answer": "`getent group designers`",
-      "wrong": [
-        "`ls -l designers`",
-        "`chown designers`",
-        "`groups --add designers`"
-      ],
-      "why": "`getent` reads the same account database the system uses."
+      "wrong": ["`getent passwd designers`", "`ls -l /etc/group`", "`who`"],
+      "why": "The group may write, so its members are the answer.",
+      "hint": "Which set allows writing, and where are its members listed? Parts 1 and 4."
     },
     {
       "id": "how4",
-      "prompt": "A file is owned by sam, with no rights for the owner and read for the group. sam is in that group. Can sam read it?",
-      "answer": "No, the owner's rights are the ones used",
-      "wrong": [
-        "Yes, the group's rights are added to them",
-        "Yes, owners can always read their files",
-        "Only after the server has been restarted"
-      ],
-      "why": "The first match decides. The others are not added."
+      "prompt": "A file is mode `040`, owned by `sam` with group `ops`. Which of these can read it?",
+      "answer": "A member of `ops` other than `sam`",
+      "wrong": ["`sam`, as the owner", "`sam`, if `sam` is in `ops`", "Anyone who signs in"],
+      "why": "If the UID matches, only the owner set counts, and it is empty.",
+      "hint": "Which set is picked first? Part 1."
     },
     {
       "id": "leaver",
-      "prompt": "A colleague left, and they signed in with an SSH key. What stops that account from signing in while keeping its files?",
-      "answer": "Expiring the account, as well as locking its password",
-      "wrong": [
-        "Locking only its password with `passwd -l`",
-        "Changing the shell prompt that the account sees",
-        "Removing its primary group from the group file"
-      ],
-      "why": "A locked password does not affect key sign-in. An expired account is refused however it proves itself."
+      "prompt": "A leaver signed in with an SSH key and left a job running. You lock the password and expire the account. What is left?",
+      "answer": "The job still runs; end it",
+      "wrong": ["The key still signs in", "The files are deleted", "The password can be used once"],
+      "why": "Expiry stops new sign-ins, not what is running: check `ps -u`.",
+      "hint": "What does expiring an account not touch? Part 4."
     }
   ],
   "practice": [

@@ -78,58 +78,43 @@
   "checks": [
     {
       "id": "640",
-      "prompt": "A file is `-rw-r----- maria editors`. Sam is in the editors group. What can Sam do?",
-      "answer": "Read it",
-      "wrong": [
-        "Read and change it",
-        "Nothing",
-        "Change it but not read it"
-      ],
-      "why": "Sam is not the owner but is in the group, so `r--` applies."
+      "prompt": "A file is `-rw-r----- maria editors`. Sam is in `editors`. What happens when Sam tries to add a line to it?",
+      "answer": "Refused, as the group may only read",
+      "wrong": ["Allowed, as Sam is in the group", "Allowed, as others may write", "Refused, as only root may write"],
+      "why": "Sam gets the group set, `r--`.",
+      "hint": "Which of the three sets is Sam's? Part 1."
     },
     {
       "id": "one-set",
-      "prompt": "A file is `----r--r-- sam editors`, and Sam is also in editors. Can Sam read it?",
-      "answer": "No, only the owner set applies to Sam",
-      "wrong": [
-        "Yes, through the group",
-        "Yes, because everyone else can",
-        "Yes, owners can always read their files"
-      ],
-      "why": "One set is chosen, and the owner set comes first even when it grants less. Sam could still `chmod` it, being the owner."
+      "prompt": "A file is `----r--r-- sam editors`, and Sam is in `editors`. Who can read it?",
+      "answer": "Members of `editors` except Sam, and everyone else",
+      "wrong": ["Sam and everyone else", "Only Sam, the owner", "Nobody at all"],
+      "why": "The owner gets only the owner set, which is empty here.",
+      "hint": "Which set does the system pick for each person? Part 1."
     },
     {
       "id": "number",
-      "prompt": "Which number gives the owner read and write, the group read, and others nothing?",
-      "answer": "640",
-      "wrong": [
-        "644",
-        "460",
-        "750"
-      ],
-      "why": "4 plus 2 is 6 for the owner, 4 for the group, 0 for others."
+      "prompt": "A file is `rw-rw-r--`. You run `chmod o-r` on it. What number is its mode now?",
+      "answer": "660",
+      "wrong": ["640", "664", "600"],
+      "why": "Owner 6 and group 6 stay. Others lose `r`, leaving 0.",
+      "hint": "Turn each set into a digit after the change. Part 3."
     },
     {
       "id": "test",
-      "prompt": "Someone says an account cannot read a file. What shows it most directly?",
-      "answer": "Read the file as that account with `sudo -u`",
-      "wrong": [
-        "Read the file while signed in as root",
-        "Check how large the file is with `ls -l`",
-        "Restart the server and then try again"
-      ],
-      "why": "Root passes permission checks, so reading as root proves nothing about anyone else."
+      "prompt": "A report is mode 644 in `/srv/a/b`. `maria` cannot read it. What shows the real reason?",
+      "answer": "`ls -ld` on each folder on the way",
+      "wrong": ["`chmod 777` on the report", "`ls -l` on the report once more", "Reading it with `sudo cat`"],
+      "why": "Reading a file needs `x` on every folder on the way.",
+      "hint": "The file allows reading. What else is on the way? Part 4."
     },
     {
       "id": "umask",
-      "prompt": "A script must create files that other accounts cannot read at all. What do you set before it creates them?",
-      "answer": "A umask that removes the permissions for others",
-      "wrong": [
-        "The `x` permission on the folder that will hold them",
-        "The sticky bit on the folder that will hold them",
-        "A second group for the account that runs it"
-      ],
-      "why": "Setting it first means the file is never readable by others, not even for a moment."
+      "prompt": "A script runs with umask `022` and creates a file that others must not read. What do you change?",
+      "answer": "Set the umask to `027` or `077` first",
+      "wrong": ["Set the umask to `000` first", "Run `chmod +x` on the script", "Run the script with `sudo`"],
+      "why": "The umask takes permissions away from new files. `027` removes all for others.",
+      "hint": "Which umask removes read for others? Part 4."
     }
   ],
   "practice": [

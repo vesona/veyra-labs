@@ -67,7 +67,7 @@ const Answer = ({ text }: { text: string }) => {
 export default function AttemptPage() {
   const { id } = useParams()
   const { data: attempt, error, setData, reload } = useApi<Attempt>(`/api/attempts/${id}`)
-  useBelongs(attempt && (attempt.investigation ? 'operations' : 'system'), attempt?.investigation ? '/soc' : attempt?.project ? '/projects' : '/problems')
+  useBelongs(attempt && (attempt.investigation ? 'operations' : 'system'), attempt?.investigation ? '/soc' : attempt?.project ? '/projects' : '/problems', attempt?.os)
   // Unfinished writing is kept in this browser, so leaving the page does not lose it.
   const [hypothesis, setHypothesis] = useDraft(`veyralabs.draft.${id}.hypothesis`, attempt?.hypothesis)
   const [explanation, setExplanation] = useState(() => localStorage.getItem(`veyralabs.draft.${id}`) ?? '')

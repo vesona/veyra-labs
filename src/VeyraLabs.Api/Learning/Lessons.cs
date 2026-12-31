@@ -56,7 +56,7 @@ public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, MachineView? Machine);
+    bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine);
 public sealed record CheckRequest(string[] Choices);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
@@ -173,7 +173,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), lesson.Drills, lesson.Builder,
-            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, LessonMachines.View(lesson));
+            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson));
     }
 
     public LessonResult Check(string id, CheckRequest request)

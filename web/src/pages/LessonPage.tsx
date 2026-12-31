@@ -21,7 +21,7 @@ import { Port } from '../components/Ports'
 import Sheet from '../components/Sheet'
 import { Alert, Button, Difficulty, Loading, Note, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
-import { useBelongs, useSide } from '../lib/side'
+import { useBelongs } from '../lib/side'
 import { askPartner } from '../lib/labContext'
 import SourceList from '../components/SourceList'
 import type { LessonResult, LessonView, WalkStep } from '../lib/lessons'
@@ -230,9 +230,8 @@ const workOf = (lesson: LessonView) => [
 
 function Lesson({ id }: { id: string }) {
   const { data: lesson, error, reload } = useApi<LessonView>(`/api/lessons/${id}`)
-  const side = useSide()
-  const half = lesson?.operations ? 'operations' : side
-  useBelongs(half, half === 'operations' ? '/operations/learn' : '/learn')
+  const half = lesson && (lesson.operations ? 'operations' : 'system')
+  useBelongs(half, half === 'operations' ? '/operations/learn' : '/learn', lesson?.os)
   const [go, setGo] = useState(0)
   const [open, keepOpen] = usePracticeOpen()
   const setOpen = useSteady(open, keepOpen)

@@ -226,6 +226,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const scheme = made ? deriveTheme(made).scheme : themes[theme as ThemeId].scheme
   const current = useRef(prefs)
   const changed = useRef<Partial<Prefs>>({})
+  // What is chosen while the saved choices are on their way. It is newer than they are, so it stays.
+  const meanwhile = useRef(new Set<Partial<Prefs>>())
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -237,14 +239,18 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   // The same function on every draw: an effect that depends on it would otherwise run again after each change.
   const set = useCallback((patch: Partial<Prefs>) => {
     Object.assign(changed.current, patch)
+    for (const newer of meanwhile.current) Object.assign(newer, patch)
     setPrefs((p) => ({ ...p, ...patch }))
   }, [])
   const reload = useCallback(async () => {
+    const newer: Partial<Prefs> = {}
+    meanwhile.current.add(newer)
     const saved = await app.pull(current.current)
+    meanwhile.current.delete(newer)
     if (!saved) return
     // Choices from an early version are written back once in their present form.
     if (!saved.version) app.save(complete(saved))
-    const next = complete(saved)
+    const next = { ...complete(saved), ...newer }
     // A test copy is there to be judged, so each new one switches the frame rate on, once. The choice saved by the
     // app already says off, so a default could not do it, and switching it off again stays.
     if (copy && localStorage.getItem('veyralabs.copy.frameRate') !== copy) {

@@ -16,6 +16,7 @@ import { post, request, skillName, useApi, type Attempt, type Lab } from '../lib
 import { carried, carrySheet } from '../lib/morph'
 import { byLevel, byName, byNeeds, byState, byTopic, easiest, hardest, progressOf } from '../lib/facets'
 import { usePrefs } from '../lib/prefs'
+import { useSystemAsked } from '../lib/side'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
 
@@ -66,6 +67,7 @@ export default function ProjectsPage() {
   const [picks, setPicks] = useRemembered<string | undefined>('projects.sheet', undefined)
   const beside = useWide()
   const { hash } = useLocation()
+  useSystemAsked(wanted ?? hash.slice(1))
   if (!data) return <Loading error={error} />
 
   const shown = filters.shown

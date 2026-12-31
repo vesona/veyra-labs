@@ -33,6 +33,14 @@ public sealed class PracticeIndexTests : IDisposable
         Assert.Equal(names.Length, names.Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("rhcsa-deploy-at", "rocky")]
+    [InlineData("project-win-file-server", "windows")]
+    [InlineData("bank.rocky-mode", "rocky")]
+    [InlineData("gone", null)]
+    public async Task A_piece_of_work_names_the_system_it_belongs_to(string id, string? os) =>
+        Assert.Equal(os, (await _http.GetFromJsonAsync($"/api/practice/system?id={id}", PracticeJson.Default.ItsSystem))!.Os);
+
     [Fact]
     public async Task One_list_holds_every_kind_of_work_and_only_topics_that_have_some()
     {

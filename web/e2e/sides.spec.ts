@@ -76,3 +76,16 @@ test('a number key chooses an answer without a press on the question first', asy
   await page.keyboard.press('2')
   await expect(choices.nth(1).getByRole('radio')).toBeChecked()
 })
+
+/** Work of Rocky Linux by its address: a lesson, a ticket, a project and a question. */
+for (const [what, address] of [['a lesson', '/learn/rhcsa-archives'], ['a ticket', '/problems?start=rhcsa-deploy-at'], ['a project', '/projects?start=project-rocky-web-server'],
+  ['a question', '/problems?view=questions&id=bank.rocky-mode']]) {
+  test(`${what} opened by its address shows the tabs of its own system, also after Operations`, async ({ page }) => {
+    await page.goto('/operations/security')
+    await expect(tabs(page).filter({ hasText: 'Cloud' })).toBeVisible()
+    await page.goto(address)
+    await expect(system(page)).toContainText('Rocky Linux')
+    await expect(tabs(page)).toHaveText(['Today', 'Places', 'Learn', 'Problems', 'Projects', 'Progress'])
+    if (what === 'a ticket' || what === 'a project') await expect(page.getByRole('dialog')).toBeVisible()
+  })
+}

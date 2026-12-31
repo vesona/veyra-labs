@@ -69,20 +69,38 @@ export function useMenuPage() {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => from) ?? pathname
 }
 
-/** For a page of both halves that knows, once loaded, which one its work is from, and which list it was taken from. */
-export function useBelongs(side: Side | undefined, list?: string) {
+/** For a page of both halves that knows, once loaded, which one its work is from, and which list it was taken from. Work of an operating
+ * system makes that system the chosen one, however the page was opened, so that the tabs above it are its own. */
+export function useBelongs(side: Side | undefined, list?: string, system?: string | null) {
+  const { prefs, set } = usePrefs()
   useEffect(() => {
     if (!side) return
     enter(side)
     comeFrom(list)
     return () => comeFrom(undefined)
   }, [side, list])
+  useEffect(() => {
+    if (side === 'system' && system && prefs.system !== system) set({ system })
+  }, [side, system]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** For a page whose work is of one system: that system becomes the chosen one, however the page was opened. */
 export function useSystemOf(system: string) {
   const { prefs, set } = usePrefs()
   useEffect(() => { if (prefs.system !== system) set({ system }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** For a list that an address asks one thing of: goes to the system that thing belongs to, where the same list has it. */
+export function useSystemAsked(id: string | null | undefined) {
+  const { system } = usePrefs().prefs
+  const change = useSystemChange()
+  useEffect(() => {
+    if (!id) return
+    let here = true
+    request<{ os: string | null }>(`/api/practice/system?id=${encodeURIComponent(id)}`)
+      .then(({ os }) => { if (here && os && os !== system) void change(os) }, () => {})
+    return () => { here = false }
+  }, [id, system, change])
 }
 
 /** Pages that every system has. On any other, changing the system leads to Today. */

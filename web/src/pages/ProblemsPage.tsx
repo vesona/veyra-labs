@@ -16,6 +16,7 @@ import { Alert, Button, Field, Loading, Modal, Note, Page, Section, TextButton, 
 import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
+import { useSystemAsked } from '../lib/side'
 import { byLevel, byName, byNeeds, byState, byTopic, easiest, hardest, progressOf, usual } from '../lib/facets'
 import { inOrder } from '../lib/problems'
 import { useRemembered } from '../lib/remember'
@@ -60,6 +61,7 @@ export default function ProblemsPage() {
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('start')
   const asking = search.get('view') === 'questions'
+  useSystemAsked(asking ? search.get('id') : wanted ?? search.get('open'))
   // What belongs to no system moved to Operations, so old links to it follow.
   const { hash } = useLocation()
   const moved = search.get('view') === 'networking' ? '/operations/drills' : ({ '#investigations': '/soc?view=investigations', '#cloud': '/operations/cloud', '#networks': '/operations/routers', '#security': '/operations/security' } as Record<string, string | undefined>)[hash]

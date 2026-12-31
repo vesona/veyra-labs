@@ -16,6 +16,7 @@ export type LessonView = {
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
   completed: boolean; points: number; sources: SourcePage[]; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
   /** Listed under Operations, with the work it teaches for. */ operations?: boolean
+  /** The operating system it is about. */ os: string
   /** The practice machine beside the lesson. Null for a lesson that has none. */ machine?: PracticeMachine | null
 }
 /** `works`: for each part's commands, whether the machine answers as the lesson says. `names`: what the lesson calls something, and its name there. `passwords`: some commands ask for one. */

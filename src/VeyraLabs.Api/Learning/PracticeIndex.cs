@@ -3,6 +3,7 @@ using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Drills;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Investigations;
+using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.RealTools;
 using VeyraLabs.Api.Services;
 using VeyraLabs.Api.Soc;
@@ -31,7 +32,11 @@ public sealed record PracticeView(PracticeTopic[] Topics, PracticeItem[] Items)
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PracticeView))]
+[JsonSerializable(typeof(ItsSystem))]
 public sealed partial class PracticeJson : JsonSerializerContext;
+
+/// <summary>The operating system a piece of work belongs to. Nothing for one that is gone, or that belongs to none.</summary>
+public sealed record ItsSystem(string? Os);
 
 /// <summary>
 /// Everything that can be practiced, in one list with one set of topics, so that someone who wants "networking, a bit
@@ -110,7 +115,13 @@ public static class PracticeIndex
             || job.Id.StartsWith("networks-", StringComparison.Ordinal) || job.Id.StartsWith("cloud-", StringComparison.Ordinal) ? "build"
         : "shift";
 
-    public static void MapPractice(this IEndpointRouteBuilder api) => api.MapGet("/practice",
-        (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts, RealLabs real, string? system) =>
-            View(store, library, tuning, attempts.Key is not null, real).Of(system));
+    public static void MapPractice(this IEndpointRouteBuilder api)
+    {
+        api.MapGet("/practice",
+            (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts, RealLabs real, string? system) =>
+                View(store, library, tuning, attempts.Key is not null, real).Of(system));
+        // For an address that was typed or saved: the lists hold only the work of the chosen system.
+        api.MapGet("/practice/system", (string id, ExerciseLibrary library) =>
+            new ItsSystem(library.Find(id)?.Os ?? QuestionBank.All.FirstOrDefault(q => q.Id == id)?.Os));
+    }
 }

@@ -34,13 +34,13 @@ export default function Request({ ticket, hints, lesson, reading, port, how, tas
           <Block title={says[how]} label="What the check found" aside={<span className={cn('text-sm font-semibold', how === 'fixed' ? 'text-good' : 'text-warn')}>{tasks.filter((t) => t.done).length} of {tasks.length}</span>} flush>
             <ul className="divide-y divide-line">
               {tasks.map((t) => (
-                <li key={t.name} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 px-[1.125rem] py-2.5 text-sm">
+                <li key={t.name} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 px-(--inset) py-2.5 text-sm">
                   <span aria-hidden className={t.done ? 'text-good' : 'text-warn'}>{t.done ? '✓' : '✗'}</span>
                   <div><span className="sr-only">{t.done ? 'Done:' : 'Not done:'} </span><span className={t.done ? 'text-muted' : 'font-semibold'}>{t.name}</span>{!t.done && <p className="mt-0.5 text-muted">{t.why}</p>}</div>
                 </li>
               ))}
             </ul>
-            {how === 'fixed' && after.length > 0 && <div className="space-y-2 border-t border-line px-[1.125rem] py-3 text-sm">{after.map((line) => <p key={line}><KeepOptions text={line} /></p>)}</div>}
+            {how === 'fixed' && after.length > 0 && <div className="space-y-2 border-t border-line px-(--inset) py-3 text-sm">{after.map((line) => <p key={line}><KeepOptions text={line} /></p>)}</div>}
           </Block>
         </div>
       )}

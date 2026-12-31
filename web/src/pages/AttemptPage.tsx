@@ -380,7 +380,7 @@ export default function AttemptPage() {
 
   return (
     <Bench>
-      <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
+      <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-x-hidden lg:overflow-y-auto lg:border-line',
         // On a tall screen the request starts lower, at the height of the eyes rather than at the top edge.
         active && 'lg:pt-[clamp(1.5rem,calc(50vh-22rem),16rem)]',
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>

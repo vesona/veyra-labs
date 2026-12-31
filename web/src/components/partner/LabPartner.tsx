@@ -103,11 +103,16 @@ export default function LabPartner() {
     }
     window.addEventListener('resize', fit)
     // A scroll bar arriving once a page has loaded narrows the window without a resize event.
+    // So does another text size, which changes the tab's.
     const narrowed = new ResizeObserver(() => { if (viewport().width !== placedFor.current) fit() })
     narrowed.observe(document.documentElement)
+    let text = document.documentElement.style.fontSize
+    const resized = new MutationObserver(() => { if (document.documentElement.style.fontSize !== text) { text = document.documentElement.style.fontSize; fit() } })
+    resized.observe(document.documentElement, { attributeFilter: ['style'] })
     return () => {
       window.removeEventListener('resize', fit)
       narrowed.disconnect()
+      resized.disconnect()
     }
   }, [layout, place])
 

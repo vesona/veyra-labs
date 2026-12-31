@@ -21,8 +21,8 @@ function hub(w: World, l: Wire): Point {
 export default function Map({ world, at, open, cut }: { world: World; at: string; open: (id: string) => void; cut: (wire: string) => void }) {
   const place = (p: Point) => ({ left: `${(p.x / WIDTH) * 100}%`, top: `${(p.y / HEIGHT) * 100}%` })
   return (
-    <div className="net-scroll" tabIndex={0} role="region" aria-label="Map of the network">
-      <div className="net-map" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
+    <div className="net-scroll" data-layout="sideways" tabIndex={0} role="region" aria-label="Map of the network">
+      <div className="net-map" data-layout="free" style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}>
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden>
           {world.wires.map((l) => {
             const middle = hub(world, l), first = l.ends[0], many = l.ends.length > 2, used = !!world.trail?.includes(l.id), start = world.nodes[first.node], apart = middle.x !== start.x || middle.y !== start.y

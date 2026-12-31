@@ -33,6 +33,26 @@ export default function TopBar({ still, children }: { still?: boolean; children:
 
   useLayoutEffect(() => { document.documentElement.toggleAttribute('data-bar-folded', folded) }, [folded])
 
+  // In a wide window the tabs share the row. With larger text or more tabs than fit, they take a row of their own: no
+  // tab is ever out of sight. A window's width in a media query does not follow the text size, so the parts are added up.
+  useLayoutEffect(() => {
+    const row = inside.current!
+    const wide = (el: Element) => { const s = getComputedStyle(el); return el.getBoundingClientRect().width + parseFloat(s.marginLeft === 'auto' ? '0' : s.marginLeft) + parseFloat(s.marginRight) }
+    const fit = () => {
+      const parts = [...row.children] as HTMLElement[]
+      const style = getComputedStyle(row)
+      const need = parts.reduce((sum, part) => sum + (part.tagName === 'NAV' ? [...part.children].reduce((all, tab) => all + wide(tab), 0) : part.offsetWidth), 0)
+        + parseFloat(style.columnGap) * (parts.length - 1)
+      const room = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      row.toggleAttribute('data-crowded', need > room + 0.5)
+    }
+    const watch = new ResizeObserver(fit)
+    watch.observe(row)
+    for (const part of row.querySelectorAll(':scope > *, :scope > nav > *')) watch.observe(part)
+    fit()
+    return () => watch.disconnect()
+  })
+
   useLayoutEffect(() => {
     if (still) { setFolded(false); return }
     let tall = 0

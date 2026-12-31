@@ -32,6 +32,6 @@ export const Sights = ({ title, list, children }: { title: string; list: Sight[]
         </div>
       ))}
     </dl>
-    {children && <div className="border-t border-line px-[1.125rem] py-4">{children}</div>}
+    {children && <div className="border-t border-line px-(--inset) py-4">{children}</div>}
   </Block>
 )

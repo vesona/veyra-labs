@@ -56,7 +56,7 @@ export default function NetworkMap({ label, map, uplinks = [], open }: { label: 
   return (
     <div>
       {/* Scaled down as far as it stays readable, and left to the list below on a phone. */}
-      <div className="overflow-x-auto max-sm:hidden" aria-hidden>
+      <div className="overflow-x-auto max-sm:hidden" data-layout="sideways" aria-hidden>
         <svg viewBox={`0 0 ${width} ${top + 196}`} className="mx-auto w-full min-w-[30rem]" style={{ maxWidth: width * (open ? 1.15 : 0.9) }}>
           {router && <>
             <Box x={middle} y={1} width={190} kind="provider" title="Provider" />

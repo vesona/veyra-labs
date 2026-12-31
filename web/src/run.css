@@ -81,16 +81,16 @@
 .step-line > span > span { display: block; height: 100%; background: var(--good); transition: width 300ms ease; }
 
 /* The bar over a running shift: its clock like one on the wall, what it is, and what can be done with the whole of it. */
-.desk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); padding: 0.75rem 1.125rem; }
+.desk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); padding: 0.75rem var(--inset); }
 .desk-clock { border: 1px solid #000; border-radius: 2px; background: #0c1210; color: #9fe3b8; padding: 0.3rem 0.7rem; font: 600 1.25rem/1.2 'JetBrains Mono Variable', ui-monospace, monospace; letter-spacing: 0.04em; }
 .site-box { position: relative; }
 .site-box[aria-pressed='true'] { background: var(--sunk); box-shadow: inset 0 3px 0 var(--accent); }
 
 /* The review of a finished job: each part of it is a panel, with its own heading as the head. */
 .review { display: grid; gap: 1.25rem; max-width: 60rem; margin-inline: auto; }
-.review > * { position: relative; min-width: 0; margin: 0; padding: 0 1.125rem 0.875rem; border: 1px solid var(--edge); background: var(--surface); }
-.review > * > :is(h2, h3):first-child { margin: 0 -1.125rem 0.75rem; padding: 0.625rem 1.125rem; border-bottom: 1px solid var(--line); background: var(--head, var(--sunk)); }
+.review > * { position: relative; min-width: 0; margin: 0; padding: 0 var(--inset) 0.875rem; border: 1px solid var(--edge); background: var(--surface); }
+.review > * > :is(h2, h3):first-child { margin: 0 calc(-1 * var(--inset)) 0.75rem; padding: 0.625rem var(--inset); border-bottom: 1px solid var(--line); background: var(--head, var(--sunk)); }
 .review > *::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2.5rem; height: 3px; background: var(--accent); }
 
 /* The head of a worksheet that has more than one part, such as a shift on the alert queue. */
-.desk-sign { padding: 1rem 1.125rem; border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); }
+.desk-sign { padding: 1rem var(--inset); border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); }

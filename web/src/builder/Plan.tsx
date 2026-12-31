@@ -279,7 +279,7 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
 
   const through = new Set(flows.flatMap((f) => f.path ?? []))
   return (
-    <div className="relative border border-(--edge) bg-surface max-md:overflow-x-auto" onKeyDown={key}>
+    <div className="relative border border-(--edge) bg-surface max-md:overflow-x-auto" data-layout="sideways" onKeyDown={key}>
       <svg ref={svg} className="plan" style={{ height }} viewBox={`${view.x} ${view.y} ${PLAN.w / view.z} ${PLAN.h / view.z}`} aria-label="Plan of the place"
         onPointerDown={press} onClick={click} onContextMenu={rightClick}>
         {rooms.map((r) => <g key={r.name}><rect className="plan-room" x={r.x} y={r.y} width={r.w} height={r.h} /><text className="plan-room-name" x={r.x + 12} y={r.y + r.h - 12}>{r.name}</text></g>)}

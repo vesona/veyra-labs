@@ -42,7 +42,9 @@ export function rectFor(mode: Mode, layout: Layout): Rect {
   const view = viewport()
   if (mode === 'closed') {
     // A narrow window shows only the mark.
-    const tab = view.width < 640 ? SMALL_TAB : TAB
+    // Its words grow with the text size setting, so the tab does too.
+    const size = view.width < 640 ? SMALL_TAB : TAB, scale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
+    const tab = { width: Math.round(size.width * scale), height: Math.round(size.height * scale) }
     return { left: view.width - tab.width, top: Math.round((view.height - tab.height) / 2), ...tab }
   }
   if (mode === 'dock') {

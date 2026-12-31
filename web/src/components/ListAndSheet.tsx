@@ -76,7 +76,7 @@ export default function ListAndSheet({ name, count, groups, selected, choose, sh
         <div ref={scroller} className="work-list" data-lenis-prevent={beside || undefined} onKeyDown={step}>
           {!groups.length && <div className="p-5 text-muted" role="status">{empty}</div>}
           {(count || !all && groups.length > 3) && (
-            <p className="flex min-h-8 items-center gap-4 px-[1.125rem] text-sm text-muted">
+            <p className="flex min-h-8 items-center gap-4 px-(--inset) text-sm text-muted">
               <span role="status" className="flex-1 tabular-nums">{count}</span>
               {!all && groups.length > 3 && <TextButton onClick={() => setFolds(Object.fromEntries(groups.map((g) => [g.title, !most])))}>{most ? 'Close all' : 'Open all'}</TextButton>}
             </p>
@@ -94,7 +94,7 @@ export default function ListAndSheet({ name, count, groups, selected, choose, sh
                     return (
                       <li key={row.id} id={`row-${row.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.75rem]">
                         <button type="button" aria-expanded={beside ? undefined : chosen} aria-current={chosen || undefined} onClick={() => choose(row.id)}
-                          className={cn('work-row grid w-full cursor-pointer items-baseline', row.state ? 'grid-cols-[1.125rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]', 'gap-x-3 px-[1.125rem] py-2.5 text-left',
+                          className={cn('work-row grid w-full cursor-pointer items-baseline', row.state ? 'grid-cols-[1.125rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]', 'gap-x-3 px-(--inset) py-2.5 text-left',
                             chosen ? 'bg-sunk shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
                           {row.state && <Port state={row.state} className="translate-y-0.5" />}
                           <span>

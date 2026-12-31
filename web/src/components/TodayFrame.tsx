@@ -129,7 +129,7 @@ export function OpenWork({ attempts, jobs, os, after }: { attempts: Attempt[]; j
     </Block>}
     {/* Of another system, so it is only mentioned. */}
     {away.length > 0 && (
-      <p className="px-[1.125rem] text-sm text-muted">Left open elsewhere: {away.map((j, i) => (
+      <p className="px-(--inset) text-sm text-muted">Left open elsewhere: {away.map((j, i) => (
         <span key={j.id}>{i > 0 && ', '}<a href={j.to} className="underline underline-offset-2 hover:text-ink" onClick={(e) => void go(j, e)}>{j.title}</a> ({j.os ? systemName(j.os) : 'Operations'})</span>
       ))}</p>
     )}

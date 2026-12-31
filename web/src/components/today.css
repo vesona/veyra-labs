@@ -15,8 +15,8 @@ main:has(.today) h1 { font-size: 3rem; line-height: 1.1; }
 /* The cable from the next step down to what comes after it. */
 .today-run { position: relative; }
 .today-run > .panel-head { padding-left: 3.25rem; background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.today-run::before { content: ''; position: absolute; z-index: 1; left: calc(1.125rem + 8px); top: -2rem; height: calc(2rem + 4rem); width: 3px; background: var(--accent); }
-.today-run::after { content: ''; position: absolute; z-index: 2; left: 1.125rem; top: -2.45rem; width: 19px; height: 15px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 70%, 78% 70%, 78% 100%, 22% 100%, 22% 70%, 0 70%); }
+.today-run::before { content: ''; position: absolute; z-index: 1; left: calc(var(--inset) + 8px); top: -2rem; height: calc(2rem + 4rem); width: 3px; background: var(--accent); }
+.today-run::after { content: ''; position: absolute; z-index: 2; left: var(--inset); top: -2.45rem; width: 19px; height: 15px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 70%, 78% 70%, 78% 100%, 22% 100%, 22% 70%, 0 70%); }
 .today-run .lead { width: 3px; }
 .today-run li[data-new] .port { animation: plug 500ms var(--move-ease) both; }
 @keyframes plug { from { translate: 0 -0.7rem; opacity: 0.2; } 70% { translate: 0 1px; } to { translate: 0 0; opacity: 1; } }

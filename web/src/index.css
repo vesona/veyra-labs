@@ -148,6 +148,9 @@
 
 /* How long-form text is set: tickets, hints, feedback and the student's own writing. */
 :root { --reading-font: var(--font-serif); --reading-leading: 1.65; }
+
+/* Layout steps, so every screen lines up (DESIGN.md, Layout). */
+:root { --inset: 1.25rem; --control: 2.5rem; }
 :root[data-reading='sans'] { --reading-font: var(--font-sans); }
 :root[data-spacing='compact'] { --reading-leading: 1.45; }
 :root[data-spacing='relaxed'] { --reading-leading: 1.9; }
@@ -182,6 +185,8 @@ input, textarea, select {
   font-size: 0.9375rem;
 }
 .pc-field:is(input, select) { border-color: #8a8a8a; background-color: #fff; color: #111; }
+/* One height for what is typed into or chosen from, the same as a button's. */
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], .pc-field), select:not(.pc-field) { min-height: var(--control); }
 input[type='checkbox'], input[type='radio'] { width: 1rem; height: 1rem; flex: none; accent-color: var(--accent); }
 .field > :is(input, select, textarea) { margin-top: 0.25rem; font-weight: 400; }
 .field > .text-muted { font-weight: 400; }
@@ -278,11 +283,11 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
 .panel { position: relative; border: 1px solid var(--edge); background: var(--surface); }
 .panel-head {
   position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem;
-  padding: 0.55rem 1.125rem; border-bottom: 1px solid var(--edge); background: var(--head, var(--sunk));
+  padding: 0.55rem var(--inset); border-bottom: 1px solid var(--edge); background: var(--head, var(--sunk));
 }
 .panel-head::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2.5rem; height: 3px; background: var(--accent); }
 details:not([open]) > .panel-head { border-bottom: 0; }
-.panel-body { padding: 0.75rem 1.125rem; }
+.panel-body { padding: 0.75rem var(--inset); }
 
 /* A tab's menu hangs under its arrow, and stays on screen near the edges. */
 .nav-menu {

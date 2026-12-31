@@ -200,7 +200,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   return (
     <Bench>
       {celebrate && <Celebration />}
-      <section aria-label="Worksheet" className={cn('relative min-h-0 space-y-5 bg-bg p-5 sm:px-6 lg:shrink-0 lg:overflow-y-auto',
+      <section aria-label="Worksheet" className={cn('relative min-h-0 space-y-5 bg-bg p-5 sm:px-6 lg:shrink-0 lg:overflow-x-hidden lg:overflow-y-auto',
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last' : '')}>
         <header className="desk-sign">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -343,7 +343,7 @@ function QueueRow({ alert, organization, verdict, selected, choose, added }:
         <span className="tabular-nums text-muted">{alert.id}</span>
         <span className="min-w-0">
           <span className="block leading-snug font-semibold">{alert.title}</span>
-          <span className="block truncate text-sm text-muted">{alert.severity} · {organization}</span>
+          <span className="block text-sm text-muted">{alert.severity} · {organization}</span>
         </span>
         <span className={cn('pr-2 text-sm', verdict ? 'font-semibold' : 'text-muted')}>{!verdict && added ? 'New' : said[verdict]}</span>
       </button>

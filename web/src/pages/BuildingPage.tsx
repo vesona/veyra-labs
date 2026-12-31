@@ -279,7 +279,7 @@ function SceneView({ floors, list }: { floors: Floor[]; list: () => void }) {
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
         {failed && <NoRoom what="3D building" />}
         {!opened && (
-          <nav aria-label="Floors">
+          <nav data-layout="free" aria-label="Floors">
             {[undefined, ...floors].map((floor, i) => ({ floor, i })).reverse().map(({ floor, i }) => (
               <button key={floor?.id ?? 'lobby'} ref={(el) => { names.current[i] = el }} type="button"
                 onClick={(e) => { e.stopPropagation(); if (floor) enter(i - 1); else navigate('/night') }}

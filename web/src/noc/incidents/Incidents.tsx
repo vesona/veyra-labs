@@ -54,7 +54,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
           <Block title="What you can see" flush>
           <ul className="divide-y divide-line">
             {incident.board(run.facts, run.minute).map((r) => (
-              <li key={r.name} className="flex justify-between gap-3 px-[1.125rem] py-2.5">
+              <li key={r.name} className="flex justify-between gap-3 px-(--inset) py-2.5">
                 <span>{r.name}</span>
                 <span className={cn('text-right', toneClass[r.tone])}><span aria-hidden>{toneMark[r.tone]} </span>{r.note}</span>
               </li>
@@ -63,7 +63,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
           </Block>
           <Block title="Log" flush>
           <ol aria-label="Log" aria-live="polite" className="divide-y divide-line text-sm">
-            {[...run.log].reverse().map((e, i) => <li key={run.log.length - i} className="grid grid-cols-[3.25rem_minmax(0,1fr)] px-[1.125rem] py-2"><span className="font-mono text-muted">{clock(incident, e.at)}</span><span>{e.text}</span></li>)}
+            {[...run.log].reverse().map((e, i) => <li key={run.log.length - i} className="grid grid-cols-[3.25rem_minmax(0,1fr)] px-(--inset) py-2"><span className="font-mono text-muted">{clock(incident, e.at)}</span><span>{e.text}</span></li>)}
           </ol>
           </Block>
         </div>

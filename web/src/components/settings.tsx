@@ -44,7 +44,7 @@ export function SettingsFrame({ subtitle, children }: { subtitle: string; childr
   }, [parts])
   return (
     <Page wide title="Settings" subtitle={subtitle}>
-      <nav aria-label="Settings" className="tabs mb-8 flex h-9 gap-3 overflow-x-auto border-b border-line text-sm whitespace-nowrap sm:gap-6 sm:text-base">
+      <nav aria-label="Settings" data-layout="sideways" className="tabs mb-8 flex h-9 gap-3 overflow-x-auto border-b border-line text-sm whitespace-nowrap sm:gap-6 sm:text-base">
         {tabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => cn('flex items-center font-semibold', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
             {tab.label}

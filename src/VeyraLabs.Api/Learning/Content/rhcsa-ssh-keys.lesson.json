@@ -110,58 +110,43 @@
   "checks": [
     {
       "id": "which",
-      "prompt": "You want to sign in from `alpha` to `beta` with a key. Which file goes to `beta`?",
-      "answer": "The .pub file, into authorized_keys",
-      "wrong": [
-        "The private key, into authorized_keys",
-        "The private key, into known_hosts",
-        "The .pub file, into known_hosts"
-      ],
-      "why": "The private key never leaves your machine. `known_hosts` holds server identities."
+      "prompt": "You want to sign in from `alpha` to `beta` with a key made on `alpha`. Which file has to reach `beta`, and where?",
+      "answer": "The `.pub` file, into `authorized_keys`",
+      "wrong": ["The private key, into `~/.ssh`", "The `.pub` file, into `known_hosts`", "Both files, into `~/.ssh`"],
+      "why": "The private key never leaves your machine.",
+      "hint": "Which half is secret? Part 1 and part 2."
     },
     {
       "id": "perm",
-      "prompt": "A key sign-in falls back to a password. The server log says `bad ownership or modes for directory /home/lee`. What fixes it?",
-      "answer": "Remove group and other write from /home/lee",
-      "wrong": [
-        "Generate a new key pair with a longer passphrase",
-        "Add lee to the wheel group and reload the sshd service",
-        "Make authorized_keys readable and writable by everyone"
-      ],
-      "why": "`sshd` refuses keys under a folder that others can write."
+      "prompt": "A key sign-in for `lee` asks for a password. `.ssh` is `700`, the key file `600`, and `/home/lee` is `drwxrwxr-x`. What do you change?",
+      "answer": "Remove group write from `/home/lee`",
+      "wrong": ["Set `/home/lee/.ssh` to `755`", "Set `authorized_keys` to `644`", "Add others `x` to the key file"],
+      "why": "`sshd` ignores a key if others could tamper with it, and that includes the home folder.",
+      "hint": "Check each of the three against who may write. Part 4."
     },
     {
       "id": "sudo",
-      "prompt": "As `student` you ran `sudo ssh-keygen` and then `ssh-copy-id`. No key is found. Why?",
-      "answer": "The pair was made in the home folder of root",
-      "wrong": [
-        "sudo makes a public key and no more",
-        "Keys made with sudo expire at logout",
-        "ssh-copy-id refuses to send keys made by root"
-      ],
-      "why": "Run `ssh-keygen` as the user who signs in."
+      "prompt": "As `student` you ran `sudo ssh-keygen`, then plain `ssh-copy-id ben@beta`. It finds no key. Why?",
+      "answer": "The pair was made in the home of `root`",
+      "wrong": ["`ssh-keygen` needs a passphrase to save", "`ssh-copy-id` needs `sudo` as well", "The key is made on `beta`, not here"],
+      "why": "`sudo` makes `ssh-keygen` run as root, so the files are in `/root/.ssh`.",
+      "hint": "Whose home folder does a command run with `sudo` write to? Part 1."
     },
     {
       "id": "label",
-      "prompt": "Permissions on `.ssh` are correct, the key is in place, and it is still refused after the folder was moved there with `mv`. What next?",
-      "answer": "Check ls -Z and run restorecon on .ssh",
-      "wrong": [
-        "Set SELinux to disabled and restart it",
-        "Copy the private key over to the server",
-        "Delete known_hosts on the client machine"
-      ],
-      "why": "A moved file keeps its old SELinux label."
+      "prompt": "You built `.ssh` in `/tmp`, moved it into the home of `lee` and set owners and modes correctly. Keys are still refused. Why?",
+      "answer": "The files kept the SELinux label from `/tmp`",
+      "wrong": ["`mv` reset the owner to `root`", "`sshd` only reads folders made with `mkdir`", "The key must be copied again with `scp`"],
+      "why": "A moved file keeps its label. `restorecon -R` gives the right one.",
+      "hint": "What travels with a moved file besides owner and mode? Part 4."
     },
     {
       "id": "agent",
-      "prompt": "A key has a passphrase and you are tired of typing it on each connection. What is the right fix?",
-      "answer": "Load the key into ssh-agent with ssh-add",
-      "wrong": [
-        "Email the private key to yourself as backup",
-        "Store the passphrase in authorized_keys",
-        "Set PasswordAuthentication to no on it"
-      ],
-      "why": "The agent keeps the unlocked key for the session."
+      "prompt": "Your key has a passphrase and you connect many times in one session. How do you type it once and keep the key protected?",
+      "answer": "Load the key into an agent with `ssh-add`",
+      "wrong": ["Remove the passphrase from the key", "Run `ssh-copy-id` before each connection", "Set `PasswordAuthentication no`"],
+      "why": "An agent holds the unlocked key in memory, and the file stays encrypted.",
+      "hint": "One option protects less. Which keeps the file locked? Part 3."
     }
   ],
   "practice": ["rhcsa-security-ssh-first-key", "rhcsa-security-ssh-keys", "rhcsa-security-ssh-copy", "rhcsa-security-ssh-no-password", "rhcsa-security-ssh-keys-only"]

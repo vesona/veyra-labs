@@ -130,58 +130,43 @@
   "checks": [
     {
       "id": "fields",
-      "prompt": "What does `15 3 1 * * /usr/local/bin/tidy` do?",
-      "answer": "Runs at 03:15 on the first of each month",
-      "wrong": [
-        "Runs at 15:03 on the first day of each week",
-        "Runs every 15 minutes during the hour of 3",
-        "Runs at 01:15 on the third day of the month"
-      ],
-      "why": "The order is minute, hour, day of month, month, day of week."
+      "prompt": "When does `*/15 9-17 * * 1-5 /usr/local/bin/check` last run on a Friday?",
+      "answer": "At 17:45",
+      "wrong": ["At 17:00", "At 16:45", "At 18:00"],
+      "why": "Hours 9 to 17 are included, and within hour 17 it runs at 0, 15, 30 and 45.",
+      "hint": "Read the minute field and the hour field separately. Part 3."
     },
     {
       "id": "path",
-      "prompt": "A script works when you type its name, but from cron the log says `command not found` for a tool inside it. Why?",
-      "answer": "Cron runs it with a much shorter PATH",
-      "wrong": [
-        "Cron runs each job as root",
-        "Scripts need the .sh ending",
-        "The tool is locked while you are logged in"
-      ],
-      "why": "Give full paths, or set `<path>` in the crontab."
+      "prompt": "A script works when you type its name in your shell, but from cron the log says `command not found` for a tool inside it. Why?",
+      "answer": "Cron starts it with a short `<path>`",
+      "wrong": ["Cron runs every job as `root`", "Cron needs the script to end in `.sh`", "Cron runs it before the disk is mounted"],
+      "why": "A cron job does not get your shell settings. Use full paths.",
+      "hint": "What differs between your shell and cron? Part 4."
     },
     {
       "id": "once",
-      "prompt": "A command must run one time at 22:00 tonight. Which fits best?",
-      "answer": "Pipe the command into at 22:00",
-      "wrong": [
-        "A line starting 0 22 * * *",
-        "A script in /etc/cron.daily",
-        "sleep until then in an open terminal"
-      ],
-      "why": "`at` is for one run. The crontab line would repeat every night."
+      "prompt": "You are `student`. A command must run once at 22:00 tonight as user `ana`, from her home folder. What do you use?",
+      "answer": "`sudo -iu ana at 22:00`",
+      "wrong": ["`crontab -u ana` with `0 22 * * *`", "`at 22:00`, then `su - ana`", "`sudo at 22:00` in your folder"],
+      "why": "A job runs as the user who queued it, from the folder it was queued in.",
+      "hint": "Once, not repeatedly, and as someone else. Parts 1 and 2."
     },
     {
       "id": "system",
-      "prompt": "A line in `/etc/cron.d/backup` reads `0 1 * * * /usr/local/bin/backup.sh` and never runs. What is wrong?",
+      "prompt": "A line in `/etc/cron.d/backup` reads `0 1 * * * /usr/local/bin/backup.sh`. It never runs. What is wrong?",
       "answer": "The user name field is missing",
-      "wrong": [
-        "The file must be executable",
-        "The minute cannot be zero",
-        "The script must sit in cron.daily"
-      ],
-      "why": "System crontabs name the user before the command."
+      "wrong": ["The script needs a `.cron` ending", "The five time fields must be four", "The file has to be made with `crontab -e`"],
+      "why": "System crontabs have a sixth field, the user, before the command.",
+      "hint": "Compare this file with your own table. Part 5."
     },
     {
       "id": "service",
-      "prompt": "`atq` lists your job, but its time passed and nothing happened. What do you check first?",
-      "answer": "That the atd service is running",
-      "wrong": [
-        "That crond has reloaded its tables",
-        "That your name is in /etc/cron.allow",
-        "That the job number is not zero"
-      ],
-      "why": "`atd` is what runs at jobs."
+      "prompt": "`atq` still lists your job an hour after its time. What do you check first?",
+      "answer": "Whether `atd` is running",
+      "wrong": ["Whether `crond` is enabled", "Whether your `<path>` holds `at`", "Whether the job has a sixth field"],
+      "why": "`at` jobs are run by `atd`. A queued job waits until it runs.",
+      "hint": "Which service runs which kind of job? Part 1."
     }
   ],
   "practice": ["rhcsa-deploy-first-cron", "rhcsa-deploy-at", "rhcsa-deploy-cron", "rhcsa-deploy-cron-access"]

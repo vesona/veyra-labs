@@ -119,58 +119,43 @@
   "checks": [
     {
       "id": "slash",
-      "prompt": "`web` holds `index.html`. You run `rsync -av web/ backup@host:site/`. Where is the file on the other machine?",
-      "answer": "At site/index.html in that home folder",
-      "wrong": [
-        "At site/web/index.html in that home folder",
-        "At /site/index.html at the top of the tree",
-        "At web/index.html, next to the site folder"
-      ],
-      "why": "The trailing slash means the contents of `web`. A remote path without a leading `/` starts at the home folder."
+      "prompt": "`web` holds `index.html`. The first time you run `rsync -av web host:site/` with a slash missing after `web`. Where is the file on the other machine?",
+      "answer": "`site/web/index.html`",
+      "wrong": ["`site/index.html`", "`web/site/index.html`", "`site/web`, as one file"],
+      "why": "`web/` copies what is inside. `web` copies the folder itself.",
+      "hint": "What does the slash at the end of the source decide? Part 4."
     },
     {
       "id": "colon",
-      "prompt": "You run `scp notes.txt admin@serverb` and nothing asks for a password. What happened?",
-      "answer": "A local file called admin@serverb was made",
-      "wrong": [
-        "The file went to the admin home on serverb",
-        "The key of serverb was used to copy it",
-        "The copy was queued until you sign in there"
-      ],
-      "why": "Without the colon, `scp` sees two local names."
+      "prompt": "`scp report.txt student@serverb` finishes at once and asks for no password. You then look on `serverb` for the file. What do you find?",
+      "answer": "Nothing: a local file named `student@serverb` was made",
+      "wrong": ["The file in the home folder of `student`", "The file in `/tmp` on `serverb`", "An empty file named `report.txt`"],
+      "why": "Without the colon there is no remote side, so `scp` copied locally.",
+      "hint": "What makes one side of `scp` remote? Part 2."
     },
     {
       "id": "port",
-      "prompt": "A server runs SSH on port 2200. Which copies a file to it?",
-      "answer": "scp -P 2200 file user@host:",
-      "wrong": [
-        "scp -p 2200 file user@host:",
-        "scp file user@host:2200",
-        "ssh -P 2200 file user@host:"
-      ],
-      "why": "`scp` uses capital `-P`. Small `-p` keeps file times."
+      "prompt": "`sshd` on `host` listens on port 2200. Which command copies `file` to your home folder there?",
+      "answer": "`scp -P 2200 file user@host:`",
+      "wrong": ["`scp -p 2200 file user@host:`", "`ssh -p 2200 file user@host:`", "`scp -P 2200 file user@host`"],
+      "why": "`scp` takes the port with a capital `-P`, and the colon makes the target remote.",
+      "hint": "Two details: the letter for the port, and what marks the far side. Part 2."
     },
     {
       "id": "hostkey",
-      "prompt": "`ssh` warns that the remote host identification has changed. You did not expect it. What is the right step?",
-      "answer": "Find out why the key changed before going on",
-      "wrong": [
-        "Delete known_hosts and reconnect",
-        "Type yes to accept the new key",
-        "Restart sshd on your own machine to clear it"
-      ],
-      "why": "It can mean another machine is answering. Once the reason is known, `ssh-keygen -R` removes the old key."
+      "prompt": "You reinstalled `serverb` yourself this morning, and `ssh` now warns that its host key changed. What do you do?",
+      "answer": "Remove the old entry with `ssh-keygen -R serverb`",
+      "wrong": ["Set `PermitRootLogin yes` on `serverb`", "Run `ssh -v` once to renew the saved key", "Delete your own private key and make a new one"],
+      "why": "The key changed for a known reason. Remove the saved one, then accept the new one.",
+      "hint": "Which side saved the old identity, and is the change explained? Part 1."
     },
     {
       "id": "conf",
-      "prompt": "You set `PasswordAuthentication yes` in `90-mine.conf`, reload, and `sshd -T` still says `no`. Why?",
-      "answer": "An earlier file had already set the value",
-      "wrong": [
-        "sshd reads this setting at boot time and not later",
-        "Drop-in files can add settings but not change them",
-        "The reload was skipped because the file is last"
-      ],
-      "why": "For sshd the first value read wins."
+      "prompt": "`10-base.conf` says `PasswordAuthentication no` and your `90-mine.conf` says `yes`. You reload. Which is in force?",
+      "answer": "`no`, as the first value read wins",
+      "wrong": ["`yes`, as the later file overrides", "`yes`, as your own file outranks", "Neither, as the two cancel out"],
+      "why": "Files are read in name order and the first value counts, unlike in many other settings.",
+      "hint": "Which file is read first, and does a later one replace it? Part 5."
     }
   ],
   "practice": [

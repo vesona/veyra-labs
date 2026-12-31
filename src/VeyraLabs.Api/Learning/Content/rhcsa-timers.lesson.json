@@ -83,58 +83,43 @@
   "checks": [
     {
       "id": "enable",
-      "prompt": "You wrote `sync.service` and `sync.timer`. The job must run on schedule after each reboot. What do you enable?",
-      "answer": "systemctl enable --now sync.timer",
-      "wrong": [
-        "systemctl enable --now sync.service",
-        "systemctl start sync.timer by itself",
-        "systemctl enable timers.target alone"
-      ],
-      "why": "The timer is what waits for the time. `start` without `enable` is lost at reboot."
+      "prompt": "You wrote `sync.service` and `sync.timer`, and ran `systemctl enable --now sync.service`. What happens over the next hours?",
+      "answer": "It runs once now, and the schedule is not active",
+      "wrong": ["It runs on the schedule of the timer", "It runs on schedule until the next reboot", "Nothing runs, as a service cannot be enabled"],
+      "why": "The timer is what waits for the time. Enable and start `sync.timer`.",
+      "hint": "Which of the two units holds the time? Parts 1 and 3."
     },
     {
       "id": "reload",
-      "prompt": "You edited `OnCalendar=` in a timer file, but `list-timers` still shows the old time. What is missing?",
-      "answer": "A daemon-reload and a timer restart",
-      "wrong": [
-        "A reboot of the service it starts",
-        "A new name for the timer unit file",
-        "A matching line added to crontab -e"
-      ],
-      "why": "systemd works from what it has loaded. `daemon-reload` reads the file again."
+      "prompt": "You edited `OnCalendar=` in a timer, ran `systemctl restart` on it, and the old time is still shown. What did you skip?",
+      "answer": "`systemctl daemon-reload`",
+      "wrong": ["`systemctl enable` on the service", "`systemd-analyze calendar`", "`systemctl start` on the service"],
+      "why": "systemd reads changed unit files only after a reload.",
+      "hint": "Has systemd read your new file? Part 3."
     },
     {
       "id": "inactive",
-      "prompt": "`systemctl status report.service` shows `inactive (dead)` with `status=0/SUCCESS`. What does it mean?",
+      "prompt": "`systemctl status report.service` shows `inactive (dead)` and `status=0/SUCCESS`, and the unit is `Type=oneshot`. What does it mean?",
       "answer": "It ran, finished and worked",
-      "wrong": [
-        "It has failed to start at all",
-        "The timer has been disabled",
-        "It is still waiting for its time"
-      ],
-      "why": "A oneshot job is not meant to stay running."
+      "wrong": ["It failed and was then stopped", "It has not run since the boot", "It waits for its timer to be enabled"],
+      "why": "A oneshot job ends when it is done. `0` means success.",
+      "hint": "What does this kind of service do when the work is over? Part 1."
     },
     {
       "id": "persistent",
-      "prompt": "A nightly 01:00 job must still happen if the server was powered off at 01:00. Which setting does that?",
-      "answer": "Persistent=true in the [Timer] section",
-      "wrong": [
-        "Restart=always in the [Service] section",
-        "AccuracySec=1h in the [Timer] section",
-        "WantedBy=reboot.target under [Install]"
-      ],
-      "why": "systemd remembers the last run and catches up after boot."
+      "prompt": "A timer has `OnCalendar=*-*-* 01:00` and `Persistent=true`. The server is off from 00:00 to 08:00. When does the job run?",
+      "answer": "Soon after the boot at 08:00",
+      "wrong": ["At 01:00 the next night only", "Never for that day", "At 09:00, an hour after boot"],
+      "why": "`Persistent=true` catches up a run that was missed while the machine was off.",
+      "hint": "What happens to a run that was missed? Part 2."
     },
     {
       "id": "when",
-      "prompt": "Which `OnCalendar` value runs a job at 06:00 each Monday?",
-      "answer": "Mon *-*-* 06:00:00",
-      "wrong": [
-        "*-*-* 06:00 Mon:1",
-        "06:00 weekly *-Mon",
-        "Mon/06:00 *-*-*"
-      ],
-      "why": "Weekday, then date, then time. `systemd-analyze calendar` confirms it."
+      "prompt": "A timer has `OnCalendar=Mon *-*-* *:0/30`. How often does it run?",
+      "answer": "Twice an hour, all Monday",
+      "wrong": ["Once on Monday, at 00:30", "Every 30 seconds on Mondays", "Twice an hour, every day"],
+      "why": "`*` for the hour means every hour, and `0/30` starts at 0 and repeats every 30 minutes.",
+      "hint": "Read it part by part: day, date, hour, minute. Part 2."
     }
   ],
   "practice": [

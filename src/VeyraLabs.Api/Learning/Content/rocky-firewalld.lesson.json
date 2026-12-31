@@ -125,69 +125,51 @@
   "checks": [
     {
       "id": "zone",
-      "prompt": "A port is opened in the `internal` zone, which lists no sources. The network card is in `public`. Does that let others connect?",
-      "answer": "No, their traffic never meets that rule",
-      "wrong": [
-        "Yes, a port opened in one zone is open in each",
-        "Yes, but just until the firewall next reloads",
-        "Yes, but just for connections made over IPv6"
-      ],
-      "why": "Without a matching source, the zone of the card applies."
+      "prompt": "Your card is in `public`. You open `8080/tcp` with `--zone=internal`, which has no sources. Can others connect?",
+      "answer": "No, their traffic is sorted into `public`",
+      "wrong": ["Yes, an open port counts in every zone", "Yes, after a reload of the service", "No, ports can only be opened by name"],
+      "why": "Traffic meets the rules of one zone only, chosen by source, then card, then default.",
+      "hint": "Which zone does the incoming packet land in? Part 2."
     },
     {
       "id": "perm",
-      "prompt": "What happens to a rule added without `--permanent`?",
-      "answer": "It works now and is lost at the next reload",
-      "wrong": [
-        "It is saved to disk at the next shutdown",
-        "It waits for a reload before it applies",
-        "It applies to each zone until removed"
-      ],
-      "why": "It changes the running firewall alone."
+      "prompt": "You run `sudo firewall-cmd --add-port=7080/tcp`, test it, then run `sudo firewall-cmd --reload`. What happens to the port?",
+      "answer": "It is closed again",
+      "wrong": ["It stays open until a reboot", "It is saved by the reload", "It is open in every zone"],
+      "why": "A reload brings back the saved rules, and this one was never saved.",
+      "hint": "What does a reload read? Part 4."
     },
     {
       "id": "saved2",
-      "prompt": "You run `firewall-cmd --permanent --add-port=7080/tcp`, it says `success`, but others still cannot connect. What is missing?",
-      "answer": "firewall-cmd --reload",
-      "wrong": [
-        "systemctl restart httpd",
-        "a second --permanent run",
-        "setenforce 0 on the server"
-      ],
-      "why": "`--permanent` saves. The running firewall changes at the reload."
+      "prompt": "You run `firewall-cmd --permanent --add-port=7080/tcp`. It says `success`, yet others still cannot connect. What is missing?",
+      "answer": "`sudo firewall-cmd --reload`",
+      "wrong": ["`systemctl enable firewalld`", "`firewall-cmd --add-service=7080`", "A restart of the program on 7080"],
+      "why": "A permanent change starts to apply after a reload.",
+      "hint": "Saved and running are two sets. Which one did you change? Part 4."
     },
     {
       "id": "keep",
-      "prompt": "You added several rules without `--permanent`, tested them, and they work. What keeps them as they are?",
-      "answer": "firewall-cmd --runtime-to-permanent",
-      "wrong": [
-        "firewall-cmd --reload",
-        "firewall-cmd --complete-reload",
-        "systemctl enable firewalld"
-      ],
-      "why": "A reload would throw them away."
+      "prompt": "You added several rules without `--permanent`, tested them all, and they work. You want them after a reboot. What is the shortest safe way?",
+      "answer": "`firewall-cmd --runtime-to-permanent`",
+      "wrong": ["`firewall-cmd --reload`", "`systemctl enable firewalld`", "`firewall-cmd --permanent --reload`"],
+      "why": "It saves the whole running set. A reload would throw it away.",
+      "hint": "Which direction does each command copy? Part 4."
     },
     {
       "id": "how4",
-      "prompt": "A port is open in the right zone, yet the connection is refused. What is likeliest?",
-      "answer": "No program is listening on that port",
-      "wrong": [
-        "The zone has been given an unusual name",
-        "The rule must be added a second time",
-        "The server needs a newer network card"
-      ],
-      "why": "The firewall lets the packet in, and nothing takes it."
+      "prompt": "`--list-all` shows port 80 open in the active zone, but `curl` from outside says `Connection refused` at once. What is likeliest?",
+      "answer": "No program is listening on port 80",
+      "wrong": ["The zone drops the packet silently", "The rule is missing `--permanent`", "The client has no route to the server"],
+      "why": "An open port starts nothing. Refused at once usually means nothing listens.",
+      "hint": "An open firewall and a refusal together point where? Parts 1 and 3."
     },
     {
       "id": "source",
-      "prompt": "Only machines in 198.51.100.0/24 may reach a port, and others may not. Where does the rule go?",
-      "answer": "In a zone that has that range as a source",
-      "wrong": [
-        "In public, as a plain --add-port",
-        "In each zone, so that the range is covered",
-        "In the drop zone, with the port added to it"
-      ],
-      "why": "Then the port is open for that traffic and stays closed in `public`."
+      "prompt": "Only `198.51.100.0/24` may reach port 8080. The server's card is in `public`. What do you do?",
+      "answer": "Add the range as a source of a zone, open the port there",
+      "wrong": ["Open the port in `public` and add the range to it", "Add the range as a source of `public`, open the port", "Open the port in `internal` with no source"],
+      "why": "Traffic from a source follows the zone that lists it. `public` would let everyone in.",
+      "hint": "Who else reaches the rules of the default zone? Part 5."
     }
   ],
   "practice": ["rhcsa-network-firewall-first", "rhcsa-network-firewall-ports", "rocky-zone"]

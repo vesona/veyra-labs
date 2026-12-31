@@ -98,69 +98,51 @@
   "checks": [
     {
       "id": "local",
-      "prompt": "`curl http://localhost/` works on the server, but other machines cannot connect. What do you check next?",
-      "answer": "What it listens on and what the zone allows",
-      "wrong": [
-        "Whether the page has the right title and loads fast",
-        "Whether dnf has updates for the server package",
-        "Whether the disk holding the page has a label"
-      ],
-      "why": "The local test skips the parts that differ for others."
+      "prompt": "`curl http://localhost/` works on the server, but other machines cannot connect. `ss -tlnp` shows `0.0.0.0:80`. What do you check next?",
+      "answer": "The zone the traffic lands in, and its rules",
+      "wrong": ["The address the program listens on", "Whether the program is running at all", "The SELinux label of port 80"],
+      "why": "`0.0.0.0` accepts from anywhere and the program answers, so the firewall is the next step.",
+      "hint": "What have you already ruled out? Parts 2 and 3."
     },
     {
       "id": "zone",
-      "prompt": "A port is opened in a zone that is not the default and holds no card or source. What is the effect on connections?",
-      "answer": "Connections are treated as before",
-      "wrong": [
-        "The port opens in each other zone",
-        "The default zone is switched off",
-        "It stays open until the next boot"
-      ],
-      "why": "Only the zone the traffic is sorted into applies."
+      "prompt": "A port is opened in a zone that is not the default and holds no card or source. Connections time out as before. Why?",
+      "answer": "No traffic is sorted into that zone",
+      "wrong": ["The rule needs `--permanent` twice", "Only the default zone may hold ports", "A zone applies after the next reboot"],
+      "why": "A zone only acts on traffic that reaches it, by source or card, or as the default.",
+      "hint": "Ask how a packet ends up in a zone. Part 3."
     },
     {
       "id": "local2",
-      "prompt": "Why is a page that loads with `curl http://localhost/` not proof that others can reach it?",
-      "answer": "A local request skips rules outside callers meet",
-      "wrong": [
-        "curl can show a saved copy of the page from before",
-        "Other machines are served by another web program",
-        "localhost works just while somebody is signed in"
-      ],
-      "why": "Test from outside, or check the listening address and the zone."
+      "prompt": "A colleague says the site is fine because `curl http://localhost/` on the server shows it. What has that not tested?",
+      "answer": "The path through the firewall zone",
+      "wrong": ["That the program is running", "That the program answers requests", "That the page file can be read"],
+      "why": "A local request does not pass the zone rules that an outside request meets.",
+      "hint": "Which part of the way does a local request skip? Part 3."
     },
     {
       "id": "where2",
-      "prompt": "`ss -tln` shows a program on `127.0.0.1:8080`. Is opening port 8080 in the firewall enough?",
-      "answer": "No, it listens for this machine alone",
-      "wrong": [
-        "Yes, the firewall forwards it to 127.0.0.1",
-        "Yes, once the firewall has been reloaded",
-        "No, port 8080 is reserved for root users"
-      ],
-      "why": "The program has to listen on an address others can use."
+      "prompt": "`ss -tlnp` shows your program on `127.0.0.1:8080`. You open 8080/tcp, permanent and reloaded. Why do others still fail?",
+      "answer": "It accepts from this machine only",
+      "wrong": ["The port also needs `udp`", "The zone has to list `127.0.0.1`", "A port above 1024 cannot be opened"],
+      "why": "The address it listens on limits who can connect, whatever the firewall says.",
+      "hint": "Read the address before the colon. Part 2."
     },
     {
       "id": "how4",
-      "prompt": "A connection from another machine waits and then times out. What does that suggest?",
-      "answer": "Packets are being dropped on the way",
-      "wrong": [
-        "The program answered and then said no",
-        "The page that was asked for is missing",
-        "The password that was typed is wrong"
-      ],
-      "why": "A refusal or an error page would have come back at once."
+      "prompt": "From another machine, `curl -v` waits and then times out. Which is the least likely cause?",
+      "answer": "Nothing listens, and the port is open",
+      "wrong": ["A firewall that drops packets", "No route to the server's network", "A wrong address that no machine has"],
+      "why": "With an open port and no program you would get refused at once. Silence means packets are dropped or lost.",
+      "hint": "Which of these would answer at once? Part 1."
     },
     {
       "id": "boot",
-      "prompt": "The site works. After a reboot it does not, though the firewall rule is listed. What was probably missed?",
-      "answer": "systemctl enable for the web service",
-      "wrong": [
-        "a second --reload after the reboot",
-        "chmod 777 on the document folder",
-        "setenforce 0 in /etc/rc.local"
-      ],
-      "why": "A started service is not thereby an enabled one."
+      "prompt": "A site works. After a reboot it does not, although `--list-all` still shows the rule. What was probably missed?",
+      "answer": "`systemctl enable` for the web service",
+      "wrong": ["`--permanent` on the firewall rule", "`firewall-cmd --reload` after the reboot", "An SELinux label for the port"],
+      "why": "The rule survived, so look at the program: running is not the same as enabled.",
+      "hint": "Two things must survive. Which one is shown to have? Part 5."
     }
   ],
   "practice": ["rhcsa-network-firewall-source", "rocky-zone", "project-rocky-web-server"]

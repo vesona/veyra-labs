@@ -48,6 +48,8 @@
 .walk > li + li { margin-top: 2rem; }
 .your-turn { margin-top: 1.75rem; }
 .your-turn h3 { margin-bottom: 0.25rem; font-weight: 700; }
+/* A command to compare is read whole, so a long one wraps. What it prints keeps its columns. */
+.your-turn .code:first-child pre.code-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code { margin-top: 0.75rem; overflow: hidden; border-radius: 6px; background: #0c1210; color: #d5e4d9; color-scheme: dark; border: 1px solid var(--line); }
 .code-bar { display: flex; min-height: 2.25rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.4rem 0 1rem; background: #18211d; font-size: 0.875rem; font-weight: 600; }
 .code-bar button { color: #a9bdb1; }

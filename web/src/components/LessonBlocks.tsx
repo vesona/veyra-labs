@@ -48,7 +48,7 @@ export function YourTurn({ id, exercise, prompt, open }: { /** Under which what 
       {shown && (
         <div className="appear">
           <Code name="One way">
-            <pre tabIndex={0} className="code-body whitespace-pre-wrap">{exercise.command.split('\n').map((line, i) => <Fragment key={i}><span className="code-mark">{prompt} </span>{line}{'\n'}</Fragment>)}</pre>
+            <pre tabIndex={0} className="code-body">{exercise.command.split('\n').map((line, i) => <Fragment key={i}><span className="code-mark">{prompt} </span>{line}{'\n'}</Fragment>)}</pre>
           </Code>
           {exercise.output && <Code name="Output"><pre tabIndex={0} className="code-body">{exercise.output}</pre></Code>}
           {exercise.note && <p className="code-note reading-face">{formatted(exercise.note)}</p>}

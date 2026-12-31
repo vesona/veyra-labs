@@ -6,6 +6,7 @@ import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
 import { cue } from '../lib/sounds'
 import { FilterColumn } from './Filtered'
+import HeadFirst from './HeadFirst'
 import ListActions, { MakeButton } from './ListActions'
 import { ModelNeeded } from './ModelPicker'
 import { Port } from './Ports'
@@ -173,6 +174,8 @@ export default function Questions() {
       {topic === 'history' && set.fromHistory === 0 && set.questions.length > 0 && (
         <p className="mb-5 text-sm text-muted" role="status">Nothing from your history yet, so these are general questions. Finish a problem to get ones about your work.</p>
       )}
+
+      {question && at === 0 && <div className="mx-auto max-w-3xl"><HeadFirst questions={set.questions} /></div>}
 
       {question && (
         <form ref={form} key={question.id} onSubmit={check} className="appear mx-auto max-w-3xl">

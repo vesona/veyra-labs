@@ -12,6 +12,7 @@
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
+- A line above "Check yourself" and the questions asks you to work them out before trying them in a terminal.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

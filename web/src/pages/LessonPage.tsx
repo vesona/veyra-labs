@@ -26,6 +26,7 @@ import { post, skillName, useApi } from '../lib/api'
 import { useBelongs } from '../lib/side'
 import { askPartner } from '../lib/labContext'
 import SourceList from '../components/SourceList'
+import HeadFirst from '../components/HeadFirst'
 import type { LessonResult, LessonView, WalkStep } from '../lib/lessons'
 
 /** What the shell writes in front of what is typed. */
@@ -298,6 +299,7 @@ function Lesson({ id }: { id: string }) {
       ))}
       <Part id="check" title="Check yourself">
         <p className="mb-4 text-sm text-muted">Pass on your first try to get {lesson.points} points, or on a later try to get half.</p>
+        {machine && <HeadFirst questions={lesson.checks} />}
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Part>
 

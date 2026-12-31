@@ -6,6 +6,8 @@ import { buttonNames, type Button } from './pad/buttons'
 export type Feel = {
   nightLook: number; nightWalk: number; invertLook: boolean; fieldOfView: number; keyForward: string; keyBack: string; keyLeft: string; keyRight: string; keyRun: string; keyUse: string; keyThrow: string; keyPhone: string; keyHint: string; keyCheck: string; keyTask: string; keyMusic: string; placeShadows: boolean; /** Set while a new key is being chosen. */ binding: boolean
   brightness: number; crosshair: boolean; aimOutline: boolean; nightFps: boolean; evenMouse: boolean; nightQuality: 'auto' | 'high' | 'medium' | 'low'; frameCap: 'off' | '30' | '60' | '120'
+  /** Every sound of the app, and the key clicks alone. */
+  sound: boolean; typingSound: boolean
   nightSound: boolean; nightVolume: number; roomVolume: number; callVolume: number; nightMusic: boolean; nightMusicVolume: number
   incidentPace: 'calm' | 'normal' | 'fast'; pauseHidden: boolean
   /** A game controller: whether it is read, how fast it turns and points, and which button does what. */
@@ -15,7 +17,7 @@ export type Feel = {
 
 export const feel: Feel = {
   nightLook: 1, nightWalk: 1, invertLook: false, fieldOfView: 72, keyForward: 'w', keyBack: 's', keyLeft: 'a', keyRight: 'd', keyRun: 'shift', keyUse: 'e', keyThrow: 'f', keyPhone: 'p', keyHint: 'h', keyCheck: 'c', keyTask: 'j', keyMusic: 'm', placeShadows: true, binding: false, brightness: 100, crosshair: true, aimOutline: true,
-  nightFps: false, evenMouse: true, nightQuality: 'auto', frameCap: 'off', nightSound: true, nightVolume: 50, roomVolume: 60, callVolume: 80, nightMusic: true, nightMusicVolume: 20,
+  nightFps: false, evenMouse: true, nightQuality: 'auto', frameCap: 'off', sound: true, typingSound: true, nightSound: true, nightVolume: 50, roomVolume: 60, callVolume: 80, nightMusic: true, nightMusicVolume: 20,
   incidentPace: 'normal', pauseHidden: true,
   padOn: true, padLook: 5, padPointer: 5,
   padUse: 'a', padThrow: 'x', padPhone: 'y', padNotebook: 'view', padTask: 'lb', padHint: 'rb', padCheck: 'up', padMusic: 'down', padRun: 'rt',
@@ -23,6 +25,9 @@ export const feel: Feel = {
 
 /** Whether the controller was what was touched last, so that prompts name its buttons. */
 export const padUse = { now: false }
+
+/** How many rooms with sound are open: inside one, its Sound switch silences typing as well. */
+export const room = { open: 0 }
 
 const heard = new Set<() => void>()
 /** Told after every change. Returns how to stop. */

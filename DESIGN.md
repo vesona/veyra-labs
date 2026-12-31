@@ -62,6 +62,7 @@ unless a file is named.
 | `Button` | Every button. `primary` once per part, `secondary`, `ghost` for what is seldom needed, `danger`, `bare` on a terminal |
 | `TextButton` | An action in the middle of words, looking like a link |
 | `IconButton` | An action shown as a drawing only, such as Close |
+| `SettingsButton` (`SettingsButton.tsx`) | From a menu or panel to its own part of Settings |
 | `Field` | What is asked for, with its box or list under it |
 | `Toggle`, `Tick` | A box to tick, with or without a line of help |
 | `SearchField` | The search box |

@@ -9,6 +9,7 @@ import { copy } from './copy'
 import { themes, type ActiveTheme, type ThemeId } from './themes'
 import { deriveTheme, readTheme, startingFrom } from './customTheme'
 import { carried } from './carried'
+import { useKeySounds } from './keySounds'
 import { setSounds } from './sounds'
 
 export type Prefs = {
@@ -50,6 +51,8 @@ export type Prefs = {
   terminalScrollback: number
   reduceMotion: boolean
   celebrations: boolean
+  sound: boolean
+  typingSound: boolean
   appSounds: boolean
   /** Which main tabs show, and their order as ids separated by spaces. Settings always shows, last. */
   tabToday: boolean
@@ -263,6 +266,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => setFeel(prefs as unknown as Partial<Feel>), [prefs])
   useEffect(() => setSounds(prefs.appSounds), [prefs.appSounds])
+  useKeySounds()
   // The places change their own sound with the keys, so those come back here to be kept.
   useEffect(() => onAsked((patch) => { Object.assign(changed.current, patch); setPrefs((p) => ({ ...p, ...patch })) }), [])
 

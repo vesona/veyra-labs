@@ -9,6 +9,7 @@ import { readTerminal } from '../../lib/labContext'
 import { asksAboutScreen, hasPicture, screenPicture, screenText } from '../../lib/screen'
 import { useAiReady, useModels } from '../../lib/models'
 import { ModelNeeded } from '../ModelPicker'
+import SettingsButton from '../SettingsButton'
 import { formatted } from '../Debrief'
 import { Hint } from '../disclosure'
 import { AiWaiting } from '../Working'
@@ -130,6 +131,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           mode: mode === 'screen' ? 'ask' : mode, screen: sent?.text, picture: sent?.picture || undefined, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
           allowRemote: remote && screenAllowed,
+          questions: [...document.querySelectorAll<HTMLElement>('[data-open-question]')].map((q) => q.dataset.openQuestion),
           history: earlier.map((m) => ({ role: m.role, content: m.text })),
           turn: reply,
         }),
@@ -287,6 +289,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           {messages.length > 0 && !running && (
             <div><Button size="sm" variant="secondary" onClick={() => { setDrawer(undefined); void forget() }}>Clear this chat</Button></div>
           )}
+          <SettingsButton to="/settings/all#lab-partner-and-ai" what="the lab partner" />
         </div>
       )}
       {remote && (

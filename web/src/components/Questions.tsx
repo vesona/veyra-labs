@@ -40,6 +40,7 @@ export default function Questions() {
   const [hinted, setHinted] = useState('')
   const { ready } = useAiReady()
   const { prefs, set: setPrefs } = usePrefs()
+  const heard = prefs.sound && prefs.appSounds
   // The finder (Ctrl+K) links to one question, which is then asked first.
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('id') ?? ''
@@ -140,8 +141,8 @@ export default function Questions() {
       <div role="group" aria-label="Choose the questions" className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         <b className="text-base text-ink">{topics.find((t) => t.on)?.name}</b>
         {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
-        <Button type="button" variant="ghost" size="sm" className="ml-auto" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
-          {prefs.appSounds ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {prefs.appSounds ? 'on' : 'off'}
+        <Button type="button" variant="ghost" size="sm" className="ml-auto" aria-pressed={heard} onClick={() => setPrefs(heard ? { appSounds: false } : { sound: true, appSounds: true })}>
+          {heard ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {heard ? 'on' : 'off'}
         </Button>
       </div>
 
@@ -184,7 +185,8 @@ export default function Questions() {
               <span>{skillName(question.category)}</span><Difficulty level={question.difficulty} />
               {question.reason && <span>{question.reason}.</span>}
             </p>
-            <fieldset disabled={busy || !!result}>
+            {/* The lab partner reads which question is still to be answered, and does not answer it for you. */}
+            <fieldset disabled={busy || !!result} data-open-question={result ? undefined : question.id}>
               <legend className="mb-4 font-serif text-xl leading-snug font-semibold">{question.prompt}</legend>
               {(result?.picture || question.picture) && <QuestionPicture key={result?.picture || question.picture} spec={result?.picture || question.picture} />}
               <Answers options={question.options} choice={choice} result={result} pick={pick} />

@@ -1,8 +1,10 @@
 /**
  * The app's own sounds: small, quiet and made here, so there is nothing to download. They are one family, a socket's click
- * and soft notes of one chord. A sound only repeats what the screen already says. One setting turns them all off (App
- * sounds). The 3D places have their own sound (places/sound.ts).
+ * and soft notes of one chord. A sound only repeats what the screen already says. Two settings turn them off: App
+ * sounds, and All sounds. The 3D places have their own sound (places/sound.ts).
  */
+import { feel } from '../places/feel'
+
 export type Cue = 'plug' | 'right' | 'wrong' | 'done'
 
 type Tone = { at: number; pitch: number; to?: number; length: number; level: number; wave?: OscillatorType }
@@ -18,15 +20,24 @@ const cues: Record<Cue, Tone[]> = {
 }
 
 let on = true
-let context: AudioContext | undefined
+let context: AudioContext | undefined, resting: number | undefined
+
+/** Where every sound outside the rooms goes. It rests after half a minute of quiet, so that a laptop's sound can sleep. */
+export function output() {
+  if (typeof AudioContext === 'undefined') return
+  context ??= new AudioContext()
+  if (context.state !== 'running') void context.resume()
+  window.clearTimeout(resting)
+  resting = window.setTimeout(() => void context?.suspend(), 30_000)
+  return context
+}
 
 export const setSounds = (wanted: boolean) => { on = wanted }
 
 /** Plays one. Call it from something the learner did: a browser allows no sound before that. */
 export function cue(name: Cue) {
-  if (!on || typeof AudioContext === 'undefined') return
-  context ??= new AudioContext()
-  void context.resume()
+  const context = on && feel.sound ? output() : undefined
+  if (!context) return
   const now = context.currentTime + 0.005
   for (const tone of cues[name]) {
     const from = now + tone.at, until = from + tone.length

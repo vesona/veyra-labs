@@ -8,6 +8,7 @@ import { request, when } from '../lib/api'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
 import { Button, Modal, Toggle, cn } from './ui'
+import SettingsButton from './SettingsButton'
 import { usePrefs } from '../lib/prefs'
 import Working from './Working'
 
@@ -133,7 +134,10 @@ export default function ActivityCenter() {
             <Toggle label="Notify me when slow work ends" checked={notify} onChange={(on) => void toggle(on)}
               help={`A desktop notification while this tab is in the background. It needs Veyra Labs to stay open in the browser.${Notification.permission === 'denied' ? ' Your browser is blocking notifications for this page.' : ''}`} />
           ) : <p className="text-sm text-muted">This browser has no desktop notifications. Finished work is announced in the app.</p>}
-          <div className="mt-3 flex justify-end"><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button></div>
+          <div className="mt-3 flex items-center justify-between">
+            <SettingsButton to="/settings/all?q=notices" what="notices" onClick={() => setOpen(false)} />
+            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Close</Button>
+          </div>
         </div>
       </Modal>
 

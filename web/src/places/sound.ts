@@ -4,7 +4,7 @@
  * office makes its own; footsteps and keys are the Kenney CC0 recordings it already carries (public/night/sfx).
  * Nothing starts until the first click or key press.
  */
-import { keyOf, choose as remember, feel, onFeel, elsewhere, pause, onPause } from './feel'
+import { room as rooms, keyOf, choose as remember, feel, onFeel, elsewhere, pause, onPause } from './feel'
 import MadeSounds, { type MadeSound } from './madeSounds'
 import { createMusic } from '../night/playlist'
 import { rainBed, strike, thunder, untilStrike } from './rain'
@@ -65,11 +65,11 @@ export function createPlaceSound(scape: Scape) {
   // Each running noise, so that a part of a place can fall silent when its power goes.
   const running: { at: Point; gain: GainNode }[] = []
   let stopped: (at: Point) => boolean = () => false
-  const loud = (n: number) => (choice.muted ? 0 : n * n * 2)
+  const loud = (n: number) => (choice.muted || !feel.sound ? 0 : n * n * 2)
 
   const player = createMusic()
   let gestured = false
-  const music = () => player.set(choice.music && gestured && !document.hidden, choice.musicVolume)
+  const music = () => player.set(choice.music && feel.sound && gestured && !document.hidden, choice.musicVolume)
   const apply = (next: Levels) => {
     choice = next
     music()
@@ -257,9 +257,6 @@ export function createPlaceSound(scape: Scape) {
     if (keyOf(e) === 'm' && !writing && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) choose({ ...choice, music: !choice.music })
   }
 
-  const typed = (e: KeyboardEvent) => {
-    if (!e.repeat && ctx && e.target instanceof Element && e.target.closest('input, textarea')) play(any(['key-0', 'key-1']), 0.2, actions)
-  }
   const hidden = () => {
     void (document.hidden ? ctx?.suspend() : ctx?.resume())
     music()
@@ -267,7 +264,7 @@ export function createPlaceSound(scape: Scape) {
   window.addEventListener('pointerdown', start)
   window.addEventListener('keydown', start)
   window.addEventListener('keydown', key)
-  window.addEventListener('keydown', typed, true)
+  rooms.open++
   document.addEventListener('visibilitychange', hidden)
 
   return {
@@ -373,7 +370,7 @@ export function createPlaceSound(scape: Scape) {
       window.removeEventListener('keydown', start)
       window.removeEventListener('keydown', key)
       player.dispose()
-      window.removeEventListener('keydown', typed, true)
+      rooms.open--
       document.removeEventListener('visibilitychange', hidden)
       void ctx?.close()
       ctx = undefined

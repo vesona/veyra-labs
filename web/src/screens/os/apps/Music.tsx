@@ -1,5 +1,6 @@
 /** A player for the app's own tracks. It plays on while its window is minimised and stops when it is closed. */
 import { useEffect, useRef, useState } from 'react'
+import { usePrefs } from '../../../lib/prefs'
 import { tracks } from '../../../night/playlist'
 import './apps.css'
 
@@ -7,6 +8,7 @@ const time = (seconds: number) => Number.isFinite(seconds) ? `${Math.floor(secon
 
 export function Music() {
   const audio = useRef<HTMLAudioElement>(null)
+  const { prefs } = usePrefs()
   const [track, setTrack] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [at, setAt] = useState(0)
@@ -26,9 +28,10 @@ export function Music() {
   return (
     <div className="ax-app ax-music">
       {/* Nothing is fetched until a track is asked for. */}
-      <audio ref={audio} src={tracks[track]} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      <audio ref={audio} muted={!prefs.sound} src={tracks[track]} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} onEnded={() => go(track + 1)} />
       <p className="ax-now">Track {track + 1}</p>
+      {!prefs.sound && <p>All sounds are off in Settings.</p>}
       <div className="ax-seek">
         <span>{time(at)}</span>
         <input type="range" aria-label="Position" min={0} max={length || 1} step={1} value={at} disabled={!length}

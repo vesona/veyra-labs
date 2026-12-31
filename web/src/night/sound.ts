@@ -9,7 +9,7 @@ import { rackX } from './rackList'
 import { createMusic } from './playlist'
 import { rainBed, thunder } from '../places/rain'
 import { things } from './things'
-import { pause, onPause } from '../places/feel'
+import { feel, onFeel, room as rooms, pause, onPause } from '../places/feel'
 
 type Point = readonly [number, number, number]
 export type Floor = 'wood' | 'metal' | 'tile'
@@ -97,9 +97,15 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
 
   const player = createMusic(onTrack)
   let gestured = false
-  const music = () => player.set(choice.music && gestured && !document.hidden, choice.musicVolume)
+  const music = () => player.set(choice.music && feel.sound && gestured && !document.hidden, choice.musicVolume)
 
-  const loudness = () => (choice.muted ? 0 : choice.volume * choice.volume * 2)
+  const loudness = () => (choice.muted || !feel.sound ? 0 : choice.volume * choice.volume * 2)
+  const apply = () => {
+    music()
+    if (ctx) master.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.05)
+  }
+  // All sounds can be switched while the room is open.
+  const unhear = onFeel(apply)
 
   /** A place in the room that sounds come from. */
   const from = (at: Point, out: AudioNode = master) => {
@@ -199,17 +205,13 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
     }
   }
 
-  /** Typing in a terminal is heard from the desk, very quietly. */
-  const typed = (e: KeyboardEvent) => {
-    if (!e.repeat && e.target instanceof Element && e.target.closest('.xterm')) once([sample(keys, 0.12)], ear)
-  }
   const hidden = () => {
     void (document.hidden ? ctx?.suspend() : ctx?.resume())
     music()
   }
   window.addEventListener('pointerdown', start)
   window.addEventListener('keydown', start)
-  window.addEventListener('keydown', typed, true)
+  rooms.open++
   document.addEventListener('visibilitychange', hidden)
 
   return {
@@ -279,14 +281,14 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
     choose(next: SoundChoice) {
       choice = next
       localStorage.setItem(KEY, JSON.stringify(next))
-      music()
-      if (ctx) master.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.05)
+      apply()
     },
     dispose() {
+      unhear()
       unpause?.()
       window.removeEventListener('pointerdown', start)
       window.removeEventListener('keydown', start)
-      window.removeEventListener('keydown', typed, true)
+      rooms.open--
       document.removeEventListener('visibilitychange', hidden)
       void ctx?.close()
       player.dispose()

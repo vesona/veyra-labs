@@ -103,3 +103,33 @@ test('the tabs setting fits a phone', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.screenshot({ path: '../.play/tabs-phone.png' })
 })
+
+test('typing is heard in a terminal and a text box, never in a password box, and All sounds silences the rooms at once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const heard = { keys: 0, level: -1 }, start = AudioBufferSourceNode.prototype.start, turn = AudioParam.prototype.setTargetAtTime
+    AudioBufferSourceNode.prototype.start = function (...at) { heard.keys++; return start.apply(this, at) }
+    AudioParam.prototype.setTargetAtTime = function (to, at, over) { heard.level = to; return turn.call(this, to, at, over) }
+    Object.assign(window, { heard })
+  })
+  const heard = () => page.evaluate(() => (window as unknown as { heard: { keys: number; level: number } }).heard)
+  const clicks = page.waitForResponse(/key-1\.ogg/)
+  await page.goto('/learn/rhcsa-links')
+  await clicks
+  await page.getByRole('button', { name: 'Open the practice terminal' }).click()
+  const terminal = page.getByRole('complementary', { name: 'Practice' }).locator('.xterm textarea')
+  await terminal.pressSequentially('pwd')
+  await expect.poll(async () => (await heard()).keys).toBe(3)
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement('input'), { type: 'password', id: 'secret' }), Object.assign(document.createElement('input'), { id: 'words' })))
+  await page.locator('#words').pressSequentially('ab')
+  await page.locator('#secret').pressSequentially('abcd')
+  expect((await heard()).keys).toBe(5)
+
+  await page.goto('/night?seed=7')
+  await page.getByRole('button', { name: /^Menu/ }).click()
+  await page.getByRole('group', { name: 'Kind of setting' }).getByRole('button', { name: 'Sound' }).click()
+  const all = page.getByRole('checkbox', { name: 'All sounds' })
+  await all.uncheck()
+  await expect.poll(async () => (await heard()).level).toBe(0)
+  await all.check()
+  await expect.poll(async () => (await heard()).level).toBeGreaterThan(0)
+})

@@ -13,6 +13,7 @@ import { Hint } from './disclosure'
 import { TouchKeys } from './TouchKeys'
 import { fingers } from '../places/touch'
 import { Button, cn } from './ui'
+import SettingsButton from './SettingsButton'
 
 /** Text for the command line, and which time it was asked for. */
 export type Typed = { text: string; at: number }
@@ -248,6 +249,8 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
           title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>
           <Search size={14} aria-hidden /> Find
         </Button>
+        {/* Not on a computer in a 3D place, a desktop or a lesson, where leaving would take you out of it. */}
+        {!machine && !short && <SettingsButton to="/settings/all#terminal" what="the terminal" variant="bare" />}
         {(status === 'closed' || status === 'error') && (
           <Button size="sm" variant="bare" onClick={() => setSession((s) => s + 1)}>
             <RotateCcw size={14} /> Reconnect

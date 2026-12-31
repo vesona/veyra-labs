@@ -42,7 +42,7 @@ export default function SignInGate({ children }: { children: ReactNode }) {
           </li>
           <li>
             <label htmlFor="sign-in-code" className="block">Paste the code here.</label>
-            <input id="sign-in-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-1 w-full font-mono text-sm" />
+            <input id="sign-in-code" data-quiet value={code} onChange={(e) => setCode(e.target.value)} autoFocus spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-1 w-full font-mono text-sm" />
             <Button type="submit" className="mt-3" disabled={!code.trim()}>Sign in</Button>
           </li>
         </ol>

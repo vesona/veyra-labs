@@ -189,7 +189,7 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
         const answer = result?.answers[i]
         const open = !!answer && (answer.correct || showAnswers)
         return (
-          <fieldset key={check.id} disabled={busy || !!result} className="mb-6">
+          <fieldset key={check.id} disabled={busy || !!result} className="mb-6" data-open-question={open ? undefined : check.id}>
             <legend className="reading mb-2 font-semibold">{formatted(check.prompt)}</legend>
             {check.options.map((option) => (
               <Option key={option} name={check.id} text={option} chosen={choices[i] === option} locked={!!result}

@@ -66,28 +66,19 @@ export function pageSpace(mode: Mode, layout: Layout) {
 const px = (r: Rect) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` })
 const gather = 'cubic-bezier(0.55, 0, 0.3, 1)'
 const settle = 'cubic-bezier(0.16, 1, 0.3, 1)'
+const glide = 'cubic-bezier(0.4, 0, 0.2, 1)'
 
 /**
- * From the tab, a spine first runs the height of the margin and then opens like a page. Between panel and window
- * it lifts off, draws in a little and lands. Only this one fixed element changes size; the page is left alone.
+ * From the tab, a spine first runs the height of the margin and then opens like a page. Between panel and window it
+ * goes straight across in one movement. Only this one fixed element changes size; the page is left alone.
  */
 export function morph(element: HTMLElement, from: Rect, to: Rect, was: Mode, becomes: Mode) {
-  let middle: Rect & { offset: number }
-  if (was === 'closed') middle = { left: from.left + from.width - SPINE_WIDTH, top: to.top, width: SPINE_WIDTH, height: to.height, offset: 0.34 }
-  else if (becomes === 'closed') middle = { left: to.left + to.width - SPINE_WIDTH, top: from.top, width: SPINE_WIDTH, height: from.height, offset: 0.62 }
-  else {
-    const mix = (a: number, b: number) => (a + b) / 2
-    const width = Math.min(from.width, to.width) * 0.94
-    const height = mix(from.height, to.height) * 0.9
-    middle = {
-      left: mix(from.left + from.width / 2, to.left + to.width / 2) - width / 2 - 24,
-      top: Math.max(8, mix(from.top + from.height / 2, to.top + to.height / 2) - height / 2 - 20),
-      width, height, offset: 0.45,
-    }
-  }
-  const { offset, ...rect } = middle
+  if (was !== 'closed' && becomes !== 'closed') return element.animate([px(from), px(to)], { duration: 360, easing: glide })
+  const middle = was === 'closed'
+    ? { left: from.left + from.width - SPINE_WIDTH, top: to.top, width: SPINE_WIDTH, height: to.height }
+    : { left: to.left + to.width - SPINE_WIDTH, top: from.top, width: SPINE_WIDTH, height: from.height }
   return element.animate(
-    [{ ...px(from), easing: gather }, { ...px(rect), offset, easing: settle }, px(to)],
+    [{ ...px(from), easing: gather }, { ...px(middle), offset: was === 'closed' ? 0.34 : 0.62, easing: settle }, px(to)],
     { duration: becomes === 'closed' ? 420 : 560 },
   )
 }

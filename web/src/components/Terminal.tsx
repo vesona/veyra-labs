@@ -42,6 +42,11 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
   const scale = useContext(TextScale)
   const scaled = useRef(scale)
   const search = useRef<SearchAddon>(null)
+  // Only while it can be seen. A hidden one has no size to measure: the fit would make it a few columns wide, and the line
+  // with the prompt stays cut short when it is shown again.
+  const refit = () => {
+    if (host.current?.clientWidth) fitter.current?.fit()
+  }
   const frame = useRef<HTMLDivElement>(null)
   // Set by the Ctrl button of a tablet or phone, for the next letter typed.
   const [ctrl, setCtrl] = useState(false)
@@ -75,7 +80,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     scaled.current = scale
     if (!xterm.current) return
     xterm.current.options.fontSize = Math.round(terminalFontSize * scale)
-    fitter.current?.fit()
+    refit()
   }, [scale, terminalFontSize])
 
   // These change in place too: a new setting must never start the shell over.
@@ -86,7 +91,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     term.options.cursorStyle = terminalCursor
     term.options.lineHeight = terminalLineHeight
     term.options.scrollback = terminalScrollback
-    fitter.current?.fit()
+    refit()
   }, [terminalBlink, reduceMotion, terminalCursor, terminalLineHeight, terminalScrollback])
 
   useEffect(() => {
@@ -110,14 +115,14 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     term.open(host.current!)
     // A full-screen program such as an editor has Escape to itself; the office reads this.
     const full = term.buffer.onBufferChange((buffer) => (host.current!.dataset.full = String(buffer.type === 'alternate')))
-    fit.fit()
+    refit()
     // The font arrives after the first measurement, and runs of spaces then drift out of line until it measures again.
     let gone = false
     void Promise.all([document.fonts.load(`${terminalFontSize}px ${MONO}`), document.fonts.load(`bold ${terminalFontSize}px ${MONO}`)]).then(() => {
       if (gone) return
       term.options.fontFamily = 'monospace'
       term.options.fontFamily = MONO
-      fit.fit()
+      refit()
     })
 
     // Ctrl+C copies when text is selected (otherwise it interrupts); Ctrl+V pastes.
@@ -181,7 +186,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       for (let i = 0; i < data.length; i += 8000) send('Input', data.slice(i, i + 8000))
     })
     term.onResize(({ cols, rows }) => send('Resize', cols, rows))
-    const observer = new ResizeObserver(() => fit.fit())
+    const observer = new ResizeObserver(refit)
     observer.observe(host.current!)
 
     setStatus('connecting')

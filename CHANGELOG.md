@@ -21,6 +21,7 @@
 - The description of a task stands at the height of your eyes, beside the list and beside the terminal, with its steps numbered
   and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
+- A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
 - Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model
   by itself, and where a server does not say what is loaded, you choose.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.

@@ -318,6 +318,8 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   const plug = drawer.locator('.drawer-port'), block = page.locator('.code', { has: page.getByRole('button', { name: 'Try it: mkdir ~/links' }) })
   await expect(plug).toHaveAttribute('data-joined', 'true')
   await expect.poll(async () => Math.abs((await plug.boundingBox())!.y - (await block.locator('.code-bar').boundingBox())!.y)).toBeLessThan(12)
+  // It ends at the block's edge and is not drawn over the buttons in it.
+  await expect.poll(async () => (await plug.locator('i').boundingBox())!.x - (await block.boundingBox())!.x - (await block.boundingBox())!.width).toBeGreaterThan(-1)
   const x = await drawer.getByRole('button', { name: 'Close the practice terminal' }).boundingBox(), box = await drawer.boundingBox()
   expect(box!.x + box!.width - (x!.x + x!.width)).toBeLessThan(20)
   // A second one takes the place of the first, which was never run.

@@ -51,11 +51,14 @@ export function useCable(drawer: RefObject<HTMLElement | null>, open: boolean) {
     grown.observe(box)
     addEventListener('scroll', later, { passive: true })
     article.addEventListener('click', later)
+    // Measured while the drawer still slides out, the cable would be as much too long as the drawer had left to go.
+    box.addEventListener('animationend', later)
     return () => {
       cancelAnimationFrame(frame)
       grown.disconnect()
       removeEventListener('scroll', later)
       article.removeEventListener('click', later)
+      box.removeEventListener('animationend', later)
     }
   }, [drawer, open])
   return joined

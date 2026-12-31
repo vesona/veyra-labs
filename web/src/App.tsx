@@ -110,7 +110,7 @@ export default function App() {
         <NavLink to="/" className="flex h-(--masthead) items-center gap-2.5" aria-label="Veyra Labs, today">
           <img src="/mark.svg" alt="" className="mark-light h-6 w-6" />
           <img src="/mark-dark.svg" alt="" className="mark-dark h-6 w-6" />
-          <span className="hidden font-serif text-lg font-bold md:inline">Veyra Labs</span>
+          <span className="hidden font-serif text-lg font-bold whitespace-nowrap md:inline">Veyra Labs</span>
         </NavLink>
         <SideSwitch />
         <nav aria-label="Main" className="tabs order-last flex w-full min-w-0 flex-wrap items-stretch lg:order-none lg:w-auto lg:flex-nowrap lg:overflow-x-auto text-[0.9rem] lg:h-(--masthead) min-[1400px]:text-base">

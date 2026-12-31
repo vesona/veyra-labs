@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- A terminal that was put away and shown again keeps its prompt whole, and the app's own messages in it break between words.
 - Choosing an AI server connects to the model it has loaded. A box there switches that off. The app never loads a model
   by itself, and where a server does not say what is loaded, you choose.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.

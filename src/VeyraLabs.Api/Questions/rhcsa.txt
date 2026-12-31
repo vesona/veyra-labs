@@ -808,22 +808,22 @@ d 5
 - The service starts but fails
 h The two lines answer two different questions.
 e Active says what runs now. The first disabled says it does not start at boot; preset is only the default. systemctl enable fixes that.
-= rocky-ex-is-enabled 1 @rhcsa-services
-? Which command answers only whether sshd is set to start at boot?
-+ systemctl is-enabled sshd
-- systemctl is-active sshd
-- systemctl show-environment sshd
-- systemctl list-dependencies sshd
-h The verb asks about the boot setting, not about what runs now.
-e is-enabled reports the boot setting. is-active says whether it runs now.
+= rocky-ex-is-enabled 2 @rhcsa-services
+? systemctl is-enabled sshd  prints enabled, and  systemctl is-active sshd  prints failed. What does that tell you?
++ It should start at boot but is not running
+- It runs now but will not start at boot
+- It runs now and will also start at boot
+- It is masked, so nothing can start it
+h One command speaks of the next boot and the other of this moment.
+e is-enabled answers whether the service is set to start at boot. is-active answers how it is now. journalctl -u sshd would say why it failed.
 = rocky-ex-unmask 2 @rhcsa-services
-? systemctl start says "Unit httpd.service is masked". Which command allows it to start again?
-+ systemctl unmask httpd
-- systemctl enable httpd
-- systemctl daemon-reload
-- systemctl reset-failed httpd
-h Undo the thing the message names.
-e A masked unit is linked to /dev/null and cannot be started until it is unmasked. enable does not remove a mask.
+? httpd is masked. What happens when you run  systemctl enable --now httpd ?
++ It fails until the unit is unmasked
+- It is unmasked, enabled and started
+- It is enabled now but not started
+- It is started now but not enabled
+h Masking is stronger than disabling.
+e A masked unit is linked to nothing, so it can be neither enabled nor started. systemctl unmask httpd comes first.
 = rocky-ex-start-only 1 @rhcsa-services
 ? You ran  systemctl start httpd  and it works. The server restarts. What now?
 + httpd is off unless it was also enabled
@@ -833,29 +833,29 @@ e A masked unit is linked to /dev/null and cannot be started until it is unmaske
 h Running now and starting at boot are two settings.
 e start acts now, enable acts at boot. systemctl enable --now does both.
 = rocky-ex-daemon-reload 2 @rhcsa-services
-? You edited a unit file in /etc/systemd/system. What comes before you restart the service?
+? You edit a unit file in /etc/systemd/system and restart the service. It behaves as before, and a warning says the file changed on disk. What was left out?
 + systemctl daemon-reload
 - systemctl reset-failed
-- systemctl is-enabled
-- systemctl list-units
-h systemd still has the old text in memory.
-e daemon-reload makes systemd read the unit files again. The running service keeps its old settings until you restart it.
+- systemctl reenable NAME
+- systemctl reload NAME
+h Ask who has to read the unit file again: the service or systemd.
+e systemd keeps its own copy of the unit files until daemon-reload. reload NAME asks the service to read its own settings, not the unit file.
 = rocky-ex-reload-restart 2 @rhcsa-services
-? You changed a setting of a busy web server, and the connections that are open now must not drop. What do you run?
-+ systemctl reload httpd
-- systemctl restart httpd
-- systemctl daemon-reload
-- systemctl reenable httpd
-h One action has the running program read its settings again without stopping it.
-e reload asks the running service to read its settings again. restart stops it first, daemon-reload only reads unit files, and reenable only redoes the links used at boot.
-= rocky-ex-unit-user 2 @rhcsa-services
-? Which line in a service file makes the program run as the account backup?
-+ User=backup
-- Owner=backup
-- RunAs=backup
-- Account=backup
-h It is the plain word for an account on Linux.
-e User= belongs in the [Service] section. Without it a system service runs as root.
+? You run  systemctl reload httpd  and then  ps  shows the same main process ID as before. What does that show?
++ It read its settings again without stopping
+- The reload did nothing and has to be repeated
+- The service was stopped and started again
+- The new settings wait for the next boot
+h Think about what reload asks the running program to do.
+e reload tells the running service to read its settings again, so its main process stays. restart would give it a new one.
+= rocky-ex-unit-user 3 @rhcsa-services
+? A service runs ./collect.sh as root. You add  User=backup  to its unit file and run  systemctl restart . The script still runs as root. Why?
++ systemd has not read the changed file yet
+- User= only works for services of real people
+- The script itself has to name the account
+- A restart never changes the account used
+h Ask what systemd needs after a unit file changes.
+e systemd keeps the old copy until systemctl daemon-reload. Run that, then restart, and the script runs as backup.
 = rocky-ex-wantedby 2 @rhcsa-services
 ? A service file has no [Install] section. What can you not do with the service?
 + Enable it, so that it starts at boot
@@ -873,22 +873,22 @@ e enable makes the links that [Install] asks for, usually WantedBy=multi-user.ta
 h You need the log of one unit.
 e journalctl -u shows what the service wrote. systemctl status NAME shows the last few lines too. systemctl cat shows the unit file.
 # processes
-= rocky-ex-pgrep 1 @rhcsa-processes
-? Which command prints the IDs and names of the processes with sshd in their name?
-+ pgrep -l sshd
-- pkill -l sshd
-- ps -u sshd
-- jobs sshd
-h One tool finds processes by name without signalling them.
-e pgrep prints matching process IDs and -l adds the name. pkill sends a signal, and ps -u selects by user.
+= rocky-ex-pgrep 2 @rhcsa-processes
+? pgrep -l ssh  lists both sshd and ssh-agent. You want only the process named exactly sshd. Which command?
++ pgrep -lx sshd
+- pgrep -lf sshd
+- pgrep -c sshd
+- pgrep -ln sshd
+h One letter asks for an exact match of the name.
+e -x matches the whole name. -f searches the full command line, -c counts and -n picks only the newest match.
 = rocky-ex-kill9 2 @rhcsa-processes
-? A process ignores  kill 4120  and must be ended now. What do you run?
+? kill 4120  was run a minute ago and ps still lists the process, which ignores the request. What can the kernel end without asking it?
 + kill -9 4120
 - kill -15 4120
 - kill -1 4120
-- kill -2 4120
-h A process may handle or ignore most signals, but not every one.
-e Signal 9, SIGKILL, cannot be caught or ignored. 15 is what plain kill already sends, and a process may handle 1 and 2 too.
+- killall -15 4120
+h One signal cannot be caught or ignored by a program.
+e Signal 9, KILL, is carried out by the kernel, so the program gets no say and no chance to clean up. 15 is what plain kill already sent.
 = rocky-ex-nice-start 2 @rhcsa-processes
 ? Which command starts ./backup with a lower priority than normal?
 + nice -n 10 ./backup
@@ -929,7 +929,7 @@ e kill sends SIGTERM (15). A program can finish its work, or even ignore it. SIG
 - Restart the server to clear its process list
 h Look at what is above it: ps, pstree or systemctl status PID.
 e A service with Restart=, a timer or a cron job starts it again. systemctl status PID names the service. Stop and disable it there.
-= rocky-ex-top-sort 2 @rhcsa-processes
+= rocky-ex-top-sort 1 @rhcsa-processes
 ? In top, which key sorts the list by memory use?
 + M
 - P
@@ -946,22 +946,22 @@ e Capital M sorts by memory and capital P by CPU. Small k sends a signal and sma
 h Lowering your own priority is always allowed.
 e Users can only raise the niceness of their own processes. Lowering the number, so taking more CPU, needs root.
 = rocky-ex-tuned-profile 2 @rhcsa-tuned
-? You chose a profile with tuned-adm profile. What makes sure that it is used after a restart?
-+ The service tuned being enabled
-- Running tuned-adm verify once afterwards
-- A copy of the profile in /etc/sysctl.d
-- Adding its name to the kernel's options
-h Something has to read the saved choice when the server starts.
-e tuned-adm profile stores the choice in /etc/tuned/active_profile, and the service applies it at start. Check with systemctl is-enabled tuned.
+? You chose a profile with tuned-adm, then ran  systemctl disable tuned  and restarted. Which state is the server in?
++ The profile is not applied, as tuned is off
+- The profile is applied, as it was saved
+- The default profile is applied instead
+- The server waits for you to pick one
+h Ask which program puts the settings in place at each boot.
+e The choice is remembered, but the tuned service is what applies it. systemctl enable --now tuned puts it back.
 # log-analysis
 = rocky-ex-journal-since 2 @rhcsa-logs
-? Which option of journalctl shows only entries from the last 30 minutes?
-+ --since "30 min ago"
-- --until "30 min ago"
-- -n 30
-- -b 30
-h You give the start of the time window.
-e --since sets where the window starts. --until sets where it ends, -n counts lines and -b picks a boot.
+? Which command shows only the errors that sshd has logged since midnight?
++ journalctl -u sshd -p err --since today
+- journalctl -u sshd -p info --since today
+- journalctl -u sshd -p err --until today
+- journalctl -u sshd -n err --since today
+h You need a unit, a level and a starting point.
+e -u picks the unit, -p err that level and worse, and --since today starts at 00:00. --until would end there, and -n takes a number of lines.
 = rocky-ex-journal-id 2 @rhcsa-logs
 ? Which journalctl option shows only the messages logged by the program that calls itself sshd-session?
 + -t sshd-session
@@ -971,13 +971,13 @@ e --since sets where the window starts. --until sets where it ends, -n counts li
 h The name a program writes before its messages is its identifier.
 e -t filters by syslog identifier. -p is the priority, -b the boot and -o the output format.
 = rocky-ex-journal-flush 2 @rhcsa-logs
-? Where does systemd-journald keep logs that survive a reboot?
-+ /var/log/journal
-- /run/log/journal
-- /etc/systemd/journal
-- /tmp/journal
-h One of the two usual places is cleared at every boot.
-e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See journald.conf(5), Storage=.
+? A server has no /var/log/journal and uses Storage=auto. It restarts. What does  journalctl -b -1  find?
++ Nothing, the earlier logs were only in memory
+- The messages of the boot before this one
+- The same messages as  journalctl -b 0
+- Only the errors of the boot before
+h Ask where the journal was written before the restart.
+e Without that directory the journal lives in /run, which is in memory and is emptied at a restart. Create /var/log/journal, or set Storage=persistent.
 = rocky-ex-journal-unit-line 2 @rhcsa-logs
 ? A journal line reads  Dec 30 10:12:01 web1 sshd-session[812]: Failed password for ana from 192.0.2.9  What is 812?
 + The process ID of sshd-session
@@ -987,13 +987,13 @@ e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See j
 h It sits in brackets right after the program's name.
 e A journal line shows time, host, program[PID] and the message.
 = rocky-ex-journal-prio 2 @rhcsa-logs
-? Which messages does  journalctl -p err  show?
-+ Errors and everything more serious
-- Errors and everything less serious
-- Only messages of exactly this level
-- Only services that are failed now
-h The levels run from emerg down to debug.
-e One level name means that level and all that are more serious: emerg, alert, crit and err. -p err..err would show only errors.
+? A service logged one message each at level crit, err, warning and info. How many does  journalctl -p warning  show?
++ Three
+- One
+- Two
+- Four
+h A level given alone brings its neighbours on one side with it.
+e -p warning shows warning and everything more serious, so crit, err and warning. The info message is left out.
 = rocky-ex-journal-prev-boot 2 @rhcsa-logs
 ? The journal is kept on disk. The server crashed and restarted. Which option of journalctl shows the messages from before the crash?
 + -b -1
@@ -1003,13 +1003,13 @@ e One level name means that level and all that are more serious: emerg, alert, c
 h Count the boots backwards from the one you are in.
 e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journal on disk there is nothing from before. --list-boots shows what there is.
 = rocky-ex-journal-storage 3 @rhcsa-logs
-? In journald.conf, what does  Storage=auto  do?
-+ Keeps logs on disk only if /var/log/journal exists
-- Keeps logs on disk, and makes /var/log/journal if it is missing
-- Keeps logs in memory only, and they are gone after a restart
-- Keeps logs on disk only if rsyslog is not running
-h The setting looks for a directory.
-e persistent makes the directory, volatile uses only memory. With auto, a new directory counts from the next start or journalctl --flush. Rocky's cloud images come with one.
+? With Storage=auto, you create /var/log/journal and restart systemd-journald. What changes?
++ Logs are now kept across restarts
+- Nothing until Storage is persistent
+- Old messages of past boots come back
+- rsyslog stops writing its text files
+h The word auto makes the choice depend on something.
+e auto keeps the journal on disk when the directory exists. Messages of boots that are already gone do not return.
 = rocky-ex-journal-follow 2 @rhcsa-logs
 ? You want to try a sign-in and watch what sshd logs about it as it happens. Which command do you leave running first?
 + journalctl -f -u sshd
@@ -1018,25 +1018,25 @@ e persistent makes the directory, volatile uses only memory. With auto, a new di
 - systemctl status sshd -f
 h One option keeps the output open and adds new lines as they come.
 e -f follows the journal and -u picks the unit. -r lists the newest first and -e jumps to the end, but both stop there.
-= rocky-ex-messages-file 1 @rhcsa-logs
-? Which plain text file gets most general system messages on Rocky Linux?
-+ /var/log/messages
+= rocky-ex-messages-file 2 @rhcsa-logs
+? You look for failed SSH passwords in the plain text logs of a Rocky server. Which file do you read?
++ /var/log/secure
+- /var/log/messages
 - /var/log/syslog
-- /var/log/secure
-- /var/log/journal
-h Debian and Ubuntu use another name for theirs.
-e rsyslog writes them there. Sign-ins and sudo go to /var/log/secure, and cron to /var/log/cron. The journal is a directory with files that journalctl reads.
+- /var/log/boot.log
+h Sign-ins are kept apart from the general messages.
+e rsyslog writes messages about sign-ins and authentication to /var/log/secure. General messages go to /var/log/messages.
 
 d 6
 # systemd
 = rocky-ex-get-default 2 @rhcsa-boot-targets
-? A server started without a graphical desktop, and you want to know what it will do at the next boot. Which command tells you?
-+ systemctl get-default
-- systemctl list-units --type=target
-- systemctl is-system-running
-- who -r
-h Its partner command sets the same thing.
-e get-default prints the default target and set-default changes it. isolate switches targets now.
+? get-default  prints graphical.target, yet the running server is in multi-user.target. Which explains it?
++ Someone switched with isolate since the boot
+- get-default prints the target that runs now
+- The default has been set to multi-user
+- graphical.target has been masked and removed
+h One command speaks of the next boot, and another changes only this session.
+e get-default shows what the next boot starts. systemctl isolate multi-user.target changes the running system and leaves the default alone.
 = rocky-ex-boot-once 2 @rhcsa-boot-targets
 ? A server must start in rescue mode this one time. What do you add to the linux line in the boot menu's editor?
 + systemd.unit=rescue.target
@@ -1070,29 +1070,29 @@ e Ctrl+X (or F10) boots the edited entry. The change is not saved.
 h Kernel options go after the kernel.
 e The linux line loads the kernel and carries its options. initrd only names the initial RAM disk.
 = rocky-ex-grubby-info 2 @rhcsa-bootloader
-? Which command shows the kernel options of every boot entry?
-+ grubby --info=ALL
-- grubby --default-kernel
-- grub2-mkconfig --list
-- cat /proc/cmdline
-h One tool can report on all entries at once.
-e grubby --info=ALL prints each entry with its args. /proc/cmdline shows only the options of the running boot.
-= rocky-ex-grubby-remove 2 @rhcsa-bootloader
-? Which grubby option takes a kernel option away from a boot entry?
-+ --remove-args
-- --remove-kernel
-- --args
-- --set-default
-h Be careful: a similar option removes a whole entry.
-e --remove-args removes options. --remove-kernel deletes the boot entry itself, and --args adds options.
-= rocky-ex-grub-default-file 1 @rhcsa-bootloader
-? Which file holds GRUB settings such as the menu timeout, before grub.cfg is rebuilt?
+? You add a kernel option with  grubby --update-kernel=ALL . The command succeeds, yet  cat /proc/cmdline  does not show it. Why?
++ The running kernel started before the change
+- grubby only changes entries for new kernels
+- grub.cfg must be edited by hand afterwards
+- /proc/cmdline never shows added options
+h Ask when the command line of a running kernel is set.
+e /proc/cmdline is what the running kernel was started with. After a restart it shows the option. grubby --info=ALL shows the entries at once.
+= rocky-ex-grubby-remove 3 @rhcsa-bootloader
+? A boot entry has the options  ro rhgb quiet . You run grubby on it with  --remove-args="rhgb quiet" --args="nomodeset" . Which options does it have now?
++ ro nomodeset
+- nomodeset
+- ro rhgb quiet nomodeset
+- ro rhgb quiet
+h One option takes words out and the other puts words in; the rest stays.
+e --remove-args removes only the words named and --args adds its words. ro is not named, so it stays.
+= rocky-ex-grub-default-file 2 @rhcsa-bootloader
+? You need the boot menu to wait 30 seconds, and the change has to survive new kernels. Where do you write it?
 + /etc/default/grub
-- /etc/grub.conf
-- /boot/grub2/grubenv
-- /etc/sysconfig/kernel
-h It is in the directory of default settings.
-e grub2-mkconfig reads /etc/default/grub. grub.cfg is generated and should not be edited.
+- /boot/grub2/grub.cfg
+- /proc/cmdline
+- /etc/sysctl.conf
+h One file is yours to edit, another is built from it.
+e Settings go in /etc/default/grub, then grub2-mkconfig builds grub.cfg. A hand edit of grub.cfg is lost when it is built again.
 = rocky-ex-poweroff 1 @rhcsa-boot-targets
 ? Which command shuts the server down and turns it off now?
 + systemctl poweroff
@@ -1101,14 +1101,14 @@ e grub2-mkconfig reads /etc/default/grub. grub.cfg is generated and should not b
 - systemctl daemon-reexec
 h The verb says what happens to the power.
 e systemctl poweroff (or shutdown -h now) stops the system and powers off. reboot starts it again.
-= rocky-ex-sysroot 2 @rhcsa-boot-recovery
-? After booting with rd.break, where is the server's real root filesystem?
-+ /sysroot
-- /
-- /mnt/root
-- /boot
-h The boot stops inside a temporary system in memory.
-e At rd.break you are in the initial RAM disk. The installed system is mounted on /sysroot, read-only until you remount it.
+= rocky-ex-sysroot 3 @rhcsa-boot-recovery
+? In the rd.break shell you run  passwd  at once, without chroot. Which password, if any, changes?
++ Only one in the temporary boot system
+- That of root on the installed server
+- That of the first user on the server
+- None, as passwd cannot run at all there
+h Ask which filesystem is / at this point of the boot.
+e Here / is the small system loaded at boot, and the server's root is mounted at /sysroot. chroot /sysroot first, so that passwd writes to the server's files.
 = rocky-ex-autorelabel 2 @rhcsa-boot-recovery
 ? You changed the root password from a recovery shell at boot. Which command makes SELinux fix the labels at the next boot?
 + touch /.autorelabel
@@ -1118,21 +1118,21 @@ e At rd.break you are in the initial RAM disk. The installed system is mounted o
 h An empty file in the top directory is the signal.
 e The file /.autorelabel makes the next boot relabel the files, so that files written without a loaded policy, such as /etc/shadow after passwd, get their labels back.
 = rocky-ex-man-kernel-cmdline 2 @rhcsa-boot-targets
-? At the boot menu you want to add an option that systemd reads, such as systemd.unit=. Which manual page lists these options?
-+ man 7 kernel-command-line
-- man 5 systemd.unit
-- man 1 systemctl
-- man 8 grubby
-h The page is named after the line you edit in GRUB.
-e kernel-command-line(7) lists these options, including systemd.unit= and rd.systemd.unit=. systemd.unit(5) is about unit files, and grubby(8) only explains how to change the options.
-= rocky-ex-shutdown-plan 1 @rhcsa-boot-targets
-? What does  shutdown -r +10  do?
-+ Restarts the server in ten minutes
-- Powers the server off in ten minutes
-- Restarts the server ten times in a row
-- Restarts after ten users have signed out
-h One letter says restart, the plus sign says from now.
-e -r restarts, -h powers off. shutdown -c cancels the plan and shutdown --show tells you whether one is waiting.
+? You add  systemd.unit=rescue.target  to the kernel line at the GRUB menu and boot. What happens at the boot after that?
++ The server starts its default target again
+- The server starts in rescue mode again
+- The server waits at the GRUB menu
+- The server starts in emergency mode
+h An edit made at the menu is not written anywhere.
+e The added option holds for that one start. To change what every boot does, use systemctl set-default.
+= rocky-ex-shutdown-plan 2 @rhcsa-boot-targets
+? You run  shutdown -r +10  and two minutes later  shutdown -c . What happens?
++ Nothing restarts, as the plan was cancelled
+- The server restarts at once
+- The server restarts eight minutes later
+- The server powers off instead of restarting
+h One letter takes back what was scheduled.
+e -r +10 plans a restart in ten minutes and -c cancels a planned shutdown.
 = rocky-ex-isolate-boot 2 @rhcsa-boot-targets
 ? You ran  systemctl isolate rescue.target  . Where does the server start next time?
 + In the default target, as before
@@ -1150,13 +1150,13 @@ e isolate switches the running system only. set-default is what changes later st
 h That is why this mode does not help when it is forgotten.
 e Rescue and emergency mode check root's password, and refuse a shell when the root account is locked. When it is lost, stop the start earlier, with rd.break or init=/bin/bash.
 = rocky-ex-remount-rw 2 @rhcsa-boot-recovery
-? In the rd.break shell, passwd fails because nothing can be written. What did you forget?
-+ To mount /sysroot again with write access
-- To start the network before the passwd command
-- To sign in as root with the old password first
-- To turn SELinux off in its settings file first
-h The installed system is mounted, but in a careful way.
-e /sysroot is read-only at first. Run mount -o remount,rw /sysroot, then chroot /sysroot, then passwd.
+? In the rd.break shell you run  chroot /sysroot  and  passwd  at once, and it cannot save the password. Which command was missing before them?
++ mount -o remount,rw /sysroot
+- mount -o remount,rw /boot
+- setenforce 0
+- systemctl daemon-reload
+h Ask how the server's own filesystem is mounted at that moment.
+e The root filesystem is mounted read-only at /sysroot. Remount it with write access, then chroot and run passwd.
 = rocky-ex-chroot-order 3 @rhcsa-boot-recovery
 ? You are in the rd.break shell. Which order resets the root password?
 + Remount /sysroot, chroot /sysroot, passwd
@@ -1173,7 +1173,7 @@ e After passwd, touch /.autorelabel while you are still inside, then leave both 
 - The new password works, but only on the console
 h The file was written before any policy was loaded.
 e passwd replaced the file while no policy was active, so it got no valid label. touch /.autorelabel before leaving prevents this.
-= rocky-ex-grub-edit-once 2 @rhcsa-bootloader
+= rocky-ex-grub-edit-once 1 @rhcsa-bootloader
 ? You changed the linux line with e in the GRUB menu and started the server. What happens at the next restart?
 + The change is gone
 - The change is kept
@@ -1182,21 +1182,21 @@ e passwd replaced the file while no policy was active, so it got no valid label.
 h The editor works on a copy in memory.
 e Such an edit counts for one start. Use grubby --update-kernel=ALL --args="..." to keep an option.
 = rocky-ex-grubby-args 2 @rhcsa-bootloader
-? What does  grubby --update-kernel=ALL --args="quiet"  do?
-+ Adds quiet to every boot entry
-- Leaves quiet as the only option
-- Updates every kernel to a new version
-- Adds quiet for the next start only
-h It changes entries, it does not install anything.
-e --args adds or changes an option and leaves the others. ALL covers every installed kernel. It counts from the next start.
-= rocky-ex-grub-mkconfig 2 @rhcsa-bootloader
-? You changed GRUB_TIMEOUT in /etc/default/grub. What has to follow?
-+ Writing grub.cfg again with grub2-mkconfig
-- Installing the boot loader with grub2-install
-- Loading the settings with systemctl daemon-reload
-- Nothing, GRUB reads that file at every start
-h GRUB reads a generated file.
-e grub2-mkconfig -o /boot/grub2/grub.cfg builds the file that GRUB reads. Until then the old waiting time stays.
+? A server has three kernel entries. You run  grubby --update-kernel=DEFAULT --args="quiet" . Which entries get quiet?
++ Only the one that boots by default
+- All three of the entries
+- Only the newest installed one
+- Only the one that is running now
+h The word after --update-kernel= says which entries are meant.
+e DEFAULT changes the default entry only, and ALL would change all three. The default is not always the newest or the running one.
+= rocky-ex-grub-mkconfig 3 @rhcsa-bootloader
+? You set GRUB_TIMEOUT=10 in /etc/default/grub and restart. The menu still waits 5 seconds. Why?
++ grub.cfg was not written again
+- The kernel was not installed again
+- systemd was not told to reload
+- The value only counts for rescue
+h GRUB does not read that file when it starts.
+e GRUB reads grub.cfg. grub2-mkconfig -o /boot/grub2/grub.cfg builds it from /etc/default/grub.
 = rocky-ex-emergency-why 2 @rhcsa-boot-recovery
 ? After a restart the server stops in emergency mode and names a mount that timed out. What is the usual cause?
 + A wrong line in /etc/fstab
@@ -1214,54 +1214,54 @@ e systemd waits for each filesystem in /etc/fstab. Sign in with root's password,
 h It is not a file on the disk.
 e /proc/cmdline holds the options the running kernel was started with. The other files only show what was meant to happen.
 # shell
-= rocky-ex-loop-args 2 @rhcsa-script-loops
-? Which line starts a loop over every argument the script was given, also those with a space in them?
-+ for name in "$@"; do
-- for name in "$#"; do
-- for name in $1; do
-- for name in "$*"; do
-h One of these stands for all arguments and keeps each one whole.
-e "$@" gives each argument as its own word. "$*" joins them into one, $# is only their number and $1 only the first.
+= rocky-ex-loop-args 3 @rhcsa-script-loops
+? A script holds  for a in $@; do echo "$a"; done . You run it with  "my file" notes . How many lines does it print?
++ Three
+- One
+- Two
+- Four
+h Look at whether $@ stands in quotes.
+e Without quotes the arguments are split at spaces again, giving my, file and notes. "$@" would keep my file together.
 = rocky-ex-loop-output 2 @rhcsa-script-loops
-? What does this print?  for n in a b; do echo "$n"; done
-+ a and b, each on its own line
-- a b, both on the same line
-- n and n, each on its own line
-- a, and then the loop ends
-h echo runs once for each word in the list.
-e The loop runs its commands once for a and once for b, and echo ends its line each time.
-= rocky-ex-cmd-subst 2 @rhcsa-script-loops
-? What does  n=$(wc -l < users.txt)  store in n?
-+ The number of lines in users.txt
-- The text of the command itself
-- The first line of users.txt
-- The exit code of the wc command
-h $( ) is replaced by what the command prints.
-e The command runs and its output becomes the value. Reading with < keeps the file name out of the output.
-= rocky-ex-while-read 2 @rhcsa-script-loops
-? What does this do?  while read -r name; do useradd "$name"; done < names.txt
-+ Makes a user for each line of names.txt
-- Makes one user named names.txt
-- Makes users until you press Ctrl+C
-- Writes the names of all users to the file
-h Look at what the loop is fed with at its end.
-e read takes one line per round and the loop ends with the file. -r keeps backslashes as they are.
-= rocky-ex-glob-loop 2 @rhcsa-script-loops
-? In  for f in /etc/*.conf; do ... done  , what does f hold?
-+ One file path at a time
-- All the paths in one long text
-- The number of files that match
-- The contents of one file at a time
-h The shell fills in the star before the loop starts.
-e The pattern becomes a list of paths and the loop takes them one by one. Write "$f" in quotes, as a name may hold spaces.
+? What does this print?  for n in 'a b' c; do echo "<$n>"; done
++ <a b> and <c>, on two lines
+- <a>, <b> and <c>, on three lines
+- <a b c>, on one line
+- <$n> and <$n>, on two lines
+h Count the items in the list as the shell reads the quotes.
+e The quotes make a b one item, so the loop runs twice. Double quotes around <$n> still let the variable be replaced.
+= rocky-ex-cmd-subst 3 @rhcsa-script-loops
+? users.txt has three lines. After  n=$(wc -l users.txt) , what does  echo "$n"  print?
++ 3 users.txt
+- 3
+- wc -l users.txt
+- The three lines
+h Ask what wc itself prints when it is given a file name.
+e wc prints the count and then the name, and the substitution keeps both. wc -l < users.txt gives only the number, as wc then sees no name.
+= rocky-ex-while-read 3 @rhcsa-script-loops
+? names.txt holds  ana  and  bob , one per line.  while read -r n; do echo "hi $n"; done < names.txt  prints what?
++ hi ana and hi bob, on two lines
+- hi ana bob, on one line
+- hi names.txt, on one line
+- hi ana only, then it stops
+h Ask how much read takes each time round.
+e read takes one line at a time, so the loop body runs once for each line until the file ends.
+= rocky-ex-glob-loop 3 @rhcsa-script-loops
+? A directory holds no .bak files. What does this print there?  for f in *.bak; do echo "$f"; done
++ *.bak
+- Nothing at all
+- An error from the shell
+- The names of all files
+h Ask what the shell does with a pattern that matches no name.
+e Without a match bash leaves the pattern as it is, so the loop runs once with the text *.bak. Test with [ -e "$f" ] inside the loop.
 = rocky-ex-cut-field 2 @rhcsa-script-loops
-? What does  cut -d: -f1 /etc/passwd  print?
-+ The name of every account
-- The first line of the file
-- The first letter of each line
-- The home directory of each account
-h -d gives the separator and -f the field number.
-e The fields are split at the colon and the first one is the user name. Field 6 is the home directory and 7 the shell.
+? What does  echo 'ana:x:1001:web' | cut -d: -f1,3  print?
++ ana:1001
+- ana:x:1001
+- ana 1001
+- x:web
+h -d says where to cut, and -f picks pieces by their number.
+e The pieces are ana, x, 1001 and web. -f1,3 keeps the first and third, joined by the same separator.
 
 d 7
 # disk-space

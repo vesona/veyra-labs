@@ -14,21 +14,26 @@
       "title": "Signs of tampering",
       "text": [
         "In plain text logs such as `/var/log/auth.log` (Ubuntu) or `/var/log/secure` (Rocky Linux), an emptied file is blank, or starts much later than it should, with no rotation to explain it. Rotated copies stay unless the intruder removes them too. A deleted file is missing until the logging service creates it again.",
-        "In the journal, watch for sudden time gaps or missing boots. The oldest entries go first when it reaches its size limit, so missing old boots can be normal. Forward Secure Sealing (FSS) seals the journal so that later changes show. Where it was set up beforehand with `journalctl --setup-keys`, `journalctl --verify --verify-key=<key>` can check whether a journal file was altered. Rocky Linux 10 is built without it. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine."
+        "For example, `auth.log` is 0 bytes at noon, and no `auth.log.1` was made today.",
+        "In the journal, watch for sudden time gaps or missing boots. The oldest entries go first when it reaches its size limit, so missing old boots can be normal. Forward Secure Sealing (FSS) seals the journal so that later changes show. Where it was set up beforehand with `journalctl --setup-keys`, `journalctl --verify --verify-key=<key>` can check whether a journal file was altered. Rocky Linux 10 is built without it. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine.",
+        "For example, `journalctl --verify` can pass after whole files were removed, since it reads only the files that are left."
       ]
     },
     {
       "title": "How normal rotation looks different",
       "text": [
         "`logrotate` routinely rotates logs on a schedule or by size. You will see numbered or dated files alongside the current log, such as `auth.log.1` and `auth.log.2.gz` on Ubuntu, or `secure-YYYYMMDD` on Rocky Linux.",
-        "A normal active log starts right after the last timestamp of the previous rotated file. The oldest files are deleted on purpose. A recent rotated file that is gone, a log emptied when no rotation was due, or a gap nobody can explain suggests tampering."
+        "A normal active log starts right after the last timestamp of the previous rotated file. The oldest files are deleted on purpose. A recent rotated file that is gone, a log emptied when no rotation was due, or a gap nobody can explain suggests tampering.",
+        "For example, `auth.log.1` ends Sunday 00:00:01 and `auth.log` starts Sunday 00:00:03. That is rotation."
       ]
     },
     {
       "title": "What survives",
       "text": [
         "Clearing a server's logs does not touch the copies it already forwarded to a remote **log collector**. Compare what the server still holds with what the collector received before the gap.",
-        "Check the login history too. Sign-in history is kept apart from the text logs, so it may survive if only they were cleared. On Ubuntu 26.04, `last` (from the `wtmpdb` package) reads `/var/log/wtmp.db`, and there is no `lastb`. On Rocky Linux, `last` reads `/var/log/wtmp` and `lastb` reads `/var/log/btmp`."
+        "For example, the collector holds a `sudo` line from 02:50 that the server itself no longer has.",
+        "Check the login history too. Sign-in history is kept apart from the text logs, so it may survive if only they were cleared. On Ubuntu 26.04, `last` (from the `wtmpdb` package) reads `/var/log/wtmp.db`, and there is no `lastb`. On Rocky Linux, `last` reads `/var/log/wtmp` and `lastb` reads `/var/log/btmp`.",
+        "For example, after someone empties only the text logs, `last` on Rocky still shows who signed in that night."
       ]
     }
   ],

@@ -39,7 +39,8 @@
       "title": "Which filesystem, and what is in it",
       "text": [
         "A server often has several filesystems, and only one may be full. `df` shows each one. `du` shows how much room each file or folder takes.",
-        "Look before deleting: a large file in a backup folder may be the only copy of something. Moving it elsewhere is the careful choice when you are not sure."
+        "Look before deleting: a large file in a backup folder may be the only copy of something. Moving it elsewhere is the careful choice when you are not sure.",
+        "For example, you move `db-old.sql` to another disk, ask the database team, and delete it only after their yes."
       ],
       "walk": [
         {
@@ -58,14 +59,16 @@
       "title": "Why a full disk breaks so much",
       "text": [
         "Programs write more than you expect: logs, temporary files, databases, lock files. When the **filesystem** is full, each of those writes fails, and the programs report it in their own words, or not at all.",
-        "A filesystem can also run out of **inodes**, the records it keeps one of per file, while plenty of bytes are free: `df -i` shows that. And a deleted file that a program still holds open keeps its room until the program closes it, so `df` and `du` can disagree."
+        "A filesystem can also run out of **inodes**, the records it keeps one of per file, while plenty of bytes are free: `df -i` shows that. And a deleted file that a program still holds open keeps its room until the program closes it, so `df` and `du` can disagree.",
+        "For example, a log is removed and `df` does not move. Restarting the service that was writing it gives the room back. A mail folder with millions of tiny files can show room in `df -h` and `IUse%` at 100% in `df -i`."
       ]
     },
     {
       "title": "Archives: many files in one",
       "text": [
         "`tar` packs folders into a single file, an **archive**, keeping their names and recording their owners and permissions. Only root gets the owners back when extracting. With `-z` it is also compressed. `-c` creates, `-t` lists, `-x` extracts, and `-f` names the file.",
-        "Making one needs free space, so on a full disk write it to another disk. An archive on the same disk frees no space until the originals go. Before removing them, list the archive and try a restore."
+        "Making one needs free space, so on a full disk write it to another disk. An archive on the same disk frees no space until the originals go. Before removing them, list the archive and try a restore.",
+        "For example, `tar -czf /mnt/backup/shop.tar.gz shop` writes the archive to a second disk, and the first disk loses nothing until `shop` is removed."
       ],
       "walk": [
         {
@@ -113,35 +116,35 @@
     },
     {
       "id": "careful",
-      "prompt": "A backup folder is full and holds a large file you do not know. What is the careful move?",
-      "answer": "Move it elsewhere until you know",
-      "wrong": ["Delete it, as backups are copies", "Compress it on the same full disk", "Delete the newest backup instead"],
-      "why": "It may be the only copy of something.",
-      "hint": "Which choice can be undone? Part 2."
+      "prompt": "You moved an unknown large file off a full disk. When is it right to delete it?",
+      "answer": "When its owner confirms it",
+      "wrong": ["As soon as the disk is free", "When it has been moved twice", "When its name looks old"],
+      "why": "Moving it solved the full disk. Deleting cannot be undone, so it waits for someone who knows what it is.",
+      "hint": "What is still unknown? Part 2."
     },
     {
       "id": "how4",
-      "prompt": "Creating a file says no space left, but `df -h` shows 30% free. What do you run?",
-      "answer": "`df -i`",
-      "wrong": ["`du -h /`", "`free -h`", "`df -h` again"],
-      "why": "Inodes can run out while bytes are free.",
-      "hint": "What else does a filesystem have a limited number of? Part 3."
+      "prompt": "`df -i` shows 100% used on a filesystem that has plenty of bytes free. What makes room for new files?",
+      "answer": "Removing many unneeded files",
+      "wrong": ["Deleting the one largest file", "Compressing the largest logs", "Restarting every service"],
+      "why": "Each file takes one inode, however small. Fewer files means free inodes.",
+      "hint": "What does each file use up? Part 3."
     },
     {
       "id": "how5",
-      "prompt": "You delete a 10 GB log and `df` shows the same free space. `du` shows it gone. What is likely?",
-      "answer": "A program still has the file open",
-      "wrong": ["The log was moved to a trash folder on the same disk", "`df` updates once a day", "The disk has bad blocks"],
-      "why": "An open deleted file keeps its room, so `df` and `du` disagree.",
-      "hint": "Who might still be writing to it? Part 3."
+      "prompt": "A service still holds open a large log that you deleted. What gives the room back?",
+      "answer": "Restarting that service",
+      "wrong": ["Running `df -h` once more", "Deleting the folder it was in", "Making a new file of that name"],
+      "why": "The room is kept until the program closes the file, and a restart closes it.",
+      "hint": "When does the program let go? Part 3."
     },
     {
       "id": "archive",
-      "prompt": "`tar -czf /var/logs.tar.gz /var/oldlogs` on a full `/var`. What is wrong with this plan?",
-      "answer": "The archive is written to the full disk",
-      "wrong": ["`-z` cannot be used with folders", "`-c` deletes the source first", "`tar` needs a separate filesystem for every file it packs"],
-      "why": "Making an archive needs free space, so write it to another disk.",
-      "hint": "Where does the new file go? Part 4."
+      "prompt": "You packed old reports into an archive on a second disk. The first disk is still just as full. Why?",
+      "answer": "The originals are still there",
+      "wrong": ["The archive takes room on both", "`tar` frees space after a restart", "`df` updates once a day"],
+      "why": "Packing copies the files. Room comes back only when the originals are removed, after a test restore.",
+      "hint": "Does `tar -c` remove anything? Part 4."
     }
   ],
   "practice": [

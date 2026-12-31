@@ -14,7 +14,9 @@
       "title": "What a note holds",
       "text": [
         "A **ticket** is the record of one request or fault. A good note answers five things: **who** is affected, **what** they saw, **what you found**, **what you changed**, and **how you know it works**.",
-        "Write facts apart from guesses. \"The log shows the connection was refused at 09:12\" is a fact. \"I think someone edited the file\" is a guess, so say \"I think\"."
+        "For example, \"Kim printed page 1 of the invoice at 10:15\" says how you know. \"Fixed\" does not.",
+        "Write facts apart from guesses. \"The log shows the connection was refused at 09:12\" is a fact. \"I think someone edited the file\" is a guess, so say \"I think\".",
+        "For example, you saw the cable unplugged once. Write that it was unplugged at 09:05, not that someone keeps unplugging it."
       ]
     },
     {
@@ -22,7 +24,9 @@
       "text": [
         "Copy messages, names and addresses exactly. \"It gave an error\" cannot be searched for.",
         "If you stop before it is fixed, say what you ruled out and what you would try next.",
-        "Never put a password or a key in a ticket. Many people can read it, and it is often kept for years."
+        "For example, \"Cable swapped, same result. Port tested with another PC, works. Next: the network card.\"",
+        "Never put a password or a key in a ticket. Many people can read it, and it is often kept for years.",
+        "For example, a screenshot with a Wi-Fi key in it is cropped or blanked before it is attached."
       ]
     },
     {

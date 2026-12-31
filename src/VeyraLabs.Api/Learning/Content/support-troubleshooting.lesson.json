@@ -15,7 +15,8 @@
       "text": [
         "\"The computer is broken\" does not say what failed. Before you touch anything, find out what the person was doing, what they expected, and what happened instead. Ask for the exact words of any message.",
         "Useful questions: **What were you trying to do?** **When did it last work?** **What changed since then?** **Is anyone else affected?**",
-        "One person or everyone is the fastest clue you have. One person points to their computer or account. Everyone points to something they share, such as a server or the network."
+        "One person or everyone is the fastest clue you have. One person points to their computer or account. Everyone points to something they share, such as a server or the network.",
+        "For example, three people in one office report no internet at once, so you look at their switch before anyone's PC."
       ]
     },
     {
@@ -29,13 +30,16 @@
       "title": "Guess, then test the guess",
       "text": [
         "Say what you think is wrong in one sentence. Then pick a check that would show you are wrong if you are. A check that could only agree with you tells you nothing.",
-        "Change one thing at a time. If it did not help, put it back before you try the next, or you will not know what your changes did."
+        "For example, you think the cable is bad. Trying that cable with a second PC, where it works, would show you are wrong.",
+        "Change one thing at a time. If it did not help, put it back before you try the next, or you will not know what your changes did.",
+        "For example, you turned off a firewall rule and nothing improved, so you turn it on again before trying a new address."
       ]
     },
     {
       "title": "Prove it, then close it",
       "text": [
         "A fix is proven when the thing the person wanted to do works, not when your command ran without an error. Try their task yourself and ask them to try it.",
+        "For example, a mapped drive connects without an error, and you still ask the person to open and save their spreadsheet.",
         "Look for what else your change touched. Then write down what was wrong and what you did. If you cannot fix it, pass it on with what you have already checked, so that nobody starts again from nothing."
       ]
     }

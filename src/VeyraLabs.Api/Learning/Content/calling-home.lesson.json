@@ -15,20 +15,23 @@
       "title": "Why the names matter",
       "text": [
         "Before a program can reach a server it usually asks DNS for its address. A network monitor such as **Zeek** records the DNS questions it can see: the time, the address that sent the question, and the name in the `query` field. It can miss questions, for example when DNS is encrypted.",
-        "Even when the connection itself is encrypted, the name that was asked for is often still visible."
+        "Even when the connection itself is encrypted, the name that was asked for is often still visible.",
+        "For example, a connection to `203.0.113.40` cannot be read, but a minute earlier the same PC asked for `files.example`, and the answer was that address."
       ]
     },
     {
       "title": "Timing",
       "text": [
         "People are irregular. A program on a timer is not: the same name every ten minutes, at night, with nobody signed in. Sort one machine's queries for one name by time and look at the gaps. A computer can remember an answer for a while, so the gaps in the log can be longer than the program's real timer.",
-        "Many attack tools add a random delay, called jitter. It can be small or large, so the gaps may be close or quite uneven. Uneven gaps do not prove a program is harmless."
+        "Many attack tools add a random delay, called jitter. It can be small or large, so the gaps may be close or quite uneven. Uneven gaps do not prove a program is harmless.",
+        "For example, gaps of 9, 12, 10 and 13 minutes all night, on an empty PC, still point to something automatic."
       ]
     },
     {
       "title": "The harmless look-alike",
       "text": [
-        "Update checkers, monitoring agents and time clients also keep a steady pace. A steady pattern only tells you a program is asking. Then ask which program, who installed it, when the first query appeared, and whether the name belongs to a vendor the organization uses."
+        "Update checkers, monitoring agents and time clients also keep a steady pace. A steady pattern only tells you a program is asking. Then ask which program, who installed it, when the first query appeared, and whether the name belongs to a vendor the organization uses.",
+        "For example, a name asked every hour since the day the antivirus was installed, and owned by its maker, is most likely its update check."
       ]
     }
   ],
@@ -59,11 +62,11 @@
     },
     {
       "id": "next",
-      "prompt": "`upd.vendor.example` is asked for every hour. The vendor's software was installed last week, and the first query is from three weeks ago. What follows?",
-      "answer": "Something else was asking before the install",
-      "wrong": ["The query is harmless, the vendor is known", "The DNS log must be wrong", "The software installed itself twice"],
-      "why": "A program cannot ask before it is there.",
-      "hint": "Put the two dates in order. Part 3."
+      "prompt": "A time client installed in May asks for its vendor's name every hour. The log shows the first such query on the day of the install. What does that date tell you?",
+      "answer": "It fits the client being the cause",
+      "wrong": ["It proves the client is harmless", "The log must have been changed", "Something else asked before it"],
+      "why": "The first query and the install match, which supports the simple explanation. It does not prove what else the program does.",
+      "hint": "What would an earlier first query have meant? Part 3."
     }
   ],
   "practice": [],

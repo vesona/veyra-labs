@@ -14,6 +14,7 @@
       "title": "Account and group records",
       "text": [
         "`useradd` logs new accounts, and `usermod` logs changes such as adding a user to a group. On **Ubuntu**, administrative rights usually come from the `sudo` group. On **Rocky Linux**, they usually come from the `wheel` group.",
+        "For example, `usermod: add 'kim' to group 'sudo'` on Ubuntu means Kim can now run commands as root.",
         "These messages go to the journal and to `/var/log/auth.log` (Ubuntu) or `/var/log/secure` (Rocky Linux). Both `useradd` and `usermod` are run as root, often through `sudo`."
       ]
     },
@@ -21,14 +22,17 @@
       "title": "Tracing back to a session",
       "text": [
         "The `useradd` line does not name the person behind it. Look right before it in the same log for the `sudo` line showing which user ran the command, from which terminal (`TTY=`), and what command was run. If they first opened a root shell with `sudo -i`, that line shows only the shell and may be much earlier. If they signed in as root there is none, so go to the SSH line.",
-        "Then find the SSH `Accepted` line for that user from before that time. It shows the source address."
+        "Then find the SSH `Accepted` line for that user from before that time. It shows the source address.",
+        "For example, `sudo` shows `lee` removing a file at 14:05, and `Accepted publickey for lee from 198.51.100.7` at 14:01 shows where that session came from."
       ]
     },
     {
       "title": "SSH keys left behind",
       "text": [
         "An intruder does not always make a new account. Adding a public key to an existing user's `~/.ssh/authorized_keys` usually gives lasting SSH access without a password.",
-        "Linux does not log edits to `authorized_keys` by default. Check file modification times, unexpected lines inside the file, and whether anyone ran an editor or redirection around that time. A dull username or key comment proves nothing on its own."
+        "For example, `ls -l ~kim/.ssh/authorized_keys` shows it was changed at 03:10, and it now holds two key lines where Kim has one laptop.",
+        "Linux does not log edits to `authorized_keys` by default. Check file modification times, unexpected lines inside the file, and whether anyone ran an editor or redirection around that time. A dull username or key comment proves nothing on its own.",
+        "For example, during a planned setup of a web server, a new account named in the ticket is expected, and a second change the ticket never mentions is the one to question."
       ]
     }
   ],

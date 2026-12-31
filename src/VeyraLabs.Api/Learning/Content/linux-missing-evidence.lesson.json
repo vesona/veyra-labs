@@ -14,21 +14,24 @@
       "title": "Default gaps",
       "text": [
         "By default, Linux logs SSH sign-ins, `sudo` commands, and systemd service events. It does **not** log every program a user runs or every file a user reads.",
-        "If nothing was recording those actions, finding no entry in the log proves nothing about whether a program ran or a file was read."
+        "If nothing was recording those actions, finding no entry in the log proves nothing about whether a program ran or a file was read.",
+        "For example, a watch on `/etc/shadow` says who opened that file. It says nothing about who opened `/etc/hosts`."
       ]
     },
     {
       "title": "What auditd adds",
       "text": [
         "The Linux Audit framework (`auditd`) can record system calls (requests programs make to the kernel), such as `execve`, which starts a program, and watches on specific files. Do not assume it is there. `systemctl status auditd` shows whether it is running. On Ubuntu, `sudo apt install auditd` installs it.",
-        "With no rules, `auditd` still records some events, such as sign-ins and services starting. It records each program start or file read only if a rule asks for it. You query its logs with `ausearch`, for example by syscall (`-sc execve`) or key (`-k`), with `-i` to decode IDs and text."
+        "With no rules, `auditd` still records some events, such as sign-ins and services starting. It records each program start or file read only if a rule asks for it. You query its logs with `ausearch`, for example by syscall (`-sc execve`) or key (`-k`), with `-i` to decode IDs and text.",
+        "For example, on a fresh install `ausearch -m USER_LOGIN` lists sign-ins, while `ausearch -sc execve` finds no programs."
       ]
     },
     {
       "title": "Why shell history is not proof",
       "text": [
         "Files such as `~/.bash_history` belong to the user and are easy to edit, truncate, or skip entirely. A user can turn off history in a session or run commands through a script or program that never writes to it.",
-        "Treat shell history as a helpful clue, never as complete proof. Say **\"these logs cannot determine it\"** when no reliable record exists. Enabling `auditd` rules helps from that day on and recovers nothing from before."
+        "Treat shell history as a helpful clue, never as complete proof. Say **\"these logs cannot determine it\"** when no reliable record exists. Enabling `auditd` rules helps from that day on and recovers nothing from before.",
+        "For example, a script that deletes files leaves only its own name in history, or nothing at all."
       ]
     }
   ],

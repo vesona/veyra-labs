@@ -22,6 +22,7 @@ Settings, Advanced: **Export progress** on one copy, **Import progress** on the 
 | | Problems you made |
 
 Import only adds. What is already there stays, except that a finished job in a place replaces a started one. A damaged file imports nothing.
+A file made by 0.6.8 or later that holds time away, or work done with the timer off, does not open in 0.6.7 or earlier.
 Real machine passes are kept in the data folder and are not in the file either.
 
 ## Deleting

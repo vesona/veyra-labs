@@ -38,10 +38,12 @@ way only puts a request in the message box, and you send it. Explain my answer, 
 recap's button send at once. Most RHCSA lessons have Common pitfalls below the check, and with Rocky Linux chosen Learn has a link to all of them. For a topic with no lesson, ask the partner to teach it.
 
 ## Problems and scoring
-Words: problem problems exercise ticket score scoring xp check submit hint hints hypothesis penalty points solve resolved
+Words: problem problems exercise ticket score scoring xp check submit hint hints hypothesis penalty points solve resolved timer clock time pause
 Open a problem from Problems or Today. Write a hypothesis, investigate and repair in the terminal, then explain the
 cause and your fix and press Check my work. The machine itself is checked. A hint needs a saved hypothesis and takes
 10 points off; breaking something else takes 15; an unresolved problem scores at most 40. Replays pay less XP.
+The clock stops while the app is out of sight, except in a mock exam or on a real VM. Timer, where you start a problem or project and in
+Settings, Appearance, is On, Hidden or Off. Off records no time for what you start from then on. It changes no score.
 
 ## Projects
 Words: project projects build assignment deliverable deliverables requirement requirements plan submit progress
@@ -150,6 +152,7 @@ Words: theme colour color dark light appearance font text size cursor pointer sc
 Settings, All settings: every setting in one place, with search, reset for one or all, and export and import. You can ask for a change there, or here in one line such as "make the terminal text bigger": the app shows what changes, with Undo, and changes to VMs or update checks wait for a yes. Ctrl+K also finds settings.
 Settings, Appearance: theme, accent, contrast, text size, reading typeface and line spacing, the exercise screen
 layout, terminal colours, font, cursor and history, pointer, scrolling and reduced motion. Choices apply at once.
+Desktop light or dark, in All settings and first in a simulated desktop's own Appearance, is one choice for every desktop.
 
 ## Data and reset
 Words: data backup stored privacy reset delete wipe clear history where folder

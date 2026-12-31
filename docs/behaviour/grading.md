@@ -30,8 +30,9 @@ the app: minimised, covered by another window, in a background tab, behind a loc
 - **Mock exams** never stop. Neither does a ticket on a **real VM**, which is worked in the VM's own window.
 - **Timer**, where a problem or project is started and in Settings, is On, Hidden or Off. The last choice is kept, and
   one-click starts such as the study plan use it.
-- Hidden still counts time, and stops the same way. Off records none for what is started from then on. Mock exams are
-  timed whatever is chosen.
+- Hidden still counts time, and stops the same way. Off records none for what is started from then on. Mock exams,
+  investigations and SOC shifts are timed whatever is chosen.
+- In All settings the choice is two switches: **Show the timer** and **Record time on problems**.
 - The clock changes no score.
 
 ## Projects and scripting

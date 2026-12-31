@@ -116,11 +116,11 @@
     },
     {
       "id": "careful",
-      "prompt": "You moved an unknown large file off a full disk. When is it right to delete it?",
-      "answer": "When its owner confirms it",
-      "wrong": ["As soon as the disk is free", "When it has been moved twice", "When its name looks old"],
-      "why": "Moving it solved the full disk. Deleting cannot be undone, so it waits for someone who knows what it is.",
-      "hint": "What is still unknown? Part 2."
+      "prompt": "You want to keep an unknown large file safe while you free a full filesystem. Why does moving it to another folder on the same filesystem not help?",
+      "answer": "The filesystem stays just as full",
+      "wrong": ["Moving a file deletes its copy", "The file loses its owner", "The new folder cannot be read"],
+      "why": "A move inside one filesystem frees nothing. It has to go to another disk.",
+      "hint": "Where is the room measured? Part 2."
     },
     {
       "id": "how4",
@@ -132,19 +132,19 @@
     },
     {
       "id": "how5",
-      "prompt": "A service still holds open a large log that you deleted. What gives the room back?",
-      "answer": "Restarting that service",
-      "wrong": ["Running `df -h` once more", "Deleting the folder it was in", "Making a new file of that name"],
-      "why": "The room is kept until the program closes the file, and a restart closes it.",
-      "hint": "When does the program let go? Part 3."
+      "prompt": "You restart the service that held a deleted log open. Which figure should now change?",
+      "answer": "Used space in `df`",
+      "wrong": ["The total size in `df`", "The size of `/var/log` in `du`", "The number of filesystems"],
+      "why": "`du` had already stopped counting the file. `df` counts its room until it is closed.",
+      "hint": "Which of the two still counted it? Part 3."
     },
     {
       "id": "archive",
-      "prompt": "You packed old reports into an archive on a second disk. The first disk is still just as full. Why?",
-      "answer": "The originals are still there",
-      "wrong": ["The archive takes room on both", "`tar` frees space after a restart", "`df` updates once a day"],
-      "why": "Packing copies the files. Room comes back only when the originals are removed, after a test restore.",
-      "hint": "Does `tar -c` remove anything? Part 4."
+      "prompt": "You have made an archive on a second disk and want to remove the originals. What shows that this is safe?",
+      "answer": "A trial restore that opens",
+      "wrong": ["The archive's name and date", "`tar` having printed nothing", "The second disk having room"],
+      "why": "Restore it into an empty folder and open the files before removing anything.",
+      "hint": "What proves the files are inside and readable? Part 4."
     }
   ],
   "practice": [

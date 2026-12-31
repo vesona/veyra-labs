@@ -20,7 +20,8 @@
     {
       "title": "PATH",
       "text": [
-        "When you type a command name, the shell looks through the folders in **PATH**, in order, and runs the first match. Some commands, such as `cd`, are built into the shell and are not files at all."
+        "When you type a command name, the shell looks through the folders in **PATH**, in order, and runs the first match. Some commands, such as `cd`, are built into the shell and are not files at all.",
+        "For example, `type -a python3` lists every match along `PATH`. The first one listed is the one that runs."
       ],
       "walk": [
         {
@@ -38,7 +39,8 @@
     {
       "title": "A variable is not passed on by itself",
       "text": [
-        "A variable you set belongs to your shell. Programs you start see it only after `export`."
+        "A variable you set belongs to your shell. Programs you start see it only after `export`.",
+        "For example, a script that changes `PS1` leaves your own prompt as it was when it ends."
       ],
       "walk": [
         {
@@ -58,7 +60,9 @@
       "title": "Services and scheduled jobs",
       "text": [
         "A service or a timer does not read your shell's start-up files, so what you exported there is not set for it. systemd gives a unit a small set of its own, including a `PATH`. You add variables with `Environment=` and `EnvironmentFile=`.",
-        "In a script that runs unattended, write the full path of a program if it is not in one of the standard folders."
+        "For example, a unit with `Environment=REGION=north` gives the service that variable, whatever your shell holds.",
+        "In a script that runs unattended, write the full path of a program if it is not in one of the standard folders.",
+        "For example, `./setup.sh` runs the file in the current folder, and `/srv/app/setup.sh` runs it from anywhere."
       ],
       "walk": [
         {
@@ -97,11 +101,11 @@
     },
     {
       "id": "here",
-      "prompt": "`ls` shows `report.sh`, but typing `report.sh` says `command not found`. What do you type?",
-      "answer": "`./report.sh`",
-      "wrong": ["`report.sh .`", "`cd report.sh`", "`export report.sh`"],
-      "why": "The current folder is not in `PATH`.",
-      "hint": "Where does the shell look for a bare name? Part 2."
+      "prompt": "`report.sh` is in `~/tools`, which is not on `PATH`. You are in `/tmp`. What runs it?",
+      "answer": "`~/tools/report.sh`",
+      "wrong": ["`report.sh`", "`./report.sh`", "`/tmp/report.sh`"],
+      "why": "A folder that is not on `PATH` is not searched, and `./` means the folder you are in. Give the path.",
+      "hint": "Where does the shell look? Part 2."
     },
     {
       "id": "how4",

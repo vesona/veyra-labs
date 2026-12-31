@@ -23,6 +23,7 @@
       "text": [
         "Look for `Accepted password` or `Accepted publickey` for successful sign-ins, and `Failed password` or `Invalid user` for failed ones. Each line names the account, the source address, and the port.",
         "A key is far harder to guess than a password. If a key sign-in (`Accepted publickey`) is unexpected, check which key was used: someone holds its private half, or added their own. Many failed attempts from one address across many account names often means **password spraying**: few tries per account can avoid lockouts and alerts.",
+        "For example, one address tries `amy`, then `ben`, then `cat`, thirty names in a minute, once each. None of them locks, and the log shows thirty `Failed password` lines from one source.",
         "For example, `Accepted publickey for deploy` from an address nobody recognises means a key in that account's list was used, so you read the list."
       ]
     },
@@ -47,19 +48,19 @@
     },
     {
       "id": "lastb",
-      "prompt": "A file was copied off a Rocky server over SSH last night. `last` shows nothing. What do you conclude?",
-      "answer": "It may not show a connection with no terminal",
-      "wrong": ["Nobody can have connected, since `last` lists every sign-in", "The sign-in failed", "The journal was also empty"],
-      "why": "`last` misses connections that opened no terminal. Read the journal.",
-      "hint": "What does `last` record? Part 3."
+      "prompt": "You must list every SSH sign-in to a Rocky server last night, file copies included. What do you read?",
+      "answer": "`journalctl -u sshd`",
+      "wrong": ["`last` on its own", "`lastb` on its own", "`journalctl -u ssh`"],
+      "why": "`last` can miss connections with no terminal. The journal of `sshd` has an `Accepted` line for each.",
+      "hint": "Which record misses copies? Part 3."
     },
     {
       "id": "spray",
-      "prompt": "Which pattern looks like password spraying?",
-      "answer": "One source, 40 account names, one or two tries each",
-      "wrong": ["One source, one account, 500 tries", "One source address trying one account five hundred times in a row", "One account, one wrong password and then the right one a moment later"],
-      "why": "Few tries per account can avoid lockouts and alerts.",
-      "hint": "Spraying is wide, not deep. Part 2."
+      "prompt": "Why can password spraying get past a lockout after five wrong tries?",
+      "answer": "Each account gets only a try or two",
+      "wrong": ["It signs in with keys instead", "It comes from the server itself", "It waits for accounts to unlock"],
+      "why": "The count is kept per account, and no single account reaches it.",
+      "hint": "What does the lockout count? Part 2."
     },
     {
       "id": "method",

@@ -32,11 +32,11 @@
   "checks": [
     {
       "id": "lower",
-      "prompt": "A rule alerts on 20 failed logons. Analysts want fewer misses and set it to 5. What must they accept?",
-      "answer": "More alerts from ordinary mistakes",
-      "wrong": ["Fewer alerts of every kind, including real ones", "No change in false alarms", "The rule can no longer see password sprays"],
-      "why": "Loosening lowers misses and raises false alarms.",
-      "hint": "Who else types a password wrong five times? Part 1."
+      "prompt": "To stop alerts about mistyped passwords, a rule is raised from 5 failures to 50. What is the cost?",
+      "answer": "An attack with 30 tries is missed",
+      "wrong": ["Each alert now takes longer", "More users are locked out", "The log keeps fewer records"],
+      "why": "Fewer false alarms are bought with more misses.",
+      "hint": "What no longer reaches the threshold? Part 1."
     },
     {
       "id": "slow",
@@ -48,11 +48,11 @@
     },
     {
       "id": "spray",
-      "prompt": "One address fails 30 times in 10 minutes on a single account. Is that a spray?",
-      "answer": "Probably not; a spray spreads over accounts",
-      "wrong": ["Yes, any 30 failures are a spray", "Yes, because one address was used", "No, because it took as long as 10 minutes"],
-      "why": "Many failures for one account may be a phone with an old password.",
-      "hint": "What does a spray count? Part 2."
+      "prompt": "A rule counts failures for each account and alerts at 5. An attacker tries 2 passwords on each of 40 accounts. What happens?",
+      "answer": "No account reaches 5, no alert",
+      "wrong": ["One alert, for the first account", "Forty alerts, one per account", "One alert after 80 failures"],
+      "why": "Counting by account hides a spray. Count the accounts tried from one address.",
+      "hint": "What is the rule counting? Part 2."
     },
     {
       "id": "except",

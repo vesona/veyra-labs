@@ -15,6 +15,7 @@
       "title": "Exit status",
       "text": [
         "A command ends with a number: `0` for success, anything else for failure. `$?` holds the last one.",
+        "For example, `mkdir /etc/x && cd /etc/x` as an ordinary user leaves you where you were, because `mkdir` failed.",
         "`a && b` runs `b` only if `a` succeeded. `a || b` runs `b` only if it failed."
       ],
       "walk": [
@@ -47,7 +48,8 @@
       "title": "Stopping on failure",
       "text": [
         "`set -e` ends a script when a command fails, with exceptions: commands tested by `if`, `while` or `until`, negated with `!`, on the left side of `&&` or `||`, or earlier in a pipeline (without `pipefail`) do not end it.",
-        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and by default marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails."
+        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and by default marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails.",
+        "For example, a script that runs `false` and then `true` ends with `0`."
       ]
     },
     {
@@ -75,6 +77,8 @@
       "title": "Arguments, choices and loops",
       "text": [
         "The words after a script's name arrive as `$1`, `$2` and so on, and `$#` is how many there are. `exit 2` ends the script with that status.",
+        "For example, `echo \"I am $USER\"` prints your name, because double quotes let the shell fill it in.",
+        "For example, `cp \"$1\" /backup/` started with no argument asks `cp` to copy an empty name, and it fails.",
         "`if <command>; then ... else ... fi` runs one of two blocks by whether the command succeeded. `[ -f \"$1\" ]` is such a command: true if the file exists. `-d` asks for a folder, `-z` for empty text, and `[ $# -ne 2 ]` compares numbers.",
         "`for x in one two; do ... done` repeats for each word, and `while read -r line; do ... done < <file>` for each line. `case $x in a) ...;; *) ...;; esac` picks by pattern."
       ],
@@ -124,11 +128,11 @@
     },
     {
       "id": "quote",
-      "prompt": "A script has `echo '$HOME is mine'`. What is printed?",
-      "answer": "`$HOME is mine`",
-      "wrong": ["The home folder, then `is mine`", "`is mine`", "An error"],
-      "why": "Nothing is replaced inside single quotes.",
-      "hint": "Which quotes are these? See [the lesson on redirection](/learn/redirection)."
+      "prompt": "A script must print the text `price: $5` exactly. Which line does that?",
+      "answer": "`echo 'price: $5'`",
+      "wrong": ["`echo \"price: $5\"`", "`echo price: $5`", "`echo \"price: $(5)\"`"],
+      "why": "Single quotes keep every character as typed. Otherwise `$5` means the fifth argument.",
+      "hint": "Which quotes fill in variables? Part 5."
     },
     {
       "id": "dry",

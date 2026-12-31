@@ -55,19 +55,19 @@
     },
     {
       "id": "keys",
-      "prompt": "No new account exists, yet someone keeps getting in as `deploy` without a password. Where do you look?",
-      "answer": "`~deploy/.ssh/authorized_keys`",
-      "wrong": ["`/etc/group` for `deploy`", "`/var/log/wtmp` for `root`", "`/etc/shadow` for `deploy`"],
-      "why": "A public key added there gives lasting access.",
-      "hint": "What lets a sign-in work without a password? Part 3."
+      "prompt": "You remove a stranger's key from `deploy`'s `authorized_keys`. What else do you check before calling the way in closed?",
+      "answer": "The other accounts' key files",
+      "wrong": ["The size of the journal", "The server's host name", "The time of the next reboot"],
+      "why": "Whoever added one key may have added others, under any account.",
+      "hint": "Where else can a key be left? Part 3."
     },
     {
       "id": "judge",
-      "prompt": "A ticket asks for account `maria` today. The log shows `it-admin` creating `maria` and also adding `svc2` to `sudo`. What needs explaining?",
-      "answer": "The `sudo` change to `svc2`",
-      "wrong": ["Creating `maria`", "Using the `it-admin` account", "Both are covered by the ticket"],
-      "why": "The ticket accounts for `maria` only.",
-      "hint": "Which change has no request behind it? Parts 1 and 2."
+      "prompt": "A ticket asks `it-admin` to create `maria`, and the log shows just that. But `it-admin` signed in from an address never seen before. What now?",
+      "answer": "Ask the real `it-admin`",
+      "wrong": ["Nothing, the ticket matches", "Delete `maria` straight away", "Clear the odd sign-in line"],
+      "why": "The change fits the ticket, yet someone else may hold the account that made it.",
+      "hint": "Who was really signed in? Part 2."
     }
   ],
   "practice": [],

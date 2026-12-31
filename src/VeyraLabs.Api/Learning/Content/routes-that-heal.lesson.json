@@ -23,7 +23,9 @@
       "text": [
         "With **OSPF**, each router tells all the others which networks and neighbours it has. Everybody ends up with the same map and works out the shortest way on it. The length of a way is the sum of the **costs** of the interfaces that a packet leaves through. A fast interface costs less.",
         "Routers first have to become **neighbours**. They greet each other on every shared network, and they must agree on its address and mask, the area, and how often they greet. Each also needs an id of its own. If one of these differs, the other router is simply not listed.",
-        "Two fast lines can cost the same as one slow one, or more. Nobody but you knows that a line is expensive or bad, so give it a higher cost. Each end decides only about what it sends, so set it at both ends."
+        "For example, a router with a `/25` mask on a link where the other has `/24` does not appear in the neighbour list.",
+        "Two fast lines can cost the same as one slow one, or more. Nobody but you knows that a line is expensive or bad, so give it a higher cost. Each end decides only about what it sends, so set it at both ends.",
+        "For example, two fibre hops of cost 10 each make 20, so a leased line that should only be a spare gets 25 at both ends."
       ],
       "walk": [
         {
@@ -47,7 +49,8 @@
       "text": [
         "The internet is made of networks that belong to different owners. Each has a number, its **AS number**. **BGP** is how they tell each other which addresses they can reach, and through whom. Nobody has a map. Each hears only a list of paths, and decides which one it likes.",
         "A neighbour is not found but written down, with its address and AS number, on both sides. A network is announced only if it stands in the routing table with exactly that size. If yours is cut into smaller parts, add a route for the whole that leads nowhere. The smaller ones are more exact, so they still win.",
-        "The first things compared are the **local preference**, where higher wins, and then the number of AS numbers in the path, where shorter wins. The first is yours, for what you send. For what others send you, you can only ask: naming your own AS several times makes a path look longer."
+        "The first things compared are the **local preference**, where higher wins, and then the number of AS numbers in the path, where shorter wins. The first is yours, for what you send. For what others send you, you can only ask: naming your own AS several times makes a path look longer.",
+        "For example, to make others come in by line A, you name your own AS twice more in what you announce on line B."
       ],
       "walk": [
         {
@@ -62,6 +65,7 @@
       "title": "A filter is part of the job",
       "text": [
         "Without a filter, a router tells each neighbour everything it has learned from the others. A company with two providers would then offer itself as a road between them, and their traffic would fill its lines. Such **route leaks** have disturbed large parts of the internet. Announce your own addresses, and nothing else.",
+        "For example, a company once passed one provider's routes on to the other, and strangers' traffic filled its lines.",
         "A policy counts only for what is said after it. After a change, ask for everything to be said again (`clear ip bgp * soft`), and then look at what the neighbour is really told."
       ]
     },
@@ -75,11 +79,11 @@
   "checks": [
     {
       "id": "cost",
-      "prompt": "A reaches C by fibre through B, two links of cost 1. A radio link of cost 1 joins A to C. It must be the spare. What cost?",
-      "answer": "Over 2 on the radio, both ends",
-      "wrong": ["0 on both of the fibres", "2 on the radio at one end", "1 on the radio, but slower hellos"],
-      "why": "Fibre path costs 2. The radio must be higher, set where packets leave.",
-      "hint": "What is the fibre path's total? Part 2."
+      "prompt": "You raise the cost of a spare line on one router only. The other router keeps the low cost. What happens?",
+      "answer": "The other end still sends over it",
+      "wrong": ["Both ends now avoid the line", "The routers stop being neighbours", "The line is shut down"],
+      "why": "A cost counts for what that router sends. The other one decides for its own direction.",
+      "hint": "Whose traffic does a cost steer? Part 2."
     },
     {
       "id": "neighbour",
@@ -91,11 +95,11 @@
     },
     {
       "id": "leak",
-      "prompt": "A company with two providers runs BGP with no filters and all works. What is the hidden risk?",
-      "answer": "Providers may route through it",
-      "wrong": ["Its prefix is announced twice", "It can use only one line at once", "Its AS number is hidden"],
-      "why": "Without a filter it tells each neighbour what it learned from the other.",
-      "hint": "What does it tell provider B about provider A? Part 5."
+      "prompt": "A company has two providers. What should its outward BGP filter let through to each?",
+      "answer": "Only the company's own addresses",
+      "wrong": ["Everything heard from the other", "Only the other provider's routes", "A default route to the internet"],
+      "why": "Announcing anything else offers the company as a road for other people's traffic.",
+      "hint": "What does a router tell its neighbours with no filter? Part 5."
     },
     {
       "id": "incoming",

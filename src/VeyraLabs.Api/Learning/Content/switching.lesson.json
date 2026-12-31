@@ -73,11 +73,11 @@
     },
     {
       "id": "trunk",
-      "prompt": "VLANs 10 and 20 cross between two switches, VLAN 30 does not, although each switch has ports in it. What do you check?",
-      "answer": "The allowed VLANs on the trunk",
-      "wrong": ["The cable between the switches", "The names of the two switches", "Spanning tree on the PC ports"],
-      "why": "The link works, so the trunk's list is the likely gap.",
-      "hint": "What differs for VLAN 30 alone? Part 3."
+      "prompt": "Two switches are joined by an access port in VLAN 10. PCs in VLAN 20 on each side must reach each other. What is needed?",
+      "answer": "Make the link a trunk carrying 20",
+      "wrong": ["Move the link's port to VLAN 20", "Turn on PortFast on the link", "Add a second cable between them"],
+      "why": "An access port carries one VLAN. A trunk carries several, so 10 keeps working too.",
+      "hint": "How many VLANs does an access port carry? Parts 2 and 3."
     },
     {
       "id": "loop",

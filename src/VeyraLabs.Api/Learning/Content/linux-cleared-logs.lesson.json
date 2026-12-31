@@ -56,19 +56,19 @@
     },
     {
       "id": "collector",
-      "prompt": "At 03:00 someone empties `auth.log`. The server forwards each line to a collector as it is written. What can you read from before 03:00?",
-      "answer": "The copies the collector already got",
-      "wrong": ["Nothing, as the source was emptied", "Only the lines from after 03:00", "Only the journal of the collector itself"],
-      "why": "Clearing the server does not touch copies already sent.",
-      "hint": "Where did the lines go before the file was emptied? Part 3."
+      "prompt": "A server stopped forwarding at 02:55, and its `auth.log` was emptied at 03:00. What does the collector hold?",
+      "answer": "Lines up to 02:55",
+      "wrong": ["Lines up to 03:00", "Nothing at all", "Lines after 03:00"],
+      "why": "The collector has only what was sent to it before forwarding stopped.",
+      "hint": "When did the last line leave the server? Part 3."
     },
     {
       "id": "separate",
-      "prompt": "`/var/log/secure` is empty, yet `last` still lists a login at 02:47. How is that possible?",
-      "answer": "`last` reads a different file",
-      "wrong": ["`last` reads `secure` from memory", "Rotation copies `secure` into `last`", "The login must be false"],
-      "why": "Sign-in history is kept apart from the text logs.",
-      "hint": "Which file does `last` read? Part 3."
+      "prompt": "On Rocky, someone empties `/var/log/secure` and `/var/log/wtmp`. Which of these may still show tries to get in?",
+      "answer": "`/var/log/btmp`",
+      "wrong": ["`last`", "`/var/log/auth.log`", "`/var/log/secure`"],
+      "why": "Failed tries are kept in `btmp`, a file of its own.",
+      "hint": "Which file records failures? Part 3."
     }
   ],
   "practice": [],

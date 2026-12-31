@@ -23,6 +23,7 @@
       "text": [
         "**SPF** is a TXT record on the domain of the envelope address. It lists the servers that may use it, and ends with what to think of all others: `-all` means they are wrong, `~all` probably wrong, `?all` says nothing.",
         "There may be only one such record. A second one makes both an error, called permerror. The parts `include`, `a` and `mx` each cost the receiver a lookup, also inside the records you include. Above ten, that is an error too.",
+        "For example, a survey tool is added by putting its `include` into the record you already have, not by publishing a second one.",
         "SPF looks at the server that delivers. When somebody forwards your mail, it arrives from their server, and SPF fails through no fault of yours."
       ],
       "walk": [
@@ -38,6 +39,7 @@
       "text": [
         "With **DKIM** the sending server signs each message with a private key. The public half is in DNS, under a name made of a **selector** and the domain: `selector._domainkey.example.com`. A selector is only a label. With several, each service and each new key can have its own.",
         "The signature travels with the message, so it survives forwarding. It names the domain that signed, and that need not be the one the reader sees. Use 2048 bits, and let nobody but the mail server read the private key.",
+        "For example, a message sent on by an old alumni address fails SPF and still passes DKIM.",
         "A key of that length is too long for one string in a zone file. Write it as several strings in quotes, in one pair of brackets. They are joined without a space."
       ]
     },
@@ -45,6 +47,7 @@
       "title": "DMARC: the name the reader sees",
       "text": [
         "SPF and DKIM can both pass for somebody else's domain. **DMARC** ties them to the From address: at least one of them has to pass **for that domain**. This is called alignment. Relaxed alignment, the usual one, also takes a name below it, such as news.example.com for example.com. Strict takes only the very same name.",
+        "For example, a payroll service signs with a selector on your own domain. DKIM aligns, and DMARC passes.",
         "The record is on `_dmarc` in front of the domain. `p` says what to do with mail that fails: `none`, `quarantine`, which mostly means junk, or `reject`. It counts for names below the domain as well, unless `sp` says otherwise. `rua` names an address for daily reports about who sends in your name."
       ],
       "walk": [
@@ -60,6 +63,7 @@
       "text": [
         "Start with `p=none` and an address for reports. Nothing changes for your mail, but you learn who uses your name. There is nearly always a service that nobody remembered: payroll, a survey, a printer.",
         "For each address in a report, find out whose it is. For your own services, set up a signature in your name, or an envelope address below your domain. Do not simply add every address to SPF. If a service uses its own envelope address, SPF is never asked about yours.",
+        "For example, after two weeks of reports you find that the office printer sends scans in your name, and you set it up properly.",
         "When only strangers fail, ask for more. The standard advises at least a month of `none`, then `quarantine`, and only then `reject`. If your people write to mailing lists, think twice about `reject`: many lists change messages, and then the signature no longer fits.",
         "A change of a zone counts once its serial number has gone up. Otherwise the second name server keeps the old copy, and part of the world with it."
       ]
@@ -76,27 +80,27 @@
     },
     {
       "id": "two",
-      "prompt": "You publish a second SPF record for a new service, keeping the old. What happens to your own server's mail?",
+      "prompt": "Your one SPF record, counting what its `include` parts bring in, now needs 12 lookups. What happens?",
       "answer": "SPF gives an error",
-      "wrong": ["It passes on the old record", "It passes on the new record", "The newest record wins"],
-      "why": "Two SPF records are a permerror.",
-      "hint": "How many SPF records may a domain have? Part 2."
+      "wrong": ["Only ten are looked up", "The last two are ignored", "SPF passes every server"],
+      "why": "Above ten lookups the record is an error, for your own servers too.",
+      "hint": "What is the limit? Part 2."
     },
     {
       "id": "forward",
-      "prompt": "Mail is fine everywhere but to users whose school forwards it. SPF is right. What must work for it to pass?",
-      "answer": "Your DKIM signature",
-      "wrong": ["The school in your SPF record", "A new MX record", "A second SPF record"],
-      "why": "Forwarding breaks SPF; the signature travels with the message.",
-      "hint": "Which check survives a change of server? Parts 2 and 3."
+      "prompt": "A mailing list adds a footer to each message and sends it on. Which check can this break that plain forwarding would not?",
+      "answer": "DKIM",
+      "wrong": ["SPF", "MX", "The envelope address"],
+      "why": "The signature covers the message. Changing the text breaks it, while plain forwarding leaves it alone.",
+      "hint": "What does the signature cover? Parts 3 and 5."
     },
     {
       "id": "first",
-      "prompt": "You have no DMARC record and fear false mail. Why not start with `p=reject`?",
-      "answer": "Unknown services of yours would be lost",
-      "wrong": ["Reject is not a valid value", "It needs two weeks to load", "It blocks only your own mailbox"],
-      "why": "`p=none` with reports shows who sends in your name first.",
-      "hint": "What might you not yet know about? Part 5."
+      "prompt": "For a month your DMARC reports show only strangers failing. What do you set `p` to next?",
+      "answer": "`quarantine`",
+      "wrong": ["`reject`", "`none`", "`-all`"],
+      "why": "The standard steps are `none`, then `quarantine`, and only then `reject`.",
+      "hint": "What comes between `none` and `reject`? Part 5."
     }
   ],
   "practice": [],

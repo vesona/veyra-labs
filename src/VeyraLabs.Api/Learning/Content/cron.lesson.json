@@ -17,6 +17,7 @@
       "title": "The five fields",
       "text": [
         "A crontab line is minute, hour, day of month, month, day of week, then the command. `*/15` in the first field means every 15 minutes.",
+        "For example, `30 2 1 * 0` runs on every Sunday and also on the first of the month. `0 */6 * * *` runs at 00:00, 06:00, 12:00 and 18:00.",
         "If both day of month and day of week are restricted, the job runs when **either** matches."
       ],
       "walk": [
@@ -32,6 +33,7 @@
       "title": "What differs from your shell",
       "text": [
         "Cron starts commands with `/bin/sh` and a very small environment. Your aliases, profile and much of your `PATH` are missing, so use full paths.",
+        "For example, a job that runs `env > /tmp/cron-env.txt` shows how short cron's `PATH` is.",
         "In the command, an unescaped `%` means a new line and what follows becomes the command's input. Write `\\%`, for instance in `date +\\%F`."
       ]
     },
@@ -45,11 +47,11 @@
   "checks": [
     {
       "id": "either",
-      "prompt": "Today is Tuesday the 1st. Does `0 6 1 * 1` run today?",
-      "answer": "Yes, the 1st is enough",
-      "wrong": ["No, it needs a Monday too", "Yes, but only at midnight", "No, the `1` in the last field is Sunday"],
-      "why": "With both day fields restricted, either match runs it.",
-      "hint": "How do the two day fields combine? Part 1."
+      "prompt": "A line starts `0 6 1 * 1`. A month has four Mondays and its 1st is a Wednesday. How often does the job run?",
+      "answer": "Five times",
+      "wrong": ["Once", "Never", "Four times"],
+      "why": "Both day fields are set, so it runs when either matches: four Mondays and the 1st.",
+      "hint": "Must both day fields match? Part 1."
     },
     {
       "id": "path",
@@ -61,11 +63,11 @@
     },
     {
       "id": "percent",
-      "prompt": "`0 1 * * * echo $(date +%F) >> /tmp/day.log` never writes a date. Why?",
-      "answer": "`%` cuts the command off there",
-      "wrong": ["`>>` is not allowed in cron", "`date` needs `sudo`", "The five fields are wrong"],
-      "why": "An unescaped `%` means a new line in a crontab; write `\\%`.",
-      "hint": "Which character is special in a crontab command? Part 2."
+      "prompt": "A crontab line runs `/opt/report.sh --name=%d`. What argument does the script get?",
+      "answer": "`--name=`",
+      "wrong": ["`--name=%d`", "`--name=d`", "The day number"],
+      "why": "An unescaped `%` ends the command. What follows is sent to it as input.",
+      "hint": "What does `%` mean in a crontab? Part 2."
     },
     {
       "id": "quarter",

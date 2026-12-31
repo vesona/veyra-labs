@@ -15,7 +15,8 @@
       "title": "One file, one command",
       "text": [
         "Most programs need company, such as a database. **Compose** describes all of it in `compose.yaml`: each entry under `services` becomes a container, with the same choices you would give `docker run`. `docker compose up -d` makes what is missing and changes what differs, so you can run it again after every edit.",
-        "`docker compose down` removes the containers and their network. Named volumes stay, unless you add `-v`, which deletes the data too. Run the commands in the folder of the file."
+        "`docker compose down` removes the containers and their network. Named volumes stay, unless you add `-v`, which deletes the data too. Run the commands in the folder of the file.",
+        "For example, on a test stack `docker compose down -v` throws the data away, so the next `up` starts empty."
       ],
       "walk": [
         {
@@ -34,6 +35,7 @@
       "title": "Names instead of addresses",
       "text": [
         "Compose gives the services a network of their own, where each is found by its name. A container's address can change each time it is made, but the name stays. `localhost` never means another service.",
+        "For example, a worker reaches its cache at `redis:6379` because the service is named `redis`.",
         "Services reach each other without `ports`. That setting opens a port on the server, for people outside, so a database seldom needs it."
       ],
       "walk": [
@@ -49,6 +51,7 @@
       "text": [
         "`depends_on` with only a name waits until the other container has started. A database then still needs seconds to prepare, longest on its very first start. With `condition: service_healthy`, Compose waits until its `healthcheck` passes.",
         "While the official PostgreSQL image prepares a new database, it runs a temporary server that takes no network connections. `pg_isready -h localhost` asks over the network, so it says yes only when others can connect too.",
+        "For example, during a first start `pg_isready -h localhost` answers `no response` for a while, although the container is up.",
         "A database can also stop later. A program should try again by itself, or end and have a `restart` rule bring it back."
       ]
     },
@@ -56,26 +59,27 @@
       "title": "Data and passwords",
       "text": [
         "Find out where an image keeps its data before you mount a volume, and look again when you change version. The PostgreSQL image keeps it under `/var/lib/postgresql` from version 18 on, and in `/var/lib/postgresql/data` before that.",
-        "`compose.yaml` belongs in Git, so no password belongs in it. A **secret** shows a file from the server inside the container, under `/run/secrets`. A `.env` file beside `compose.yaml` fills in `${<name>}` instead. Neither file goes into Git."
+        "`compose.yaml` belongs in Git, so no password belongs in it. A **secret** shows a file from the server inside the container, under `/run/secrets`. A `.env` file beside `compose.yaml` fills in `${<name>}` instead. Neither file goes into Git.",
+        "For example, `.env` holds `DB_PASSWORD=...`, `compose.yaml` holds `${DB_PASSWORD}`, and `.gitignore` lists `.env`."
       ]
     }
   ],
   "checks": [
     {
       "id": "name",
-      "prompt": "A web service in Compose uses `localhost:5432` for its database and fails. What should it use?",
-      "answer": "The database service's name",
-      "wrong": ["`127.0.0.1` instead", "The server's own IP with `ports`", "The container's present address"],
-      "why": "Services find each other by name; `localhost` is the container itself.",
-      "hint": "What does `localhost` mean in that container? Part 2."
+      "prompt": "You rename the service `db` to `store`. The web service can no longer connect. What do you change?",
+      "answer": "The host name it connects to",
+      "wrong": ["The port the database uses", "The `ports` of the database", "The name of the data volume"],
+      "why": "Services find each other by service name, so the old name no longer exists.",
+      "hint": "How does one service find another? Part 2."
     },
     {
       "id": "first",
-      "prompt": "A stack fails on its very first start and works when run again. `depends_on: [db]` is set. Why?",
-      "answer": "The database was not ready yet",
-      "wrong": ["The volume was full", "The image was broken", "The network was missing"],
-      "why": "A plain `depends_on` waits for start, not readiness.",
-      "hint": "What does a started container not guarantee? Part 3."
+      "prompt": "A database restarts at night. The web service loses its connection and never gets it back. What is needed?",
+      "answer": "Retrying, or a `restart` rule",
+      "wrong": ["A longer `depends_on` list", "A second volume for the data", "A `ports` line on the database"],
+      "why": "`depends_on` helps only at the start. Later failures the program must handle.",
+      "hint": "What happens after the start? Part 3."
     },
     {
       "id": "down",
@@ -87,11 +91,11 @@
     },
     {
       "id": "secret",
-      "prompt": "`compose.yaml` is in a shared repository and needs a database password. Where does it go?",
-      "answer": "A secret file or `.env` kept out of Git",
-      "wrong": ["In the `compose.yaml` file itself", "Encoded in base64 in the file", "Baked into the image with `ENV`"],
-      "why": "Anything in Git or in an image can be read.",
-      "hint": "Who can read the repository? Part 4."
+      "prompt": "A password was committed in `compose.yaml` last week. You move it to an untracked `.env`. What else is needed?",
+      "answer": "Change the password",
+      "wrong": ["Rename the `.env` file", "Delete the named volume", "Run `docker compose down`"],
+      "why": "The old password stays in Git's history, so it counts as leaked.",
+      "hint": "What does Git keep? Part 4."
     }
   ],
   "practice": [

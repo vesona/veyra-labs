@@ -13,7 +13,8 @@
     {
       "title": "The page cache",
       "text": [
-        "Data read from files is kept in memory, in the **page cache**, so the next read need not go to disk. The kernel can take much of it back when programs need the memory."
+        "Data read from files is kept in memory, in the **page cache**, so the next read need not go to disk. The kernel can take much of it back when programs need the memory.",
+        "For example, after `cat big.iso > /dev/null`, `free` shows more under `buff/cache` and less under `free`."
       ],
       "walk": [
         {
@@ -32,7 +33,8 @@
     {
       "title": "Writes are cached too",
       "text": [
-        "A write normally lands in memory first and reaches the disk later. Memory waiting to be written is **dirty**. `sync` asks for it to be written out, and programs that must not lose data call `fsync`. Losing power before then can lose data that a program appeared to have saved."
+        "A write normally lands in memory first and reaches the disk later. Memory waiting to be written is **dirty**. `sync` asks for it to be written out, and programs that must not lose data call `fsync`. Losing power before then can lose data that a program appeared to have saved.",
+        "For example, a shop's database calls `fsync` before it tells the customer that the order is saved."
       ],
       "walk": [
         {
@@ -47,7 +49,9 @@
       "title": "When memory runs out",
       "text": [
         "**Swap** is disk space the kernel can move rarely used memory to. It is far slower than memory. A little use is normal, while constant movement in and out makes a machine crawl. `swapon --show` lists it, and prints nothing when there is none.",
-        "When memory cannot be freed, the kernel's **out of memory killer** ends a process, choosing mainly by how much it uses. The victim gets `SIGKILL`, so it writes no farewell of its own. Look in `journalctl -k` for the kernel's record."
+        "For example, a healthy server shows 40 MiB of its swap in use for weeks, and nothing is slow.",
+        "When memory cannot be freed, the kernel's **out of memory killer** ends a process, choosing mainly by how much it uses. The victim gets `SIGKILL`, so it writes no farewell of its own. Look in `journalctl -k` for the kernel's record.",
+        "For example, `journalctl -k` shows `Out of memory: Killed process 812 (java)` minutes after the program vanished."
       ],
       "walk": [
         {
@@ -77,11 +81,11 @@
     },
     {
       "id": "powerloss",
-      "prompt": "A program writes a config and reports success. The power fails one second later and the file is empty. Which call was missing?",
-      "answer": "`fsync`",
-      "wrong": ["`swapon`", "`SIGTERM`", "`free`"],
-      "why": "A write lands in memory first. `fsync` asks for it to reach the disk.",
-      "hint": "Where is data between the write and the disk? Part 3."
+      "prompt": "You copy files to a USB stick and pull it out the moment the prompt returns. What can go wrong?",
+      "answer": "Data still in memory is lost",
+      "wrong": ["The stick's cache fills up", "The originals are deleted", "The files are copied twice"],
+      "why": "A write lands in memory first. `sync`, or ejecting the stick, writes it out.",
+      "hint": "Where does a write go first? Part 3."
     },
     {
       "id": "swap",
@@ -93,11 +97,11 @@
     },
     {
       "id": "oom",
-      "prompt": "A database vanishes; its log stops mid-line with no error. Where do you look for the reason?",
-      "answer": "`journalctl -k`",
-      "wrong": ["The database's own settings file", "`swapon --show` only", "`/etc/fstab`"],
-      "why": "The killer sends `SIGKILL`, so the program writes nothing. The kernel records it.",
-      "hint": "Who could end a program without it noticing? Part 4."
+      "prompt": "The kernel ran out of memory and ended your program. Why is there no last message in the program's own log?",
+      "answer": "It got `SIGKILL` and could not write",
+      "wrong": ["The log was in swap and was lost", "The kernel deleted the log file", "The program had no right to log"],
+      "why": "`SIGKILL` ends a process at once. Only the kernel records why.",
+      "hint": "What signal does the victim get? Part 4."
     }
   ],
   "practice": [

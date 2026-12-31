@@ -27,13 +27,16 @@
     {
       "title": "Redirection is set up before the program runs",
       "text": [
-        "The shell changes the descriptors, then runs the program, which does not need to know. Redirections apply left to right: `>out 2>&1` sends both streams to `out`, but `2>&1 >out` points errors at where output went **before** the file was opened."
+        "The shell changes the descriptors, then runs the program, which does not need to know. Redirections apply left to right: `>out 2>&1` sends both streams to `out`, but `2>&1 >out` points errors at where output went **before** the file was opened.",
+        "For example, `ls /nosuch >all.log 2>&1` leaves the screen empty and puts the error in the file."
       ]
     },
     {
       "title": "Pipes",
       "text": [
-        "A pipe connects one program's output to the next one's input. It holds a limited amount, so a fast writer waits for a slow reader. When every writer has closed, the reader sees end of file. When every reader has closed, the writer gets `SIGPIPE`."
+        "A pipe connects one program's output to the next one's input. It holds a limited amount, so a fast writer waits for a slow reader. When every writer has closed, the reader sees end of file. When every reader has closed, the writer gets `SIGPIPE`.",
+        "For example, a script starts a job in the background that keeps its output open. `$(...)` around the script goes on waiting after the script has ended.",
+        "For example, `ls /nosuch | wc -l` shows the error on the screen and counts `0` lines. And `tar` feeding a slow upload moves only as fast as the upload takes the data."
       ],
       "walk": [
         {

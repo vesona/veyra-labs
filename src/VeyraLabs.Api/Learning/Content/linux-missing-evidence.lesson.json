@@ -31,6 +31,7 @@
       "text": [
         "Files such as `~/.bash_history` belong to the user and are easy to edit, truncate, or skip entirely. A user can turn off history in a session or run commands through a script or program that never writes to it.",
         "Treat shell history as a helpful clue, never as complete proof. Say **\"these logs cannot determine it\"** when no reliable record exists. Enabling `auditd` rules helps from that day on and recovers nothing from before.",
+        "For example, a watch added at noon on Friday records an edit made at one o'clock. An edit made that morning is not in its records.",
         "For example, a script that deletes files leaves only its own name in history, or nothing at all."
       ]
     }
@@ -46,11 +47,11 @@
     },
     {
       "id": "distro",
-      "prompt": "`auditd` is active with no rules added. Which of these would it still record?",
-      "answer": "A user signing in",
-      "wrong": ["A user reading `/etc/app.conf`", "A user starting `cat`", "A user opening a web page"],
-      "why": "Without rules it records events such as sign-ins and services. Program starts and reads need a rule.",
-      "hint": "What needs a rule, and what does not? Part 2."
+      "prompt": "`auditd` runs with no rules. You ask it who read `/etc/app.conf` this morning. What do you get?",
+      "answer": "No record of that read",
+      "wrong": ["The name of each reader", "Only the reads by root", "The last reader's address"],
+      "why": "A file read is recorded only if a rule asks for it.",
+      "hint": "What does it record by default? Part 2."
     },
     {
       "id": "history",
@@ -62,11 +63,11 @@
     },
     {
       "id": "later",
-      "prompt": "On Tuesday you add an `auditd` rule for `execve`. A question arises about Monday. What does the rule give you?",
-      "answer": "Nothing about Monday",
-      "wrong": ["Monday's program starts from the kernel cache", "A list of all past commands", "Monday's reads but not its starts"],
-      "why": "Rules record from that day on and recover nothing.",
-      "hint": "When does a rule start to work? Parts 2 and 3."
+      "prompt": "A watch on a file was added on Tuesday at 09:00. The file was changed that day at 08:30 and at 10:00. What do the audit records show?",
+      "answer": "Only the 10:00 change",
+      "wrong": ["Both of the changes", "Only the 08:30 change", "Neither of the changes"],
+      "why": "A rule records from the moment it is added, never before.",
+      "hint": "When did recording start? Part 3."
     }
   ],
   "practice": [],

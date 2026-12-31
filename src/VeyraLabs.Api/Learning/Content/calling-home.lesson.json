@@ -38,11 +38,11 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "A monitor shows encrypted traffic from a PC that you cannot read. Which record may still tell you the server name?",
-      "answer": "The DNS questions",
-      "wrong": ["The contents of the packets", "The file list of the PC", "The log of sign-ins on the PC"],
-      "why": "The name asked for is often still visible.",
-      "hint": "What happens before a program connects? Part 1."
+      "prompt": "A PC sends its DNS questions encrypted. What does that do to your monitor's record of the names it asks for?",
+      "answer": "The record can miss them",
+      "wrong": ["The record shows them twice", "The record shows them later", "The record is not changed"],
+      "why": "The monitor records only the questions it can see.",
+      "hint": "Can it read an encrypted question? Part 1."
     },
     {
       "id": "rhythm",
@@ -54,19 +54,19 @@
     },
     {
       "id": "benign",
-      "prompt": "The gaps between queries vary from 8 to 14 minutes. Can you call the program harmless?",
-      "answer": "No, uneven gaps can be added on purpose",
-      "wrong": ["Yes, only steady gaps are suspicious", "Yes, attack tools never wait", "No, any DNS query is an attack"],
-      "why": "Attack tools add jitter, and caching can also stretch gaps.",
-      "hint": "What is jitter? Part 2."
+      "prompt": "A program asks for one name exactly every ten minutes. Does the regular pace show that it is harmful?",
+      "answer": "No, honest tools keep time too",
+      "wrong": ["Yes, only malware uses timers", "Yes, if it runs at night", "No, malware always adds delays"],
+      "why": "Update checkers and time clients are regular as well. Find out which program it is.",
+      "hint": "What else keeps a steady pace? Part 3."
     },
     {
       "id": "next",
-      "prompt": "A time client installed in May asks for its vendor's name every hour. The log shows the first such query on the day of the install. What does that date tell you?",
-      "answer": "It fits the client being the cause",
-      "wrong": ["It proves the client is harmless", "The log must have been changed", "Something else asked before it"],
-      "why": "The first query and the install match, which supports the simple explanation. It does not prove what else the program does.",
-      "hint": "What would an earlier first query have meant? Part 3."
+      "prompt": "A vendor's software was removed on Monday. On Friday its update name is still asked every hour. What follows?",
+      "answer": "Something on the PC still asks",
+      "wrong": ["The monitor's log is out of date", "The DNS server repeats old asks", "The vendor is calling the PC"],
+      "why": "A question in the log was sent by the PC. A leftover part or another program is sending it.",
+      "hint": "Who sends a DNS question? Parts 1 and 3."
     }
   ],
   "practice": [],

@@ -97,19 +97,19 @@
     },
     {
       "id": "du",
-      "prompt": "`/srv` is full. Which command shows which of its folders takes the room?",
-      "answer": "`du -h /srv/*`",
-      "wrong": ["`df -h /srv/*`", "`ls -l /srv`", "`df -i`"],
-      "why": "`df` measures filesystems. `du` measures files and folders.",
-      "hint": "Whole disk or contents? Part 2."
+      "prompt": "`df -h /srv` shows 100%. `df -i /srv` shows 3%. `du -sh /srv` totals a tenth of the size. What is the most likely cause?",
+      "answer": "A deleted file that is still open",
+      "wrong": ["Too many small files", "A wrong mount option", "The inodes are full"],
+      "why": "Space used that no file shows points at a deleted file held open.",
+      "hint": "What does `df` count that `du` cannot see? Part 3."
     },
     {
       "id": "empty",
-      "prompt": "After a disk-full night, `backup.tar.gz` exists and is 0 bytes. What do you conclude?",
-      "answer": "The file was made but nothing fitted",
-      "wrong": ["The backup is complete but compressed", "There was nothing to back up", "The source files are now empty"],
-      "why": "Creating a name can work while writing data fails.",
-      "hint": "What can succeed when the disk has no room? Part 3."
+      "prompt": "Your backup job ran while `df` showed 100%. It exists, is 0 bytes, and the job logged `No space left`. What should you trust?",
+      "answer": "Only the older backups",
+      "wrong": ["This backup, as it exists", "The job, as it created the file", "The newest file, being most recent"],
+      "why": "The name was made but the data did not fit.",
+      "hint": "What does a file's existence prove? Part 3."
     },
     {
       "id": "careful",

@@ -59,11 +59,11 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "A service fails with status `1`. `journalctl -u app` has only systemd's lines. `systemctl cat app` shows `StandardError=append:/var/log/app.err`. What next?",
-      "answer": "Read `/var/log/app.err`",
-      "wrong": ["Restart the service with `-p err`", "Delete the drop-in first", "Read `/etc/passwd`"],
-      "why": "The error messages go to that file, not to the journal.",
-      "hint": "Where does this unit send complaints? Parts 1 and 2."
+      "prompt": "`systemctl cat app` shows `ExecStart=/opt/app/run.sh` and `StandardError=append:/var/log/app.err`. The script starts the program with `2>/tmp/py.log`. Where is an error from the program?",
+      "answer": "`/tmp/py.log`",
+      "wrong": ["`/var/log/app.err`", "The journal", "Nowhere, it is lost"],
+      "why": "The script redirects the program's errors itself, before the unit's setting can catch them.",
+      "hint": "Who redirects last, closest to the program? Parts 1 and 2."
     },
     {
       "id": "cat",
@@ -75,11 +75,11 @@
     },
     {
       "id": "fix",
-      "prompt": "A job running as `reportsvc` cannot write to `/srv/reports`, owned by `root`. Which fix is narrowest?",
-      "answer": "Give `reportsvc` access to that folder",
-      "wrong": ["Run the job as `root`", "`chmod 777 /srv/reports`", "Move the job to `/tmp`"],
-      "why": "Give the account what it needs and no one else.",
-      "hint": "Who needs access, and who must not gain it? Part 3."
+      "prompt": "The log says `open /srv/reports/day.csv: Permission denied`. The unit says `User=reportsvc`; `ls -ld /srv/reports` shows `drwxr-xr-x root root`. Which fix is narrowest?",
+      "answer": "`sudo chown reportsvc /srv/reports`",
+      "wrong": ["`sudo chmod 777 /srv/reports`", "Remove `User=` from the unit", "`sudo chown reportsvc /srv`"],
+      "why": "The job needs to create a file in that one folder.",
+      "hint": "Who needs write access, and to what? Part 3."
     },
     {
       "id": "how3",

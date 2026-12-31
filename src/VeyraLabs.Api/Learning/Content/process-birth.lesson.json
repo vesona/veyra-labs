@@ -77,11 +77,11 @@
     },
     {
       "id": "subshell",
-      "prompt": "`x=1; (x=2); echo $x` prints what?",
-      "answer": "1",
-      "wrong": ["2", "Nothing", "1 and then 2"],
-      "why": "The parentheses run in a child with its own copy of the variable.",
-      "hint": "Which process set `x` to 2? Part 1."
+      "prompt": "A script sets `x=1`, then starts another script that sets `x=2` and ends. What does the first script see in `x`?",
+      "answer": "Still `1`",
+      "wrong": ["`2`", "Nothing, `x` is removed", "`2` until the next command"],
+      "why": "The second script is a child. It works on its own copy of memory.",
+      "hint": "Who gets a copy, and who keeps the original? Part 1."
     },
     {
       "id": "zombie-fix",

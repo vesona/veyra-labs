@@ -43,11 +43,11 @@
     },
     {
       "id": "trace",
-      "prompt": "A new account appears at 02:10. The `useradd` line shows only root. How do you find who did it?",
-      "answer": "Read the `sudo` line before it, then the SSH sign-in",
-      "wrong": ["Check the new account's password", "Look at `authorized_keys` of `root` only", "Run `last` on the new account"],
-      "why": "The `sudo` line names the user and terminal. The SSH line gives the address.",
-      "hint": "Work backwards from the change. Part 2."
+      "prompt": "Log: `02:01 sshd: Accepted password for ana from 203.0.113.9`, `02:04 sudo: ana : COMMAND=/usr/sbin/useradd ops2`, `02:04 useradd: new user: name=ops2`. Where did the person behind `ops2` connect from?",
+      "answer": "`203.0.113.9`, using `ana`'s account",
+      "wrong": ["From the server itself, as `root` made it", "From `ops2`'s own computer", "It cannot be traced from these lines"],
+      "why": "The `sudo` line names `ana`, and `ana`'s sign-in line gives the address.",
+      "hint": "Start at `useradd` and walk back one line at a time. Part 2."
     },
     {
       "id": "keys",
@@ -59,11 +59,11 @@
     },
     {
       "id": "judge",
-      "prompt": "An admin adds an account at 14:00 during a planned job, from the office network. What makes it normal?",
-      "answer": "Someone asked for it, and the source fits",
-      "wrong": ["The username is a plain word", "The key has no comment", "It was done with `sudo`"],
-      "why": "Intruders also use `sudo` and plain names. Who, from where and why decide.",
-      "hint": "Which facts could an intruder not easily fake? Parts 2 and 3."
+      "prompt": "A ticket asks for account `maria` today. The log shows `it-admin` creating `maria` and also adding `svc2` to `sudo`. What needs explaining?",
+      "answer": "The `sudo` change to `svc2`",
+      "wrong": ["Creating `maria`", "Using the `it-admin` account", "Both are covered by the ticket"],
+      "why": "The ticket accounts for `maria` only.",
+      "hint": "Which change has no request behind it? Parts 1 and 2."
     }
   ],
   "practice": [],

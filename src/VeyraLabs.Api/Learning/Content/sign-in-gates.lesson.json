@@ -80,11 +80,11 @@
     },
     {
       "id": "s",
-      "prompt": "A sign-in is accepted and ends at once. The account's shell is `/usr/sbin/nologin`. What does this account look like?",
-      "answer": "One meant to run a service, not a person",
-      "wrong": ["One with a locked password", "One that has expired", "One without a home folder"],
-      "why": "That shell does not let anyone stay.",
-      "hint": "Which gate is the shell? Part 2."
+      "prompt": "`passwd -S www` shows the password locked, and its shell is `/usr/sbin/nologin`. A teammate unlocks the password. Can `www` sign in now?",
+      "answer": "No, the shell still ends the session",
+      "wrong": ["Yes, the lock was the only gate", "Yes, but only with a key", "No, a service account has no password at all"],
+      "why": "Each gate is checked separately, and `nologin` does not let anyone stay.",
+      "hint": "How many gates must pass? Part 2."
     },
     {
       "id": "one",

@@ -72,19 +72,19 @@
     },
     {
       "id": "strict",
-      "prompt": "Key sign-in worked yesterday. Today you ran `chmod 777 ~` and it is refused. Why?",
-      "answer": "`sshd` ignores keys if others could change them",
-      "wrong": ["The key was deleted by `chmod`", "The passphrase was reset", "`sshd` stopped listening"],
-      "why": "`StrictModes` ignores keys when the home folder is writable by others.",
-      "hint": "Who could add a key now? Part 3."
+      "prompt": "Key sign-in fails. `ls -ld /home/sam` shows `drwxrwxrwx`, and `authorized_keys` is `-rw-------`. What must change?",
+      "answer": "The mode of the home folder",
+      "wrong": ["The mode of `authorized_keys`", "The private key on your laptop", "`PasswordAuthentication` in `sshd_config`"],
+      "why": "Others can write the home folder, so `sshd` ignores the keys.",
+      "hint": "The file is fine. What holds it? Part 3."
     },
     {
       "id": "test",
-      "prompt": "You set `PasswordAuthentication no` and restart. What should you do before closing your session?",
-      "answer": "Sign in again from a second window",
-      "wrong": ["Delete the private key", "Restart the server", "Empty `known_hosts`"],
-      "why": "The open session is your way back if the new settings fail.",
-      "hint": "How would you know it works, while you can still fix it? Part 3."
+      "prompt": "You set `PasswordAuthentication no`, but `sudo sshd -T` still shows `yes`. What explains it?",
+      "answer": "A file read earlier sets it to `yes`",
+      "wrong": ["`sshd` needs two restarts", "`-T` shows the old keys", "The setting is for clients only"],
+      "why": "The first value found wins, and the drop-in folder is read first.",
+      "hint": "Which value counts when a setting appears twice? Part 3."
     }
   ],
   "practice": [

@@ -118,11 +118,11 @@
     },
     {
       "id": "again",
-      "prompt": "You open the firewall port. The timeout becomes `Connection refused`. What does this tell you?",
-      "answer": "That step passed; now test the next one",
-      "wrong": ["The firewall change made it worse", "The name no longer resolves", "The route was removed"],
-      "why": "The packets now arrive, and a second fault shows.",
-      "hint": "Which message needs the packet to arrive? Parts 1 and 2."
+      "prompt": "A request timed out. You open the port in the firewall, and now it says `Connection refused`. What has this shown?",
+      "answer": "It now reaches the machine, but nothing is listening",
+      "wrong": ["The firewall change made things worse", "The name no longer resolves", "The service answers, but with an error page"],
+      "why": "A refusal is an answer from the machine, so a second fault is at the listening step.",
+      "hint": "Which question does a refusal answer with no? Parts 1 and 2."
     },
     {
       "id": "guess",

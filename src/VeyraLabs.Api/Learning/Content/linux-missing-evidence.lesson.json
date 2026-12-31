@@ -35,11 +35,11 @@
   "checks": [
     {
       "id": "default",
-      "prompt": "A file holds passwords. The logs show no read of it by anyone, and `auditd` has no rules. What can you report?",
-      "answer": "The logs cannot tell whether it was read",
-      "wrong": ["Nobody has read the file", "Only `root` could have read it", "The file was not changed either"],
-      "why": "File reads are not recorded by default, so silence proves nothing.",
-      "hint": "Was anything watching the file? Part 1."
+      "prompt": "A server has one `auditd` rule: a watch on `/etc/app/secret.conf`. Which question can its logs answer?",
+      "answer": "Who opened `secret.conf`",
+      "wrong": ["Which programs ran overnight", "Who read `/etc/passwd`", "What `ana` typed in the shell"],
+      "why": "Only what a rule asks for is recorded.",
+      "hint": "What was being watched? Parts 1 and 2."
     },
     {
       "id": "distro",

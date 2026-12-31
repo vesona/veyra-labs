@@ -95,19 +95,19 @@
     },
     {
       "id": "status",
-      "prompt": "A script ends with status 143. Which signal ended it?",
-      "answer": "`SIGTERM`, number 15",
-      "wrong": ["`SIGKILL`, number 9", "`SIGINT`, number 2", "None, 143 is a normal exit code"],
-      "why": "The shell reports 128 plus the signal number: 143 minus 128 is 15.",
-      "hint": "The status is above 128. Recall the rule in [the lesson on processes](/learn/process-birth)."
+      "prompt": "You press Ctrl+C on a running script. What status does the shell show for it?",
+      "answer": "`130`",
+      "wrong": ["`2`", "`0`", "`137`"],
+      "why": "Ctrl+C sends signal 2, and the shell reports 128 plus the number.",
+      "hint": "Which signal is Ctrl+C, and how is a signal shown in `$?`? Part 3 and [processes](/learn/process-birth)."
     },
     {
       "id": "service",
-      "prompt": "You `kill` the main process of a service that is set to restart when it dies. What happens?",
-      "answer": "systemd starts it again",
-      "wrong": ["It stays stopped for good", "Its other processes all stop too", "The service is disabled"],
-      "why": "systemd did not ask for the stop. `systemctl stop` tells it that you did.",
-      "hint": "How would systemd know you meant to stop it? Part 4."
+      "prompt": "A service ignores `SIGTERM`. You run `systemctl stop` and it takes 90 seconds. What happens at the end of that wait?",
+      "answer": "`SIGKILL` ends what is still running",
+      "wrong": ["The stop is cancelled", "systemd restarts the service", "The signal is sent once more and it stays"],
+      "why": "`systemctl stop` sends `SIGKILL` after `TimeoutStopSec`.",
+      "hint": "What does systemd do when politeness fails? Part 4."
     }
   ],
   "practice": [

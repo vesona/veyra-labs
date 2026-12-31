@@ -43,11 +43,11 @@
     },
     {
       "id": "rhythm",
-      "prompt": "A PC asks for one name every ten minutes all night, with nobody signed in. What does that show by itself?",
-      "answer": "A program is asking on a timer",
-      "wrong": ["An attacker controls the PC", "Someone is working at night", "The DNS server is faulty"],
-      "why": "People are irregular. A timer is not, but that does not say which program.",
-      "hint": "What does the pattern show, and what does it not? Parts 2 and 3."
+      "prompt": "A PC asks for `cdn.example` at 01:00, 01:10, 01:20, 01:50, 02:00. Nobody is signed in. What fits best?",
+      "answer": "A timer, with one lookup answered from memory",
+      "wrong": ["A person browsing at night", "Two different programs taking turns", "A program that stopped for good at 01:20"],
+      "why": "The gaps are multiples of ten. A remembered answer leaves no new query.",
+      "hint": "Compare the gaps, then recall caching. Part 2."
     },
     {
       "id": "benign",
@@ -59,11 +59,11 @@
     },
     {
       "id": "next",
-      "prompt": "You find a steady name lookup from one PC. What do you establish before calling it malicious?",
-      "answer": "Which program asks, and who installed it",
-      "wrong": ["Only how long the name is", "Whether the PC has `ping`", "How fast the DNS server answers"],
-      "why": "Update checkers and monitoring agents keep a steady pace too.",
-      "hint": "Name a harmless program that behaves the same way. Part 3."
+      "prompt": "`upd.vendor.example` is asked for every hour. The vendor's software was installed last week, and the first query is from three weeks ago. What follows?",
+      "answer": "Something else was asking before the install",
+      "wrong": ["The query is harmless, the vendor is known", "The DNS log must be wrong", "The software installed itself twice"],
+      "why": "A program cannot ask before it is there.",
+      "hint": "Put the two dates in order. Part 3."
     }
   ],
   "practice": [],

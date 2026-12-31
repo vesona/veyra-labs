@@ -16,14 +16,18 @@
       "title": "Why records matter",
       "text": [
         "Work done as root can change anything, so systems record who asked for it. **sudo** keeps the person's own name in the log, which a shared root password would not.",
-        "A log on the machine can be changed by whoever controls the machine. Important records are also sent to another server."
+        "For example, `ana` runs `sudo systemctl stop chronyd` and the log line begins with `ana`. A person who signed in as `root` and ran the same command leaves only `root`.",
+        "A log on the machine can be changed by whoever controls the machine. Important records are also sent to another server.",
+        "For example, someone empties `/var/log/secure` on a web server. The lines that were already sent to a log server are still there, with their times."
       ]
     },
     {
       "title": "The secure log",
       "text": [
         "Red Hat style systems write sign-ins and sudo use to **/var/log/secure**; Ubuntu calls the same kind of file auth.log. The logging service `rsyslog` writes it, and reading it needs root. If the file is not there, `rsyslog` is not installed: use `journalctl`.",
-        "Your own search is a sudo command, so it is logged too and can match itself. Below, only the first filter runs with sudo and the word searched for is left to a second `grep`."
+        "For example, on a server without `rsyslog`, `sudo tail /var/log/secure` answers `No such file or directory`, and `sudo journalctl -t sudo` still shows the sudo lines.",
+        "Your own search is a sudo command, so it is logged too and can match itself. Below, only the first filter runs with sudo and the word searched for is left to a second `grep`.",
+        "For example, `sudo grep useradd /var/log/secure` on a server where no account was ever added still prints a line: the record of that very `grep`."
       ],
       "walk": [
         {

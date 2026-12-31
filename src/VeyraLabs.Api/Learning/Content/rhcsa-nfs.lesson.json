@@ -28,7 +28,8 @@
     {
       "title": "Finding what is shared",
       "text": [
-        "`showmount -e server` asks for the export list. It talks to an older helper service, which an NFS version 4 only server or a firewall may not offer, so no answer does not prove there is no share. With NFS 4 you can also mount the server's top, `server:/`, and look around."
+        "`showmount -e server` asks for the export list. It talks to an older helper service, which an NFS version 4 only server or a firewall may not offer, so no answer does not prove there is no share. With NFS 4 you can also mount the server's top, `server:/`, and look around.",
+        "For example, `showmount -e nas` hangs, yet `sudo mount -t nfs nas:/ /mnt/look` works and `ls /mnt/look` shows the shared folders."
       ],
       "walk": [
         {
@@ -68,7 +69,9 @@
       "title": "Keeping it after a reboot",
       "text": [
         "Add a line to `/etc/fstab`: `server:/path`, the mount point, `nfs`, options, `0 0`. `defaults` works. `_netdev` says the mount needs the network; systemd already knows that for the `nfs` type, so it is optional. `nofail` lets the boot continue if the server is down.",
-        "To test the line, unmount the share if you mounted it by hand. Then `sudo systemctl daemon-reload`, `sudo mount -a` and `findmnt`. If the share should be mounted only when someone uses it, use autofs instead, not both."
+        "For example, with the server switched off, a start with a plain `defaults` line is held up while it tries, and reports a failed mount. With `defaults,nofail` the start goes on without the share, and the folder stays empty.",
+        "To test the line, unmount the share if you mounted it by hand. Then `sudo systemctl daemon-reload`, `sudo mount -a` and `findmnt`. If the share should be mounted only when someone uses it, use autofs instead, not both.",
+        "For example, a share is already mounted by hand and its `fstab` line asks for `vers=9`, a version that does not exist. `sudo mount -a` reports nothing, because it skips what is mounted. After `umount`, the same `mount -a` reports the mistake."
       ],
       "walk": [
         {

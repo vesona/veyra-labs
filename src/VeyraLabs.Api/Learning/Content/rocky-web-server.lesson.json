@@ -28,6 +28,7 @@
       "title": "Names and places",
       "text": [
         "On Rocky Linux the Apache web server is called **httpd**: the package, the service and the program. Install it with `sudo dnf install httpd`. Its main settings are in `/etc/httpd/conf/httpd.conf`, and every `.conf` file in `/etc/httpd/conf.d/` is read as well. Your own changes are easiest to find in a new file there. Pages go in `/var/www/html`.",
+        "For example, `systemctl status apache2` answers `Unit apache2.service could not be found`, while `systemctl status httpd` shows the web server.",
         "`DocumentRoot` names the folder that is served, and `Listen` the port. A second `Listen` line adds a port; to move to another, change the line that is there. Apache refuses every folder it has not been told to allow, so a new `DocumentRoot` also needs a `<Directory>` block. Folders under `/var/www` are allowed already."
       ],
       "walk": [
@@ -106,7 +107,8 @@
     {
       "title": "Checking from the outside in",
       "text": [
-        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path and `r` on the file) or at SELinux: the files need a web content type. A port that SELinux does not allow for the web gives no 403: `httpd` does not start."
+        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path and `r` on the file) or at SELinux: the files need a web content type. A port that SELinux does not allow for the web gives no 403: `httpd` does not start.",
+        "For example, after `Listen 7443` with no SELinux label, `systemctl restart httpd` fails, and `curl http://localhost:7443/` says `Connection refused`. No page and no status code comes back."
       ],
       "walk": [
         {

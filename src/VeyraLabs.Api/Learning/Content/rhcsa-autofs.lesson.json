@@ -33,6 +33,7 @@
       "title": "Why autofs",
       "text": [
         "**autofs** is a service that mounts a filesystem the moment someone opens its folder, and unmounts it after it has been idle. Nothing is attached at boot, so a server that is down does not hold up the start. Install it with `sudo dnf install autofs`, plus `nfs-utils` to mount NFS shares, and start it with `sudo systemctl enable --now autofs`. Without `enable`, it is gone after a reboot.",
+        "For example, `sudo systemctl start autofs` alone works until the next restart. Afterwards `systemctl is-active autofs` says `inactive`, and opening the folder mounts nothing.",
         "Say you want `/srv/demo-remote/projects` to appear when someone opens it. Cut the path in two.",
         "The first file, the **master map**, names the parent folder, `/srv/demo-remote`, and points to a second file. The second file, the **map**, says what `projects` is and where it comes from. The name `projects` is called the **key**.",
         "Put your master entries in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`. `man auto.master` and `man 5 autofs` give the formats.",
@@ -89,6 +90,7 @@
       "title": "Checking and fixing",
       "text": [
         "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps as they are written now. The service itself may still need a restart to read them. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
+        "For example, you change the server name in a direct map and the folder still shows the old server's files. `automount -m` prints the new line. After `sudo systemctl restart autofs` the folder shows the new server's files.",
         "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
       ]
     }

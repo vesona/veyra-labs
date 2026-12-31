@@ -22,7 +22,8 @@
     {
       "title": "System or user",
       "text": [
-        "`--system` installs for everyone and is the default; it needs root or permission. `--user` installs into your own home folder and needs neither. The two sets are separate: a remote added for one user is not there for others. Read the task to see which is wanted, and use the same word on every command."
+        "`--system` installs for everyone and is the default; it needs root or permission. `--user` installs into your own home folder and needs neither. The two sets are separate: a remote added for one user is not there for others. Read the task to see which is wanted, and use the same word on every command.",
+        "For example, `flatpak remote-add --user mine <url>` run by `omar` shows in `omar`'s `flatpak remotes` only. Neither `maria` nor `sudo flatpak remotes` lists it, so every later command for it needs `--user` too, without `sudo`."
       ],
       "walk": [
         {
@@ -61,7 +62,8 @@
       "title": "Install, list, remove",
       "text": [
         "`flatpak search word` searches, `flatpak remote-ls <name>` lists what a remote has, and `sudo flatpak install <name> <app-id>` installs. `flatpak list --app` shows apps, `flatpak info <app-id>` details, `flatpak run <app-id>` starts one and `sudo flatpak update` updates.",
-        "`sudo flatpak uninstall <app-id>` removes an app. Its runtime stays, so `sudo flatpak uninstall --unused` clears runtimes nothing needs. `-y` skips the questions."
+        "`sudo flatpak uninstall <app-id>` removes an app. Its runtime stays, so `sudo flatpak uninstall --unused` clears runtimes nothing needs. `-y` skips the questions.",
+        "For example, after you remove `org.example.Notes`, `flatpak list` still shows `org.example.Platform`, the runtime it used. `uninstall --unused` removes it, unless another app needs it."
       ],
       "walk": [
         {

@@ -58,7 +58,8 @@
     {
       "title": "Package files",
       "text": [
-        "Add `-p` to ask about an `.rpm` file that is not installed: `rpm -qpi`, `-qpl`, `-qp --requires`. `dnf download <name>` fetches one. `rpm -K <file>.rpm` checks its signature. `rpm -ivh` installs, `-Uvh` upgrades and `-e` removes, but none of them fetches dependencies. Use `sudo dnf install ./<file>.rpm` instead when you can."
+        "Add `-p` to ask about an `.rpm` file that is not installed: `rpm -qpi`, `-qpl`, `-qp --requires`. `dnf download <name>` fetches one. `rpm -K <file>.rpm` checks its signature. `rpm -ivh` installs, `-Uvh` upgrades and `-e` removes, but none of them fetches dependencies. Use `sudo dnf install ./<file>.rpm` instead when you can.",
+        "For example, before you install `tree`, `rpm -qpl tree-2.1.0-8.el10.x86_64.rpm` lists every path the file would write, such as `/usr/bin/tree`."
       ],
       "walk": [
         {
@@ -77,7 +78,8 @@
       "title": "Has it been changed?",
       "text": [
         "`rpm -V <name>` compares installed files with what the package recorded. No output means no difference. In the line of symbols, `S` is size, `5` is content (checksum), `T` is time, `M` is mode (permissions), `U` is the owner and `G` the group. A letter **c** marks a configuration file, which is expected to be edited, and **d** a documentation file.",
-        "`sudo dnf reinstall <name>` puts back missing or damaged program files. In our test it also put back a mode changed by hand on a program file. Configuration files that you edited are normally kept. A `?` means the check could not read the file, and \"missing (Permission denied)\" means the same: run it with sudo before believing either."
+        "`sudo dnf reinstall <name>` puts back missing or damaged program files. In our test it also put back a mode changed by hand on a program file. Configuration files that you edited are normally kept. A `?` means the check could not read the file, and \"missing (Permission denied)\" means the same: run it with sudo before believing either.",
+        "For example, you delete one of a package's programs and also edit its settings file. After `sudo dnf reinstall <name>` the program is back, and the settings file still holds your edit."
       ],
       "walk": [
         {

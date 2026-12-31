@@ -39,7 +39,8 @@
     {
       "title": "From an install disc or ISO",
       "text": [
-        "An install image holds `BaseOS` and `AppStream` folders. Mount it, then point a repository at each. An ISO file is mounted through a loop device, which `-o loop` asks for (`mount` also does it by itself); a real disc is usually `/dev/sr0`. To keep it after a reboot, put it in `/etc/fstab`, or the repository breaks on the next boot."
+        "An install image holds `BaseOS` and `AppStream` folders. Mount it, then point a repository at each. An ISO file is mounted through a loop device, which `-o loop` asks for (`mount` also does it by itself); a real disc is usually `/dev/sr0`. To keep it after a reboot, put it in `/etc/fstab`, or the repository breaks on the next boot.",
+        "For example, you mount an ISO on `/mnt/disc` by hand and install from it. After a restart `/mnt/disc` is empty again, and dnf fails to download that repository's metadata."
       ],
       "walk": [
         {
@@ -92,6 +93,7 @@
       "title": "Check, switch and fix",
       "text": [
         "`dnf repolist --all` shows each repository and its state, and `dnf repoinfo id` shows its URL and file. Switch one off with `sudo dnf config-manager --set-disabled id` (and `--set-enabled`), or for one command with `--disablerepo=id` and `--enablerepo=id`. After editing a file, `sudo dnf clean all` and `dnf makecache` force a fresh read.",
+        "For example, a repository with id `extra` has a mistyped URL and every `dnf install` fails. `sudo dnf --disablerepo=extra install tree` leaves it out for that one command.",
         "`Failed to download metadata` means the URL is wrong or unreachable. Check the spelling and capitals, and that `repodata/repomd.xml` is there. One broken repository stops dnf for all of them."
       ],
       "walk": [
@@ -107,6 +109,7 @@
       "title": "Red Hat's CDN",
       "text": [
         "On RHEL, packages come from Red Hat's **Content Delivery Network** (CDN) once the system is registered. `sudo subscription-manager register` asks for your Red Hat account (or takes `--org` and `--activationkey`). `subscription-manager status` shows the result, and `sudo subscription-manager repos --list` and `--enable=ID` choose repositories. dnf then works as usual. You do not need to attach a subscription: that command is obsolete.",
+        "For example, a RHEL server installed an hour ago answers `This system is not registered` to `dnf install`. After `sudo subscription-manager register`, the same command finds the package.",
         "Rocky Linux has no registration. It comes with repositories already set up, so practise the `.repo` side here and remember the registration commands. `man subscription-manager` describes them; on Rocky, install the package of that name first to get the page."
       ]
     }

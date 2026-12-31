@@ -28,6 +28,7 @@
       "text": [
         "`dnf search word` looks in names and summaries. `dnf info <name>` describes a package. `dnf provides '*/<name>'` finds which package supplies a file or command you are missing. `sudo dnf install <name>` installs, `remove` takes away, and `upgrade` updates one package or, with no name, everything. `-y` answers yes. `dnf list --installed` and `dnf check-upgrade` show what you have and what is newer.",
         "`sudo dnf install ./<file>.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file.",
+        "For example, you copy a new version of a tool into `/usr/local/bin` with `cp`. `dnf list --installed` does not show it, `rpm -qf` says no package owns it, and `dnf upgrade` never touches it.",
         "Without a repository to fetch from, dnf can use only the files you name. Give it a package and what it needs in one command, for example with `./*.rpm`."
       ],
       "walk": [
@@ -59,7 +60,8 @@
       "title": "Repositories",
       "text": [
         "`dnf` installs packages from **repositories**. Each is described in a `.repo` file in `/etc/yum.repos.d`: an id in brackets, a `baseurl` or mirror list, `enabled`, and `gpgcheck`.",
-        "The publisher **signs** a package with a private key. With `gpgcheck=1`, dnf checks that with the matching public key: who made it, and that nobody changed it. Leave it on. Writing these files is the next lesson but one, [Setting up repositories](/learn/rhcsa-repositories)."
+        "The publisher **signs** a package with a private key. With `gpgcheck=1`, dnf checks that with the matching public key: who made it, and that nobody changed it. Leave it on. Writing these files is the next lesson but one, [Setting up repositories](/learn/rhcsa-repositories).",
+        "For example, someone who controls a mirror swaps in a changed package. With `gpgcheck=1`, dnf refuses it because the signature does not match. With `gpgcheck=0`, dnf installs it without a word."
       ],
       "walk": [
         {
@@ -99,7 +101,8 @@
     {
       "title": "When a package is missing",
       "text": [
-        "`dnf repolist --all` shows every repository and whether it is on. An `excludepkgs` line in `/etc/dnf/dnf.conf` hides packages even when their repository is fine."
+        "`dnf repolist --all` shows every repository and whether it is on. An `excludepkgs` line in `/etc/dnf/dnf.conf` hides packages even when their repository is fine.",
+        "For example, `dnf info zsh` answers `No matching Packages`, and `dnf repolist --all` shows the repository that holds it as `disabled`. Switching it on is all that is needed."
       ],
       "walk": [
         {

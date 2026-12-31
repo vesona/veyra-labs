@@ -342,5 +342,17 @@ public static class FormerAnswers
         ("bank.rocky-ex-web-order", "The firewall"),
         ("bank.rocky-ex-final-restart", "A mount that is missing from /etc/fstab"),
         ("bank.rocky-ex-after-restart-first", "systemctl --failed"),
+        ("bank.rocky-se-setenforce", "setenforce 0"),
+        ("bank.rocky-se-restorecon", "restorecon -R"),
+        ("bank.rocky-fw-state", "firewall-cmd --state"),
+        ("bank.rocky-fw-list-all", "firewall-cmd --list-all"),
+        ("bank.rocky-fw-panic", "Drops all incoming and outgoing packets"),
+        ("bank.rocky-lv-order", "Space in a volume group"),
+        ("bank.rocky-lv-vgextend", "vgextend"),
+        ("bank.rocky-add-service", "firewall-cmd --permanent --add-service=http"),
+        ("bank.rocky-dnf-info", "dnf info"),
+        ("bank.rocky-mkfs-xfs", "mkfs.xfs"),
+        ("bank.rocky-wheel", "wheel"),
+        ("bank.rocky-lvm-order", "A physical volume"),
     ];
 }

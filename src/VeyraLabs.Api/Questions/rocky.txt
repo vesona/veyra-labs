@@ -8,14 +8,14 @@
 - Removes the labels from every file
 h Think about the difference from enforcing.
 e Permissive mode records denials without acting on them. It helps find a problem, and leaves the system unprotected.
-= rocky-ls-label 1
-? httpd cannot read a page although its mode is 644. Which command shows the other kind of permission information on the file?
+= rocky-ls-label 2
+? httpd cannot read a page whose mode is 644, and every directory above it can be entered. Which command shows what else may be refusing it?
 + ls -Z
 - ls -l
 - stat -c %A
 - getfacl
-h Start from the command you use to see the files in a directory.
-e ls -Z prints the label. ls -l shows permissions, and getenforce shows the mode.
+h Permissions look right, so look at the other label a file carries.
+e ls -Z shows the SELinux context. ls -l, stat and getfacl show only ordinary permissions and access lists.
 = rocky-avc 2
 ? Where do you look for what SELinux recently refused?
 + ausearch -m avc -ts recent
@@ -40,22 +40,22 @@ e chcon changes the file only. semanage fcontext changes what the policy expects
 - The unit file still names the old user
 h Root passes file permissions, but not every check.
 e SELinux lets a restricted service listen only on ports labeled for it. semanage port -a adds the label.
-= rocky-se-getenforce 1
-? A script needs the current SELinux mode as one word. Which command prints it?
+= rocky-se-getenforce 2
+? A script must go on only when SELinux is enforcing. Which command's output can it compare with the word Enforcing?
 + getenforce
 - sestatus
 - setenforce
 - getsebool -a
-h Its name asks rather than sets.
-e getenforce prints Enforcing, Permissive or Disabled.
-= rocky-se-setenforce 1
-? Which command switches a running enforcing system to permissive mode until the next reboot?
-+ setenforce 0
-- setenforce 1
-- getenforce 0
-- setsebool 0
-h The number stands for whether enforcing is on.
-e setenforce 0 selects permissive and setenforce 1 enforcing. Neither changes the configuration file.
+h You want a single word and nothing else.
+e getenforce prints Enforcing, Permissive or Disabled. sestatus prints several lines.
+= rocky-se-setenforce 2
+? getenforce says Enforcing. You run  setenforce 0  and then restart the server. The config file was not touched. What does getenforce say now?
++ Enforcing
+- Permissive
+- Disabled
+- Unconfined
+h Ask what decides the mode at boot.
+e setenforce changes the running system only. The boot reads /etc/selinux/config.
 = rocky-se-config 2
 ? Which file sets the SELinux mode used after a reboot?
 + /etc/selinux/config
@@ -64,14 +64,14 @@ e setenforce 0 selects permissive and setenforce 1 enforcing. Neither changes th
 - /usr/lib/selinux/mode
 h Look for settings that belong to this feature and to nothing else.
 e The SELINUX= line in /etc/selinux/config sets the mode read at boot.
-= rocky-se-restorecon 1
-? Which command resets the files under a directory to the labels the policy expects?
-+ restorecon -R
-- chmod -R --reference
-- chown -R
-- setenforce 1
-h The policy already knows the right labels. You only need to apply them.
-e restorecon -R walks the tree and applies the default contexts.
+= rocky-se-restorecon 2
+? A directory was moved from /home to /var/www/html/site, and Apache is refused every file in it. Which command repairs the labels of all of them?
++ restorecon -R /var/www/html/site
+- chmod -R 755 /var/www/html/site
+- chown -R apache /var/www/html/site
+- setsebool -P httpd_enable_homedirs on
+h Moved files keep the label they had before.
+e restorecon -R gives every file the label the policy expects for its new path.
 = rocky-se-fcontext 2
 ? Which command adds a lasting label rule for a path?
 + semanage fcontext -a
@@ -131,22 +131,22 @@ e --permanent changes the saved rules only. firewall-cmd --reload, or a restart,
 - ip route
 h One of these lists every zone, used or not.
 e --get-active-zones lists the zones that have interfaces or sources. --get-zones lists all that exist.
-= rocky-fw-state 1
-? Which command reports whether firewalld is running?
-+ firewall-cmd --state
+= rocky-fw-state 2
+? A rule you add with firewall-cmd fails with "FirewallD is not running". Which command starts it and keeps it on after restarts?
++ systemctl enable --now firewalld
+- firewall-cmd --state --permanent
 - firewall-cmd --reload
-- firewall-cmd --list-ports
-- firewall-cmd --get-services
-h Ask for its condition.
-e --state reports whether the daemon is active.
-= rocky-fw-list-all 1
-? Which command shows everything enabled in the default zone?
-+ firewall-cmd --list-all
-- firewall-cmd --get-zones
-- firewall-cmd --state
-- firewall-cmd --get-default-zone
-h You want the whole picture of one zone, not one detail.
-e With no --zone, --list-all describes the default zone.
+- systemctl start firewalld
+h Two things are asked: run now, and run at boot.
+e enable --now does both. start alone is forgotten at a restart, and firewall-cmd cannot talk to a stopped service.
+= rocky-fw-list-all 2
+? A client cannot reach your web server. firewall-cmd --list-all shows  services: cockpit dhcpv6-client ssh  and  ports: 8080/tcp . The server listens on port 80. What is missing?
++ The service http in the zone
+- The port 8080 in the zone
+- A second network card
+- A restart of firewalld
+h Compare the port the server uses with what the two lines open.
+e Neither a service nor a port in the list covers port 80. Add --add-service=http, permanently, and reload.
 = rocky-fw-default 2
 ? Which command changes the zone used by connections that have none selected?
 + firewall-cmd --set-default-zone=ZONE
@@ -171,22 +171,22 @@ e --runtime-to-permanent overwrites the saved configuration with the running one
 - --query-port
 h You want the rule to last only for a set period.
 e For example --timeout=5m. It cannot be combined with --permanent.
-= rocky-fw-services 1
-? Which command lists the service names firewalld already knows?
+= rocky-fw-services 2
+? You want to open the port of a mail server by name, but you do not know what firewalld calls it. Which command lists the names?
 + firewall-cmd --get-services
 - firewall-cmd --list-services
 - systemctl list-units
 - firewall-cmd --get-zones
-h Known services, not only the ones enabled in a zone.
-e --get-services lists predefined services. --list-services shows those enabled in a zone.
+h One command lists what is known, another what is already open.
+e --get-services lists every service definition. --list-services shows only those open in the zone.
 = rocky-fw-panic 3
-? What does firewall-cmd --panic-on do?
-+ Drops all incoming and outgoing packets
-- Stops firewalld and lets everything through
-- Restarts the kernel after a crash
-- Logs every packet and allows it
-h It is meant for an active attack.
-e Panic mode cuts all network traffic, including a remote session.
+? You are signed in over SSH and run  firewall-cmd --panic-on . What happens to your session?
++ It stops, as all packets are dropped
+- It stays, as open sessions are kept
+- It stays, as SSH is in the default zone
+- It restarts and asks you to sign in again
+h The mode is meant for an emergency and spares nothing.
+e Panic mode drops all incoming and outgoing packets, yours too. Only use it with console access.
 
 = rocky-fw-perm 2
 ? You ran firewall-cmd --add-service=http without --permanent. What happens at the next reload?
@@ -230,14 +230,14 @@ e dnf history list shows the ids, and undo reverses one.
 - dnf history list
 h You want to see what is newer without changing anything.
 e check-update exits with code 100 when updates are available.
-= rocky-dnf-autoremove 1
-? Which command removes dependencies that nothing needs any more?
+= rocky-dnf-autoremove 2
+? You removed a large package, and its helper packages are still installed. Which command removes those nothing needs?
 + dnf autoremove
 - dnf clean all
 - dnf distro-sync
 - dnf reinstall
-h These packages came along with others that are now gone.
-e autoremove removes packages installed as dependencies and no longer required.
+h Clearing a cache does not remove software.
+e autoremove removes dependencies that are no longer needed. clean only empties the cache.
 = rocky-dnf-repolist 1
 ? Which command lists the enabled repositories?
 + dnf repolist
@@ -246,14 +246,14 @@ e autoremove removes packages installed as dependencies and no longer required.
 - dnf group list
 h You want to see where dnf gets its packages from.
 e dnf repolist shows the enabled repositories by default.
-= rocky-dnf-repodir 1
-? Where are the repository definition files kept?
+= rocky-dnf-repodir 2
+? You were given a file lab.repo for a new repository. Where do you put it so that dnf reads it?
 + /etc/yum.repos.d/
 - /etc/dnf/repos.conf.d/
 - /var/lib/dnf/repos/
 - /etc/pki/rpm-gpg/
 h The directory still carries the name of the older tool.
-e Each .repo file there describes one or more repositories.
+e dnf reads .repo files from /etc/yum.repos.d/. /etc/pki/rpm-gpg holds keys.
 = rocky-dnf-group 2
 ? You want all the tools of the set "Development Tools" on a server. Which command installs them?
 + dnf group install "Development Tools"
@@ -289,14 +289,14 @@ h It is about the past.
 e dnf history lists transactions, and dnf history undo reverses one.
 
 # lvm
-= rocky-lv-order 1
-? In LVM, what are logical volumes made from?
-+ Space in a volume group
-- Files kept under /etc/lvm
-- Packages taken from a repository, one for each volume
-- Zones defined in the firewall
-h Physical volumes are pooled first.
-e Physical volumes form a volume group, and logical volumes are allocated from it.
+= rocky-lv-order 2
+? A volume group is full. You plug in a new disk. Which order gives a logical volume more room on it?
++ pvcreate, vgextend, lvextend
+- vgextend, pvcreate, lvextend
+- lvextend, pvcreate, vgextend
+- pvcreate, lvextend, vgextend
+h Space has to reach the group before the volume can take it.
+e The disk becomes a physical volume, joins the group, and then the volume grows.
 = rocky-xfs-grow 2
 ? Which command grows a mounted XFS filesystem to fill its volume?
 + xfs_growfs
@@ -321,14 +321,14 @@ e mount -a mounts what fstab lists and reports errors. A broken line can stop a 
 - mkfs.xfs
 h Start at the lowest layer: physical.
 e pvcreate marks a disk or partition as a physical volume.
-= rocky-lv-vgextend 1
-? Which command adds a physical volume to an existing volume group?
-+ vgextend
-- vgcreate
-- lvextend
-- pvresize
-h The group is what gets bigger.
-e vgextend followed by the group and the device adds the space.
+= rocky-lv-vgextend 2
+? vgs shows 0 free in vg0, and you have made a physical volume on /dev/sdc. Which command makes its space available to vg0?
++ vgextend vg0 /dev/sdc
+- vgcreate vg0 /dev/sdc
+- lvextend vg0 /dev/sdc
+- pvresize /dev/sdc
+h The group is the thing that has to grow.
+e vgextend adds a physical volume to a group. vgcreate makes a new group, and lvextend grows a volume.
 = rocky-lv-lvs 1
 ? Which command gives a short list of logical volumes?
 + lvs
@@ -435,25 +435,25 @@ e sealert, from setroubleshoot-server, analyses audit records. Judge its suggest
 h One choice removes the protection for everything.
 e Disabling SELinux removes the protection from every service. A label, port type or boolean fixes only what is needed.
 
-= rocky-sestatus 1
-? Which command shows SELinux's status, mode and the policy that is loaded?
+= rocky-sestatus 2
+? getenforce says Permissive. You want to know whether that will hold after a restart. Which command also shows the mode from the config file?
 + sestatus
+- getenforce -c
 - uptime
-- rpm -qa
-- lsblk
-h It reports more than the mode alone.
-e sestatus reports whether SELinux is enabled, the current and configured modes and the policy name.
+- getsebool -a
+h One command reports both the current mode and the configured one.
+e sestatus shows "Current mode" and "Mode from config file".
 
 # firewalld
 
-= rocky-add-service 1
-? Which command opens web traffic on port 80 using the service name, so that it lasts?
-+ firewall-cmd --permanent --add-service=http
-- firewall-cmd --add-service=http
-- firewall-cmd --permanent --query-service=http
-- firewall-cmd --get-services
-h Two things are needed: the lasting flag and a change.
-e --permanent writes the rule to the configuration. It takes effect after a reload. Without the flag the rule is lost at restart.
+= rocky-add-service 2
+? firewall-cmd --permanent --add-service=http  answers success, but the page is still not reachable from outside. What comes next?
++ firewall-cmd --reload
+- systemctl restart httpd
+- firewall-cmd --add-port=80/udp
+- restorecon -R /var/www/html
+h The rule was written to the saved set.
+e Permanent rules take effect after a reload.
 
 = rocky-remove-port 2
 ? You opened a port with  firewall-cmd --permanent --add-port=8080/tcp  and now want it closed for good. What do you run?
@@ -485,13 +485,13 @@ e Rich rules combine a source address with a service or port and an action.
 # dnf
 
 = rocky-dnf-install 1
-? Which command puts nginx on the server?
+? nginx is wanted on the server.  rpm -q nginx  says it is not installed. Which command installs it with what it needs?
 + sudo dnf install nginx
 - sudo dnf download nginx
-- sudo rpm -q nginx
+- sudo rpm -q --requires nginx
 - sudo dnf info nginx
-h The verb says what you want to happen.
-e dnf install fetches the package and what it needs. rpm -q only asks whether it is installed.
+h One of these only fetches, and others only tell.
+e dnf install gets the package and its dependencies. download only saves the file.
 
 = rocky-dnf-search 2
 ? You need a tool that captures packets and do not know what the package is called. Which command helps?
@@ -502,14 +502,14 @@ e dnf install fetches the package and what it needs. rpm -q only asks whether it
 h You have a word about what it does, not a package name or a file.
 e dnf search looks in names and summaries. info and list need the package name, and provides looks for a file or capability.
 
-= rocky-dnf-info 1
-? Which command shows a package's version, size and description before you install it?
-+ dnf info
-- dnf remove
-- dnf makecache
-- dnf autoremove
-h You want to read about it.
-e dnf info prints the details of installed and available packages.
+= rocky-dnf-info 2
+? Before installing tmux you want to see its version and what it is for. Which command tells you?
++ dnf info tmux
+- dnf search tmux
+- rpm -qi tmux
+- dnf history info tmux
+h The package is not installed yet, so ask the repositories.
+e dnf info shows version, size and description. rpm -qi only knows installed packages, and search gives a one-line summary.
 
 = rocky-rpm-verify 3
 ? Which command reports files of an installed package that have changed since it was installed?
@@ -549,23 +549,23 @@ e Signature checking is what shows a package comes from the publisher and was no
 
 # lvm
 
-= rocky-vgs 1
-? Which command shows each volume group and its free space?
+= rocky-vgs 2
+? lvextend fails for lack of space. Which command shows how much free space each volume group has left?
 + vgs
 - lvs
-- pvs
-- df
-h The first letter names the level you want.
-e vgs lists volume groups with size and free space. pvs lists physical volumes and lvs logical volumes.
+- pvdisplay /dev/vg0
+- df -h
+h Free space for new volume space belongs to one layer.
+e vgs shows VFree for each group. df shows free space inside filesystems, which is something else.
 
-= rocky-pvs 1
-? Which command lists the disks or partitions that LVM is using as physical volumes?
+= rocky-pvs 2
+? Before wiping /dev/sdb you want to know whether LVM is using it. Which command lists that?
 + pvs
 - lsmod
 - mount
-- swapon
-h The first letter stands for physical.
-e pvs shows each physical volume and the group it belongs to.
+- swapon --show
+h LVM does not show up as a mount of the disk itself.
+e pvs lists the devices that are physical volumes and their group.
 
 = rocky-lvcreate 2
 ? Which command creates a 10 GiB logical volume named data in the group vg0?
@@ -576,14 +576,14 @@ e pvs shows each physical volume and the group it belongs to.
 h The command name begins with the thing being made.
 e lvcreate takes a size with -L, a name with -n and the volume group.
 
-= rocky-mkfs-xfs 1
-? A new logical volume needs a filesystem of the type Rocky Linux uses by default. Which command makes it?
-+ mkfs.xfs
-- mkfs.vfat
-- mkswap
-- fsck
-h It is the default on Red Hat style systems.
-e XFS is the default filesystem. fsck checks an existing one and mkswap prepares swap space.
+= rocky-mkfs-xfs 2
+? A new logical volume /dev/vg0/data gives  mount: wrong fs type . blkid shows nothing for it. What is missing?
++ mkfs.xfs on the volume
+- pvcreate on the volume
+- partprobe on the disk
+- restorecon on the mount point
+h blkid reports what is written on a device.
+e A new volume has no filesystem. Make one, then mount it.
 
 = rocky-fstab-uuid 2
 ? Why do many /etc/fstab entries use UUID= instead of a name like /dev/sdb1?
@@ -625,31 +625,31 @@ e On Red Hat style systems the package and service are httpd. On Ubuntu they are
 
 # users-groups
 
-= rocky-wheel 1
-? Which group's members may use sudo on a default Rocky Linux install?
-+ wheel
-- sudo
-- admin
-- staff
-h The traditional name comes from an old expression for someone important.
-e The default sudoers file allows the wheel group. Ubuntu uses a group named sudo.
+= rocky-wheel 2
+? id lee  shows  groups=1003(lee) . lee must be able to run commands with sudo on a default Rocky Linux. Which command does it?
++ usermod -aG wheel lee
+- usermod -aG sudo lee
+- usermod -g root lee
+- useradd -G wheel lee
+h Rocky's group for this has its own name, and lee already exists.
+e On Rocky the group wheel may use sudo. -aG adds it and keeps the others. sudo is the group name on Ubuntu.
 
 # log-analysis
 
 = rocky-secure-log 2
-? Which file records sign-ins and sudo use on Rocky Linux?
+? Someone tried to sign in as root over SSH last night on a Rocky server. Which plain file holds the record?
 + /var/log/secure
 - /var/log/auth.log
 - /var/log/boot.log
 - /var/log/dnf.log
-h Ubuntu keeps the same information under another name.
-e Red Hat style systems write authentication messages to /var/log/secure.
+h Sign-ins have a file of their own, and its name differs between distributions.
+e Rocky writes authentication messages to /var/log/secure. auth.log is the Ubuntu file.
 
 = rocky-lvm-order 1
-? Which comes first when building LVM storage?
-+ A physical volume
-- A logical volume
-- A volume group
-- A file system
-h Start from the disk.
-e pvcreate, then vgcreate, then lvcreate.
+? You run  lvcreate -L 1G -n data vg1  and no group vg1 exists. What must exist first, and in which order?
++ A physical volume, then the group vg1
+- The group vg1, then a physical volume
+- A filesystem, then the group vg1
+- A mount point, then a filesystem
+h A group is built from something.
+e pvcreate, then vgcreate vg1, then lvcreate.

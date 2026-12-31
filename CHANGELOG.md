@@ -26,7 +26,7 @@
 - Most lessons on Linux have a practice server of their own. Choose "Open the practice terminal" beside the lesson: its server
   already has the files, users and disks the lesson talks about. "Try it" puts a command from the lesson in the terminal and
   leaves Enter to you. "Start fresh" gives you a new server.
-- Lessons, tasks and lists have a frame around each part and no longer a line between all their rows.
+- Tasks and lists have a frame around each part and no longer a line between all their rows.
 - The description of a task stands at the height of your eyes, beside the list and beside the terminal, with its steps numbered
   and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
@@ -35,11 +35,10 @@
   by itself, and where a server does not say what is loaded, you choose.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
-- A new look for Today, the problem list and the workbench. Today shows the office beside your ticket, with a cable from the server in
-  trouble to its ticket. The ticket moves with you to the terminal, and a small town shows how
+- A new look for the problem list and the workbench: the ticket moves with you to the terminal. On Today, a small town shows how
   far you are: every topic is a building whose lights come on as you finish its work.
 - Projects, lessons, Find practice, skills and history follow the same look. A project is read in full beside the list
-  before you start it, lessons run along a cable to their practice, and each lesson ends with one thing to do.
+  before you start it, and each lesson ends with one thing to do.
 - The RHCSA study plan on Today is one sheet, and each topic is one line that fills as you solve its tasks. Investigations
   and the work in network operations are read beside their list, and a round of questions shows how it is going.
 - Questions answer you: a lead runs to the answer you choose, some explanations are drawn, and the end of a round lists what

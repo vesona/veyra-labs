@@ -1,9 +1,11 @@
 // What the builder's jobs accept, asked of the model itself: other ways of doing a job count, and half a job does not.
 import { expect, test } from '@playwright/test'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { run, type Mode } from '../src/cases/warehouse/cli'
 import { unmet, type Job } from '../src/builder/job'
 import { JOBS } from '../src/builder/jobs'
-import { addNetwork, addRoute, configureSwitch, connect, LAN, LINE, networkFault, reach, routeFault, setLine, siteOf, unplug, type Wired } from '../src/site/wired'
+import { addNetwork, addressOf, addRoute, configureSwitch, connect, LAN, LINE, networkFault, newSwitch, reach, routeFault, setLine, siteOf, unplug, wired, type Kind, type Network, type Rule, type Wired } from '../src/site/wired'
 
 const all = (job: Job, w: Wired) => unmet(job, w, job.steps.length - 1).map((f) => f.step)
 const typed = (w: Wired, lines: string[]) => {
@@ -59,4 +61,35 @@ test('the office link does not join two networks by itself', () => {
   const w = connect(offices.start(0), { node: 'router', port: LINE }, { node: 'router2', port: LINE })
   expect(reach(w, 'pc1', 'pc2')).toBeUndefined()
   expect(w.links.some((l) => l.a.port === LAN)).toBe(true)
+})
+
+// The bench in the engine keeps the same switch and router rules as site/wired.ts, in another language. Both answer
+// these cases (there: SimBenchBuilderTests), so that one cannot change without the other.
+type Case = {
+  name: string; vlans?: number[]; ports?: Record<string, { vlan?: number; mode?: 'access' | 'trunk'; up?: boolean }>; nets?: Network[]; rules?: Rule[]
+  router?: number; computers: Record<string, number>; addresses: Record<string, string>; reaches?: [string, string][]; blocked?: [string, string][]
+}
+const engine = [process.env.VeyraRoot, '../../veyra', '../../Veyra'].find((at) => at && existsSync(resolve(at, 'tests')))
+const cases: Case[] = JSON.parse(readFileSync(resolve(engine ?? '../../Veyra', 'tests/Veyra.Tests/Veyra.Labs/wired-cases.json'), 'utf8'))
+
+function built(c: Case): Wired {
+  const thing = (id: string, kind: Kind) => ({ id, kind, name: id, x: 0, y: 0 })
+  const sw = newSwitch('switch')
+  for (const vlan of c.vlans ?? []) sw.running.vlans[vlan] = `vlan${vlan}`
+  for (const [port, change] of Object.entries(c.ports ?? {})) Object.assign(sw.running.ports[Number(port) - 1], change)
+  let w = wired([{ ...thing('switch', 'switch'), sw }, ...Object.keys(c.computers).map((id) => thing(id, 'pc'))])
+  for (const [id, port] of Object.entries(c.computers)) w = connect(w, { node: id, port: 1 }, { node: 'switch', port })
+  if (c.router === undefined) return w
+  // The bench's router has the internet behind it. Here that is a cable to the socket in the wall.
+  w = { ...w, nodes: [...w.nodes, thing('router', 'router'), thing('socket', 'socket')], nets: c.nets ?? [], rules: c.rules ?? [] }
+  return connect(connect(w, { node: 'router', port: LAN }, { node: 'switch', port: c.router }), { node: 'router', port: 2 }, { node: 'socket', port: 1 })
+}
+
+test('the builder agrees with the bench about what reaches what', () => {
+  for (const c of cases) {
+    const w = built(c)
+    for (const [id, starts] of Object.entries(c.addresses)) expect(addressOf(w, id)?.ip.startsWith(starts), `${c.name}: ${id} has ${addressOf(w, id)?.ip}`).toBe(true)
+    for (const [from, to] of c.reaches ?? []) expect(reach(w, from, to), `${c.name}: ${from} reaches ${to}`).toBeDefined()
+    for (const [from, to] of c.blocked ?? []) expect(reach(w, from, to), `${c.name}: ${from} does not reach ${to}`).toBeUndefined()
+  }
 })

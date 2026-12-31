@@ -4,6 +4,7 @@
 
 **Easier to use**
 - The number keys choose an answer right away, and commands inside answers look like commands.
+- In the RHCSA questions, commands, options and file names are marked everywhere, not only in some answers.
 - The tab of what you are working on stays lit while you work. Search lists lessons and problems before questions.
 - A lesson, problem, project or question opened from a link shows the tabs of its own system.
 - Colors that programs print in the terminal are readable in every theme, your own included.

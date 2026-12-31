@@ -70,7 +70,6 @@ export default function SkillsPage() {
       <div className="mb-8 space-y-8">
         <YourRecord data={data} numbers={[['Problems solved', data.resolved], ['Days practiced', data.daysPracticed], ['Minutes practiced', data.minutesPracticed]]} />
       </div>
-      <QuestionCounts />
       <AiSummary />
       </div>
       <div>
@@ -86,6 +85,7 @@ export default function SkillsPage() {
       )}
       {prefs.system === 'rocky' && <RhcsaTopics />}
       {prefs.system === 'rocky' && <MockExams />}
+      <QuestionCounts />
       </div>
       </div>
       <Section id="scoring" title="How this is scored" fold={{ id: 'skills.scoring' }}>

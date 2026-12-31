@@ -1,6 +1,7 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
-import { cn } from './ui'
+import { Page, cn } from './ui'
+import './lists.css'
 
 const tabs = [
   { to: '/settings', label: 'General' },
@@ -10,16 +11,58 @@ const tabs = [
   { to: '/settings/all', label: 'All settings' },
 ]
 
-export function SettingsTabs() {
+/** A settings page: its tabs under the title, and what is on it in a column beside it, as beside a lesson. */
+export function SettingsFrame({ subtitle, children }: { subtitle: string; children: ReactNode }) {
+  const room = useRef<HTMLDivElement>(null)
+  const [parts, setParts] = useState<{ name: string; panel: Element }[]>([])
+  const [at, setAt] = useState(0)
+  // Read from the page itself, because some parts are there only with a VM or while a search is empty.
+  useEffect(() => {
+    const read = () => {
+      const now = [...room.current!.querySelectorAll('.panel')].flatMap((panel) => {
+        const name = panel.querySelector('.panel-head h2')?.textContent
+        return name ? [{ name, panel }] : []
+      })
+      setParts((old) => (old.length === now.length && old.every((o, n) => o.name === now[n].name && o.panel === now[n].panel) ? old : now))
+    }
+    read()
+    const watch = new MutationObserver(read)
+    watch.observe(room.current!, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [])
+  useEffect(() => {
+    const look = () => {
+      const foot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0
+      setAt(foot ? parts.length - 1 : Math.max(0, parts.findLastIndex(({ panel }) => panel.getBoundingClientRect().top < innerHeight / 3)))
+    }
+    look()
+    addEventListener('scroll', look, { passive: true })
+    return () => removeEventListener('scroll', look)
+  }, [parts])
   return (
-    <nav aria-label="Settings" className="tabs flex flex-wrap gap-x-5 whitespace-nowrap">
-      {tabs.map((tab) => (
-        <NavLink key={tab.to} to={tab.to} end className={({ isActive }) =>
-          cn('pb-1.5 font-semibold', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
-          {tab.label}
-        </NavLink>
-      ))}
-    </nav>
+    <Page wide title="Settings" subtitle={subtitle}>
+      <nav aria-label="Settings" className="tabs mb-8 flex h-9 gap-3 overflow-x-auto border-b border-line text-sm whitespace-nowrap sm:gap-6 sm:text-base">
+        {tabs.map((tab) => (
+          <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => cn('flex items-center font-semibold', isActive ? 'text-ink' : 'text-muted hover:text-ink')}>
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="filtered-room">
+        <div className="filtered">
+          <nav aria-label="On this page" className="page-parts text-sm">
+            <p className="label mb-2">On this page</p>
+            <ul>
+              {parts.map(({ name, panel }, n) => (
+                <li key={`${name} ${n}`}><button type="button" className="filter-choice" data-on={n === at || undefined} aria-current={n === at || undefined}
+                  onClick={() => panel.scrollIntoView({ block: 'start' })}>{name}</button></li>
+              ))}
+            </ul>
+          </nav>
+          <div ref={room} className="max-w-5xl min-w-0">{children}</div>
+        </div>
+      </div>
+    </Page>
   )
 }
 

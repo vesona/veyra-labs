@@ -4,8 +4,8 @@ import { Link } from 'react-router'
 import { size } from '../components/ClearData'
 import ConfirmButton from '../components/ConfirmButton'
 import CopyButton from '../components/CopyButton'
-import { SettingsTabs } from '../components/settings'
-import { Alert, Badge, Button, Loading, Page, Section } from '../components/ui'
+import { SettingsFrame } from '../components/settings'
+import { Alert, Badge, Button, Loading, Section } from '../components/ui'
 import { post, request, useApi } from '../lib/api'
 
 type Item = { id: string; group: string; name: string; folder: string; bytes: number; note: string; tags: string[]; removable: boolean }
@@ -39,7 +39,7 @@ export default function StoragePage() {
   }
 
   return (
-    <Page title="Settings" subtitle="What is on this computer, and what is safe to remove." actions={<SettingsTabs />}>
+    <SettingsFrame subtitle="What is on this computer, and what is safe to remove.">
       <Alert>{failure}</Alert>
       {groups.map((group) => {
         const items = data.items.filter((i) => i.group === group.id)
@@ -75,6 +75,6 @@ export default function StoragePage() {
           </Section>
         )
       })}
-    </Page>
+    </SettingsFrame>
   )
 }

@@ -58,7 +58,7 @@ Every list to choose from is built the same (`Filtered` and `ListAndSheet`). The
 under the search box, with the order beside the box. The list and the open item share one frame that fills the window; only
 the list scrolls, its groups fold, and the button of the open item is always in sight. Without room for the column it is one
 line above the list. What can be made on a page (New problem, New project) stands beside its title (`ListActions`), never
-below the list.
+below the list. A long page of settings has the same column with its parts (`SettingsFrame`).
 
 There is one accent, and it marks what to do next. With the usual one, each system and Operations has its own: pine for
 Linux, blue for Windows Server, plum for Rocky Linux and brown for Operations (`data-area` in `index.css`). The name in the

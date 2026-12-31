@@ -1,8 +1,8 @@
 import TabsSetting from '../components/TabsSetting'
 import ThemeChoice from '../components/ThemeChoice'
 import ThemeEditor from '../components/ThemeEditor'
-import { Choice, SettingsTabs, Toggle } from '../components/settings'
-import { Page, Section } from '../components/ui'
+import { Choice, SettingsFrame, Toggle } from '../components/settings'
+import { Section } from '../components/ui'
 import { defaults, usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
 
@@ -25,7 +25,7 @@ export default function AppearancePage() {
   )
 
   return (
-    <Page title="Settings" subtitle="Changes apply at once and are saved with your Veyra Labs data." actions={<SettingsTabs />}>
+    <SettingsFrame subtitle="Changes apply at once and are saved with your Veyra Labs data.">
       <Section id="own-theme" title="Your own theme">
         <ThemeEditor />
       </Section>
@@ -114,6 +114,6 @@ export default function AppearancePage() {
           <Toggle label="App sounds" help="Short, quiet sounds when you answer a question." checked={prefs.appSounds} onChange={(appSounds) => set({ appSounds })} />
         </div>
       </Section>
-    </Page>
+    </SettingsFrame>
   )
 }

@@ -191,7 +191,7 @@ export default function Questions() {
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading">{result.explanation}</p>
                 <SourceLink url={result.source} />
-                {result.before !== result.after && <p className="text-sm text-muted">{skillName(result.skill)}: {result.before} to {result.after}</p>}
+                {result.before !== result.after && <p className="text-sm text-muted">Your {skillName(result.skill)} score went {result.after > result.before ? 'up' : 'down'} a little. <Link to="/skills" className="link">See your scores</Link></p>}
               </div>
             )}
             {question.id.startsWith('bank.tldr-') && (

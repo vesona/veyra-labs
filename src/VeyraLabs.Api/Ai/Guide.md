@@ -156,6 +156,8 @@ Words: partner helper assistant panel window dock float shortcut explain stuck
 "What’s on my screen?" in the lab partner sends it the words visible in the app, and in the Operations Room a picture too if the model reads pictures. It is sent only when asked, shown under the question, and not kept.
 
 Ctrl+J or the Lab partner button at the bottom right opens the lab partner; Esc closes it. It can be docked or dragged out as a window.
+
+While a question on the Questions page or in a lesson check is still to be answered, the lab partner gives hints and explains, and does not say which choice is right. Help on a question counts as a hint. After you answer, it explains freely.
 Select text and choose Ask about this to put it in the message box, then type a question or just send it. There is also I'm stuck. The line under its title shows what it reads, with switches.
 Tick Short answers for shorter answers that use fewer tokens.
 A new question takes the newest messages of the chat along, 8 unless you choose otherwise in Settings, and fewer when the

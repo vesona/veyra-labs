@@ -18,6 +18,8 @@
 **Practice**
 - The practice servers behave more like real ones: `ls` puts quotes around names with spaces, `sed -i` writes a new file, `chown`
   takes away setuid, `cp` follows the umask, and `printf` pads numbers.
+- A typed line takes `[[ ]]`, arrays, `case`, functions and `$((2**10))` on every practice server.
+- `last`, `lastb` and `du --inodes` work. On the Rocky server small folders show the sizes XFS shows.
 - Emptying a leftover file frees a full disk, as removing it does.
 - More questions on Linux, Windows and security put you in a situation in place of asking for a word.
 - The questions in ten general lessons have harder choices, and four RHCSA lessons have more to try and predict.

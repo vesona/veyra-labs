@@ -12,6 +12,8 @@ This describes version 0.6.0.
 | **Veyra Labs, browser** | Lesson models, and the 3D places' sites: network, power, doors, hardware, people |
 | **Nobody** | Real VMs. They are real Ubuntu, Rocky Linux or Windows Server in VMware |
 
+The line above every terminal says which machine it is on, and whether that one is simulated or real.
+
 ## The app
 
 Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repository.

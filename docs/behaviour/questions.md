@@ -48,6 +48,9 @@ A question that would give away a problem or investigation that is still open is
 
 The server marks them. You can try again as often as you like. The page hides the answers to missed questions until you ask.
 
+Where a question holds a command, a line above the set asks you to work it out before trying it in a terminal. That is only
+advice: nothing is locked or marked differently.
+
 ## After answering
 
 - Once a question is checked, **Explain my answer** asks the lab partner why the choice was right or wrong. It is given the

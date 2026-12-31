@@ -14,15 +14,15 @@
 - The box for allowing an online AI service now says what it allows.
 
 **Common pitfalls**
-- Lessons of the RHCSA plan end with the mistakes that are easy to make: what goes wrong, how you notice it and how to
+- Most lessons of the RHCSA plan now have the mistakes that are easy to make: what goes wrong, how you notice it and how to
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
 - The RHCSA study plan can keep review days free before your exam. Choose how many under your dates on Today, or in
   Settings. It is off until you turn it on.
+- The line above every terminal says which machine you are on, and whether it is simulated or real.
 - A line above "Check yourself" and the questions asks you to work them out before trying them in a terminal.
-- "One card, two addresses" has a second saved connection for the card, and the task no longer names the one in use.
-- The sysreport script is also tried from another folder, so it must write to `/root` from anywhere.
+- Two RHCSA tasks, "One card, two addresses" and "A report made from command output", are a little closer to real work.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

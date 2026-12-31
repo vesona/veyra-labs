@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- Each lesson ends with its sources: up to three of the pages its facts were checked against, with their titles.
 - Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
   one under Settings, Appearance, where each theme now has a small picture.
 - Make your own theme there: sliders and color pickers, saved by name and shared as a line of text or a file.

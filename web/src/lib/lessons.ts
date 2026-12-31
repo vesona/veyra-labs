@@ -1,3 +1,5 @@
+/** A page something was checked against. */
+export interface SourcePage { url: string; title: string }
 export type LessonSummary = {
   id: string; title: string; skill: string; difficulty: number; minutes: number; summary: string
   completed: boolean; tried: boolean; practice: string[]
@@ -12,7 +14,7 @@ export type LessonView = {
   checks: { id: string; prompt: string; options: string[] }[]
   practice: { id: string; title: string; difficulty: number; project: boolean; solved: boolean; investigation?: boolean }[]
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
-  completed: boolean; points: number; source: string; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
+  completed: boolean; points: number; sources: SourcePage[]; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
   /** Listed under Operations, with the work it teaches for. */ operations?: boolean
   /** The practice machine beside the lesson. Null for a lesson that has none. */ machine?: PracticeMachine | null
 }

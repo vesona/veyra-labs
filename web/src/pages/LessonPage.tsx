@@ -22,7 +22,7 @@ import Sheet from '../components/Sheet'
 import { Alert, Button, Difficulty, Loading, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
-import SourceLink from '../components/SourceLink'
+import SourceList from '../components/SourceList'
 import type { LessonResult, LessonView, WalkStep } from '../lib/lessons'
 
 /** What the shell writes in front of what is typed. */
@@ -301,7 +301,6 @@ function Lesson({ id }: { id: string }) {
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {part.demo && <Demo name={part.demo} />}
-          {i === lesson.parts.length - 1 && <div className="mt-4"><SourceLink url={lesson.source} /></div>}
         </Part>
       ))}
       <Part id="check" title="Check yourself">
@@ -339,6 +338,13 @@ function Lesson({ id }: { id: string }) {
           <Button asChild variant="secondary" className="mt-4 h-auto max-w-full py-1.5 whitespace-normal"><Link to={`/learn/${lesson.following.id}`}>Next lesson: {lesson.following.title}</Link></Button>
         )}
       </Part>
+
+      {lesson.sources.length > 0 && (
+        <Part id="sources" title="Sources">
+          <p className="mb-4 text-sm text-muted">AI checked this lesson’s facts against pages like these. They need the internet.</p>
+          <SourceList pages={lesson.sources} />
+        </Part>
+      )}
       </article>
       {machine && <PracticeDrawer id={lesson.id} machine={machine} open={open} setOpen={setOpen} typed={typed} />}
       </div>

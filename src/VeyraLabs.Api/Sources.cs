@@ -3,14 +3,12 @@ using System.Text.Json;
 namespace VeyraLabs.Api;
 
 /// <summary>
-/// The page behind each explanation, read from content-checks.json: the first web address in an entry's source.
+/// The page behind each question's explanation, read from content-checks.json: the first web address in an entry's source.
 /// A piece with no address simply shows no link.
 /// </summary>
 public static class Sources
 {
     private static readonly Dictionary<string, string> Links = Load();
-
-    public static string Lesson(string id) => Links.GetValueOrDefault("lesson/" + id, "");
 
     /// <summary>Questions are recorded without the "bank." in front of their id. Others, such as recalls, have none.</summary>
     public static string Question(string id) =>

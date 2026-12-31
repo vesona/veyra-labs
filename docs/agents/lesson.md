@@ -40,3 +40,8 @@ Look at `ports.lesson.json` for a finished one.
   list comes late in the path.
 
 Once its facts are confirmed, record it: `.\vl checked <id> --version "..." --source <link or how>` (see [testing](testing.md)).
+
+**Sources.** The list at the end of a lesson comes from `Learning/lesson-sources.json`: up to three pages the lesson was
+checked against, best first, each with a short title. Only official or primary pages, and never one that shows a
+task's solution. A lesson with none shows no list. `node tools/lesson-sources.mjs`, on a computer that can reach the
+sites, reports pages that no longer open and adds missing titles.

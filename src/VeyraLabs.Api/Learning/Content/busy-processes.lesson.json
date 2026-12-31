@@ -14,13 +14,15 @@
       "title": "Busy, waiting or short of memory",
       "text": [
         "The kernel shares the processors among all processes, a slice of time at a time. A **load average**, shown by `uptime`, counts how many want to run or are waiting on the disk: compare it with the number of processors from `nproc`.",
-        "A high load with idle processors usually means waiting on a slow or failing **disk**, or memory being moved to it. Then the busiest process by CPU is not the culprit, and `free -h` and the logs are the next look."
+        "A high load with idle processors usually means waiting on a slow or failing **disk**, or memory being moved to it. Then the busiest process by CPU is not the culprit, and `free -h` and the logs are the next look.",
+        "For example, a load of 8 on a machine with 2 processors that `top` shows as 95% idle goes with disk errors in `journalctl -k`."
       ]
     },
     {
       "title": "Find the busy one",
       "text": [
-        "`ps aux --sort=-%cpu` lists processes by processor use, averaged since each one started, so an old process that has only now become busy can rank low. `top` shows what is busy this moment. `%CPU` near 100 means one whole processor."
+        "`ps aux --sort=-%cpu` lists processes by processor use, averaged since each one started, so an old process that has only now become busy can rank low. `top` shows what is busy this moment. `%CPU` near 100 means one whole processor.",
+        "For example, a backup that worked hard for its first hour and now sleeps can still sit near the top of that list."
       ],
       "walk": [
         {
@@ -34,7 +36,9 @@
       "title": "Act on the service, not just the process",
       "text": [
         "A process often belongs to a service. `systemctl status <pid>` names it. If you only kill the process, the service can be started again at the next boot, or restarted at once.",
-        "When the work matters, you can limit it instead: `sudo systemctl set-property <name> CPUQuota=20%` caps the service at a fifth of one processor and keeps the limit after a restart. Adding `--runtime` makes it temporary: it is forgotten at the next restart."
+        "For example, `sudo systemctl disable --now search-indexer` stops the indexer and keeps it off after a restart, which `kill` does not do.",
+        "When the work matters, you can limit it instead: `sudo systemctl set-property <name> CPUQuota=20%` caps the service at a fifth of one processor and keeps the limit after a restart. Adding `--runtime` makes it temporary: it is forgotten at the next restart.",
+        "For example, a limit set with `--runtime` for this afternoon is gone after tonight's restart."
       ],
       "walk": [
         {
@@ -48,6 +52,7 @@
       "title": "Who goes first",
       "text": [
         "When the processor is full, **niceness** says which programs give way. It runs from -20 to 19: the higher the number, the less of the processor a program takes while others want it. It changes nothing on an idle machine. It compares programs in the same group, and Linux often groups them by service or sign-in session first, so test that it helps.",
+        "For example, a video conversion started with `nice -n 10` still runs at full speed at night, when nothing else wants the processor.",
         "`nice -n 10 command` starts a program that way, and `renice -n 15 -p <pid>` changes a running one. Ordinary users may only make their own programs nicer. These two are not on the simulated server."
       ],
       "walk": [
@@ -83,11 +88,11 @@
     },
     {
       "id": "kill",
-      "prompt": "You kill the busy process of an enabled service. The next morning it is running again. What is the likeliest reason?",
-      "answer": "The service started it again",
-      "wrong": ["`kill` only pauses a process", "The process number was reused", "The load average restored it"],
-      "why": "A service can be restarted at once or at boot.",
-      "hint": "Who started the process the first time? Part 3."
+      "prompt": "`systemctl status 812` shows a unit that is `disabled`, started by hand this morning. You stop it and restart the server. What do you expect?",
+      "answer": "It does not start by itself",
+      "wrong": ["It starts again at boot", "It starts when you sign in", "It is removed from the disk"],
+      "why": "Only an enabled service is started at boot.",
+      "hint": "What does enabled mean? Part 3."
     },
     {
       "id": "cap",
@@ -99,11 +104,11 @@
     },
     {
       "id": "how4",
-      "prompt": "On a server with 4 processors the load is 12 and `top` shows the processors mostly idle. What do you check next?",
-      "answer": "Disk and memory, with `free -h` and logs",
-      "wrong": ["The busiest process by CPU", "The niceness of the busiest process, lowering it until the load drops", "The firewall rules"],
-      "why": "High load with idle processors means waiting on a disk or swapping.",
-      "hint": "What counts toward load besides running? Part 1."
+      "prompt": "A server has 4 processors. The load is 12 and `top` shows all four busy all the time. What is the soundest reading?",
+      "answer": "More work than processors",
+      "wrong": ["A failing disk is slowing it", "The memory has run out", "The load figure is wrong"],
+      "why": "With every processor busy, the extra in the load is work waiting for its turn.",
+      "hint": "Are the processors idle here? Part 1."
     },
     {
       "id": "nice",

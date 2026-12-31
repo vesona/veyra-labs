@@ -14,20 +14,24 @@
       "title": "Reading a rule",
       "text": [
         "A rule says who, on which hosts, as which user, may run which commands. In `%wheel ALL=(ALL:ALL) ALL`, the `%` means a group, and the last ALL means every command.",
-        "`sudo -l` shows what you may run. On Ubuntu the group that gets full rights is **sudo**."
+        "`sudo -l` shows what you may run. On Ubuntu the group that gets full rights is **sudo**.",
+        "For example, `sudo -l` may list one line, `(root) /usr/bin/journalctl -u inventory`, and that is all you may run as root."
       ]
     },
     {
       "title": "Only what is needed",
       "text": [
         "To let a team restart one service, name the exact command with its full path, for example `%ops ALL=(root) /usr/bin/systemctl restart inventory`.",
-        "Be careful with programs that can start a shell or edit any file, such as editors and pagers. Allowing one as root is close to allowing everything."
+        "For example, `/usr/bin/systemctl *` in place of the full command would let them stop any service on the server.",
+        "Be careful with programs that can start a shell or edit any file, such as editors and pagers. Allowing one as root is close to allowing everything.",
+        "For example, in `vim`, typing `:!sh` opens a shell, and it is a root shell if `vim` was started with `sudo`."
       ]
     },
     {
       "title": "Editing safely",
       "text": [
         "Put rules in a file under `/etc/sudoers.d/` and edit it with `visudo -f`. It checks the syntax before saving. A mistake in the wrong line can leave nobody able to use `sudo`.",
+        "For example, with a mistyped rule `visudo -f` reports a syntax error and asks what to do, instead of saving at once.",
         "When does a new group membership count? Ubuntu 26.04 looks it up each time you run `sudo`, so it works at once. Rocky Linux uses the groups your session started with, so there you have to sign in again."
       ]
     },
@@ -35,6 +39,7 @@
       "title": "Who used sudo, and checking the rules",
       "text": [
         "Each use of `sudo` is logged with the account, the folder, the user it ran as and the full command. That record is why people should use `sudo` from their own account instead of sharing the root password.",
+        "For example, a line with `student` and `COMMAND=/usr/bin/rm /srv/old.log` says who removed that file.",
         "`sudo visudo -c` checks every rules file for mistakes. Keep a second root shell open while you change rules, so that you can repair a mistake."
       ],
       "walk": [
@@ -55,11 +60,11 @@
   "checks": [
     {
       "id": "visudo",
-      "prompt": "A rule file has a typing mistake. Why does editing with `visudo` help?",
-      "answer": "It will not save a broken rule silently",
-      "wrong": ["It runs the rule once as a test", "It needs no root access", "It restarts `sudo` for you"],
-      "why": "It checks the syntax before saving.",
-      "hint": "What can a broken rule cost? Part 3."
+      "prompt": "You edit a rules file with `nano` and leave a mistake in it. What is the worst that can follow?",
+      "answer": "Nobody can use `sudo`",
+      "wrong": ["Only that line is skipped", "The file is deleted", "`nano` repairs the line"],
+      "why": "`nano` saves whatever you type, and a broken rule can stop `sudo` for everyone.",
+      "hint": "What does `visudo` check that `nano` does not? Part 3."
     },
     {
       "id": "narrow",
@@ -71,19 +76,19 @@
     },
     {
       "id": "list",
-      "prompt": "You sign in to a server you did not set up and want to know your own `sudo` rights. Which command?",
-      "answer": "`sudo -l`",
-      "wrong": ["`sudo -i`", "`visudo -c`", "`cat /etc/shadow`"],
-      "why": "`sudo -l` lists what you may run.",
-      "hint": "Which one asks and changes nothing? Part 1."
+      "prompt": "`sudo -l` shows only `(root) /usr/bin/systemctl restart inventory`. You run `sudo systemctl stop inventory`. What happens?",
+      "answer": "It is refused",
+      "wrong": ["It stops the service", "It restarts it instead", "It asks root to approve"],
+      "why": "The rule names one exact command, and `stop` is a different one.",
+      "hint": "What exactly is allowed? Part 2."
     },
     {
       "id": "editor",
-      "prompt": "`sudo -l` shows you may run `sudo nano /etc/app.conf`. What could you really do?",
-      "answer": "Run other commands as root from inside it",
-      "wrong": ["Only read and change that one file, and nothing else", "Read but not save the file", "Nothing without the root password"],
-      "why": "An editor can start a shell or open other files, as root.",
-      "hint": "What can a full program do besides its job? Part 2."
+      "prompt": "A rule lets a user run `/usr/bin/less /var/log/auth.log` as root. Why is this more than reading one file?",
+      "answer": "`less` can start a root shell",
+      "wrong": ["`less` can read only that file", "The log holds the root password", "`less` changes the file's owner"],
+      "why": "Pagers and editors can start other programs, which then run as root too.",
+      "hint": "What else can a pager do? Part 2."
     },
     {
       "id": "record",

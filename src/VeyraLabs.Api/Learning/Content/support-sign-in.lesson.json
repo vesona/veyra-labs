@@ -14,6 +14,7 @@
       "title": "Before you touch the account",
       "text": [
         "Anyone can phone and say they are Sam. A new password given to the wrong caller hands them Sam's mail and files. So **confirm who is asking** in the way your company has agreed, such as a call back on the number already on record, before you change anything.",
+        "For example, a caller gives a new mobile number and asks to be reset on it. You ring the number already on record instead.",
         "Never ask for the old password. Support does not need it: you can set a new one without it."
       ]
     },
@@ -53,20 +54,24 @@
       "title": "Fix the cause, not only the lock",
       "text": [
         "A lockout that returns has a source. A phone, a mapped drive or a service still holding the old password keeps trying it. Find what is trying before you unlock a third time.",
-        "A disabled or expired account may be that way on purpose, for example because the person has left. Ask whoever owns that decision before you switch it on."
+        "For example, an old phone in a drawer, still set up for mail, locks the account each time it wakes.",
+        "A disabled or expired account may be that way on purpose, for example because the person has left. Ask whoever owns that decision before you switch it on.",
+        "For example, an account switched off on the day of a security alert stays off until whoever handles the alert agrees."
       ]
     },
     {
       "title": "Laptops and second factors",
       "text": [
         "A company laptop can sign someone in with no network, using what it remembered from last time. So after a password change in the office, a laptop at home may still want the **old** one until it has reached the company again, through the VPN or in the office.",
-        "Many sign-ins also ask for a **second factor**, such as a code, a security key, or a phone prompt where you type the number shown on the sign-in screen. A prompt that only asks you to press approve is weak, because people press it without thinking. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. A prompt the person did not start means someone is trying to get in, and often already has the password. Refuse it, report it and change the password."
+        "Many sign-ins also ask for a **second factor**, such as a code, a security key, or a phone prompt where you type the number shown on the sign-in screen. A prompt that only asks you to press approve is weak, because people press it without thinking. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. A prompt the person did not start means someone is trying to get in, and often already has the password. Refuse it, report it and change the password.",
+        "For example, a prompt arrives while someone is making tea and has not signed in anywhere. They press deny and ring you."
       ]
     },
     {
       "title": "A new password, safely",
       "text": [
         "Set a temporary password, give it to the person by a route only they can read or hear, and make them choose their own at the next sign-in. On a Linux server, `sudo chage -d 0 <name>` forces that change. The practice server here does not have that option.",
+        "For example, for a new starter the temporary password is told to them in person, not posted in a team chat.",
         "Then have them sign in while you wait, and write the ticket note: who, what you found, what you changed, how you checked. Leave the password out."
       ]
     }
@@ -74,11 +79,11 @@
   "checks": [
     {
       "id": "caller",
-      "prompt": "A caller says they are Sam, knows Sam's birthday and manager, and shows Sam's desk number. They need a reset now for a meeting. What do you do?",
-      "answer": "Call back on the number on record",
-      "wrong": ["Reset it, as two facts are correct", "Reset it, and tell the manager later", "Mail the new password to Sam's inbox"],
-      "why": "Facts like these are easy to find and numbers can be faked. Use the agreed way to confirm who is asking.",
-      "hint": "What could a stranger also know or fake? Part 1."
+      "prompt": "You ring the number on record before a reset. Sam answers and says they asked for nothing. What do you do?",
+      "answer": "Change nothing and report it",
+      "wrong": ["Reset it, to be on the safe side", "Call the first caller back", "Disable Sam's account for good"],
+      "why": "Someone else tried to get Sam's password. Nothing is changed for them, and it is reported.",
+      "hint": "Who was the first caller? Part 1."
     },
     {
       "id": "states",
@@ -90,11 +95,11 @@
     },
     {
       "id": "again",
-      "prompt": "Kim's account locks every ten minutes, also while Kim sits beside you with the laptop shut. What do you look for?",
-      "answer": "Another device with the old password",
-      "wrong": ["A keyboard set to the wrong language", "A Caps Lock light on Kim's laptop", "A second account with the same name"],
-      "why": "Kim is not typing, so something else is trying, such as a phone or a mapped drive.",
-      "hint": "Who or what is typing the password? Part 4."
+      "prompt": "Since a password change, an account locks on weekdays, soon after the office PC is switched on. What do you check?",
+      "answer": "Passwords saved on that PC",
+      "wrong": ["The account's end date", "The keyboard of that PC", "The second-factor phone"],
+      "why": "Something on that PC, such as a mapped drive, keeps trying the old password.",
+      "hint": "What starts when the PC starts? Part 4."
     },
     {
       "id": "disabled",
@@ -114,11 +119,11 @@
     },
     {
       "id": "prompts",
-      "prompt": "A user got five sign-in prompts at 02:00 and declined all. They ask you to turn the prompts off. What is the right reading?",
-      "answer": "Their password is likely known: change it",
-      "wrong": ["Their phone is faulty: set it up again", "The laptop sent them: nothing to do", "The prompts protected them: nothing to do"],
-      "why": "A prompt they did not start means someone is trying to get in, often with the right password.",
-      "hint": "What must someone already have for a prompt to appear? Part 5."
+      "prompt": "A user approved a prompt they had not started, to make it go away. What do you do first?",
+      "answer": "End sessions, change the password",
+      "wrong": ["Tell them to deny the next one", "Turn off the prompts for them", "Wait to see if more arrive"],
+      "why": "Approving it may have let someone in who already had the password.",
+      "hint": "What did the approval allow? Part 5."
     }
   ],
   "practice": [

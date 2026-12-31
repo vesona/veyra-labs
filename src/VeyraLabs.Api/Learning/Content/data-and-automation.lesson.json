@@ -15,7 +15,9 @@
       "title": "Databases",
       "text": [
         "A **database** keeps data in tables of rows and columns, and answers questions in **SQL**: `SELECT name FROM staff WHERE team = 'sales';` reads; `INSERT`, `UPDATE` and `DELETE` change. An `UPDATE` or `DELETE` without `WHERE` changes **every** row, so run the `SELECT` first.",
-        "An **index** makes searching fast. A **transaction** makes several changes succeed or fail together. Programs connect with their own account, which should have only the rights it needs."
+        "For example, `SELECT name FROM staff WHERE team = 'sales';` first shows exactly which rows a change with the same `WHERE` would touch.",
+        "An **index** makes searching fast. A **transaction** makes several changes succeed or fail together. Programs connect with their own account, which should have only the rights it needs.",
+        "For example, an order and the change to stock are saved in one transaction. If the second fails, the first is undone."
       ]
     },
     {
@@ -28,20 +30,23 @@
       "title": "Version control",
       "text": [
         "**Git** records each change to text files: who, when, what and why. `git log` shows history, `git diff` what changed, and a **commit** saves a step you can return to. A shared copy lets others review a change before it is used.",
-        "A password committed once stays in the history. Treat it as leaked: change or revoke it first, since removing it from the newest files does not remove it from history."
+        "A password committed once stays in the history. Treat it as leaked: change or revoke it first, since removing it from the newest files does not remove it from history.",
+        "For example, `git log -p` still shows a password on the day it was added, long after the line was deleted."
       ]
     },
     {
       "title": "Automation",
       "text": [
         "Automate a job once you can do it by hand and check it. A script should stop on errors, say what it did and be safe to run twice.",
-        "Tools such as **Ansible** describe the state a machine should be in, and most of their tasks change only what differs. Run a dry run first (it cannot show what every task would do), then one machine, then all: a mistake is automated too."
+        "Tools such as **Ansible** describe the state a machine should be in, and most of their tasks change only what differs. Run a dry run first (it cannot show what every task would do), then one machine, then all: a mistake is automated too.",
+        "For example, a dry run can report no problem, and the changed service still fails to start on the first real machine."
       ]
     },
     {
       "title": "Changing a settings file from a script",
       "text": [
         "Adding a line is easy and wrong the second time, because the line is then there twice. A script looks first and changes only what differs.",
+        "For example, `grep -q '^Port 22$' file || echo 'Port 22' >> file` adds the line only when it is missing.",
         "Match the whole name. `^` stands for the start of a line, so `^timeout=` finds that setting and not `read_timeout=` or a comment. `sed -i` edits the file in place, so try the pattern with `grep -n` before you change anything with it."
       ],
       "walk": [
@@ -61,19 +66,19 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "You write `DELETE FROM staff;` meaning to remove one person. What happens?",
-      "answer": "Every row is deleted",
-      "wrong": ["Only the first row is deleted", "Nothing, as `WHERE` is required", "The table asks which row"],
-      "why": "Without `WHERE` the change applies to all rows.",
-      "hint": "What limits which rows change? Part 1."
+      "prompt": "You are about to run `DELETE FROM staff WHERE team = 'sales';`. Which command shows first what it would remove?",
+      "answer": "`SELECT * FROM staff WHERE team = 'sales';`",
+      "wrong": ["`SELECT * FROM staff;`", "`DELETE FROM staff;`", "`UPDATE staff SET team = 'sales';`"],
+      "why": "A `SELECT` with the same `WHERE` reads exactly the rows the `DELETE` would remove, and changes nothing.",
+      "hint": "Which command only reads? Part 1."
     },
     {
       "id": "trans",
-      "prompt": "A transfer takes 100 from one account, then the program crashes before adding it to the other. What would have prevented the loss?",
-      "answer": "Doing both in one transaction",
-      "wrong": ["An index on the balance", "A longer password", "A second database"],
-      "why": "A transaction makes changes succeed or fail together.",
-      "hint": "What makes two changes one? Part 1."
+      "prompt": "Two changes are in one transaction. The program crashes after the first, before committing. What does the database keep?",
+      "answer": "Neither change",
+      "wrong": ["The first change only", "Both of the changes", "The second change only"],
+      "why": "A transaction succeeds or fails as a whole.",
+      "hint": "Can half a transaction stay? Part 1."
     },
     {
       "id": "secret",
@@ -85,11 +90,11 @@
     },
     {
       "id": "twice",
-      "prompt": "A script runs `echo \"PermitRootLogin no\" >> file` every night. After a week, what is in the file?",
-      "answer": "The same line seven times",
-      "wrong": ["One line, updated", "Seven different settings", "An error in the script"],
-      "why": "`>>` appends each run. A safe script looks first.",
-      "hint": "What does the script check before adding? Part 5."
+      "prompt": "A script adds a line only when `grep` does not find it. It runs every night for a week on an empty file. How many copies are there?",
+      "answer": "One",
+      "wrong": ["Seven", "None", "Two"],
+      "why": "The first night adds it. Every later night finds it and adds nothing.",
+      "hint": "What happens on the second night? Part 5."
     },
     {
       "id": "rollout",

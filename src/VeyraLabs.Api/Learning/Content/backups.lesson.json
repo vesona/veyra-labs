@@ -21,13 +21,16 @@
       "title": "What can go wrong",
       "text": [
         "Data is lost by mistakes, broken hardware, theft, fire and **ransomware**, which encrypts files and asks for money. A second drive in the same machine survives only some of these.",
-        "A common rule is **3-2-1**: three copies, on two kinds of storage, with one somewhere else. Against ransomware, one copy should also be **offline** or unchangeable, so that an attacker on your network cannot spoil it."
+        "For example, a fire in a server room takes the server and every drive inside it.",
+        "A common rule is **3-2-1**: three copies, on two kinds of storage, with one somewhere else. Against ransomware, one copy should also be **offline** or unchangeable, so that an attacker on your network cannot spoil it.",
+        "For example, a USB drive unplugged after each backup cannot be reached from the network."
       ]
     },
     {
       "title": "Two numbers to agree",
       "text": [
         "**How much can we lose?** An hour of work or a day? This is the **recovery point objective** (RPO), and it sets how often to back up.",
+        "For example, a school that can lose a day of work backs up each night.",
         "**How long can we be down?** This is the **recovery time objective** (RTO), and it sets how you restore. They are business decisions: ask, and write the answer down."
       ]
     },
@@ -35,7 +38,9 @@
       "title": "Full, incremental, differential",
       "text": [
         "A **full** backup copies everything. An **incremental** copies what changed since the last full or incremental backup: small and quick, but a restore needs the full one and every incremental after it. A **differential** copies what changed since the last full: bigger each day, and a restore needs only two.",
-        "**Retention** says how long copies are kept. Keep some old ones: damage may not be noticed for weeks."
+        "For example, to get back Wednesday night's files with incrementals, you load Sunday's full copy, then Monday's, Tuesday's and Wednesday's.",
+        "**Retention** says how long copies are kept. Keep some old ones: damage may not be noticed for weeks.",
+        "For example, monthly copies kept for a year let you open a spreadsheet as it was in March."
       ]
     },
     {

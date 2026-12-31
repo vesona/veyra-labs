@@ -21,20 +21,24 @@
       "title": "Three kinds of service",
       "text": [
         "**IaaS** (infrastructure) gives you virtual machines, disks and networks: you look after the operating system and everything on it. **PaaS** (platform) runs your application: the provider looks after the operating system. **SaaS** (software) is a finished program, such as web mail: you look after your people, settings and data.",
-        "In every one of the three, your **data**, your **accounts** and who may access what remain your responsibility. The provider secures the buildings and hardware."
+        "For example, on a platform service you upload your program, and the provider patches the system under it.",
+        "In every one of the three, your **data**, your **accounts** and who may access what remain your responsibility. The provider secures the buildings and hardware.",
+        "For example, in web mail the provider runs the servers, and you notice and stop a mailbox that forwards everything to a stranger."
       ]
     },
     {
       "title": "Identity is the front door",
       "text": [
         "Cloud services are reachable from anywhere, so a stolen password is enough unless something else stands in the way. Require a **second factor**, give each person only the rights their **role** needs, and remove access the day someone leaves.",
-        "Programs need identities too. Never put a key or password in code: use the provider's managed identities or a secret store."
+        "Programs need identities too. Never put a key or password in code: use the provider's managed identities or a secret store.",
+        "For example, a key pasted into a chat by mistake is switched off and a new one made, even if the message is deleted."
       ]
     },
     {
       "title": "Regions, storage and networks",
       "text": [
         "A **region** is a part of the world with the provider's data centres. An **availability zone** is a separate site inside a region, so that one power cut does not stop both.",
+        "For example, when one zone loses power, the copy of the site in the other zone keeps answering.",
         "Storage comes as **object** storage (files by name, for backups and pictures), **disks** attached to a VM, and **file shares**. A **virtual network** has subnets and rules that say which traffic is allowed, the same ideas as on your own network."
       ]
     },
@@ -42,6 +46,7 @@
       "title": "The two usual mistakes",
       "text": [
         "**Open to everyone**: a storage folder or a management port left reachable from the whole internet. Open only what is needed, from where it is needed.",
+        "For example, a folder of customer invoices is private, and only the billing program may read it.",
         "**Forgotten and billed**: machines and disks keep costing until removed. Set a budget alert, label what you create with an owner, and delete what nobody uses."
       ]
     },
@@ -79,11 +84,11 @@
     },
     {
       "id": "key",
-      "prompt": "A storage key was committed to a shared code repository an hour ago. What fixes the risk?",
-      "answer": "Replace the key, then use a secret store",
-      "wrong": ["Delete the line in a new commit", "Move the key into a code comment", "Rename the file that holds it"],
-      "why": "History keeps the old key, so it must be replaced.",
-      "hint": "Can a committed secret be taken back? Part 3 and [Git basics](/learn/git-basics)."
+      "prompt": "You switched off a leaked key and made a new one. A nightly job still holds the old key. What happens tonight?",
+      "answer": "It fails until given the new key",
+      "wrong": ["It runs, old keys keep working", "It collects the new key itself", "It runs once more, then fails"],
+      "why": "The old key is refused from the moment it is switched off, which is the point.",
+      "hint": "What can a switched-off key still do? Part 3."
     },
     {
       "id": "zone",

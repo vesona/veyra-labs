@@ -14,13 +14,16 @@
       "title": "Lists, then upgrades",
       "text": [
         "`apt update` fetches the lists of what is available. It installs nothing. `apt upgrade` then installs newer versions, and never removes a package to do it. `apt full-upgrade` may remove packages when that is needed. (These commands are for Ubuntu and Debian; Rocky Linux uses `dnf` and `rpm`.)",
-        "`apt remove` leaves configuration files behind. `apt purge` deletes those too, but not files in home directories. A **package** is a bundle of a program's files that the system can install, update and remove, and a **repository** is a server that offers packages."
+        "For example, straight after `apt update` the web server still runs its old version, until `apt upgrade` installs the newer one.",
+        "`apt remove` leaves configuration files behind. `apt purge` deletes those too, but not files in home directories. A **package** is a bundle of a program's files that the system can install, update and remove, and a **repository** is a server that offers packages.",
+        "For example, after `apt purge nginx`, installing it again gives the settings as they came."
       ]
     },
     {
       "title": "Asking what is there",
       "text": [
-        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing."
+        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing.",
+        "For example, `dpkg -S /usr/local/bin/report.sh` finds nothing, and the team's notes say a colleague wrote it last spring."
       ],
       "walk": [
         {
@@ -45,7 +48,8 @@
       "title": "Versions, holds and where packages come from",
       "text": [
         "`apt-cache policy <name>` shows the installed version, the **candidate** that an upgrade would install and the repositories that offer it. A repository is trusted to install software as root, so add one only from a source you trust, with its signing key.",
-        "`apt-mark hold <name>` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone."
+        "`apt-mark hold <name>` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone.",
+        "For example, `apt-mark showhold` prints `nginx` on a server where someone held it during a busy week."
       ],
       "walk": [
         {
@@ -59,43 +63,43 @@
   "checks": [
     {
       "id": "update",
-      "prompt": "A fix is announced. You run `apt update` and `apt-cache policy` shows a newer candidate. Is the machine fixed?",
-      "answer": "No, it is not installed yet",
-      "wrong": ["Yes, the lists are new", "Yes, the candidate is the running one", "No, the fix needs `apt purge`"],
-      "why": "`update` refreshes lists. `upgrade` installs.",
-      "hint": "What does candidate mean? Parts 1 and 4."
+      "prompt": "The package lists are a month old. A fix came out yesterday. You run only `apt upgrade`. Is the fix installed?",
+      "answer": "No, the lists do not know of it",
+      "wrong": ["Yes, upgrade looks online first", "Yes, security fixes come first", "No, only full-upgrade can"],
+      "why": "`upgrade` installs from the lists it has. `apt update` is what refreshes them.",
+      "hint": "Which command fetches the lists? Part 1."
     },
     {
       "id": "purge",
-      "prompt": "You remove a web server and install it again. It starts with your old settings. Which command did you likely use?",
-      "answer": "`apt remove`",
-      "wrong": ["`apt purge`", "`apt-mark hold`", "`apt full-upgrade`"],
-      "why": "`remove` leaves configuration files; `purge` deletes them.",
-      "hint": "What was left behind? Part 1."
+      "prompt": "You run `apt purge` on an editor. A user's own settings file for it is in their home folder. What happens to that file?",
+      "answer": "It stays where it is",
+      "wrong": ["It is deleted with the rest", "It is moved into `/etc`", "It is emptied but kept"],
+      "why": "`purge` removes the package's configuration, not files in home directories.",
+      "hint": "How far does `purge` reach? Part 1."
     },
     {
       "id": "owner",
-      "prompt": "`dpkg -S /usr/bin/helper` finds no package. What is the right next step?",
-      "answer": "Find out how it got there",
-      "wrong": ["Delete it at once", "Run `apt purge helper`", "Assume it is a system file"],
-      "why": "A file with no owner needs explaining, and some are links a package set up.",
-      "hint": "Which tool names owners, and what does a miss mean? Part 2."
+      "prompt": "`dpkg -S /usr/bin/awk` finds no package. A colleague says the file was planted. What do you answer?",
+      "answer": "It may be a link a package set up",
+      "wrong": ["Yes, delete it straight away", "Yes, every file has a package", "No, files in `/usr` are safe"],
+      "why": "Some links are made by a package's setup and are not listed. Find out before judging.",
+      "hint": "Can a package make a file it does not list? Part 2."
     },
     {
       "id": "full",
-      "prompt": "`apt upgrade` leaves one package behind because it needs another one removed. Which command can finish the job?",
-      "answer": "`apt full-upgrade`",
-      "wrong": ["`apt update`", "`apt-mark hold`", "`apt purge` on that package"],
-      "why": "`upgrade` never removes a package; `full-upgrade` may.",
-      "hint": "What is `upgrade` not allowed to do? Part 1."
+      "prompt": "`apt full-upgrade` shows what it plans and asks you to agree. On a server, which part do you read most closely?",
+      "answer": "The packages it will remove",
+      "wrong": ["The number of new versions", "The size of the download", "The name of the repository"],
+      "why": "Unlike `upgrade`, it may remove packages, and one of them may be needed.",
+      "hint": "What may it do that `upgrade` never does? Part 1."
     },
     {
       "id": "held",
-      "prompt": "One package stays at an old version through every upgrade, and `apt-cache policy` shows a newer candidate. What do you run first?",
-      "answer": "`apt-mark showhold`",
-      "wrong": ["`dpkg -L` for that package", "`apt purge` on it", "`apt update` three times"],
-      "why": "A hold keeps a package at its version.",
-      "hint": "What can stop one package from moving? Part 4."
+      "prompt": "A held package gets a security fix. You run `apt update` and `apt upgrade`. What happens to it?",
+      "answer": "It stays at the old version",
+      "wrong": ["It gets the fix, holds allow it", "It is removed until unheld", "It gets the fix after a restart"],
+      "why": "A hold holds back security fixes too.",
+      "hint": "What does a hold stop? Part 4."
     }
   ],
   "practice": [

@@ -14,7 +14,9 @@
       "title": "One tree, several filesystems",
       "text": [
         "A filesystem is attached at a directory, its **mount point**. Files under it live on that filesystem, so one can be full while another is empty.",
-        "Mounting over a directory that has files hides them until it is unmounted."
+        "For example, a full `/boot` can stop a kernel update while `/` has plenty of room.",
+        "Mounting over a directory that has files hides them until it is unmounted.",
+        "For example, a script writes into `/mnt/backup` while the disk is not mounted. Once it is mounted, those files seem to be gone."
       ],
       "walk": [
         {
@@ -28,7 +30,9 @@
       "title": "Mounting at boot",
       "text": [
         "`/etc/fstab` lists what to mount at boot: device, mount point, type, options and two numbers for dump and fsck order. Name devices by `UUID=`, because names like `/dev/sdb` can change.",
-        "A wrong line can stop the machine booting into normal mode. Run `sudo findmnt --verify` after editing. `nofail` lets boot continue when a device is absent."
+        "For example, a line `UUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b210 /srv ext4 defaults 0 2` finds its disk however many others are added.",
+        "A wrong line can stop the machine booting into normal mode. Run `sudo findmnt --verify` after editing. `nofail` lets boot continue when a device is absent.",
+        "For example, a UUID typed with one wrong character is reported by `findmnt --verify` as a required source that cannot be reached."
       ]
     },
     {
@@ -41,6 +45,7 @@
       "title": "Disks, partitions and names",
       "text": [
         "`lsblk` lists block devices: disks, the partitions on them and where each is mounted. A new disk is not usable until it has a filesystem, made with a command such as `mkfs.ext4`, and is mounted. `mkfs` erases what was there, so check the device name twice.",
+        "For example, a new disk shows in `lsblk` with its size, no partitions and nothing under mount point.",
         "A filesystem can run out of **inodes**, one of which each file needs, while space is still free. `df -i` shows them."
       ],
       "walk": [
@@ -55,19 +60,19 @@
   "checks": [
     {
       "id": "separate",
-      "prompt": "`df -h` shows `/` 30% full and `/var` 100%. A service writing to `/var/lib` fails. Why does the free room on `/` not help?",
-      "answer": "They are separate filesystems",
-      "wrong": ["`/` must be remounted first", "The service cannot use `df`", "`/var` is kept in memory"],
-      "why": "Files under a mount point live on that filesystem.",
-      "hint": "What does each mount point hold? Part 1."
+      "prompt": "`/var` is its own filesystem and is full. You delete large files in `/home` on `/`. What changes for a service writing to `/var`?",
+      "answer": "Nothing, it still cannot write",
+      "wrong": ["It can write again at once", "It writes into `/home` instead", "It can write after a restart"],
+      "why": "The room you freed is on another filesystem.",
+      "hint": "Which filesystem does `/var` use? Part 1."
     },
     {
       "id": "hidden",
-      "prompt": "You mount a new disk on `/srv/data` and the old files there are gone. How do you get them back?",
-      "answer": "Unmount the disk",
-      "wrong": ["Run `fsck` on the old disk", "Restore from a backup only", "Reboot with `nofail`"],
-      "why": "They are hidden beneath the mount, not deleted.",
-      "hint": "Where did the old files stay? Part 1."
+      "prompt": "`df` shows `/` filling up, but you find nothing large under it. A disk is mounted on `/mnt/backup`. Where could the files be?",
+      "answer": "Under the mount point, hidden",
+      "wrong": ["On the mounted backup disk", "In memory, until a restart", "In the list in `/etc/fstab`"],
+      "why": "Files written there while nothing was mounted stay on `/` and are covered by the mount.",
+      "hint": "What happens to files below a mount? Part 1."
     },
     {
       "id": "uuid",
@@ -79,19 +84,19 @@
     },
     {
       "id": "verify",
-      "prompt": "You added a line to fstab with a typing mistake. You will reboot tonight. What do you do first?",
-      "answer": "Run `sudo findmnt --verify`",
-      "wrong": ["Reboot and watch the screen", "Run `df -i`", "Run `lsblk`"],
-      "why": "A wrong line can stop normal boot.",
-      "hint": "Which command reads fstab for mistakes? Part 2."
+      "prompt": "`findmnt --verify` reports an error in a needed line you added to fstab. You restart anyway. What can happen?",
+      "answer": "It stops before normal mode",
+      "wrong": ["It fixes the line by itself", "It skips the line in silence", "It erases the disk named there"],
+      "why": "A wrong line can stop the machine from booting into normal mode.",
+      "hint": "What can one bad line do at boot? Part 2."
     },
     {
       "id": "mkfs",
-      "prompt": "`lsblk` shows `sdb` with a mounted partition and `sdc` with none. You are adding a new disk. Which do you format?",
-      "answer": "`sdc`, after checking its size",
-      "wrong": ["`sdb`, as it is listed first", "Both, to be safe", "The one holding `/`"],
-      "why": "`mkfs` erases what was there.",
-      "hint": "Which one has nothing on it that is in use? Part 4."
+      "prompt": "You ran `mkfs.ext4` on a disk that held last year's photos, taking it for the new one. What is the state of the photos?",
+      "answer": "Erased: restore from a backup",
+      "wrong": ["Safe, in a hidden folder", "Safe once it is mounted", "Back after `findmnt --verify`"],
+      "why": "`mkfs` makes a new, empty filesystem over what was there.",
+      "hint": "What does `mkfs` do to a disk? Part 4."
     }
   ],
   "practice": [

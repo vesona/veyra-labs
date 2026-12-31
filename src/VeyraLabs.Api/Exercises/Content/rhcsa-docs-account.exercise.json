@@ -16,7 +16,7 @@
     "documentation",
     "users"
   ],
-  "ticket": "Somebody new starts on servera for a limited time. Create the account {user} with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and its expiry date is {expires}. Do not set a password. Find the options you need on the server itself. This is graded after a restart, as in the exam.",
+  "ticket": "Somebody new starts on servera for a limited time. Create the account {user} with useradd, with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and its expiry date is {expires}. Do not set a password. Find the options you need on the server itself. This is graded after a restart, as in the exam.",
   "variables": {
     "user": ["tkovac", "rmensah"],
     "comment": ["contractor", "auditor"],
@@ -45,7 +45,7 @@
   ],
   "hints": [
     "Most commands list their options when you run them with `--help`.",
-    "Ask the command that creates accounts for its help, and read down the list.",
+    "Run `useradd --help` and read down the list.",
     "Three options of `useradd`: the comment, the shell and the expiry date. If you already made the account without them, `usermod` changes it and takes the same three.",
     "sudo useradd -c {comment} -s /sbin/nologin -e {expires} {user}"
   ],

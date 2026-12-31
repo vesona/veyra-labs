@@ -1,4 +1,9 @@
 /* Today reads as one page: the room runs into it, the next step stands on the room, and little else has a frame. */
+
+/* One set of sizes for Today and Places: the page's name, the job's name, the parts, then text. */
+.today-type { --text-sm: 0.9375rem; }
+.page-name { font-family: var(--font-serif); font-size: 3rem; line-height: 1.1; font-weight: 600; }
+.job-name { font-family: var(--font-serif); font-size: 2.125rem; line-height: 1.15; font-weight: 600; text-wrap: balance; }
 .today-scene { position: relative; }
 .today-picture { position: relative; aspect-ratio: 16 / 9; isolation: isolate; }
 .today-lead { position: relative; }

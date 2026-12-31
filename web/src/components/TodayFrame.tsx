@@ -24,7 +24,7 @@ export default function TodayFrame({ subtitle, room, alerts, lead, strip, map, l
 }) {
   const column = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
   return (
-    <main id="main" className="appear pb-20">
+    <main id="main" className="today-type appear pb-20">
       <div className="today-scene">
         <div className="today-picture">
           <RoomPicture room={room.id} alerts={alerts} />
@@ -32,7 +32,7 @@ export default function TodayFrame({ subtitle, room, alerts, lead, strip, map, l
         </div>
         <div className={cn(column, 'today-lead pointer-events-none py-8 lg:py-12')}>
           <div className="pointer-events-auto lg:max-w-[30rem]">
-            <h1 className="font-serif text-2xl font-semibold">Today</h1>
+            <h1 className="page-name">Today</h1>
             <p className="text-sm text-muted">{subtitle}</p>
             {lead}
           </div>
@@ -63,7 +63,7 @@ export function Lead({ label, meta, title, from, children, actions }: {
         <span className="label text-accent">{label}</span>
         {meta && <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted">{meta}</span>}
       </p>
-      <h2 id="next-title" className="mt-2 font-serif text-4xl leading-[1.1] font-semibold text-balance">{title}</h2>
+      <h2 id="next-title" className="job-name mt-2">{title}</h2>
       {children}
       <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
     </section>

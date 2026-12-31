@@ -32,10 +32,10 @@ function Place({ place }: { place: PlaceEntry }) {
         <div className="today-picture"><RoomPicture room={place.id as Room} /></div>
         <div className={cn(column, 'today-lead py-8 lg:py-14')}>
           <div className="lg:max-w-[28rem]">
-            <h2 className="font-serif text-3xl font-semibold text-balance">{place.name}</h2>
+            <h2 className="font-serif text-2xl font-semibold text-balance">{place.name}</h2>
             <p className="mt-1 text-sm text-muted">{place.size} place. {place.note}</p>
             <p className="label mt-8 text-accent">{stateOf(chosen.id) === 'started' ? 'Where you left off' : 'The job you picked'}</p>
-            <h3 className="mt-2 font-serif text-4xl leading-[1.1] font-semibold text-balance">{chosen.title}</h3>
+            <h3 className="job-name mt-2">{chosen.title}</h3>
             <p className="reading mt-3">{chosen.brief}</p>
             {(chosen.level || chosen.vm === 'needed') && <p className="mt-2 text-sm text-muted">{chosen.level && difficultyName(chosen.level)}{chosen.level && chosen.vm === 'needed' && ' · '}{chosen.vm === 'needed' && <NeedsLabel needs="vm" />}</p>}
             <Button size="lg" className="mt-5" onClick={() => navigate(chosen.to)}>Start: {chosen.title}</Button>
@@ -45,7 +45,7 @@ function Place({ place }: { place: PlaceEntry }) {
       {place.jobs.length > 1 && (
         <fieldset className={column}>
           <legend className="float-left mb-3 flex w-full items-baseline justify-between gap-4">
-            <span className="font-serif text-xl font-semibold">Jobs in this room</span>
+            <span className="font-serif text-2xl font-semibold">Jobs in this room</span>
             <span className="text-sm text-muted">{done} of {place.jobs.length} done</span>
           </legend>
           <div className="job-plates clear-both">
@@ -110,10 +110,10 @@ export default function PlacesPage() {
   // Places of the other systems too: a job half done is never out of reach. Those here come first.
   const open = [...list, ...places.filter((p) => !list.includes(p))].flatMap((place) => place.jobs.filter((j) => stateOf(j.id) === 'started').map((job) => ({ place, job })))
   return (
-    <main id="main" className="appear pb-20">
+    <main id="main" className="today-type appear pb-20">
       <header className={cn(column, 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3 py-8')}>
         <div>
-          <h1 className="font-serif text-[2rem] leading-tight font-semibold">Places</h1>
+          <h1 className="page-name">Places</h1>
           <p className="mt-1.5 text-muted">{operations ? 'Places for work on networks and security.' : `Where the ${systemName(prefs.system)} work is.`} Choose a job, then press Start. Your progress is kept for each one.</p>
         </div>
         <Link to="/building" className="link text-sm">The building, floor by floor</Link>

@@ -89,7 +89,7 @@ test('every page lines up at every size', async ({ page, request, browser, baseU
     await test.step(name, () => open(page))
     await measure(page, name, found)
   }
-  await request.patch('/api/preferences', { data: { system: 'linux' } })
+  await request.patch('/api/preferences', { data: { system: 'linux', examDate: '', studyReview: false } })
   expect(report(found)).toEqual([])
 })
 

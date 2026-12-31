@@ -36,7 +36,10 @@ const onSystem = (system: string, path: string) => async (page: Page) => {
   await expect(page.locator('h1').first()).toBeVisible()
 }
 
-const connected = (page: Page) => expect(page.getByText('Connected', { exact: true })).toBeVisible({ timeout: 30_000 })
+/** A date so many days from now, as the date box writes it. */
+const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10)
+
+const connected = (page: Page) => expect(page.locator('.terminal-bar').getByRole('status').filter({ hasText: /^Connected/ }).first()).toBeVisible({ timeout: 30_000 })
 
 /** Screens that only appear after doing something, each starting from wherever the one before left the page. */
 export const screens: Record<string, (page: Page) => Promise<void>> = {
@@ -67,6 +70,28 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
   'a mock exam result': async (page) => {
     await page.getByRole('dialog').getByRole('button', { name: 'Hand in' }).click()
     await expect(page.getByRole('heading', { name: /tasks passed/ })).toBeVisible({ timeout: 40_000 })
+  },
+  // The RHCSA plan with dates: the review days row under them, and Today on one of those days.
+  'Today with review days to choose': async (page) => {
+    await page.request.patch('/api/preferences', { data: { system: 'rocky', examDate: day(60), studyReview: true } })
+    await page.goto('/')
+    await expect(page.getByText('How many')).toBeAttached()
+  },
+  'Today on a review day': async (page) => {
+    await page.request.patch('/api/preferences', { data: { system: 'rocky', examDate: day(1), studyReview: true } })
+    await page.goto('/')
+    await expect(page.locator('h1').first()).toBeVisible()
+  },
+  'a lesson recap': async (page) => {
+    await page.goto('/learn/rhcsa-boot-recovery')
+    await page.getByRole('button', { name: 'Recap' }).click()
+    await expect(page.getByRole('dialog', { name: 'Recap' })).toBeVisible()
+  },
+  'the terminal of a bench switch': async (page) => {
+    await page.request.post('/api/bench/clear')
+    await page.goto('/bench')
+    await page.getByRole('button', { name: /^Switch/ }).click()
+    await expect(page.getByText('VLANs and trunks work as they do')).toBeAttached()
   },
   'the search box': async (page) => {
     await page.goto('/')

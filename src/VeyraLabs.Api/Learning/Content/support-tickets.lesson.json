@@ -44,18 +44,18 @@
     {
       "id": "secret",
       "prompt": "A user mails you their password so you can test, and you used it. What goes in the ticket, and what happens next?",
-      "answer": "Say a test was done; they change it",
-      "wrong": ["Paste the mail, so the test can be repeated", "Write the password in a private note field", "Leave the test out, and keep the mail"],
+      "answer": "Note the test; they change it",
+      "wrong": ["Note the test; delete their mail", "Note the mail; nothing else is due", "Note the test; keep it for later"],
       "why": "A password never goes in a ticket, and one that travelled by mail should be replaced.",
-      "hint": "Who can read a ticket, and for how long? Part 2."
+      "hint": "Where else does that password still exist? Part 2."
     },
     {
       "id": "guess",
-      "prompt": "Which of these can go into a ticket as a fact, without \"I think\"?",
-      "answer": "\"09:12, log: connection refused.\"",
-      "wrong": ["\"The update broke the service.\"", "\"Sam probably edited the file.\"", "\"The network was slow all day.\""],
-      "why": "A logged line with its time was seen. The others are explanations or impressions.",
-      "hint": "Which could a colleague look up for themselves? Part 1."
+      "prompt": "You ran `Get-Service Spooler` once and saw `Stopped`. Which line can go in the ticket as a fact?",
+      "answer": "\"Spooler was stopped when checked.\"",
+      "wrong": ["\"Spooler stopped after last night's update.\"", "\"Spooler has been stopped since morning.\"", "\"Spooler crashes when Sam prints.\""],
+      "why": "One look shows the state at that moment. It says nothing about why, or for how long.",
+      "hint": "What did you see, and what are you adding to it? Part 1."
     },
     {
       "id": "hand",

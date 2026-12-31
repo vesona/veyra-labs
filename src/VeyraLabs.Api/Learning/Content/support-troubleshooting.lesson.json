@@ -45,8 +45,8 @@
       "id": "first",
       "prompt": "A caller says the shared drive is broken. You have one question before you touch anything. Which one rules out the most?",
       "answer": "\"Can the others still open it?\"",
-      "wrong": ["\"Have you restarted your computer?\"", "\"Which drive letter does it use?\"", "\"How long have you worked here?\""],
-      "why": "One person points to their computer or account. Everyone points to something shared.",
+      "wrong": ["\"When did it last work for you?\"", "\"What exactly does the message say?\"", "\"What has changed on your computer?\""],
+      "why": "All are worth asking. This one tells you at once whether to look at one computer or at something shared.",
       "hint": "Which answer splits the possible causes in two? Part 1."
     },
     {
@@ -67,11 +67,11 @@
     },
     {
       "id": "done",
-      "prompt": "The print queue is cleared, the service shows running and your test page prints. The user needs a two-sided invoice. When is the ticket done?",
+      "prompt": "You cleared a print queue. The user needs to print a two-sided invoice. When is the ticket done?",
       "answer": "When their invoice comes out right",
-      "wrong": ["Now, as your test page has printed", "When the service has run for a day", "When the queue stays empty for an hour"],
+      "wrong": ["When a test page prints from their PC", "When their one-page letter prints", "When the queue shows no stuck jobs"],
       "why": "A fix is proven when what the person wanted to do works.",
-      "hint": "Whose task, on whose screen? Part 4."
+      "hint": "Whose task, and which task? Part 4."
     }
   ],
   "practice": [

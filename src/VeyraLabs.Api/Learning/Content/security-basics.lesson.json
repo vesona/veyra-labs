@@ -93,19 +93,19 @@
     },
     {
       "id": "scan",
-      "prompt": "A supplier's server looks weak. Its admin, a friend, says on the phone to go ahead and test it. What do you still need?",
-      "answer": "Written permission to test it",
-      "wrong": ["Nothing, as the admin agreed", "A time when nobody uses it", "A tool that only reads pages"],
-      "why": "Permission is needed in writing, before you test or scan.",
-      "hint": "What form must permission take? Part 6."
+      "prompt": "You have written permission to test `web1`. During the test you find that it can reach the payroll server. What do you do?",
+      "answer": "Stop there, and ask before going on",
+      "wrong": ["Test it too, as `web1` can reach it", "Look only, and change nothing there", "Scan it lightly, then report it"],
+      "why": "Permission covers what it names. Payroll was not named, however it is reached.",
+      "hint": "What did the permission name? Part 6."
     },
     {
       "id": "expiry",
-      "prompt": "Users add 1, then 2, then 3 to the same word at each forced monthly change. Which rule fixes the cause?",
-      "answer": "Long passwords, changed after a leak",
-      "wrong": ["Change them weekly with two symbols", "Forbid any digit at the end", "Keep monthly, with a longer history"],
-      "why": "Forced changes lead to small edits. Current guidance asks for long passwords and change on a sign of leaking.",
-      "hint": "What makes people do this? Part 4."
+      "prompt": "Sam's 20-letter password has not changed in two years. Today Sam typed it into a page that turned out to be fake. What now?",
+      "answer": "Change it now and end open sessions",
+      "wrong": ["Keep it until the next planned change", "Clear the browser history and cookies", "Add a few more letters at the end of it"],
+      "why": "Its length does not help once someone has it. That page is a sign it has leaked.",
+      "hint": "Who has the password now? Parts 4 and 5."
     }
   ],
   "practice": []

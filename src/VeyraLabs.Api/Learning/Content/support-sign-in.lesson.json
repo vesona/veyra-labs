@@ -82,11 +82,11 @@
     },
     {
       "id": "states",
-      "prompt": "`passwd -S lee` shows `P`. `chage -l lee` shows `Account expires: Jan 31, 2026`, and today is in December. Why does sign-in fail?",
-      "answer": "The account itself has expired",
-      "wrong": ["The password is locked", "The password was never set", "The login shell is wrong"],
-      "why": "`P` means a usable password. The account's end date has passed.",
-      "hint": "Read what each command says, then compare the date. Part 2."
+      "prompt": "`sudo passwd -S lee` shows `P`, and `chage -l lee` shows `Account expires: never`. Lee is refused after several wrong tries. What do you run next?",
+      "answer": "`sudo faillock --user lee`",
+      "wrong": ["`sudo passwd -u lee`", "`sudo chage -d 0 lee`", "`sudo chage -E -1 lee`"],
+      "why": "The password is usable and the account has not ended. A lock from wrong tries can be kept elsewhere, by faillock.",
+      "hint": "Which kind of refusal do those two commands not show? Part 2."
     },
     {
       "id": "again",
@@ -98,11 +98,11 @@
     },
     {
       "id": "disabled",
-      "prompt": "Lee left last month. A colleague asks you to enable Lee's account to fetch one file, and says their manager agreed. What do you do?",
-      "answer": "Ask whoever owns that decision",
-      "wrong": ["Enable it for one hour, then disable", "Set a new password and hand it over", "Unlock it, as that changes less"],
+      "prompt": "Lee left last month. A colleague says their manager agreed that you enable Lee's account to fetch a file. What do you do first?",
+      "answer": "Get the yes from who decides it",
+      "wrong": ["Enable it for one hour, then disable it", "Set a new password for the colleague", "Add the colleague's note, then enable it"],
       "why": "A disabled account may be so on purpose. A second-hand yes is not the owner's yes.",
-      "hint": "Who decided it should be off? Part 4."
+      "hint": "Who decided it should be off, and who have you heard from? Part 4."
     },
     {
       "id": "handover",

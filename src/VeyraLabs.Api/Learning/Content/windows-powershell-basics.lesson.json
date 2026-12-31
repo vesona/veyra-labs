@@ -76,11 +76,11 @@
   "checks": [
     {
       "id": "verb",
-      "prompt": "You want to see what stopping the print service would do, on a busy server, without doing it. Which line is safe?",
+      "prompt": "On a busy server you want to know what stopping the print service would do, without doing it. Which line only reports?",
       "answer": "`Stop-Service Spooler -WhatIf`",
-      "wrong": ["`Stop-Service Spooler -Confirm:$false`", "`Restart-Service Spooler -Force`", "`Get-Service Spooler | Stop-Service`"],
-      "why": "`-WhatIf` only says what would happen. The other lines stop the service.",
-      "hint": "One option asks a command to describe its work and not do it. Part 6."
+      "wrong": ["`Stop-Service Spooler -Confirm`", "`Stop-Service Spooler -Confirm:$false`", "`Stop-Service Spooler -WhatIf:$false`"],
+      "why": "`-WhatIf` only says what would happen. `-Confirm` asks and then does it, and `$false` switches an option off.",
+      "hint": "One option describes, another asks first. What does `$false` do to either? Part 6."
     },
     {
       "id": "whatif",

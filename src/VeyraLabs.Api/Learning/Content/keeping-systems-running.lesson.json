@@ -89,15 +89,15 @@
       "id": "ping",
       "prompt": "The shop answers ping and its web service shows as running, yet orders failed for an hour unnoticed. Which check would have caught it?",
       "answer": "One that places a test order",
-      "wrong": ["One that pings it every ten seconds", "One that reads the free disk space", "One that confirms the process exists"],
-      "why": "Test what the user does. A machine and a process can both be there while the task fails.",
+      "wrong": ["One that loads the shop's front page", "One that checks the database port", "One that warns of a nearly full disk"],
+      "why": "Test what the user does. A page can load and a port can answer while ordering still fails.",
       "hint": "What was the user unable to do? Part 3."
     },
     {
       "id": "blame",
       "prompt": "An admin ran a delete on the live server, thinking it was the test one. Which follow-up lowers the chance most?",
       "answer": "Make the two prompts look clearly different",
-      "wrong": ["Ask the admin to be more careful next time", "Take the delete rights from that one admin", "Add a line to the yearly training about it"],
+      "wrong": ["Remind all admins to read the prompt first", "Take the delete rights away from that admin", "Back up the live server every single hour"],
       "why": "Change what allowed the mistake. The next person can make it too while both servers look the same.",
       "hint": "What would stop a different, tired person from doing the same? Part 6."
     }

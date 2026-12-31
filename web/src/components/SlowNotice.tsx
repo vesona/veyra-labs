@@ -106,8 +106,8 @@ export default function SlowNotice() {
   }
 
   return (
-    // Along the bottom edge and one line high, out of the way of the room.
-    <div role="status" className="fixed right-2 bottom-2 z-40 flex max-w-[calc(100vw-1rem)] flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-surface py-1 pr-1 pl-3 text-sm shadow-lg">
+    // Along the bottom edge and one line high, out of the way of the room. A new message goes above it, and the phone in front.
+    <div role="status" data-slow-notice className="[body:has(.phone-up)_&]:hidden fixed right-2 bottom-2 z-40 flex max-w-[calc(100vw-1rem)] flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-surface py-1 pr-1 pl-3 text-sm shadow-lg">
       <p>{!model ? 'This place is running slowly. A lower 3D quality, under Settings in the menu, would help.'
         : failure || (model.slow
           ? `This place is running slowly. The AI model ${model.model.name} may be using the graphics card.`

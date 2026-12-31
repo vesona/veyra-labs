@@ -76,35 +76,35 @@
   "checks": [
     {
       "id": "dash",
-      "prompt": "After `su maria`, a script of Maria's is not found and you are still in your own folder. What should you have run?",
-      "answer": "`su - maria`",
-      "wrong": ["`su maria -p`", "`su -s maria`", "`sudo maria`"],
-      "why": "The dash gives her login environment and starts in her home.",
-      "hint": "One sign changes what comes along when you switch. Part 2."
+      "prompt": "You are in `/home/student` and run `su maria`, give the password, then type `pwd`. What is printed?",
+      "answer": "`/home/student`",
+      "wrong": ["`/home/maria`", "`/root`", "`/`"],
+      "why": "Plain `su` keeps the folder you were in. `su - maria` would start in Maria's home.",
+      "hint": "Look for the dash. Part 2."
     },
     {
       "id": "whosepw",
-      "prompt": "You run `su - ben` from your own ordinary account. Which password is it asking for?",
-      "answer": "Ben's password",
-      "wrong": ["Your own password", "The password of root", "A password of the wheel group"],
-      "why": "`su` authenticates the target user. `sudo` asks for yours.",
-      "hint": "`su` and `sudo` ask for different passwords. Part 1."
+      "prompt": "From your account you run `sudo su - ben`. Which password are you asked for?",
+      "answer": "Your own, because of `sudo`",
+      "wrong": ["The password of `ben`, because of `su`", "The password of `root`, which runs `su`", "Your own first, then the one of `ben`"],
+      "why": "`sudo` asks for your password. `su` is then run by root, who needs none.",
+      "hint": "Two programs run one after the other. Which of them asks, and as whom does the other run? Parts 1 and 3."
     },
     {
       "id": "nologin",
-      "prompt": "`su - mailsvc` prints \"This account is currently not available.\" What does this tell you?",
-      "answer": "Its shell is set to refuse logins",
-      "wrong": ["Its password has expired today", "It has been deleted from the system", "Its group has no members listed"],
-      "why": "`/sbin/nologin` prints that line. Check with `getent passwd mailsvc`.",
-      "hint": "An account can exist and still have no shell. Part 3."
+      "prompt": "`su - mailsvc` says \"This account is currently not available\", but a check must run as `mailsvc`. What do you use?",
+      "answer": "`sudo -u mailsvc <command>`",
+      "wrong": ["`su - mailsvc -c '<command>'`", "`sudo passwd mailsvc`, then `su` again", "`sudo usermod -aG wheel mailsvc`, then `su`"],
+      "why": "The shell of the account refuses logins. `sudo -u` runs one command as the user without a login shell.",
+      "hint": "The message is about the shell of the account. Which way needs none? Part 3."
     },
     {
       "id": "test",
-      "prompt": "You gave the group `audit` access to a folder. What is the most convincing test?",
-      "answer": "Log in as a member and open the folder",
-      "wrong": ["Run ls on the folder while you are root", "Read the group line in /etc/group again", "Check that the command printed no error"],
-      "why": "Root is not limited by ordinary permissions, so only a member's session proves access.",
-      "hint": "Whose permissions are in play when you try it? Part 4."
+      "prompt": "`sudo su - omar` opens a shell without trouble. Does that prove that Omar can sign in?",
+      "answer": "No, root skips the checks that could stop Omar",
+      "wrong": ["Yes, the shell opens only if sign-in works", "Yes, as long as the prompt ends in `$`", "No, it only proves that Omar has a password"],
+      "why": "Locked or missing passwords do not stop root. Test with `su - omar` from an ordinary account.",
+      "hint": "Who is doing the switching here? Parts 3 and 4."
     }
   ],
   "practice": ["rhcsa-users-new-colleague"]

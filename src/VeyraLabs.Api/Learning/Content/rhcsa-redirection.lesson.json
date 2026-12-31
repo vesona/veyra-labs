@@ -180,11 +180,11 @@
   "checks": [
     {
       "id": "append",
-      "prompt": "A task says to add the line `maxusers=5` to a settings file and keep what is there. Which command is safe?",
-      "answer": "`echo maxusers=5 >> app.conf`",
-      "wrong": ["`echo maxusers=5 > app.conf`", "`echo maxusers=5 | app.conf`", "`echo maxusers=5 < app.conf`"],
-      "why": "`>>` appends. A single `>` would leave the file with that one line.",
-      "hint": "Compare what one arrow and two arrows do to a file that already has text. Part 2."
+      "prompt": "You run `cut -d: -f1 users.txt > users.txt` to keep only the names. What is in `users.txt` afterwards?",
+      "answer": "Nothing: it was emptied before `cut` read it",
+      "wrong": ["The first piece of each line, as intended", "The old lines, with the names added after them", "The old lines, as `cut` refuses that file"],
+      "why": "The shell opens and empties the file for `>` before the command starts. Write to a new file instead.",
+      "hint": "Who touches the file first, the shell or `cut`? Part 2."
     },
     {
       "id": "errors",
@@ -204,11 +204,11 @@
     },
     {
       "id": "teeq",
-      "prompt": "`sudo echo 10.0.0.9 db >> /etc/hosts` answers `Permission denied`. What works?",
-      "answer": "`echo 10.0.0.9 db | sudo tee -a /etc/hosts`",
-      "wrong": ["`sudo echo 10.0.0.9 db | tee -a /etc/hosts`", "`echo 10.0.0.9 db | sudo tee /etc/hosts`", "`sudo echo 10.0.0.9 db 2>&1 >> /etc/hosts`"],
-      "why": "`tee` must be the part that runs as root, and `-a` keeps the existing lines.",
-      "hint": "Which program opens the file, and as which user? Part 7."
+      "prompt": "As an ordinary user you run `sudo cat /etc/shadow > /tmp/copy`. What happens?",
+      "answer": "It works, and you own `/tmp/copy`",
+      "wrong": ["It works, and `root` owns `/tmp/copy`", "`Permission denied`, as `sudo` does not cover `>`", "It works, but `/tmp/copy` stays empty"],
+      "why": "`cat` runs as root and may read the file. Your own shell opens `/tmp/copy`, where you may write.",
+      "hint": "Split the line: what runs as root, and who opens the file? Part 7."
     },
     {
       "id": "uniq",
@@ -220,11 +220,11 @@
     },
     {
       "id": "heredoc",
-      "prompt": "After typing `cat > list.txt <<END` the prompt is `>`. How do you finish the file?",
-      "answer": "Type `END` alone on a new line",
-      "wrong": ["Press Enter twice in a row", "Type `:wq` and then press Enter", "Press `Ctrl+C` to save the lines"],
-      "why": "The word after `<<` marks the end. `Ctrl+C` would abort.",
-      "hint": "The shell is waiting for one particular line. Part 4."
+      "prompt": "You write a script with `cat > run.sh <<EOF`. One line you type is `echo $1`, but the file holds only `echo`. Why?",
+      "answer": "The shell filled in `$1` while writing the file",
+      "wrong": ["`cat` drops any word that starts with `$`", "`$1` is kept only in files that end in `.sh`", "The closing word must be `END` to keep a `$`"],
+      "why": "In a here document the shell fills in `$1`. Quote the word, `<<'EOF'`, to keep the text as typed.",
+      "hint": "What does the shell do to the lines before `cat` gets them? Part 4."
     }
   ],
   "practice": ["rhcsa-tools-redirect", "rhcsa-tools-find-files"]

@@ -138,11 +138,11 @@
   "checks": [
     {
       "id": "delete",
-      "prompt": "A file `a` has a hard link `b` and a soft link `c` that points to `a`. You run `rm a`. What still shows the content?",
-      "answer": "`b`, but not `c`",
-      "wrong": ["`c`, but not `b`", "Both `b` and `c`", "Neither of them"],
-      "why": "`b` is another name for the same data. `c` stored the path `a`, which is gone.",
-      "hint": "Ask what each link remembers: the data or a path. Part 2 and part 3."
+      "prompt": "`b` is a hard link to `a`, and `c` is a soft link to `a`. You run `rm a`, then `echo new > a`. What do `b` and `c` show?",
+      "answer": "`b` the old text, `c` the new text",
+      "wrong": ["Both show the new text", "Both show the old text", "`b` the new text, `c` an error"],
+      "why": "`b` still names the old data. The new `a` is another file, and `c` follows the path to it.",
+      "hint": "Ask for each link: does it remember the data or the path? Parts 2 and 3."
     },
     {
       "id": "cross",
@@ -162,27 +162,27 @@
     },
     {
       "id": "count",
-      "prompt": "`ls -l` shows `2` after the permissions of a plain file. What does it mean?",
-      "answer": "The file has two names, both hard links to one inode",
-      "wrong": ["Two soft links somewhere point at this file", "The file has been changed two times since creation", "Two users have the file open at this moment"],
-      "why": "The link count counts hard links. Soft links are not counted. `find -samefile` locates the other names.",
-      "hint": "What is counted for an inode? Part 2."
+      "prompt": "`ls -l` shows a link count of `3` for `report`. You run `rm report`. What happens to the data?",
+      "answer": "It stays, as two other names still point to it",
+      "wrong": ["It is freed, since the first name is gone", "It stays only until the next restart", "It moves into the two soft links of `report`"],
+      "why": "The count is the number of hard link names. The data is freed only when the last one is gone.",
+      "hint": "What does the count count? Part 2."
     },
     {
       "id": "same",
-      "prompt": "How can you tell whether two names are hard links of one file?",
-      "answer": "`ls -li` shows the same inode number",
-      "wrong": ["`ls -l` shows the same size and time", "`file` reports both as symbolic links", "`cat` prints the same text for both"],
-      "why": "Equal content can be two copies. The same inode on one filesystem means one file.",
-      "hint": "Part 1 says what a name really points to."
+      "prompt": "`a` and `b` were hard links. After `sed -i` changed `a`, `b` still shows the old text. Why?",
+      "answer": "`a` is now a new file with its own inode",
+      "wrong": ["`b` was a soft link from the start", "A hard link is refreshed at the next restart", "`sed` changes only the name typed last"],
+      "why": "`sed -i` writes a new file and gives it the old name. Check with `ls -li`.",
+      "hint": "Compare what `ls -li` would show for the two names now. Part 2."
     },
     {
       "id": "order",
-      "prompt": "You want `/srv/web` to be a soft link that leads to the existing folder `/data/site`. Which command is right?",
-      "answer": "`ln -s /data/site /srv/web`",
-      "wrong": ["`ln -s /srv/web /data/site`", "`ln /data/site /srv/web`", "`cp -s /srv/web /data/site`"],
-      "why": "The order is target first, then the link's name. Without `-s` it would try a hard link to a folder and fail.",
-      "hint": "`ln` takes its two names in the same order as `cp`. Part 1."
+      "prompt": "`/srv/web` is already a real folder. You run `ln -sfn /data/site /srv/web`. What happens?",
+      "answer": "A link called `site` is made inside `/srv/web`",
+      "wrong": ["`/srv/web` turns into a link to `/data/site`", "`ln` stops with an error that the folder exists", "The files of `/data/site` are copied into it"],
+      "why": "`-f` and `-n` replace a link, not a real folder. The link lands inside, without an error.",
+      "hint": "The name is a real folder, not a link. Part 5."
     }
   ],
   "practice": ["rhcsa-files-first-link", "rhcsa-files-links"]

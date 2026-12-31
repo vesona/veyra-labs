@@ -103,11 +103,11 @@
   "checks": [
     {
       "id": "visudo",
-      "prompt": "You need to add a sudo rule for a team. Which way of editing protects you from locking yourself out?",
-      "answer": "`visudo -f /etc/sudoers.d/team`",
-      "wrong": ["vi /etc/sudoers.d/team", "echo 'rule' >> /etc/sudoers.d/team", "nano /etc/sudoers.team"],
-      "why": "`visudo` checks the syntax and warns you before a broken file is saved.",
-      "hint": "One editor checks the rules before it saves them. Part 3."
+      "prompt": "You write a correct rule with `echo` and `sudo tee` into `/etc/sudoers.d/team`, yet `visudo -c` complains. What is likely?",
+      "answer": "The file has mode `0644` and needs `0440`",
+      "wrong": ["`tee` added a dot to the name of the file", "A new rule is valid only after a reboot", "A rule for a group needs `NOPASSWD:`"],
+      "why": "`visudo -c` checks the mode of the files too, and `tee` makes a file readable by everyone.",
+      "hint": "The text is right, so what else does the check look at? Part 3."
     },
     {
       "id": "dot",
@@ -119,11 +119,11 @@
     },
     {
       "id": "whose",
-      "prompt": "A user in `wheel` types `sudo dnf update` and is asked for a password. Which one?",
-      "answer": "Their own",
-      "wrong": ["The one of root", "The one for wheel", "A separate sudo one"],
-      "why": "sudo checks that it is really you, then applies the rules.",
-      "hint": "Whose identity does `sudo` check? Part 1."
+      "prompt": "File `a` in `sudoers.d` lets `%ops` run `/usr/bin/dnf` with `NOPASSWD:`. File `b`, read later, has the same rule without it. Is a password asked?",
+      "answer": "Yes, the later matching rule wins",
+      "wrong": ["No, `NOPASSWD:` outranks a plain rule", "No, the first matching rule is used", "`sudo` refuses, as the two rules clash"],
+      "why": "When two rules match, the later one counts.",
+      "hint": "Both rules match. What decides then? Part 3."
     },
     {
       "id": "narrow",

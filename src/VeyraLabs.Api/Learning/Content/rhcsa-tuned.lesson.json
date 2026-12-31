@@ -96,8 +96,8 @@
     {
       "id": "suggest",
       "prompt": "You do not know which profile suits a new server. Which command suggests one?",
-      "answer": "`tuned-adm recommend`",
-      "wrong": ["`tuned-adm active`", "`tuned-adm verify`", "`tuned-adm off`"],
+      "answer": "`sudo tuned-adm recommend`",
+      "wrong": ["`sudo tuned-adm active`", "`sudo tuned-adm verify`", "`sudo tuned-adm off`"],
       "why": "`recommend` proposes. `active` only reports what is set.",
       "hint": "Part 2 is about looking before you choose."
     },

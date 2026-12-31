@@ -131,35 +131,35 @@
   "checks": [
     {
       "id": "section",
-      "prompt": "You must add a line to `/etc/crontab` and forgot the order of its fields. Which command opens the right page?",
-      "answer": "`man 5 crontab`",
-      "wrong": ["`man 1 crontab`", "`man 8 crontab`", "`man -f crontab`"],
-      "why": "Section 5 describes file formats. Section 1 is the `crontab` command, and `-f` prints one line descriptions.",
-      "hint": "Is `crontab` here a command or a file? Part 3 lists the sections."
+      "prompt": "You run `man crontab` to find the order of the fields in `/etc/crontab`, and read about the options of a command. Why?",
+      "answer": "`man` opened section 1, and files are in section 5",
+      "wrong": ["The file `/etc/crontab` has no manual page", "`man` shows one screen of a page only, until you press `h` in it", "The `man-pages` package replaced the page"],
+      "why": "One name can have several pages. `man 5 crontab` describes the file.",
+      "hint": "Is there more than one thing called `crontab`? Part 3."
     },
     {
       "id": "unknown",
-      "prompt": "You must set when a password expires and do not know the command. What do you run first?",
-      "answer": "`man -k password`",
-      "wrong": ["`man password`", "`help password`", "`whatis password`"],
-      "why": "`man -k` (or `apropos`) searches descriptions by keyword. The others need a name you already know.",
-      "hint": "You do not know the name yet. Part 4 is about that."
+      "prompt": "You found a program, `/usr/sbin/sshd`, and want the documents that came with it. Which way gets you there?",
+      "answer": "`rpm -qf` on the file, then `rpm -qd` on the package",
+      "wrong": ["`rpm -qd` on the full path of the file", "`rpm -qc` on the file, then `man` on each result", "`help` followed by the full path of the file"],
+      "why": "`rpm -qd` takes a package name. `rpm -qf` tells you which package owns the file.",
+      "hint": "You know a file, and documentation is listed per package. Part 6."
     },
     {
       "id": "mandb",
-      "prompt": "`apropos` answers `nothing appropriate` for a tool that you have just seen a man page for. What is a likely fix?",
-      "answer": "Run `sudo mandb` to rebuild the index that it searches",
-      "wrong": ["Run `man -f` with the same word", "Run `apropos` again with `sudo`", "Open its man page once with `sudo`"],
-      "why": "The keyword search reads an index, which can be out of date.",
-      "hint": "Think about what `apropos` reads. Part 4 says."
+      "prompt": "You installed a tool and `man` opens its page, yet `man -k` with a word from that page's summary finds nothing. What helps?",
+      "answer": "`sudo mandb`",
+      "wrong": ["`sudo dnf install man-pages`", "`man -f` with the same word", "`man -k` with `sudo` in front"],
+      "why": "`man -k` searches an index, not the pages themselves. `mandb` rebuilds it.",
+      "hint": "`man` reads the page. What does `man -k` read? Part 4."
     },
     {
       "id": "builtin",
-      "prompt": "`man cd` opens a long page about many commands. Which command shows help for `cd` alone?",
-      "answer": "`help cd`",
-      "wrong": ["`info cd`", "`man 1 cd`", "`whatis cd`"],
-      "why": "`cd` is built into the shell, and `help` describes builtins.",
-      "hint": "`cd` is not a separate program. Part 1 says what follows from that."
+      "prompt": "`type history` answers `history is a shell builtin`. Where do you look first for its options?",
+      "answer": "`help history`",
+      "wrong": ["`man 8 history`", "`rpm -qd history`", "`info history`"],
+      "why": "A builtin is part of bash, not a program of its own, and `help` describes builtins.",
+      "hint": "What does it mean that the shell has it built in? Part 1."
     },
     {
       "id": "brackets",
@@ -171,11 +171,11 @@
     },
     {
       "id": "search",
-      "prompt": "In `man cp` you searched with `/preserve`. The first match is not the part you need. How do you reach the next one?",
-      "answer": "Press `n`",
-      "wrong": ["Press `g`", "Press `q`", "Press `h`"],
-      "why": "The pager is `less`: `n` goes to the next match and `N` to the one before. `g` jumps to the top, `h` is help and `q` quits.",
-      "hint": "Which program shows a manual page? Part 2 lists its keys."
+      "prompt": "You are at the end of a long manual page and want the first place that says `recursive`. What do you do?",
+      "answer": "Press `g`, then search with `/recursive`",
+      "wrong": ["Press `G`, then search with `/recursive`", "Press `n` until the word shows up", "Press `q`, then run `man -k recursive`"],
+      "why": "`/` searches forward from where you are, so go to the top first. `G` is the bottom.",
+      "hint": "A `/` search goes in one direction. Where do you have to start? Part 2."
     }
   ],
   "practice": ["rhcsa-docs-account", "rhcsa-docs-info-page", "rhcsa-tools-docs"]

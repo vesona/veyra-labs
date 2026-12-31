@@ -161,19 +161,19 @@
   "checks": [
     {
       "id": "stuck",
-      "prompt": "You opened a file in `vim`, typed some keys by mistake and want to leave with the file unchanged. What do you type?",
-      "answer": "Esc, then `:q!` and Enter",
-      "wrong": ["Esc, then `:wq` and Enter", "`Ctrl+X`, then `n` and Enter", "Esc, then `:q` and Enter"],
-      "why": "`:q!` drops changes. `:wq` would save the mistake, and `:q` refuses while changes exist.",
-      "hint": "You want to get out and keep nothing. Part 4."
+      "prompt": "In `vim` you pressed `dd` twice by mistake, among other unsaved changes you want to keep. What brings the two lines back?",
+      "answer": "`u`, pressed twice",
+      "wrong": ["`:q!`, then open the file again", "`p`, pressed twice", "`Ctrl+r`, pressed twice"],
+      "why": "`u` undoes one change at a time. `:q!` would throw away everything, and `Ctrl+r` redoes.",
+      "hint": "You want to take back two changes only. Part 4 and part 5."
     },
     {
       "id": "modes",
-      "prompt": "In `vim` you type `port=80` right after opening the file, and odd things happen. Why?",
-      "answer": "You were in normal mode, where letters are commands",
-      "wrong": ["The file was opened as read only, so keys are ignored", "vim needs `:set edit` before it takes any text", "The `=` sign starts a search that moves the cursor"],
-      "why": "Press `i` first. If damage was done, press Esc and `u`, or leave with `:q!`.",
-      "hint": "What does vim do with letters when it opens? Part 3."
+      "prompt": "You open a file in `vim` and, without pressing `i`, type `add user`. What ends up in the file?",
+      "answer": "`dd user`, just after the cursor",
+      "wrong": ["`add user`, just as you typed it", "Nothing, and one line is deleted", "`user`, on a new line below"],
+      "why": "The `a` is a command: insert after the cursor. From there on the keys are text.",
+      "hint": "Read the keys one at a time. What does the first one do in normal mode? Parts 3 and 4."
     },
     {
       "id": "replace",
@@ -185,27 +185,27 @@
     },
     {
       "id": "denied",
-      "prompt": "`vim /etc/chrony.conf` shows `[readonly]` at the bottom. What is the right next step?",
-      "answer": "Quit with `:q` and open the file again with `sudo`",
-      "wrong": ["Save with `:w!` to push the change through", "Copy the file to `/tmp`, edit it there and stop", "Type `:set noreadonly`, then save with `:w`"],
-      "why": "The file belongs to root. Loosening permissions on system files creates a new problem.",
-      "hint": "Who owns files under `/etc`? Part 6."
+      "prompt": "You run `sudo cp /etc/hosts /etc/hosts.bak`, then `vim /etc/hosts`, and `vim` says `[readonly]`. Why, when you just used `sudo`?",
+      "answer": "`sudo` covered the copy only, not `vim`",
+      "wrong": ["Making a copy locks the original file", "The `.bak` file acts as a swap file", "`vim` opens every `/etc` file that way for root"],
+      "why": "`sudo` runs the one command it stands in front of. Use `sudo vim` or `sudoedit`.",
+      "hint": "How far does one `sudo` reach? Part 6."
     },
     {
       "id": "follow",
-      "prompt": "You want to watch new lines appear in a log while you test a service. Which command?",
-      "answer": "`tail -f`",
-      "wrong": ["`head -f`", "`cat -n`", "`tail -n 20`"],
-      "why": "`tail -f` stays open and prints lines as they are added. `Ctrl+C` stops it.",
-      "hint": "Part 2 names the commands that show the start or the end of a file."
+      "prompt": "A log gets a line only when a request arrives. You want to watch the line your own test request causes. What do you do?",
+      "answer": "Start `tail -f` on the log, then send the request",
+      "wrong": ["Run `tail` on the log, then send the request", "Send the request, then run `head` on the log", "Run `cat` on the log, then send the request"],
+      "why": "`tail -f` stays open and shows new lines as they come. The others print once and stop.",
+      "hint": "Which command is still looking when the line arrives? Part 2."
     },
     {
       "id": "apply",
-      "prompt": "You saved a new port number in a service's file, but the service still answers on the old one. What is the usual reason?",
-      "answer": "It has not been restarted or reloaded since the edit",
-      "wrong": ["The editor keeps changes in memory until you sign out", "Files in `/etc` take effect after about an hour", "The old number stays until the file is renamed"],
-      "why": "Programs normally read their settings at start. Apply, then verify.",
-      "hint": "When does a program read its settings file? Part 6."
+      "prompt": "`vim app.conf` starts with `E325: ATTENTION`. Your last session was cut off and nobody else has the file open. How do you get your unsaved work back?",
+      "answer": "Run `vim -r app.conf`, check it, save with `:w`",
+      "wrong": ["Delete `.app.conf.swp`, then open the file", "Press `q` there, then open it with `nano`", "Open it, then leave at once with `:q!`"],
+      "why": "The swap file holds the recovered text until you save. Delete it only after saving.",
+      "hint": "Where is the unsaved text now? Part 6."
     }
   ],
   "practice": ["rhcsa-tools-docs"]

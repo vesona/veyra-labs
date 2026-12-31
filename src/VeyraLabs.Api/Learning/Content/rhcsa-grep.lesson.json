@@ -241,19 +241,19 @@
   "checks": [
     {
       "id": "start",
-      "prompt": "A file lists users, one per line, such as `root:x:0:0:...`. You want the line for `root` and not lines that merely mention it. Which pattern?",
-      "answer": "`grep '^root:' file`",
-      "wrong": ["`grep 'root$' file`", "`grep -v 'root' file`", "`grep 'root*' file`"],
-      "why": "`^` ties the match to the start of the line, and `:` ends the name.",
-      "hint": "One sign ties a pattern to a place in the line. Part 3."
+      "prompt": "`users.txt` has lines that start `ben:`, `benji:` and `reuben:`. Which command prints only the line of `ben`?",
+      "answer": "`grep '^ben:' users.txt`",
+      "wrong": ["`grep 'ben:' users.txt`", "`grep '^ben' users.txt`", "`grep 'ben' users.txt`"],
+      "why": "`^` ties the match to the start, which drops `reuben`. The `:` drops `benji`.",
+      "hint": "Each wrong pattern lets one of the other names through. Test all three names. Part 3."
     },
     {
       "id": "blank",
-      "prompt": "You want a settings file without the lines that start with `#` and without empty lines. Which command does that?",
-      "answer": "`grep -Ev '^(#|$)' app.conf`",
-      "wrong": ["`grep -E '^(#|$)' app.conf`", "`grep -v '#$' app.conf`", "`grep -c '^#' app.conf`"],
-      "why": "`-v` keeps what does not match: lines that start with `#` or are empty are dropped.",
-      "hint": "Describe the lines you do not want, then turn the search around. Part 6."
+      "prompt": "A file holds `port=1`, then an indented `  # port=2`, then `# port=3` and an empty line. What does `grep -Ev '^(#|$)'` print?",
+      "answer": "`port=1` and `  # port=2`",
+      "wrong": ["`port=1` alone", "`port=1` and the empty line", "`  # port=2` and `# port=3`"],
+      "why": "`^#` needs the `#` to be the very first character. The indented line starts with spaces, so it stays.",
+      "hint": "Look closely at where each `#` stands. Part 3 and part 6."
     },
     {
       "id": "star",
@@ -273,19 +273,19 @@
     },
     {
       "id": "script",
-      "prompt": "`grep -q zoe access.log; echo $?` prints `1`. What does that tell you?",
-      "answer": "No line of the file contains `zoe`",
-      "wrong": ["Exactly one line of the file contains `zoe`", "The file `access.log` could not be opened", "A line with `zoe` was found, and `1` means yes"],
-      "why": "`grep` returns `0` when it finds a match and `1` when it finds none. `-q` prints nothing.",
-      "hint": "A script can use the result of a command without reading its output. Part 2."
+      "prompt": "`grep -c error app.log; echo $?` prints `0` and then `1`. What happened?",
+      "answer": "No line matched: the count is 0, the status 1",
+      "wrong": ["One line was skipped, and the count failed", "One line matched, and `0` means it went well", "The file is missing, which `1` stands for"],
+      "why": "`-c` prints how many lines matched. The exit status is separate: `1` means nothing was found.",
+      "hint": "The two numbers come from two commands. Part 1 and part 2."
     },
     {
       "id": "recurse",
-      "prompt": "You know a setting called `MaxSessions` is somewhere under `/etc/ssh`, but not in which file. What do you run?",
-      "answer": "`sudo grep -r MaxSessions /etc/ssh`",
-      "wrong": ["`sudo grep MaxSessions /etc/ssh`", "`sudo grep -w /etc/ssh MaxSessions`", "`sudo find /etc/ssh MaxSessions`"],
-      "why": "`-r` searches every file in the tree. Without it `grep` cannot read a folder.",
-      "hint": "Think about who may read the files, and how many there are. Part 2."
+      "prompt": "You want just the names of the files under `/etc/ssh` that mention `MaxSessions`. Which command gives that?",
+      "answer": "`sudo grep -rl MaxSessions /etc/ssh`",
+      "wrong": ["`sudo grep -rn MaxSessions /etc/ssh`", "`sudo grep -l MaxSessions /etc/ssh`", "`sudo grep -ro MaxSessions /etc/ssh`"],
+      "why": "`-r` searches the whole tree and `-l` prints only the names of matching files.",
+      "hint": "Two needs: the whole folder, and names only. Part 1."
     }
   ],
   "practice": ["rhcsa-tools-grep-logs"]

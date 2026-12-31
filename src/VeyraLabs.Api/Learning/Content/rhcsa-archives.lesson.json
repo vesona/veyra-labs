@@ -142,19 +142,19 @@
   "checks": [
     {
       "id": "list",
-      "prompt": "You were given `backup.tar.gz` and want to see what is in it without writing files. Which command?",
-      "answer": "`tar -tzf backup.tar.gz`",
-      "wrong": ["`tar -xzf backup.tar.gz`", "`tar -czf backup.tar.gz`", "`gzip -d backup.tar.gz`"],
-      "why": "`t` lists. `x` extracts into the current folder, `gzip -d` removes the compression, and `c` makes a new archive. Given files to pack, `c` would replace your backup.",
-      "hint": "Part 2 names the three actions of `tar`."
+      "prompt": "`tar -xzf data.tar.gz` fails on a file someone sent you. What do you check first?",
+      "answer": "Run `file data.tar.gz`, as the name may mislead",
+      "wrong": ["Run `gzip -k data.tar.gz` to keep a copy", "Run `tar -czf data.tar.gz` to rebuild it", "Run `ls -l data.tar.gz` to see its real type"],
+      "why": "The ending is only a habit. `file` reads the content, and `-z` fails on, say, a bzip2 file.",
+      "hint": "What says which compression was really used? Part 1 and part 3."
     },
     {
       "id": "bzip",
-      "prompt": "A task asks for a bzip2 compressed archive of `/etc` named `/root/etc.tar.bz2`. Which command fits?",
-      "answer": "`sudo tar -cjf /root/etc.tar.bz2 /etc`",
-      "wrong": ["`sudo tar -czf /root/etc.tar.bz2 /etc`", "`sudo tar -cJf /root/etc.tar.bz2 /etc`", "`sudo bzip2 /etc > /root/etc.tar.bz2`"],
-      "why": "`j` is bzip2. `z` is gzip and `J` is xz, whatever the name says. `bzip2` alone does not pack folders.",
-      "hint": "Each compression has its own letter. Part 2."
+      "prompt": "What does `tar -caf logs.tar.xz /var/log` make?",
+      "answer": "An xz archive, chosen from the file name",
+      "wrong": ["A gzip archive with a misleading name", "A bzip2 archive with the ending `.xz`", "An archive that is not compressed at all"],
+      "why": "`-a` picks the compression by the ending of the name.",
+      "hint": "One of the letters reads the file name. Part 2."
     },
     {
       "id": "forder",
@@ -174,19 +174,19 @@
     },
     {
       "id": "slash",
-      "prompt": "`tar` prints `Removing leading '/' from member names`. What should you make of it?",
-      "answer": "Paths are stored relative, which is normal",
-      "wrong": ["The archive failed and has to be made again", "The files were moved out of their old folders", "The top folder was left out of the archive"],
-      "why": "The files land under the folder you extract in, not over the originals.",
-      "hint": "Is this a warning or an error, and what was changed? Part 4."
+      "prompt": "`/root/etc.tar` was made with `tar -cf /root/etc.tar /etc`. Later, as root, you run `tar -xf /root/etc.tar` in `/`. What happens to the files in `/etc`?",
+      "answer": "Those in the archive are replaced without asking",
+      "wrong": ["They all stay, because `tar` took the leading `/` off the names", "`tar` asks before it replaces each one", "They are unpacked to `/root/etc` instead"],
+      "why": "The names are stored as `etc/...`. Extracted in `/`, they land on the originals.",
+      "hint": "Join the stored path with the folder you extract in. Part 4."
     },
     {
       "id": "keep",
-      "prompt": "You want to compress `app.log` and keep the original as well. Which does that?",
-      "answer": "`gzip -k app.log`",
-      "wrong": ["`gzip app.log`", "`gunzip app.log`", "`gzip -d app.log`"],
-      "why": "`-k` keeps the input file. Plain `gzip` replaces it.",
-      "hint": "Part 5 shows what `gzip` does to the file it is given."
+      "prompt": "You want to see the first lines of `old.log.gz` without writing `old.log` to disk. Which command does that?",
+      "answer": "`zcat old.log.gz | head`",
+      "wrong": ["`gunzip old.log.gz | head`", "`head old.log.gz`", "`gzip -k old.log.gz | head`"],
+      "why": "`zcat` unpacks to the pipe only. `head` alone would show compressed bytes.",
+      "hint": "Something must unpack without saving. Part 5."
     }
   ],
   "practice": ["rhcsa-tools-first-archive", "rhcsa-tools-archives"]

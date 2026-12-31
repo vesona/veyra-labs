@@ -105,19 +105,19 @@
   "checks": [
     {
       "id": "aging-old",
-      "prompt": "`PASS_MAX_DAYS` was set to 30 in `/etc/login.defs`, but `chage -l` still shows 99999 for an existing user. What do you do?",
-      "answer": "Run chage -M 30 on that user",
-      "wrong": ["Reboot so that the file is read", "Run useradd -D to load it", "Delete and remake the user"],
-      "why": "The file supplies values when an account is created. `chage` changes an account that exists.",
-      "hint": "When is `/etc/login.defs` read? Part 5."
+      "prompt": "Passwords must last 30 days, for `anna`, who exists, and for every account made from now on. What do you do?",
+      "answer": "Edit `PASS_MAX_DAYS` and also run `chage -M 30 anna`",
+      "wrong": ["Edit `PASS_MAX_DAYS` in `/etc/login.defs` only", "Run `chage -M 30 anna` and nothing else", "Edit `PASS_MAX_DAYS`, then run `useradd -D`"],
+      "why": "The file is used when an account is made. `chage` changes one that exists.",
+      "hint": "There are two groups of accounts in the task. Part 5."
     },
     {
       "id": "force",
-      "prompt": "A new starter must pick their own password the first time they log in. You have set a temporary one. Which command forces that?",
-      "answer": "`chage -d 0 <name>`",
-      "wrong": ["`chage -E 0 <name>`", "`chage -W 0 <name>`", "`passwd -l <name>`"],
-      "why": "Setting the last change date to 0 makes the system ask for a new password. `-E` ends the account instead.",
-      "hint": "`chage` can set the date of the last password change. Part 4."
+      "prompt": "Sam should pick a new password at the next sign-in, but someone ran `chage -E 0 sam`. What will Sam meet?",
+      "answer": "A refusal, as the account has expired",
+      "wrong": ["A request to choose a new password", "A normal sign-in that ends after one day", "A normal sign-in, as nothing was locked"],
+      "why": "`-E` sets when the account ends, and day 0 is long past. `-d 0` is the one that forces a new password.",
+      "hint": "`-E` and `-d` set different dates. Part 4."
     },
     {
       "id": "leftover",
@@ -129,11 +129,11 @@
     },
     {
       "id": "lockssh",
-      "prompt": "An account must be unusable right away, including logins with an SSH key. Which change does that?",
-      "answer": "`usermod -L -e 1 <name>`",
-      "wrong": ["`passwd -l <name>`", "`usermod -L <name>`", "`chage -W 0 <name>`"],
-      "why": "`-L` locks only the password. Expiring the account as well stops key logins.",
-      "hint": "An SSH key does not use the password. Part 3 and part 4."
+      "prompt": "You ran `sudo usermod -L tom`, yet Tom still signs in from a laptop. How is that possible?",
+      "answer": "An SSH key does not use the locked password",
+      "wrong": ["The old password works until Tom signs out", "`-L` takes effect only after a restart", "`-L` locks the home folder, not the account"],
+      "why": "To shut the account fully, also expire it: `usermod -L -e 1 tom`.",
+      "hint": "What did `-L` lock, and what else can prove who Tom is? Part 3."
     },
     {
       "id": "newlogin",

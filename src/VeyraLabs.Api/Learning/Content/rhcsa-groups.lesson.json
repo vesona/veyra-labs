@@ -90,19 +90,19 @@
   "checks": [
     {
       "id": "append",
-      "prompt": "Dana is in `wheel`. After `usermod -G qa dana`, she can no longer use sudo. What went wrong?",
-      "answer": "Without -a, the list of extra groups was replaced",
-      "wrong": ["The qa group has a rule that blocks sudo for members", "Changing groups locks the password until a reboot", "Sudo works only with the primary group of a user"],
-      "why": "`-G` sets the list. `-aG` adds to it. Put `wheel` back with `usermod -aG wheel dana`.",
-      "hint": "What does `-G` do to the list that is already there? Part 3."
+      "prompt": "`dana` has the extra groups `wheel` and `qa`. You run `sudo usermod -G web dana`. Which extra groups are there now?",
+      "answer": "`web` only",
+      "wrong": ["`wheel`, `qa` and `web`", "`wheel` and `web`", "`qa` and `web`"],
+      "why": "`-G` without `-a` replaces the whole list, `wheel` too.",
+      "hint": "Is there an `-a` in the line? Part 3."
     },
     {
       "id": "session",
-      "prompt": "You added a logged-in user to a group, yet they still get \"Permission denied\" on the group's files. What should they do first?",
-      "answer": "Log out and log in again",
-      "wrong": ["Run `usermod -aG` for them once more", "Delete the group and make it again", "Change the files to mode 777"],
-      "why": "A session keeps the groups it had at login.",
-      "hint": "When does a session learn which groups it has? Part 4."
+      "prompt": "`id dana` lists the group `web`, but `id` typed in the open terminal of `dana` does not. Why?",
+      "answer": "That session began before dana was added",
+      "wrong": ["The change was not written to `/etc/group`", "A primary group is left out by plain `id`", "`id` needs `sudo` to show a new group"],
+      "why": "With a name, `id` reads the files. Plain `id` shows the session, which read them at login.",
+      "hint": "The two commands read from different places. Part 4."
     },
     {
       "id": "delgroup",
@@ -114,11 +114,11 @@
     },
     {
       "id": "primary",
-      "prompt": "Raj's new files should belong to the existing group `lab` by default. Which command sets that up?",
-      "answer": "`usermod -g lab raj`",
-      "wrong": ["`usermod -aG lab raj`", "`groupmod -n lab raj`", "`gpasswd -d raj lab`"],
-      "why": "New files take the primary group, which small `-g` sets.",
-      "hint": "Primary and extra groups are set with different letters. Part 4."
+      "prompt": "New files of `raj` should belong to the group `lab`, and Raj must stay in `wheel`. Which command does that?",
+      "answer": "`sudo usermod -g lab raj`",
+      "wrong": ["`sudo usermod -aG lab raj`", "`sudo usermod -G lab raj`", "`sudo groupmod -n lab raj`"],
+      "why": "New files get the primary group, set with a small `g`. It leaves the extra groups alone.",
+      "hint": "Which group do new files get, and which letter sets it? Part 4."
     }
   ],
   "practice": ["rhcsa-users-project-team"]

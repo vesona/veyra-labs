@@ -185,35 +185,35 @@
   "checks": [
     {
       "id": "prompt",
-      "prompt": "What does the prompt `[root@web2 log]#` tell you?",
-      "answer": "You are root on web2, in a folder named log",
-      "wrong": ["You are web2 on root, in a folder named log", "You are root on log, in a folder named web2", "You are an ordinary user on web2, reading a log"],
-      "why": "The prompt is `[account@machine folder]`, and `#` means the account is root.",
-      "hint": "Take the prompt apart at the `@` and the space. Part 1 names each piece."
+      "prompt": "The prompt reads `[maya@db1 ~]$`. You run `cd /etc`, then `sudo -i`. Which prompt do you get?",
+      "answer": "`[root@db1 ~]#`",
+      "wrong": ["`[maya@db1 etc]#`", "`[root@db1 etc]$`", "`[root@maya ~]#`"],
+      "why": "`sudo -i` opens a new shell as root, in root's own home, on the same machine. Root's prompt ends in `#`.",
+      "hint": "Take the prompt apart: account, machine, folder and last sign. Which of them does `sudo -i` change? Parts 1 and 6."
     },
     {
       "id": "notfound",
-      "prompt": "You type `LS -L` and get `command not found`. Why?",
-      "answer": "Linux commands are case-sensitive",
-      "wrong": ["`ls` can only be run with `sudo`", "Options must come before the name", "`ls` is not installed on this server"],
-      "why": "`LS` and `ls` are different names. `ls -l` works.",
-      "hint": "Part 2 says how Linux compares names."
+      "prompt": "`ls -a` shows hidden files. A colleague types `ls -A` instead. What can you say about that line without trying it?",
+      "answer": "`-A` is a different option from `-a`",
+      "wrong": ["It does the same, as options ignore capitals", "It ends with `command not found`", "`A` is read as the name of a file to list"],
+      "why": "Linux is case-sensitive, options too. The command `ls` itself is spelled right, so the shell finds it.",
+      "hint": "Which part of the line has the capital: the name or an option? Part 2."
     },
     {
       "id": "quote",
       "prompt": "A folder holds two folders, `old` and `old files`. You run `ls old files`. What happens?",
       "answer": "`ls` lists `old` and reports that `files` does not exist",
-      "wrong": ["`ls` lists what is inside the folder `old files`", "`ls` lists what is inside `old` and `old files`", "The shell answers `old: command not found`"],
+      "wrong": ["`ls` lists what is inside the folder `old files`", "`ls` lists everything in `old` and then everything in `old files`", "The shell answers `old: command not found`"],
       "why": "The shell splits a line at spaces, so `ls` gets `old` and `files`. Quote the name: `ls \"old files\"`.",
       "hint": "Think about where the shell splits a line. Part 4 covers it."
     },
     {
       "id": "back",
-      "prompt": "You are in `/etc`. You run `cd ssh`, then `cd /var/log`, then `cd -`. Where are you now?",
-      "answer": "`/etc/ssh`",
-      "wrong": ["`/etc`", "`/var`", "`/home/student`"],
-      "why": "`cd ssh` took you to `/etc/ssh`. `cd -` goes back to the folder you were in before the last move.",
-      "hint": "Part 3 lists the short forms of `cd`."
+      "prompt": "You are in `/home/student`. You run `cd /usr`, `cd share`, `cd ..` and then `cd -`. Where are you?",
+      "answer": "`/usr/share`",
+      "wrong": ["`/usr`", "`/home/student`", "`/`"],
+      "why": "The moves are `/usr`, `/usr/share`, then up to `/usr`. `cd -` returns to where you were before that last move.",
+      "hint": "Write down the folder after each line, then read what `-` means. Part 3."
     },
     {
       "id": "status",
@@ -227,7 +227,7 @@
       "id": "relative",
       "prompt": "You are in `/usr` and run `cd /share`. `/usr/share` exists, but `/share` does not. What happens?",
       "answer": "It fails, because `/share` is looked for directly under `/`",
-      "wrong": ["You move to `/usr/share`, since you are in `/usr`", "You move to `/`, the closest folder that exists", "The shell makes `/share` and moves you into it"],
+      "wrong": ["You move into `/usr/share`, because you are already inside `/usr`", "You move to `/`, the closest folder that exists", "The shell makes `/share` and moves you into it"],
       "why": "A path that starts with `/` is absolute: it means the same from anywhere. `cd share` would work here.",
       "hint": "Look at how the path starts. Part 3 explains the two kinds of path."
     }

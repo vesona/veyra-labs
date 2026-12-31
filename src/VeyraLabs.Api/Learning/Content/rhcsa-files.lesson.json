@@ -184,27 +184,27 @@
   "checks": [
     {
       "id": "into",
-      "prompt": "There is no folder `backup`. You run `cp -r site backup`, then the same command again. Where is the second copy?",
-      "answer": "Inside the first one, in `backup/site`",
-      "wrong": ["Over the first one, directly in `backup`", "Beside the first one, in `backup-2`", "Nowhere, as `cp` refuses when `backup` exists"],
-      "why": "The first run made `backup` as the copy. An existing target folder receives the next copy inside it.",
-      "hint": "Does `backup` exist before the command runs? Part 3 shows both cases."
+      "prompt": "`site` holds `a.txt` and `.env`. `new` is an empty folder. You run `cp -r site/* new/`. What is in `new`?",
+      "answer": "`a.txt` only",
+      "wrong": ["`a.txt` and `.env`", "A folder `site` holding both files", "Nothing, as `cp` stops at `.env`"],
+      "why": "`*` does not match names that start with a dot, so the shell never passes `.env` to `cp`.",
+      "hint": "First work out which names the shell puts in place of `*`. Part 5."
     },
     {
       "id": "parents",
-      "prompt": "You need `/srv/demo/2026/q1`, and none of `demo`, `2026` or `q1` exists. What makes it in one step?",
-      "answer": "`mkdir -p /srv/demo/2026/q1`",
-      "wrong": ["`mkdir -r /srv/demo/2026/q1`", "`touch -p /srv/demo/2026/q1`", "`mkdir /srv/demo/2026/q1 -a`"],
-      "why": "`-p` creates missing parents. You would also need `sudo` under `/srv`.",
-      "hint": "Part 2 shows what happens when a parent is missing."
+      "prompt": "Your home has a folder `reports`. You run `mkdir -p Reports/2026` there. What do you have now?",
+      "answer": "A second folder, `Reports`, with `2026` inside it",
+      "wrong": ["`2026` is made inside the folder `reports` that you already had", "An error that the folder already exists", "No change, since `-p` skips what exists"],
+      "why": "A capital makes a different name, and `-p` creates any parent that is missing.",
+      "hint": "Compare the two names letter by letter, then ask what `-p` does with a missing parent. Part 2."
     },
     {
       "id": "label",
-      "prompt": "A file made in `/tmp` was moved with `mv` into a web server's folder. The server is refused access although permissions look right. What is a likely reason?",
-      "answer": "The file still carries the SELinux label that it got in `/tmp`",
-      "wrong": ["`mv` removed the file's read permission on the way", "Files from `/tmp` are deleted when a server reads them", "`mv` made the file belong to the root account"],
-      "why": "`mv` keeps the label. `restorecon` sets the right one for the new place.",
-      "hint": "Permissions are not the only thing a file carries. Part 4."
+      "prompt": "In `/tmp` you make two pages. You `cp` one and `mv` the other into a web folder. Permissions match, but the server refuses one. Which, and why?",
+      "answer": "The moved one, which kept its label from `/tmp`",
+      "wrong": ["The copied one, which got a new label there", "The moved one, which lost its read permission", "The copied one, which you still own"],
+      "why": "`mv` keeps the label. A plain copy gets the label of the place it lands in. `restorecon` fixes it.",
+      "hint": "Besides permissions, what does a file carry, and which command keeps it? Part 4."
     },
     {
       "id": "glob",
@@ -216,11 +216,11 @@
     },
     {
       "id": "safe",
-      "prompt": "You are about to run `rm -r ~/work/old*` and want to know what it will hit. What should you do first?",
-      "answer": "Run `ls -d ~/work/old*` with the same pattern",
-      "wrong": ["Run `rm -f ~/work/old*` to try it without risk", "Run `rmdir ~/work/old*` to preview the list", "Run `touch ~/work/old*` to mark the matches"],
-      "why": "The shell expands the pattern the same way for `ls`, so you see the targets. `-d` lists folders themselves.",
-      "hint": "The shell turns the pattern into names before any command runs. Part 5."
+      "prompt": "You mean to type `rm -rf old*` but type `rm -rf old *`. What gets deleted in the current folder?",
+      "answer": "`old` and everything whose name has no leading dot",
+      "wrong": ["Only the files and folders whose names start with those letters `old`", "Only `old`, as a lone `*` matches nothing", "Everything, hidden files included"],
+      "why": "The space makes two arguments. `*` alone matches every name that does not start with a dot.",
+      "hint": "Count the arguments, then think what `*` alone matches. Parts 4 and 5."
     },
     {
       "id": "findq",

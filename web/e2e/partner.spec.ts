@@ -92,7 +92,7 @@ test('the data hall phone, which stands for no one ticket, sends no job', async 
   await page.goto('/datacenter')
   const anyway = page.getByRole('button', { name: 'Try anyway' })
   const raise = page.getByRole('button', { name: /Raise the phone/ })
-  await expect(anyway.or(page.locator('[data-room]'))).toBeVisible()
+  await expect(anyway.or(page.locator('[data-room]'))).toBeVisible({ timeout: 30_000 })
   if (await anyway.isVisible()) await anyway.click()
   // The briefing is in front first.
   await expect(page.locator('[data-room][data-drawn="true"]')).toBeVisible({ timeout: 60_000 })

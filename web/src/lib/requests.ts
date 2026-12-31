@@ -22,3 +22,10 @@ export const requests: Record<string, Request> = {
   users: ask(dana, 'People here should be able to do their own work and no more than that. Can you see to it?'),
   security: ask(imre, 'I want only the right things to get in, and the server still doing its job.'),
 }
+
+/** For work that belongs to no topic of the track: whoever is about in the system's own place. */
+export const anyRequest: Record<string, Request> = {
+  linux: ask(alex, 'Something here is waiting for you. Take your time, and check what you changed.'),
+  rocky: ask(noor, 'Something here is waiting for you. Take your time, and check what you changed.'),
+  windows: ask(['Elena', 'runs the clinic'], 'When you have a moment, this one is waiting. We can work around it for now.'),
+}

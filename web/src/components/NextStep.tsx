@@ -3,7 +3,7 @@ import { useApi, type Dashboard, type PathStep } from '../lib/api'
 import { Button } from './ui'
 
 export const stepLink = (step: PathStep) =>
-  step.kind === 'lesson' ? `/learn/${step.id}` : step.kind === 'review' ? '/problems?view=questions' : step.kind === 'exam' ? '/skills#mock-exams' : `/problems?start=${step.id}`
+  step.kind === 'lesson' ? `/learn/${step.id}` : step.kind === 'review' ? '/problems?view=questions' : step.kind === 'exam' ? '/#mock-exams' : `/problems?start=${step.id}`
 export const stepAction = (step: PathStep) => step.kind === 'lesson' ? 'Read the lesson' : step.kind === 'review' ? 'Answer them' : step.kind === 'exam' ? 'See the mock exams' : step.id.startsWith('rhcsa-') ? 'Take this task' : 'Take this ticket'
 
 /**

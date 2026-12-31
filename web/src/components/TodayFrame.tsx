@@ -1,72 +1,31 @@
 /**
- * Today, the same for every system and for Operations: what to do next, large, on the room it belongs to; then the
- * map of the work and today's list; then what is under way and done. Only the content differs. Each part is here.
+ * Today, the same for every system and for Operations: what to do next on a sheet with its picture beside it, what
+ * comes after it, the town, and then what is under way and done. Only the content differs. Each part of it is here.
  */
-import { Check } from 'lucide-react'
+import { CalendarDays, Clock, Wrench } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { attemptOf, statusName, when, type Attempt, type Dashboard } from '../lib/api'
 import type { ListedJob } from '../lib/jobList'
 import { useOpenItem } from '../lib/practice'
+import { cue } from '../lib/sounds'
 import { systemName } from '../lib/systems'
 import { Hint } from './disclosure'
-import type { Request } from '../lib/requests'
-import { Port, RunStop } from './Ports'
-import RoomPicture, { type Alert, type Room } from './RoomPicture'
-import { Block, Button, Meter, cn } from './ui'
+import { RunStop } from './Ports'
+import Trophy from './Trophy'
+import { Block, Button, Meter, Page, cn } from './ui'
 import './today.css'
 
-export default function TodayFrame({ subtitle, room, alerts, lead, strip, map, list, children }: {
-  subtitle: string
-  /** The place the day starts in, and where pressing it goes. */ room: { id: Room; about: string; to: string }
-  alerts?: Alert[]
-  /** What to do next. It leads the page. */ lead: ReactNode; strip?: ReactNode; map?: ReactNode; list?: ReactNode; children: ReactNode
-}) {
-  const column = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
+export default function TodayFrame({ subtitle, picture, children, side }: { subtitle: string; picture: ReactNode; children: ReactNode; side: ReactNode }) {
   return (
-    <main id="main" className="today-type appear pb-20">
-      <div className="today-scene">
-        <div className="today-picture">
-          <RoomPicture room={room.id} alerts={alerts} />
-          <Link to={room.to} aria-label={room.about} className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent" />
-        </div>
-        <div className={cn(column, 'today-lead pointer-events-none py-8 lg:py-12')}>
-          <div className="pointer-events-auto lg:max-w-[30rem]">
-            <h1 className="page-name">Today</h1>
-            <p className="text-sm text-muted">{subtitle}</p>
-            {lead}
-          </div>
-        </div>
+    <Page title="Today" subtitle={subtitle}>
+      <div className="today grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
+        {/* The place stands beside the sheet, so the day starts somewhere and the work is still the first thing read. */}
+        <div className="relative aspect-video border border-rule bg-[#0a0f19] sm:aspect-auto sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">{picture}</div>
+        <div className="min-w-0 space-y-8 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
+        <aside aria-label="Your record" className="mt-8 space-y-8 lg:col-start-2">{side}</aside>
       </div>
-      <div className={cn(column, 'space-y-14')}>
-        {strip}
-        {(map || list) && <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]"><div className="today-rest min-w-0">{map}</div><div className="today-rest min-w-0">{list}</div></div>}
-        <div className="today-rest space-y-8">{children}</div>
-      </div>
-    </main>
-  )
-}
-
-/** The next step, standing free on the room: who asks, what it is, and the button that starts it. */
-export function Lead({ label, meta, title, from, children, actions }: {
-  label: string; meta?: ReactNode; title: string; from?: Request; children?: ReactNode; actions: ReactNode
-}) {
-  return (
-    <section aria-labelledby="next-title" className="mt-7">
-      {from && (
-        <figure className="mb-7">
-          <blockquote className="reading-face text-xl leading-snug">“{from.says}”</blockquote>
-          <figcaption className="mt-2 text-sm text-muted"><b className="text-ink">{from.from}</b>, {from.role}</figcaption>
-        </figure>
-      )}
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="label text-accent">{label}</span>
-        {meta && <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted">{meta}</span>}
-      </p>
-      <h2 id="next-title" className="job-name mt-2">{title}</h2>
-      {children}
-      <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
-    </section>
+    </Page>
   )
 }
 
@@ -74,67 +33,51 @@ export type Coming = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; 
 
 /** How many are listed before the rest is asked for. */
 const SHOWN = 5
-/** The next few things after the one on the sheet. */
+/** Where the browser keeps which items were already seen as done, so that only a new one is plugged in. */
+const SEEN = 'veyralabs.today.done'
+
+/** The items done since Today was last looked at. */
+function useNewlyDone(items: Coming[]) {
+  const done = items.filter((i) => i.done).map((i) => i.id).join()
+  const [fresh] = useState(() => {
+    const seen = localStorage.getItem(SEEN)?.split(',')
+    return seen ? done.split(',').filter((id) => id && !seen.includes(id)) : []
+  })
+  useEffect(() => { localStorage.setItem(SEEN, done) }, [done])
+  useEffect(() => { if (fresh.length) cue('plug') }, [fresh])
+  return fresh
+}
+
+/** The next few things after the one on the sheet, each a stop on the cable that comes down from it. */
 export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: ReactNode; foot?: ReactNode }) {
   const [all, setAll] = useState(false)
+  const fresh = useNewlyDone(items)
   if (!items.length) return null
-  // A long day opens at the first thing left, so that the list never pushes the rest of the page out of sight.
+  // A long day opens at the first thing left, with what was just done above it.
   const first = Math.max(0, items.findIndex((i) => !i.done))
-  const shown = all || items.length <= SHOWN ? items : items.slice(first, first + SHOWN)
-  const ticks = shown.some((i) => i.done)
-  return (
-    <Block title="Coming up" aside={aside}>
-      <ol>
-        {shown.map((item) => (
-          <li key={item.kind + item.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-            <span className="flex items-center text-sm text-muted">{ticks && <span className="w-6">{item.done && <Check size={15} strokeWidth={3} aria-label="Done" className="text-good" />}</span>}<span className="w-12">{item.kind}</span></span>
-            <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
-            {item.note && <span className="col-start-2 text-sm text-muted sm:col-start-3">{item.note}</span>}
-          </li>
-        ))}
-      </ol>
-      {shown.length < items.length && <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setAll(true)}>All {items.length} of the day{first > 0 && `, ${items.filter((i) => i.done).length} done`}</Button>}
-      {foot}
-    </Block>
-  )
-}
-
-/** How far the study plan has come, a port for each of its days. */
-export function DayCable({ number, of, title, children }: { number: number; of: number; title?: string; children?: ReactNode }) {
-  return (
-    <section aria-label="Your study plan">
-      <p className="flex flex-wrap items-baseline gap-x-4"><b className="font-serif text-2xl font-semibold">Day {number} of {of}</b><span className="text-muted">{title}</span></p>
-      <ol aria-hidden className="day-cable mt-3">
-        {Array.from({ length: of }, (_, i) => <li key={i} data-on={i < number}><Port state={i < number - 1 ? 'on' : i === number - 1 ? 'open' : 'off'} size={20} /></li>)}
-      </ol>
-      {children}
-    </section>
-  )
-}
-
-/** Today's part of the plan, as a light list down the side. */
-export function DayList({ items }: { items: Coming[] }) {
-  const [all, setAll] = useState(false)
-  const first = Math.max(0, items.findIndex((i) => !i.done))
-  // What was just done stays in sight above what is next.
-  const from = Math.max(0, Math.min(first - 2, items.length - SHOWN))
-  const shown = all ? items : items.slice(from, from + SHOWN)
+  const from = Math.max(0, Math.min(first - 1, items.length - SHOWN))
+  const shown = all || items.length <= SHOWN ? items : items.slice(from, from + SHOWN)
   const done = items.filter((i) => i.done).length
   return (
-    <section aria-labelledby="day-list">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id="day-list" className="font-serif text-2xl font-semibold">Today’s list</h2>
-        <span className="text-sm text-muted">{done} of {items.length} done</span>
+    <section aria-label="Coming up" className="panel today-run">
+      <div className="panel-head">
+        <h2 className="font-serif text-lg leading-snug font-semibold">Coming up</h2>
+        {aside}
       </div>
-      <ol className="mt-4">
-        {shown.map((item, i) => (
-          <RunStop key={item.kind + item.id} state={item.done ? 'on' : items.indexOf(item) === first ? 'open' : 'off'} last={i === shown.length - 1}>
-            <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
-            <span className="block text-sm text-muted">{item.kind}{item.done && ' · Done'}</span>
-          </RunStop>
-        ))}
-      </ol>
-      {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2 -ml-3" onClick={() => setAll(true)}>All {items.length} of the day</Button>}
+      <div className="panel-body">
+        <ol>
+          {shown.map((item, i) => (
+            <RunStop key={item.kind + item.id} fresh={fresh.includes(item.id)} state={item.done ? 'on' : items.indexOf(item) === first ? 'open' : 'off'} last={i === shown.length - 1}>
+              <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
+                <span className="text-sm text-muted">{item.done ? 'Done' : <>{item.kind}{item.note && <> · {item.note}</>}</>}</span>
+              </span>
+            </RunStop>
+          ))}
+        </ol>
+        {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2 -ml-3" onClick={() => setAll(true)}>All {items.length} of the day{done > 0 && `, ${done} done`}</Button>}
+        {foot}
+      </div>
     </section>
   )
 }
@@ -217,25 +160,27 @@ export function YourRecord({ data, numbers }: { data: Dashboard; numbers: [strin
   return (
     <>
       <Block title="Your record">
-        <p className="flex items-baseline justify-between">
+        <p className="flex items-center justify-between">
           <span className="font-serif text-2xl font-semibold">Level {data.level}</span>
-          <span className="text-muted tabular-nums">{data.xp} XP<Hint about="XP">Experience points. Solve problems to earn them. Harder problems and fewer hints earn more.</Hint></span>
+          <span className="flex items-center text-muted tabular-nums">{data.xp} XP<Hint about="XP">Experience points. Solve problems to earn them. Harder problems and fewer hints earn more.</Hint></span>
         </p>
         <Meter value={(data.xpIntoLevel / data.xpForLevel) * 100} className="mt-2" label={`Progress to level ${data.level + 1}`} />
         <p className="mt-1 text-sm text-muted">{data.xpForLevel - data.xpIntoLevel} XP to level {data.level + 1}</p>
         <dl className="mt-4">
-          {numbers.map(([label, value]) => (
+          {numbers.map(([label, value], i) => {
+            const Icon = [Wrench, CalendarDays, Clock][i] ?? Wrench
+            return (
             <div key={label} className="flex justify-between py-1">
-              <dt className="text-muted">{label}</dt><dd className="font-semibold tabular-nums">{value}</dd>
+              <dt className="flex items-center gap-2 text-muted"><Icon size={16} aria-hidden className="text-accent" />{label}</dt><dd className="font-semibold tabular-nums">{value}</dd>
             </div>
-          ))}
+          )})}
         </dl>
       </Block>
       <Block title="Achievements">
         <ul className="space-y-3 pt-1">
           {achievements.map((a) => (
-            <li key={a.id} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2.5">
-              <Port state={a.earned ? 'on' : 'off'} size={18} className="mt-0.5" />
+            <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+              <Trophy id={a.id} earned={a.earned} />
               <span>
                 <span className={cn('block leading-snug font-semibold', !a.earned && 'text-muted')}>{a.title}<span className="sr-only">{a.earned ? ' (earned)' : ' (locked)'}</span></span>
                 <span className="block text-sm leading-snug text-muted">{a.description}</span>

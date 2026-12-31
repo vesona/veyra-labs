@@ -66,7 +66,7 @@ export default function Arrival({ id }: { id: string }) {
   return createPortal(
     <dialog ref={dialog} aria-labelledby="arrival-name" onCancel={(e) => e.preventDefault()} onKeyDown={(e) => e.stopPropagation()} onKeyUp={(e) => e.stopPropagation()}
       className="m-auto max-h-[96dvh] w-[min(34rem,94vw)] overflow-auto border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-[#0a0f19]">
-      <img src={`/places/${id}.jpg`} alt="" width={480} height={270} className="block h-auto w-full border-b border-line" />
+      <img src={`/places/${id}.webp`} alt="" width={480} height={270} className="block h-auto w-full border-b border-line" />
       <div className="flex flex-col gap-3 p-5">
         <h1 id="arrival-name" className="font-serif text-2xl font-semibold">{place?.name}</h1>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

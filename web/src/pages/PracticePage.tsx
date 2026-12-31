@@ -19,7 +19,7 @@ const fromName: Record<string, string> = {
 }
 const portOf = { new: 'off', begun: 'open', done: 'on' } as const
 const begunFirst = { begun: 0, new: 1, done: 2 }
-const about = (item: PracticeItem) => [item.where ?? fromName[item.from], item.os ? systemName(item.os) : 'Operations'].filter(Boolean).join(' · ')
+const about = (item: PracticeItem) => [item.where ?? (item.from === 'task' && !item.id.startsWith('rhcsa-') ? 'Task' : fromName[item.from]), item.os ? systemName(item.os) : 'Operations'].filter(Boolean).join(' · ')
 
 export default function PracticePage() {
   const { data, error } = usePractice()

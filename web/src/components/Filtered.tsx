@@ -96,7 +96,10 @@ export function useFilters<T extends { id: string }>(name: string, all: T[], fac
 }
 
 /** How many are shown, in words. */
-export const countOf = <T,>({ shown, total }: Narrowed<T>, what: string) => (shown.length === total ? `${total} ${what}` : `${shown.length} of ${total} ${what}`)
+export const countOf = <T,>({ shown, total }: Narrowed<T>, what: string) => {
+  const named = total === 1 ? what.replace(/s$/, '') : what
+  return shown.length === total ? `${total} ${named}` : `${shown.length} of ${total} ${named}`
+}
 
 /** A list with its filters beside it, the search box and the order above it, and what is chosen as tags under those. */
 export default function Filtered<T extends { id: string }>({ filters, what, example, search, children }: {
@@ -153,6 +156,8 @@ export type FilterGroup = { id: string; name: string; choices: Choice[]; one?: b
 export function FilterColumn({ groups, children }: { groups: FilterGroup[]; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const on = groups.reduce((n, g) => n + (g.one ? 0 : g.choices.filter((c) => c.on).length), 0)
+  // A list too short to narrow has the whole width.
+  if (!groups.length) return children
   return (
     <div className="filtered-room">
       <div className="filtered">

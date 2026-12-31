@@ -11,7 +11,7 @@ Never add task answers, causes or fixes to these pages.
 | When solved work comes back, and what Today suggests | [coming-back.md](coming-back.md) |
 | The RHCSA study plan: what a day holds, dates, hours and days a week | [guide: The study plan](../guide.md#the-study-plan) |
 | Review days before the exam | [guide: Review days](../guide.md#review-days) |
-| Lessons: practice terminal, recap, common pitfalls | [guide: Learn](../guide.md#learn) |
+| Lessons: practice terminal, Your turn exercises, recap, common pitfalls | [guide: Learn](../guide.md#learn) |
 | The lab partner and other AI: what it sees and what it will not say | [ai.md](ai.md) |
 | Saved data, moving progress, deleting | [data.md](data.md) |
 | Settings and updates | [settings-and-updates.md](settings-and-updates.md) |

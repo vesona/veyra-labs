@@ -33,7 +33,8 @@
         },
         {"command": "cd /etc\npwd", "output": "/etc", "note": "`cd` moves you to another folder and prints nothing. `pwd` prints where you are now. The prompt follows too and reads `[student@servera etc]$`: its third part is the folder you are in."},
         {"command": "cd", "output": "", "note": "`cd` alone takes you home again."}
-      ]
+      ],
+      "exercise": {"task": "Go to `/var` and check that you are there. Then go back home with the shortest command you know.", "command": "cd /var\npwd\ncd", "output": "/var", "note": "The third part of the prompt changes to `var`, then back to `~`, which stands for your home folder."}
     },
     {
       "title": "How a command is built",
@@ -71,7 +72,8 @@
           "output": "-bash: whoAmI: command not found",
           "note": "`whoami` with two capitals is another name, and no program has it."
         }
-      ]
+      ],
+      "exercise": {"task": "The folder `/etc/skel` holds what every new account starts with. List everything in it, hidden names included.", "command": "ls -a /etc/skel", "output": ".  ..  .bash_logout  .bash_profile  .bashrc", "note": "Every file in it is hidden, so a plain `ls /etc/skel` shows nothing."}
     },
     {
       "title": "Paths and moving around",
@@ -106,7 +108,8 @@
           "output": "-bash: cd: documents: No such file or directory",
           "note": "Home again first. The folder there is called `Documents`, and lower case is a different name."
         }
-      ]
+      ],
+      "exercise": {"task": "Start at home. Go to `/var` with an absolute path, then into `log` with a relative one. Then get back to `/var` with a command that names no folder.", "command": "cd\ncd /var\ncd log\ncd -", "output": "/var"}
     },
     {
       "title": "Spaces, quotes and exit status",
@@ -141,7 +144,8 @@
           "output": "0",
           "note": "`cd` printed nothing. `0` says that it worked."
         }
-      ]
+      ],
+      "exercise": {"task": "Make one empty file called `shopping list.txt`, check with `ls` that it is one file, then print the exit status of `ls`.", "command": "touch \"shopping list.txt\"\nls\necho $?", "output": "Documents  projects  'shopping list.txt'  todo.txt\n0", "note": "`ls` must show one name with a space in it, and the last line must be `0`."}
     },
     {
       "title": "Typing less and stopping things",
@@ -172,7 +176,8 @@
         },
         {"command": "sudo -i\nwhoami", "output": "root", "note": "`sudo -i` opens a shell as root and prints nothing itself. The prompt changes to `[root@servera ~]#`, and `whoami` answers `root`."},
         {"command": "exit", "output": "", "note": "`exit` leaves the root shell and brings back your own."}
-      ]
+      ],
+      "exercise": {"task": "Look inside `/root`, root's home. Try as yourself first, then as root without leaving your own shell.", "command": "ls /root\nsudo ls -a /root", "output": "ls: cannot open directory '/root': Permission denied\n.  ..  .bash_logout  .bash_profile  .bashrc", "note": "Only the second command is allowed, and the prompt stays yours."}
     }
   ],
   "checks": [

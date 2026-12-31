@@ -8,7 +8,10 @@ export type LessonList = { lessons: LessonSummary[]; next: { id: string; title: 
 /** `where` names the program that takes the keys, such as "In vim", when a step is not typed at the prompt. */
 export type WalkStep = { command: string; output: string; note: string; where?: string | null; /** It needs the commands above it. */ builds?: boolean; /** Why it has no Try it, when the practice machine cannot do it. */ noTry?: string | null }
 export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | null; demo: 'permissions' | 'service' | 'resolver' | 'ports' | null
-  figure: 'prompt' | 'command' | 'volumes' | 'links' | 'umask' | 'special-bits' | 'boot' | 'selinux-labels' | 'firewall-rules' | 'autofs' | null }
+  figure: 'prompt' | 'command' | 'volumes' | 'links' | 'umask' | 'special-bits' | 'boot' | 'selinux-labels' | 'firewall-rules' | 'autofs' | null
+  exercise?: Exercise | null }
+/** A small goal to type after a part. Nothing checks it. `command` is one way to reach it. */
+export type Exercise = { task: string; command: string; output: string; note?: string | null }
 /** A mistake that is easy to make, how it shows and how to avoid it. `task` is a practice task to try it on. */
 export type Pitfall = { wrong: string; notice: string; avoid: string; task?: string | null }
 export type LessonPitfalls = { id: string; title: string; pitfalls: Pitfall[]; practice: LessonView['practice'] }

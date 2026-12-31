@@ -5,7 +5,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 /** An example for each address with a part to fill in. An empty list is filled from screens below. */
 const examples: Record<string, string[]> = {
-  '/learn/:id': ['/learn/file-permissions', '/learn/rhcsa-boot-recovery'],
+  '/learn/:id': ['/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/learn/rhcsa-files'],
   '/rooms/:id': ['/rooms/nothing'],
   '/winserver/:id': ['/winserver/starters'],
   '/cloud/:id': ['/cloud/repair'],
@@ -120,6 +120,11 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.goto('/learn/file-permissions')
     await page.getByRole('button', { name: /^(Practice|Open the practice terminal)/ }).click()
     await connected(page)
+  },
+  // After the one above, whose terminal stays open: an exercise is then measured in the narrower column.
+  'a lesson exercise with its answer': async (page) => {
+    await page.goto('/learn/rhcsa-first-commands')
+    await page.getByRole('region', { name: 'Your turn' }).first().getByRole('button', { name: 'Show one way' }).click()
   },
   'the window that starts a problem': async (page) => {
     await page.goto('/problems?start=backup-not-running')

@@ -100,7 +100,8 @@ practiced, how each skill level moved and what is worth remembering.
 
 **Learn** has short lessons with commands to step through, small models to try and a knowledge check, each leading
 into matching problems, projects and questions. Most Linux lessons have a practice server: **Open the practice terminal**
-starts it beside the text, and **Try it** puts a command there for you to run. **Recap** shows a lesson's parts, key words and
+starts it beside the text, and **Try it** puts a command there for you to run. Some parts end with **Your turn**: a small
+goal to type yourself, without a command to copy. Nothing checks it, and **Show one way** gives one answer to compare. **Recap** shows a lesson's parts, key words and
 commands on one sheet. Each lesson ends with the pages its facts were checked against. The lessons need no model. The lab partner can see the lesson you are reading, and can teach other topics with
 your model, which may get facts wrong.
 

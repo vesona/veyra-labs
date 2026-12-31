@@ -28,6 +28,31 @@ public partial class LessonTryItTests
         Assert.True(gone.Length == 0, "Matches now. Remove from TryItDiffers.txt:\n" + string.Join('\n', gone));
     }
 
+    /// <summary>The one way shown for each exercise works on a fresh practice server, so the exercise can be done there.
+    /// One that opens an editor is left out, as only a person at the keyboard can do it.</summary>
+    [Fact]
+    public void Exercises_can_be_done_on_the_practice_server()
+    {
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        var broken = new List<string>();
+        foreach (var lesson in LessonLibrary.All)
+            foreach (var exercise in lesson.Parts.Select(p => p.Exercise).OfType<Exercise>())
+            {
+                var lines = exercise.Command.Split('\n');
+                if (lines.Any(l => l.StartsWith("nano ", StringComparison.Ordinal) || l.StartsWith("vim ", StringComparison.Ordinal))) continue;
+                if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
+                LessonMachines.Forget(lesson.Id);
+                var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
+                if (view.Root) shell.Run("sudo -i");
+                // A real server's ls puts a name with a space in quotes; the practice server does not.
+                var there = Words(string.Concat(lines.Select(l => shell.Run(l)).Select(r => r.Output + r.Error)).Replace("'", "")).ToHashSet();
+                var missing = Words(exercise.Output.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
+                if (missing.Length > 0) broken.Add($"{lesson.Id}: {exercise.Task}: not printed: {string.Join(' ', missing)}");
+                LessonMachines.Forget(lesson.Id);
+            }
+        Assert.True(broken.Count == 0, string.Join('\n', broken));
+    }
+
     private static IEnumerable<string> Differences(Lesson lesson)
     {
         if (LessonMachines.View(lesson) is not { } view) yield break;

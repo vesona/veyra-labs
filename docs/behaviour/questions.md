@@ -44,6 +44,12 @@ Spacing uses FSRS-6, a public method for review dates. It aims at a 90% chance t
 
 A question that would give away a problem or investigation that is still open is not asked. It returns once you finish.
 
+## Your turn, in a lesson
+
+- The first four lessons of day 1 end some parts with a small goal to type in the practice terminal.
+- Nothing checks it and it gives no points. A lesson is completed by its check alone.
+- **Show one way** shows one set of commands, what they print and what to look for. Any other way is as good.
+
 ## Lesson checks
 
 The server marks them. You can try again as often as you like. The page hides the answers to missed questions until you ask.

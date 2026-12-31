@@ -16,8 +16,12 @@ public sealed record WalkStep(string Command, string Output, string Note, string
     /// <summary>The line as it is typed, for the search and the lab partner.</summary>
     public string Typed() => Where is null ? $"$ {Command}" : $"{Where}: {Command}";
 }
+/// <summary>A small goal to type in the practice terminal after a part. Nothing checks it. <c>Command</c> is one way to
+/// reach it, shown when asked for, with what it then prints. <c>Note</c> says what to look for.</summary>
+public sealed record Exercise(string Task, string Command, string Output, string? Note = null);
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
-public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null);
+public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null,
+    Exercise? Exercise = null);
 /// <summary>A mistake that is easy to make with what the lesson teaches: what goes wrong, how it shows and how to
 /// avoid it. <c>Task</c> names one of the lesson's own practice tasks to try it on.</summary>
 public sealed record Pitfall(string Wrong, string Notice, string Avoid, string? Task = null);
@@ -227,7 +231,8 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
     /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out.</summary>
     public static string Text(Lesson lesson) => Plain(string.Join("\n\n", lesson.Parts.Select(p =>
         $"{p.Title}\n{string.Join('\n', p.Text)}" +
-        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}")
+        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}")) +
+        (p.Exercise is { } own ? $"\nExercise for the learner: {own.Task}" : "")).Prepend($"{lesson.Title}: {lesson.Summary}")
         .Concat(lesson.Pitfalls.Select(p => $"Pitfall: {p.Wrong}. {p.Notice} {p.Avoid}"))));
 }
 

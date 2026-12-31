@@ -13,6 +13,10 @@
 - The lab partner trusts what the terminal printed over what it remembers.
 - The box for allowing an online AI service now says what it allows.
 
+**Your turn**
+- The first four lessons of the RHCSA plan now have small goals to type yourself in the practice terminal, with one way
+  to do each shown when you ask. Nothing is graded.
+
 **Common pitfalls**
 - Most lessons of the RHCSA plan now have the mistakes that are easy to make: what goes wrong, how you notice it and how to
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.

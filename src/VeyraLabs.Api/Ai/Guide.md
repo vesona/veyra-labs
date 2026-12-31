@@ -33,7 +33,7 @@ The Learn tab has short lessons written by hand, so they need no model. A comple
 commands, then What is an IP address?. Each has a few ideas, some with a model to
 try or commands to step through, then a knowledge check and the problems and projects that practise it. Passing the
 check first time is worth two points, on a later go one. Most Linux lessons have a practice server: Open the practice
-terminal starts it beside the text, Try it on a command puts it there for you to run, and Start fresh gives a new server. Recap shows its parts, key words and commands on one sheet. The lab partner can see the lesson you are on. Explain it another
+terminal starts it beside the text, Try it on a command puts it there for you to run, and Start fresh gives a new server. Some parts end with Your turn, a small goal to type yourself: nothing grades it, and Show one way gives one answer. Recap shows its parts, key words and commands on one sheet. The lab partner can see the lesson you are on. Explain it another
 way only puts a request in the message box, and you send it. Explain my answer, Why is mine wrong, Sum up my answers and the
 recap's button send at once. Most RHCSA lessons have Common pitfalls below the check, and with Rocky Linux chosen Learn has a link to all of them. For a topic with no lesson, ask the partner to teach it.
 

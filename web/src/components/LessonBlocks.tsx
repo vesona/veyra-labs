@@ -1,5 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
+import type { Exercise } from '../lib/lessons'
+import { useRemembered } from '../lib/remember'
 import { formatted } from './Debrief'
 import { partsOf, WHERE } from '../lib/prose'
 import { Button, Note, cn } from './ui'
@@ -26,6 +28,33 @@ export function Ask({ question, show, onShow }: { question: string; show: string
       <span>{question}</span>
       <Button size="sm" variant="secondary" onClick={onShow}>{show}</Button>
     </p>
+  )
+}
+
+/**
+ * A small goal after a part, for the learner to type without a command to copy. Nothing checks it: one way to do it is
+ * there when asked for, to compare. `open` pulls out the practice terminal, where there is one that is shut.
+ */
+export function YourTurn({ id, exercise, prompt, open }: { /** Under which what has been shown is kept. */ id: string; exercise: Exercise; prompt: string; open?: () => void }) {
+  const [shown, setShown] = useRemembered(`exercise.${id}`, false)
+  return (
+    <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
+      <h3>Your turn</h3>
+      <p className="reading">{formatted(exercise.task)}</p>
+      <p className="mt-2 flex flex-wrap items-center gap-2">
+        {open && <Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button>}
+        {!shown && <Button type="button" size="sm" variant="ghost" onClick={() => setShown(true)}>Show one way</Button>}
+      </p>
+      {shown && (
+        <div className="appear">
+          <Code name="One way">
+            <pre tabIndex={0} className="code-body whitespace-pre-wrap">{exercise.command.split('\n').map((line, i) => <Fragment key={i}><span className="code-mark">{prompt} </span>{line}{'\n'}</Fragment>)}</pre>
+          </Code>
+          {exercise.output && <Code name="Output"><pre tabIndex={0} className="code-body">{exercise.output}</pre></Code>}
+          {exercise.note && <p className="code-note reading-face">{formatted(exercise.note)}</p>}
+        </div>
+      )}
+    </Note>
   )
 }
 

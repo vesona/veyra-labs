@@ -57,6 +57,9 @@ Look at `ports.lesson.json` for a finished one.
   server is enough: a file shown with `cat` is placed there by itself. A lesson gets a server when at least half of its
   commands answer there as written, or when it has a `machine`. Only commands that do get a **Try it** button
   (`Learning/LessonMachines.cs`); any other says why in its `noTry`, in a few words, and a test checks that. Windows lessons have none.
+- A part's `exercise` is a small goal the learner types after reading it: `task`, one way as `command`, the `output`
+  and an optional `note`. Nothing grades it. It uses only what has been taught by then, is another case than the `walk`
+  and the checks, and can be done on a fresh practice server (`LessonTryItTests` runs it, unless it opens an editor).
 - `pitfalls`: mistakes that are easy to make with what the lesson teaches, only where there is a real one. Each has
   `wrong` (what goes wrong, one sentence without a full stop), `notice` (how it shows), `avoid` (how to avoid it) and
   optionally `task`, one of the lesson's `practice` ids to try it on. Never name a mock exam or a broken server, and

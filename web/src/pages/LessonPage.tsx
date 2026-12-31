@@ -7,7 +7,7 @@ import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
 import { useWhere } from '../lib/useWhere'
 import CopyButton from '../components/CopyButton'
-import { Ask, Code, Hint } from '../components/LessonBlocks'
+import { Ask, Code, Hint, YourTurn } from '../components/LessonBlocks'
 import { AskStudy, Recap } from '../components/StudyHelp'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
 import { usePracticeOpen } from '../lib/practiceOpen'
@@ -309,6 +309,8 @@ function Lesson({ id }: { id: string }) {
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {part.demo && <Demo name={part.demo} />}
+          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt}
+            open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
         </Part>
       ))}
       <Part id="check" title="Check yourself">

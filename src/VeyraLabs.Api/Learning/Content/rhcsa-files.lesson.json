@@ -24,7 +24,8 @@
           "output": "afs/  boot/  etc/   lib@    media/  opt/   root/  sbin@  sys/  usr/\nbin@  dev/   home/  lib64@  mnt/    proc/  run/   srv/   tmp/  var/",
           "note": "`-F` adds `/` after folders and `@` after links. `bin`, `sbin`, `lib` and `lib64` are links into `/usr`."
         }
-      ]
+      ],
+      "exercise": {"task": "List what is in `/var` so that you can tell folders from links.", "command": "ls -F /var", "output": "backups/  cache/  lib/  log/  mail@  run@  spool/  tmp/", "note": "A name ending in `/` is a folder, one ending in `@` is a link."}
     },
     {
       "title": "Create",
@@ -44,7 +45,8 @@
           "output": ".\n├── .hidden\n├── notes.txt\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n4 directories, 4 files",
           "note": "`tree` draws a folder. Your home folder holds more, so your picture is longer. If it is not installed, `ls -RA` lists the same names."
         }
-      ]
+      ],
+      "exercise": {"task": "Make the folders `shop/2027/june` with one command, then put an empty file `list.txt` in `june`.", "command": "mkdir -p shop/2027/june\ntouch shop/2027/june/list.txt\nls shop/2027/june", "output": "list.txt"}
     },
     {
       "title": "Copy",
@@ -81,7 +83,8 @@
           "output": "cp: overwrite 'b.txt'? n",
           "note": "Answer `n` to keep the old file."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a folder `menu` with an empty file `lunch.txt` in it. Then copy the whole folder to `menu-old`.", "command": "mkdir menu\ntouch menu/lunch.txt\ncp -r menu menu-old\nls menu-old", "output": "lunch.txt"}
     },
     {
       "title": "Move, rename and delete",
@@ -112,7 +115,8 @@
           "output": "unconfined_u:object_r:user_home_t:s0 copyme.txt\n unconfined_u:object_r:user_tmp_t:s0 moveme.txt",
           "note": "Run on a server with SELinux, in a home folder. The moved file still says `user_tmp_t`."
         }
-      ]
+      ],
+      "exercise": {"task": "Make an empty file `draft.txt`, rename it to `final.txt`, then delete it. List it before and after you delete it.", "command": "touch draft.txt\nmv draft.txt final.txt\nls final.txt\nrm final.txt\nls final.txt", "output": "final.txt\nls: cannot access 'final.txt': No such file or directory", "note": "The error at the end is what you want: the file is gone."}
     },
     {
       "title": "Wildcards",
@@ -151,7 +155,8 @@
           "output": "ls: cannot access '*.xml': No such file or directory",
           "note": "A pattern with no match is passed on unchanged."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a folder `pics` holding `cat1.jpg`, `cat2.jpg`, `cat10.jpg` and `dog1.jpg`. Then list only the cats with a one digit number.", "command": "mkdir pics\ntouch pics/{cat1,cat2,cat10,dog1}.jpg\nls pics/cat?.jpg", "output": "pics/cat1.jpg  pics/cat2.jpg"}
     },
     {
       "title": "Search with find",
@@ -178,7 +183,8 @@
           "output": "-rw-r--r--. 1 student student 0 Dec 29 17:36 /home/student/glob/db1.log",
           "note": "Run `ls -l` on what was found. To copy matches and keep mode and times: `-exec cp -p {} /target/ \\;`."
         }
-      ]
+      ],
+      "exercise": {"task": "Find everything in `/etc` itself, not in the folders below it, whose name ends in `.conf`.", "command": "find /etc -maxdepth 1 -name \"*.conf\"", "output": "/etc/chrony.conf\n/etc/host.conf\n/etc/nsswitch.conf\n/etc/resolv.conf\n/etc/rsyslog.conf", "note": "Your list may be in another order or longer."}
     }
   ],
   "pitfalls": [

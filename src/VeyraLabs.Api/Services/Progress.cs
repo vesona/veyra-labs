@@ -120,7 +120,7 @@ public static partial class Scoring
     {
         var skills = QuestionBank.All.DistinctBy(q => q.Id).ToDictionary(q => q.Id, q => q.Skill);
         return QuestionBank.All.Select(q => (q.Skill, Answer: Unmarked(q.Answer), q.Id))
-            .Concat(FormerAnswers.All.Where(f => skills.ContainsKey(f.Id)).Select(f => (Skill: skills[f.Id], f.Answer, f.Id)))
+            .Concat(FormerAnswers.All.Where(f => skills.ContainsKey(f.Id)).Select(f => (Skill: skills[f.Id], Answer: Unmarked(f.Answer), f.Id)))
             .DistinctBy(q => (q.Skill, q.Answer)).ToDictionary(q => (q.Skill, q.Answer), q => q.Id);
     }
 

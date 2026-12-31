@@ -301,5 +301,8 @@ public static class FormerAnswers
         ("bank.rocky-ex-autofs-master-file", "/etc/auto.master.d/"),
         ("bank.rocky-ex-docroot", "/var/www/html"),
         ("bank.rocky-ex-final-restart", "It shows which settings were never saved"),
+        ("bank.rocky-ex-context-parts", "user_home_t, the type"),
+        ("bank.rocky-ex-se-perm-order", "Nothing, as the file mode refused it first"),
+        ("bank.rocky-ex-se-default-t", "No rule covers this path yet"),
     ];
 }

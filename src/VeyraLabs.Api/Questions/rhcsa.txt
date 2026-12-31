@@ -1804,13 +1804,13 @@ e cron follows local time. 09:00 in Paris in winter is 08:00 UTC.
 d 9
 # selinux
 = rocky-ex-context-parts 2 @rhcsa-selinux-modes
-? A file in the web directory has the context  system_u:object_r:user_home_t:s0  and the web server is refused. Which part has to change?
-+ user_home_t, the type
-- system_u, the SELinux user
-- object_r, the role
-- s0, the sensitivity level
-h One part says what kind of thing the file is, and the policy decides by it.
-e The targeted policy decides mostly by the type. Web content needs httpd_sys_content_t; restorecon or a semanage fcontext rule gives it.
+? One page has  system_u:object_r:httpd_sys_content_t:s0  and another  unconfined_u:object_r:httpd_sys_content_t:s0 . Apache serves the first. What about the second?
++ It is served too, as the type is the same
+- It is refused, as its user is unconfined
+- It is refused until the user is system_u
+- It is served only in permissive mode
+h Ask which of the four parts the targeted policy mostly decides by.
+e The targeted policy decides mostly by the type, httpd_sys_content_t in both.
 = rocky-ex-fcontext-pattern 2 @rocky-selinux
 ? Which path pattern covers the directory /srv/site and everything inside it, and no other path?
 + "/srv/site(/.*)?"
@@ -1892,13 +1892,13 @@ e setenforce changes the running system only. SELINUX=enforcing in /etc/selinux/
 h It is a test, not a repair.
 e Set enforcing again, look with ausearch -m avc -ts recent, and correct the label, port or boolean.
 = rocky-ex-se-perm-order 3 @rocky-denials
-? A file has mode 000 and a right label. The web server cannot read it. What will SELinux log?
-+ Nothing, as the file mode refused it first
-- An AVC line that names the file's mode
-- An AVC line that names the wrong type
-- A line that says the label was changed
-h There are two checks, one after the other.
-e The ordinary permissions are looked at first. Only what they allow reaches SELinux. No AVC line is a hint to check ls -l.
+? A page is refused. ls -Z shows the right type, and no SELinux denial was logged for it. What do you look at next?
++ The file's mode and its directory's mode
+- The SELinux booleans of the web server
+- The port labels that the web server uses
+- The sensitivity level in the file's context
+h No denial means that SELinux did not refuse it.
+e Ordinary permissions are checked as well, and a refusal there leaves no SELinux denial. Read ls -ld on the path and ls -l on the file.
 = rocky-ex-se-port-modify 3 @rocky-selinux-ports
 ? semanage port -d -p tcp 443  says that the port cannot be deleted. Why?
 + It comes with the policy, not from a local rule
@@ -1932,13 +1932,13 @@ e Without -P only the running value changes. semanage boolean -l shows the runni
 h The type of a process is also called its domain.
 e The policy lists what each domain may do with each type. That limits Apache even where file permissions would allow more.
 = rocky-ex-se-default-t 3 @rocky-selinux
-? Files in a new top directory /web have the type default_t. What does that tell you?
-+ No rule covers this path yet
-- The files may be used by any service
-- SELinux is switched off for the directory
-- The directory was labelled by the web server
-h It is the label for "I know nothing about this".
-e Confined services are not allowed to read default_t. Add a rule with semanage fcontext for "/web(/.*)?" and run restorecon -R /web.
+? ls -Z shows the type default_t on the files in /web, and Apache is refused them. What fixes it so that it stays fixed?
++ A semanage fcontext rule, then restorecon
+- A chcon on each of the files in /web
+- A chmod -R 755 on the directory /web
+- A setsebool -P that opens up default_t
+h No rule of its own covers this path, so give it one.
+e A rule for "/web(/.*)?" with the type httpd_sys_content_t, then restorecon -R /web. chcon is lost at the next relabel.
 
 d 10
 # networking

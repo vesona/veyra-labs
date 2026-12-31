@@ -11,7 +11,7 @@ import QuickConnect, { KeyStorage, type Connection, type Found } from './QuickCo
 import { Alert, Button, Note, Section } from './ui'
 
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
-type Provider = { name: string; endpoint: string; note: string }
+type Provider = { name: string; endpoint: string; note: string; uses: string }
 type Settings = { endpoint: string; model: string; temperature: number; maxTokens: number; timeoutSeconds: number; hasApiKey: boolean
   server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[]; keysEncrypted: boolean
   thinking: string }
@@ -176,7 +176,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
           {provider?.note && <p>{provider.note}</p>}
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-0.5" required checked={confirmed} disabled={!!savedFor('cloud')} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>Send this to {provider?.name}</span>
+            <span>Allow Veyra Labs to use {provider?.uses}</span>
           </label>
         </Note>
         </>}

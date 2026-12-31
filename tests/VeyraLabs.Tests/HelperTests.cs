@@ -84,17 +84,59 @@ public sealed class HelperTests : IDisposable
         Assert.Empty(told);
     }
 
-    // A small model passes over an answer unless it is told, right beside it, that one may be coming.
+    private const string Asked = "A command is a name, then options.\n\nWhich part of ls -l is the option?";
+
+    private Task<HttpResponseMessage> Reply(string words, string asked = Asked) =>
+        Ask(new { mode = "ask", question = words, lessonId = "first-commands", history = new[] { new { role = "assistant", content = asked } } });
+
+    private string[] LastSent() => [.. JsonDocument.Parse(SentToModel).RootElement.GetProperty("messages").EnumerateArray()
+        .Select(m => m.GetProperty("content").GetString()!)];
+
+    // The model settles the answer in a step of its own, and then writes with the lesson out of sight.
     [Theory]
-    [InlineData("Which part of ls -l is the option?", "-l is the option", true)]
-    [InlineData("Which part of ls -l is the option?", "why is it called an option?", false)]
-    [InlineData("Which part of ls -l is the option?", "thanks!", false)]
-    [InlineData("-l is the option. It asks for the long list.", "I see, the long list", false)]
-    public async Task An_answer_to_the_partners_question_is_said_to_be_one(string before, string words, bool noted)
+    [InlineData("right", "Their answer is right.")]
+    [InlineData("partly", "partly right")]
+    [InlineData("wrong", "Their answer is wrong.")]
+    public async Task An_answer_is_checked_first_and_then_replied_to_without_the_lesson(string verdict, string told)
     {
-        await Ask(new { mode = "ask", question = words, history = new[] { new { role = "assistant", content = before } } });
-        var sent = JsonDocument.Parse(SentToModel).RootElement.GetProperty("messages").EnumerateArray().Last().GetProperty("content").GetString()!;
-        Assert.Equal(noted, sent.Contains("your last message asked them something"));
+        _model.Reply = $$"""{"correct_answer":"-l","reply_is":"answer","compared":"as said","verdict":"{{verdict}}"}""";
+        await Reply("-l is the option");
+        var sent = LastSent();
+        Assert.Equal(3, sent.Length);
+        Assert.Contains(told, sent[2]);
+        Assert.DoesNotContain("<lesson>", string.Join('\n', sent));
+    }
+
+    [Fact]
+    public async Task No_verdict_is_given_when_the_first_step_fails()
+    {
+        _model.Reply = "I am not sure what you mean.";
+        await Reply("-l is the option");
+        Assert.Contains("Do not say whether they are right", LastSent()[^1]);
+    }
+
+    [Theory]
+    [InlineData("why does an option start with a dash?", "answer")]
+    [InlineData("show me another one", "request")]
+    public async Task A_question_or_a_request_is_answered_as_usual(string words, string kind)
+    {
+        _model.Reply = $$"""{"correct_answer":"-l","reply_is":"{{kind}}","compared":"","verdict":"right"}""";
+        await Reply(words);
+        Assert.Contains("<lesson>", LastSent()[^1]);
+    }
+
+    [Fact]
+    public async Task Thanks_and_remarks_are_answered_with_nothing_to_repeat()
+    {
+        await Reply("thanks!");
+        Assert.Equal(2, LastSent().Length);
+        Assert.Single(_model.Requests, r => r.Path.EndsWith("/completions"));
+
+        _model.Reply = """{"correct_answer":"-l","reply_is":"remark","compared":"","verdict":"wrong"}""";
+        await Reply("I always forget these");
+        var sent = LastSent();
+        Assert.Equal("A command is a name, then options.", sent[1]);
+        Assert.DoesNotContain("wrong", sent[^1]);
     }
 
     // What the model is asked to answer ends with the app's own reminder, which nobody else can write.

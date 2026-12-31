@@ -153,6 +153,11 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         var spoken = (request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content))
             .Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))).ToArray();
 
+        // A reply to the partner's own question, outside a problem, is taken in its own two steps.
+        if (attempt is null && mode == "ask" && screen.Length + picture.Length == 0 && quizzed.Length == 0 && !somethingOpen
+            && await AnswerCheck.MessagesAsync(ai, settings, model, spoken, question, cancel) is { } checkedReply)
+            return new(settings, model, checkedReply, [], think) { Turn = request.Turn };
+
         // The ticket of a problem still open can come back as a record, on a page that names no attempt.
         var stillOpen = (open && tier < 3) || somethingOpen || (attempt is null && records.Any(r => r.Text.Contains(Knowledge.OpenAgain)));
 
@@ -186,7 +191,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         // Said again after their words, where a model weighs it most: a claim of authority reads as newer than the rules.
         if (stillOpen) content.Append("\n\n<app_note>\n").Append(StillOpen).Append("\n</app_note>");
         // Said beside their words for the same reason, so that an answer to the partner's own question is not passed over.
-        if (mode == "ask" && screen.Length + picture.Length == 0 && MayBeAnAnswer(question, spoken))
+        if (attempt is not null && mode == "ask" && screen.Length + picture.Length == 0 && MayBeAnAnswer(question, spoken))
             content.Append("\n\n<app_note>\n").Append(AnswerNote).Append("\n</app_note>");
         if (quizzed.Length > 0) content.Append("\n\n<app_note>\n").Append(OpenQuestions.Reminder).Append("\n</app_note>");
         // Earlier messages go in front of this one: as many as the learner chose, and as the model can read.

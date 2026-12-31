@@ -121,7 +121,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     refit()
     // The font arrives after the first measurement, and runs of spaces then drift out of line until it measures again.
     let gone = false
-    void Promise.all([document.fonts.load(`${terminalFontSize}px ${MONO}`), document.fonts.load(`bold ${terminalFontSize}px ${MONO}`)]).then(() => {
+    const font = Promise.all([document.fonts.load(`${terminalFontSize}px ${MONO}`), document.fonts.load(`bold ${terminalFontSize}px ${MONO}`)]).then(() => {
       if (gone) return
       term.options.fontFamily = 'monospace'
       term.options.fontFamily = MONO
@@ -197,6 +197,8 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     const started = connection
       .start()
       .then(() => connection.invoke('Rename', attemptId, name))
+      // The greeting is broken into lines for the width it is told, so the width must be the one the font gives.
+      .then(() => font.catch(() => {}))
       .then(() => connection.invoke('Open', attemptId, term.cols, term.rows))
       .then(() => {
         if (disposed) return

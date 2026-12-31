@@ -7,6 +7,7 @@ import { Hint } from '../components/disclosure'
 import { AiNeeded } from '../components/Needs'
 import ListActions, { MakeButton } from '../components/ListActions'
 import Filtered, { countOf, useFilters } from '../components/Filtered'
+import NewProblem from '../components/NewProblem'
 import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
@@ -118,6 +119,11 @@ export default function ProblemsPage() {
       setBusy(false)
     }
   }
+  // A new problem may be one that needs a VM, which is chosen in the window below.
+  const made = (id?: string) => {
+    refresh()
+    setSearch(id ? { start: id } : {}, { replace: true })
+  }
   const refresh = () => { reload(); removed.reload() }
   const remove = async (id: string) => {
     await request(`/api/exercises/${id}`, 'DELETE')
@@ -137,12 +143,12 @@ export default function ProblemsPage() {
 
   return (
     <Page wide title="Problems" subtitle={system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
-      actions={<ListActions make={<MakeButton to="/ask">New problem</MakeButton>} />}>
+      actions={<ListActions make={<MakeButton to="/problems?make">New problem</MakeButton>} />}>
       <SectionTabs set="Problems" />
       <Filtered filters={filters.active && found ? { ...filters, clear: () => { filters.clear(); setFound(undefined) } } : filters} what="problems"
         search={(sort) => <ProblemSearch query={filters.typed} setQuery={filters.setTyped} searched={!!found} found={setFound}>{sort}</ProblemSearch>}>
       <TicketList all={data} count={countOf(filters, 'problems')} narrowed={filters.active}
-        empty={data.length ? <>No problem matches. Take a filter off, or look under <Link to="/practice" className="link">Find practice</Link>, which has every kind of work.</> : <>No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</>}
+        empty={data.length ? <>No problem matches. Take a filter off, or look under <Link to="/practice" className="link">Find practice</Link>, which has every kind of work.</> : <>No problems left. <Link to="/problems?make" className="link">Make a new one</Link>, or restore a deleted one below.</>}
         groups={filters.groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filters.active && filters.usual} jobs={system === 'windows' && !filters.active} take={open} remove={remove} />
       </Filtered>
       {!filters.active && !!deleted.length && <div className="mt-8" />}
@@ -160,6 +166,8 @@ export default function ProblemsPage() {
           <Alert>{failure}</Alert>
         </Section>
       )}
+
+      <NewProblem open={search.has('make')} wish={search.get('wish') ?? undefined} close={() => setSearch({}, { replace: true })} made={made} />
 
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description="Choose where to work.">
         <div className="space-y-4">

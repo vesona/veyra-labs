@@ -18,7 +18,7 @@ test.afterEach(() => expect(errors).toEqual([]))
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 
-for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/ask', 'Make me a problem'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
+for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
   ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Make a problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'History'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
   test(`${path} opens`, async ({ page }) => {
@@ -162,7 +162,14 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
 test('Make me a problem is on Problems and in the search', async ({ page }) => {
   await page.goto('/problems')
   await page.getByRole('main').getByRole('link', { name: 'New problem' }).click()
-  await expect(heading(page, 'Make me a problem')).toBeVisible()
+  const maker = page.getByRole('dialog', { name: 'Make me a problem' })
+  await expect(maker.getByLabel('What do you want to practice?')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(maker).toBeHidden()
+  await expect(page).toHaveURL(/\/problems$/)
+  // An older link keeps what it asked for.
+  await page.goto('/ask?wish=Something%20about%20cron')
+  await expect(maker.getByLabel('What do you want to practice?')).toHaveValue('Something about cron')
   await page.goto('/')
   await page.getByRole('button', { name: /Find anything/ }).click()
   await page.getByRole('combobox', { name: /Find a page/ }).fill('create')

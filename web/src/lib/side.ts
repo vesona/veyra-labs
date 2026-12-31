@@ -67,7 +67,7 @@ export function useSystemOf(system: string) {
 }
 
 /** Pages that every system has. On any other, changing the system leads to Today. */
-export const everywhere = ['/', '/places', '/learn', '/problems', '/projects', '/skills', '/history', '/practice', '/building', '/ask', '/create']
+export const everywhere = ['/', '/places', '/learn', '/problems', '/projects', '/skills', '/history', '/practice', '/building', '/create']
 
 /**
  * Changes the operating system and goes to a page of it, by default the one on screen. Nothing is loaded again but the

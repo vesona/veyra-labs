@@ -36,7 +36,6 @@ import { jumpToTop, useKeptPlace, useLinkedSection, useSmoothScrolling } from '.
 const AdvancedSettingsPage = preloaded(() => import('./pages/AdvancedSettingsPage'))
 const AllSettingsPage = preloaded(() => import('./pages/AllSettingsPage'))
 const AppearancePage = preloaded(() => import('./pages/AppearancePage'))
-const AskPage = preloaded(() => import('./pages/AskPage'))
 const AttemptPage = preloaded(() => import('./pages/AttemptPage'))
 const CreatePage = preloaded(() => import('./pages/CreatePage'))
 const LearnPage = preloaded(() => import('./pages/LearnPage'))
@@ -67,6 +66,12 @@ const WinServerPage = lazy(() => import('./winserver/WinServerPage'))
 const CloudPage = lazy(() => import('./cloud/CloudPage'))
 const SecurityPage = lazy(() => import('./security/SecurityPage'))
 const NetworksPage = lazy(() => import('./networks/NetworksPage'))
+
+/** The older address of the window that makes a problem, with what it was asked for. */
+function MakeProblem() {
+  const wish = new URLSearchParams(useLocation().search).get('wish')
+  return <Navigate to={`/problems?make${wish ? `&wish=${encodeURIComponent(wish)}` : ''}`} replace />
+}
 
 export default function App() {
   const location = useLocation()
@@ -157,7 +162,7 @@ export default function App() {
           <Route path="/cloud/:id" element={<CloudPage />} />
           <Route path="/security/:id" element={<SecurityPage />} />
           <Route path="/networks/:id" element={<NetworksPage />} />
-          <Route path="/ask" element={<AskPage />} />
+          <Route path="/ask" element={<MakeProblem />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/real/:id" element={<RealPage />} />
           <Route path="/create" element={<CreatePage />} />

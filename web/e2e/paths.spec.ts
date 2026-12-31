@@ -130,7 +130,7 @@ test('settings: a chosen text size survives a reload', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('group', { name: 'Text size' }).first().getByRole('radio', { name: 'Large', exact: true })).toBeChecked()
   // Put back, and saved, because the tests share one set of settings: with large text the filters fold away.
-  const kept = page.waitForResponse((r) => r.url().endsWith('/api/preferences') && r.request().method() === 'PUT')
+  const kept = page.waitForResponse((r) => r.url().endsWith('/api/preferences') && r.request().method() !== 'GET')
   await page.getByRole('group', { name: 'Text size' }).first().getByText('Standard', { exact: true }).click()
   await kept
 })

@@ -17,6 +17,7 @@
   takes away setuid, `cp` follows the umask, and `printf` pads numbers.
 - Emptying a leftover file frees a full disk, as removing it does.
 - More questions on Linux, Windows and security put you in a situation in place of asking for a word.
+- The questions in ten general lessons have harder choices, and four RHCSA lessons have more to try and predict.
 
 ## 0.6.7 (2026-12-31, pre-release)
 

@@ -61,8 +61,10 @@ test('from work of one system, choosing another leads to its Today', async ({ pa
 
 test('Learn and Today put the same lesson forward, and the tab of the work stays lit', async ({ page }) => {
   await page.goto('/learn')
-  await expect(page.getByText('Your next lesson')).toBeVisible()
-  await page.getByRole('link', { name: 'Read the lesson' }).click()
+  // The same words head its group in the list once a lesson has been completed, so they are looked for on its sheet.
+  const sheet = page.getByRole('article', { name: 'Your first commands' })
+  await expect(sheet.getByText('Your next lesson')).toBeVisible()
+  await sheet.getByRole('link', { name: 'Read the lesson' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Your first commands' })).toBeVisible()
   await expect(tabs(page).filter({ hasText: 'Learn' })).toHaveAttribute('aria-current')
   await page.goto('/')

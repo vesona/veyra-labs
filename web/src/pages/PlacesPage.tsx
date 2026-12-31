@@ -28,7 +28,7 @@ function Place({ place }: { place: PlaceEntry }) {
         <span className="text-sm text-muted">{place.size} place. {place.note}</span>
       </div>
       <div className="panel-body grid gap-x-6 gap-y-2 md:grid-cols-[18rem_minmax(0,1fr)]">
-      <img src={`/places/${place.id}.jpg`} alt="" width={480} height={270} loading="lazy" className="block h-auto w-full self-start border border-line" />
+      <img src={`/places/${place.id}.webp`} alt="" width={480} height={270} loading="lazy" className="block h-auto w-full self-start border border-line" />
       <div>
         {/* A place with many jobs keeps its list to itself, so the next place is not a long way down. */}
         <fieldset className={place.jobs.length > 8 ? 'mt-2 max-h-96 overflow-y-auto border-y border-line pr-3' : ''}>

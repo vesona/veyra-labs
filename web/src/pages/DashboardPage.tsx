@@ -45,17 +45,6 @@ function ahead(lessons: LessonSummary[], exercises: Exercise[], shown: Set<strin
   return list.slice(0, AHEAD)
 }
 
-/** The first sentences of a ticket, whole ones, as many as stay short. */
-function opening(ticket: string) {
-  const [first, ...more] = ticket.split(/(?<=[.!?])\s+/)
-  let shown = first
-  for (const sentence of more) {
-    if (shown.length + sentence.length > 150) break
-    shown += ` ${sentence}`
-  }
-  return shown
-}
-
 /** Today for the chosen system. Its layout is TodayFrame's, the same for each. */
 export default function DashboardPage() {
   const { prefs } = usePrefs()
@@ -83,7 +72,6 @@ export default function DashboardPage() {
       : path.step ? { id: path.step.id, title: path.step.title, to: stepLink(path.step), go: stepAction(path.step) }
         : { id: '', title: data.completed ? 'You have solved everything here' : 'No problems available', to: '/problems', go: 'Open problems' }
   const exercise = exercises?.find((e) => e.id === next.id)
-  const ticket = active?.ticket ?? exercise?.ticket
   // What already has its place above is not named again.
   const shown = new Set([...open.map((a) => a.exerciseId), next.id, ...(instead ? [instead.id] : [])])
   const review = plan ? plan.again : prefs.todayReview ? worthAnotherLook(mine).map(lookAgain) : []
@@ -126,8 +114,6 @@ export default function DashboardPage() {
         </p>
         <h2 id="next-title" className="job-name mt-2">{next.title}</h2>
         <PersonLine from={from} />
-        {/* Only the opening of the ticket: the whole of it is with the task, and what comes next must stay in sight. */}
-        {ticket && <p className="reading mt-3">{opening(ticket)}</p>}
         {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
         <p className="mt-3 text-muted">{why}</p>
       </Sheet>

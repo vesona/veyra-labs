@@ -106,7 +106,7 @@
     },
     {
       "id": "service",
-      "prompt": "A service saves its work on `SIGTERM`, but saving takes three minutes and the stop timeout is 90 seconds. What happens?",
+      "prompt": "A service saves its work on `SIGTERM`, which takes three minutes. The stop timeout is 90 seconds. You run `systemctl stop`. What happens?",
       "answer": "It is killed before it has saved",
       "wrong": ["systemd waits the three minutes", "The save runs after the stop", "The service is restarted"],
       "why": "After the timeout, `SIGKILL` ends what is still there, with no chance to finish.",

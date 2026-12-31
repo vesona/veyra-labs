@@ -72,11 +72,11 @@
   "checks": [
     {
       "id": "signed",
-      "prompt": "A server's certificate is renewed, but the private key file was left over from a different one. What happens when a client connects?",
-      "answer": "The handshake fails",
-      "wrong": ["It works, the CA signed it", "Only the dates are checked", "The client makes a new key"],
-      "why": "The server has to prove it holds the key that matches the certificate.",
-      "hint": "What must the server prove? Part 3."
+      "prompt": "A server's certificate is renewed, but the key file beside it belongs to another certificate. What happens when the web server loads them?",
+      "answer": "It refuses the pair",
+      "wrong": ["It serves them, the CA signed it", "It checks only the dates", "It makes a new key to match"],
+      "why": "The server has to prove it holds the key that matches the certificate, so a web server such as nginx will not load a mismatched pair.",
+      "hint": "What must the key match? Part 3."
     },
     {
       "id": "checks",

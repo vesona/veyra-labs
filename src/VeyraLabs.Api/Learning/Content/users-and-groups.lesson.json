@@ -115,9 +115,9 @@
     },
     {
       "id": "how4",
-      "prompt": "`ana` owns a file with mode `004`. Ana is not in its group. Who cannot read it, apart from the group?",
+      "prompt": "`ana` owns a file with mode `004`. Ana is not in its group. Besides the members of the file's group, who else cannot read it?",
       "answer": "Ana, the owner",
-      "wrong": ["Everyone else", "Only root", "A service account"],
+      "wrong": ["Every other account", "Only root", "A service account"],
       "why": "The owner set is the one that applies to Ana, and it grants nothing.",
       "hint": "Which single set applies to the owner? Part 1."
     },

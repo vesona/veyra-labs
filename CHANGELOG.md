@@ -1,5 +1,12 @@
 # What's new
 
+## 0.6.8 (not released)
+
+**The bench**
+- A new tab under Operations: a rack you fill with simulated Ubuntu and Rocky servers, a computer, a switch and a router.
+  Cable them, type anything and break anything. There is no task and no grade.
+- Watch who asks whom on the wire, look inside a machine while it runs, mark a moment and go back to it, and save setups.
+
 ## 0.6.7 (2026-12-31, pre-release)
 
 **Finding your way**

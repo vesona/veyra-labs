@@ -123,7 +123,7 @@ questions and submit. Answers are compared with what really happened, not judged
 
 ## The SOC alert queue
 Words: soc alert alerts queue shift triage analyst escalate close false positive alarm timeline incident report
-Under Operations, Security has the alert queue, investigations, rule tuning and security engineering, and Network has the network desk (NOC), the network builder, routers and networking drills. The network desk has a shift keeping a company's network working, or a change night making one planned switch change that can be rolled back. A shift puts alerts from several simulated companies in one queue. Search each
+Under Operations, Security has the alert queue, investigations, rule tuning and security engineering, and Network has the network desk (NOC), the network builder, routers and networking drills. Bench is the learner's own rack of simulated machines with a switch and a router, to cable and break freely, with no task and no grade. The network desk has a shift keeping a company's network working, or a change night making one planned switch change that can be rolled back. A shift puts alerts from several simulated companies in one queue. Search each
 company's logs, then Escalate or Close as false alarm, with a reason. Open a record and choose Add to the timeline.
 An escalated alert opens a short incident report. Submit the shift once every alert is decided; closing a real threat
 means it is not solved.

@@ -15,7 +15,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, Part, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, cn } from '../components/ui'
+import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, Note, cn } from '../components/ui'
 import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
@@ -249,10 +249,10 @@ export default function AttemptPage() {
             </div>
             {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} support={attempt.exerciseId.startsWith('support-')} />}
             {card.resolved ? <NextStepAfter current={attempt.exerciseId} /> : (
-              <p className="note mt-6 [--note:var(--warn)]">
+              <Note tone="warn" className="mt-6">
                 The crosses below show what is still wrong. {rhcsa ? 'Read what the task was' : attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
                 {attempt.labId ? 'take the ticket again from Problems.' : <><button type="button" className="link cursor-pointer" disabled={!!busy} onClick={() => replay(attempt.seed)}>try this one again</button>.</>}
-              </p>
+              </Note>
             )}
             </>}
 
@@ -301,10 +301,10 @@ export default function AttemptPage() {
 
             <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={!terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
-                  <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
+                  <Note key={h.level} tone="accent" className="unroll mb-2 reading-face whitespace-pre-line">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
                     {attempt.exerciseId.startsWith('rhcsa-') && h.level === attempt.hintCount ? <Answer text={h.text} /> : <KeepOptions text={h.text} />}
-                  </p>
+                  </Note>
                 ))}
               {!attempt.blindRetry && <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
@@ -343,7 +343,7 @@ export default function AttemptPage() {
               {attempt.labId ? <>Check the VM in <Link to="/settings" className="link">Settings</Link>, then start it again.</> : 'Try New variation below.'}</Alert>
           )}
           {attempt.status === 'paused' && (
-            <p className="note [--note:var(--accent)]">Saved and waiting. Resume it to load it back onto the VM.</p>
+            <Note tone="accent">Saved and waiting. Resume it to load it back onto the VM.</Note>
           )}
           {active && (
             <p className="text-sm text-muted">

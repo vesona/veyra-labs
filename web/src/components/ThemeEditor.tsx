@@ -8,7 +8,7 @@ import { usePrefs } from '../lib/prefs'
 import { themeIds, themes, type ThemeId } from '../lib/themes'
 import CopyButton from './CopyButton'
 import { Choice } from './settings'
-import { Button } from './ui'
+import { Button, Note } from './ui'
 
 const systemColors: [ColorKey, string][] = [['linux', 'Linux'], ['windows', 'Windows Server'], ['rocky', 'Rocky Linux'], ['operations', 'Operations']]
 
@@ -147,7 +147,7 @@ export default function ThemeEditor() {
           </div>
 
           <div role="status" className="space-y-1 text-sm empty:hidden">
-            {deriveTheme(current).notes.map((note) => <p key={note} className="note">{note}</p>)}
+            {deriveTheme(current).notes.map((note) => <Note key={note}>{note}</Note>)}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button onClick={save}>Save</Button>

@@ -7,7 +7,7 @@ import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
 import Tuning from '../components/Tuning'
 import Sheet from '../components/Sheet'
-import { Alert, Block, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
+import { Alert, Block, Button, Difficulty, Loading, Note, Page, Section, cn } from '../components/ui'
 import { post, request, skillName, useApi, when, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 import { useAiReady } from '../lib/models'
@@ -119,7 +119,7 @@ export default function SocPage() {
           </p>
           {story && !data.openAttemptId && <p className="reading mt-3 border-l-3 border-accent pl-4">{story}</p>}
           <Alert>{failure}</Alert>
-          {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</p>}
+          {!data.available && <Note tone="warn" className="mt-3 text-sm">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</Note>}
         {data.available && !data.openAttemptId && (
           <fieldset className="mt-5 max-w-[65ch] space-y-3 border border-(--edge) px-4 pt-1 pb-4">
             <legend className="label px-1.5">For this shift</legend>

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { request, useApi } from '../lib/api'
-import { Alert, Button, Section } from './ui'
+import { Alert, Button, Done, Section } from './ui'
 
 type Status = { enabled: boolean; folder: string; vmwareFolder: string; imageFolder: string }
 
@@ -56,7 +56,7 @@ export default function VmFoldersSection() {
       </form>
       <div className="mt-3 space-y-2">
         <Alert>{failure}</Alert>
-        {notice && <p role="status" className="note appear text-good [--note:var(--good)]">{notice}</p>}
+        <Done>{notice}</Done>
       </div>
     </Section>
   )

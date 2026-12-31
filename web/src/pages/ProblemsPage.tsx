@@ -12,7 +12,7 @@ import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
 import TicketList, { about } from '../components/TicketList'
-import { Alert, Button, Loading, Modal, Page, Section } from '../components/ui'
+import { Alert, Button, Loading, Modal, Note, Page, Section } from '../components/ui'
 import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
@@ -181,10 +181,10 @@ export default function ProblemsPage() {
           </label>
           {chosen && <AiNeeded needs={chosen.needs} />}
           {!lab && !simulation && (
-            <p className="note text-sm [--note:var(--warn)]">
+            <Note tone="warn" className="text-sm">
               This problem needs your own {systemName(system)} VM.{' '}
               <Link to="/settings" className="link">Set one up in Settings</Link>.
-            </p>
+            </Note>
           )}
           {!lab && simulation && (
             <p className="text-sm text-muted">
@@ -194,19 +194,19 @@ export default function ProblemsPage() {
           )}
           {lab && boxed === undefined && <p className="delayed text-sm text-muted">Checking {lab.name}…</p>}
           {lab && boxed && (
-            <p className="note appear text-sm [--note:var(--accent)]">
+            <Note tone="accent" className="appear text-sm">
               This problem gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>, with its own files and services. Other problems can stay
               open, it saves itself, and the VM and its snapshots are not changed.
-            </p>
+            </Note>
           )}
           {lab && boxed === false && (
-            <label className="note appear flex gap-3 text-sm [--note:var(--warn)]">
+            <Note as="label" tone="warn" className="appear flex gap-3 text-sm">
               <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} disabled={busy} />
               <span>
                 I approve changing <b>{lab.name}</b>. Veyra Labs will install a practice service and deliberately break it.
                 Restoring later takes the whole VM back to its baseline snapshot.<Hint about="a baseline snapshot">A saved copy of the VM in its clean state, made from Settings. Restoring returns to it.</Hint>
               </span>
-            </label>
+            </Note>
           )}
           {tabPlaces && chosen?.id.startsWith('win-') && (lab ? <Link to={`/case/${chosen.id}`} className="link text-sm">Investigate it in the clinic first</Link>
             : <Button asChild variant="secondary" className="w-full"><Link to={`/case/${chosen.id}`}>Investigate it in the clinic instead</Link></Button>)}

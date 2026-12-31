@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { request, useApi } from '../lib/api'
-import { Alert, Button, Section } from './ui'
+import { Alert, Button, Done, Section } from './ui'
 
 type Limits = { memoryKeepGb: number; memoryKeepPercent: number; diskKeepGb: number; diskKeepPercent: number }
 type Status = { enabled: boolean; folder: string; limits: Limits; memoryKeepMb: number; diskKeepMb: number }
@@ -51,7 +51,7 @@ export default function VmLimitsSection() {
       </form>
       <div className="mt-3 space-y-2">
         <Alert>{failure}</Alert>
-        {notice && <p role="status" className="note appear text-good [--note:var(--good)]">{notice}</p>}
+        <Done>{notice}</Done>
       </div>
     </Section>
   )

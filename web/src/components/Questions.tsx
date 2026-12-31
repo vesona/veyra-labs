@@ -13,7 +13,7 @@ import QuestionPicture from './QuestionPicture'
 import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, Modal, Page, cn } from './ui'
+import { Alert, Button, Difficulty, Modal, Note, Page, cn } from './ui'
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
@@ -189,14 +189,14 @@ export default function Questions() {
               {(result?.picture || question.picture) && <QuestionPicture key={result?.picture || question.picture} spec={result?.picture || question.picture} />}
               <Answers options={question.options} choice={choice} result={result} pick={pick} />
             </fieldset>
-            {hinted === question.id && <p className="note appear mt-3 reading [--note:var(--accent)]" role="status">{question.hint}</p>}
+            {hinted === question.id && <Note tone="accent" className="appear mt-3 reading" role="status">{question.hint}</Note>}
             {result && (
-              <div role="status" className={cn('note cue-after mt-3', result.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')} style={{ '--i': 3 } as React.CSSProperties}>
+              <Note as="div" role="status" tone={result.correct ? 'good' : 'warn'} className="cue-after mt-3" style={{ '--i': 3 } as React.CSSProperties}>
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading">{result.explanation}</p>
                 <SourceLink url={result.source} />
                 {result.before !== result.after && <p className="text-sm text-muted">Your {skillName(result.skill)} score went {result.after > result.before ? 'up' : 'down'} a little. <Link to="/skills" className="link">See your scores</Link></p>}
-              </div>
+              </Note>
             )}
             {question.id.startsWith('bank.tldr-') && (
               <p className="mt-2 text-sm text-muted">Task and answer adapted from <a className="underline" href="https://github.com/tldr-pages/tldr" target="_blank" rel="noreferrer">tldr-pages</a>, <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>

@@ -7,7 +7,7 @@ import { BoardEditor, useBoard } from '../components/EvidenceBoard'
 import LogExplorer from '../components/LogExplorer'
 import SessionControls from '../components/SessionControls'
 import { Celebration } from '../components/visuals'
-import { Alert, Badge, Button, Difficulty, Loading, Meter, cn } from '../components/ui'
+import { Alert, Badge, Button, Difficulty, Loading, Meter, Note, cn } from '../components/ui'
 import { statusName, post, useApi, type Attempt } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import { stamp, type Case, type Question } from '../lib/investigation'
@@ -149,7 +149,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
                     ) : (
                       <input id={q.id} className="mt-1" placeholder={formats[q.type]} maxLength={500} value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)} />
                     )}
-                    {q.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
+                    {q.hints.map((h) => <Note key={h} tone="accent" className="appear mt-1.5 text-sm">{h}</Note>)}
                     {q.hints.length < q.hintCount && (
                       <Button size="sm" variant="ghost" className="mt-2" disabled={!!busy || (!free && !attempt.hypothesis)} onClick={() => hint(q)}
                         title={free || attempt.hypothesis ? undefined : 'Save a hypothesis first'}>

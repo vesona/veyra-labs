@@ -5,7 +5,7 @@ import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
 import ModelPicker, { ModelNeeded } from './ModelPicker'
 import { post, reach, words, type Attempt, type Review } from '../lib/api'
-import { Alert, Button, cn, Unbroken } from './ui'
+import { Alert, Button, Note, Unbroken, cn } from './ui'
 import { AiWaiting } from './Working'
 
 /** The model's view of the written explanation. The machine checks above stay authoritative. */
@@ -43,9 +43,9 @@ export function ExplanationReview({ attempt, onReviewed }: { attempt: Attempt; o
               {review.causeScore}/4<span className="sr-only"> for the cause</span>
             </span>
           </div>
-          {review.strengths && <p className="note reading-face [--note:var(--good)]"><b className="font-sans text-good">Good.</b> {review.strengths}</p>}
-          {review.gaps && <p className="note reading-face [--note:var(--warn)]"><b className="font-sans text-warn">Missing.</b> {review.gaps}</p>}
-          {review.nextStep && <p className="note reading-face [--note:var(--accent)]"><b className="font-sans text-accent">Try next.</b> {review.nextStep}</p>}
+          {review.strengths && <Note tone="good" className="reading-face"><b className="font-sans text-good">Good.</b> {review.strengths}</Note>}
+          {review.gaps && <Note tone="warn" className="reading-face"><b className="font-sans text-warn">Missing.</b> {review.gaps}</Note>}
+          {review.nextStep && <Note tone="accent" className="reading-face"><b className="font-sans text-accent">Try next.</b> {review.nextStep}</Note>}
           <p className="text-sm text-muted">{review.model}. A model can be wrong: check it against the root cause.</p>
         </div>
       )}

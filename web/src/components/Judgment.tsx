@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Debrief } from '../lib/api'
 import { formatted } from './Debrief'
-import { cn } from './ui'
+import { Note, cn } from './ui'
 
 type Call = NonNullable<Debrief['judgment']>[number]
 
@@ -20,7 +20,7 @@ function Decision({ call, name }: { call: Call; name: string }) {
           {choice && option === call.best && <span className="text-sm font-semibold">Best</span>}
         </label>
       ))}
-      {choice && <p role="status" className={cn('note appear reading mt-2', choice === call.best ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>{formatted(call.why)}</p>}
+      {choice && <Note role="status" tone={choice === call.best ? 'good' : 'warn'} className="appear reading mt-2">{formatted(call.why)}</Note>}
     </fieldset>
   )
 }

@@ -7,7 +7,7 @@ import LogExplorer from '../components/LogExplorer'
 import ResponsePanel, { Clock, RecordActions } from '../components/ResponsePanel'
 import SessionControls from '../components/SessionControls'
 import DeskSheet from '../components/Sheet'
-import { Alert, Badge, Block, Button, Difficulty, Loading, cn } from '../components/ui'
+import { Alert, Badge, Block, Button, Difficulty, Loading, Note, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
 import { statusName, post, request, sendOnClose, useApi, type Attempt } from '../lib/api'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
@@ -253,7 +253,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
                 <Button size="sm" variant="ghost" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
               )}
             </div>
-            {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
+            {alert.hints.map((h) => <Note key={h} tone="accent" className="appear mt-1.5 text-sm">{h}</Note>)}
             {active && prefs.socAi && (ai.ready
               ? <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />
               : <p className="mt-1 text-sm text-muted"><Link to="/settings" className="link">Set up a model</Link> to have alerts explained.</p>)}

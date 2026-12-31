@@ -6,7 +6,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import CopyButton from '../components/CopyButton'
 import { NeedsLabel } from '../components/Needs'
 import { Port } from '../components/Ports'
-import { Alert, Button, KeepOptions, Loading, Modal, Page, Section } from '../components/ui'
+import { Alert, Button, KeepOptions, Loading, Modal, Note, Page, Section } from '../components/ui'
 import { overLimit, post, request, useApi } from '../lib/api'
 
 type Machine = { name: string; note: string; cpus: number; memoryMb: number; disksGb: number[] }
@@ -135,12 +135,12 @@ function Setup({ data, url, busy, run }: Part) {
   return (
     <Section title="Setup">
       {data.setup === 'interrupted' && (
-        <p className="note mb-4 [--note:var(--warn)]">
+        <Note tone="warn" className="mb-4">
           Making the machines stopped before the end, and these are left. A finished one is used when you make them again. If
           servera asks you to sign in, it works too: enter its address under Set them up yourself. Delete in VMware what you do
           not need.
           {data.machines.map((m) => <code key={m} className="block text-sm break-all">{m}</code>)}
-        </p>
+        </Note>
       )}
       <div role="radiogroup" aria-label="How to set up" className="flex flex-wrap gap-2">
         {([['app', 'Let Veyra Labs make them'], ['hand', 'Set them up yourself']] as const).map(([value, name]) => (
@@ -153,7 +153,7 @@ function Setup({ data, url, busy, run }: Part) {
           <label className="block">Already have the Rocky disc? Give its path, or leave this empty to download it.
             <input className="mt-1 w-full" value={ownDisc} onChange={(e) => setOwnDisc(e.target.value)} placeholder="D:\ISOs\Rocky-10-latest-x86_64-minimal.iso" />
           </label>
-          {pc.blocker && <p className="note [--note:var(--warn)]">{pc.blocker}</p>}
+          {pc.blocker && <Note tone="warn">{pc.blocker}</Note>}
           <Button disabled={!!pc.blocker || !!busy} onClick={() => setAsking(true)}>Make the machines</Button>
         </div>
       )}
@@ -194,7 +194,7 @@ function Setup({ data, url, busy, run }: Part) {
 
       <Modal open={asking} onClose={() => setAsking(false)} title="Make these machines?"
         description={`${download ? `About ${gb(download)} is downloaded from ${exercise.download?.from}. ` : ''}${exercise.machines.length} VMs are made in ${data.vmFolder}. Together they use ${gb(memory)} of memory while they run, and their disks can grow to ${room} GB.`}>
-        {pc.warning && <p className="note text-sm [--note:var(--warn)]">{pc.warning}</p>}
+        {pc.warning && <Note tone="warn" className="text-sm">{pc.warning}</Note>}
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setAsking(false)}>Cancel</Button>
           <Button variant={pc.warning ? 'danger' : 'primary'} onClick={create}>{pc.warning ? 'Make them anyway' : download ? 'Download and make' : 'Make them'}</Button>
@@ -293,7 +293,7 @@ function Tasks({ data, url, busy, run }: Part) {
 
 function Outcome({ result }: { result: Result }) {
   return (
-    <div role="status" className={`note appear ${result.passed ? '[--note:var(--good)]' : '[--note:var(--warn)]'}`}>
+    <Note as="div" role="status" tone={result.passed ? 'good' : 'warn'} className="appear">
       <ul>
         {result.checks.map((c) => (
           <li key={c.label} className="flex gap-2">
@@ -303,6 +303,6 @@ function Outcome({ result }: { result: Result }) {
         ))}
       </ul>
       {result.text && <p className="mt-2 whitespace-pre-wrap">{result.text}</p>}
-    </div>
+    </Note>
   )
 }

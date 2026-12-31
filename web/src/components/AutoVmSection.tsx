@@ -7,7 +7,7 @@ import ConfirmButton from './ConfirmButton'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
 import { Toggle } from './settings'
-import { Alert, Button, Modal, Section } from './ui'
+import { Alert, Button, Modal, Note, Section } from './ui'
 
 type Status = {
   enabled: boolean; folder: string; imageReady: boolean; imageMb: number
@@ -111,8 +111,8 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
                 placeholder="A small web server behind a reverse proxy, to practice troubleshooting nginx" />
             </label>
             <ModelNeeded />
-            {data.blocker && <p className="note text-sm [--note:var(--warn)]">{data.blocker}</p>}
-            {!data.blocker && data.limitWarning && <p className="note text-sm [--note:var(--warn)]">{data.limitWarning}</p>}
+            {data.blocker && <Note tone="warn" className="text-sm">{data.blocker}</Note>}
+            {!data.blocker && data.limitWarning && <Note tone="warn" className="text-sm">{data.limitWarning}</Note>}
             <Button type="submit" disabled={!!busy || !!data.blocker || !ai.ready}>
               {busy === 'create' && <Loader2 size={16} className="animate-spin" />} Create VM
             </Button>
@@ -130,11 +130,11 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
       <div className="mt-3 space-y-2">
         <Alert>{failure}</Alert>
         {created && (
-          <div role="status" className="note appear [--note:var(--good)]">
+          <Note as="div" role="status" tone="good" className="appear">
             <p><b>{created.labName}</b> was created: {created.plan.cpus} CPU, {gb(created.plan.memoryMb)} memory, {created.plan.diskGb} GB disk.</p>
             <p className="text-muted">{created.plan.summary}</p>
             {created.plan.packages.length > 0 && <p className="text-sm text-muted">Installed: {created.plan.packages.join(', ')}</p>}
-          </div>
+          </Note>
         )}
         <Alert>{created?.warning}</Alert>
       </div>

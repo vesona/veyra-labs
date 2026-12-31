@@ -8,7 +8,7 @@ import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
 import { Search, X } from 'lucide-react'
-import { Fragment, useRef, type ComponentProps, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useRef, type ComponentProps, type ComponentPropsWithRef, type ElementType, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { difficultyName } from '../lib/api'
 import { Chevron, useRemembered } from './disclosure'
@@ -218,8 +218,23 @@ export function ShowMore({ shown, total, onMore }: { shown: number; total: numbe
   )
 }
 
+const tones = { accent: '[--note:var(--accent)]', good: '[--note:var(--good)]', warn: '[--note:var(--warn)]', bad: '[--note:var(--bad)]', line: '[--note:var(--line)]' }
+
+/** Words set apart by a rule in the margin. `tone` is what they are: advice (accent), right (good), mind this (warn), wrong (bad). */
+export function Note<T extends ElementType = 'p'>({ as, tone, className, ...props }:
+  { as?: T; tone?: keyof typeof tones } & Omit<ComponentPropsWithRef<T>, 'as' | 'tone'>) {
+  const Tag: ElementType = as ?? 'p'
+  return <Tag className={cn('note', tone && tones[tone], className)} {...props} />
+}
+
+/** Something failed. */
 export function Alert({ children }: { children: ReactNode }) {
-  return children ? <p role="alert" className="note appear text-bad [--note:var(--bad)]">{children}</p> : null
+  return children ? <Note role="alert" tone="bad" className="appear text-bad">{children}</Note> : null
+}
+
+/** Something was saved or finished. */
+export function Done({ children }: { children: ReactNode }) {
+  return children ? <Note role="status" tone="good" className="appear text-good">{children}</Note> : null
 }
 
 /** Shown over a 3D place that cannot be drawn. */

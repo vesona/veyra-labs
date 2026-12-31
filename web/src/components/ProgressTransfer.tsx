@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { bringBack, toExport } from '../lib/kept'
 import { tellDone } from '../places/progress'
 import { usePrefs } from '../lib/prefs'
-import { Alert, Button } from './ui'
+import { Alert, Button, Done } from './ui'
 import { reach } from '../lib/api'
 
 type Result = {
@@ -81,7 +81,7 @@ export default function ProgressTransfer() {
         and your progress, reports and settings in the 3D places. It does not include other settings, keys, VMs or problems you made.
         Importing adds what is missing and keeps what is already here.
       </p>
-      {done && <p role="status" className="note text-good [--note:var(--good)]">{done}</p>}
+      <Done>{done}</Done>
       <Alert>{failure}</Alert>
     </div>
   )

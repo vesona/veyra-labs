@@ -3,7 +3,7 @@ import { WritingChoice } from '../components/Written'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { Alert, Button, Difficulty, Loading, Modal, Page } from '../components/ui'
+import { Alert, Button, Difficulty, Loading, Modal, Note, Page } from '../components/ui'
 import { Hint } from '../components/disclosure'
 import ListActions, { MakeButton } from '../components/ListActions'
 import Filtered, { countOf, useFilters } from '../components/Filtered'
@@ -157,25 +157,25 @@ export default function ProjectsPage() {
           )}
           {chosen && <AiNeeded needs={chosen.needs} />}
           {!here && !lab && !simulation && (
-            <p className="note appear text-sm [--note:var(--warn)]">
+            <Note tone="warn" className="appear text-sm">
               This project needs your own {systemName(system)} VM. <Link to="/settings" className="link">Set one up in Settings</Link>.
-            </p>
+            </Note>
           )}
           {lab && !chosen?.wholeVm && boxed === undefined && <p className="delayed text-sm text-muted">Checking {lab.name}…</p>}
           {lab && !chosen?.wholeVm && boxed && (
-            <p className="note appear text-sm [--note:var(--accent)]">
+            <Note tone="accent" className="appear text-sm">
               The project gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>. The VM and its snapshots are not changed.
-            </p>
+            </Note>
           )}
           {lab && !chosen?.wholeVm && boxed === false && (
-            <p className="note appear text-sm [--note:var(--warn)]">
+            <Note tone="warn" className="appear text-sm">
               Projects on a VM need containers, and {lab.name} has none available. Install the systemd-container package inside it, or use the simulated server.
-            </p>
+            </Note>
           )}
           {lab && chosen?.wholeVm && (
-            <p className="note appear text-sm [--note:var(--warn)]">
+            <Note tone="warn" className="appear text-sm">
               This project is built on <b>{lab.name}</b> itself. When you are done, restore the VM to its snapshot.
-            </p>
+            </Note>
           )}
           <Alert>{failure}</Alert>
           <WritingChoice />

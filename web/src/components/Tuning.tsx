@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { post, useApi } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
 import Sheet from './Sheet'
-import { Alert, Block, Button, Loading, cn } from './ui'
+import { Alert, Block, Button, Loading, Note, cn } from './ui'
 
 type Setting = { id: string; label: string; choices: { value: string; label: string }[]; default: string }
 type Goal = { id: string; text: string }
@@ -31,7 +31,7 @@ export default function Tuning() {
           logs, and find settings that meet the goal. Any settings that meet it are right.
         </p>
         <p className="mt-2 text-sm text-muted">New to this? <Link to="/learn/tuning-rules" className="link">Read the short lesson.</Link> No VM needed.</p>
-        {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">This needs Veyra, which this copy of Veyra Labs was built without.</p>}
+        {!data.available && <Note tone="warn" className="mt-3 text-sm">This needs Veyra, which this copy of Veyra Labs was built without.</Note>}
         <div className="mt-4"><Block title="Rules" flush>
         <ul className="divide-y divide-line">
           {data.rules.map(({ rule, solved }) => (

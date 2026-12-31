@@ -9,7 +9,7 @@ import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
 import Sheet from '../components/Sheet'
 import SectionTabs from '../components/SectionTabs'
-import { Block, Button, boxed, cn } from '../components/ui'
+import { Block, Button, Note, boxed, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { Words } from '../places/Help'
 import { add, connect, linkAt, move, node, remove, unplug, type End, type Wired } from '../site/wired'
@@ -259,18 +259,18 @@ function Building({ job }: { job: Job }) {
             {!saved.done && !current.begun(w) && <p className="mb-2"><strong>Start here:</strong> {current.first}</p>}
             <p role="status" className={cn('font-semibold', !said && 'sr-only')}>{said}</p>
             {tested && faults.length > 0 && (
-              <ul aria-label="What is not working" role="status" className="note [--note:var(--bad)]">
+              <Note as="ul" aria-label="What is not working" role="status" tone="bad">
                 {faults.map((f) => <li key={f.step}>{f.says}</li>)}
-              </ul>
+              </Note>
             )}
           </Block>
           {walk ? (
-            <section aria-label="Show me how" className="note">
+            <Note as="section" aria-label="Show me how">
               {walk.at < walk.moves.length
                 ? <><p className="mb-2">Watching one way of doing it, move {walk.at + 1} of {walk.moves.length}.</p><Button size="sm" onClick={showNext}>Show the next move</Button></>
                 : <><p className="mb-2">That is one way, not the only one. Now build it yourself, laid out differently.</p><Button size="sm" onClick={() => restart(layout + 1)}>Start again, differently</Button></>}
               <Button variant="ghost" size="sm" onClick={() => setWalk(undefined)}>Stop showing</Button>
-            </section>
+            </Note>
           ) : saved.done ? (
             <div><Button onClick={() => restart(layout + 1)}>Build it again, laid out differently</Button></div>
           ) : (

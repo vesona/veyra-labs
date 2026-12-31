@@ -10,7 +10,7 @@ import ListAndSheet, { RowStatus, useWide } from './ListAndSheet'
 import Filtered, { countOf, useFilters } from './Filtered'
 import MoreDelete from './MoreDelete'
 import Sheet from './Sheet'
-import { Alert, Button, Difficulty } from './ui'
+import { Alert, Button, Difficulty, Note } from './ui'
 
 /** The log investigations on the SOC page. Without Veyra they are shown greyed out, with how to turn them on. */
 export default function Investigations({ deleted, remove, shown }:
@@ -55,10 +55,10 @@ export default function Investigations({ deleted, remove, shown }:
   return (
     <section id="investigations" aria-label="Investigations">
       {!data.available && (
-        <p className="note mb-4 text-sm [--note:var(--warn)]">
+        <Note tone="warn" className="mb-4 text-sm">
           Investigations need Veyra, which this copy of Veyra Labs was built without. Put a Veyra checkout in a folder named
           <code> Veyra</code> next to the Veyra Labs folder, then restart with <code>start.ps1</code>.
-        </p>
+        </Note>
       )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
         <p>Read the logs and work out what happened. No VM needed.</p>

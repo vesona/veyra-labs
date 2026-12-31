@@ -5,7 +5,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
 import BackToProblems from '../components/BackToProblems'
-import { Alert, Button, Loading, Page, boxed, cn } from '../components/ui'
+import { Alert, Button, Loading, Note, Page, boxed, cn } from '../components/ui'
 import { AiWaiting } from '../components/Working'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
@@ -55,9 +55,9 @@ export default function CreatePage() {
   return (
     <Page title="Make a problem by chat" subtitle="Say what you want to practice. Your AI model writes a draft problem, you ask for changes until you like it, then you add it to Problems. This works for Linux only." back={<BackToProblems to="/problems?make" name="Make me a problem" />}>
       {models && !models.ready && (
-        <p className="note mb-6 [--note:var(--warn)]">
+        <Note tone="warn" className="mb-6">
           No model ready, and this page needs one. <Link to="/problems?make" className="link">Make me a problem</Link> works without AI.
-        </p>
+        </Note>
       )}
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-[13rem_minmax(0,1fr)]">
         <aside aria-label="Chats">
@@ -237,11 +237,11 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
 
       <ol className="space-y-6" aria-live="polite">
         {messages.map((m) => m.role === 'user' ? (
-          <li key={m.seq} className="note">
+          <Note as="li" key={m.seq}>
             <p className="label">You asked</p>
             <p className="mt-1 whitespace-pre-wrap">{m.content}</p>
             {m.image && <img src={m.image} alt="Picture you attached" className="mt-2 max-h-48 max-w-full border border-line" />}
-          </li>
+          </Note>
         ) : (
           <li key={m.seq} className="appear">
             <p className="reading whitespace-pre-wrap">{m.content}</p>
@@ -250,7 +250,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
         ))}
         {sending && (
           <>
-            <li className="note appear"><p className="label">You asked</p><p className="mt-1 whitespace-pre-wrap">{sending}</p></li>
+            <Note as="li" className="appear"><p className="label">You asked</p><p className="mt-1 whitespace-pre-wrap">{sending}</p></Note>
             <li className="appear flex flex-wrap items-center gap-3 text-muted">
               <AiWaiting size={18}>The model is drafting…</AiWaiting>
               <span>{seconds}s{seconds >= 15 && ' (the first request also loads the model)'}</span>

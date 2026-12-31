@@ -2,7 +2,7 @@ import { Loader2, Pause, Play, Square } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { post, reach, request, words, difficultyName, type Attempt } from '../lib/api'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, Note, cn } from './ui'
 import { AiWaiting } from './Working'
 import { formatted } from './Debrief'
 import { ModelNeeded } from './ModelPicker'
@@ -84,7 +84,7 @@ export default function Walkthrough({ attempt, onRan, onTakeOver, onFinished }:
   }, [playing, busy, done, total, next, last, run])
 
   if (!view) return <><p className="delayed mt-6 font-serif text-muted italic">Laying out the steps…</p><Alert>{failure}</Alert></>
-  if (view.unavailable) return <p className="note mt-6 [--note:var(--warn)]">{view.unavailable}</p>
+  if (view.unavailable) return <Note tone="warn" className="mt-6">{view.unavailable}</Note>
   const finished = done >= total
 
   const finish = async () => {

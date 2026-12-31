@@ -151,7 +151,7 @@ export function Manual({ close }: { close: () => void }) {
   )
 }
 
-export function Note({ paper, close }: { paper: Paper; close: () => void }) {
+export function PaperNote({ paper, close }: { paper: Paper; close: () => void }) {
   return (
     <>
       <h2 className="font-serif text-xl font-semibold">{paper.name[0].toUpperCase() + paper.name.slice(1)}</h2>

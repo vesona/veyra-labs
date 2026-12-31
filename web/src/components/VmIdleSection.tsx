@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { request, useApi } from '../lib/api'
 import { Toggle } from './settings'
-import { Alert, Button, Section } from './ui'
+import { Alert, Button, Done, Section } from './ui'
 
 type Idle = { enabled: boolean; minutes: number }
 
@@ -43,7 +43,7 @@ export default function VmIdleSection() {
       </form>
       <div className="mt-3 space-y-2">
         <Alert>{failure}</Alert>
-        {notice && <p role="status" className="note appear text-good [--note:var(--good)]">{notice}</p>}
+        <Done>{notice}</Done>
       </div>
     </Section>
   )

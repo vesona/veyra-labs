@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import { keepScriptCode, post, request, sendOnClose } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, Note, cn } from './ui'
 
 type OneFile = { path: string; text: string | null; from?: string | null }
 type Ran = { text: string; output: string; error: string; code: number; files: OneFile[] | null }
@@ -193,16 +193,16 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
         </Button>
       </form>
       {here && (!file.available ? (
-        <p className="note m-0 text-sm [--note:var(--warn)]">
+        <Note tone="warn" className="m-0 text-sm">
           Running {program} is switched off, because this copy of Veyra Labs can be reached from other computers.
-        </p>
+        </Note>
       ) : file.missing ? (
-        <div className="note text-sm [--note:var(--warn)]">
+        <Note as="div" tone="warn" className="text-sm">
           <p>{file.missing} You can already write the script here.</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={() => void load()}>Look again</Button>
-        </div>
+        </Note>
       ) : asking ? (
-        <form className="note text-sm [--note:var(--warn)]" onSubmit={(e) => { e.preventDefault(); void allow() }}>
+        <Note as="form" tone="warn" className="text-sm" onSubmit={(e) => { e.preventDefault(); void allow() }}>
           <p><b>{program} runs on this computer, as you.</b> A script can read, change or delete anything you can. Run, Check progress and Submit all run it in a new temporary folder, which does not protect your other files.</p>
           {!file.unlocked && (
             <>
@@ -213,7 +213,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
           <Button type="submit" size="sm" variant="secondary" className="mt-2 block" disabled={!file.unlocked && !code.trim()}>Allow for this task</Button>
           {/* Said here, because on a short screen the output below is out of sight. */}
           <Alert>{failure}</Alert>
-        </form>
+        </Note>
       ) : (
         <p className="m-0 border-t border-line px-3 py-1 text-sm text-muted">{program} runs on this computer. Each run gets a new folder{samples.length ? ' with the files above' : ''}.</p>
       ))}

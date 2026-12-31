@@ -1,7 +1,7 @@
 import { copy } from '../lib/copy'
 import { Check, Loader2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Alert, Button, Loading, Modal, Section } from '../components/ui'
+import { Alert, Button, Done, Loading, Modal, Note, Section } from '../components/ui'
 import { post, request, useApi, type Inspection, type Lab, type SystemStatus } from '../lib/api'
 import ConfirmButton from '../components/ConfirmButton'
 import { Fold, Hint } from '../components/disclosure'
@@ -73,13 +73,13 @@ export default function SettingsPage() {
           <p className="max-w-[68ch]">
             To practice on a real VM (a computer that runs inside yours), you need VMware Workstation and a {windows ? 'Windows Server VM' : rocky ? 'Rocky Linux VM (AlmaLinux and RHEL work too)' : 'Linux VM (any distribution that uses systemd)'} on a <span className="whitespace-nowrap"><b>Host-only</b><Hint about="Host-only">A VMware network that only this computer and the VM share. The VM cannot reach the internet or your home network.</Hint></span> network adapter. Use a VM you can afford to reset.
           </p>
-          <ul className="note mt-3 list-disc space-y-1 pl-8 text-sm [--note:var(--warn)]" aria-label="Security notes">
+          <Note as="ul" tone="warn" className="mt-3 list-disc space-y-1 pl-8 text-sm" aria-label="Security notes">
             <li>Use a disposable VM with no personal files or reused passwords. The user Veyra Labs signs in with {windows ? 'is an administrator' : 'can run anything as root (the Linux administrator) without a password'}.</li>
             <li>Prefer <span className="whitespace-nowrap"><b>NAT</b><Hint about="NAT">A VMware network that lets the VM reach the internet through this computer, without being visible on your home network.</Hint></span> while installing, and switch to <b>Host-only</b> before exercises. Avoid Bridged: it puts a deliberately broken machine on your home network.</li>
             <li>Host-only is not total isolation: the VM can still reach services on this computer that listen on that network.</li>
             <li>The lab SSH key (the file Veyra Labs signs in with) has no passphrase. Use it for lab VMs only.</li>
-          </ul>
-          {!status.vmrunFound && <p className="note mt-3 [--note:var(--warn)]">VMware Workstation was not found on this computer. Install it to use a real VM, then reload this page. Simulated practice works without it.</p>}
+          </Note>
+          {!status.vmrunFound && <Note tone="warn" className="mt-3">VMware Workstation was not found on this computer. Install it to use a real VM, then reload this page. Simulated practice works without it.</Note>}
 
           {!!labs.data?.length && (
             <ul className="mt-4 space-y-1" aria-label="Registered labs">
@@ -114,7 +114,7 @@ export default function SettingsPage() {
           )}
           <div ref={feedback} className="mt-2 space-y-2 empty:hidden">
             <Alert>{failure}</Alert>
-            {notice && <p role="status" className="note appear text-good [--note:var(--good)]">{notice}</p>}
+            <Done>{notice}</Done>
           </div>
 
           {labs.data && (

@@ -4,7 +4,7 @@ import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { FilterColumn } from './Filtered'
 import Sheet from './Sheet'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, Note, cn } from './ui'
 
 type Kind = { id: string; topic: string; title: string }
 type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'choice'; choices: string[] | null }
@@ -209,16 +209,16 @@ export default function Networking() {
             </div>
             </div>
             {result && (
-              <div role="status" className={cn('note appear mt-4', result.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>
+              <Note as="div" role="status" tone={result.correct ? 'good' : 'warn'} className="appear mt-4">
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading whitespace-pre-line">{result.explanation}</p>
-              </div>
+              </Note>
             )}
             {round && finished(round) && result && (
-              <p role="status" className="note appear mt-4">
+              <Note role="status" className="appear mt-4">
                 <span className="font-semibold">{round.right} of {ROUND} right in {clock(round.ms)}.</span>{' '}
                 {round.record ? 'Your best so far.' : best ? `Your best is ${best.right} of ${ROUND} in ${clock(best.ms)}.` : ''}
-              </p>
+              </Note>
             )}
           </Sheet>
         </form>

@@ -14,7 +14,7 @@ import { prompt } from '../places/hands'
 import * as power from '../site/feed'
 import * as shift from '../site/night'
 import { CALLS } from '../site/night-texts'
-import { Desk, Dial, HINTS as NIGHT_HINTS, Manual, Note, Ringing, ShiftEnd } from '../cases/datacenter/NightSheets'
+import { Desk, Dial, HINTS as NIGHT_HINTS, Manual, PaperNote, Ringing, ShiftEnd } from '../cases/datacenter/NightSheets'
 import { papers } from '../site/night-notes'
 import { Help } from '../places/Help'
 import { Phone as WorkPhone } from '../places/Phone'
@@ -22,7 +22,7 @@ import { PhoneButton } from '../places/PhoneShell'
 import { ride } from '../places/ride'
 import SessionControls from '../components/SessionControls'
 import { Desktop } from '../screens/Desktop'
-import { Button, NoRoom } from '../components/ui'
+import { Button, NoRoom, Note } from '../components/ui'
 import { JobHelp } from '../components/JobHelp'
 import { difficultyName, post, request, type Attempt, type Lab } from '../lib/api'
 import { preloaded } from '../lib/preload'
@@ -415,7 +415,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           <h2 className="font-serif text-xl font-semibold">Jobs on the floor</h2>
           <p className="text-sm text-muted">{note}</p>
           {real && rocky && !rocky.length && (
-            <p className="note text-sm [--note:var(--warn)]">No Rocky Linux virtual machine is set up yet. <Link to="/settings" className="link">Set one up in Settings</Link>.</p>
+            <Note tone="warn" className="text-sm">No Rocky Linux virtual machine is set up yet. <Link to="/settings" className="link">Set one up in Settings</Link>.</Note>
           )}
           <div className="flex flex-col gap-1.5">
             {place === 'hall' && (
@@ -473,7 +473,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
       {night && (open === 'manual' || open === 'note') && (
         <Panel label="Night shift" className={`${sheet} w-[min(40rem,94%)]`}>
           {open === 'manual' && <Manual close={() => setOpen(undefined)} />}
-          {open === 'note' && <Note paper={papers(night.state.night.kind).find((p) => p.id === paper)!} close={() => setOpen(undefined)} />}
+          {open === 'note' && <PaperNote paper={papers(night.state.night.kind).find((p) => p.id === paper)!} close={() => setOpen(undefined)} />}
         </Panel>
       )}
       {night && open === 'report' && <ShiftEnd state={night.state}
@@ -528,7 +528,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           {(!real || job.simulated) && <Button disabled={starting} onClick={() => void startJob(job, false)}>{starting ? 'Starting…' : real ? 'Start on a simulated server' : 'Start this job'}</Button>}
           {real && !job.simulated && rocky && !rocky.length && (
             <>
-              <p className="note text-sm [--note:var(--warn)]">This job needs your own Rocky Linux virtual machine. <Link to="/settings" className="link">Set one up in Settings</Link>.</p>
+              <Note tone="warn" className="text-sm">This job needs your own Rocky Linux virtual machine. <Link to="/settings" className="link">Set one up in Settings</Link>.</Note>
               <p className="text-sm">Most jobs here run on a simulated server and do not need one.</p>
               <Button variant="secondary" onClick={() => setOpen('desk')}>See the other jobs</Button>
             </>
@@ -545,10 +545,10 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
               {boxed === undefined && <p className="text-sm text-muted">Checking {lab.name}…</p>}
               {boxed && <p className="text-sm">This job gets its own container on <b>{lab.name}</b>. The VM and its snapshots are not changed.</p>}
               {boxed === false && (
-                <label className="note flex gap-3 text-sm [--note:var(--warn)]">
+                <Note as="label" tone="warn" className="flex gap-3 text-sm">
                   <input type="checkbox" checked={approved} disabled={starting} onChange={(e) => setApproved(e.target.checked)} />
                   <span>I approve changing <b>{lab.name}</b>. Veyra Labs will install a practice service and deliberately break it. Restoring later takes the whole VM back to its baseline snapshot.</span>
-                </label>
+                </Note>
               )}
               <Button disabled={starting || (!boxed && !approved)} onClick={() => void startJob(job, true)}>{starting ? 'Preparing the VM…' : job.simulated ? 'Start on your VM' : 'Start this job'}</Button>
             </>

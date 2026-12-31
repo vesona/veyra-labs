@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { post, useApi } from '../lib/api'
 import { Fold, Hint } from './disclosure'
 import ConfirmButton from './ConfirmButton'
-import { Alert, Button, Section, cn } from './ui'
+import { Alert, Button, Note, Section, cn } from './ui'
 
 type Model = { key: string; name: string; sizeMb: number; embedding: boolean; instances: string[]; loadedContext: number }
 type ModelList = { managed: boolean; local: boolean; models: Model[]; problem: string }
@@ -132,7 +132,7 @@ export default function ModelMemory() {
         {reading && !reading.gpus.length && <p className="text-sm text-muted">Graphics memory could not be read. Only NVIDIA cards are supported for this.</p>}
         {ram && <Meter label="System memory (RAM)" used={ram.totalMb - ram.freeMb} total={ram.totalMb} />}
         {short && (
-          <div className="note flex flex-wrap items-center justify-between gap-3 [--note:var(--warn)]">
+          <Note as="div" tone="warn" className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-0 flex-1 basis-64 text-sm"><b>{short.short}</b> {short.advice}</p>
             {short.model && (
               <Button size="sm" variant="secondary" disabled={!!busy}
@@ -140,19 +140,19 @@ export default function ModelMemory() {
                 {busy === short.model.key ? 'Unloading…' : 'Unload it'}
               </Button>
             )}
-          </div>
+          </Note>
         )}
         {best && (
-          <p className="note text-sm [--note:var(--accent)]">
+          <Note tone="accent" className="text-sm">
             <b>{best.model.instances.length ? 'Keep using' : 'Recommended:'} {best.model.name}.</b> {best.reason}
             {chosen !== best.model.key && ' To have Veyra Labs use it, choose it under AI model above.'}
-          </p>
+          </Note>
         )}
         <Alert>{machine.error}</Alert>
       </div>
 
       {list.data && !list.data.local && (
-        <p className="note mt-4 text-sm [--note:var(--warn)]">The AI server is on another computer. The memory above is this computer's, so it says nothing about what fits there.</p>
+        <Note tone="warn" className="mt-4 text-sm">The AI server is on another computer. The memory above is this computer's, so it says nothing about what fits there.</Note>
       )}
       {list.data && !list.data.managed && <p className="mt-4 text-muted">{list.data.problem}</p>}
       {list.data?.managed && (

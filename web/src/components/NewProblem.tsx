@@ -9,7 +9,7 @@ import { useSystemChange } from '../lib/side'
 import AddProblem from './AddProblem'
 import ModelPicker from './ModelPicker'
 import { Task } from './Prose'
-import { Alert, Button, Difficulty, Modal, Section } from './ui'
+import { Alert, Button, Difficulty, Modal, Note, Section } from './ui'
 import Working from './Working'
 
 const examples = [
@@ -174,9 +174,9 @@ function Maker({ wish, made }: Props) {
 
       {event?.step === 'no-model' && (
         <Section title="No model ready" aside="Nothing was made yet.">
-          <p ref={heading} tabIndex={-1} className="note [--note:var(--warn)]">
+          <Note ref={heading} tabIndex={-1} tone="warn">
             {event.message} You can still have a problem: the app matches your words to tested faults and writes the ticket itself.
-          </p>
+          </Note>
           <Button className="mt-4" variant="secondary" onClick={() => void ask(result!.text, false)}>Make it without AI</Button>
         </Section>
       )}
@@ -193,7 +193,7 @@ function Maker({ wish, made }: Props) {
       {lab && (
         <div className="appear">
           <Section title="Your problem" aside={event!.reading && <Understood reading={event!.reading} />}>
-            {event!.note && <p className="note mb-4 text-sm [--note:var(--warn)]">{event!.note}</p>}
+            {event!.note && <Note tone="warn" className="mb-4 text-sm">{event!.note}</Note>}
             <h3 ref={heading} tabIndex={-1} className="font-serif text-2xl leading-snug font-semibold">{lab.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
               <span>{lab.systemName}</span>

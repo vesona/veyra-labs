@@ -24,7 +24,7 @@ working: you find out why and put it right. Then what you did is checked, includ
 Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
 Windows Server, Active Directory, Group Policy, Microsoft 365, SELinux, backups, Git, pipelines, containers, databases,
 AWS, patching, VPN, Wi-Fi, email and printers. The app shows one system at a time: switch between Linux, Windows Server
-and Rocky Linux from the menu at the top.
+and Rocky Linux from the menu at the top. **Operations** beside it holds security, networks and the cloud.
 
 ## Who it is for
 
@@ -108,7 +108,7 @@ session, and see what it changes.
 hours.
 
 In the **network builder** you set up a small office yourself: drag a switch and a router onto the plan, cable them,
-give the office its addresses and test it. Three jobs, with hints and a "Show me how".
+give the office its addresses and test it. Four jobs, with hints and a "Show me how".
 
 ![An office plan with a switch in the cupboard and one computer cabled to it](docs/media/network-builder.jpg)
 
@@ -117,16 +117,17 @@ does. PowerShell and Python run on your own computer, so they are off until you 
 
 After a problem or project, the review shows what each command changed, and good ways to do the job.
 
-**Learn** has lessons with commands to step through, things to try and a short check at the end.
+**Learn** has lessons with commands to step through, things to try and a short check at the end. Most Linux lessons have a
+practice server beside the text.
 
-<img src="docs/media/lesson.jpg" alt="A file permissions model with switches for who may read, write and run" width="640">
+![A lesson on file permissions, with one of its commands run in the practice terminal beside it](docs/media/lesson.jpg)
 
 A Linux problem or project that runs on the simulator can also be worked on a desktop, with files, services, logs,
-users, a firewall, disks and terminals on the same machine. You can change how the desktop looks. In Settings you choose which tabs show, and their order.
+users, a firewall, disks and terminals on the same machine. You can change how the desktop looks.
 
-![A Linux desktop with a terminal and a file manager open](docs/media/desktop.jpg)
+![A Linux desktop with the ticket, a terminal and a file manager open](docs/media/desktop.jpg)
 
-The [guide](docs/guide.md) covers each part.
+In Settings you choose a theme or make your own, and which tabs show. The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 

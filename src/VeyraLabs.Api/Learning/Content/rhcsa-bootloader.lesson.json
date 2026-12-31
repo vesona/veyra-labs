@@ -103,58 +103,43 @@
   "checks": [
     {
       "id": "tool",
-      "prompt": "A task asks for a kernel option on every boot entry, including kernels installed later. Which command does that?",
-      "answer": "grubby --update-kernel=ALL --args",
-      "wrong": [
-        "grubby --update-kernel=DEFAULT --args",
-        "grub2-mkconfig -o /etc/default/grub",
-        "sysctl -w and then a restart"
-      ],
-      "why": "`ALL` updates each entry and records the option for new kernels."
+      "prompt": "You added an option with `grubby --update-kernel=DEFAULT`. It works today, but is missing after booting a newer kernel. Why?",
+      "answer": "Only the one default entry was changed",
+      "wrong": ["Options are dropped at the second reboot", "`grub.cfg` was not rebuilt after the change", "The option has to be in `/proc/cmdline` first"],
+      "why": "`ALL` changes every entry and records the option for kernels installed later. `DEFAULT` changes one entry.",
+      "hint": "One tool edits the entries, and one of its words covers all of them. Part 3."
     },
     {
       "id": "timeout",
       "prompt": "You set `GRUB_TIMEOUT=10` in `/etc/default/grub` and reboot. The menu waits as long as before. Why?",
       "answer": "grub.cfg was not rebuilt with grub2-mkconfig",
-      "wrong": [
-        "The timeout can be changed with grubby alone",
-        "The file is read again after a second restart",
-        "GRUB ignores timeouts on virtual machines"
-      ],
-      "why": "GRUB reads the generated file, not `/etc/default/grub`."
+      "wrong": ["The timeout can be changed with grubby alone", "The file is read again after a second restart", "GRUB ignores timeouts on virtual machines"],
+      "why": "GRUB reads the generated file, not `/etc/default/grub`.",
+      "hint": "Which file does GRUB really read at boot? Part 4."
     },
     {
       "id": "cmdline",
       "prompt": "You added an option to `GRUB_CMDLINE_LINUX` and ran plain `grub2-mkconfig -o /boot/grub2/grub.cfg`. After reboot it is missing from `/proc/cmdline`. Why?",
       "answer": "That does not rewrite the options of the existing boot entries",
-      "wrong": [
-        "The option is applied at the second restart after a change",
-        "The kernel drops options that did not come from the editor",
-        "mkconfig writes kernel options to the rescue entry instead"
-      ],
-      "why": "Use `grubby`, or `grub2-mkconfig` with `--update-bls-cmdline`."
+      "wrong": ["The option is applied at the second restart after a change", "The kernel drops options that did not come from the editor", "mkconfig writes kernel options to the rescue entry instead"],
+      "why": "Use `grubby`, or `grub2-mkconfig` with `--update-bls-cmdline`.",
+      "hint": "The entries keep their own `options` lines. Part 4."
     },
     {
       "id": "verify",
       "prompt": "You added an option with `grubby`. Before rebooting, `cat /proc/cmdline` does not show it. What should you conclude?",
       "answer": "Expected, since it shows how this boot started",
-      "wrong": [
-        "grubby failed and printed the error nowhere",
-        "The option must be added to /proc by hand",
-        "grub2-mkconfig must run before grubby works"
-      ],
-      "why": "Check the entry with `grubby --info` now, and `/proc/cmdline` after the restart."
+      "wrong": ["grubby failed and printed the error nowhere", "The option must be added to /proc by hand", "grub2-mkconfig must run before grubby works"],
+      "why": "Check the entry with `grubby --info` now, and `/proc/cmdline` after the restart.",
+      "hint": "What exactly does `/proc/cmdline` report? Part 2 and part 3."
     },
     {
       "id": "edit",
       "prompt": "A colleague wants to change the menu by editing `/boot/grub2/grub.cfg` directly. What is the problem?",
       "answer": "The next rebuild writes over the change",
-      "wrong": [
-        "GRUB refuses a hand-edited file",
-        "The file is a link to the kernel",
-        "That file is used by the rescue entry alone"
-      ],
-      "why": "It is generated. Change the source settings and rebuild."
+      "wrong": ["GRUB refuses a hand-edited file", "The file is a link to the kernel", "That file is used by the rescue entry alone"],
+      "why": "It is generated. Change the source settings and rebuild.",
+      "hint": "Part 1 says where `grub.cfg` comes from."
     }
   ],
   "practice": [

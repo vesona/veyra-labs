@@ -84,56 +84,41 @@
       "id": "mbr",
       "prompt": "You open an empty disk with fdisk, add one partition and write. The task asked for GPT. What was missed?",
       "answer": "Pressing g to make a GPT table first",
-      "wrong": [
-        "Running mkfs on the disk before fdisk",
-        "Adding the partition with a larger size",
-        "Rebooting between opening and writing"
-      ],
-      "why": "fdisk starts an MBR (dos) table on an empty disk. g replaces it with GPT."
+      "wrong": ["Running mkfs on the disk before fdisk", "Adding the partition with a larger size", "Rebooting between opening and writing"],
+      "why": "fdisk starts an MBR (dos) table on an empty disk. g replaces it with GPT.",
+      "hint": "What does `fdisk` make on an empty disk if you say nothing? Part 2."
     },
     {
       "id": "parted-now",
       "prompt": "A colleague ran `parted -s /dev/sdb mklabel gpt` on the wrong disk and noticed at once. What happened to that disk?",
       "answer": "Its old table was replaced right away",
-      "wrong": [
-        "Nothing until parted is told to save it",
-        "Nothing until the next restart writes it",
-        "The change waits for a w command"
-      ],
-      "why": "parted writes each command as it runs, and -s skips its question. fdisk is the tool that waits for w."
+      "wrong": ["Nothing until parted is told to save it", "Nothing until the next restart writes it", "The change waits for a w command"],
+      "why": "parted writes each command as it runs, and -s skips its question. fdisk is the tool that waits for w.",
+      "hint": "The two tools differ in when they write. Part 3."
     },
     {
       "id": "plus",
       "prompt": "At the fdisk prompt `Last sector` you want a partition of 2 GiB. What do you type?",
       "answer": "+2G",
-      "wrong": [
-        "2G",
-        "2048",
-        "-2G"
-      ],
-      "why": "A plus sign means a size counted from the start of the partition. A bare number is a sector."
+      "wrong": ["2G", "2048", "-2G"],
+      "why": "A plus sign means a size counted from the start of the partition. A bare number is a sector.",
+      "hint": "A sign says whether the number is a size or a place. Part 2."
     },
     {
       "id": "add",
       "prompt": "A disk holds a mounted partition with data. You must add another. What is safe?",
       "answer": "Create a partition in the free space",
-      "wrong": [
-        "Make a new GPT table, then add both again",
-        "Delete the old one and split up the space",
-        "Run mkfs on the whole disk to make room"
-      ],
-      "why": "New partitions in free space leave the existing ones alone."
+      "wrong": ["Make a new GPT table, then add both again", "Delete the old one and split up the space", "Run mkfs on the whole disk to make room"],
+      "why": "New partitions in free space leave the existing ones alone.",
+      "hint": "Think about what must not be touched. Part 4."
     },
     {
       "id": "stale",
       "prompt": "You removed a data partition with `parted rm`. The next boot drops to an emergency prompt. What was most likely forgotten?",
       "answer": "Removing its line from /etc/fstab",
-      "wrong": [
-        "Running partprobe before the reboot",
-        "Setting the lvm flag on the disk",
-        "Writing the change with the w key"
-      ],
-      "why": "systemd waits for every filesystem in fstab. A missing one fails the boot unless it has nofail."
+      "wrong": ["Running partprobe before the reboot", "Setting the lvm flag on the disk", "Writing the change with the w key"],
+      "why": "systemd waits for every filesystem in fstab. A missing one fails the boot unless it has nofail.",
+      "hint": "Something still expects the partition at boot. Part 4."
     }
   ],
   "practice": [

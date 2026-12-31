@@ -132,67 +132,49 @@
       "id": "relabel",
       "prompt": "You reset the root password from an `init=/bin/bash` shell and carry on the boot. Sign-in says `Login incorrect` with the password you just set. What was missed?",
       "answer": "Making SELinux relabel, with touch /.autorelabel",
-      "wrong": [
-        "Restarting the SSH service from inside the shell",
-        "Saving the GRUB edit before you booted with it",
-        "Adding the root user to the wheel group first"
-      ],
-      "why": "The password file lost its label. Break in again, then ask for the relabel."
+      "wrong": ["Restarting the SSH service from inside the shell", "Saving the GRUB edit before you booted with it", "Adding the root user to the wheel group first"],
+      "why": "The password file lost its label. Break in again, then ask for the relabel.",
+      "hint": "The password is right, so think about who must be able to read the file it is in. Part 4."
     },
     {
       "id": "rw",
       "prompt": "In the recovery shell you run `passwd`, and it reports an authentication token manipulation error. What was left out?",
       "answer": "Remounting the real root for writing",
-      "wrong": [
-        "Remounting the real root as read-only",
-        "Starting the SSH service in the shell",
-        "Running setenforce 0 ahead of passwd"
-      ],
-      "why": "The real root is read-only until you remount it with `rw`, so the file cannot be changed."
+      "wrong": ["Remounting the real root as read-only", "Starting the SSH service in the shell", "Running setenforce 0 ahead of passwd"],
+      "why": "The real root is read-only until you remount it with `rw`, so the file cannot be changed.",
+      "hint": "How is the disk attached when you arrive in this shell? Part 2 and part 3."
     },
     {
       "id": "once",
       "prompt": "You added words to the `linux` line in the GRUB editor and reset the password. What must you do so that later boots are normal?",
       "answer": "Nothing, the edit applied to that boot alone",
-      "wrong": [
-        "Open the editor again and remove them",
-        "Run grub2-mkconfig to throw the edit away",
-        "Run grubby to remove them from entries"
-      ],
-      "why": "Changes made with `e` are never written to disk."
+      "wrong": ["Open the editor again and remove them", "Run grub2-mkconfig to throw the edit away", "Run grubby to remove them from entries"],
+      "why": "Changes made with `e` are never written to disk.",
+      "hint": "Part 1 says what happens to an edit made in the menu."
     },
     {
       "id": "fstab",
-      "prompt": "A server stops in emergency mode after someone added a disk to `/etc/fstab`. You know the root password. What do you do?",
-      "answer": "Sign in, correct the fstab line, check it, then reboot",
-      "wrong": [
-        "Press Ctrl+D repeatedly until the mount gives up",
-        "Boot the rescue entry, which skips reading fstab",
-        "Run touch /.autorelabel so the disk mounts again"
-      ],
-      "why": "Emergency mode is there so that you can repair the file. The rescue entry reads the same fstab."
+      "prompt": "After a new line in `/etc/fstab`, a server stops in emergency mode. You sign in and `findmnt /` says `ro`. What do you do first?",
+      "answer": "`mount -o remount,rw /`, then correct the line",
+      "wrong": ["Reboot, so that `/` is mounted for writing again", "Run `systemctl daemon-reload`, then edit the file", "`touch /.autorelabel` and let the system restart"],
+      "why": "A read-only `/` cannot be edited. Remount it, correct the line, reload systemd and test with `mount -a`.",
+      "hint": "You have the root password, so the stop itself lets you in. Part 5."
     },
     {
       "id": "console",
       "prompt": "You boot with `init=/bin/bash` and watch the VM screen, but the shell prompt never appears. The line holds `console=ttyS0`. What is likely?",
       "answer": "The shell went to the serial port, so add console=tty0",
-      "wrong": [
-        "init=/bin/bash works on a serial port alone",
-        "The root account is locked, which hides the prompt",
-        "GRUB saved the entry and booted the old one instead"
-      ],
-      "why": "The last `console=` decides where the shell appears."
+      "wrong": ["init=/bin/bash works on a serial port alone", "The root account is locked, which hides the prompt", "GRUB saved the entry and booted the old one instead"],
+      "why": "The last `console=` decides where the shell appears.",
+      "hint": "Which of the consoles does this kind of shell use? Part 2."
     },
     {
       "id": "asks",
       "prompt": "You add `rd.break` to the normal entry and the screen asks for the root password, which nobody knows. What do you do?",
       "answer": "Restart and edit the rescue entry",
-      "wrong": [
-        "Press Enter until the shell appears",
-        "Wait for the prompt to time out alone",
-        "Restart and press Ctrl+D at that prompt"
-      ],
-      "why": "The rescue entry's initramfs holds no root password. `init=/bin/bash` on the normal entry also works."
+      "wrong": ["Press Enter until the shell appears", "Wait for the prompt to time out alone", "Restart and press Ctrl+D at that prompt"],
+      "why": "The rescue entry's initramfs holds no root password. `init=/bin/bash` on the normal entry also works.",
+      "hint": "One menu entry does not ask. Part 3."
     }
   ],
   "practice": ["rhcsa-systems-root-password"]

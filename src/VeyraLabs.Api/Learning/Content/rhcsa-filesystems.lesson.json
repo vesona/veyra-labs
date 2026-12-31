@@ -80,56 +80,41 @@
       "id": "shrink",
       "prompt": "A task says the filesystem must be able to shrink later. Which type do you make?",
       "answer": "ext4",
-      "wrong": [
-        "XFS",
-        "vfat",
-        "swap"
-      ],
-      "why": "ext4 can shrink while unmounted. XFS only grows."
+      "wrong": ["XFS", "vfat", "swap"],
+      "why": "ext4 can shrink while unmounted. XFS only grows.",
+      "hint": "Two of the types on the list are the ones to compare. Part 1."
     },
     {
       "id": "vfatlabel",
       "prompt": "You must label a new VFAT filesystem STICK as you create it. Which command does that?",
-      "answer": "mkfs.vfat -n STICK /dev/sdc1",
-      "wrong": [
-        "mkfs.vfat -L STICK /dev/sdc1",
-        "mkfs.vfat -l STICK /dev/sdc1",
-        "mkfs.vfat -U STICK /dev/sdc1"
-      ],
-      "why": "mkfs.vfat uses -n for the name. mkfs.xfs and mkfs.ext4 use -L."
+      "answer": "`mkfs.vfat -n STICK /dev/sdc1`",
+      "wrong": ["`mkfs.vfat -L STICK /dev/sdc1`", "`mkfs.vfat -l STICK /dev/sdc1`", "`mkfs.vfat -U STICK /dev/sdc1`"],
+      "why": "mkfs.vfat uses -n for the name. mkfs.xfs and mkfs.ext4 use -L.",
+      "hint": "VFAT does not use the same letter as the other two. Part 2."
     },
     {
       "id": "busy",
       "prompt": "`umount /data` answers `target is busy`. Which step finds the cause?",
       "answer": "Run `sudo fuser -vm /data` to see who holds it",
-      "wrong": [
-        "Run `mkfs.xfs -f` on the device to reset it",
-        "Delete the files in /data and then retry it",
-        "Remove the /data folder with `rmdir` first"
-      ],
-      "why": "fuser lists the processes using the filesystem. Often it is your own shell."
+      "wrong": ["Run `mkfs.xfs -f` on the device to reset it", "Delete the files in /data and then retry it", "Remove the /data folder with `rmdir` first"],
+      "why": "fuser lists the processes using the filesystem. Often it is your own shell.",
+      "hint": "Something is still using it. Part 4."
     },
     {
       "id": "owner",
-      "prompt": "You mounted a new XFS filesystem on /srv/team. Its group gets Permission denied when saving. What fits?",
-      "answer": "Set group and mode on the mounted folder",
-      "wrong": [
-        "Set group and mode before it is mounted",
-        "Reformat it as vfat so anyone can write",
-        "Add the group to the label of the disk"
-      ],
-      "why": "The new filesystem's root folder replaces the old folder's permissions while mounted."
+      "prompt": "You run `chgrp team /srv/team` and `chmod 2770 /srv/team`, then mount a new XFS filesystem there. The team cannot save files. Why?",
+      "answer": "The top folder of the new filesystem shows now, and it is root's",
+      "wrong": ["XFS does not store a group for any of its folders", "`mount` resets the mode of the disk to read-only", "The setgid bit stops members from saving in it"],
+      "why": "Mounting hides the old folder. Set group and mode after mounting, so they are stored on the new filesystem.",
+      "hint": "Which folder do people see once it is mounted? Part 3."
     },
     {
       "id": "force",
       "prompt": "`mkfs.xfs /dev/sdb1` stops and suggests -f. What should you do first?",
       "answer": "Check with lsblk -f what is on the device",
-      "wrong": [
-        "Add -f at once, since it is just a warning",
-        "Mount the device and then run mkfs again",
-        "Restart so the old signature is cleared"
-      ],
-      "why": "The warning means data may be there. -f destroys it."
+      "wrong": ["Add -f at once, since it is just a warning", "Mount the device and then run mkfs again", "Restart so the old signature is cleared"],
+      "why": "The warning means data may be there. -f destroys it.",
+      "hint": "The command refused for a reason. Part 2."
     }
   ],
   "practice": [

@@ -107,67 +107,49 @@
       "id": "gone",
       "prompt": "A volume was mounted by hand and everything worked. After a reboot the folder is empty. What is the likely cause?",
       "answer": "There is no line for it in /etc/fstab",
-      "wrong": [
-        "The volume was deleted by the reboot",
-        "xfs forgets files at shutdown",
-        "The firewall blocked the disk"
-      ],
-      "why": "A hand mount lasts only until the next restart."
+      "wrong": ["The volume was deleted by the reboot", "xfs forgets files at shutdown", "The firewall blocked the disk"],
+      "why": "A hand mount lasts only until the next restart.",
+      "hint": "What is read at every boot? Part 2."
     },
     {
       "id": "test",
       "prompt": "How do you test a new fstab line before rebooting?",
       "answer": "findmnt --verify and mount -a",
-      "wrong": [
-        "reboot, then watch the console",
-        "lsblk -a",
-        "vgs"
-      ],
-      "why": "Both act on the file without restarting."
+      "wrong": ["reboot, then watch the console", "lsblk -a", "vgs"],
+      "why": "Both act on the file without restarting.",
+      "hint": "One command reads the file for mistakes, another acts on it. Part 5."
     },
     {
       "id": "boot2",
       "prompt": "Why test a new `/etc/fstab` line before you restart the server?",
       "answer": "A mistake can stop the server from coming up",
-      "wrong": [
-        "A restart deletes lines that were not tested",
-        "Untested volumes are formatted at boot",
-        "The test is what saves the file"
-      ],
-      "why": "A problem found now costs a minute. Found at boot, it can cost the server."
+      "wrong": ["A restart deletes lines that were not tested", "Untested volumes are formatted at boot", "The test is what saves the file"],
+      "why": "A problem found now costs a minute. Found at boot, it can cost the server.",
+      "hint": "Think about what a boot does with each line. Part 5."
     },
     {
       "id": "uuid2",
       "prompt": "Why name a device by its UUID in `/etc/fstab`?",
       "answer": "It stays the same when disk names change",
-      "wrong": [
-        "A UUID lets the system read the disk faster",
-        "Only a UUID can be used with XFS",
-        "It hides the disk from users who do not know it"
-      ],
-      "why": "Names such as `nvme0n1` can change between starts."
+      "wrong": ["A UUID lets the system read the disk faster", "Only a UUID can be used with XFS", "It hides the disk from users who do not know it"],
+      "why": "Names such as `nvme0n1` can change between starts.",
+      "hint": "Some names depend on the order in which disks are found. Part 3."
     },
     {
       "id": "how4",
-      "prompt": "A folder's files disappear after a disk is mounted on it. Where are they?",
-      "answer": "Still there, hidden under the mount",
-      "wrong": [
-        "Moved onto the new disk automatically",
-        "Deleted when the disk was attached",
-        "Copied into the root user's folder"
-      ],
-      "why": "Unmounting shows them again."
+      "prompt": "`/srv/data` held files when you mounted a disk on it, and they are gone from view. How do you get them back?",
+      "answer": "Unmount the disk, and they show again",
+      "wrong": ["Restore them, since mounting erased them", "Copy them back from the root of the new disk", "Run `mount -a` to merge the two folders"],
+      "why": "The files stay where they were. A mount only hides them while it is there.",
+      "hint": "A mount covers a folder. Part 1."
     },
     {
       "id": "label",
       "prompt": "You add `LABEL=backup /srv/backup xfs defaults 0 0` to fstab. `mount -a` says it cannot find that label. What do you check first?",
       "answer": "The label shown by `lsblk -f`",
-      "wrong": [
-        "The free space shown by `df`",
-        "The service list in systemctl",
-        "The open ports listed by `ss`"
-      ],
-      "why": "The line matches only a filesystem that really carries that label."
+      "wrong": ["The free space shown by `df`", "The service list in systemctl", "The open ports listed by `ss`"],
+      "why": "The line matches only a filesystem that really carries that label.",
+      "hint": "Where is a label stored, and what lists it? Part 3."
     }
   ],
   "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rocky-volume-full"]

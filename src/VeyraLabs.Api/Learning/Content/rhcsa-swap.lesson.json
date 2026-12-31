@@ -95,56 +95,41 @@
       "id": "reboot",
       "prompt": "You ran `mkswap` and `swapon` on a new partition and `free` shows it. After a reboot it is gone. What was missed?",
       "answer": "A swap line in /etc/fstab",
-      "wrong": [
-        "A second run of mkswap on it",
-        "A mount point made for the swap",
-        "An xfs filesystem made on it first"
-      ],
-      "why": "swapon lasts until restart. fstab is read at boot."
+      "wrong": ["A second run of mkswap on it", "A mount point made for the swap", "An xfs filesystem made on it first"],
+      "why": "swapon lasts until restart. fstab is read at boot.",
+      "hint": "What makes something come back after a start? Part 4."
     },
     {
       "id": "point",
-      "prompt": "What goes in the third field, the type, of an fstab line for swap?",
-      "answer": "swap",
-      "wrong": [
-        "none",
-        "xfs",
-        "auto"
-      ],
-      "why": "The third field is the type, `swap`. The second field is the mount point, and `none` is the usual word there."
+      "prompt": "Which fstab line turns on the swap file `/swapfile` at boot?",
+      "answer": "`/swapfile none swap defaults 0 0`",
+      "wrong": ["`/swapfile swap none defaults 0 0`", "`/swapfile /swap xfs defaults 0 0`", "`none /swapfile swap defaults 0 0`"],
+      "why": "The fields are what, where, type and options. Swap has no mount point, so the second field is `none`.",
+      "hint": "The line says what kind of thing this is. Part 4."
     },
     {
       "id": "test",
       "prompt": "Which pair of commands shows whether your new fstab swap line will work, without rebooting?",
       "answer": "swapoff -a, then swapon -a",
-      "wrong": [
-        "mount -a, then findmnt it",
-        "mkswap -f, then free -h",
-        "daemon-reload, then df -h"
-      ],
-      "why": "swapon -a activates what fstab lists, the same as boot does. mount -a skips swap."
+      "wrong": ["mount -a, then findmnt it", "mkswap -f, then free -h", "daemon-reload, then df -h"],
+      "why": "swapon -a activates what fstab lists, the same as boot does. mount -a skips swap.",
+      "hint": "Turn it off and on again the way a boot would. Part 4."
     },
     {
       "id": "grow",
-      "prompt": "You extended a logical volume used as swap, ran mkswap again, and fstab names the old UUID. What now?",
-      "answer": "Put the new UUID in the fstab line",
-      "wrong": [
-        "Run xfs_growfs on the swap volume",
-        "Nothing, because the UUID is kept",
-        "Make a filesystem on it and mount"
-      ],
-      "why": "mkswap creates a new signature with a new UUID."
+      "prompt": "A swap volume is named in fstab by UUID. You run `swapoff`, `lvextend`, `mkswap` and `swapon`. All works, until the next boot. Why not then?",
+      "answer": "`mkswap` made a new UUID, and fstab has the old one",
+      "wrong": ["`lvextend` does not last over a reboot by itself", "Swap volumes need a filesystem to be mounted", "`swapon` has to be listed in a unit file too"],
+      "why": "Put the new UUID in the line, or keep the old one with `mkswap --uuid`.",
+      "hint": "`mkswap` writes something new each time. Part 3."
     },
     {
       "id": "file",
       "prompt": "`swapon /swapfile` warns about insecure permissions 0644. What should you do?",
       "answer": "Set the file mode to 0600 with chmod",
-      "wrong": [
-        "Set the file mode to 0755 with chmod",
-        "Move the file into the /etc folder",
-        "Ignore it, since root owns the file"
-      ],
-      "why": "Swap can hold passwords from memory. Only root should read it."
+      "wrong": ["Set the file mode to 0755 with chmod", "Move the file into the /etc folder", "Ignore it, since root owns the file"],
+      "why": "Swap can hold passwords from memory. Only root should read it.",
+      "hint": "Think about who may read what has been in memory. Part 3."
     }
   ],
   "practice": [

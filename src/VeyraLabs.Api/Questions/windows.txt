@@ -173,7 +173,7 @@ e The Recovery tab of a service, or sc.exe failure, says what to do after each f
 - Get-Website W3SVC
 - Get-ScheduledTask W3SVC
 h Services and processes have different names and commands.
-e Get-Service shows the status of a service. The process behind W3SVC is named svchost, so Get-Process W3SVC finds nothing.
+e Get-Service shows the status of a service. Get-Process looks for process names, which are not service names.
 
 = win-set-startup 2
 ? The spooler service works after you start it, but not after a reboot. Which command fixes that for good?

@@ -482,7 +482,7 @@ e A difference on one machine points to something local to it.
 - /etc/hostname
 - /etc/services
 h You want the file about asking, not the one with fixed entries.
-e /etc/resolv.conf names the DNS servers. /etc/hosts holds fixed name entries and /etc/hostname the machine's own name.
+e /etc/resolv.conf names the DNS server that programs ask. Where it names a local address such as 127.0.0.53, resolvectl status shows the servers behind it.
 = dig 2
 ? Which command asks DNS directly and shows the full answer?
 + dig <name>
@@ -1490,13 +1490,13 @@ e Ctrl+R searches the history backwards. Ctrl+C cancels, Ctrl+L clears the scree
 h The e is short for errexit.
 e It stops errors being passed over; set -x prints commands.
 = shebang 2 script
-? A script starts with #!/bin/sh and uses a bash-only test. You run ./script and it fails, but bash script works. Why?
+? On Ubuntu, a script starts with #!/bin/sh and uses the bash test [[ ]]. ./script fails, but bash script works. Why?
 + The first line has it run by sh
 - The file lacks execute permission
 - The test needs root to be run
 - ./ runs scripts without any shell
 h Ask which program reads the file in each case.
-e With ./script the first line picks the interpreter. bash script ignores that line.
+e With ./script the first line picks the interpreter, and /bin/sh on Ubuntu is dash, which has no [[ ]]. bash script ignores that line.
 = json-trailing-comma 2
 ? A service will not read its JSON settings, and the error points at the closing } after the last entry. What is a likely cause?
 + A comma after the last entry

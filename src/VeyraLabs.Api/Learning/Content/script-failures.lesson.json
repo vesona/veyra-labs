@@ -101,69 +101,51 @@
   "checks": [
     {
       "id": "pipe",
-      "prompt": "`dump-data | gzip > copy.gz` reports success although `dump-data` failed. Why?",
-      "answer": "A pipeline returns the last command's status",
-      "wrong": [
-        "gzip repairs the data",
-        "The redirection to the file sets the status",
-        "Exit status is not set in scripts"
-      ],
-      "why": "`set -o pipefail` changes this."
+      "prompt": "`dump-data | gzip > copy.gz` ends with status `0`, but the copy is empty. Which setting would have caught it?",
+      "answer": "`set -o pipefail`",
+      "wrong": ["`set -u`", "`bash -n`", "`trap` on `EXIT`"],
+      "why": "A pipeline reports its last command's status.",
+      "hint": "Whose status did you see? Part 2."
     },
     {
       "id": "last",
-      "prompt": "A script runs `cp a b` which fails, then `echo finished`. What status does it end with, without `set -e`?",
-      "answer": "0",
-      "wrong": [
-        "1",
-        "2",
-        "127"
-      ],
-      "why": "The last command, `echo`, succeeded."
+      "prompt": "A script runs a `cp` that fails, then `echo finished`, without `set -e`. What does systemd see?",
+      "answer": "Success",
+      "wrong": ["A failure", "Nothing until a timeout", "The status of `cp`"],
+      "why": "The script's status is that of its last command.",
+      "hint": "Which command ran last? Part 3."
     },
     {
       "id": "and",
-      "prompt": "When does `make-backup && rm old-backup` delete the old one?",
-      "answer": "Only when make-backup succeeds",
-      "wrong": [
-        "Always",
-        "Only when make-backup fails",
-        "After any error message"
-      ],
-      "why": "`&&` needs status 0."
+      "prompt": "`cp data backup && rm data` and the copy fails for lack of space. What happens to `data`?",
+      "answer": "It stays where it is",
+      "wrong": ["It is removed anyway", "It is moved into `backup`", "It becomes empty"],
+      "why": "`&&` runs the right side only on success.",
+      "hint": "What did the left side report? Part 1."
     },
     {
       "id": "quote",
-      "prompt": "What does `echo '$HOME'` print?",
-      "answer": "The text `$HOME`",
-      "wrong": [
-        "Your home directory",
-        "An empty line",
-        "An error"
-      ],
-      "why": "Single quotes stop the shell expanding anything."
+      "prompt": "A script has `echo '$HOME is mine'`. What is printed?",
+      "answer": "`$HOME is mine`",
+      "wrong": ["The home folder, then `is mine`", "`is mine`", "An error"],
+      "why": "Nothing is replaced inside single quotes.",
+      "hint": "Which quotes are these? See [the lesson on redirection](/learn/redirection)."
     },
     {
       "id": "dry",
-      "prompt": "You want to see the values a script really uses at each step. Which do you run?",
-      "answer": "`bash -x` followed by the script",
-      "wrong": [
-        "`bash -n` followed by the script",
-        "`cat` followed by the script",
-        "`echo $?` before and after it"
-      ],
-      "why": "`-n` only checks the syntax. `-x` shows each command after the variables are filled in."
+      "prompt": "A script deletes the wrong folder. You want to watch each line with its variables filled in. Which do you run?",
+      "answer": "`bash -x script.sh` on a copy of the data",
+      "wrong": ["`bash -n script.sh`", "`cat script.sh`", "`set -u` in another shell"],
+      "why": "`-x` runs and prints each command. `-n` only checks syntax.",
+      "hint": "Which one actually runs the lines? Part 4."
     },
     {
       "id": "args",
-      "prompt": "A script needs a folder name from whoever runs it. What should it do first?",
-      "answer": "Check `$#` and that the folder exists",
-      "wrong": [
-        "Assume `$1` is right and carry on",
-        "Ask for `sudo` before anything else",
-        "Add `set -e` and check nothing"
-      ],
-      "why": "A wrong or missing argument is cheapest to catch before anything has changed."
+      "prompt": "A script runs `rm -r \"$1/tmp\"`. Someone starts it with no argument. What is the risk?",
+      "answer": "It works on `/tmp`",
+      "wrong": ["It does nothing at all", "It asks for a folder", "It deletes the script"],
+      "why": "An empty `$1` leaves `/tmp`. Check `$#` and use `set -u`.",
+      "hint": "Write the path with `$1` empty. Parts 4 and 5."
     }
   ],
   "practice": [

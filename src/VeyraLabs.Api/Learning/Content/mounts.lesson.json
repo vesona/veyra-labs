@@ -55,58 +55,43 @@
   "checks": [
     {
       "id": "separate",
-      "prompt": "`/var` is full but `/` has plenty free. How is that possible?",
-      "answer": "`/var` is a separate filesystem",
-      "wrong": [
-        "Directories have fixed sizes",
-        "Root cannot use `/var`",
-        "df counts `/var` twice"
-      ],
-      "why": "Each filesystem has its own space."
+      "prompt": "`df -h` shows `/` 30% full and `/var` 100%. A service writing to `/var/lib` fails. Why does the free room on `/` not help?",
+      "answer": "They are separate filesystems",
+      "wrong": ["`/` must be remounted first", "The service cannot use `df`", "`/var` is kept in memory"],
+      "why": "Files under a mount point live on that filesystem.",
+      "hint": "What does each mount point hold? Part 1."
     },
     {
       "id": "hidden",
-      "prompt": "You mount a new disk on `/srv/data` and the old files there vanish. What happened?",
-      "answer": "They are hidden beneath the mount",
-      "wrong": [
-        "They were deleted to make room for the disk",
-        "They moved to the new disk",
-        "The new disk was formatted"
-      ],
-      "why": "Unmounting shows them again."
+      "prompt": "You mount a new disk on `/srv/data` and the old files there are gone. How do you get them back?",
+      "answer": "Unmount the disk",
+      "wrong": ["Run `fsck` on the old disk", "Restore from a backup only", "Reboot with `nofail`"],
+      "why": "They are hidden beneath the mount, not deleted.",
+      "hint": "Where did the old files stay? Part 1."
     },
     {
       "id": "uuid",
-      "prompt": "Why use `UUID=` in fstab?",
-      "answer": "Device names can differ between boots",
-      "wrong": [
-        "It mounts faster",
-        "It encrypts the disk",
-        "It skips the permission checks at boot"
-      ],
-      "why": "The UUID belongs to the filesystem."
+      "prompt": "A server boots and `/dev/sdb` is now another disk. An fstab line names `/dev/sdb1`. What goes wrong?",
+      "answer": "The wrong disk may be mounted",
+      "wrong": ["Nothing, names are fixed", "The line is ignored as a comment", "Both disks are mounted together"],
+      "why": "Device names can change; a `UUID=` follows the filesystem.",
+      "hint": "What identifies a disk that does not move? Part 2."
     },
     {
       "id": "verify",
-      "prompt": "You edited fstab. What do you do before rebooting?",
-      "answer": "Run `findmnt --verify`",
-      "wrong": [
-        "Delete the old kernel",
-        "Remount `/` read only",
-        "Run `apt update`"
-      ],
-      "why": "It catches mistakes while you can still fix them."
+      "prompt": "You added a line to fstab with a typing mistake. You will reboot tonight. What do you do first?",
+      "answer": "Run `sudo findmnt --verify`",
+      "wrong": ["Reboot and watch the screen", "Run `df -i`", "Run `lsblk`"],
+      "why": "A wrong line can stop normal boot.",
+      "hint": "Which command reads fstab for mistakes? Part 2."
     },
     {
       "id": "mkfs",
-      "prompt": "Before you run `mkfs` on a new disk, what matters most?",
-      "answer": "That the device named is the empty new disk",
-      "wrong": [
-        "That the mount point has been made already",
-        "That the disk has been added to `/etc/fstab`",
-        "That the machine has been restarted since"
-      ],
-      "why": "`mkfs` writes a new filesystem over whatever the device holds. `lsblk` shows size and mounts to tell disks apart."
+      "prompt": "`lsblk` shows `sdb` with a mounted partition and `sdc` with none. You are adding a new disk. Which do you format?",
+      "answer": "`sdc`, after checking its size",
+      "wrong": ["`sdb`, as it is listed first", "Both, to be safe", "The one holding `/`"],
+      "why": "`mkfs` erases what was there.",
+      "hint": "Which one has nothing on it that is in use? Part 4."
     }
   ],
   "practice": [

@@ -59,58 +59,43 @@
   "checks": [
     {
       "id": "update",
-      "prompt": "You run `sudo apt update` to fix a flaw. Is the machine fixed?",
-      "answer": "No, it only refreshed the package lists",
-      "wrong": [
-        "Yes, all fixes are installed",
-        "Only after the machine has been restarted",
-        "Only the kernel is fixed"
-      ],
-      "why": "`upgrade` installs the new versions."
+      "prompt": "A fix is announced. You run `apt update` and `apt-cache policy` shows a newer candidate. Is the machine fixed?",
+      "answer": "No, it is not installed yet",
+      "wrong": ["Yes, the lists are new", "Yes, the candidate is the running one", "No, the fix needs `apt purge`"],
+      "why": "`update` refreshes lists. `upgrade` installs.",
+      "hint": "What does candidate mean? Parts 1 and 4."
     },
     {
       "id": "purge",
-      "prompt": "What does `apt purge` do that `apt remove` does not?",
-      "answer": "Deletes the package's configuration files",
-      "wrong": [
-        "Deletes files in users' home directories",
-        "Removes the downloaded package lists",
-        "Blocks the package from being installed"
-      ],
-      "why": "remove keeps configuration for a later reinstall."
+      "prompt": "You remove a web server and install it again. It starts with your old settings. Which command did you likely use?",
+      "answer": "`apt remove`",
+      "wrong": ["`apt purge`", "`apt-mark hold`", "`apt full-upgrade`"],
+      "why": "`remove` leaves configuration files; `purge` deletes them.",
+      "hint": "What was left behind? Part 1."
     },
     {
       "id": "owner",
-      "prompt": "`dpkg -S` finds no package for a program in `/usr/bin`. What does that tell you?",
-      "answer": "No package lists that path, so find out where it came from",
-      "wrong": [
-        "The program is certainly malware and should be deleted at once",
-        "The program is a built-in part of the Linux kernel itself",
-        "The package lists are out of date, so apt update will name it"
-      ],
-      "why": "It may have been copied in, or be a link a package made. `readlink -f` shows where a link leads."
+      "prompt": "`dpkg -S /usr/bin/helper` finds no package. What is the right next step?",
+      "answer": "Find out how it got there",
+      "wrong": ["Delete it at once", "Run `apt purge helper`", "Assume it is a system file"],
+      "why": "A file with no owner needs explaining, and some are links a package set up.",
+      "hint": "Which tool names owners, and what does a miss mean? Part 2."
     },
     {
       "id": "full",
-      "prompt": "Which upgrade may remove installed packages?",
+      "prompt": "`apt upgrade` leaves one package behind because it needs another one removed. Which command can finish the job?",
       "answer": "`apt full-upgrade`",
-      "wrong": [
-        "`apt upgrade`",
-        "`apt update`",
-        "`apt-cache policy`"
-      ],
-      "why": "upgrade never removes."
+      "wrong": ["`apt update`", "`apt-mark hold`", "`apt purge` on that package"],
+      "why": "`upgrade` never removes a package; `full-upgrade` may.",
+      "hint": "What is `upgrade` not allowed to do? Part 1."
     },
     {
       "id": "held",
-      "prompt": "A server never receives a fix for one package, while others update. What do you check?",
-      "answer": "Whether a hold has been put on that package",
-      "wrong": [
-        "Whether the journal is kept after a restart",
-        "Whether the package was removed and purged",
-        "Whether the umask of root is set to `027`"
-      ],
-      "why": "A held package stays at its version during upgrades."
+      "prompt": "One package stays at an old version through every upgrade, and `apt-cache policy` shows a newer candidate. What do you run first?",
+      "answer": "`apt-mark showhold`",
+      "wrong": ["`dpkg -L` for that package", "`apt purge` on it", "`apt update` three times"],
+      "why": "A hold keeps a package at its version.",
+      "hint": "What can stop one package from moving? Part 4."
     }
   ],
   "practice": [

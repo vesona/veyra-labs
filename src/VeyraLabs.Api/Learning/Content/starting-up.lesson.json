@@ -90,69 +90,51 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "A server shows GRUB's menu, starts the kernel, then panics because it cannot mount its root filesystem. What is already known to work?",
-      "answer": "The firmware and the boot loader",
-      "wrong": [
-        "The services that systemd starts",
-        "The network settings and addresses",
-        "The entries in the /etc/fstab file"
-      ],
-      "why": "The menu and the kernel prove the earlier stages. The fault is in what the kernel needs to reach the root filesystem."
+      "prompt": "A server shows the GRUB menu, then panics because it cannot mount the root filesystem. Which part do you suspect?",
+      "answer": "What the kernel needs to reach the disk",
+      "wrong": ["The firmware and boot loader", "The network settings", "A service that is enabled"],
+      "why": "Firmware and GRUB worked, so look after them.",
+      "hint": "What was the last thing that worked? Parts 1 and 2."
     },
     {
       "id": "console",
-      "prompt": "A server restarted and you cannot reach it with SSH. What do you need?",
-      "answer": "Its console, on screen or through management",
-      "wrong": [
-        "A second SSH key for another administrator",
-        "A newer version of the SSH client program",
-        "A longer timeout on the SSH connection"
-      ],
-      "why": "If the start stopped early there is no SSH server running to answer."
+      "prompt": "A server stops at an emergency prompt after a reboot. Why can you not fix it over SSH?",
+      "answer": "The network and SSH are not started",
+      "wrong": ["SSH is blocked by the firmware", "Emergency mode deletes the keys", "The disk is formatted"],
+      "why": "Emergency mode starts almost nothing, so use the console.",
+      "hint": "What has to be running for SSH? Parts 3 and 4."
     },
     {
       "id": "target",
-      "prompt": "A server's console asks for the maintenance password, no enabled service runs and nothing shows as failed. What do you check?",
+      "prompt": "A server came up with no web or database service running, and `systemctl --failed` is empty. What do you check?",
       "answer": "Which target it started into",
-      "wrong": [
-        "Whether each service file is readable",
-        "Whether the disk has any space left",
-        "Which kernel version was chosen"
-      ],
-      "why": "An enabled unit is started only when its target is reached."
+      "wrong": ["The `UUID=` of the root disk", "The DNS server", "The GRUB password"],
+      "why": "A service in another target is not started, though nothing is wrong with it.",
+      "hint": "Who asks for a service to start? Part 4."
     },
     {
       "id": "first",
-      "prompt": "The log of a failed start has thirty lines of failed units. Where do you begin?",
-      "answer": "With the first failure in time",
-      "wrong": [
-        "With the last line in the log",
-        "With the unit you know best",
-        "By restarting every failed unit"
-      ],
-      "why": "Later failures usually follow from the first one."
+      "prompt": "The log shows: `data.mount` failed, then `Dependency failed for /srv/app`, then `app.service` failed. What do you fix?",
+      "answer": "The mount of the data disk",
+      "wrong": ["The `app` service", "The order of the units", "Nothing until all three are read twice"],
+      "why": "Later lines often only follow from the first.",
+      "hint": "Which line has no line above it to blame? Part 5."
     },
     {
       "id": "nofail",
-      "prompt": "A data disk is essential to a database. Should its fstab line have nofail?",
-      "answer": "No, so that a missing disk is noticed",
-      "wrong": [
-        "Yes, so the server always starts",
-        "Yes, so that it mounts more quickly",
-        "No, because nofail erases the disk"
-      ],
-      "why": "With nofail the server starts and the database may run on an empty folder."
+      "prompt": "A database keeps its data on a second disk. Should that fstab line have `nofail`?",
+      "answer": "No, a missing disk should be noticed",
+      "wrong": ["Yes, so the server always boots", "Yes, databases cannot fail", "No, `nofail` formats the disk"],
+      "why": "`nofail` hides the loss of a needed disk.",
+      "hint": "What would the database do if boot went on without it? Part 6."
     },
     {
       "id": "kernel",
-      "prompt": "After an update the new kernel stops during the start. What is the quickest way back?",
-      "answer": "Choose the older kernel in the boot menu",
-      "wrong": [
-        "Reinstall the operating system",
-        "Delete the line for the root disk",
-        "Replace the disk with a spare one"
-      ],
-      "why": "Distributions keep earlier kernels, which GRUB can start."
+      "prompt": "After an update the new kernel stops early. What is the quickest way back?",
+      "answer": "Pick the older kernel in the GRUB menu",
+      "wrong": ["Reinstall the whole system", "Run `findmnt --verify`", "Edit `/etc/fstab` from SSH"],
+      "why": "The loader still offers the older one.",
+      "hint": "Which stage still works? Part 7."
     }
   ],
   "practice": [

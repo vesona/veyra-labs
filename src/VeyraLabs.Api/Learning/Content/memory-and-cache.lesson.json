@@ -61,58 +61,43 @@
   "checks": [
     {
       "id": "available",
-      "prompt": "A server shows 200 MiB free and 9 GiB available. What does that tell you?",
-      "answer": "It has plenty of memory to give out",
-      "wrong": [
-        "It is about to run out of memory",
-        "A program is leaking memory",
-        "The disk is full"
-      ],
-      "why": "Cache fills memory that would otherwise sit idle, and much of it can be reclaimed."
+      "prompt": "`free` shows 200 MiB free, 9 GiB available. Someone says the server is out of memory. What do you say?",
+      "answer": "It is fine; most can be taken back",
+      "wrong": ["They are right; add memory now", "Only 200 MiB can ever be used", "The 9 GiB is on the swap disk"],
+      "why": "`available` counts cache that can be dropped.",
+      "hint": "Which of the two columns should judge pressure? Part 2."
     },
     {
       "id": "second-read",
-      "prompt": "Why is reading a large file often much faster the second time?",
-      "answer": "Its data is still in the page cache",
-      "wrong": [
-        "The file system moved it to faster blocks",
-        "The program was compiled again",
-        "The disk defragmented it"
-      ],
-      "why": "The second read can be served from memory."
+      "prompt": "A report takes 40 seconds, then 3 seconds when run again. No one changed it. What explains this?",
+      "answer": "The files came from memory the second time",
+      "wrong": ["The report was skipped the second time", "The disk repaired itself", "Swap was cleared in between"],
+      "why": "The page cache keeps data that was read.",
+      "hint": "Where did the data go after the first read? Part 1."
     },
     {
       "id": "powerloss",
-      "prompt": "A program's write call succeeded, then the power failed at once. Why might the data be missing?",
-      "answer": "It may only have reached memory, not the disk",
-      "wrong": [
-        "The write call copied it to swap",
-        "The page cache is stored on the disk",
-        "The kernel removes newly written files at the next boot"
-      ],
-      "why": "A successful write is not a promise that the data is on disk."
+      "prompt": "A program writes a config and reports success. The power fails one second later and the file is empty. Which call was missing?",
+      "answer": "`fsync`",
+      "wrong": ["`swapon`", "`SIGTERM`", "`free`"],
+      "why": "A write lands in memory first. `fsync` asks for it to reach the disk.",
+      "hint": "Where is data between the write and the disk? Part 3."
     },
     {
       "id": "swap",
-      "prompt": "What is swap used for?",
-      "answer": "Holding memory pages on disk when RAM is short",
-      "wrong": [
-        "Keeping copies of files to make reads faster",
-        "Backing up the file system while it is in use",
-        "Holding the program code of the kernel itself"
-      ],
-      "why": "It trades speed for room."
+      "prompt": "A server crawls and swap moves in and out all the time. What does this point to?",
+      "answer": "Too little memory for the programs",
+      "wrong": ["A full disk", "A slow network card", "Too much free memory"],
+      "why": "Constant movement means pages are wanted again soon after being moved out.",
+      "hint": "Why would the kernel keep moving the same pages? Part 4."
     },
     {
       "id": "oom",
-      "prompt": "A service disappeared and its own log just stops. Where do you look for a sign that memory ran out?",
-      "answer": "The kernel messages, with `journalctl -k`",
-      "wrong": [
-        "The service's settings file, for an error",
-        "The output of `free` the next morning",
-        "The list of installed packages and versions"
-      ],
-      "why": "The killed process cannot log anything, but the kernel records what it killed."
+      "prompt": "A database vanishes; its log stops mid-line with no error. Where do you look for the reason?",
+      "answer": "`journalctl -k`",
+      "wrong": ["The database's own settings file", "`swapon --show` only", "`/etc/fstab`"],
+      "why": "The killer sends `SIGKILL`, so the program writes nothing. The kernel records it.",
+      "hint": "Who could end a program without it noticing? Part 4."
     }
   ],
   "practice": [

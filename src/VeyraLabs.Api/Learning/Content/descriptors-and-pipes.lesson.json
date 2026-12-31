@@ -47,47 +47,35 @@
   "checks": [
     {
       "id": "errors",
-      "prompt": "`cmd | grep failed` still shows error messages that do not contain `failed`. Why?",
-      "answer": "A pipe carries standard output, not errors",
-      "wrong": [
-        "grep prints every line that came from errors",
-        "Errors are written after the pipe has closed",
-        "The pipe is too small to hold error messages"
-      ],
-      "why": "Add 2>&1 before the pipe to send errors through it."
+      "prompt": "`find /etc -name \"*.conf\" | grep ssh` prints matches and also `Permission denied` lines without `ssh` in them. Why?",
+      "answer": "Errors do not go through the pipe",
+      "wrong": ["`grep` failed to read them", "`find` ran twice", "`-name` also matches errors"],
+      "why": "A pipe carries standard output only. Errors still go to the screen.",
+      "hint": "Which descriptor does a pipe connect? Parts 1 and 3."
     },
     {
       "id": "order",
-      "prompt": "Where do error messages go after `cmd 2>&1 >out.log`?",
-      "answer": "Where output went before, such as the terminal",
-      "wrong": [
-        "Into out.log, together with the normal output",
-        "Nowhere, since they are thrown away unread",
-        "Into a file in this folder that is named 1"
-      ],
-      "why": "2 copies what 1 pointed at then, before 1 moved to the file."
+      "prompt": "After `cmd 2>&1 >out.log`, where do error messages go?",
+      "answer": "To the screen, where output went before",
+      "wrong": ["Into `out.log` with the output", "Nowhere, they are dropped", "Into a file named `1`"],
+      "why": "Redirections apply left to right, so errors copy the old target first.",
+      "hint": "What did descriptor 1 point at when `2>&1` was read? Part 2."
     },
     {
       "id": "full",
-      "prompt": "A program writing to a pipe seems frozen and uses no processor. What is a likely cause?",
-      "answer": "The pipe is full and nothing is reading it",
-      "wrong": [
-        "The disk that the pipe is stored on has filled",
-        "The writer was ended by SIGPIPE",
-        "The reader has already exited"
-      ],
-      "why": "A write to a full pipe waits. If the reader had exited, the writer would be signaled instead."
+      "prompt": "`yes | sleep 100` shows `yes` using no processor. Why?",
+      "answer": "The pipe is full and nobody reads it",
+      "wrong": ["`sleep` has closed the pipe", "`yes` received `SIGKILL`", "`yes` finished at once"],
+      "why": "A pipe holds a limited amount, so a fast writer waits for a slow reader.",
+      "hint": "Who is reading what `yes` writes? Part 3."
     },
     {
       "id": "eof",
-      "prompt": "When does the program reading a pipe see end of file?",
-      "answer": "When every write end of the pipe is closed",
-      "wrong": [
-        "After one second has passed with no new data in it",
-        "When the first line has been read",
-        "When the pipe is full"
-      ],
-      "why": "Any process still holding the write end keeps the reader waiting."
+      "prompt": "A program feeding a pipe exits, but the reader at the other end still waits. What is the likely reason?",
+      "answer": "Another process still holds the write end",
+      "wrong": ["`wc` needs `SIGPIPE` to stop", "The pipe is full of old data", "The kernel is slow to notice"],
+      "why": "End of file comes only when every writer has closed. A child may have inherited it.",
+      "hint": "How many processes may hold that descriptor? Parts 1 and 3."
     }
   ],
   "practice": [

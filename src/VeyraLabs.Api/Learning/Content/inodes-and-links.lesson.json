@@ -46,47 +46,35 @@
   "checks": [
     {
       "id": "hard-rm",
-      "prompt": "`a` and `b` are hard links to one file. You delete `a`. What happens to `b`?",
-      "answer": "It still opens the same data",
-      "wrong": [
-        "It becomes a link that points at nothing",
-        "It is deleted too",
-        "It opens an empty file"
-      ],
-      "why": "The inode stays while any name points at it."
+      "prompt": "`ln a b` makes a hard link, then you run `rm a`. What does `cat b` show?",
+      "answer": "The file's contents",
+      "wrong": ["An error, as the target is gone", "An empty file", "The word `a`"],
+      "why": "Both names point at one inode, and neither is the original.",
+      "hint": "Which name holds the data? Parts 1 and 2."
     },
     {
       "id": "broken",
-      "prompt": "A symbolic link stopped working after its target was renamed. Why?",
-      "answer": "It stores a path, and nothing is at that path now",
-      "wrong": [
-        "It stores the inode number, and renaming changed that number",
-        "Renaming a file removes the data that the link was using",
-        "Symbolic links expire"
-      ],
-      "why": "A symbolic link does not follow the file when it moves."
+      "prompt": "`ln -s report.txt latest` then `mv report.txt report-old.txt`. What does `cat latest` do?",
+      "answer": "Fails, as that path no longer exists",
+      "wrong": ["Shows the old file anyway", "Shows an empty file", "Creates a new `report.txt`"],
+      "why": "A symbolic link stores a path, not the file.",
+      "hint": "What exactly does a symbolic link hold? Part 2."
     },
     {
       "id": "open",
-      "prompt": "You deleted a 5 GB log and `df` shows the same free space. What is the likely reason?",
-      "answer": "A process still has the file open",
-      "wrong": [
-        "df only updates after the server restarts",
-        "The log was a symbolic link to nothing",
-        "rm moves files to a bin"
-      ],
-      "why": "The space is returned when the last open descriptor is closed."
+      "prompt": "You `rm` a 5 GB log that a service writes to. `df` does not change. What frees the space?",
+      "answer": "Restarting the service that holds it",
+      "wrong": ["Running `rm` on it again", "Running `df` with `-h`", "Creating a new file with the same name"],
+      "why": "Data is freed when no names are left and no process has it open.",
+      "hint": "What two things must both be gone? Part 3."
     },
     {
       "id": "perm",
-      "prompt": "What do you need in order to delete a file, in a directory without the sticky bit?",
-      "answer": "Write and search rights on the directory",
-      "wrong": [
-        "Write permission on the file itself",
-        "Ownership of the file you are deleting",
-        "Read permission on the file itself"
-      ],
-      "why": "Deleting changes the directory, not the file."
+      "prompt": "A file is mode `444`, owned by you, in a folder where you have write and search rights. Can you delete it?",
+      "answer": "Yes, the folder rights decide",
+      "wrong": ["No, the file is read only", "Only after `chmod 644` on the file", "Only as `root`"],
+      "why": "Deleting a name changes the directory, not the file.",
+      "hint": "Which object does `rm` change? Part 3."
     }
   ],
   "practice": [

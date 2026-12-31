@@ -73,58 +73,43 @@
   "checks": [
     {
       "id": "errors",
-      "prompt": "You run `find /etc -name \"*.conf\" > list.txt` and still see `Permission denied` lines. Why?",
-      "answer": "`>` redirects output, but not errors",
-      "wrong": [
-        "The file list.txt has no room left",
-        "`>` only takes the first line of output",
-        "find does not allow its output to be moved"
-      ],
-      "why": "`>` moves standard output only."
+      "prompt": "`find /etc -name \"*.conf\" > list.txt` still prints `Permission denied` on screen. How do you keep those in a file too?",
+      "answer": "Add `2> errors.txt`",
+      "wrong": ["Add `>> errors.txt`", "Add `| errors.txt`", "Run it with `sudo` and nothing else"],
+      "why": "`>` sends only standard output. `2>` does the same for errors.",
+      "hint": "Which stream carries the refusal? Part 1."
     },
     {
       "id": "order",
-      "prompt": "Which saves both output and errors in `run.log`?",
+      "prompt": "Which line saves both output and errors in `run.log`?",
       "answer": "`./job.sh > run.log 2>&1`",
-      "wrong": [
-        "`./job.sh 2>&1 > run.log`",
-        "`./job.sh > run.log`",
-        "`./job.sh | run.log`"
-      ],
-      "why": "Redirections apply left to right, so point output at the file first."
+      "wrong": ["`./job.sh 2>&1 > run.log`", "`./job.sh > run.log > 2`", "`./job.sh | run.log 2>&1`"],
+      "why": "Errors copy where output goes now, so output must be set first.",
+      "hint": "Read it left to right. Part 1 and [the lesson on descriptors](/learn/descriptors-and-pipes)."
     },
     {
       "id": "append",
-      "prompt": "A script should add one line to a log each run, keeping the old lines. Which operator?",
-      "answer": "`>>`",
-      "wrong": [
-        "`>`",
-        "`|`",
-        "`<`"
-      ],
-      "why": "`>` would empty the log every time."
+      "prompt": "A nightly script uses `echo done > run.log`. After a week the file has one line. What should it use?",
+      "answer": "`>>` instead of `>`",
+      "wrong": ["`2>` instead of `>`", "`| tee` with `sudo`", "Single quotes around `done`"],
+      "why": "`>` replaces the file, `>>` adds to the end.",
+      "hint": "What does `>` do to the old content? Part 1."
     },
     {
       "id": "tee",
-      "prompt": "Why does `... | sudo tee /etc/demo.conf` work where `sudo ... > /etc/demo.conf` fails?",
-      "answer": "`tee` itself runs as root and opens the file",
-      "wrong": [
-        "A pipe switches the permission checks off",
-        "`tee` does not care who owns the file",
-        "sudo only has its effect after a pipe"
-      ],
-      "why": "Whoever opens the file needs the permission."
+      "prompt": "`sudo echo hi > /etc/demo.conf` is refused. Why, when you used `sudo`?",
+      "answer": "Your shell, not `sudo`, opens the file",
+      "wrong": ["`echo` cannot run as root", "`/etc` is read only for root too", "`sudo` ignores the `>` sign and warns"],
+      "why": "The redirection is set up by your shell before `sudo` starts.",
+      "hint": "Who opens the file, and as whom? Part 3."
     },
     {
       "id": "quote",
-      "prompt": "A script runs `rm $file` and the value of `file` holds a space. What happens?",
-      "answer": "`rm` is given two names instead of one",
-      "wrong": [
-        "`rm` is given the one name, space and all",
-        "The shell stops the script with a syntax error",
-        "`rm` asks which of the two names you meant"
-      ],
-      "why": "An unquoted variable is split at spaces. `rm \"$file\"` keeps the name whole."
+      "prompt": "`file=\"old log.txt\"` then `rm $file`. What does `rm` receive?",
+      "answer": "Two names, `old` and `log.txt`",
+      "wrong": ["One name with a space", "The text `$file`", "Nothing, as quotes were used before"],
+      "why": "An unquoted variable is split at spaces.",
+      "hint": "What happens to the space after the variable is filled in? Part 4."
     }
   ],
   "practice": [

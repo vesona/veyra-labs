@@ -75,7 +75,7 @@ public static class LabChecks
         return exercise.Checks.Select((check, i) =>
         {
             var passed = probes[i].Passes(outputs[i]);
-            return new CheckOutcome(check.Id, check.Label, passed, check.Collateral, passed ? "" : check.IfNotMet ?? "");
+            return new CheckOutcome(check.Id, check.Label, passed, check.Collateral, passed ? "" : check.IfNotMet ?? CheckAdvice.For(check.Type, check.Args));
         }).ToArray();
     }
 

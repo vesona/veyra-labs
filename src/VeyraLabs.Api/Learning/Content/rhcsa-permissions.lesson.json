@@ -173,7 +173,7 @@
     },
     {
       "id": "path",
-      "prompt": "`data.txt` in `/srv/a/b` has mode `644`. `ls -l` of `b` works for `ana`, but `cat` of the file is refused. What is missing for `ana`?",
+      "prompt": "`data.txt` in `/srv/a/b` has mode `644`. A plain `ls` of `b` shows its name to `ana`, but `cat` of the file is refused. What is missing for `ana`?",
       "answer": "`x` on the folder `b`",
       "wrong": ["`r` on the file `data.txt`", "`r` on the folder `b`", "`w` on the folder `b`"],
       "why": "`r` on a folder shows the names. Opening anything in it needs `x`.",

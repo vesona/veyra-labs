@@ -108,7 +108,7 @@
       "title": "Verify and watch out",
       "text": [
         "A umask affects only files made **after** it is set. Existing files keep their mode; use `chmod` for those. To check your work, open a fresh login with `su - <name>`, run `umask`, create a file and look at it.",
-        "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and `cp -p` keeps it whatever the mask."
+        "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and the mask still takes bits away from the new copy. `cp -p` keeps the mode whatever the mask."
       ]
     }
   ],

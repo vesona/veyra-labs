@@ -138,10 +138,10 @@
     },
     {
       "id": "key",
-      "prompt": "`rpm -K` on a package says it is signed, yet `dnf install` from your repository fails on the signature. What is the usual fix?",
+      "prompt": "A package is signed, but `dnf install` from your own repository fails because the public key is not installed. What is the usual fix?",
       "answer": "Give the key with `gpgkey=` in the repo file",
       "wrong": ["Set `gpgcheck=0` in the repo file", "Run `createrepo_c` on the folder again", "Run `dnf clean all` and try it again"],
-      "why": "Signed is not enough: `dnf` must know the public key.",
+      "why": "Signed is not enough: `dnf` must know the public key that goes with the signature.",
       "hint": "A signature is checked with something. Part 4."
     },
     {

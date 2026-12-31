@@ -98,7 +98,7 @@
   "checks": [
     {
       "id": "owner",
-      "prompt": "`/usr/sbin/httpd` misbehaves. You want to know which of its package's settings files exist. Which two steps?",
+      "prompt": "All you know is that `/usr/sbin/httpd` misbehaves. How do you list the settings files that came with its package?",
       "answer": "`rpm -qf` on the file, then `rpm -qc` on the package",
       "wrong": ["`rpm -qc` on the file, then `rpm -qf`", "`rpm -ql` on the file, then `rpm -qd`", "`rpm -V` on the file, then `rpm -qi`"],
       "why": "`-qf` takes a file and gives the package. `-qc` takes a package and lists its configuration files.",

@@ -67,47 +67,35 @@
   "checks": [
     {
       "id": "codes",
-      "prompt": "An API answers 403 to your script. What do you do?",
-      "answer": "Stop, and find out what the token is allowed to do",
-      "wrong": [
-        "Try again every second until it works",
-        "Wait for the Retry-After time and then send it again",
-        "Send the same request as a POST"
-      ],
-      "why": "The API knows who asks and refuses. Asking again changes nothing."
+      "prompt": "A script gets 403 on one request and 200 on others with the same token. What do you do?",
+      "answer": "Check what the token may do",
+      "wrong": ["Retry until it works", "Make a new token and ignore why", "Wait for `Retry-After`"],
+      "why": "403 means known but not allowed. Retrying changes nothing.",
+      "hint": "What differs from 401 and 429? Parts 2 and 4."
     },
     {
       "id": "page",
-      "prompt": "A report of all servers shows exactly 100, and there are more. What is the likely reason?",
-      "answer": "The script reads only the first page",
-      "wrong": [
-        "The token is wrong",
-        "The other servers are switched off",
-        "JSON cannot hold more than 100 items"
-      ],
-      "why": "A round number is a hint. With a wrong token there would be no list at all."
+      "prompt": "A script lists 100 servers; the console shows 260. It works in the test. What is missing?",
+      "answer": "Following the next page",
+      "wrong": ["A longer timeout", "A stronger token", "A `POST` request"],
+      "why": "Long lists come in pages; the test list was short.",
+      "hint": "Why would a small list hide this? Part 3."
     },
     {
       "id": "post",
-      "prompt": "Your script sends a POST that orders a new server, and gets no answer within 5 seconds. What now?",
-      "answer": "Look whether the server was ordered, and only then decide",
-      "wrong": [
-        "Send it again at once, so that the order is not lost",
-        "Take it as done",
-        "Send it three times to be sure"
-      ],
-      "why": "It may have worked without the answer reaching you."
+      "prompt": "A `POST` to order a server times out after 5 seconds. What do you do?",
+      "answer": "Look whether it exists first",
+      "wrong": ["Send it again at once", "Assume it was made", "Send it three times"],
+      "why": "The work may be done and only the answer lost; repeating a `POST` adds again.",
+      "hint": "Can it be safely repeated? Part 5."
     },
     {
       "id": "secret",
-      "prompt": "Where should a nightly script get its token from?",
-      "answer": "From the environment or a secret store, set for the account that runs it",
-      "wrong": [
-        "From a line in the script itself, kept private inside the shared repository",
-        "From its command line",
-        "From the log of the last run"
-      ],
-      "why": "A repository, a list of processes and a log are all read by more people than you think."
+      "prompt": "A nightly script needs a token. Where should it come from?",
+      "answer": "A secret store or environment",
+      "wrong": ["A line in the script in Git", "A command line option", "A line in last night's log"],
+      "why": "Code, command lines and logs can be read by others.",
+      "hint": "Who can read each place? Part 2."
     }
   ],
   "practice": [

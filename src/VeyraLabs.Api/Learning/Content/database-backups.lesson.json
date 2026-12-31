@@ -86,47 +86,35 @@
   "checks": [
     {
       "id": "copy",
-      "prompt": "Why use pg_dump instead of copying the data folder of a running PostgreSQL?",
-      "answer": "It shows one consistent moment, while the files keep changing",
-      "wrong": [
-        "It is always faster, however large the database is",
-        "It is faster than any file copy, however large the database grows",
-        "It is the only way to save more than one table at once"
-      ],
-      "why": "Files copied during writes may not fit together. A copy is fine only when the database is stopped."
+      "prompt": "You copy the data folder of a running PostgreSQL while orders come in. The copy takes two minutes. What can be wrong with it?",
+      "answer": "It mixes moments from those two minutes",
+      "wrong": ["It holds only the newest two minutes", "It leaves out the passwords of users", "It is compressed and cannot be read"],
+      "why": "Files change during the copy. `pg_dump` gives one moment.",
+      "hint": "What happens to file one while file nine is copied? Part 1."
     },
     {
       "id": "twice",
-      "prompt": "After restoring a plain dump, every customer is in the table twice, and psql ended with code 0. What happened?",
-      "answer": "The table was still there, and psql went on after the error",
-      "wrong": [
-        "The dump was written twice into one file by two runs on the same night",
-        "The database was in use while it was restored",
-        "The dump came from a newer version of the database"
-      ],
-      "why": "Creating the table failed, then the rows were added to the old one. ON_ERROR_STOP and removing the old table first prevent it."
+      "prompt": "A plain dump is restored into a database that still has the table. `psql` ends with code 0. What is in the table?",
+      "answer": "The old rows and the dumped rows",
+      "wrong": ["Only the dumped rows", "Only the old rows", "Nothing, as it was emptied"],
+      "why": "Creating the table fails, `psql` carries on and adds the rows.",
+      "hint": "What does `psql` do after an error by default? Part 2."
     },
     {
       "id": "small",
-      "prompt": "A nightly job runs pg_dump into gzip. All files are there, each 20 bytes, and no error was ever reported. What do you fix first?",
-      "answer": "Make the job fail when pg_dump fails",
-      "wrong": [
-        "Use a stronger compression level",
-        "Give the job more time each night",
-        "Delete the small files after a week"
-      ],
-      "why": "The pipe reported gzip's success. With pipefail the job stops, and then you learn why pg_dump fails."
+      "prompt": "A nightly `pg_dump | gzip > db.gz` shows success, but each file is 20 bytes. What makes the job fail properly?",
+      "answer": "`set -o pipefail`",
+      "wrong": ["`set -u`", "A higher gzip level", "`--single-transaction`"],
+      "why": "A pipe reports only the last command, and gzip succeeded.",
+      "hint": "Whose exit code did the job see? Part 3."
     },
     {
       "id": "proof",
-      "prompt": "A manager asks if the database backups work. Which answer rests on evidence?",
-      "answer": "We restored one last week and compared the data",
-      "wrong": [
-        "The job has ended without errors all year",
-        "The files grow a little larger every week",
-        "The backup folder is copied to another site"
-      ],
-      "why": "Only a restore shows that the file holds what you need and that you know how to use it."
+      "prompt": "A manager asks if the backups work. Which answer rests on evidence?",
+      "answer": "We restored one and checked the data",
+      "wrong": ["No job has failed all year", "The files grow each week", "A copy is kept at another site"],
+      "why": "Only a restore proves it.",
+      "hint": "What can all be true while the file is unusable? Part 4."
     }
   ],
   "practice": [

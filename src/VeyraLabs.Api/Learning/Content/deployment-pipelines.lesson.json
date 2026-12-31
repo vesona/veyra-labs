@@ -61,47 +61,35 @@
   "checks": [
     {
       "id": "needs",
-      "prompt": "A deployment ran although the tests failed. What is the likely reason?",
-      "answer": "The deploy job does not name the test job under `needs`",
-      "wrong": [
-        "The test job is written below the deploy job in the pipeline file",
-        "The deploy job has no name of its own",
-        "The tests took longer than the deployment"
-      ],
-      "why": "Without needs, jobs run side by side. The order in the file does not matter."
+      "prompt": "Jobs `test` and `deploy` are in one file, `test` written first. A push deploys even though the test fails. Why?",
+      "answer": "`deploy` does not `needs: test`",
+      "wrong": ["`test` should be written second", "Jobs run in file order only", "`deploy` has no `if` line"],
+      "why": "Jobs run side by side unless one names another under `needs`.",
+      "hint": "What makes one job wait for another? Part 2."
     },
     {
       "id": "empty",
-      "prompt": "A step in the second job gets an empty value that a step in the first job had set. What do you check?",
-      "answer": "Whether the first job lists it under `outputs`",
-      "wrong": [
-        "Whether both jobs use the same shell",
-        "Whether the value is written in capitals",
-        "Whether the second job has a checkout step"
-      ],
-      "why": "Jobs share nothing by themselves. The value must be written by the step, listed by the job, and read through needs."
+      "prompt": "Job `build` writes `tag=v2` to `$GITHUB_OUTPUT`. Job `deploy` reads it as empty, with no error. What do you check?",
+      "answer": "That `build` lists it under `outputs`",
+      "wrong": ["That both jobs use one shell", "That the tag is in capitals", "That `deploy` checks out the code"],
+      "why": "A value missing on the way is simply empty.",
+      "hint": "What hands a value from one job to another? Part 2."
     },
     {
       "id": "started",
-      "prompt": "After a deployment the container is running, but every page answers “not found”. What was missing from the pipeline?",
-      "answer": "A request to the new version, with a look at the answer",
-      "wrong": [
-        "A longer wait after the start",
-        "A restart rule for the container, so that it comes back by itself",
-        "A second build of the same image"
-      ],
-      "why": "Running is not the same as working. Ask for a page that proves it works."
+      "prompt": "A deploy ends green. The container runs, but every page says “not found”. What should the pipeline do?",
+      "answer": "Request a page and check the answer",
+      "wrong": ["Wait longer after the start", "Add a restart rule to the container", "Build the image a second time"],
+      "why": "Ask the new version whether it is healthy, not only whether it started.",
+      "hint": "What does \"running\" not prove? Part 4."
     },
     {
       "id": "red",
-      "prompt": "A test in the pipeline is red, and the team wants to release today. What do you do?",
-      "answer": "Find out what the test found, and decide with that",
-      "wrong": [
-        "Let the step continue on an error for today",
-        "Run the pipeline again until it happens to pass, then release",
-        "Remove the test now and write it again in the coming week"
-      ],
-      "why": "It may be a real fault, or a bad test. You only know after reading it. A test that comes and goes needs a repair too."
+      "prompt": "A test is red and the release is today. What do you do?",
+      "answer": "Find out what it found, then decide",
+      "wrong": ["Add `continue-on-error` for today", "Re-run until it turns green", "Delete the test until next week"],
+      "why": "A quietened test says nothing.",
+      "hint": "What would a green run mean after each option? Part 3."
     }
   ],
   "practice": [

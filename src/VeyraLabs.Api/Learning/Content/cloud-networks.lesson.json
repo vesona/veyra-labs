@@ -63,47 +63,35 @@
   "checks": [
     {
       "id": "public",
-      "prompt": "An instance has a public address and a security group that allows port 443 from everywhere. It still cannot be reached. What do you check first?",
-      "answer": "Whether its subnet has a route to an internet gateway",
-      "wrong": [
-        "Whether the instance is in a NAT gateway",
-        "Whether the security group lets the answers back out to the caller",
-        "Whether the name of its subnet contains the word public, as AWS needs"
-      ],
-      "why": "A public address is of no use without the route. The security group remembers the connection, so answers need no rule."
+      "prompt": "An instance has a public address, port 443 open to all, and its program listens. It cannot be reached from home. What first?",
+      "answer": "The subnet's route to an internet gateway",
+      "wrong": ["The outbound rules of the group", "Whether the subnet's name says public", "A NAT gateway in the same subnet"],
+      "why": "A subnet is public only if its table sends 0.0.0.0/0 to the gateway.",
+      "hint": "What else makes a subnet public besides its name? Part 2."
     },
     {
       "id": "stateless",
-      "prompt": "You make a new network ACL that allows port 443 in, from everywhere. Visitors get a timeout. What is missing?",
-      "answer": "A rule that lets answers out to the ports clients use",
-      "wrong": [
-        "A rule that lets port 443 out to everywhere",
-        "The same rule for 443 in the security group’s outbound list",
-        "A higher number on the rule for port 443"
-      ],
-      "why": "A network ACL does not remember connections. The answer goes from port 443 to a port that the client chose, so that range must be open on the way out."
+      "prompt": "A new network ACL allows port 443 in from anywhere, with no other rules. Visitors time out. What is missing?",
+      "answer": "An outbound rule to the client ports",
+      "wrong": ["An outbound rule to port 443", "A second inbound rule for port 443", "A higher number on the inbound rule"],
+      "why": "ACLs remember nothing; answers go to the port the client chose.",
+      "hint": "Where does the reply go, and on what port? Part 3."
     },
     {
       "id": "source",
-      "prompt": "Three program servers may use a cache on port 6379. They are often replaced. What rule do you give the cache’s security group?",
-      "answer": "Port 6379 from the security group of the program servers",
-      "wrong": [
-        "Port 6379 from the present address of each of the three",
-        "Port 6379 from the address range of the VPC",
-        "Port 6379 from everywhere, as the subnet is private"
-      ],
-      "why": "The group follows the servers as they change. The range of the VPC would also let in everything else that runs there."
+      "prompt": "Three app servers, often replaced, must reach a cache on 6379. What source do you allow?",
+      "answer": "The app servers' security group",
+      "wrong": ["Their three present addresses", "The whole range of the VPC", "0.0.0.0/0, as it is private"],
+      "why": "A group rule follows the instances as they are replaced.",
+      "hint": "Which choice survives a replacement and lets in no others? Part 3."
     },
     {
       "id": "kind",
-      "prompt": "From one server, port 9000 on another answers \"Connection refused\" at once. What does that say?",
-      "answer": "The way is open, and nothing listens on that port",
-      "wrong": [
-        "The security group refuses the connection",
-        "The network ACL has a rule that refuses it",
-        "A network ACL between the two is silently dropping the packets on the way"
-      ],
-      "why": "Security groups, network ACLs and missing routes drop packets without a word, which shows as a timeout. A refusal comes from the server."
+      "prompt": "Server A to B port 9000: \"Connection refused\" at once. A colleague wants to change the security group. Should they?",
+      "answer": "No, the packets reached B and back",
+      "wrong": ["Yes, refused means blocked by it", "Yes, add a rule for port 9000", "No, the fault is in the route table"],
+      "why": "Security groups and ACLs drop silently. A refusal comes from the server.",
+      "hint": "Who sends a refusal? Part 4."
     }
   ],
   "practice": [],

@@ -68,47 +68,35 @@
   "checks": [
     {
       "id": "aligned",
-      "prompt": "A newsletter service sends mail with your address in From. A report says SPF pass for bounce.service.example, DKIM pass for service.example, and DMARC fail. Why?",
-      "answer": "Neither pass is for your own domain",
-      "wrong": [
-        "DMARC needs both checks to fail before it passes",
-        "The service’s server is missing in your SPF record",
-        "The service signs with a key that is too short"
-      ],
-      "why": "DMARC asks whether SPF or DKIM passes for the domain in From. The service has to sign with your domain, or use an envelope address below it."
+      "prompt": "A newsletter uses your From address. SPF passes for `bounce.service.example`, DKIM for `service.example`. What does DMARC say?",
+      "answer": "Fail, as neither is your domain",
+      "wrong": ["Pass, as one check passed", "Pass, as both checks passed", "Fail, as both must pass"],
+      "why": "DMARC needs a pass that lines up with the From domain.",
+      "hint": "Whose domain did each check pass for? Part 4."
     },
     {
       "id": "two",
-      "prompt": "You add a second SPF record for a new service and leave the old one alone. What happens to mail from your own server?",
-      "answer": "SPF ends in an error for all of it",
-      "wrong": [
-        "Nothing, since the old record still covers it",
-        "Receivers use the newer of the two records",
-        "It passes, but only for the new service"
-      ],
-      "why": "More than one SPF record on a name is an error, and then neither counts. Add the service to the record you have."
+      "prompt": "You publish a second SPF record for a new service, keeping the old. What happens to your own server's mail?",
+      "answer": "SPF gives an error",
+      "wrong": ["It passes on the old record", "It passes on the new record", "The newest record wins"],
+      "why": "Two SPF records are a permerror.",
+      "hint": "How many SPF records may a domain have? Part 2."
     },
     {
       "id": "forward",
-      "prompt": "Your mail arrives everywhere, but not at people whose school forwards it. Your SPF record is right. What do you look at?",
-      "answer": "Your DKIM signature, since only that survives forwarding",
-      "wrong": [
-        "The school’s servers, which belong in your SPF record",
-        "Your MX records, which decide about forwarding",
-        "Your DMARC record, which should allow forwarding"
-      ],
-      "why": "A forwarded message comes from the forwarder’s server, so SPF fails. The signature goes along with the message. If it is missing or broken, nothing is left to pass."
+      "prompt": "Mail is fine everywhere but to users whose school forwards it. SPF is right. What must work for it to pass?",
+      "answer": "Your DKIM signature",
+      "wrong": ["The school in your SPF record", "A new MX record", "A second SPF record"],
+      "why": "Forwarding breaks SPF; the signature travels with the message.",
+      "hint": "Which check survives a change of server? Parts 2 and 3."
     },
     {
       "id": "first",
-      "prompt": "Your company has no DMARC record and wants to stop false mail quickly. What is the first record you publish?",
-      "answer": "p=none with an address for reports",
-      "wrong": [
-        "p=reject, and services are added when somebody complains",
-        "p=reject with t=y, which only tests it",
-        "p=none without reports, to change as little as possible"
-      ],
-      "why": "Without reports you do not know who sends for you. With reject, a forgotten service loses its mail on the first day."
+      "prompt": "You have no DMARC record and fear false mail. Why not start with `p=reject`?",
+      "answer": "Unknown services of yours would be lost",
+      "wrong": ["Reject is not a valid value", "It needs two weeks to load", "It blocks only your own mailbox"],
+      "why": "`p=none` with reports shows who sends in your name first.",
+      "hint": "What might you not yet know about? Part 5."
     }
   ],
   "practice": [],

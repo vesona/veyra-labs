@@ -61,47 +61,35 @@
   "checks": [
     {
       "id": "sum",
-      "prompt": "You attach a policy that allows only reading one bucket to a role. The role can still delete servers. Why?",
-      "answer": "Another policy of the role still allows it",
-      "wrong": [
-        "A new policy counts only after a restart of the server",
-        "Reading a bucket includes the rights of its owner",
-        "Policies about storage are weaker than those about servers"
-      ],
-      "why": "All policies of a role are added together. Look at both the attached and the inline ones."
+      "prompt": "You attach a tight read-only policy to a role. It can still delete servers. What explains it?",
+      "answer": "An older, wider policy is still attached",
+      "wrong": ["A new policy needs a restart", "Read policies include deletion", "The tight policy was saved inline"],
+      "why": "All policies of a role are added together.",
+      "hint": "What does the role have besides your new one? Part 2."
     },
     {
       "id": "arn",
-      "prompt": "A policy allows s3:GetObject and s3:ListBucket on arn:aws:s3:::photos/*. Reading works and listing is refused. What is wrong?",
-      "answer": "Listing is asked of the bucket, arn:aws:s3:::photos",
-      "wrong": [
-        "ListBucket needs the star twice, as photos/**",
-        "Listing is never allowed by the same statement that also allows reading",
-        "The bucket must first have public access before anyone can list it"
-      ],
-      "why": "The two actions belong to different resources. The bucket has no slash in its ARN."
+      "prompt": "A role may `s3:GetObject` and `s3:ListBucket` on `arn:aws:s3:::photos/*`. Reading works, listing fails. What do you add?",
+      "answer": "The ARN `arn:aws:s3:::photos`",
+      "wrong": ["A second `/*` to the ARN", "A public policy on the bucket", "`s3:GetObject` a second time"],
+      "why": "Listing is asked of the bucket, reading of objects.",
+      "hint": "Which thing is a list asked of? Part 3."
     },
     {
       "id": "deny",
-      "prompt": "A role’s policy allows s3:* on every bucket. The policy of one bucket has a Deny for that role. What happens there?",
-      "answer": "Requests of the role are refused",
-      "wrong": [
-        "They are allowed, as the role’s own policy comes first",
-        "They are allowed, as two policies must agree on a refusal",
-        "Only listing is refused, as the Deny is on the bucket"
-      ],
-      "why": "A Deny that matches wins, wherever it stands."
+      "prompt": "A role's policy allows `s3:*`. The bucket's policy has a Deny for that role. What can it do on that bucket?",
+      "answer": "Nothing that the Deny covers",
+      "wrong": ["Everything, as its own policy wins", "Read only, as half is denied", "Everything until two policies deny"],
+      "why": "A Deny that matches always wins.",
+      "hint": "Which beats which, Allow or Deny? Part 2."
     },
     {
       "id": "service",
-      "prompt": "A bucket policy allows a service of AWS to read every file, with no condition. Why is that too much?",
-      "answer": "The service could be asking for somebody else’s account",
-      "wrong": [
-        "Services of AWS can read every bucket anyway",
-        "The service would then also be allowed to delete",
-        "A policy without a condition is not valid"
-      ],
-      "why": "Many customers use the same service. The condition ties the permission to your own resource."
+      "prompt": "A bucket lets a log service write with no condition. Who else might use that?",
+      "answer": "Another customer through the service",
+      "wrong": ["Anyone on the internet directly", "Only your own account", "No one, as services check"],
+      "why": "A service acts for many customers, so the policy should say for whom.",
+      "hint": "Whose requests does a shared service carry? Part 4."
     }
   ],
   "practice": [],

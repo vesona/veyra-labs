@@ -61,36 +61,27 @@
   "checks": [
     {
       "id": "try",
-      "prompt": "A script reads 10,000 log lines inside one `try`, with `except ValueError` after the loop. Line 12 is broken. What happens?",
-      "answer": "It stops reading at line 12 and goes on after the loop",
-      "wrong": [
-        "Only line 12 is left out, and every other line is still counted as usual",
-        "Python repairs the line",
-        "It starts again from the first line"
-      ],
-      "why": "An error leaves the whole `try` block. To lose one line only, the `try` has to be inside the loop."
+      "prompt": "A loop reading 10,000 lines sits inside one `try`, with `except ValueError` after it. Line 12 is bad. What is counted?",
+      "answer": "Lines 1 to 11",
+      "wrong": ["All lines but 12", "All 10,000 lines", "No lines at all"],
+      "why": "The error leaves the loop. Put the `try` around one line.",
+      "hint": "Where does the program go after the error? Part 2."
     },
     {
       "id": "time",
-      "prompt": "Two servers write `10:00:00+02:00` and `08:30:00+00:00` on the same day. Which was first?",
-      "answer": "The one with +02:00, because it is 08:00 in UTC",
-      "wrong": [
-        "The one with +00:00, because 08:30 is before 10:00",
-        "They were at the same time",
-        "That cannot be known"
-      ],
-      "why": "Take the offset away to get UTC: 10:00 minus 2 hours is 08:00."
+      "prompt": "`10:00+02:00` and `08:30+00:00` are on one day. Which happened first?",
+      "answer": "The `+02:00` one",
+      "wrong": ["The `+00:00` one", "They are the same", "It cannot be told"],
+      "why": "10:00+02:00 is 08:00 UTC, before 08:30.",
+      "hint": "Turn both into UTC. Part 3."
     },
     {
       "id": "exit",
-      "prompt": "A nightly script prints “Could not read the list” and ends normally. The monitoring says that all is well. Why?",
-      "answer": "Its exit code was 0, and that is what the monitoring looks at",
-      "wrong": [
-        "The monitoring cannot see the messages that a Python script prints",
-        "It printed too little",
-        "The message was in English"
-      ],
-      "why": "People read messages. Programs read the exit code."
+      "prompt": "A nightly script prints “Could not read the list” and then ends. Monitoring says all is well. What must change?",
+      "answer": "End with a non-zero exit code",
+      "wrong": ["Print the message twice", "Run it with more memory", "Write the message in English"],
+      "why": "The caller sees the exit code, not your words.",
+      "hint": "What does the monitoring look at? Part 4."
     }
   ],
   "practice": [

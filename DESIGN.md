@@ -131,7 +131,7 @@ One frame goes around each part of a page, and space keeps apart what is inside.
 
 A lesson is an article on the page's own ground, with no box around its text: headings, paragraphs, lists and blocks
 share one left edge, and the list of its parts stays at the left. It starts with an overview gathered from the lesson
-itself (`Overview` in `LessonPage.tsx`): its summary, its new words and its commands. A command stands in a block with a
+itself (`Overview` in `LessonPage.tsx`): its summary, its key words and its commands. A command stands in a block with a
 named bar, with Try it and Copy, and what it prints is a second block, held back until asked for. Terms are bold in their
 sentence, long paragraphs are cut between sentences (`lib/prose.ts`, which changes no word), and nothing folds.
 A lesson named in any text is a link, and that lesson offers the way back to the same part. Lessons and their answer keys are written by hand

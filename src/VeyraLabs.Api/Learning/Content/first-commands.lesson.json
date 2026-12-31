@@ -12,7 +12,7 @@
       "title": "Servers and terminals",
       "text": [
         "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.",
-        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed. To try a command, open any problem: it has a terminal on a practice computer."
+        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed. To try a command, press Try it above it. It appears in the practice terminal, and Enter runs it."
       ],
       "walk": [
         {

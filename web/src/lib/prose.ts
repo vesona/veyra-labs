@@ -7,8 +7,9 @@
 const STRESS = new Set(`a after also and any before both broken either every first for from how into is last least long most must never new no not now off old on
 once one only or other others own repeatedly same some that the then until way what when who why without your all contains costs deny keeps link reads sends
 first last changed default adds joins listens moved copied offers replaces requests see set signs skips use wait write writes miss drops conflict depend direct
+copy customizable deprecated empty enter esc nobody non-destructively programs real reserved silence space test users
 2 3 4 5 8 0 1`.split(/\s+/))
-const isTerm = (bold: string) => bold.length > 2 && bold.length <= 30 && !/[.:?`/(]|^\d+$/.test(bold) && !/^(no|your|every|that|for|locks|keeps|empties|remember|get|how|what|writes) /i.test(bold) && !/ (is|are|you) /.test(bold) && !STRESS.has(bold.toLowerCase())
+const isTerm = (bold: string) => bold.length > 2 && bold.length <= 30 && !/[.:?`/(]|^\d+$/.test(bold) && !/^(no|your|every|that|for|locks|keeps|empties|remember|get|how|what|writes|new|one|open|forgotten) /i.test(bold) && !/ (is|are|you|that|means|read|skips) /.test(bold) && !STRESS.has(bold.toLowerCase())
 
 /** Code between backticks holds dots and spaces of its own, so it is set aside while the sentences are found. */
 export function sentences(text: string) {
@@ -69,15 +70,17 @@ export function paragraphsOf(paragraphs: string[]) {
 /** The terms a text teaches: its short bold words. */
 export function wordsOf(paragraphs: string[]) {
   const text = paragraphs.join(' ')
-  // One that only has its capital for starting a sentence gets its small letter back.
-  return [...new Set(rowsOf(paragraphs).flatMap((r) => r.terms).map((term) =>
-    new RegExp(`\\b${term.toLowerCase().replace(/[^\w ]/g, '.')}\\b`).test(text) ? term.toLowerCase() : term))]
+  // One that only has its capital for starting a sentence gets its small letter back. A name such as DNS keeps its own.
+  return [...new Set(rowsOf(paragraphs).flatMap((r) => r.terms).map((term) => {
+    const small = term[0].toLowerCase() + term.slice(1)
+    return small === term.toLowerCase() && new RegExp(`\\b${small.replace(/[^\w ]/g, '.')}\\b`).test(text) ? small : term
+  }))]
 }
 
 /** The name of the program a command line runs, or nothing when it is not a plain one. */
 export function commandOf(line: string) {
-  const name = line.replace(/^sudo(\s+-\S+)*\s+/, '').trim().split(/\s+/)[0] ?? ''
-  return /^(?:[a-z][a-z0-9._+-]*|[A-Z][a-z]+-[A-Za-z]+)$/.test(name) && !/^(for|while|if|case)$/.test(name) ? name : ''
+  const name = line.replace(/^sudo(\s+-u \S+|\s+-\S+)*\s+/, '').trim().split(/\s+/)[0] ?? ''
+  return /^(?:[a-z][a-z0-9._+-]*|[A-Z][a-z]+-[A-Za-z]+)$/.test(name) && !/^(for|while|if|case)$|\.sh$/.test(name) ? name : ''
 }
 
 export type Task = { /** What to know before starting. */ intro: string[]; steps: string[]; /** Whether the order counts: "1: ... 2: ...". */ numbered: boolean; after: string[] }

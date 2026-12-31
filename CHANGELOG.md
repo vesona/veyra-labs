@@ -21,7 +21,7 @@
 - Jobs, shifts and results follow the same look. The cloud, security, router and Windows Server jobs keep the request beside
   the machine. Network maps show drawn devices and a switch with its sockets. After a solved problem the review fills the half
   of the screen where the server was. Change records, storage and the list of all settings have borders too.
-- Lessons read like a documentation article: an overview of the new words and commands, paragraphs with the terms in bold, and
+- Lessons read like a documentation article: an overview of the key words and commands, paragraphs with the terms in bold, and
   each command in its own block with Copy. What it prints shows when you ask. A lesson named in a text is a link, with a way back.
 - Most lessons on Linux have a practice server of their own. Choose "Open the practice terminal" beside the lesson: its server
   already has the files, users and disks the lesson talks about. "Try it" puts a command from the lesson in the terminal and

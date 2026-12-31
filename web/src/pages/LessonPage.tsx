@@ -56,7 +56,7 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
             </>}>
               <div className="code-body">
                 {lines.map((line, n) => (
-                  <div key={n} className="flex items-start gap-2">
+                  <div key={n} className="flex items-center gap-2">
                     <code tabIndex={0}>{!step.where && <span className="code-mark">{prompt} </span>}{line}</code>
                     {tries && lines.length > 1 && !line.includes('\n') && <TryIt line={line} type={type} />}
                   </div>
@@ -101,7 +101,7 @@ function Overview({ lesson }: { lesson: LessonView }) {
       <h2>Lesson overview</h2>
       <p className="reading-face">{formatted(lesson.summary)}</p>
       <dl>
-        {words.length > 0 && <div><dt>New words</dt><dd>{words.join(', ')}</dd></div>}
+        {words.length > 0 && <div><dt>Key words</dt><dd>{words.join(', ')}</dd></div>}
         {commands.length > 0 && <div><dt>Commands you will use</dt><dd>{commands.map((c) => <code key={c}>{c}</code>)}</dd></div>}
       </dl>
     </section>
@@ -310,7 +310,7 @@ function Lesson({ id }: { id: string }) {
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {part.demo && <Demo name={part.demo} />}
-          {i === lesson.parts.length - 1 && <SourceLink url={lesson.source} />}
+          {i === lesson.parts.length - 1 && <div className="mt-4"><SourceLink url={lesson.source} /></div>}
         </Part>
       ))}
       <Part id="check" title="Check yourself">

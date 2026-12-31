@@ -1,7 +1,7 @@
 # What is simulated, and by whom
 
 **Veyra** is the engine in `../Veyra` (C#). **Veyra Labs** is this app (C# server in `src/`, React in `web/`).
-This describes version 0.6.0.
+This describes the version it comes with.
 
 ## In short
 

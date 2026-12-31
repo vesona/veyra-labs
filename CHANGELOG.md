@@ -32,8 +32,9 @@
 - Where you start a problem or project you can leave the timer on, hide it, or turn it off so that no time is recorded.
 - The simulated desktops can be always light, always dark or always as your system is, for every style. It is the first
   choice in the desktop's Appearance settings.
-- Things line up: one inset and one control height across the app. With large text, no menu tab is out of sight and
-  the lab partner tab keeps its name whole. Buttons no longer stick out of the terminal bar on a phone.
+- Edges, rows and buttons line up on every page, also with large text and on a phone. No menu tab is out of sight, and
+  **Close desktop** stays on the screen.
+- An open ticket starts at the top of the page, level with its terminal.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

@@ -152,7 +152,7 @@ export default function BenchPage() {
             {palette}
             {setups}
           </div> : node && (
-            <section className={cn('panel bench-device flex min-h-0 flex-col', !isMachine(node.kind) && 'is-box')}>
+            <section className={cn('panel bench-device flex flex-col', !isMachine(node.kind) && 'is-box')}>
               <div className="panel-head items-center">
                 <h2 className="font-serif text-lg font-semibold">{node.id}</h2>
                 <span className="flex gap-2">
@@ -160,8 +160,8 @@ export default function BenchPage() {
                   <Button variant="ghost" size="sm" onClick={() => void send('remove', { id: node.id })}>Take out of the rack</Button>
                 </span>
               </div>
-              <div className="border-b border-line px-4 py-2"><Cables view={view} id={node.id} plug={plug} unplug={unplug} />
-                {isMachine(node.kind) && <p className="text-sm text-muted">To sign in from another machine: student, password <span className="font-mono">{view.password}</span>.</p>}</div>
+              <div className="flex flex-wrap items-center gap-x-4 border-b border-line px-4 py-2"><Cables view={view} id={node.id} plug={plug} unplug={unplug} />
+                {isMachine(node.kind) && <p className="text-sm text-muted">To sign in with ssh: student, password <span className="font-mono">{view.password}</span>.</p>}</div>
               {node.kind === 'switch' && <SwitchConsole view={view} id={node.id} kept={consoles[node.id]} keep={(next) => setConsoles((had) => ({ ...had, [node.id]: next }))}
                 change={(settings) => void send('switch', { id: node.id, settings })} />}
               {node.kind === 'router' && <RouterSetup key={asWired(view).nets.length} view={view} id={node.id} change={(settings) => void send('router', { id: node.id, settings })} />}

@@ -32,7 +32,7 @@ export function Cables({ view, id, plug, unplug }: { view: View; id: string; plu
       {mine.some(free) && far.length > 0 && (
         <form onSubmit={join} className="flex flex-wrap items-center gap-2">
           {several && <label className="flex items-center gap-1">Port<select name="from" className={field}>{mine.filter(free).map((e) => <option key={e.port}>{e.port}</option>)}</select></label>}
-          <label className="flex items-center gap-1">{several ? 'to' : 'Plug into'}
+          <label className="flex items-center gap-1 whitespace-nowrap">{several ? 'to' : 'Plug into'}
             <select name="to" className={field}>{far.map((e) => <option key={`${e.node}:${e.port}`} value={`${e.node}:${e.port}`}>{endName(view.nodes, e)}</option>)}</select></label>
           <Button type="submit" variant="secondary" size="sm">Plug in</Button>
         </form>

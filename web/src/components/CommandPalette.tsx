@@ -41,7 +41,7 @@ const sources: (() => Promise<Entry[]>)[] = [
     to: i.openAttemptId ? `/attempts/${i.openAttemptId}` : `/soc?view=investigations#${i.id}`,
   }))),
   () => request<QuestionEntry[]>('/api/questions/index').then((all) =>
-    all.map((q) => ({ kind: 'Question', title: q.prompt, note: skillName(q.category), to: `/problems?view=questions&id=${encodeURIComponent(q.id)}` }))),
+    all.map((q) => ({ kind: 'Question', title: q.prompt.replaceAll('`', ''), note: skillName(q.category), to: `/problems?view=questions&id=${encodeURIComponent(q.id)}` }))),
 ]
 
 const MOST = 40
@@ -59,7 +59,8 @@ const roughly = (title: string, word: string) =>
   title.split(/[^\p{L}\p{N}]+/u).some((t) => word.length < 5 ? t.startsWith(word)
     : [-1, 0, 1].some((d) => near(word, t.slice(0, word.length + d))))
 
-/** Entries holding every word typed. A title that starts with them comes first, then one that contains them. */
+/** Entries holding every word typed. A title that starts with them comes first, then one that contains
+ * them. Questions come last: hundreds hold a common word, and would bury the lesson or problem of that name. */
 function matching(entries: Entry[], query: string) {
   const typed = query.trim().toLowerCase()
   if (!typed) return entries.filter((e) => e.kind === 'Page')
@@ -68,11 +69,12 @@ function matching(entries: Entry[], query: string) {
     const title = e.title.toLowerCase()
     return title.startsWith(typed) ? 0 : title.includes(typed) ? 1 : words.every((w) => title.includes(w)) ? 2 : 3
   }
+  const last = (e: Entry) => Number(e.kind === 'Question')
   const all = (e: Entry) => `${e.title} ${e.note} ${e.kind} ${e.words ?? ''}`.toLowerCase()
   const exact = entries.filter((e) => words.every((w) => all(e).includes(w)))
   // Only when nothing has the words as typed is a slip in the spelling forgiven.
   const found = exact.length ? exact : entries.filter((e) => words.every((w) => roughly(all(e), w)))
-  return found.sort((a, b) => rank(a) - rank(b)).slice(0, MOST)
+  return found.sort((a, b) => last(a) - last(b) || rank(a) - rank(b)).slice(0, MOST)
 }
 
 /** Ctrl+K, or the chosen key: type a few letters and press Enter to open any page, problem, question, lesson, project or investigation. */

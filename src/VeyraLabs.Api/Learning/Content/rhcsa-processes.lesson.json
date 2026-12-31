@@ -65,6 +65,7 @@
       "title": "Stopping processes",
       "text": [
         "`kill <pid>` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. Programs that it started may go on. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails.",
+        "For example, `pkill -STOP sleep` followed by `pkill sleep` leaves the `sleep` in the list: the `TERM` waits. It ends as soon as `pkill -CONT sleep` lets it run again.",
         "`HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes; a paused process obeys `TERM` only after `CONT`. `USR1` and `USR2` mean what the program's manual or first lines say. A program that is not prepared for them, or for `HUP`, is ended. `kill -l` lists all signals.",
         "`pkill <name>` and `killall <name>` signal by name; another signal goes in front, as in `pkill -HUP <name>`. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
         "If a process is back after a restart, something starts it. Look in three places: a service (`systemctl status <pid>` names the unit), a user's scheduled jobs (`sudo crontab -u <name> -l`, where `@reboot` means at every start) and those of the system (`/etc/crontab` and `/etc/cron.d`). `sudo crontab -u <name> -e` edits the jobs of a user; remove only the line in question. Scheduling has [its own lesson](/learn/rhcsa-scheduling) later."

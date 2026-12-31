@@ -53,7 +53,8 @@
           "command": "sudo systemctl stop ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
           "output": "inactive\nenabled",
           "note": "Stopped now, and still due to start at the next boot."
-        }
+        },
+        {"command": "sudo systemctl disable --now ticker\nsudo systemctl start ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker", "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'.\nactive\ndisabled", "note": "The other half of the pair. A disabled service can still be started by hand: it runs now, and it will not come back after a boot."}
       ]
     },
     {
@@ -73,7 +74,8 @@
           "command": "sudo systemctl unmask ticker\nsudo systemctl start ticker",
           "output": "Removed '/etc/systemd/system/ticker.service'.",
           "note": "Do not skip this if you typed along with `chronyd`: a masked service stays off, even after a reboot."
-        }
+        },
+        {"command": "sudo systemctl mask ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker\nsudo systemctl unmask ticker", "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nactive\nmasked\nRemoved '/etc/systemd/system/ticker.service'.", "note": "This time `ticker` was running when it was masked, and it went on running. `mask` only stops new starts."}
       ]
     },
     {
@@ -92,7 +94,8 @@
           "command": "sudo systemctl daemon-reload\nsudo systemctl enable --now greeter\nps -o user,cmd -C sleep",
           "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nUSER     CMD\nstudent  /usr/bin/sleep infinity",
           "note": "It runs as `student`, not as root."
-        }
+        },
+        {"command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n' | sudo tee /etc/systemd/system/nap.service\nsudo systemctl daemon-reload\nsudo systemctl enable nap | head -n 3", "output": "[Service]\nExecStart=/usr/bin/sleep infinity\nThe unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,\nAlso=, or Alias= settings in the [Install] section, and DefaultInstance= for\ntemplate units). This means they are not meant to be enabled or disabled using systemctl.", "note": "This unit has no `[Install]` part, so `enable` has nothing to tell it where to link. It says so and changes nothing."}
       ]
     },
     {

@@ -78,19 +78,19 @@
   "checks": [
     {
       "id": "shared",
-      "prompt": "Your team pulled a commit that broke a setting. You have the fix. Which undo is safe?",
-      "answer": "`git revert`, then push",
-      "wrong": ["`git reset --hard`, then push", "`git commit --amend`, then push", "Rebase it away, then force push"],
-      "why": "Once shared, undo by adding.",
-      "hint": "Which keeps everyone's history valid? Part 1."
+      "prompt": "You committed a mistake and have not pushed it. You want it gone from your history. What is fine here?",
+      "answer": "`git reset` or `--amend`",
+      "wrong": ["`git push --force` at once", "Only `git revert`", "Deleting the repository"],
+      "why": "Nobody else has the commit, so you may change your own history.",
+      "hint": "Has it left your machine? Part 1."
     },
     {
       "id": "lease",
-      "prompt": "A colleague pushed to your branch while you were rewriting it. What does `--force-with-lease` do?",
-      "answer": "Stops, as you have not fetched their commit",
-      "wrong": ["Overwrites it quietly", "Merges their commit into yours first and then pushes both", "Fetches and rebases for you"],
-      "why": "It refuses when the server has something you have not seen.",
-      "hint": "What is the difference from `--force`? Part 1."
+      "prompt": "You ran `git fetch` a second ago and saw a colleague's commit on your branch. You force-push with lease anyway. What happens?",
+      "answer": "It goes through and drops it",
+      "wrong": ["It is refused", "It merges the commit", "It asks your colleague first"],
+      "why": "The lease only checks that you have seen what the server holds. It does not keep it.",
+      "hint": "What does the lease compare? Part 1."
     },
     {
       "id": "lost",
@@ -102,11 +102,11 @@
     },
     {
       "id": "uncommitted",
-      "prompt": "Before the reset you also had edits that were never committed. Can the reflog return them?",
-      "answer": "No, it knows only commits",
-      "wrong": ["Yes, under `HEAD@{1}`", "Yes, if pushed later", "Yes, until git cleans up"],
-      "why": "What was never committed has no entry.",
-      "hint": "What does the reflog record? Part 4."
+      "prompt": "Before a risky `git reset --hard`, you have edits you may want. What do you do first?",
+      "answer": "Commit them",
+      "wrong": ["Note the reflog position", "Run `git fetch`", "Run `git status`"],
+      "why": "The reflog can only return what was committed.",
+      "hint": "What does the reflog remember? Part 4."
     }
   ],
   "practice": [

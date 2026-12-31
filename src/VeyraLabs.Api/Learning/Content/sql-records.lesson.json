@@ -87,19 +87,19 @@
     },
     {
       "id": "name",
-      "prompt": "`SELECT` finds two rows for `Alex Berg`. You must change one. What do you use in `WHERE`?",
-      "answer": "Its `id`",
-      "wrong": ["The name again", "`LIKE 'Al%'`", "`count(*)`"],
-      "why": "The key tells rows apart for certain.",
-      "hint": "What differs between the two rows for sure? Part 1."
+      "prompt": "Two rows of `books` have the title `Atlas`. Your `UPDATE` uses `WHERE title = 'Atlas'`. What happens?",
+      "answer": "Both rows change",
+      "wrong": ["The first row changes", "Neither row changes", "It asks which one"],
+      "why": "A `WHERE` changes every row that fits. Use the key to pick one.",
+      "hint": "How many rows fit? Parts 1 and 3."
     },
     {
       "id": "read",
-      "prompt": "Which statement would be safe to run on a live database to try a `WHERE`?",
-      "answer": "`SELECT * FROM users WHERE active = 1`",
-      "wrong": ["`UPDATE users SET active = 1 WHERE active = 0`", "`DELETE FROM users WHERE active = 0`", "`INSERT INTO users (name) VALUES ('x')`"],
-      "why": "`SELECT` only reads.",
-      "hint": "Which one only reads? Parts 2 and 3."
+      "prompt": "You ran a `SELECT` with a `WHERE` and it lists 58 rows, but you meant to change one. What do you do?",
+      "answer": "Fix the `WHERE` before changing",
+      "wrong": ["Run the `UPDATE`, it picks one", "Use `DELETE` on the other rows", "Add `LIMIT` to the table"],
+      "why": "The `SELECT` shows what a change would touch. 58 rows means the test is too wide.",
+      "hint": "What does the `SELECT` tell you? Part 3."
     }
   ],
   "practice": [

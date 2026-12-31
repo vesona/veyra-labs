@@ -86,19 +86,19 @@
     },
     {
       "id": "post",
-      "prompt": "A `POST` to order a server times out after 5 seconds. What do you do?",
-      "answer": "Look whether it exists first",
-      "wrong": ["Send it again at once", "Assume it was made", "Send it three times"],
-      "why": "The work may be done and only the answer lost; repeating a `POST` adds again.",
-      "hint": "Can it be safely repeated? Part 5."
+      "prompt": "A `GET` for a list of servers times out. What do you do?",
+      "answer": "Ask again",
+      "wrong": ["Look for a duplicate first", "Create the list by `POST`", "Change the token"],
+      "why": "Reading changes nothing, so repeating it is safe.",
+      "hint": "Does a `GET` change anything? Part 5."
     },
     {
       "id": "secret",
-      "prompt": "A nightly script needs a token. Where should it come from?",
-      "answer": "A secret store or environment",
-      "wrong": ["A line in the script in Git", "A command line option", "A line in last night's log"],
-      "why": "Code, command lines and logs can be read by others.",
-      "hint": "Who can read each place? Part 2."
+      "prompt": "A token is passed to a script as a command line argument. What is the risk?",
+      "answer": "Other users can see it",
+      "wrong": ["The API will refuse it", "It expires at once", "The script runs slower"],
+      "why": "A command line can be read by others on the machine, and it lands in shell history.",
+      "hint": "Who can list running commands? Part 2."
     }
   ],
   "practice": [

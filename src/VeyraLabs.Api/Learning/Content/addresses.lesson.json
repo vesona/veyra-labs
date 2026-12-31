@@ -80,11 +80,11 @@
     },
     {
       "id": "how4",
-      "prompt": "A program listens only on `::1`. You run `curl http://127.0.0.1:8080` on the same server. What happens?",
+      "prompt": "A database listens on `127.0.0.1` only. A program on the same server connects to `::1`. What happens?",
       "answer": "It is refused",
-      "wrong": ["It works, as both are loopback", "It times out after a while", "It is forwarded to the router"],
-      "why": "`::1` is the IPv6 loopback. An IPv4 request does not reach it.",
-      "hint": "Are `127.0.0.1` and `::1` the same address? Part 1."
+      "wrong": ["It reaches the database", "It waits and times out", "It is sent to the network card"],
+      "why": "`::1` is the IPv6 loopback, a different address from `127.0.0.1`.",
+      "hint": "Are the two the same address? Part 1."
     }
   ],
   "practice": [

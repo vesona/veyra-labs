@@ -64,11 +64,11 @@
   "checks": [
     {
       "id": "sum",
-      "prompt": "You attach a tight read-only policy to a role. It can still delete servers. What explains it?",
-      "answer": "An older, wider policy is still attached",
-      "wrong": ["A new policy needs a restart", "Read policies include deletion", "The tight policy was saved inline"],
+      "prompt": "A role has two policies: one allows reading a bucket, the other allows writing it. What can it do?",
+      "answer": "Both read and write",
+      "wrong": ["Only read, the first wins", "Only write, the last wins", "Neither, they cancel out"],
       "why": "All policies of a role are added together.",
-      "hint": "What does the role have besides your new one? Part 2."
+      "hint": "How are policies combined? Part 2."
     },
     {
       "id": "arn",
@@ -80,11 +80,11 @@
     },
     {
       "id": "deny",
-      "prompt": "A role's policy allows `s3:*`. The bucket's policy has a Deny for that role. What can it do on that bucket?",
-      "answer": "Nothing that the Deny covers",
-      "wrong": ["Everything, as its own policy wins", "Read only, as half is denied", "Everything until two policies deny"],
-      "why": "A Deny that matches always wins.",
-      "hint": "Which beats which, Allow or Deny? Part 2."
+      "prompt": "You want to be sure a role can never delete a bucket, whatever else is attached later. What do you add?",
+      "answer": "A `Deny` for that action",
+      "wrong": ["An `Allow` for reading only", "A second read-only policy", "A comment in the policy"],
+      "why": "A matching `Deny` wins over every `Allow`.",
+      "hint": "Which effect cannot be overruled? Part 2."
     },
     {
       "id": "service",

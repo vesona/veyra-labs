@@ -78,26 +78,26 @@
     },
     {
       "id": "data",
-      "prompt": "A container writes a report to `/tmp/r.txt`, not in any volume. It is stopped and then removed. When is the file gone?",
-      "answer": "When it is removed",
-      "wrong": ["When it is stopped", "When the host restarts", "Never, the image keeps it"],
-      "why": "Stopping keeps the container; removing throws its files away.",
-      "hint": "Which of the two steps deletes? Part 2."
+      "prompt": "A container was stopped, then started again with `docker start`. What of the files it wrote inside?",
+      "answer": "They are still there",
+      "wrong": ["They are gone", "They moved to the image", "Only new files remain"],
+      "why": "Files inside a container last until the container is removed.",
+      "hint": "Was it removed? Part 2."
     },
     {
       "id": "exited",
-      "prompt": "`docker run -d app` returns, but `docker ps` does not list it. What do you run next?",
-      "answer": "`docker ps -a`, then `docker logs`",
-      "wrong": ["`docker rm app`", "`docker pull app` again", "`docker run` a second time with `-d`"],
-      "why": "It stopped: `-a` shows stopped ones and the logs say why.",
-      "hint": "Which list includes stopped containers? Part 3."
+      "prompt": "`docker ps -a` shows `Exited (1)` for your new container. What does the number mean?",
+      "answer": "The program ended with an error",
+      "wrong": ["One container is still running", "Port 1 was not published", "It ran for one second"],
+      "why": "It is the program's exit status. `docker logs` shows what it printed.",
+      "hint": "What is an exit status? Part 3."
     },
     {
       "id": "group",
-      "prompt": "Adding a developer to the `docker` group is like giving them what?",
-      "answer": "Root on that host",
-      "wrong": ["Read access to images only", "The right to restart containers only", "A larger disk quota"],
-      "why": "Membership is as powerful as root.",
+      "prompt": "Why should a web developer on a shared server not be added to the `docker` group just to read logs?",
+      "answer": "It gives them full control",
+      "wrong": ["It lets them read only logs", "It stops the containers", "It removes their `sudo`"],
+      "why": "Membership is as powerful as root on that host.",
       "hint": "What can a container mount? Part 1."
     }
   ],

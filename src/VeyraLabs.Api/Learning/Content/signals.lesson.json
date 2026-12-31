@@ -106,11 +106,11 @@
     },
     {
       "id": "service",
-      "prompt": "A service ignores `SIGTERM`. You run `systemctl stop` and it takes 90 seconds. What happens at the end of that wait?",
-      "answer": "`SIGKILL` ends what is still running",
-      "wrong": ["The stop is cancelled", "systemd restarts the service", "The signal is sent once more and it stays"],
-      "why": "`systemctl stop` sends `SIGKILL` after `TimeoutStopSec`.",
-      "hint": "What does systemd do when politeness fails? Part 4."
+      "prompt": "A service saves its work on `SIGTERM`, but saving takes three minutes and the stop timeout is 90 seconds. What happens?",
+      "answer": "It is killed before it has saved",
+      "wrong": ["systemd waits the three minutes", "The save runs after the stop", "The service is restarted"],
+      "why": "After the timeout, `SIGKILL` ends what is still there, with no chance to finish.",
+      "hint": "What happens when the wait runs out? Part 4."
     }
   ],
   "practice": [

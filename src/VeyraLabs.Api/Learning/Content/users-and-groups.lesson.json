@@ -115,19 +115,19 @@
     },
     {
       "id": "how4",
-      "prompt": "A file is mode `040`, owned by `sam` with group `ops`. Which of these can read it?",
-      "answer": "A member of `ops` other than `sam`",
-      "wrong": ["`sam`, as the owner", "`sam`, if `sam` is in `ops`", "Anyone who signs in"],
-      "why": "If the UID matches, only the owner set counts, and it is empty.",
-      "hint": "Which set is picked first? Part 1."
+      "prompt": "`ana` owns a file with mode `004`. Ana is not in its group. Who cannot read it, apart from the group?",
+      "answer": "Ana, the owner",
+      "wrong": ["Everyone else", "Only root", "A service account"],
+      "why": "The owner set is the one that applies to Ana, and it grants nothing.",
+      "hint": "Which single set applies to the owner? Part 1."
     },
     {
       "id": "leaver",
-      "prompt": "A leaver signed in with an SSH key and left a job running. You lock the password and expire the account. What is left?",
-      "answer": "The job still runs; end it",
-      "wrong": ["The key still signs in", "The files are deleted", "The password can be used once"],
-      "why": "Expiry stops new sign-ins, not what is running: check `ps -u`.",
-      "hint": "What does expiring an account not touch? Part 4."
+      "prompt": "A leaver's account is expired. An hour later `who` still lists them. What does this show?",
+      "answer": "An open session goes on",
+      "wrong": ["The expiry did not apply", "They have a second account", "`who` reads old records only"],
+      "why": "Expiring stops new sign-ins. What is already running has to be ended.",
+      "hint": "What does expiry act on? Part 4."
     }
   ],
   "practice": [

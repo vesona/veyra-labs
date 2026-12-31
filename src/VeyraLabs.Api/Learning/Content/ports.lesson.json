@@ -91,11 +91,11 @@
     },
     {
       "id": "how4",
-      "prompt": "DNS uses UDP port 53 and another program uses TCP port 53. Do they clash?",
-      "answer": "No, TCP and UDP ports are counted apart",
-      "wrong": ["Yes, one port can have one program", "Yes, unless one is on loopback only", "No, ports below 1000 are shared"],
-      "why": "The same number can be in use for both.",
-      "hint": "Is a port number alone enough to name a socket? Part 1."
+      "prompt": "A program already holds UDP port 514. You start another that wants TCP port 514 on the same address. What happens?",
+      "answer": "It starts, the two are separate",
+      "wrong": ["It fails, the port is in use", "It replaces the first one", "It moves to port 515"],
+      "why": "TCP and UDP ports are counted apart.",
+      "hint": "Are the two numbers shared? Part 1."
     }
   ],
   "practice": [

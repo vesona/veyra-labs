@@ -72,11 +72,11 @@
     },
     {
       "id": "perm",
-      "prompt": "A file is mode `444`, owned by you, in a folder where you have write and search rights. Can you delete it?",
-      "answer": "Yes, the folder rights decide",
-      "wrong": ["No, the file is read only", "Only after `chmod 644` on the file", "Only as `root`"],
-      "why": "Deleting a name changes the directory, not the file.",
-      "hint": "Which object does `rm` change? Part 3."
+      "prompt": "A file is mode `777` in a folder where you have only read and search rights. What can you do with it?",
+      "answer": "Change it, but not remove it",
+      "wrong": ["Change it and remove it", "Remove it, but not change it", "Neither change nor remove it"],
+      "why": "The file's mode covers its contents. Removing the name needs write on the folder.",
+      "hint": "Which rights cover the name? Part 3."
     }
   ],
   "practice": [

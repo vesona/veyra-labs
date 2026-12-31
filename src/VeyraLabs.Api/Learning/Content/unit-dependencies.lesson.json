@@ -53,11 +53,11 @@
   "checks": [
     {
       "id": "after",
-      "prompt": "`web.service` has `After=db.service` only. You start `web` while `db` is stopped. What happens?",
-      "answer": "`web` starts; `db` stays stopped",
-      "wrong": ["`db` is started first, then `web`", "`web` fails to start", "Both are started together"],
-      "why": "`After=` only orders units that are being started anyway.",
-      "hint": "Does this line ask for anything to be started? Part 1."
+      "prompt": "`app.service` has `After=cache.service`. Nothing wants `cache`, and it is disabled. After a reboot, what is running?",
+      "answer": "`app` only, if it is enabled",
+      "wrong": ["Both, `app` waits for `cache`", "Neither of the two", "`cache` only"],
+      "why": "`After=` orders two units that are both starting. It starts neither.",
+      "hint": "Does `After=` pull a unit in? Part 1."
     },
     {
       "id": "requires",
@@ -77,11 +77,11 @@
     },
     {
       "id": "install",
-      "prompt": "A service starts fine by hand, but `systemctl enable` cannot enable it: there is no `[Install]` section. What happens at boot meanwhile?",
-      "answer": "Nothing pulls it in, so it stays off",
-      "wrong": ["It starts anyway, as it worked by hand", "It starts after every other unit", "Boot stops with an error"],
-      "why": "`WantedBy=` under `[Install]` is what adds it to a target that boot starts.",
-      "hint": "Who asks for this service at boot? Part 2."
+      "prompt": "You add `[Install]` with `WantedBy=multi-user.target` to a unit. What else is needed before boot starts it?",
+      "answer": "`systemctl enable` on it",
+      "wrong": ["Nothing, the section is enough", "`systemctl start` once", "A second `After=` line"],
+      "why": "The section tells `enable` where to link it. Without `enable` there is no link.",
+      "hint": "Which command reads that section? Part 2."
     }
   ],
   "practice": [

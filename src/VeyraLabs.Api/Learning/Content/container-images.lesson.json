@@ -79,11 +79,11 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "A `Dockerfile` copies all code, then installs packages. Each small code edit reinstalls everything. What fixes it?",
-      "answer": "Install before copying the code",
-      "wrong": ["Give the image the same tag", "Join every step into one line", "Delete old images first"],
-      "why": "Docker repeats the first changed step and all after it.",
-      "hint": "What changes most often, and where is it? Part 2."
+      "prompt": "Which of these should come last in a `Dockerfile` for quick rebuilds?",
+      "answer": "Copying your own source code",
+      "wrong": ["Installing system packages", "Choosing the base image", "Creating the service account"],
+      "why": "Steps after a changed step are repeated. What changes most often goes last.",
+      "hint": "What changes on every edit? Part 2."
     },
     {
       "id": "secret",
@@ -103,11 +103,11 @@
     },
     {
       "id": "write",
-      "prompt": "After adding `USER app`, a program fails with `Permission denied` on `/data`. What is the narrow fix?",
-      "answer": "Give `app` that folder during the build",
-      "wrong": ["Go back to running as root", "Publish the port again", "Set every folder to `777`"],
-      "why": "An ordinary account must own the folders it writes to.",
-      "hint": "Who writes there, and who owns it? Part 3."
+      "prompt": "An image runs as `USER app` and must write to `/var/cache/app`. What do you add to the `Dockerfile` before that line?",
+      "answer": "A `RUN` that gives `app` the folder",
+      "wrong": ["A second `FROM` line", "`USER root` as the last line", "An `ENV` with the folder name"],
+      "why": "The account must own the folders it writes to, and that is arranged while building.",
+      "hint": "Who owns a folder made by a build step? Part 3."
     }
   ],
   "practice": [

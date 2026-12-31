@@ -92,11 +92,11 @@
     },
     {
       "id": "delete",
-      "prompt": "`notes.txt` is mode `444`, owned by ana. Your group has `rwx` on its folder, which has no sticky bit. Can you delete it?",
-      "answer": "Yes, the folder lets you",
-      "wrong": ["No, the file is read only", "No, only ana can", "Yes, but only after `chmod` on the file"],
-      "why": "Deleting changes the folder, not the file.",
-      "hint": "Which object changes when a name is removed? Part 1."
+      "prompt": "A file is mode `666` in a folder that you may only read and pass through. Can you delete the file?",
+      "answer": "No, the folder has no `w` for you",
+      "wrong": ["Yes, the file is writable", "Yes, anyone may delete it", "No, the file must be `777`"],
+      "why": "Deleting changes the folder's list of names, so the folder's rights decide.",
+      "hint": "Which list changes when a file goes? Part 1."
     },
     {
       "id": "setgid",

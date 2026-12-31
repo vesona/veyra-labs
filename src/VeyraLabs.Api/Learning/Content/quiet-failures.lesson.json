@@ -68,11 +68,11 @@
     },
     {
       "id": "cat",
-      "prompt": "A file in a drop-in folder changed where errors go. Which command shows you this without opening each file?",
-      "answer": "`systemctl cat app`",
-      "wrong": ["`systemctl status app`", "`journalctl -u app`", "`cat /etc/passwd`"],
-      "why": "`systemctl cat` prints the unit with its drop-ins.",
-      "hint": "Which command shows the configuration, not the state? Part 2."
+      "prompt": "The unit file in `/usr/lib` shows no `StandardError=` line, yet errors never reach the journal. What might explain it?",
+      "answer": "A drop-in adds the line",
+      "wrong": ["The journal drops all errors", "The file is read only", "The service has no errors"],
+      "why": "A drop-in can change a unit without touching its file. `systemctl cat` prints both.",
+      "hint": "What else makes up a unit? Part 2."
     },
     {
       "id": "fix",
@@ -84,11 +84,11 @@
     },
     {
       "id": "how3",
-      "prompt": "A service exits with status `1`, and nothing from the program is in the journal. What does that tell you?",
-      "answer": "Its messages may go somewhere else",
-      "wrong": ["It failed with no cause", "systemd stopped the program before it could write", "Status `1` means success"],
-      "why": "systemd reports the number even when the words go elsewhere.",
-      "hint": "Where else can standard error go? Parts 1 and 2."
+      "prompt": "A script runs `copy-data >/dev/null 2>&1`, and the service ends with status `1`. Where is the reason?",
+      "answer": "Nowhere: it was thrown away",
+      "wrong": ["In the journal of the service", "In `/var/log/dev/null`", "In the unit's drop-in folder"],
+      "why": "Both streams were sent to `/dev/null`. Change the script to keep them, then run it again.",
+      "hint": "Where did the script send the words? Part 1."
     }
   ],
   "practice": [

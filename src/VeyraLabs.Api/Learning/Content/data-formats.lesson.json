@@ -84,11 +84,11 @@
     },
     {
       "id": "column",
-      "prompt": "In YAML, `host: db` is followed by `  port: 80`, two spaces further in. What happens?",
-      "answer": "The file is refused",
-      "wrong": ["`port` becomes a key of its own", "`port` replaces the value `db`", "The extra spaces are ignored"],
-      "why": "Indented lines belong to the line above, but `host` already has a value.",
-      "hint": "What does indentation mean? Part 2."
+      "prompt": "In a YAML file, `retries: 3` belongs under `backup:` but starts in the same column as `backup:`. What happens?",
+      "answer": "It is read as a separate setting",
+      "wrong": ["It still belongs to `backup`", "The file is always refused", "It is read as a comment"],
+      "why": "Indentation decides what a line belongs to. The file can be read and mean something else.",
+      "hint": "What does the column say? Part 2."
     },
     {
       "id": "select",
@@ -100,11 +100,11 @@
     },
     {
       "id": "checked",
-      "prompt": "You change an address in netplan and `netplan generate` prints nothing. The server keeps the old address. Why?",
-      "answer": "Nothing has been applied yet",
-      "wrong": ["The file could not be read", "The address is wrong", "`jq .` has to run first"],
-      "why": "`generate` writes files; `apply` puts them into force.",
-      "hint": "Which command makes it live? Part 4."
+      "prompt": "You fix a netplan file and run `sudo netplan apply`, skipping every check. It prints an error. What should you have run first?",
+      "answer": "`sudo netplan generate`",
+      "wrong": ["`jq .` on the file", "`sudo netplan status`", "`systemctl daemon-reload`"],
+      "why": "`generate` reads the file and reports mistakes without putting anything into force.",
+      "hint": "Which command only reads and prepares? Part 4."
     }
   ],
   "practice": [

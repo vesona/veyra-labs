@@ -72,11 +72,11 @@
   "checks": [
     {
       "id": "signed",
-      "prompt": "A certificate is signed by a trusted CA for `shop.example`. An attacker copies it to their server. Can they pose as the shop?",
-      "answer": "No, they lack the private key",
-      "wrong": ["Yes, the signature is enough", "Yes, until the dates expire", "No, a copied file cannot be read"],
-      "why": "Anyone can copy a certificate; the server must prove it has the private key.",
-      "hint": "What must a server prove besides showing the certificate? Part 3."
+      "prompt": "A server's certificate is renewed, but the private key file was left over from a different one. What happens when a client connects?",
+      "answer": "The handshake fails",
+      "wrong": ["It works, the CA signed it", "Only the dates are checked", "The client makes a new key"],
+      "why": "The server has to prove it holds the key that matches the certificate.",
+      "hint": "What must the server prove? Part 3."
     },
     {
       "id": "checks",

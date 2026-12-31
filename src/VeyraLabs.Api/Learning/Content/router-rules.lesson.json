@@ -69,10 +69,10 @@
     },
     {
       "id": "source",
-      "prompt": "An internet list has `permit udp any eq 53 any` for DNS answers. What can an attacker do?",
-      "answer": "Send from port 53 and pass",
-      "wrong": ["Read your DNS answers", "Change your router's clock", "Stop all DNS answers"],
-      "why": "The sender picks the source port; name the server as well.",
+      "prompt": "A list admits any packet with source port 443 as an answer to web requests. Why is that weak?",
+      "answer": "Anyone can send from port 443",
+      "wrong": ["Port 443 is never used to reply", "The router cannot read ports", "It blocks every web page"],
+      "why": "The sender chooses the source port, so it proves nothing about what the packet answers.",
       "hint": "Who chooses a source port? Part 2."
     },
     {

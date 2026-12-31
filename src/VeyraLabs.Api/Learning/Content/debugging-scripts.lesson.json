@@ -89,11 +89,11 @@
     },
     {
       "id": "test",
-      "prompt": "You write a test for a bug. It passes before you change any code. What do you conclude?",
-      "answer": "The test does not show the bug",
-      "wrong": ["The bug is already fixed", "The test is finished and good", "Tests cannot catch this bug"],
-      "why": "A test must fail because of the fault first.",
-      "hint": "What should a test of a bug do before the fix? Part 4."
+      "prompt": "A new test fails before your fix and passes after it. What does that tell you?",
+      "answer": "It detects this fault",
+      "wrong": ["The script has no other faults", "The test was never needed", "Every edge is covered"],
+      "why": "It shows the test notices this fault. It says nothing about others.",
+      "hint": "What did the two runs compare? Part 4."
     },
     {
       "id": "edge",

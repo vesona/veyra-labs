@@ -89,11 +89,11 @@
     },
     {
       "id": "stub",
-      "prompt": "A server's `resolv.conf` names `127.0.0.53`. A colleague says DNS is broken because that is not a real DNS server. Is it?",
-      "answer": "No, it is a local resolver that passes queries on",
-      "wrong": ["Yes, a loopback address cannot answer", "Yes, it must be the router's address", "No, it is the address of this server's website"],
-      "why": "`127.0.0.53` is a resolver on the machine itself.",
-      "hint": "What is a loopback address, and what does a resolver do? Part 1."
+      "prompt": "`resolv.conf` shows only `127.0.0.53`, and you must know which company DNS server is asked. What do you run?",
+      "answer": "`resolvectl status`",
+      "wrong": ["`cat /etc/hosts`", "`ping 127.0.0.53`", "`cat /etc/nsswitch.conf`"],
+      "why": "The address is a local resolver. It can tell you which servers it passes queries to.",
+      "hint": "Who does the local resolver ask? Part 4."
     },
     {
       "id": "how4",

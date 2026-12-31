@@ -66,19 +66,19 @@
   "checks": [
     {
       "id": "p",
-      "prompt": "`passwd -S sam` shows `L`, yet Sam signs in with an SSH key. Is that a fault in the lock?",
-      "answer": "No, a locked password does not stop keys",
-      "wrong": ["Yes, a lock stops every sign-in", "Yes, the key should have expired too", "No, `L` means the account logs keys"],
-      "why": "The password and the key are separate proofs.",
-      "hint": "What exactly was locked? Part 2."
+      "prompt": "You must stop a leaver who signs in with an SSH key. You have locked the password. Is that enough?",
+      "answer": "No, expire the account too",
+      "wrong": ["Yes, a lock stops every sign-in", "Yes, after the next restart", "No, delete `/etc/passwd`"],
+      "why": "A locked password does not stop a key. An expired account does.",
+      "hint": "What does the lock cover? Part 2."
     },
     {
       "id": "e",
-      "prompt": "Sam's password is fine, but the server says the account has expired. Which command removes the end date?",
-      "answer": "`sudo chage -E -1 sam`",
-      "wrong": ["`sudo passwd -u sam`", "`sudo usermod -s /bin/bash sam`", "`sudo chage -l sam`"],
-      "why": "`-E -1` removes the date. `-l` only shows it, and `-u` unlocks a password.",
-      "hint": "Which gate refused, and which command changes that one? Part 2."
+      "prompt": "An account's end date was set by mistake to yesterday. The password and shell are right. Which command puts it right?",
+      "answer": "`sudo chage -E -1 <name>`",
+      "wrong": ["`sudo passwd -u <name>`", "`sudo usermod -s /bin/bash <name>`", "`sudo chage -l <name>`"],
+      "why": "`-E -1` removes the end date. The others act on the password or shell, or only read.",
+      "hint": "Which gate is closed? Part 2."
     },
     {
       "id": "s",
@@ -98,11 +98,11 @@
     },
     {
       "id": "how4",
-      "prompt": "A new employee can sign in with a password on one day and not the next; `/etc/passwd` did not change. Where do you look first?",
-      "answer": "`/etc/shadow` and the sign-in log",
-      "wrong": ["The home folder's permissions", "The shell in `/etc/passwd` again", "The DNS records"],
-      "why": "Hashes and expiry dates are in `/etc/shadow`, and the log says which step refused.",
-      "hint": "Which file holds the dates? Part 1."
+      "prompt": "You want to see when an account stops working. You have read its line in `/etc/passwd` and found no date. Why?",
+      "answer": "The date is kept in `/etc/shadow`",
+      "wrong": ["The account never ends", "The date is in the sign-in log", "Only `/etc/group` has dates"],
+      "why": "Each gate's facts are stored in their own place. Expiry dates are in `shadow`.",
+      "hint": "Which file holds expiry dates? Part 1."
     }
   ],
   "practice": [

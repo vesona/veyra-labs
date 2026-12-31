@@ -110,11 +110,11 @@
   "checks": [
     {
       "id": "stage",
-      "prompt": "You changed `a.conf` and `b.conf`, then ran `git add a.conf`. What will `git commit` include?",
-      "answer": "Only `a.conf`",
-      "wrong": ["Both files", "Only `b.conf`", "Nothing until `git push`"],
-      "why": "The commit holds what is staged.",
-      "hint": "What did you put on the list? Part 1."
+      "prompt": "You stage `app.conf`, then edit it again, then commit. Which version is committed?",
+      "answer": "The one you staged",
+      "wrong": ["The newest one in the file", "Both, as two commits", "Neither, git refuses"],
+      "why": "The staging area holds the file as it was when you added it.",
+      "hint": "What does `git add` take? Part 1."
     },
     {
       "id": "revert",
@@ -134,11 +134,11 @@
     },
     {
       "id": "secret",
-      "prompt": "A password was committed, then removed in a later commit, and pushed. Is it safe now?",
-      "answer": "No, history still holds it; change it",
-      "wrong": ["Yes, since the latest version of each file no longer holds it", "Yes, if you `git restore` it", "No, but only for your own copy"],
-      "why": "Old commits keep the old contents.",
-      "hint": "What can `git show` print? Parts 2 and 3."
+      "prompt": "An API key was committed last week to a shared repository. What makes it harmless?",
+      "answer": "Replacing the key at its provider",
+      "wrong": ["Deleting the line and committing", "Adding the file to `.gitignore`", "Renaming the file it was in"],
+      "why": "Everyone with the history can still read the old key, so it has to stop working.",
+      "hint": "Can a later commit erase an earlier one? Part 2."
     }
   ],
   "practice": [

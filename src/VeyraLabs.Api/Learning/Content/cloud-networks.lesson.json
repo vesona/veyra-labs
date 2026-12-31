@@ -82,11 +82,11 @@
     },
     {
       "id": "source",
-      "prompt": "Three app servers, often replaced, must reach a cache on 6379. What source do you allow?",
-      "answer": "The app servers' security group",
-      "wrong": ["Their three present addresses", "The whole range of the VPC", "0.0.0.0/0, as it is private"],
-      "why": "A group rule follows the instances as they are replaced.",
-      "hint": "Which choice survives a replacement and lets in no others? Part 3."
+      "prompt": "A rule lets in a database from the address of one web server. The server is replaced tonight. What happens?",
+      "answer": "The new one is refused",
+      "wrong": ["The rule follows the server", "All servers are let in", "The database moves too"],
+      "why": "An address rule stays with the old address. A rule naming a security group would follow.",
+      "hint": "What does the rule name? Part 3."
     },
     {
       "id": "kind",

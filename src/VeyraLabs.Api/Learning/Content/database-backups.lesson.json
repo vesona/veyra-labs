@@ -88,11 +88,11 @@
   "checks": [
     {
       "id": "copy",
-      "prompt": "You copy the data folder of a running PostgreSQL while orders come in. The copy takes two minutes. What can be wrong with it?",
-      "answer": "It mixes moments from those two minutes",
-      "wrong": ["It holds only the newest two minutes", "It leaves out the passwords of users", "It is compressed and cannot be read"],
-      "why": "Files change during the copy. `pg_dump` gives one moment.",
-      "hint": "What happens to file one while file nine is copied? Part 1."
+      "prompt": "Which of these gives a copy of a busy PostgreSQL database from one single moment?",
+      "answer": "`pg_dump` of the database",
+      "wrong": ["Copying its data folder", "Copying the folder twice", "A `tar` of the data folder"],
+      "why": "The export tool sees one consistent state. File copies are read over a span of time.",
+      "hint": "Which tool knows about changes in progress? Part 1."
     },
     {
       "id": "twice",
@@ -112,11 +112,11 @@
     },
     {
       "id": "proof",
-      "prompt": "A manager asks if the backups work. Which answer rests on evidence?",
-      "answer": "We restored one and checked the data",
-      "wrong": ["No job has failed all year", "The files grow each week", "A copy is kept at another site"],
-      "why": "Only a restore proves it.",
-      "hint": "What can all be true while the file is unusable? Part 4."
+      "prompt": "The backup job has been green for a year and the files look large. What is still unknown?",
+      "answer": "Whether a restore would work",
+      "wrong": ["Whether the job ran", "Whether the files exist", "Whether the disk has room"],
+      "why": "Only restoring and looking at the data proves a backup.",
+      "hint": "What has never been tried? Part 4."
     }
   ],
   "practice": [

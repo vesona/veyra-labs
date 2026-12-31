@@ -81,18 +81,18 @@
     },
     {
       "id": "rebase",
-      "prompt": "Ana pulled your branch and added commits. `main` moved on. How do you update your branch?",
-      "answer": "Merge `main` into it",
-      "wrong": ["Rebase it onto `main`", "Force push your copy over it", "Delete it and start again"],
-      "why": "Rebasing replaces commits Ana already has.",
-      "hint": "Who else has these commits? Part 2."
+      "prompt": "Your commits have never been pushed and `main` moved on. You want one straight line of history. What do you do?",
+      "answer": "Rebase onto `main`",
+      "wrong": ["Merge `main` into it", "Force-push `main`", "Delete `main` and clone"],
+      "why": "Nobody else has these commits, so replacing them harms no one.",
+      "hint": "Who has your commits? Part 2."
     },
     {
       "id": "meaning",
-      "prompt": "A colleague renamed a function in one file; you call the old name in another. Git merges cleanly. What happens?",
-      "answer": "The result can fail to work",
-      "wrong": ["Git refuses to merge the two branches at all", "Git renames your call", "Nothing, the old name is kept"],
-      "why": "No conflict only means different lines changed. Run the tests.",
+      "prompt": "After a merge with no conflicts, what should you do before you push?",
+      "answer": "Run the tests on the result",
+      "wrong": ["Nothing, no conflict means fine", "Revert the merge to be safe", "Rebase it a second time"],
+      "why": "Git compares lines, not meaning, so a clean merge can still be broken.",
       "hint": "What does git know about meaning? Part 4."
     },
     {

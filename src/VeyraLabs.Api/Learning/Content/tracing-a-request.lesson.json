@@ -112,11 +112,11 @@
     },
     {
       "id": "timeout",
-      "prompt": "`ss` shows the service on `0.0.0.0:9000` and `curl` works on the server. From a PC it hangs. Which step is left?",
-      "answer": "Whether packets get through",
-      "wrong": ["Whether the name resolves", "Whether something is listening", "Whether the service answers"],
-      "why": "The listening and answering steps are proven on the server. Silence points at filtering.",
-      "hint": "Cross off what the local test proved. Part 2."
+      "prompt": "A request from a PC times out. `ping` to the server answers and `ss` on the server shows the port open on `0.0.0.0`. What do you look at?",
+      "answer": "A filter in front of the port",
+      "wrong": ["The name lookup", "The route to the server", "The service's address"],
+      "why": "The name, the way and the listener are fine. What is left is something dropping the packets.",
+      "hint": "Which of the five steps is unchecked? Part 1."
     },
     {
       "id": "again",

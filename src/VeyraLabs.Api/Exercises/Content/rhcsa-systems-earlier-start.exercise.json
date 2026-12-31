@@ -89,7 +89,7 @@
       "id": "older",
       "type": "rhcsa_system_file_lacks",
       "label": "/root/{file} leaves out errors from older starts",
-      "args": {
+      "ifNotMet": "`journalctl -b` takes the number of one start, so the others stay out. `journalctl --list-boots` numbers them.", "args": {
         "path": "/root/{file}",
         "text": "{older}"
       }
@@ -98,7 +98,7 @@
       "id": "only",
       "type": "rhcsa_system_file_lacks",
       "label": "/root/{file} leaves out the ordinary messages",
-      "args": {
+      "ifNotMet": "`journalctl -p` keeps messages of a chosen weight. `man journalctl` lists the weights.", "args": {
         "path": "/root/{file}",
         "text": "starting,connected,finished"
       }

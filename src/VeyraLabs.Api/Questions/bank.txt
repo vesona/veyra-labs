@@ -45,22 +45,22 @@ e The service reads through its group, cannot change the file, and other users g
 - chmod --check svc /etc/app.conf
 h The check has to run as the user in question.
 e Testing as that user takes ownership, groups and directory permissions into account. Reading as root proves nothing about svc.
-= chmod-600 1 access,program
-? Which permissions does mode 600 give?
-+ The owner can read and write; no one else can do anything
-- Everyone can read, only the owner can write
-- The owner and the group can both read and write it; others can do nothing
-- The owner can do anything, others can read
-h Each digit is a sum of 4, 2 and 1.
-e 6 is read plus write for the owner. The two zeros give the group and others nothing.
-= chmod-755 1 script,program
-? What does mode 755 on a program allow?
-+ The owner can change it; everyone can read and run it
-- Only the owner can read it, change it and run it, and nobody else
-- The group can change it and read it, while everyone else cannot run it
-- The group can change it and read it, but nobody at all can run it
-h 7 is all three permissions, 5 is two of them.
-e 7 is read, write and execute for the owner; 5 is read and execute for group and others.
+= chmod-600 2 access,program
+? notes.txt has mode 600 and belongs to ana. Another user, ben, is in the file's group. What can ben do with it?
++ Neither read nor change its contents
+- Read it but not change it
+- Change it but not read it
+- Read it and also change it
+h Split the three digits into owner, group and others.
+e 600 gives the owner read and write. The second and third digits are 0, so the group and others get nothing.
+= chmod-755 2 script,program
+? A script has mode 755 and belongs to root. An ordinary user runs it and wants to add a line to it. What happens?
++ It runs, but saving the change is refused
+- It neither runs nor can be changed
+- It runs, and the change can be saved
+- It cannot run, but can be changed
+h 5 is made of two permissions. Name them.
+e Others have 5, read and execute. Writing needs 2, which only the owner has.
 = chmod-symbolic 1 access
 ? What does chmod g+r notes.txt do?
 + The file's group gains read, and nothing else changes
@@ -69,14 +69,14 @@ e 7 is read, write and execute for the owner; 5 is read and execute for group an
 - The group keeps read only and loses its other rights
 h In symbolic mode, the letter before the plus says who.
 e g is the group, + adds, r is read. Other bits are untouched.
-= chown-group 1 access,owner
-? Which command sets a file's owner to root and its group to web?
-+ sudo chown root:web file
-- sudo chmod root:web file
-- sudo usermod root web file
-- sudo chgrp root web file
-h One command changes who a file belongs to; another changes what they may do.
-e chown takes owner:group. chmod changes permissions, not ownership.
+= chown-group 2 access,owner
+? A web server running as group web must read /srv/app.conf, mode 640, owned root:root. Which command gives it that and nothing more?
++ sudo chown root:web /srv/app.conf
+- sudo chmod 644 /srv/app.conf
+- sudo chown web:web /srv/app.conf
+- sudo chmod 660 /srv/app.conf
+h The mode already lets the group read.
+e Making web the file's group lets the group bits apply. 644 lets everyone read, and owning the file would let the service change it.
 = delete-needs 3
 ? A user can write to a file but not to its directory. Can they delete the file?
 + No, deleting a name needs write permission on the directory
@@ -151,14 +151,14 @@ h It reports the details the filesystem keeps about a file.
 e %a is the octal mode. %U and %G give the owner and group.
 
 # systemd
-= unit-effective 2 dropin,unit
-? Which command shows a unit together with every file that overrides it?
+= unit-effective 3 dropin,unit
+? A unit file has Restart=no, yet the service restarts itself after a crash. Which command most likely shows why?
 + systemctl cat name.service
 - cat /etc/systemd/system/name.service
 - systemctl is-active name.service
-- journalctl -u name.service
-h One of these asks systemd rather than reading a single file.
-e systemctl cat prints the unit file and then each drop-in, in the order they apply.
+- journalctl -k
+h One command shows more than the main file.
+e A drop-in can override a setting. systemctl cat prints the unit with every drop-in.
 = unit-dropin 2 dropin
 ? A unit file sets User=web, and a drop-in for it sets User=batch. Who does the service run as?
 + batch, because the drop-in is read after the unit file
@@ -183,14 +183,14 @@ e daemon-reload makes systemd read unit files again. Then restart the service.
 - Run the service as root
 h The error says something about the port, not about your service.
 e sudo ss -tlnp shows who holds it. Then decide which of the two should have it.
-= enable-start 1 service,timer
-? What does systemctl enable do to a service?
-+ Sets it to start at boot, without starting it now
-- Starts it now, without changing what happens at boot
-- Restarts it whenever it exits
-- Allows ordinary users to control it
-h Think about the difference between now and next boot.
-e enable changes what happens at boot. Use enable --now to start it at the same time.
+= enable-start 2 service,timer
+? You run  systemctl enable httpd  on a stopped service and then test the site. It does not answer. Why?
++ Enable only arranges the start at boot
+- Enable fails on a stopped service
+- The service needs a daemon-reload first
+- Enable starts it after one minute
+h Two different moments: now and next boot.
+e enable creates the links for boot. Use enable --now, or start it as well.
 = status 1
 ? A service is not answering. What is a good first command?
 + systemctl status <name>
@@ -231,14 +231,14 @@ e A oneshot unit runs to completion. A failure shows as failed, with the reason 
 - journalctl -u <name>
 h Running now and set to run at boot are two different questions.
 e is-active reports the current state; is-enabled reports the boot setting.
-= restart-reload 2
-? How does systemctl reload differ from restart?
-+ Reload asks the running service to reread its settings without stopping
-- Reload rereads the unit file from disk, while restart keeps the copy it already has in memory
-- Reload restarts the whole machine's services
-- They are two names for the same action
-h One of them keeps the process alive.
-e Not every service supports reload. daemon-reload is the one that rereads unit files.
+= restart-reload 3
+? A service has many open downloads. You changed one setting in its configuration file. Which action keeps the downloads running, if the service supports it?
++ systemctl reload name
+- systemctl restart name
+- systemctl daemon-reload
+- systemctl reenable name
+h One action asks the running program to reread.
+e reload keeps the process. daemon-reload only makes systemd reread unit files.
 = failed-list 1
 ? Which command lists the units that have failed?
 + systemctl --failed
@@ -247,7 +247,7 @@ e Not every service supports reload. daemon-reload is the one that rereads unit 
 - service --errors
 h It is a filter on systemctl's unit list.
 e It is a quick look at what is wrong after a boot.
-= cat-unit 2
+= cat-unit 1
 ? Which command prints a unit's file from disk, together with any overrides?
 + systemctl cat <name>
 - systemctl show-file <name>
@@ -263,14 +263,14 @@ e systemctl cat prints the unit and its drop-ins with their paths.
 - Stops the service after its first error
 h It is about what happens after the process exits.
 e A clean stop is left alone; a crash or error exit is restarted.
-= execstart 1
-? In a unit file, what does ExecStart= give?
-+ The command that runs the service
-- The time the service should start
-- The user who may start it
-- The units that must start first
-h Read it as "what to execute".
-e ExecStart is the program and its arguments. A full path is the usual, clearest form.
+= execstart 2
+? A service file has ExecStart=backup.sh --all and the script is in /opt/tools. The service fails at once with status 203/EXEC. What do you fix?
++ Give the full path of the script
+- Add the directory to your own PATH
+- Add User=root to the unit
+- Run systemctl enable on the unit
+h systemd does not search your shell's places.
+e systemd does not use your shell's PATH, so write /opt/tools/backup.sh. The script also needs execute permission and a first line naming its interpreter.
 = after-requires 3
 ? What does After=network.target do on its own?
 + Orders this unit after that one, without requiring it
@@ -287,7 +287,7 @@ e After= only orders. Wants= or Requires= expresses a dependency.
 - It limits which users may start it
 h It only matters when you enable or disable the unit.
 e enable creates a link in the target's wants directory.
-= masked 3 service
+= masked 2 service
 ? What does a masked unit mean?
 + It cannot be started at all until it is unmasked
 - It runs as normal but writes nothing at all to the journal
@@ -296,13 +296,13 @@ e enable creates a link in the target's wants directory.
 h It is stronger than disabled.
 e A mask points the unit at /dev/null, so nothing can start it.
 = exit-203 3 script,program
-? systemctl status shows status=203/EXEC. What does it point to?
-+ systemd could not execute the command in ExecStart
-- The program ran and exited with its own error 203
-- The user named in the unit does not exist
-- The working directory in the unit is missing
-h The word after the number names the step that failed.
-e Look for a wrong path, a missing execute bit or a bad first line in a script.
+? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with  bash script.sh . What is the likeliest cause?
++ It lacks execute permission or a #! line
+- The service user has no home directory
+- The unit is masked by another unit
+- The network was not up yet
+h bash script.sh does not need two things that direct running does.
+e Running a file directly needs the execute bit and a first line naming the interpreter.
 = show-property 2
 ? Which command prints a single setting of a unit, such as its user?
 + systemctl show -p User --value <name>
@@ -353,22 +353,22 @@ e -f follows the journal. -r shows newest first.
 - dmesg --all-boots
 h Think of the first letter of what you want to limit to.
 e -b limits to this boot, and -b -1 to the one before.
-= journal-priority 2
-? What does journalctl -p err show?
-+ Messages of priority error and worse
-- Only messages containing the word err
-- Messages from a program named err
-- Every message except errors
-h Priorities form a ladder.
-e -p filters by syslog priority, including everything more severe.
-= grep-i 1
-? Which command searches a log for "denied", ignoring case?
+= journal-priority 3
+? journalctl -u web -p err  prints nothing, yet the service logged "cache disabled" as a warning. Why?
++ -p err leaves out levels below error
+- -p err shows only the word err
+- Warnings are not kept in the journal
+- -u shows only messages from systemd
+h Levels are ordered, and the option cuts at one.
+e -p err shows err and more serious. Use -p warning to include warnings.
+= grep-i 2
+? A log holds "Denied", "DENIED" and "denied". grep denied finds only some lines. Which command finds all of them?
 + grep -i denied app.log
 - grep -v denied app.log
-- find denied app.log
-- grep -c Denied app.log
-h One grep option makes the match case-insensitive.
-e -i ignores case. -v inverts the match and -c counts.
+- grep -w denied app.log
+- grep -c denied app.log
+h The problem is capitals.
+e -i ignores case. -w matches whole words and -c counts.
 = grep-context 2
 ? How do you see the lines just before and after each match?
 + grep -C 3 pattern file
@@ -385,14 +385,14 @@ e -C shows lines on both sides; -B and -A show one side.
 - less --end 50 file
 h One command reads from the top, the other from the bottom.
 e tail prints the end of a file.
-= count-lines 2
-? Which pipeline counts how often each line occurs, most frequent first?
-+ sort file | uniq -c | sort -rn
-- uniq file | count
-- cat file | sort -u | wc -l | sort -rn
-- cat file | sort -u | wc -l | tail -n 1
-h uniq only compares neighboring lines.
-e Sorting first brings duplicates together, uniq -c counts them and sort -rn orders the counts.
+= count-lines 3
+? A file lists one source address per line. Which pipeline shows the three addresses that appear most often?
++ sort f | uniq -c | sort -rn | head -3
+- uniq -c f | sort -rn | head -3
+- sort -u f | uniq -c | head -3
+- sort f | uniq -c | head -3
+h uniq only counts neighbouring lines, and the result still needs ordering.
+e sort brings equal lines together, uniq -c counts them, sort -rn puts the largest first and head keeps three.
 = var-log 1
 ? Where are traditional text logs usually kept on Linux?
 + /var/log
@@ -484,13 +484,13 @@ e A difference on one machine points to something local to it.
 h You want the file about asking, not the one with fixed entries.
 e /etc/resolv.conf names the DNS server that programs ask. Where it names a local address such as 127.0.0.53, resolvectl status shows the servers behind it.
 = dig 2
-? Which command asks DNS directly and shows the full answer?
-+ dig <name>
-- ping <name>
-- getent hosts <name>
-- ss <name>
-h It is a tool made for DNS only.
-e dig sends a DNS query and shows records and their lifetimes. It does not read /etc/hosts itself, though Ubuntu's local resolver may answer from it.
+? getent hosts web1 returns an old address. You want to see what the DNS server itself answers. Which command?
++ dig web1.example.com
+- getent ahosts web1
+- ping -c 1 web1
+- cat /etc/hosts
+h You need to skip the local file and ask DNS.
+e dig queries the DNS server directly, while getent and ping go through the system's sources, /etc/hosts first on most systems.
 = a-record 2
 ? shop.example.com must reach the web server at 203.0.113.7. Which kind of DNS record holds that?
 + An A record
@@ -507,14 +507,14 @@ e An A record maps a name to an IPv4 address. A CNAME points a name at another n
 - An MX record to web1.example.com
 h You want one name to follow another, not a copied number.
 e A CNAME is an alias, so it follows web1's address. A copied A record goes stale when the address changes.
-= ttl 2
-? A DNS record was changed, but some machines still get the old address. What is the usual reason?
-+ They cached the old answer until its time to live runs out
-- DNS changes need those machines to reboot
-- The old address is stored in their routing table
-- The change applies only to new machines
-h Answers are kept for a while.
-e Resolvers cache records for the TTL the server gave.
+= ttl 3
+? A record had a TTL of 86400. You changed its address at noon and lowered the TTL to 60 at the same time. Some clients still get the old address at 15:00. Why?
++ Their cached answer still has the old TTL
+- The new TTL only counts for new names
+- The DNS server must be restarted daily
+- Clients ignore any TTL below one hour
+h A cache kept the answer before you changed anything.
+e Those caches stored the old answer with 86400 seconds. Lower the TTL a day before a planned change.
 = ping-name 2 hosts,value
 ? ping by address works but ping by name fails. What is most likely at fault?
 + Name resolution

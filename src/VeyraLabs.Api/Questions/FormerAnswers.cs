@@ -383,5 +383,16 @@ public static class FormerAnswers
         ("bank.int-status-zero", "It reported success"),
         ("bank.int-devnull", "Discards standard error"),
         ("bank.rocky-disable-bad", "Disable SELinux on the whole server"),
+        ("bank.chmod-600", "The owner can read and write; no one else can do anything"),
+        ("bank.chmod-755", "The owner can change it; everyone can read and run it"),
+        ("bank.chown-group", "sudo chown root:web file"),
+        ("bank.enable-start", "Sets it to start at boot, without starting it now"),
+        ("bank.restart-reload", "Reload asks the running service to reread its settings without stopping"),
+        ("bank.execstart", "The command that runs the service"),
+        ("bank.exit-203", "systemd could not execute the command in ExecStart"),
+        ("bank.journal-priority", "Messages of priority error and worse"),
+        ("bank.count-lines", "sort file | uniq -c | sort -rn"),
+        ("bank.dig", "dig <name>"),
+        ("bank.ttl", "They cached the old answer until its time to live runs out"),
     ];
 }

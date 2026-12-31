@@ -108,47 +108,35 @@
   "checks": [
     {
       "id": "stage",
-      "prompt": "You changed two files and want only one of them in the next commit. What do you do?",
-      "answer": "`git add` that file, then commit",
-      "wrong": [
-        "Commit with `-am`, which takes one file",
-        "Delete the other file, then commit",
-        "`git restore` the other file first"
-      ],
-      "why": "A commit holds what is staged. `restore` would throw the other change away."
+      "prompt": "You changed `a.conf` and `b.conf`, then ran `git add a.conf`. What will `git commit` include?",
+      "answer": "Only `a.conf`",
+      "wrong": ["Both files", "Only `b.conf`", "Nothing until `git push`"],
+      "why": "The commit holds what is staged.",
+      "hint": "What did you put on the list? Part 1."
     },
     {
       "id": "revert",
-      "prompt": "A commit that others already have broke a service. How do you undo it?",
-      "answer": "Revert it, which adds a commit",
-      "wrong": [
-        "Reset hard to the commit before it",
-        "Delete the `.git` folder and start again",
-        "Restore the files without committing"
-      ],
-      "why": "A revert keeps the shared history true, and everyone can take it."
+      "prompt": "A bad commit is three back and others have pulled it. Which command removes its effect safely?",
+      "answer": "`git revert <id>`",
+      "wrong": ["`git reset --hard <id>`", "`git restore <file>`", "`git restore --staged <file>`"],
+      "why": "A revert adds a new commit, so shared history stays true.",
+      "hint": "Which one only adds? Part 3."
     },
     {
       "id": "conflict",
-      "prompt": "A merge stopped with a conflict. What finishes it?",
-      "answer": "Fix the file, add it and commit",
-      "wrong": [
-        "Run the same merge a second time",
-        "Delete the branch that was merged",
-        "Commit at once, markers and all"
-      ],
-      "why": "Git waits until you have decided what the lines should be."
+      "prompt": "A merge stops. A file shows markers with both versions. What do you do, in order?",
+      "answer": "Edit, `git add`, `git commit`",
+      "wrong": ["`git commit`, then edit", "Delete the file, then push", "`git restore` the file, then push"],
+      "why": "Choose what the lines should be, remove markers, stage and commit.",
+      "hint": "What does git need to know the conflict is solved? Part 4."
     },
     {
       "id": "secret",
-      "prompt": "You committed a password and then deleted the line in a new commit. What must still happen?",
-      "answer": "Change the password, as history keeps it",
-      "wrong": [
-        "Nothing, the newest file no longer has it",
-        "Run `git status` to make sure it is gone",
-        "Commit once more with a clearer message"
-      ],
-      "why": "Anyone with the repository can read the earlier commit."
+      "prompt": "A password was committed, then removed in a later commit, and pushed. Is it safe now?",
+      "answer": "No, history still holds it; change it",
+      "wrong": ["Yes, the latest files lack it", "Yes, if you `git restore` it", "No, but only for your own copy"],
+      "why": "Old commits keep the old contents.",
+      "hint": "What can `git show` print? Parts 2 and 3."
     }
   ],
   "practice": [

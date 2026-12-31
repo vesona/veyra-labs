@@ -64,58 +64,43 @@
   "checks": [
     {
       "id": "sort",
-      "prompt": "Why is sort usually placed before uniq -c?",
-      "answer": "uniq only joins equal lines that are adjacent",
-      "wrong": [
-        "uniq is not able to read its input from a pipe",
-        "sort removes the empty lines that uniq rejects",
-        "uniq only works on lines that are all numbers"
-      ],
-      "why": "Sorting brings equal lines together."
+      "prompt": "A file holds `a`, `b`, `a` on three lines. What does `uniq -c` print?",
+      "answer": "Each letter once per line, `a` twice",
+      "wrong": ["`2 a` and `1 b`", "Nothing until the file is sorted", "Only `1 b`"],
+      "why": "`uniq` compares neighbors only, so the two `a` lines stay separate.",
+      "hint": "Which lines are next to each other? Part 2."
     },
     {
       "id": "pipe",
-      "prompt": "What does a | b do?",
-      "answer": "Sends what a prints into b",
-      "wrong": [
-        "Runs b only if a fails",
-        "Writes the output of a to a file named b",
-        "Runs a and b one after the other with no link"
-      ],
-      "why": "The output of one is the input of the next."
+      "prompt": "`cat names | sort | uniq -c` gives wrong numbers. What do you check first?",
+      "answer": "What each stage prints alone",
+      "wrong": ["Whether `cat` needs `sudo`", "The order of the file names", "Whether `uniq` is installed"],
+      "why": "Build one stage at a time to find the one that is wrong.",
+      "hint": "Where can you look at a step on its own? Part 4."
     },
     {
       "id": "count",
-      "prompt": "A log has one visitor address at the start of every line. Which shows how often each address appears?",
+      "prompt": "Each line of `access.log` starts with an address. Which counts visits per address?",
       "answer": "`cut -d' ' -f1 access.log | sort | uniq -c`",
-      "wrong": [
-        "`uniq -c access.log`",
-        "`cut -d' ' -f1 access.log | uniq -c`",
-        "`sort -c access.log | cut -d' ' -f1 | uniq`"
-      ],
-      "why": "Take the column, bring equal values together, then count them."
+      "wrong": ["`cut -d' ' -f1 access.log | uniq -c`", "`sort access.log | cut -d' ' -f1 -c`", "`uniq -c access.log | cut -f1`"],
+      "why": "Cut the column, sort so equal ones touch, then count.",
+      "hint": "What must happen before counting? Parts 1 and 2."
     },
     {
       "id": "top",
-      "prompt": "After `uniq -c`, you want the most frequent value first. What do you add?",
+      "prompt": "You have `uniq -c` output and want the most frequent first. What do you add?",
       "answer": "`| sort -rn`",
-      "wrong": [
-        "`| sort -u`",
-        "`| uniq -d`",
-        "`| cut -f1`"
-      ],
-      "why": "`-n` sorts by number and `-r` puts the largest first."
+      "wrong": ["`| sort`", "`| head`", "`| uniq -r`"],
+      "why": "`-n` sorts by number and `-r` reverses.",
+      "hint": "You need the biggest number on top. Part 1."
     },
     {
       "id": "how4",
-      "prompt": "You run `sort names.txt > names.txt`. What happens to the file?",
-      "answer": "It ends up empty",
-      "wrong": [
-        "It is sorted in place",
-        "It gains a sorted copy",
-        "It is left unchanged"
-      ],
-      "why": "The shell empties the file before `sort` reads it."
+      "prompt": "You run `sort names.txt > names.txt`. What do you find afterward?",
+      "answer": "An empty file",
+      "wrong": ["A sorted file", "The same unsorted file", "Two copies of each name"],
+      "why": "The shell empties the file before `sort` reads it.",
+      "hint": "Who opens the output file, and when? Part 4."
     }
   ],
   "practice": [

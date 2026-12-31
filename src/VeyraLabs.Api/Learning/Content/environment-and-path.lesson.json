@@ -73,58 +73,43 @@
   "checks": [
     {
       "id": "export",
-      "prompt": "You set COLOR=red and then start a script that reads COLOR. It finds it empty. Why?",
-      "answer": "The variable was not exported",
-      "wrong": [
-        "Scripts cannot read variables",
-        "The name must be lowercase",
-        "The script has the wrong mode"
-      ],
-      "why": "Only exported variables are copied to programs you start."
+      "prompt": "In your shell: `COLOR=red`, then `./show.sh` prints `$COLOR` and gets nothing. Which change fixes it?",
+      "answer": "`export COLOR` before running it",
+      "wrong": ["Put quotes around `red`", "Run `./show.sh` twice", "`cd` to another folder"],
+      "why": "A program gets a copy of exported variables only.",
+      "hint": "What is in the copy a child receives? Part 3."
     },
     {
       "id": "service",
-      "prompt": "A program runs by hand but its service says command not found. What is a likely reason?",
-      "answer": "The service does not have your shell's PATH",
-      "wrong": [
-        "The service runs too fast",
-        "systemd cannot run programs outside /etc",
-        "The program needs a terminal to exist"
-      ],
-      "why": "Your start-up files are not read for a service."
+      "prompt": "`backup` runs from your shell but a service that calls `backup` says `not found`. Which line in the unit fixes it best?",
+      "answer": "`ExecStart=` with the full path",
+      "wrong": ["`export PATH` in your profile", "`After=` your login", "`WantedBy=` your user"],
+      "why": "A service does not read your shell files.",
+      "hint": "Which `PATH` does a service use? Part 4."
     },
     {
       "id": "order",
-      "prompt": "PATH is `/usr/local/bin:/usr/bin`, and both folders hold a program called `backup`. You type `backup`. Which runs?",
-      "answer": "The one in `/usr/local/bin`, which is listed first",
-      "wrong": [
-        "The one in `/usr/bin`, because the system's folders always win",
-        "Both, one after the other",
-        "Neither, until you type a full path"
-      ],
-      "why": "The shell searches the folders in order and runs the first match."
+      "prompt": "`PATH` is `/opt/old:/usr/bin`. You install a new `tool` to `/usr/bin`, but `tool` still behaves like the old one. Why?",
+      "answer": "`/opt/old` is searched first and has one",
+      "wrong": ["The newest file is chosen last", "`/usr/bin` is not searched", "The shell keeps files by date"],
+      "why": "The first match wins, in the listed order.",
+      "hint": "Which folder is read first? Part 2."
     },
     {
       "id": "here",
-      "prompt": "A script `report.sh` is in the folder you are in. Typing `report.sh` says `command not found`. Why?",
-      "answer": "This folder is not in PATH: type `./report.sh`",
-      "wrong": [
-        "A script has to be renamed without `.sh` before it can run",
-        "Scripts only run from `/usr/bin`",
-        "You must `export` the script once before the shell can see it"
-      ],
-      "why": "A name without a `/` is looked for in PATH only. `./` says: the one right here."
+      "prompt": "`ls` shows `report.sh`, but typing `report.sh` says `command not found`. What do you type?",
+      "answer": "`./report.sh`",
+      "wrong": ["`report.sh .`", "`cd report.sh`", "`export report.sh`"],
+      "why": "The current folder is not in `PATH`.",
+      "hint": "Where does the shell look for a bare name? Part 2."
     },
     {
       "id": "how4",
-      "prompt": "A script sets `REGION=north` and ends. Your shell still has no `REGION`. Why?",
-      "answer": "A program cannot change its parent's copy",
-      "wrong": [
-        "The script must be run by the root account",
-        "Variables are erased when a file is closed",
-        "The name of a variable must be in lowercase"
-      ],
-      "why": "The script changed only its own copy."
+      "prompt": "A script runs `cd /tmp` and sets `REGION=north`. Afterward, where are you and what is `REGION`?",
+      "answer": "Same folder, `REGION` unset",
+      "wrong": ["`/tmp`, `REGION` set to `north`", "`/tmp`, `REGION` unset", "Same folder, `REGION` set to `north`"],
+      "why": "A script is a child: it cannot change its parent's folder or variables.",
+      "hint": "Whose copy did the script change? Part 1."
     }
   ],
   "practice": [

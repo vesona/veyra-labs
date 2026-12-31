@@ -71,47 +71,35 @@
   "checks": [
     {
       "id": "fetch",
-      "prompt": "You want to know what colleagues pushed, without changing any of your files. What do you run?",
+      "prompt": "You want to see what a colleague pushed without touching your files. What do you run?",
       "answer": "`git fetch`, then look at `origin/main`",
-      "wrong": [
-        "`git pull`, then look at your files",
-        "`git status`, which asks the server",
-        "`git clone` into the same folder"
-      ],
-      "why": "Fetch only updates what your copy knows about the server. Status compares with what was fetched last."
+      "wrong": ["`git pull`", "`git merge origin/main`", "`git push`"],
+      "why": "`fetch` updates what you know and changes no file.",
+      "hint": "Which step of `pull` is safe on its own? Part 1."
     },
     {
       "id": "rebase",
-      "prompt": "A colleague has pulled your branch and added commits. main has moved on. How do you bring your branch up to date?",
-      "answer": "Merge main into the branch",
-      "wrong": [
-        "Rebase the branch on main, then push with force",
-        "Delete the branch and commit it all again",
-        "Reset the branch to main, then push"
-      ],
-      "why": "The others replace commits that your colleague already builds on. A merge only adds one."
+      "prompt": "Ana pulled your branch and added commits. `main` moved on. How do you update your branch?",
+      "answer": "Merge `main` into it",
+      "wrong": ["Rebase it onto `main`", "Force push over it", "Delete it and start again"],
+      "why": "Rebasing replaces commits Ana already has.",
+      "hint": "Who else has these commits? Part 2."
     },
     {
       "id": "meaning",
-      "prompt": "Your branch merges into main without a conflict. What do you still need to do?",
-      "answer": "Test the merged result",
-      "wrong": [
-        "Nothing, because Git would have warned you",
-        "Check that your files are the newest ones",
-        "Compare the number of lines on both sides"
-      ],
-      "why": "Two changes in different places can still break each other. Only running it shows that."
+      "prompt": "A colleague renamed a function in one file; you call the old name in another. Git merges cleanly. What happens?",
+      "answer": "The result can fail to work",
+      "wrong": ["Git refuses the merge", "Git renames your call", "Nothing, the old name is kept"],
+      "why": "No conflict only means different lines changed. Run the tests.",
+      "hint": "What does git know about meaning? Part 4."
     },
     {
       "id": "rejected",
-      "prompt": "A push is rejected with “fetch first”. What does that tell you?",
-      "answer": "The server has commits that you do not have",
-      "wrong": [
-        "Your password for the server has expired",
-        "Your commits are damaged and must be made again",
-        "The branch is locked until somebody approves"
-      ],
-      "why": "Fetch them, join them with yours, and push again."
+      "prompt": "`git push` says `! [rejected] ... (fetch first)`. What is the next step?",
+      "answer": "Fetch and join their commits, then push",
+      "wrong": ["`git push --force`", "Delete your commits", "Rename your branch to `main`"],
+      "why": "The server has commits you do not have.",
+      "hint": "Whose work would `--force` remove? Parts 1 and 2."
     }
   ],
   "practice": [

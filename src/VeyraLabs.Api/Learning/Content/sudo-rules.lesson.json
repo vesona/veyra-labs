@@ -55,58 +55,43 @@
   "checks": [
     {
       "id": "visudo",
-      "prompt": "Why edit sudo rules with visudo?",
-      "answer": "It checks the syntax before saving",
-      "wrong": [
-        "It is the only editor root can use",
-        "It encrypts the rules",
-        "It reloads the SSH service"
-      ],
-      "why": "`sudo` skips a line it cannot read. If that line gave you your rights, you have lost them."
+      "prompt": "A rule file has a typing mistake. Why does editing with `visudo` help?",
+      "answer": "It will not save a broken rule silently",
+      "wrong": ["It runs the rule as a test", "It needs no root access", "It restarts `sudo` for you"],
+      "why": "It checks the syntax before saving.",
+      "hint": "What can a broken rule cost? Part 3."
     },
     {
       "id": "narrow",
-      "prompt": "A team must restart one service and nothing else. Which rule fits?",
-      "answer": "One that names that exact command",
-      "wrong": [
-        "ALL commands as root",
-        "Membership of the sudo group, limited to that team",
-        "A shared root password"
-      ],
-      "why": "Grant the smallest thing that does the job."
+      "prompt": "A team must restart `inventory` only. Which rule is right?",
+      "answer": "`%ops ALL=(root) /usr/bin/systemctl restart inventory`",
+      "wrong": ["`%ops ALL=(ALL:ALL) ALL`", "`%ops ALL=(root) /usr/bin/systemctl`", "`%ops ALL=(root) /usr/bin/bash`"],
+      "why": "Name the exact command with its full path. `systemctl` alone allows every action.",
+      "hint": "What else could the team run with each rule? Part 2."
     },
     {
       "id": "list",
-      "prompt": "You want to know what your account is allowed to run with sudo. What do you type?",
+      "prompt": "You sign in to a server you did not set up and want to know your own `sudo` rights. Which command?",
       "answer": "`sudo -l`",
-      "wrong": [
-        "`sudo su`",
-        "`visudo`",
-        "`id -u`"
-      ],
-      "why": "`sudo -l` lists your rules and changes nothing."
+      "wrong": ["`sudo -i`", "`visudo -c`", "`cat /etc/shadow`"],
+      "why": "`sudo -l` lists what you may run.",
+      "hint": "Which one asks and changes nothing? Part 1."
     },
     {
       "id": "editor",
-      "prompt": "A team is allowed to run `sudo vim /etc/app.conf`. Why is that risky?",
-      "answer": "`vim` can start a shell, which runs as root",
-      "wrong": [
-        "`vim` cannot save files under `/etc`",
-        "The rule stops working after the next time the server restarts",
-        "Only one person on the team can have the file open at a time"
-      ],
-      "why": "A program that can run other programs passes its rights on to them."
+      "prompt": "`sudo -l` shows you may run `sudo nano /etc/app.conf`. What could you really do?",
+      "answer": "Run other commands as root from inside it",
+      "wrong": ["Only change that one file", "Read but not save the file", "Nothing without the root password"],
+      "why": "An editor can start a shell or open other files, as root.",
+      "hint": "What can a full program do besides its job? Part 2."
     },
     {
       "id": "record",
-      "prompt": "Why is it better for each administrator to use `sudo` from their own account than to share the root password?",
-      "answer": "The log shows which person ran which command",
-      "wrong": [
-        "Commands run through `sudo` can be undone later",
-        "The root account cannot read the system's logs",
-        "`sudo` commands use less memory than root's do"
-      ],
-      "why": "A shared password leaves only `root` in the record."
+      "prompt": "Three admins share the root password. A file was deleted. What can the logs not tell you?",
+      "answer": "Which person did it",
+      "wrong": ["That someone used root", "The time of the change", "Which file was removed"],
+      "why": "With `sudo` from their own account, the person is named.",
+      "hint": "What name would a shared login show? Part 4."
     }
   ],
   "practice": [

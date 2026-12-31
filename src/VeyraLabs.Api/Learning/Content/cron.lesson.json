@@ -45,47 +45,35 @@
   "checks": [
     {
       "id": "either",
-      "prompt": "When does `0 6 1 * 1` run?",
-      "answer": "At 06:00 on the 1st and on every Monday",
-      "wrong": [
-        "At 06:00, only when the 1st of a month is a Monday",
-        "Every minute on Mondays",
-        "At 06:00 every day in January"
-      ],
-      "why": "Restricted day fields are joined with \"or\"."
+      "prompt": "Today is Tuesday the 1st. Does `0 6 1 * 1` run today?",
+      "answer": "Yes, the 1st is enough",
+      "wrong": ["No, it needs a Monday too", "Yes, but only at midnight", "No, the `1` in the last field is Sunday"],
+      "why": "With both day fields restricted, either match runs it.",
+      "hint": "How do the two day fields combine? Part 1."
     },
     {
       "id": "path",
-      "prompt": "A job works when typed, but the job writes `command not found` to its output. What is the usual cause?",
-      "answer": "Cron has a shorter `PATH`",
-      "wrong": [
-        "Cron cannot run programs",
-        "The disk is read only",
-        "The job needs a reboot"
-      ],
-      "why": "Use the full path."
+      "prompt": "A crontab line runs `deploy-report`, installed in `/opt/tools/bin`. Its log says `not found`. You can run it by hand. What fixes it?",
+      "answer": "Write the full path in the line",
+      "wrong": ["Add `sudo` before it", "Run `cron` more often", "Restart your login shell"],
+      "why": "Cron has a much smaller `PATH` than your shell.",
+      "hint": "What does your shell know that cron does not? Part 2."
     },
     {
       "id": "percent",
-      "prompt": "Why does `date +%F` misbehave inside a crontab command?",
-      "answer": "A bare `%` means a new line there",
-      "wrong": [
-        "cron has no `date` command of its own",
-        "A bare `%` starts a comment there",
-        "Only root may use `%` in a crontab"
-      ],
-      "why": "Escape it as `\\%`."
+      "prompt": "`0 1 * * * echo $(date +%F) >> /tmp/day.log` never writes a date. Why?",
+      "answer": "`%` cuts the command off there",
+      "wrong": ["`>>` is not allowed in cron", "`date` needs `sudo`", "The five fields are wrong"],
+      "why": "An unescaped `%` means a new line in a crontab; write `\\%`.",
+      "hint": "Which character is special in a crontab command? Part 2."
     },
     {
       "id": "quarter",
-      "prompt": "What does `*/15 * * * *` mean?",
-      "answer": "Every 15 minutes",
-      "wrong": [
-        "At 15:00 each day",
-        "On the 15th of the month",
-        "Once, after 15 minutes"
-      ],
-      "why": "The step applies to the minute field."
+      "prompt": "`*/15 9 * * *` runs how often?",
+      "answer": "Four times, from 09:00 to 09:45",
+      "wrong": ["Every 15 minutes all day", "Once, at 09:15", "Nine times every hour"],
+      "why": "The hour field is `9`, so only that hour.",
+      "hint": "Read the first two fields together. Part 1."
     }
   ],
   "practice": [

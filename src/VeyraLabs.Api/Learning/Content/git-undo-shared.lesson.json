@@ -75,47 +75,35 @@
   "checks": [
     {
       "id": "shared",
-      "prompt": "A commit with a wrong setting is on main, and your team has pulled it. How do you take it back?",
-      "answer": "`git revert`, and send that like any change",
-      "wrong": [
-        "`git reset`, and push with force",
-        "`git commit --amend`, and push with force",
-        "Delete main on the server and push yours"
-      ],
-      "why": "The others all replace history that people already have. A revert is one more commit."
+      "prompt": "Your team pulled a commit that broke a setting. You have the fix. Which undo is safe?",
+      "answer": "`git revert`, then push",
+      "wrong": ["`git reset --hard`, then push", "`git commit --amend`, then push", "Rebase it away, then force push"],
+      "why": "Once shared, undo by adding.",
+      "hint": "Which keeps everyone's history valid? Part 1."
     },
     {
       "id": "lease",
-      "prompt": "What does `--force-with-lease` protect against?",
-      "answer": "Dropping commits that you have not seen",
-      "wrong": [
-        "Pushing to a branch with the wrong name",
-        "Losing changes that you never committed",
-        "Sending passwords to the server"
-      ],
-      "why": "It compares the server with what you fetched last, and stops when they differ."
+      "prompt": "A colleague pushed to your branch while you were rewriting it. What does `--force-with-lease` do?",
+      "answer": "Stops, as you have not fetched their commit",
+      "wrong": ["Overwrites it quietly", "Merges their commit for you", "Fetches and rebases for you"],
+      "why": "It refuses when the server has something you have not seen.",
+      "hint": "What is the difference from `--force`? Part 1."
     },
     {
       "id": "lost",
-      "prompt": "You reset a branch to the wrong commit, and three commits are gone from it. What do you do first?",
-      "answer": "Look in `git reflog` for the old position",
-      "wrong": [
-        "Clone the repository again",
-        "Write the three changes again",
-        "Run `git revert` three times"
-      ],
-      "why": "The commits are still in your copy. Give the old position a name, and nothing can happen to them."
+      "prompt": "After `git reset --hard HEAD~3` you want the commits back. What do you look at first?",
+      "answer": "`git reflog`",
+      "wrong": ["`git log origin/main` only", "`git status`", "`git diff --staged`"],
+      "why": "The reflog records where the name has been.",
+      "hint": "Which diary still holds the old position? Part 4."
     },
     {
       "id": "uncommitted",
-      "prompt": "Which of these can the reflog not bring back?",
-      "answer": "An edit that was never committed",
-      "wrong": [
-        "A commit from before a rebase",
-        "A commit on a branch that was deleted",
-        "A commit that a reset left behind"
-      ],
-      "why": "The reflog lists commits. What was never committed was never kept."
+      "prompt": "Before the reset you also had edits that were never committed. Can the reflog return them?",
+      "answer": "No, it knows only commits",
+      "wrong": ["Yes, under `HEAD@{1}`", "Yes, if pushed later", "Yes, until git cleans up"],
+      "why": "What was never committed has no entry.",
+      "hint": "What does the reflog record? Part 4."
     }
   ],
   "practice": [

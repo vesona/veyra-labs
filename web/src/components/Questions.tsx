@@ -210,7 +210,7 @@ export default function Questions() {
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading"><KeepOptions text={result.explanation} /></p>
                 <SourceLink url={result.source} />
-                <AskStudy className="mt-1" label="Explain my answer" study={{ kind: 'explain', picks: [{ id: question.id, choice }] }}
+                <AskStudy quiet className="mt-1" label="Explain my answer" study={{ kind: 'explain', picks: [{ id: question.id, choice }] }}
                   text={`Why is my answer to “${question.prompt}” ${result.correct ? 'right' : 'wrong'}?`} />
                 {result.before !== result.after && <p className="text-sm text-muted">Your {skillName(result.skill)} score went {result.after > result.before ? 'up' : 'down'} a little. <Link to="/skills" className="link">See your scores</Link></p>}
               </Note>

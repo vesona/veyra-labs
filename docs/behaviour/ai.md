@@ -19,6 +19,11 @@ A careful rewording can get through. Such help counts as a hint on that question
 
 **Lessons.** It reads the lesson on screen.
 
+**Explain, sum up and recap** buttons send their question at once ([questions.md](questions.md)).
+
+**Terminal.** With the terminal switch on, the last lines go with a question, in lessons too. It is told to trust them over
+what it remembers.
+
 It runs nothing and changes nothing.
 
 ## RHCSA tasks

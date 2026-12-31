@@ -189,7 +189,7 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
           </fieldset>
           {/* Outside the fieldset, which is shut once checked. */}
           {answer && (
-            <AskStudy className="mt-2" label={open ? 'Explain my answer' : 'Why is mine wrong?'}
+            <AskStudy quiet className="mt-2" label={open ? 'Explain my answer' : 'Why is mine wrong?'}
               text={answer.correct ? `Why is my answer to “${check.prompt}” right?` : `Why is my answer to “${check.prompt}” wrong?`}
               study={{ kind: 'explain', picks: [picks[i]], revealed: showAnswers }} />
           )}

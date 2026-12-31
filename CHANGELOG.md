@@ -7,6 +7,12 @@
   Cable them, type anything and break anything. There is no task and no grade.
 - Watch who asks whom on the wire, look inside a machine while it runs, mark a moment and go back to it, and save setups.
 
+**After answering, and after reading**
+- Ask the lab partner to explain an answer, right or wrong, or to sum up a lesson check or a set of questions.
+- Each lesson has a Recap: its parts, key words and commands on one sheet.
+- The lab partner trusts what the terminal printed over what it remembers.
+- The box for allowing an online AI service now says what it allows.
+
 **Common pitfalls**
 - Lessons of the RHCSA plan end with the mistakes that are easy to make: what goes wrong, how you notice it and how to
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.

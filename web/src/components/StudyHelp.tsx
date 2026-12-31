@@ -5,18 +5,25 @@ import { useAiReady } from '../lib/models'
 import type { LessonView } from '../lib/lessons'
 import { wordsOf } from '../lib/prose'
 import { formatted } from './Debrief'
-import { Button, Modal } from './ui'
+import { Button, Modal, cn } from './ui'
 
 /*
  * What helps after answering, and after reading: the lab partner explaining an answer or summing up a round, and a
  * lesson's recap. Each is one quiet button. Those that need a model are there only when one is ready.
  */
 
-/** Sends `text` to the lab partner, which is given the app's own answer and explanation. */
-export function AskStudy({ text, study, label, className }: { text: string; study: Study; label: string; className?: string }) {
+/**
+ * Sends `text` to the lab partner, which is given the app's own answer and explanation. Under each question it is a
+ * `quiet` underlined line, as there are several; after a round it is one button.
+ */
+export function AskStudy({ text, study, label, quiet, className }: { text: string; study: Study; label: string; quiet?: boolean; className?: string }) {
   const { ready } = useAiReady()
   if (!ready) return null
-  return <Button type="button" size="sm" variant="ghost" className={className} onClick={() => askPartner(text, study)}>{label}</Button>
+  // The question's code marks would show as they are in the chat.
+  const ask = () => askPartner(text.replaceAll('`', ''), study)
+  return quiet
+    ? <button type="button" className={cn('link block text-sm', className)} onClick={ask}>{label}</button>
+    : <Button type="button" variant="ghost" className={className} onClick={ask}>{label}</Button>
 }
 
 /** The lesson in short, from its own text: what each part teaches and the commands it used. No model is needed. */

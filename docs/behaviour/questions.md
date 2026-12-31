@@ -47,3 +47,16 @@ A question that would give away a problem or investigation that is still open is
 ## Lesson checks
 
 The server marks them. You can try again as often as you like. The page hides the answers to missed questions until you ask.
+
+## After answering
+
+- Once a question is checked, **Explain my answer** asks the lab partner why the choice was right or wrong. It is given the
+  app's own answer and explanation. It shows only when a model is ready.
+- In a lesson check, a missed question keeps its answer hidden, so the link reads **Why is mine wrong?** and a reply that
+  names the answer is held back. After **Show the answers** it explains in full.
+- **Sum up my answers**, after a lesson check or a set of questions, asks for what went well, what the misses share and
+  what to read again.
+- Without a model: a missed lesson check names the lesson parts to read again, and a finished set names the topics of
+  the missed ones (when the set had more than one topic).
+- Each lesson has a **Recap** button by its list of parts: every part with its key words, commands and what they do,
+  from the lesson's own text. With a model, the partner can also sum the lesson up.

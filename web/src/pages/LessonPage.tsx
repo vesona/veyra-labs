@@ -278,7 +278,7 @@ function Lesson({ id }: { id: string }) {
           {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
           {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         </div>
-        <Recap lesson={lesson} className="mt-4" />
+        <Recap lesson={lesson} className="mt-4 lg:w-full" />
         {machine && !open && (
           <Button type="button" variant="secondary" className="open-practice mt-5" onClick={() => { cue('plug'); setOpen(true) }}>
             <Port state="off" size={18} /> Open the practice terminal

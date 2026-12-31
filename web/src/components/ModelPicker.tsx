@@ -2,7 +2,7 @@ import { ChevronDown, Cpu } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { request } from '../lib/api'
-import { chooseModel, loadModel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
+import { chooseModel, loadModel, modelLabel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
 import ConfirmButton from './ConfirmButton'
 import { fit, type Machine } from './ModelMemory'
 import { Alert, Button, cn } from './ui'
@@ -63,10 +63,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
 
   if (!data) return null
   const chat = data.models.filter((m) => !m.embedding)
-  const nameOf = (key: string) => chat.find((m) => m.key === key)?.name ?? key
-  const label = data.loading ? `Loading ${nameOf(data.loading)}…`
-    : data.current ? nameOf(data.current)
-      : data.ready ? 'AI model' : 'No model ready'
+  const label = modelLabel(data)
 
   const run = async (action: () => Promise<void>) => {
     setFailure('')

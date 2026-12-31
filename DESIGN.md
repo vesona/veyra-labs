@@ -203,6 +203,11 @@ compressed) that is downloaded only when smoothing is on and draws frames only w
 logs and other lists inside a page scroll natively, as does everything when motion is reduced. Under Settings,
 Appearance, the learner can choose standard scrolling, how long the glide is, and whether a back to top button shows.
 
+The top bar (`components/TopBar.tsx`) folds into a tab at the right of the window's top edge while the page scrolls down.
+The tab names the system and the AI model. Pressing it, scrolling up a little or moving the keyboard into the bar brings
+the bar back. It keeps its room in the page and only slides and fades, so nothing under it moves. Whatever sticks to the
+top of the window starts below it: `top: calc(var(--bar) + …)`. The 3D places keep the bar as it was.
+
 Paths, commands, addresses and key fingerprints have a copy button that says when it has copied. Secrets, such as a
 saved API key, never do.
 

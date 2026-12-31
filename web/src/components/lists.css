@@ -28,10 +28,10 @@
 .page-parts ul { border-left: 1px solid var(--line); }
 .page-parts .filter-choice { width: 100%; text-align: left; }
 @container (width >= 66rem) {
-  .page-parts { display: block; position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-width: thin; }
+  .page-parts { display: block; position: sticky; top: calc(var(--bar) + 1rem); align-self: start; max-height: calc(100vh - var(--bar) - 2rem); overflow-y: auto; scrollbar-width: thin; }
   .page-groups { display: none; }
   .filtered { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 2rem; }
-  .filter-column { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-width: thin; }
+  .filter-column { position: sticky; top: calc(var(--bar) + 1rem); align-self: start; max-height: calc(100vh - var(--bar) - 2rem); overflow-y: auto; scrollbar-width: thin; }
   /* Beside a frame that fills the window it is as tall as that, and moves by itself. */
   .filtered:has(.work) .filter-column { position: static; align-self: stretch; height: 0; min-height: 100%; max-height: none; }
   .filter-column > h2 { display: block; margin-block: 0.6rem 0.7rem; }

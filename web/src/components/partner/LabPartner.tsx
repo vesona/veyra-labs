@@ -54,6 +54,10 @@ export default function LabPartner() {
     placedFor.current = viewport().width
     const rect = rectFor(next, at)
     Object.assign(element.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` })
+    // The top bar folds into a tab as wide as the docked panel under it.
+    const bar = document.getElementById('masthead')!
+    bar.toggleAttribute('data-docked', next === 'dock' && rect.top > 0)
+    bar.style.setProperty('--dock-w', `${rect.width}px`)
     // The body keeps its final size while the surface opens around it, so no text is re-wrapped mid-way.
     if (next !== 'closed') {
       element.style.setProperty('--partner-w', `${rect.width}px`)
@@ -98,15 +102,11 @@ export default function LabPartner() {
       reserve(shown.current, layout)
     }
     window.addEventListener('resize', fit)
-    // The docked panel starts under the top bar, so it grows as the bar scrolls away.
-    const scrolled = () => { if (shown.current === 'dock' && !surface.current!.hasAttribute('data-moving')) place('dock', layout) }
-    window.addEventListener('scroll', scrolled, { passive: true })
     // A scroll bar arriving once a page has loaded narrows the window without a resize event.
     const narrowed = new ResizeObserver(() => { if (viewport().width !== placedFor.current) fit() })
     narrowed.observe(document.documentElement)
     return () => {
       window.removeEventListener('resize', fit)
-      window.removeEventListener('scroll', scrolled)
       narrowed.disconnect()
     }
   }, [layout, place])

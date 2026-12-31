@@ -26,8 +26,10 @@
 .lesson-parts li::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--accent); transform: scaleY(0); transform-origin: top; transition: transform 200ms ease; }
 .lesson-parts li[data-read]::before { transform: scaleY(1); }
 .lesson-parts a[aria-current] { color: var(--ink); font-weight: 600; background: var(--sunk); }
-.lesson-place { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--edge); background: var(--surface); }
-.lesson-place::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: var(--read); background: var(--accent); }
+/* It moves up and down with the top bar, whose tab then lies over its empty end. */
+.lesson-place { position: sticky; top: var(--bar); z-index: 20; border-bottom: 1px solid var(--edge); background: var(--surface); transition: transform var(--fold); }
+:root[data-bar-folded] .lesson-place { transform: translateY(calc(-1 * var(--bar))); }
+.lesson-place::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--read); background: var(--accent); }
 
 /* Where to look something up: the lesson and the manual, beside the request. */
 .at-hand { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.6rem 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); font-size: 0.9375rem; }

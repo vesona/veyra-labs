@@ -45,7 +45,7 @@ export function rectFor(mode: Mode, layout: Layout): Rect {
   if (mode === 'dock') {
     // A narrow screen has no room beside the work, so the panel covers it.
     const width = view.width < 640 ? view.width : Math.min(layout.dockWidth, view.width)
-    // Below the top bar while it is in view, so the bar keeps its full width and nothing in it is covered.
+    // Always below the top bar. The tab the bar folds into then stands over the panel, so the panel never changes size.
     const top = view.width < 640 ? 0 : Math.max(0, document.getElementById('masthead')?.getBoundingClientRect().bottom ?? 0)
     return { left: view.width - width, top, width, height: view.height - top }
   }

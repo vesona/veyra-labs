@@ -3,6 +3,7 @@ import {
   Wrench, X, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { request, when } from '../lib/api'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
@@ -144,7 +145,7 @@ export default function ActivityCenter() {
         </div>
       </Modal>
 
-      {notice && !open && (
+      {notice && !open && createPortal(
         <div key={notice.id} role="status" className={cn('appear fixed right-[calc(var(--partner-space,0px)+var(--partner-gutter,0px)+0.5rem)] bottom-4 z-50 w-[min(24rem,calc(100vw-2rem))] border border-rule border-l-4 bg-surface p-4', notice.error ? 'border-l-bad' : 'border-l-good')}>
           <p className="font-semibold">{notice.error ? 'Failed' : 'Done'}: {notice.title}</p>
           <p className="text-sm break-words text-muted">{notice.error || notice.detail}</p>
@@ -152,8 +153,7 @@ export default function ActivityCenter() {
             <Button size="sm" variant="ghost" onClick={() => setNotice(undefined)}>Dismiss</Button>
             <Button size="sm" variant="secondary" onClick={() => { setNotice(undefined); setOpen(true) }}>Open activity</Button>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   )
 }

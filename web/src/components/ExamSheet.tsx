@@ -64,7 +64,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
   return (
     // The lab partner stays away while this is on the page.
     <div data-exam-running>
-      <div className="sticky top-0 z-10 lg:-top-6 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink bg-surface py-2">
+      <div className="exam-clock sticky z-10 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink bg-surface py-2">
         <p className={cn('font-mono text-2xl tabular-nums', left <= 600 && 'text-warn')}><span className="sr-only">Time left </span>{clock(left)}</p>
         <p role="status" className="sr-only">{under && `Less than ${under} ${under === 1 ? 'minute' : 'minutes'} left.`}</p>
         <p className="text-sm text-muted">{done.length} of {tasks.length} ticked</p>

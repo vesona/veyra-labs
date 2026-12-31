@@ -57,7 +57,8 @@
           "command": "echo three > log.txt; cat log.txt",
           "output": "three",
           "note": "`>` replaced it all."
-        }
+        },
+        {"command": "printf 'beta\\nalpha\\n' > hosts.list; sort hosts.list > hosts.list; wc -c hosts.list", "output": "0 hosts.list", "note": "Predict the size. The shell emptied `hosts.list` to take the output, and only then did `sort` read it. `wc -c` counts bytes: none are left."}
       ]
     },
     {
@@ -96,6 +97,7 @@
           "output": "105",
           "note": "Count of matches, without the `Permission denied` noise."
         },
+        {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only channel 1 went into the file. The errors are on channel 2, so they still reach the screen."},
         {
           "command": "tr a-z A-Z < log.txt",
           "output": "THREE",
@@ -105,7 +107,8 @@
           "command": "cat > hosts.list <<EOF\nalpha\nbeta\nEOF\ncat hosts.list",
           "output": "alpha\nbeta",
           "note": "The shell showed `>` while waiting for more lines."
-        }
+        },
+        {"command": "name=web\ncat > a.txt <<EOF\nhost is $name\nEOF\ncat > b.txt <<'EOF'\nhost is $name\nEOF\ncat a.txt b.txt", "output": "host is web\nhost is $name", "note": "`name=web` stores a word under a name. The same line was typed twice. Before looking, say which file holds `$name` itself."}
       ]
     },
     {
@@ -122,6 +125,8 @@
           "output": "     15 /usr/sbin/nologin\n      6 /sbin/nologin\n      2 /bin/bash\n      1 /sbin/shutdown\n      1 /sbin/halt\n      1 /bin/sync",
           "note": "How many accounts use each login shell. `sort -rn` sorts by number, largest first."
         },
+        {"command": "printf 'on\\noff\\non\\n' > state.txt; uniq -c state.txt", "output": "      1 on\n      1 off\n      1 on", "note": "Two lines say `on`, but they are not next to each other, so `uniq` counts them apart."},
+        {"command": "sort state.txt | uniq -c", "output": "      1 off\n      2 on", "note": "Sorted first, equal lines meet and are counted together."},
         {
           "command": "ls /nothing | wc -l",
           "output": "ls: cannot access '/nothing': No such file or directory\n0",
@@ -173,7 +178,8 @@
           "command": "sudo bash -c 'ls /etc/hosts /nothing > /root/found.txt 2> /root/errors.txt'\nsudo cat /root/found.txt\nsudo cat /root/errors.txt",
           "output": "/etc/hosts\nls: cannot access '/nothing': No such file or directory",
           "note": "One line for the result file, one for the error file. An ordinary user could not have written either."
-        }
+        },
+        {"command": "sudo ls /etc > etc.txt; ls -l etc.txt", "output": "-rw-r--r--. 1 student student 461 Dec 31 07:55 etc.txt", "note": "The other side of the same rule. `ls` ran as root, but your own shell made the file, so `student` owns it."}
       ]
     }
   ],

@@ -122,6 +122,7 @@
           "output": "lrwxrwxrwx. 1 student student 4 Dec 29 17:43 abs-data -> data",
           "note": "The first command made a link with an absolute target. The second repointed it to the relative `data`."
         },
+        {"command": "mkdir docs\nln -sfn data docs\nls -l docs", "output": "lrwxrwxrwx. 1 student student 4 Dec 31 07:56 data -> data", "note": "Here `docs` is a real folder, not a link. Predict where the new link lands before you look. It went inside, under the name `data`, and there was no error."},
         {
           "command": "ls -l /etc/system-release",
           "output": "lrwxrwxrwx. 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",

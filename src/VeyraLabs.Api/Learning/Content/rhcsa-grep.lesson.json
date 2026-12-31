@@ -47,7 +47,8 @@
           "command": "grep -A1 carla access.log",
           "output": "2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12",
           "note": "The match and one line after it."
-        }
+        },
+        {"command": "grep root /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash\noperator:x:11:0:operator:/root:/usr/sbin/nologin", "note": "You may have expected one account. A plain pattern matches anywhere in the line, and the line of `operator` holds `/root`. The next part shows how to pin it down."}
       ]
     },
     {
@@ -71,7 +72,8 @@
           "command": "grep -l student /etc/passwd /etc/hosts /etc/group",
           "output": "/etc/passwd\n/etc/group",
           "note": "Which of these files mention `student`."
-        }
+        },
+        {"command": "sudo grep -rl PermitRootLogin /etc/ssh", "output": "/etc/ssh/sshd_config", "note": "`-r` walks the folder, `-l` prints only file names, and `sudo` lets `grep` read files that are for root alone. Without it you get `Permission denied` and no name."}
       ]
     },
     {
@@ -110,7 +112,8 @@
           "command": "grep \"ca*t\" words.txt",
           "output": "cat\nct\nscatter\ncaat",
           "note": "`a*` is zero or more `a`, so `ct` matches too."
-        }
+        },
+        {"command": "grep '^root:' /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash", "note": "Back to the two lines from before. `^` asks for the start of the line and `:` for the end of the name, so only the account `root` is left."}
       ]
     },
     {

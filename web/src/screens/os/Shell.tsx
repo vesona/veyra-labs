@@ -16,7 +16,7 @@ import { settings } from '../../lib/settings'
 import { MOTIONS, timeOf } from './styles'
 import { DeskContext, Icon, ShownContext, type IconName, type MenuItem } from './kit'
 import { fade, glide, motionVars, still, timing, WINDOWS_MOTION, type Motion } from './motion'
-import { place, stepOff } from './place'
+import { onto, place, stepOff } from './place'
 import { leave as keepLeft, left, keepPlaced, placed } from './left'
 import { Wallpaper } from './Wallpaper'
 import { spread, tile, type Manage, type Wm } from './manage'
@@ -257,18 +257,28 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
     tiledBefore.current = now
   })
 
+  // A screen that is now smaller, than the day before or than a moment ago, keeps every window on it.
+  useEffect(() => {
+    const room = area.current!
+    const watch = new ResizeObserver(() => {
+      const { clientWidth: wide, clientHeight: high } = room
+      // A screen that is put away has no size to go by.
+      if (!wide || !high) return
+      setWins((now) => {
+        const all = Object.entries(now).map(([id, w]) => [id, onto(w, wide, high)] as const)
+        return all.some(([id, w]) => w !== now[id]) ? Object.fromEntries(all) : now
+      })
+    })
+    watch.observe(room)
+    return () => watch.disconnect()
+  }, [])
+
   // The first window is opened once the desktop has been measured.
   const started = useRef(false)
   useEffect(() => {
     if (started.current) return
     started.current = true
     if (left<Left>(desk, lasting)?.order.length) {
-      // The screen may be smaller than the day before, so every window is brought back onto it.
-      const { clientWidth: wide, clientHeight: high } = area.current!
-      setWins((now) => Object.fromEntries(Object.entries(now).map(([id, w]) => {
-        const width = Math.min(w.w, wide - 24), height = Math.min(w.h, high - 16)
-        return [id, { ...w, w: width, h: height, x: Math.max(0, Math.min(wide - width, w.x)), y: Math.max(0, Math.min(high - height, w.y)) }]
-      })))
       const top = order.filter((id) => here.includes(id) && !wins[id].min).at(-1)
       if (top) focusWindow(top)
       else root.current?.focus()

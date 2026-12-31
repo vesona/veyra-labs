@@ -33,3 +33,10 @@ export function stepOff(at: { x: number; y: number }, open: Box[], right: number
   }
   return at
 }
+
+/** A window brought whole into a screen of this size: moved, and made smaller only if it has to be. */
+export function onto<W extends Box>(win: W, wide: number, high: number): W {
+  const w = Math.min(win.w, wide - 24), h = Math.min(win.h, high - 16)
+  const x = Math.max(0, Math.min(wide - w, win.x)), y = Math.max(0, Math.min(high - h, win.y))
+  return x === win.x && y === win.y && w === win.w && h === win.h ? win : { ...win, x, y, w, h }
+}

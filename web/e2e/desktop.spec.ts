@@ -167,3 +167,22 @@ test('a project is checked without leaving its desktop, and Ctrl+K finds there',
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('dialog', { name: 'Start' })).toBeVisible()
 })
+
+test('a window stays in view when the screen gets smaller', async ({ page }) => {
+  const { window } = await desktop(page, 'Firewall')
+  const wide = page.viewportSize()!.width
+  const right = async () => { const box = (await window.boundingBox())!; return box.x + box.width }
+  await page.waitForTimeout(600) // it grows into place
+  const bar = (await window.locator('.os-bar').boundingBox())!
+  // Most of the way off the right edge, as far as dragging allows.
+  await page.mouse.move(bar.x + 60, bar.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(wide - 20, bar.y + 10, { steps: 5 })
+  await page.mouse.up()
+  expect(await right()).toBeGreaterThan(wide)
+  await page.setViewportSize({ width: 900, height: 600 })
+  await expect.poll(async () => {
+    const box = (await window.boundingBox())!
+    return box.x >= 0 && box.x + box.width <= 900 && box.y + box.height <= 600
+  }).toBe(true)
+})

@@ -128,19 +128,19 @@
     },
     {
       "id": "before",
-      "prompt": "A folder `old-site` looks empty with `ls`. You plan `rm -r old-site`. Why run `ls -A old-site` first?",
-      "answer": "It may hold hidden files that would be deleted",
-      "wrong": ["Plain `ls` cannot read a folder", "`rm -r` fails on hidden files", "`-A` moves the files to a bin"],
-      "why": "Names that start with a dot are left out by plain `ls`, and `rm -r` deletes them too.",
-      "hint": "What does plain `ls` leave out? Part 4."
+      "prompt": "`old-site` holds `index.html` and `.htaccess`. You run `cp old-site/* backup/` and then `rm -r old-site`. What is lost?",
+      "answer": "`.htaccess`, which `*` skipped",
+      "wrong": ["`index.html`, which was moved", "Nothing, both are in `backup`", "Both, as `cp` with `*` copies none"],
+      "why": "`*` does not match a name that starts with a dot, and `rm -r` deletes everything.",
+      "hint": "Which files did `*` stand for? Parts 4 and 5."
     },
     {
       "id": "safe",
-      "prompt": "You run `cp report.txt backup/` and nothing is printed. How do you make sure?",
-      "answer": "Run `ls backup`",
-      "wrong": ["Run the `cp` once more with `sudo`", "Run `ls report.txt`", "Nothing: silence always means it is right"],
-      "why": "Silence usually means success, but looking shows whether it did what you meant.",
-      "hint": "Where should the new file be? Part 2."
+      "prompt": "`cp report.txt Backup/` says `No such file or directory`, but `ls` shows a folder `backup`. Why?",
+      "answer": "`Backup` and `backup` are different names",
+      "wrong": ["`cp` cannot copy into folders", "The folder is full", "`report.txt` is hidden"],
+      "why": "Names are exact, capitals included.",
+      "hint": "Compare the two spellings. Part 1."
     },
     {
       "id": "pattern",

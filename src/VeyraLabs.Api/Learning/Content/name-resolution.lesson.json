@@ -72,7 +72,7 @@
       "id": "getent",
       "prompt": "A program reaches the wrong server, yet asking DNS directly gives the right address. Which command shows what the program sees?",
       "answer": "`getent hosts name`",
-      "wrong": ["`ping 127.0.0.53`", "`ss -ltnp`", "`cat /etc/resolv.conf` alone"],
+      "wrong": ["`ping 127.0.0.53`", "`cat /etc/nsswitch.conf`", "`cat /etc/resolv.conf` alone"],
       "why": "`getent` follows the same order as programs, including `/etc/hosts`.",
       "hint": "Which lookup includes every source a program uses? Part 2."
     },

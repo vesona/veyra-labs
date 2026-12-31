@@ -19,7 +19,7 @@
     {
       "title": "Two separate switches",
       "text": [
-        "A **service** is a program that runs in the background with nobody sitting at it, such as a web server. On Ubuntu and most other Linux systems, **systemd** starts services and watches them. Each is described by a unit file, such as `web.service`.",
+        "A **service** is a program that runs in the background with nobody sitting at it, such as a web server. On Ubuntu and most other Linux systems, **systemd** starts services and watches them. Each is described by a unit file, such as `web.service`. Its `ExecStart=` line holds the command that the service runs.",
         "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other. `sudo systemctl disable --now <name>` stops a service and also keeps it from starting at boot."
       ],
       "walk": [
@@ -69,19 +69,19 @@
   "checks": [
     {
       "id": "enabled",
-      "prompt": "`systemctl` says a service is `enabled` and `inactive`. What will a reboot do?",
-      "answer": "Start it",
-      "wrong": ["Leave it stopped", "Disable it", "Remove its unit file"],
-      "why": "Enabled means it is started at boot, whatever it does now.",
-      "hint": "Which word is about now and which about boot? Part 1."
+      "prompt": "A service is `active` and `disabled`. You plan a restart of the server tonight. What happens to it?",
+      "answer": "It stays stopped after the restart",
+      "wrong": ["It comes back, as it runs now", "It becomes enabled by the restart", "It is removed from the server"],
+      "why": "Active is about now, enabled about boot.",
+      "hint": "Which of the two words is about boot? Part 1."
     },
     {
       "id": "reboot",
-      "prompt": "A service works all week after `systemctl start`. After a power cut it is down. What was missed?",
-      "answer": "It was never enabled",
-      "wrong": ["It needed `daemon-reload` daily", "It was never started", "Its unit file was deleted"],
-      "why": "`start` only acts now.",
-      "hint": "What does a power cut end with? Part 1."
+      "prompt": "`systemctl status web.service` shows only the last few lines, and the first error was an hour ago. What do you run?",
+      "answer": "`journalctl -u web.service`",
+      "wrong": ["`systemctl cat web.service`", "`systemctl daemon-reload`", "`systemctl restart web.service`"],
+      "why": "`journalctl -u` shows all the lines of the unit.",
+      "hint": "Where are the older lines kept? Part 3."
     },
     {
       "id": "now",

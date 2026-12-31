@@ -116,11 +116,11 @@
     },
     {
       "id": "copy",
-      "prompt": "You copied `app.conf` to `app.conf.bak`, edited it, and the service now fails. What gets you back?",
-      "answer": "`cp app.conf.bak app.conf`",
-      "wrong": ["`cp app.conf app.conf.bak`", "`diff app.conf app.conf.bak`", "`rm app.conf.bak`"],
-      "why": "The copy holds the working version, so copy it over the broken one. The other way round destroys it.",
-      "hint": "Which file is the good one, and which way does `cp` go? Part 3."
+      "prompt": "You want to try a change in `app.conf` and be able to undo it. Which pair, in this order, does that?",
+      "answer": "`cp app.conf app.conf.bak`, later `cp app.conf.bak app.conf`",
+      "wrong": ["`cp app.conf.bak app.conf`, later `cp app.conf app.conf.bak`", "`mv app.conf app.conf.bak`, later `rm app.conf.bak`", "`cp app.conf app.conf.bak`, later `diff app.conf app.conf.bak`"],
+      "why": "First keep the good version, then copy it back if needed.",
+      "hint": "Which file is the good one at each moment? Part 2."
     },
     {
       "id": "diff",

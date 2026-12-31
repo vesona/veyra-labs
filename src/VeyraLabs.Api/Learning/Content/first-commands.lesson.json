@@ -30,7 +30,7 @@
     {
       "title": "Looking around",
       "text": [
-        "Folders hold files and more folders. A **path** such as `/home/student` is the way to one: start at `/`, then go into each folder in turn."
+        "Folders hold files and more folders. Names are exact: a capital letter makes a different name. A **path** such as `/home/student` is the way to one: start at `/`, then go into each folder in turn."
       ],
       "walk": [
         {
@@ -108,19 +108,19 @@
     },
     {
       "id": "sudo",
-      "prompt": "`cat /etc/shadow` answers `Permission denied`. A friend says \"just use sudo\". What should you decide first?",
-      "answer": "Whether you have a reason to read it",
-      "wrong": ["Which editor to open it with", "Whether `--help` lists a `-f` option", "Whether to sign in as root for the day"],
-      "why": "Root can break anything, so use `sudo` only when the task needs it. The message tells you what was refused.",
-      "hint": "Is being refused always something to get around? Part 3."
+      "prompt": "Removing `old.log` answers `Permission denied`. A friend says to add `sudo`. Why check the path first?",
+      "answer": "As `root`, a wrong path can delete what matters",
+      "wrong": ["`sudo` only works with full paths", "Removing with `sudo` asks for the path twice", "`root` cannot see files of other accounts"],
+      "why": "As the administrator nothing stops you, so a mistake costs more.",
+      "hint": "What can `root` do that you cannot? Part 3."
     },
     {
       "id": "help",
-      "prompt": "You want `ls` to show hidden files too and do not know the option. Which gets you there with the least risk?",
-      "answer": "`ls --help`, or search in `man ls`",
-      "wrong": ["Try `ls` with each letter in turn", "`sudo ls`, which shows everything", "Type `ls -h` and press Tab"],
-      "why": "The help lists the options. Guessing with a command can change things.",
-      "hint": "Where are the options written down? Part 4."
+      "prompt": "`man ls` is long and you want the part about file sizes. What do you do inside it?",
+      "answer": "Type `/size` and press Enter",
+      "wrong": ["Press Tab after `size`", "Type `--help size`", "Press `q`, then type `size`"],
+      "why": "In the manual `/word` searches.",
+      "hint": "The manual has its own keys. Part 4."
     }
   ],
   "practice": []

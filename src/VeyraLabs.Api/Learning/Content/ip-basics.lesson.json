@@ -73,25 +73,25 @@
     },
     {
       "id": "loop",
-      "prompt": "A page opens at `http://192.168.1.10:8080` on the server itself, but not from a laptop in the same office. Which two steps do you suspect?",
-      "answer": "Listening or let through",
-      "wrong": ["Name and DHCP", "Gateway and DNS", "Name and gateway"],
-      "why": "A number was used and both are on one network, so no name or gateway is involved.",
-      "hint": "Cross out the steps this request does not use. Part 4."
+      "prompt": "A page opens at `http://192.168.1.10:8080` on the server itself, but not from a laptop in the same office. Which step do you suspect first?",
+      "answer": "Let through",
+      "wrong": ["Name", "Listening", "Way"],
+      "why": "A number was used and both are on one network. The server answers itself, so the program listens. A firewall is left.",
+      "hint": "Which steps has the test on the server already proved? Part 4."
     },
     {
       "id": "port",
-      "prompt": "A server at one address runs a website and a file share. The site works, the share does not. Which part of the address differs between them?",
-      "answer": "The port number",
-      "wrong": ["The IP address", "The gateway", "The DNS name"],
-      "why": "The address picks the computer, the port picks the program.",
-      "hint": "What picks one service of many? Part 3."
+      "prompt": "A site opens at `http://10.0.0.5`, but the admin page on port 8080 of the same address does not. What has the first test proved?",
+      "answer": "Your computer can reach that server",
+      "wrong": ["A program listens on port 8080", "No firewall blocks port 8080", "DNS turns the name into the address"],
+      "why": "The address is the same, so the way there works. The port is a separate matter.",
+      "hint": "Which parts of the two requests are the same? Parts 3 and 4."
     },
     {
       "id": "dhcp",
-      "prompt": "A laptop has no address, so it cannot open any page. Which step do you check first?",
-      "answer": "Whether DHCP gave it an address",
-      "wrong": ["Whether DNS resolves the name", "Whether the site listens on 443", "Whether the firewall of the site blocks it"],
+      "prompt": "A laptop has no IP address, so no page opens. Which service do you look at first?",
+      "answer": "DHCP",
+      "wrong": ["DNS", "The gateway", "The firewall of the website"],
       "why": "Without an address it cannot send anything, so nothing later can work.",
       "hint": "What must a computer have before it can ask anyone? Part 2."
     }

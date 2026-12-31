@@ -22,7 +22,7 @@ import { PhoneButton } from '../places/PhoneShell'
 import { ride } from '../places/ride'
 import SessionControls from '../components/SessionControls'
 import { Desktop } from '../screens/Desktop'
-import { Button, NoRoom, Note, Title } from '../components/ui'
+import { Button, Field, NoRoom, Note, Title } from '../components/ui'
 import { JobHelp } from '../components/JobHelp'
 import { difficultyName, post, request, type Attempt, type Lab } from '../lib/api'
 import { preloaded } from '../lib/preload'
@@ -536,11 +536,11 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           {real && lab && !isRhcsa(job) && (
             <>
               {rocky!.length > 1 && (
-                <label className="block text-sm font-semibold">Virtual machine
-                  <select className="mt-1 font-normal" value={lab.id} disabled={starting} onChange={(e) => { setPicked(e.target.value); setApproved(false) }}>
+                <Field className="text-sm">Virtual machine
+                  <select value={lab.id} disabled={starting} onChange={(e) => { setPicked(e.target.value); setApproved(false) }}>
                     {rocky!.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.host})</option>)}
                   </select>
-                </label>
+                </Field>
               )}
               {boxed === undefined && <p className="text-sm text-muted">Checking {lab.name}…</p>}
               {boxed && <p className="text-sm">This job gets its own container on <b>{lab.name}</b>. The VM and its snapshots are not changed.</p>}

@@ -4,7 +4,7 @@ import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { FilterColumn } from './Filtered'
 import Sheet from './Sheet'
-import { Alert, Button, Note, Title, Waiting, cn } from './ui'
+import { Alert, Button, Field, Note, Title, Waiting, cn } from './ui'
 
 type Kind = { id: string; topic: string; title: string }
 type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'choice'; choices: string[] | null }
@@ -196,12 +196,12 @@ export default function Networking() {
                   </fieldset>
                 ) : (
                   <div key={i} className="max-w-md">
-                    <label className="block font-semibold">
+                    <Field>
                       {field.label}
-                      <input aria-describedby="drill-prompt" className="mt-1 font-mono font-normal" value={answers[i] ?? ''} readOnly={!!result}
+                      <input aria-describedby="drill-prompt" className="font-mono" value={answers[i] ?? ''} readOnly={!!result}
                         inputMode={field.kind === 'number' ? 'numeric' : field.kind === 'ipv4' ? 'decimal' : 'text'}
                         autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => answer(i, e.target.value)} />
-                    </label>
+                    </Field>
                     {mark}
                   </div>
                 )

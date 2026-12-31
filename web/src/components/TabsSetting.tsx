@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { sections, tabOrder, tabSetting, type TabId } from '../lib/menus'
 import { defaults, usePrefs } from '../lib/prefs'
-import { Toggle } from './settings'
-import { Button } from './ui'
+import { Button, Toggle } from './ui'
 
 /** Which main tabs show, and in what order. A hidden page still opens from a link or the search. */
 export default function TabsSetting() {

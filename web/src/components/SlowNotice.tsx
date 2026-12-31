@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { request } from '../lib/api'
 import { inUse } from '../places/inUse'
-import { Button } from './ui'
+import { Button, CornerNote } from './ui'
 
 /** Set once a lower quality has been suggested, which happens one time only. */
 const suggested = 'veyralabs.places.suggested'
@@ -33,11 +33,11 @@ export default function SlowNotice() {
   }, [put])
   if (!show || put) return null
   return (
-    <div role="status" className="fixed bottom-20 left-4 z-40 flex max-w-xs flex-col items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg">
+    <CornerNote>
       <p>{show === 'model'
         ? 'The 3D view is running slowly. An AI model is loaded and may be using the graphics card. Unloading it, from the AI model button at the top, can speed this up.'
         : 'This place is running slowly. A lower 3D quality, under Settings in the menu, would help.'}</p>
       <Button size="sm" variant="secondary" onClick={() => setPut(true)}>Dismiss</Button>
-    </div>
+    </CornerNote>
   )
 }

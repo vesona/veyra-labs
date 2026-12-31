@@ -12,7 +12,7 @@ import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
 import TicketList, { about } from '../components/TicketList'
-import { Alert, Button, Loading, Modal, Note, Page, Section, TextButton, Waiting } from '../components/ui'
+import { Alert, Button, Field, Loading, Modal, Note, Page, Section, TextButton, Waiting } from '../components/ui'
 import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
@@ -172,13 +172,13 @@ export default function ProblemsPage() {
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description="Choose where to work.">
         <div className="space-y-4">
           {chosen && <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>}
-          <label className="block font-semibold">
+          <Field>
             Where to practice
-            <select className="mt-1 font-normal" value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
+            <select value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
               {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
               {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
             </select>
-          </label>
+          </Field>
           {chosen && <AiNeeded needs={chosen.needs} />}
           {!lab && !simulation && (
             <Note tone="warn" className="text-sm">

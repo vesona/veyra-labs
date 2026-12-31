@@ -7,7 +7,7 @@ import { BoardEditor, useBoard } from '../components/EvidenceBoard'
 import LogExplorer from '../components/LogExplorer'
 import SessionControls from '../components/SessionControls'
 import { Celebration } from '../components/visuals'
-import { Alert, Badge, Button, Difficulty, Loading, Meter, Note, TextButton, Title, cn } from '../components/ui'
+import { Alert, Badge, Bench, Button, Difficulty, Loading, Meter, Note, TextButton, Title, cn } from '../components/ui'
 import { statusName, post, useApi, type Attempt } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import { stamp, type Case, type Question } from '../lib/investigation'
@@ -84,7 +84,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
   const answered = data.questions.filter((q) => answers[q.id]?.trim()).length
 
   return (
-    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
+    <Bench>
       {celebrate && <Celebration />}
       <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>
@@ -206,6 +206,6 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
             ))}
           </>} />
       </section>
-    </main>
+    </Bench>
   )
 }

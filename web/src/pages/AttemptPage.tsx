@@ -15,7 +15,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, Part, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, Note, RuledLabel, TextButton, Title, Waiting, cn } from '../components/ui'
+import { Alert, Badge, Bench, Button, Difficulty, KeepOptions, Loading, Modal, Note, RuledLabel, TextButton, Title, Waiting, cn } from '../components/ui'
 import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
@@ -164,10 +164,10 @@ export default function AttemptPage() {
   // Where to work, on the terminal's own bar, so that the screen under it loses no line to a second one.
   const where = problemDesk && attempt.environmentAvailable ? (
     <span role="group" aria-label="Where to work" className="flex gap-1">
-      <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
-      <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
+      <Button size="sm" variant="bare" className="aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
+      <Button size="sm" variant="bare" className="aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
     </span>
-  ) : desktopHere && !atDesk && <Button size="sm" variant="ghost" className="border-current/30 text-inherit hover:bg-transparent hover:text-inherit" onClick={() => setDesktop(true)}>Desktop</Button>
+  ) : desktopHere && !atDesk && <Button size="sm" variant="bare" onClick={() => setDesktop(true)}>Desktop</Button>
   // What happened and what to take from it. Once the server has ended it stands in its place, beside the score.
   const review = attempt.debrief && card && !attempt.exam && !attempt.debrief.asking && (
     <>
@@ -375,7 +375,7 @@ export default function AttemptPage() {
   )
 
   return (
-    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
+    <Bench>
       <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
         // On a tall screen the request starts lower, at the height of the eyes rather than at the top edge.
         active && 'lg:pt-[clamp(1.5rem,calc(50vh-22rem),16rem)]',
@@ -431,7 +431,7 @@ export default function AttemptPage() {
       )}
       </div>
 
-    </main>
+    </Bench>
   )
 }
 

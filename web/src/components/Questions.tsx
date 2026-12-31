@@ -13,7 +13,7 @@ import QuestionPicture from './QuestionPicture'
 import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, Modal, Note, Page, Title, Waiting, cn } from './ui'
+import { Alert, Button, Difficulty, Modal, Note, Page, Title, Toggle, Waiting, cn } from './ui'
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
@@ -236,13 +236,8 @@ export default function Questions() {
           {writing ? <AiWaiting>Writing and checking…</AiWaiting> : 'Write new questions'}
         </Button>
         {note && <p className="mt-2 text-sm text-muted" role="status">{note}</p>}
-        <label className="mt-4 flex items-start gap-3">
-          <input type="checkbox" className="mt-1" checked={set.writing} onChange={(e) => void automatic(e.target.checked, set.every)} />
-          <span>
-            <span className="font-semibold">Add new ones now and then</span>
-            <span className="block text-sm text-muted">While you practice, using a model that is already loaded. It shows under Activity.</span>
-          </span>
-        </label>
+        <Toggle className="mt-4" label="Add new ones now and then" help="While you practice, using a model that is already loaded. It shows under Activity."
+          checked={set.writing} onChange={(on) => void automatic(on, set.every)} />
         <label className="mt-2 ml-7 flex flex-wrap items-center gap-2 text-sm font-semibold text-muted">
           At most once every
           <select className="w-36" value={set.every} disabled={!set.writing} onChange={(e) => void automatic(set.writing, Number(e.target.value))}>

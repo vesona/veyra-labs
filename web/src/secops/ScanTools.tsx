@@ -1,6 +1,6 @@
 /** What is worked by hand in "The scan report": the list of findings and the copier's settings. */
 import { useState } from 'react'
-import { Button, Title, cn } from '../components/ui'
+import { Button, Field, Title, cn } from '../components/ui'
 import { findings, scansArrive, sendScan, type Scan } from './scan'
 
 type Props = { scan: Scan; change: (next: (s: Scan) => Scan) => void }
@@ -73,9 +73,9 @@ export function CopierPanel({ scan, change }: Props) {
         {copier.sent && <p role="status" className={scansArrive(scan) ? 'text-good' : 'text-bad'}>{scansArrive(scan) ? 'The page is in the shared folder.' : 'The page did not arrive. The server refused the connection.'}</p>}
       </div>
       <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
-        <label className="flex flex-col gap-1">New administrator password
+        <Field>New administrator password
           <input type="password" autoComplete="off" value={password} onChange={(e) => { setPassword(e.target.value); setSaid('') }} />
-        </label>
+        </Field>
         <Button size="sm" onClick={save}>Set</Button>
       </div>
       <p role="status" className="text-sm">{said || (copier.factory ? 'The factory password still works.' : 'The factory password no longer works.')} Do not type a password you use anywhere else.</p>

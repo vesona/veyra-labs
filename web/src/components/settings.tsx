@@ -91,15 +91,3 @@ export function Choice<T extends string | number>({ legend, value, options, onCh
     </fieldset>
   )
 }
-
-export function Toggle({ label, help, checked, onChange }: { label: string; help?: string; checked: boolean; onChange: (checked: boolean) => void }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3">
-      <input type="checkbox" className="mt-1" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>
-        <span className="block font-semibold">{label}</span>
-        {help && <span className="block text-sm text-muted">{help}</span>}
-      </span>
-    </label>
-  )
-}

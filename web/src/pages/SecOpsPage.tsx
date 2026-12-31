@@ -13,7 +13,7 @@ import type { Evidence, Place } from '../cases/types'
 import CaseDebrief from '../components/CaseDebrief'
 import { BoardEditor, useBoard } from '../components/EvidenceBoard'
 import LogExplorer from '../components/LogExplorer'
-import { Alert, Button, Loading, NoRoom, Title } from '../components/ui'
+import { Alert, Button, Field, Loading, NoRoom, Title } from '../components/ui'
 import { post, request, useApi, type Attempt } from '../lib/api'
 import { stamp, type Case } from '../lib/investigation'
 import { useFill } from '../lib/useFill'
@@ -343,19 +343,19 @@ function Report({ attempt, story, board, onChanged, reload }:
   return (
     <>
       {story.questions.map((q, i) => (
-        <label key={q.id} className="block font-semibold">{i + 1}. {q.prompt}
+        <Field key={q.id}>{i + 1}. {q.prompt}
           {q.options.length > 0
-            ? <select className="mt-1 block w-full font-normal" value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)}>
+            ? <select value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)}>
               <option value="">Choose…</option>
               {q.options.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}
             </select>
-            : <input className="mt-1 block w-full font-normal" maxLength={500} value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)} />}
-        </label>
+            : <input maxLength={500} value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)} />}
+        </Field>
       ))}
-      <label className="block font-semibold">What happened, and which records show it?
-        <textarea rows={4} className="mt-1 block w-full font-normal" value={explanation}
+      <Field>What happened, and which records show it?
+        <textarea rows={4} value={explanation}
           onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} />
-      </label>
+      </Field>
       <p className="text-sm text-muted">{free ? 'Writing is optional.' : 'At least 20 characters.'} {board.pins.length} records on your board.</p>
       <Alert>{failure}</Alert>
       <Button disabled={busy || (!free && explanation.trim().length < 20)} onClick={submit}>{busy ? 'Grading…' : 'File the report'}</Button>

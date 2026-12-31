@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stamp, type LogEvent } from '../lib/investigation'
 import type { ActionKind, ResponseCase, ResponseView } from '../lib/soc'
-import { Block, Button, TextButton } from './ui'
+import { Block, Button, Field, TextButton } from './ui'
 
 /** Minutes as a person would say them: a quiet night can jump a long way. */
 const spent = (minutes: number) => {
@@ -102,9 +102,9 @@ export default function ResponsePanel({ organization, panel, editable, busy, act
           <p className="mt-1 text-sm text-muted">
             Open a record to act on what it names. Acting cuts off later activity, harmful or not. You do not have to be sure first.
           </p>
-          <label className="mt-2 block text-sm font-semibold">Or find a computer, address, account or rule
-            <input type="search" className="mt-0.5 font-normal" value={search} maxLength={60} onChange={(e) => setSearch(e.target.value)} />
-          </label>
+          <Field className="mt-2 text-sm">Or find a computer, address, account or rule
+            <input type="search" value={search} maxLength={60} onChange={(e) => setSearch(e.target.value)} />
+          </Field>
           {wanted && (
             <ul aria-label="Found" className="mt-1">
               {found.slice(0, most).map((t) => (

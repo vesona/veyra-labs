@@ -7,7 +7,7 @@ import LogExplorer from '../components/LogExplorer'
 import ResponsePanel, { Clock, RecordActions } from '../components/ResponsePanel'
 import SessionControls from '../components/SessionControls'
 import DeskSheet from '../components/Sheet'
-import { Alert, Badge, Block, Button, Difficulty, IconButton, Loading, Note, Title, cn } from '../components/ui'
+import { Alert, Badge, Bench, Block, Button, Difficulty, IconButton, Loading, Note, Title, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
 import { statusName, post, request, sendOnClose, useApi, type Attempt } from '../lib/api'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
@@ -196,7 +196,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   )
 
   return (
-    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
+    <Bench>
       {celebrate && <Celebration />}
       <section aria-label="Worksheet" className={cn('relative min-h-0 space-y-5 bg-bg p-5 sm:px-6 lg:shrink-0 lg:overflow-y-auto',
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last' : '')}>
@@ -329,7 +329,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           </div>
         </div>
       </section>
-    </main>
+    </Bench>
   )
 }
 

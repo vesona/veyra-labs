@@ -1,7 +1,7 @@
 /** After a job: write down your own change, then set it beside a good one. Nothing here is scored. */
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Alert, Button, Loading, Title } from './ui'
+import { Alert, Button, Field, Loading, Title } from './ui'
 import { AiWaiting } from './Working'
 import { post, request, useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
@@ -126,11 +126,11 @@ function Form({ attempt, saved, onSaved }: { attempt: string; saved: ChangeText 
   return (
     <form className="mt-3" onSubmit={(e) => { e.preventDefault(); void save() }}>
       {fields.map((f) => (
-        <label key={f.id} className="mb-3 block">
+        <Field key={f.id} className="mb-3">
           <span className="font-semibold">{f.label}</span>
           <span className="block text-sm text-muted">{f.help}</span>
-          <textarea rows={3} maxLength={4000} className="mt-1" value={texts[f.id][0]} onChange={(e) => texts[f.id][1](e.target.value)} />
-        </label>
+          <textarea rows={3} maxLength={4000} value={texts[f.id][0]} onChange={(e) => texts[f.id][1](e.target.value)} />
+        </Field>
       ))}
       {failed && <Alert>{failed}</Alert>}
       <Button type="submit" size="sm" variant="secondary" disabled={busy || !written || !unsaved}>{saved && !unsaved ? 'Saved' : 'Save record'}</Button>

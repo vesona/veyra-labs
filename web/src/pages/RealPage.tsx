@@ -6,7 +6,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import CopyButton from '../components/CopyButton'
 import { NeedsLabel } from '../components/Needs'
 import { Port } from '../components/Ports'
-import { Alert, Button, KeepOptions, Loading, Modal, Note, Page, Section } from '../components/ui'
+import { Alert, Button, Field, KeepOptions, Loading, Modal, Note, Page, Section } from '../components/ui'
 import { overLimit, post, request, useApi } from '../lib/api'
 
 type Machine = { name: string; note: string; cpus: number; memoryMb: number; disksGb: number[] }
@@ -150,9 +150,9 @@ function Setup({ data, url, busy, run }: Part) {
 
       {way === 'app' && (
         <div className="appear mt-4 space-y-3">
-          <label className="block">Already have the Rocky disc? Give its path, or leave this empty to download it.
-            <input className="mt-1 w-full" value={ownDisc} onChange={(e) => setOwnDisc(e.target.value)} placeholder="D:\ISOs\Rocky-10-latest-x86_64-minimal.iso" />
-          </label>
+          <Field>Already have the Rocky disc? Give its path, or leave this empty to download it.
+            <input value={ownDisc} onChange={(e) => setOwnDisc(e.target.value)} placeholder="D:\ISOs\Rocky-10-latest-x86_64-minimal.iso" />
+          </Field>
           {pc.blocker && <Note tone="warn">{pc.blocker}</Note>}
           <Button disabled={!!pc.blocker || !!busy} onClick={() => setAsking(true)}>Make the machines</Button>
         </div>
@@ -176,9 +176,9 @@ function Setup({ data, url, busy, run }: Part) {
             ))}
           </div>
           <form onSubmit={connect} className="mt-4 flex flex-wrap items-end gap-2">
-            <label className="block">Address of servera
-              <input required className="mt-1 block w-56" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="192.168.40.128" />
-            </label>
+            <Field>Address of servera
+              <input required className="w-56" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="192.168.40.128" />
+            </Field>
             <Button type="submit" disabled={!!busy}><Spinner on={busy === 'connect'} /> Connect</Button>
           </form>
           {data.keyCommand && (

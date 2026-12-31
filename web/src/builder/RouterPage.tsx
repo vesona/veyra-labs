@@ -1,6 +1,6 @@
 /** A router's own pages: the networks it looks after, and, where it has a link to another office, its routes. */
 import { useState, type FormEvent } from 'react'
-import { Button } from '../components/ui'
+import { Button, Field, Tick } from '../components/ui'
 import { addNetwork, addRoute, LINE, linkAt, lineFault, networkFault, removeNetwork, removeRoute, routeFault, routerOf, setLine, type Node, type Wired } from '../site/wired'
 
 export const field = 'border border-rule bg-bg px-2 py-1'
@@ -24,16 +24,16 @@ export function Networks({ w, router, vlans, change, say }: Props & { vlans?: bo
   }
   const fields = (
     <form onSubmit={add} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 font-semibold">Name<input name="name" maxLength={12} placeholder="Office" className={`${field} font-normal`} /></label>
-      {vlans && <label className="flex flex-col gap-1 font-semibold">VLAN number
-        <input name="vlan" placeholder="1" inputMode="numeric" className={`${field} font-mono font-normal`} />
+      <Field>Name<input name="name" maxLength={12} placeholder="Office" className={field} /></Field>
+      {vlans && <Field>VLAN number
+        <input name="vlan" placeholder="1" inputMode="numeric" className={`${field} font-mono`} />
         <span className="font-normal text-muted">1 is the network whose traffic has no VLAN tag.</span>
-      </label>}
-      <label className="flex flex-col gap-1 font-semibold">The router’s own address
-        <input name="ip" placeholder="192.168.1.1" inputMode="decimal" className={`${field} font-mono font-normal`} />
+      </Field>}
+      <Field>The router’s own address
+        <input name="ip" placeholder="192.168.1.1" inputMode="decimal" className={`${field} font-mono`} />
         <span className="font-normal text-muted">Home and office networks usually start 192.168. Devices here get the same first three numbers.</span>
-      </label>
-      <label className="flex items-center gap-2"><input type="checkbox" name="dhcp" defaultChecked /> <span>Hand out addresses by itself (DHCP)</span></label>
+      </Field>
+      <Tick name="dhcp" defaultChecked>Hand out addresses by itself (DHCP)</Tick>
       <div><Button type="submit" size="sm">Add network</Button></div>
       <Failure says={failure} />
     </form>
@@ -86,7 +86,7 @@ export function Routes({ w, router, change, say }: Props) {
       </div>
     ) : (
       <form onSubmit={give} className="mb-3 flex flex-col gap-2">
-        <label className="flex flex-col gap-1 font-semibold">Address on the link<input name="line" placeholder="10.0.0.1" inputMode="decimal" className={`${field} font-mono font-normal`} /></label>
+        <Field>Address on the link<input name="line" placeholder="10.0.0.1" inputMode="decimal" className={`${field} font-mono`} /></Field>
         <div><Button type="submit" size="sm">Set address</Button></div>
       </form>
     )}
@@ -99,9 +99,9 @@ export function Routes({ w, router, change, say }: Props) {
       </div>
     ))}
     <form onSubmit={add} className="mt-2 flex flex-col gap-2">
-      <label className="flex flex-col gap-1 font-semibold">For these addresses<input name="to" placeholder="192.168.5.0/24" className={`${field} font-mono font-normal`} />
-        <span className="font-normal text-muted">A network, or default for everything else.</span></label>
-      <label className="flex flex-col gap-1 font-semibold">By way of<input name="via" placeholder="The other router’s link address" inputMode="decimal" className={`${field} font-mono font-normal`} /></label>
+      <Field>For these addresses<input name="to" placeholder="192.168.5.0/24" className={`${field} font-mono`} />
+        <span className="font-normal text-muted">A network, or default for everything else.</span></Field>
+      <Field>By way of<input name="via" placeholder="The other router’s link address" inputMode="decimal" className={`${field} font-mono`} /></Field>
       <div><Button type="submit" variant="secondary" size="sm">Add route</Button></div>
       <Failure says={failure} />
     </form>

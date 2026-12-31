@@ -3,7 +3,7 @@ import { WritingChoice } from '../components/Written'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { Alert, Button, Difficulty, Loading, Modal, Note, Page, Title, Waiting } from '../components/ui'
+import { Alert, Button, Difficulty, Field, Loading, Modal, Note, Page, Title, Waiting } from '../components/ui'
 import { Hint } from '../components/disclosure'
 import ListActions, { MakeButton } from '../components/ListActions'
 import Filtered, { countOf, useFilters } from '../components/Filtered'
@@ -143,13 +143,13 @@ export default function ProjectsPage() {
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description={here ? 'Your script runs on this computer.' : 'Choose where to build it.'}>
         <div className="space-y-4">
           {here && <p className="text-sm text-muted">{chosen?.program} on this computer runs it, as you, in a new temporary folder. It can change anything you can.{chosen?.program === 'Python' && ' It needs Python 3.10 or newer, from python.org.'}</p>}
-          {!here && <label className="block font-semibold">
+          {!here && <Field>
             Environment
-            <select className="mt-1 font-normal" value={labId} onChange={(e) => setLabId(e.target.value)} disabled={busy}>
+            <select value={labId} onChange={(e) => setLabId(e.target.value)} disabled={busy}>
               {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
               {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
             </select>
-          </label>}
+          </Field>}
           {!here && !lab && simulation && (
             <p className="text-sm text-muted">
               A built-in simulation of {simulation} with a limited command set.

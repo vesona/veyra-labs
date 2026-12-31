@@ -1,7 +1,7 @@
 import { copy } from '../lib/copy'
 import { Check, Loader2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Alert, Button, Done, Loading, Modal, Note, Section, Title } from '../components/ui'
+import { Alert, Button, Done, Field, Loading, Modal, Note, Section, Title } from '../components/ui'
 import { post, request, useApi, type Inspection, type Lab, type SystemStatus } from '../lib/api'
 import ConfirmButton from '../components/ConfirmButton'
 import { Fold, Hint } from '../components/disclosure'
@@ -154,8 +154,8 @@ export default function SettingsPage() {
               <Title as="h3" size="sm">3. Check the VM and register it</Title>
               <form onSubmit={register} className="mt-2 grid gap-3 sm:grid-cols-2">
                 {!!found.data?.length && (
-                  <label className="sm:col-span-2">Your VMware VMs
-                    <select className="mt-1" value={found.data.some((v) => v.path === form.vmxPath) ? form.vmxPath : ''}
+                  <Field className="sm:col-span-2">Your VMware VMs
+                    <select value={found.data.some((v) => v.path === form.vmxPath) ? form.vmxPath : ''}
                       onChange={(e) => {
                         const vm = found.data!.find((v) => v.path === e.target.value)
                         setForm({ ...form, vmxPath: vm?.path ?? '', name: vm?.name ?? '', host: '' })
@@ -164,9 +164,9 @@ export default function SettingsPage() {
                       <option value="">Choose a VM, or type its path below</option>
                       {found.data.map((v) => <option key={v.path} value={v.path}>{v.name}</option>)}
                     </select>
-                  </label>
+                  </Field>
                 )}
-                <label className="sm:col-span-2">Path to the .vmx file
+                <Field className="sm:col-span-2">Path to the .vmx file
                   <div className="mt-1 flex gap-2">
                     <input required placeholder="C:\Virtual Machines\lab\lab.vmx" value={form.vmxPath} onChange={(e) => { setForm({ ...form, vmxPath: e.target.value }); setInspection(undefined) }} />
                     <Button type="button" variant="secondary" disabled={!form.vmxPath || !!busy}
@@ -176,7 +176,7 @@ export default function SettingsPage() {
                         setForm((f) => ({ ...f, name: f.name || result.displayName }))
                       })}>Check that it is safe</Button>
                   </div>
-                </label>
+                </Field>
                 {inspection && (
                   <ul className="appear space-y-1 sm:col-span-2">
                     {inspection.findings.map((f) => (
@@ -187,8 +187,8 @@ export default function SettingsPage() {
                     ))}
                   </ul>
                 )}
-                <label>Name<input required placeholder="practice-server" className="mt-1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-                <label>IP address (run <code>{windows ? 'ipconfig' : 'ip -4 a'}</code> in the VM)
+                <Field>Name<input required placeholder="practice-server" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+                <Field>IP address (run <code>{windows ? 'ipconfig' : 'ip -4 a'}</code> in the VM)
                   <span className="mt-1 flex gap-2">
                     <input required placeholder="192.168.56.128" value={form.host} onChange={(e) => setForm({ ...form, host: e.target.value })} />
                     <Button type="button" variant="secondary" disabled={!form.vmxPath || !!busy}
@@ -199,9 +199,9 @@ export default function SettingsPage() {
                       {busy === 'detect' && <Loader2 size={14} className="animate-spin" />} Detect
                     </Button>
                   </span>
-                </label>
-                <label>User<input required placeholder="veyralab" className="mt-1" value={form.user} onChange={(e) => setForm({ ...form, user: e.target.value })} /></label>
-                <label>SSH port<input required type="number" min={1} max={65535} className="mt-1" value={form.port} onChange={(e) => setForm({ ...form, port: Number(e.target.value) })} /></label>
+                </Field>
+                <Field>User<input required placeholder="veyralab" value={form.user} onChange={(e) => setForm({ ...form, user: e.target.value })} /></Field>
+                <Field>SSH port<input required type="number" min={1} max={65535} value={form.port} onChange={(e) => setForm({ ...form, port: Number(e.target.value) })} /></Field>
                 <Button type="submit" className="justify-self-start" disabled={!!busy || !inspection?.safe || !status.keyExists}>
                   {busy === 'register' && <Loader2 size={16} className="animate-spin" />} Register VM
                 </Button>

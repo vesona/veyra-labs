@@ -1,7 +1,7 @@
 /** The long shift's screens: the control desk, the manual, the phones, the notes and the end report. */
 import { Help } from '../../places/Help'
 import { useState } from 'react'
-import { Button, Title } from '../../components/ui'
+import { Button, Field, Title } from '../../components/ui'
 import { Ending, ShiftReport } from '../../places/Ending'
 import { PhoneCall } from '../../places/PhoneCall'
 import { useKept } from '../../places/reports'
@@ -111,9 +111,9 @@ export function Desk({ state, change, manual, close, lines, setLines, covered }:
       <>
         <p className="text-sm">Read each one where it is, with your own eyes, and write it here.</p>
         {ROUND.map((r) => (
-          <label key={r.id} className="flex flex-col gap-1 text-sm">{r.ask} <span className="text-muted">({r.where})</span>
+          <Field key={r.id} className="text-sm">{r.ask} <span className="text-muted">({r.where})</span>
             <input value={night.round[r.id] ?? ''} onChange={(e) => change({ ...state, night: { ...night, round: { ...night.round, [r.id]: e.target.value } } })} className="border border-line bg-surface px-2 py-1" />
-          </label>
+          </Field>
         ))}
       </>
     ) },

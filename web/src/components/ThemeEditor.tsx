@@ -8,7 +8,7 @@ import { usePrefs } from '../lib/prefs'
 import { themeIds, themes, type ThemeId } from '../lib/themes'
 import CopyButton from './CopyButton'
 import { Choice } from './settings'
-import { Button, Note } from './ui'
+import { Button, Field, Note } from './ui'
 
 const systemColors: [ColorKey, string][] = [['linux', 'Linux'], ['windows', 'Windows Server'], ['rocky', 'Rocky Linux'], ['operations', 'Operations']]
 
@@ -75,12 +75,12 @@ export default function ThemeEditor() {
   }
 
   const startFrom = (
-    <label className="block max-w-56 text-sm font-semibold">Start from
-      <select className="mt-1 font-normal" value="" onChange={(e) => open({ ...startingFrom(e.target.value as ThemeId), name: current?.name ?? 'My theme' })}>
+    <Field className="max-w-56 text-sm">Start from
+      <select value="" onChange={(e) => open({ ...startingFrom(e.target.value as ThemeId), name: current?.name ?? 'My theme' })}>
         <option value="" disabled>Choose a theme</option>
         {themeIds.map((id) => <option key={id} value={id}>{themes[id].name}</option>)}
       </select>
-    </label>
+    </Field>
   )
 
   return (
@@ -109,10 +109,10 @@ export default function ThemeEditor() {
       {current && (
         <>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="block min-w-40 flex-1 text-sm font-semibold sm:max-w-56">Name
-              <input className="mt-1 font-normal" maxLength={NAME_LENGTH} value={naming ?? current.name} onBlur={() => setNaming(null)}
+            <Field className="min-w-40 flex-1 text-sm sm:max-w-56">Name
+              <input maxLength={NAME_LENGTH} value={naming ?? current.name} onBlur={() => setNaming(null)}
                 onChange={(e) => { const typed = e.target.value.replace(/[;=]/g, ''); setNaming(typed); if (typed.trim()) change({ name: typed }) }} />
-            </label>
+            </Field>
             {startFrom}
           </div>
 
@@ -155,9 +155,9 @@ export default function ThemeEditor() {
             <Button variant="ghost" onClick={() => saveFile(current)}>Save as a file</Button>
           </div>
           <div className="flex items-end gap-2">
-            <label className="min-w-0 flex-1 text-sm font-semibold">To share it, copy this line
-              <input readOnly className="mt-1 font-mono font-normal" value={writeTheme(current)} onFocus={(e) => e.target.select()} />
-            </label>
+            <Field className="min-w-0 flex-1 text-sm">To share it, copy this line
+              <input readOnly className="font-mono" value={writeTheme(current)} onFocus={(e) => e.target.select()} />
+            </Field>
             <CopyButton text={writeTheme(current)} what="the theme" />
           </div>
         </>

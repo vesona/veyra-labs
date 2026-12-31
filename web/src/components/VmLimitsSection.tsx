@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { request, useApi } from '../lib/api'
-import { Alert, Button, Done, Section } from './ui'
+import { Alert, Button, Done, Field, Section } from './ui'
 
 type Limits = { memoryKeepGb: number; memoryKeepPercent: number; diskKeepGb: number; diskKeepPercent: number }
 type Status = { enabled: boolean; folder: string; limits: Limits; memoryKeepMb: number; diskKeepMb: number }
@@ -42,10 +42,10 @@ export default function VmLimitsSection() {
       </p>
       <form onSubmit={save} className="mt-4 grid gap-3 sm:grid-cols-2">
         {fields.map((field) => (
-          <label key={field.key}>{field.label}
-            <input type="number" required className="mt-1" min={field.min} max={field.max} value={form[field.key]}
+          <Field  key={field.key}>{field.label}
+            <input type="number" required min={field.min} max={field.max} value={form[field.key]}
               onChange={(e) => setForm({ ...form, [field.key]: Number(e.target.value) })} />
-          </label>
+          </Field>
         ))}
         <Button type="submit" className="justify-self-start">Save limits</Button>
       </form>

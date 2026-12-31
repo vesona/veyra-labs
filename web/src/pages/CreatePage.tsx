@@ -5,7 +5,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
 import BackToProblems from '../components/BackToProblems'
-import { Alert, Button, IconButton, Loading, Note, Page, TextButton, Waiting, boxed, cn } from '../components/ui'
+import { Alert, Button, Field, IconButton, Loading, Note, Page, TextButton, Waiting, boxed, cn } from '../components/ui'
 import { AiWaiting } from '../components/Working'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
@@ -262,11 +262,11 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
       <div ref={end} />
 
       <form onSubmit={send} className="mt-6 border-t-2 border-ink pt-4">
-        <label className="block font-semibold">
+        <Field>
           {messages.length ? 'Ask for a change, or something else' : 'Your request'}
-          <textarea className="mt-1 font-normal" rows={3} maxLength={2000} value={text} disabled={!!sending}
+          <textarea rows={3} maxLength={2000} value={text} disabled={!!sending}
             onChange={(e) => setText(e.target.value)} onKeyDown={keys} onPaste={paste} placeholder="e.g. A medium problem where a service will not start after a reboot" />
-        </label>
+        </Field>
         {picture && (
           <div className="mt-2 flex items-start gap-2">
             <img src={picture} alt="Picture to send" className="max-h-24 border border-line" />

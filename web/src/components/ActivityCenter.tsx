@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { request, when } from '../lib/api'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
-import { Button, Modal, cn } from './ui'
+import { Button, Modal, Toggle, cn } from './ui'
 import { usePrefs } from '../lib/prefs'
 import Working from './Working'
 
@@ -130,16 +130,8 @@ export default function ActivityCenter() {
         </div>
         <div className="mt-3 border-t border-line pt-3">
           {supported ? (
-            <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1" checked={notify} onChange={(e) => void toggle(e.target.checked)} />
-              <span>
-                <span className="block font-semibold">Notify me when slow work ends</span>
-                <span className="block text-sm text-muted">
-                  A desktop notification while this tab is in the background. It needs Veyra Labs to stay open in the browser.
-                  {Notification.permission === 'denied' && ' Your browser is blocking notifications for this page.'}
-                </span>
-              </span>
-            </label>
+            <Toggle label="Notify me when slow work ends" checked={notify} onChange={(on) => void toggle(on)}
+              help={`A desktop notification while this tab is in the background. It needs Veyra Labs to stay open in the browser.${Notification.permission === 'denied' ? ' Your browser is blocking notifications for this page.' : ''}`} />
           ) : <p className="text-sm text-muted">This browser has no desktop notifications. Finished work is announced in the app.</p>}
           <div className="mt-3 flex justify-end"><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button></div>
         </div>

@@ -89,7 +89,7 @@
     {
       "title": "Cron is not your shell",
       "text": [
-        "A cron job starts with a short `<path>` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
+        "A cron job starts with a short `PATH` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
         "Without a mail server, output is written to the journal. `sudo journalctl -t CROND` or `sudo cat /var/log/cron` shows what ran and when."
       ],
       "walk": [
@@ -139,7 +139,7 @@
     {
       "id": "path",
       "prompt": "A script works when you type its name in your shell, but from cron the log says `command not found` for a tool inside it. Why?",
-      "answer": "Cron starts it with a short `<path>`",
+      "answer": "Cron starts it with a short `PATH`",
       "wrong": ["Cron runs every job as `root`", "Cron needs the script to end in `.sh`", "Cron runs it before the disk is mounted"],
       "why": "A cron job does not get your shell settings. Use full paths.",
       "hint": "What differs between your shell and cron? Part 4."
@@ -164,7 +164,7 @@
       "id": "service",
       "prompt": "`atq` still lists your job an hour after its time. What do you check first?",
       "answer": "Whether `atd` is running",
-      "wrong": ["Whether `crond` is enabled", "Whether your `<path>` holds `at`", "Whether the job has a sixth field"],
+      "wrong": ["Whether `crond` is enabled", "Whether your `PATH` holds `at`", "Whether the job has a sixth field"],
       "why": "`at` jobs are run by `atd`. A queued job waits until it runs.",
       "hint": "Which service runs which kind of job? Part 1."
     }

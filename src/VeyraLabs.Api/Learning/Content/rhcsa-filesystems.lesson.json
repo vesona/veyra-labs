@@ -78,27 +78,27 @@
   "checks": [
     {
       "id": "shrink",
-      "prompt": "A task says the filesystem must be able to shrink later. Which type do you make?",
+      "prompt": "A volume may need to be made smaller next year, and must keep Linux permissions. Which filesystem do you choose?",
       "answer": "ext4",
-      "wrong": ["XFS", "vfat", "swap"],
-      "why": "ext4 can shrink while unmounted. XFS only grows.",
-      "hint": "Two of the types on the list are the ones to compare. Part 1."
+      "wrong": ["XFS", "VFAT", "Swap"],
+      "why": "XFS cannot shrink, and VFAT stores no owners.",
+      "hint": "Apply both needs to each type. Part 1."
     },
     {
       "id": "vfatlabel",
-      "prompt": "You must label a new VFAT filesystem STICK as you create it. Which command does that?",
-      "answer": "`mkfs.vfat -n STICK /dev/sdc1`",
-      "wrong": ["`mkfs.vfat -L STICK /dev/sdc1`", "`mkfs.vfat -l STICK /dev/sdc1`", "`mkfs.vfat -U STICK /dev/sdc1`"],
-      "why": "mkfs.vfat uses -n for the name. mkfs.xfs and mkfs.ext4 use -L.",
-      "hint": "VFAT does not use the same letter as the other two. Part 2."
+      "prompt": "`mkfs.vfat -L USB /dev/sdc1` fails. You want that label. What do you change?",
+      "answer": "Use `-n` instead of `-L`",
+      "wrong": ["Use `-f` as well", "Use a label over 11 characters", "Mount the partition first"],
+      "why": "VFAT takes its label with `-n`. XFS and ext4 use `-L`.",
+      "hint": "The three tools do not share every letter. Part 2."
     },
     {
       "id": "busy",
-      "prompt": "`umount /data` answers `target is busy`. Which step finds the cause?",
-      "answer": "Run `sudo fuser -vm /data` to see who holds it",
-      "wrong": ["Run `mkfs.xfs -f` on the device to reset it", "Delete the files in /data and then retry it", "Remove the /data folder with `rmdir` first"],
-      "why": "fuser lists the processes using the filesystem. Often it is your own shell.",
-      "hint": "Something is still using it. Part 4."
+      "prompt": "`umount /srv/data` says the target is busy. No program has a file open there, as far as you know. What is a likely cause?",
+      "answer": "A shell whose current folder is inside it",
+      "wrong": ["A label longer than 12 characters", "A mount made with `-o ro`", "An fstab line for the folder"],
+      "why": "A shell standing inside counts as using it. `fuser -vm` or `lsof` shows who.",
+      "hint": "What besides open files counts as using a folder? Part 4."
     },
     {
       "id": "owner",
@@ -106,15 +106,15 @@
       "answer": "The top folder of the new filesystem shows now, and it is root's",
       "wrong": ["XFS does not store a group for any of its folders", "`mount` resets the mode of the disk to read-only", "The setgid bit stops members from saving in it"],
       "why": "Mounting hides the old folder. Set group and mode after mounting, so they are stored on the new filesystem.",
-      "hint": "Which folder do people see once it is mounted? Part 3."
+      "hint": "After `mount`, whose owner and mode does the folder show? Part 3."
     },
     {
       "id": "force",
-      "prompt": "`mkfs.xfs /dev/sdb1` stops and suggests -f. What should you do first?",
-      "answer": "Check with lsblk -f what is on the device",
-      "wrong": ["Add -f at once, since it is just a warning", "Mount the device and then run mkfs again", "Restart so the old signature is cleared"],
-      "why": "The warning means data may be there. -f destroys it.",
-      "hint": "The command refused for a reason. Part 2."
+      "prompt": "`mkfs.ext4` asks before it writes over an old filesystem. You then try `mkfs.vfat` on another used partition. What should you expect?",
+      "answer": "It overwrites without asking",
+      "wrong": ["It refuses until you add `-f`", "It asks in the same way", "It only adds a label"],
+      "why": "`mkfs.vfat` overwrote a filesystem on the test disk without asking, so check with `lsblk -f` first.",
+      "hint": "The three tools are not equally careful. Part 2."
     }
   ],
   "practice": [

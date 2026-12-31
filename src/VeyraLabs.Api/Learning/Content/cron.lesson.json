@@ -31,7 +31,7 @@
     {
       "title": "What differs from your shell",
       "text": [
-        "Cron starts commands with `/bin/sh` and a very small environment. Your aliases, profile and much of your `<path>` are missing, so use full paths.",
+        "Cron starts commands with `/bin/sh` and a very small environment. Your aliases, profile and much of your `PATH` are missing, so use full paths.",
         "In the command, an unescaped `%` means a new line and what follows becomes the command's input. Write `\\%`, for instance in `date +\\%F`."
       ]
     },

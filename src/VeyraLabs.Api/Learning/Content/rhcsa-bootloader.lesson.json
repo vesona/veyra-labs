@@ -107,39 +107,39 @@
       "answer": "Only the one default entry was changed",
       "wrong": ["Options are dropped at the second reboot", "`grub.cfg` was not rebuilt after the change", "The option has to be in `/proc/cmdline` first"],
       "why": "`ALL` changes every entry and records the option for kernels installed later. `DEFAULT` changes one entry.",
-      "hint": "One tool edits the entries, and one of its words covers all of them. Part 3."
+      "hint": "Look at which entries the command named. Part 3."
     },
     {
       "id": "timeout",
-      "prompt": "You set `GRUB_TIMEOUT=10` in `/etc/default/grub` and reboot. The menu waits as long as before. Why?",
-      "answer": "grub.cfg was not rebuilt with grub2-mkconfig",
-      "wrong": ["The timeout can be changed with grubby alone", "The file is read again after a second restart", "GRUB ignores timeouts on virtual machines"],
-      "why": "GRUB reads the generated file, not `/etc/default/grub`.",
-      "hint": "Which file does GRUB really read at boot? Part 4."
+      "prompt": "You change `GRUB_TIMEOUT` in `/etc/default/grub` and add a kernel option there too, then run `grub2-mkconfig -o /boot/grub2/grub.cfg`. What takes effect?",
+      "answer": "The timeout only",
+      "wrong": ["Both of them", "The kernel option only", "Neither of them"],
+      "why": "The menu setting is built into `grub.cfg`. Plain `mkconfig` does not copy kernel options into the entries.",
+      "hint": "The two settings are handled in different places. Part 4."
     },
     {
       "id": "cmdline",
-      "prompt": "You added an option to `GRUB_CMDLINE_LINUX` and ran plain `grub2-mkconfig -o /boot/grub2/grub.cfg`. After reboot it is missing from `/proc/cmdline`. Why?",
-      "answer": "That does not rewrite the options of the existing boot entries",
-      "wrong": ["The option is applied at the second restart after a change", "The kernel drops options that did not come from the editor", "mkconfig writes kernel options to the rescue entry instead"],
-      "why": "Use `grubby`, or `grub2-mkconfig` with `--update-bls-cmdline`.",
-      "hint": "The entries keep their own `options` lines. Part 4."
+      "prompt": "The entries hold `console=ttyS0`, which `/etc/default/grub` lacks. You run `grub2-mkconfig --update-bls-cmdline -o /boot/grub2/grub.cfg`. What happens to it?",
+      "answer": "It is dropped from the entries",
+      "wrong": ["It stays, as `mkconfig` only adds", "It moves to the rescue entry", "It is copied into `/etc/default/grub`"],
+      "why": "That option replaces the entries' options with those in the file.",
+      "hint": "Does this option add to what is there, or replace it? Part 4."
     },
     {
       "id": "verify",
-      "prompt": "You added an option with `grubby`. Before rebooting, `cat /proc/cmdline` does not show it. What should you conclude?",
-      "answer": "Expected, since it shows how this boot started",
-      "wrong": ["grubby failed and printed the error nowhere", "The option must be added to /proc by hand", "grub2-mkconfig must run before grubby works"],
-      "why": "Check the entry with `grubby --info` now, and `/proc/cmdline` after the restart.",
-      "hint": "What exactly does `/proc/cmdline` report? Part 2 and part 3."
+      "prompt": "You run `grubby --update-kernel=ALL --args=\"quiet\"`. `cat /proc/cmdline` does not show it, `grubby --info=ALL` does. What is left to do?",
+      "answer": "Reboot, and then check `/proc/cmdline`",
+      "wrong": ["Run `grub2-mkconfig` to apply it", "Edit `/proc/cmdline` to match", "Run `grubby --set-default` again"],
+      "why": "`/proc/cmdline` is what this boot started with.",
+      "hint": "One shows what is stored, one what is running. Parts 2 and 3."
     },
     {
       "id": "edit",
-      "prompt": "A colleague wants to change the menu by editing `/boot/grub2/grub.cfg` directly. What is the problem?",
-      "answer": "The next rebuild writes over the change",
-      "wrong": ["GRUB refuses a hand-edited file", "The file is a link to the kernel", "That file is used by the rescue entry alone"],
-      "why": "It is generated. Change the source settings and rebuild.",
-      "hint": "Part 1 says where `grub.cfg` comes from."
+      "prompt": "A colleague edited `grub.cfg` by hand, and it worked for a month. After one `grub2-mkconfig` the change was gone. Where should a menu setting go?",
+      "answer": "In `/etc/default/grub`, then rebuild",
+      "wrong": ["In `/boot/efi/EFI/rocky/grub.cfg`", "In a file under `/boot/loader/entries`", "In `/proc/cmdline`, then reboot"],
+      "why": "`grub.cfg` is generated from `/etc/default/grub`.",
+      "hint": "Where does the generated file get its content? Parts 1 and 4."
     }
   ],
   "practice": [

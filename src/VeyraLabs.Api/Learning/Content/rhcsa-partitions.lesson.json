@@ -82,43 +82,43 @@
   "checks": [
     {
       "id": "mbr",
-      "prompt": "You open an empty disk with fdisk, add one partition and write. The task asked for GPT. What was missed?",
-      "answer": "Pressing g to make a GPT table first",
-      "wrong": ["Running mkfs on the disk before fdisk", "Adding the partition with a larger size", "Rebooting between opening and writing"],
-      "why": "fdisk starts an MBR (dos) table on an empty disk. g replaces it with GPT.",
-      "hint": "What does `fdisk` make on an empty disk if you say nothing? Part 2."
+      "prompt": "`sudo parted /dev/vdb print` shows `msdos` after you added a partition to an empty disk with `fdisk`. The task asked for GPT. What did you skip?",
+      "answer": "`g`, before adding the partition",
+      "wrong": ["`w`, after adding the partition", "`t`, to set the partition type", "`mkfs`, on the new partition"],
+      "why": "`fdisk` starts an MBR table on an empty disk unless you make a GPT table with `g`. `msdos` is MBR.",
+      "hint": "What does `fdisk` do on an empty disk if you say nothing? Part 2."
     },
     {
       "id": "parted-now",
-      "prompt": "A colleague ran `parted -s /dev/sdb mklabel gpt` on the wrong disk and noticed at once. What happened to that disk?",
-      "answer": "Its old table was replaced right away",
-      "wrong": ["Nothing until parted is told to save it", "Nothing until the next restart writes it", "The change waits for a w command"],
-      "why": "parted writes each command as it runs, and -s skips its question. fdisk is the tool that waits for w.",
-      "hint": "The two tools differ in when they write. Part 3."
+      "prompt": "You type `mklabel gpt` with `parted -s` on a disk that holds data, then realise it is the wrong disk and quit. What is the state of the disk?",
+      "answer": "The old partition table is already gone",
+      "wrong": ["Untouched, as you never wrote it", "Untouched until the next reboot", "Safe, as `-s` asks before writing"],
+      "why": "`parted` writes at once, and `-s` skips the question.",
+      "hint": "Which tool waits for `w`, and which does not? Part 3."
     },
     {
       "id": "plus",
-      "prompt": "At the fdisk prompt `Last sector` you want a partition of 2 GiB. What do you type?",
-      "answer": "+2G",
-      "wrong": ["2G", "2048", "-2G"],
-      "why": "A plus sign means a size counted from the start of the partition. A bare number is a sector.",
-      "hint": "A sign says whether the number is a size or a place. Part 2."
+      "prompt": "A new partition must be 2 GiB, after one that ends at 1 GiB. With `parted mkpart`, which start and end do it?",
+      "answer": "`1GiB 3GiB`",
+      "wrong": ["`1GiB 2GiB`", "`0GiB 2GiB`", "`1GB 3GB`"],
+      "why": "`mkpart` takes a start and an end, so the size is the difference. `GB` counts in 1000s.",
+      "hint": "`parted` wants two places on the disk, not a size. Part 3."
     },
     {
       "id": "add",
-      "prompt": "A disk holds a mounted partition with data. You must add another. What is safe?",
-      "answer": "Create a partition in the free space",
-      "wrong": ["Make a new GPT table, then add both again", "Delete the old one and split up the space", "Run mkfs on the whole disk to make room"],
-      "why": "New partitions in free space leave the existing ones alone.",
-      "hint": "Think about what must not be touched. Part 4."
+      "prompt": "`/dev/vdb1` is mounted with data and the disk has free space. A task says to add storage non-destructively. Which is it?",
+      "answer": "`mkpart` in the free space after `vdb1`",
+      "wrong": ["`mklabel gpt`, then two new partitions", "`rm 1`, then one larger partition", "`mkfs.xfs /dev/vdb` to claim the space"],
+      "why": "Adding a partition in free space does not touch the others.",
+      "hint": "Which of these leaves what is already there alone? Part 4."
     },
     {
       "id": "stale",
-      "prompt": "You removed a data partition with `parted rm`. The next boot drops to an emergency prompt. What was most likely forgotten?",
-      "answer": "Removing its line from /etc/fstab",
-      "wrong": ["Running partprobe before the reboot", "Setting the lvm flag on the disk", "Writing the change with the w key"],
-      "why": "systemd waits for every filesystem in fstab. A missing one fails the boot unless it has nofail.",
-      "hint": "Something still expects the partition at boot. Part 4."
+      "prompt": "You ran `umount /data` and `parted /dev/vdb rm 1`, all without errors. Why might the next boot still stop?",
+      "answer": "`/etc/fstab` still has a line for it",
+      "wrong": ["The disk now has no partition table", "`rm` needs `w` in `parted` to be saved", "The kernel was not told with `mkfs`"],
+      "why": "A line for a partition that is gone can stop the boot.",
+      "hint": "What still expects the partition at boot? Part 4."
     }
   ],
   "practice": [

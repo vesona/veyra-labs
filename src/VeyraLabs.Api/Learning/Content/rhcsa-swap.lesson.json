@@ -93,11 +93,11 @@
   "checks": [
     {
       "id": "reboot",
-      "prompt": "You ran `mkswap` and `swapon` on a new partition and `free` shows it. After a reboot it is gone. What was missed?",
-      "answer": "A swap line in /etc/fstab",
-      "wrong": ["A second run of mkswap on it", "A mount point made for the swap", "An xfs filesystem made on it first"],
-      "why": "swapon lasts until restart. fstab is read at boot.",
-      "hint": "What makes something come back after a start? Part 4."
+      "prompt": "`swapon --show` lists your new swap. You add no other step, reboot, and it is gone. The partition still has its signature. What is missing?",
+      "answer": "A line in `/etc/fstab`",
+      "wrong": ["A new `mkswap` on the partition", "A filesystem on the partition", "A mount point folder for it"],
+      "why": "`swapon` lasts until the reboot. fstab turns it on again.",
+      "hint": "What turns things on at boot? Part 4."
     },
     {
       "id": "point",
@@ -109,11 +109,11 @@
     },
     {
       "id": "test",
-      "prompt": "Which pair of commands shows whether your new fstab swap line will work, without rebooting?",
-      "answer": "swapoff -a, then swapon -a",
-      "wrong": ["mount -a, then findmnt it", "mkswap -f, then free -h", "daemon-reload, then df -h"],
-      "why": "swapon -a activates what fstab lists, the same as boot does. mount -a skips swap.",
-      "hint": "Turn it off and on again the way a boot would. Part 4."
+      "prompt": "You added a swap line to fstab for a partition that is already on. Which check shows that the line itself works?",
+      "answer": "`swapoff -a`, `swapon -a`, then `swapon --show`",
+      "wrong": ["`swapon --show` alone", "`mount -a`, then `findmnt`", "`free -h` right after saving the file"],
+      "why": "Swap that is already on proves nothing about the line.",
+      "hint": "Is the swap on because of the line or because of you? Part 4."
     },
     {
       "id": "grow",
@@ -125,11 +125,11 @@
     },
     {
       "id": "file",
-      "prompt": "`swapon /swapfile` warns about insecure permissions 0644. What should you do?",
-      "answer": "Set the file mode to 0600 with chmod",
-      "wrong": ["Set the file mode to 0755 with chmod", "Move the file into the /etc folder", "Ignore it, since root owns the file"],
-      "why": "Swap can hold passwords from memory. Only root should read it.",
-      "hint": "Think about who may read what has been in memory. Part 3."
+      "prompt": "`sudo swapon /swapfile` warns about its mode, `0644`. What is the risk, and the fix?",
+      "answer": "Others can read memory contents; `chmod 600`",
+      "wrong": ["The file may grow; `chmod 444`", "Swap will not start; `chown` it to you", "Nothing real; add `-f` to `swapon`"],
+      "why": "Swap holds pieces of memory, so only root should read the file.",
+      "hint": "What is written into swap? Part 3."
     }
   ],
   "practice": [

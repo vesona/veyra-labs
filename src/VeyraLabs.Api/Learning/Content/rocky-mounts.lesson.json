@@ -105,35 +105,35 @@
   "checks": [
     {
       "id": "gone",
-      "prompt": "A volume was mounted by hand and everything worked. After a reboot the folder is empty. What is the likely cause?",
-      "answer": "There is no line for it in /etc/fstab",
-      "wrong": ["The volume was deleted by the reboot", "xfs forgets files at shutdown", "The firewall blocked the disk"],
-      "why": "A hand mount lasts only until the next restart.",
-      "hint": "What is read at every boot? Part 2."
+      "prompt": "You mounted `/dev/vdc1` on `/srv/reports` and saved files there. After a reboot the folder is empty. Where are the files?",
+      "answer": "On the volume, which was not mounted again",
+      "wrong": ["Deleted, as they were in memory only", "Under `/srv` on the root disk", "In the folder of the root user"],
+      "why": "A hand mount is gone after a reboot. A line in `/etc/fstab` brings it back.",
+      "hint": "The files were written to the volume. What attaches it at boot? Part 2."
     },
     {
       "id": "test",
-      "prompt": "How do you test a new fstab line before rebooting?",
-      "answer": "findmnt --verify and mount -a",
-      "wrong": ["reboot, then watch the console", "lsblk -a", "vgs"],
-      "why": "Both act on the file without restarting.",
-      "hint": "One command reads the file for mistakes, another acts on it. Part 5."
+      "prompt": "A new fstab line has a typo in the UUID. Which command reports the mistake without mounting anything?",
+      "answer": "`sudo findmnt --verify`",
+      "wrong": ["`sudo mount -a`", "`sudo systemctl daemon-reload`", "`sudo blkid`"],
+      "why": "`findmnt --verify` checks the lines. `mount -a` acts on them.",
+      "hint": "One command reads, another acts. Part 5."
     },
     {
       "id": "boot2",
-      "prompt": "Why test a new `/etc/fstab` line before you restart the server?",
-      "answer": "A mistake can stop the server from coming up",
-      "wrong": ["A restart deletes lines that were not tested", "Untested volumes are formatted at boot", "The test is what saves the file"],
-      "why": "A problem found now costs a minute. Found at boot, it can cost the server.",
-      "hint": "Think about what a boot does with each line. Part 5."
+      "prompt": "A colleague ran `sudo blkid -s UUID -o value /dev/vdc1 | sudo tee /etc/fstab`. What is wrong now?",
+      "answer": "The file holds only that UUID",
+      "wrong": ["The UUID is written twice", "Nothing, the value was added at the end", "The line needs `>>` to take effect"],
+      "why": "Without `-a`, `tee` writes over the file.",
+      "hint": "What does `tee` do to a file without `-a`? Part 4."
     },
     {
       "id": "uuid2",
-      "prompt": "Why name a device by its UUID in `/etc/fstab`?",
-      "answer": "It stays the same when disk names change",
-      "wrong": ["A UUID lets the system read the disk faster", "Only a UUID can be used with XFS", "It hides the disk from users who do not know it"],
-      "why": "Names such as `nvme0n1` can change between starts.",
-      "hint": "Some names depend on the order in which disks are found. Part 3."
+      "prompt": "Yesterday your line mounted `/dev/vdb1`. Today, after a disk was added, the same line mounts the wrong data. What would have prevented it?",
+      "answer": "Naming the filesystem with `UUID=`",
+      "wrong": ["Adding `nofail` to the options", "Setting the last number to `2`", "Running `daemon-reload` each boot"],
+      "why": "Device names follow the order disks are found. A UUID stays with the filesystem.",
+      "hint": "Which name can change when hardware changes? Part 3."
     },
     {
       "id": "how4",
@@ -141,15 +141,15 @@
       "answer": "Unmount the disk, and they show again",
       "wrong": ["Restore them, since mounting erased them", "Copy them back from the root of the new disk", "Run `mount -a` to merge the two folders"],
       "why": "The files stay where they were. A mount only hides them while it is there.",
-      "hint": "A mount covers a folder. Part 1."
+      "hint": "Were the files removed, or only covered? Part 1."
     },
     {
       "id": "label",
-      "prompt": "You add `LABEL=backup /srv/backup xfs defaults 0 0` to fstab. `mount -a` says it cannot find that label. What do you check first?",
-      "answer": "The label shown by `lsblk -f`",
-      "wrong": ["The free space shown by `df`", "The service list in systemctl", "The mounted filesystems shown by `findmnt`"],
-      "why": "The line matches only a filesystem that really carries that label.",
-      "hint": "Where is a label stored, and what lists it? Part 3."
+      "prompt": "You ran `mkfs.xfs` again on the volume, and `mount -a` cannot find the `LABEL=backup` in fstab. Why?",
+      "answer": "Making the filesystem again dropped the label",
+      "wrong": ["The fstab line needs quotes around the label", "XFS cannot be mounted by a label", "`daemon-reload` removes labels"],
+      "why": "Label and UUID live inside the filesystem, so a new one has neither your label nor the old UUID.",
+      "hint": "Where is the label stored? Part 3."
     }
   ],
   "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rocky-volume-full"]

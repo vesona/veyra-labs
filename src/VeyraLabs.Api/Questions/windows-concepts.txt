@@ -108,9 +108,9 @@ e On NTFS, what each of a user's groups allows is added together. The "more rest
 = win-c-localsystem 2
 ? A backup agent runs as `LocalSystem` and has a flaw that runs any command sent to it. What can someone who is able to send it commands do on that server?
 + Almost anything on that server
-- Whatever the backup job needs, and no more
-- Whatever an ordinary user could do there
-- Whatever the sender's own account allows
+- Almost anything on every server in the domain
+- Anything the person who installed the agent may do
+- Anything the sender's own account may do
 h The command runs with the account of the service, not of the sender.
 e LocalSystem has very wide rights on the machine, so a flaw in such a service gives them away.
 = win-c-localservice-net 3

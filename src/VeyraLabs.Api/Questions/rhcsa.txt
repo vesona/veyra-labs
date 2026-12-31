@@ -77,10 +77,10 @@ h The command must take a whole directory and also keep what belongs to each fil
 e `-a` copies directories and keeps owners, times and permissions. `-r` copies but sets new times and root as owner, `-p` alone does not copy a directory, and `-i` only asks before replacing.
 = rocky-ex-mv-rename 2 @rhcsa-files
 ? In `/tmp` there is a file `draft` and a directory `final`. What does `mv draft final` do?
-+ Moves draft into the directory final
-- Replaces the directory with the file draft
++ Moves `draft` into the directory `final`
+- Replaces the directory with the file `draft`
 - Puts a copy in `final` and keeps `draft` in `/tmp`
-- Fails, because final is a directory
+- Fails, because `final` is a directory
 h What `mv` does depends on what the last name already is.
 e When the last name is an existing directory, the file is moved into it and becomes `final/draft`. When there is no such directory, `mv` renames the file.
 = rocky-ex-find-size 3 @rhcsa-files
@@ -102,9 +102,9 @@ e `-mtime` counts whole days since the content changed. `-2` means fewer than 2,
 = rocky-ex-vim-undo 1 @rhcsa-editing
 ? In `vim` you deleted the wrong line and are still in normal mode. What takes the change back?
 + The u key
-- Ctrl+Z
-- Ctrl+R
-- The Backspace key
+- `Ctrl+Z`
+- `Ctrl+R`
+- The `Backspace` key
 h It is a single letter, not a shortcut from a desktop editor.
 e `u` undoes the last change. `Ctrl+R` redoes, `Ctrl+Z` puts `vim` in the background, and `Backspace` only moves the cursor in normal mode.
 = rocky-ex-vim-lines 2 @rhcsa-editing
@@ -151,7 +151,7 @@ e `%` takes every line. Without `g` only the first match on each line is replace
 ? In a manual page you typed `/expire` and are at the first match. Which key takes you to the next one?
 + The n key
 - The N key
-- The Space key
+- The `Space` key
 - The G key
 h One letter repeats the search in the same direction.
 e `n` jumps to the next match and `N` back to the one before. `Space` moves a screen forward and `G` goes to the end.
@@ -173,10 +173,10 @@ h Compare it with moving something into a directory that is already there.
 e When the target directory exists, `cp` makes a copy with the same name inside it. If `/backup` did not exist, it would itself become the copy.
 = rocky-ex-find-exec 3 @rhcsa-files
 ? `find /srv -name '*.tmp' -exec rm {} \;` is run. Which statement is true?
-+ rm is run once for each file that is found
-- rm is run once, with *.tmp as its argument
++ `rm` is run once for each file that is found
+- `rm` is run once, with `*.tmp` as its argument
 - `rm` is run on `/srv` each time a file matches
-- rm asks about each file before removing it
+- `rm` asks about each file before removing it
 h Think about what the braces stand for, and where the command ends.
 e `{}` is replaced by the path of one match and `\;` ends the command, so `rm` runs once per file. Nothing is asked: run `find` without `-exec` first to see the matches.
 
@@ -234,7 +234,7 @@ e `$` only asks that `bash` ends the line, so `bash`, `rebash` and `my bash` mat
 ? A file holds the lines `7`, `123`, `1234` and `a123`. Which of them does `grep -E '^[0-9]{3}$'` print?
 + 123
 - 123 and 1234
-- 123, 1234 and a123
+- `123`, `1234` and `a123`
 - 7 and 123
 h Both ends of the line are fixed, and the number in braces is exact.
 e `^` and `$` make the whole line match, and `{3}` asks for exactly three digits. Without the two anchors, `1234` and `a123` would match as well.
@@ -248,8 +248,8 @@ h One letter stands for what comes after a match.
 e `-A 3` prints three lines after each match and `-B 3` three before. `-m 3` stops after three matches, and `-n` numbers lines and takes no number.
 = rocky-ex-soft-broken 3 @rhcsa-links
 ? `current` is a soft link to `v2`. You rename `v2` to `v3`, then make a new, empty directory `v2`. What does `ls current/` show?
-+ Nothing, as it lists the new empty v2
-- The files that are now in v3
++ Nothing, as it lists the new empty `v2`
+- The files that are now in `v3`
 - An error, as the link stays broken
 - The old files, which the link kept
 h Think about what a soft link stores.
@@ -323,7 +323,7 @@ e `^#` is a `#` at the very start. The indented comment has spaces first, `c # d
 + `/srv/links/app/v2`, which does not exist
 - `/srv/app/v2`, as you were in `/srv` then
 - `/srv/app/v2`, as `ln` stores the full path
-- Nothing, as ln refuses to make the link
+- Nothing, as `ln` refuses to make the link
 h Ask from which directory the stored path is read.
 e The text `app/v2` is stored as it is and read from the directory of the link, `/srv/links`. `ln` does not check it. `../app/v2` or a full path would work.
 = rocky-ex-link-delete 2 @rhcsa-links
@@ -356,7 +356,7 @@ e `-t` lists. `-x` unpacks, with or without the names shown by `-v`, and `-c` wo
 - `/etc/hosts`, replacing the real one
 - `/tmp/hosts`
 - `/root/etc/hosts`
-h Look at how tar stores a name that starts with a slash.
+h Look at how `tar` stores a name that starts with a slash.
 e `tar` removes the leading `/` when it stores the name, so unpacking writes `etc/hosts` below the current directory.
 
 d 3
@@ -639,7 +639,7 @@ e The `s` in the group's place is setgid, value 2000. The leading `-` means at l
 = rocky-ex-dot-mode 1 @rhcsa-permissions
 ? In `-rw-r--r--.` what does the dot at the end show?
 + The file has an SELinux context
-- The file is hidden from ls
+- The file is hidden from `ls`
 - The file has a second hard link
 - The file cannot be changed
 h It is about a second layer of security labels.
@@ -727,9 +727,9 @@ h Ask what each test asks, and when `||` and `&&` run what follows.
 e `/etc/hosts` is not a directory, so the first test fails and `||` runs `echo one`. It exists, so `&&` runs `echo two`.
 = rocky-ex-var-dollar-zero 3 @rhcsa-script-basics
 ? `greet.sh` holds `echo "$2 $#"`. What does `./greet.sh "Ana Ben" Cy` print?
-+ Cy 2
++ `Cy 2`
 - Ben 3
-- Cy 3
+- `Cy 3`
 - Ben 2
 h Quotes decide where one argument ends.
 e `"Ana Ben"` is one argument and `Cy` the second. `$2` is the second and `$#` counts two. The script's name is not counted.
@@ -737,7 +737,7 @@ e `"Ana Ben"` is one argument and `Cy` the second. `$2` is the second and `$#` c
 ? Which line asks "`Name: `" and stores the typed answer in the variable `who`?
 + `read -p "Name: " who`
 - `read who -p "Name: "`
-- echo "Name: " > who
+- `echo "Name: " > who`
 - input "Name: " who
 h The option for a prompt comes before the variable.
 e `read -p` prints the prompt and reads into the named variable. Options must come before the name.
@@ -769,7 +769,7 @@ e The quotes make `a b` one argument, so `$#` is 1. 1 is not equal to 2 and the 
 ? You wrote `hello.sh` and `./hello.sh` says "Permission denied". What is missing?
 + Execute permission on the file
 - The line `#!/bin/bash` at the top
-- The directory in your PATH variable
+- The directory in your `PATH` variable
 - The right to use `sudo` for scripts
 h `bash hello.sh` would work.
 e `chmod +x hello.sh` fixes it. `./` already says where the script is, so `PATH` does not matter here.
@@ -826,10 +826,10 @@ h Masking is stronger than disabling.
 e A masked unit is linked to nothing, so it can be neither enabled nor started. `systemctl unmask httpd` comes first.
 = rocky-ex-start-only 1 @rhcsa-services
 ? You ran `systemctl start httpd` and it works. The server restarts. What now?
-+ httpd is off unless it was also enabled
-- httpd runs, as it was running before
-- httpd runs once and then stays off
-- httpd starts when the first visitor comes
++ `httpd` is off unless it was also enabled
+- `httpd` runs, as it was running before
+- `httpd` runs once and then stays off
+- `httpd` starts when the first visitor comes
 h Running now and starting at boot are two settings.
 e `start` acts now, `enable` acts at boot. `systemctl enable --now` does both.
 = rocky-ex-daemon-reload 2 @rhcsa-services
@@ -942,12 +942,12 @@ e Capital `M` sorts by memory and capital `P` by CPU. Small `k` sends a signal a
 + Raise it to 15, but not bring it back to 5
 - Bring it back to 5, but not raise it to 15
 - Set it to any number from -20 up to 19
-- Nothing, as only root can use renice
+- Nothing, as only root can use `renice`
 h Lowering your own priority is always allowed.
 e Users can only raise the niceness of their own processes. Lowering the number, so taking more CPU, needs root.
 = rocky-ex-tuned-profile 2 @rhcsa-tuned
 ? You chose a profile with `tuned-adm`, then ran `systemctl disable tuned` and restarted. Which state is the server in?
-+ The profile is not applied, as tuned is off
++ The profile is not applied, as `tuned` is off
 - The profile is applied, as it was saved
 - The default profile is applied instead
 - The server waits for you to pick one
@@ -980,7 +980,7 @@ h Ask where the journal was written before the restart.
 e Without that directory the journal lives in `/run`, which is in memory and is emptied at a restart. Create `/var/log/journal`, or set `Storage=persistent`.
 = rocky-ex-journal-unit-line 2 @rhcsa-logs
 ? A journal line reads `Dec 30 10:12:01 web1 sshd-session[812]: Failed password for ana from 192.0.2.9` What is 812?
-+ The process ID of sshd-session
++ The process ID of `sshd-session`
 - The user ID that ana signed in with
 - The port that the connection came from
 - The number of this attempt since boot
@@ -1007,7 +1007,7 @@ e `-b 0` or just `-b` is the boot you are in, `-b -1` the one before. Without a 
 + Logs are now kept across restarts
 - Nothing until Storage is persistent
 - Old messages of past boots come back
-- rsyslog stops writing its text files
+- `rsyslog` stops writing its text files
 h The word `auto` makes the choice depend on something.
 e `auto` keeps the journal on disk when the directory exists. Messages of boots that are already gone do not return.
 = rocky-ex-journal-follow 2 @rhcsa-logs
@@ -1031,8 +1031,8 @@ d 6
 # systemd
 = rocky-ex-get-default 2 @rhcsa-boot-targets
 ? `get-default` prints `graphical.target`, yet the running server is in `multi-user.target`. Which explains it?
-+ Someone switched with isolate since the boot
-- get-default prints the target that runs now
++ Someone switched with `isolate` since the boot
+- `get-default` prints the target that runs now
 - The default has been set to multi-user
 - `graphical.target` has been masked and removed
 h One command speaks of the next boot, and another changes only this session.
@@ -1055,7 +1055,7 @@ h Think of the word for changing text.
 e `e` edits the entry for this boot only and `c` opens the GRUB command line.
 = rocky-ex-grub-boot-key 2 @rhcsa-bootloader
 ? You edited the kernel line in GRUB. Which key combination boots with the change?
-+ Ctrl+X
++ `Ctrl+X`
 - Ctrl+S
 - Ctrl+D
 - Ctrl+Q
@@ -1063,8 +1063,8 @@ h The screen lists it under the editor.
 e `Ctrl+X` (or `F10`) boots the edited entry. The change is not saved.
 = rocky-ex-grub-linux-line 2 @rhcsa-boot-recovery
 ? In the GRUB editor, on which line do you add `rd.break`?
-+ The line that starts with linux
-- The line that starts with initrd
++ The line that starts with `linux`
+- The line that starts with `initrd`
 - The line that starts with set root
 - The line that starts with insmod
 h Kernel options go after the kernel.
@@ -1072,17 +1072,17 @@ e The `linux` line loads the kernel and carries its options. `initrd` only names
 = rocky-ex-grubby-info 2 @rhcsa-bootloader
 ? You add a kernel option with `grubby --update-kernel=ALL`. The command succeeds, yet `cat /proc/cmdline` does not show it. Why?
 + The running kernel started before the change
-- grubby only changes entries for new kernels
+- `grubby` only changes entries for new kernels
 - `grub.cfg` must be edited by hand afterwards
 - `/proc/cmdline` never shows added options
 h Ask when the command line of a running kernel is set.
 e `/proc/cmdline` is what the running kernel was started with. After a restart it shows the option. `grubby --info=ALL` shows the entries at once.
 = rocky-ex-grubby-remove 3 @rhcsa-bootloader
 ? A boot entry has the options `ro rhgb quiet`. You run `grubby` on it with `--remove-args="rhgb quiet" --args="nomodeset"`. Which options does it have now?
-+ ro nomodeset
++ `ro nomodeset`
 - nomodeset
-- ro rhgb quiet nomodeset
-- ro rhgb quiet
+- `ro rhgb quiet nomodeset`
+- `ro rhgb quiet`
 h One option takes words out and the other puts words in; the rest stays.
 e `--remove-args` removes only the words named and `--args` adds its words. `ro` is not named, so it stays.
 = rocky-ex-grub-default-file 2 @rhcsa-bootloader
@@ -1248,7 +1248,7 @@ h Ask how much `read` takes each time round.
 e `read` takes one line at a time, so the loop body runs once for each line until the file ends.
 = rocky-ex-glob-loop 3 @rhcsa-script-loops
 ? A directory holds no `.bak` files. What does this print there? `for f in *.bak; do echo "$f"; done`
-+ *.bak
++ `*.bak`
 - Nothing at all
 - An error from the shell
 - The names of all files
@@ -1276,7 +1276,7 @@ e `FSTYPE` and `UUID` show that a filesystem is there, so formatting would destr
 = rocky-ex-fdisk-write 2 @rhcsa-partitions
 ? In `fdisk` you pressed `n`, took the defaults and saw "Created a new partition 1". `lsblk` in another terminal shows none. Why?
 + Nothing is written until you press w
-- lsblk only lists formatted partitions
+- `lsblk` only lists formatted partitions
 - A partition shows up after a restart
 - The partition has to be mounted first
 h `fdisk` keeps a draft.
@@ -1342,13 +1342,13 @@ e `+2G` means 2 GiB after the start. `-2G` would leave 2 GiB free at the end of 
 + The partition comes out smaller than asked
 - The partition comes out as exactly 512 MiB
 - The partition comes out larger than asked
-- fdisk rejects the unit and asks once more
+- `fdisk` rejects the unit and asks once more
 h Two kinds of unit differ by a few percent.
 e In `fdisk` `M` means MiB, 1024 times 1024 bytes, while `MB` means a million. 512 `MB` is less than 512 MiB.
 = rocky-ex-delete-part-order 3 @rocky-mounts
 ? You want to delete a partition that is mounted at boot. What comes first?
 + Unmount it and remove its line in `/etc/fstab`
-- Delete it in fdisk and restart the server
+- Delete it in `fdisk` and restart the server
 - Format it again so that it holds no files
 - Remove its directory and all that is inside
 h Think of what the next start would try to do.
@@ -1364,9 +1364,9 @@ e `mkfs.xfs` will not overwrite an existing filesystem without `-f`. With `-f` t
 = rocky-ex-uuid-new 3 @rocky-mounts
 ? After you format `/dev/sdb1` again, the server starts in emergency mode. The fstab line for `/data` uses `UUID=`. Why?
 + The line still holds the old UUID
-- Formatting removed the line from fstab
+- Formatting removed the line from `fstab`
 - A new filesystem cannot mount at boot
-- UUID= works only for the root disk
+- `UUID=` works only for the root disk
 h Ask what a new filesystem gets that the old line cannot know.
 e `mkfs` gives a new UUID, so the old one is found nowhere and the boot waits for it. Put the value from `blkid` into the line.
 = rocky-ex-umount-busy 3 @rocky-mounts
@@ -1396,7 +1396,7 @@ h Read the fields one by one in their fixed order.
 e The order is device, mount point, type, options. A device name is allowed, though a UUID or label is safer.
 = rocky-ex-fstab-vfat 2 @rocky-mounts
 ? `mount -a` says `unknown filesystem type 'fat32'` for a FAT stick. What do you write as the type instead?
-+ vfat
++ `vfat`
 - msdos32
 - fat
 - auto32
@@ -1405,9 +1405,9 @@ e The driver for FAT16 and FAT32 is called `vfat`.
 = rocky-ex-findmnt 2 @rocky-mounts
 ? You added `noexec` to the fstab line of `/data`, which is mounted. `./job` on `/data` still runs. Why?
 + The mount has not been done again yet
-- noexec only counts for ordinary users
+- `noexec` only counts for ordinary users
 - The file system has to be formatted again
-- fstab options need systemd to be disabled
+- `fstab` options need `systemd` to be disabled
 h Ask when the line in the file is read.
 e Editing `fstab` does not change what is mounted. `mount -o remount /data` applies the new options, and `findmnt /data` shows them.
 = rocky-ex-man-fstab 2 @rocky-mounts
@@ -1420,7 +1420,7 @@ h One of the two options speaks about the boot.
 e `noauto` keeps the line out of mounting at boot and out of `mount -a`. `mount /mnt/docs` then mounts it, read-only.
 = rocky-ex-fstab-uuid-prefix 2 @rocky-mounts
 ? What is wrong with this fstab line? `0b5c-77aa-91d2 /data xfs defaults 0 0`
-+ The UUID is missing its UUID= prefix
++ The UUID is missing its `UUID=` prefix
 - An XFS volume cannot be named by UUID
 - The last two fields must be left out
 - The options must list rw and auto
@@ -1603,14 +1603,14 @@ e `-l` counts extents, so 100 extents of 4 MiB. `-L` takes a size.
 + `lvdisplay`
 - `lvs`
 - `vgdisplay`
-- lsblk
+- `lsblk`
 h One layer has a short report and a long one, and the long one counts extents.
 e `lvdisplay` shows each logical volume in full, with Current LE. `lvs` gives a short table of sizes, `vgdisplay` is about the group and `lsblk` knows nothing of extents.
 = rocky-ex-df-h 2 @rocky-lvm
 ? After `lvextend`, `lvs` shows 3g for the volume but `df -h` shows 1.0G. What is true?
 + The volume grew, the filesystem did not
 - The filesystem grew, the volume did not
-- Both grew, and df needs a restart to see it
+- Both grew, and `df` needs a restart to see it
 - Neither grew, and `lvs` shows only the plan
 h Two layers, and each command reads one of them.
 e `lvs` reports the volume and `df` the filesystem on it. Grow the filesystem with `xfs_growfs` or `resize2fs`, or use `lvextend -r` next time.
@@ -1625,7 +1625,7 @@ e `vgcreate` initializes a disk that is not yet a physical volume. `pvcreate`, `
 = rocky-ex-extend-no-r 2 @rocky-lvm
 ? You ran `lvextend -L +2G /dev/vg0/data` and `df` shows the old size. What is left to do?
 + Grow the filesystem on the volume
-- Restart so that df reads the new size
+- Restart so that `df` reads the new size
 - Format the volume so that it fits again
 - Add another disk to the volume group
 h There are two layers, and one is still small.
@@ -1706,14 +1706,14 @@ e The partition type marks the intent. `mkswap` writes the header that `swapon` 
 = rocky-ex-swap-file-mode 2 @rhcsa-swap
 ? Why does a swap file get mode 600?
 + It holds memory, which others must not read
-- swapon can only open files that have 600
+- `swapon` can only open files that have 600
 - Other users could slow the server down
 - A file with more rights cannot be formatted
 h Think about what gets written into swap.
 e Swap holds pieces of running programs' memory, passwords too.
 = rocky-ex-swap-line 2 @rhcsa-swap
 ? A swap line reads `UUID=9f3c /swap swap defaults 0 0`. What should the second field be?
-+ none
++ `none`
 - /
 - `/dev/swap`
 - swapfs
@@ -1762,24 +1762,24 @@ h A question mark is a doubt, and the followed source has a star.
 e `^?` means the source cannot be used, often because it is not reachable. `^*` marks the one being followed.
 = rocky-ex-chrony-iburst 2 @rhcsa-time
 ? A fresh server takes long to get its first good time. Which option on the server line in `chrony.conf` helps?
-+ iburst
-- prefer
-- offline
-- noselect
++ `iburst`
+- `prefer`
+- `offline`
+- `noselect`
 h It sends several requests close together at the start.
 e `iburst` speeds up the first synchronisation. `prefer` only favours a source, `offline` and `noselect` stop it being used.
 = rocky-ex-chrony-restart 2 @rhcsa-time
 ? You changed the server line in `/etc/chrony.conf`. When does it count?
-+ After chronyd is restarted
++ After `chronyd` is restarted
 - After  chronyc makestep  has been run
-- After  timedatectl set-ntp true  is run
+- After  `timedatectl set-ntp true`  is run
 - At the next time the server is polled
 h A service reads its file when it starts.
 e `systemctl restart chronyd`, then `chronyc sources` to see whether the new server is used.
 = rocky-ex-ntp-sync 2 @rhcsa-time
 ? `timedatectl` shows `NTP service: active` and `System clock synchronized: no`. What does it say?
-+ chronyd runs, but has not got a good time yet
-- chronyd is stopped, but starts at every boot
++ `chronyd` runs, but has not got a good time yet
+- `chronyd` is stopped, but starts at every boot
 - The clock is right, but the time zone is wrong
 - The clock is set by hand and must not be changed
 h Running and succeeding are two things.
@@ -1862,23 +1862,23 @@ e `semanage fcontext` only records the rule. `restorecon -R` applies it to the f
 = rocky-ex-se-cp-label 1 @rocky-selinux
 ? You make `index.html` in your home directory and use `mv` to put it in `/var/www/html`. The web server is refused. Why?
 + It kept the label it had in your home
-- mv gives a moved file no label at all
+- `mv` gives a moved file no label at all
 - The directory has lost its own label
 - The web server only reads copied files
 h A move keeps the file. A copy makes a new one.
 e A moved file keeps its context, here `user_home_t`. `restorecon -v` on it gives it the label of its new place. A plain `cp` would have taken the directory's label.
 = rocky-ex-se-chcon-test 2 @rocky-selinux
 ? A page works after `chcon`. Months later a relabel is done and it fails again. What was missed?
-+ A rule for the path with semanage fcontext
-- A restart of the web server after chcon
++ A rule for the path with `semanage fcontext`
+- A restart of the web server after `chcon`
 - The option `-R`, so only one file was changed
-- Setting the server to permissive before chcon
+- Setting the server to permissive before `chcon`
 h The change was on the file, not in the rules.
 e `restorecon` and a full relabel put back what the rules say. Use `chcon` only to try something out.
 = rocky-ex-se-lasting-mode 3 @rhcsa-selinux-modes
 ? `getenforce` says `Permissive` and the config file says the same. You run `setenforce 1` only. What holds after a restart?
-+ Permissive, as the file still says so
-- Enforcing, as setenforce saves it
++ `Permissive`, as the file still says so
+- Enforcing, as `setenforce` saves it
 - Disabled, as the two did not agree
 - Enforcing until the first denial
 h One command changes now, one file decides the boot.
@@ -1909,7 +1909,7 @@ h Who defined this port?
 e `semanage` deletes only what was added on this server, which `semanage port -l -C` lists. A port from the policy can still get another type with `semanage port -m`.
 = rocky-ex-se-ssh-port 3 @rocky-selinux-ports
 ? `sshd` shall listen on port 2222. Which three places need the change?
-+ sshd's settings, the SELinux port label, the firewall
++ `sshd`'s settings, the SELinux port label, the firewall
 - `sshd`'s settings, the hosts file, the sudo rules
 - The SELinux mode, the firewall, the file `/etc/services`
 - The user's key, the SELinux boolean, the network profile
@@ -1919,7 +1919,7 @@ e Port 2222 in `sshd`'s settings, `semanage port -a -t ssh_port_t -p tcp 2222`, 
 ? `getsebool httpd_can_network_connect` says `off`, and Apache has to reach a database server. Which command makes it work now and after restarts?
 + `setsebool -P httpd_can_network_connect on`
 - setsebool httpd_can_network_connect on
-- setenforce 0
+- `setenforce 0`
 - `chcon -t httpd_can_network_connect /var/www`
 h One letter writes the choice down.
 e `-P` makes a boolean persistent. Without it the change is lost at a restart.
@@ -1992,7 +1992,7 @@ h The service is listening on every IPv4 address already.
 e `0.0.0.0` means it accepts on all IPv4 addresses, so it runs. A silent timeout points to a firewall that drops the packets.
 = rocky-ex-man-nmcli-examples 2 @rhcsa-addresses
 ? A half-typed command: `nmcli connection add type ethernet con-name lan ____ enp1s0`. What goes in the gap?
-+ ifname
++ `ifname`
 - device
 - con-device
 - interface
@@ -2130,7 +2130,7 @@ e `no` would refuse root completely and `yes` would allow both ways. `sshd -T` s
 ? `ssh` warns that the remote host identification has changed. You know the server was installed again. What do you do?
 + Remove its old entry with `ssh-keygen -R`
 - Make a new key pair with `ssh-keygen -t`
-- Delete authorized_keys on the server
+- Delete `authorized_keys` on the server
 - Turn password sign-in off on the server
 h Your own machine remembers the old one.
 e The old host key is in `~/.ssh/known_hosts`. When you did not expect the change, find out why before you connect.
@@ -2145,7 +2145,7 @@ e Restarting `sshd` does not end open sessions. Check with `sshd -t`, restart, t
 # name-resolution
 = rocky-ex-hostnamectl 2 @rhcsa-hostnames
 ? `hostname` shows `web1` now but came back as `localhost` after a restart. Someone had used `hostname web1`. Which command sets it for good?
-+ hostnamectl set-hostname web1
++ `hostnamectl set-hostname web1`
 - `hostname -f web1`
 - `nmcli general hostname -t web1`
 - `echo web1 >> /etc/hosts`
@@ -2172,7 +2172,7 @@ e The hosts file wins over DNS, so the stale line has to be changed or removed.
 + Start a new login shell
 - Restart the server
 - Add the name to DNS
-- Run hostnamectl once more
+- Run `hostnamectl` once more
 h The name is set already. The shell read it when it started.
 e `hostnamectl` changes it at once and keeps it. Your shell's prompt took the old name at login; sign in again.
 # firewalld
@@ -2235,18 +2235,18 @@ h One half of a pair is made to be handed out.
 e The private key, without `.pub`, proves who you are. The `.pub` file goes into `authorized_keys` on servers.
 = rocky-ex-copy-id 2 @rhcsa-ssh-keys
 ? After `ssh-copy-id ops@serverb` works, what has been added, and where?
-+ Your public key, to ops's authorized_keys
-- Your private key, to ops's .ssh directory
-- ops's public key, to your authorized_keys
++ Your public key, to ops's `authorized_keys`
+- Your private key, to ops's `.ssh` directory
+- ops's public key, to your `authorized_keys`
 - Your password, to serverb's known_hosts
 h The server needs only the half that may be shared.
 e `ssh-copy-id` appends your public key to `~/.ssh/authorized_keys` of that user on the server.
 = rocky-ex-auth-mode 2 @rhcsa-ssh-keys
 ? Key sign-in stopped working after someone ran `chmod 664 ~/.ssh/authorized_keys` on serverb. Why?
-+ sshd refuses a file the group can write
-- sshd cannot read a file with mode 664
++ `sshd` refuses a file the group can write
+- `sshd` cannot read a file with mode 664
 - The key was rewritten by `chmod`
-- The mode must be 777 for sshd
+- The mode must be 777 for `sshd`
 h Ask who else could now add a key.
 e With `StrictModes` `sshd` ignores a key file that others than the owner can write. `chmod 600` puts it right.
 
@@ -2262,7 +2262,7 @@ h Ask why they were installed in the first place.
 e By default `dnf` also removes dependencies that nothing else needs. Read the list before you answer `y`.
 = rocky-ex-repo-file 1 @rhcsa-repositories
 ? What is wrong with this repository file section? `[lab] / name=Lab / url=http://repo.example.com/os / enabled=1`
-+ The address key must be baseurl
++ The address key must be `baseurl`
 - The name line is not allowed
 - enabled must be written yes
 - The section needs a full path as its name
@@ -2278,10 +2278,10 @@ h One tool reads the repositories and the other only the file you give it.
 e `dnf` installs the file and fetches what it needs. `--nodeps` installs it broken, and `-U` has the same dependencies to meet.
 = rocky-ex-config-manager 2 @rhcsa-repositories
 ? A repository file holds `[lab] / baseurl=http://repo/os / enabled=1 / gpgcheck=0`. After `dnf config-manager --set-disabled lab`, which line reads differently?
-+ enabled=1 becomes enabled=0
-- baseurl gets a # in front
++ `enabled=1` becomes `enabled=0`
+- `baseurl` gets a `#` in front
 - [lab] is removed from the file
-- gpgcheck=0 becomes gpgcheck=1
+- `gpgcheck=0` becomes `gpgcheck=1`
 h The command records a choice in the file itself.
 e Disabling writes `enabled=0` for that repository. The rest stays.
 = rocky-ex-gpg-import 2 @rocky-rpm
@@ -2326,8 +2326,8 @@ h It is an address like any other, with its own kind in front.
 e `file://` and then the path, which itself starts with `/`, so there are three slashes. With two, `mnt` would be read as the name of a server. The directory must hold a `repodata` directory.
 = rocky-ex-gpg-fail 2 @rhcsa-repositories
 ? `dnf` stops with "`GPG check FAILED`" for a repository you trust. What is the proper repair?
-+ Give the right gpgkey= in the repository file
-- Set gpgcheck=0 in the repository file
++ Give the right `gpgkey=` in the repository file
+- Set `gpgcheck=0` in the repository file
 - Install the package with rpm --nosignature
 - Remove the package cache and the database
 h The check is useful. It only lacks something.
@@ -2366,8 +2366,8 @@ h You need the repositories, not the local database.
 e `dnf provides` searches the repositories for a package that holds a file.
 = rocky-ex-flatpak-user 2 @rhcsa-flatpak
 ? An exam task says: add the remote so that every user can use it. You typed `flatpak remote-add --user lab URL`. What has to change?
-+ Run it as root without --user
-- Add --all in place of --user
++ Run it as root without `--user`
+- Add `--all` in place of `--user`
 - Copy the URL into `/etc/skel`
 - Nothing, remotes are shared
 h One option limited it to you.
@@ -2407,7 +2407,7 @@ h The name joins two words: net and device.
 e `_netdev` marks a filesystem as needing the network, so it is mounted after the network is up.
 = rocky-ex-autofs-direct 2 @rhcsa-autofs
 ? A direct map file holds `/mnt/reports` `-ro` `nas:/reports`. What must the master map name as the mount point for it?
-+ /-
++ `/-`
 - `/mnt`
 - `/mnt/reports`
 - `/direct`
@@ -2423,7 +2423,7 @@ h Join what the master map names and what the key names.
 e The master map gives the parent directory and the key the name under it.
 = rocky-ex-autofs-master-file 2 @rhcsa-autofs
 ? You wrote `/etc/auto.master.d/shares.conf` and `autofs` ignores it. Why?
-+ The name has to end in .autofs
++ The name has to end in `.autofs`
 - The file has to be executable
 - The directory takes no new files
 - Only `/etc/auto.master` is read
@@ -2481,7 +2481,7 @@ e The `*` matches the name asked for and `&` puts it in the server path.
 ? A new autofs map is written and `ls /shares/docs` says no such file. The master line is right. What did you most likely leave out?
 + Restarting the autofs service
 - Making the directory docs
-- Adding the line to fstab
+- Adding the line to `fstab`
 - Exporting the share again
 h The service reads its maps when it starts.
 e After a change to the master map, restart `autofs`.
@@ -2506,7 +2506,7 @@ h Ask where the web server looks unless you tell it otherwise.
 e The default document root is `/var/www/html`. Move the page there, or change `DocumentRoot` and label the new directory.
 = rocky-ex-web-order 3 @rocky-web-server
 ? A page works with `curl localhost` on the server but not from another machine. `firewall-cmd --list-services` does not show `http`. Which command fixes that?
-+ firewall-cmd --add-service=http --permanent, then reload
++ `firewall-cmd --add-service=http --permanent`, then reload
 - `setsebool -P httpd_can_network_connect on`, then restart
 - `restorecon -R /var/www/html`, then reload the service
 - `chmod -R 755 /var/www/html`, then restart the service

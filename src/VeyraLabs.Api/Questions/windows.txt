@@ -147,12 +147,12 @@ e 1102 says who cleared the log but not what was in it. Other logs on the machin
 h The event is written after the old records are gone.
 e Event 1102 names the account that cleared the log, which is where to look next.
 = win-new-service 2 !
-? Why is an unexpected new service (event 7045) suspicious?
-+ Services are a common persistence method
-- A new service always means that the server must be restarted
-- Windows only logs this event when a service fails to start
-- Services run as the person who is signed in at the console
-h Consider what a service gets to do.
+? An unexpected service is installed on a server (event 7045). Why do attackers like to add one?
++ It can start by itself and run with high rights
+- Any signed-in user can add one without being noticed
+- It runs with the rights of whoever is using the server
+- Its program may be changed later, but never its account
+h Think about what happens after a restart, and which account does the work.
 e A service often runs with high privilege and survives reboots.
 
 # windows-services
@@ -480,13 +480,13 @@ h Share permissions are separate from the folder's own permissions.
 e Grant-SmbShareAccess changes share permissions. icacls and Set-Acl change NTFS permissions on the folder.
 
 = win-hidden-share 1
-? A share is named `Backups$`. A colleague says that this keeps it safe. What do you answer?
-+ It is only hidden, and permissions still decide
-- That is right, as only those told the name can open it
-- That is right, as only administrators can open such a share
-- It is safe over the network but not from the server itself
-h Think about someone who already knows the name.
-e A $ hides the share from browsing. Anyone who types the name is checked against the permissions, nothing more.
+? A share is named `Backups$`. A user who was never told about it types its path. What decides whether they get in?
++ The share and folder permissions, as for any share
+- The folder permissions alone, as `$` skips the share's
+- Membership of Administrators, as for `C$`
+- Whether the server has ever listed the share to them
+h Think about what the `$` changes, and what it leaves alone.
+e A `$` hides the share from browsing. Anyone who types the name is checked against the permissions, nothing more.
 
 = win-smb-open 1
 ? Which command shows the files that people currently have open over the network?

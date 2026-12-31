@@ -490,5 +490,7 @@ public static class FormerAnswers
         ("bank.win-flush-cache", "Clear-DnsClientCache"),
         ("bank.win-iis-default-port", "80"),
         ("bank.win-c-absence", "Process creation auditing was not on"),
+        ("bank.win-new-service", "Services are a common persistence method"),
+        ("bank.win-hidden-share", "It is only hidden, and permissions still decide"),
     ];
 }

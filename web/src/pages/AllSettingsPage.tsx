@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Link, useSearchParams } from 'react-router'
 import { ModelNeeded } from '../components/ModelPicker'
 import SettingChanges from '../components/SettingChanges'
-import { SettingsTabs } from '../components/settings'
-import { Alert, Block, Button, Loading, Page, Section, SearchField } from '../components/ui'
+import { SettingsFrame } from '../components/settings'
+import { Alert, Block, Button, Loading, Section, SearchField } from '../components/ui'
 import { useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
@@ -106,9 +106,9 @@ export default function AllSettingsPage() {
   const groups = [...new Set(found.map((s) => s.group))]
 
   return (
-    <Page title="Settings" subtitle="Everything you can change, in one place." actions={<SettingsTabs />}>
+    <SettingsFrame subtitle="Everything you can change, in one place.">
       {/* Room on the right, so the lab partner button floating there covers no control. */}
-      <div className="max-sm:pr-11 sm:max-[104rem]:pr-36">
+      <div className="max-sm:pr-11">
       <div className="mb-7 space-y-5">
         <Block title="Find a setting" aside={
           <div className="flex flex-wrap items-center gap-2">
@@ -120,7 +120,7 @@ export default function AllSettingsPage() {
         <SearchField aria-label="Search settings" placeholder="Search settings: timer, terminal, hypothesis…" value={query}
           onChange={(e) => setSearch(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
         {!query && (
-          <nav aria-label="Groups of settings" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+          <nav aria-label="Groups of settings" className="page-groups mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
             {groups.map((group) => <Link key={group} className="link" to={{ hash: anchor(group) }}>{group}</Link>)}
           </nav>
         )}
@@ -158,7 +158,7 @@ export default function AllSettingsPage() {
         </Section>
       ))}
       </div>
-    </Page>
+    </SettingsFrame>
   )
 }
 

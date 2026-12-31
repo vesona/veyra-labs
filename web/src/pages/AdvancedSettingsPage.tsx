@@ -4,8 +4,8 @@ import ClearData from '../components/ClearData'
 import ProgressTransfer from '../components/ProgressTransfer'
 import CopyButton from '../components/CopyButton'
 import { WELCOME_KEY } from '../components/GettingStarted'
-import { Choice, SettingsTabs } from '../components/settings'
-import { Button, Page, Section } from '../components/ui'
+import { Choice, SettingsFrame } from '../components/settings'
+import { Button, Section } from '../components/ui'
 import VmFoldersSection from '../components/VmFoldersSection'
 import VmIdleSection from '../components/VmIdleSection'
 import VmLimitsSection from '../components/VmLimitsSection'
@@ -20,7 +20,7 @@ export default function AdvancedSettingsPage() {
   const [notice, setNotice] = useState('')
 
   return (
-    <Page title="Settings" subtitle="Things you will rarely need to change." actions={<SettingsTabs />}>
+    <SettingsFrame subtitle="Things you will rarely need to change.">
       <AiSettingsCard advanced />
 
       <VmFoldersSection />
@@ -66,6 +66,6 @@ export default function AdvancedSettingsPage() {
         </p>
         <p className="mt-2 text-muted">The music was made with Stable Audio.</p>
       </Section>
-    </Page>
+    </SettingsFrame>
   )
 }

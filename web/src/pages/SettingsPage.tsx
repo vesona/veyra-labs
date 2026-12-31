@@ -1,7 +1,7 @@
 import { copy } from '../lib/copy'
 import { Check, Loader2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Alert, Button, Loading, Modal, Page, Section } from '../components/ui'
+import { Alert, Button, Loading, Modal, Section } from '../components/ui'
 import { post, request, useApi, type Inspection, type Lab, type SystemStatus } from '../lib/api'
 import ConfirmButton from '../components/ConfirmButton'
 import { Fold, Hint } from '../components/disclosure'
@@ -10,7 +10,7 @@ import AiSettingsCard from '../components/AiSettingsCard'
 import ModelMemory from '../components/ModelMemory'
 import AutoVmSection from '../components/AutoVmSection'
 import UpdateSection from '../components/UpdateSection'
-import { SettingsTabs } from '../components/settings'
+import { SettingsFrame } from '../components/settings'
 import { usePrefs } from '../lib/prefs'
 
 declare const __VERSION__: string
@@ -64,7 +64,7 @@ export default function SettingsPage() {
     : `sudo bash ${script} "${status.publicKey}"`
 
   return (
-    <Page title="Settings" subtitle={copy ? `AI model and lab machines. This is test copy ${copy}.` : 'AI model and lab machines.'} actions={<SettingsTabs />}>
+    <SettingsFrame subtitle={copy ? `AI model and lab machines. This is test copy ${copy}.` : 'AI model and lab machines.'}>
         <AiSettingsCard />
 
         <ModelMemory />
@@ -231,6 +231,6 @@ export default function SettingsPage() {
         </div>
       </Modal>
       <p className="mt-6 text-xs text-muted">Running Veyra Labs {__VERSION__}{__VERSION__.includes('-') && ` from ${__COPY__}`}</p>
-    </Page>
+    </SettingsFrame>
   )
 }

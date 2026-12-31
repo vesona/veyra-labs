@@ -39,9 +39,6 @@ export default function SkillsPage() {
   const { data, error } = useApi<Dashboard>('/api/dashboard')
   const { prefs } = usePrefs()
   if (!data) return <Loading error={error} />
-  // Before the first skill there is nothing on the right yet, so the answers stand there.
-  const beside = data.skills.length > 0 || data.rhcsaSkills.length > 0 || prefs.system === 'rocky'
-  const answers = <><QuestionCounts /><AiSummary /></>
   return (
     <Page wide title="Skills" subtitle="Each score is how much of that area you have done, from 0 to 100.">
       <SectionTabs set="Progress" />
@@ -69,7 +66,7 @@ export default function SkillsPage() {
           ))}
         </ul>
       </Section>
-      {beside && answers}
+      <AiSummary />
       </div>
       <div>
       {data.skills.length > 0 && (
@@ -83,7 +80,7 @@ export default function SkillsPage() {
         </Section>
       )}
       {prefs.system === 'rocky' && <RhcsaTopics />}
-      {!beside && answers}
+      <QuestionCounts />
       </div>
       </div>
       <Section id="scoring" title="How this is scored" fold={{ id: 'skills.scoring' }}>

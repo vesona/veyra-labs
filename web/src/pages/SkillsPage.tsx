@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { Hint } from '../components/disclosure'
-import { YourRecord } from '../components/TodayFrame'
-import { MockExams, RhcsaTopics } from '../components/RhcsaTrack'
+import { RhcsaTopics } from '../components/RhcsaTrack'
 import SectionTabs from '../components/SectionTabs'
 import { AiSummary, QuestionCounts } from '../components/SkillSummaries'
 import { Loading, Mastery, Page, Section, band } from '../components/ui'
@@ -75,10 +74,6 @@ export default function SkillsPage() {
         </Section>
       )}
       {prefs.system === 'rocky' && <RhcsaTopics />}
-      {prefs.system === 'rocky' && <MockExams />}
-      <div className="mb-8 space-y-8">
-        <YourRecord data={data} numbers={[['Problems solved', data.resolved], ['Days practiced', data.daysPracticed], ['Minutes practiced', data.minutesPracticed]]} />
-      </div>
       <QuestionCounts />
       <AiSummary />
       <Section id="scoring" title="How this is scored">

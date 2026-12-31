@@ -19,9 +19,9 @@ export function Port({ state, size = 14, className }: { state: PortState; size?:
 export const stateOf = (e: Exercise): PortState => e.openAttemptId ? 'open' : e.solved ? 'on' : e.attempts ? 'open' : 'off'
 
 /** One stop on a run of cable down the margin: its port, what stands beside it, and the cable on to the next. */
-export function RunStop({ state, last, children }: { state: PortState; last?: boolean; children: ReactNode }) {
+export function RunStop({ state, last, fresh, children }: { state: PortState; last?: boolean; /** Just done: the plug goes in. */ fresh?: boolean; children: ReactNode }) {
   return (
-    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4">
+    <li data-new={fresh || undefined} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4">
       <span aria-hidden className="flex flex-col items-center pt-1"><Port state={state} size={18} />{!last && <span className="lead" data-on={state === 'on'} />}</span>
       <div className={cn('min-w-0', !last && 'pb-5')}>{children}</div>
     </li>

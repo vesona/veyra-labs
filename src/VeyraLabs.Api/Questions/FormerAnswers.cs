@@ -295,5 +295,11 @@ public static class FormerAnswers
         ("bank.rocky-ex-swap-file-mode", "chmod 600"),
         ("bank.rocky-ex-swap-second", "It stays, and both are used"),
         ("bank.rocky-ex-tz-clock", "It stays the same, only its display changes"),
+        ("bank.rocky-ex-dnf-remove", "dnf remove httpd"),
+        ("bank.rocky-ex-nfs-netdev", "_netdev"),
+        ("bank.rocky-ex-autofs-direct", "The full path to mount on"),
+        ("bank.rocky-ex-autofs-master-file", "/etc/auto.master.d/"),
+        ("bank.rocky-ex-docroot", "/var/www/html"),
+        ("bank.rocky-ex-final-restart", "It shows which settings were never saved"),
     ];
 }

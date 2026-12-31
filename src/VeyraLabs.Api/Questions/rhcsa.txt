@@ -2252,14 +2252,14 @@ e With StrictModes sshd ignores a key file that others than the owner can write.
 
 d 11
 # dnf
-= rocky-ex-dnf-remove 1 @rocky-dnf
-? Which command uninstalls the package httpd?
-+ dnf remove httpd
-- dnf clean httpd
-- dnf disable httpd
-- rpm -q httpd
-h It is the opposite of install.
-e dnf remove erases the package. clean empties caches and rpm -q only asks whether it is installed.
+= rocky-ex-dnf-remove 2 @rocky-dnf
+? You ran  dnf install httpd, and it pulled in five other packages. You then run  dnf remove httpd . What usually happens to those five?
++ Those nothing else needs are removed too
+- All five stay until you name each one
+- All five are removed, needed or not
+- They are only switched off and kept
+h Ask why they were installed in the first place.
+e By default dnf also removes dependencies that nothing else needs. Read the list before you answer y.
 = rocky-ex-repo-file 2 @rhcsa-repositories
 ? What is wrong with this repository file section?  [lab] / name=Lab / url=http://repo.example.com/os / enabled=1
 + The address key must be baseurl
@@ -2269,45 +2269,45 @@ e dnf remove erases the package. clean empties caches and rpm -q only asks wheth
 h Check each key name against dnf.conf(5).
 e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so the repository has no address.
 = rocky-ex-local-rpm 2 @rocky-dnf
-? Which command installs a downloaded file tool.rpm and also fetches what it depends on?
+? rpm -ivh ./tool.rpm  stops with "Failed dependencies". What is the usual way on?
 + dnf install ./tool.rpm
-- rpm -ivh ./tool.rpm
+- rpm -ivh --nodeps ./tool.rpm
+- rpm -Uvh ./tool.rpm
 - dnf download ./tool.rpm
-- rpm -Uvh --test ./tool.rpm
-h rpm installs a file but does not fetch what it needs.
-e dnf install accepts a local file and resolves its dependencies from the repositories. The rpm commands here only query or verify.
+h One tool reads the repositories and the other only the file you give it.
+e dnf installs the file and fetches what it needs. --nodeps installs it broken, and -U has the same dependencies to meet.
 = rocky-ex-config-manager 2 @rhcsa-repositories
-? Which command switches off the repository with ID lab, so that later dnf commands skip it too?
+? dnf repolist  shows lab enabled. You want it skipped by every later command, not only this one. Which command?
 + dnf config-manager --set-disabled lab
-- dnf repolist --disablerepo=lab
+- dnf --disablerepo=lab repolist
 - dnf clean all --repo lab
 - dnf makecache --disablerepo=lab
-h A plugin command manages repository settings.
-e dnf config-manager --set-disabled writes enabled=0 for that repository. --disablerepo leaves it out of that one command only.
+h An option given to one command lasts as long as that command.
+e config-manager writes enabled=0 into the repository file. --disablerepo counts for one command only.
 = rocky-ex-gpg-import 2 @rocky-rpm
-? Which command adds a package signing key to the RPM database?
+? A package from a new supplier fails its signature check. You have checked the supplier's key file. Which command adds it?
 + rpm --import KEYFILE
 - dnf install KEYFILE
 - rpm -K KEYFILE
 - gpg --list-keys KEYFILE
-h It is an rpm option named after bringing something in.
-e rpm --import records the public key. rpm -K checks the signature of a package.
-= rocky-ex-flatpak-remote 1 @rhcsa-flatpak
-? flatpak install cannot find an app. Which command shows the places that apps are being fetched from?
+h It is the package database that has to know the key.
+e rpm --import adds the public key to the RPM database. rpm -K only checks a package.
+= rocky-ex-flatpak-remote 2 @rhcsa-flatpak
+? flatpak install  fails to find an app that a colleague installed fine. Which command shows whether your machine knows the same source?
 + flatpak remotes
 - flatpak list
 - flatpak info
 - flatpak history
-h The command has the same name as the things.
-e flatpak remotes lists them. list shows installed apps and runtimes.
-= rocky-ex-flatpak-list 1 @rhcsa-flatpak
-? Which command shows only installed Flatpak apps, without runtimes?
+h An app is fetched from a place that must be added first.
+e flatpak remotes lists the sources. list shows what is installed, info one installed app and history past changes.
+= rocky-ex-flatpak-list 2 @rhcsa-flatpak
+? flatpak list  shows eight lines, though you installed only two programs. Which command shows only those two?
 + flatpak list --app
 - flatpak list --runtime
 - flatpak remote-ls --app
 - flatpak search --app
-h You want what is installed here, filtered to one kind.
-e flatpak list --app lists installed apps. remote-ls looks at what a remote offers.
+h The other lines are what the programs run on.
+e --app hides runtimes. remote-ls and search look at what could be installed.
 = rocky-ex-installed-not-on 2 @rocky-dnf
 ? You installed httpd with dnf and restarted the server. A browser cannot reach it. What is the state of httpd?
 + Not running, and not set to start at boot
@@ -2340,7 +2340,7 @@ e dnf asks to import the key named in gpgkey=, or you import it with rpm --impor
 - rpm -qa ID
 h Showing a name is not the same as reading what is behind it.
 e repolist only lists what is set up. Listing the packages makes dnf fetch the repository's data, so a wrong address shows at once.
-= rocky-ex-group-remove 2 @rocky-dnf
+= rocky-ex-group-remove 1 @rocky-dnf
 ? What does  dnf group list --installed  tell you?
 + Which package groups were installed
 - Which users are in a package group
@@ -2398,21 +2398,21 @@ e Flatpak brings the runtime by itself. After apps are removed, flatpak uninstal
 h Check how the server is written, the order of the fields and the type.
 e The first field is server, colon and path, then comes the mount point, and the type is nfs. The double slash is how Windows shares are written.
 = rocky-ex-nfs-netdev 2 @rhcsa-nfs
-? Which fstab option marks a mount as needing the network first?
-+ _netdev
-- noauto
-- nodev
-- network
-h It begins with an underscore.
-e _netdev makes systemd treat it as a network mount. noauto skips it at boot, and nodev is about device files.
+? An NFS line in fstab has no _netdev. What is that option for?
++ It says the mount has to wait for the network
+- It gives the server's address to the mount
+- It keeps the mount from starting at boot
+- It encrypts the data that crosses the network
+h The name joins two words: net and device.
+e _netdev marks a filesystem as needing the network, so it is mounted after the network is up.
 = rocky-ex-autofs-direct 2 @rhcsa-autofs
-? In an autofs direct map, what does the first word of each line hold?
-+ The full path to mount on
-- A name under the parent directory
-- The NFS server's address
-- The mount options
-h A direct map has no parent directory of its own.
-e In a direct map the key is a full path such as /mnt/docs. In an indirect map it is a name below the directory in the master map. See autofs(5).
+? A direct map file holds  /mnt/reports  -ro  nas:/reports . What must the master map name as the mount point for it?
++ /-
+- /mnt
+- /mnt/reports
+- /direct
+h The full path is already in the map, so the master line gives no directory.
+e A direct map is named in the master map with /- and each key is a full path.
 = rocky-ex-autofs-options 2 @rhcsa-autofs
 ? What is wrong with this line in an indirect autofs map?  docs rw nas:/exports/docs
 + The options need a leading hyphen
@@ -2421,14 +2421,14 @@ e In a direct map the key is a full path such as /mnt/docs. In an indirect map i
 - Options are not allowed in maps
 h Compare how options are marked in autofs(5).
 e A map entry is key, -options, location. Options must start with a hyphen. See autofs(5).
-= rocky-ex-autofs-master-file 1 @rhcsa-autofs
-? In which directory can you add your own autofs master map file, ending in .autofs?
-+ /etc/auto.master.d/
-- /etc/autofs/conf.d/
-- /etc/fstab.d/
-- /etc/automount/
-h It is named after the master map, with .d added.
-e /etc/auto.master includes files ending in .autofs from /etc/auto.master.d/.
+= rocky-ex-autofs-master-file 2 @rhcsa-autofs
+? You wrote /etc/auto.master.d/shares.conf and autofs ignores it. Why?
++ The name has to end in .autofs
+- The file has to be executable
+- The directory takes no new files
+- Only /etc/auto.master is read
+h Look at the ending of the name.
+e Files in /etc/auto.master.d are read only if they end in .autofs.
 = rocky-ex-nfs-line-colon 2 @rhcsa-nfs
 ? What is wrong with this fstab line?  nas/exports/docs /mnt/docs nfs defaults 0 0
 + A colon must follow the server's name
@@ -2438,13 +2438,13 @@ e /etc/auto.master includes files ending in .autofs from /etc/auto.master.d/.
 h Compare it with the way mount names a share.
 e An NFS source is written server:/path, as in nas:/exports/docs. See nfs(5).
 = rocky-ex-showmount 2 @rhcsa-nfs
-? Which command asks the server nas which directories it shares over NFS?
+? Mounting nas:/export/doc fails with "No such file or directory" from the server. Which command shows the paths it really shares?
 + showmount -e nas
 - findmnt nas
 - mount -t nfs nas
 - exportfs nas
-h You want to see its exports.
-e showmount -e lists the exports. It needs the server to answer older NFS requests, so a server that offers only NFS 4 may not answer.
+h You must ask the server, from your own machine.
+e showmount -e asks the server for its export list. exportfs manages shares on the server itself.
 = rocky-ex-nfs-uid 3 @rhcsa-nfs
 ? On an NFS share your own files show another user as owner. Both servers have a user ana. What is the likely cause?
 + ana has a different UID on each server
@@ -2496,14 +2496,14 @@ e After some minutes without use the share is unmounted again. A server that is 
 
 d 12
 # web-server
-= rocky-ex-docroot 1 @rocky-web-server
-? Where does a default Apache install on Rocky Linux look for web pages?
-+ /var/www/html
-- /usr/share/httpd/html
-- /etc/httpd/html
-- /srv/html
-h It is under the directory for variable data.
-e DocumentRoot is /var/www/html in /etc/httpd/conf/httpd.conf.
+= rocky-ex-docroot 2 @rocky-web-server
+? DocumentRoot is at its default and you save a page as /srv/site/index.html. The browser shows the test page. Why?
++ Apache does not look in that directory
+- Apache has to be installed once more
+- The file must be called default.html
+- The page needs execute permission
+h Ask where the web server looks unless you tell it otherwise.
+e The default document root is /var/www/html. Move the page there, or change DocumentRoot and label the new directory.
 = rocky-ex-web-order 3 @rocky-web-server
 ? Your page works with curl on the server, but not from another machine. What do you check first?
 + The firewall
@@ -2521,31 +2521,31 @@ e The server could read and send the page, so mode, label and directory are fine
 h The web server is running and answers, but may not read something.
 e Compare ls -Z with matchpathcon, or run restorecon -Rv on the directory. A directory outside /var/www first needs a rule: semanage fcontext. ausearch -m avc -ts recent shows the refusal.
 # log-analysis
-= rocky-ex-last 1 @rocky-who-did-what
-? Which command shows recent sign-ins with where they came from?
+= rocky-ex-last 2 @rocky-who-did-what
+? Someone changed a file at 02:00. Which command shows who was signed in around then, and from where?
 + last
-- who am i
+- who
 - history
 - id
-h Its name is the opposite of "first".
-e last reads the sign-in records and lists sessions with their source and time. history shows your own commands.
+h One command reads past sign-ins, not only the present ones.
+e last lists past sign-ins with their source and times. who shows only who is signed in now.
 = rocky-ex-lastb 2 @rocky-who-did-what
-? Which command lists sign-ins that failed?
+? last  shows nothing odd, yet you fear that someone is guessing passwords. Which command lists the attempts that failed?
 + lastb
-- last
+- last -a
 - lastlog
 - who
-h It is the companion of the command for successful sign-ins; b is for "bad".
-e lastb reads /var/log/btmp and needs root. /var/log/secure and journalctl -t sshd-session show failed tries as well.
+h Failures are kept in a file of their own.
+e lastb reads the record of failed sign-ins and needs root. lastlog shows each account's latest successful one.
 # systemd
-= rocky-ex-final-restart 1 @rhcsa-exam-habits
-? You finished all tasks. Why do you restart the server once before you stop?
-+ It shows which settings were never saved
-- It makes the settings count for all users
-- It writes the running settings to the disk
-- It clears the errors from the log files
-h The grading looks at what is there afterwards.
-e Mounts, services, firewall rules, addresses and SELinux settings can work now and be gone after a restart. Leave time to repair what you find.
+= rocky-ex-final-restart 2 @rhcsa-exam-habits
+? A task list is done and all of it works. You skip the restart. Which of these would you miss?
++ A mount that is missing from /etc/fstab
+- A user whose password you set wrong
+- A file that you gave the wrong mode
+- A package that you did not install
+h Only one of these works now and is gone later.
+e Passwords, modes and packages are on disk, so a restart changes nothing about them. A mount made by hand is not.
 = rocky-ex-after-restart-first 2 @rhcsa-exam-habits
 ? After the restart, which command shows quickly whether a service failed to start?
 + systemctl --failed

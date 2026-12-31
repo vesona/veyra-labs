@@ -73,20 +73,22 @@ function Dates({ saved }: { saved: () => void }) {
   }
   return (
     <Fold id="study-dates" title={prefs.examDate ? `Exam on ${dayName(prefs.examDate)}` : 'Set your exam date and study time'} titleClassName="text-sm">
-      <div className="flex flex-wrap gap-x-5 gap-y-2 py-2 text-sm">
-        <label className="flex flex-col">Start date<DateBox value={prefs.studyStart} change={(studyStart) => change({ studyStart })} /></label>
-        <label className="flex flex-col">Exam date, if you have one<DateBox value={prefs.examDate} change={(examDate) => change({ examDate })} /></label>
-        <label className="flex flex-col">Hours a day<input type="number" min={0} max={16} step={0.5} className="w-24" value={prefs.studyHours || ''}
+      {/* Two to a row, so no box is left on a line of its own. One to a row where two would cut a date short. */}
+      <div className="grid max-w-md grid-cols-1 items-end gap-x-4 gap-y-2 py-2 text-sm min-[360px]:grid-cols-2">
+        <label className="flex min-w-0 flex-col">Start date<DateBox value={prefs.studyStart} change={(studyStart) => change({ studyStart })} /></label>
+        <label className="flex min-w-0 flex-col">Exam date<DateBox value={prefs.examDate} change={(examDate) => change({ examDate })} /></label>
+        <label className="flex min-w-0 flex-col">Hours a day<input type="number" min={0} max={16} step={0.5} value={prefs.studyHours || ''}
           onChange={(e) => change({ studyHours: Math.min(16, Math.max(0, Math.round(Number(e.target.value) * 2) / 2)) })} /></label>
-        <label className="flex flex-col">Days a week<input type="number" min={1} max={7} step={1} className="w-24" value={prefs.studyDays}
+        <label className="flex min-w-0 flex-col">Days a week<input type="number" min={1} max={7} step={1} value={prefs.studyDays}
           onChange={(e) => change({ studyDays: Math.min(7, Math.max(1, Math.round(Number(e.target.value)) || 7)) })} /></label>
       </div>
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-2 pb-2 text-sm">
-        <label className="flex items-center gap-2 py-1">
-          <input type="checkbox" checked={prefs.studyReview} onChange={(e) => change({ studyReview: e.target.checked })} />
+      {/* Words and the number box in plain lines of text, so that they share one baseline. */}
+      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 pb-2 text-sm">
+        <label>
+          <input type="checkbox" className="mr-2 align-[-0.125em]" checked={prefs.studyReview} onChange={(e) => change({ studyReview: e.target.checked })} />
           Keep review days before the exam
         </label>
-        {prefs.studyReview && <label className="flex items-center gap-2 whitespace-nowrap">How many<input type="number" min={1} max={14} step={1} className="w-20" value={prefs.studyReviewDays}
+        {prefs.studyReview && <label className="whitespace-nowrap">How many<input type="number" min={1} max={14} step={1} className="ml-2" style={{ width: '4.5rem' }} value={prefs.studyReviewDays}
           onChange={(e) => change({ studyReviewDays: Math.min(14, Math.max(1, Math.round(Number(e.target.value)) || 2)) })} /></label>}
         {prefs.studyReview && !prefs.examDate && <p className="text-muted">Set an exam date to use them.</p>}
       </div>
@@ -120,18 +122,19 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
   const days = track.days.map(itemsOf)
   const at = days.findIndex((items) => items.some((i) => !i.done))
   const reviewing = track.pace.reviewDay > 0
-  const again = (ids: string[], why: string) => ids.flatMap((id) => {
+  // The short reason is for the day's list, where each row has little room.
+  const again = (ids: string[], why: string, short: string) => ids.flatMap((id) => {
     const e = tasks.find((x) => x.id === id)
-    return e ? [{ id, title: e.title, to: linkOf(id), why }] : []
+    return e ? [{ id, title: e.title, to: linkOf(id), why, short }] : []
   })
   // One task is asked for once, for its first reason.
   const redo = [
-    ...again(track.retries, 'missed last time, now without help'),
-    ...again(track.due, reviewing ? 'solved before, now without help' : 'solved before, due again without help'),
-    ...again(track.weak, 'weak in your last mock exam'),
+    ...again(track.retries, 'missed last time, now without help', 'missed last time'),
+    ...again(track.due, 'solved before, due again without help', 'solved before'),
+    ...again(track.weak, 'weak in your last mock exam', 'weak area'),
   ].filter((e, i, list) => list.findIndex((x) => x.id === e.id) === i)
   // A review day has no plan day: its list is what is to be done again.
-  const items: Coming[] = reviewing ? redo.map((e) => ({ id: e.id, kind: 'Do', title: e.title, to: e.to, note: e.why })) : days[at] ?? []
+  const items: Coming[] = reviewing ? redo.map((e) => ({ id: e.id, kind: 'Do', title: e.title, to: e.to, note: e.short })) : days[at] ?? []
   return {
     day: reviewing ? undefined : track.days[at] as PlanDay | undefined, number: at + 1, of: days.length, items, next: items.find((i) => !i.done), pace: track.pace, reload,
     reviewing, again: reviewing ? [] : redo,

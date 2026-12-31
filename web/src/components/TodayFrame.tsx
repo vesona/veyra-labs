@@ -73,7 +73,8 @@ export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: Reac
         <ol>
           {shown.map((item, i) => (
             <RunStop key={item.kind + item.id} fresh={fresh.includes(item.id)} state={item.done ? 'on' : items.indexOf(item) === first ? 'open' : 'off'} last={i === shown.length - 1}>
-              <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+              {/* Every row is laid out the same, however long its title: the note in its own column, or below on a phone. */}
+              <span className="grid items-baseline gap-x-4 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
                 <span className="text-sm text-muted">{item.done ? 'Done' : <>{item.kind}{item.note && <> · {item.note}</>}</>}</span>
               </span>

@@ -79,7 +79,8 @@
           "command": "chronyc tracking",
           "output": "Reference ID    : C000020A (ntp1.example.com)\nStratum         : 9\nRef time (UTC)  : Tue Dec 29 18:45:47 2026\nSystem time     : 0.000000132 seconds slow of NTP time\nLast offset     : +0.000108553 seconds\nRMS offset      : 0.000108553 seconds\nFrequency       : 0.000 ppm slow\nResidual freq   : +29.773 ppm\nSkew            : 1000000.000 ppm\nRoot delay      : 0.000734486 seconds\nRoot dispersion : 34.546428680 seconds\nUpdate interval : 2.0 seconds\nLeap status     : Normal",
           "note": "`Leap status: Normal` means synchronised. One stratum below the server."
-        }
+        },
+        {"command": "getent hosts ntp1.example.com\ngetent hosts ntp9.example.com", "output": "172.25.250.254  ntp1.example.com", "note": "The first name resolves to an address. The second, mistyped, prints nothing: `chrony` could never reach it."}
       ]
     },
     {
@@ -92,11 +93,11 @@
   "checks": [
     {
       "id": "restart",
-      "prompt": "You comment out the `pool` line, add your `server` line and check `chronyc sources`. The old pool servers are still listed. Why?",
-      "answer": "`chronyd` has not been restarted since",
-      "wrong": ["A `server` line needs `timedatectl` too", "The `pool` line must be deleted outright", "`chronyc` lists servers only after a reboot"],
-      "why": "The file is read when the service starts.",
-      "hint": "When does the service read its file? Part 3."
+      "prompt": "A colleague added a `server` line to `chrony.conf` last week and restarted nothing. Today the machine is rebooted. Which file contents does `chronyd` use now?",
+      "answer": "The edited ones, with the new line",
+      "wrong": ["The old ones, from before the edit", "Neither, until you restart it by hand", "The old ones, plus the new line later"],
+      "why": "The service reads the file when it starts, and a reboot starts it.",
+      "hint": "When does `chronyd` read its file? Part 3."
     },
     {
       "id": "mark",

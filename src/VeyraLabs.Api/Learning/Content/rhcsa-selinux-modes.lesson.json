@@ -29,6 +29,7 @@
       "title": "The three states",
       "text": [
         "**Enforcing** refuses what the policy does not allow and logs it. **Permissive** lets everything through but logs what it would have refused, which helps find the cause of a problem. **Disabled** means no SELinux protection at all.",
+        "For example, a web page gives 403. You run `setenforce 0` and it loads, so SELinux was the cause. `ls -Z` then shows the page labelled `user_tmp_t`. You put the label right with `restorecon`, run `setenforce 1`, and load the page again to check.",
         "`getenforce` prints the mode. `sestatus` also shows the mode set in the configuration file, which may differ from the current one."
       ],
       "walk": [
@@ -71,7 +72,8 @@
       "title": "Changing the mode for every boot",
       "text": [
         "The file `/etc/selinux/config` holds the mode used at boot, on the line `SELINUX=`. Editing it changes nothing until a reboot. An exam task that says a mode must be set expects both: `setenforce` for now and the file for later. Check the spelling of that line carefully. Leave `SELINUXTYPE=targeted` alone.",
-        "If the file says `enforcing` and the machine still starts permissive, look at `cat /proc/cmdline`. A saved `enforcing=0` there wins over the file. `grubby` takes it away, as the [boot loader lesson](/learn/rhcsa-bootloader) showed."
+        "If the file says `enforcing` and the machine still starts permissive, look at `cat /proc/cmdline`. A saved `enforcing=0` there wins over the file. `grubby` takes it away, as the [boot loader lesson](/learn/rhcsa-bootloader) showed.",
+        "For example, after `sudo grubby --update-kernel=ALL --args=enforcing=0` and a reboot, `sestatus` shows the current mode as `permissive` while the mode from the config file is still `enforcing`."
       ],
       "walk": [
         {

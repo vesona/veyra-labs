@@ -31,7 +31,8 @@
       "title": "Growing the volume and filesystem together",
       "text": [
         "`lvextend -r -L +512M /dev/vg/lv` grows the volume and then the filesystem on it, while it stays mounted. `-r` calls the right tool for XFS or ext4. With `+` the size is added. Without it, `-L 900M` is the new total. `-l +50%FREE` adds half of the free space.",
-        "If the group is too small, add a disk first with `vgextend`."
+        "If the group is too small, add a disk first with `vgextend`.",
+        "For example, `vgs` shows `VFree 0`, and `lvextend -r -L +1G` answers that there is not enough free space. After `sudo vgextend <group> /dev/vdc`, the same `lvextend` command works."
       ],
       "walk": [
         {
@@ -45,7 +46,8 @@
       "title": "In two steps, per filesystem",
       "text": [
         "Without `-r`, only the volume grows and `df` shows the old size. Then grow the filesystem. **XFS**: `xfs_growfs` and the mount point, while mounted. **ext4**: `resize2fs` and the device, mounted or not (unmounted, it asks for `e2fsck -f` first). **VFAT** cannot be grown this way: `lvextend -r` refuses it. **Swap** has no filesystem: `swapoff`, `lvextend`, `mkswap`, `swapon`.",
-        "XFS can grow but cannot shrink."
+        "XFS can grow but cannot shrink.",
+        "For example, an XFS volume of 5 GiB holds 1 GiB of files and only needs 2 GiB. You copy the files somewhere else, remove the volume, make a new one of 2 GiB, run `mkfs.xfs` on it and copy the files back."
       ],
       "walk": [
         {

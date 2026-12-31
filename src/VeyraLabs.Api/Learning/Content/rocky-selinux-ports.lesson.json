@@ -85,7 +85,8 @@
           "command": "sudo semanage port -d -p tcp 8080\nsudo semanage port -l | grep -w 8080",
           "output": "http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010",
           "note": "Deleting the local change brings back the policy's label."
-        }
+        },
+        {"command": "sudo semanage port -a -t ssh_port_t -p tcp 2222\nsudo semanage port -l | grep ssh_port_t\nsudo firewall-cmd --permanent --add-port=2222/tcp\nsudo firewall-cmd --reload", "output": "ssh_port_t                     tcp      2222, 22\nsuccess\nsuccess", "note": "SSH moved to 2222 needs both: SELinux must let `sshd` listen there, and the firewall must let others in."}
       ]
     },
     {
@@ -150,11 +151,11 @@
     },
     {
       "id": "both2",
-      "prompt": "`httpd` listens on 7443 and local `curl` works; others cannot. What do you change?",
-      "answer": "The firewall, with `--permanent`",
-      "wrong": ["The port's SELinux label again", "A boolean for the web server", "The labels of the pages"],
-      "why": "SELinux allowed listening; firewalld decides who reaches it.",
-      "hint": "What already works, and what does not? Part 3."
+      "prompt": "You opened port 8090 in the firewall for `httpd`, set `Listen 8090`, and the service fails with `Permission denied`. What is missing?",
+      "answer": "An SELinux label for the port",
+      "wrong": ["A reload of the firewall rules", "A boolean for web connections", "The `--permanent` firewall option"],
+      "why": "The firewall decides who can reach a port. SELinux decides whether the program may listen on it.",
+      "hint": "Who decides what a program may listen on? Parts 1 and 3."
     },
     {
       "id": "reboot2",

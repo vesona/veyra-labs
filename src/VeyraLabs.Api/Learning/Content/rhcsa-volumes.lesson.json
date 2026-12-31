@@ -55,14 +55,16 @@
           "command": "sudo lvcreate -n files -l 50 bigvg\nsudo lvcreate -n odd -L 100M bigvg\nsudo lvs bigvg",
           "output": "  Logical volume \"files\" created.\n  Rounding up size to full physical extent 112.00 MiB\n  Logical volume \"odd\" created.\n  LV    VG    Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  files bigvg -wi-a----- 800.00m                                                    \n  odd   bigvg -wi-a----- 112.00m                                                    ",
           "note": "50 extents of 16 MiB is 800 MiB. 100M does not divide evenly, so LVM rounds up."
-        }
+        },
+        {"command": "sudo lvcreate -n rest -l 100%FREE bigvg\nsudo vgs bigvg", "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize VFree\n  bigvg   1   3   0 wz--n- 4.98g    0", "note": "`100%FREE` gave the new volume everything that was left, so `VFree` is now 0."}
       ]
     },
     {
       "title": "Adding and taking away disks",
       "text": [
         "`vgextend <vg> <device>` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce <vg> <device>` takes an empty one out, and `pvremove <device>` erases its LVM label. LVM refuses to remove a PV that is still in a group.",
-        "A disk that holds data has to be emptied before `vgreduce` takes it out. `pvmove <device>` moves its extents to free space on the other disks of the group. The filesystems stay mounted while it runs."
+        "A disk that holds data has to be emptied before `vgreduce` takes it out. `pvmove <device>` moves its extents to free space on the other disks of the group. The filesystems stay mounted while it runs.",
+        "For example, `vg1` spans `/dev/vdb` and `/dev/vdc`, with data on both. `sudo pvmove /dev/vdb` copies what is on `/dev/vdb` over to `/dev/vdc` while the filesystem stays mounted. `pvs` then shows `/dev/vdb` as all free, and `vgreduce` accepts it."
       ],
       "walk": [
         {

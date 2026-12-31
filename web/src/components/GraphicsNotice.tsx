@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { usePrefs } from '../lib/prefs'
 import { inUse } from '../places/inUse'
-import { Button, cn } from './ui'
+import { Button } from './ui'
 import Without3d from './Without3d'
 
 /** What has been read: the general words, or those about a computer with no real graphics card. */
-const KEY = 'veyralabs.places.demanding'
+export const KEY = 'veyralabs.places.demanding'
 type Words = 'general' | 'software'
 const nothing = { drawn: false, software: false, lost: false }
 
 /**
- * Says once that the 3D places are demanding, in the places list or when a first place opens, with stronger words
+ * Says once that the 3D places are demanding, when a first place opens, with stronger words
  * where there is no real graphics card. Says each time a place loses its graphics.
  */
 export default function GraphicsNotice() {
@@ -30,8 +30,8 @@ export default function GraphicsNotice() {
     return () => window.clearInterval(look)
   }, [pathname])
 
-  // Only where 3D is: the list of places, or a place that has drawn. A plain list draws nothing.
-  const due = pathname === '/places' || now.drawn
+  // Only where 3D has been drawn. The list of places says it itself, in one line of the page.
+  const due = now.drawn
   useEffect(() => {
     if (!due) return
     const read = localStorage.getItem(KEY) as Words | null
@@ -45,16 +45,14 @@ export default function GraphicsNotice() {
   const lost = now.lost && pathname !== '/night'
   if (!lost && !shown) return null
   return (
-    // On a phone it sits at the top of a place, clear of the buttons of the panel a place opens with. On the list it
-    // sits at the bottom, clear of the tabs.
-    <div data-graphics-notice role={lost ? 'alert' : 'status'} className={cn('fixed bottom-20 left-4 z-40 flex max-w-xs flex-col items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg max-sm:inset-x-2 max-sm:max-w-none',
-      pathname === '/places' ? 'max-sm:bottom-2' : 'max-sm:top-2 max-sm:bottom-auto')}>
+    // On a phone it sits at the top of a place, clear of the buttons of the panel a place opens with.
+    <div data-graphics-notice role={lost ? 'alert' : 'status'} className="fixed bottom-20 left-4 z-40 flex max-w-xs flex-col items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg max-sm:inset-x-2 max-sm:top-2 max-sm:bottom-auto max-sm:max-w-none">
       <p>{lost
         ? 'The 3D view stopped because the graphics were lost, often when memory runs short. Your saved work is safe.'
         : shown === 'software'
           ? `This computer draws 3D without a real graphics card, so the places will be slow${prefs.nightQuality === 'auto' ? ' and are set to low quality' : ''}. The rest of Veyra Labs does not need a graphics card.`
           : 'The 3D places are demanding, and powerful hardware is recommended. The rest of Veyra Labs, terminals included, does not need a graphics card.'}</p>
-      {pathname !== '/places' && <Without3d onClick={() => setShown(undefined)} />}
+      <Without3d onClick={() => setShown(undefined)} />
       {!lost && prefs.tabPlaces && <Link to="/settings/appearance#tabs" className="link" onClick={() => setShown(undefined)}>Hide the Places tab</Link>}
       {lost
         ? <Button size="sm" onClick={() => location.reload()}>Reload</Button>

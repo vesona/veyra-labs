@@ -64,58 +64,43 @@
   "checks": [
     {
       "id": "p",
-      "prompt": "`passwd -S` shows `L`. What does it mean?",
-      "answer": "The password is locked",
-      "wrong": [
-        "The account has expired",
-        "The shell is missing",
-        "The user is logged in"
-      ],
-      "why": "L is locked; unlock with passwd -u."
+      "prompt": "`passwd -S sam` shows `L`, yet Sam signs in with an SSH key. Is that a fault in the lock?",
+      "answer": "No, a locked password does not stop keys",
+      "wrong": ["Yes, a lock stops every sign-in", "Yes, the key should have expired too", "No, `L` means the account logs keys"],
+      "why": "The password and the key are separate proofs.",
+      "hint": "What exactly was locked? Part 2."
     },
     {
       "id": "e",
-      "prompt": "Which command shows when an account expires?",
-      "answer": "`sudo chage -l NAME`",
-      "wrong": [
-        "`id NAME`",
-        "`sudo passwd -S NAME`",
-        "`groups NAME`"
-      ],
-      "why": "chage lists the account and password dates."
+      "prompt": "Sam's password is fine, but the server says the account has expired. Which command removes the end date?",
+      "answer": "`sudo chage -E -1 sam`",
+      "wrong": ["`sudo passwd -u sam`", "`sudo usermod -s /bin/bash sam`", "`sudo chage -l sam`"],
+      "why": "`-E -1` removes the date. `-l` only shows it, and `-u` unlocks a password.",
+      "hint": "Which gate refused, and which command changes that one? Part 2."
     },
     {
       "id": "s",
-      "prompt": "What is `/usr/sbin/nologin` for?",
-      "answer": "Accounts that should never get a shell",
-      "wrong": [
-        "Locking the password of an account",
-        "Making an account expire on a date",
-        "Adding an account to another group"
-      ],
-      "why": "Service accounts use it."
+      "prompt": "A sign-in is accepted and ends at once. The account's shell is `/usr/sbin/nologin`. What does this account look like?",
+      "answer": "One meant to run a service, not a person",
+      "wrong": ["One with a locked password", "One that has expired", "One without a home folder"],
+      "why": "That shell does not let anyone stay.",
+      "hint": "Which gate is the shell? Part 2."
     },
     {
       "id": "one",
-      "prompt": "You fixed the expiry and it still fails. What now?",
-      "answer": "Check the other gates: password state and shell",
-      "wrong": [
-        "Delete the account and create it again with the same name",
-        "Restart the server",
-        "Give the user sudo"
-      ],
-      "why": "Each gate is separate."
+      "prompt": "You removed the expiry date, and the sign-in still fails. Why is that possible?",
+      "answer": "Each gate is checked separately",
+      "wrong": ["`chage` needs a restart", "The date is cached until midnight", "Only `root` can sign in after expiry"],
+      "why": "The message often names only the first gate that failed.",
+      "hint": "How many gates are there? Part 2."
     },
     {
       "id": "how4",
-      "prompt": "A person signs in with an SSH key although their password is locked. Why can that work?",
-      "answer": "The key is a different proof from the password",
-      "wrong": [
-        "A locked password is unlocked by any SSH visit",
-        "Keys are only checked for the root account",
-        "The lock applies only after a server restart"
-      ],
-      "why": "Locking a password does not by itself close the account."
+      "prompt": "A new employee can sign in with a password on one day and not the next; `/etc/passwd` did not change. Where do you look first?",
+      "answer": "`/etc/shadow` and the sign-in log",
+      "wrong": ["The home folder's permissions", "The shell in `/etc/passwd` again", "The DNS records"],
+      "why": "Hashes and expiry dates are in `/etc/shadow`, and the log says which step refused.",
+      "hint": "Which file holds the dates? Part 1."
     }
   ],
   "practice": [

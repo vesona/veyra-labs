@@ -94,58 +94,43 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "A request fails with `Name or service not known`. Which layer is it?",
+      "prompt": "`curl http://app.office.lan:9000` says `Could not resolve host`. The same request to the server's IP address works. Where is the fault?",
       "answer": "Turning the name into an address",
-      "wrong": [
-        "The firewall that sits in between",
-        "The port that the service listens on",
-        "The service doing its own job"
-      ],
-      "why": "The request was never sent. The name lookup gave no address to send it to."
+      "wrong": ["The firewall on port 9000", "The program that listens", "The route to the server"],
+      "why": "With a number everything else works, so only the name step is left.",
+      "hint": "What does the second test skip? Part 1."
     },
     {
       "id": "refused",
-      "prompt": "`Connection refused` comes back at once. What do you check?",
-      "answer": "Whether anything listens on that address and port",
-      "wrong": [
-        "The disk space",
-        "The DNS server",
-        "Whether log rotation ran during the last night"
-      ],
-      "why": "Something on the way answered no. Usually nothing is listening there, though a firewall can also reject."
+      "prompt": "A request to port 9000 is refused at once, and `ping` to the machine answers. What do you check next?",
+      "answer": "Whether something listens on that port",
+      "wrong": ["Whether DNS has the right name", "Whether there is a default route", "Whether the page has an error"],
+      "why": "The way works. A refusal at once usually means nothing listens there.",
+      "hint": "Which questions has `ping` already answered? Parts 1 and 2."
     },
     {
       "id": "timeout",
-      "prompt": "A request hangs and then times out, and the service is listening. What is next?",
-      "answer": "The firewall rules",
-      "wrong": [
-        "The unit file's description",
-        "The user's shell",
-        "The hostname"
-      ],
-      "why": "Silence suggests dropped packets."
+      "prompt": "`ss` shows the service on `0.0.0.0:9000` and `curl` works on the server. From a PC it hangs. Which step is left?",
+      "answer": "Whether packets get through",
+      "wrong": ["Whether the name resolves", "Whether something is listening", "Whether the service answers"],
+      "why": "The listening and answering steps are proven on the server. Silence points at filtering.",
+      "hint": "Cross off what the local test proved. Part 2."
     },
     {
       "id": "again",
-      "prompt": "You fixed one layer and it still fails. What now?",
-      "answer": "Check the layers again from the top",
-      "wrong": [
-        "Undo the fix",
-        "Restart the computer, then try it once more",
-        "Turn the firewall off and leave it off while you test"
-      ],
-      "why": "One fault can hide another."
+      "prompt": "You open the firewall port. The timeout becomes `Connection refused`. What does this tell you?",
+      "answer": "That step passed; now test the next one",
+      "wrong": ["The firewall change made it worse", "The name no longer resolves", "The route was removed"],
+      "why": "The packets now arrive, and a second fault shows.",
+      "hint": "Which message needs the packet to arrive? Parts 1 and 2."
     },
     {
       "id": "guess",
-      "prompt": "A page does not load. A colleague suggests opening the port in the firewall straight away. What do you say?",
-      "answer": "Find what is failing first, then change only that",
-      "wrong": [
-        "Yes, since opening one port cannot do any harm to the server",
-        "Yes, and turn the firewall off altogether if that does not help",
-        "No, restart the server before looking at anything"
-      ],
-      "why": "If the firewall was not the fault, opening the port fixes nothing and leaves an opening behind."
+      "prompt": "A colleague opens the firewall, restarts the service and edits `/etc/hosts`, all at once. It works. What is the trouble?",
+      "answer": "Nobody knows which change was needed",
+      "wrong": ["Restarting undoes the other two", "`/etc/hosts` cannot be edited twice", "A firewall change needs a reboot"],
+      "why": "Changing on a guess can add faults, and you cannot tell what to keep.",
+      "hint": "Why does the lesson change one thing at a time? Part 1."
     }
   ],
   "practice": [

@@ -59,47 +59,35 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "Which unit setting sends error messages to a file?",
-      "answer": "`StandardError=`",
-      "wrong": [
-        "`ExecStart=`",
-        "`WantedBy=`",
-        "`Description=`"
-      ],
-      "why": "StandardError= chooses where error output goes."
+      "prompt": "A service fails with status `1`. `journalctl -u app` has only systemd's lines. `systemctl cat app` shows `StandardError=append:/var/log/app.err`. What next?",
+      "answer": "Read `/var/log/app.err`",
+      "wrong": ["Restart the service with `-p err`", "Delete the drop-in first", "Read `/etc/passwd`"],
+      "why": "The error messages go to that file, not to the journal.",
+      "hint": "Where does this unit send complaints? Parts 1 and 2."
     },
     {
       "id": "cat",
-      "prompt": "How do you read a unit together with its drop-ins?",
-      "answer": "`systemctl cat NAME`",
-      "wrong": [
-        "`cat NAME`",
-        "`journalctl NAME`",
-        "`ps NAME`"
-      ],
-      "why": "systemctl cat prints the unit file and every drop-in."
+      "prompt": "A file in a drop-in folder changed where errors go. Which command shows you this without opening each file?",
+      "answer": "`systemctl cat app`",
+      "wrong": ["`systemctl status app`", "`journalctl -u app`", "`cat /etc/passwd`"],
+      "why": "`systemctl cat` prints the unit with its drop-ins.",
+      "hint": "Which command shows the configuration, not the state? Part 2."
     },
     {
       "id": "fix",
-      "prompt": "A job running as `reportsvc` cannot write to a folder owned by root. What is the narrow fix?",
-      "answer": "Give that account write access to the folder",
-      "wrong": [
-        "Make the folder writable by every account",
-        "Run the job as root from now on instead",
-        "Delete the folder and let the job remake it"
-      ],
-      "why": "Only the account that needs it gets it."
+      "prompt": "A job running as `reportsvc` cannot write to `/srv/reports`, owned by `root`. Which fix is narrowest?",
+      "answer": "Give `reportsvc` access to that folder",
+      "wrong": ["Run the job as `root`", "`chmod 777 /srv/reports`", "Move the job to `/tmp`"],
+      "why": "Give the account what it needs and no one else.",
+      "hint": "Who needs access, and who must not gain it? Part 3."
     },
     {
       "id": "how3",
-      "prompt": "A service fails with status 1 and the journal holds no message from the program. What does that tell you?",
-      "answer": "Its messages may be going somewhere else",
-      "wrong": [
-        "The program ran without any error at all",
-        "The journal has certainly been deleted",
-        "The server's disk must be completely full"
-      ],
-      "why": "A non-zero status is a failure, and silence in the journal is only silence there."
+      "prompt": "A service exits with status `1`, and nothing from the program is in the journal. What does that tell you?",
+      "answer": "Its messages may go somewhere else",
+      "wrong": ["It failed with no cause", "systemd blocked the program", "Status `1` means success"],
+      "why": "systemd reports the number even when the words go elsewhere.",
+      "hint": "Where else can standard error go? Parts 1 and 2."
     }
   ],
   "practice": [

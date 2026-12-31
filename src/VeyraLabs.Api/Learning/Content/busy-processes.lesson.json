@@ -67,69 +67,51 @@
   "checks": [
     {
       "id": "sort",
-      "prompt": "Which command lists the busiest processes first?",
-      "answer": "`ps aux --sort=-%cpu`",
-      "wrong": [
-        "`ls -S`",
-        "`df -h`",
-        "`systemctl list-unit-files`"
-      ],
-      "why": "--sort=-%cpu sorts by processor use, highest first."
+      "prompt": "An old process became busy a minute ago. Why can `ps aux --sort=-%cpu` miss it?",
+      "answer": "It averages use since the process started",
+      "wrong": ["It lists only your own processes", "It ignores processes above 100%", "It sorts by memory"],
+      "why": "A long quiet past pulls the average down. `top` shows this moment.",
+      "hint": "Over what time is `ps` measuring? Part 2."
     },
     {
       "id": "unit",
-      "prompt": "You have a process id. How do you find which service it belongs to?",
-      "answer": "`systemctl status PID`",
-      "wrong": [
-        "`journalctl --disk-usage`",
-        "`id PID`",
-        "`which PID`"
-      ],
-      "why": "systemctl status accepts a process id."
+      "prompt": "`top` shows a busy process, number 812. You want to stop it for good, not just this once. What do you run first?",
+      "answer": "`systemctl status 812`",
+      "wrong": ["`kill 812`", "`renice 19 -p 812`", "`nproc 812`"],
+      "why": "It may belong to a service that would start it again.",
+      "hint": "Find out who starts it. Part 3."
     },
     {
       "id": "kill",
-      "prompt": "You killed the process of an enabled service. What happens at the next restart of the server?",
-      "answer": "The service starts it again",
-      "wrong": [
-        "Nothing, it is gone for good",
-        "The server will not boot",
-        "The unit file is deleted"
-      ],
-      "why": "enabled means start at boot."
+      "prompt": "You kill the busy process of an enabled service. The next morning it is running again. What is the likeliest reason?",
+      "answer": "The service started it again",
+      "wrong": ["`kill` only pauses a process", "The process number was reused", "The load average restored it"],
+      "why": "A service can be restarted at once or at boot.",
+      "hint": "Who started the process the first time? Part 3."
     },
     {
       "id": "cap",
-      "prompt": "What does `CPUQuota=20%` do?",
-      "answer": "Limits the service to a fifth of one processor",
-      "wrong": [
-        "Stops it after 20 seconds of work",
-        "Gives it 20 percent of the memory",
-        "Lowers how much of the disk it may read by 20 percent"
-      ],
-      "why": "It is a ceiling on processor time."
+      "prompt": "A service must keep running but use less processor, including after a restart. Which command does that?",
+      "answer": "`sudo systemctl set-property name CPUQuota=20%`",
+      "wrong": ["`sudo systemctl set-property --runtime name CPUQuota=20%`", "`sudo systemctl disable --now name`", "`sudo kill name`"],
+      "why": "Without `--runtime` the limit is kept.",
+      "hint": "What does `--runtime` change? Part 3."
     },
     {
       "id": "how4",
-      "prompt": "A server with 4 processors has a load average of 12, and `top` shows them mostly idle. What is likely?",
-      "answer": "Many processes are waiting on the disk",
-      "wrong": [
-        "The server is doing three times its work",
-        "The load figure counts signed-in users",
-        "The processors have been switched off"
-      ],
-      "why": "Load counts waiting as well as running."
+      "prompt": "On a server with 4 processors the load is 12 and `top` shows the processors mostly idle. What do you check next?",
+      "answer": "Disk and memory, with `free -h` and logs",
+      "wrong": ["The busiest process by CPU", "The niceness of every process", "The firewall rules"],
+      "why": "High load with idle processors means waiting on a disk or swapping.",
+      "hint": "What counts toward load besides running? Part 1."
     },
     {
       "id": "nice",
-      "prompt": "A nightly report slows the web server while it runs, and it may take longer. What fits best?",
-      "answer": "Start the report with a higher niceness",
-      "wrong": [
-        "Give the report a niceness of -20",
-        "Kill the report whenever the site is slow",
-        "Restart the web server after each report"
-      ],
-      "why": "A higher niceness lets the report use what the web server leaves over."
+      "prompt": "A report may take longer but must not slow the web server. Which start is better?",
+      "answer": "`nice -n 10` on the report",
+      "wrong": ["`nice -n -10` on the report", "`nice -n 10` on the web server", "`renice -n -20` on the report"],
+      "why": "A higher number gives way. It matters only when the processor is busy.",
+      "hint": "Which way does the scale go? Part 4."
     }
   ],
   "practice": [

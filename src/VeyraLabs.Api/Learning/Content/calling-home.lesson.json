@@ -35,47 +35,35 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "Which record shows the names a server asked for?",
-      "answer": "The DNS log",
-      "wrong": [
-        "The sign-in log",
-        "The mailbox",
-        "The disk usage report"
-      ],
-      "why": "A network monitor such as Zeek writes the DNS questions it sees to its DNS log."
+      "prompt": "A monitor shows encrypted traffic from a PC that you cannot read. Which record may still tell you the server name?",
+      "answer": "The DNS questions",
+      "wrong": ["The contents of the packets", "The file list of the PC", "The sign-in log"],
+      "why": "The name asked for is often still visible.",
+      "hint": "What happens before a program connects? Part 1."
     },
     {
       "id": "rhythm",
-      "prompt": "The same name is asked for every ten minutes all night. What does that show?",
+      "prompt": "A PC asks for one name every ten minutes all night, with nobody signed in. What does that show by itself?",
       "answer": "A program is asking on a timer",
-      "wrong": [
-        "A person is browsing",
-        "The server is certainly compromised",
-        "The DNS server is broken"
-      ],
-      "why": "A steady pattern points to software. It does not say whether the software is wanted."
+      "wrong": ["An attacker controls the PC", "Someone is working at night", "The DNS server is faulty"],
+      "why": "People are irregular. A timer is not, but that does not say which program.",
+      "hint": "What does the pattern show, and what does it not? Parts 2 and 3."
     },
     {
       "id": "benign",
-      "prompt": "What else can ask at a steady pace?",
-      "answer": "A software update check",
-      "wrong": [
-        "A person browsing the web",
-        "A one-time software install",
-        "A single typed-in web address"
-      ],
-      "why": "Many harmless programs poll on a timer."
+      "prompt": "The gaps between queries vary from 8 to 14 minutes. Can you call the program harmless?",
+      "answer": "No, uneven gaps can be added on purpose",
+      "wrong": ["Yes, only steady gaps are suspicious", "Yes, attack tools never wait", "No, any DNS query is an attack"],
+      "why": "Attack tools add jitter, and caching can also stretch gaps.",
+      "hint": "What is jitter? Part 2."
     },
     {
       "id": "next",
-      "prompt": "What is the best next question after you find a steady pattern?",
-      "answer": "What installed the program, and when?",
-      "wrong": [
-        "How many letters are in the name?",
-        "Was the server installed recently?",
-        "Which printer does the server use?"
-      ],
-      "why": "The start time ties the queries to an event you can check."
+      "prompt": "You find a steady name lookup from one PC. What do you establish before calling it malicious?",
+      "answer": "Which program asks, and who installed it",
+      "wrong": ["Only how long the name is", "Whether the PC has `ping`", "How fast the DNS server answers"],
+      "why": "Update checkers and monitoring agents keep a steady pace too.",
+      "hint": "Name a harmless program that behaves the same way. Part 3."
     }
   ],
   "practice": [],

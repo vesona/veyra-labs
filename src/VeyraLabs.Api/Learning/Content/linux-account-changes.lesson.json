@@ -35,47 +35,35 @@
   "checks": [
     {
       "id": "group",
-      "prompt": "A `usermod` log line adds a user to the `wheel` group on Rocky Linux. What did that change do?",
-      "answer": "Gave the user admin rights through `sudo`",
-      "wrong": [
-        "Locked the account so it cannot sign in",
-        "Removed the SSH keys that the user had",
-        "Changed the user's login shell to another"
-      ],
-      "why": "On Rocky Linux, `wheel` is the default admin group for `sudo`; on Ubuntu, it is `sudo`."
+      "prompt": "A log shows `usermod` adding `temp` to `wheel` on Rocky Linux. Why does this matter?",
+      "answer": "`temp` can now act as administrator",
+      "wrong": ["`temp` can now read all mail", "`temp` cannot sign in any more", "`temp` became a service account"],
+      "why": "`wheel` usually gives administrator rights through `sudo` on Rocky.",
+      "hint": "What does that group allow? Part 1."
     },
     {
       "id": "trace",
-      "prompt": "How do you find which person ran `useradd` when the `useradd` line itself only shows root?",
+      "prompt": "A new account appears at 02:10. The `useradd` line shows only root. How do you find who did it?",
       "answer": "Read the `sudo` line before it, then the SSH sign-in",
-      "wrong": [
-        "Read the new account's username and its home folder",
-        "Look up the new account's shell in `/etc/shells`",
-        "Run `last reboot` and read the newest line it prints"
-      ],
-      "why": "`sudo` records the calling user and command before `useradd` runs."
+      "wrong": ["Check the new account's password", "Look at `authorized_keys` of `root` only", "Run `last` on the new account"],
+      "why": "The `sudo` line names the user and terminal. The SSH line gives the address.",
+      "hint": "Work backwards from the change. Part 2."
     },
     {
       "id": "keys",
-      "prompt": "Why would an intruder add a line to `~/.ssh/authorized_keys` instead of making a new account?",
-      "answer": "To get in without adding a user anyone sees",
-      "wrong": [
-        "To empty the systemd journal of old entries",
-        "To get past the rules of the firewall",
-        "To give the server a shorter hostname"
-      ],
-      "why": "Whoever holds the matching private key can sign in to that account without its password."
+      "prompt": "No new account exists, yet someone keeps getting in as `deploy` without a password. Where do you look?",
+      "answer": "`~deploy/.ssh/authorized_keys`",
+      "wrong": ["`/etc/group` for `deploy`", "`/var/log/wtmp` for `root`", "`/etc/shadow` for `deploy`"],
+      "why": "A public key added there gives lasting access.",
+      "hint": "What lets a sign-in work without a password? Part 3."
     },
     {
       "id": "judge",
-      "prompt": "Which fact best separates a planned account change from an intrusion?",
-      "answer": "Who did it, from where, and whether it was asked for",
-      "wrong": [
-        "Whether the new username sounds like a service account",
-        "Whether `useradd` was used to do it instead of `adduser`",
-        "Whether the command was run on a weekday or a weekend"
-      ],
-      "why": "Administrators and intruders run the same tools; the session and reason tell them apart."
+      "prompt": "An admin adds an account at 14:00 during a planned job, from the office network. What makes it normal?",
+      "answer": "Someone asked for it, and the source fits",
+      "wrong": ["The username is a plain word", "The key has no comment", "It was done with `sudo`"],
+      "why": "Intruders also use `sudo` and plain names. Who, from where and why decide.",
+      "hint": "Which facts could an intruder not easily fake? Parts 2 and 3."
     }
   ],
   "practice": [],

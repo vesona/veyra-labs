@@ -36,47 +36,35 @@
   "checks": [
     {
       "id": "rocky-log",
-      "prompt": "Where does rsyslog write SSH sign-in messages on Rocky Linux?",
-      "answer": "`/var/log/secure`",
-      "wrong": [
-        "`/var/log/auth.log`",
-        "`/var/log/wtmp`",
-        "`/var/log/messages`"
-      ],
-      "why": "Rocky Linux writes `authpriv` messages to `/var/log/secure`; Ubuntu uses `/var/log/auth.log`."
+      "prompt": "On a minimal Ubuntu server `/var/log/auth.log` does not exist. Where do you read the SSH sign-ins?",
+      "answer": "`journalctl -u ssh`",
+      "wrong": ["`journalctl -u sshd`", "`/var/log/secure`", "`/var/log/wtmp` with `cat`"],
+      "why": "Ubuntu's service is `ssh`, and the journal has the messages without `rsyslog`.",
+      "hint": "Two things differ between the systems: the file and the service name. Part 1."
     },
     {
       "id": "lastb",
-      "prompt": "On Rocky Linux, which command lists failed sign-ins from `/var/log/btmp`?",
-      "answer": "`lastb`",
-      "wrong": [
-        "`last`",
-        "`last reboot`",
-        "`journalctl -b`"
-      ],
-      "why": "`lastb` reads `/var/log/btmp` for failed logins; `last` reads `/var/log/wtmp` for successful ones."
+      "prompt": "A file was copied off a Rocky server over SSH last night. `last` shows nothing. What do you conclude?",
+      "answer": "It may not show a connection with no terminal",
+      "wrong": ["Nobody connected last night", "The sign-in failed", "The journal was also empty"],
+      "why": "`last` misses connections that opened no terminal. Read the journal.",
+      "hint": "What does `last` record? Part 3."
     },
     {
       "id": "spray",
-      "prompt": "One outside address fails to sign in to forty different usernames, once or twice each. What is this?",
-      "answer": "Password spraying",
-      "wrong": [
-        "One person who forgot a password",
-        "A key rotation",
-        "A normal reboot"
-      ],
-      "why": "Trying many accounts once or twice each avoids triggering lockouts on a single account."
+      "prompt": "Which pattern looks like password spraying?",
+      "answer": "One source, 40 account names, one or two tries each",
+      "wrong": ["One source, one account, 500 tries", "40 sources, each signing in once with success", "One account, a wrong password then a right one"],
+      "why": "Few tries per account can avoid lockouts and alerts.",
+      "hint": "Spraying is wide, not deep. Part 2."
     },
     {
       "id": "method",
-      "prompt": "You see `Accepted publickey` for an account you expected to use only a password. What does that tell you?",
-      "answer": "Someone signed in with a key, not the password",
-      "wrong": [
-        "The sign-in was refused because of the key",
-        "The server had restarted just before it",
-        "The password on that account has expired"
-      ],
-      "why": "`Accepted publickey` means OpenSSH accepted a key it trusts for that account, usually one listed in `authorized_keys`."
+      "prompt": "`Accepted publickey for ana` appears at 03:00. Ana only ever types a password. What does the line suggest?",
+      "answer": "Someone has a key that opens the account",
+      "wrong": ["Ana's password was guessed", "Ana's password was locked", "The server rejected the sign-in"],
+      "why": "The method was a key, so someone holds a private half or added their own.",
+      "hint": "What did the server accept as proof? Part 2."
     }
   ],
   "practice": [],

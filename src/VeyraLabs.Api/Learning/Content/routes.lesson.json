@@ -146,10 +146,10 @@
     },
     {
       "id": "back",
-      "prompt": "A ping to another office times out. A capture there shows your packets arriving. What is likely?",
+      "prompt": "A ping to another office times out. A tool there shows your packets arriving. What is likely?",
       "answer": "That office has no route back to you",
-      "wrong": ["Your machine has no route to them", "Their machine does not listen on a port", "Your DNS has the old address"],
-      "why": "The packets arrive, so the way there works. The replies need a route too.",
+      "wrong": ["Your machine has no route to them", "Their machine has no program listening on a port", "Your DNS has the old address"],
+      "why": "The way there works. The replies need a route too.",
       "hint": "Which direction has been shown to work? Part 5."
     }
   ],

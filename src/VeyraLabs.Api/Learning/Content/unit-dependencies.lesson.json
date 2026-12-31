@@ -74,11 +74,11 @@
     },
     {
       "id": "install",
-      "prompt": "`systemctl enable report.service` says it cannot: the unit has no install section. What do you add?",
-      "answer": "`[Install]` with `WantedBy=multi-user.target`",
-      "wrong": ["`[Unit]` with `After=multi-user.target`", "`[Service]` with `Requires=boot.target`", "`[Unit]` with `Wants=report.service`"],
-      "why": "`enable` uses `WantedBy=` to know which target should start it.",
-      "hint": "Which section does `enable` read? Part 2."
+      "prompt": "A service starts fine by hand, but `systemctl enable` cannot enable it: there is no `[Install]` section. What happens at boot meanwhile?",
+      "answer": "Nothing pulls it in, so it stays off",
+      "wrong": ["It starts anyway, as it worked by hand", "It starts after every other unit", "Boot stops with an error"],
+      "why": "`WantedBy=` under `[Install]` is what adds it to a target that boot starts.",
+      "hint": "Who asks for this service at boot? Part 2."
     }
   ],
   "practice": [

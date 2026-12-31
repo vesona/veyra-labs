@@ -46,19 +46,19 @@
   "checks": [
     {
       "id": "all",
-      "prompt": "A server has `127.0.0.1`, `192.168.1.20` and `10.0.0.5`. A service listens on `0.0.0.0:8080`. Where can it be reached?",
-      "answer": "On all three addresses",
-      "wrong": ["On `127.0.0.1` only", "On `192.168.1.20` only", "On no address until it is set"],
+      "prompt": "`ss -ltn` shows `LISTEN 0.0.0.0:5432`. The firewall accepts everything. Who can reach this database?",
+      "answer": "Any machine that can reach any of its IPv4 addresses",
+      "wrong": ["Only programs on the same machine", "Only machines on the first network card", "Nobody until DNS has a record"],
       "why": "`0.0.0.0` means every IPv4 address of the machine.",
-      "hint": "What does `0.0.0.0` stand for? Part 2."
+      "hint": "What does that address stand for? Part 2."
     },
     {
       "id": "loop",
-      "prompt": "A database must be used by a web program on the same server and by no other machine. Which address should it listen on?",
-      "answer": "`127.0.0.1`",
-      "wrong": ["`0.0.0.0`", "`192.168.1.20`", "`255.255.255.0`"],
-      "why": "Only programs on the machine can use the loopback address.",
-      "hint": "Which address is never reachable from outside? Part 3."
+      "prompt": "`ss -ltn` shows `127.0.0.1:5432`. A web server on another machine must use this database. What must change?",
+      "answer": "The address the database listens on",
+      "wrong": ["The port number", "Only the client's DNS", "Only the firewall on the client"],
+      "why": "Loopback accepts only programs on the same machine.",
+      "hint": "From where is that address reachable? Parts 2 and 3."
     },
     {
       "id": "cmd",

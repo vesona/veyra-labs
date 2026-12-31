@@ -60,11 +60,11 @@
   "checks": [
     {
       "id": "unit",
-      "prompt": "`web.service` failed ten minutes ago on a busy server. Which command shows just what you need?",
-      "answer": "`journalctl -u web.service -b`",
-      "wrong": ["`journalctl -p debug`", "`journalctl --disk-usage`", "`journalctl -f`"],
-      "why": "`-u` keeps one unit and `-b` this boot. `-f` shows only new lines.",
-      "hint": "Narrow by who and when. Part 1."
+      "prompt": "The journal has: 02:00 `app: cannot open /srv/app/key: Permission denied`, 02:00 `systemd: app.service failed`, 02:05 `web: upstream app not responding`. What do you fix first?",
+      "answer": "Access to `/srv/app/key`",
+      "wrong": ["The `web` service", "`app.service`'s entry in systemd", "The network between `web` and `app`"],
+      "why": "The first unexpected line is the cause; the others follow from it.",
+      "hint": "Order the lines and ask which could cause which. Part 2."
     },
     {
       "id": "first",
@@ -92,19 +92,19 @@
     },
     {
       "id": "how4",
-      "prompt": "`journalctl -u web` shows the service starting and nothing about the pages people asked for. What do you conclude?",
-      "answer": "The requests are logged in its own files",
-      "wrong": ["No one has visited the site", "The journal is full", "The service is not running"],
-      "why": "Some programs keep their own files under `/var/log`.",
+      "prompt": "`journalctl -u web` shows the service starting and nothing about the pages people asked for. What do you check next?",
+      "answer": "Its own files under `/var/log`",
+      "wrong": ["Whether the server has any visitors at all", "`journalctl --disk-usage`", "`systemctl enable web`"],
+      "why": "Some programs keep their own files.",
       "hint": "Does every program write everything to the journal? Part 3."
     },
     {
       "id": "kept",
-      "prompt": "`journalctl --list-boots` shows one boot only, although the server restarted this morning. What explains it?",
-      "answer": "The journal is kept in memory only",
-      "wrong": ["`logrotate` ran this morning", "The disk has no free space", "`-p err` was in the command"],
+      "prompt": "A server restarted this morning, but the journal holds nothing from before. Its settings say `Storage=volatile`. Why?",
+      "answer": "That journal lives in memory only",
+      "wrong": ["`logrotate` ran at the restart", "Old lines were filtered by `-p err`", "The disk had no free space"],
       "why": "With `Storage=volatile` the journal is lost at restart.",
-      "hint": "Where must the journal live to survive? Part 4."
+      "hint": "Where is that journal stored? Part 4."
     }
   ],
   "practice": [

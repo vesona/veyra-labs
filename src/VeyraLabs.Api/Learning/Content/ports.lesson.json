@@ -73,18 +73,18 @@
     },
     {
       "id": "refused",
-      "prompt": "One request is refused at once, another waits and times out. Which points to nothing listening?",
-      "answer": "The one refused at once",
-      "wrong": ["The one that times out", "Both of them equally", "Neither of them"],
-      "why": "A refusal is an answer: no one is there. Silence usually means dropped packets.",
-      "hint": "Which of the two got an answer back? Part 4."
+      "prompt": "`ss -ltn` shows one line for port 80: `LISTEN 127.0.0.1:80`. A PC asks for `http://192.168.1.10/` of that server. What does it see?",
+      "answer": "Refused at once",
+      "wrong": ["A long wait, then a timeout", "An HTTP 404 page", "The page"],
+      "why": "Nothing listens on the card's address, so the machine answers no.",
+      "hint": "Which address is claimed, and which one is asked? Parts 2 and 4."
     },
     {
       "id": "503",
-      "prompt": "A health check asked directly returns 503. A request for a wrong page returns 404. Which shows the fault in the server?",
-      "answer": "The 503",
-      "wrong": ["The 404", "Both of them", "Neither of them"],
-      "why": "Codes from 500 up are trouble in the server. 4xx points to the request.",
+      "prompt": "Two pages fail: `/report` returns 503 and `/reprot` returns 404. Where do you look for each?",
+      "answer": "503 in the server or behind it, 404 in the request",
+      "wrong": ["503 in the request, 404 in the server", "Both in the firewall", "Both in DNS"],
+      "why": "Codes from 500 up are the server's trouble. 4xx points to the request.",
       "hint": "Compare the first digits. Part 4."
     },
     {

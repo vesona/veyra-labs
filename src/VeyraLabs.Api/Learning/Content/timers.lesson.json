@@ -73,11 +73,11 @@
     },
     {
       "id": "persistent",
-      "prompt": "A laptop is off every night. Its backup timer says `OnCalendar=daily`. What happens without `Persistent=true`?",
-      "answer": "The missed runs are skipped",
-      "wrong": ["They run when it starts", "The timer fails and stops", "They pile up and run at once"],
+      "prompt": "A laptop is off each night, and its timer says `OnCalendar=daily` with `Persistent=true`. It is switched on at 09:00. What happens?",
+      "answer": "The missed job runs shortly after startup",
+      "wrong": ["The job waits for the next midnight", "The job runs once for every hour it was off", "The timer is disabled"],
       "why": "`Persistent=true` runs a missed job after boot.",
-      "hint": "What happens to a time that passes while the machine is off? Part 1."
+      "hint": "Was a run due while the machine was off? Part 1."
     },
     {
       "id": "user",
@@ -89,19 +89,19 @@
     },
     {
       "id": "success",
-      "prompt": "A backup timer shows exit status `0` every night. The restore fails. How can both be true?",
-      "answer": "It succeeded at copying the wrong thing",
-      "wrong": ["A status of `0` means it failed", "The timer never ran the service", "The restore needs `User=root`"],
+      "prompt": "A backup timer exits `0` every night, but the restore finds old files. What is the most likely story?",
+      "answer": "It copied the wrong folder, without an error",
+      "wrong": ["Status `0` means the copy failed", "The timer never started", "Restoring needs `User=root`"],
       "why": "The status says the command ran, not that the result is what you wanted.",
       "hint": "What does the status measure? Part 2."
     },
     {
       "id": "test",
-      "prompt": "You wrote `OnCalendar=Mon *-*-01 03:00` meaning the first Monday of the month. How do you find out what it really does?",
-      "answer": "`systemd-analyze calendar` and read the next run",
-      "wrong": ["Wait for the next month", "Run `systemctl start` on the service", "Check `journalctl -u` for yesterday"],
-      "why": "The command shows when an expression next matches. This one means a Monday that is the 1st.",
-      "hint": "Which tool reads a time expression? Part 3."
+      "prompt": "A unit has `OnCalendar=Mon *-*-01 03:00`. When does it run?",
+      "answer": "At 03:00 when the 1st of a month is a Monday",
+      "wrong": ["On the first Monday of every month", "Every Monday and every 1st", "Once, on the first Monday of the year"],
+      "why": "The day of week and the date must both match. `systemd-analyze calendar` shows the next run.",
+      "hint": "Do both parts have to be true? Part 3."
     }
   ],
   "practice": [

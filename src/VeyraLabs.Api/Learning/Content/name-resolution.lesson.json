@@ -62,11 +62,11 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "`/etc/hosts` still has last year's address for `db`. DNS was updated today. `hosts:` says `files dns`. What does the program connect to?",
-      "answer": "The old address",
-      "wrong": ["The new address", "Whichever answers first", "Nothing, as the two disagree"],
-      "why": "The file is asked first and wins, even when out of date.",
-      "hint": "Which source is asked first? Part 2."
+      "prompt": "`/etc/hosts` says `10.0.0.5 db`, DNS says `10.0.0.9`, and `hosts:` reads `dns files`. What does a program get?",
+      "answer": "`10.0.0.9`",
+      "wrong": ["`10.0.0.5`", "Both, one after the other", "Nothing, as they disagree"],
+      "why": "The line lists `dns` first here, so DNS answers before the file is read.",
+      "hint": "Read the order in this `hosts:` line. Part 2."
     },
     {
       "id": "getent",
@@ -78,10 +78,10 @@
     },
     {
       "id": "stale",
-      "prompt": "DNS gives the right address, `getent hosts db` gives another. Where do you look?",
-      "answer": "`/etc/hosts`",
-      "wrong": ["The DNS server's settings", "The firewall of the database", "The TTL of the record"],
-      "why": "A line in the file overrides DNS.",
+      "prompt": "DNS gives `10.0.0.9` for `db`, but `getent hosts db` prints `10.0.0.5 db`. What is the most likely cause?",
+      "answer": "A leftover line in `/etc/hosts`",
+      "wrong": ["A slow DNS server", "A firewall on the database", "A TTL that is too short"],
+      "why": "The file is asked first and overrides DNS.",
       "hint": "What can answer before DNS does? Parts 2 and 4."
     },
     {

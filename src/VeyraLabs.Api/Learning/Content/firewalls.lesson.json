@@ -70,11 +70,11 @@
     },
     {
       "id": "fix",
-      "prompt": "A new service on 8081 is blocked. A colleague says \"disable the firewall, it works then\". What is the better step?",
-      "answer": "Accept port 8081 and keep the rest",
-      "wrong": ["Set the chain to `policy accept`", "Restart the `nftables` service twice", "Listen on `127.0.0.1` instead"],
-      "why": "Turning the firewall off removes every other protection too.",
-      "hint": "What is the smallest change? Part 3."
+      "prompt": "A firewall chain has `policy drop` and accepts 22 and 80. A new service on 8081 times out. What is the smallest change?",
+      "answer": "Add a rule that accepts port 8081",
+      "wrong": ["Set the chain to `policy accept`", "Turn the firewall off and on", "Listen on `127.0.0.1` instead"],
+      "why": "Turning filtering off removes every other protection too.",
+      "hint": "Which packets does the policy drop now? Parts 2 and 3."
     }
   ],
   "practice": [

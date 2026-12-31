@@ -46,14 +46,16 @@ export default function Rack({ view, chosen, choose, plugging, port, unplug, ask
   }, [view])
 
   /** The word on one cable for what was sent last: the question on the sender's, the answer on the other. */
-  const word = (cable: Cable): { text: string; x: number; y: number } | undefined => {
+  const word = (cable: Cable): { text: string; x: number; y: number; back: boolean } | undefined => {
     const path = paths.find((p) => p.cable.id === cable.id)
     if (!last || !path) return
     const touches = (node: string) => cable.a.node === node || cable.b.node === node
     const web = last.what.startsWith('web page')
     const text = touches(last.from) ? web ? 'GET' : last.what.split(/[ ,:]/)[0]
       : touches(last.to) && last.result !== 'no reply' ? web && last.result === 'answered' ? '200' : last.result : undefined
-    return text ? { text, x: path.x, y: (path.a + path.b) / 2 } : undefined
+    // The light runs from the sender's end of its own cable, and towards the far end of the other.
+    const starts = touches(last.from) ? last.from : cable.a.node === last.to ? cable.b.node : cable.a.node
+    return text ? { text, x: path.x, y: (path.a + path.b) / 2, back: starts !== cable.a.node } : undefined
   }
 
   const jack = (end: End, small?: boolean) => {
@@ -113,8 +115,9 @@ export default function Rack({ view, chosen, choose, plugging, port, unplug, ask
           return <g key={p.cable.id} className={cn(lit && 'is-busy')}>
             <path className="bench-cable" d={p.d} />
             {plugging.taking && <path className="bench-grab" d={p.d} onClick={() => unplug(p.cable.id)} />}
-            {lit && <g transform={`translate(${lit.x} ${lit.y})`}>
-              <rect x={-24} y={-8} width={48} height={16} /><text textAnchor="middle" y={4}>{lit.text.slice(0, 7)}</text>
+            {lit && <path key={last!.number} className={cn('bench-pulse', lit.back && 'is-back')} d={p.d} pathLength={100} />}
+            {lit && <g transform={`translate(${Math.max(lit.x, lit.text.length * 3.5 + 6)} ${lit.y})`}>
+              <rect x={-lit.text.length * 3.5 - 5} y={-8} width={lit.text.length * 7 + 10} height={16} /><text textAnchor="middle" y={4}>{lit.text}</text>
             </g>}
           </g>
         })}

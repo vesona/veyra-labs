@@ -1,7 +1,7 @@
 /** The open bench: a rack filled with simulated machines, cabled and broken freely, with no task and no grade. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import '../bench/bench.css'
-import { asWired, clockTime, isMachine, KINDS, room, type End, type Kind, type Line, type View } from '../bench/bench'
+import { asWired, isMachine, KINDS, markTime, room, type End, type Kind, type Line, type View } from '../bench/bench'
 import { Cables, RouterSetup, SwitchConsole, type Console } from '../bench/Device'
 import Inside from '../bench/Inside'
 import Rack, { type Plugging } from '../bench/Rack'
@@ -140,13 +140,13 @@ export default function BenchPage() {
           </nav>
           <Inside key={node.id} view={view} node={node} lines={lines} />
         </> : (
-          <div className="panel min-h-96">
+          <div className="panel flex min-h-96 flex-col">
             {empty ? <p className="p-6 text-muted">The rack is empty. Add something from the list, or drag it here.</p> : null}
             <Rack view={view} chosen={id} choose={setChosen} plugging={plugging} port={port} unplug={unplug} asking={asking} last={fresh} drop={add} />
           </div>
         )}
 
-        <div className="bench-side">
+        <div className={cn('bench-side', !empty && !inside && 'is-filled')}>
           {empty ? <div className="panel flex flex-col gap-5 p-5">
             <p className="font-serif text-lg">Build any small network. Type anything, break anything, and go back. There is no task and no grade.</p>
             {palette}
@@ -186,8 +186,8 @@ export default function BenchPage() {
         <span className="font-semibold">Rewind</span>
         <ol className="bench-timeline">
           {view.marks.map((m) => <li key={m.id}>
-            <button type="button" onClick={() => void send('rewind', { id: m.id })} title={`Go back to how everything was at ${clockTime(m.at)}`}>
-              <span className={cn('bench-stop', !m.own && 'is-auto')} aria-hidden />{m.label}<span className="block text-xs text-muted">{clockTime(m.at)}</span>
+            <button type="button" onClick={() => void send('rewind', { id: m.id })} title={`Go back to how everything was at ${markTime(m.at)}`}>
+              <span className={cn('bench-stop', !m.own && 'is-auto')} aria-hidden />{m.label}<span className="block text-xs text-muted">{markTime(m.at)}</span>
             </button>
           </li>)}
           <li aria-current="step"><span className="bench-stop is-now" aria-hidden />Now</li>

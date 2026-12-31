@@ -67,5 +67,8 @@ export function asWired(view: View): Wired {
 }
 
 export const clockTime = (at: string) => at.slice(11, 19)
+/** Marks are kept when the app closes, so one from an earlier day says which day. */
+export const markTime = (at: string) => new Date(at).toDateString() === new Date().toDateString() ? clockTime(at)
+  : `${new Date(at).toLocaleDateString('en', { month: 'short', day: 'numeric' })}, ${at.slice(11, 16)}`
 export const resultTone = (result: string) =>
   result === 'refused' || result === 'not found' ? 'text-bad' : result === 'no reply' ? 'text-warn' : 'text-good'

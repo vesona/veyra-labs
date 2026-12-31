@@ -41,7 +41,7 @@
     {
       "title": "What was run",
       "text": [
-        "Each sudo command is logged with the person, the directory they were in (`PWD`), the user they became (`<user>`) and the command (`<command>`)."
+        "Each sudo command is logged with the person, the directory they were in (`PWD`), the user they became (`USER`) and the command (`COMMAND`)."
       ],
       "walk": [
         {
@@ -85,9 +85,9 @@
     },
     {
       "id": "ask2",
-      "prompt": "Admins share the root password and a file changed. What can logs not say?",
-      "answer": "Which person",
-      "wrong": ["That root did it", "When a sign-in was", "That `sudo` ran"],
+      "prompt": "Admins share the root password and sign in as root. A file was changed. What can the logs not tell you?",
+      "answer": "Which person changed it",
+      "wrong": ["That root signed in", "When a sign-in happened", "From where it came"],
       "why": "A shared password loses the name.",
       "hint": "What does `sudo` keep that a shared login loses? Part 1."
     },

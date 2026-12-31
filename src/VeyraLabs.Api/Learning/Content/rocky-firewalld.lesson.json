@@ -133,19 +133,19 @@
     },
     {
       "id": "perm",
-      "prompt": "You `--add-port=7080/tcp` without `--permanent`, test it, then `--reload`. What now?",
-      "answer": "The port is closed again",
-      "wrong": ["It stays until reboot", "The reload saved it", "It opens in all zones"],
-      "why": "A reload drops unsaved rules.",
-      "hint": "What does reload load? Part 4."
+      "prompt": "You add `--add-service=https` without `--permanent`, then add a permanent port and `--reload`. Does HTTPS still pass?",
+      "answer": "No, the reload dropped it",
+      "wrong": ["Yes, until the next restart", "Yes, the reload saved it", "Yes, but in every zone"],
+      "why": "A reload replaces the running rules with the permanent ones.",
+      "hint": "Which rules does `--reload` load? The part about permanent rules."
     },
     {
       "id": "saved2",
-      "prompt": "`--permanent --add-port=7080/tcp` says `success`, yet callers fail. What is missing?",
+      "prompt": "A port is in `--list-ports --permanent` but not in `--list-ports`, and callers are refused. What is missing?",
       "answer": "`firewall-cmd --reload`",
       "wrong": ["`systemctl enable firewalld`", "`--add-service=7080`", "A restart of the program"],
-      "why": "Permanent rules start at reload.",
-      "hint": "When does a saved rule apply? Part 4."
+      "why": "The permanent rule is saved and not yet running.",
+      "hint": "One list is running, one is saved. What copies the saved into the running?"
     },
     {
       "id": "keep",

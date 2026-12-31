@@ -106,19 +106,19 @@
     },
     {
       "id": "denied",
-      "prompt": "`rpm -V` as you reports files \"missing (Permission denied)\". Before reinstalling, what?",
-      "answer": "Run it again with `sudo`",
-      "wrong": ["Run `dnf reinstall` at once", "Set the files to `644`", "Run `rpm -qf` on each"],
+      "prompt": "As an ordinary user, `rpm -V` calls some files missing with `Permission denied`. What do you do before you reinstall the package?",
+      "answer": "Run the check again with `sudo`",
+      "wrong": ["Run `dnf reinstall` straight away", "Set those files to mode `644`", "Run `rpm -qf` on each of them"],
       "why": "It could not read them.",
       "hint": "Were the files checked at all? Part 5."
     },
     {
       "id": "config2",
-      "prompt": "`rpm -V openssh-server` shows `S.5....T. c /etc/ssh/sshd_config`. Should you restore it?",
-      "answer": "No, a config edit is expected",
-      "wrong": ["Yes, the program changed", "Yes, the mode changed", "No, the file is missing"],
-      "why": "`c` marks a configuration file; size, content and time changed.",
-      "hint": "What does the `c` mean? Part 5."
+      "prompt": "`rpm -V` lists `S.5....T.` for a program in `/usr/bin` that nobody was meant to touch. What do you do?",
+      "answer": "Reinstall the package",
+      "wrong": ["Leave it, as edits are expected", "Set its mode back with `chmod`", "Run `rpm -qc` to restore it"],
+      "why": "Size and checksum changed, and the file is a program, not a `c` configuration file. Restore it from the package.",
+      "hint": "Is this a settings file that someone is meant to edit? Look for the `c`."
     },
     {
       "id": "quiet2",

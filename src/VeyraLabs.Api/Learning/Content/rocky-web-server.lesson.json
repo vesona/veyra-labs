@@ -160,7 +160,7 @@
     },
     {
       "id": "outside",
-      "prompt": "Local `curl` works and `ss` shows 80 on all addresses; other machines get no answer. Check?",
+      "prompt": "Local `curl` works and `ss` shows port 80 on all addresses, yet other machines get no answer. What do you check next?",
       "answer": "Whether firewalld allows HTTP",
       "wrong": ["Whether `httpd -t` passes", "Whether the service runs", "Whether `index.html` is `644`"],
       "why": "The server works; the path is left.",

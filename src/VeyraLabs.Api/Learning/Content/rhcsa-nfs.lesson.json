@@ -110,10 +110,10 @@
     },
     {
       "id": "squash",
-      "prompt": "On an NFS share you run `sudo touch report`. Then `ls -l` shows the owner as `nobody`. Why?",
-      "answer": "The server squashes `root` to `nobody`",
-      "wrong": ["`touch` makes every file as `nobody`", "Your UID differs on the server", "The share is mounted read-only"],
-      "why": "Root on the client gets no special rights on the share.",
+      "prompt": "Root on a client saves a file on an NFS share and is refused, although root owns the machine. The share's folder lets only its owner write. Why?",
+      "answer": "The server treats that root as `nobody`",
+      "wrong": ["The share is always mounted read-only", "`root` needs a second password there", "The client's firewall blocks writes"],
+      "why": "By default the server squashes `root` from a client to `nobody`, who has no write right.",
       "hint": "Who did the command run as? Part 3."
     },
     {

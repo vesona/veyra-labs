@@ -50,8 +50,7 @@
           "command": "bash each.sh one 'two words' three",
           "output": "item: one\nitem: two words\nitem: three",
           "note": "The quoted pair stays together."
-        },
-        {"command": "printf 'for i in $@; do echo \"item: $i\"; done\\n' > loose.sh\nbash loose.sh 'two words'", "output": "item: two\nitem: words", "note": "The same loop without quotes around `$@`. The one argument is split at its space again."}
+        }
       ]
     },
     {
@@ -72,7 +71,6 @@
           "output": "found: logs/app.log\nfound: logs/db.log\nfound: logs/old report.log",
           "note": "One round per file."
         },
-        {"command": "for f in logs/*.txt; do echo \"found: $f\"; done", "output": "found: logs/*.txt", "note": "No file in `logs` ends in `.txt`. The loop still runs once, and `f` holds the pattern itself."},
         {
           "command": "for f in $(ls logs); do echo \"found: $f\"; done",
           "output": "found: app.log\nfound: db.log\nfound: old\nfound: report.log",

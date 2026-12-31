@@ -119,11 +119,11 @@
   "checks": [
     {
       "id": "slash",
-      "prompt": "`web` holds `index.html`. The first time you run `rsync -av web host:site/` with a slash missing after `web`. Where is the file on the other machine?",
-      "answer": "`site/web/index.html`",
-      "wrong": ["`site/index.html`", "`web/site/index.html`", "`site/web`, as one file"],
-      "why": "`web/` copies what is inside. `web` copies the folder itself.",
-      "hint": "What does the slash at the end of the source decide? Part 4."
+      "prompt": "`logs/` holds `a.log`. You run `rsync -av logs/ host:backup/`. Where is the file on the other machine?",
+      "answer": "`backup/a.log`",
+      "wrong": ["`backup/logs/a.log`", "`logs/backup/a.log`", "`backup`, as one file"],
+      "why": "A slash after the source means its contents, not the folder itself.",
+      "hint": "Look for the slash after the source."
     },
     {
       "id": "colon",

@@ -134,10 +134,10 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "`httpd` fails with `Permission denied` after `Listen 7443`; the firewall allows it. What is left?",
-      "answer": "Label 7443 with `semanage port`",
-      "wrong": ["Open 7443 in the firewall again", "Start `httpd` with `sudo`", "Change the config file's mode"],
-      "why": "SELinux decides which ports it may listen on.",
+      "prompt": "`sshd` is told to use port 2222 and fails with `Permission denied`; the firewall allows the port. What is left?",
+      "answer": "Label 2222 with `semanage port`",
+      "wrong": ["Open 2222 in the firewall again", "Start `sshd` with `sudo`", "Change the config file's mode"],
+      "why": "SELinux lets a service listen only on ports of its types. `ssh_port_t` must hold 2222.",
       "hint": "Is this about reaching it or listening? Part 2."
     },
     {
@@ -158,18 +158,18 @@
     },
     {
       "id": "reboot2",
-      "prompt": "`semanage boolean -l` shows `(on , off)` for a switch. What is it after restart?",
-      "answer": "Off",
-      "wrong": ["On", "Removed", "Set by the service"],
-      "why": "The first value is now, the second is saved.",
-      "hint": "Which of the two is the default at boot? Parts 4 and 5."
+      "prompt": "`semanage boolean -l` shows `(off , on)` for a switch: off now, on as the saved default. What is it after a restart?",
+      "answer": "On",
+      "wrong": ["Off", "Removed", "Set by the service"],
+      "why": "The first word is the state now, the second is what is stored for the next start.",
+      "hint": "Which of the two words is kept? The part about booleans."
     },
     {
       "id": "taken",
-      "prompt": "`semanage port -a -t http_port_t -p tcp 8080` says `modifying instead`. What happened?",
-      "answer": "8080 left its old type",
-      "wrong": ["8080 now has both types", "Nothing changed", "8080 was closed outside"],
-      "why": "On Rocky 10, `-a` moves a defined port.",
+      "prompt": "`semanage port -a` for port 8090 answers `modifying instead`. What does that say about 8090 before the command?",
+      "answer": "Another type already held it",
+      "wrong": ["It was closed in the firewall", "No service had ever used it", "It was already of the new type"],
+      "why": "`-a` adds a free port. For a port that has a type it changes the type instead.",
       "hint": "Can a port keep its old type? Part 3."
     },
     {

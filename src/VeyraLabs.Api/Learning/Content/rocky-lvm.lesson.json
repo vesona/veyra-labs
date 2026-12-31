@@ -107,9 +107,9 @@
     },
     {
       "id": "norm2",
-      "prompt": "After `lvextend -L +1G`, `lvs` shows 3 GiB and `df` shows 2 GiB on XFS. What finishes?",
+      "prompt": "After `lvextend -L +1G`, `lvs` shows 3 GiB but `df` still shows 2 GiB on XFS. What makes `df` agree?",
       "answer": "`xfs_growfs` on the mount point",
-      "wrong": ["`resize2fs` on the device that holds it", "`lvextend -L +1G` again", "`mkfs.xfs` on the volume"],
+      "wrong": ["`resize2fs` on the device that holds it", "`lvextend -L +1G` run once more", "`mkfs.xfs` on the logical volume"],
       "why": "Without `-r` only the volume grew.",
       "hint": "Which layer is still the old size? Part 3."
     },
@@ -123,7 +123,7 @@
     },
     {
       "id": "plus",
-      "prompt": "A 2 GiB volume must become 3 GiB. Which command does not?",
+      "prompt": "A 2 GiB volume must end up at 3 GiB. Which of these commands does NOT give that size?",
       "answer": "`lvextend -r -L +3G /dev/vg/lv`",
       "wrong": ["`lvextend -r -L 3G /dev/vg/lv`", "`lvextend -r -L +1G /dev/vg/lv`", "`lvextend -r -L +1024M /dev/vg/lv`"],
       "why": "`+3G` adds three, making 5 GiB.",

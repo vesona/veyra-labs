@@ -153,7 +153,7 @@ e getent follows the system's lookup order. dig sends a DNS query and does not r
 - dig +short 10.0.0.53
 - dig +trace 10.0.0.53
 - dig @10.0.0.53
-h One option turns the question round, from address to name.
+h One option performs a reverse lookup.
 e -x looks up the PTR record, which holds the name for an address. @ only chooses which server to ask.
 = tldr-curl-resolve 3 hosts
 ? Which command requests http://shop.test from 127.0.0.1 without editing /etc/hosts?
@@ -223,7 +223,7 @@ e -r creates a system account. -m creates a home directory and -s sets a shell.
 - sudo usermod -U sam
 - sudo usermod -l sam
 - sudo userdel -r sam
-h Capital and small letters mean different things here.
+h Options are case-sensitive here.
 e -L locks and -U unlocks. -l renames an account, and userdel removes it. With UsePAM on, as on Ubuntu, a key can still sign in.
 = tldr-keygen-remove-host 2
 ? A server was rebuilt and ssh warns that its key changed. Once you know why, which command forgets the old key?
@@ -335,7 +335,7 @@ e -i edits in place and g replaces every match. Without g only the first match o
 - dpkg -S nginx
 - dpkg -l nginx
 - dpkg -c nginx
-h Small and capital letters ask different questions.
+h dpkg options are case-sensitive.
 e -L lists a package's files. -S finds which package owns a path, -l lists packages and -c reads a .deb file.
 = tldr-apt-search 1
 ? Which command searches package names and descriptions for "proxy"?

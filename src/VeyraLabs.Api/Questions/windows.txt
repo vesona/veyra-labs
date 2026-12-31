@@ -14,7 +14,7 @@ e Automatic services are started at boot. Manual ones wait to be asked and Disab
 - It makes the service start faster at boot
 - It stops anyone from stopping the service
 - It lets the service run without a program file
-h Think about what an attacker gets if the service is taken over.
+h Think about what an attacker gets if the service is compromised.
 e A virtual account belongs to one service and can be granted exactly what that service needs. LocalSystem can do nearly anything.
 # windows-permissions
 = win-icacls-grant 2
@@ -148,7 +148,7 @@ h Think about what someone hiding their tracks might do.
 e Clearing the log is rarely part of normal work.
 = win-new-service 2 !
 ? Why is an unexpected new service (event 7045) suspicious?
-+ Services are a common way to run code and stay
++ Services are a common persistence method
 - A service can never be removed once it is added
 - Windows never adds a service by itself, so a person must have
 - It is written only when the system disk is nearly full
@@ -224,11 +224,11 @@ e Among entries set on the same object, deny entries are evaluated before allow 
 
 = win-inherit-flags 3
 ? In icacls output, what does (OI)(CI) on a folder's entry mean?
-+ Files and subfolders inside it get the entry
++ Files and subfolders inherit the entry
 - The entry denies access
 - The entry was inherited from the parent
 - Only the folder itself is affected
-h O and C stand for two kinds of thing that can live inside a folder.
+h O stands for object and C for container.
 e Object inherit passes the entry to files and container inherit passes it to subfolders. An inherited entry is marked (I).
 
 = win-modify-vs-full 2

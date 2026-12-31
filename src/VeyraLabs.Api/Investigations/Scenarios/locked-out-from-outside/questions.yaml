@@ -17,7 +17,7 @@ spec:
       hints:
         - { level: 1, text: Filter the failed logons (4625) for that account and group them by IpAddress. }
     - id: q-response
-      prompt: What stops this at its source?
+      prompt: Which action stops the wrong passwords at their source?
       answer:
         type: singleChoice
         ref: cause

@@ -103,11 +103,11 @@ e A process may handle TERM however it likes. SIGKILL cannot be handled, but ski
 - SIGKILL, then SIGHUP
 - SIGTERM, then SIGINT
 - SIGPIPE, then SIGCHLD
-h One freezes and one resumes.
+h One suspends and one resumes.
 e SIGSTOP suspends the process without ending it, and SIGCONT resumes it.
 = int-d-state 3
 ? A process stays in state D and kill -9 has no visible effect. What is it most likely doing?
-+ Waiting inside the kernel for input or output
++ Uninterruptible sleep, waiting for I/O
 - Waiting for its parent to collect it
 - Ignoring SIGKILL with a handler
 - Running a loop at full speed
@@ -115,7 +115,7 @@ h No program can write a handler for this signal, so look elsewhere.
 e State D is a wait that signals cannot interrupt, usually on a disk or network file system. The signal takes effect when the wait ends.
 = int-load-wait 3
 ? Load average is high but the processors are mostly idle. What can explain it?
-+ Tasks are stuck waiting, often on a slow disk
++ Tasks are in uninterruptible sleep, often on disk
 - Finished zombie processes are using processor time
 - The page cache has grown too large for the machine
 - Too many files on the disk have hard links to them
@@ -140,7 +140,7 @@ e When memory cannot be freed any other way the kernel picks a process and kills
 
 # shell
 = int-both-streams 2
-? Which sends both normal output and errors of cmd into all.log?
+? Which redirects both standard output and standard error of cmd to all.log?
 + cmd >all.log 2>&1
 - cmd 2>&1 >all.log
 - cmd >all.log
@@ -149,10 +149,10 @@ h Redirections are applied from left to right.
 e Output is pointed at the file first, and then errors are pointed at the same place.
 = int-devnull 1
 ? What does 2>/dev/null do?
-+ Throws away error messages
-- Saves errors to a file for later
++ Discards standard error
+- Saves standard error to a file
 - Stops the command from failing
-- Hides the normal output only
+- Discards standard output only
 h Look at which descriptor number is redirected.
 e Descriptor 2 is standard error, and anything written to /dev/null is discarded. The exit status is unchanged.
 = int-pipe-status 2
@@ -183,7 +183,7 @@ e > truncates the target first. sort -o data.txt data.txt is safe.
 # storage
 = int-where-name 2
 ? Where is a file's name stored?
-+ In the directory that lists it
++ In the directory entry
 - In the file's inode
 - In the first block of its data
 - In the partition table

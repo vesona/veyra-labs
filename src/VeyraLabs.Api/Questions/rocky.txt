@@ -2,8 +2,8 @@
 # selinux
 = rocky-mode 1
 ? In permissive mode, what does SELinux do with an action its policy forbids?
-+ Allows it, but logs that it would refuse
-- Refuses it and writes a line to the log
++ Allows it, and logs the denial
+- Denies it, and logs the denial
 - Allows it and stops writing to the log
 - Removes the labels from every file
 h Think about the difference from enforcing.
@@ -526,7 +526,7 @@ e rpm -V compares the files with the package database: size, digest, mode and ow
 - dnf erase repos
 - dnf history undo
 - dnf check
-h The cache needs sweeping out.
+h The stale data is in the cache.
 e dnf clean all deletes cached metadata and packages. The next command downloads fresh information.
 
 = rocky-repo-enabled 2
@@ -611,7 +611,7 @@ e With nofail a missing device does not stop the boot.
 - systemctl start
 - systemctl reload
 - systemctl status
-h One command, two effects.
+h Running now and starting at boot are separate settings.
 e enable makes it start at boot, and --now starts it at once.
 
 = rocky-httpd-name 1

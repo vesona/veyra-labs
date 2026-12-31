@@ -24,14 +24,14 @@
   ],
   "judgment": [
     {
-      "question": "You find a firewall rule you did not expect and do not understand. What is the sound move?",
+      "question": "You find a firewall rule you did not expect and do not understand. What do you do?",
       "best": "Find out who needs it before you remove it",
       "others": [
         "Delete every rule and start clean",
         "Leave it for good, since other people's rules are not your business",
         "Turn the firewall off to see whether it mattered"
       ],
-      "why": "A rule may protect something you cannot see from here. Change what the fault needs and raise the rest."
+      "why": "A rule may protect something you cannot see from here. Change what the fault needs and report the rest."
     },
     {
       "question": "The service answers after your change. What else must be true before you say it is fixed?",

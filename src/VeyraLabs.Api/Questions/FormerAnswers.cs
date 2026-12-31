@@ -1,7 +1,7 @@
 namespace VeyraLabs.Api.Questions;
 
 /// <summary>
-/// Answers as 0.4.0 worded them, where the wording has changed since. A model's rewording of a question is matched to it
+/// Answers as earlier versions worded them, where the wording has changed since. A model's rewording of a question is matched to it
 /// by its answer, so without these a saved answer to one would stop counting after an update.
 /// </summary>
 public static class FormerAnswers
@@ -70,5 +70,50 @@ public static class FormerAnswers
         ("bank.apt-remove", "Purge also deletes the system settings"),
         ("bank.rocky-lv-shrink", "XFS cannot be made smaller"),
         ("bank.visudo", "It checks the syntax, so a typo cannot lock you out"),
+        ("bank.root-uid", "Having user ID 0"),
+        ("bank.cron-env", "Cron has a shorter PATH and very few variables"),
+        ("bank.order-volatile", "What is held in memory"),
+        ("bank.kill-9", "The process cannot save or clean up first"),
+        ("bank.zombie", "A finished process its parent has not yet collected"),
+        ("bank.oom", "The kernel killed it to free memory"),
+        ("bank.readonly", "The kernel found errors and protected the data"),
+        ("bank.symlink", "It remains but points to nothing"),
+        ("bank.pipe", "Sends the output of the first into the second"),
+        ("bank.stderr", "Sends errors to the same place as normal output"),
+        ("bank.glob", "Replaces it with the matching file names"),
+        ("bank.shebang", "Names the program that runs the script"),
+        ("bank.int-d-state", "Waiting inside the kernel for input or output"),
+        ("bank.int-load-wait", "Tasks are stuck waiting, often on a slow disk"),
+        ("bank.int-devnull", "Throws away error messages"),
+        ("bank.int-where-name", "In the directory that lists it"),
+        ("bank.more-glob-none", "The text *.bak unchanged"),
+        ("bank.more-path-order", "The one in the directory listed first"),
+        ("bank.more-export", "export, so that child processes get it"),
+        ("bank.more-script-trust", "It runs unread code with full power"),
+        ("bank.more-raid-backup", "A deletion is copied to both disks at once"),
+        ("bank.more-timezone", "Cron uses the server's time, not yours"),
+        ("bank.support-urgent", "The sign-ins, because many people are stopped"),
+        ("bank.support-verify", "Have them send and receive a test"),
+        ("bank.support-escalate", "Pass it on with your checks and results"),
+        ("bank.sec-blast-radius", "What the service's account is allowed to reach"),
+        ("bank.sec-write-own-code", "A taken-over service could change what runs next time"),
+        ("bank.sec-salt-secret", "Force each password to be guessed separately"),
+        ("bank.sec-tls-gives", "An encrypted link to the holder of that name's key"),
+        ("bank.sec-off-host-logs", "Someone who controls the first cannot quietly erase them"),
+        ("bank.win-new-service", "Services are a common way to run code and stay"),
+        ("bank.win-inherit-flags", "Files and subfolders inside it get the entry"),
+        ("bank.rocky-mode", "Allows it, but logs that it would refuse"),
+        ("bank.rocky-ex-mkdir-p", "Makes jan and every missing folder above it"),
+        ("bank.rocky-ex-redirect-order", "Normal output and error messages"),
+        ("bank.rocky-ex-link-relative", "The path is read from the folder of the link"),
+        ("bank.rocky-ex-passwd-line", "The program started when ana signs in"),
+        ("bank.rocky-ex-skel", "They are copied into each new home folder"),
+        ("bank.rocky-ex-delete-right", "Write and execute on the folder"),
+        ("bank.rocky-ex-chmod-X", "Gives execute to folders, not to plain files"),
+        ("bank.rocky-ex-umount-busy", "A process is using a file or folder there"),
+        ("bank.rocky-ex-fstab-fields", "The folder where it is mounted"),
+        ("bank.rocky-ex-se-fcontext-then", "Running restorecon -R on the folder"),
+        ("bank.rocky-ex-se-cp-label", "The one that belongs to the target folder"),
+        ("bank.rocky-ex-rsync-a", "Copies subfolders and keeps permissions and times"),
     ];
 }

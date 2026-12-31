@@ -137,7 +137,7 @@ public static class TwoServers
             new("q-source", "The intruder signed in to the file server. Which address did that sign-in come from?", "ipAddress", [],
                 ["It did not come from outside."], webAddress,
                 $"It came from the web server itself, {webAddress}, so the file server saw an inside address.", Ids("over")),
-            new("q-nightly", $"{Service} signs in to the file server every night. What sets the intruder's sign-in apart?", "singleChoice",
+            new("q-nightly", $"{Service} signs in to the file server every night. How does the intruder's sign-in differ from the job's?", "singleChoice",
                 Options("It came from a different address from the one that the nightly job has used on every other night.", "It was a desktop sign-in (type 10) that then ran commands, not a network sign-in (type 3) that copied and left.", "Nothing sets it apart, so every sign-in that this account made on any night has to be the intruder's."),
                 ["Compare the logon types."], "b",
                 "Same account, same address. The nightly job is a network sign-in a moment after cron starts it; this one opened a desktop and typed commands.", Ids("over", "nightly0", "nightly2")),

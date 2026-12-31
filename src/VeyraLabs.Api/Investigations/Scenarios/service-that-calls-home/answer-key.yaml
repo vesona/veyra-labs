@@ -12,7 +12,7 @@ spec:
     rhythm:
       choice: b
       evidence: { expectation: e-beacon, select: first }
-      explanation: "A steady rhythm that carries on after the session ends is a program checking in, not a person."
+      explanation: "A regular interval that continues after the session ends is a program beaconing, not a person."
     verdict:
       choice: y
       evidence: { expectation: e-remote-logon, select: first }

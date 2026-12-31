@@ -16,9 +16,9 @@ e 6 gives the owner read and write, 4 gives the group read, 0 gives everyone els
 = mode-execute 1 script
 ? A script has mode 644. What happens when a user runs it as ./job.sh?
 + It is refused, because no one has execute permission
-- It runs, because the owner is allowed to read and write the file
-- It runs, but only when the person who owns the file is the one asking
-- It runs, but it cannot read or change any of the files
+- It runs, because the owner has read and write permission
+- It runs only if the file's owner is the user running it
+- It runs, but it cannot read or write any files
 h Work out which of read, write and execute 6 and 4 include.
 e Running a file directly needs the execute bit. 644 grants read and write only.
 = dir-execute 2 folder,access
@@ -140,7 +140,7 @@ e namei follows the path and lists each component with its owner and mode.
 - Root can no longer open the file or change it
 - Other users can no longer start the program
 h Think about who the last digit applies to.
-e Whoever can edit a program's settings can often steer what it does with its privileges.
+e Whoever can edit a program's settings can often control what it does with its privileges.
 = stat-mode 1 access
 ? Which command prints a file's permissions as a number, such as 640?
 + stat -c '%a' file
@@ -362,12 +362,12 @@ e -b limits to this boot, and -b -1 to the one before.
 h Priorities form a ladder.
 e -p filters by syslog priority, including everything more severe.
 = grep-i 1
-? Which command finds "denied" in a log whatever its capitals?
+? Which command searches a log for "denied", ignoring case?
 + grep -i denied app.log
 - grep -v denied app.log
 - find denied app.log
 - grep -c Denied app.log
-h One grep option ignores a difference between letters.
+h One grep option makes the match case-insensitive.
 e -i ignores case. -v inverts the match and -c counts.
 = grep-context 2
 ? How do you see the lines just before and after each match?
@@ -587,7 +587,7 @@ e The loopback address is not reachable from outside.
 - The name did not resolve
 - The server answered, but it sent back an error page to the client
 - The request timed out on the way
-h Something did answer, and said no.
+h A refusal is still a reply from the other end.
 e A refusal is the machine answering that the port is closed.
 = health-503 2 hosts,value
 ? A health check answers with HTTP 503. What do you know?
@@ -619,7 +619,7 @@ e ip addr lists interfaces and their addresses.
 - The hosts file on the server
 - The SSH keys
 - The disk space
-h Traffic for elsewhere has to be sent somewhere.
+h Traffic to other networks needs a next hop.
 e ip route should show a default gateway.
 = port-22 1
 ? Which service normally listens on TCP port 22?
@@ -718,7 +718,7 @@ e The longest matching prefix wins.
 - Only connections that come from programs on the machine itself
 - Only connections that come from machines on the same local network
 - No connections until a firewall rule exists
-h 0.0.0.0 is not one particular card.
+h 0.0.0.0 is not one particular interface.
 e It binds every IPv4 address the machine has.
 
 = listen-loopback 2
@@ -745,7 +745,7 @@ e Only requests to the IPv6 loopback arrive there.
 - Whether the DNS server is answering lookups from this machine at all
 - Whether the disk on the server is full
 - Whether your user is allowed to use sudo
-h The machine answered, and said no.
+h A refusal is still a reply from the machine.
 e A refusal usually means nothing is listening there, or a rule rejects it.
 
 # users-groups
@@ -780,7 +780,7 @@ e A new file takes its creator's primary group unless the directory says otherwi
 - Files in it run as root
 - Every member of its group gets a copy of each file
 h It is about which group new things belong to.
-e It keeps files in a shared folder belonging to the team.
+e It keeps files in a shared directory belonging to the team.
 = new-session 2 member
 ? A user was just added to a group but is still refused. What is a likely reason?
 + Their current session started before the change
@@ -847,14 +847,14 @@ h Locking should be possible to undo.
 e -l locks the password. SSH keys still work, so expire the account too when that matters.
 = root-uid 1
 ? What makes an account the superuser?
-+ Having user ID 0
++ Having UID 0
 - Being named admin
 - Being in the users group
 - Being created first after installing
 h It is a number rather than a name.
 e The kernel treats user ID 0 as root whatever the account is called.
 = supplementary 2 member,folder
-? A folder belongs to root:reports with mode 2770. Who can create files in it?
+? A directory belongs to root:reports with mode 2770. Who can create files in it?
 + Root and members of reports
 - Every user
 - Only root
@@ -954,7 +954,7 @@ h It is one command with an option for editing.
 e crontab -e edits the current user's table and installs it.
 = cron-env 3 script
 ? A script runs in your terminal but fails from cron with command not found. Why?
-+ Cron has a shorter PATH and very few variables
++ Cron uses a short PATH and a minimal environment
 - Cron can only run compiled programs, and will not run shell scripts
 - Cron runs on an older kernel than your terminal
 - Cron uses a different time zone, so the script starts too early
@@ -991,7 +991,7 @@ e Zero means success. Unless a unit says otherwise, systemd treats any other sta
 - The file existing
 - The disk not being full
 h Ask what a backup is for.
-e A backup that has never been restored is only hoped to work.
+e A backup that has never been restored is unverified.
 = backup-separate 2
 ? Why keep a copy of backups on another machine or storage?
 + So one failure or attack cannot take both
@@ -1080,7 +1080,7 @@ e OpenSSH refuses private keys that other users can read.
 - Passwords are worked out from the current date and time
 - DNS stops answering
 - The disk becomes read only
-h Tickets carry times.
+h Kerberos tickets carry timestamps.
 e A few minutes of skew is enough for tickets to be rejected.
 = least-admin 2 !
 ? Why avoid using an administrator account for everyday work?
@@ -1118,7 +1118,7 @@ h Think about what can happen to them while you work.
 e Rotation or an attacker can remove evidence. Copying does not stop an attack, and evidence needs a record of who handled it.
 = order-volatile 3 !
 ? Which evidence is usually lost first if a machine is switched off?
-+ What is held in memory
++ The contents of memory (RAM)
 - The files saved on the disk
 - Backups
 - Printed reports
@@ -1138,7 +1138,7 @@ e Scoping finds the other accounts and machines involved.
 - An attack that happened without any alert
 - A log entry that carries the wrong time
 - A correct password that was rejected
-h The alarm sounded.
+h The rule fired. Ask whether it should have.
 e A missed attack is a false negative.
 = recover 2 !
 ? What should happen before a cleaned system returns to use?
@@ -1203,11 +1203,11 @@ h The default gives a program the chance to tidy up.
 e SIGTERM can be handled; SIGKILL (-9) cannot.
 = kill-9 2
 ? Why is kill -9 a last resort?
-+ The process cannot save or clean up first
++ SIGKILL cannot be caught, so there is no cleanup
 - Only root is ever allowed to send that signal
 - It starts the process again straight after
 - It also deletes the program from the disk
-h Compare it with asking politely.
+h Think about which signals a program can handle.
 e SIGKILL ends the process immediately, which can leave files half written.
 = pgrep 1
 ? Which command finds the process IDs of programs named nginx?
@@ -1235,15 +1235,15 @@ h Compare the number with the number of cores.
 e The load counts running tasks and tasks that wait for the disk. Two cores run two tasks at once, so at least two of the four are waiting.
 = zombie 3
 ? What is a zombie process?
-+ A finished process its parent has not yet collected
++ An exited process its parent has not yet reaped
 - A process that has taken all of the free memory, and cannot be stopped
 - A process that an attacker started, and then hid from the list
 - A process that is still running but that ps has no way to show
-h It is already dead.
+h Think about what a parent does after its child exits.
 e It holds only a table entry until the parent waits for it.
 = oom 2
 ? A process vanished and the kernel log mentions Out of memory. What happened?
-+ The kernel killed it to free memory
++ The kernel's OOM killer ended it to free memory
 - The disk filled up, so it could not carry on
 - It exited normally
 - A user signed out
@@ -1316,7 +1316,7 @@ e df reports filesystems; du measures directories.
 - ls -l /var/log
 - wc -c /var/log
 h It stands for disk usage.
-e -s gives one total and -h prints readable units. ls -l lists files one by one and does not add up what is in subfolders.
+e -s gives one total and -h prints readable units. ls -l lists files one by one and does not add up what is in subdirectories.
 = inodes 3
 ? Writes fail with No space left, yet df shows free space. What else do you check?
 + Whether the inodes have run out, with df -i
@@ -1359,7 +1359,7 @@ h Think about what happens to a log over months.
 e It renames, compresses and removes old logs on a schedule.
 = readonly 3
 ? A filesystem suddenly became read only. What is a likely reason?
-+ The kernel found errors and protected the data
++ The kernel hit filesystem errors and remounted it
 - A user ran chmod on one of the files that are stored on it
 - The network connection to the machine dropped
 - The system clock was moved to an earlier time
@@ -1367,7 +1367,7 @@ h Check what the kernel logged.
 e Disk or filesystem errors commonly trigger a read only remount.
 = symlink 2
 ? What happens to a symbolic link when its target is deleted?
-+ It remains but points to nothing
++ It stays, as a dangling link
 - It is deleted too
 - It becomes a copy of the file
 - It points to the parent directory
@@ -1403,27 +1403,27 @@ e Very many small files can use every inode while blocks remain. A long name giv
 # shell
 = pipe 1
 ? What does the | symbol do between two commands?
-+ Sends the output of the first into the second
++ Pipes the first one's output into the second
 - Runs the second one only if the first one fails or is stopped
 - Saves the output of the first into a file named after the second
 - Runs both as root
-h Think of plumbing.
+h The first command's output has to go somewhere.
 e A pipe connects one program's output to the next one's input.
 = redirect 1
 ? What is the difference between > and >> ?
 + > replaces the file, >> adds to its end
 - > adds to the end of the file, >> replaces it
-- > writes normal output, >> writes errors only
+- > writes standard output, >> writes errors only
 - > asks before replacing, >> replaces at once
-h Two arrows do the gentler thing.
+h Only one of the two empties the file first.
 e Be careful with >: it empties the file first.
 = stderr 2
 ? What does 2>&1 do?
-+ Sends errors to the same place as normal output
++ Redirects standard error to standard output
 - Runs the command twice, and keeps only the second result
-- Hides all of the output, both the normal lines and the errors
-- Sends the normal output to a new file that is named 1
-h The numbers are stream numbers.
+- Discards both standard output and standard error
+- Redirects standard output to a new file named 1
+h The numbers are file descriptors.
 e 1 is standard output and 2 is standard error.
 = and 2
 ? In a && b, when does b run?
@@ -1447,7 +1447,7 @@ e Use echo x | sudo tee /etc/file, so the program that writes is the one with ri
 - help --manual
 - info-page <program>
 - doc <program>
-h It is the first three letters of the word.
+h The name is short for the thing you want to read.
 e man pages describe options and files.
 = which 1
 ? Which command shows the path of the program that will run?
@@ -1459,11 +1459,11 @@ h Ask the shell how it would resolve the name.
 e command -v follows PATH and also reports built-ins and aliases.
 = glob 2
 ? What does the shell do with *.log before running a command?
-+ Replaces it with the matching file names
++ Expands it to the matching file names
 - Passes the star on unchanged, and each program expands it itself
 - Deletes the files that match, and then runs the command
 - Searches inside each file, and passes on the lines that match
-h The expansion happens before the program starts.
+h It happens before the program starts.
 e The program receives the file names. Quote the pattern to pass it through.
 = quotes 3
 ? How do single quotes differ from double quotes?
@@ -1487,11 +1487,11 @@ e Type part of the command after Ctrl+R.
 - Prints every line of the script before running it
 - Exports all variables
 - Runs the script as root
-h e stands for something that went wrong.
+h The e is short for errexit.
 e It stops errors being passed over; set -x prints commands.
 = shebang 2 script
 ? What does the line #!/bin/sh at the top of a script do?
-+ Names the program that runs the script
++ Names the interpreter that runs the script
 - Comments out the whole file, so that nothing in it is run
 - Makes the file executable without chmod
 - Loads the system settings before the script
@@ -1570,7 +1570,7 @@ e dpkg -S searches the installed packages' file lists.
 - Remove also deletes the users' own files
 - They do the same thing, and purge is the older name
 h One is more thorough.
-e remove leaves the package's configuration files behind. Neither one touches files in home folders.
+e remove leaves the package's configuration files behind. Neither one touches files in home directories.
 = unattended 2
 ? Why apply security updates promptly?
 + Published flaws are soon attacked

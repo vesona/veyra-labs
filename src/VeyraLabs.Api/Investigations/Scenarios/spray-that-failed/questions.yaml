@@ -7,7 +7,7 @@ spec:
   scoring: { pointsDefault: 10, hintCostDefault: 2 }
   questions:
     - id: q-attacker-address
-      prompt: Which external IP address conducted the authentication attempts?
+      prompt: Which external IP address made the sign-in attempts?
       answer: { type: ipAddress, ref: attackerAddress }
       hints:
         - { level: 1, text: Filter the remote desktop server's Security log to event 4625 and group by IpAddress. }

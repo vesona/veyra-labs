@@ -11,7 +11,7 @@ h Think about how many outputs a command has.
 e Add 2>&1 before the pipe to include errors.
 = more-glob-none 2
 ? In bash with default settings, nothing matches *.bak. What does ls *.bak receive?
-+ The text *.bak unchanged
++ The literal string *.bak
 - An empty list of arguments, so it lists nothing
 - Every file in the directory
 - A list of the hidden files
@@ -27,7 +27,7 @@ h Consider what the shell does to an unquoted value that has a space.
 e Unquoted values are split into words. Write "$name".
 = more-path-order 2
 ? Two programs named backup are in different PATH directories. Which one runs when you type backup?
-+ The one in the directory listed first
++ The one whose directory comes first in PATH
 - The one that was modified most recently
 - The larger one
 - Both, one after another
@@ -51,7 +51,7 @@ h Ask which process changed directory.
 e The script runs in its own process, which cannot change its parent's directory.
 = more-export 2
 ? You set API_URL=x in your shell, and a script you start cannot see it. What was missing?
-+ export, so that child processes get it
++ export, so that child processes inherit it
 - sudo in front of the line that sets it
 - A restart of the machine after setting it
 - Quotation marks around the variable's name
@@ -90,14 +90,14 @@ e Standard error is file descriptor 2.
 - $!
 - $0
 - $#
-h It reads like asking how it went.
+h It is a special parameter set after every command.
 e $? is 0 after success and something else after failure.
 
 # packages
 = more-list-stale 1
 ? apt install fails to find a package that you know exists. What is a sensible first step?
 + Refresh the package lists with apt update
-- Delete the folder /var/lib/dpkg
+- Delete the directory /var/lib/dpkg
 - Reinstall the operating system
 - Run apt autoremove to tidy up
 h apt only knows what it last downloaded.
@@ -136,7 +136,7 @@ h Your edits are why the service behaves as it does.
 e The new defaults are saved beside it, so you can merge at leisure.
 = more-script-trust 2
 ? Why is piping a downloaded script straight into sudo bash risky?
-+ It runs unread code with full power
++ It runs unreviewed code as root
 - bash cannot run downloads
 - It breaks the package lists
 - It only works once
@@ -186,7 +186,7 @@ h Think about what that directory is when no disk is attached.
 e Without the mount, the path is an ordinary directory on another filesystem.
 = more-raid-backup 2
 ? Why is a mirrored disk not a backup?
-+ A deletion is copied to both disks at once
++ A deletion is mirrored to both disks at once
 - A mirror can hold system files but not personal ones
 - Both disks in a mirror are read only
 - A mirror makes writing half as fast
@@ -244,7 +244,7 @@ h One file serves the whole system.
 e System crontabs name the user before the command.
 = more-timezone 2
 ? A job set for 02:30 local time runs on a server in UTC at an unexpected hour. Why?
-+ Cron uses the server's time, not yours
++ Cron uses the server's time zone
 - Cron adds a random delay to every job
 - Cron ignores the minute field of a job
 - The time 02:30 does not exist in UTC
@@ -296,7 +296,7 @@ e list-timers shows the next and last run of each timer.
 # processes
 
 = ps-tree-b 2
-? Which command shows processes as a tree, so you can see what started what?
+? Which command shows processes as a tree, with each parent and its children?
 + ps -ef --forest
 - ps -p 1
 - jobs -l --running
@@ -372,13 +372,13 @@ e ip route get prints the chosen gateway, device and source address for that des
 # storage
 
 = du-top-b 2
-? Which command lists the sizes of the folders directly under /var, largest last?
+? Which command lists the sizes of the directories directly under /var, largest last?
 + sudo du -h --max-depth=1 /var | sort -h
 - sudo df -h --output=target,used /var | sort -h
 - sudo ls -lS --block-size=M /var | sort -h
 - sudo lsblk -o NAME,SIZE,MOUNTPOINT /var | sort -h
-h One tool adds up folder contents, another orders human-readable sizes.
-e du adds up what is in each folder and sort -h orders values such as 20M and 1G correctly. ls shows only the size of a folder's own entry.
+h One tool adds up directory contents, another orders human-readable sizes.
+e du adds up what is in each directory and sort -h orders values such as 20M and 1G correctly. ls shows only the size of a directory's own entry.
 
 = swap-show-b 2
 ? Which command shows the swap areas that are in use?
@@ -514,7 +514,7 @@ h Think about what is only held while the machine runs.
 e Running processes, memory and some logs are lost, and the fault may return with no clue left.
 = support-urgent 2
 ? Two requests arrive together: the whole sales team cannot sign in, and one person wants a second screen. Which comes first, and why?
-+ The sign-ins, because many people are stopped
++ The sign-ins, because many people cannot work
 - The screen, because that person asked politely and first
 - Whichever arrived a minute earlier
 - The screen, because it is the quicker of the two jobs to finish
@@ -522,11 +522,11 @@ h Count who is stopped from working.
 e Order work by how many are affected and how badly, not by who asked first.
 = support-verify 1
 ? You have fixed a mail setting. What do you do before closing the ticket?
-+ Have them send and receive a test
++ Have the user send and receive a test email
 - Delete the old history of the ticket
 - Restart every computer in the office
 - Nothing more, because the setting was saved without any error
-h The person wanted something, not a setting.
+h Check the result the user needed, not only the setting.
 e Testing the task is the only proof it works for them.
 = support-identity 3
 ? A caller says they are the manager and wants their password reset now. What do you do?
@@ -538,7 +538,7 @@ h Ask yourself how you would know if it were someone else.
 e Pretending to be someone important and in a hurry is a common way to steal an account.
 = support-escalate 2
 ? You have tried what you know and the fault remains. What is the best next step?
-+ Pass it on with your checks and results
++ Escalate it with notes on your checks
 - Keep trying changes until one works
 - Close the ticket and wait for them to ask again
 - Tell the person to buy a new computer

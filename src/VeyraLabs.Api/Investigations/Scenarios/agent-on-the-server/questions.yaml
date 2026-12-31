@@ -30,5 +30,5 @@ spec:
           - { id: n, text: "No: the session that did it came from the administrator's own workstation" }
           - { id: p, text: "No: what was run or added has an ordinary name, and nothing failed" }
     - id: q-reachable
-      prompt: What lets somebody at home reach this server?
+      prompt: Which misconfiguration exposes this server to the internet?
       answer: { type: misconfiguration, ref: reachable, choicesFrom: catalog }

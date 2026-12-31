@@ -4,7 +4,7 @@
 d 1
 # shell
 = rocky-ex-hidden 1
-? Which command lists every file in a folder, the hidden ones too, with owner, size and permissions?
+? Which command lists every file in a directory, the hidden ones too, with owner, size and permissions?
 + ls -la
 - ls -l
 - ls -a
@@ -68,21 +68,21 @@ e rpm -qd lists a package's documentation files, many of them under /usr/share/d
 h Think about running ls on its own.
 e Square brackets mark optional parts and three dots mean the part may be repeated.
 = rocky-ex-cp-a 2
-? Which cp option copies a folder and keeps owners, permissions and times as far as it can?
+? Which cp option copies a directory and keeps owners, permissions and times as far as it can?
 + -a
 - -r
 - -u
 - -i
 h It is short for "archive".
-e cp -a means archive: it copies folders and preserves their attributes. -r copies the folder, but the copies get new times and your ownership.
+e cp -a means archive: it copies directories and preserves their attributes. -r copies the directory, but the copies get new times and your ownership.
 = rocky-ex-mv-rename 1
-? In /tmp there is a file draft and no folder named final. What does  mv draft final  do?
+? In /tmp there is a file draft and no directory named final. What does  mv draft final  do?
 + Renames draft to final
-- Makes a folder final with draft in it
+- Makes a directory final with draft in it
 - Copies draft and keeps both
 - Fails because final does not exist
 h mv has one job for both moving and another everyday change.
-e When the last name is not an existing folder, mv gives the file that new name. Nothing is copied and no folder is made.
+e When the last name is not an existing directory, mv gives the file that new name. Nothing is copied and no directory is made.
 = rocky-ex-find-size 2
 ? Which test makes find match files larger than 10 MiB?
 + -size +10M
@@ -121,7 +121,7 @@ e dd cuts the current line and p puts it after the line the cursor is now on. yy
 - The g key
 - The q key
 - The h key
-h Capital and small letters do opposite jumps.
+h Keys in less are case-sensitive.
 e G goes to the end and g to the start. q leaves less and h shows its help.
 = rocky-ex-rel-path 1
 ? You are in /var/log and type  cd ../tmp  . Where are you now?
@@ -129,16 +129,16 @@ e G goes to the end and g to the start. q leaves less and h shows its help.
 - /tmp
 - /var/log/tmp
 - /home/tmp
-h Two dots mean the folder one level up.
+h Two dots mean the directory one level up.
 e From /var/log, .. is /var, so ../tmp is /var/tmp. A path that starts with / would not depend on where you are.
 = rocky-ex-mkdir-p 1
-? The folder /srv/web does not exist yet. What does  mkdir -p /srv/web/2027/jan  do?
-+ Makes jan and every missing folder above it
+? The directory /srv/web does not exist yet. What does  mkdir -p /srv/web/2027/jan  do?
++ Makes jan and every missing directory above it
 - Fails, because web has to be made first
-- Makes one folder with the name 2027/jan
-- Makes the folder and opens it to all users
+- Makes one directory with the name 2027/jan
+- Makes the directory and opens it to all users
 h The letter is short for "parents".
-e -p makes missing parent folders and does not complain when the folder already exists. Without it, mkdir stops at the first missing parent.
+e -p makes missing parent directories and does not complain when the directory already exists. Without it, mkdir stops at the first missing parent.
 = rocky-ex-vim-substitute 2
 ? In vim you type  :%s/web1/web2/g  and press Enter. What happens?
 + Every web1 in the file becomes web2
@@ -164,31 +164,31 @@ e / and a word searches forward in less, n goes to the next match and N back. q 
 h File formats have a section of their own.
 e man crontab opens the first match, the command in section 1. The number picks the section: 5 holds file formats. man -k only searches.
 = rocky-ex-cp-slash 2
-? The folder /backup exists. Where does  cp -r /etc/ssh /backup  put the files?
+? The directory /backup exists. Where does  cp -r /etc/ssh /backup  put the files?
 + In /backup/ssh
 - Straight into /backup
 - In /backup/etc/ssh
 - Nowhere, it needs a final slash
-h Compare it with moving something into a folder that is already there.
-e When the target folder exists, cp makes a copy with the same name inside it. If /backup did not exist, it would itself become the copy.
+h Compare it with moving something into a directory that is already there.
+e When the target directory exists, cp makes a copy with the same name inside it. If /backup did not exist, it would itself become the copy.
 = rocky-ex-find-exec 3
 ? What does  find /srv -name '*.tmp' -exec rm {} \;  do with the braces?
 + Puts each file that was found in their place
 - Keeps the files that match and removes the others
 - Asks about each file before rm is started
 - Collects the names in a file for later use
-h rm needs to be told what to remove.
+h rm needs a file name from find.
 e find runs the command once for each file and writes its path where {} stands. \; ends the command. Run find without -exec first to see what matches.
 
 d 2
 # shell
 = rocky-ex-redirect-both 1
-? Which form sends both normal output and error messages of ./job to out.log, replacing the file?
+? Which form redirects both standard output and standard error of ./job to out.log, replacing the file?
 + ./job &> out.log
 - ./job > out.log
 - ./job 2> out.log
 - ./job < out.log
-h One form joins both streams into one target.
+h One form redirects both streams together.
 e &> redirects standard output and standard error together. > moves only output, 2> only errors, and < feeds input.
 = rocky-ex-devnull 1
 ? Which part, added to a find command, hides only its error messages?
@@ -196,7 +196,7 @@ e &> redirects standard output and standard error together. > moves only output,
 - >/dev/null
 - | /dev/null
 - < /dev/null
-h Errors have their own channel number.
+h Standard error has its own file descriptor.
 e Channel 2 is standard error and /dev/null throws away what is written to it. Without the 2, the results would be hidden instead.
 = rocky-ex-pipe 1
 ? What does  ps aux | wc -l  report?
@@ -237,7 +237,7 @@ e $ at the end of a pattern anchors it to the end of the line. ^ anchors to the 
 - Lines that start with the digit 3
 - Lines with at most three characters
 h Look at both ends of the pattern.
-e [0-9] is one digit, {3} asks for three of them, and ^ and $ leave no room for anything else on the line.
+e [0-9] is one digit, {3} asks for three of them, and ^ and $ allow nothing else on the line.
 = rocky-ex-grep-context 2
 ? Which grep option also shows the three lines that follow each match?
 + -A 3
@@ -250,7 +250,7 @@ e -A prints lines after a match and -B lines before it. -m stops after a number 
 ? ls -l shows  current -> /srv/app/v2  and opening current says "No such file or directory". What is wrong?
 + The path it points to does not exist
 - The link needs execute permission
-- Hard links cannot name a folder
+- Hard links cannot name a directory
 - The link was made with the wrong owner
 h A soft link stores only a path.
 e A soft link holds the path as text and does not keep the target alive. If nothing is at that path, the link is left dangling.
@@ -259,11 +259,11 @@ e A soft link holds the path as text and does not keep the target alive. If noth
 + Point across two filesystems
 - Keep the data after one name is removed
 - Share the same inode number
-- Have a different name in the same folder
+- Have a different name in the same directory
 h Inode numbers are only meaningful inside one place.
-e A hard link is another name for an inode, and inodes belong to one filesystem. ln also refuses hard links to folders.
+e A hard link is another name for an inode, and inodes belong to one filesystem. ln also refuses hard links to directories.
 = rocky-ex-tar-create 1
-? Which command packs the folder site into a gzip archive named site.tar.gz?
+? Which command packs the directory site into a gzip archive named site.tar.gz?
 + tar -czf site.tar.gz site
 - tar -xzf site.tar.gz site
 - tar -tzf site.tar.gz site
@@ -276,13 +276,13 @@ e c creates, z uses gzip and f names the archive. x extracts, t lists and j woul
 - j
 - z
 - x
-h Capital and small letters choose different compressors.
+h tar options are case-sensitive.
 e -J is xz, -j is bzip2 and -z is gzip. -x means extract and chooses no compressor.
 = rocky-ex-gzip-only 2
 ? What is left after  gzip report.txt  succeeds?
 + Only report.txt.gz
 - report.txt and report.txt.gz
-- A folder named report.txt.gz
+- A directory named report.txt.gz
 - Only report.txt, now smaller
 h Compare it with the option that keeps the input.
 e gzip replaces the file with the compressed one. gzip -k keeps the original.
@@ -300,16 +300,16 @@ e bunzip2 (or bzip2 -d) undoes bzip2. gunzip is for .gz and unzip for .zip.
 - Replaces the ten lines
 - Adds a line at the top
 - Fails, as the file exists
-h Two signs are kinder to the file than one.
+h Compare the > and >> redirections.
 e >> appends. A single > empties the file first, which is a common way to lose a settings file.
 = rocky-ex-redirect-order 3
 ? What does  ./job > all.txt 2>&1  put into all.txt?
-+ Normal output and error messages
-- Error messages and nothing else
-- Normal output and nothing else
++ Standard output and standard error
+- Standard error and nothing else
+- Standard output and nothing else
 - Only the exit code of the job
-h Read it from left to right: where does channel 2 go?
-e First output goes to the file, then 2>&1 sends errors to the same place. Written the other way round, 2>&1 > all.txt, the errors still go to the screen.
+h Read it from left to right: where does descriptor 2 go?
+e First standard output goes to the file, then 2>&1 sends errors to the same place. Written the other way round, 2>&1 > all.txt, the errors still go to the screen.
 = rocky-ex-grep-comments 2
 ? What does  grep -v '^#' /etc/chrony.conf  show?
 + The lines that do not start with #
@@ -320,11 +320,11 @@ h The option turns the search around.
 e ^# matches lines that start with # and -v prints the others. It is a quick way to see the active settings. Empty lines still show.
 = rocky-ex-link-relative 3
 ? In /srv you run  ln -s app/v2 links/current  . Opening links/current fails. Why?
-+ The path is read from the folder of the link
-- A link to a folder has to be a hard link
-- The link was made before the folder v2
++ The path is read from the directory of the link
+- A link to a directory has to be a hard link
+- The link was made before the directory v2
 - Only root can follow links inside /srv
-h Ask from which folder app/v2 is looked up.
+h Ask from which directory app/v2 is looked up.
 e A relative target is looked up from where the link is, so this one means /srv/links/app/v2. Use a full path, or ../app/v2.
 = rocky-ex-link-delete 2
 ? notes has a hard link named copy. You delete notes. What happens to copy?
@@ -337,11 +337,11 @@ e The data stays until its last name is gone. A soft link would be broken, becau
 = rocky-ex-tar-target 2
 ? What does  -C /restore  do in  tar -xf home.tar -C /restore ?
 + Unpacks the files below /restore
-- Unpacks only the folder /restore
+- Unpacks only the directory /restore
 - Checks the archive against /restore
 - Compresses the files into /restore
-h It is short for "change to that folder first".
-e tar moves to that folder before it unpacks. The folder must exist. Without -C the files land where you are.
+h It is short for "change to that directory first".
+e tar moves to that directory before it unpacks. The directory must exist. Without -C the files land where you are.
 = rocky-ex-tar-list 2
 ? You got backup.tar.gz and want to see what is inside before you unpack it. What do you run?
 + tar -tf backup.tar.gz
@@ -363,28 +363,28 @@ d 3
 # users-groups
 = rocky-ex-passwd-line 2
 ? In  ana:x:1001:1001:Ana Ruiz:/home/ana:/bin/bash  what is /bin/bash?
-+ The program started when ana signs in
-- The folder where ana's files are kept
-- The command ana ran most recently
-- The group that ana belongs to
++ ana's login shell
+- ana's home directory
+- ana's last command
+- ana's primary group
 h It is the last of seven fields.
-e The fields of /etc/passwd are name, password mark, UID, GID, comment, home folder and login shell. See passwd(5).
+e The fields of /etc/passwd are name, password mark, UID, GID, comment, home directory and login shell. See passwd(5).
 = rocky-ex-useradd-G 1
 ? Which command creates the user lee and also makes lee a member of the group ops as an extra group?
 + useradd -G ops lee
 - useradd -g ops lee
 - groupadd -U ops lee
 - useradd -c ops lee
-h Capital and small g differ: one is the primary group.
+h Options are case-sensitive: one of the two sets the primary group.
 e -G lists supplementary groups. -g sets the primary group and -c only writes a comment.
 = rocky-ex-userdel-r 1
-? Which command removes the user kim together with kim's home folder?
+? Which command removes the user kim together with kim's home directory?
 + userdel -r kim
 - userdel kim
 - userdel -Z kim
 - usermod -L kim
 h You need an option that also removes files.
-e userdel -r removes the home folder and mail spool. Without it they stay, and usermod -L only locks the password.
+e userdel -r removes the home directory and mail spool. Without it they stay, and usermod -L only locks the password.
 = rocky-ex-shadow-bang 2
 ? A line in /etc/shadow starts  dev1:!:20000:  What does the ! mean?
 + No password can be used to sign in
@@ -438,9 +438,9 @@ e groupadd -g sets the GID. groupmod -n renames a group, and useradd -g picks a 
 + You get ana's own login environment
 - No password is asked from anyone
 - The command runs as root instead
-- Your own folder and variables are kept
+- Your own directory and variables are kept
 h Think about what happens at a fresh sign-in.
-e With - (or -l), su starts a login shell: ana's home folder, PATH and variables. Without it much of your environment stays.
+e With - (or -l), su starts a login shell: ana's home directory, PATH and variables. Without it much of your environment stays.
 = rocky-ex-sudo-i 1
 ? Which command gives you a root shell with root's login environment, using your own password?
 + sudo -i
@@ -471,7 +471,7 @@ e visudo -c checks and -f names the file. Nothing is edited.
 - Adds audit and keeps ops and web
 - Makes audit lee's primary group
 - Fails while lee is in other groups
-h One small letter is missing for the harmless version.
+h Look for the option that appends.
 e -G sets the whole list. usermod -aG audit lee adds to it. Always check with id lee afterwards.
 = rocky-ex-group-new-login 2
 ? You added ana to the group web while she was signed in. Why can she still not open the group's files?
@@ -491,19 +491,19 @@ h The file is read by the tool that makes accounts.
 e useradd copies the value into /etc/shadow when it makes an account. Existing users need chage -M 60 NAME.
 = rocky-ex-skel 2
 ? What are the files in /etc/skel for?
-+ They are copied into each new home folder
++ They are copied into each new home directory
 - They are run each time a user signs in
 - They hold the defaults of deleted users
 - They list the shells that users may pick
 h It is short for skeleton.
-e useradd copies them when it makes the home folder. Homes that already exist are not changed.
+e useradd copies them when it makes the home directory. Homes that already exist are not changed.
 = rocky-ex-nologin 1
 ? What does the shell /sbin/nologin do for an account?
 + It refuses to give the user a shell
 - It lets the user in with no password
 - It hides the user from other people
 - It signs the user out after an hour
-h Read the name of the program aloud.
+h The program's name says what happens.
 e Service accounts use it: programs can run as the user, but a sign-in gets a short message and ends.
 = rocky-ex-useradd-r 2
 ? A backup program needs an account that no person signs in with. Which option of useradd makes a system account?
@@ -511,8 +511,8 @@ e Service accounts use it: programs can run as the user, but a sign-in gets a sh
 - -s
 - -N
 - -m
-h It is not the option for the shell or for the home folder.
-e -r takes a UID from the system range, and no home folder is made by default. Add -s /sbin/nologin to refuse a shell.
+h It is not the option for the shell or for the home directory.
+e -r takes a UID from the system range, and no home directory is made by default. Add -s /sbin/nologin to refuse a shell.
 = rocky-ex-chage-d0 2
 ? What does  chage -d 0 kim  make kim do?
 + Choose a new password at the next sign-in
@@ -541,10 +541,10 @@ e ls looks the name up in /etc/passwd and finds none. A new account with UID 100
 ? You wrote a correct rule in /etc/sudoers.d/ops.rules but sudo ignores it. Why?
 + Files with a dot in their name are skipped
 - Rules only count after the next restart
-- The folder is only for the user root
+- The directory is only for the user root
 - The file name must be that of a user
 h Look at the name of the file, not at the rule.
-e sudo skips files in this folder whose name contains a dot or ends in ~. Name it ops. visudo -f /etc/sudoers.d/ops creates and checks it.
+e sudo skips files in this directory whose name contains a dot or ends in ~. Name it ops. visudo -f /etc/sudoers.d/ops creates and checks it.
 = rocky-ex-sudo-limited 2
 ? What does this allow?  %web ALL=(ALL) /usr/bin/systemctl restart httpd
 + Members of web restart httpd with sudo
@@ -581,13 +581,13 @@ e rwx is 7, r-x is 5 and --- is 0: owner, group, others.
 h One command takes both names with a separator, owner first.
 e chown takes OWNER:GROUP. chgrp changes only the group, and chmod changes permissions.
 = rocky-ex-dir-x 2
-? A folder has mode 744 and belongs to root. What can an ordinary user do with it?
+? A directory has mode 744 and belongs to root. What can an ordinary user do with it?
 + List the names but not open the files
 - Open the files but not list them
 - Create new files inside it
 - Nothing, not even list the names
-h On a folder, read and execute allow different things.
-e Read on a folder allows listing names. Entering it and reaching the files needs execute, which others do not have here.
+h On a directory, read and execute allow different things.
+e Read on a directory allows listing names. Entering it and reaching the files needs execute, which others do not have here.
 = rocky-ex-u-plus 1
 ? Which command adds execute permission for the owner only?
 + chmod u+x run.sh
@@ -603,7 +603,7 @@ e u is the owning user, g the group and o others. Plain +x adds execute for all 
 - 007
 - 666
 h A new plain file starts from a mode without execute.
-e touch asks for 666 and the umask removes the bits it names: 007 removes everything for others, leaving 660. A new folder would be 770.
+e touch asks for 666 and the umask removes the bits it names: 007 removes everything for others, leaving 660. A new directory would be 770.
 = rocky-ex-umask-show 1
 ? Which command shows your umask in letters, as the permissions that stay allowed?
 + umask -S
@@ -613,21 +613,21 @@ e touch asks for 666 and the umask removes the bits it names: 007 removes everyt
 h The option stands for "symbolic".
 e umask -S prints a form such as u=rwx,g=rx,o=rx. umask 000 would change the mask.
 = rocky-ex-setgid-mode 2
-? Which mode gives a shared folder: owner and group full access, others none, and new files take the folder's group?
+? Which mode gives a shared directory: owner and group full access, others none, and new files take the directory's group?
 + 2770
 - 1770
 - 4770
 - 0770
 h A fourth digit in front holds the special bits.
-e The leading 2 is setgid, which makes new files take the folder's group. 1 is the sticky bit and 4 is setuid.
+e The leading 2 is setgid, which makes new files take the directory's group. 1 is the sticky bit and 4 is setuid.
 = rocky-ex-sticky-letter 2
 ? ls -ld /tmp shows  drwxrwxrwt. What does the last t mean?
 + Only a file's owner or root may remove it
 - Files in it are deleted at each reboot
-- New files take the group of the folder
-- The folder is a temporary filesystem
+- New files take the group of the directory
+- The directory is a temporary filesystem
 h It protects files from each other's users.
-e t is the sticky bit. In a folder that carries it, a user can delete or rename only their own files, or those in a folder they own.
+e t is the sticky bit. In a directory that carries it, a user can delete or rename only their own files, or those in a directory they own.
 = rocky-ex-find-suid 2
 ? Which command lists programs under /usr that have the setuid bit?
 + find /usr -type f -perm -4000
@@ -653,37 +653,37 @@ e GNU ls prints a dot for a file with a security context and no other extra acce
 h The kernel looks at one set of three bits and then stops.
 e The owner is checked first. ana is the owner, so the empty owner bits decide. As owner she could change the mode with chmod.
 = rocky-ex-delete-right 2
-? What does a user need in order to delete a file in a folder without the sticky bit?
-+ Write and execute on the folder
+? What does a user need in order to delete a file in a directory without the sticky bit?
++ Write and execute on the directory
 - Write permission on the file itself
 - To be the owner of that file
 - Read and write on both of them
-h A name is an entry in something else.
-e Deleting changes the folder, not the file. That is why even a read-only file can be deleted by someone who may write in the folder.
+h Think about what deleting a file actually changes.
+e Deleting changes the directory, not the file. That is why even a read-only file can be deleted by someone who may write in the directory.
 = rocky-ex-parent-x 2
 ? /data/team/plan.txt has mode 644, but sam gets "Permission denied" when reading it. Where do you look first?
 + At execute for sam on /data and /data/team
 - At execute for sam on the file plan.txt
-- At write for sam on the folder /data/team
-- At the owner of sam's own home folder
+- At write for sam on the directory /data/team
+- At the owner of sam's own home directory
 h The path has more than one part.
-e Every folder on the way needs x for the user. namei -l /data/team/plan.txt shows them all in one list.
+e Every directory on the way needs x for the user. namei -l /data/team/plan.txt shows them all in one list.
 = rocky-ex-capital-s 3
 ? ls -ld shows  drwxr-S---  . What does the capital S tell you?
 + setgid is set, but the group has no execute
 - setgid is set, and the group has execute
-- setuid is set for the owner of the folder
+- setuid is set for the owner of the directory
 - The sticky bit protects the group's files
 h A small letter and a capital differ by one ordinary bit.
-e Small s means the special bit and x are both on. Capital S means x is missing, which is usually a mistake: here the group cannot enter the folder.
+e Small s means the special bit and x are both on. Capital S means x is missing, which is usually a mistake: here the group cannot enter the directory.
 = rocky-ex-chmod-X 3
 ? No file in /srv/docs has an execute bit. What does the capital X in  chmod -R g+rX /srv/docs  do?
-+ Gives execute to folders, not to plain files
-- Gives execute to all files and folders
-- Takes execute away from files and folders
++ Gives execute to directories, not to plain files
+- Gives execute to all files and directories
+- Takes execute away from files and directories
 - Gives execute to files owned by the group
 h The group must be able to enter, but documents are not programs.
-e X adds execute to folders, and to files that already have execute for someone. So a tree becomes readable without turning texts into programs.
+e X adds execute to directories, and to files that already have execute for someone. So a tree becomes readable without turning texts into programs.
 = rocky-ex-umask-existing 2
 ? You changed your umask from 022 to 077. What happens to the files you already have?
 + Nothing, it only counts for new files
@@ -691,7 +691,7 @@ e X adds execute to folders, and to files that already have execute for someone.
 - They change when they are next opened
 - They change after you sign out and in
 h Think of when a mode is chosen.
-e The umask is used at the moment a file or folder is made. For existing files use chmod.
+e The umask is used at the moment a file or directory is made. For existing files use chmod.
 = rocky-ex-umask-lasting 2
 ? You typed  umask 027  at the prompt. How long does it hold?
 + Until this shell session ends
@@ -701,13 +701,13 @@ e The umask is used at the moment a file or folder is made. For existing files u
 h Compare it with a variable you set at the prompt.
 e It belongs to the running shell. To keep it, write the line in ~/.bashrc for one user, or in a file /etc/profile.d/NAME.sh for everyone who signs in.
 = rocky-ex-umask-dir 2
-? The umask is 077. What mode does a new folder get?
+? The umask is 077. What mode does a new directory get?
 + 700
 - 600
 - 770
 - 777
-h A folder starts from a different number than a file.
-e Folders start from 777 and files from 666. Taking away 077 leaves 700 for a folder and 600 for a file.
+h A directory starts from a different number than a file.
+e Directories start from 777 and files from 666. Taking away 077 leaves 700 for a directory and 600 for a file.
 = rocky-ex-setgid-existing 3
 ? You ran  chmod g+s /srv/team  and  chgrp web /srv/team  . Which group do the files already in it have?
 + The same group as before
@@ -715,16 +715,16 @@ e Folders start from 777 and files from 666. Taking away 077 leaves 700 for a fo
 - web, once they are edited
 - The group of their owner's umask
 h The special bit speaks about files that are still to come.
-e setgid gives the folder's group to new files. For old ones run chgrp -R web /srv/team.
+e setgid gives the directory's group to new files. For old ones run chgrp -R web /srv/team.
 # shell
 = rocky-ex-test-d 1
-? Which test is true only if $path is an existing folder?
+? Which test is true only if $path is an existing directory?
 + [ -d "$path" ]
 - [ -f "$path" ]
 - [ -x "$path" ]
 - [ -n "$path" ]
 h The letter is the first of "directory".
-e -d tests for a directory and -f for a regular file. -x and -n can also be true for a folder, but not only for a folder.
+e -d tests for a directory and -f for a regular file. -x and -n can also be true for a directory, but not only for a directory.
 = rocky-ex-var-dollar-zero 2
 ? Inside a script, what does $1 hold?
 + The first argument given to it
@@ -769,7 +769,7 @@ e $# is the number of arguments. Scripts use this to print a usage line and leav
 ? You wrote hello.sh and  ./hello.sh  says "Permission denied". What is missing?
 + Execute permission on the file
 - The line #!/bin/bash at the top
-- The folder in your PATH variable
+- The directory in your PATH variable
 - The right to use sudo for scripts
 h bash hello.sh would work.
 e chmod +x hello.sh fixes it. ./ already says where the script is, so PATH does not matter here.
@@ -795,7 +795,7 @@ e -gt, -lt and -eq compare numbers. Inside [ ] a plain > is a redirect: it makes
 - 0
 - 1
 - exit
-h The next command can read the number the script left behind.
+h $? holds the exit status of the last command.
 e exit sets the code of the script and $? shows it. Run anything in between and $? is about that command instead.
 
 d 5
@@ -919,7 +919,7 @@ e tuned-adm active names the current profile. list shows all of them and the cur
 - Ends the process at once with no clean-up
 - Pauses the process until you let it go on
 - Tells the process to read its settings again
-h The default is the polite one.
+h The default signal can be handled by the program.
 e kill sends SIGTERM (15). A program can finish its work, or even ignore it. SIGKILL (9) cannot be ignored.
 = rocky-ex-kill-returns 2
 ? You kill a runaway process and a new one appears right away with another PID. What do you do?
@@ -943,7 +943,7 @@ e Capital M sorts by memory and capital P by CPU. Small k sends a signal and sma
 - Bring it back to 5, but not raise it to 15
 - Set it to any number from -20 up to 19
 - Nothing, as only root can use renice
-h Being nicer to others is always allowed.
+h Lowering your own priority is always allowed.
 e Users can only raise the niceness of their own processes. Lowering the number, so taking more CPU, needs root.
 = rocky-ex-tuned-profile 2
 ? You chose a profile with tuned-adm profile. What makes sure that it is used after a restart?
@@ -1005,11 +1005,11 @@ e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journa
 = rocky-ex-journal-storage 3
 ? In journald.conf, what does  Storage=auto  do?
 + Keeps logs on disk only if /var/log/journal exists
-- Keeps logs on disk and makes the folder if needed
+- Keeps logs on disk and makes the directory if needed
 - Keeps logs in memory and never writes them to disk
 - Keeps logs on disk only while there is enough room
-h The setting looks for a folder.
-e persistent makes the folder, volatile uses only memory. With auto, a new folder counts from the next start or journalctl --flush. Rocky's cloud images come with one.
+h The setting looks for a directory.
+e persistent makes the directory, volatile uses only memory. With auto, a new directory counts from the next start or journalctl --flush. Rocky's cloud images come with one.
 = rocky-ex-journal-follow 1
 ? What does  journalctl -f -u sshd  do?
 + Shows new messages of sshd as they arrive
@@ -1025,7 +1025,7 @@ e -f follows. It is useful in a second terminal while you try to reproduce a pro
 - /var/log/secure
 - /var/log/journal
 h Debian and Ubuntu use another name for theirs.
-e rsyslog writes them there. Sign-ins and sudo go to /var/log/secure, and cron to /var/log/cron. The journal is a folder with files that journalctl reads.
+e rsyslog writes them there. Sign-ins and sudo go to /var/log/secure, and cron to /var/log/cron. The journal is a directory with files that journalctl reads.
 
 d 6
 # systemd
@@ -1091,7 +1091,7 @@ e --remove-args removes options. --remove-kernel deletes the boot entry itself, 
 - /etc/grub.conf
 - /boot/grub2/grubenv
 - /etc/sysconfig/kernel
-h It is in the folder of default settings.
+h It is in the directory of default settings.
 e grub2-mkconfig reads /etc/default/grub. grub.cfg is generated and should not be edited.
 = rocky-ex-poweroff 1
 ? Which command shuts the server down and turns it off now?
@@ -1115,7 +1115,7 @@ e At rd.break you are in the initial RAM disk. The installed system is mounted o
 - setenforce 0
 - restorecon /root
 - touch /etc/selinux/config
-h An empty file in the top folder is the signal.
+h An empty file in the top directory is the signal.
 e The file /.autorelabel makes the next boot relabel the files, so that files written without a loaded policy, such as /etc/shadow after passwd, get their labels back.
 = rocky-ex-man-kernel-cmdline 2
 ? At the boot menu you want to add an option that systemd reads, such as systemd.unit=. Which manual page lists these options?
@@ -1195,7 +1195,7 @@ e --args adds or changes an option and leaves the others. ALL covers every insta
 - Installing the boot loader with grub2-install
 - Loading the settings with systemctl daemon-reload
 - Nothing, GRUB reads that file at every start
-h The file is the recipe, not the dish.
+h GRUB reads a generated file.
 e grub2-mkconfig -o /boot/grub2/grub.cfg builds the file that GRUB reads. Until then the old waiting time stays.
 = rocky-ex-emergency-why 2
 ? After a restart the server stops in emergency mode and names a mount that timed out. What is the usual cause?
@@ -1259,9 +1259,9 @@ e The pattern becomes a list of paths and the loop takes them one by one. Write 
 + The name of every account
 - The first line of the file
 - The first letter of each line
-- The home folder of each account
+- The home directory of each account
 h -d gives the separator and -f the field number.
-e The fields are split at the colon and the first one is the user name. Field 6 is the home folder and 7 the shell.
+e The fields are split at the colon and the first one is the user name. Field 6 is the home directory and 7 the shell.
 
 d 7
 # disk-space
@@ -1350,14 +1350,14 @@ e MB is a million bytes and MiB is 1,048,576. In fdisk and in LVM sizes, a plain
 + Unmount it and remove its line in /etc/fstab
 - Delete it in fdisk and restart the server
 - Format it again so that it holds no files
-- Remove its folder and all that is inside
+- Remove its directory and all that is inside
 h Think of what the next start would try to do.
 e Stop using it, take it out of fstab, then delete it. With the line left in, the next start waits for a disk that is gone and stops in emergency mode.
 = rocky-ex-mkfs-again 2
 ? You run mkfs.ext4 on a partition that already holds data and confirm. What happens to the data?
 + It is lost, as a new filesystem is written
 - It is kept, as only the type is changed
-- It is moved to the folder lost+found
+- It is moved to the directory lost+found
 - It is kept if the size stays the same
 h The command makes something, it does not convert.
 e mkfs writes an empty filesystem. Check with lsblk -f or blkid that you have the right device. mkfs.xfs refuses without -f when it finds one.
@@ -1371,16 +1371,16 @@ h The number belongs to the filesystem, not to the partition.
 e Each mkfs makes a new UUID. blkid shows it. With the old one the next start would wait for a filesystem that no longer exists.
 = rocky-ex-umount-busy 2
 ? umount /data says "target is busy". What does it mean?
-+ A process is using a file or folder there
++ A process is using a file or directory there
 - The filesystem has errors to be repaired
 - The line in /etc/fstab forbids unmounting
 - Data is copied, so you must wait a minute
 h Your own shell can be the reason.
-e Leave the folder first with cd. lsof +D /data or fuser -vm /data names the processes.
+e Leave the directory first with cd. lsof +D /data or fuser -vm /data names the processes.
 # lvm
 = rocky-ex-fstab-fields 1
 ? In the line  UUID=1a2b /data xfs defaults 0 0  what is  /data?
-+ The folder where it is mounted
++ The directory where it is mounted
 - The device that holds the files
 - The type of the filesystem
 - The mount options that apply
@@ -1433,7 +1433,7 @@ e A filesystem is named as UUID=value or LABEL=value in the first field. A bare 
 - They are moved onto the new disk at once
 - They are shown together with the new ones
 h Nothing on the first disk was touched.
-e A mount covers the folder. Unmount it and the files are there again. Move them to the new disk before you mount it for good.
+e A mount covers the directory. Unmount it and the files are there again. Move them to the new disk before you mount it for good.
 = rocky-ex-mount-lost 1
 ? You mounted a disk with the mount command only. What happens after a restart?
 + It is no longer mounted
@@ -1456,8 +1456,8 @@ e The fifth is for the old dump tool and stays 0. The sixth is the fsck order: 1
 - The disk is free of errors
 - The line was not read at all
 - Every option was left at its default
-h No news is good news, but check one thing more.
-e mount -a mounts what is listed and not yet mounted. Look with findmnt that your folder is really there. A filesystem that is already mounted is skipped, so unmount it first to test its line.
+h Think about what mount -a tries, and what it skips.
+e mount -a mounts what is listed and not yet mounted. Look with findmnt that your directory is really there. A filesystem that is already mounted is skipped, so unmount it first to test its line.
 # scheduling
 = rocky-ex-cron-fields 2
 ? When does  */10 8-17 * * 1-5  run?
@@ -1521,7 +1521,7 @@ e After the five time fields comes the user name, then the command. In crontab -
 - Only on a Monday that is the 1st of a month
 - Only on the first Monday of every month
 - On January 1st, if that day is a Monday
-h Two fields speak about the day, and cron is generous.
+h Two fields are about the day. Read crontab(5) on using both.
 e When both the day of the month and the weekday are given, one match is enough. See crontab(5).
 = rocky-ex-cron-deny 2
 ? /etc/cron.allow exists and holds only ana. Who can use crontab?
@@ -1545,7 +1545,7 @@ e at runs a job a single time. atq lists waiting jobs and atrm removes one. The 
 - backup.service
 - Both of them, in this order
 - timers.target
-h One unit is the clock, the other the work.
+h One unit holds the schedule, the other the job.
 e systemctl enable --now backup.timer starts the clock, and the clock starts the service. Enabling the service too would run the job at every boot.
 = rocky-ex-timer-persistent 3
 ? A nightly timer has  Persistent=true  . The server was off at that time. What happens?
@@ -1561,7 +1561,7 @@ e With this setting a missed run is made up at the next start of the timer. It o
 - systemctl list-jobs
 - systemctl list-sockets
 - systemctl show-environment
-h The clocks have a list of their own.
+h systemctl has a list command for timers.
 e NEXT and LAST are its main columns. Add --all to see timers that are not active.
 
 d 8
@@ -1612,7 +1612,7 @@ e lvdisplay gives the long report. lvs gives one line per volume, and pv and vg 
 - du -sh
 - fdisk -l
 - vgs
-h One command reports on filesystems, another adds up folders.
+h One command reports on filesystems, another adds up directories.
 e df -h shows size, use and free space per filesystem and -T adds the type. du adds up the size of files.
 = rocky-ex-lv-full-order 1
 ? You have an empty disk. Which order gives you a mounted logical volume?
@@ -1621,7 +1621,7 @@ e df -h shows size, use and free space per filesystem and -T adds the type. du a
 - pvcreate, lvcreate, vgcreate, mkfs, mount
 - mkfs, pvcreate, vgcreate, lvcreate, mount
 h Each layer needs the one below it.
-e Disk, group, volume, filesystem, folder. Then add the line in /etc/fstab.
+e Disk, group, volume, filesystem, directory. Then add the line in /etc/fstab.
 = rocky-ex-extend-no-r 2
 ? You ran  lvextend -L +2G /dev/vg0/data  and df shows the old size. What is left to do?
 + Grow the filesystem on the volume
@@ -1644,7 +1644,7 @@ e -L 3G sets the total, -L +2G would give the same result and +3G would make it 
 - When you prepare the disk, with pvcreate -s 8M
 - When you make the volume, with lvcreate -s 8M
 - When you format the volume, with mkfs -s 8M
-h The extent size belongs to one layer.
+h The extent size is a property of the volume group.
 e vgdisplay shows it as PE Size. The default is 4 MiB. In lvcreate -s means a snapshot, which is something else.
 = rocky-ex-extents-count 2
 ? A group has extents of 8 MiB. How large is a volume of 60 extents?
@@ -1652,7 +1652,7 @@ e vgdisplay shows it as PE Size. The default is 4 MiB. In lvcreate -s means a sn
 - 240 MiB
 - 68 MiB
 - 60 MiB
-h Multiply.
+h Multiply the number of extents by the extent size.
 e 60 times 8 MiB. lvcreate -l 60 makes it. A size that is not a whole number of extents is rounded up.
 = rocky-ex-pvmove 3
 ? You want to take a disk out of a volume group, but volumes use it. What comes before vgreduce?
@@ -1812,13 +1812,13 @@ d 9
 h It is the third field, and its name ends in _t.
 e The type is the third part of user:role:type:level. Targeted policy rules are mainly about which types may do what.
 = rocky-ex-fcontext-pattern 2
-? Which path pattern covers the folder /srv/site and everything inside it, and no other path?
+? Which path pattern covers the directory /srv/site and everything inside it, and no other path?
 + "/srv/site(/.*)?"
 - "/srv/site/*"
 - "/srv/site.*"
 - "/srv/site/"
 h It is a regular expression, not a shell pattern.
-e (/.*)? means "optionally a slash and anything after it", so it matches the folder itself and all below. "/srv/site.*" would also match /srv/site2. See semanage-fcontext(8).
+e (/.*)? means "optionally a slash and anything after it", so it matches the directory itself and all below. "/srv/site.*" would also match /srv/site2. See semanage-fcontext(8).
 = rocky-ex-fcontext-list 2
 ? Which command lists only the file label rules that were added or changed on this server?
 + semanage fcontext -l -C
@@ -1853,20 +1853,20 @@ h One context is the source and the other the target.
 e scontext is the source (the httpd process) and tcontext the target (index.html), here still labelled as a home file.
 = rocky-ex-se-fcontext-then 2
 ? You added a rule with semanage fcontext for /srv/site, but ls -Z shows the old labels. What is missing?
-+ Running restorecon -R on the folder
++ Running restorecon -R on the directory
 - Restarting the server to load the rule
 - Adding the same rule with chcon -R
 - Turning the matching boolean on with -P
 h The rule says what should be. Something has to carry it out.
 e semanage writes the rule, restorecon puts it on the files that exist. Add -v to see what was changed.
 = rocky-ex-se-cp-label 2
-? You copy a page with a plain cp from your home folder to /var/www/html. Which label does the copy get?
-+ The one that belongs to the target folder
-- The one that the page had in your home folder
+? You copy a page with a plain cp from your home directory to /var/www/html. Which label does the copy get?
++ The one that belongs to the target directory
+- The one that the page had in your home directory
 - No label, until you run restorecon on it
 - The label of the program cp that made it
 h A copy is a new file.
-e A new file takes its type from the folder it is made in. mv, and cp -a, keep the old label, which is a common cause of a refused page.
+e A new file takes its type from the directory it is made in. mv, and cp -a, keep the old label, which is a common cause of a refused page.
 = rocky-ex-se-chcon-test 2
 ? A page works after chcon. Months later a relabel is done and it fails again. What was missed?
 + A rule for the path with semanage fcontext
@@ -1881,7 +1881,7 @@ e restorecon and a full relabel put back what the rules say. Use chcon only to t
 - setenforce 1, and setsebool -P for the time after
 - SELINUX=enforcing in the config file, and nothing more
 - setenforce 1, and restorecon -R / before the restart
-h Now and at boot are two places.
+h The running mode and the boot mode are set separately.
 e setenforce changes the running mode only, and /etc/selinux/config is read at boot. Do both, then check with getenforce after a restart.
 = rocky-ex-se-permissive-test 2
 ? A service fails. After setenforce 0 it works. What have you learned?
@@ -1913,7 +1913,7 @@ e semanage deletes only what was added on this server, which semanage port -l -C
 - sshd's settings, the hosts file, the sudo rules
 - The SELinux mode, the firewall, the file /etc/services
 - The user's key, the SELinux boolean, the network profile
-h The program, the policy and the way in.
+h Think about sshd, SELinux and the network.
 e Port 2222 in sshd's settings, semanage port -a -t ssh_port_t -p tcp 2222, and firewall-cmd --permanent --add-port=2222/tcp. Then restart sshd and reload the firewall.
 = rocky-ex-se-bool-lost 2
 ? You ran  setsebool httpd_enable_homedirs on  . After a restart it is off again. Why?
@@ -1921,7 +1921,7 @@ e Port 2222 in sshd's settings, semanage port -a -t ssh_port_t -p tcp 2222, and 
 - The web server switched it off
 - Booleans are always off at boot
 - The change needed restorecon first
-h Now and for good are different.
+h The running value and the saved value are separate.
 e Without -P only the running value changes. semanage boolean -l shows the running and the saved value side by side.
 = rocky-ex-se-process-type 2
 ? Apache runs with the type httpd_t. What does that type decide?
@@ -1932,11 +1932,11 @@ e Without -P only the running value changes. semanage boolean -l shows the runni
 h The type of a process is also called its domain.
 e The policy lists what each domain may do with each type. That limits Apache even where file permissions would allow more.
 = rocky-ex-se-default-t 3
-? Files in a new top folder /web have the type default_t. What does that tell you?
+? Files in a new top directory /web have the type default_t. What does that tell you?
 + No rule covers this path yet
 - The files may be used by any service
-- SELinux is switched off for the folder
-- The folder was labelled by the web server
+- SELinux is switched off for the directory
+- The directory was labelled by the web server
 h It is the label for "I know nothing about this".
 e Confined services are not allowed to read default_t. Add a rule with semanage fcontext for "/web(/.*)?" and run restorecon -R /web.
 
@@ -2007,13 +2007,13 @@ e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every prop
 h The form looks like an e-mail address.
 e ssh takes user@host, or -l user. -p is the port.
 = rocky-ex-scp-r 1
-? Which option makes scp copy a whole folder?
+? Which option makes scp copy a whole directory?
 + -r
 - -a
 - -d
 - -P
 h It is short for "recursive".
-e scp -r copies folders. -P gives the port.
+e scp -r copies directories. -P gives the port.
 = rocky-ex-sftp 1
 ? In an sftp session, which command copies a file from the server to your machine?
 + get
@@ -2031,8 +2031,8 @@ e get downloads and put uploads.
 h The server program has a test mode.
 e sshd -t tests the configuration and keys. ssh -t asks for a terminal, and ssh-keygen -t picks a key type.
 = rocky-ex-rsync-a 2
-? What does rsync -a do that a plain rsync of a folder does not?
-+ Copies subfolders and keeps permissions and times
+? What does rsync -a do that a plain rsync of a directory does not?
++ Copies subdirectories and keeps permissions and times
 - Deletes files at the destination that the source lacks
 - Compresses the data while it is sent
 - Asks before it replaces each file
@@ -2068,7 +2068,7 @@ e With no, the profile waits until somebody starts it. Set it to yes. autoconnec
 - The host name
 - The loopback address
 - The broadcast address
-h Who passes on traffic for other networks?
+h Traffic to other networks needs a router.
 e ip route should show a line that starts with default. Set it with ipv4.gateway and bring the connection up again.
 = rocky-ex-ip-not-name 2
 ? ping 192.0.2.10 works, ping db.example.com says the name is not known. What do you check?
@@ -2076,7 +2076,7 @@ e ip route should show a line that starts with default. Set it with ipv4.gateway
 - The default gateway of the connection
 - The firewall rules on this server
 - The prefix length of the address
-h The road is open, only the address book is missing.
+h The network works; only name resolution fails.
 e Look at nmcli connection show NAME, the lines with ipv4.dns, and at /etc/resolv.conf, which NetworkManager writes.
 = rocky-ex-resolv-conf 2
 ? You typed a DNS server into /etc/resolv.conf and later it was gone. Why?
@@ -2124,7 +2124,7 @@ e Change the listen address in the service's own settings and restart it. A fire
 - With a password only
 - With a key or a password
 - In no way at all
-h Read the value as a sentence.
+h Only one sign-in method is ruled out.
 e no would refuse root completely and yes would allow both ways. sshd -T shows the value in use, under its old name without-password.
 = rocky-ex-host-key-changed 2
 ? ssh warns that the remote host identification has changed. You know the server was installed again. What do you do?
@@ -2140,7 +2140,7 @@ e The old host key is in ~/.ssh/known_hosts. When you did not expect the change,
 - Closing this session first, so the change can count
 - Restarting the server instead of only the service
 - Making the change twice, in two different files
-h A door that is already open stays open.
+h Restarting sshd does not end open sessions.
 e Restarting sshd does not end open sessions. Check with sshd -t, restart, then sign in from another terminal before you leave.
 # name-resolution
 = rocky-ex-hostnamectl 1
@@ -2214,7 +2214,7 @@ e Add it with --permanent and run --reload, or save the running rules with --run
 - A rich rule counts only after a restart of the server
 - A rich rule works for single addresses, not networks
 - The rule must be put into the zone called block
-h Count the ways in.
+h Check what else in the zone allows SSH.
 e A rule that accepts some does not refuse the others. First check that the rich rule is running and covers your own address. Then remove ssh from the zone's services, saved and running.
 = rocky-ex-fw-after-reload 3
 ? You added a rule with --permanent and ran --reload. What happens to rules that were only in the running firewall?
@@ -2231,7 +2231,7 @@ e --reload loads the saved rules. Look at --list-all before you reload, in case 
 - ssh-keygen -b ed25519
 - ssh-add -t ed25519
 - ssh-copy-id -t ed25519
-h One letter chooses the key type.
+h One option sets the key type.
 e -t selects the type. -b is the number of bits, and ssh-add loads keys that exist.
 = rocky-ex-copy-id 1
 ? Which command appends your public key to ops's authorized_keys on serverb?
@@ -2248,7 +2248,7 @@ e ssh-copy-id installs the public key on the server. The scp line would copy the
 - 666
 - 664
 h Only its owner needs to write or even read it.
-e sshd with StrictModes refuses keys when others can write the file or folders above it. 600 keeps it private.
+e sshd with StrictModes refuses keys when others can write the file or directories above it. 600 keeps it private.
 
 d 11
 # dnf
@@ -2317,13 +2317,13 @@ e flatpak list --app lists installed apps. remote-ls looks at what a remote offe
 h On Rocky Linux, a package leaves that choice to you.
 e Run systemctl enable --now httpd, then open the firewall if others shall reach it.
 = rocky-ex-baseurl-file 2
-? The packages are in the folder /mnt/repo on this server. What does the repository file need?
+? The packages are in the directory /mnt/repo on this server. What does the repository file need?
 + baseurl=file:///mnt/repo
 - baseurl=file://mnt/repo
 - baseurl=http:///mnt/repo
 - baseurl=local:/mnt/repo
 h It is an address like any other, with its own kind in front.
-e file:// and then the path, which itself starts with /, so there are three slashes. With two, mnt would be read as the name of a server. The folder must hold a repodata folder.
+e file:// and then the path, which itself starts with /, so there are three slashes. With two, mnt would be read as the name of a server. The directory must hold a repodata directory.
 = rocky-ex-gpg-fail 2
 ? dnf stops with "GPG check FAILED" for a repository you trust. What is the proper repair?
 + Give the right gpgkey= in the repository file
@@ -2371,7 +2371,7 @@ e rpm -qf names the installed package a file belongs to. To find a package you d
 - Only root
 - Everyone in wheel
 h There are two places: one for the system, one for a person.
-e --user keeps the remote and its apps in your home folder. Without it, or with --system, they are for everybody on the server.
+e --user keeps the remote and its apps in your home directory. Without it, or with --system, they are for everybody on the server.
 = rocky-ex-flatpak-empty 2
 ? flatpak install says it cannot find the app. flatpak remotes prints nothing. What comes first?
 + Adding a remote with flatpak remote-add
@@ -2408,11 +2408,11 @@ e _netdev makes systemd treat it as a network mount. noauto skips it at boot, an
 = rocky-ex-autofs-direct 2
 ? In an autofs direct map, what does the first word of each line hold?
 + The full path to mount on
-- A name under the parent folder
+- A name under the parent directory
 - The NFS server's address
 - The mount options
-h A direct map has no parent folder of its own.
-e In a direct map the key is a full path such as /mnt/docs. In an indirect map it is a name below the folder in the master map. See autofs(5).
+h A direct map has no parent directory of its own.
+e In a direct map the key is a full path such as /mnt/docs. In an indirect map it is a name below the directory in the master map. See autofs(5).
 = rocky-ex-autofs-options 2
 ? What is wrong with this line in an indirect autofs map?  docs rw nas:/exports/docs
 + The options need a leading hyphen
@@ -2422,7 +2422,7 @@ e In a direct map the key is a full path such as /mnt/docs. In an indirect map i
 h Compare how options are marked in autofs(5).
 e A map entry is key, -options, location. Options must start with a hyphen. See autofs(5).
 = rocky-ex-autofs-master-file 1
-? In which folder can you add your own autofs master map file, ending in .autofs?
+? In which directory can you add your own autofs master map file, ending in .autofs?
 + /etc/auto.master.d/
 - /etc/autofs/conf.d/
 - /etc/fstab.d/
@@ -2438,7 +2438,7 @@ e /etc/auto.master includes files ending in .autofs from /etc/auto.master.d/.
 h Compare it with the way mount names a share.
 e An NFS source is written server:/path, as in nas:/exports/docs. See nfs(5).
 = rocky-ex-showmount 2
-? Which command asks the server nas which folders it shares over NFS?
+? Which command asks the server nas which directories it shares over NFS?
 + showmount -e nas
 - findmnt nas
 - mount -t nfs nas
@@ -2454,7 +2454,7 @@ e showmount -e lists the exports. It needs the server to answer older NFS reques
 h What does a file store about its owner?
 e With the usual sys security, NFS uses numbers for permissions. The same person needs the same UID on both machines. Compare id ana on each.
 = rocky-ex-nfs-root 3
-? root on your machine cannot write in an NFS share, though root owns the folder on the server. Why?
+? root on your machine cannot write in an NFS share, though root owns the directory on the server. Why?
 + The server treats a remote root as nobody
 - The client mounts all NFS shares read-only
 - NFS lets only the user that mounted it write
@@ -2467,15 +2467,15 @@ e This is root_squash, the default for an export. Write as a user that has right
 - mkdir /shares/docs
 - mount /shares/docs
 - ls -a /shares
-h It mounts on demand. So demand something.
-e An indirect map does not list its keys by default. Using the full path mounts it. Do not make the folder yourself, autofs does that.
+h autofs mounts on demand.
+e An indirect map does not list its keys by default. Using the full path mounts it. Do not make the directory yourself, autofs does that.
 = rocky-ex-autofs-home-map 3
 ? An autofs map has the line  *  -rw  nas:/home/&  . What does the & stand for?
 + The name that was asked for
-- Every folder on the server
+- Every directory on the server
 - The user that is signed in
 - A job that runs in the background
-h The star catches a word, and the other sign repeats it.
+h * matches the key that was looked up.
 e For /home/guests/ana, * matches ana and & becomes ana, so nas:/home/ana is mounted. One line serves every user.
 = rocky-ex-autofs-after-edit 2
 ? You added a new mount point to autofs's master map. What makes autofs use it?
@@ -2502,7 +2502,7 @@ d 12
 - /usr/share/httpd/html
 - /etc/httpd/html
 - /srv/html
-h It is under the folder for variable data.
+h It is under the directory for variable data.
 e DocumentRoot is /var/www/html in /etc/httpd/conf/httpd.conf.
 = rocky-ex-web-order 3
 ? Your page works with curl on the server, but not from another machine. What do you check first?
@@ -2510,16 +2510,16 @@ e DocumentRoot is /var/www/html in /etc/httpd/conf/httpd.conf.
 - The page's file mode
 - The page's SELinux label
 - The document root
-h Which part does a local request not pass?
-e The server could read and send the page, so mode, label and folder are fine. Look for http in firewall-cmd --list-all, then at the address it listens on.
+h Which check does a local request skip?
+e The server could read and send the page, so mode, label and directory are fine. Look for http in firewall-cmd --list-all, then at the address it listens on.
 = rocky-ex-web-forbidden 3
-? Your page gives 403 Forbidden, even on the server itself. File modes are right. What is the next suspect?
+? Your page gives 403 Forbidden, even on the server itself. File modes are right. What do you check next?
 + The SELinux label of the page
 - The firewall rule for http
 - The gateway of the network
 - The DNS name of the server
 h The web server is running and answers, but may not read something.
-e Compare ls -Z with matchpathcon, or run restorecon -Rv on the folder. A folder outside /var/www first needs a rule: semanage fcontext. ausearch -m avc -ts recent shows the refusal.
+e Compare ls -Z with matchpathcon, or run restorecon -Rv on the directory. A directory outside /var/www first needs a rule: semanage fcontext. ausearch -m avc -ts recent shows the refusal.
 # log-analysis
 = rocky-ex-last 1
 ? Which command shows recent sign-ins with where they came from?
@@ -2535,7 +2535,7 @@ e last reads the sign-in records and lists sessions with their source and time. 
 - last
 - lastlog
 - who
-h It is the sibling of the one that lists sign-ins, with b for "bad".
+h It is the companion of the command for successful sign-ins; b is for "bad".
 e lastb reads /var/log/btmp and needs root. /var/log/secure and journalctl -t sshd-session show failed tries as well.
 # systemd
 = rocky-ex-final-restart 1

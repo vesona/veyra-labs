@@ -12,7 +12,7 @@ spec:
       hints:
         - { level: 1, text: An unlock is event ID 4767 on the domain controller. }
     - id: q-reachable
-      prompt: What lets somebody at home reach the remote desktop server?
+      prompt: Which misconfiguration exposes the remote desktop server to the internet?
       answer: { type: misconfiguration, ref: reachable, choicesFrom: catalog }
     - id: q-verdict
       prompt: Should this be escalated, and what in the records decides it?

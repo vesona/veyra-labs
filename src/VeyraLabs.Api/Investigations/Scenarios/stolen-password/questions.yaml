@@ -15,7 +15,7 @@ spec:
       prompt: From which external IP address did the session originate?
       answer: { type: ipAddress, ref: operatorAddress }
     - id: q-first-action
-      prompt: What did the operator do first after signing in?
+      prompt: What happened first after the sign-in?
       answer:
         type: singleChoice
         ref: firstAction

@@ -140,7 +140,7 @@
         "Write a repair and send it live as fast as possible",
         "Ask everyone to stop merging and wait for the author"
       ],
-      "why": "People have a working page again after minutes, and you can search in peace. Keep the bad version and its log, so that there is something to search in."
+      "why": "People have a working page again after minutes, and you can investigate without pressure. Keep the bad version and its log to investigate."
     },
     {
       "question": "You have to force-push a branch that a colleague also uses. What comes first?",

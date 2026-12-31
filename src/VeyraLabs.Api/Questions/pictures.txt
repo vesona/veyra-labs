@@ -21,8 +21,8 @@ rocky-ex-dir-x mode 744
 rocky-ex-owner-first mode 040
 
 pipe flow first command -> second command
-rocky-ex-redirect-order flow normal output -> all.txt ; error messages -> all.txt
-int-devnull flow normal output -> where it went before ; error messages -> /dev/null, thrown away
+rocky-ex-redirect-order flow standard output -> all.txt ; standard error -> all.txt
+int-devnull flow standard output -> where it went before ; standard error -> /dev/null, discarded
 sudo-redirect flow your shell -x /etc/file
 loopback flow this machine -> 127.0.0.1 ; another machine -x 127.0.0.1
 listen-loopback flow this server -> 127.0.0.1:8080 ; another computer -x 127.0.0.1:8080

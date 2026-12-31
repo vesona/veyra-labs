@@ -2,16 +2,16 @@
 
 # linux-permissions
 = sec-blast-radius 2
-? A web service is taken over by an attacker. What mostly decides how much damage follows?
-+ What the service's account is allowed to reach
+? A web service is compromised. What mostly decides how much damage follows?
++ The permissions of the service's account
 - How long the service has been running
 - The number of its process
 - The language it is written in
-h The attacker now acts as something.
+h The attacker's code runs under some identity.
 e Code run through the service has the service account's access, so limiting that account limits the damage.
 = sec-write-own-code 3
 ? Why should a service account not be able to write to its own program files?
-+ A taken-over service could change what runs next time
++ A compromised service could modify its own code
 - Linux refuses to start a program that its own user can change
 - Package updates to the program could no longer install
 - The service would stop being able to write its own logs
@@ -58,11 +58,11 @@ e Fixing permissions stops new reads. A secret that was exposed should be rotate
 - Encryption cannot be used on text such as passwords
 - A stored hash never needs to be protected at all
 h Think about what a thief finds next to the database.
-e Encrypted passwords fall all at once if the key is taken. Hashes have to be guessed.
+e Encrypted passwords are all exposed at once if the key is taken. Hashes have to be guessed.
 = sec-salt-secret 2
 ? An attacker reads both the salts and the hashes. What do the salts still do?
-+ Force each password to be guessed separately
-- Make the hashes impossible to guess
++ Force each hash to be cracked separately
+- Make the hashes impossible to crack
 - Encrypt the hashes
 - Nothing at all
 h A salt was never meant to be hidden.
@@ -121,7 +121,7 @@ e Trying leaked pairs on other services is called credential stuffing. Unique pa
 - Guessing against a database that was stolen
 - A password written on paper
 - A stolen session cookie
-h One attack goes through the front door.
+h Compare online guessing with offline guessing.
 e Limits slow online guessing. Offline guessing against stolen hashes never touches them.
 = sec-phishing 3
 ? Why can a six-digit code from an app still be phished?
@@ -137,7 +137,7 @@ e A fake page can pass the code on at once. Passkeys and security keys are tied 
 - The private key itself
 - The passphrase
 - A copy of authorized_keys
-h The secret stays at home.
+h The private key is never sent.
 e The server checks the signature with the public key.
 = sec-ssh-passphrase 2
 ? Where is an SSH key's passphrase checked?
@@ -167,8 +167,8 @@ e With keys only there is no password to guess. Keyboard-interactive sign-in has
 # networking
 = sec-tls-gives 2
 ? What does a properly verified HTTPS connection give you?
-+ An encrypted link to the holder of that name's key
-- A guarantee the site is honest
++ Encryption to the name's key holder
+- A guarantee that the site is honest
 - A guarantee the server cannot be hacked
 - Anonymity from your network
 h It protects the path, and identifies one end.
@@ -187,7 +187,7 @@ e Expired certificates fail verification. Automating renewal avoids it.
 - The server's disk space
 - The DNS cache on the server
 - The CA's password
-h Only one machine disagrees about when it is.
+h Validity dates are compared with something on each machine.
 e Validity is judged against the client's own time.
 = sec-tls-san 2
 ? Where does a client look for the names a certificate is valid for?
@@ -241,7 +241,7 @@ h Published flaws get attention quickly.
 e Once a flaw is public, attackers look for unpatched systems.
 = sec-off-host-logs 2
 ? Why send logs to a second machine as well?
-+ Someone who controls the first cannot quietly erase them
++ An attacker on the first cannot erase that copy
 - It makes the first machine faster by writing its logs less
 - It encrypts the logs that are kept on the first machine
 - It removes the need for the two clocks to agree on the time

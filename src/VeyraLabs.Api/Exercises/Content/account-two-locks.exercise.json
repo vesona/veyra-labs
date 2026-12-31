@@ -70,7 +70,7 @@
         "Unlocking the password twice to be sure",
         "Restarting the server after the change"
       ],
-      "why": "Only the task itself shows that every gate is open."
+      "why": "Only a real sign-in test shows that nothing else blocks the account."
     }
   ]
 }

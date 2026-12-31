@@ -179,7 +179,8 @@ first screen.
 ## Descriptions
 
 What is being read stands at the height of the eyes, the middle of the window, and not at its top edge: beside every list
-(`ListAndSheet`) and beside the terminal. What a request asks for is a list of numbered steps, and its paths are set as
+(`ListAndSheet`). A job being worked on is different: its request starts at the top, level with the top of the terminal,
+so that no empty space stands above it. What a request asks for is a list of numbered steps, and its paths are set as
 what is typed (`Task` in `Prose.tsx`). An RHCSA task names its lessons and manual pages (`lib/rhcsaHelp.ts`); a mock exam does not.
 
 ## Lessons

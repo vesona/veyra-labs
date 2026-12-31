@@ -106,6 +106,19 @@ test('the top bar is one row in an ordinary window', async ({ page }) => {
   }
 })
 
+// A tall window once pushed the request far down the page, leaving empty space above it.
+test('a job being worked on starts at the top, however tall the window', async ({ page }) => {
+  for (const height of [768, 1400]) {
+    await page.setViewportSize({ width: 1464, height })
+    await page.goto('/problems?start=backup-not-running')
+    await page.getByRole('button', { name: /^(Start|Continue) problem/ }).click()
+    const sheet = page.getByRole('region', { name: 'Worksheet' })
+    await expect(sheet).toBeVisible()
+    const gap = await sheet.evaluate((el) => el.firstElementChild!.getBoundingClientRect().top - el.getBoundingClientRect().top)
+    expect(gap, `space above the request in a window ${height} high`).toBeLessThanOrEqual(32)
+  }
+})
+
 // The check itself: faults put into a page on purpose have to be found, each by its own rule.
 test('the alignment check finds faults put there on purpose', async ({ page }) => {
   await page.setViewportSize(sizes[0])

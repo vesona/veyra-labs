@@ -73,7 +73,7 @@ export default function DashboardPage() {
         : { id: '', title: data.completed ? 'You have solved everything here' : 'No problems available', to: '/problems', go: 'Open problems' }
   const exercise = exercises?.find((e) => e.id === next.id)
   // What already has its place above is not named again.
-  const shown = new Set([...open.map((a) => a.exerciseId), next.id, ...(instead ? [instead.id] : [])])
+  const shown = new Set([...open.map((a) => a.exerciseId), next.id, ...(!active && instead ? [instead.id] : [])])
   const review = plan ? plan.again : prefs.todayReview ? worthAnotherLook(mine).map(lookAgain) : []
   const why = active ? `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`
     : plan?.next ? `Day ${plan.number} of ${plan.of} in your RHCSA study plan: ${plan.day?.title}.` : path.step?.why ?? 'Run any problem again to keep it fresh.'

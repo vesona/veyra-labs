@@ -91,7 +91,7 @@ function LessonSheet({ lesson, titled, why }: { lesson: LessonSummary; titled: b
         <Button asChild><Link to={`/learn/${lesson.id}`}>{lesson.completed ? 'Read it again' : 'Read the lesson'}</Link></Button>
         <Link to={practiceLink(lesson.skill)} className="link text-sm">Practice {skillName(lesson.skill)}</Link>
       </div>}>
-      {why && <p className="label text-accent">{why}</p>}
+      {why && <p className="label text-accent">Your next lesson</p>}
       {titled && <Title size="lg" className="mt-1">{lesson.title}</Title>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{skillName(lesson.skill)}</span><Difficulty level={lesson.difficulty} /></p>
       <div className="mt-3"><Task text={lesson.summary} /></div>

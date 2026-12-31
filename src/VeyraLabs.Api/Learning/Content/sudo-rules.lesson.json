@@ -60,11 +60,11 @@
   "checks": [
     {
       "id": "visudo",
-      "prompt": "You edit a rules file with `nano` and leave a mistake in it. What is the worst that can follow?",
-      "answer": "Nobody can use `sudo`",
-      "wrong": ["Only that line is skipped", "The file is deleted", "`nano` repairs the line"],
-      "why": "`nano` saves whatever you type, and a broken rule can stop `sudo` for everyone.",
-      "hint": "What does `visudo` check that `nano` does not? Part 3."
+      "prompt": "`visudo -f` reports a syntax error after your edit. What has happened to the rules in use so far?",
+      "answer": "Nothing: it is not saved yet",
+      "wrong": ["They are all switched off", "The broken line is in force", "Only root's rule still works"],
+      "why": "`visudo` checks before it saves, so the working file is untouched while you correct the error.",
+      "hint": "When does `visudo` check? Part 3."
     },
     {
       "id": "narrow",

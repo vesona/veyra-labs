@@ -66,19 +66,19 @@
   "checks": [
     {
       "id": "where",
-      "prompt": "You are about to run `DELETE FROM staff WHERE team = 'sales';`. Which command shows first what it would remove?",
-      "answer": "`SELECT * FROM staff WHERE team = 'sales';`",
-      "wrong": ["`SELECT * FROM staff;`", "`DELETE FROM staff;`", "`UPDATE staff SET team = 'sales';`"],
-      "why": "A `SELECT` with the same `WHERE` reads exactly the rows the `DELETE` would remove, and changes nothing.",
-      "hint": "Which command only reads? Part 1."
+      "prompt": "`SELECT name FROM staff;` returns 40 names. You then run `UPDATE staff SET team = 'ops';` to move one person. How many rows change?",
+      "answer": "All 40",
+      "wrong": ["Only 1", "None", "Only 2"],
+      "why": "An `UPDATE` with no `WHERE` changes every row.",
+      "hint": "Which rows does it name? Part 1."
     },
     {
       "id": "trans",
-      "prompt": "Two changes are in one transaction. The program crashes after the first, before committing. What does the database keep?",
-      "answer": "Neither change",
-      "wrong": ["The first change only", "Both of the changes", "The second change only"],
-      "why": "A transaction succeeds or fails as a whole.",
-      "hint": "Can half a transaction stay? Part 1."
+      "prompt": "Which of these most needs to be one transaction?",
+      "answer": "Moving a booking between two seats",
+      "wrong": ["Reading the list of bookings", "Adding an index to the seats", "Counting the free seats"],
+      "why": "It is two changes that must both happen or neither. The others read, or make one change.",
+      "hint": "Which one can be left half done? Part 1."
     },
     {
       "id": "secret",

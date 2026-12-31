@@ -43,6 +43,7 @@
       "title": "Lost or replaced",
       "text": [
         "Report a lost device quickly: lock or erase it remotely and end its sign-ins. Before replacing one, move the **second-factor** app or make sure another way to sign in exists, or the person is locked out.",
+        "For example, after a laptop is stolen, IT signs the account out everywhere from the service's own page, and the browser on that laptop stops working.",
         "For example, a tablet left on a train is locked from the company's management page while someone rings the station. Before a phone is traded in, its owner adds the new one as a way to sign in and tests it."
       ]
     }
@@ -50,11 +51,11 @@
   "checks": [
     {
       "id": "lost",
-      "prompt": "A lost phone has been locked remotely. It was signed in to company mail and files. What is still to do?",
-      "answer": "End its signed-in sessions",
-      "wrong": ["Wait a week for it to turn up", "Change the Wi-Fi password", "Delete the person's account"],
-      "why": "Locking guards the screen. The sign-ins it holds are ended on the service's side.",
-      "hint": "What else did the phone hold? Part 5."
+      "prompt": "A stolen laptop had company mail open in its browser. A colleague changes the password and calls the job done. What may still be true?",
+      "answer": "The thief's open session still works",
+      "wrong": ["The new password is on the laptop", "The mail account is now deleted", "The laptop locked itself at once"],
+      "why": "A session that is already signed in can go on after a password change until it is ended.",
+      "hint": "Does a signed-in browser ask for the password again? Part 5."
     },
     {
       "id": "split",
@@ -74,11 +75,11 @@
     },
     {
       "id": "byod",
-      "prompt": "On a personal phone, where should a company file be saved so that the company can remove it later?",
-      "answer": "In the work profile",
-      "wrong": ["In the phone's photo album", "In a personal cloud folder", "In a private chat with yourself"],
-      "why": "The company controls the work area and leaves the rest of the phone alone.",
-      "hint": "Which part does the company manage? Part 4."
+      "prompt": "An employee saved a company file in their own photo album. They leave, and the company removes the work profile. What happens to the file?",
+      "answer": "It stays on the phone",
+      "wrong": ["It is removed with the work area", "It is sent back to the company", "It is locked until they return"],
+      "why": "Removing the work profile touches only what is inside it.",
+      "hint": "Where was the file saved? Part 4."
     },
     {
       "id": "vault",

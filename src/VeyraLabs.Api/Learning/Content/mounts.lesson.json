@@ -32,6 +32,7 @@
         "`/etc/fstab` lists what to mount at boot: device, mount point, type, options and two numbers for dump and fsck order. Name devices by `UUID=`, because names like `/dev/sdb` can change.",
         "For example, a line `UUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b210 /srv ext4 defaults 0 2` finds its disk however many others are added.",
         "A wrong line can stop the machine booting into normal mode. Run `sudo findmnt --verify` after editing. `nofail` lets boot continue when a device is absent.",
+        "For example, a server with one mistyped UUID for `/srv` comes up at an emergency prompt on its own screen, and SSH does not answer.",
         "For example, a UUID typed with one wrong character is reported by `findmnt --verify` as a required source that cannot be reached."
       ]
     },
@@ -45,6 +46,7 @@
       "title": "Disks, partitions and names",
       "text": [
         "`lsblk` lists block devices: disks, the partitions on them and where each is mounted. A new disk is not usable until it has a filesystem, made with a command such as `mkfs.ext4`, and is mounted. `mkfs` erases what was there, so check the device name twice.",
+        "For example, `sudo blkid /dev/sdc1` answering `TYPE=\"ext4\"` shows that the partition already has a filesystem, mounted or not.",
         "For example, a new disk shows in `lsblk` with its size, no partitions and nothing under mount point.",
         "A filesystem can run out of **inodes**, one of which each file needs, while space is still free. `df -i` shows them."
       ],
@@ -68,11 +70,11 @@
     },
     {
       "id": "hidden",
-      "prompt": "`df` shows `/` filling up, but you find nothing large under it. A disk is mounted on `/mnt/backup`. Where could the files be?",
-      "answer": "Under the mount point, hidden",
-      "wrong": ["On the mounted backup disk", "In memory, until a restart", "In the list in `/etc/fstab`"],
-      "why": "Files written there while nothing was mounted stay on `/` and are covered by the mount.",
-      "hint": "What happens to files below a mount? Part 1."
+      "prompt": "A script wrote into `/mnt/backup` while the disk was not mounted. The disk is mounted now. How do you reach those files?",
+      "answer": "Unmount the disk, then look",
+      "wrong": ["Look on the backup disk", "Restart the server, then look", "Run `sudo mount -a`, then look"],
+      "why": "The files are on the filesystem underneath, hidden while something is mounted over the folder.",
+      "hint": "What hides them? Part 1."
     },
     {
       "id": "uuid",
@@ -84,19 +86,19 @@
     },
     {
       "id": "verify",
-      "prompt": "`findmnt --verify` reports an error in a needed line you added to fstab. You restart anyway. What can happen?",
-      "answer": "It stops before normal mode",
-      "wrong": ["It fixes the line by itself", "It skips the line in silence", "It erases the disk named there"],
-      "why": "A wrong line can stop the machine from booting into normal mode.",
-      "hint": "What can one bad line do at boot? Part 2."
+      "prompt": "A server does not answer after a restart. Yesterday someone added a line to `/etc/fstab`. How do you get in to repair it?",
+      "answer": "Through its console",
+      "wrong": ["Over SSH, as always", "Through its web page", "By mounting it remotely"],
+      "why": "A start that stops early has no network services. The console shows the machine as if you sat at it.",
+      "hint": "What runs when the start stops in emergency? Part 2."
     },
     {
       "id": "mkfs",
-      "prompt": "You ran `mkfs.ext4` on a disk that held last year's photos, taking it for the new one. What is the state of the photos?",
-      "answer": "Erased: restore from a backup",
-      "wrong": ["Safe, in a hidden folder", "Safe once it is mounted", "Back after `findmnt --verify`"],
-      "why": "`mkfs` makes a new, empty filesystem over what was there.",
-      "hint": "What does `mkfs` do to a disk? Part 4."
+      "prompt": "`lsblk` shows a partition with no mount point. A colleague says that means it is empty and can be formatted. What do you say?",
+      "answer": "No: it may still hold files",
+      "wrong": ["Yes, unmounted means empty", "Yes, `mkfs` keeps any files", "No: unmounted disks cannot be"],
+      "why": "Not mounted only means not attached to the tree. `mkfs` erases whatever filesystem is there.",
+      "hint": "What does a missing mount point tell you? Part 4."
     }
   ],
   "practice": [

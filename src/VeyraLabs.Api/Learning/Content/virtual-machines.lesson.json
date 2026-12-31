@@ -29,6 +29,7 @@
       "title": "Images and data",
       "text": [
         "A container starts from an **image**, a read-only template with the program and what it needs. Changes made inside are lost when the container is removed. Data that must last goes in a **volume** or a folder of the host that is mounted into it.",
+        "For example, remove that container and run a new one from the same image, and the files written inside the old one are gone.",
         "For example, a web server container stopped on Friday and started on Monday still has the files written inside it.",
         "So a container is replaced, not repaired: fix the image or the settings and start a new one."
       ]
@@ -53,6 +54,7 @@
       "title": "Snapshots are not backups",
       "text": [
         "A **snapshot** records a VM at a moment so you can go back after a change. It depends on the original disk, grows as time passes, and is lost with the drive. Delete it once the change has proved good, and keep real backups elsewhere.",
+        "For example, a snapshot's file holds what changed since it was taken. On its own it is not a whole disk.",
         "For example, you take one before an upgrade and delete it a few days later, once everything works."
       ]
     },

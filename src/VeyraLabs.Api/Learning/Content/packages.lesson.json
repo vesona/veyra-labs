@@ -41,7 +41,8 @@
     {
       "title": "Updating a server with care",
       "text": [
-        "Security fixes matter, and an upgrade can also restart services or replace defaults. Read what apt proposes before agreeing, have a way back, and check the service afterwards."
+        "Security fixes matter, and an upgrade can also restart services or replace defaults. Read what apt proposes before agreeing, have a way back, and check the service afterwards.",
+        "For example, `apt full-upgrade` may print `The following packages will be REMOVED:` with names under it. You read them before you type `y`."
       ]
     },
     {
@@ -49,6 +50,7 @@
       "text": [
         "`apt-cache policy <name>` shows the installed version, the **candidate** that an upgrade would install and the repositories that offer it. A repository is trusted to install software as root, so add one only from a source you trust, with its signing key.",
         "`apt-mark hold <name>` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone.",
+        "For example, after `sudo apt-mark hold openssl`, an upgrade reports `openssl` as kept back while other packages install. `sudo apt-mark unhold openssl` lets it move again.",
         "For example, `apt-mark showhold` prints `nginx` on a server where someone held it during a busy week."
       ],
       "walk": [
@@ -71,34 +73,34 @@
     },
     {
       "id": "purge",
-      "prompt": "You run `apt purge` on an editor. A user's own settings file for it is in their home folder. What happens to that file?",
-      "answer": "It stays where it is",
-      "wrong": ["It is deleted with the rest", "It is moved into `/etc`", "It is emptied but kept"],
-      "why": "`purge` removes the package's configuration, not files in home directories.",
-      "hint": "How far does `purge` reach? Part 1."
+      "prompt": "You will reinstall `nginx` next week and want your settings as they are now. How do you remove it today?",
+      "answer": "`sudo apt remove nginx`",
+      "wrong": ["`sudo apt purge nginx`", "`sudo apt-mark hold nginx`", "`sudo apt update nginx`"],
+      "why": "`remove` leaves the configuration files. `purge` deletes them.",
+      "hint": "Which one keeps configuration? Part 1."
     },
     {
       "id": "owner",
-      "prompt": "`dpkg -S /usr/bin/awk` finds no package. A colleague says the file was planted. What do you answer?",
-      "answer": "It may be a link a package set up",
-      "wrong": ["Yes, delete it straight away", "Yes, every file has a package", "No, files in `/usr` are safe"],
-      "why": "Some links are made by a package's setup and are not listed. Find out before judging.",
-      "hint": "Can a package make a file it does not list? Part 2."
+      "prompt": "`ls -l /usr/bin/pager` shows a link that ends at `/usr/bin/less`. `dpkg -S` names a package for `less` and none for `pager`. What is the sound reading?",
+      "answer": "A package likely set up the link",
+      "wrong": ["The link was surely planted", "The `less` package is broken", "The link should be deleted now"],
+      "why": "A package's setup can make links that are not in its file list. The target belongs to a package.",
+      "hint": "Which file belongs to a package here? Part 2."
     },
     {
       "id": "full",
-      "prompt": "`apt full-upgrade` shows what it plans and asks you to agree. On a server, which part do you read most closely?",
-      "answer": "The packages it will remove",
-      "wrong": ["The number of new versions", "The size of the download", "The name of the repository"],
-      "why": "Unlike `upgrade`, it may remove packages, and one of them may be needed.",
-      "hint": "What may it do that `upgrade` never does? Part 1."
+      "prompt": "`apt full-upgrade` on a web server proposes to remove the web server itself. What do you do?",
+      "answer": "Answer no and find out why",
+      "wrong": ["Answer yes, apt knows best", "Answer yes and reinstall later", "Run it again with `purge`"],
+      "why": "`full-upgrade` may remove packages. Read the list, and do not agree to losing what the server is for.",
+      "hint": "What can this command do that `upgrade` cannot? Parts 1 and 3."
     },
     {
       "id": "held",
-      "prompt": "A held package gets a security fix. You run `apt update` and `apt upgrade`. What happens to it?",
-      "answer": "It stays at the old version",
-      "wrong": ["It gets the fix, holds allow it", "It is removed until unheld", "It gets the fix after a restart"],
-      "why": "A hold holds back security fixes too.",
+      "prompt": "`apt-mark showhold` lists a web server package, and nobody remembers why. What is the main risk of leaving it?",
+      "answer": "It misses security fixes",
+      "wrong": ["It is removed at the next upgrade", "It stops the server at boot", "It blocks all other upgrades"],
+      "why": "A hold keeps back security fixes too, so an unexplained one should be looked into.",
       "hint": "What does a hold stop? Part 4."
     }
   ],

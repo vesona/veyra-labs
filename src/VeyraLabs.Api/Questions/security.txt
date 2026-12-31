@@ -26,11 +26,11 @@ e If the service can rewrite its program, an attacker can make the change perman
 h Give no more than the task needs, for no longer than it takes.
 e A rule for one command lets them restart the service and nothing else, and it is removed when the task is done. wheel and the root password give far more.
 = sec-depth 2
-? An attacker gets past your firewall. Which of these can still stop them at the database?
+? An attacker controls a laptop inside your network, behind the firewall. Which of these can still keep them out of the database?
 + The database asking for its own sign-in
-- A second copy of the same firewall rule
-- Hiding the database on an unusual port
-- A longer name for the database server
+- The same firewall rule copied to a second edge firewall
+- Encrypting the connections to the database with TLS
+- Moving the database to a port that few people know
 h Look for a barrier of a different kind from the one already passed.
 e Defense in depth means separate controls, so that one failure does not open everything.
 = sec-obscurity 2
@@ -214,7 +214,7 @@ e A client accepts a chain that ends at a root it already trusts. Private keys a
 h What was the failed check for?
 e Skipping verification removes authentication, so an interceptor's certificate is accepted.
 = sec-sym 2
-? Ten servers must each send backups that only the backup host can read. Why is a public key easier here than one shared secret?
+? Ten servers must each send backups that only the backup host can read. Why is a public key safer here than one shared secret?
 + A broken-into sender holds nothing that can decrypt
 - A public key makes the files much smaller
 - A public key encrypts large files faster
@@ -225,18 +225,18 @@ e With public key encryption the senders hold only the public key. A shared secr
 # incident-response
 = sec-shared-account 2
 ? The log says `admin` deleted a share at 14:02. Four people know that password. What can you prove from this entry?
-+ Only that someone used the `admin` account
-- Which of the four was at work then
-- Which person typed the command
-- That the password was stolen by an outsider
++ Only that the `admin` account was used
+- That whoever was on duty at 14:02 did it
+- That it was typed at the server itself
+- Nothing, as such a log cannot be trusted
 h Separate what the log records from what you would like it to say.
 e A log names the account. With a shared account that does not name a person.
 = sec-patching 1
 ? A serious flaw in your public web server has a fix, but testing it takes two days. What do you do in the meantime?
 + Limit who can reach the flaw, and watch for it
-- Wait, as the two days change nothing
-- Turn off the logs so attackers learn less
-- Rename the server so it is harder to find
+- Turn up the logging, and act once an attack shows
+- Change the administrator passwords on the server
+- Restart the web service each night until then
 h You cannot fix it yet. Ask what else lowers the chance that it is used.
 e A temporary measure such as a rule, a filter or closing a feature buys time until the tested fix is in.
 = sec-off-host-logs 2

@@ -9,49 +9,49 @@
 h One of these words is a state, not a setting.
 e Automatic starts the service at boot. Manual waits for something to start it and Disabled blocks it.
 = win-virtual-account 2
-? Why run a service as NT SERVICE\name instead of LocalSystem?
-+ It has its own account with very little access
-- It makes the service start faster at boot
-- It stops anyone from stopping the service
-- It lets the service run without a program file
-h Think about what an attacker gets if the service is compromised.
-e A virtual account belongs to one service and can be granted exactly what that service needs. LocalSystem can do nearly anything.
+? A service only needs to write to its own log folder. Which account gives it that without a password to manage and without rights over the machine?
++ `NT SERVICE\name`
+- `LocalSystem`
+- `Administrator`
+- `DOMAIN\backupadmin`
+h Windows can give a service an identity of its own.
+e A virtual account is made for one service, needs no password and can be named in a folder's permissions.
 # windows-permissions
 = win-icacls-grant 2
-? What does icacls file /grant "Sam:(R)" do?
-+ Adds a read entry for Sam and keeps the others
-- Replaces the file's whole access list with Sam alone
-- Removes Sam's read access and leaves the others
-- Makes Sam the owner of the file, with read access
-h /grant adds.
-e /grant adds or widens an entry. /grant:r replaces that account's entry, and /setowner changes the owner.
+? `Sam` had Modify on a file. You run `icacls file /grant "Sam:(R)"`. What can Sam do now?
++ Still modify it, as grant only adds rights
+- Only read it, as the new entry replaces the old
+- Nothing, as the two entries conflict
+- Read it only until the next sign-in
+h Ask whether this form of the command replaces or adds.
+e /grant adds rights to those already granted. /grant:r replaces them.
 # windows-firewall
 = win-block-wins 2
-? An inbound allow rule and an inbound block rule both match a connection. What happens?
-+ It is blocked
-- It is allowed
-- The rule made first wins
-- Windows asks the user
-h One kind of rule takes precedence.
-e Explicit block rules take precedence over conflicting allow rules.
+? You added an inbound allow rule for port 8080, but connections are still refused by the firewall. Another rule blocks that program. What happens with the two?
++ The block rule wins
+- The allow rule wins, as it is newer
+- The more specific port rule always wins
+- Both are ignored and the default applies
+h One of the two actions is stronger whatever the order.
+e An explicit block rule takes precedence over allow rules. Change or remove the block.
 # windows-accounts
 = win-disabled-expired 1
-? An account is enabled but its expiry date has passed. What happens at sign-in?
-+ It is refused
-- It works as usual
-- The date is extended
-- It works with a warning only
-h Each setting stops a sign-in on its own.
-e An expired account cannot sign in, whether or not it is enabled.
+? A contractor's account is enabled and the password is right, but sign-in is refused since Monday. Their contract ended on Friday. What do you check?
++ The account's expiry date
+- The password's maximum age
+- The screen lock policy
+- The DNS record of their computer
+h Being enabled is not the only condition on an account.
+e An account past its expiry date is refused even though it is enabled.
 # windows-scheduling
 = win-task-result 2
-? A scheduled task seems to have done nothing last night. Which command shows when it last ran and with what result?
-+ Get-ScheduledTaskInfo
-- Get-ScheduledJob
-- Get-Process
-- Get-ScheduledTask
-h One command describes the task, another its runs.
-e Get-ScheduledTaskInfo shows LastRunTime and LastTaskResult. Get-ScheduledTask shows the definition and state.
+? A nightly task seems to have done nothing. You want to know whether it ran at all and how it ended. Which command tells you?
++ `Get-ScheduledTaskInfo -TaskName Backup`
+- `Get-ScheduledTask -TaskName Backup`
+- `Start-ScheduledTask -TaskName Backup`
+- `Get-Process -Name Backup`
+h One command describes how the task is set up, another what happened to it.
+e Get-ScheduledTaskInfo shows LastRunTime, LastTaskResult and NextRunTime.
 
 # log-analysis
 = win-correlate 2 !
@@ -65,13 +65,13 @@ e The logon ID follows a session through its events.
 
 # authentication
 = win-logon-fail 2 !
-? You look for someone guessing passwords on a Windows server. Which Security event ID do you filter for?
+? Someone may be guessing passwords on a server. You filter the Security log for one event ID to see each wrong try. Which one?
 + 4625
 - 4624
+- 4740
 - 4688
-- 7045
-h You want the failures, not the successes.
-e 4625 is a failed sign-in and 4624 a successful one. 4688 is a new process, 7045 a new service in the System log.
+h You want the tries that did not get in, not the lockout that may follow.
+e 4625 is a failed sign-in. 4740 records only the lockout, and 4624 a success.
 = win-logon-ok 2 !
 ? After many failed sign-ins on an account, you must find out whether any attempt got in. Which event ID do you look for?
 + 4624
@@ -81,13 +81,13 @@ e 4625 is a failed sign-in and 4624 a successful one. 4688 is a new process, 704
 h You want the event for a sign-in that worked.
 e 4624 records a successful sign-in. 4720 is a new account and 1102 a cleared Security log.
 = win-logon-type-10 2 !
-? What does logon type 10 in a Windows sign-in event indicate?
-+ A remote desktop sign-in
-- A sign-in at the keyboard
-- A scheduled task, run without anyone present
-- A service starting
-h Think of a screen used from elsewhere.
-e Type 2 is at the console, 3 over the network, 4 batch, 5 service and 10 remote desktop.
+? A 4624 event at 03:00 has logon type 10. The admin says they were asleep. What should you conclude was done with the account?
++ Someone signed in over Remote Desktop
+- Someone typed the password at the server itself
+- A scheduled task ran under the account
+- A file share was opened with it
+h The type tells you how the person got in.
+e Logon type 10 is RemoteInteractive, which is what Remote Desktop uses.
 = win-logon-type-3 2 !
 ? Which logon type is used when a file share is accessed over the network?
 + 3
@@ -115,13 +115,13 @@ e 4740 names the locked account and often the computer the attempts came from.
 h It is not the one for signing in.
 e 4720 is a new account, 4624 a successful sign-in, 4732 a member added to a local group and 1102 the audit log cleared.
 = win-local-admin-event 2 !
-? An account is added to the local Administrators group. Which Security event shows it?
-+ 4732
-- 4720
-- 4625
-- 4634
-h Creating an account and giving it rights are recorded separately.
-e 4732 is a member added to a security-enabled local group. 4720 only says the account was created, 4625 is a failed sign-in and 4634 a sign-out.
+? Event 4720 shows a new account at 02:14. You want to know whether it was then given administrator rights on that server. Which event do you look for?
++ 4732, a member added to a local group
+- 4720, a second time for the same name
+- 4625, a failed sign-in for that account
+- 4634, the end of a sign-in
+h Rights come through membership.
+e 4732 records a member being added to a security-enabled local group, such as Administrators.
 = win-new-admin-judge 2 !
 ? A new local administrator appears on a server. What best tells routine work from an intruder?
 + Whether an approved change explains it, and what it did next
@@ -167,13 +167,13 @@ h Starting at boot and coming back after a failure are set in different places.
 e The Recovery tab of a service, or sc.exe failure, says what to do after each failure. The startup type only decides what happens at boot.
 
 = win-get-service 2
-? A web page on a Windows server is down, and you want to know whether the W3SVC service is running. Which command tells you?
-+ Get-Service W3SVC
-- Get-Process W3SVC
-- Get-Website W3SVC
-- Get-ScheduledTask W3SVC
-h Services and processes have different names and commands.
-e Get-Service shows the status of a service. Get-Process looks for process names, which are not service names.
+? A web page on a Windows server is down. Which command shows whether the service behind IIS, `W3SVC`, is running?
++ `Get-Service W3SVC`
+- `Get-Process W3SVC`
+- `Get-Website W3SVC`
+- `Get-ScheduledTask W3SVC`
+h W3SVC is the name of a service, not of a program or a site.
+e Get-Service shows a service's status. W3SVC runs inside svchost.exe, so no process has that name.
 
 = win-set-startup 2
 ? The spooler service works after you start it, but not after a reboot. Which command fixes that for good?
@@ -223,13 +223,13 @@ h One of the two kinds of entry is checked first.
 e Among entries set on the same object, deny entries are evaluated before allow entries, so the deny wins.
 
 = win-inherit-flags 3
-? In icacls output, what does (OI)(CI) on a folder's entry mean?
-+ Files and subfolders inherit the entry
-- The entry denies access
-- The entry was inherited from the parent
-- Only the folder itself is affected
-h O stands for object and C for container.
-e Object inherit passes the entry to files and container inherit passes it to subfolders. An inherited entry is marked (I).
+? A folder's entry reads `BUILTIN\Users:(RX)` with no `(OI)` or `(CI)`. What can users read in a new file made inside it?
++ Nothing through this entry
+- The file, as entries always pass down
+- The file, but only if they made it
+- The file's name and nothing else
+h The flags in front decide what passes to new things.
+e Without (OI) or (CI) an entry applies to that folder only.
 
 = win-modify-vs-full 2
 ? What can someone with Full control do on a file that someone with Modify cannot?
@@ -261,13 +261,13 @@ h They describe the kind of network the computer is on.
 e Each network connection is assigned one of these profiles, and a rule can apply to any of them.
 
 = win-rule-profile 2
-? A rule allows port 8080, but connections still time out. The rule is limited to the Domain profile. What should you check?
-+ Which profile the network connection is using
-- Which account created the rule
+? A rule allowing port 8080 worked until the server was moved to another network. Now connections time out, and the rule is still enabled. What do you check?
++ The firewall profile of the new connection
+- The account that first made the rule
 - The service's startup type
-- The NTFS permissions of the program folder
-h A rule only counts where it applies.
-e If the connection is classed as Public or Private, a Domain-only rule does nothing. Get-NetConnectionProfile shows the current one.
+- The NTFS permissions on the program folder
+h A rule can be tied to a kind of network.
+e A rule limited to Domain does nothing while the connection is classed Private or Public.
 
 = win-default-inbound 1
 ? With the default settings, what happens to an inbound connection that no rule mentions?
@@ -326,13 +326,13 @@ h Think about what is lost when the account's identifier is gone.
 e A deleted account's security identifier is not reused, so permissions and ownership pointing to it cannot be restored by making a new account with the same name.
 
 = win-lockout-vs-disabled 2
-? Which statement about a locked-out account is right?
-+ Too many wrong passwords locked it, and it can be unlocked
-- An administrator has turned it off until they turn it on
-- Its password has expired and must be changed at sign-in
-- It can never be used again, so a new account is needed
-h Lockout is automatic, and it is a different setting from being turned off.
-e Lockout is applied by the account lockout policy after failed attempts. Disabling is a choice somebody makes.
+? A user cannot sign in. The account shows as locked out, not disabled. What will happen if you do nothing?
++ It may unlock itself after the lockout time
+- It stays off until an administrator enables it
+- It is deleted after the lockout time
+- The password expires and must be reset
+h One state is made by the policy's counting, the other by a person.
+e A lockout can end by itself when the policy sets a duration. A disabled account stays disabled.
 
 # windows-scheduling
 
@@ -355,13 +355,13 @@ h One verb starts; the others define or change.
 e Start-ScheduledTask runs the task at once. Its result shows in Get-ScheduledTaskInfo.
 
 = win-missed-run 2
-? A nightly task did not run because the server was off at the time. Which setting runs it after the server is back?
-+ Run task as soon as possible after a scheduled start is missed
-- Stop the task if it runs longer than a set time
-- Run only when the user is logged on
-- Do not start a new instance
-h Look for the setting that is about a time already gone by.
-e The task setting is called StartWhenAvailable in PowerShell. Without it a missed run is simply skipped.
+? A task is due at 02:00 every night. The server is patched and is off from 01:50 to 02:20. The task has no extra settings. When does it next run?
++ At 02:00 the next night
+- At 02:20, as soon as the server is up
+- At 02:00 plus the time it was off
+- Never, until it is registered again
+h Ask what a plain schedule does with a time that has already passed.
+e A missed start is skipped unless "Run task as soon as possible after a scheduled start is missed" is set.
 
 = win-password-stored 2
 ? A task must reach a file share while nobody is signed in. Which choice stops it from doing so?

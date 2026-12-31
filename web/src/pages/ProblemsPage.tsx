@@ -15,6 +15,7 @@ import SectionTabs from '../components/SectionTabs'
 import TicketList, { about } from '../components/TicketList'
 import { Alert, Button, Field, Loading, Modal, Note, Page, Section, TextButton, Waiting } from '../components/ui'
 import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
+import { isExam } from '../lib/rhcsa'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
 import { useSystemAsked } from '../lib/side'
@@ -214,7 +215,7 @@ export default function ProblemsPage() {
           {tabPlaces && chosen?.id.startsWith('win-') && (lab ? <Link to={`/case/${chosen.id}`} className="link text-sm">Investigate it in the clinic first</Link>
             : <Button asChild variant="secondary" className="w-full"><Link to={`/case/${chosen.id}`}>Investigate it in the clinic instead</Link></Button>)}
           {chosen?.writingOptional ? <p className="text-sm text-muted">No writing needed. Only what you do on the server is checked.</p> : <WritingChoice />}
-          {!chosen?.id.startsWith('rhcsa-exam-') && <TimerChoice />}
+          {!isExam(chosen?.id ?? '') && <TimerChoice />}
           <Alert>{failure}</Alert>
           {lab && boxed === false && !approved && <p className="text-sm text-muted">Tick the approval box above to start.</p>}
           <Button size="lg" className="w-full" onClick={() => start()} disabled={busy || (!lab && !simulation) || (!!lab && !boxed && !approved)}>

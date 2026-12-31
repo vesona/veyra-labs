@@ -9,3 +9,6 @@ export const topicName = (id: string) => TOPICS.find(([topic]) => topic === id)?
 
 /** Whether an exercise belongs to the track. Its pages speak of a task, where others have a ticket or a fault. */
 export const isRhcsa = (exerciseId: string) => exerciseId.startsWith('rhcsa-')
+
+/** Whether it is one of the track's mock exams. */
+export const isExam = (exerciseId: string) => exerciseId.startsWith('rhcsa-exam-')

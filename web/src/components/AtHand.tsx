@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useApi } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
+import { isExam } from '../lib/rhcsa'
 import { comesLater, rhcsaHelp } from '../lib/rhcsaHelp'
 import { cn } from './ui'
 
@@ -14,7 +15,7 @@ export default function AtHand({ exercise, skills, during, className }: {
   exercise: string; skills: string[]; /** Beside open work, a lesson opens in a tab of its own. */ during?: boolean; className?: string }) {
   const { data } = useApi<LessonList>('/api/lessons')
   const help = rhcsaHelp(exercise)
-  if (!data || exercise.startsWith('rhcsa-exam-')) return null
+  if (!data || isExam(exercise)) return null
   const own = data.lessons.filter((l) => l.practice.includes(exercise))
   const named = data.lessons.filter((l) => help?.lessons.includes(l.id) && !own.includes(l))
   // Without a lesson of its own, those on what it practices.

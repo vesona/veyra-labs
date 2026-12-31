@@ -35,7 +35,6 @@ export function usePersonal(key: string, walls: Wall[]) {
   if (prefs.deskAccent !== 'style') personal.accent = prefs.deskAccent
   const change = (to: Partial<Personal>) => {
     // Changed here, it changes for every desktop, or the choice would seem to do nothing.
-    if (to.dark !== undefined && prefs.deskShade !== 'style') set({ deskShade: to.dark ? 'dark' : 'light' })
     if (to.accent && prefs.deskAccent !== 'style') set({ deskAccent: to.accent })
     // A new wallpaper brings its own accent, which can then be changed.
     const picked = to.wall !== personal.wall ? walls.find((w) => w.id === to.wall) : undefined

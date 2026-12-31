@@ -5,7 +5,7 @@ import { post, useApi, type Attempt, type Exercise } from '../lib/api'
 import type { LessonSummary } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
-import { TOPICS } from '../lib/rhcsa'
+import { isExam, TOPICS } from '../lib/rhcsa'
 import { Chevron, Fold } from './disclosure'
 import type { Coming } from './TodayFrame'
 import { Note, Block, Button, Section } from './ui'
@@ -20,7 +20,6 @@ type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: s
 const STEPS = ['Guided', 'On your own', 'Exam level', 'Beyond the exam']
 const step = (level: number) => `Step ${level}: ${STEPS[level - 1]}`
 
-const isExam = (e: Exercise) => e.id.startsWith('rhcsa-exam-')
 const taskLink = (id: string) => `/problems?start=${id}`
 
 /** A date as the learner reads it, from year-month-day. */
@@ -101,7 +100,7 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
   const { data: track, reload } = useApi<Track>(on ? '/api/rhcsa' : null)
   if (!track || !exercises || !attempts || !lessons) return undefined
   const all = exercises.filter((e) => e.category === 'RHCSA')
-  const tasks = all.filter((e) => !isExam(e))
+  const tasks = all.filter((e) => !isExam(e.id))
   const sat = (id: string) => attempts.filter((a) => a.exerciseId === id && a.status === 'completed')
   const openAttempt = (id: string) => attempts.find((a) => a.exerciseId === id && (a.status === 'active' || a.status === 'paused'))
   const linkOf = (id: string) => openAttempt(id) ? `/attempts/${openAttempt(id)!.id}` : taskLink(id)
@@ -138,7 +137,7 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
   return {
     day: reviewing ? undefined : track.days[at] as PlanDay | undefined, number: at + 1, of: days.length, items, next: items.find((i) => !i.done), pace: track.pace, reload,
     reviewing, again: reviewing ? [] : redo,
-    exams: all.filter(isExam).sort((a, b) => a.id.localeCompare(b.id)), sat, openAttempt,
+    exams: all.filter((e) => isExam(e.id)).sort((a, b) => a.id.localeCompare(b.id)), sat, openAttempt,
   }
 }
 
@@ -161,7 +160,7 @@ export function RhcsaTopics() {
   const { data: track } = useApi<Track>('/api/rhcsa')
   const { data: exercises } = useApi<Exercise[]>('/api/exercises')
   if (!track || !exercises) return null
-  const tasks = exercises.filter((e) => e.category === 'RHCSA' && !isExam(e))
+  const tasks = exercises.filter((e) => e.category === 'RHCSA' && !isExam(e.id))
   const marks = new Map(track.marks.map((m) => [m.id, m.mark]))
   // Within a step the tasks follow the plan, so a topic never offers one before its lesson's turn. Tasks outside the plan come last.
   const planned = track.days.flatMap((day) => day.tasks ?? [])

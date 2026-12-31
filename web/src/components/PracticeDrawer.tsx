@@ -12,16 +12,23 @@ import './practice.css'
 
 const Terminal = preloaded(() => import('./Terminal'))
 
-/** Tells practice.css how far down the window the drawer starts, so that an open one ends at the foot of the window. */
-function useTop(open: boolean) {
+/** Tells practice.css where the drawer starts and ends in the window, so that an open one fills it and slides under nothing. */
+function useRoom(open: boolean) {
   const drawer = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
-    if (!open) return
-    const measure = () => drawer.current?.style.setProperty('--top', `${Math.max(0, drawer.current.getBoundingClientRect().top)}px`)
-    measure()
+    const box = drawer.current
+    if (!open || !box) return
+    const measure = () => {
+      box.style.setProperty('--top', `${box.getBoundingClientRect().top}px`)
+      // At the end of the lesson the page below it comes into view, and the drawer ends above that.
+      box.style.setProperty('--below', `${innerHeight - box.parentElement!.getBoundingClientRect().bottom}px`)
+    }
+    // A lesson shorter than the drawer gets its height from it, so another window size starts afresh.
+    const resized = () => { box.style.removeProperty('--below'); measure() }
+    resized()
     addEventListener('scroll', measure, { passive: true })
-    addEventListener('resize', measure)
-    return () => { removeEventListener('scroll', measure); removeEventListener('resize', measure) }
+    addEventListener('resize', resized)
+    return () => { removeEventListener('scroll', measure); removeEventListener('resize', resized) }
   }, [open])
   return drawer
 }
@@ -48,7 +55,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
   // One that was open before the page was does not take the keyboard from the reader.
   const [quiet] = useState(open)
   const [session, setSession] = useState(0)
-  const drawer = useTop(open)
+  const drawer = useRoom(open)
   const names = Object.entries(machine.names)
   const pull = () => {
     if (!open) cue('plug')

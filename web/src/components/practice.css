@@ -42,7 +42,7 @@
 @container lesson (width >= 66rem) {
   .lesson-desk[data-open] { grid-template-columns: minmax(0, 1fr) minmax(0, 37rem); column-gap: 2.5rem; }
   .lesson-desk[data-open] > :first-child { grid-column: 1 / -1; }
-  .drawer[data-open] { grid-column: auto; top: 7rem; bottom: auto; align-self: start; height: max(20rem, calc(100vh - var(--top, 7rem) - 1rem)); margin: 0; animation: drawer-out 220ms var(--move-ease); }
+  .drawer[data-open] { grid-column: auto; top: 7rem; bottom: auto; align-self: start; height: max(20rem, calc(100vh - max(7rem, var(--top, 7rem)) - max(1rem, var(--below, 1rem)))); margin: 0; animation: drawer-out 220ms var(--move-ease); }
   .drawer[data-open] .drawer-pull > svg { rotate: none; }
 }
 @keyframes drawer-out { from { clip-path: inset(0 0 0 85%); translate: 1.5rem; } to { clip-path: inset(0 0 0 -3rem); } }

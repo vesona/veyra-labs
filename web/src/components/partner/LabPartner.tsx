@@ -187,6 +187,8 @@ export default function LabPartner() {
     let dx = down.clientX - box.left
     const dy = down.clientY - box.top
     bar.setPointerCapture(down.pointerId)
+    // With text highlighted, the browser would otherwise drag that text and take the pointer away. It stays highlighted.
+    down.preventDefault()
     const move = (event: PointerEvent) => {
       if (!lifted) {
         if (event.clientX - down.clientX > -32 && event.clientY - down.clientY < 32) return

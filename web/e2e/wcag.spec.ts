@@ -29,7 +29,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
   'a problem being worked on': async (page) => {
     await page.goto('/problems?start=backup-not-running')
     await page.getByRole('button', { name: 'Start problem' }).click()
-    await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+    await expect(page.getByText(/^Connected/)).toBeVisible()
   },
   'Today on Rocky Linux': async (page) => {
     await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
@@ -69,7 +69,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
   'a lesson with its practice drawer open': async (page) => {
     await page.goto('/learn/file-permissions')
     await page.getByRole('button', { name: /^(Practice|Open the practice terminal)/ }).click()
-    await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+    await expect(page.getByText(/^Connected/)).toBeVisible()
   },
 }
 
@@ -138,7 +138,7 @@ test('no accessibility violations in the RHCSA screens', async ({ browser, baseU
   await page.getByText('Set your exam date and study time').click()
   await both('study plan')
   await page.goto(`/attempts/${exam.id}`)
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
   await both('mock exam')
   await page.getByRole('button', { name: 'Hand in' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Hand in' }).click()

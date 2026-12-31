@@ -29,6 +29,8 @@ const MONO = "'JetBrains Mono Variable', ui-monospace, monospace"
 export default function Terminal({ attemptId, host: name = 'veyra-sim', colours: chosen, short, aside, quiet, typed }: { /** It leaves the keyboard where it is when it opens. */ quiet?: boolean; /** Put on the command line, for the learner to run. A new `at` puts it there again. */ typed?: Typed; /** Shown at the start of its bar. */ aside?: ReactNode; attemptId: string; host?: string; colours?: ReturnType<typeof terminalScheme>; /** The list of keys sits behind a help button, for a narrow window. */ short?: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<Status>('connecting')
+  // What the server says the terminal is on: its name, and whether it is simulated or real.
+  const [on, setOn] = useState<{ name: string; what: string }>()
   const [message, setMessage] = useState('')
   const [session, setSession] = useState(0)
   const { prefs, theme } = usePrefs()
@@ -172,6 +174,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       if (connection.state === 'Connected') void connection.send(method, ...args)
     }
     connection.on('output', (text: string) => term.write(text))
+    connection.on('machine', (name: string, what: string) => setOn({ name, what }))
     connection.on('closed', () => setStatus('closed'))
     connection.onclose((lost) => {
       if (disposed) return
@@ -194,6 +197,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
 
     setStatus('connecting')
     setMessage('')
+    setOn(undefined)
     const started = connection
       .start()
       .then(() => connection.invoke('Rename', attemptId, name))
@@ -237,29 +241,38 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     term.focus()
   }, [typed, status])
 
+  // On the bench the machine's name stands right above the terminal, so it is said only once ssh has gone elsewhere.
+  const named = on && on.name && !(attemptId === `bench:${on.name}`)
+  const connected = !on ? 'Connected' : named ? `Connected to ${on.name}, ${on.what}` : `Connected, ${on.what}`
+
   return (
     <div ref={frame} className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>
       {/* The hints measure this bar and not the window: with the lab partner open beside it, there is less room. */}
-      <div className={cn('terminal-bar @container flex min-h-10 items-center gap-2 border-b px-4 py-1 font-mono text-xs', scheme.bar)}>
+      <div className={cn('terminal-bar @container flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 border-b px-4 max-sm:px-2 py-1 font-mono text-xs', scheme.bar)}>
         {aside && <span className="-ml-2 mr-2 font-sans">{aside}</span>}
-        <span className={cn('h-2 w-2 shrink-0', status === 'connected' ? 'bg-[#4f9a4c]' : status === 'connecting' ? 'animate-pulse bg-[#b98a2a]' : 'bg-[#cf5f45]')} />
-        <span role="status">{status === 'connected' ? 'Connected' : status === 'connecting' ? 'Connecting…' : status === 'closed' ? 'Session ended' : 'Could not connect'}</span>
+        {/* Which machine this is stays whole: in a narrow panel it takes a line of its own. */}
+        <span className="flex min-w-0 items-center gap-2">
+          <span className={cn('h-2 w-2 shrink-0', status === 'connected' ? 'bg-[#4f9a4c]' : status === 'connecting' ? 'animate-pulse bg-[#b98a2a]' : 'bg-[#cf5f45]')} />
+          <span role="status" className="truncate" title={status === 'connected' ? connected : undefined}>{status === 'connected' ? connected : status === 'connecting' ? 'Connecting…' : status === 'closed' ? 'Session ended' : 'Could not connect'}</span>
+        </span>
         {message && <span role="alert" className="min-w-0 text-[#cf5f45]">{message}</span>}
-        {/* Keyboard keys: fingers get their own row under the screen. */}
-        {!fingers() && (short || machine || aside ? <span className="ml-auto">{aside && <span className="hidden @2xl:inline">To leave: Ctrl+Shift+F, then Shift+Tab</span>}<Hint about="the list of keys">Ctrl+C copies a selection, Ctrl+V pastes, and Ctrl+Shift+F then Shift+Tab leaves the terminal.</Hint></span>
-          : <span className="ml-auto"><span className="hidden @3xl:inline">Ctrl+C copies a selection · Ctrl+V pastes · </span><span className="hidden @lg:inline">To leave: Ctrl+Shift+F, then Shift+Tab</span></span>)}
-        <span className="sr-only">Tab is used by the shell. To leave the terminal press Control Shift F, then Shift Tab.</span>
-        <Button size="sm" variant="bare" className={cn('max-sm:ml-auto', fingers() && 'ml-auto')} aria-expanded={finding}
-          title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>
-          <Search size={14} aria-hidden /> <span className="@max-md:sr-only">Find</span>
-        </Button>
-        {/* Not on a computer in a 3D place, a desktop or a lesson, where leaving would take you out of it. */}
-        {!machine && !short && <SettingsButton to="/settings/all#terminal" what="the terminal" variant="bare" />}
-        {(status === 'closed' || status === 'error') && (
-          <Button size="sm" variant="bare" onClick={() => setSession((s) => s + 1)}>
-            <RotateCcw size={14} /> Reconnect
+        <span className="ml-auto flex items-center gap-2">
+          {/* Keyboard keys: fingers get their own row under the screen. */}
+          {!fingers() && (short || machine || aside ? <span>{aside && <span className="hidden @5xl:inline">To leave: Ctrl+Shift+F, then Shift+Tab</span>}<Hint about="the list of keys">Ctrl+C copies a selection, Ctrl+V pastes, and Ctrl+Shift+F then Shift+Tab leaves the terminal.</Hint></span>
+            : <span><span className="hidden @5xl:inline">Ctrl+C copies a selection · Ctrl+V pastes · </span><span className="hidden @3xl:inline">To leave: Ctrl+Shift+F, then Shift+Tab</span></span>)}
+          <span className="sr-only">Tab is used by the shell. To leave the terminal press Control Shift F, then Shift Tab.</span>
+          <Button size="sm" variant="bare" aria-expanded={finding}
+            title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>
+            <Search size={14} aria-hidden /> <span className="@max-md:sr-only">Find</span>
           </Button>
-        )}
+          {/* Not on a computer in a 3D place, a desktop or a lesson, where leaving would take you out of it. */}
+          {!machine && !short && <SettingsButton to="/settings/all#terminal" what="the terminal" variant="bare" />}
+          {(status === 'closed' || status === 'error') && (
+            <Button size="sm" variant="bare" onClick={() => setSession((s) => s + 1)}>
+              <RotateCcw size={14} /> Reconnect
+            </Button>
+          )}
+        </span>
       </div>
       {finding && (
         <form role="search" className={cn('flex flex-wrap items-center gap-2 border-b px-4 py-1 font-mono text-xs', scheme.bar)}

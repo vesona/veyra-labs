@@ -58,7 +58,7 @@ test('one scene, the walker stays put through a terminal and a reload, and a fir
   await page.locator('canvas').evaluate((c) => { c.dataset.first = 'yes' })
 
   await page.keyboard.press('e')
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
   await expect(host).toHaveAttribute('data-at', stood!)
   // Typing in a terminal is only typing.
   const music = () => page.evaluate(() => JSON.parse(localStorage.getItem('veyralabs.night.sound')!).music as boolean)
@@ -149,7 +149,7 @@ test('one thing has the input at a time: walking, a terminal or screen, paused',
   await expect.poll(locked).toBe(true)
   await expect(prompt).toBeHidden()
   await pick()
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
   await expect.poll(locked).toBe(false)
   await page.locator('.xterm-helper-textarea').pressSequentially('echo kept')
   await expect(typed).toContainText('echo kept')
@@ -254,7 +254,7 @@ test('the phone takes the input from walking and from paused, and gives it back 
   // walking -> screen: no phone over a terminal, and P does not raise it there.
   await page.waitForTimeout(300)
   await press('e')
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
   await press('p')
   await expect(up).toHaveCount(0)
 
@@ -347,7 +347,7 @@ test('full screen leaves only the room, is not heard while typing, and ends with
   // The office needs a drawn frame to jump, and one more to aim.
   await expect(page.getByText('Open its terminal', { exact: true })).toBeVisible()
   await page.keyboard.press('e')
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
   await page.locator('.xterm-helper-textarea').press('F9')
   await expect(bar).toBeVisible()
   await page.keyboard.press('Control+.')

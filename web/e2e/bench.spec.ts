@@ -15,7 +15,7 @@ test('the bench: cable two servers, watch them talk, pull the cable and go back'
 
   // The second server's terminal asks the first.
   const terminal = page.locator('.bench-terminal:not(.hidden)')
-  await expect(terminal.getByText('Connected')).toBeVisible()
+  await expect(terminal.getByText(/^Connected/)).toBeVisible()
   // In a low window the terminal gives way, and does not lie over the lines about the machine.
   await page.setViewportSize({ width: 1464, height: 832 })
   const about = (await page.getByText('To sign in with ssh').boundingBox())!, below = (await terminal.boundingBox())!

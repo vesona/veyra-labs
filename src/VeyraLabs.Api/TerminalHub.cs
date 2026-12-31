@@ -27,7 +27,7 @@ public sealed class TerminalRegistry(IHubContext<TerminalHub> hub)
     public bool InUse(string labId) => _sessions.Values.Any(s => s.LabId == labId);
 
     public async Task OpenAsync(string connectionId, ILab lab, int columns, int rows, CancellationToken cancel, string? labId = null,
-        string attemptId = "")
+        string attemptId = "", string realName = "")
     {
         Close(connectionId);
         var channel = Channel.CreateUnbounded<string?>(new UnboundedChannelOptions { SingleReader = true });
@@ -43,6 +43,10 @@ public sealed class TerminalRegistry(IHubContext<TerminalHub> hub)
         _sessions[connectionId] = (session, channel.Writer, labId, attemptId, screen);
         _ = Task.Run(async () =>
         {
+            // The page says which machine the terminal is on. A real one is named once; a simulated one is followed, as ssh moves.
+            var simulated = session as Veyra.Labs.Simulated.SimTerminal;
+            var told = default((string Name, string System));
+            if (simulated is null) await hub.Clients.Client(connectionId).SendAsync("machine", realName, "a real virtual machine");
             await foreach (var text in channel.Reader.ReadAllAsync())
             {
                 if (text is null)
@@ -53,6 +57,11 @@ public sealed class TerminalRegistry(IHubContext<TerminalHub> hub)
                     await hub.Clients.Client(connectionId).SendAsync("closed");
                 }
                 else await hub.Clients.Client(connectionId).SendAsync("output", text);
+                if (simulated is not null && simulated.Where is var now && now != told)
+                {
+                    told = now;
+                    await hub.Clients.Client(connectionId).SendAsync("machine", now.Name, $"simulated {now.System}");
+                }
             }
         });
         // The page can leave while a VM's shell is still opening, and then nothing else would ever close it.
@@ -121,8 +130,9 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
                 : rack ? bench.Machine(attemptId[6..]) ?? throw new LabException("That machine is not in the rack.", 404)
                 : attempts.Terminal(attemptId);
             var labId = vm ? attemptId[4..] : lesson || rack ? null : store.FindAttempt(attemptId)?.LabId;
+            var realName = labId is null ? "" : store.Labs().FirstOrDefault(l => l.Id == labId)?.Name ?? "";
             await terminals.OpenAsync(Context.ConnectionId, target,
-                Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId);
+                Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId, realName);
             // A mock exam's terminal stops listening when its time is up, so late work cannot count.
             Context.Items["ends"] = free ? null : attempts.ExamEnds(attemptId);
             // Read once for each terminal, not on every key.

@@ -28,7 +28,7 @@ test('a problem: hypothesis, hint, fix in the terminal, check, and it counts', a
   await page.goto('/problems?start=backup-not-running')
   await page.getByRole('button', { name: 'Start problem' }).click()
   await page.waitForURL(/\/attempts\//)
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
 
   const hint = page.getByRole('button', { name: 'Get a hint' })
   // A first-level problem gives a hint without a written guess. Harder ones still ask for it first.
@@ -117,7 +117,7 @@ test('a project: start it and see what is left to build', async ({ page }) => {
   await page.getByRole('article', { name: 'Is the service up?' }).getByRole('button', { name: 'Start project' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Start project' }).click()
   await page.waitForURL(/\/attempts\//)
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Connected/)).toBeVisible()
   await page.getByRole('button', { name: 'Check progress' }).click()
   await expect(page.getByText(/0 of \d+ met|[0-9]+ of \d+ met when last checked/)).toBeVisible()
 })

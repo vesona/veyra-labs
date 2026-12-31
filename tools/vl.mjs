@@ -5,6 +5,7 @@ import { basename, join, relative, resolve } from 'node:path'
 import { heavy } from './heavy.mjs'
 import { root, veyraRoot, work } from './lib/app.mjs'
 import { items, mark, record, why } from './lib/checked.mjs'
+import { kinds, questions, written } from './lib/questions.mjs'
 import { assetsChanged, wordsChanged, placeWith, turn, passedAlready, remember, specsFor, runSpecs, uiEnv } from './lib/suite.mjs'
 
 const help = `Veyra Labs tool
@@ -17,6 +18,8 @@ const help = `Veyra Labs tool
   .\\vl new question <id> <skill>
   .\\vl new lesson <id>
   .\\vl new investigation <id>
+  .\\vl questions [words]     read every question the app asks, with its file and line. Holds answers.
+                             --from bank|lessons|practice|investigations|places  --hide-answers  --out <file>
   .\\vl copy <name>           a separate working copy of both repositories, with its own port and data
   .\\vl play [options]        play problems through the running app (--problem id, --vm ubuntu, --resume)
   .\\vl ui [names]            browser tests, headless: all of them, or those named (walk, app). One whole run at a time
@@ -66,6 +69,35 @@ function checked(rest) {
   })
   mark(found, version, source)
   console.log(`Recorded ${found.length}.`)
+}
+
+// ---- questions ----
+
+/** Prints the questions that hold all the given words, under a heading for each topic. */
+function list(rest) {
+  const flag = name => { const at = rest.indexOf(name); if (at >= 0) rest.splice(at, 1); return at >= 0 }
+  const value = name => { const at = rest.indexOf(name); return at < 0 ? null : rest.splice(at, 2)[1] ?? stop(`${name} needs a value.`) }
+  const hide = flag('--hide-answers'), from = value('--from'), out = value('--out')
+  if (from && !kinds.includes(from)) stop(`--from is one of: ${kinds.join(', ')}.`)
+
+  const words = rest.map(word => word.toLowerCase())
+  const lines = []
+  let heading = '', count = 0
+  for (const question of questions(root)) {
+    if (from && question.from !== from) continue
+    const block = written(question, root, hide)
+    const searched = `${question.from} ${question.topic}\n${block}`.toLowerCase()
+    if (!words.every(word => searched.includes(word))) continue
+    const title = `== ${question.from} / ${question.topic}`
+    if (title !== heading) lines.push(heading = title, '')
+    lines.push(block, '')
+    count++
+  }
+  lines.push(`${count} questions.`)
+
+  // A byte order mark, so that Windows programs read the quotes and dashes rightly.
+  if (out) writeFileSync(out, '\uFEFF' + lines.join('\n') + '\n')
+  console.log(out ? `${count} questions written to ${out}.` : lines.join('\n'))
 }
 
 // ---- new ----
@@ -321,6 +353,7 @@ const passOn = (program, programArgs, options) => process.exit(spawnSync(program
 
 if (command === 'check') check()
 else if (command === 'due') due(args.includes('--list'))
+else if (command === 'questions') list(args)
 else if (command === 'checked') checked(args)
 else if (command === 'new') create(...args)
 else if (command === 'copy') copy(args[0])

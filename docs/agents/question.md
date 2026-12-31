@@ -14,6 +14,11 @@ h A hint that does not give it away
 e Why the answer is right
 ```
 
+**Read them all**: `.\vl questions` prints every question the app asks, from the bank, lessons, practice problems,
+investigations and the places, with the right answer marked and the file and line. Give words to search for them,
+`--from bank` for one kind, `--out questions.txt` for a file, or `--hide-answers` to read them without the answers.
+The web ones need `npm ci` in `web` once.
+
 **Test**: `.\vl check` ([testing.md](testing.md)).
 
 **Traps**

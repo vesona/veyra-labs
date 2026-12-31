@@ -31,6 +31,8 @@ public sealed record LabCheck(bool Snapshot);
 public sealed record LabState(string Id, string Name, bool Running, bool Baseline, string Problem);
 public sealed record GuestAddress(string Address);
 public sealed record AiStatus(bool Connected, string Message);
+/// <summary>Settings is null when nothing was saved.</summary>
+public sealed record AiConnection(Ai.ServerReport Report, AiView? Settings);
 public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null,
     bool Confirmed = false, string? Thinking = null);
 public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers,
@@ -98,6 +100,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(AiSettings))]
 [JsonSerializable(typeof(AiRequest))]
 [JsonSerializable(typeof(AiView))]
+[JsonSerializable(typeof(AiConnection))]
 [JsonSerializable(typeof(AiUsage))]
 [JsonSerializable(typeof(ForgetChat))]
 [JsonSerializable(typeof(ServerReport))]

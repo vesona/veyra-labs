@@ -25,6 +25,22 @@ public static class AiApi
         });
         api.MapPost("/ai/test", (AiRequest r, Store store, AiClient ai, CancellationToken cancel) =>
             ServerCheck.RunAsync(ai, Merge(r, store.AiSettings()), cancel));
+        // Saved when the server is the right one, even with no model loaded yet: one loaded later is then used.
+        api.MapPost("/ai/connect", async (AiRequest r, Store store, AiClient ai, CancellationToken cancel) =>
+        {
+            var saved = store.AiSettings();
+            var next = Merge(r, saved);
+            // A model chosen by hand for this server comes back with it, and wins over the loaded one.
+            if (next.Model.Length == 0)
+            {
+                var model = Choices(saved).FirstOrDefault(k => k.Server == next.Server && Authority(k.Endpoint) == Authority(next.Endpoint))?.Model ?? "";
+                next = Merge(r with { Model = model }, saved);
+            }
+            var report = await ServerCheck.ConnectAsync(ai, next, cancel);
+            if (!report.Ok && report.Problem != "no-model") return new AiConnection(report, null);
+            store.SaveAiSettings(next);
+            return new AiConnection(report, Show(next));
+        });
         api.MapPost("/ai/find", (AiClient ai, CancellationToken cancel) => ServerCheck.FindAsync(ai, cancel));
 
         api.MapGet("/ai/status", async (Store store, AiClient ai, CancellationToken cancel) =>
@@ -79,14 +95,14 @@ public static class AiApi
         // An empty key, sent on purpose, forgets the one for this address.
         else if (r.ApiKey.Length == 0)
             kept = [.. kept.Select(k => Authority(k.Endpoint) == at ? k with { ApiKey = "" } : k)];
-        return next with { Server = server, Saved = [.. kept.Where(k => k.Server != server), new SavedServer(server, next.Endpoint, next.ApiKey)] };
+        return next with { Server = server, Saved = [.. kept.Where(k => k.Server != server), new SavedServer(server, next.Endpoint, next.ApiKey, next.Model)] };
     }
     private static string Authority(string endpoint) => new Uri(endpoint).GetLeftPart(UriPartial.Authority);
     // Someone who saved an address before there was a choice gets the one that fits it.
     private static string ChoiceOf(AiSettings s) => s.Server.Length > 0 ? s.Server
         : new Uri(s.Endpoint) is { IsLoopback: true, Port: var port } ? port switch { 1234 => "lmstudio", 8888 or 8000 => "unsloth", 8080 => "basalt", _ => "other" } : "other";
     private static SavedServer[] Choices(AiSettings s) =>
-        [.. (s.Saved ?? []).Where(k => k.Server != ChoiceOf(s)), new SavedServer(ChoiceOf(s), s.Endpoint, s.ApiKey)];
+        [.. (s.Saved ?? []).Where(k => k.Server != ChoiceOf(s)), new SavedServer(ChoiceOf(s), s.Endpoint, s.ApiKey, s.Model)];
     private static AiView Show(AiSettings s) => new(s.Endpoint, s.Model, s.Temperature, s.MaxTokens, s.TimeoutSeconds, s.ApiKey.Length > 0, ChoiceOf(s),
         [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All, KeyVault.Encrypts, s.ThinkingChoice());
 }

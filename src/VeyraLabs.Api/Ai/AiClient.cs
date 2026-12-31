@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace VeyraLabs.Api.Ai;
 
 /// <summary>The address and key last saved for one of the choices: "lmstudio", "unsloth", "basalt", "cloud" or "other".</summary>
-public sealed record SavedServer(string Server, string Endpoint, string ApiKey)
+public sealed record SavedServer(string Server, string Endpoint, string ApiKey, string Model = "")
 {
     public override string ToString() => $"SavedServer {{ Server = {Server}, Endpoint = {Endpoint} }}";
 }
@@ -109,7 +109,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
 
     /// <summary>
     /// The model to send a request to. LM Studio loads any model a request names, on top of what is already
-    /// loaded, so only a loaded one is ever named. Other servers report no loaded state and are taken as they are.
+    /// loaded, so only a loaded one is ever named. A server that reports no loaded state may do the same, so where it
+    /// has several models one is named only when the learner chose it.
     /// </summary>
     public async Task<string> ResolveModelAsync(AiSettings settings, CancellationToken cancel)
     {
@@ -119,8 +120,16 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             var (model, reason) = Choose(models, settings.Model);
             return model.Length > 0 ? model : throw new LabException(reason, 409);
         }
-        return await PreferredModelAsync(settings, cancel);
+        if (settings.Model.Length > 0) return settings.Model;
+        return await ListModelsAsync(settings, cancel) switch
+        {
+            [var only] => only,
+            [] => throw new LabException("The AI server has no chat model available.", 502),
+            _ => throw new LabException(CannotTellLoaded, 409),
+        };
     }
+
+    internal const string CannotTellLoaded = "This server does not say which model is loaded. Choose one in Settings.";
 
     /// <summary>The model that would be chosen, loaded or not. For asking about it, never for running it.</summary>
     public async Task<string> PreferredModelAsync(AiSettings settings, CancellationToken cancel)

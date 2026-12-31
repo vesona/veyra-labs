@@ -93,14 +93,15 @@ public sealed class LocalModels(AiClient ai, Store store, IVmHost host)
         if (await ai.KnownModelsAsync(settings, cancel) is { } reported)
         {
             var (current, _) = AiClient.Choose(reported, chosen);
-            return new(false, local, [], cannot, chosen, current, current.Length > 0,
+            // Listed so that loaded and unloaded can be told apart. Loading them is not offered.
+            return new(false, local, reported, cannot, chosen, current, current.Length > 0,
                 current.Length > 0 ? "" : "No usable model is loaded. Load one in your AI server.", "");
         }
-        // No loaded state to go by: usable whenever it lists a model.
+        // No loaded state to go by: a chosen model is taken as it is, and so is the only one there is.
         var listed = await ai.ListModelsAsync(settings, cancel);
-        var first = chosen.Length > 0 ? chosen : listed.FirstOrDefault() ?? "";
-        return new(false, local, [], cannot,
-            chosen, first, first.Length > 0, first.Length > 0 ? "" : "The AI server has no chat model available.");
+        var first = chosen.Length > 0 ? chosen : listed.Length == 1 ? listed[0] : "";
+        return new(false, local, [], cannot, chosen, first, first.Length > 0,
+            first.Length > 0 ? "" : listed.Length == 0 ? "The AI server has no chat model available." : AiClient.CannotTellLoaded);
     }
 
     public async Task<ModelList> LoadAsync(string key)

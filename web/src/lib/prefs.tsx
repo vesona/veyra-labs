@@ -96,6 +96,7 @@ export type Prefs = {
   todayChoices: boolean
   todayReview: boolean
   questionsPerSet: number
+  aiAutoConnect: boolean
   aiSuccinct: boolean
   aiHistory: number
   partnerButton: boolean

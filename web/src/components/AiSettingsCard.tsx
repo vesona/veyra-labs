@@ -1,11 +1,13 @@
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
+import { refreshModels } from '../lib/models'
+import { usePrefs } from '../lib/prefs'
 import { tokenLine, type Tokens } from '../lib/tokens'
 import ThinkingSelect from './partner/ThinkingSelect'
 import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
-import QuickConnect, { KeyStorage, type Found } from './QuickConnect'
+import QuickConnect, { KeyStorage, type Connection, type Found } from './QuickConnect'
 import { Alert, Button, Section } from './ui'
 
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
@@ -38,6 +40,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
   const [notice, setNotice] = useState('')
   const [found, setFound] = useState<Found[]>()
   const [agreed, setAgreed] = useState(false)
+  const { prefs, set: setPref } = usePrefs()
   useEffect(() => setForm(saved.data), [saved.data])
   const title = advanced ? 'AI generation' : 'AI server'
   if (!form) return <Section title={title}><Alert>{saved.error}</Alert></Section>
@@ -68,6 +71,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
     void run('save', async () => {
       saved.setData(await request<Settings>('/api/ai/settings', 'PUT', body()))
       setApiKey('')
+      await refreshModels()
       setNotice('Saved.')
     })
   }
@@ -93,15 +97,38 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
       const answered = await post<Found[]>('/api/ai/find').catch(() => [])
       endpoint = answered.find((s) => s.name === 'Unsloth')?.endpoint ?? 'http://localhost:8888/v1'
     }
-    setForm({ ...form, server, endpoint: endpoint ?? form.endpoint, model: '' })
+    const next = { ...form, server, endpoint: endpoint ?? form.endpoint, model: '' }
+    setForm(next)
+    // An online service connects by itself only where it was agreed to before, and "Other" only to its own address.
+    const known = form.servers?.some((s) => s.server === server)
+    if (prefs.aiAutoConnect && (known || (server !== 'cloud' && server !== 'other'))) await connect(next)
+  }
+  /** Saves the choice and uses the loaded model, without loading one. Says why where it cannot. */
+  const connect = async (next: Settings) => {
+    // The list just used is switched off meanwhile and loses the keyboard, which goes back to it afterwards.
+    const list = document.activeElement as HTMLElement | null
+    await run('connect', () => connectTo(next))
+    requestAnimationFrame(() => { if (document.activeElement === document.body) list?.focus() })
+  }
+  const connectTo = async (next: Settings) => {
+    const { report, settings } = await post<Connection>('/api/ai/connect', { ...next, apiKey: null })
+    setModels(report.models)
+    // A local server that works is already said above, by the connected line.
+    if (report.ok) setNotice(next.server === 'cloud' ? report.message : '')
+    else setFailure(report.message)
+    if (!settings) return
+    saved.setData(settings as Settings)
+    await refreshModels()
   }
   const chooseProvider = (endpoint: string) => {
-    setForm({ ...form, endpoint, model: '' })
+    const next = { ...form, endpoint, model: '' }
+    setForm(next)
     setAgreed(false)
     setApiKey('')
     setModels([])
     setFailure('')
     setNotice('')
+    if (prefs.aiAutoConnect && form.servers?.some((s) => s.server === 'cloud' && authority(s.endpoint) === authority(endpoint))) void connect(next)
   }
   const test = () => run('test', async () => {
     const result = await post<Report>('/api/ai/test', body())
@@ -133,6 +160,10 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
             <option value="cloud">Online service (cloud)</option>
           </select>
         </label>
+        <label className="flex items-start gap-2 text-sm sm:col-span-3">
+          <input type="checkbox" className="mt-0.5" checked={prefs.aiAutoConnect} onChange={(e) => setPref({ aiAutoConnect: e.target.checked })} />
+          <span>Connect to the loaded model as soon as I choose a server. The app never loads a model by itself.</span>
+        </label>
         {cloud && <>
         <label className="sm:col-span-3">Service
           <select className="mt-1" value={provider?.endpoint ?? ''} disabled={!!busy} onChange={(e) => chooseProvider(e.target.value)}>
@@ -161,7 +192,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
         )}
         <label className="sm:col-span-2">Model
           <select className="mt-1" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })}>
-            <option value="">{cloud ? 'Test the connection, then choose' : 'Automatic (first available)'}</option>
+            <option value="">{cloud ? 'Test the connection, then choose' : 'Automatic (the loaded one)'}</option>
             {[...new Set([form.model, ...models])].filter(Boolean).map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>

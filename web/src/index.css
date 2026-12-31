@@ -227,6 +227,14 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
   * { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
 }
 
+/* Pages with a list or a terminal need the height, and their titles stay put when a tab is changed. */
+@media (width >= 64rem) {
+  main[data-wide] { padding-top: 1.75rem; }
+  main[data-wide] > header { margin-bottom: 1.25rem; }
+  main[data-wide] .tabs { margin-bottom: 1.25rem; }
+}
+/* The "?" beside a term, its middle level with the middle of the capitals whatever their size. */
+.hint { display: inline-grid; height: 1rem; contain: layout; vertical-align: calc(0.5cap - 0.5rem); }
 /* The explanation beside a term. It sits by its "?" and flips when the screen edge is close. */
 .hint-tip {
   position: fixed; margin: 6px 0; inset: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;

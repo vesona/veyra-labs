@@ -1,19 +1,21 @@
 import { WritingChoice } from '../components/Written'
 import type { LessonList } from '../lib/lessons'
-import { Loader2, Plus } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Hint } from '../components/disclosure'
-import { AiNeeded, NeedsSelect, meets, needsFilterName, type NeedsFilter } from '../components/Needs'
-import Filters from '../components/Filters'
+import { AiNeeded } from '../components/Needs'
+import ListActions, { MakeButton } from '../components/ListActions'
+import Filtered, { countOf, useFilters } from '../components/Filtered'
 import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
-import TicketList from '../components/TicketList'
+import TicketList, { about } from '../components/TicketList'
 import { Alert, Button, Loading, Modal, Page, Section } from '../components/ui'
-import { difficultyName, post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
+import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
+import { byLevel, byName, byNeeds, byState, byTopic, easiest, hardest, progressOf, usual } from '../lib/facets'
 import { inOrder } from '../lib/problems'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
@@ -26,12 +28,19 @@ export default function ProblemsPage() {
   const { data: allLabs } = useApi<Lab[]>('/api/labs')
   const labs = allLabs?.filter((l) => l.os === system)
   const removed = useApi<{ id: string; title: string }[]>('/api/exercises/removed')
-  const [wantedLevel, setLevel] = useRemembered('problems.level', problemLevel)
-  const [tool, setTool] = useRemembered('problems.tool', '')
-  const [wantedTopic, setTopic] = useRemembered('problems.topic', '')
-  const [needs, setNeeds] = useRemembered<NeedsFilter>('problems.needs', '')
   // Ids from a search, best first. Undefined while nothing has been searched for.
   const [found, setFound] = useRemembered<string[] | undefined>('problems.found', undefined)
+  // Numbers follow this order, so a problem keeps its number when the list is filtered or sorted.
+  const ordered = data ? inOrder(data, lessons) : []
+  const filters = useFilters('problems', ordered, [
+    { id: 'topic', name: 'Topic', of: about }, byLevel(), byState(progressOf, 'Solved'), { id: 'tool', name: 'Command', of: (e) => e.tools }, byNeeds(),
+  ], {
+    text: (e) => `${e.title} ${about(e)} ${e.ticket} ${e.tools.join(' ')} ${e.skills.map(skillName).join(' ')}`, found,
+    // A search by meaning lists its results in one run, best first.
+    sorts: [usual(found ? (entries) => [{ title: 'Search results', entries }] : easiest<Exercise>().groups), easiest(), hardest(), byTopic(about), byName()],
+    // Two settings say what the list starts with. They show as chosen filters, so they can be taken off here.
+    start: { ...problemLevel ? { level: [String(problemLevel)] } : {}, ...hideSolved ? { state: ['new', 'open', 'tried'] } : {} },
+  })
   const [chosen, setChosen] = useState<Exercise>()
   // A few problems of the other systems have a simulation of their own.
   const simulation = chosen?.needs === 'vm' ? undefined : simulationOf(system) ?? (chosen?.simulated ? systemName(system) : undefined)
@@ -85,6 +94,7 @@ export default function ProblemsPage() {
     setChosen(exercise)
     setQuery({}, { replace: true })
   }, [data, asked, setQuery])
+  if (asking) return <Questions />
   if (!data) return <Loading error={error} />
 
   const lab = labs?.find((l) => l.id === labId)
@@ -111,10 +121,6 @@ export default function ProblemsPage() {
   const refresh = () => { reload(); removed.reload() }
   const remove = async (id: string) => {
     await request(`/api/exercises/${id}`, 'DELETE')
-    // A filter would otherwise point at a choice with nothing left in it.
-    const left = data.filter((e) => e.id !== id)
-    if (!left.some((e) => e.difficulty === level)) setLevel(0)
-    if (tool && !left.some((e) => e.tools.includes(tool))) setTool('')
     refresh()
   }
   const restore = async (ids: string[]) => {
@@ -126,72 +132,21 @@ export default function ProblemsPage() {
     }
     refresh()
   }
-  const levels = [...new Set(data.map((e) => e.difficulty))].sort()
-  const tools = [...new Set(data.flatMap((e) => e.tools))].sort()
-  // A difficulty this system has no problem of filters nothing.
-  const level = levels.includes(wantedLevel) ? wantedLevel : 0
-  const topics = [...new Set(data.map((e) => e.category))].sort()
-  const topic = topics.includes(wantedTopic) ? wantedTopic : ''
-  const match = (e: Exercise) => (!topic || e.category === topic) && meets(e, needs) && (!level || e.difficulty === level) &&
-    (!tool || e.tools.includes(tool)) && (!found || found.includes(e.id)) && (!hideSolved || !e.solved || !!found)
-  const filtering = !!(level || topic || needs || tool || found)
-  // Numbers follow the full list, so a problem keeps its number when the list is filtered.
-  const ordered = inOrder(data, lessons)
-  const matching = ordered.filter(match)
-  // A search lists its results in one run, best first; otherwise problems are grouped by difficulty.
-  const groups = found
-    ? [{ title: 'Search results', entries: [...matching].sort((a, b) => found.indexOf(a.id) - found.indexOf(b.id)) }].filter((g) => g.entries.length)
-    : levels.map((l) => ({ title: difficultyName(l), entries: matching.filter((e) => e.difficulty === l) })).filter((g) => g.entries.length)
   // Deleted investigations are restored from the SOC page, where they are listed.
   const deleted = removed.data?.filter((r) => !r.id.startsWith('veyra.')) ?? []
 
   return (
-    <Page title="Problems" subtitle={asking ? 'Short questions on what you have practiced.' : system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
-      actions={
-        !asking && <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link to="/practice" className="link text-sm">Find practice by topic</Link>
-          <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Make me a problem</Link></Button>
-        </span>
-      }>
+    <Page wide title="Problems" subtitle={system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
+      actions={<ListActions make={<MakeButton to="/ask">New problem</MakeButton>} />}>
       <SectionTabs set="Problems" />
-      {asking ? <Questions /> : <>
-      <div className="mb-8">
-        <Filters search={(toggle) => <ProblemSearch found={setFound}>{toggle}</ProblemSearch>}
-          chosen={[topic, level ? difficultyName(level) : '', needsFilterName(needs), tool]}
-          clear={() => { setLevel(0); setTopic(''); setNeeds(''); setTool('') }}>
-          {topics.length > 1 && (
-            <label className="flex items-center gap-2">
-              Topic
-              <select className="w-44" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                <option value="">Any</option>
-                {topics.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-          )}
-          <label className="flex items-center gap-2">
-            Difficulty
-            <select className="w-36" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-              <option value={0}>Any</option>
-              {levels.map((l) => <option key={l} value={l}>{difficultyName(l)}</option>)}
-            </select>
-          </label>
-          <label className="flex items-center gap-2">
-            Command
-            <select className="w-36" value={tool} onChange={(e) => setTool(e.target.value)}>
-              <option value="">Any</option>
-              {tools.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </label>
-          <NeedsSelect entries={data} value={needs} change={setNeeds} />
-        </Filters>
-      </div>
-      <div key={`${level} ${topic} ${needs} ${tool} ${found?.join()}`} className="appear">
-      {hideSolved && !found && data.some((e) => e.solved) && <p className="pb-5 text-sm text-muted">Solved problems are hidden. <Link to="/settings/all?q=hideSolved" className="link">Change</Link></p>}
-      {data.length === 0 && <p className="reading pb-7">No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</p>}
-      {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Work of every other kind is under <Link to="/practice" className="link">Find practice</Link>.</p>}
-      <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} jobs={system === 'windows' && !filtering} take={open} remove={remove} />
-      {!filtering && !!deleted.length && <div className="mt-8" />}
-      {!filtering && !!deleted.length && (
+      <Filtered filters={filters.active && found ? { ...filters, clear: () => { filters.clear(); setFound(undefined) } } : filters} what="problems"
+        search={(sort) => <ProblemSearch query={filters.typed} setQuery={filters.setTyped} searched={!!found} found={setFound}>{sort}</ProblemSearch>}>
+      <TicketList all={data} count={countOf(filters, 'problems')} narrowed={filters.active}
+        empty={data.length ? <>No problem matches. Take a filter off, or look under <Link to="/practice" className="link">Find practice</Link>, which has every kind of work.</> : <>No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</>}
+        groups={filters.groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filters.active && filters.usual} jobs={system === 'windows' && !filters.active} take={open} remove={remove} />
+      </Filtered>
+      {!filters.active && !!deleted.length && <div className="mt-8" />}
+      {!filters.active && !!deleted.length && (
         <Section title="Deleted" aside="Past results and skills are kept." fold={{ id: 'deleted-problems', summary: `${deleted.length} deleted` }}>
           <ul>
             {deleted.map((r) => (
@@ -205,8 +160,6 @@ export default function ProblemsPage() {
           <Alert>{failure}</Alert>
         </Section>
       )}
-      </div>
-      </>}
 
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description="Choose where to work.">
         <div className="space-y-4">

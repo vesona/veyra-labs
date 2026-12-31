@@ -1,0 +1,73 @@
+/*
+ * The filters are a quiet column beside the list: a small heading, a thin line, and the chosen ones marked on it as the open
+ * step of a lesson is. The room the page has decides, not the window: the lab partner may be docked beside it.
+ */
+.filtered-room { container-type: inline-size; }
+.filter-column > h2 { display: none; }
+.filter-line { display: flex; width: 100%; min-height: 2.5rem; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; padding-inline: 0.8rem; border: 1px solid var(--edge); border-radius: 3px; font-weight: 600; cursor: pointer; }
+.filter-line > svg:last-child { margin-left: auto; color: var(--muted); transition: rotate 150ms ease; }
+.filter-line[aria-expanded='true'] > svg:last-child { rotate: 90deg; }
+.filter-groups { display: none; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1.1rem 1.5rem; }
+.filter-groups[data-open] { display: grid; margin-block: 0.9rem 1.5rem; }
+.filter-fold { display: flex; width: 100%; align-items: center; gap: 0.35rem; padding-block: 0.2rem; font-size: 0.875rem; font-weight: 600; text-align: left; cursor: pointer; }
+.filter-fold svg { color: var(--muted); transition: rotate 150ms ease; }
+.filter-fold[aria-expanded='true'] svg { rotate: 90deg; }
+.filter-fold:hover { color: var(--accent); }
+.filter-column ul { margin-top: 0.2rem; border-left: 1px solid var(--line); }
+.filter-choice { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.6rem; margin-left: -1px; padding: 0.2rem 0.5rem 0.2rem 0.8rem; border-left: 3px solid transparent; font-size: 0.875rem; color: var(--muted); cursor: pointer; }
+.filter-choice > :last-child { font-size: 0.8125rem; }
+.filter-choice:hover { color: var(--ink); }
+.filter-choice[data-on] { border-left-color: var(--accent); color: var(--ink); font-weight: 600; }
+.filter-choice:has(:disabled) { color: color-mix(in srgb, var(--muted) 60%, transparent); cursor: default; }
+.filter-choice:has(:focus-visible) { outline: 2px solid var(--accent); }
+/* The box itself is there for the keyboard and for screen readers. */
+.filter-choice input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+.filter-more { margin: 0.3rem 0 0 0.9rem; font-size: 0.8125rem; cursor: pointer; }
+@container (width >= 66rem) {
+  .filtered { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 2rem; }
+  .filter-column { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-width: thin; }
+  /* Beside a frame that fills the window it is as tall as that, and moves by itself. */
+  .filtered:has(.work) .filter-column { position: static; align-self: stretch; height: 0; min-height: 100%; max-height: none; }
+  .filter-column > h2 { display: block; margin-block: 0.6rem 0.7rem; }
+  .filter-line { display: none; }
+  .filter-groups, .filter-groups[data-open] { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
+}
+.sort-button { display: inline-flex; min-height: 2.5rem; flex: none; align-items: center; gap: 0.5rem; padding-inline: 0.9rem; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); white-space: nowrap; }
+/* Its right edge is the button's, which is the edge of the page's column. */
+.nav-menu.sort-panel { position-area: block-end span-inline-start; min-width: anchor-size(width); }
+.sort-button:hover { border-color: var(--ink); }
+.sort-button[data-open] svg:first-child { rotate: none; }
+.sort-button .sort-name { font-weight: 600; }
+.filter-count { display: inline-grid; min-width: 1.25rem; height: 1.25rem; place-items: center; padding-inline: 0.3rem; border-radius: 2px; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.filter-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; margin-top: 0.6rem; font-size: 0.875rem; }
+.filter-chosen .link { margin-left: 0.3rem; }
+.filter-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.45rem 0.15rem 0.6rem; border: 1px solid var(--accent); border-radius: 3px; background: var(--surface); font-weight: 600; cursor: pointer; }
+.filter-chip svg { color: var(--muted); }
+.filter-chip:hover svg { color: var(--ink); }
+
+/*
+ * Work to choose from: the list down the left and the open one beside it, in one frame that fills the window. Only the
+ * list moves, so the page's buttons and the request stay in sight however long it is.
+ */
+.filter-bar + .work { margin-top: 0.9rem; }
+.work::before { content: ''; position: absolute; z-index: 2; top: -1px; left: -1px; width: 2.5rem; height: 3px; background: var(--accent); }
+.work { position: relative; border: 1px solid var(--edge); background: var(--surface); }
+.work-group > h2 { position: sticky; top: 0; z-index: 1; }
+.work-fold { display: flex; width: 100%; align-items: baseline; gap: 0.6rem; padding: 0.5rem 1.125rem 0.5rem 0.8rem; border-bottom: 1px solid var(--edge); background: var(--head, var(--sunk)); text-align: left; cursor: pointer; }
+.work-group + .work-group .work-fold { border-top: 1px solid var(--edge); margin-top: -1px; }
+.work-fold svg { flex: none; align-self: center; color: var(--muted); transition: rotate 150ms ease; }
+.work-fold[aria-expanded='true'] svg { rotate: 90deg; }
+.work-fold:hover svg { color: var(--ink); }
+.work-fold b { flex: 1; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.work-fold span { font-size: 0.875rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+@media (width >= 64rem) {
+  main:has(.work-room) { padding-bottom: 1.5rem; }
+  .work { display: flex; flex-direction: column; height: max(30rem, calc(100vh - var(--from, 18rem) - 1.5rem)); }
+  .work-room { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(21rem, 30%) minmax(0, 1fr); }
+  .work-list { min-height: 0; overflow-y: auto; border-right: 1px solid var(--edge); }
+  /* The open one stands at the middle, where the eyes are, and moves up only when it needs the room. */
+  .work-open { display: grid; min-height: 0; overflow-y: auto; align-content: safe center; justify-items: center; padding: 1.5rem clamp(1.25rem, 3vw, 3.5rem); background: var(--bg); }
+  .work-open > * { width: 100%; max-width: 54rem; }
+  /* A long request moves behind its button, which is never out of sight. */
+  .work-open .sheet-stub { position: sticky; bottom: -1.5rem; z-index: 1; background: var(--surface); }
+}

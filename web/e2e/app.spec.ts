@@ -86,10 +86,11 @@ test('the description stands at the middle of a tall window', async ({ page }) =
 
 test('a missed question is due, on the question page and on Today', async ({ page }) => {
   await page.goto('/problems?view=questions')
-  await page.getByRole('radio').first().waitFor()
+  const answers = page.getByRole('article').getByRole('radio')
+  await answers.first().waitFor()
   // The answers are shuffled, so answer until one is wrong.
   for (;;) {
-    await page.getByRole('radio').first().check()
+    await answers.first().check()
     await page.getByRole('button', { name: 'Check answer' }).click()
     const verdict = page.getByText(/^(Right|Not quite)\.$/)
     await expect(verdict).toBeVisible()
@@ -160,7 +161,7 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
 
 test('Make me a problem is on Problems and in the search', async ({ page }) => {
   await page.goto('/problems')
-  await page.getByRole('main').getByRole('link', { name: 'Make me a problem' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'New problem' }).click()
   await expect(heading(page, 'Make me a problem')).toBeVisible()
   await page.goto('/')
   await page.getByRole('button', { name: /Find anything/ }).click()
@@ -171,7 +172,9 @@ test('Make me a problem is on Problems and in the search', async ({ page }) => {
 
 test('a room lists its tasks and leads to the next one', async ({ page }) => {
   await page.goto('/learn')
-  await page.getByRole('link', { name: /^Practice set/ }).first().click()
+  await page.getByRole('region', { name: 'Shell' }).getByRole('button', { name: /^Shell/ }).click()
+  await page.getByRole('button', { name: /^Practice set/ }).first().click()
+  await page.getByRole('link', { name: 'Open the practice set' }).click()
   await page.getByRole('link', { name: 'Do this next' }).click()
   await expect(page).not.toHaveURL(/\/rooms/)
 })
@@ -227,20 +230,45 @@ test('an open problem lights its Today rack and opens from there', async ({ page
 test('Find practice: choose a topic and a difficulty, start, and come back to the same list', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: /^Find practice by topic/ }).click()
-  await page.getByRole('navigation', { name: 'Topics' }).getByRole('button', { name: /^Networking/ }).click()
-  await page.getByLabel('Difficulty').selectOption('Intermediate')
-  await expect(page).toHaveURL(/topic=networking&level=2/)
+  const filters = page.getByRole('complementary', { name: 'Filters' })
+  await filters.getByRole('checkbox', { name: /^Networking/ }).check()
+  await filters.getByRole('checkbox', { name: /^Intermediate/ }).check()
   // Work comes before reading, and one thing is offered to start with.
-  const start = page.getByRole('region', { name: 'Start here' })
-  const title = await start.locator('p').nth(1).innerText()
-  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Build and set up')
-  await start.getByRole('button', { name: 'Start' }).click()
+  const start = page.getByRole('region', { name: 'A good one to do now' })
+  const title = await start.getByRole('listitem').locator('.font-serif').innerText()
+  await expect(page.getByRole('heading', { level: 2, name: 'Fix what is broken' })).toBeVisible()
+  await page.getByRole('article', { name: title }).getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText(title).first()).toBeVisible()
   await expect(page).not.toHaveURL(/\/practice/)
   await page.goBack()
-  await expect(page.getByLabel('Difficulty')).toHaveValue('2')
+  await expect(page.getByRole('button', { name: 'Remove the filter Networking' })).toBeVisible()
+  await expect(filters.getByRole('checkbox', { name: /^Intermediate/ })).toBeChecked()
   // What was opened may belong to another system, and the tests after this one expect Linux.
   await page.request.patch('/api/preferences', { data: { system: 'linux' } })
+})
+
+test('Problems: filters add up, show as tags, and the list can be sorted', async ({ page }) => {
+  await page.goto('/problems')
+  const filters = page.getByRole('complementary', { name: 'Filters' }), rows = page.locator('.work-row')
+  const all = await page.getByText(/^\d+ problems$/).innerText()
+  await filters.getByRole('checkbox', { name: /^Networking/ }).check()
+  await filters.getByRole('checkbox', { name: /^Services/ }).check()
+  await expect(page.getByText(/^\d+ of \d+ problems$/)).toBeVisible()
+  await expect(rows.filter({ hasNotText: /Networking|Services/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Remove the filter Networking' }).click()
+  await expect(rows.filter({ hasText: 'Networking' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect(page.getByText(all, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /^Sort/ }).click()
+  await page.getByRole('button', { name: 'Name', exact: true }).click()
+  const titles = await page.locator('.work-row .font-serif').allTextContents()
+  expect(titles).toEqual(titles.toSorted((a, b) => a.localeCompare(b)))
+})
+
+test('a new project is asked for at the top of the page', async ({ page }) => {
+  await page.goto('/projects')
+  await page.getByRole('button', { name: 'New project' }).click()
+  await expect(page.getByRole('dialog', { name: 'New project' })).toBeVisible()
 })
 
 test('the town on Today: a building for each topic, which opens its practice', async ({ page }) => {
@@ -248,7 +276,7 @@ test('the town on Today: a building for each topic, which opens its practice', a
   const building = page.getByRole('link', { name: /^Networking \d+ of \d+ done$/ })
   await building.click()
   await expect(heading(page, 'Find practice')).toBeVisible()
-  await expect(page).toHaveURL(/topic=networking/)
+  await expect(page.getByRole('button', { name: 'Remove the filter Networking' })).toBeVisible()
 })
 
 test('a problem left open is resumed from the list', async ({ page }) => {

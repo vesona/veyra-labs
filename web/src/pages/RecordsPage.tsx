@@ -10,7 +10,7 @@ export default function RecordsPage() {
   const { data, error } = useApi<Entry[]>('/api/records')
   if (!data) return <Loading error={error} />
   return (
-    <Page title="Change records" subtitle="What you wrote down after your jobs.">
+    <Page wide title="Change records" subtitle="What you wrote down after your jobs.">
       <SectionTabs set="Progress" />
       {data.length === 0 && <p className="text-muted">No records yet. Finish a problem, then write one under its result. The lesson <Link to="/learn/planned-changes" className="link">Changing a running system safely</Link> says what belongs in one.</p>}
       <div className="space-y-5">

@@ -50,7 +50,7 @@ export default function SocPage() {
   }
 
   return (
-    <Page title="Security" subtitle="The daily work of a SOC (security operations center): Windows, network and cloud logs, and the rules that watch them.">
+    <Page wide title="Security" subtitle="The daily work of a SOC (security operations center): Windows, network and cloud logs, and the rules that watch them.">
       <SectionTabs set="Security" />
 
       {view === 'queue' && <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">

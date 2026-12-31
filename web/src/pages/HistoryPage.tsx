@@ -2,13 +2,14 @@ import { Link, useSearchParams } from 'react-router'
 import RecordsPage from './RecordsPage'
 import AnsweredQuestions from '../components/AnsweredQuestions'
 import AttemptDetails from '../components/AttemptDetails'
-import { useListFilter } from '../components/ListFilter'
+import { byLevel, usual } from '../lib/facets'
+import Filtered, { useFilters } from '../components/Filtered'
 import { Port } from '../components/Ports'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
 import SectionTabs from '../components/SectionTabs'
 import SessionControls from '../components/SessionControls'
-import { Button, Difficulty, Loading, Page, Section, cn, ShowMore } from '../components/ui'
+import { Difficulty, Loading, Page, Section, cn, ShowMore } from '../components/ui'
 import { attemptOf, statusName, useApi, type Attempt } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
 import { useSide } from '../lib/side'
@@ -22,7 +23,10 @@ const portOf = (a: Attempt) => ['preparing', 'active', 'paused'].includes(a.stat
 
 /** Midnight at the start of the day this many days before today, so "7 days" means whole days. */
 const since = (days: number) => new Date().setHours(0, 0, 0, 0) - days * 86_400_000
-const ranges = [{ value: '', label: 'Any time' }, { value: '0', label: 'Today' }, { value: '6', label: 'Last 7 days' }, { value: '29', label: 'Last 30 days' }]
+const ranges = [{ value: '0', label: 'Today' }, { value: '6', label: 'Last 7 days' }, { value: '29', label: 'Last 30 days' }]
+
+/** How it ended, in the words of its row. */
+const resultOf = (a: Attempt) => a.debrief && a.status !== 'walked' ? a.debrief.card.resolved ? 'Resolved' : 'Unresolved' : statusName[a.status]
 
 export default function HistoryPage() {
   const [query] = useSearchParams()
@@ -34,35 +38,32 @@ function Attempts() {
   const { system } = usePrefs().prefs
   const operations = useSide() === 'operations'
   const all = every?.filter((a) => attemptOf(a, operations ? null : system))
-  const [range, setRange] = useRemembered('history.range', '')
   // A long history is drawn a page at a time: thousands of entries at once took the browser over a minute.
   const [limit, setLimit] = useRemembered('history.limit', 100)
-  const inRange = range ? (all ?? []).filter((a) => new Date(a.startedAt).getTime() >= since(Number(range))) : all ?? []
-  const filter = useListFilter('history', inRange, (a) => `${a.title} ${a.environment} ${statusName[a.status]}`)
+  const filter = useFilters('history', all ?? [], [
+    // The narrowest span an attempt is in counts it for the wider ones too.
+    { id: 'when', name: 'When', one: true, options: ranges.map((r) => ({ id: r.value, name: r.label })), of: (a) => ranges.filter((r) => new Date(a.startedAt).getTime() >= since(Number(r.value))).map((r) => r.value) },
+    { id: 'result', name: 'Result', of: resultOf },
+    byLevel(),
+  ], {
+    sorts: [usual((entries) => [{ title: '', entries }], 'Newest first'), { id: 'oldest', name: 'Oldest first', groups: (entries) => [{ title: '', entries: entries.toReversed() }] }],
+    text: (a) => `${a.title} ${a.environment} ${statusName[a.status]}`,
+  })
   if (!all) return <Loading error={error} />
-  const data = filter.shown
+  const data = filter.groups[0]?.entries ?? []
+  const when = filter.menus.find((m) => m.facet.id === 'when')?.choices.find((c) => c.on)?.id
   // A logbook: entries stay in the order the server sends them, gathered under their day.
   const byDay = new Map<string, Attempt[]>()
   for (const a of data) { const d = day(a.startedAt); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d)!.push(a) }
   const days = [...new Set(data.slice(0, limit).map((a) => day(a.startedAt)))]
   const drawn = new Set(data.slice(0, limit))
   return (
-    <Page title="History" subtitle={operations ? 'Every shift and investigation, kept on this computer.' : `Every ${systemName(system)} attempt, kept on this computer.`}
-      actions={all.length > 0 && (
-        <label className="flex items-center gap-2 text-sm font-semibold text-muted">
-          When
-          <select className="w-40" value={range} onChange={(e) => setRange(e.target.value)}>
-            {ranges.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-          </select>
-        </label>
-      )}>
+    <Page wide title="History" subtitle={operations ? 'Every shift and investigation, kept on this computer.' : `Every ${systemName(system)} attempt, kept on this computer.`}>
       <SectionTabs set={operations ? 'Work' : 'Progress'} />
       {all.length === 0 && <p className="mb-8 text-muted">No attempts yet. <Link to={operations ? '/soc' : '/problems'} className="link">{operations ? 'Open the alert queue' : 'Take your first ticket'}</Link>.</p>}
-      {filter.box}
-      {all.length > 0 && inRange.length === 0 && (
-        <p className="text-muted" role="status">Nothing in that time. <Button variant="ghost" size="sm" onClick={() => setRange('')}>Show everything</Button></p>
-      )}
-      <div>
+      {all.length > 0 && <Filtered filters={filter} what="attempts">
+      {data.length === 0 && <p className="text-muted" role="status">No attempt matches. Take a filter off.</p>}
+      <div className="mt-4">
       {days.map((date) => (
         <Section key={date} title={date} fold={{
           id: `history.${date}`, defaultOpen: date === days[0],
@@ -102,8 +103,9 @@ function Attempts() {
         </Section>
       ))}
       <ShowMore shown={drawn.size} total={data.length} onMore={() => setLimit(limit + 200)} />
-      {!operations && <AnsweredQuestions after={range ? since(Number(range)) : 0} />}
       </div>
+      </Filtered>}
+      {!operations && <AnsweredQuestions after={when ? since(Number(when)) : 0} />}
     </Page>
   )
 }

@@ -16,9 +16,10 @@ namespace VeyraLabs.Api.Learning;
 /// <param name="Areas">The topics it belongs to (<see cref="SkillAreas"/>), the main one first.</param>
 /// <param name="State">"new", "begun" or "done".</param>
 /// <param name="To">The page that opens it, and <paramref name="Os"/> the system to switch to first.</param>
+/// <param name="About">What it asks for, as its own page says it. Nothing for a job, which the page knows.</param>
 /// <param name="Needs">"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</param>
 public sealed record PracticeItem(string Id, string Kind, string From, string Title, string[] Areas, int Difficulty, string State, string To,
-    string? Os = null, string? Needs = null);
+    string? Os = null, string? Needs = null, string? About = null);
 /// <param name="Names">The skills in it, so that a page about one skill can link to its topic.</param>
 public sealed record PracticeTopic(string Id, string Name, string[] Names);
 public sealed record PracticeView(PracticeTopic[] Topics, PracticeItem[] Items)
@@ -57,22 +58,22 @@ public static class PracticeIndex
 
         var cases = InvestigationKind.All.Where(k => !removed.Contains(k.ExerciseId)).Select(k => new PracticeItem(k.ExerciseId, "investigate", "investigation",
             k.Title, SkillAreas.Of(["Investigation", .. k.Skills]), k.Difficulty, Attempted(k.ExerciseId),
-            Open(k.ExerciseId, $"/soc?view=investigations#{k.ExerciseId}")));
+            Open(k.ExerciseId, $"/soc?view=investigations#{k.ExerciseId}"), About: k.Teaser));
         var shift = InvestigationKind.Shift;
         var alerts = new PracticeItem(shift.ExerciseId, "shift", "alerts", shift.Title, SkillAreas.Of(["Investigation", .. shift.Skills]), shift.Difficulty,
             Attempted(shift.ExerciseId), Open(shift.ExerciseId, "/soc"));
         var rules = tuning.List().Rules.Select(r => new PracticeItem($"tuning.{r.Rule.Id}", "investigate", "tuning", r.Rule.Title, ["security", "logs"], 2,
-            r.Solved.Length >= r.Rule.Goals.Length ? "done" : r.Solved.Length > 0 ? "begun" : "new", "/soc?view=tuning"));
+            r.Solved.Length >= r.Rule.Goals.Length ? "done" : r.Solved.Length > 0 ? "begun" : "new", "/soc?view=tuning", About: r.Rule.About));
 
         var drills = Drills.Drills.All.GroupBy(d => d.Topic).Select(g => new PracticeItem($"drills.{g.Key}", "drill", "drills", g.Key,
             ["networking"], 2, "new", $"/operations/drills?drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
 
         var lessons = LessonLibrary.All.OrderBy(l => l.Difficulty).ThenBy(l => l.Order).Select(l => new PracticeItem(l.Id, "read", "lesson", l.Title,
             SkillAreas.Of([l.Skill]), l.Difficulty, runs[l.Id].Any(r => r.Passed) ? "done" : runs[l.Id].Any() ? "begun" : "new",
-            $"/learn/{Uri.EscapeDataString(l.Id)}", l.Operations ? null : l.Os));
+            $"/learn/{Uri.EscapeDataString(l.Id)}", l.Operations ? null : l.Os, About: l.Summary));
 
         var machines = RealExercise.All.Select(e => new PracticeItem(e.Id, "build", "machines", e.Title, SkillAreas.Of(e.Skills), e.Difficulty,
-            StateOf(e), $"/real/{e.Id}", e.Os, Needs.Vm));
+            StateOf(e), $"/real/{e.Id}", e.Os, Needs.Vm, e.Summary));
         string StateOf(RealExercise e)
         {
             var state = real.State(e.Id);
@@ -97,7 +98,7 @@ public static class PracticeIndex
             : byCategory.Length > 0 ? byCategory : SkillAreas.Of(Families.Skills(d));
         var page = d.Project ? "projects" : "problems";
         return new(d.Id, d.Project || d.WritingOptional ? "build" : "fix", d.Project ? "project" : d.WritingOptional ? "task" : "ticket", d.Title,
-            areas.Length > 0 ? areas : ["servers"], d.Difficulty, state, open(d.Id, $"/{page}?start={Uri.EscapeDataString(d.Id)}"), d.Os, Needs.Of(d));
+            areas.Length > 0 ? areas : ["servers"], d.Difficulty, state, open(d.Id, $"/{page}?start={Uri.EscapeDataString(d.Id)}"), d.Os, Needs.Of(d), d.Ticket);
     }
 
     // Jobs name themselves after the part of the app they are in.

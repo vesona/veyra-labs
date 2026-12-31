@@ -18,7 +18,7 @@ export default function WorkPage() {
   const topics = useTopics(data)
   if (!data) return <Loading error={error} />
   return (
-    <Page title="Progress" subtitle="How far you are with the work under Operations. It counts toward your skills too.">
+    <Page wide title="Progress" subtitle="How far you are with the work under Operations. It counts toward your skills too.">
       <SectionTabs set="Work" />
       <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Block title="By topic">

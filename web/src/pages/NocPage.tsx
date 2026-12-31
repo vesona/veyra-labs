@@ -68,9 +68,9 @@ function ChooseWork({ incidents, day, night }: { incidents: Work[]; day: () => v
   const selected = picked ?? (beside ? 'day' : undefined)
   const rows = (list: Work[]) => list.map((w) => ({ id: w.id, title: w.title, detail: w.line }))
   return (
-    <Page title="Network" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working.">
+    <Page wide title="Network" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working.">
       <SectionTabs set="Network" />
-      <ListAndSheet selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
+      <ListAndSheet name="noc" selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
         groups={[{ title: 'Shifts', rows: rows(shifts) }, { title: 'Incidents', rows: rows(incidents) }]}
         sheet={(id, titled) => {
           const w = all.find((x) => x.id === id)!

@@ -91,7 +91,7 @@ test('Operations can be hidden, and its pages still open', async ({ page }) => {
 test('Settings is a gear, and the old address of the drills leads to them', async ({ page }) => {
   await page.goto('/problems?view=networking')
   await expect(page).toHaveURL(/\/operations\/drills/)
-  await expect(page.getByRole('combobox', { name: 'Drill' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Mixed' })).toBeVisible()
   await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page).toHaveURL(/\/settings$/)
 })

@@ -68,6 +68,8 @@ export function useLinkedSection() {
     const timer = window.setInterval(() => {
       const section = document.getElementById(hash.slice(1))
       // Sections above may still be loading, so it is brought into view again for a moment.
+      // A folded one opens, or the link would lead to its name only.
+      section?.querySelector<HTMLDetailsElement>(':scope > details')?.setAttribute('open', '')
       section?.scrollIntoView()
       if (++tries >= 8) window.clearInterval(timer)
     }, 120)

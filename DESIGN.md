@@ -51,7 +51,14 @@ It is deliberately not a software-as-a-service dashboard or a chat window. That 
 Hierarchy comes from type, spacing and alignment before colour. Every part of a page has a border and a strip with its
 name, so it is clear where one ends: `Section` and `Block` in `components/ui.tsx` draw it (`.panel` in `index.css`), and
 nothing else does. A panel never holds another panel. The sheet is the one thing on a page without a strip, because it is
-the work itself. Filters stay behind one button until asked for, and corners are nearly square. A note that needs setting apart gets a rule in its left margin.
+the work itself. Corners are nearly square. A note that needs setting apart gets a rule in its left margin.
+
+Every list to choose from is built the same (`Filtered` and `ListAndSheet`). The filters are a quiet column beside it, like
+"In this lesson" beside a lesson: a thin line, counts, and no frame. What is chosen is marked on the line and stands as tags
+under the search box, with the order beside the box. The list and the open item share one frame that fills the window; only
+the list scrolls, its groups fold, and the button of the open item is always in sight. Without room for the column it is one
+line above the list. What can be made on a page (New problem, New project) stands beside its title (`ListActions`), never
+below the list.
 
 There is one accent, and it marks what to do next. With the usual one, each system and Operations has its own: pine for
 Linux, blue for Windows Server, plum for Rocky Linux and brown for Operations (`data-area` in `index.css`). The name in the

@@ -11,6 +11,7 @@ export type PracticeKind = 'fix' | 'build' | 'shift' | 'investigate' | 'drill' |
 export type PracticeItem = {
   id: string; kind: PracticeKind; from: string; title: string; areas: string[]; difficulty: number
   state: 'new' | 'begun' | 'done'; to: string; os: string | null; needs: NeedsKind | null
+  /** What it asks for. */ about?: string | null
   /** For a job, the place it is in. */
   where?: string
 }

@@ -2,11 +2,12 @@ import { WritingChoice } from './Written'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { difficultyName, post, skillName, useApi, type Attempt } from '../lib/api'
+import { post, skillName, useApi, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
+import { byLevel, byName, byState, easiest, hardest, progressOf } from '../lib/facets'
 import { useRemembered } from '../lib/remember'
 import ListAndSheet, { RowStatus, useWide } from './ListAndSheet'
-import { useListFilter } from './ListFilter'
+import Filtered, { countOf, useFilters } from './Filtered'
 import MoreDelete from './MoreDelete'
 import Sheet from './Sheet'
 import { Alert, Button, Difficulty } from './ui'
@@ -22,7 +23,8 @@ export default function Investigations({ deleted, remove, shown }:
   const beside = useWide()
   const [picked, setPicked] = useRemembered<string | undefined>('investigations.sheet', undefined)
   const listed = data?.investigations.filter((i) => !deleted.includes(i.id) && shown(i)) ?? []
-  const filter = useListFilter('investigations', listed, (i) => `${i.title} ${i.teaser} ${i.skills.map(skillName).join(' ')} ${difficultyName(i.difficulty)}`)
+  const filter = useFilters('investigations', listed, [{ id: 'topic', name: 'Topic', of: (i) => i.skills.map(skillName) }, byLevel(), byState(progressOf, 'Solved')],
+    { sorts: [easiest(), hardest(), byName()], text: (i) => `${i.title} ${i.teaser} ${i.skills.map(skillName).join(' ')}` })
   if (!data) return <Alert>{error}</Alert>
   if (listed.length === 0) return null
 
@@ -52,26 +54,28 @@ export default function Investigations({ deleted, remove, shown }:
 
   return (
     <section id="investigations" aria-label="Investigations">
-      <p className="reading mb-4">Read the logs and work out what happened. No VM needed.</p>
       {!data.available && (
         <p className="note mb-4 text-sm [--note:var(--warn)]">
           Investigations need Veyra, which this copy of Veyra Labs was built without. Put a Veyra checkout in a folder named
           <code> Veyra</code> next to the Veyra Labs folder, then restart with <code>start.ps1</code>.
         </p>
       )}
-      {data.available && <div className="mb-4"><WritingChoice /></div>}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+        <p>Read the logs and work out what happened. No VM needed.</p>
+        {data.available && <WritingChoice />}
+      </div>
       <Alert>{failure}</Alert>
-      {filter.box}
-      <ListAndSheet selected={selected?.id} choose={choose}
-        groups={levels.map((level) => ({
-          title: difficultyName(level),
-          aside: `${listed.filter((i) => i.difficulty === level && i.solved).length} of ${listed.filter((i) => i.difficulty === level).length} solved`,
-          rows: filter.shown.filter((i) => i.difficulty === level).map((i) => ({
+      <Filtered filters={filter} what="investigations">
+      <ListAndSheet name="investigations" all={filter.active} count={countOf(filter, 'investigations')} empty="No investigation matches. Take a filter off."
+        selected={selected?.id} choose={choose}
+        groups={filter.groups.map((g) => ({
+          title: g.title, aside: `${g.entries.filter((i) => i.solved).length} of ${g.entries.length} solved`,
+          rows: g.entries.map((i) => ({
             id: i.id, title: i.title, state: i.openAttemptId ? 'open' as const : i.solved ? 'on' as const : i.attempts ? 'open' as const : 'off' as const,
             detail: i.skills.map(skillName).join(', '),
             status: <RowStatus open={!!i.openAttemptId} done={i.solved && 'Solved'} tried={i.attempts > 0} />,
           })),
-        })).filter((g) => g.rows.length)}
+        }))}
         sheet={(id, titled) => {
           const i = filter.shown.find((x) => x.id === id)!
           return (
@@ -95,6 +99,7 @@ export default function Investigations({ deleted, remove, shown }:
             </Sheet>
           )
         }} />
+      </Filtered>
     </section>
   )
 }

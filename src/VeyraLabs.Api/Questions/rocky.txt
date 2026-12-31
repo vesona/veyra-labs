@@ -56,7 +56,7 @@ e getenforce prints Enforcing, Permissive or Disabled. sestatus prints several l
 - Unconfined
 h Ask what decides the mode at boot.
 e setenforce changes the running system only. The boot reads /etc/selinux/config.
-= rocky-se-config 2
+= rocky-se-config 1
 ? Which file sets the SELinux mode used after a reboot?
 + `/etc/selinux/config`
 - `/etc/sysconfig/kernel`
@@ -80,7 +80,7 @@ e restorecon -R gives every file the label the policy expects for its new path.
 - `setsebool -P`
 h The policy is managed, not only the file.
 e semanage fcontext -a adds the rule. Run restorecon afterwards to apply it to existing files.
-= rocky-se-bool-p 2
+= rocky-se-bool-p 1
 ? What does the -P option of setsebool do?
 + Keeps the change after a reboot
 - Prints every boolean
@@ -96,7 +96,7 @@ e Without -P the boolean returns to its saved value at the next boot.
 - `semanage port -l`
 h You only want to read them, every one.
 e getsebool -a prints each boolean with on or off.
-= rocky-se-ps 2
+= rocky-se-ps 1
 ? Which command shows the SELinux context of running processes?
 + `ps -eZ`
 - `ps -ef`
@@ -105,7 +105,7 @@ e getsebool -a prints each boolean with on or off.
 h The same capital letter that labels files.
 e The Z option of ps adds the security context column.
 
-= rocky-se-restore 2
+= rocky-se-restore 1
 ? Which command puts a file's SELinux context back to what the policy says?
 + `restorecon`
 - `chcon`
@@ -163,7 +163,7 @@ e --set-default-zone changes both the runtime and the permanent configuration.
 - `firewall-cmd --permanent --list-all`
 h Reloading would throw them away.
 e --runtime-to-permanent overwrites the saved configuration with the running one.
-= rocky-fw-timeout 2
+= rocky-fw-timeout 1
 ? Which option makes an added rule remove itself after a while?
 + --timeout
 - --permanent
@@ -198,7 +198,7 @@ h Think about which configuration was changed.
 e Without --permanent only the running configuration changes, and a reload replaces it.
 
 # dnf
-= rocky-provides 2
+= rocky-provides 1
 ? Which command finds the package that contains a command you are missing?
 + `dnf provides`
 - `dnf history`
@@ -206,7 +206,7 @@ e Without --permanent only the running configuration changes, and a reload repla
 - `dnf repolist`
 h You know the command, but not the name of its package.
 e dnf provides searches package file lists and capabilities.
-= rocky-rpm-owner 2
+= rocky-rpm-owner 1
 ? Which command says which installed package a file belongs to?
 + `rpm -qf`
 - `rpm -i`
@@ -222,7 +222,7 @@ e rpm -qf followed by a path names the installed package that owns it.
 - `dnf remove history`
 h Past transactions are recorded with numbers.
 e dnf history list shows the ids, and undo reverses one.
-= rocky-dnf-check 2
+= rocky-dnf-check 1
 ? Which command lists available updates without installing them?
 + `dnf check-update`
 - `dnf list --installed`
@@ -270,7 +270,7 @@ e dnf group install takes a group's name and installs its packages. info only li
 - `dnf remove`
 h The opposite of moving up.
 e downgrade moves to a lower version still available in a repository.
-= rocky-dnf-rpm-ql 2
+= rocky-dnf-rpm-ql 1
 ? Which command lists the files an installed package put on the system?
 + `rpm -ql`
 - `rpm -qa`
@@ -279,7 +279,7 @@ e downgrade moves to a lower version still available in a repository.
 h You are asking about one package, and only about its contents.
 e rpm -ql followed by a name lists its files.
 
-= rocky-dnf-history 2
+= rocky-dnf-history 1
 ? Which command lists past package transactions so one can be undone?
 + `dnf history`
 - `dnf check-update`

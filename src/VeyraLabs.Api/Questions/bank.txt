@@ -85,7 +85,7 @@ e Making web the file's group lets the group bits apply. 644 lets everyone read,
 - No, unless they can also read and execute the file
 h Ask where a file's name is stored.
 e A directory holds the names, so adding and removing them needs write on the directory.
-= sticky 2 folder
+= sticky 1 folder
 ? Why does /tmp have the sticky bit set?
 + So users can only delete or rename their own files there
 - So that files put there are kept safe when the server is restarted
@@ -133,7 +133,7 @@ e Each directory on the way needs x for that user. namei -l shows them all.
 - `file /path/to/file`
 h It breaks a path name into its parts.
 e namei follows the path and lists each component with its owner and mode.
-= world-writable 2 access,owner
+= world-writable 1 access,owner
 ? Why is a world-writable settings file a serious problem?
 + Any local user can change what the program does
 - It takes up more space on the disk than it needs
@@ -207,7 +207,7 @@ e status shows whether it runs, why it stopped and its last log lines.
 - `systemctl status <name>`
 h It is systemd itself that has the old copy.
 e systemd keeps unit files in memory until told to reload them. The service still needs a restart.
-= unit-user 2 access,program,owner
+= unit-user 1 access,program,owner
 ? Where is it decided which user a systemd service runs as?
 + The User= line of its unit
 - The owner of the program named in ExecStart
@@ -255,7 +255,7 @@ e It is a quick look at what is wrong after a boot.
 - The unit fails to load, because the two disagree
 h One file is the base, and the other is read on top of it.
 e Drop-ins are read after the unit file and override its settings. `systemctl cat` shows both.
-= restart-policy 2
+= restart-policy 1
 ? What does Restart=on-failure do?
 + Starts the service again if it exits with an error
 - Starts the service at boot only if the last boot failed
@@ -303,7 +303,7 @@ e A mask points the unit at /dev/null, so nothing can start it until `unmask` re
 - The network was not up yet
 h bash script.sh does not need two things that direct running does.
 e Running a file directly needs the execute bit and a first line naming the interpreter.
-= show-property 2
+= show-property 1
 ? Which command prints a single setting of a unit, such as its user?
 + `systemctl show -p User --value <name>`
 - `systemctl get-property --unit=<name> User`
@@ -409,7 +409,7 @@ e nginx writes access.log and error.log under /var/log/nginx by default. The jou
 - `/var/log/dpkg.log`
 h The name is short for proving who you are.
 e auth.log holds authentication messages. The journal has them too.
-= timeline 2 !
+= timeline 1 !
 ? Why put events from different machines on one timeline in the same time zone?
 + So you can see what happened first and what followed
 - So that the combined logs take up a good deal less space on the disk
@@ -451,7 +451,7 @@ e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, 
 - Nowhere, as the two disagree
 h One of the two is asked first, and the search stops at the first answer.
 e The hosts line in /etc/nsswitch.conf normally lists files before dns.
-= getent 2 hosts,value
+= getent 1 hosts,value
 ? Which command shows the address a name resolves to the way programs on this machine see it?
 + `getent hosts <name>`
 - `nslookup <name>`
@@ -645,7 +645,7 @@ e HTTPS uses TCP port 443. Port 80 carries plain HTTP, 22 SSH and 53 DNS.
 - The message is stored and delivered later
 h Ask which side of the pair promises delivery.
 e UDP has no acknowledgement or retransmission. Programs that need them add their own, or use TCP.
-= curl-i 2
+= curl-i 1
 ? Which command shows the HTTP status and headers of a response?
 + `curl -i http://localhost:8080/`
 - `curl -s http://localhost:8080/`
@@ -992,7 +992,7 @@ e A script's status is that of the last command it ran. Without `set -e` or a ch
 - The disk not being full
 h Ask what a backup is for.
 e A backup that has never been restored is unverified.
-= backup-separate 2
+= backup-separate 1
 ? Why keep a copy of backups on another machine or storage?
 + So one failure or attack cannot take both
 - So nobody has to test whether a restore works
@@ -1026,7 +1026,7 @@ e Phones, mapped drives and saved passwords keep retrying the old password. Each
 - The lock of the user's screen
 h The attacker has one thing of two.
 e The password alone is not enough. A code or approval from the device is needed as well, though users can be tricked into approving, so report it and change the password.
-= hashing 2
+= hashing 1
 ? Why do systems store password hashes rather than passwords?
 + A stolen store does not directly reveal the passwords
 - The server can turn the hash back when a user forgets it
@@ -1034,7 +1034,7 @@ e The password alone is not enough. A code or approval from the device is needed
 - Hashes make it safe to send passwords without TLS
 h Consider which direction the calculation can be run.
 e A hash is checked by hashing the attempt; salting and slow hashes resist guessing.
-= authn-authz 2
+= authn-authz 1
 ? What is the difference between authentication and authorization?
 + Proving who you are, versus deciding what you may do
 - Encrypting the data on its way, versus signing it so it cannot be changed
@@ -1050,7 +1050,7 @@ e Identity is established first; permissions are applied to it.
 - Neither, the server makes its own
 h One half may be shared with anyone.
 e The server keeps your public key in authorized_keys. The private key never leaves your machine.
-= authorized-keys 2
+= authorized-keys 1
 ? Where does OpenSSH look for a user's accepted public keys by default?
 + ~/.ssh/authorized_keys
 - /etc/ssh/passwords
@@ -1082,7 +1082,7 @@ e OpenSSH refuses private keys that other users can read.
 - The disk becomes read only
 h Kerberos tickets carry timestamps.
 e A few minutes of skew is enough for tickets to be rejected.
-= least-admin 2 !
+= least-admin 1 !
 ? Why avoid using an administrator account for everyday work?
 + A mistake or malware then has far more power
 - Administrator accounts cannot use email
@@ -1108,7 +1108,7 @@ e Containment limits damage while evidence is preserved.
 - How many characters the command has, and which switches it was given
 h An alert is a question, not a verdict.
 e Context and confirmation answer it.
-= preserve 2 !
+= preserve 1 !
 ? Why copy logs off a suspect machine early?
 + They may be overwritten or tampered with later
 - Copied logs need no record of who handled them
@@ -1148,7 +1148,7 @@ e A missed attack is a false negative.
 - Switch off monitoring, so that the system is not flagged a second time
 h Ask what would let it happen again.
 e Restoring without fixing the cause invites a repeat. Use a clean backup, keep the logs as evidence, and watch the system more closely than before.
-= facts 2 !
+= facts 1 !
 ? What belongs in an incident report's findings?
 + What the evidence shows, with what is inference marked as such
 - The most likely story, with other possible explanations left out
@@ -1193,7 +1193,7 @@ e Deleting the account removes evidence and the person’s work. Clearing the lo
 - `ps`
 h The plain form only shows your own shell's processes.
 e ps aux lists all processes with user, CPU and memory. jobs covers your shell's background jobs.
-= kill-term 2
+= kill-term 1
 ? What does kill send by default?
 + SIGTERM, asking the process to stop
 - SIGKILL, ending it at once
@@ -1333,7 +1333,7 @@ e Many tiny files can use every inode.
 - Only a reboot frees any file
 h Removing a name is not the same as removing the data.
 e The space is freed when the last process closes it. lsof +L1 finds such files.
-= fstab 2
+= fstab 1
 ? Which file lists filesystems to mount at boot?
 + `/etc/fstab`
 - `/etc/mtab.d`
@@ -1349,7 +1349,7 @@ e A mistake there can stop a machine booting cleanly, so test with mount -a.
 - `mount`
 h It lists block devices.
 e lsblk shows devices, sizes and mount points.
-= logrotate 2
+= logrotate 1
 ? What is logrotate for?
 + Keeping logs from growing without limit
 - Encrypting old logs, so that only administrators can read them
@@ -1417,7 +1417,7 @@ e The pipe sends tail's output into grep. > would write a file instead.
 - > asks before replacing, >> replaces at once
 h Only one of the two empties the file first.
 e Be careful with >: it empties the file first.
-= stderr 2
+= stderr 1
 ? What does 2>&1 do?
 + Redirects standard error to standard output
 - Runs the command twice, and keeps only the second result
@@ -1457,7 +1457,7 @@ e man pages describe options and files.
 - `ls python3`
 h You want the one found along PATH.
 e command -v prints the path the shell will use. find lists every file with the name.
-= glob 2
+= glob 1
 ? What does the shell do with *.log before running a command?
 + Expands it to the matching file names
 - Passes the star on unchanged, and each program expands it itself
@@ -1571,7 +1571,7 @@ e dpkg -S searches the installed packages' file lists.
 - They do the same thing, and purge is the older name
 h One is more thorough.
 e remove leaves the package's configuration files behind. Neither one touches files in home directories.
-= unattended 2
+= unattended 1
 ? Why apply security updates promptly?
 + Published flaws are soon attacked
 - Security updates are mostly there to add new features
@@ -1587,7 +1587,7 @@ e Some flaws are attacked within days of being published, so delay leaves a know
 - To pick whichever mirror has the newest copy
 h Downloads pass through places you do not control.
 e A bad or missing signature is a warning not to install.
-= snapshot-before 2
+= snapshot-before 1
 ? What is sensible before a large upgrade on an important server?
 + Take a tested backup or snapshot
 - Plan to be away, as it asks no questions

@@ -134,7 +134,7 @@ e Restart the services that use it, or reboot.
 - Cancel by turning the machine off
 h Your edits are why the service behaves as it does.
 e The new defaults are saved beside it, so you can merge at leisure.
-= more-script-trust 2
+= more-script-trust 1
 ? Why is piping a downloaded script straight into sudo bash risky?
 + It runs unreviewed code as root
 - The download is not saved, so bash runs only its first line
@@ -266,7 +266,7 @@ e Starting an already active unit does nothing.
 - Its service is removed along with the timer
 h Starting affects now; the other word affects boot.
 e Enable makes it start at boot.
-= more-one-off 2
+= more-one-off 1
 ? What fits a command that must run once, later today?
 + The at command or systemd-run with a delay
 - A daily crontab line that you remove some day
@@ -275,7 +275,7 @@ e Enable makes it start at boot.
 h You do not want it to repeat.
 e at and systemd-run --on-active schedule a single run.
 
-= sc-cron-b 2
+= sc-cron-b 1
 ? What does the crontab line "*/15 * * * *" mean?
 + Every 15 minutes
 - At 15:00 every day
@@ -295,7 +295,7 @@ e list-timers shows the next and last run of each timer.
 
 # processes
 
-= ps-tree-b 2
+= ps-tree-b 1
 ? Which command shows processes as a tree, with each parent and its children?
 + `ps -ef --forest`
 - `ps -p 1`
@@ -333,7 +333,7 @@ e SIGSTOP and SIGKILL cannot be caught. Ctrl+Z sends SIGTSTP, which a program ma
 
 # networking
 
-= dig-short-b 2
+= dig-short-b 1
 ? Which command prints only the address a DNS server returns for web01.example.com?
 + `dig +short web01.example.com`
 - `ping -c 1 web01.example.com`
@@ -342,7 +342,7 @@ e SIGSTOP and SIGKILL cannot be caught. Ctrl+Z sends SIGTSTP, which a program ma
 h Ask the DNS tool to leave out everything except the answer.
 e +short prints just the records. ping uses the system's lookup order, which may answer from /etc/hosts.
 
-= curl-fail-b 2
+= curl-fail-b 1
 ? Which curl option makes it exit with an error when the server answers 404 or 500?
 + -f
 - -s
@@ -380,7 +380,7 @@ e ip route get prints the chosen gateway, device and source address for that des
 h One tool adds up directory contents, another orders human-readable sizes.
 e du adds up what is in each directory and sort -h orders values such as 20M and 1G correctly. ls shows only the size of a directory's own entry.
 
-= swap-show-b 2
+= swap-show-b 1
 ? Which command shows the swap areas that are in use?
 + `swapon --show`
 - `lsblk -f /swap`
@@ -429,7 +429,7 @@ e is-enabled reports whether the unit is set to start at boot.
 
 # log-analysis
 
-= jc-boot-b 2
+= jc-boot-b 1
 ? Which command shows the log messages from the boot before this one?
 + `journalctl -b -1`
 - `journalctl -b 0`

@@ -74,10 +74,10 @@ h You want the tries that did not get in, not the lockout that may follow.
 e 4625 is a failed sign-in. 4740 records only the lockout, and 4624 a success.
 = win-logon-ok 2 !
 ? An account shows fifty 4625 events from one address and then a 4624 from the same address. What has probably happened?
-+ The password was guessed
-- The account was locked out
-- The attacker gave up
-- The server rejected the last try
++ Someone got the password right in the end
+- The lockout policy stopped the last try
+- An administrator unlocked the account
+- The server began to refuse that address
 h Read the two numbers as a failure and its opposite.
 e 4624 is a successful sign-in. After many failures from one source it means the guessing worked.
 = win-logon-type-10 2 !
@@ -149,9 +149,9 @@ e Event 1102 names the account that cleared the log, which is where to look next
 = win-new-service 2 !
 ? Event 7045 shows a new service `WinUpdSvc` whose program is in `C:\Users\Public`. What makes this suspicious before you know anything else?
 + A service program in a folder any user can write to
-- A new service appearing on a server at all
-- A service name that is shorter than usual
-- A System log entry that was not made by you
+- A service whose name starts with `Win`
+- A service that runs its own program file
+- A service that was added after Windows was set up
 h Look at where the program lives.
 e Real services are installed under protected folders. Attackers often drop programs where ordinary rights are enough.
 
@@ -232,7 +232,7 @@ h The flags in front decide what passes to new things.
 e Without (OI) or (CI) an entry applies to that folder only.
 
 = win-modify-vs-full 2
-? A team has Modify on a folder. One member wants to give a colleague from another team access to a file in it. Why can they not?
+? A colleague created a file in a shared folder where your team has Modify. You want another team to read that file. Why can you not give them access yourself?
 + Changing permissions needs Full control
 - Modify does not allow opening files
 - Only the folder's creator can share files
@@ -278,7 +278,7 @@ e A rule limited to Domain does nothing while the connection is classed Private 
 h Ask what happens to what no rule speaks of.
 e By default Windows Firewall blocks inbound connections that no rule allows. An installer may add a rule of its own.
 
-= win-listen-check 2
+= win-listen-check 1
 ? Which PowerShell command shows the TCP ports this server is listening on?
 + Get-NetTCPConnection -State Listen
 - Get-NetFirewallRule -Direction Inbound
@@ -421,7 +421,7 @@ e Logon type 10 is RemoteInteractive.
 h Look for the event about credentials that were typed in explicitly.
 e 4648 means a logon was attempted using explicit credentials. It names both the account that was signed in and the one whose credentials were used.
 
-= win-kerberos-ntlm 2
+= win-kerberos-ntlm 1
 ? Which protocol does a domain normally use first to authenticate a user?
 + Kerberos
 - Telnet
@@ -441,7 +441,7 @@ e Active Directory uses Kerberos by default and falls back to NTLM when Kerberos
 h It appears next to the sign-ins of powerful accounts.
 e 4672, special privileges assigned to new logon, follows sign-ins of accounts that hold powerful privileges.
 
-= win-task-created 2
+= win-task-created 1
 ? Which Security event records that a scheduled task was created, when that auditing is on?
 + 4698
 - 4624
@@ -470,7 +470,7 @@ e Autoruns lists Run keys, services, tasks, drivers and many other places where 
 h Shares, connections and open files are three lists.
 e Get-SmbShare lists the shares of this machine. A mapping is a drive this machine uses, a session a connected user.
 
-= win-share-grant 2
+= win-share-grant 1
 ? Which command changes who may use a share over the network?
 + Grant-SmbShareAccess
 - icacls
@@ -482,13 +482,13 @@ e Grant-SmbShareAccess changes share permissions. icacls and Set-Acl change NTFS
 = win-hidden-share 1
 ? A share is named `Backups$`. A colleague says that this keeps it safe. What do you answer?
 + It is only hidden, and permissions still decide
-- It is encrypted, so only admins can open it
-- It can only be opened from the server itself
-- It is read only for everyone but its creator
+- That is right, as only those told the name can open it
+- That is right, as only administrators can open such a share
+- It is safe over the network but not from the server itself
 h Think about someone who already knows the name.
 e A $ hides the share from browsing. Anyone who types the name is checked against the permissions, nothing more.
 
-= win-smb-open 2
+= win-smb-open 1
 ? Which command shows the files that people currently have open over the network?
 + Get-SmbOpenFile
 - Get-SmbSession
@@ -564,7 +564,7 @@ e Resolve-DnsName performs the lookup. Get-DnsClientCache lists answers already 
 h The DNS server is right. The old answer is kept somewhere closer.
 e The client keeps answers until their time to live ends. Clearing its cache makes it ask again.
 
-= win-dns-record-add 2
+= win-dns-record-add 1
 ? Which record type maps a name to an IPv4 address?
 + An A record
 - A PTR record
@@ -633,7 +633,7 @@ e Invoke-Command with -ComputerName runs the block there and returns the results
 
 # windows-logging
 
-= win-auditpol 2
+= win-auditpol 1
 ? Which command shows which audit categories are being recorded?
 + `auditpol /get /category:*`
 - `gpupdate /force`

@@ -146,7 +146,7 @@ e Granting NetworkService grants every service using it. A virtual account belon
 h The message points away from the service you were looking at.
 e A service cannot start while something it needs is stopped, failing or disabled. `sc.exe qc` lists what it depends on.
 
-= win-svc-recover 2
+= win-svc-recover 1
 ? Which sc.exe subcommand sets what happens when a service crashes?
 + `sc.exe failure`
 - `sc.exe config`
@@ -199,7 +199,7 @@ h Ask which place only one person's sign-in reads.
 e Run entries under HKCU apply to that user. Entries under HKLM apply to everyone who signs in.
 
 # windows-accounts
-= win-c-ou-access 2
+= win-c-ou-access 1
 ? What is an organizational unit mainly for?
 + Grouping objects to manage them and apply policy
 - Granting people permissions on files and folders
@@ -231,7 +231,7 @@ e Users go into global groups, those go into a domain local group, and the permi
 - Clear the DNS cache on the computer
 h The list of lee's groups was made at one moment.
 e A sign-in builds a token holding the groups of that time. A new sign-in builds a new one.
-= win-c-domain-account 2
+= win-c-domain-account 1
 ? What does a domain account give you that a local account does not?
 + One account usable across the domain's machines
 - A password that never expires

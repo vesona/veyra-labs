@@ -165,7 +165,7 @@ h The setting removes one way in. Which way does the thief use?
 e The key file is all that is needed. Remove its public key from authorized_keys, and use a passphrase in future.
 
 # networking
-= sec-tls-gives 2
+= sec-tls-gives 1
 ? What does a properly verified HTTPS connection give you?
 + Encryption to the name's key holder
 - A guarantee that the site is honest
@@ -239,7 +239,7 @@ e A log names the account. With a shared account that does not name a person.
 - Restart the web service each night until then
 h You cannot fix it yet. Ask what else lowers the chance that it is used.
 e A temporary measure such as a rule, a filter or closing a feature buys time until the tested fix is in.
-= sec-off-host-logs 2
+= sec-off-host-logs 1
 ? Why send logs to a second machine as well?
 + An attacker on the first cannot erase that copy
 - It makes the first machine faster by writing its logs less

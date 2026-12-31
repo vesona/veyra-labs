@@ -3,17 +3,22 @@
  * held here, only the few things that show it are drawn.
  */
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { here } from '../lib/screen'
 
 export type Aim<T> = { get: () => T | undefined; set: (next: T | undefined) => void; listen: (hear: () => void) => () => void }
 
 export function aimStore<T>(): Aim<T> {
   let value: T | undefined
+  here.looked = ''
   const heard = new Set<() => void>()
   return {
     get: () => value,
     set: (next) => {
       if (next === value) return
       value = next
+      // Remembered for the lab partner, as raising the phone takes the eyes off the thing.
+      const seen = next as { name?: string; id?: string; label?: { name: string } } | undefined
+      here.looked = seen?.name ?? seen?.label?.name ?? seen?.id ?? here.looked
       heard.forEach((hear) => hear())
     },
     listen: (hear) => {

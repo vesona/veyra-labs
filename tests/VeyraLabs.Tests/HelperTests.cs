@@ -215,6 +215,14 @@ public sealed class HelperTests : IDisposable
         Assert.Contains("Never state what the root cause is", SentToModel);
     }
 
+    [Fact]
+    public async Task A_server_that_does_not_say_what_its_model_reads_is_given_the_picture_to_try()
+    {
+        _model.Models = """{"data":[{"id":"tiny-model"}]}""";
+        await Ask(new { mode = "ask", question = "What's on my screen?", screen = "a clinic", picture = "data:image/jpeg;base64,AAAA" });
+        Assert.Contains("data:image/jpeg;base64,AAAA", SentToModel);
+    }
+
     [Theory]
     [InlineData("https://example.com/a.png")]
     [InlineData("data:image/svg+xml;base64,AAAA")]

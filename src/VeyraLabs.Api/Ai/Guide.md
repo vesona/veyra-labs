@@ -154,7 +154,7 @@ Everything is kept on this computer. Settings, Advanced shows where your data is
 
 ## The lab partner
 Words: partner helper assistant panel window dock float shortcut explain stuck
-"What’s on my screen?" in the lab partner sends it the words visible in the app, and in the Operations Room a picture too if the model reads pictures. It is sent only when asked, shown under the question, and not kept.
+"What’s on my screen?" in the lab partner sends it the words visible in the app. In a 3D place it also sends the job, what you last looked at and a small picture of the view, unless the model cannot read pictures. It is sent only when asked, shown under the question, and not kept.
 
 Ctrl+J or the Lab partner button at the bottom right opens the lab partner; Esc closes it. It can be docked or dragged out as a window.
 

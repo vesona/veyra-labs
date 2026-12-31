@@ -3,6 +3,9 @@
 
 const MOST = 4000
 
+/** What a 3D place knows about where the person is. Only names and tickets they can read themselves: never a cause or a fix. */
+export const here = { looked: '', job: '' }
+
 /** The words visible in the page or an open dialog right now. Text in boxes and scrolled out of sight is not read. */
 export function screenText() {
   const lines: string[] = []
@@ -14,7 +17,7 @@ export function screenText() {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent?.replace(/\s+/g, ' ').trim()
       const element = node.parentElement
-      if (!text || !element || element.closest('.xterm, textarea, option, .partner, .sr-only, [aria-hidden="true"]')) continue
+      if (!text || !element || element.closest('.xterm, textarea, option, .partner, .phone, .sr-only, [aria-hidden="true"]')) continue
       if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue
       const box = element.getBoundingClientRect()
       if (box.bottom <= 0 || box.right <= 0 || box.top >= innerHeight || box.left >= innerWidth) continue
@@ -24,7 +27,14 @@ export function screenText() {
       last = element
     }
   }
-  return lines.join('\n').slice(0, MOST)
+  return [...placeLines(), ...lines].join('\n').slice(0, MOST)
+}
+
+function placeLines() {
+  const view = drawnView()
+  if (!view) return []
+  const place = view.closest('[aria-label]')?.getAttribute('aria-label')
+  return [`A 3D place${place ? `: ${place}` : ''}`, here.job && `The job: ${here.job}`, here.looked && `Last looked at: ${here.looked}`].filter((line) => !!line) as string[]
 }
 
 /** Whether the page holds a drawn view, such as the night office, that words alone do not describe. */
@@ -34,7 +44,9 @@ function drawnView() {
   const canvas = document.querySelector<HTMLCanvasElement>('main canvas:not(.xterm canvas)')
   if (!canvas) return null
   const box = canvas.getBoundingClientRect()
-  return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === canvas ? canvas : null
+  // The work phone and the layer that puts it away lie over the room without being what is looked at.
+  const top = document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2).find((e) => !e.closest('.phone, [aria-hidden="true"]'))
+  return top === canvas ? canvas : null
 }
 
 /** A small picture of that view, or nothing if it cannot be read. */

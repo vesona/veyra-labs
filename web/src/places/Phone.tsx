@@ -1,4 +1,5 @@
 import { asked } from './hintsAsked'
+import { here } from '../lib/screen'
 import PhoneBar from './PhoneBar'
 import PhoneShell, { type PhoneTab } from './PhoneShell'
 import { Words } from './Help'
@@ -27,6 +28,10 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   const hints = prefs.placeHints === false ? [] : offered
   const [app, setApp] = useState<PhoneTab>(from ? 'messages' : first)
   const unread = useUnread(messages)
+  useEffect(() => {
+    here.job = `${title}. ${task}`
+    return () => { here.job = '' }
+  }, [title, task])
   const kept = offered.join('\n')
   const [given, setGiven] = useState(() => asked.get(kept) ?? 0)
   useEffect(() => { if (hints.length) asked.set(kept, given) }, [kept, given, hints.length])

@@ -119,7 +119,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             else if (choices.Contains("low")) settings = settings with { Thinking = "low" };
         }
 
-        if (picture.Length > 0 && !(await ai.CapabilitiesAsync(settings, model, cancel)).Vision) picture = "";
+        // A server that does not say what its model can do, as Unsloth does not, is given the picture to try.
+        if (picture.Length > 0 && await ai.CapabilitiesAsync(settings, model, cancel) is { Known: true, Vision: false }) picture = "";
         // With no attempt named, as in the office, an unsolved problem may still be on the screen.
         var somethingOpen = attempt is null && (screen.Length > 0 || request.Page == "night")
             && store.OpenAttempts().Count > 0;

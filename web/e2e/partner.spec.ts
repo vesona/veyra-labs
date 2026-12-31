@@ -49,3 +49,25 @@ test('the model menu offers Unload only for a server that can unload', async ({ 
     await expect(menu.getByRole('button', { name: /^(Load|Unload)$/ })).toHaveCount(managed ? 2 : 0)
   }
 })
+
+test('"What’s on my screen?" from the phone in a place sends the room and the job, not the phone', async ({ page }) => {
+  await page.route('**/api/ai/models', (route) => route.fulfill({ json: { managed: false, local: true, models: [], problem: '', selected: '', current: 'test', ready: true, reason: '', loading: '' } }))
+  // As Unsloth answers: it does not say what the model can do.
+  await page.route('**/api/ai/capabilities**', (route) => route.fulfill({ json: { model: 'test', known: false, vision: false, thinking: false, contextLength: 0, choices: [], note: '' } }))
+  let sent: { screen?: string; picture?: string } = {}
+  await page.route('**/api/helper/chat', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ contentType: 'text/plain', body: 'A clinic.' }) })
+  await page.goto('/case/win-account-blocked')
+  const anyway = page.getByRole('button', { name: 'Try anyway' })
+  await expect(anyway.or(page.getByRole('button', { name: 'Go in' }))).toBeVisible()
+  if (await anyway.isVisible()) await anyway.click()
+  await page.getByRole('button', { name: 'Go in' }).click()
+  await page.getByRole('button', { name: /Raise the phone/ }).click()
+  const phone = page.getByRole('dialog', { name: 'Work phone' })
+  await phone.getByRole('button', { name: 'Partner', exact: true }).click()
+  await phone.getByRole('button', { name: 'What’s on my screen?' }).click()
+  await expect(phone.getByText('A clinic.')).toBeVisible()
+  expect(sent.picture).toMatch(/^data:image\/jpeg;base64,/)
+  expect(sent.screen).toContain('The job: ')
+  expect(sent.screen).not.toContain('Put away')
+  expect(sent.screen).not.toContain('Ask about what is in front of you')
+})

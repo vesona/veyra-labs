@@ -33,6 +33,9 @@ const convert = (m: Msg): ThreadMessageLike => ({
   ...(m.role === 'assistant' ? { status: m.running ? { type: 'running' } : { type: 'complete', reason: 'stop' } } : {}),
 })
 
+// Models that turned a picture down, until the page is loaded again.
+const refused = new Set<string>()
+
 /** The conversation itself, built on assistant-ui. One is kept per problem, and one for everywhere else. */
 export default function PartnerChat({ attemptId, lessonId, page, open, explain, picked, onExplained, onExplainPicked }: {
   attemptId: string | null; lessonId: string | null; page: string; open: boolean; explain: Explain | null; picked: string
@@ -87,6 +90,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     update(thread, () => [...earlier, { id: asked, role: 'user', text: question, mode },
       { id: reply, role: 'assistant', text: '', running: true }])
     let answer = ''
+    // The model given a picture without knowing that it takes one.
+    let tried = ''
     try {
       // Only a line the learner wrote now, and nothing else, goes to the model that chooses settings.
       // An answer to "which do you mean?" is read with the line it answers, both typed by the learner.
@@ -115,11 +120,12 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending screen text to it first, under Reading.')
         sent = { text: screenText(), picture: '', note: '' }
         if (hasPicture()) {
-          const model = await request<{ vision: boolean }>('/api/ai/capabilities').catch(() => null)
-          if (!model?.vision) sent.note = 'The loaded model cannot read pictures, so it only gets the words.'
+          const can = await request<{ model: string; known: boolean; vision: boolean }>('/api/ai/capabilities').catch(() => null)
+          if (can && ((can.known && !can.vision) || refused.has(can.model))) sent.note = 'The loaded model cannot read pictures, so it only gets the words.'
           else {
             sent.picture = await screenPicture()
             if (!sent.picture) sent.note = 'No picture of the view could be made, so it only gets the words.'
+            else if (!can?.known) { tried = can?.model ?? ''; sent.note = 'Your AI server does not say whether this model reads pictures. One was sent, so check the answer against what you see.' }
           }
         }
         const shown = sent
@@ -145,7 +151,11 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         update(thread, (list) => list.map((m) => (m.id === reply ? { ...m, text } : m)))
       }
     } catch (e) {
-      if (!abort.signal.aborted) setFailure((e as Error).message)
+      if (!abort.signal.aborted && tried && !answer) {
+        // The next press sends the words alone, so a model without eyes does not fail every time.
+        refused.add(tried)
+        setFailure(`Your AI server did not take the question with its picture. Ask again to send the words only. It said: ${(e as Error).message}`)
+      } else if (!abort.signal.aborted) setFailure((e as Error).message)
     } finally {
       // A partial answer stays; with no answer at all, the conversation is as it was, so answering again never loses
       // the earlier answer. A new question goes back to the box.
@@ -223,6 +233,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     inProblem && include.hypothesis && context.hypothesis && 'your hypothesis',
     include.terminal && screenAllowed && terminal && `the last ${terminal.split('\n').length} terminal lines`,
     records && screenAllowed && 'app records as needed',
+    screenAllowed && hasPicture() && 'a picture of the view when you ask what is on your screen',
   ].filter(Boolean)
   const needsHypothesis = context?.phase === 'open' && !context.hypothesis
   // The newest answer says how many earlier messages did not go with its question.
@@ -295,7 +306,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       {remote && (
         <label className="pc-allow">
           <input type="checkbox" className="mt-0.5 shrink-0" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
-          <span>Your AI server is not on this computer. Allow sending terminal text and app records to {context.server}.</span>
+          <span>Your AI server is not on this computer. Allow sending terminal text, app records and what is on your screen to {context.server}.</span>
         </label>
       )}
 

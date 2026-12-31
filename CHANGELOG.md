@@ -48,6 +48,7 @@
 - When you answer something the lab partner asked, it works out the right answer first and then says how yours compares.
   Questions, remarks and thanks are not judged.
 - The lab partner's window can be dragged while text is highlighted, and moves to the side and back in one movement.
+- What's on my screen? from the work phone in a 3D place now sends a picture of the room, the job and what you last looked at.
 - The model menu, the lab partner's options, Activity and the terminal each have a Settings button that opens their own part.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.

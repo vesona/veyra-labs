@@ -114,7 +114,7 @@
    "name": "the entries edited by hand",
    "passes": true,
    "run": [
-    "sudo sed -i 's/ enforcing=0//' /boot/loader/entries/*.conf"
+    "sudo sh -c \"sed -i 's/ enforcing=0//' /boot/loader/entries/*.conf\""
    ]
   },
   {

@@ -142,7 +142,7 @@ terminal. Settings changes its style, colors, wallpaper, dock and pinned program
 
 ## Make your own exercises
 
-Open **Problems**, **Make me a problem**, then **Make one by chat**, and describe what you want to practice. The local model picks from the faults the lab knows how to
+Open **Problems**, **New problem**, then **Make one by chat**, and describe what you want to practice. The local model picks from the faults the lab knows how to
 make and undo, writes the ticket, and you refine it in the same chat. The application builds the operations, checks
 and answer key itself, and proves on the simulated server that the draft breaks and can be fixed. Add it to
 **Problems** to play it, simulated or on a real VM.

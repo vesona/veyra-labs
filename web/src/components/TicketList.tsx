@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { carried } from '../lib/morph'
 import { useRemembered } from '../lib/remember'
@@ -17,7 +18,7 @@ import { isRhcsa, topicName } from '../lib/rhcsa'
 import { Button, Difficulty } from './ui'
 
 /** What a problem is about. Every RHCSA task is in one category, so there the exam topic says more. */
-const about = (e: Exercise) => isRhcsa(e.id) ? topicName(e.id.split('-')[1]) : e.category
+export const about = (e: Exercise) => isRhcsa(e.id) ? topicName(e.id.split('-')[1]) : e.category
 
 /** One or two unsolved tickets to take next, each with why. */
 function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dashboard) {
@@ -55,7 +56,8 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
 }
 
 /** The tickets of one system: what to take next first, then all of them by difficulty. */
-export default function TicketList({ all, groups, number, suggest, jobs, take, remove }: {
+export default function TicketList({ all, count, empty, narrowed, groups, number, suggest, jobs, take, remove }: {
+  /** Something is chosen or typed. */ narrowed: boolean; count: string; empty: ReactNode
   all: Exercise[]; groups: { title: string; entries: Exercise[] }[]
   /** A problem keeps its number however the list is filtered. */
   number: (exercise: Exercise) => number
@@ -100,7 +102,7 @@ export default function TicketList({ all, groups, number, suggest, jobs, take, r
   })
 
   return (
-    <ListAndSheet selected={selected?.id} choose={choose}
+    <ListAndSheet name="problems" count={count} empty={empty} all={narrowed} selected={selected?.id} choose={choose}
       groups={[
         ...next.length ? [{ title: 'Suggested next', rows: next.map(({ exercise, why }) => row(exercise, why)) }] : [],
         ...served.length ? [{

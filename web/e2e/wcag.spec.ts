@@ -22,7 +22,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
   },
   'an answered question': async (page) => {
     await page.goto('/problems?view=questions')
-    await page.getByRole('radio').first().check()
+    await page.getByRole('article').getByRole('radio').first().check()
     await page.getByRole('button', { name: 'Check answer' }).click()
     await expect(page.getByText(/^(Right|Not quite)\.$/)).toBeVisible()
   },

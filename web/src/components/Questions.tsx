@@ -1,17 +1,19 @@
 import { Check, Volume2, VolumeX, X } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
 import { cue } from '../lib/sounds'
-import { Fold } from './disclosure'
+import { FilterColumn } from './Filtered'
+import ListActions, { MakeButton } from './ListActions'
 import { ModelNeeded } from './ModelPicker'
 import { Port } from './Ports'
 import QuestionPicture from './QuestionPicture'
+import SectionTabs from './SectionTabs'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, cn } from './ui'
+import { Alert, Button, Difficulty, Modal, Page, cn } from './ui'
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
@@ -33,6 +35,7 @@ export default function Questions() {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const [writing, setWriting] = useState(false)
+  const [making, setMaking] = useState(false)
   const [note, setNote] = useState('')
   const [hinted, setHinted] = useState('')
   const { ready } = useAiReady()
@@ -115,30 +118,31 @@ export default function Questions() {
     setResult(undefined)
   }
 
-  const picker = (
-    <label className="flex items-center gap-2">
-      Topic
-      <select className="w-64" value={topic} onChange={(e) => change(e.target.value)} disabled={writing}>
-        <option value="">A mix, chosen for you</option>
-        <option value="history">From your history{set ? ` (${set.fromHistory})` : ''}</option>
-        {set?.categories.map((c) => <option key={c.id} value={c.id}>{skillName(c.id)} ({c.count})</option>)}
-      </select>
-    </label>
+  const topics = [
+    { id: '', name: 'A mix, chosen for you' }, { id: 'history', name: 'From your history', count: set?.fromHistory },
+    ...set?.categories.map((c) => ({ id: c.id, name: skillName(c.id), count: c.count })) ?? [],
+  ].map((t) => ({ ...t, on: t.id === topic }))
+  const groups = [{ id: 'questions', name: 'Topic', choices: topics, one: true, toggle: (id: string) => !writing && change(id) }]
+  const page = (inside: ReactNode) => (
+    <Page wide title="Problems" subtitle="Short questions on what you have practiced."
+      actions={<ListActions make={<MakeButton onClick={() => setMaking(true)}>New questions</MakeButton>} />}>
+      <SectionTabs set="Problems" />
+      {inside}
+    </Page>
   )
 
-  if (!set) return failure ? <Alert>{failure}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>
+  if (!set) return page(failure ? <Alert>{failure}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>)
   const question = set.questions[at]
   const done = set.questions.length > 0 && at >= set.questions.length
-  return (
+  return page(
+    <FilterColumn groups={groups}>
     <div className="appear">
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-muted">
-        {picker}
-        <span className="flex flex-wrap items-center gap-4">
-          {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
-          <button type="button" className="inline-flex cursor-pointer items-center gap-1.5 hover:text-ink" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
-            {prefs.appSounds ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {prefs.appSounds ? 'on' : 'off'}
-          </button>
-        </span>
+      <div role="group" aria-label="Choose the questions" className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+        <b className="text-base text-ink">{topics.find((t) => t.on)?.name}</b>
+        {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
+        <button type="button" className="ml-auto inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:text-ink" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
+          {prefs.appSounds ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {prefs.appSounds ? 'on' : 'off'}
+        </button>
       </div>
 
       {set.answered === 0 && (
@@ -161,7 +165,7 @@ export default function Questions() {
           e.preventDefault()
           pick(option)
           e.currentTarget.querySelectorAll<HTMLInputElement>('input[name="answer"]')[Number(e.key) - 1].focus()
-        }} className="appear max-w-3xl">
+        }} className="appear mx-auto max-w-3xl">
           <p className="flex flex-wrap items-center gap-4 text-sm font-semibold text-muted">
             <span>Question {at + 1} of {set.questions.length}</span>
             <Round questions={set.questions} went={went} at={at} />
@@ -203,7 +207,7 @@ export default function Questions() {
       )}
 
       {done && (
-        <Sheet aria-label="Done" className="appear max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
+        <Sheet aria-label="Done" className="appear mx-auto max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
           <h2 className="font-serif text-2xl font-semibold">Done</h2>
           <p className="reading mt-1" role="status">You got {went.filter((w) => w.right).length} of {set.questions.length} right.</p>
           <ol className="verdicts mt-4">
@@ -223,12 +227,12 @@ export default function Questions() {
       )}
 
       <Alert>{failure}</Alert>
-      {set.held > 0 && <p className="mt-4 text-sm text-muted">Some questions are held back while a problem is open, so they cannot give it away.</p>}
+      {set.held > 0 && <p className="mx-auto mt-4 max-w-3xl text-sm text-muted">Some questions are held back while a problem is open, so they cannot give it away.</p>}
 
-      <Fold id="new-questions" title="New questions from your model" note="Optional" className="mt-10 max-w-3xl border-t border-line pt-3">
-        <p className="reading">Your loaded model can put this topic’s questions into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
-        <ModelNeeded placement="above" />
-        <Button className="mt-3" variant="secondary" onClick={() => void write()} disabled={!ready || writing}>
+      <Modal open={making} onClose={() => !writing && setMaking(false)} title="New questions" description="Written by your AI model.">
+        <p>Your model can put the questions of {topic && topic !== 'history' ? skillName(topic) : 'any topic'} into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
+        <div className="mt-3"><ModelNeeded /></div>
+        <Button className="mt-3" onClick={() => void write()} disabled={!ready || writing}>
           {writing ? <AiWaiting>Writing and checking…</AiWaiting> : 'Write new questions'}
         </Button>
         {note && <p className="mt-2 text-sm text-muted" role="status">{note}</p>}
@@ -245,8 +249,9 @@ export default function Questions() {
             {frequencies.map(([minutes, label]) => <option key={minutes} value={minutes}>{label}</option>)}
           </select>
         </label>
-      </Fold>
+      </Modal>
     </div>
+    </FilterColumn>,
   )
 }
 

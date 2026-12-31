@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
+import { FilterColumn } from './Filtered'
 import Sheet from './Sheet'
 import { Alert, Button, cn } from './ui'
 
@@ -82,17 +83,22 @@ export default function Networking() {
   }, [])
   useEffect(() => { if (kinds) load(kinds, pick) }, [kinds, pick, load])
 
-  if (!kinds) return error ? <Alert>{error}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>
-  if (!kinds.length) return <p className="reading" role="status">No drills are available.</p>
-
-  const topics = [...new Set(kinds.map((k) => k.topic))]
+  const all = kinds ?? []
+  const topics = [...new Set(all.map((k) => k.topic))]
   // A saved choice that no longer exists means a mix.
-  const picked = kinds.some((k) => k.id === pick || `topic:${k.topic}` === pick) ? pick : ''
+  const picked = all.some((k) => k.id === pick || `topic:${k.topic}` === pick) ? pick : ''
   const change = (next: string) => {
     localStorage.setItem(PICKED, next)
     setRound(undefined)
     setPick(next)
   }
+  const groups = [
+    { id: 'drill-topic', name: 'Topic', one: true, toggle: change, choices: [{ id: '', name: 'Mixed' }, ...topics.map((t) => ({ id: `topic:${t}`, name: t, count: all.filter((k) => k.topic === t).length }))].map((c) => ({ ...c, on: c.id === picked })) },
+    { id: 'drill-one', name: 'One kind of drill', one: true, toggle: change, choices: all.map((k) => ({ id: k.id, name: k.title, on: k.id === picked })) },
+  ]
+  if (!kinds) return error ? <Alert>{error}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>
+  if (!kinds.length) return <p className="reading" role="status">No drills are available.</p>
+
   const answer = (at: number, value: string) => setAnswers((now) => now.map((a, i) => (i === at ? value : a)))
   const complete = answers.every((a) => a.trim())
   const check = async (event: FormEvent) => {
@@ -135,20 +141,10 @@ export default function Networking() {
   const best = bests()[picked || 'mixed']
 
   return (
+    <FilterColumn groups={groups}>
     <div className="appear">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-muted">
-        <label className="flex items-center gap-2">
-          Drill
-          <select className="w-64" value={picked} onChange={(e) => change(e.target.value)}>
-            <option value="">Mixed</option>
-            {topics.map((topic) => (
-              <optgroup key={topic} label={topic}>
-                <option value={`topic:${topic}`}>{topic}: mixed</option>
-                {kinds.filter((k) => k.topic === topic).map((k) => <option key={k.id} value={k.id}>{k.title}</option>)}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <span className="flex items-center gap-4"><b className="text-base text-ink">{picked.startsWith('topic:') ? picked.slice(6) : kinds.find((k) => k.id === picked)?.title ?? 'Mixed'}</b></span>
         <span className="flex flex-wrap items-center gap-3">
           {tally.done > 0 && <span className="tabular-nums">{tally.right} of {tally.done} right this session</span>}
           {round && !finished(round)
@@ -161,7 +157,7 @@ export default function Networking() {
       </div>
 
       {drill && (
-        <form key={`${drill.id} ${drill.seed}`} ref={form} onSubmit={check} className="appear max-w-3xl">
+        <form key={`${drill.id} ${drill.seed}`} ref={form} onSubmit={check} className={cn('appear', drill.output ? 'max-w-6xl' : 'max-w-3xl')}>
           <Sheet aria-label={drill.title} stub={<>
               {result
                 ? <Button key="next" type="button" onClick={() => { moved.current = true; load(kinds, picked) }} disabled={busy} autoFocus>Next</Button>
@@ -169,11 +165,15 @@ export default function Networking() {
           </>}>
             <p className="label">{drill.topic}</p>
             <h2 className="mt-1 mb-3 font-serif text-2xl leading-snug font-semibold">{drill.title}</h2>
+            {/* What the machine says and what is asked about it are side by side, so neither has to be remembered. */}
+            <div className={cn(drill.output && 'grid items-start gap-x-10 xl:grid-cols-[minmax(0,1fr)_20rem]')}>
+            <div>
             <p id="drill-prompt" className="reading font-semibold whitespace-pre-line">{drill.prompt}</p>
             {drill.output && (
               <pre tabIndex={0} aria-label="Command output" className="mt-3 overflow-x-auto border border-line bg-sunk p-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">{drill.output}</pre>
             )}
-            <div className="mt-4 space-y-4">
+            </div>
+            <div className={cn('mt-4 space-y-4', drill.output && 'xl:mt-0')}>
               {drill.fields.map((field, i) => {
                 const marked = result?.fields[i]
                 const mark = marked && (
@@ -207,6 +207,7 @@ export default function Networking() {
                 )
               })}
             </div>
+            </div>
             {result && (
               <div role="status" className={cn('note appear mt-4', result.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
@@ -227,5 +228,6 @@ export default function Networking() {
       {failure && !result && <Button variant="secondary" size="sm" className="mt-3" onClick={() => load(kinds, picked)}>Try another</Button>}
       {!drill && !failure && <p className="delayed font-serif text-muted italic">Loading…</p>}
     </div>
+    </FilterColumn>
   )
 }

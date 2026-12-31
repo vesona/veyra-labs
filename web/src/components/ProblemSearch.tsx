@@ -4,9 +4,11 @@ import { useRemembered } from '../lib/remember'
 import { Alert, Button, SearchField } from './ui'
 import { AiWaiting } from './Working'
 
-/** Plain-words search. The local model reads the request; without one the server matches words and says so. */
-export default function ProblemSearch({ found, children }: { found: (ids?: string[]) => void; children?: ReactNode }) {
-  const [query, setQuery] = useRemembered('problems.search', '')
+/**
+ * The search box of the problems. The list narrows by the words as they are typed. Enter searches by meaning: the local
+ * model reads the request, and without one the server matches words and says so.
+ */
+export default function ProblemSearch({ query, setQuery, searched, found, children }: { /** After the field. */ children?: ReactNode; /** The list shows a search's results. */ searched: boolean; query: string; setQuery: (text: string) => void; found: (ids?: string[]) => void }) {
   const [asked, setAsked] = useRemembered('problems.asked', '')
   const [note, setNote] = useRemembered('problems.note', '')
   const [busy, setBusy] = useState(false)
@@ -44,18 +46,18 @@ export default function ProblemSearch({ found, children }: { found: (ids?: strin
   return (
     <form role="search" onSubmit={search}>
       <div className="flex flex-wrap items-center gap-2">
-        <SearchField className="min-w-48 flex-1" aria-label="Search problems" maxLength={300} value={query}
-          onChange={(e) => (e.target.value ? setQuery(e.target.value) : clear())} placeholder="Search problems, such as: backups" />
+        <SearchField className="min-w-0 flex-1 basis-40" aria-label="Search problems" maxLength={300} value={query}
+          onChange={(e) => { clear(); setQuery(e.target.value) }} placeholder="Search problems, such as: backups" />
+        {children}
         {/* The buttons come when there is something for them to do. Enter searches too. */}
-        {(query.trim() || busy) && (
+        {(query.trim() && !searched || busy) && (
           <Button type="submit" variant="secondary" disabled={busy}>
-            {busy ? <AiWaiting>Searching…</AiWaiting> : 'Search'}
+            {busy ? <AiWaiting>Searching…</AiWaiting> : 'Search by meaning'}
           </Button>
         )}
-        {(asked || busy) && <Button type="button" variant="ghost" onClick={clear}>Clear search</Button>}
-        {children}
+        {busy && <Button type="button" variant="ghost" onClick={clear}>Stop</Button>}
       </div>
-      {asked && <p className="mt-1 text-sm text-muted" role="status">{note || `Results for "${asked}".`}</p>}
+      {asked && searched && <p className="mt-1.5 text-sm text-muted" role="status">{note || `Results for "${asked}".`}</p>}
       <Alert>{failure}</Alert>
     </form>
   )

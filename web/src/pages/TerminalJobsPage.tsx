@@ -24,10 +24,10 @@ export default function TerminalJobsPage({ part }: { part: keyof typeof parts })
   const selected = picked ?? (beside ? (jobs.find((j) => j.begun) ?? jobs.find((j) => !j.done) ?? jobs[0]).id : undefined)
   const levels = [...new Set(jobs.map((j) => j.level))].sort()
   return (
-    <Page title={title} subtitle={about}>
+    <Page wide title={title} subtitle={about}>
       {part === 'security' && <SectionTabs set="Security" />}
       {part === 'networks' && <SectionTabs set="Network" />}
-      <ListAndSheet selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
+      <ListAndSheet name={part} selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
         groups={levels.map((level) => {
           const listed = jobs.filter((j) => j.level === level)
           return {

@@ -5,16 +5,16 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Button, Difficulty, Loading, Modal, Page } from '../components/ui'
 import { Hint } from '../components/disclosure'
-import Filters from '../components/Filters'
-import { AiNeeded, NeedsLabel, NeedsSelect, meets, needsFilterName, type NeedsFilter, type NeedsKind } from '../components/Needs'
+import ListActions, { MakeButton } from '../components/ListActions'
+import Filtered, { countOf, useFilters } from '../components/Filtered'
+import { AiNeeded, NeedsLabel, type NeedsKind } from '../components/Needs'
 import ListAndSheet, { RowStatus, useWide } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
-import { useListFilter } from '../components/ListFilter'
 import MoreDelete from '../components/MoreDelete'
 import NewProject from '../components/NewProject'
-import { difficultyName, post, request, skillName, useApi, type Attempt, type Lab } from '../lib/api'
+import { post, request, skillName, useApi, type Attempt, type Lab } from '../lib/api'
 import { carried, carrySheet } from '../lib/morph'
-import { useAiReady } from '../lib/models'
+import { byLevel, byName, byNeeds, byState, byTopic, easiest, hardest, progressOf } from '../lib/facets'
 import { usePrefs } from '../lib/prefs'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
@@ -28,7 +28,6 @@ type Project = {
 
 export default function ProjectsPage() {
   const system = usePrefs().prefs.system
-  const { ready } = useAiReady()
   const { data, error, reload } = useApi<Project[]>('/api/projects')
   const { data: allLabs } = useApi<Lab[]>('/api/labs')
   const labs = allLabs?.filter((l) => l.os === system)
@@ -61,21 +60,15 @@ export default function ProjectsPage() {
     setFailure('')
     setSearch({}, { replace: true })
   }, [data, wanted, setSearch])
-  const filter = useListFilter('projects', data ?? [], (p) => `${p.title} ${p.brief} ${p.category} ${p.skills.map(skillName).join(' ')} ${difficultyName(p.difficulty)}`, true)
-  const [wantedTopic, setTopic] = useRemembered('projects.topic', '')
-  const [wantedLevel, setLevel] = useRemembered('projects.level', 0)
-  const [needs, setNeeds] = useRemembered<NeedsFilter>('projects.needs', '')
+  const filters = useFilters('projects', data ?? [], [{ id: 'topic', name: 'Topic', of: (p) => p.category }, byLevel(), byState(progressOf, 'Completed'), byNeeds()],
+    { sorts: [easiest(), hardest(), byTopic((p) => p.category), byName()], text: (p) => `${p.title} ${p.brief} ${p.category} ${p.skills.map(skillName).join(' ')}` })
+  const [making, setMaking] = useState(false)
   const [picks, setPicks] = useRemembered<string | undefined>('projects.sheet', undefined)
   const beside = useWide()
   const { hash } = useLocation()
   if (!data) return <Loading error={error} />
 
-  // A choice that another system had and this one has not narrows nothing.
-  const topics = [...new Set(data.map((p) => p.category))].sort()
-  const levels = [...new Set(data.map((p) => p.difficulty))].sort()
-  const topic = topics.includes(wantedTopic) ? wantedTopic : ''
-  const level = levels.includes(wantedLevel) ? wantedLevel : 0
-  const shown = filter.shown.filter((p) => (!topic || p.category === topic) && (!level || p.difficulty === level) && meets(p, needs))
+  const shown = filters.shown
 
   // A link such as /projects#project-team-folder names the one to show, until another is chosen.
   const linked = shown.find((p) => p.id === hash.slice(1))
@@ -101,39 +94,14 @@ export default function ProjectsPage() {
   }
 
   return (
-    <Page title="Projects" subtitle="Build something that works. The server is checked against each requirement."
-      actions={<Link to="/practice?kind=build&system=any" className="link text-sm">More to build, on every system</Link>}>
-      {ready && <NewProject written={reload} />}
-      {data.length > 1 && (
-        <div className="mb-8">
-          <Filters search={(toggle) => <div className="flex items-start gap-2"><div className="flex-1 empty:hidden">{filter.box}</div>{toggle}</div>}
-            chosen={[topic, level ? difficultyName(level) : '', needsFilterName(needs)]} clear={() => { setTopic(''); setLevel(0); setNeeds('') }}>
-            {topics.length > 1 && (
-              <label className="flex items-center gap-2">
-                Topic
-                <select className="w-44" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                  <option value="">Any</option>
-                  {topics.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </label>
-            )}
-            <label className="flex items-center gap-2">
-              Difficulty
-              <select className="w-36" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-                <option value={0}>Any</option>
-                {levels.map((l) => <option key={l} value={l}>{difficultyName(l)}</option>)}
-              </select>
-            </label>
-            <NeedsSelect entries={data} value={needs} change={setNeeds} />
-          </Filters>
-        </div>
-      )}
-      {shown.length === 0 && filter.shown.length > 0 && <p className="text-muted" role="status">No project matches. Set the filters to Any, or look for other kinds of work under <Link to="/practice" className="link">Find practice</Link>.</p>}
-      {shown.length > 0 && (
-        <ListAndSheet selected={selected?.id} choose={choose}
-          groups={levels.map((l) => ({ level: l, all: data.filter((p) => p.difficulty === l), rows: shown.filter((p) => p.difficulty === l) })).filter((g) => g.rows.length).map((g) => ({
-            title: difficultyName(g.level), aside: `${g.all.filter((p) => p.completed).length} of ${g.all.length} completed`,
-            rows: g.rows.map((p) => ({
+    <Page wide title="Projects" subtitle="Build something that works. The server is checked against each requirement."
+      actions={<ListActions find="/practice?kind=build&system=any" make={<MakeButton onClick={() => setMaking(true)}>New project</MakeButton>} />}>
+      <Filtered filters={filters} what="projects" example="backups">
+      <ListAndSheet name="projects" all={filters.active} selected={selected?.id} choose={choose} count={countOf(filters, 'projects')}
+          empty={<>No project matches. Take a filter off, or look under <Link to="/practice?kind=build&system=any" className="link">Find practice</Link>, which has what there is to build on every system.</>}
+          groups={filters.groups.map((g) => ({
+            title: g.title, aside: `${g.entries.filter((p) => p.completed).length} of ${g.entries.length} completed`,
+            rows: g.entries.map((p) => ({
               id: p.id, title: p.title, state: p.openAttemptId ? 'open' as const : p.completed ? 'on' as const : p.attempts ? 'open' as const : 'off' as const,
               detail: <>{p.category} · {p.requirements} requirements{p.needs && <span className="block pt-1"><NeedsLabel needs={p.needs} /></span>}</>,
               status: <RowStatus open={!!p.openAttemptId} done={p.completed && 'Completed'} tried={p.attempts > 0} />,
@@ -169,9 +137,8 @@ export default function ProjectsPage() {
               </Sheet>
             )
           }} />
-      )}
-      {/* Without a model it can only say so, and the projects that work come first. */}
-      {!ready && <NewProject written={reload} />}
+      </Filtered>
+      <NewProject open={making} close={() => setMaking(false)} written={reload} />
 
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description={here ? 'Your script runs on this computer.' : 'Choose where to build it.'}>
         <div className="space-y-4">

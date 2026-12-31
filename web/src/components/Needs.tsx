@@ -26,20 +26,3 @@ export function AiNeeded({ needs }: Listed) {
 
 export type NeedsFilter = '' | 'none' | NeedsKind
 export const needsFilterName = (wanted: NeedsFilter) => wanted === '' ? '' : wanted === 'none' ? 'No VM or AI needed' : needsName[wanted]
-export const meets = (entry: Listed, wanted: NeedsFilter) => !wanted || (wanted === 'none' ? !entry.needs : entry.needs === wanted)
-
-/** Narrows a list by what its entries need. Not drawn when they all need the same, as it would change nothing. */
-export function NeedsSelect({ entries, value, change }: { entries: Listed[]; value: NeedsFilter; change: (next: NeedsFilter) => void }) {
-  const found = new Set(entries.map((e) => e.needs ?? 'none'))
-  if (found.size < 2 && !value) return null
-  const offered = (['none', 'vm', 'ai'] as const).filter((n) => found.has(n) || n === value)
-  return (
-    <label className="flex items-center gap-2">
-      Needs
-      <select className="w-48" value={value} onChange={(e) => change(e.target.value as NeedsFilter)}>
-        <option value="">Any</option>
-        {offered.map((n) => <option key={n} value={n}>{needsFilterName(n)}</option>)}
-      </select>
-    </label>
-  )
-}

@@ -1,12 +1,14 @@
-import { type FormEvent } from 'react'
-import { Link } from 'react-router'
-import { hasWords } from '../components/ListFilter'
-import { RunStop } from '../components/Ports'
+import { Link, useLocation } from 'react-router'
+import Filtered, { countOf, useFilters } from '../components/Filtered'
+import ListActions from '../components/ListActions'
+import ListAndSheet, { RowStatus, useWide, type Group } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
-import { Block, Button, Difficulty, Loading, Page, SearchField } from '../components/ui'
+import { Button, Difficulty, Loading, Page } from '../components/ui'
+import { Task } from '../components/Prose'
 import { skillName, useApi } from '../lib/api'
+import { byLevel, byName, byState, easiest, hardest, usual } from '../lib/facets'
 import { askPartner } from '../lib/labContext'
-import type { LessonList } from '../lib/lessons'
+import type { LessonList, LessonSummary, LessonView } from '../lib/lessons'
 import { useRemembered } from '../lib/remember'
 import { practiceLink } from '../lib/practice'
 import { useSide } from '../lib/side'
@@ -15,91 +17,109 @@ import type { Room } from '../lib/rooms'
 export default function LearnPage() {
   const operations = useSide() === 'operations'
   const { data, error } = useApi<LessonList>(operations ? '/api/lessons?operations=true' : '/api/lessons')
-  const [wanted, setWanted] = useRemembered('learn.find', '')
   // A practice set gathers the work of one system, so there is none under Operations.
   const rooms = useApi<Room[]>(operations ? null : '/api/rooms').data
+  const lessons = data?.lessons ?? []
+  const filters = useFilters('learn', lessons, [
+    { id: 'topic', name: 'Topic', of: (l) => l.skill, options: [...new Set(lessons.map((l) => l.skill))].map((id) => ({ id, name: skillName(id) })) },
+    byLevel(), byState((l) => (l.completed ? 'done' : l.tried ? 'tried' : 'new'), 'Completed'),
+  ], {
+    // Topics stay in the order they are best learned in.
+    sorts: [usual((all) => [...new Set(all.map((l) => l.skill))].map((skill) => ({ title: skillName(skill), entries: all.filter((l) => l.skill === skill) }))), easiest(), hardest(), byName()],
+    text: (l) => `${l.title} ${l.summary} ${skillName(l.skill)}`,
+  })
+  const [picked, setPicked] = useRemembered<string | undefined>(`learn.sheet.${operations}`, undefined)
+  const linked = useLocation().hash.slice(1)
+  const beside = useWide()
   if (!data) return <Loading error={error} />
 
-  const shown = data.lessons.filter((l) => hasWords(`${l.title} ${l.summary} ${skillName(l.skill)}`, wanted.trim()))
-  const skills = [...new Set(shown.map((l) => l.skill))]
-  const teach = (event: FormEvent) => {
-    event.preventDefault()
-    if (wanted.trim()) askPartner(`Teach me ${wanted.trim()}. Take one idea at a time and check I follow before going on.`)
-  }
+  const next = filters.active || !filters.usual ? undefined : lessons.find((l) => l.id === data.next?.id)
+  const sets = (skill?: string) => (filters.active || !filters.usual ? [] : rooms?.filter((r) => r.skill === skill).sort((a, b) => a.part - b.part) ?? [])
+  // A link such as /learn#networking opens that topic, until something is chosen.
+  const from = filters.shown.find((l) => l.skill === linked)
+  const known = (id?: string) => filters.shown.some((l) => l.id === id) || !!rooms?.some((r) => r.id === id && !filters.active)
+  const selected = known(picked) ? picked : beside ? (from ?? next ?? filters.shown[0])?.id : undefined
+  const typed = filters.typed.trim()
 
-  const done = (skill: string) => data.lessons.filter((l) => l.skill === skill && l.completed).length
-  const total = (skill: string) => data.lessons.filter((l) => l.skill === skill).length
+  const row = (l: LessonSummary) => ({
+    id: l.id, state: l.completed ? 'on' as const : l.tried ? 'open' as const : 'off' as const, title: l.title, detail: <Difficulty level={l.difficulty} />,
+    status: <RowStatus done={l.completed && 'Completed'} tried={l.tried} />,
+  })
+  const groups: Group[] = [
+    ...next ? [{ title: lessons.some((l) => l.completed) ? 'Your next lesson' : 'Start here', rows: [row(next)] }] : [],
+    ...filters.groups.map(({ title, entries }) => ({
+      title, aside: `${entries.filter((l) => l.completed).length} of ${entries.length} completed`, shut: filters.usual,
+        rows: [
+          ...entries.filter((l) => l !== next).map(row),
+          ...sets(entries[0].skill).map((r) => ({
+            id: r.id, state: r.done === r.tasks.length ? 'on' as const : r.done ? 'open' as const : 'off' as const,
+            title: r.parts > 1 ? `Practice set ${r.part}` : 'Practice set', detail: `${r.done} of ${r.tasks.length} tasks done`,
+          })),
+        ],
+    })).filter((g) => g.rows.length),
+  ]
 
   return (
-    <Page title="Learn" subtitle={operations ? 'Networks between sites, the cloud, mail and security. For when the basics of Linux and networking are familiar.' : 'From your first command to fixing real faults. No experience needed.'}
-      actions={<Link to="/practice" className="link text-sm">Skip to the practice</Link>}>
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label="Lessons by topic" className="hidden lg:block">
-          <ul className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto text-[0.9375rem]" data-lenis-prevent>
-            {skills.map((skill) => (
-              <li key={skill}>
-                <a href={`#${skill}`} className="flex items-baseline justify-between gap-3 rounded-[3px] px-3 py-1.5 text-muted hover:bg-sunk hover:text-ink">
-                  {skillName(skill)}<span className="text-sm tabular-nums"><span className="sr-only">, </span>{done(skill)}<span aria-hidden>/</span><span className="sr-only"> of </span>{total(skill)}<span className="sr-only"> completed</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="min-w-0">
-          {data.next && !wanted.trim() && (
-            <section aria-label="Start here" className="mb-8">
-              <Sheet port="off" stub={<Button asChild><Link to={`/learn/${data.next.id}`}>Read the lesson</Link></Button>}>
-                <p className="label text-accent">{data.lessons.some((l) => l.completed) ? 'Your next lesson' : 'Start here'}</p>
-                <h2 className="mt-1 font-serif text-2xl leading-snug font-semibold">{data.next.title}</h2>
-                <p className="mt-1 text-muted">{data.next.reason}</p>
-                <p className="mt-3 text-sm text-muted">Read a lesson, pass its short check, then fix something broken that uses it.</p>
-              </Sheet>
-            </section>
-          )}
-
-          <form onSubmit={teach} className="flex flex-wrap gap-2">
-            <SearchField className="min-w-0 flex-1 basis-60" value={wanted} onChange={(e) => setWanted(e.target.value)} maxLength={200}
-              placeholder={`Search ${data.lessons.length} lessons, such as: permissions`} aria-label="What do you want to learn?" />
-            {/* Asked for once there is something to teach. Its answers come from the model, so that is said with it. */}
-            {wanted.trim() && <Button type="submit" variant="secondary">Ask your lab partner to teach it</Button>}
-          </form>
-          {wanted.trim() && <p className="appear mt-2 text-sm text-muted">The lab partner teaches it with your AI model, which can get facts wrong. The request goes in its message box for you to send.</p>}
-
-          {shown.length === 0 && <p className="py-6 text-muted" role="status">No lesson covers that yet. Ask your lab partner with the button above, or clear the box to see every lesson.</p>}
-          <div className="mt-8 space-y-8">
-            {skills.map((skill) => {
-              const lessons = shown.filter((l) => l.skill === skill)
-              const sets = rooms?.filter((r) => r.skill === skill).sort((a, b) => a.part - b.part) ?? []
-              return (
-                <Block key={skill} id={skill} title={skillName(skill)}
-                  aside={<span className="flex gap-x-4 text-sm text-muted"><span>{lessons.filter((l) => l.completed).length} of {lessons.length} completed</span><Link to={practiceLink(skill)} className="link">Practice this topic</Link></span>}>
-                  {/* One cable through the lessons, and the practice at the end of it. */}
-                  <ol>
-                    {lessons.map((l, i) => (
-                      <RunStop key={l.id} state={l.completed ? 'on' : l.tried ? 'open' : 'off'} last={i === lessons.length - 1 && !sets.length}>
-                        <h3 className="font-serif text-lg leading-snug font-semibold"><Link to={`/learn/${l.id}`} className="hover:text-accent hover:underline">{l.title}</Link></h3>
-                        <p className="mt-0.5 text-muted">{l.summary.replaceAll('`', '')}</p>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-                          <Difficulty level={l.difficulty} />
-                          {l.completed && <span className="font-semibold text-good">Completed</span>}
-                          {!l.completed && l.tried && <span className="font-semibold text-warn">Check not passed yet</span>}
-                        </p>
-                      </RunStop>
-                    ))}
-                    {sets.map((r, i) => (
-                      <RunStop key={r.id} state={r.done === r.tasks.length ? 'on' : r.done ? 'open' : 'off'} last={i === sets.length - 1}>
-                        <p className="flex flex-wrap items-baseline gap-x-4"><Link to={`/rooms/${r.id}`} className="link font-semibold">{r.parts > 1 ? `Practice set ${r.part}` : 'Practice set'}</Link>
-                          <span className="text-sm text-muted">{r.done} of {r.tasks.length} tasks done</span></p>
-                      </RunStop>
-                    ))}
-                  </ol>
-                </Block>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+    <Page wide title="Learn" subtitle={operations ? 'Networks between sites, the cloud, mail and security. For when the basics of Linux and networking are familiar.' : 'From your first command to fixing real faults. No experience needed.'}
+      actions={<ListActions />}>
+      <Filtered filters={filters} what="lessons" example="permissions">
+      <ListAndSheet name={`learn.${operations}`} all={filters.active} groups={groups} selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
+        count={countOf(filters, 'lessons')} 
+        empty={typed ? (
+          <>
+            <p>No lesson covers that yet.</p>
+            <Button variant="secondary" className="my-3" onClick={() => askPartner(`Teach me ${typed}. Take one idea at a time and check I follow before going on.`)}>Ask your lab partner to teach it</Button>
+            <p className="text-sm">The lab partner uses your AI model, which can get facts wrong. The request goes in its message box for you to send.</p>
+          </>
+        ) : 'No lesson matches. Take a filter off.'}
+        sheet={(id, titled) => {
+          const lesson = lessons.find((l) => l.id === id)
+          return lesson ? <LessonSheet key={id} lesson={lesson} titled={titled} why={next?.id === id ? data.next?.reason : undefined} />
+            : <SetSheet key={id} room={rooms!.find((r) => r.id === id)!} titled={titled} />
+        }} />
+      </Filtered>
     </Page>
+  )
+}
+
+/** What a lesson is about, before it is opened: its parts, and the work it prepares for. */
+function LessonSheet({ lesson, titled, why }: { lesson: LessonSummary; titled: boolean; why?: string }) {
+  const whole = useApi<LessonView>(`/api/lessons/${encodeURIComponent(lesson.id)}`).data
+  return (
+    <Sheet aria-label={lesson.title} className="appear"
+      stub={<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button asChild><Link to={`/learn/${lesson.id}`}>{lesson.completed ? 'Read it again' : 'Read the lesson'}</Link></Button>
+        <Link to={practiceLink(lesson.skill)} className="link text-sm">Practice {skillName(lesson.skill)}</Link>
+      </div>}>
+      {why && <p className="label text-accent">{why}</p>}
+      {titled && <h2 className="mt-1 font-serif text-2xl leading-snug font-semibold">{lesson.title}</h2>}
+      <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{skillName(lesson.skill)}</span><Difficulty level={lesson.difficulty} /></p>
+      <div className="mt-3"><Task text={lesson.summary} /></div>
+      {whole && (
+        <div className="appear mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+          <div>
+            <h3 className="label">In this lesson</h3>
+            <ol className="mt-1.5 list-decimal space-y-1 pl-5 marker:text-muted">{whole.parts.map((p) => <li key={p.title}>{p.title.replaceAll('`', '')}</li>)}</ol>
+          </div>
+          {whole.practice.length > 0 && (
+            <div>
+              <h3 className="label">Work that uses it</h3>
+              <ul className="mt-1.5 space-y-1">{whole.practice.slice(0, 6).map((p) => <li key={p.id}>{p.title}</li>)}</ul>
+              {whole.practice.length > 6 && <p className="mt-1 text-sm text-muted">and {whole.practice.length - 6} more</p>}
+            </div>
+          )}
+        </div>
+      )}
+    </Sheet>
+  )
+}
+
+function SetSheet({ room, titled }: { room: Room; titled: boolean }) {
+  return (
+    <Sheet aria-label={skillName(room.skill)} className="appear" stub={<Button asChild><Link to={`/rooms/${room.id}`}>Open the practice set</Link></Button>}>
+      {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{skillName(room.skill)}: {room.parts > 1 ? `practice set ${room.part}` : 'practice set'}</h2>}
+      <p className="mt-1 text-sm text-muted">{room.done} of {room.tasks.length} tasks done</p>
+      <ol className="mt-4 list-decimal space-y-1 pl-5 marker:text-muted">{room.tasks.map((t) => <li key={`${t.kind} ${t.id}`} className={t.done ? 'text-muted line-through' : undefined}>{t.title}</li>)}</ol>
+    </Sheet>
   )
 }

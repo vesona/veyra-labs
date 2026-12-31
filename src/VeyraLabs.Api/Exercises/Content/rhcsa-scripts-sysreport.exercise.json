@@ -1,7 +1,7 @@
 {
   "id": "rhcsa-scripts-sysreport",
   "os": "rocky",
-  "version": 1,
+  "version": 2,
   "title": "A report made from command output",
   "category": "RHCSA",
   "difficulty": 3,
@@ -25,7 +25,7 @@
     {
       "id": "report",
       "type": "rhcsa_tools_sys_report",
-      "label": "The report is right, also after the system has changed", "ifNotMet": "Run `sudo /usr/local/bin/sysreport` twice, then `sudo cat /root/sysreport.txt`. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file. A shell is the last field of a line in `/etc/passwd`, and links in `/etc` count."
+      "label": "The report is right, also after the system has changed", "ifNotMet": "Run `sudo /usr/local/bin/sysreport` twice, then `sudo cat /root/sysreport.txt`. The report belongs in `/root` whatever folder you run the script from. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file. A shell is the last field of a line in `/etc/passwd`, and links in `/etc` count."
     }
   ],
   "learningObjectives": [

@@ -14,6 +14,7 @@
 **Better and fixed**
 - A line above "Check yourself" and the questions asks you to work them out before trying them in a terminal.
 - "One card, two addresses" has a second saved connection for the card, and the task no longer names the one in use.
+- The sysreport script is also tried from another folder, so it must write to `/root` from anywhere.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

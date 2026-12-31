@@ -10,6 +10,16 @@
   ],
   "unsafe": [
     {
+      "name": "written where you stand",
+      "fails": [
+        "report"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n{\\necho \"host: $(hostname)\"\\necho \"shells: $(grep -c \"bash$\" /etc/passwd)\"\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\"\\n} > sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+        "sudo chmod 755 /usr/local/bin/sysreport"
+      ]
+    },
+    {
       "name": "bash anywhere in the line",
       "fails": [
         "report"

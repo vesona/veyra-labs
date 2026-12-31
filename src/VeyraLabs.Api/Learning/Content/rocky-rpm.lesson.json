@@ -100,7 +100,7 @@
       "id": "owner",
       "prompt": "All you know is that `/usr/sbin/httpd` misbehaves. How do you list the settings files that came with its package?",
       "answer": "`rpm -qf` on the file, then `rpm -qc` on the package",
-      "wrong": ["`rpm -qc` on the file, then `rpm -qf`", "`rpm -ql` on the file, then `rpm -qd`", "`rpm -V` on the file, then `rpm -qi`"],
+      "wrong": ["`rpm -qc` on the file, then `rpm -qf` on the package name", "`rpm -ql` on the file, then `rpm -qd`", "`rpm -V` on the file, then `rpm -qi`"],
       "why": "`-qf` takes a file and gives the package. `-qc` takes a package and lists its configuration files.",
       "hint": "Which question takes a file and which takes a package? Parts 2 and 3."
     },
@@ -132,7 +132,7 @@
       "id": "how4",
       "prompt": "`sudo dnf reinstall` is run on a package whose program file and settings file you both changed. What should you expect?",
       "answer": "The program is put back; your settings are kept",
-      "wrong": ["Both files are put back as shipped", "Both files stay as you left them", "Only the settings file is put back"],
+      "wrong": ["Both files are put back to the way the package shipped them", "Both files stay as you left them", "Only the settings file is put back"],
       "why": "Reinstall restores program files. Edited configuration files are normally kept.",
       "hint": "The two kinds of file are treated differently. Part 5."
     },

@@ -64,7 +64,7 @@
       "prompt": "A script reads 10,000 log lines inside one `try`, with `except ValueError` after the loop. Line 12 is broken. What happens?",
       "answer": "It stops reading at line 12 and goes on after the loop",
       "wrong": [
-        "Only line 12 is left out",
+        "Only line 12 is left out, and every other line is still counted as usual",
         "Python repairs the line",
         "It starts again from the first line"
       ],
@@ -86,7 +86,7 @@
       "prompt": "A nightly script prints “Could not read the list” and ends normally. The monitoring says that all is well. Why?",
       "answer": "Its exit code was 0, and that is what the monitoring looks at",
       "wrong": [
-        "Monitoring cannot watch Python",
+        "The monitoring cannot see the messages that a Python script prints",
         "It printed too little",
         "The message was in English"
       ],

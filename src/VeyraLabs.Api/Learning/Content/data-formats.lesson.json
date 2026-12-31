@@ -79,7 +79,7 @@
       "wrong": [
         "The line holding `}`, to remove the bracket",
         "The first line, which jq counts from",
-        "The owner and mode of the file"
+        "The first line, because jq always counts an error from the start"
       ],
       "why": "The message names where the reader gave up. A comma promised another entry, and the bracket arrived instead."
     },
@@ -88,7 +88,7 @@
       "prompt": "In a YAML file, `port:` is indented two spaces further than `host:` in the line above, which already has a value. What happens?",
       "answer": "The file is refused, since a value cannot also hold keys",
       "wrong": [
-        "`port` is read as belonging to the file as a whole",
+        "`port` is read as a new key at the outermost level of the whole file",
         "The extra spaces are ignored",
         "`port` replaces the value of `host`"
       ],
@@ -110,7 +110,7 @@
       "prompt": "`netplan generate` prints nothing after your edit. What does that tell you?",
       "answer": "It can read the file, not that the settings are what you meant",
       "wrong": [
-        "The network now works as intended",
+        "The network now works the way you meant, since no error was printed",
         "The change is already in force",
         "Nothing was changed in the file"
       ],

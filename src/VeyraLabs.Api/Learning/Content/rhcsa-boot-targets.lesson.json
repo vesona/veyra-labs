@@ -130,7 +130,7 @@
       "id": "once",
       "prompt": "A server must start in rescue mode once, for a repair, and boot normally afterwards. What is the clean way?",
       "answer": "Add systemd.unit=rescue.target to the kernel line in GRUB",
-      "wrong": ["Run systemctl set-default rescue.target and leave it", "Delete the default.target link and then restart it", "Run systemctl mask multi-user.target before restart"],
+      "wrong": ["Run systemctl set-default rescue.target now and change it back after the repair", "Delete the default.target link and then restart it", "Run systemctl mask multi-user.target and then restart the server at once"],
       "why": "An edit in the GRUB editor lasts for that one boot.",
       "hint": "A change for one start is typed where the start happens. Part 4."
     },
@@ -138,7 +138,7 @@
       "id": "locked",
       "prompt": "Root is locked. You add `systemd.unit=rescue.target` for one boot to repair a server. What should you expect?",
       "answer": "No shell, as rescue asks for root's password",
-      "wrong": ["A root shell with no password asked", "A normal boot, as the option is ignored", "A shell for your own account instead"],
+      "wrong": ["A root shell at once, with no password asked, as the disk is in rescue", "A normal boot, as that option is ignored on a locked root", "A shell for your own account instead"],
       "why": "Rescue and emergency ask for the root password. A locked account has none that works.",
       "hint": "What does rescue ask for, and what does a locked account lack? Part 4."
     }

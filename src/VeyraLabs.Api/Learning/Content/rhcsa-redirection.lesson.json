@@ -182,7 +182,7 @@
       "id": "append",
       "prompt": "You run `cut -d: -f1 users.txt > users.txt` to keep only the names. What is in `users.txt` afterwards?",
       "answer": "Nothing: it was emptied before `cut` read it",
-      "wrong": ["The first piece of each line, as intended", "The old lines, with the names added after them", "The old lines, as `cut` refuses that file"],
+      "wrong": ["The first piece of each line, just as you intended", "The old lines, with the names added after them", "The old lines, as `cut` refuses that file"],
       "why": "The shell opens and empties the file for `>` before the command starts. Write to a new file instead.",
       "hint": "Who touches the file first, the shell or `cut`? Part 2."
     },

@@ -37,7 +37,7 @@
       "id": "best",
       "prompt": "A note says: \"Sam cannot print since 08:40. Restarted the print service. Working.\" What is missing?",
       "answer": "How you know it works",
-      "wrong": ["Who was affected", "What was changed", "When it started"],
+      "wrong": ["Who was affected", "What exactly was changed", "When it started"],
       "why": "Who, what was seen, what was found and changed, and how you checked.",
       "hint": "Count the five questions a note answers. Part 1."
     },
@@ -53,7 +53,7 @@
       "id": "guess",
       "prompt": "Which line states a fact and not a guess?",
       "answer": "\"The log shows a refused connection at 09:12.\"",
-      "wrong": ["\"The update last night broke it.\"", "\"Someone probably edited the file.\"", "\"The server is fed up again.\""],
+      "wrong": ["\"The update that ran last night is what broke it.\"", "\"Someone probably edited the file.\"", "\"The server is fed up again.\""],
       "why": "A fact names what you saw, where and when.",
       "hint": "Which one can someone else check? Part 2."
     },

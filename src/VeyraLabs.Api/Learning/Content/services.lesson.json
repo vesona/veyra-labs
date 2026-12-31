@@ -87,7 +87,7 @@
       "id": "now",
       "prompt": "A service is running and enabled. You run `sudo systemctl disable --now web.service`. What is true afterward?",
       "answer": "It is stopped, and stays off at boot",
-      "wrong": ["It runs on, but will not start at boot", "It stops now and returns at boot", "Its unit file is removed"],
+      "wrong": ["It runs on, but will not start at boot", "It stops right now and comes back at the next boot", "Its unit file is removed"],
       "why": "`--now` also stops it.",
       "hint": "Two things happen with `--now`. Part 1."
     },
@@ -95,7 +95,7 @@
       "id": "reload",
       "prompt": "You add a drop-in with a new `ExecStart=` line, reload and restart, but it fails: two commands are set. What is missing?",
       "answer": "An empty `ExecStart=` line above it",
-      "wrong": ["A second `daemon-reload`", "An `enable` for the drop-in", "A `disable` before the restart"],
+      "wrong": ["A second `daemon-reload`", "An `enable` for the drop-in", "An `enable` of the drop-in file itself"],
       "why": "List settings add up. Set it to nothing first.",
       "hint": "Does a second value replace or add? Part 4."
     }

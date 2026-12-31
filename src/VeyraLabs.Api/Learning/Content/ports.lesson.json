@@ -59,7 +59,7 @@
       "id": "local",
       "prompt": "A service listens on `127.0.0.1:8080`. `curl` on the server works. A colleague gets \"refused\". What must change?",
       "answer": "The address the service listens on",
-      "wrong": ["The port number", "The firewall rule only", "The DNS name of the server"],
+      "wrong": ["The port number", "The firewall rule only", "The DNS name that the colleague uses for the server"],
       "why": "It only accepts connections from its own machine.",
       "hint": "Who may reach that address? Part 2."
     },
@@ -83,7 +83,7 @@
       "id": "503",
       "prompt": "Two pages fail: `/report` returns 503 and `/reprot` returns 404. Where do you look for each?",
       "answer": "503 in the server or behind it, 404 in the request",
-      "wrong": ["503 in the request, 404 in the server", "Both in the firewall", "Both in DNS"],
+      "wrong": ["503 in the request that was sent, and 404 in the server or behind it", "Both in the firewall", "Both in DNS"],
       "why": "Codes from 500 up are the server's trouble. 4xx points to the request.",
       "hint": "Compare the first digits. Part 4."
     },

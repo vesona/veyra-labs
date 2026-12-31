@@ -100,7 +100,7 @@
       "prompt": "A company with two providers sets up BGP with both and adds no filters. Everything works. Why is it not finished?",
       "answer": "Each provider may send traffic for the other through it",
       "wrong": [
-        "Its own addresses are announced twice",
+        "Its own addresses are announced twice over",
         "It can use only one of the two lines",
         "The providers cannot tell its AS number"
       ],
@@ -111,7 +111,7 @@
       "prompt": "You prefer provider A with a higher local preference. Customers still reach you through B. Why?",
       "answer": "Local preference decides only about what you send",
       "wrong": [
-        "Local preference has to be lower to win",
+        "Local preference has to be set lower than B's to win",
         "B has the shorter routes to you in OSPF",
         "The preference counts only after a restart"
       ],

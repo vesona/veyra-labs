@@ -183,7 +183,7 @@
       "id": "delete",
       "prompt": "`notes` is mode `400` and owned by root, in your folder of mode `500`. You own the folder. Can you `rm` it as you are?",
       "answer": "No, deleting needs `w` on the folder",
-      "wrong": ["Yes, the folder belongs to you", "No, the file itself has no `w`", "Yes, as you can read the file"],
+      "wrong": ["Yes, because you own the folder that the file is stored in", "No, the file itself has no `w`", "Yes, as you can read the file"],
       "why": "Removing a name changes the folder. Its mode `500` gives you no `w`.",
       "hint": "Which object changes when a name is removed, and what are your rights on it? Parts 2 and 4."
     },

@@ -85,7 +85,7 @@
       "id": "lease",
       "prompt": "A colleague pushed to your branch while you were rewriting it. What does `--force-with-lease` do?",
       "answer": "Stops, as you have not fetched their commit",
-      "wrong": ["Overwrites it quietly", "Merges their commit for you", "Fetches and rebases for you"],
+      "wrong": ["Overwrites it quietly", "Merges their commit into yours first and then pushes both", "Fetches and rebases for you"],
       "why": "It refuses when the server has something you have not seen.",
       "hint": "What is the difference from `--force`? Part 1."
     },

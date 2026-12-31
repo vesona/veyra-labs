@@ -92,7 +92,7 @@
       "id": "order",
       "prompt": "A server shows the GRUB menu, then panics because it cannot mount the root filesystem. Which part do you suspect?",
       "answer": "What the kernel needs to reach the disk",
-      "wrong": ["The firmware and boot loader", "The network settings", "A service that is enabled"],
+      "wrong": ["The firmware and the boot loader on the disk", "The network settings", "A service that is enabled"],
       "why": "Firmware and GRUB worked, so look after them.",
       "hint": "What was the last thing that worked? Parts 1 and 2."
     },
@@ -116,7 +116,7 @@
       "id": "first",
       "prompt": "The log shows: `data.mount` failed, then `Dependency failed for /srv/app`, then `app.service` failed. What do you fix?",
       "answer": "The mount of the data disk",
-      "wrong": ["The `app` service", "The order of the units", "Nothing until all three are read twice"],
+      "wrong": ["The `app` service", "The order in which the units start", "Nothing until all three are read twice"],
       "why": "Later lines often only follow from the first.",
       "hint": "Which line has no line above it to blame? Part 5."
     },
@@ -124,7 +124,7 @@
       "id": "nofail",
       "prompt": "A database keeps its data on a second disk. Should that fstab line have `nofail`?",
       "answer": "No, a missing disk should be noticed",
-      "wrong": ["Yes, so the server always boots", "Yes, databases cannot fail", "No, `nofail` formats the disk"],
+      "wrong": ["Yes, so that the server can always finish its boot", "Yes, databases cannot fail", "No, `nofail` formats the disk"],
       "why": "`nofail` hides the loss of a needed disk.",
       "hint": "What would the database do if boot went on without it? Part 6."
     },

@@ -127,7 +127,7 @@
       "id": "both",
       "prompt": "`getenforce` says `Enforcing`, and the file says `SELINUX=enforcing`. A task wants permissive now and after reboots. What do you do?",
       "answer": "`setenforce 0` and change the file",
-      "wrong": ["`setenforce 0` alone", "Change the file alone", "Set `SELINUXTYPE=permissive`"],
+      "wrong": ["`setenforce 0` alone, as it is kept", "Change the file alone", "Set `SELINUXTYPE=permissive` in the file only"],
       "why": "`setenforce` lasts until the reboot. The file takes effect at the reboot.",
       "hint": "Now and later are two settings. Parts 3 and 4."
     },
@@ -159,7 +159,7 @@
       "id": "why",
       "prompt": "A service fails in enforcing mode and works after `setenforce 0`. What should you do next?",
       "answer": "Find and fix the label or rule, then enforce again",
-      "wrong": ["Leave it permissive for good", "Add `selinux=0` to the kernel line", "Run `chmod 777` on its files"],
+      "wrong": ["Leave it permissive for good", "Add `selinux=0` to the kernel line in the boot menu", "Run `chmod 777` on its files"],
       "why": "Permissive is for finding the cause. SELinux was refusing something.",
       "hint": "What did the test prove, and what is permissive for? Part 2."
     }

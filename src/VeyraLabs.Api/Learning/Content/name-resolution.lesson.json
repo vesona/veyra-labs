@@ -80,7 +80,7 @@
       "id": "stale",
       "prompt": "DNS gives `10.0.0.9` for `db`, but `getent hosts db` prints `10.0.0.5 db`. What is the most likely cause?",
       "answer": "A leftover line in `/etc/hosts`",
-      "wrong": ["A slow DNS server", "A firewall on the database", "A TTL that is too short"],
+      "wrong": ["The DNS server is still answering with the old record", "A firewall on the database", "A TTL that is too short"],
       "why": "The file is asked first and overrides DNS.",
       "hint": "What can answer before DNS does? Parts 2 and 4."
     },

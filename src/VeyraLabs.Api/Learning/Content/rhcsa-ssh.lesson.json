@@ -129,7 +129,7 @@
       "id": "colon",
       "prompt": "`scp report.txt student@serverb` finishes at once and asks for no password. You then look on `serverb` for the file. What do you find?",
       "answer": "Nothing: a local file named `student@serverb` was made",
-      "wrong": ["The file in the home folder of `student`", "The file in `/tmp` on `serverb`", "An empty file named `report.txt`"],
+      "wrong": ["The file, copied into the home folder of `student` on `serverb`", "The file in `/tmp` on `serverb`", "An empty file named `report.txt`"],
       "why": "Without the colon there is no remote side, so `scp` copied locally.",
       "hint": "What makes one side of `scp` remote? Part 2."
     },

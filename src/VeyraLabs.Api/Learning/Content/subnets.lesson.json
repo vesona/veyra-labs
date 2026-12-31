@@ -60,7 +60,7 @@
       "id": "same",
       "prompt": "A computer is `192.168.1.20/16`, gateway `192.168.1.1`. Where does it send a packet for `192.168.2.20`?",
       "answer": "Straight to it, as both share the first 16 bits",
-      "wrong": ["To the gateway", "To the broadcast address", "Nowhere, as the third number differs"],
+      "wrong": ["To the gateway, since the third numbers differ", "To the broadcast address", "Nowhere, as the third number differs"],
       "why": "With `/16` the first two numbers name the network.",
       "hint": "How many numbers name the network here? Parts 1 and 2."
     },

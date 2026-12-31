@@ -108,7 +108,7 @@
       "id": "default",
       "prompt": "A table has only `192.168.1.0/24 dev ens33`. What can this machine reach?",
       "answer": "Only hosts in `192.168.1.x`",
-      "wrong": ["Hosts in `192.168.x.x`", "Any host, after a short wait", "Only the router"],
+      "wrong": ["Hosts in `192.168.x.x`, as far as `.255`", "Any host, after a short wait", "Only the router"],
       "why": "With no default route, other addresses have no way out.",
       "hint": "Which addresses does the one route cover? Parts 1 and 2."
     },
@@ -132,7 +132,7 @@
       "id": "persist",
       "prompt": "`ip route add` fixed a site today. After the power cut it is broken again. Where should the route be?",
       "answer": "In a file under `/etc/netplan/`",
-      "wrong": ["In `/etc/hosts`", "In a second `ip route add`", "In `/etc/nsswitch.conf`"],
+      "wrong": ["In `/etc/hosts`", "In a second `ip route add` command after it", "In a second `ip route add` run right afterward"],
       "why": "A route added by hand is gone at restart.",
       "hint": "Where do permanent network settings live? Part 6."
     },

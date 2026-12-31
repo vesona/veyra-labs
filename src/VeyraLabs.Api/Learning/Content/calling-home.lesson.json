@@ -37,7 +37,7 @@
       "id": "where",
       "prompt": "A monitor shows encrypted traffic from a PC that you cannot read. Which record may still tell you the server name?",
       "answer": "The DNS questions",
-      "wrong": ["The contents of the packets", "The file list of the PC", "The sign-in log"],
+      "wrong": ["The contents of the packets", "The file list of the PC", "The log of sign-ins on the PC"],
       "why": "The name asked for is often still visible.",
       "hint": "What happens before a program connects? Part 1."
     },
@@ -45,7 +45,7 @@
       "id": "rhythm",
       "prompt": "A PC asks for `cdn.example` at 01:00, 01:10, 01:20, 01:50, 02:00. Nobody is signed in. What fits best?",
       "answer": "A timer, with one lookup answered from memory",
-      "wrong": ["A person browsing at night", "Two different programs taking turns", "A program that stopped for good at 01:20"],
+      "wrong": ["A person browsing at night", "Two programs taking turns, each with its own steady timer", "A program that stopped for good at 01:20 and started again"],
       "why": "The gaps are multiples of ten. A remembered answer leaves no new query.",
       "hint": "Compare the gaps, then recall caching. Part 2."
     },

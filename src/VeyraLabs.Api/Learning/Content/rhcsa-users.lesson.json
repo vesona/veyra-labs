@@ -107,7 +107,7 @@
       "id": "aging-old",
       "prompt": "Passwords must last 30 days, for `anna`, who exists, and for every account made from now on. What do you do?",
       "answer": "Edit `PASS_MAX_DAYS` and also run `chage -M 30 anna`",
-      "wrong": ["Edit `PASS_MAX_DAYS` in `/etc/login.defs` only", "Run `chage -M 30 anna` and nothing else", "Edit `PASS_MAX_DAYS`, then run `useradd -D`"],
+      "wrong": ["Edit `PASS_MAX_DAYS` in `/etc/login.defs` and leave it at that for all", "Run `chage -M 30 anna`, and also for each account you add later", "Edit `PASS_MAX_DAYS`, then run `useradd -D`"],
       "why": "The file is used when an account is made. `chage` changes one that exists.",
       "hint": "There are two groups of accounts in the task. Part 5."
     },

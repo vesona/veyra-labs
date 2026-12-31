@@ -111,7 +111,7 @@
       "id": "unused",
       "prompt": "After `sudo flatpak uninstall` of your only app, the disk has freed less than you hoped. What is left, and how is it removed?",
       "answer": "Its runtime; `flatpak uninstall --unused`",
-      "wrong": ["Its remote; `flatpak remote-delete`", "Its package; `dnf remove flatpak`", "Its ID; `flatpak info` then `rm`"],
+      "wrong": ["Its remote; remove it with `flatpak remote-delete`", "Its package; `dnf remove flatpak`", "Its ID; `flatpak info` then `rm`"],
       "why": "The runtime is installed with the app and stays behind.",
       "hint": "What came with the app besides the app? Parts 1 and 5."
     },
@@ -127,7 +127,7 @@
       "id": "name",
       "prompt": "You ran `flatpak remote-add --user hub <url>`. Then `sudo flatpak install hub org.x.App` does not find `hub`. Why?",
       "answer": "With `sudo` it looks system-wide, where `hub` was not added",
-      "wrong": ["A remote has to be added again before each install", "`install` needs the remote's URL in place of its name", "The app ID has to be written before the remote name"],
+      "wrong": ["A remote added by one command is forgotten before the next install runs", "`install` needs the remote's URL in place of its name", "The app ID has to be written before the remote name"],
       "why": "A remote added with `--user` belongs to that account. Use `flatpak install --user hub org.x.App`.",
       "hint": "Compare who added the remote with who installs. Part 2."
     }

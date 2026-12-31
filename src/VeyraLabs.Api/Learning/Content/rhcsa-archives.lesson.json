@@ -152,7 +152,7 @@
       "id": "bzip",
       "prompt": "As an ordinary user you run `tar -caf etc.tar.xz /etc`, and `tar` complains about some files. What do you have?",
       "answer": "An xz archive without the files you could not read",
-      "wrong": ["An xz archive with those files left empty", "A gzip archive, since no letter chose xz", "No archive, as `tar` stops at the first one"],
+      "wrong": ["An xz archive that holds those files too, but with nothing in them", "A gzip archive, since no letter chose xz", "No archive, as `tar` stops at the first one"],
       "why": "`-a` picks xz from the name. Files you may not read are not archived, so use `sudo` for system files.",
       "hint": "Ask what `-a` does, then what happens to unreadable files. Parts 2 and 4."
     },
@@ -160,7 +160,7 @@
       "id": "forder",
       "prompt": "`tar -cfz site.tar.gz site` does not do what was meant. Why?",
       "answer": "`f` takes what follows it as the name, so the archive is `z`",
-      "wrong": ["`z` must come before `c`, or nothing is compressed", "A folder needs the option `-r` as well, as with `cp`", "The archive name must be the last word of the line"],
+      "wrong": ["`z` has to be written before `c`, or the archive is not compressed at all", "A folder needs the option `-r` as well, as with `cp`", "The archive name must be the last word of the line"],
       "why": "Everything right after `f` is read as the archive name. Write `-czf`.",
       "hint": "Which letter must the file name follow? Part 2."
     },

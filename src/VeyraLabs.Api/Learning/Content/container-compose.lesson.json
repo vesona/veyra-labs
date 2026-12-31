@@ -78,7 +78,7 @@
       "answer": "The database had started but was not ready yet",
       "wrong": [
         "The volume was full on the first try",
-        "The image was damaged and pulled again",
+        "The volume was still being created, so the first try found it full",
         "The port was taken by the first try"
       ],
       "why": "The first start of a database takes longest. A health check to wait for removes the race."
@@ -99,7 +99,7 @@
       "prompt": "A password must reach a container, and compose.yaml is in a shared Git repository. What do you do?",
       "answer": "Keep it in a file that Git ignores, and refer to that",
       "wrong": [
-        "Write it in compose.yaml and add a warning",
+        "Write it in compose.yaml and add a comment that asks people not to copy it",
         "Encode it with base64 in compose.yaml",
         "Build it into the image with ENV"
       ],

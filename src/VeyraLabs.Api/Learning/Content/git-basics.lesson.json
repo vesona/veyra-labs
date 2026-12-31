@@ -134,7 +134,7 @@
       "id": "secret",
       "prompt": "A password was committed, then removed in a later commit, and pushed. Is it safe now?",
       "answer": "No, history still holds it; change it",
-      "wrong": ["Yes, the latest files lack it", "Yes, if you `git restore` it", "No, but only for your own copy"],
+      "wrong": ["Yes, since the latest version of each file no longer holds it", "Yes, if you `git restore` it", "No, but only for your own copy"],
       "why": "Old commits keep the old contents.",
       "hint": "What can `git show` print? Parts 2 and 3."
     }

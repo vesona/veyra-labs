@@ -141,7 +141,7 @@
       "id": "last",
       "prompt": "You fixed a folder with `chcon`. After a relabel the site is refused again. What should you have used?",
       "answer": "`semanage fcontext -a`, then `restorecon`",
-      "wrong": ["`chcon -R` a second time", "`restorecon` alone on the folder", "`cp -a` to copy the files back"],
+      "wrong": ["`chcon -R` a second time, after the relabel", "`restorecon` alone on the folder", "`cp -a` to copy the files back"],
       "why": "`chcon` records nothing. A rule in the policy survives relabelling.",
       "hint": "Does `chcon` write the change into the policy? Parts 3 and 4."
     },
@@ -149,7 +149,7 @@
       "id": "noeffect",
       "prompt": "`semanage fcontext -l -C` shows your rule, but `ls -Z` still shows the old type and pages give 403. Why?",
       "answer": "No `restorecon` has applied the rule yet",
-      "wrong": ["The rule needs a reboot first", "`httpd` must be in permissive mode", "The pattern must not be quoted"],
+      "wrong": ["The rule only takes effect after the server is rebooted", "`httpd` must be in permissive mode", "The pattern must not be quoted"],
       "why": "Adding a rule changes no file.",
       "hint": "What does adding a rule change? Part 3."
     },

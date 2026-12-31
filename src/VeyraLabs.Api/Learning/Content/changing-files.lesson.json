@@ -110,7 +110,7 @@
       "id": "denied",
       "prompt": "`cat /etc/app.conf` works. `nano /etc/app.conf` opens it, but saving fails. Why?",
       "answer": "Anyone may read it, but only root may write",
-      "wrong": ["`nano` cannot save files in `/etc`", "The file is being read by `cat`", "`Ctrl+O` only saves new files"],
+      "wrong": ["`nano` can read files in `/etc` but is not able to save any of them", "The file is being read by `cat`", "`Ctrl+O` only saves new files"],
       "why": "System files belong to root. Use `sudo nano`.",
       "hint": "Reading and writing are separate rights. Part 2."
     },
@@ -126,7 +126,7 @@
       "id": "diff",
       "prompt": "You meant to change the port and ran `diff app.conf.bak app.conf`. It prints nothing. What now?",
       "answer": "The change was not saved; edit it again",
-      "wrong": ["The change is correct; restart the service", "The backup is broken; delete it", "Run `diff` with the files swapped"],
+      "wrong": ["The change is correct; restart the service", "The backup is broken; delete it", "Run `diff` again with the two files given the other way round"],
       "why": "No output means the two files are the same.",
       "hint": "What would `diff` print if the port had changed? Part 3."
     },

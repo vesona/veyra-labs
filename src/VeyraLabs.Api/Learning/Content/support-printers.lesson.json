@@ -55,7 +55,7 @@
       "id": "one",
       "prompt": "Sam cannot print; Priya prints to the same printer now. Which is not worth checking first?",
       "answer": "The printer's toner",
-      "wrong": ["Sam's queue", "Sam's chosen printer", "Sam's computer"],
+      "wrong": ["Sam's queue", "Sam's chosen printer", "Sam's own computer settings"],
       "why": "The printer works for Priya, so the fault is on Sam's side.",
       "hint": "What does Priya's print prove? Part 2."
     },
@@ -63,7 +63,7 @@
       "id": "symbols",
       "prompt": "A newly installed printer prints pages of strange symbols. What is the first fix to try?",
       "answer": "Remove it and add it with the right driver",
-      "wrong": ["Replace the toner", "Restart the spooler daily", "Give the printer a new address"],
+      "wrong": ["Replace the toner cartridge and print a page again", "Restart the spooler daily", "Give the printer a new address"],
       "why": "A driver turns a page into what the printer understands.",
       "hint": "What translates the page? Part 5."
     },
@@ -87,7 +87,7 @@
       "id": "done",
       "prompt": "A test page prints, but the user's PDF does not. Is the ticket done?",
       "answer": "No, their own document must print",
-      "wrong": ["Yes, the path works", "Yes, the PDF is their problem", "No, the spooler must restart first"],
+      "wrong": ["Yes, the path works", "Yes, the path works and the PDF is their own problem", "No, the spooler must restart first"],
       "why": "A test page shows the path works, not that their job does.",
       "hint": "What did the person need? Part 6."
     },

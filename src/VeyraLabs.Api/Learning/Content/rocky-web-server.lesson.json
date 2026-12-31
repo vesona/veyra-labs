@@ -146,7 +146,7 @@
       "id": "warn2",
       "prompt": "You moved `DocumentRoot` to `/srv/site` and pages give 403. File modes and labels are right. What is missing?",
       "answer": "A `<Directory>` block that allows it",
-      "wrong": ["A second `Listen` line", "A port label for port 80", "A virtual host name"],
+      "wrong": ["A `Listen` line for the new folder", "A port label for port 80", "A virtual host name"],
       "why": "Apache refuses folders it was not told to allow. Those under `/var/www` are allowed already.",
       "hint": "Which folders does Apache allow from the start? Part 2."
     },

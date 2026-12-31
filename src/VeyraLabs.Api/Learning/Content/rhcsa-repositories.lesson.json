@@ -140,7 +140,7 @@
       "id": "key",
       "prompt": "A package is signed, but `dnf install` from your own repository fails because the public key is not installed. What is the usual fix?",
       "answer": "Give the key with `gpgkey=` in the repo file",
-      "wrong": ["Set `gpgcheck=0` in the repo file", "Run `createrepo_c` on the folder again", "Run `dnf clean all` and try it again"],
+      "wrong": ["Set `gpgcheck=0` in the repo file", "Run `createrepo_c` on the folder again to sign it", "Run `dnf clean all` and try it again"],
       "why": "Signed is not enough: `dnf` must know the public key that goes with the signature.",
       "hint": "A signature is checked with something. Part 4."
     },

@@ -60,7 +60,7 @@
       "id": "proof",
       "prompt": "A task says a web server must answer after a restart. The page loads now. Which proof is still missing?",
       "answer": "`is-enabled` and the permanent firewall rules",
-      "wrong": ["`is-active` and `curl` a second time", "`ls -Z` on the home folder", "`id` and `chage -l` for root"],
+      "wrong": ["`is-active` once more, and `curl` again from the server itself", "`ls -Z` on the home folder", "`id` and `chage -l` for root"],
       "why": "What is true now can differ from what is true after a restart.",
       "hint": "What could be running now and gone later? Parts 2 and 4."
     },
@@ -84,7 +84,7 @@
       "id": "fstab",
       "prompt": "You edited `/etc/fstab` for a new mount and for swap. Which checks do you run before a reboot?",
       "answer": "`findmnt --verify`, `mount -a`, `swapon -a`",
-      "wrong": ["`findmnt`, `lsblk`, `free -h`", "`systemctl daemon-reload` alone", "`mount -a`, then `reboot` to see"],
+      "wrong": ["`findmnt`, `lsblk` and `free -h`, to see what is mounted", "`systemctl daemon-reload` alone", "`mount -a`, then `reboot` to see"],
       "why": "`mount -a` does not turn on swap, so it has its own check.",
       "hint": "One check for the lines, one for mounts, one for swap. Parts 2 and 4."
     },
@@ -92,7 +92,7 @@
       "id": "stuck",
       "prompt": "You have 40 minutes left, a stuck task, and three easy ones undone. What is the better order?",
       "answer": "Easy ones first, then the stuck one, then restart",
-      "wrong": ["Stay on the stuck one until it works", "Restart now and do no more tasks", "Stuck one first, and skip the restart"],
+      "wrong": ["Stay on the stuck one until it works, then do the easy ones", "Restart now and do no more tasks", "Stuck one first, and skip the restart"],
       "why": "Do what you know, and keep time at the end to restart and prove it.",
       "hint": "What must still fit at the end? Parts 1 and 4."
     }

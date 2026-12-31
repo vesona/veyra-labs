@@ -164,7 +164,7 @@
       "id": "console",
       "prompt": "The kernel line ends `console=tty0 console=ttyS0`. You add `init=/bin/bash` and watch the screen. What happens?",
       "answer": "Messages show, but the shell prompt does not",
-      "wrong": ["The prompt shows on the screen as usual", "Nothing shows at all, not even messages", "The boot stops and asks for a password"],
+      "wrong": ["The prompt shows on the screen, just as it does with the order reversed", "Nothing shows at all, not even the kernel messages", "The boot stops and asks for a password"],
       "why": "Messages go to every console, the shell only to the last one, here the serial port.",
       "hint": "Messages and the shell do not follow the same rule. Part 2."
     },

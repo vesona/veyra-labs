@@ -195,7 +195,7 @@
       "id": "follow",
       "prompt": "A log gets a line only when a request arrives. You want to watch the line your own test request causes. What do you do?",
       "answer": "Start `tail -f` on the log, then send the request",
-      "wrong": ["Run `tail` on the log, then send the request", "Send the request, then run `head` on the log", "Run `cat` on the log, then send the request"],
+      "wrong": ["Run `tail` on the log first, and then send your own test request to it", "Send the request first, and then run `head` on the log afterward", "Run `cat` on the log, then send the request"],
       "why": "`tail -f` stays open and shows new lines as they come. The others print once and stop.",
       "hint": "Which command is still looking when the line arrives? Part 2."
     },
@@ -203,7 +203,7 @@
       "id": "apply",
       "prompt": "`vim app.conf` starts with `E325: ATTENTION`. Your last session was cut off and nobody else has the file open. How do you get your unsaved work back?",
       "answer": "Run `vim -r app.conf`, check it, save with `:w`",
-      "wrong": ["Delete `.app.conf.swp`, then open the file", "Press `q` there, then open it with `nano`", "Open it, then leave at once with `:q!`"],
+      "wrong": ["Delete `.app.conf.swp` at once, and then open the file again with `vim`", "Press `q` at that screen, then open the file with `nano` instead", "Open it, then leave at once with `:q!`"],
       "why": "The swap file holds the recovered text until you save. Delete it only after saving.",
       "hint": "Where is the unsaved text now? Part 6."
     }

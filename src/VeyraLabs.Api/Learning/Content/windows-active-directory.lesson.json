@@ -83,7 +83,7 @@
       "answer": "The second server does not know that account",
       "wrong": [
         "It works, because every server in the domain trusts it",
-        "The domain controller copies it across",
+        "The domain controller copies the account across when asked",
         "It works, but with fewer rights"
       ],
       "why": "A local account exists on its own machine."

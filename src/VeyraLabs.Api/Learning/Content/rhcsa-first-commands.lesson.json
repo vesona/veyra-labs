@@ -192,7 +192,7 @@
       "id": "notfound",
       "prompt": "`ls -a` shows hidden files. A colleague types `ls -A` instead. What can you say about that line without trying it?",
       "answer": "`-A` is a different option from `-a`",
-      "wrong": ["It does the same, as options ignore capitals", "It ends with `command not found`", "`A` is read as the name of a file to list"],
+      "wrong": ["It does the same, as options ignore capitals", "It ends at once with `command not found`", "`A` is read as the name of a file to list"],
       "why": "Linux is case-sensitive, options too. The command `ls` itself is spelled right, so the shell finds it.",
       "hint": "Which part of the line has the capital: the name or an option? Part 2."
     },

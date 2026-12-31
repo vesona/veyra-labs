@@ -123,7 +123,7 @@
       "id": "sticky",
       "prompt": "`/srv/drop` is mode `1777` and owned by `ana`. `ben` puts a file in it. Who besides root can delete that file?",
       "answer": "`ben` and `ana`",
-      "wrong": ["Only `ben`", "Anyone who can write there", "Only `ana`"],
+      "wrong": ["Only `ben`, not `ana`", "Anyone who can write there", "Only `ana`"],
       "why": "With the sticky bit, the owner of the file and the owner of the folder may remove it.",
       "hint": "Part 3 names everyone who may."
     },
@@ -139,7 +139,7 @@
       "id": "suid",
       "prompt": "You copy a root-owned setuid program, then run `chown ana` on the copy and `chmod 4755`. Whose rights does it run with now?",
       "answer": "Those of `ana`, for everyone who runs it",
-      "wrong": ["Those of root, as before", "Those of whoever starts it", "Those of `ana` and root together"],
+      "wrong": ["Those of root, since the program it was copied from was root's", "Those of whoever starts it", "Those of `ana` and root together"],
       "why": "setuid runs a program with the rights of the file's owner, whoever that is.",
       "hint": "Whose rights does setuid borrow? Part 1."
     }

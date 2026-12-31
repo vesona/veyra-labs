@@ -71,7 +71,7 @@
       "id": "file",
       "prompt": "`/var/log/secure` does not exist on a Rocky server. What is the likely reason, and what do you use?",
       "answer": "`rsyslog` is not installed; use `journalctl`",
-      "wrong": ["No one has signed in yet; use `last`", "`sudo` is not set up; use `su`", "The file is hidden; use `ls -a`"],
+      "wrong": ["No one has signed in since the last reboot, so look with `last`", "`sudo` is not set up; use `su`", "The file is hidden; use `ls -a`"],
       "why": "`rsyslog` writes that file. The journal has the same records.",
       "hint": "Which program writes the file? Part 2."
     },
@@ -95,7 +95,7 @@
       "id": "narrow2",
       "prompt": "A sign-in problem happened between 14:00 and 15:00 yesterday. Which command shows only that hour of SSH messages?",
       "answer": "`journalctl -u sshd --since \"yesterday 14:00\" --until \"yesterday 15:00\"`",
-      "wrong": ["`journalctl -u sshd --since \"1 hour ago\"`", "`journalctl --since yesterday --until today`", "`journalctl -u sshd -n 14`"],
+      "wrong": ["`journalctl -u sshd --since yesterday` piped to `head` for the first hour of it", "`journalctl --since yesterday --until today`", "`journalctl -u sshd -n 14`"],
       "why": "`--since` and `--until` limit the time, `-u` the service.",
       "hint": "Two ends of the time and one service. Part 4."
     },
@@ -103,7 +103,7 @@
       "id": "how4",
       "prompt": "A user with root rights clears `/var/log/secure`. Which setup still shows what happened?",
       "answer": "Records also sent to another server",
-      "wrong": ["A second copy in `/var/log`", "`sudo -l` for that user", "A shorter root password"],
+      "wrong": ["A second copy of the file kept in another folder under `/var/log`", "`sudo -l` for that user", "A shorter root password"],
       "why": "Whoever controls the machine can change its logs, so copies are kept elsewhere.",
       "hint": "Who can edit a log on this machine? Part 1."
     },
@@ -111,7 +111,7 @@
       "id": "self",
       "prompt": "`sudo grep -i useradd /var/log/secure` shows one line: your own `grep`. What does that mean?",
       "answer": "Nothing else in the file mentions `useradd`",
-      "wrong": ["You added a user with that command", "The log was cleared by your search", "`grep` found the word in its manual"],
+      "wrong": ["You added a user with that very command", "The log was cleared by your search", "`grep` found the word in its manual"],
       "why": "Your search is a sudo command, so it is logged with the word in it.",
       "hint": "Why would your own command be in the log? Part 3."
     }

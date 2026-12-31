@@ -74,7 +74,7 @@
       "answer": "Run it on a copy of the data and find one total that is wrong",
       "wrong": [
         "Write it anew",
-        "Read all 300 lines in order",
+        "Read all 300 lines in order and fix whatever looks wrong on the way",
         "Add a try around the main part"
       ],
       "why": "One wrong result gives you something to follow. It also shows later that the repair works."
@@ -95,7 +95,7 @@
       "prompt": "You wrote a test for a fault and it passed at once, before any repair. What does that mean?",
       "answer": "The test does not show the fault, so it proves nothing yet",
       "wrong": [
-        "The fault has gone",
+        "The fault has gone by itself, so the test can be kept as it is",
         "The test is finished",
         "Tests cannot find this kind of fault"
       ],
@@ -106,7 +106,7 @@
       "prompt": "A rule says that files older than 30 days are deleted. Which test finds a mistake in it most surely?",
       "answer": "Files of 30 and of 31 days",
       "wrong": [
-        "A file of 5 days",
+        "A file that is 5 days old and another that is 300 days old",
         "A file of 300 days",
         "Ten files of today"
       ],

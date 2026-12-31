@@ -75,7 +75,7 @@
       "id": "export",
       "prompt": "In your shell: `COLOR=red`, then `./show.sh` prints `$COLOR` and gets nothing. Which change fixes it?",
       "answer": "`export COLOR` before running it",
-      "wrong": ["Put quotes around `red`", "Run `./show.sh` twice", "`cd` to another folder"],
+      "wrong": ["Put quotes around `red` when you set it in the shell", "Run `./show.sh` twice", "`cd` to another folder"],
       "why": "A program gets a copy of exported variables only.",
       "hint": "What is in the copy a child receives? Part 3."
     },
@@ -91,7 +91,7 @@
       "id": "order",
       "prompt": "`PATH` is `/opt/old:/usr/bin`. You install a new `tool` to `/usr/bin`, but `tool` still behaves like the old one. Why?",
       "answer": "`/opt/old` is searched first and has one",
-      "wrong": ["The newest file is chosen last", "`/usr/bin` is not searched", "The shell keeps files by date"],
+      "wrong": ["The newest of the two files is the one chosen last", "`/usr/bin` is not searched", "The shell keeps files by date"],
       "why": "The first match wins, in the listed order.",
       "hint": "Which folder is read first? Part 2."
     },

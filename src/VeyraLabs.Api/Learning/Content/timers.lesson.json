@@ -83,7 +83,7 @@
       "id": "user",
       "prompt": "A script copies `/srv/data` and works from your shell. From its timer it gets `Permission denied`. The unit says `User=backup`. What is wrong?",
       "answer": "`backup` may not read the source or write the target",
-      "wrong": ["Timers cannot copy files", "The script needs `OnBootSec=`", "`Persistent=true` is missing"],
+      "wrong": ["`backup` is not allowed to be used by any timer unit", "The script needs `OnBootSec=`", "`Persistent=true` is missing"],
       "why": "The job runs as the account in `User=`.",
       "hint": "Who runs the script now, and who ran it before? Part 2."
     },
@@ -91,7 +91,7 @@
       "id": "success",
       "prompt": "A backup timer exits `0` every night, but the restore finds old files. What is the most likely story?",
       "answer": "It copied the wrong folder, without an error",
-      "wrong": ["Status `0` means the copy failed", "The timer never started", "Restoring needs `User=root`"],
+      "wrong": ["Status `0` really means that the copy has failed", "The timer never started", "Restoring needs `User=root`"],
       "why": "The status says the command ran, not that the result is what you wanted.",
       "hint": "What does the status measure? Part 2."
     },
@@ -99,7 +99,7 @@
       "id": "test",
       "prompt": "A unit has `OnCalendar=Mon *-*-01 03:00`. When does it run?",
       "answer": "At 03:00 when the 1st of a month is a Monday",
-      "wrong": ["On the first Monday of every month", "Every Monday and every 1st", "Once, on the first Monday of the year"],
+      "wrong": ["On the first Monday of every month, at 03:00", "Every Monday and every 1st", "Once, on the first Monday of the year"],
       "why": "The day of week and the date must both match. `systemd-analyze calendar` shows the next run.",
       "hint": "Do both parts have to be true? Part 3."
     }

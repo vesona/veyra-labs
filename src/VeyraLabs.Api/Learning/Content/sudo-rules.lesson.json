@@ -57,7 +57,7 @@
       "id": "visudo",
       "prompt": "A rule file has a typing mistake. Why does editing with `visudo` help?",
       "answer": "It will not save a broken rule silently",
-      "wrong": ["It runs the rule as a test", "It needs no root access", "It restarts `sudo` for you"],
+      "wrong": ["It runs the rule once as a test", "It needs no root access", "It restarts `sudo` for you"],
       "why": "It checks the syntax before saving.",
       "hint": "What can a broken rule cost? Part 3."
     },
@@ -81,7 +81,7 @@
       "id": "editor",
       "prompt": "`sudo -l` shows you may run `sudo nano /etc/app.conf`. What could you really do?",
       "answer": "Run other commands as root from inside it",
-      "wrong": ["Only change that one file", "Read but not save the file", "Nothing without the root password"],
+      "wrong": ["Only read and change that one file, and nothing else", "Read but not save the file", "Nothing without the root password"],
       "why": "An editor can start a shell or open other files, as root.",
       "hint": "What can a full program do besides its job? Part 2."
     },

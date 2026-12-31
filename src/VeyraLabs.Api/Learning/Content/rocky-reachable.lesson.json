@@ -100,7 +100,7 @@
       "id": "local",
       "prompt": "`curl http://localhost/` works on the server, but other machines cannot connect. `ss -tlnp` shows `0.0.0.0:80`. What do you check next?",
       "answer": "The zone the traffic lands in, and its rules",
-      "wrong": ["The address the program listens on", "Whether the program is running at all", "The SELinux label of port 80"],
+      "wrong": ["Which address the program is listening on, in its settings", "Whether the program is running at all", "The SELinux label of port 80"],
       "why": "`0.0.0.0` accepts from anywhere and the program answers, so the firewall is the next step.",
       "hint": "What have you already ruled out? Parts 2 and 3."
     },

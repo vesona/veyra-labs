@@ -48,7 +48,7 @@
       "id": "all",
       "prompt": "`ss -ltn` shows `LISTEN 0.0.0.0:5432`. The firewall accepts everything. Who can reach this database?",
       "answer": "Any machine that can reach any of its IPv4 addresses",
-      "wrong": ["Only programs on the same machine", "Only machines on the first network card", "Nobody until DNS has a record"],
+      "wrong": ["Only programs running on that machine itself, through its loopback address", "Only machines on the first network card", "Nobody until DNS has a record"],
       "why": "`0.0.0.0` means every IPv4 address of the machine.",
       "hint": "What does that address stand for? Part 2."
     },

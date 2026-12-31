@@ -46,7 +46,7 @@
       "id": "lastb",
       "prompt": "A file was copied off a Rocky server over SSH last night. `last` shows nothing. What do you conclude?",
       "answer": "It may not show a connection with no terminal",
-      "wrong": ["Nobody connected last night", "The sign-in failed", "The journal was also empty"],
+      "wrong": ["Nobody can have connected, since `last` lists every sign-in", "The sign-in failed", "The journal was also empty"],
       "why": "`last` misses connections that opened no terminal. Read the journal.",
       "hint": "What does `last` record? Part 3."
     },
@@ -54,7 +54,7 @@
       "id": "spray",
       "prompt": "Which pattern looks like password spraying?",
       "answer": "One source, 40 account names, one or two tries each",
-      "wrong": ["One source, one account, 500 tries", "40 sources, each signing in once with success", "One account, a wrong password then a right one"],
+      "wrong": ["One source, one account, 500 tries", "One source address trying one account five hundred times in a row", "One account, one wrong password and then the right one a moment later"],
       "why": "Few tries per account can avoid lockouts and alerts.",
       "hint": "Spraying is wide, not deep. Part 2."
     },
@@ -62,7 +62,7 @@
       "id": "method",
       "prompt": "`Accepted publickey for ana` appears at 03:00. Ana only ever types a password. What does the line suggest?",
       "answer": "Someone has a key that opens the account",
-      "wrong": ["Ana's password was guessed", "Ana's password was locked", "The server rejected the sign-in"],
+      "wrong": ["Ana's password was guessed after many tries during the night", "Ana's password was locked", "The server rejected the sign-in"],
       "why": "The method was a key, so someone holds a private half or added their own.",
       "hint": "What did the server accept as proof? Part 2."
     }

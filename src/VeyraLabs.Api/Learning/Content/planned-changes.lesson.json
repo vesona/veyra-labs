@@ -93,7 +93,7 @@
       "wrong": [
         "Wait for the next planned change window",
         "A standard change with no record at all",
-        "No change until everyone has reviewed it"
+        "No change at all until everyone on the team has reviewed it"
       ],
       "why": "Stopping harm comes first, and the record is still made."
     },

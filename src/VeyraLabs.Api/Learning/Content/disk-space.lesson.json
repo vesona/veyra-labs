@@ -99,7 +99,7 @@
       "id": "du",
       "prompt": "`df -h /srv` shows 100%. `df -i /srv` shows 3%. `du -sh /srv` totals a tenth of the size. What is the most likely cause?",
       "answer": "A deleted file that is still open",
-      "wrong": ["Too many small files", "A wrong mount option", "The inodes are full"],
+      "wrong": ["Too many small files, each taking a whole block on the disk", "A wrong mount option", "The inodes are full"],
       "why": "Space used that no file shows points at a deleted file held open.",
       "hint": "What does `df` count that `du` cannot see? Part 3."
     },
@@ -131,7 +131,7 @@
       "id": "how5",
       "prompt": "You delete a 10 GB log and `df` shows the same free space. `du` shows it gone. What is likely?",
       "answer": "A program still has the file open",
-      "wrong": ["The log is in the trash", "`df` updates once a day", "The disk has bad blocks"],
+      "wrong": ["The log was moved to a trash folder on the same disk", "`df` updates once a day", "The disk has bad blocks"],
       "why": "An open deleted file keeps its room, so `df` and `du` disagree.",
       "hint": "Who might still be writing to it? Part 3."
     },
@@ -139,7 +139,7 @@
       "id": "archive",
       "prompt": "`tar -czf /var/logs.tar.gz /var/oldlogs` on a full `/var`. What is wrong with this plan?",
       "answer": "The archive is written to the full disk",
-      "wrong": ["`-z` cannot be used with folders", "`-c` deletes the source first", "`tar` needs a filesystem per file"],
+      "wrong": ["`-z` cannot be used with folders", "`-c` deletes the source first", "`tar` needs a separate filesystem for every file it packs"],
       "why": "Making an archive needs free space, so write it to another disk.",
       "hint": "Where does the new file go? Part 4."
     }

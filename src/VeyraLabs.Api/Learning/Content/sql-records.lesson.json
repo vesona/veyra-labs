@@ -72,7 +72,7 @@
       "prompt": "A colleague asks you to mark one order as paid. What do you run before the `UPDATE`?",
       "answer": "A `SELECT` with the same `WHERE`, to see which rows it matches",
       "wrong": [
-        "The `UPDATE` without `WHERE`, then undo the extra rows",
+        "The `UPDATE` alone, and then undo whichever extra rows it changed by hand",
         "`.tables`, which shows what the change will touch",
         "Nothing, since the database warns about wide changes"
       ],

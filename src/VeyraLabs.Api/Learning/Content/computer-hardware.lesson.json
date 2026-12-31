@@ -83,7 +83,7 @@
       "id": "boot",
       "prompt": "A PC shows the maker's logo, then \"no boot device\". Which parts are probably working?",
       "answer": "Power, processor and firmware",
-      "wrong": ["The operating system and drivers", "Only the screen", "The drive's boot loader"],
+      "wrong": ["The operating system and drivers", "Only the screen", "The boot loader on the drive"],
       "why": "The firmware ran and then found nothing to start from.",
       "hint": "How far did the start get? Part 2."
     },
@@ -99,7 +99,7 @@
       "id": "heat",
       "prompt": "A PC is fast when started and slow after 20 minutes, with loud fans. Why would cleaning help?",
       "answer": "Heat makes the processor slow itself",
-      "wrong": ["Dust fills the memory", "Dust corrupts the drive", "Dust changes the boot order"],
+      "wrong": ["Dust fills the memory", "Dust fills the slots and leaves the system with less memory", "Dust changes the boot order"],
       "why": "A processor throttles to stay safe.",
       "hint": "What does time and loud fans point to? Part 3."
     },
@@ -107,7 +107,7 @@
       "id": "disk",
       "prompt": "A hard disk clicks and some files will not open. Which first step is risky?",
       "answer": "A full repair scan",
-      "wrong": ["Copying the key files off", "Powering it down", "Checking the backups"],
+      "wrong": ["Copying the key files off", "Powering it down at once", "Checking the backups"],
       "why": "Extra work on a failing drive can finish it. Copy what matters first.",
       "hint": "Which step makes the drive read the most? Part 6."
     },

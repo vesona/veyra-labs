@@ -59,7 +59,7 @@
       "answer": "Payroll, for its impact and its deadline",
       "wrong": [
         "The mouse, because it is the quickest one to close",
-        "The icon, because it arrived first",
+        "The icon, because that request arrived first in the queue",
         "Whichever person asks the loudest"
       ],
       "why": "Impact and urgency decide, not order of arrival."
@@ -82,7 +82,7 @@
       "wrong": [
         "A second copy of the same new rule",
         "A larger disk to hold the firewall's extra logs",
-        "A promise that nothing can go wrong"
+        "A written promise that nothing can go wrong"
       ],
       "why": "A wrong rule can cut the only way in."
     },
@@ -114,7 +114,7 @@
       "answer": "Ask how the system allowed it, and change that",
       "wrong": [
         "Record the colleague's name as the cause of it all",
-        "Skip the review so that nobody feels bad",
+        "Skip the review this time, so that nobody is made to feel bad",
         "Forbid the colleague from making changes"
       ],
       "why": "A fix to the process protects against the next person too."

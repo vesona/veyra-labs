@@ -128,7 +128,7 @@
       "id": "hog",
       "prompt": "`nproc` prints `2` and `uptime` shows a load average of about 6. What does that tell you?",
       "answer": "About three times more work wants to run than the CPUs can take",
-      "wrong": ["The CPUs are busy for 6 percent of the time on average", "Six CPUs are in use, four more than the system has", "The server has been up for six days without a restart"],
+      "wrong": ["The processors are busy only about 6 percent of the time, taken on average", "Six CPUs are in use, four more than the system has", "The server has been up for six days without a restart"],
       "why": "Load counts processes that want to run or wait for the disk. Compare it with the number of CPUs.",
       "hint": "Compare the two numbers. Part 2."
     },
@@ -144,7 +144,7 @@
       "id": "renice",
       "prompt": "A backup runs at nice 0 and slows a web server. Which change helps, and could its owner, not root, later undo it?",
       "answer": "`renice` it to 10; the owner cannot lower it again",
-      "wrong": ["`renice` it to 10; the owner can set 0 again", "`renice` it to -10; the owner can set 0 again", "Start it again with `nice -n -10`"],
+      "wrong": ["`renice` it to 10; its owner can then set it back to 0 at any time", "`renice` it to -10; the owner can set 0 again", "Start it again with `nice -n -10`"],
       "why": "A higher number gives way. Ordinary users may only raise it.",
       "hint": "Two things to decide: the direction, and who may go back. Part 4."
     },

@@ -87,7 +87,7 @@
       "id": "swap",
       "prompt": "A server crawls and swap moves in and out all the time. What does this point to?",
       "answer": "Too little memory for the programs",
-      "wrong": ["A full disk", "A slow network card", "Too much free memory"],
+      "wrong": ["A full disk", "A slow network card that keeps the programs waiting", "Too much free memory"],
       "why": "Constant movement means pages are wanted again soon after being moved out.",
       "hint": "Why would the kernel keep moving the same pages? Part 4."
     },

@@ -92,7 +92,7 @@
       "id": "again",
       "prompt": "A user's account locks every ten minutes, even while they sit beside you doing nothing. What do you look for?",
       "answer": "A device still using the old password",
-      "wrong": ["A broken unlock command", "A full disk on the server", "A too short password"],
+      "wrong": ["The unlock command did not run properly the first time", "A full disk on the server", "A too short password"],
       "why": "Something keeps trying the old password.",
       "hint": "Who else signs in for them? Part 4."
     },
@@ -116,7 +116,7 @@
       "id": "prompts",
       "prompt": "A user gets sign-in prompts at 02:00, and says they have only declined them. What does this mean?",
       "answer": "Someone likely has their password",
-      "wrong": ["The phone is broken", "The server is testing them", "Their account has expired"],
+      "wrong": ["The phone is broken", "The server sends test prompts to check the phone", "Their account has expired"],
       "why": "A prompt follows a correct password. Refuse, report and change it.",
       "hint": "What must have been entered before a prompt appears? Part 5."
     }

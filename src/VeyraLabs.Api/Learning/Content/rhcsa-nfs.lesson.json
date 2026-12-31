@@ -104,7 +104,7 @@
       "id": "fstab",
       "prompt": "You mount a share by hand, add its line to `/etc/fstab` and run `mount -a` with no errors. Has the line been tested?",
       "answer": "No, the share was mounted already; unmount it first",
-      "wrong": ["Yes, `mount -a` checks each line", "Yes, as long as `findmnt` shows it", "No, `mount -a` skips all NFS lines"],
+      "wrong": ["Yes, because `mount -a` reads and tests every line in the file", "Yes, as long as `findmnt` shows it", "No, `mount -a` skips all NFS lines"],
       "why": "`mount -a` mounts what is listed and not yet mounted. A mounted share is skipped.",
       "hint": "What does `mount -a` do with something already mounted? Part 4."
     },

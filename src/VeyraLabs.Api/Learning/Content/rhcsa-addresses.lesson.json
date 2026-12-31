@@ -139,7 +139,7 @@
       "id": "up",
       "prompt": "You ran `nmcli con mod` with a new `ipv4.addresses`. `nmcli con show` has the new one, `ip -br addr` the old one. Why?",
       "answer": "The profile has not been applied with `con up`",
-      "wrong": ["`NetworkManager` needs `daemon-reload`", "`ip` reads `/etc/resolv.conf` for it", "The change needs `ip addr add` too"],
+      "wrong": ["`NetworkManager` needs `daemon-reload`", "`ip` reads the address from `/etc/resolv.conf`, not the profile", "The change needs `ip addr add` too"],
       "why": "A profile is a saved set. `nmcli connection up` applies it to the card.",
       "hint": "Saved and applied are two things. Part 4."
     },

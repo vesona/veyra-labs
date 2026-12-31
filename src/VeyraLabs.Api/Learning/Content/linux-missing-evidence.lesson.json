@@ -37,7 +37,7 @@
       "id": "default",
       "prompt": "A server has one `auditd` rule: a watch on `/etc/app/secret.conf`. Which question can its logs answer?",
       "answer": "Who opened `secret.conf`",
-      "wrong": ["Which programs ran overnight", "Who read `/etc/passwd`", "What `ana` typed in the shell"],
+      "wrong": ["Which programs ran overnight", "Who has read `/etc/passwd`", "What `ana` typed in the shell"],
       "why": "Only what a rule asks for is recorded.",
       "hint": "What was being watched? Parts 1 and 2."
     },
@@ -53,7 +53,7 @@
       "id": "history",
       "prompt": "A user's `~/.bash_history` shows no copy command. A network log shows a large copy from that account. Which is more trustworthy?",
       "answer": "The network log, as history is easy to skip",
-      "wrong": ["The history, as it lists every command", "Neither, so nothing happened", "Both, and they must then agree"],
+      "wrong": ["The history file, as the shell writes down every command run", "Neither, so nothing happened", "Both, and they must then agree"],
       "why": "History can be edited, switched off or bypassed.",
       "hint": "Who controls the history file? Part 3."
     },

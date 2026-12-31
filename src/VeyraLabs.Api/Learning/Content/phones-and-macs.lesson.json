@@ -62,7 +62,7 @@
       "wrong": [
         "The phone's battery is nearly worn right out",
         "The app is not installed correctly",
-        "The phone has too little free storage"
+        "The phone has too little free storage left"
       ],
       "why": "The phone and app are the same in both tries."
     },
@@ -71,7 +71,7 @@
       "prompt": "Someone is about to trade in the phone that has their sign-in app. What do you do first?",
       "answer": "Set up the app on the new phone while the old works",
       "wrong": [
-        "Turn the second factor off for good",
+        "Turn the second factor off on the account until the new phone works",
         "Wipe the old phone as soon as possible",
         "Write their password down for them"
       ],

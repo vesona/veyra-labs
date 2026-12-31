@@ -193,7 +193,7 @@
       "id": "quoted",
       "prompt": "A loop says `for f in $@`, and the script gets the one argument `\"May report\"`. What happens?",
       "answer": "The loop runs twice, for `May` and `report`",
-      "wrong": ["The loop runs once, for `May report`", "The loop runs once, for `May`", "The script stops with a syntax error"],
+      "wrong": ["The loop runs once, with `May report` as one word", "The loop runs once, for `May`", "The script stops with a syntax error"],
       "why": "Without quotes the value is split at spaces. Write `\"$@\"`.",
       "hint": "What do the quotes around `$@` protect? Part 2."
     },
@@ -233,7 +233,7 @@
       "id": "math",
       "prompt": "A loop must give `$code` the value `1` if any round fails. Why set `code=0` before the loop and use `exit $code`?",
       "answer": "A loop only returns its last round's status",
-      "wrong": ["`exit` cannot be used inside a loop", "A loop always returns the status `1`", "`$?` does not exist after a `for` loop"],
+      "wrong": ["`exit` is not allowed inside a loop, only after it", "A loop always returns the status `1`", "`$?` does not exist after a `for` loop"],
       "why": "An early failure is forgotten, so keep it in a variable.",
       "hint": "What status does a loop end with? Part 6."
     }

@@ -67,8 +67,8 @@
       "answer": "Whether its subnet has a route to an internet gateway",
       "wrong": [
         "Whether the instance is in a NAT gateway",
-        "Whether the security group lets the answers out",
-        "Whether the name of the subnet says public"
+        "Whether the security group lets the answers back out to the caller",
+        "Whether the name of its subnet contains the word public, as AWS needs"
       ],
       "why": "A public address is of no use without the route. The security group remembers the connection, so answers need no rule."
     },
@@ -101,7 +101,7 @@
       "wrong": [
         "The security group refuses the connection",
         "The network ACL has a rule that refuses it",
-        "The route to the other subnet is missing"
+        "A network ACL between the two is silently dropping the packets on the way"
       ],
       "why": "Security groups, network ACLs and missing routes drop packets without a word, which shows as a timeout. A refusal comes from the server."
     }

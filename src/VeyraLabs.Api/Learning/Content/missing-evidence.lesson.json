@@ -34,8 +34,8 @@
       "answer": "Nothing: program starts were not being recorded",
       "wrong": [
         "That no programs were run on it at all",
-        "That someone deleted those events later",
-        "That only programs from Windows ran there"
+        "That someone with admin rights deleted those events afterwards",
+        "That only programs that came with Windows were run on it"
       ],
       "why": "Process creation auditing is off by default."
     },

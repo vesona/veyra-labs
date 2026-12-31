@@ -71,7 +71,7 @@
       "answer": "Stop, and find out what the token is allowed to do",
       "wrong": [
         "Try again every second until it works",
-        "Wait for Retry-After",
+        "Wait for the Retry-After time and then send it again",
         "Send the same request as a POST"
       ],
       "why": "The API knows who asks and refuses. Asking again changes nothing."
@@ -92,7 +92,7 @@
       "prompt": "Your script sends a POST that orders a new server, and gets no answer within 5 seconds. What now?",
       "answer": "Look whether the server was ordered, and only then decide",
       "wrong": [
-        "Send it again at once",
+        "Send it again at once, so that the order is not lost",
         "Take it as done",
         "Send it three times to be sure"
       ],
@@ -103,7 +103,7 @@
       "prompt": "Where should a nightly script get its token from?",
       "answer": "From the environment or a secret store, set for the account that runs it",
       "wrong": [
-        "From a line in the script, in the shared repository",
+        "From a line in the script itself, kept private inside the shared repository",
         "From its command line",
         "From the log of the last run"
       ],

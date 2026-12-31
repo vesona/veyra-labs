@@ -83,7 +83,7 @@
       "prompt": "A page was quick a year ago and has become a little slower each month. Nothing in the program changed. What do you check first?",
       "answer": "The plan of its query, to see whether it reads a whole table that has grown",
       "wrong": [
-        "Whether the server needs a faster processor",
+        "Whether the server has become too slow and needs a faster processor than the one it has",
         "Whether somebody changed the password of the database",
         "Whether the page has too many pictures"
       ],
@@ -105,7 +105,7 @@
       "prompt": "There is an index on email, but the plan for `WHERE lower(email) = ?` says SCAN. Why?",
       "answer": "The index holds email as it is stored, and not lower(email)",
       "wrong": [
-        "The index is too old and has to be made again",
+        "The index has become too old over time and needs to be built again from the start",
         "Texts cannot be indexed",
         "SCAN means that the index is being read"
       ],
@@ -116,7 +116,7 @@
       "prompt": "A colleague suggests an index on every column, to be safe. What is wrong with that?",
       "answer": "Every write then has to update all of them, and most are never used",
       "wrong": [
-        "A table can have only one index",
+        "A table can hold only one index, so the others would be silently ignored by it",
         "Queries would give other results",
         "Nothing, since indexes cost nothing"
       ],

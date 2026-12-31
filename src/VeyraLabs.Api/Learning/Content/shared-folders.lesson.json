@@ -83,7 +83,7 @@
       "id": "x",
       "prompt": "A folder is `drwxr--r-x` and its group is `team`. A member of `team` runs `ls` on it and then `cat` on a file inside. What happens?",
       "answer": "Names show, but the file cannot be opened",
-      "wrong": ["Both work, as `others` have `x`", "Both are refused", "The file opens, but names are hidden"],
+      "wrong": ["Both work, because `others` are allowed to read the folder", "Both are refused", "The file opens, but names are hidden"],
       "why": "The member gets the group set, `r--`: names yes, passing through no. The sets do not add up.",
       "hint": "Which single set applies to a member? Part 1."
     },

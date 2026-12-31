@@ -138,7 +138,7 @@
       "id": "safe",
       "prompt": "`cp report.txt Backup/` says `No such file or directory`, but `ls` shows a folder `backup`. Why?",
       "answer": "`Backup` and `backup` are different names",
-      "wrong": ["`cp` cannot copy into folders", "The folder is full", "`report.txt` is hidden"],
+      "wrong": ["`cp` can copy into a folder only if the name ends without a slash", "The folder is full", "`report.txt` is hidden"],
       "why": "Names are exact, capitals included.",
       "hint": "Compare the two spellings. Part 1."
     },

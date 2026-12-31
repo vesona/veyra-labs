@@ -72,7 +72,7 @@
       "id": "bounce",
       "prompt": "A report says `550 user unknown`. A colleague says to wait, as mail is retried. What do you say?",
       "answer": "No, a `5` code will not fix itself",
-      "wrong": ["Yes, all codes are retried", "Yes, but only for a day", "No, restart the mail program"],
+      "wrong": ["Yes, all codes are retried", "Yes, but only for a day", "No, restart the mail program and send it again"],
       "why": "Codes starting 4 are temporary; 5 means fix the cause.",
       "hint": "What does the first digit mean? Part 3."
     },
@@ -88,7 +88,7 @@
       "id": "phish",
       "prompt": "A user typed their password into a fake page an hour ago. You delete the message. Is that enough?",
       "answer": "No, change the password and report it",
-      "wrong": ["Yes, the message is gone", "Yes, if they have not replied", "No, reinstall the mail program"],
+      "wrong": ["Yes, because the message that asked is now gone", "Yes, if they have not replied", "No, reinstall the mail program"],
       "why": "The password is already out.",
       "hint": "What does the attacker hold now? Part 6."
     },

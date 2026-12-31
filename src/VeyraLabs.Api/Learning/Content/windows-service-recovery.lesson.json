@@ -78,7 +78,7 @@
       "prompt": "A service shows as running, yet users keep losing work. What do you look at?",
       "answer": "How often it has stopped, in the System log",
       "wrong": [
-        "Only its current state and startup type",
+        "Only its current state and the way it is set to start",
         "The order of the services in the list",
         "The size of the program file and when it was last changed"
       ],

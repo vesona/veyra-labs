@@ -104,7 +104,7 @@
       "id": "refused",
       "prompt": "A request to port 9000 is refused at once, and `ping` to the machine answers. What do you check next?",
       "answer": "Whether something listens on that port",
-      "wrong": ["Whether DNS has the right name", "Whether there is a default route", "Whether the page has an error"],
+      "wrong": ["Whether DNS has the right name", "The program that listens on port 9000 there", "Whether the page has an error"],
       "why": "The way works. A refusal at once usually means nothing listens there.",
       "hint": "Which questions has `ping` already answered? Parts 1 and 2."
     },
@@ -120,7 +120,7 @@
       "id": "again",
       "prompt": "A request timed out. You open the port in the firewall, and now it says `Connection refused`. What has this shown?",
       "answer": "It now reaches the machine, but nothing is listening",
-      "wrong": ["The firewall change made things worse", "The name no longer resolves", "The service answers, but with an error page"],
+      "wrong": ["The firewall change broke the service that was running", "The name no longer resolves", "The service answers, but with an error page"],
       "why": "A refusal is an answer from the machine, so a second fault is at the listening step.",
       "hint": "Which question does a refusal answer with no? Parts 1 and 2."
     },

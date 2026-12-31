@@ -144,7 +144,7 @@
       "id": "which2",
       "prompt": "An AVC line shows `comm=\"httpd\"`, `tcontext` with `user_home_t`, `permissive=0`. What happened?",
       "answer": "The web server was refused a file with a home label",
-      "wrong": ["A user was refused the web server's folder", "The action was logged and then allowed", "The web server was refused a port"],
+      "wrong": ["A user was refused when reading the web server's own folder", "The action was logged and then allowed", "The web server was refused a port"],
       "why": "`comm` is who asked, `tcontext` the thing's label, and `permissive=0` means refused.",
       "hint": "Read the three fields one at a time. Part 2."
     },
@@ -152,7 +152,7 @@
       "id": "fix2",
       "prompt": "You ran `restorecon` on `/web`, a new folder for pages, and pages there are still refused. Why?",
       "answer": "The policy has no rule that gives `/web` a web type",
-      "wrong": ["`restorecon` only works under `/var`", "A reboot must come before the label", "The folder needs a boolean instead"],
+      "wrong": ["`restorecon` only works under `/var`", "The label cannot take effect until the server has been rebooted", "The folder needs a boolean instead"],
       "why": "For a folder the policy does not know, add a `semanage fcontext` rule first.",
       "hint": "`restorecon` puts back what the policy expects. What does it expect there? Part 5."
     },
@@ -168,7 +168,7 @@
       "id": "test",
       "prompt": "After `setenforce 0` the service works, and the AVC lines show `permissive=1`. What do you do next?",
       "answer": "`setenforce 1`, then fix what the lines name",
-      "wrong": ["Leave permissive, as it works now", "Delete the audit log and reboot", "Add a rule to `firewalld`"],
+      "wrong": ["Leave it permissive, since the service works again", "Delete the audit log and reboot", "Add a rule to `firewalld`"],
       "why": "Permissive was a test. It showed SELinux is the cause; the fix is still to come.",
       "hint": "Is the switch a test or a fix? Part 4."
     }

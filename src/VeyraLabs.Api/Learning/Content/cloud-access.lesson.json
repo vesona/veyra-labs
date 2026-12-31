@@ -76,8 +76,8 @@
       "answer": "Listing is asked of the bucket, arn:aws:s3:::photos",
       "wrong": [
         "ListBucket needs the star twice, as photos/**",
-        "Listing is never allowed together with reading",
-        "The bucket must have public access for listing"
+        "Listing is never allowed by the same statement that also allows reading",
+        "The bucket must first have public access before anyone can list it"
       ],
       "why": "The two actions belong to different resources. The bucket has no slash in its ARN."
     },

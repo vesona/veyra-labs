@@ -88,7 +88,7 @@
       "id": "forget",
       "prompt": "You are about to forget a company Wi-Fi network on a user's laptop, away from the office. What is the risk?",
       "answer": "They may be unable to join again",
-      "wrong": ["The laptop loses its files", "The access point restarts", "Other users are cut off"],
+      "wrong": ["The laptop loses the files saved from that network", "The access point restarts", "Other users are cut off"],
       "why": "Forgetting removes the saved sign-in.",
       "hint": "What is thrown away? Part 5."
     },

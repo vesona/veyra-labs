@@ -111,8 +111,8 @@
       "answer": "Machines and disks from the test still running",
       "wrong": [
         "A rise in the number of user passwords",
-        "The colour and layout of the billing page",
-        "Whether the region has more than one zone"
+        "The billing page's list of regions, to see whether any price has risen",
+        "Whether the region has grown to more than one availability zone"
       ],
       "why": "You pay while something exists, used or not."
     },

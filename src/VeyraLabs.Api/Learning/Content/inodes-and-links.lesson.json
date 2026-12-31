@@ -56,7 +56,7 @@
       "id": "broken",
       "prompt": "`ln -s report.txt latest` then `mv report.txt report-old.txt`. What does `cat latest` do?",
       "answer": "Fails, as that path no longer exists",
-      "wrong": ["Shows the old file anyway", "Shows an empty file", "Creates a new `report.txt`"],
+      "wrong": ["Shows the old contents, which the link kept a copy of", "Shows an empty file", "Creates a new `report.txt`"],
       "why": "A symbolic link stores a path, not the file.",
       "hint": "What exactly does a symbolic link hold? Part 2."
     },

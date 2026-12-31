@@ -88,7 +88,7 @@
       "id": "one-set",
       "prompt": "A file is `----r--r-- sam editors`, and Sam is in `editors`. Who can read it?",
       "answer": "Members of `editors` except Sam, and everyone else",
-      "wrong": ["Sam and everyone else", "Only Sam, the owner", "Nobody at all"],
+      "wrong": ["Sam and everyone else", "Sam and everyone else, but not the other members of `editors`", "Nobody at all"],
       "why": "The owner gets only the owner set, which is empty here.",
       "hint": "Which set does the system pick for each person? Part 1."
     },
@@ -112,7 +112,7 @@
       "id": "umask",
       "prompt": "A script runs with umask `022` and creates a file that others must not read. What do you change?",
       "answer": "Set the umask to `027` or `077` first",
-      "wrong": ["Set the umask to `000` first", "Run `chmod +x` on the script", "Run the script with `sudo`"],
+      "wrong": ["Set the umask to `000` first, and tighten the files by hand later", "Run `chmod +x` on the script", "Run the script with `sudo`"],
       "why": "The umask takes permissions away from new files. `027` removes all for others.",
       "hint": "Which umask removes read for others? Part 4."
     }

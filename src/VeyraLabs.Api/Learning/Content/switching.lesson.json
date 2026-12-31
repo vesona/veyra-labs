@@ -56,7 +56,7 @@
       "prompt": "A frame arrives for a MAC address the switch has not learned yet. What does the switch do?",
       "answer": "Sends it out of the other ports in that VLAN",
       "wrong": [
-        "Drops it and tells the sender it was lost",
+        "Drops it and tells the sender that the frame was lost",
         "Sends it to the router to look up the address",
         "Sends it out of every port in every VLAN"
       ],

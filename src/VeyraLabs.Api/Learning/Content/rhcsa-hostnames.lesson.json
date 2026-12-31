@@ -123,7 +123,7 @@
       "id": "resolv",
       "prompt": "You add a DNS server to `/etc/resolv.conf` by hand. It works, then disappears after `nmcli connection up`. Why?",
       "answer": "`NetworkManager` writes that file from the profile",
-      "wrong": ["The line must be in `/etc/hosts`", "`resolv.conf` is read only at a reboot", "The server has to be IPv6"],
+      "wrong": ["The line belongs in `/etc/hosts`, since `resolv.conf` is ignored", "`resolv.conf` is read only at a reboot", "The server has to be IPv6"],
       "why": "Set `ipv4.dns` on the connection instead.",
       "hint": "Who writes that file? Part 4."
     },
@@ -147,7 +147,7 @@
       "id": "order",
       "prompt": "`/etc/hosts` has an old address for `web1`, and DNS has the new one. `host web1` shows the new one. Which address does `ping web1` use?",
       "answer": "The old address from `/etc/hosts`",
-      "wrong": ["The new address from DNS", "Both, one after the other", "Neither, as they disagree"],
+      "wrong": ["The new address from DNS, since it is always asked first", "Both, one after the other", "Neither, as they disagree"],
       "why": "Programs ask `/etc/hosts` first. `host` asks DNS only.",
       "hint": "Does `host` look things up the way programs do? Part 2."
     }

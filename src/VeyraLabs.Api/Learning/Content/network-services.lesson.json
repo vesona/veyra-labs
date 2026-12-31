@@ -62,7 +62,7 @@
       "wrong": [
         "A second public address from the provider",
         "A longer lease on the server",
-        "A record for it in DNS"
+        "A record for that server in DNS"
       ],
       "why": "The broadcast stays inside its own network unless something forwards it."
     },
@@ -116,7 +116,7 @@
       "answer": "A capture showing what left and what came back",
       "wrong": [
         "A restart of the server that sends them",
-        "A screenshot of the error in the program",
+        "A screenshot of the error message shown inside the program",
         "A list of the firewall rules that the vendor uses"
       ],
       "why": "A capture records what happened rather than what should have."

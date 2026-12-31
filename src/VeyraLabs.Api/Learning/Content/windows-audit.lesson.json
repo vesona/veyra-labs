@@ -68,7 +68,7 @@
       "answer": "Nothing about it, since it was not recorded then",
       "wrong": [
         "Only the failures that administrator accounts have caused",
-        "Every attempt since the server was installed",
+        "Every attempt that was made since the server was first installed",
         "Only the number of attempts, without names"
       ],
       "why": "A setting applies from the moment it is made."

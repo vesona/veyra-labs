@@ -87,7 +87,7 @@
       "id": "zombie-fix",
       "prompt": "You `kill -9` a zombie and it stays. What would make it go away?",
       "answer": "Its parent collecting it, or the parent ending",
-      "wrong": ["A second `kill -9`", "Restarting its memory", "Giving it more processor time"],
+      "wrong": ["A second `kill -9`", "Restarting the shell that you sent the signal from", "Giving it more processor time"],
       "why": "A zombie already ended; only a wait by the parent removes the entry.",
       "hint": "Is there anything left running to kill? Part 3."
     }

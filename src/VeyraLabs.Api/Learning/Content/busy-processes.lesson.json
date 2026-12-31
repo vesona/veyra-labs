@@ -69,7 +69,7 @@
       "id": "sort",
       "prompt": "An old process became busy a minute ago. Why can `ps aux --sort=-%cpu` miss it?",
       "answer": "It averages use since the process started",
-      "wrong": ["It lists only your own processes", "It ignores processes above 100%", "It sorts by memory"],
+      "wrong": ["It lists only your own processes", "It leaves out processes that use more than one processor at once", "It sorts by memory"],
       "why": "A long quiet past pulls the average down. `top` shows this moment.",
       "hint": "Over what time is `ps` measuring? Part 2."
     },
@@ -101,7 +101,7 @@
       "id": "how4",
       "prompt": "On a server with 4 processors the load is 12 and `top` shows the processors mostly idle. What do you check next?",
       "answer": "Disk and memory, with `free -h` and logs",
-      "wrong": ["The busiest process by CPU", "The niceness of every process", "The firewall rules"],
+      "wrong": ["The busiest process by CPU", "The niceness of the busiest process, lowering it until the load drops", "The firewall rules"],
       "why": "High load with idle processors means waiting on a disk or swapping.",
       "hint": "What counts toward load besides running? Part 1."
     },

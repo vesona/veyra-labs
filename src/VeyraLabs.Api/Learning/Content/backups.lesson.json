@@ -119,7 +119,7 @@
       "answer": "Sunday's full and Monday, Tuesday and Wednesday",
       "wrong": [
         "Only Wednesday night's incremental",
-        "Sunday's full and Wednesday's incremental",
+        "Sunday's full backup and then only Wednesday night's incremental on top of it",
         "Every full backup taken this year"
       ],
       "why": "Each incremental holds only that day's changes."
@@ -140,7 +140,7 @@
       "prompt": "The backup of a server is stored on that same server. What is the main risk?",
       "answer": "One failure takes the data and the copy",
       "wrong": [
-        "The copy will slowly use up the memory",
+        "The copy will slowly use up all of the memory that is left",
         "The job cannot run while users are signed in",
         "A restore would need the network to work"
       ],

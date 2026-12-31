@@ -190,7 +190,7 @@
       "id": "status",
       "prompt": "A script ends with `echo done`. A check before it failed, but whatever ran the script sees success. Why?",
       "answer": "The script returns the status of `echo`",
-      "wrong": ["A script always returns `0`", "`$?` is cleared when a script ends", "`echo` undoes the failed check"],
+      "wrong": ["A script ends with `0` whenever its last line prints text", "`$?` is cleared when a script ends", "`echo` undoes the failed check"],
       "why": "Without `exit`, a script returns the status of its last command. Use `exit 1` in the failing branch.",
       "hint": "Which command ran last? Part 4."
     },
@@ -198,7 +198,7 @@
       "id": "space",
       "prompt": "`[ \"$answer\"=yes ]` takes the yes branch even when `answer` is `no`. Why?",
       "answer": "Without spaces it is one non-empty word",
-      "wrong": ["`=` cannot compare two texts", "`$answer` needs single quotes", "`[` only compares numbers"],
+      "wrong": ["`=` cannot be used inside `[ ]` to compare two texts", "`$answer` needs single quotes", "`[` only compares numbers"],
       "why": "`[ \"$a\"=yes ]` is always true. Spaces go on both sides of `=`.",
       "hint": "What does the test see between the brackets? Part 5."
     },

@@ -104,7 +104,7 @@
       "id": "owner",
       "prompt": "You run `chgrp team /srv/team` and `chmod 2770 /srv/team`, then mount a new XFS filesystem there. The team cannot save files. Why?",
       "answer": "The top folder of the new filesystem shows now, and it is root's",
-      "wrong": ["XFS does not store a group for any of its folders", "`mount` resets the mode of the disk to read-only", "The setgid bit stops members from saving in it"],
+      "wrong": ["XFS does not keep a setgid bit on the top folder of a filesystem", "`mount` resets the mode of the disk to read-only", "The setgid bit stops members from saving in it"],
       "why": "Mounting hides the old folder. Set group and mode after mounting, so they are stored on the new filesystem.",
       "hint": "After `mount`, whose owner and mode does the folder show? Part 3."
     },
@@ -112,7 +112,7 @@
       "id": "force",
       "prompt": "`mkfs.ext4` asks before it writes over an old filesystem. You then try `mkfs.vfat` on another used partition. What should you expect?",
       "answer": "It overwrites without asking",
-      "wrong": ["It refuses until you add `-f`", "It asks in the same way", "It only adds a label"],
+      "wrong": ["It refuses until you add `-f`", "It asks for confirmation in the same way", "It only adds a label"],
       "why": "`mkfs.vfat` overwrote a filesystem on the test disk without asking, so check with `lsblk -f` first.",
       "hint": "The three tools are not equally careful. Part 2."
     }

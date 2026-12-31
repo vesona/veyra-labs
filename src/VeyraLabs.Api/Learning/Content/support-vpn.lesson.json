@@ -49,7 +49,7 @@
       "id": "base",
       "prompt": "\"The VPN is broken.\" With it off, no website opens either. What does this show?",
       "answer": "The fault is in the network below it",
-      "wrong": ["The VPN certificate expired", "The office server is down", "The VPN policy refuses them"],
+      "wrong": ["The VPN certificate ran out this morning", "The office server is down", "The VPN policy refuses them"],
       "why": "A VPN rides on the internet connection.",
       "hint": "Does it work without the VPN? Part 1."
     },
@@ -65,7 +65,7 @@
       "id": "dns",
       "prompt": "With the VPN on, `\\\\10.2.0.5\\share` opens but `\\\\files\\share` does not. What is at fault?",
       "answer": "Name lookup over the VPN",
-      "wrong": ["The share permissions", "The VPN tunnel itself", "The file server being off"],
+      "wrong": ["The permissions on the share", "The VPN tunnel itself", "The file server being off"],
       "why": "The address works, so the way and the server are fine.",
       "hint": "Which part does the address skip? Part 3."
     },
@@ -81,7 +81,7 @@
       "id": "safe",
       "prompt": "A director has a deadline and a certificate error. A colleague says \"just turn off the check\". What do you do?",
       "answer": "Pass it to the VPN owner with the details",
-      "wrong": ["Turn it off for today", "Turn it off only on that laptop", "Share your own account"],
+      "wrong": ["Turn it off for today", "Turn it off only on that one laptop until tonight", "Share your own account"],
       "why": "Do not weaken the check to get one person working.",
       "hint": "What would the check protect against? Part 5."
     },

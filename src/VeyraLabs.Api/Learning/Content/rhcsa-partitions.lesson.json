@@ -92,7 +92,7 @@
       "id": "parted-now",
       "prompt": "You type `mklabel gpt` with `parted -s` on a disk that holds data, then realise it is the wrong disk and quit. What is the state of the disk?",
       "answer": "The old partition table is already gone",
-      "wrong": ["Untouched, as you never wrote it", "Untouched until the next reboot", "Safe, as `-s` asks before writing"],
+      "wrong": ["Untouched, as you never wrote it", "Untouched until the next reboot, when the kernel reads it again", "Safe, as `-s` always asks you before it writes anything"],
       "why": "`parted` writes at once, and `-s` skips the question.",
       "hint": "Which tool waits for `w`, and which does not? Part 3."
     },

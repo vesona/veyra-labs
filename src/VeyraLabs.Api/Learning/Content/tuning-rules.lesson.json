@@ -30,7 +30,7 @@
       "id": "lower",
       "prompt": "A rule alerts on 20 failed logons. Analysts want fewer misses and set it to 5. What must they accept?",
       "answer": "More alerts from ordinary mistakes",
-      "wrong": ["Fewer alerts of every kind", "No change in false alarms", "The rule stops seeing sprays"],
+      "wrong": ["Fewer alerts of every kind, including real ones", "No change in false alarms", "The rule can no longer see password sprays"],
       "why": "Loosening lowers misses and raises false alarms.",
       "hint": "Who else types a password wrong five times? Part 1."
     },
@@ -46,7 +46,7 @@
       "id": "spray",
       "prompt": "One address fails 30 times in 10 minutes on a single account. Is that a spray?",
       "answer": "Probably not; a spray spreads over accounts",
-      "wrong": ["Yes, any 30 failures are a spray", "Yes, because one address was used", "No, because it lasted 10 minutes"],
+      "wrong": ["Yes, any 30 failures are a spray", "Yes, because one address was used", "No, because it took as long as 10 minutes"],
       "why": "Many failures for one account may be a phone with an old password.",
       "hint": "What does a spray count? Part 2."
     },

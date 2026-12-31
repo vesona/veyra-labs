@@ -129,7 +129,7 @@
       "id": "verify",
       "prompt": "You run `grubby --update-kernel=ALL --args=\"quiet\"`. `cat /proc/cmdline` does not show it, `grubby --info=ALL` does. What is left to do?",
       "answer": "Reboot, and then check `/proc/cmdline`",
-      "wrong": ["Run `grub2-mkconfig` to apply it", "Edit `/proc/cmdline` to match", "Run `grubby --set-default` again"],
+      "wrong": ["Run `grub2-mkconfig` and then check `/proc/cmdline` again right away", "Edit `/proc/cmdline` to match", "Run `grubby --set-default` once again, then look"],
       "why": "`/proc/cmdline` is what this boot started with.",
       "hint": "One shows what is stored, one what is running. Parts 2 and 3."
     },

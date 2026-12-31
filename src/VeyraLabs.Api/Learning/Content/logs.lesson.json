@@ -70,7 +70,7 @@
       "id": "first",
       "prompt": "A log shows at 09:00 \"cannot connect to database\", then fifty \"request failed\" lines. You restart the web service and they come back. Why?",
       "answer": "The database problem that causes them is still there",
-      "wrong": ["The journal must be cleared first", "Restarting a service hides new errors", "Fifty lines mean fifty separate faults"],
+      "wrong": ["The journal must be cleared first", "Restarting the service hides the errors for a short while only", "Fifty lines mean fifty separate faults"],
       "why": "Later errors are often consequences of the first one.",
       "hint": "Which line came first, and did the restart touch its cause? Part 2."
     },
@@ -78,7 +78,7 @@
       "id": "priority",
       "prompt": "A service stops, `journalctl -p err -u app` shows nothing, and the program does log. What do you try?",
       "answer": "Read the unit's lines without `-p`",
-      "wrong": ["Add `-p emerg` to the command", "Restart the journal service", "Delete the old log files"],
+      "wrong": ["Add `-p emerg` so that the most serious lines are shown too", "Restart the journal service", "Delete the old log files"],
       "why": "The sender chooses the priority. A fatal problem may be marked `info`.",
       "hint": "Who decides how serious a line is? Part 3."
     },

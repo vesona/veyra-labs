@@ -98,7 +98,7 @@
       "id": "why-group",
       "prompt": "A folder is `drwxrwx--- root web`. Sam must write files there. What is the smallest change?",
       "answer": "`usermod -aG web sam`, then Sam signs in again",
-      "wrong": ["`chmod 777` on the folder", "`chown sam` on the folder", "`usermod -G web sam`, with nothing else"],
+      "wrong": ["`chmod 777` on the folder, so that Sam and others can write", "`chown sam` on the folder", "`usermod -G web sam`, with nothing else"],
       "why": "The group already has the access. Add Sam without removing other groups, and start a new session.",
       "hint": "Who already has write access, and how does Sam join them? Parts 2 and 3."
     },

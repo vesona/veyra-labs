@@ -79,7 +79,7 @@
       "id": "checks",
       "prompt": "`https://db.office.lan` shows a valid, trusted certificate for `files.office.lan`. What should you do?",
       "answer": "Fix the certificate to name `db.office.lan`",
-      "wrong": ["Accept it, as the CA is trusted", "Use `curl -k` from now on", "Change the date on the client"],
+      "wrong": ["Accept it, since a trusted CA has signed that certificate", "Use `curl -k` from now on", "Change the date on the client"],
       "why": "The name asked for must be on the certificate.",
       "hint": "Which of the three questions failed? Parts 2 and 3."
     },

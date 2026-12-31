@@ -53,7 +53,7 @@
       "id": "meaning",
       "prompt": "A backup job must read `/srv/data` and write `/backup`. Which access is right?",
       "answer": "Read on the first, write on the second",
-      "wrong": ["Write on both, to be safe", "`root` on the whole server", "Read on both, nothing more"],
+      "wrong": ["Write access on both folders, so that no error can stop it", "`root` on the whole server", "Read on both, nothing more"],
       "why": "Only the access the task needs.",
       "hint": "What does the job do with each folder? Part 1."
     },
@@ -61,7 +61,7 @@
       "id": "owner",
       "prompt": "A web service reads `app.conf`. It is owned by the service account, mode `600`. What is the risk?",
       "answer": "A taken-over service can change its settings",
-      "wrong": ["Other users can read the file", "The service cannot read it", "The file cannot be backed up"],
+      "wrong": ["Every other user on the server can read the settings in it", "The service cannot read it", "The file cannot be backed up"],
       "why": "Owning a file means being able to change it. A service that only reads need not own it.",
       "hint": "What can an owner do beyond reading? Part 1."
     },
@@ -69,7 +69,7 @@
       "id": "layers",
       "prompt": "A database is firewalled and needs a password. The web server's stored password is stolen from the web server itself. What is wrong with these two layers?",
       "answer": "Both fail through that one server",
-      "wrong": ["Passwords are not a layer", "The firewall is too strict", "Two layers are always enough"],
+      "wrong": ["Passwords are not a layer", "The firewall is too strict to let the web server reach it", "Two layers are always enough for one database"],
       "why": "Layers help only if they fail separately. The thief is on a machine the firewall already allows.",
       "hint": "Does the firewall stop this thief? Part 2."
     },
@@ -77,7 +77,7 @@
       "id": "remove",
       "prompt": "An old account `svc-sync` has no known purpose and is still a member of `admin` groups. What is the order?",
       "answer": "Find what uses it, remove access, test the job",
-      "wrong": ["Delete it at once, then see", "Leave it, as nobody complains", "Change its name to see who notices"],
+      "wrong": ["Delete it at once, then see", "Leave it as it is, since nobody has complained about it so far", "Change its name to see who notices"],
       "why": "Find out what depends on it, remove, then test.",
       "hint": "What could break, and how would you know? Part 3."
     }

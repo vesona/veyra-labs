@@ -136,7 +136,7 @@
       "id": "moved",
       "prompt": "`httpd` fails with `Permission denied` after you set `Listen 7443`. `ss -tlnp` shows nothing on 7443, and the firewall allows it. What is left?",
       "answer": "Label port 7443 for web servers with `semanage`",
-      "wrong": ["Open port 7443 in the firewall again", "Start `httpd` with `sudo`", "Change the mode of the config file"],
+      "wrong": ["Open port 7443 in the firewall a second time, permanently", "Start `httpd` with `sudo`", "Change the mode of the config file"],
       "why": "SELinux decides which ports the web server may listen on.",
       "hint": "Nothing else holds the port and the firewall is fine. Who else decides? Part 2."
     },
@@ -144,7 +144,7 @@
       "id": "lasting",
       "prompt": "`setsebool httpd_can_network_connect on` fixed a site yesterday. After a reboot it fails again. Which command should you use?",
       "answer": "`sudo setsebool -P httpd_can_network_connect on`",
-      "wrong": ["`sudo getsebool httpd_can_network_connect`", "`sudo setenforce 0`", "`sudo semanage port -a` for the port"],
+      "wrong": ["`sudo getsebool httpd_can_network_connect`", "`sudo setenforce 0`", "`sudo semanage port -a -t http_port_t` for the port"],
       "why": "Without `-P` the change lasts until the reboot.",
       "hint": "What makes a boolean change last? Part 5."
     },
@@ -152,7 +152,7 @@
       "id": "both2",
       "prompt": "`httpd` listens on 7443 and `curl` on the server works. Other machines cannot connect. What do you change?",
       "answer": "Open `7443/tcp` in the firewall, permanently",
-      "wrong": ["Add 7443 to `http_port_t` again", "Set a boolean for the web server", "Run `restorecon` on the pages"],
+      "wrong": ["Add port 7443 to `http_port_t` a second time, then restart", "Set a boolean for the web server", "Run `restorecon` on the pages"],
       "why": "SELinux decides what a program may listen on, firewalld who can reach it.",
       "hint": "It listens and answers locally. What stands between? Part 3."
     },

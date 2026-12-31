@@ -52,7 +52,7 @@
       "answer": "Whether UDP port 500 reaches the other router’s outside address",
       "wrong": [
         "Whether both sides use the same transform set",
-        "Whether the route to the other office points to the tunnel",
+        "Whether the route to the other office points at the tunnel on both routers",
         "Whether perfect forward secrecy is on at both ends"
       ],
       "why": "No answer comes before any agreement. Settings that differ would give an error, not silence."
@@ -62,7 +62,7 @@
       "prompt": "The tunnel is up at both ends. Nothing gets from one office to the other, and both counters stay at zero. What is missing?",
       "answer": "A route to the other office through the tunnel",
       "wrong": [
-        "The same key on both routers",
+        "The same secret key has been entered on both of the routers",
         "A common group in both proposals",
         "A line that allows UDP port 500"
       ],
@@ -86,7 +86,7 @@
       "wrong": [
         "TCP port 500 for the encrypted traffic",
         "The answers to UDP 500",
-        "Pings between the two routers"
+        "Ordinary pings between the two routers' outside addresses"
       ],
       "why": "The talk about keys uses UDP 500. The sealed packets are ESP, which is neither TCP nor UDP."
     }

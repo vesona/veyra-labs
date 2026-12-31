@@ -120,7 +120,7 @@
       "id": "perm",
       "prompt": "A key sign-in for `lee` asks for a password. `.ssh` is `700`, the key file `600`, and `/home/lee` is `drwxrwxr-x`. What do you change?",
       "answer": "Remove group write from `/home/lee`",
-      "wrong": ["Set `/home/lee/.ssh` to `755`", "Set `authorized_keys` to `644`", "Add others `x` to the key file"],
+      "wrong": ["Set `/home/lee/.ssh` to `755` so it can be read", "Set `authorized_keys` to `644` so others can read", "Add others `x` to the key file"],
       "why": "`sshd` ignores a key if others could tamper with it, and that includes the home folder.",
       "hint": "Check each of the three against who may write. Part 4."
     },

@@ -90,7 +90,7 @@
       "answer": "It shows one consistent moment, while the files keep changing",
       "wrong": [
         "It is always faster, however large the database is",
-        "It leaves passwords and personal data out of the backup",
+        "It is faster than any file copy, however large the database grows",
         "It is the only way to save more than one table at once"
       ],
       "why": "Files copied during writes may not fit together. A copy is fine only when the database is stopped."
@@ -100,7 +100,7 @@
       "prompt": "After restoring a plain dump, every customer is in the table twice, and psql ended with code 0. What happened?",
       "answer": "The table was still there, and psql went on after the error",
       "wrong": [
-        "The dump was made twice into the same file",
+        "The dump was written twice into one file by two runs on the same night",
         "The database was in use while it was restored",
         "The dump came from a newer version of the database"
       ],

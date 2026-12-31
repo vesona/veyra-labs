@@ -48,7 +48,7 @@
       "id": "silent",
       "prompt": "`ss` shows your service on `0.0.0.0:8081`, `curl` from the server works, and from another PC it waits and times out. What next?",
       "answer": "Look at the firewall rules",
-      "wrong": ["Restart the service", "Change the listening address", "Check the DNS record"],
+      "wrong": ["Restart the service", "Change the listening address", "Check the DNS record of the server"],
       "why": "The program is fine. Silence points at something dropping packets.",
       "hint": "What did the local test already prove? Part 1."
     },
@@ -64,7 +64,7 @@
       "id": "boot",
       "prompt": "You delete a blocking rule with `nft`. The service works until the next restart, then is blocked again. Why?",
       "answer": "The rule is still in `/etc/nftables.conf`",
-      "wrong": ["`nft` keeps changes until Sunday", "The firewall service is disabled", "`ufw` removes `nft` changes at boot"],
+      "wrong": ["`nft` keeps changes until Sunday", "The firewall service is disabled", "`ufw` puts its own rules back over every change made by `nft`"],
       "why": "`nft` changes the running rules only. The file is loaded again at boot.",
       "hint": "Where do the rules come from at boot? Part 3."
     },

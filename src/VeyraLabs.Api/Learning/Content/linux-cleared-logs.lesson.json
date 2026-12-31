@@ -37,7 +37,7 @@
       "id": "rotation",
       "prompt": "`auth.log.1` ends on Monday at 00:00. `auth.log` starts on Wednesday at 14:00, on a busy server. What does this suggest?",
       "answer": "Entries were probably removed",
-      "wrong": ["Normal rotation at midnight", "The server was never used on Monday", "`auth.log.1` is the newer file"],
+      "wrong": ["Normal log rotation at each midnight", "The server was never used on Monday", "`auth.log.1` is the newer file"],
       "why": "A current log normally starts right after the last line of the rotated one.",
       "hint": "Where should the newer file begin? Part 2."
     },
@@ -45,7 +45,7 @@
       "id": "verify",
       "prompt": "`journalctl --verify` passes on a server without sealing. An admin says the logs are therefore genuine. Are they?",
       "answer": "No, it only checks the file is consistent",
-      "wrong": ["Yes, verification proves every entry", "Yes, unless the server was restarted", "No, it only checks the text logs"],
+      "wrong": ["Yes, since a journal that passes has not been touched by anyone", "Yes, unless the server was restarted", "No, it only checks the text logs"],
       "why": "Without Forward Secure Sealing it cannot show that entries are genuine.",
       "hint": "What would have had to be set up beforehand? Part 1."
     },

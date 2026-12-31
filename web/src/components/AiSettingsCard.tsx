@@ -186,7 +186,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
         </div>}
         {remote && !cloud && (
           <Note tone="warn" className="text-sm sm:col-span-3">
-            This server is not on this computer. Your explanations and tutor questions will be sent to it, so leave out anything private.
+            This server is not on this computer. Your explanations and your questions to the lab partner will be sent to it, so leave out anything private.
             {form.endpoint.trim().toLowerCase().startsWith('http:') && ' It also uses plain http, so they and any API key travel unencrypted.'}
           </Note>
         )}

@@ -54,9 +54,9 @@ Start the local server in LM Studio, Unsloth or Basalt, then open **Settings**, 
 appears under **AI server**: press **Connect**. The app uses the model that is already loaded and never loads one by itself.
 **Set up by hand** has other servers that speak the OpenAI format, such as Ollama, and the online services, which need your
 own key.
-After you submit a problem you can have your explanation graded and ask the tutor follow-up
-questions. The model's grade is advice: the score comes only from checks on the machine, and the
-tutor is unavailable until you submit, so it cannot give the answer away.
+After you submit a problem you can have your explanation graded and ask the lab partner follow-up
+questions. The model's grade is advice: the score comes only from checks on the machine. Both
+open once you submit, so they cannot give the answer away.
 
 While a problem is open you can ask the **lab partner** (Ctrl+J) for help. It reads the ticket and your recent terminal
 lines, and is not given the root cause or hints you have not opened. While a question is still to be answered, it gives hints

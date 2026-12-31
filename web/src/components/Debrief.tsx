@@ -125,19 +125,19 @@ export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswere
   ]
   return (
     <section aria-labelledby="tutor-title" className="mt-7 border-t border-ink pt-4">
-      <Title id="tutor-title" size="sm">Ask the tutor</Title>
+      <Title id="tutor-title" size="sm">Ask the lab partner</Title>
       <div ref={log} className="mt-2 max-h-96 space-y-4 overflow-y-auto empty:hidden" aria-live="polite">
         {messages.map((m, i) => (
           <div key={i} className={cn('appear border-l-3 pl-3', m.role === 'user' ? 'border-line' : 'border-accent')}>
-            <p className="label">{m.role === 'user' ? 'You' : 'Tutor'}</p>
+            <p className="label">{m.role === 'user' ? 'You' : 'Lab partner'}</p>
             <p className={cn('whitespace-pre-wrap', m.role !== 'user' && 'reading-face')}>{m.role === 'user' ? m.content : m.content ? formatted(m.content) : <AiWaiting>Thinking…</AiWaiting>}</p>
           </div>
         ))}
       </div>
       <Alert>{failure}</Alert>
-      {!ai.ready && <p className="mt-2 text-sm text-muted">Optional. With a local AI model you can ask questions about this fix here.</p>}
+      {!ai.ready && <p className="mt-2 text-sm text-muted">Optional. With a local AI model you can ask questions about this work here.</p>}
       {ai.ready && <form onSubmit={ask} className="mt-3 flex gap-2">
-        <input aria-label="Question for the tutor" placeholder="Why did that fix work?" maxLength={2000} value={question} onChange={(e) => setQuestion(e.target.value)} />
+        <input aria-label="Question for the lab partner" placeholder="What was not clear?" maxLength={2000} value={question} onChange={(e) => setQuestion(e.target.value)} />
         {pending
           ? <Button type="button" variant="secondary" onClick={() => request.current?.abort()}><Square size={12} /> Stop</Button>
           : <Button type="submit" variant="secondary" disabled={!question.trim()}>Ask</Button>}

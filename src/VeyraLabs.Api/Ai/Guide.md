@@ -141,7 +141,7 @@ lists downloaded models with Load and Unload, and the model menu at the top has 
 ## RHCSA practice
 Words: rhcsa ex200 exam badge locked hint hints tier show answer blind retry rocky mock
 
-On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. It is locked during a mock exam, and on a blind retry, which is another go at a task you missed: there are no hints or walkthrough either until you solve it alone or give it up. After marking, the tutor explains what failed.
+On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. It is locked during a mock exam, and on a blind retry, which is another go at a task you missed: there are no hints or walkthrough either until you solve it alone or give it up. After marking, the lab partner explains what failed.
 
 ## Appearance and accessibility
 Words: theme colour color dark light appearance font text size cursor pointer scroll scrolling motion animation contrast reading

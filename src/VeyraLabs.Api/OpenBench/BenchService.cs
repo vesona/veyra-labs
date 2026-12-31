@@ -28,6 +28,28 @@ public sealed partial class BenchService : IDisposable
     private int _epoch, _markNumber;
     private string? _name;
 
+    // The setup the rack came from or was saved as, kept for the next start.
+    private string? Name
+    {
+        get => _name;
+        set
+        {
+            _name = value;
+            try
+            {
+                if (value is null) File.Delete(NameFile);
+                else
+                {
+                    Directory.CreateDirectory(_folder);
+                    File.WriteAllText(NameFile, value);
+                }
+            }
+            // Only the label is lost when the disk refuses it.
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+    private string NameFile => Path.Combine(_folder, "name.txt");
+
     public BenchService(string dataDirectory)
     {
         _folder = Path.Combine(dataDirectory, FolderName);
@@ -44,6 +66,7 @@ public sealed partial class BenchService : IDisposable
             }
         }
         ReadMarks();
+        if (File.Exists(NameFile)) _name = File.ReadAllText(NameFile);
         _saver = new Timer(_ => Keep(), null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
     }
 
@@ -56,7 +79,7 @@ public sealed partial class BenchService : IDisposable
         lock (_gate)
         {
             var nodes = _bench.Nodes;
-            return new(_epoch, _name, nodes, _bench.Cables,
+            return new(_epoch, Name, nodes, _bench.Cables,
                 nodes.Where(n => n.Kind == BenchKind.Switch).ToDictionary(n => n.Id, n => _bench.Switch(n.Id)!),
                 nodes.Where(n => n.Kind == BenchKind.Router).ToDictionary(n => n.Id, n => _bench.Router(n.Id)!),
                 _bench.Addresses(), [.. nodes.Where(n => BenchKind.IsMachine(n.Kind)).Select(n => Glance(n.Id))], _bench.Lines(after),
@@ -116,7 +139,17 @@ public sealed partial class BenchService : IDisposable
 
     public void Add(string kind) => Change(() => _bench.Add(kind) is not null,
         BenchKind.IsMachine(kind) ? $"The rack holds {SimBench.MostMachines} machines. Take one out first." : "There is already one in the rack.");
-    public void Remove(string id) => Change(() => _bench.Remove(id), "That is not in the rack.");
+    // A machine goes with its files, so how things were is kept first.
+    public void Remove(string id)
+    {
+        lock (_gate)
+        {
+            if (_bench.Nodes.All(n => n.Id != id)) throw new LabException("That is not in the rack.", 409);
+            Note($"Before taking out {id}", own: false);
+            _bench.Remove(id);
+            _dirty = true;
+        }
+    }
     public void Plug(BenchEnd a, BenchEnd b) => Change(() => _bench.Plug(a, b) is not null, "That cable cannot go there. One of the ports is already taken.");
     public void Unplug(string cable) => Change(() => _bench.Unplug(cable), "That cable is already out.");
     public void Configure(string id, SwitchSettings settings) => Change(() => _bench.Configure(id, settings), "The switch cannot take those settings.");
@@ -185,7 +218,7 @@ public sealed partial class BenchService : IDisposable
         {
             if (_bench.Nodes.Length == 0) return;
             Note("Before clearing the rack", own: false);
-            _name = null;
+            Name = null;
             Put(new(SimBench.Version, [], [], [], [], []));
         }
     }
@@ -221,7 +254,7 @@ public sealed partial class BenchService : IDisposable
             if (_bench.Nodes.Length == 0) throw new LabException("The rack is empty. There is nothing to save yet.", 409);
             if (!File.Exists(path) && Setups().Length >= MostSetups) throw new LabException($"There are {MostSetups} saved setups. Delete one first.", 409);
             Write(path, _bench.Export(), BenchJson.Default.BenchState);
-            _name = name.Trim();
+            Name = name.Trim();
         }
     }
 
@@ -236,13 +269,17 @@ public sealed partial class BenchService : IDisposable
             catch (Exception e) when (e is IOException or JsonException or InvalidDataException) { throw new LabException("That setup cannot be read.", 409); }
             if (_bench.Nodes.Length > 0) Note($"Before opening {name.Trim()}", own: false);
             Put(state);
-            _name = name.Trim();
+            Name = name.Trim();
         }
     }
 
     public void Delete(string name)
     {
-        lock (_gate) File.Delete(PathOf(name));
+        lock (_gate)
+        {
+            File.Delete(PathOf(name));
+            if (Name == name.Trim()) Name = null;
+        }
     }
 
     /// <summary>Empties the rack and deletes everything the bench has written, for "Delete data".</summary>

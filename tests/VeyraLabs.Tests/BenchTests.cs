@@ -52,6 +52,9 @@ public sealed class BenchTests : IDisposable
             Assert.Equal("cabled", inside.GetProperty("since").GetString());
             Assert.Empty(inside.GetProperty("changed").EnumerateArray());
 
+            // Clearing forgot the name of the setup. Saving again gives it back.
+            await Post(http, "save", new { name = "one server" });
+
             Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsJsonAsync("/api/bench/save", new { name = "../out" })).StatusCode);
         }
         // Closing the app keeps what is in the rack.
@@ -60,6 +63,15 @@ public sealed class BenchTests : IDisposable
         var view = await reopened.GetFromJsonAsync<JsonElement>("/api/bench");
         Assert.Equal(["switch1", "web01"], Names(view));
         Assert.Equal("one server", view.GetProperty("setups")[0].GetProperty("name").GetString());
+        Assert.Equal("one server", view.GetProperty("name").GetString());
+
+        // Taking a machine out can be undone.
+        var without = await Post(reopened, "remove", new { id = "web01" });
+        Assert.Equal(["switch1"], Names(without));
+        var marks = without.GetProperty("marks");
+        var before = marks[marks.GetArrayLength() - 1];
+        Assert.Equal("Before taking out web01", before.GetProperty("label").GetString());
+        Assert.Equal(["switch1", "web01"], Names(await Post(reopened, "rewind", new { id = before.GetProperty("id").GetString() })));
 
         // The marks are there too, and still lead back.
         var kept = view.GetProperty("marks")[0];

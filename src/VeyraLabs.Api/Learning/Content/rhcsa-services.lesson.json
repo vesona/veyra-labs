@@ -137,18 +137,18 @@
     },
     {
       "id": "mask",
-      "prompt": "A service must not be started by anyone, not even as a dependency. Which command does that, once it is stopped?",
-      "answer": "`systemctl mask <name>`",
-      "wrong": ["`systemctl disable <name>`", "`systemctl reload <name>`", "`systemctl stop <name>`"],
-      "why": "Disable only removes the boot link. A masked unit refuses to start.",
-      "hint": "Turning off the start at boot still allows a start by hand. Part 3."
+      "prompt": "A service is running and enabled. You run only `systemctl mask <name>`. What is true now?",
+      "answer": "It still runs, but cannot be started again",
+      "wrong": ["It is stopped, and cannot be started again", "It still runs, and will start at the next boot", "It is stopped, and will start at the next boot"],
+      "why": "Masking blocks every start, at boot too. It does not stop what already runs, so run `stop` first.",
+      "hint": "Masking blocks starting. Does it change what runs now? Part 3."
     },
     {
       "id": "reload",
-      "prompt": "You edited a `.service` file and restarting still runs the old command, with a warning. What should you run?",
-      "answer": "`systemctl daemon-reload`",
-      "wrong": ["`systemctl reload <name>`", "`systemctl reload-or-restart <name>`", "`systemctl reset-failed <name>`"],
-      "why": "`daemon-reload` makes systemd read unit files again. `reload` is for the service's own settings.",
+      "prompt": "You changed `ExecStart=` in a unit file and ran `systemctl restart`, but the old command still runs. Why?",
+      "answer": "systemd has not read the changed file yet",
+      "wrong": ["A changed unit has to be enabled once more", "`restart` starts the service from its last log", "The new line only takes effect after `unmask`"],
+      "why": "Run `systemctl daemon-reload` after editing a unit file, then restart.",
       "hint": "Who holds the old copy of the unit file? Part 4."
     },
     {

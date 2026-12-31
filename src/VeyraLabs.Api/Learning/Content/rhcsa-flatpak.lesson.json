@@ -125,11 +125,11 @@
     },
     {
       "id": "name",
-      "prompt": "What does this command call the remote?  `flatpak remote-add apps https://pkg.example.com/x.flatpakrepo`",
-      "answer": "apps",
-      "wrong": ["x.flatpakrepo", "pkg.example.com", "remote-add"],
-      "why": "The name comes first, then the location.",
-      "hint": "Look at the order of the words after `remote-add`. Part 3."
+      "prompt": "You ran `flatpak remote-add --user hub <url>`. Then `sudo flatpak install hub org.x.App` does not find `hub`. Why?",
+      "answer": "With `sudo` it looks system-wide, where `hub` was not added",
+      "wrong": ["A remote has to be added again before each install", "`install` needs the remote's URL in place of its name", "The app ID has to be written before the remote name"],
+      "why": "A remote added with `--user` belongs to that account. Use `flatpak install --user hub org.x.App`.",
+      "hint": "Compare who added the remote with who installs. Part 2."
     }
   ],
   "practice": ["rhcsa-software-first-flatpak", "rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]

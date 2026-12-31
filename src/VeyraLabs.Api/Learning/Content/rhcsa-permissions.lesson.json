@@ -165,11 +165,11 @@
   "checks": [
     {
       "id": "octal",
-      "prompt": "A file must be readable and writable by its owner, readable by its group, and closed to others. Which mode is that?",
-      "answer": "640",
-      "wrong": ["644", "460", "750"],
-      "why": "Owner 4+2, group 4, others 0.",
-      "hint": "Work out one digit for each of the three sets. Part 2."
+      "prompt": "A file shows `-rw-r-----`. You run `chmod g+w,o+r` on it. What is its mode now, in numbers?",
+      "answer": "664",
+      "wrong": ["646", "644", "662"],
+      "why": "It starts as 640. `g+w` makes the group 6 and `o+r` makes others 4.",
+      "hint": "Turn the ten characters into three digits first, then add what `chmod` adds. Part 2."
     },
     {
       "id": "path",

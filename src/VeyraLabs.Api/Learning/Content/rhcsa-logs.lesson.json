@@ -108,18 +108,18 @@
     },
     {
       "id": "persist",
-      "prompt": "Which setting in a journald drop-in keeps the journal across reboots?",
-      "answer": "Storage=persistent",
-      "wrong": ["`Storage=volatile`", "`Storage=persist`", "`Persistent=true`"],
-      "why": "`persistent` stores it under `/var/log/journal` and creates the folder.",
-      "hint": "Part 4 shows the drop-in file."
+      "prompt": "`/var/log/journal` exists, and a drop-in says `Storage=volatile`. Are the logs still in the journal after a reboot?",
+      "answer": "No, `volatile` keeps them in memory anyway",
+      "wrong": ["Yes, because the folder is there on the disk", "Yes, until `journald` is restarted the next time", "Only if `journalctl --flush` runs after the reboot"],
+      "why": "The folder matters only for `auto`. An explicit `Storage=volatile` wins.",
+      "hint": "Which counts when the setting and the folder disagree? Part 3."
     },
     {
       "id": "prio",
-      "prompt": "You want errors and anything worse from the current boot. Which command does that?",
-      "answer": "`journalctl -b -p err`",
-      "wrong": ["`journalctl -p debug`", "`journalctl --list-boots`", "`journalctl -k -f`"],
-      "why": "`-p err` includes `crit`, `alert` and `emerg`. `-b` limits it to this boot.",
+      "prompt": "Which messages does `journalctl -b -p err` show?",
+      "answer": "`err` and worse, from the current boot",
+      "wrong": ["Only `err`, from the current boot", "`err` and `warning`, from the current boot", "`err` and worse, from every boot that is kept"],
+      "why": "A priority includes everything more serious: `crit`, `alert` and `emerg`. `-b` limits it to this boot.",
       "hint": "Part 2 shows how to choose by priority and by boot."
     },
     {

@@ -113,11 +113,11 @@
   "checks": [
     {
       "id": "shared",
-      "prompt": "Files that team members make in `/srv/proj` keep getting each person's own group. What should you set on the folder?",
-      "answer": "The setgid bit, with the team as its group",
-      "wrong": ["The setuid bit, with root as the owner", "The sticky bit, with mode 1777 on it", "A umask line in the folder's .bashrc file"],
-      "why": "setgid on a folder passes the folder's group to new files. Existing files need `chgrp`.",
-      "hint": "One bit decides which group a new file gets. Part 2."
+      "prompt": "`/srv/proj` has mode 2770 and group `dev`. Members can read each other's new files there but not change them. Why?",
+      "answer": "Their umask takes group write from new files",
+      "wrong": ["The setgid bit does not reach files made inside", "The sticky bit stops them changing those files", "New files still get each person's own group"],
+      "why": "The `2` gives new files the group `dev`, but their mode still follows the umask. `007` or `002` lets the group write.",
+      "hint": "The group of the new file is right. What else decides its mode? Part 2."
     },
     {
       "id": "sticky",

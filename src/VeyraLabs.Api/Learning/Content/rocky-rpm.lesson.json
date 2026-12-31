@@ -114,11 +114,11 @@
     },
     {
       "id": "config2",
-      "prompt": "`rpm -V` marks a file with `c` as changed. What does that usually mean?",
-      "answer": "A settings file was edited, often on purpose",
-      "wrong": ["The package is damaged and has to be removed and installed again", "An attacker has certainly changed the program", "The file is compressed"],
-      "why": "`c` marks configuration. It is a lead to read, not proof of harm.",
-      "hint": "Which files are you expected to change? Part 5."
+      "prompt": "`rpm -V openssh-server` prints `S.5....T.  c /etc/ssh/sshd_config`. What does it tell you?",
+      "answer": "A settings file's content changed, often on purpose",
+      "wrong": ["A program file's content changed and must be restored", "Only the permissions of a settings file were changed", "A settings file that the package needs is missing"],
+      "why": "`5` means the content differs and `c` marks a configuration file, which is expected to be edited.",
+      "hint": "Read the letter `c` and the `5` separately. Part 5."
     },
     {
       "id": "quiet2",

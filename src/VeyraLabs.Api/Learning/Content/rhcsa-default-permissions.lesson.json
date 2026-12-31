@@ -115,11 +115,11 @@
   "checks": [
     {
       "id": "calc",
-      "prompt": "With `umask 027`, what mode does a newly made folder get?",
-      "answer": "750",
-      "wrong": ["640", "755", "027"],
-      "why": "A folder starts at 777. Removing group write and all of others leaves 750.",
-      "hint": "Start from the mode a new folder can have, then take the mask away. Part 1."
+      "prompt": "With `umask 027`, you make a new file and a new folder. Which modes do they get?",
+      "answer": "File 640, folder 750",
+      "wrong": ["File 750, folder 750", "File 640, folder 640", "File 650, folder 750"],
+      "why": "A file starts from 666 and a folder from 777. The mask takes its bits away from each.",
+      "hint": "A file and a folder do not start from the same mode. Part 1."
     },
     {
       "id": "persist",

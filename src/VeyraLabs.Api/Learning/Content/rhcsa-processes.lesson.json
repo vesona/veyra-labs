@@ -126,19 +126,19 @@
   "checks": [
     {
       "id": "hog",
-      "prompt": "A server feels slow. You want the processes using the most CPU at the top of a one-time list. Which command does that?",
-      "answer": "`ps aux --sort=-%cpu`",
-      "wrong": ["`ps aux --sort=%cpu`", "`pgrep --sort=-cpu -l`", "`free -h --sort cpu`"],
-      "why": "The minus sorts from high to low.",
-      "hint": "`ps` can sort, and a sign sets the direction. Part 1."
+      "prompt": "`nproc` prints `2` and `uptime` shows a load average of about 6. What does that tell you?",
+      "answer": "About three times more work wants to run than the CPUs can take",
+      "wrong": ["The CPUs are busy for 6 percent of the time on average", "Six CPUs are in use, four more than the system has", "The server has been up for six days without a restart"],
+      "why": "Load counts processes that want to run or wait for the disk. Compare it with the number of CPUs.",
+      "hint": "Compare the two numbers. Part 2."
     },
     {
       "id": "first",
-      "prompt": "A script has run away and you want it to close its files properly. What do you send first?",
-      "answer": "TERM with plain kill",
-      "wrong": ["KILL with kill -9", "STOP with kill -STOP", "HUP with kill -HUP"],
-      "why": "TERM lets the program clean up. KILL does not give it the chance.",
-      "hint": "One signal asks a program to end, another does not let it react. Part 3."
+      "prompt": "A process is paused (state `T`). You run `kill <pid>`, but it stays in the list. Why?",
+      "answer": "It acts on `TERM` only after it gets `CONT`",
+      "wrong": ["A paused process can only be ended by `HUP`", "Plain `kill` sends `STOP`, which pauses it again", "`TERM` does not reach a process started with `&`"],
+      "why": "Plain `kill` sends `TERM`. A paused process takes it when it is resumed with `kill -CONT`.",
+      "hint": "Which signal does plain `kill` send, and can a paused process act on it? Part 3."
     },
     {
       "id": "renice",

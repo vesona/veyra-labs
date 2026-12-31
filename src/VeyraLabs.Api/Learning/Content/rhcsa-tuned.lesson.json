@@ -119,11 +119,11 @@
     },
     {
       "id": "latency",
-      "prompt": "A task says to use the profile that favours throughput for server work. Which command applies it?",
-      "answer": "`tuned-adm profile throughput-performance`",
-      "wrong": ["`tuned-adm recommend throughput-performance`", "`systemctl enable throughput-performance`", "`tuned-adm verify throughput-performance`"],
-      "why": "`profile` switches to the named profile.",
-      "hint": "`tuned-adm` has one action that switches. Part 3."
+      "prompt": "You switch to `throughput-performance`, then run `sudo tuned-adm off` and reboot. Which profile is active now?",
+      "answer": "None, since turning it off is kept",
+      "wrong": ["`throughput-performance`, the last one chosen", "The recommended profile for this machine", "The profile that was active before that one"],
+      "why": "`off` unloads tuning and it stays off after a restart. `tuned-adm auto_profile` or `profile` turns it on again.",
+      "hint": "Does `off` last only until the next start? Part 3."
     }
   ],
   "practice": ["rhcsa-systems-tuned"]

@@ -90,7 +90,7 @@
       "id": "name",
       "prompt": "A certificate is in date and from a trusted authority, yet `https://shop.lan` is refused. What else is checked?",
       "answer": "That it names `shop.lan`",
-      "wrong": ["That its file is bigger than the old", "That the pool has the same name", "That the server restarted today"],
+      "wrong": ["That its file is large enough", "That the pool has the same name", "That the server restarted today"],
       "why": "The name asked for must be on the certificate.",
       "hint": "What three things does a client check? Part 4."
     },

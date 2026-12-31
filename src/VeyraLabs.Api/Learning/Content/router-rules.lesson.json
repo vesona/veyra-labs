@@ -50,7 +50,7 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "A list has `20 deny ip 10.8.1.0 0.0.0.255 any`, `30 permit ip any any`. You add a permit for host `10.8.1.9` with no number. What happens?",
+      "prompt": "A list has `20 deny ip 10.8.1.0 0.0.0.255 any`, `30 permit ip any any`. You add a permit for host `10.8.1.9` with no number, so it goes to the end. What happens?",
       "answer": "Nothing changes, line 20 wins",
       "wrong": ["The host gets through", "The router reorders the lines", "Line 20 is removed"],
       "why": "The first line that fits decides, and the new line lands at the end.",

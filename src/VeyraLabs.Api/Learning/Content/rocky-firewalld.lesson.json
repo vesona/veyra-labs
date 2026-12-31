@@ -167,7 +167,7 @@
       "id": "source",
       "prompt": "Only `198.51.100.0/24` may reach 8080; the card is in `public`. What do you do?",
       "answer": "Source on another zone, port there",
-      "wrong": ["Open 8080 in `public` for that range", "Add the range to `public`, then open", "Open 8080 in `internal` with no source"],
+      "wrong": ["Open 8080 in `public` for everyone", "Add the range to `public`, then open", "Open 8080 in `internal` with no source"],
       "why": "Traffic from a source follows that zone's rules only.",
       "hint": "How do you make only that range use different rules? Parts 2 and 5."
     }

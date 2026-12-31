@@ -75,7 +75,7 @@
   "checks": [
     {
       "id": "cost",
-      "prompt": "Two fibre links of cost 1 each, and a radio link of cost 1, join A and B. The radio must be the spare. What cost?",
+      "prompt": "A reaches C by fibre through B, two links of cost 1. A radio link of cost 1 joins A to C. It must be the spare. What cost?",
       "answer": "Over 2 on the radio, both ends",
       "wrong": ["0 on both of the fibres", "2 on the radio at one end", "1 on the radio, but slower hellos"],
       "why": "Fibre path costs 2. The radio must be higher, set where packets leave.",

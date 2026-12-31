@@ -13,6 +13,7 @@ import PageFailure from './components/PageFailure'
 import RestartNotice from './components/RestartNotice'
 import SlowNotice from './components/SlowNotice'
 import GraphicsNotice from './components/GraphicsNotice'
+import { useFullScreenKey } from './places/full'
 import { ServerGone } from './places/ServerGone'
 import NeedsCard, { OfficeNeedsCard } from './components/NeedsCard'
 import SideSwitch from './components/SideSwitch'
@@ -82,6 +83,7 @@ export default function App() {
   // A game controller walks the 3D places, and works every other page like a mouse.
   const walked = /^\/(night|secops|case|datacenter|basement)\b/.test(location.pathname)
   useEffect(() => { padPlace.walked = walked }, [walked])
+  useFullScreenKey(walked)
   useEffect(watchForPad, [])
   useEffect(tellDone, [])
   // The chosen start page, when the app is opened at its front. Today stays where its tab leads.

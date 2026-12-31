@@ -16,6 +16,8 @@ export function useFill() {
     fit()
     const watch = new ResizeObserver(fit)
     watch.observe(document.body)
+    // The room itself too: let go of the whole window, it may find the space under the header has changed meanwhile.
+    if (main.current) watch.observe(main.current)
     window.addEventListener('resize', fit)
     return () => { watch.disconnect(); window.removeEventListener('resize', fit) }
   }, [])

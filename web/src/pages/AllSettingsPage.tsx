@@ -189,7 +189,11 @@ function Control({ setting: s, value, change }: { setting: Setting; value: Value
   }
   if (s.type === 'key') return (
     <input id={id} aria-describedby={described} className="w-12 text-center uppercase" value={String(value)} onFocus={(e) => e.target.select()}
-      onKeyDown={(e) => { shiftAlone.current = e.key === 'Shift' }}
+      onKeyDown={(e) => {
+        shiftAlone.current = e.key === 'Shift'
+        // A setting that starts on an F key can be put back on one.
+        if (/^f\d/.test(String(s.default)) && /^F([1-9]|10)$/.test(e.key)) { e.preventDefault(); change(e.key.toLowerCase()) }
+      }}
       onKeyUp={(e) => { if (e.key === 'Shift' && shiftAlone.current && s.default === 'shift') change('shift') }}
       onChange={(e) => { const letter = e.target.value.slice(-1).toLowerCase(); if (/^[a-z]$/.test(letter)) change(letter) }} />
   )

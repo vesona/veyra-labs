@@ -1,5 +1,6 @@
 import { useLeaving } from '../lib/useLeaving'
 import { keyName, keyOf, roomKeys, takeMouse, padUse } from './feel'
+import { fillScreen, toggleFull, useFull } from './full'
 import { PlaceMenu, type Extra, type Pane } from './Menu'
 import { Panel } from './Panel'
 import type { Levels } from './sound'
@@ -56,9 +57,11 @@ type Room = {
 /** The menu of a place: the button that opens it, the menu itself while it is up, and a way to open a page of it. */
 export function useRoomMenu({ title, open, locked, task, book, bookName, notebook, extra, here, onResume }: Room) {
   const { menu, show, resume } = useMenu(open, locked)
+  const full = useFull()
   const [pane, leaving] = useLeaving<Pane>(book?.shown ? 'notebook' : menu)
   const back = () => {
     book?.close()
+    fillScreen()
     // The keyboard goes back to the room itself.
     const view = document.querySelector<HTMLCanvasElement>('main canvas')
     if (view) { view.tabIndex = -1; view.style.outline = 'none'; view.focus({ preventScroll: true }) }
@@ -69,7 +72,10 @@ export function useRoomMenu({ title, open, locked, task, book, bookName, noteboo
   return {
     up: !!(menu || book?.shown),
     show,
-    button: <Button size="sm" variant="secondary" className="bg-surface" onClick={() => show('settings')}>Menu <kbd>{padUse.now ? 'Start' : 'Esc'}</kbd></Button>,
+    button: <>
+      <Button size="sm" variant="secondary" className="bg-surface" onClick={(e) => { e.currentTarget.blur(); toggleFull() }}>{full ? 'Exit full screen' : 'Full screen'} <kbd>{keyName('f9')}</kbd></Button>
+      <Button size="sm" variant="secondary" className="bg-surface" onClick={() => show('settings')}>Menu <kbd>{padUse.now ? 'Start' : 'Esc'}</kbd></Button>
+    </>,
     menu: pane && <PlaceMenu leaving={leaving} title={title} pane={pane} task={task} book={book?.page} bookName={bookName} extra={extra} here={here}
       onPane={(next) => { book?.close(); show(next) }} onResume={back} onNotebook={notebook && (() => { show(undefined); notebook() })} />,
   }

@@ -25,7 +25,7 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
                 var steps = (number - Min) / Step;
                 if (number >= Min && number <= Max && Math.Abs(steps - Math.Round(steps)) < 1e-6) return value;
                 break;
-            case "key" when value.ValueKind == JsonValueKind.String && (value.GetString() is [>= 'a' and <= 'z'] || value.GetString() == "shift" && Default.GetString() == "shift"):
+            case "key" when value.ValueKind == JsonValueKind.String && (value.GetString() is [>= 'a' and <= 'z'] || value.GetString() == "shift" && Default.GetString() == "shift" || IsFunctionKey(value.GetString()) && IsFunctionKey(Default.GetString())):
                 return value;
             case "date" when value.ValueKind == JsonValueKind.String && (value.GetString() == ""
                 || DateOnly.TryParseExact(value.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)):
@@ -62,6 +62,8 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
         return line.RootElement.Clone();
     }
 
+    private static bool IsFunctionKey(string? key) => key is ['f', >= '1' and <= '9'] or "f10";
+
     /// <summary>The ids of the options a line names, each once and in its order, or null.</summary>
     private List<string>? Named(string text)
     {
@@ -81,7 +83,8 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
         "toggle" => "choose on or off",
         "theme" or "themes" => "give a theme as " + ThemeLine.Shape,
         "date" => "give a date as year-month-day, or leave it empty",
-        "key" => Default.GetString() == "shift" ? "give shift or one letter from a to z" : "give one letter from a to z",
+        "key" => Default.GetString() == "shift" ? "give shift or one letter from a to z"
+            : IsFunctionKey(Default.GetString()) ? "give one letter from a to z, or f1 to f10" : "give one letter from a to z",
         "number" => string.Create(CultureInfo.InvariantCulture, $"choose {Min} to {Max} in steps of {Step}"),
         "order" => $"name each at most once, from {string.Join(", ", Options.Select(o => o.Label))}",
         "list" => $"name any of these, each at most once: {string.Join(", ", Options.Select(o => o.Label))}",

@@ -139,6 +139,7 @@ export type Prefs = {
   keyTask: string
   keyMusic: string
   keyLarge: string
+  keyFull: string
   /** A game controller in the 3D places. */
   padOn: boolean
   padLook: number
@@ -152,6 +153,7 @@ export type Prefs = {
   padCheck: Button
   padMusic: Button
   padRun: Button
+  padFull: Button
   placeShadows: boolean
   brightness: number
   crosshair: boolean

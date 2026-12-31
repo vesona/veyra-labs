@@ -42,7 +42,8 @@
           "output": "omar\n/tmp",
           "note": "Without it you stay where you were."
         }
-      ]
+      ],
+      "exercise": {"task": "Run `whoami` and `pwd` as a login shell of `omar`, with one command that comes straight back.", "command": "sudo su - omar -c 'whoami; pwd'", "output": "omar\n/home/omar", "note": "You see their name and their home folder, and your prompt stays yours."}
     },
     {
       "title": "When switching fails",
@@ -64,7 +65,8 @@
           "output": "Password: \nsu: Authentication failure",
           "note": "The password given did not match."
         }
-      ]
+      ],
+      "exercise": {"task": "The account `backupbot` refuses logins. Run `id` as that user all the same.", "command": "sudo -u backupbot id", "output": "uid=997(backupbot) gid=997(backupbot) groups=997(backupbot) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"}
     },
     {
       "title": "Checking a user's access",

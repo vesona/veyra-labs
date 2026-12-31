@@ -49,7 +49,8 @@
           "note": "The match and one line after it."
         },
         {"command": "grep root /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash\noperator:x:11:0:operator:/root:/usr/sbin/nologin", "note": "You may have expected one account. A plain pattern matches anywhere in the line, and the line of `operator` holds `/root`. The next part shows how to pin it down."}
-      ]
+      ],
+      "exercise": {"task": "Show every line of `/etc/passwd` that mentions `root`, with line numbers.", "command": "grep -n root /etc/passwd", "output": "1:root:x:0:0:Super User:/root:/bin/bash\n10:operator:x:11:0:operator:/root:/usr/sbin/nologin", "note": "The number before the colon is the line."}
     },
     {
       "title": "Exit status and many files",
@@ -114,7 +115,8 @@
           "note": "`a*` is zero or more `a`, so `ct` matches too."
         },
         {"command": "grep '^root:' /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash", "note": "Back to the two lines from before. `^` asks for the start of the line and `:` for the end of the name, so only the account `root` is left."}
-      ]
+      ],
+      "exercise": {"task": "Show only the lines of `/etc/passwd` that end in `bash`.", "command": "grep 'bash$' /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash\nstudent:x:1000:1000:Student:/home/student:/bin/bash", "note": "`$` ties the word to the end of the line."}
     },
     {
       "title": "Sets of characters",
@@ -183,7 +185,8 @@
           "output": "09:15 web started\n09:20 web stopped",
           "note": "One column first, then `web`. The spaces matter: they keep each word in its own column."
         }
-      ]
+      ],
+      "exercise": {"task": "Show the lines of `/etc/passwd` that start with `root` or with `bin`.", "command": "grep -E '^(root|bin):' /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin", "note": "The `:` keeps out longer names."}
     },
     {
       "title": "Real settings files",
@@ -213,7 +216,8 @@
           "output": "listen=8080\nname=demo\ntimeout=30",
           "note": "Only the settings remain."
         }
-      ]
+      ],
+      "exercise": {"task": "Print `/etc/chrony.conf` without its comment lines and empty lines.", "command": "grep -Ev '^\\s*(#|$)' /etc/chrony.conf", "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony"}
     },
     {
       "title": "Change text with sed",
@@ -238,7 +242,8 @@
           "output": "10.0.0.12",
           "note": "Replacing with nothing cuts a part away."
         }
-      ]
+      ],
+      "exercise": {"task": "Print the line `colour=green` with `green` changed to `amber`, without making a file.", "command": "echo 'colour=green' | sed 's/green/amber/'", "output": "colour=amber"}
     }
   ],
   "checks": [

@@ -59,7 +59,8 @@
           "note": "`>` replaced it all."
         },
         {"command": "printf 'beta\\nalpha\\n' > hosts.list; sort hosts.list > hosts.list; wc -c hosts.list", "output": "0 hosts.list", "note": "The shell emptied `hosts.list` to take the output, and only then did `sort` read it. `wc -c` counts bytes: none are left."}
-      ]
+      ],
+      "exercise": {"task": "Write the line `milk` into a new file `buy.txt`, add the line `bread` below it without losing the first, then print the file.", "command": "echo milk > buy.txt\necho bread >> buy.txt\ncat buy.txt", "output": "milk\nbread", "note": "Both lines are there. With `>` the second time, only `bread` would be left."}
     },
     {
       "title": "Both outputs together",
@@ -83,7 +84,8 @@
           "output": "2 both.txt",
           "note": "The short form caught both."
         }
-      ]
+      ],
+      "exercise": {"task": "List `/etc/passwd` and `/missing` with one `ls`, putting the results and the error together in `seen.txt`. Print the file.", "command": "ls /etc/passwd /missing > seen.txt 2>&1\ncat seen.txt", "output": "ls: cannot access '/missing': No such file or directory\n/etc/passwd", "note": "Nothing reaches the screen until `cat`."}
     },
     {
       "title": "Throw away, and read from a file",
@@ -137,7 +139,8 @@
           "output": "1",
           "note": "Now the error line went through."
         }
-      ]
+      ],
+      "exercise": {"task": "Count how many things `/etc` holds, without making a file.", "command": "ls /etc | wc -l", "output": "50", "note": "Your number may differ."}
     },
     {
       "title": "A command's output inside a line",
@@ -180,7 +183,8 @@
           "note": "One line for the result file, one for the error file. An ordinary user could not have written either."
         },
         {"command": "sudo ls /etc > etc.txt; ls -l etc.txt", "output": "-rw-r--r--. 1 student student 461 Dec 31 07:55 etc.txt", "note": "The other side of the same rule. `ls` ran as root, but your own shell made the file, so `student` owns it."}
-      ]
+      ],
+      "exercise": {"task": "`/etc` is a folder that only root can write to. Add the line `# checked` to a file there, `/etc/demo-list`, then print it.", "command": "echo '# checked' | sudo tee -a /etc/demo-list\ncat /etc/demo-list", "output": "# checked\n# checked", "note": "`tee` shows the line as it writes it, so you see it twice."}
     }
   ],
   "pitfalls": [

@@ -27,7 +27,8 @@
       "text": [
         "`sudo <command>` runs one command as root. It asks for **your own** password, checks a list of rules, and writes a record of what you ran. Nobody needs to share the root password. The password is remembered for a few minutes.",
         "`sudo -i` opens a root login shell. `sudo -u <name> <command>` runs as another user. `sudo -l` lists what you may run, and `sudo -l -U <name>` (as root) lists it for someone else."
-      ]
+      ],
+      "exercise": {"task": "Find out what you may run with `sudo`.", "command": "sudo -l", "output": "User student may run the following commands on servera:\n    (ALL) ALL"}
     },
     {
       "title": "The wheel group",
@@ -78,7 +79,8 @@
           "note": "The rule itself did not change."
         },
         {"command": "echo 'omar ALL=(root) /usr/bin/dnf' | sudo tee /etc/sudoers.d/omar.conf\nsudo chmod 0440 /etc/sudoers.d/omar.conf\nsudo -l -U omar | tail -n 1", "output": "    (root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages", "note": "The new rule is correct and has the right mode, yet `dnf` is not in the list. The file name has a dot, so `sudo` never reads it."}
-      ]
+      ],
+      "exercise": {"task": "Make a user `tess`, then let them run `/usr/bin/whoami` as root without a password, in a file of their own. Check the syntax and list their rules.", "command": "sudo useradd tess\necho 'tess ALL=(root) NOPASSWD: /usr/bin/whoami' | sudo tee /etc/sudoers.d/tess\nsudo chmod 0440 /etc/sudoers.d/tess\nsudo visudo -c\nsudo -l -U tess", "output": "tess ALL=(root) NOPASSWD: /usr/bin/whoami\n/etc/sudoers.d/tess: parsed OK\n    (root) NOPASSWD: /usr/bin/whoami", "note": "You may use `sudo visudo -f /etc/sudoers.d/tess` in place of `tee`."}
     },
     {
       "title": "Verify and troubleshoot",

@@ -60,7 +60,8 @@
           "output": "ln: failed to create hard link '/dev/shm/x' => 'hard.txt': Invalid cross-device link",
           "note": "`/dev/shm` is another filesystem. `df <path>` shows which filesystem a path is on."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a file `plan.txt` holding the word `draft`, give it a second name `keep.txt` as a hard link, delete `plan.txt` and print `keep.txt`.", "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt", "output": "draft", "note": "The data stays while one name is left."}
     },
     {
       "title": "Soft links",
@@ -84,7 +85,8 @@
           "output": "soft.txt:     symbolic link to report.txt\napp.log.link: broken symbolic link to app.log",
           "note": "A second link was made to a file that does not exist. `file` tells you when a link is broken. `find . -xtype l` lists the broken ones."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a soft link `etc-hosts` in your home folder that leads to `/etc/hosts`, then show where it points.", "command": "ln -s /etc/hosts etc-hosts\nls -l etc-hosts", "output": "lrwxrwxrwx. 1 student student 10 Dec 31 23:35 etc-hosts -> /etc/hosts", "note": "The arrow shows the stored path."}
     },
     {
       "title": "Relative paths are the trap",
@@ -134,7 +136,8 @@
           "output": "lrwxrwxrwx. 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r--. 1 student student 4 Dec 29 17:44 copy-file",
           "note": "The first is a link, the second a plain file."
         }
-      ]
+      ],
+      "exercise": {"task": "Make folders `v1` and `v2` and a link `live` to `v1`. Then point `live` at `v2`.", "command": "mkdir v1 v2\nln -s v1 live\nln -sfn v2 live\nls -l live", "output": "lrwxrwxrwx. 1 student student 2 Dec 31 23:35 live -> v2", "note": "`live` must point to `v2`, and `v1` stays empty."}
     }
   ],
   "pitfalls": [

@@ -45,7 +45,8 @@
           "output": "groupdel: cannot remove the primary group of user 'omar'",
           "note": "The group is protected while a user depends on it."
         }
-      ]
+      ],
+      "exercise": {"task": "Create a group `press` with the number 3200 and check it.", "command": "sudo groupadd -g 3200 press\ngetent group press", "output": "press:x:3200:"}
     },
     {
       "title": "Adding and removing members",
@@ -69,7 +70,8 @@
           "output": "Removing user maria from group design\nsales:x:3100:maria",
           "note": "Put back, then one membership removed cleanly."
         }
-      ]
+      ],
+      "exercise": {"task": "Create a group `audit` and a user `rosa`, add `rosa` to the group without touching any other membership, and check.", "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa", "output": "uid=1002(rosa) gid=1003(rosa) groups=1003(rosa),1002(audit)", "note": "`audit` is listed after their own group."}
     },
     {
       "title": "Primary group and when it takes effect",
@@ -86,7 +88,8 @@
           "note": "No private group: `sales` is the primary one."
         },
         {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "builds": true, "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go."}
-      ]
+      ],
+      "exercise": {"task": "Create a group `ops`, then a user `sven` whose primary group is `ops`.", "command": "sudo groupadd ops\nsudo useradd -g ops sven\nid sven", "output": "uid=1002(sven) gid=1002(ops) groups=1002(ops)", "note": "`gid=` must name `ops`."}
     }
   ],
   "pitfalls": [

@@ -53,7 +53,8 @@
           "output": "site.tar:     POSIX tar archive (GNU)\nsite.tar.gz:  gzip compressed data, from Unix, original size modulo 2^32 20480\nsite.tar.bz2: bzip2 compressed data, block size = 900k\nsite.tar.xz:  XZ compressed data, checksum CRC64",
           "note": "`file` reads the content, not the name."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a folder `notes` with two empty files in it, pack it into `notes.tar.gz`, then list what the archive holds.", "command": "mkdir notes\ntouch notes/a.txt notes/b.txt\ntar -czf notes.tar.gz notes\ntar -tzf notes.tar.gz", "output": "notes/\nnotes/a.txt\nnotes/b.txt"}
     },
     {
       "title": "Look, then extract",
@@ -83,7 +84,8 @@
           "output": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now",
           "note": "`-z` asked for gzip, but this is bzip2."
         }
-      ]
+      ],
+      "exercise": {"task": "Pack your own file `memo.txt` into `memo.tar`, then unpack it into a new folder `copy`.", "command": "touch memo.txt\ntar -cf memo.tar memo.txt\nmkdir copy\ntar -xf memo.tar -C copy\nls copy", "output": "memo.txt", "note": "`-C` needs a folder that exists."}
     },
     {
       "title": "Paths, permissions and root",
@@ -138,7 +140,8 @@
           "output": "gzip: site is a directory -- ignored",
           "note": "Folders need `tar`."
         }
-      ]
+      ],
+      "exercise": {"task": "Make a file `big.txt` with the numbers 1 to 5000, compress it with `xz` and keep the original.", "command": "seq 5000 > big.txt\nxz -k big.txt\nls big.txt*", "output": "big.txt\nbig.txt.xz", "note": "Both names must be listed."}
     }
   ],
   "checks": [

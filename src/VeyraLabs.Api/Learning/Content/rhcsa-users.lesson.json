@@ -43,7 +43,8 @@
           "output": "backupbot:x:2350:2350::/home/backupbot:/sbin/nologin",
           "note": "A chosen UID, no login shell, and `-M` so no home folder is made."
         }
-      ]
+      ],
+      "exercise": {"task": "Create a user `nina` with the comment `Nina Berg` and the shell `/sbin/nologin`, then check their line of the account file.", "command": "sudo useradd -c \"Nina Berg\" -s /sbin/nologin nina\ngetent passwd nina", "output": "nina:x:1001:1001:Nina Berg:/home/nina:/sbin/nologin", "note": "The comment is the fifth field and the shell the last. The numbers may differ."}
     },
     {
       "title": "Passwords and deleting",
@@ -59,7 +60,8 @@
           "note": "The account is gone. The folder stayed, owned by a bare number."
         },
         {"command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1", "builds": true, "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1", "note": "The folder stores the number 2351, not a name, so whoever holds that number owns it."}
-      ]
+      ],
+      "exercise": {"task": "Create a user `otto`, check the state of the password, then remove the account and the home folder.", "command": "sudo useradd otto\nsudo passwd -S otto\nsudo userdel -r otto\nid otto", "output": "otto L 2026-12-31 0 99999 7 -1\nid: ‘otto’: no such user", "note": "A new account shows `L` or `LK`. At the end there is no such user."}
     },
     {
       "title": "Password aging with chage",
@@ -81,7 +83,8 @@
           "note": "Trimmed. The account has an end date and the password must change at the next login."
         },
         {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "builds": true, "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970\nNumber of days of warning before password expires\t: 10", "note": "The last line is only the warning period. The first two are different things. The password only has to be changed, but the account ended long ago, and an ended account refuses the login before any new password is asked for."}
-      ]
+      ],
+      "exercise": {"task": "Create a user `pia` whose account ends on 31 December 2028, and check the date.", "command": "sudo useradd pia\nsudo chage -E 2028-12-31 pia\nsudo chage -l pia", "output": "Account expires : Dec 31, 2028", "note": "Read the line `Account expires`."}
     },
     {
       "title": "Defaults for new users",

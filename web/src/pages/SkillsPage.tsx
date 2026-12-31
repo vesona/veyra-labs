@@ -34,7 +34,7 @@ function SkillList({ skills }: { skills: Skill[] }) {
             {[
               s.lessons > 0 && `${s.read} of ${s.lessons} lessons completed`,
               s.bank > 0 && `${s.known} of ${s.bank} questions known`,
-              s.lastPracticed && `last ${when(s.lastPracticed)}`,
+              s.lastPracticed && `last practiced ${when(s.lastPracticed)}`,
             ].filter(Boolean).join(' · ')}
           </p>
         </li>

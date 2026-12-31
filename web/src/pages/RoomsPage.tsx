@@ -43,8 +43,7 @@ function RoomView({ room }: { room: Room }) {
   return (
     <Page title={roomName(room)} subtitle={next < 0 ? 'You have done everything in this practice set.' : 'Work down the list. You can come back at any time.'}
       actions={<Link to="/learn" className="link text-sm">All topics</Link>}>
-      <p className="text-sm text-muted"><Progress room={room} /></p>
-      <Section title="Tasks">
+      <Section title="Tasks" aside={<span className="text-sm text-muted"><Progress room={room} /></span>}>
         <ol>
           {room.tasks.map((task, i) => (
             <li key={`${task.kind}-${task.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">

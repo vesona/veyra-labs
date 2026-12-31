@@ -44,13 +44,13 @@ export default function VmFoldersSection() {
           {!data.vmwareFolder ? 'VMware has no default VM folder set, so enter one here.'
             : data.folder === data.vmwareFolder ? "This is VMware's own default folder, and follows it if you change it in VMware."
               : <>VMware's default is <code className="break-all">{data.vmwareFolder}</code>.{' '}
-                <button type="button" className="cursor-pointer font-semibold underline" onClick={() => void save({ folder: '' })}>Use it</button></>}
+                <button type="button" className="link cursor-pointer" onClick={() => void save({ folder: '' })}>Use it</button></>}
         </p>
         <Field>Folder for downloaded images
           <input placeholder="Full path of a folder" value={imageFolder} onChange={(e) => setImageFolder(e.target.value)} />
         </Field>
         <p className="text-sm text-muted">
-          Changing a folder moves nothing: your VMs and downloads stay where they are and keep working. <Link className="font-semibold underline" to="/settings/storage">See what is there</Link>.
+          Changing a folder moves nothing: your VMs and downloads stay where they are and keep working. <Link className="link" to="/settings/storage">See what is there</Link>.
         </p>
         <Button type="submit">Save folders</Button>
       </form>

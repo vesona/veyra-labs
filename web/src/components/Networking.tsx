@@ -179,7 +179,7 @@ export default function Networking() {
                 const mark = marked && (
                   <p className={cn('mt-1 flex items-start gap-1.5 text-sm font-semibold', marked.correct ? 'text-good' : 'text-bad')}>
                     {marked.correct ? <Check size={16} strokeWidth={3} aria-hidden /> : <X size={16} strokeWidth={3} aria-hidden />}
-                    <span className="min-w-0 break-words">{marked.correct ? 'Right' : <>Wrong. Answer: <span className="font-mono">{marked.answer}</span></>}</span>
+                    <span className="min-w-0 break-words">{marked.correct ? 'Right' : <>Wrong. Answer: <span className={field.kind === 'choice' ? undefined : 'font-mono'}>{marked.answer}</span></>}</span>
                   </p>
                 )
                 return field.kind === 'choice' ? (

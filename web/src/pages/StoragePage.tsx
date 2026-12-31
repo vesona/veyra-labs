@@ -33,7 +33,7 @@ export default function StoragePage() {
     }
   }
   const about: Record<string, React.ReactNode> = {
-    data: <>To clear your history or settings, use <Link className="font-semibold underline" to="/settings/advanced#data">Your data</Link>.</>,
+    data: <>To clear your history or settings, use <Link className="link" to="/settings/advanced#data">Your data</Link>.</>,
     vms: <>Every VM in {data.vmFolder ? <code className="break-all">{data.vmFolder}</code> : 'your VM folder'} and every registered lab. Veyra Labs never deletes a VM from here.</>,
     images: <>Disc and disk images in that folder and in <code className="break-all">{data.imageFolder}</code>.</>,
   }

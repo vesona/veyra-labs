@@ -84,7 +84,7 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
         <div className="appear mt-4 space-y-4">
           <p className="text-sm text-muted">
             {data.folder ? <>New VMs go in <code className="break-all">{data.folder}</code>. </> : 'No folder for new VMs is set. '}
-            <Link className="font-semibold underline" to="/settings/advanced#folders">Change folders</Link>
+            <Link className="link" to="/settings/advanced#folders">Change folders</Link>
           </p>
           {!data.imageReady && (
             <div>

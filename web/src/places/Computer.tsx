@@ -147,7 +147,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
           {finding && <span role="status">{find ? `${shown.length} lines` : ''}</span>}
           <Hint about="the list of keys">Tab completes a command, ↑ brings back the last one, man explains one, and Ctrl+L clears the screen.</Hint>
           <button type="button" aria-pressed={finding} onClick={() => { setFinding(!finding); setFind('') }}>Find</button>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(shown.map((l) => l.text).join('\n'))}>Copy all</button>
+          <button type="button" onClick={() => void navigator.clipboard.writeText(shown.map((l) => l.text).join('\n')).then(() => setHint('Copied.'))}>Copy all</button>
         </div>
         <div className="term-log" role="log" tabIndex={0} aria-label="Output" data-lenis-prevent onMouseUp={() => { if (!String(getSelection())) input.current?.focus() }}>
           {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || (completes && /^[\w-]+(\([\w-]+\))?[#>] /.test(l.text)) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^[\w-]+ : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}

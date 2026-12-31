@@ -167,10 +167,9 @@ export default function ThemeEditor() {
         <div className="flex flex-wrap items-center gap-2">
           <input id={codeBox} className="min-w-0 flex-1 font-mono" placeholder="name=…; background=#…" value={code} onChange={(e) => setCode(e.target.value)} />
           <Button variant="secondary" disabled={!code.trim()} onClick={() => load(code)}>Add</Button>
-          <label className="link cursor-pointer text-sm has-focus-visible:outline-2 has-focus-visible:outline-accent">
-            Open a file
-            <input type="file" accept=".txt,text/plain" className="sr-only" onChange={(e) => void loadFile(e)} />
-          </label>
+          <Button asChild variant="secondary" className="cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-accent">
+            <label>Open a file<input type="file" accept=".txt,text/plain" className="sr-only" onChange={(e) => void loadFile(e)} /></label>
+          </Button>
         </div>
       </div>
       <p role="status" className="text-sm empty:hidden">{message}</p>

@@ -43,7 +43,7 @@ export function JobHelp({ attempt, server, working, broke, changed }: {
           : working ? <><strong>It works now.</strong> Next: {attempt.project ? 'have it marked.' : 'say what was wrong, to have it marked.'}</>
           : <><strong>Next:</strong> look before you change anything. Read the ticket, then use the terminal to check the thing it names. If you do not know where to start, take the first hint.</>}
       </p>
-      <Link className="font-semibold underline" to={`/attempts/${attempt.id}`}>{attempt.status === 'completed' ? 'See how it was marked' : attempt.project ? 'Finish and get it marked' : 'Explain the cause and get it marked'}</Link>
+      <Link className="link" to={`/attempts/${attempt.id}`}>{attempt.status === 'completed' ? 'See how it was marked' : attempt.project ? 'Finish and get it marked' : 'Explain the cause and get it marked'}</Link>
       {attempt.project && <ProjectBrief attempt={attempt} checkable={active} readOnly />}
       {attempt.hints.length > 0 && <ol aria-label="Hints" className="flex list-decimal flex-col gap-1 pl-5">{attempt.hints.map((h) => <li key={h.level}>{h.text}</li>)}</ol>}
       {active && left > 0 && (

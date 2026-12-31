@@ -194,9 +194,9 @@ e enable changes what happens at boot. Use enable --now to start it at the same 
 = status 1
 ? A service is not answering. What is a good first command?
 + systemctl status <name>
-- sudo reboot
-- systemctl enable <name>
-- rm -rf /var/log/<name>
+- sudo systemctl restart <name>
+- sudo systemctl enable <name>
+- sudo systemctl daemon-reload
 h Look before you change anything.
 e status shows whether it runs, why it stopped and its last log lines.
 = daemon-reload 2
@@ -340,9 +340,9 @@ e --since and --until accept dates, times and words such as today.
 = journal-follow 1
 ? Which command shows new log lines as they arrive?
 + journalctl -f
+- journalctl -e
 - journalctl -r
-- journalctl --once
-- cat /var/log/live
+- journalctl -b
 h The same letter works with tail.
 e -f follows the journal. -r shows newest first.
 = journal-boot 2
@@ -438,9 +438,9 @@ e Check that auditing or logging for that event was on before reading anything i
 = hosts-ignored 3 sources
 ? /etc/hosts lists a name correctly, but getent cannot find it. Where do you look next?
 + The hosts line of the name service switch
-- The list of well-known ports in /etc/services
-- The list of file systems, and their options, in /etc/fstab
-- The service log rotation settings
+- The A record for the name on the DNS server
+- The time to live of a cached answer
+- The name written in /etc/hostname
 h Something decides whether the hosts file is read at all.
 e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, programs do not read /etc/hosts themselves, though systemd-resolved may still answer from it.
 = hosts-order 1 hosts
@@ -471,8 +471,8 @@ e Resolution comes before connecting.
 ? A name resolves on one server to an old address, but correctly everywhere else. Where do you look first?
 + That server's /etc/hosts
 - The DNS server's zone file
-- The database's own log
-- The network switch
+- The record's time to live on the DNS server
+- That server's default gateway
 h The difference is on one machine only.
 e A difference on one machine points to something local to it.
 = resolv 1
@@ -518,9 +518,9 @@ e Resolvers cache records for the TTL the server gave.
 = ping-name 2 hosts,value
 ? ping by address works but ping by name fails. What is most likely at fault?
 + Name resolution
-- The network cable
-- The other machine's power
-- A full disk on the other machine
+- The default route
+- A firewall that drops ping
+- The network card's driver
 h Compare what the two tests have in common.
 e The path to the host is fine; turning the name into an address is what fails.
 = nsswitch 3 hosts
@@ -544,9 +544,9 @@ e A PTR record gives the name for an address.
 = firewall-silence 2 firewall
 ? A service is running and listening, but every request to it times out. What should you look at next?
 + The firewall rules
-- The disk space
-- The list of users
-- The timer schedule
+- Whether DNS resolves the server's name
+- Whether the service is enabled at boot
+- Whether another program uses the same port
 h Nothing answers at all, not even to refuse.
 e A dropped packet gets no reply, so the client waits. sudo nft list ruleset shows the rules.
 = firewall-boot 2 firewall
@@ -560,9 +560,9 @@ e On Ubuntu, the nftables service loads /etc/nftables.conf at boot when it is en
 = firewall-default 3 firewall
 ? With a chain policy of drop, what does a new service need before anyone can reach it?
 + An accept rule for its port
-- A drop rule for other ports
-- A reboot
-- A name in /etc/hosts
+- A drop rule for every other port
+- A route that points at its port
+- The service enabled at boot
 h Think about what happens to traffic no rule mentions.
 e With policy drop, only what a rule accepts gets in.
 = listening 1 value
@@ -614,11 +614,11 @@ e Silence often means a firewall that drops, a wrong route or a machine that is 
 h The ip tool has a word for each kind of thing.
 e ip addr lists interfaces and their addresses.
 = default-route 2
-? A server reaches its own subnet but nothing beyond. What do you check first?
+? A server reaches its own subnet but nothing beyond it, not even by address. What do you check first?
 + The default route
-- The hosts file on the server
-- The SSH keys
-- The disk space
+- The DNS server setting
+- The loopback interface
+- The host name
 h Traffic to other networks needs a next hop.
 e ip route should show a default gateway.
 = port-22 1
@@ -672,9 +672,9 @@ e The private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They are 
 = cidr 3
 ? How many addresses does a /24 network contain?
 + 256
-- 24
+- 255
 - 254
-- 1024
+- 512
 h 32 bits in all, 24 of them fixed.
 e 8 bits remain, giving 256 addresses, of which 254 can usually be given to hosts.
 = bind-one 3
@@ -1220,9 +1220,9 @@ e pgrep matches process names and prints their IDs.
 = top 1
 ? Which tool gives a live view of what is using the CPU?
 + top
-- df
-- du
-- uptime -s
+- ps aux
+- uptime
+- free -h
 h It puts the busiest first.
 e top, or htop, refreshes and sorts by usage.
 = load 3
@@ -1344,9 +1344,9 @@ e A mistake there can stop a machine booting cleanly, so test with mount -a.
 = lsblk 1
 ? Which command lists disks and partitions as a tree?
 + lsblk
-- lsdisk
-- ls /disk
-- fdisk -t
+- df -h
+- blkid
+- mount
 h It lists block devices.
 e lsblk shows devices, sizes and mount points.
 = logrotate 2

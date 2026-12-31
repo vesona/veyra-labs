@@ -507,9 +507,9 @@ e The others prove the site and the shared line work.
 = support-restart 2
 ? Why note what you saw before restarting a faulty server?
 + A restart can remove the evidence
-- A restart is never allowed
-- Writing notes first means that the restart takes less time to run
-- A server refuses to restart without notes
+- The restart can be refused without a ticket number
+- The notes are what tells the server how to start again
+- The restart takes longer while a fault is unrecorded
 h Think about what is only held while the machine runs.
 e Running processes, memory and some logs are lost, and the fault may return with no clue left.
 = support-urgent 2

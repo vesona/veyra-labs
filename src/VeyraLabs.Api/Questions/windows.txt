@@ -141,9 +141,9 @@ e 1102 says who cleared the log but not what was in it. Other logs on the machin
 = win-log-cleared 2 !
 ? Why is Windows event 1102 worth attention?
 + It records that the security audit log was cleared
-- It records an ordinary user signing in
-- It records an error from the printer
-- It records a change to the system time
+- It records that the event log service started
+- It records that the audit policy was read
+- It records that the log reached its size limit
 h Think about what someone hiding their tracks might do.
 e Clearing the log is rarely part of normal work.
 = win-new-service 2 !
@@ -386,9 +386,9 @@ e -FilterHashtable filters at the source. An .evtx file is a binary format, so r
 = win-event-levels 1
 ? Where do you read about a program that crashed on a Windows server?
 + The Application log
-- The hosts file
-- The Run key
-- The local users list
+- The System log
+- The Security log
+- The Setup log
 h One of the classic logs is for programs, next to System and Security.
 e Applications record their errors and crashes in the Application log. Drivers and services write to System.
 
@@ -587,9 +587,9 @@ e An application pool isolates sites: each pool has its own worker process and a
 = win-iis-503 3
 ? An IIS site answers 503 Service Unavailable. What is a good thing to check first?
 + Whether its application pool is stopped
-- Whether the client's browser is up to date
-- Whether the server has a printer
-- Whether the DNS record has a TTL
+- Whether the site's default document exists
+- Whether the folder gives the visitor Read access
+- Whether the site's name resolves in DNS
 h The web server is answering, but nothing is there to do the work.
 e A stopped application pool is a common cause of 503. The Windows event logs usually record why the pool stopped.
 

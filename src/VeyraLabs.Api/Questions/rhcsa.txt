@@ -2505,7 +2505,7 @@ d 12
 h Ask where the web server looks unless you tell it otherwise.
 e The default document root is /var/www/html. Move the page there, or change DocumentRoot and label the new directory.
 = rocky-ex-web-order 3 @rocky-web-server
-? A page works with  curl localhost  on the server. From another machine the connection is refused at once by the firewall. Which command fixes that?
+? A page works with  curl localhost  on the server but not from another machine.  firewall-cmd --list-services  does not show http. Which command fixes that?
 + firewall-cmd --add-service=http --permanent, then reload
 - setsebool -P httpd_can_network_connect on, then restart
 - restorecon -R /var/www/html, then reload the service

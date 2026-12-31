@@ -286,10 +286,10 @@ e */15 in the minute field matches minutes 0, 15, 30 and 45.
 
 = sc-timers-b 1
 ? Which command lists systemd timers and when each runs next?
-+ systemctl list-timers
-- systemctl list-jobs
-- crontab -l
-- systemd-analyze blame
++ `systemctl list-timers`
+- `systemctl list-jobs`
+- `crontab -l`
+- `systemd-analyze blame`
 h It is a list subcommand of the service manager.
 e list-timers shows the next and last run of each timer.
 
@@ -297,10 +297,10 @@ e list-timers shows the next and last run of each timer.
 
 = ps-tree-b 2
 ? Which command shows processes as a tree, with each parent and its children?
-+ ps -ef --forest
-- ps -p 1
-- jobs -l --running
-- uptime
++ `ps -ef --forest`
+- `ps -p 1`
+- `jobs -l --running`
+- `uptime`
 h You want to see parents and children, not only a list.
 e --forest draws each process under its parent. pstree does the same job.
 
@@ -335,10 +335,10 @@ e SIGSTOP and SIGKILL cannot be caught. Ctrl+Z sends SIGTSTP, which a program ma
 
 = dig-short-b 2
 ? Which command prints only the address a DNS server returns for web01.example.com?
-+ dig +short web01.example.com
-- ping -c 1 web01.example.com
-- hostname -I web01.example.com
-- ip route get web01.example.com
++ `dig +short web01.example.com`
+- `ping -c 1 web01.example.com`
+- `hostname -I web01.example.com`
+- `ip route get web01.example.com`
 h Ask the DNS tool to leave out everything except the answer.
 e +short prints just the records. ping uses the system's lookup order, which may answer from /etc/hosts.
 
@@ -458,10 +458,10 @@ e -A prints lines after a match and -B before it.
 
 = zgrep-b 3
 ? How do you search a rotated log that was compressed to app.log.2.gz?
-+ zgrep error app.log.2.gz
-- grep -z error app.log.2.gz
-- cat app.log.2.gz | grep error
-- tail -f app.log.2.gz
++ `zgrep error app.log.2.gz`
+- `grep -z error app.log.2.gz`
+- `cat app.log.2.gz | grep error`
+- `tail -f app.log.2.gz`
 h There is a version of the search tool that unpacks as it reads.
 e zgrep searches compressed files. cat would feed the compressed bytes to grep, which finds nothing useful.
 
@@ -487,10 +487,10 @@ e sshd -t validates the configuration and keys. Keep your current session open w
 
 = chage-b 3
 ? Which command shows when a user's password expires?
-+ sudo chage -l sam
-- sudo passwd -l sam
-- id sam
-- groups sam
++ `sudo chage -l sam`
+- `sudo passwd -l sam`
+- `id sam`
+- `groups sam`
 h The tool is about the age of passwords.
 e chage -l lists the password and account expiry dates. passwd -l locks the password instead.
 

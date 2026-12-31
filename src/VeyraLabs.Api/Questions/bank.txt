@@ -127,10 +127,10 @@ h Opening a file means walking to it first.
 e Each directory on the way needs x for that user. namei -l shows them all.
 = namei 3 access,program
 ? Which command shows the permissions of every step in a path?
-+ namei -l /path/to/file
-- ls -l /path/to/file
-- stat --dereference /path/to/file
-- file /path/to/file
++ `namei -l /path/to/file`
+- `ls -l /path/to/file`
+- `stat --dereference /path/to/file`
+- `file /path/to/file`
 h It breaks a path name into its parts.
 e namei follows the path and lists each component with its owner and mode.
 = world-writable 2 access,owner
@@ -143,10 +143,10 @@ h Think about who the last digit applies to.
 e Whoever can edit a program's settings can often control what it does with its privileges.
 = stat-mode 1 access
 ? Which command prints a file's permissions as a number, such as 640?
-+ stat -c '%a' file
-- chmod -p file
-- file --mode file
-- id file
++ `stat -c '%a' file`
+- `chmod -p file`
+- `file --mode file`
+- `id file`
 h It reports the details the filesystem keeps about a file.
 e %a is the octal mode. %U and %G give the owner and group.
 
@@ -241,20 +241,20 @@ h One action asks the running program to reread.
 e reload keeps the process. daemon-reload only makes systemd reread unit files.
 = failed-list 1
 ? Which command lists the units that have failed?
-+ systemctl --failed
-- systemctl --broken
-- journalctl --failed-units
-- service --errors
++ `systemctl --failed`
+- `systemctl --broken`
+- `journalctl --failed-units`
+- `service --errors`
 h It is a filter on systemctl's unit list.
 e It is a quick look at what is wrong after a boot.
 = cat-unit 1
-? Which command prints a unit's file from disk, together with any overrides?
-+ `systemctl cat <name>`
-- `systemctl show-file <name>`
-- `cat /var/log/<name>`
-- `journalctl -u <name>`
-h It borrows the name of the usual command for printing files.
-e systemctl cat prints the unit and its drop-ins with their paths.
+? `web.service` says `Restart=no`. A drop-in file `web.service.d/override.conf` says `Restart=always`. The process crashes. What happens?
++ It is started again, because the drop-in wins
+- It stays down, because the main file wins
+- It stays down until a `daemon-reload` is run
+- The unit fails to load, because the two disagree
+h One file is the base, and the other is read on top of it.
+e Drop-ins are read after the unit file and override its settings. `systemctl cat` shows both.
 = restart-policy 2
 ? What does Restart=on-failure do?
 + Starts the service again if it exits with an error
@@ -288,13 +288,13 @@ e After= only orders. Wants= or Requires= expresses a dependency.
 h It only matters when you enable or disable the unit.
 e enable creates a link in the target's wants directory.
 = masked 2 service
-? What does a masked unit mean?
-+ It cannot be started at all until it is unmasked
-- It runs as normal but writes nothing at all to the journal
-- It starts only by hand
-- Its file is hidden from ls
-h It is stronger than disabled.
-e A mask points the unit at /dev/null, so nothing can start it.
+? `systemctl start nginx` fails with `Unit nginx.service is masked.` Which command makes starting it possible again?
++ `systemctl unmask nginx`
+- `systemctl enable nginx`
+- `systemctl daemon-reload`
+- `systemctl reset-failed nginx`
+h A mask is stronger than disabled, and it has its own way back.
+e A mask points the unit at /dev/null, so nothing can start it until `unmask` removes that link.
 = exit-203 3 script,program
 ? status shows 203/EXEC for a script that exists at the path in ExecStart. You can run it with `bash script.sh` . What is the likeliest cause?
 + It lacks execute permission or a #! line
@@ -330,13 +330,13 @@ e -u picks one unit. -t filters by a program's identifier, -k shows kernel messa
 h Later errors may only be consequences.
 e Find where things changed, then read forward.
 = journal-since 2
-? A problem began this morning. How do you limit the journal to that time?
+? The server has been up for weeks. A problem began this morning. Which command shows only what the journal recorded today?
 + `journalctl --since today`
-- `journalctl --limit morning`
-- `systemctl status --today`
-- `journalctl -u today`
-h There is an option for a starting time.
-e --since and --until accept dates, times and words such as today.
+- `journalctl -b`
+- `journalctl -n 100`
+- `journalctl -k`
+h Weeks have passed since the last boot, and a count of lines is not a time.
+e `--since` and `--until` accept dates, times and words such as today. `-b` means since the last boot.
 = journal-follow 1
 ? Which command shows new log lines as they arrive?
 + `journalctl -f`
@@ -347,10 +347,10 @@ h The same letter works with tail.
 e -f follows the journal. -r shows newest first.
 = journal-boot 2
 ? How do you see messages from the current boot only?
-+ journalctl -b
-- journalctl -u boot
-- systemctl boot-log
-- dmesg --all-boots
++ `journalctl -b`
+- `journalctl -u boot`
+- `systemctl boot-log`
+- `dmesg --all-boots`
 h Think of the first letter of what you want to limit to.
 e -b limits to this boot, and -b -1 to the one before.
 = journal-priority 3
@@ -379,18 +379,18 @@ h The option stands for context.
 e -C shows lines on both sides; -B and -A show one side.
 = tail 1
 ? Which command shows the last 50 lines of a file?
-+ tail -n 50 file
-- head -n 50 file
-- cat -50 file
-- less --end 50 file
++ `tail -n 50 file`
+- `head -n 50 file`
+- `cat -50 file`
+- `less --end 50 file`
 h One command reads from the top, the other from the bottom.
 e tail prints the end of a file.
 = count-lines 3
 ? A file lists one source address per line. Which pipeline shows the three addresses that appear most often?
-+ sort f | uniq -c | sort -rn | head -3
-- uniq -c f | sort -rn | head -3
-- sort -u f | uniq -c | head -3
-- sort f | uniq -c | head -3
++ `sort f | uniq -c | sort -rn | head -3`
+- `uniq -c f | sort -rn | head -3`
+- `sort -u f | uniq -c | head -3`
+- `sort f | uniq -c | head -3`
 h uniq only counts neighbouring lines, and the result still needs ordering.
 e sort brings equal lines together, uniq -c counts them, sort -rn puts the largest first and head keeps three.
 = var-log 1
@@ -453,10 +453,10 @@ h It is a plain file of addresses and names.
 e nsswitch.conf normally lists files before dns, so an /etc/hosts entry wins.
 = getent 2 hosts,value
 ? Which command shows the address a name resolves to the way programs on this machine see it?
-+ getent hosts <name>
-- nslookup <name>
-- hostname <name>
-- cat /etc/resolv.conf
++ `getent hosts <name>`
+- `nslookup <name>`
+- `hostname <name>`
+- `cat /etc/resolv.conf`
 h Choose one that follows the system's own lookup order.
 e getent follows nsswitch.conf, as programs do. nslookup sends a DNS query instead.
 = nxdomain 2 value,hosts
@@ -484,13 +484,13 @@ e A difference on one machine points to something local to it.
 h You want the file about asking, not the one with fixed entries.
 e /etc/resolv.conf names the DNS server that programs ask. Where it names a local address such as 127.0.0.53, resolvectl status shows the servers behind it.
 = dig 2
-? getent hosts web1 returns an old address. You want to see what the DNS server itself answers. Which command?
-+ dig web1.example.com
-- getent ahosts web1
-- ping -c 1 web1
-- cat /etc/hosts
-h You need to skip the local file and ask DNS.
-e dig queries the DNS server directly, while getent and ping go through the system's sources, /etc/hosts first on most systems.
+? `getent hosts web1` returns an old address. You want to see what the DNS server at 192.0.2.1 itself answers. Which command?
++ `dig web1.example.com @192.0.2.1`
+- `getent ahosts web1.example.com`
+- `ping -c 1 web1.example.com`
+- `grep web1 /etc/hosts`
+h Ask that server directly, past the local file and the local resolver.
+e `@192.0.2.1` sends the query to that server. Without it, a local resolver may answer, and it can read /etc/hosts.
 = a-record 2
 ? shop.example.com must reach the web server at 203.0.113.7. Which kind of DNS record holds that?
 + An A record
@@ -567,10 +567,10 @@ h Think about what happens to traffic no rule mentions.
 e With policy drop, only what a rule accepts gets in.
 = listening 2 value
 ? A web service is said to run on port 8080. Which command shows whether anything on this server listens there, and which program?
-+ sudo ss -ltnp
-- ping -c 3 localhost
-- ip route show
-- systemctl list-units
++ `sudo ss -ltnp`
+- `ping -c 3 localhost`
+- `ip route show`
+- `systemctl list-units`
 h You need sockets with their programs.
 e ss -ltnp lists listening TCP sockets with numbers and process names. ping only tests that the machine answers.
 = loopback 2
@@ -607,10 +607,10 @@ h A refusal is a reply; this is silence.
 e Silence often means a firewall that drops, a wrong route or a machine that is off.
 = ip-addr 2
 ? A server has two network cards and you must tell which holds 10.0.0.5. Which command shows the addresses per card?
-+ ip addr
-- ip route
-- ss -a
-- hostname -d
++ `ip addr`
+- `ip route`
+- `ss -a`
+- `hostname -d`
 h Routes and sockets are other things.
 e ip addr lists each interface with its addresses. ip route shows where packets go.
 = default-route 2
@@ -759,10 +759,10 @@ h One letter means append.
 e Without -a, -G replaces the whole list of supplementary groups.
 = id 2 member
 ? lee says they were added to the group reports but still gets "Permission denied". Which command shows what the account's groups are on record?
-+ id lee
-- who lee
-- passwd -S lee
-- ls -l /home/lee
++ `id lee`
+- `who lee`
+- `passwd -S lee`
+- `ls -l /home/lee`
 h You want group membership, not who is signed in.
 e id lee lists the groups from the account records. The running session may still be older.
 = new-file-group 2 folder
@@ -807,10 +807,10 @@ h The passwd file is readable by all, on purpose.
 e /etc/passwd holds account details with an x in the password field. The hashes sit in /etc/shadow, which ordinary users cannot read.
 = group-file 1 member
 ? Which command lists the members of the group reports, where users may also come from a directory server?
-+ getent group reports
-- grep reports /etc/group
-- id -nG reports
-- groups reports
++ `getent group reports`
+- `grep reports /etc/group`
+- `id -nG reports`
+- `groups reports`
 h The same tool looks up hosts and users.
 e The last field of the line lists supplementary members.
 = useradd-system 2
@@ -970,10 +970,10 @@ h daily is a shorthand for a fixed time.
 e It expands to *-*-* 00:00:00.
 = calendar-check 3 timer
 ? Which command checks when an OnCalendar expression will next fire?
-+ systemd-analyze calendar "<expression>"
-- systemctl list-timers --calendar "<expression>"
-- journalctl --unit=backup.timer --since=tomorrow
-- date --date="<expression>" --iso-8601=seconds
++ `systemd-analyze calendar "<expression>"`
+- `systemctl list-timers --calendar "<expression>"`
+- `journalctl --unit=backup.timer --since=tomorrow`
+- `date --date="<expression>" --iso-8601=seconds`
 h One systemd tool analyses things.
 e It prints the normalized form and the next elapse.
 = exit-code 1 script
@@ -1187,10 +1187,10 @@ e Deleting the account removes evidence and the person’s work. Clearing the lo
 # processes
 = ps-aux 2
 ? Something uses too much memory and may belong to another user. Which command lists every process with its owner and memory use?
-+ ps aux
-- jobs -l
-- who -a
-- ps
++ `ps aux`
+- `jobs -l`
+- `who -a`
+- `ps`
 h The plain form only shows your own shell's processes.
 e ps aux lists all processes with user, CPU and memory. jobs covers your shell's background jobs.
 = kill-term 2
@@ -1211,10 +1211,10 @@ h Think about which signals a program can handle.
 e SIGKILL ends the process immediately, which can leave files half written.
 = pgrep 2
 ? A script needs only the process IDs of every nginx process. Which command gives just that?
-+ pgrep nginx
-- ps aux nginx
-- which nginx
-- top -p nginx
++ `pgrep nginx`
+- `ps aux nginx`
+- `which nginx`
+- `top -p nginx`
 h You want numbers, not a table.
 e pgrep prints the IDs of matching processes. which shows the path of the program.
 = top 1
@@ -1275,10 +1275,10 @@ h You get your prompt back.
 e The job runs while you carry on; jobs lists it.
 = lsof-port 3 value
 ? Which command shows which process has a port open?
-+ sudo lsof -i :8080
-- ps --port 8080
-- ping :8080
-- kill -l 8080
++ `sudo lsof -i :8080`
+- `ps --port 8080`
+- `ping :8080`
+- `kill -l 8080`
 h One tool lists open files, and sockets count.
 e lsof -i filters to network connections; ss -ltnp also works.
 
@@ -1597,10 +1597,10 @@ h Plan the way back first.
 e If the upgrade fails you can return to a known state. Read the release notes, install the current updates first, and stay to answer questions.
 = which-version 1
 ? Which command shows the installed and candidate versions of a package?
-+ apt policy <name>
-- apt version <name>
-- dpkg --candidate <name>
-- apt history <name>
++ `apt policy <name>`
+- `apt version <name>`
+- `dpkg --candidate <name>`
+- `apt history <name>`
 h It shows apt's decision about a package.
 e apt policy lists installed, candidate and where each comes from.
 
@@ -1615,9 +1615,9 @@ e Plain apt upgrade never removes a package, so it holds back an update that wou
 
 = sc-who-owns 2
 ? A file in /usr/bin looks unfamiliar. How do you find which package installed it on Ubuntu?
-+ dpkg -S /usr/bin/name
-- apt update
-- dpkg -l /usr/bin/name
-- apt autoremove
++ `dpkg -S /usr/bin/name`
+- `apt update`
+- `dpkg -l /usr/bin/name`
+- `apt autoremove`
 h You want to search packages by file.
 e dpkg -S searches installed packages for a path. apt update refreshes lists, dpkg -l lists packages by name, and autoremove deletes unused packages.

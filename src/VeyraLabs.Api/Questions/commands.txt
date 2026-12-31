@@ -39,10 +39,10 @@ h Changing a directory alone leaves what is inside as it was.
 e chgrp -R works through the whole tree. Without -R only the directory itself changes.
 = tldr-stat-octal 2 access,script
 ? Which command prints a file's permissions as an octal number?
-+ stat -c "%a %n" app.conf
-- stat -c "%U %G" app.conf
-- stat -f app.conf
-- wc -c app.conf
++ `stat -c "%a %n" app.conf`
+- `stat -c "%U %G" app.conf`
+- `stat -f app.conf`
+- `wc -c app.conf`
 h A format string chooses which property is shown.
 e %a is the mode in octal and %n the name. %U and %G give owner and group, and -f reports on the filesystem.
 
@@ -73,18 +73,18 @@ h It is named after the everyday command for printing a file.
 e systemctl cat prints the unit file with its path. show lists properties, and edit opens an editor.
 = tldr-analyze-blame 2
 ? Which command lists units by how long each took to start?
-+ systemd-analyze blame
-- systemd-analyze critical-chain
-- systemctl list-dependencies
-- journalctl --list-boots
++ `systemd-analyze blame`
+- `systemd-analyze critical-chain`
+- `systemctl list-dependencies`
+- `journalctl --list-boots`
 h One subcommand is named for finding who is at fault.
 e blame orders units by start-up time. critical-chain shows the chain the boot waited on.
 = tldr-analyze-security 3
 ? Which command scores how exposed each running service is?
-+ systemd-analyze security
-- systemd-analyze verify
-- systemd-analyze critical-chain
-- systemd-analyze blame
++ `systemd-analyze security`
+- `systemd-analyze verify`
+- `systemd-analyze critical-chain`
+- `systemd-analyze blame`
 h The tool that examines boot time examines other things about units too.
 e systemd-analyze security rates how well each service is locked down. verify checks unit files for mistakes.
 
@@ -115,10 +115,10 @@ h A plus sign changes the meaning of the number from "how many" to "from where".
 e +200 starts at line 200. Without the plus it is the last 200 lines, and -c counts bytes.
 = tldr-uniq-duplicates 2
 ? Which pipeline shows only the lines that appear more than once in a file?
-+ sort app.log | uniq -d
-- sort app.log | uniq -u
-- sort -u app.log
-- uniq -c app.log
++ `sort app.log | uniq -d`
+- `sort app.log | uniq -u`
+- `sort -u app.log`
+- `uniq -c app.log`
 h Matching lines must be next to each other first, and one option keeps only the repeats.
 e uniq -d prints duplicated lines from sorted input. -u keeps the lines that appear once.
 = tldr-grep-only-matching 2
@@ -131,20 +131,20 @@ h Each of these options changes what is printed, and you want only the matched t
 e -o prints the matched text. -c counts lines, -v inverts the match and -l names files.
 = tldr-last-reboot 2
 ? Which command lists this machine's past boots, with when each one started and ended?
-+ journalctl --list-boots
-- journalctl -b -1
-- uptime -p
-- systemctl list-units --type boot
++ `journalctl --list-boots`
+- `journalctl -b -1`
+- `uptime -p`
+- `systemctl list-units --type boot`
 h The journal keeps each boot apart and numbers them.
 e Each line is one boot the journal still holds. -b -1 then shows the messages of the one before this. Ubuntu 26.04 does not install the older last command.
 
 # name-resolution
 = tldr-getent-hosts 1 hosts
 ? Which command looks a name up the way programs on this machine do, including /etc/hosts?
-+ getent hosts db.internal
-- dig +short @10.0.0.53 db.internal
-- getent services db.internal
-- hostname --fqdn db.internal
++ `getent hosts db.internal`
+- `dig +short @10.0.0.53 db.internal`
+- `getent services db.internal`
+- `hostname --fqdn db.internal`
 h You want the same lookup that programs use, not a question put to a DNS server.
 e getent follows the system's lookup order. dig sends a DNS query and does not read /etc/hosts itself.
 = tldr-dig-reverse 2
@@ -201,10 +201,10 @@ h Setting a list of groups and adding to it are different things.
 e -aG appends. -G alone replaces the supplementary groups, -g sets the primary group and useradd makes a new account.
 = tldr-getent-group 1 member
 ? Which command shows who is listed as a member of the group devs?
-+ getent group devs
-- getent passwd devs
-- id devs
-- groups devs
++ `getent group devs`
+- `getent passwd devs`
+- `id devs`
+- `groups devs`
 h Ask the group database, not the user one.
 e getent group prints the group's entry with its members. id and groups take a user name.
 = tldr-useradd-system 2
@@ -245,10 +245,10 @@ e -i names the private key. -p is a port, -l a user name and -F a configuration 
 # processes
 = tldr-pgrep-full 2
 ? Which command finds process ids by matching the whole command line, not only the program name?
-+ pgrep -f "server.py --port"
-- pgrep -x "server.py --port"
-- pgrep -u "server.py --port"
-- pidof "server.py --port"
++ `pgrep -f "server.py --port"`
+- `pgrep -x "server.py --port"`
+- `pgrep -u "server.py --port"`
+- `pidof "server.py --port"`
 h A script started through python3 is listed by name as python3.
 e -f matches the full command line. -x requires an exact name and -u selects a user.
 = tldr-kill-hup 2
@@ -269,10 +269,10 @@ h Ask for one column, for one process. Parent and child point in opposite direct
 e -o ppid= prints the parent's id. pgrep -P lists the children of 812, and -L lists its threads.
 = tldr-lsof-file 2
 ? Which command shows the processes that have app.db open?
-+ lsof app.db
-- lsof -u app.db
-- lsof -c app.db
-- stat app.db
++ `lsof app.db`
+- `lsof -u app.db`
+- `lsof -c app.db`
+- `stat app.db`
 h The tool lists open files, and can be asked about one.
 e lsof with a path lists who holds it open. -u selects a user, -c a command name, and stat describes the file.
 
@@ -305,10 +305,10 @@ e findmnt --verify reads fstab and reports problems. lsblk -f only shows the fil
 # shell
 = tldr-xargs-each 3
 ? Which form runs a command once for every input line, putting the line where _ is written?
-+ xargs -I _ cp _ /backup/
-- xargs -n _ cp _ /backup/
-- xargs -p _ cp _ /backup/
-- xargs -a _ cp _ /backup/
++ `xargs -I _ cp _ /backup/`
+- `xargs -n _ cp _ /backup/`
+- `xargs -p _ cp _ /backup/`
+- `xargs -a _ cp _ /backup/`
 h One option names a placeholder that each line replaces.
 e -I sets the placeholder. -n limits arguments per run, -p asks first and -a reads arguments from a file.
 = tldr-tee-append 2
@@ -331,18 +331,18 @@ e -i edits in place and g replaces every match. Without g only the first match o
 # packages
 = tldr-dpkg-list-files 2
 ? Which command lists the files an installed package put on the system?
-+ dpkg -L nginx
-- dpkg -S nginx
-- dpkg -l nginx
-- dpkg -c nginx
++ `dpkg -L nginx`
+- `dpkg -S nginx`
+- `dpkg -l nginx`
+- `dpkg -c nginx`
 h dpkg options are case-sensitive.
 e -L lists a package's files. -S finds which package owns a path, -l lists packages and -c reads a .deb file.
 = tldr-apt-search 1
 ? Which command searches package names and descriptions for "proxy"?
-+ apt search proxy
-- apt show proxy
-- apt list proxy
-- apt install proxy
++ `apt search proxy`
+- `apt show proxy`
+- `apt list proxy`
+- `apt install proxy`
 h You do not yet know the package's name.
 e apt search looks through names and descriptions. show describes one known package.
 

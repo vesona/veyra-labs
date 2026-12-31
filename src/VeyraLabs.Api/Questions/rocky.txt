@@ -10,18 +10,18 @@ h Think about the difference from enforcing.
 e Permissive mode records denials without acting on them. It helps find a problem, and leaves the system unprotected.
 = rocky-ls-label 2
 ? httpd cannot read a page whose mode is 644, and every directory above it can be entered. Which command shows what else may be refusing it?
-+ ls -Z
-- ls -l
-- stat -c %A
-- getfacl
++ `ls -Z`
+- `ls -l`
+- `stat -c %A`
+- `getfacl`
 h Permissions look right, so look at the other label a file carries.
 e ls -Z shows the SELinux context. ls -l, stat and getfacl show only ordinary permissions and access lists.
 = rocky-avc 2
 ? Where do you look for what SELinux recently refused?
-+ ausearch -m avc -ts recent
-- journalctl -u selinux
-- semanage fcontext -l
-- sestatus -v
++ `ausearch -m avc -ts recent`
+- `journalctl -u selinux`
+- `semanage fcontext -l`
+- `sestatus -v`
 h SELinux writes its refusals to the audit log. Look for a tool that reads it.
 e SELinux denials are AVC records in the audit log, and ausearch reads it.
 = rocky-relabel 2
@@ -74,10 +74,10 @@ h Moved files keep the label they had before.
 e restorecon -R gives every file the label the policy expects for its new path.
 = rocky-se-fcontext 2
 ? Which command adds a lasting label rule for a path?
-+ semanage fcontext -a
-- chcon -R
-- restorecon -v
-- setsebool -P
++ `semanage fcontext -a`
+- `chcon -R`
+- `restorecon -v`
+- `setsebool -P`
 h The policy is managed, not only the file.
 e semanage fcontext -a adds the rule. Run restorecon afterwards to apply it to existing files.
 = rocky-se-bool-p 2
@@ -98,19 +98,19 @@ h You only want to read them, every one.
 e getsebool -a prints each boolean with on or off.
 = rocky-se-ps 2
 ? Which command shows the SELinux context of running processes?
-+ ps -eZ
-- ps -ef
-- top -H
-- ps aux
++ `ps -eZ`
+- `ps -ef`
+- `top -H`
+- `ps aux`
 h The same capital letter that labels files.
 e The Z option of ps adds the security context column.
 
 = rocky-se-restore 2
 ? Which command puts a file's SELinux context back to what the policy says?
-+ restorecon
-- chcon
-- chmod
-- setsebool
++ `restorecon`
+- `chcon`
+- `chmod`
+- `setsebool`
 h Its name says it gives something back.
 e restorecon relabels files from the policy's file contexts.
 
@@ -323,10 +323,10 @@ h Start at the lowest layer: physical.
 e pvcreate marks a disk or partition as a physical volume.
 = rocky-lv-vgextend 2
 ? vgs shows 0 free in vg0, and you have made a physical volume on /dev/sdc. Which command makes its space available to vg0?
-+ vgextend vg0 /dev/sdc
-- vgcreate vg0 /dev/sdc
-- lvextend vg0 /dev/sdc
-- pvresize /dev/sdc
++ `vgextend vg0 /dev/sdc`
+- `vgcreate vg0 /dev/sdc`
+- `lvextend vg0 /dev/sdc`
+- `pvresize /dev/sdc`
 h The group is the thing that has to grow.
 e vgextend adds a physical volume to a group. vgcreate makes a new group, and lvextend grows a volume.
 = rocky-lv-lvs 1

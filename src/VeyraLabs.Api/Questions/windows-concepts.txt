@@ -148,10 +148,10 @@ e A service's dependencies must start first, and a disabled one cannot.
 
 = win-svc-recover 2
 ? Which sc.exe subcommand sets what happens when a service crashes?
-+ sc.exe failure
-- sc.exe config
-- sc.exe query
-- sc.exe control
++ `sc.exe failure`
+- `sc.exe config`
+- `sc.exe query`
+- `sc.exe control`
 h It is named after the event it handles.
 e sc.exe failure sets the recovery actions.
 
@@ -265,10 +265,10 @@ h One link setting is stronger than the block.
 e Enforced links apply despite a block.
 = win-c-gpresult 2
 ? A setting from a new policy is not in effect on one server. Which command shows which policies the server actually applied?
-+ gpresult /r
-- gpupdate /force
-- ipconfig /all
-- tasklist /v
++ `gpresult /r`
+- `gpupdate /force`
+- `ipconfig /all`
+- `tasklist /v`
 h One command applies policy; another reports it.
 e gpresult shows the applied and filtered-out policies. gpupdate only refreshes them.
 = win-c-loopback 3

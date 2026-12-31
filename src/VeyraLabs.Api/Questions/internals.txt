@@ -141,10 +141,10 @@ e When memory cannot be freed any other way the kernel picks a process and kills
 # shell
 = int-both-streams 2
 ? Which redirects both standard output and standard error of cmd to all.log?
-+ cmd >all.log 2>&1
-- cmd 2>&1 >all.log
-- cmd >all.log
-- cmd | all.log
++ `cmd >all.log 2>&1`
+- `cmd 2>&1 >all.log`
+- `cmd >all.log`
+- `cmd | all.log`
 h Redirections are applied from left to right.
 e Output is pointed at the file first, and then errors are pointed at the same place.
 = int-devnull 2

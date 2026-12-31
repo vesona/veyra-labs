@@ -206,10 +206,10 @@ e An account needs the Log on as a service user right to run a service. It is se
 
 = win-icacls-show 2
 ? A user gets "Access is denied" on D:\Data. Before changing anything, which command shows who has what access?
-+ icacls D:\Data
-- attrib D:\Data
-- dir D:\Data
-- whoami /priv
++ `icacls D:\Data`
+- `attrib D:\Data`
+- `dir D:\Data`
+- `whoami /priv`
 h You want the access list of the folder.
 e icacls prints the entries of a file or folder. attrib shows attributes, whoami /priv your own privileges.
 
@@ -635,10 +635,10 @@ e Invoke-Command with -ComputerName runs the block there and returns the results
 
 = win-auditpol 2
 ? Which command shows which audit categories are being recorded?
-+ auditpol /get /category:*
-- gpupdate /force
-- wevtutil el
-- whoami /all
++ `auditpol /get /category:*`
+- `gpupdate /force`
+- `wevtutil el`
+- `whoami /all`
 h Audit policy has its own command line tool.
 e auditpol /get /category:* lists each subcategory with its setting. wevtutil el only lists the log names.
 

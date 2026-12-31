@@ -394,5 +394,8 @@ public static class FormerAnswers
         ("bank.count-lines", "sort file | uniq -c | sort -rn"),
         ("bank.dig", "dig <name>"),
         ("bank.ttl", "They cached the old answer until its time to live runs out"),
+        ("bank.cat-unit", "`systemctl cat <name>`"),
+        ("bank.masked", "It cannot be started at all until it is unmasked"),
+        ("bank.dig", "`dig web1.example.com`"),
     ];
 }

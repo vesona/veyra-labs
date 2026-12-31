@@ -29,10 +29,10 @@ h Ask how many names cat is given by each line.
 e One pair of quotes around the whole name keeps it together. Two pairs give cat two names, and the other two name files that are not there.
 = rocky-ex-type 2 @rhcsa-first-commands
 ? `help cd` explains cd, but `help ls` says there is no help topic. Which command shows why the two differ?
-+ type cd ls
-- whatis cd ls
-- man -k cd ls
-- file cd ls
++ `type cd ls`
+- `whatis cd ls`
+- `man -k cd ls`
+- `file cd ls`
 h Ask the shell what each of the two names stands for.
 e type says that cd is built into the shell and that ls is an alias or a program. help only covers what is built in. whatis and man -k read manual pages, and file looks for files with those names.
 = rocky-ex-man-section 1 @rhcsa-documentation
@@ -45,10 +45,10 @@ h The manual is divided into numbered sections, and one of them is for files.
 e Section 5 describes files and their formats. man passwd and man 1 passwd open the command's page, and man -f only repeats the one line descriptions.
 = rocky-ex-man-k 1 @rhcsa-documentation
 ? You want to change when an account expires and do not know the command. Which of these searches for pages that mention it?
-+ man -k expir
-- man expir
-- whatis expir
-- help expir
++ `man -k expir`
+- `man expir`
+- `whatis expir`
+- `help expir`
 h You have part of a word from a description, not the name of a page.
 e man -k, the same as apropos, searches names and short descriptions. man and whatis need the name of a page, and help only knows what is built into the shell.
 = rocky-ex-usr-share-doc 2 @rhcsa-documentation
@@ -280,10 +280,10 @@ h Ask which letter, if any, asked for compression.
 e The name is only a habit. Without J, or a to choose by the name, tar packs and does not compress. tar -cJf would give xz data.
 = rocky-ex-gzip-only 1 @rhcsa-archives
 ? You must keep data.csv as it is and also make a compressed copy of it. Which command does both at once?
-+ gzip -k data.csv
-- gzip data.csv
-- tar -z data.csv
-- zcat data.csv
++ `gzip -k data.csv`
+- `gzip data.csv`
+- `tar -z data.csv`
+- `zcat data.csv`
 h By default the compressor takes the place of the input.
 e gzip -k keeps the input and writes data.csv.gz beside it. Plain gzip removes the input, tar needs an action and a file name, and zcat reads a compressed file.
 = rocky-ex-bunzip 2 @rhcsa-archives
@@ -411,10 +411,10 @@ h One number says how long the password lasts, the other how early the warning c
 e -M 30 lets the password last 30 days, and -W 7 starts warning 7 days before that.
 = rocky-ex-gpasswd-d 1 @rhcsa-groups
 ? Which command takes mia out of the group qa and leaves her other groups alone?
-+ gpasswd -d mia qa
-- groupdel qa
-- userdel mia qa
-- usermod -g qa mia
++ `gpasswd -d mia qa`
+- `groupdel qa`
+- `userdel mia qa`
+- `usermod -g qa mia`
 h The group password tool can also delete one member.
 e gpasswd -d removes one user from one group. groupdel removes the whole group and usermod -g changes the primary group.
 = rocky-ex-id 2 @rhcsa-groups
@@ -883,10 +883,10 @@ h One letter asks for an exact match of the name.
 e -x matches the whole name. -f searches the full command line, -c counts and -n picks only the newest match.
 = rocky-ex-kill9 2 @rhcsa-processes
 ? `kill 4120` was run a minute ago and ps still lists the process, which ignores the request. What can the kernel end without asking it?
-+ kill -9 4120
-- kill -15 4120
-- kill -1 4120
-- killall -15 4120
++ `kill -9 4120`
+- `kill -15 4120`
+- `kill -1 4120`
+- `killall -15 4120`
 h One signal cannot be caught or ignored by a program.
 e Signal 9, KILL, is carried out by the kernel, so the program gets no say and no chance to clean up. 15 is what plain kill already sent.
 = rocky-ex-nice-start 2 @rhcsa-processes
@@ -1291,10 +1291,10 @@ h Look at the last key.
 e Changes stay in memory until w. q throws them away.
 = rocky-ex-partprobe 1 @rhcsa-partitions
 ? fdisk has written the table, but lsblk still does not list the new partition. What do you run before mkfs?
-+ partprobe /dev/sdb
-- mkfs.xfs /dev/sdb
-- systemctl daemon-reload
-- mount -a
++ `partprobe /dev/sdb`
+- `mkfs.xfs /dev/sdb`
+- `systemctl daemon-reload`
+- `mount -a`
 h The kernel still holds the old table.
 e partprobe asks the kernel to read the partition table again.
 = rocky-ex-blkid 2 @rhcsa-filesystems

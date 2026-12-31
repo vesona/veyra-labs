@@ -104,3 +104,43 @@ test('the data hall phone, which stands for no one ticket, sends no job', async 
   await expect(phone.getByText('A data hall.')).toBeVisible()
   expect(sent.screen).toMatch(/^A 3D place: Tidewater Colocation(\nLast looked at: .+)?$/)
 })
+
+test('a picture is added, sent with the question and the ones after it, and gone after Clear chat', async ({ page }) => {
+  await page.route('**/api/ai/models', (route) => route.fulfill({ json: { managed: false, local: true, models: [], problem: '', selected: '', current: 'test', ready: true, reason: '', loading: '' } }))
+  let vision = false
+  await page.route('**/api/ai/capabilities**', (route) => route.fulfill({ json: { model: 'test', known: true, vision, thinking: false, contextLength: 0, choices: [], note: '' } }))
+  const sent: { picture?: string; added?: boolean }[] = []
+  await page.route('**/api/helper/chat', (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ contentType: 'text/plain', body: `Answer ${sent.length}.` }) })
+  await page.goto('/')
+  await page.getByRole('button', { name: /lab partner/i }).first().click()
+  const box = page.getByRole('textbox', { name: 'Ask your lab partner' })
+  const dot = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGNQaHCAIwbiOABqQw4B6N2gWgAAAABJRU5ErkJggg==', 'base64')
+  await page.getByLabel('Picture to add').setInputFiles({ name: 'error.png', mimeType: 'image/png', buffer: dot })
+  await expect(page.getByText('The loaded model cannot read pictures.')).toBeVisible()
+  await box.fill('What is this?')
+  await box.press('Enter')
+  await expect(box).toHaveValue('What is this?')
+  expect(sent).toHaveLength(0)
+  await expect(page.getByRole('button', { name: 'Remove the picture' })).toBeVisible()
+
+  vision = true
+  await box.press('Enter')
+  await expect(page.getByText('Answer 1.')).toBeVisible()
+  await box.fill('And the second line?')
+  await box.press('Enter')
+  await expect(page.getByText('Answer 2.')).toBeVisible()
+  for (const request of sent) expect(request).toMatchObject({ added: true, picture: expect.stringMatching(/^data:image\/jpeg;base64,/) })
+
+  await page.getByRole('button', { name: 'Clear chat' }).click()
+  // Pasting does the same as choosing.
+  await box.evaluate((element, bytes) => {
+    const data = new DataTransfer()
+    data.items.add(new File([new Uint8Array(bytes)], 'shot.png', { type: 'image/png' }))
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  }, [...dot])
+  await page.getByRole('button', { name: 'Remove the picture' }).click()
+  await box.fill('What is a service?')
+  await box.press('Enter')
+  await expect(page.getByText('Answer 3.')).toBeVisible()
+  expect(sent[2].picture).toBeUndefined()
+})

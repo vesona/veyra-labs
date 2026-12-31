@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react'
 import type { Proposal } from '../../lib/settings'
 
 export type Msg = { id: string; role: 'user' | 'assistant'; text: string; running?: boolean; mode?: string; used?: string[]; settings?: Proposal; wish?: string; sent?: Sent; leftOut?: number }
-/** What went with a question about the screen: shown under it, and never stored. */
-export type Sent = { text: string; picture: string; note: string }
+/** What went with a question about the screen or a picture: shown under it, and never stored. */
+export type Sent = { text: string; picture: string; note: string; added?: boolean }
 export type Include = { ticket: boolean; hypothesis: boolean; terminal: boolean; records?: boolean; succinct?: boolean }
 type State = {
   threads: Record<string, Msg[]>

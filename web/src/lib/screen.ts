@@ -56,11 +56,7 @@ function drawnView() {
 export async function screenPicture(): Promise<string> {
   const source = drawnView()
   if (!source?.width || !source.height) return ''
-  const scale = Math.min(1, 1024 / source.width)
-  const copy = document.createElement('canvas')
-  copy.width = Math.round(source.width * scale)
-  copy.height = Math.round(source.height * scale)
-  const paper = copy.getContext('2d', { willReadFrequently: true })!
+  const { copy, paper } = smaller(source.width, source.height)
   // A 3D view can only be read in the frame it was drawn in, and not every frame is drawn.
   for (let tries = 0; tries < 30; tries++) {
     await new Promise(requestAnimationFrame)
@@ -71,6 +67,28 @@ export async function screenPicture(): Promise<string> {
     if (row.some((value, i) => value !== row[i % 4])) return copy.toDataURL('image/jpeg', 0.8)
   }
   return ''
+}
+
+// No wider or taller than a model needs to read it.
+function smaller(width: number, height: number) {
+  const scale = Math.min(1, 1024 / Math.max(width, height))
+  const copy = document.createElement('canvas')
+  copy.width = Math.max(1, Math.round(width * scale))
+  copy.height = Math.max(1, Math.round(height * scale))
+  return { copy, paper: copy.getContext('2d', { willReadFrequently: true })! }
+}
+
+/** A picture the learner pasted or chose, made small in the browser. Nothing else from the file goes with it. */
+export async function readPicture(file: Blob): Promise<string> {
+  const source = await createImageBitmap(file).catch(() => null)
+  if (!source) throw new Error('That file could not be read as a picture.')
+  const { copy, paper } = smaller(source.width, source.height)
+  // A see-through picture would otherwise turn black.
+  paper.fillStyle = '#fff'
+  paper.fillRect(0, 0, copy.width, copy.height)
+  paper.drawImage(source, 0, 0, copy.width, copy.height)
+  source.close()
+  return copy.toDataURL('image/jpeg', 0.85)
 }
 
 /** Whether a typed line asks about what is on the screen. */

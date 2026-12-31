@@ -1,5 +1,10 @@
 # What's new
 
+## 0.6.8 (not released)
+
+**Lab partner**
+- Paste or add a picture in the lab partner and ask about it. The model has to be one that reads pictures.
+
 ## 0.6.7 (2026-12-31, pre-release)
 
 **Finding your way**

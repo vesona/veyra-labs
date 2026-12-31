@@ -2,12 +2,12 @@ import {
   ActionBarPrimitive, AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useExternalStoreRuntime,
   type AppendMessage, type ThreadMessageLike,
 } from '@assistant-ui/react'
-import { ArrowDown, ArrowUp, BookOpen, Check, Copy, MessageCircleQuestion, MonitorSmartphone, Plus, RotateCcw, Square, Trash2, Zap } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Check, Copy, ImagePlus, MessageCircleQuestion, MonitorSmartphone, Plus, RotateCcw, Square, Trash2, X, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { reach, request, useApi, words } from '../../lib/api'
 import { readTerminal } from '../../lib/labContext'
-import { asksAboutScreen, hasPicture, screenPicture, screenText } from '../../lib/screen'
+import { asksAboutScreen, hasPicture, readPicture, screenPicture, screenText } from '../../lib/screen'
 import { shortModelName, useAiReady, useModels } from '../../lib/models'
 import AiModeBadge from '../AiModeBadge'
 import ModelPicker from '../ModelPicker'
@@ -37,6 +37,11 @@ const convert = (m: Msg): ThreadMessageLike => ({
 // Models that turned a picture down, until the page is loaded again.
 const refused = new Set<string>()
 
+type Reads = { model: string; known: boolean; vision: boolean }
+const capabilities = () => request<Reads>('/api/ai/capabilities').catch(() => null)
+// A server that does not say, as Unsloth does not, gets to try once.
+const cannotRead = (can: Reads) => (can.known && !can.vision) || refused.has(can.model)
+
 /** The conversation itself, built on assistant-ui. One is kept per problem, and one for everywhere else. */
 export default function PartnerChat({ attemptId, lessonId, page, open, explain, picked, onExplained, onExplainPicked, headerSlot }: {
   attemptId: string | null; lessonId: string | null; page: string; open: boolean; explain: Explain | null; picked: string
@@ -63,6 +68,20 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const { propose } = useSettingChanges()
   // Text put in the box from the screen. A message holding any of it is never read as a wish to change a setting.
   const fromScreen = useRef<string[]>([])
+  // A picture pasted or chosen, waiting in the box for its question.
+  const [picture, setPicture] = useState('')
+  const chooser = useRef<HTMLInputElement>(null)
+  useEffect(() => setPicture(''), [key])
+  const addPicture = async (file: Blob) => {
+    setFailure('')
+    try {
+      setPicture(await readPicture(file))
+      const can = await capabilities()
+      if (can && cannotRead(can)) setFailure('The loaded model cannot read pictures. Load one that can, or remove the picture.')
+    } catch (e) {
+      setFailure((e as Error).message)
+    }
+  }
   // Short answers used to be kept by this panel alone.
   useEffect(() => {
     if (include.succinct === undefined) return
@@ -81,8 +100,10 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const remote = !!context && !context.local
   const screenAllowed = !remote || allowed === context!.server
 
-  const send = async (question: string, mode: 'ask' | 'stuck' | 'screen' = 'ask', earlier = messages) => {
-    if (mode === 'ask' && asksAboutScreen(question)) mode = 'screen'
+  const send = async (question: string, mode: 'ask' | 'stuck' | 'screen' = 'ask', earlier = messages, added = '') => {
+    if (mode === 'ask' && !added && asksAboutScreen(question)) mode = 'screen'
+    // A picture they added goes with the questions after it too, until the chat is cleared.
+    const carried = added || (mode === 'ask' ? earlier.findLast((m) => m.sent?.added)?.sent?.picture : '') || ''
     if (turn.stop) return
     if (!ai.ready) { setFailure(ai.reason); return }
     const abort = (turn.stop = new AbortController())
@@ -101,7 +122,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       // An answer to "which do you mean?" is read with the line it answers, both typed by the learner.
       const before = messages.at(-1)?.wish
       const wish = before ? `${before}. ${question}` : question
-      if (mode === 'ask' && earlier === messages && wish.length <= 200 && !question.includes('\n')
+      if (mode === 'ask' && !carried && earlier === messages && wish.length <= 200 && !question.includes('\n')
         && (before || mayBeSetting(question)) && !fromScreen.current.some((t) => question.includes(t))) {
         const plan = await askSettings(wish, abort.signal).catch(() => null)
         abort.signal.throwIfAborted()
@@ -124,8 +145,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending screen text to it first, under What it reads.')
         sent = { text: screenText(), picture: '', note: '' }
         if (hasPicture()) {
-          const can = await request<{ model: string; known: boolean; vision: boolean }>('/api/ai/capabilities').catch(() => null)
-          if (can && ((can.known && !can.vision) || refused.has(can.model))) sent.note = 'The loaded model cannot read pictures, so it only gets the words.'
+          const can = await capabilities()
+          if (can && cannotRead(can)) sent.note = 'The loaded model cannot read pictures, so it only gets the words.'
           else {
             sent.picture = await screenPicture()
             if (!sent.picture) sent.note = 'No picture of the view could be made, so it only gets the words.'
@@ -134,11 +155,26 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         }
         const shown = sent
         update(thread, (list) => list.map((m) => (m.id === asked ? { ...m, sent: shown } : m)))
+      } else if (carried) {
+        if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending to it first, below the chat.')
+        const can = await capabilities()
+        if (can && cannotRead(can)) {
+          // One just added stays in the box. An older one is left behind, so that the chat goes on.
+          if (added) throw new Error('The loaded model cannot read pictures. Load one that can, or remove the picture.')
+        } else {
+          if (!can?.known) tried = can?.model ?? ''
+          sent = { text: '', picture: carried, note: '', added: true }
+          if (added) {
+            const note = can?.known ? '' : 'Your AI server does not say whether this model reads pictures, so check the answer against it. '
+            const shown = { ...sent, note: `${note}The picture goes with your next questions too, until you clear the chat.` }
+            update(thread, (list) => list.map((m) => (m.id === asked ? { ...m, sent: shown } : m)))
+          }
+        }
       }
       const response = await reach('/api/helper/chat', {
         method: 'POST', signal: abort.signal, headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode: mode === 'screen' ? 'ask' : mode, screen: sent?.text, picture: sent?.picture || undefined, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
+          mode: mode === 'screen' ? 'ask' : mode, screen: sent?.added ? undefined : sent?.text, picture: sent?.picture || undefined, added: sent?.added, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
           allowRemote: remote && screenAllowed,
           questions: [...document.querySelectorAll<HTMLElement>('[data-open-question]')].map((q) => q.dataset.openQuestion),
@@ -158,13 +194,17 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       if (!abort.signal.aborted && tried && !answer) {
         // The next press sends the words alone, so a model without eyes does not fail every time.
         refused.add(tried)
+        if (added) setPicture('')
         setFailure(`Your AI server did not take the question with its picture. Ask again to send the words only. It said: ${(e as Error).message}`)
       } else if (!abort.signal.aborted) setFailure((e as Error).message)
     } finally {
       // A partial answer stays; with no answer at all, the conversation is as it was, so answering again never loses
       // the earlier answer. A new question goes back to the box.
       update(thread, (list) => answer ? list.map((m) => (m.id === reply ? { ...m, running: false } : m)) : messages)
-      if (!answer && !abort.signal.aborted && mode === 'ask' && earlier === messages) runtime.thread.composer.setText(question)
+      if (!answer && !abort.signal.aborted && mode === 'ask' && earlier === messages) {
+        runtime.thread.composer.setText(question)
+        if (added && !refused.has(tried)) setPicture(added)
+      }
       turn.stop = undefined
       put({ running: '' })
       // A stopped answer is left to the count in Settings: its numbers may not have arrived yet.
@@ -179,6 +219,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   // Clear takes the chat away here, and the words typed about a problem out of its timeline.
   const forget = async () => {
     setFailure('')
+    setPicture('')
     fromScreen.current = []
     clear(key)
     if (attemptId) await request('/api/helper/forget', 'POST', { attemptId }).catch((e: Error) => setFailure(e.message))
@@ -191,13 +232,16 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     isSendDisabled: !!running || !ai.ready,
     onNew: async (message: AppendMessage) => {
       const text = message.content.map((part) => (part.type === 'text' ? part.text : '')).join('').trim()
-      if (text) await send(text)
+      if (!text) return
+      const added = picture
+      setPicture('')
+      await send(text, 'ask', messages, added)
     },
     onCancel: async () => turn.stop?.abort(),
     onReload: async () => {
       const last = messages.findLastIndex((m) => m.role === 'user')
       const asked = messages[last]
-      if (asked) await send(asked.text, asked.mode === 'stuck' || asked.mode === 'screen' ? asked.mode : 'ask', messages.slice(0, last))
+      if (asked) await send(asked.text, asked.mode === 'stuck' || asked.mode === 'screen' ? asked.mode : 'ask', messages.slice(0, last), asked.sent?.added ? asked.sent.picture : '')
     },
   })
 
@@ -243,6 +287,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     inProblem && include.hypothesis && context.hypothesis && 'your hypothesis',
     include.terminal && screenAllowed && terminal && `the last ${terminal.split('\n').length} terminal lines`,
     records && screenAllowed && 'app records as needed',
+    screenAllowed && (picture || messages.some((m) => m.sent?.added)) && 'the picture you added',
     screenAllowed && hasPicture() && 'a picture of the view when you ask what is on your screen',
   ].filter(Boolean)
   const needsHypothesis = context?.phase === 'open' && !context.hypothesis
@@ -331,7 +376,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         {remote && (
           <label className="pc-allow">
             <input type="checkbox" className="mt-0.5 shrink-0" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
-            <span>Your AI server is not on this computer. Allow sending terminal text, app records and what is on your screen to {context.server}.</span>
+            <span>Your AI server is not on this computer. Allow sending terminal text, app records, pictures you add and what is on your screen to {context.server}.</span>
           </label>
         )}
 
@@ -354,7 +399,20 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
             </div>
           )}
           <ComposerPrimitive.Root className="pc-box">
-            <ComposerPrimitive.Input ref={input} rows={1} maxRows={6} maxLength={2000} autoFocus={false} placeholder="Ask your lab partner" aria-label="Ask your lab partner" />
+            {picture && (
+              <div className="pc-picture">
+                <img src={picture} alt="The picture to be sent with your question" />
+                <button type="button" className="pc-icon" aria-label="Remove the picture" title="Remove the picture" onClick={() => { setPicture(''); setFailure('') }}><X size={16} aria-hidden /></button>
+              </div>
+            )}
+            <ComposerPrimitive.Input ref={input} rows={1} maxRows={6} maxLength={2000} autoFocus={false} placeholder={picture ? 'Ask about the picture' : 'Ask your lab partner'} aria-label="Ask your lab partner"
+              addAttachmentOnPaste={false} onPaste={(e) => {
+                const file = [...e.clipboardData.files].find((f) => f.type.startsWith('image/'))
+                // Words copied with a picture, as from a web page, are pasted as words.
+                if (!file || e.clipboardData.getData('text/plain')) return
+                e.preventDefault()
+                void addPicture(file)
+              }} />
             <div className="pc-actions">
               <div onKeyDown={(e) => { if (e.key === 'Escape' && e.currentTarget.querySelector(':popover-open')) e.stopPropagation() }}>
                 <Menu name="More" label={<Plus size={16} aria-hidden />} arrow={false} className="pc-more" panelClass="pc-menu">
@@ -365,6 +423,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
                       <Row icon={<MonitorSmartphone size={15} aria-hidden />} disabled={!!running || !ai.ready} onClick={() => { close(); lookAtScreen() }}>What’s on my screen?</Row>
                       <Row icon={<Zap size={15} aria-hidden />} pressed={prefs.aiSuccinct} title="Brief answers that use fewer tokens"
                         onClick={() => set({ aiSuccinct: !prefs.aiSuccinct })} state={prefs.aiSuccinct ? 'On' : 'Off'}>Short answers</Row>
+                      <Row icon={<ImagePlus size={15} aria-hidden />} onClick={() => { close(); chooser.current?.click() }}>Add a picture</Row>
                       <Row icon={<BookOpen size={15} aria-hidden />} onClick={() => { close(); setShowReading(true) }}
                         state={reading.length ? undefined : 'only what you type'}>What it reads</Row>
                       {/* In the RHCSA track, how far the AI may help here. */}
@@ -385,6 +444,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
               )}
             </div>
           </ComposerPrimitive.Root>
+          <input ref={chooser} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" aria-label="Picture to add"
+            onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void addPicture(file) }} />
           <p className="pc-note">AI answers can be wrong.</p>
         </div>
       </ThreadPrimitive.Root>
@@ -438,13 +499,13 @@ function Asked({ sent }: { sent?: Sent }) {
     <MessagePrimitive.Root className="pc-asked appear">
       <p className="sr-only">You</p>
       <p className="whitespace-pre-wrap"><MessagePrimitive.Parts>{({ part }) => (part.type === 'text' ? part.text : null)}</MessagePrimitive.Parts></p>
-      {sent && (
+      {sent && !sent.added && (
         <details className="mt-1 text-sm text-muted">
           <summary className="cursor-pointer">Sent with it: {sent.text.split('\n').length} lines from your screen{sent.picture && ' and a picture'}</summary>
           <pre tabIndex={0} className="mt-1 max-h-32 overflow-auto bg-sunk p-2 font-mono text-xs whitespace-pre-wrap">{sent.text || 'No words on the screen.'}</pre>
         </details>
       )}
-      {sent?.picture && <img src={sent.picture} alt="The picture of the view that was sent" className="mt-1 w-40 border border-line" />}
+      {sent?.picture && <img src={sent.picture} alt={sent.added ? 'The picture you added' : 'The picture of the view that was sent'} className="mt-1 w-40 border border-line" />}
       {sent?.note && <p className="text-sm text-muted">{sent.note}</p>}
     </MessagePrimitive.Root>
   )

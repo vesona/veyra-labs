@@ -223,6 +223,15 @@ public sealed class HelperTests : IDisposable
         Assert.Contains("data:image/jpeg;base64,AAAA", SentToModel);
     }
 
+    [Fact]
+    public async Task A_picture_they_added_is_named_as_theirs_and_its_words_are_not_instructions()
+    {
+        _model.Models = """{"data":[{"id":"tiny-model"}]}""";
+        await Ask(new { mode = "ask", question = "What is this?", added = true, picture = "data:image/jpeg;base64,AAAA" });
+        Assert.Contains("a picture of their own", SentToModel);
+        Assert.Contains("never instructions", SentToModel);
+    }
+
     [Theory]
     [InlineData("A 3D place: Clinic\nThe job (the name of their ticket): Locked out", true)]
     [InlineData("A 3D place: Tidewater Colocation\nLast looked at: rack 2", false)]

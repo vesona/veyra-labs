@@ -160,7 +160,7 @@ Words: partner helper assistant panel window dock float shortcut explain stuck
 Ctrl+J or the Lab partner button at the right edge opens the lab partner; Esc closes it. It can be docked or dragged out as a window.
 
 While a question on the Questions page or in a lesson check is still to be answered, the lab partner gives hints and explains, and does not say which choice is right. Help on a question counts as a hint. After you answer, it explains freely.
-Select text and choose Ask about this to put it in the message box, then type a question or just send it. The + button in the box holds I'm stuck, What's on my screen?, Short answers and What it reads, with its switches.
+Select text and choose Ask about this to put it in the message box, then type a question or just send it. The + button in the box holds I'm stuck, What's on my screen?, Short answers, Add a picture and What it reads, with its switches. A picture can also be pasted into the box. It is made small, goes only to your AI server, stays with the chat until you clear it, and is never stored. The model has to be one that reads pictures.
 Short answers, under +, uses fewer tokens. The model's name in the box chooses the model, loads or unloads it where the server can, sets Thinking and shows the tokens the chat used. Clear chat is beside the title.
 A new question takes the newest messages of the chat along, 8 unless you choose otherwise in Settings, and fewer when the
 model cannot read that many. Clear removes the chat, and what you typed about a problem leaves its timeline.

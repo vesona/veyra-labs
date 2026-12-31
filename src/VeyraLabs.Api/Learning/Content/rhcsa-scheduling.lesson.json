@@ -61,7 +61,8 @@
           "note": "02:15 had passed today, so `at` chose tomorrow."
         },
         {"command": "sudo systemctl stop atd\necho date | at now + 1 minute\nsudo systemctl start atd", "output": "warning: commands will be executed using /bin/sh\njob 5 at Tue Dec 29 18:37:00 2026\nCan't open /run/atd.pid to signal atd. No atd running?", "note": "The job is queued all the same. Nothing runs it until `atd` is running."}
-      ]
+      ],
+      "exercise": {"task": "Queue `date` to run in one hour, see it in the list, then remove it.", "command": "echo date | at now + 1 hour\natq", "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 00:41:00 2027\n1\tFri Jan  1 00:41:00 2027 a student", "note": "Remove it with `atrm` and the number that `atq` shows first."}
     },
     {
       "title": "The five fields of cron",
@@ -85,7 +86,8 @@
           "output": "\"-\":1: bad minute\nInvalid crontab file, can't install.",
           "note": "A broken table is refused. `<<<` hands the quoted text to the command as its input."
         }
-      ]
+      ],
+      "exercise": {"task": "Give yourself a cron job that runs `/usr/bin/true` every day at 06:15, and list it.", "command": "echo '15 6 * * * /usr/bin/true' | crontab -\ncrontab -l", "output": "15 6 * * * /usr/bin/true", "note": "`crontab -e` does the same in an editor. This way replaces the whole table."}
     },
     {
       "title": "Cron is not your shell",

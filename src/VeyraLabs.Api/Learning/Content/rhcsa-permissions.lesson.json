@@ -94,7 +94,7 @@
         },
         {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "builds": true, "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
       ],
-      "exercise": {"task": "Make a file `rota` and a group `crew`, give the file to that group only, and check.", "command": "sudo groupadd crew\ntouch rota\nsudo chgrp crew rota\nls -l rota", "output": "-rw-r--r--. 1 student crew 0 Dec 31 23:38 rota", "note": "The owner stays `student` and the group becomes `crew`."}
+      "exercise": {"task": "Make a file `rota` and a group `crew`, give the file to that group only, and check.", "command": "sudo groupadd crew\ntouch rota\nsudo chgrp crew rota\nls -l rota", "output": "-rw-r--r--. 1 student crew 0 Dec 31 23:38 rota", "note": "The owner stays as it was and the group becomes `crew`."}
     },
     {
       "title": "Folders: the parts people get wrong",
@@ -120,7 +120,7 @@
         },
         {"command": "mkdir drop\ntouch drop/old\nchown ana drop/old\nchmod 755 drop\nsu ana -c 'rm -f drop/old'", "output": "rm: cannot remove 'drop/old': Permission denied", "note": "`ana` owns the file and still cannot delete it. Deleting changes the folder, and on `drop` only `root` has `w`."}
       ],
-      "exercise": {"task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it.", "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list", "output": "cat: shelf/list: Permission denied\ntea", "note": "The file's own rights never changed."}
+      "exercise": {"task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it. Do this as `student`: type `exit` first if you are in a root shell.", "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list", "output": "cat: shelf/list: Permission denied\ntea", "note": "The file's own rights never changed."}
     },
     {
       "title": "Diagnosing \"Permission denied\"",

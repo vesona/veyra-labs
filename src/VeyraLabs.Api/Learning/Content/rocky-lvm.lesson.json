@@ -40,7 +40,8 @@
           "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to 1.25 GiB (320 extents).\n  Extending file system ext4 to 1.25 GiB (1342177280 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 327680 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.",
           "note": "One command did both layers."
         }
-      ]
+      ],
+      "exercise": {"task": "Grow the volume `share` in the group `veyradata` by 100 MiB.", "command": "sudo lvextend -L +100M /dev/veyradata/share\nsudo lvs veyradata", "output": "  Size of logical volume veyradata/share changed from 300.00 MiB (75 extents) to 400.00 MiB (100 extents).\n  Logical volume veyradata/share successfully resized.\n  LV    VG        Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  share veyradata -wi-a----- 400.00m", "note": "This one holds no filesystem yet, so there is nothing else to grow."}
     },
     {
       "title": "In two steps, per filesystem",
@@ -73,7 +74,8 @@
       "text": [
         "Verify with `lvs` for the volume and `df -h` for the filesystem. Growing changes no device name or UUID, so an existing fstab line keeps working.",
         "A new volume needs its own line in `/etc/fstab`. `/dev/vg/lv` is a stable name. Then run `sudo systemctl daemon-reload` and `sudo mount -a`, so a mistake shows now and not at the next boot."
-      ]
+      ],
+      "exercise": {"task": "Find out whether the group `lessonvg` has space left.", "command": "sudo vgs lessonvg", "output": "  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   2   0 wz--n- <5.00g <2.50g", "note": "Read `VFree`."}
     }
   ],
   "checks": [

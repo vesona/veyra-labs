@@ -38,7 +38,8 @@
           "note": "-L takes a size. -l takes a number of extents: 128 of 4 MiB is 512 MiB."
         },
         {"command": "sudo lvcreate -n empty -L 100M lessonvg\nsudo mkdir -p /srv/empty\nsudo mount /dev/lessonvg/empty /srv/empty", "output": "mount: /srv/empty: wrong fs type, bad option, bad superblock on /dev/mapper/lessonvg-empty, missing codepage or helper program, or other error.", "note": "A new volume is only raw space. `mount` needs a filesystem on it, so this waits for `mkfs`. The long message does not say that in plain words."}
-      ]
+      ],
+      "exercise": {"task": "Press **Start fresh** first if you ran the commands above. On `/dev/vdb`, make a volume group `datavg` with a volume `docs` of 500 MiB.", "command": "sudo pvcreate /dev/vdb\nsudo vgcreate datavg /dev/vdb\nsudo lvcreate -n docs -L 500M datavg\nsudo lvs datavg", "output": "  Physical volume \"/dev/vdb\" successfully created.\n  Volume group \"datavg\" successfully created\n  Logical volume \"docs\" created.\n  LV   VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  docs datavg -wi-a----- 500.00m"}
     },
     {
       "title": "Extents",
@@ -57,7 +58,8 @@
           "note": "50 extents of 16 MiB is 800 MiB. 100M does not divide evenly, so LVM rounds up."
         },
         {"command": "sudo lvcreate -n rest -l 100%FREE bigvg\nsudo vgs bigvg", "builds": true, "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize VFree\n  bigvg   1   3   0 wz--n- 4.98g    0", "note": "`100%FREE` gave the new volume everything that was left, so `VFree` is now 0."}
-      ]
+      ],
+      "exercise": {"task": "Press **Start fresh** first if you ran the commands above. On `/dev/vdc`, make a group `smallvg` with 8 MiB extents and a volume `ten` of 10 extents.", "command": "sudo vgcreate -s 8M smallvg /dev/vdc\nsudo lvcreate -n ten -l 10 smallvg\nsudo lvs smallvg", "output": "  Physical volume \"/dev/vdc\" successfully created.\n  Volume group \"smallvg\" successfully created\n  Logical volume \"ten\" created.\n  LV  VG      Attr       LSize  Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  ten smallvg -wi-a----- 80.00m", "note": "10 extents of 8 MiB make 80 MiB."}
     },
     {
       "title": "Adding and taking away disks",

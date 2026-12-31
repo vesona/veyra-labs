@@ -43,7 +43,8 @@
           "output": "NAME      TYPE      SIZE USED PRIO\n/dev/vdb2 partition 512M   0B   -2",
           "note": "Active now, but not after a reboot."
         }
-      ]
+      ],
+      "exercise": {"task": "Turn the partition `/dev/vdb1` into swap, start using it and check.", "command": "sudo mkswap /dev/vdb1\nsudo swapon /dev/vdb1\nswapon --show", "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nno label, UUID=fec50738-aa75-4e2c-a649-e35886a978c8\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdb1 partition 512M   0B   -3"}
     },
     {
       "title": "Swap in a file or a logical volume",
@@ -63,7 +64,8 @@
           "note": "Now only root can read the file, and the kernel uses it. No output means both worked."
         },
         {"command": "sudo swapoff /swapfile.demo\nsudo mkswap /swapfile.demo\nsudo swapon /swapfile.demo", "builds": true, "output": "Setting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794", "note": "The same file, formatted again. Compare the UUID with the one the first `mkswap` printed: it is a new one."}
-      ]
+      ],
+      "exercise": {"task": "Make a swap file `/swapfile.try` of 128 MiB that only root can read, and switch it on.", "command": "sudo dd if=/dev/zero of=/swapfile.try bs=1M count=128 status=none\nsudo chmod 0600 /swapfile.try\nsudo mkswap /swapfile.try\nsudo swapon /swapfile.try\nswapon --show", "output": "Setting up swapspace version 1, size = 128 MiB (134213632 bytes)\nno label, UUID=fec50738-aa75-4e2c-a649-e35886a978c8\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/swapfile.try file      128M   0B   -3"}
     },
     {
       "title": "Surviving a reboot",

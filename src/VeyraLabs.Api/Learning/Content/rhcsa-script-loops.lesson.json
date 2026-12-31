@@ -33,7 +33,8 @@
           "output": "web1\nweb2\nweb3",
           "note": "A loop can also be typed on one line. Note the `;` before `do` and `done`."
         }
-      ]
+      ],
+      "exercise": {"task": "Make the files `day1.txt`, `day2.txt` and `day3.txt` with one `for` loop.", "command": "for n in 1 2 3; do touch day$n.txt; done\nls day*", "output": "day1.txt\nday2.txt\nday3.txt"}
     },
     {
       "title": "Command line input",
@@ -91,7 +92,8 @@
           "output": "staff.txt: 3\nskipping /nothing\nhosts.sh: 4\ntotal: 7",
           "note": "A missing file is reported and passed over."
         }
-      ]
+      ],
+      "exercise": {"task": "Make two files ending in `.note`, then print each name without its ending.", "command": "touch a.note b.note\nfor f in *.note; do basename \"$f\" .note; done", "output": "a\nb"}
     },
     {
       "title": "Using what a command prints",
@@ -151,7 +153,8 @@
           "output": "try 1\ntry 2\ntry 3",
           "note": "The counter must change inside the loop."
         }
-      ]
+      ],
+      "exercise": {"task": "Put three words on three lines in `words.txt`, then print each one with `-` in front, reading line by line.", "command": "printf 'red\\ngreen\\nblue\\n' > words.txt\nwhile read -r w; do echo \"- $w\"; done < words.txt", "output": "- red\n- green\n- blue"}
     },
     {
       "title": "Two surprises: lost values and lost failures",

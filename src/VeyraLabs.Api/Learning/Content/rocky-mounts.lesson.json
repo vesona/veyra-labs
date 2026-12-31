@@ -59,7 +59,8 @@
         },
         {"command": "sudo mkfs.ext4 -q -F /dev/vdc2\nsudo blkid -s LABEL /dev/vdc2", "output": "", "note": "A new filesystem, so `blkid` has no label to print."},
         {"command": "sudo e2label /dev/vdc2 archive\nsudo blkid -s LABEL /dev/vdc2", "output": "/dev/vdc2: LABEL=\"archive\"", "note": "`e2label` gives it the label again, the one fstab looks for."}
-      ]
+      ],
+      "exercise": {"task": "Find the UUID and the label of `/dev/vdc1`.", "command": "sudo blkid /dev/vdc1", "output": "/dev/vdc1: LABEL=\"reports\" UUID=\"fec50738-aa75-4e2c-a649-e35886a978c8\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"reports\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\"", "note": "Your UUID differs."}
     },
     {
       "title": "Writing the line",
@@ -104,7 +105,8 @@
           "output": "mount: /srv/archive: can't find UUID=1111-2222.",
           "note": "mount -a reports the same mistake. -T names another fstab file."
         }
-      ]
+      ],
+      "exercise": {"task": "Check the file system table, then mount everything in it and confirm that `/srv/reports` is mounted.", "command": "sudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/reports", "output": "Success, no errors or warnings detected\nTARGET       SOURCE    FSTYPE OPTIONS\n/srv/reports /dev/vdc1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"}
     }
   ],
   "pitfalls": [

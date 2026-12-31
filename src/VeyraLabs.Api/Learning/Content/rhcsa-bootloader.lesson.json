@@ -43,7 +43,8 @@
           "output": "index=0\nkernel=\"/boot/vmlinuz-6.12.0-264.16.1.el10_3.x86_64\"\nargs=\"console=ttyS0,115200n8 no_timer_check crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M \"\nroot=\"UUID=726bc781-b6f1-49ed-b938-17929071430d\"\ninitrd=\"/boot/initramfs-6.12.0-264.16.1.el10_3.x86_64.img\"\ntitle=\"Rocky Linux (6.12.0-264.16.1.el10_3.x86_64) 10.3 (Red Quartz)\"\nid=\"4cb6369e985e46e9888ee931c8ebb552-6.12.0-264.16.1.el10_3.x86_64\"",
           "note": "`args` are the options you can add to or remove from."
         }
-      ]
+      ],
+      "exercise": {"task": "Find which kernel boots by default and which options it gets.", "command": "sudo grubby --default-kernel\nsudo grubby --info=DEFAULT", "output": "/boot/vmlinuz-6.12.0-124.el10.x86_64\nindex=0\nkernel=\"/boot/vmlinuz-6.12.0-124.el10.x86_64\"\nargs=\"ro console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M\"\nroot=\"UUID=726bc781-b6f1-49ed-b938-17929071430d\"\ninitrd=\"/boot/initramfs-6.12.0-124.el10.x86_64.img\"\ntitle=\"Rocky Linux (6.12.0-124.el10.x86_64) 10.3 (Red Quartz)\"\nid=\"veyra-6.12.0-124.el10.x86_64\"", "note": "Read the `args` line."}
     },
     {
       "title": "Add and remove kernel options",
@@ -73,7 +74,8 @@
           "output": "",
           "note": "Gone again."
         }
-      ]
+      ],
+      "exercise": {"task": "Add the option `loglevel=4` to every entry, check, then take it away again.", "command": "sudo grubby --update-kernel=ALL --args=loglevel=4\nsudo grubby --info=DEFAULT | grep args\nsudo grubby --update-kernel=ALL --remove-args=loglevel\nsudo grubby --info=DEFAULT | grep args", "output": "args=\"ro console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M loglevel=4\"\nargs=\"ro console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M\""}
     },
     {
       "title": "Menu settings and grub2-mkconfig",

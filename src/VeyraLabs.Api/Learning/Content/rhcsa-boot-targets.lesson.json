@@ -35,7 +35,8 @@
           "output": "No scheduled shutdown.",
           "note": "Ask whether one is still waiting. The answer goes to standard error, so `> <file>` alone does not catch it. Use `2> <file>`."
         }
-      ]
+      ],
+      "exercise": {"task": "Plan a restart in 30 minutes, look at the plan, then cancel it.", "command": "sudo shutdown -r +30\nshutdown --show\nsudo shutdown -c", "output": "Reboot scheduled for Fri 2027-01-01 00:11:01 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 00:11:01 UTC, use 'shutdown -c' to cancel."}
     },
     {
       "title": "What a target is",
@@ -79,7 +80,8 @@
           "output": "multi-user.target",
           "note": "Always read it back."
         }
-      ]
+      ],
+      "exercise": {"task": "Make the server boot to a graphical screen, check, then put it back to the text one.", "command": "sudo systemctl set-default graphical.target\nsystemctl get-default\nsudo systemctl set-default multi-user.target\nsystemctl get-default", "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.\ngraphical.target\nRemoved '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.\nmulti-user.target", "note": "Nothing on the running system changes."}
     },
     {
       "title": "Switch now, or for one boot",

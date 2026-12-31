@@ -41,7 +41,8 @@
           "note": "Hand setting is refused while NTP is on."
         },
         {"command": "sudo timedatectl set-ntp false\nsystemctl is-enabled chronyd\nsudo timedatectl set-time \"2026-01-01 00:00:00\"\nsudo timedatectl set-ntp true", "output": "disabled", "note": "With NTP off, `chronyd` is stopped and disabled, and the hand setting is accepted without a word. The last line turns it on again."}
-      ]
+      ],
+      "exercise": {"task": "Set the time zone to Tokyo, look, and set it back to UTC.", "command": "sudo timedatectl set-timezone Asia/Tokyo\ntimedatectl\nsudo timedatectl set-timezone UTC", "output": "               Local time: Fri 2027-01-01 08:41:08 JST\n           Universal time: Thu 2026-12-31 23:41:08 UTC\n                 RTC time: Thu 2026-12-31 23:41:08\n                Time zone: Asia/Tokyo (JST, +0900)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
     },
     {
       "title": "Choose a time server",
@@ -81,7 +82,8 @@
           "note": "`Leap status: Normal` means synchronised. One stratum below the server."
         },
         {"command": "getent hosts ntp1.example.com\ngetent hosts ntp9.example.com", "output": "172.25.250.254  ntp1.example.com", "note": "The first name resolves to an address. The second, mistyped, prints nothing: `chrony` could never reach it."}
-      ]
+      ],
+      "exercise": {"task": "Find out which time server is in use.", "command": "chronyc sources", "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.2.rocky.pool.ntp.org     2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.2.rocky.pool.ntp.org     2   6   377    24  +157us[ +191us] +/-   13ms\n^+ ntp3.2.rocky.pool.ntp.org     2   6   377    27  +194us[ +232us] +/-   14ms\n^+ ntp4.2.rocky.pool.ntp.org     2   6   377    30  +231us[ +273us] +/-   15ms", "note": "The line that starts with `^*`."}
     },
     {
       "title": "When there is no answer",

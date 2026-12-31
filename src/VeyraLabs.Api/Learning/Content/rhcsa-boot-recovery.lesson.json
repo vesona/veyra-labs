@@ -107,7 +107,8 @@
           "output": "system_u:object_r:shadow_t:s0 /etc/shadow",
           "note": "After the relabel and restart, the label is back."
         }
-      ]
+      ],
+      "exercise": {"task": "Look at the SELinux label of the password file, so you know what a right one looks like.", "command": "ls -Z /etc/shadow", "output": "system_u:object_r:shadow_t:s0 /etc/shadow", "note": "After a password reset without `/.autorelabel`, this label is what goes missing."}
     },
     {
       "title": "A bad line in /etc/fstab",
@@ -124,7 +125,8 @@
           "output": "/data9\n   [E] unreachable on boot required source: UUID=0000-missing\n   [W] your fstab has been modified, but systemd still uses the old version;\n       use 'systemctl daemon-reload' to reload\n\n0 parse errors, 1 error, 1 warning",
           "note": "Run this before rebooting and the problem never reaches the boot. Here the UUID does not exist."
         }
-      ]
+      ],
+      "exercise": {"task": "Check the lines of `/etc/fstab` for mistakes without mounting anything.", "command": "sudo findmnt --verify", "output": "Success, no errors or warnings detected"}
     }
   ],
   "pitfalls": [

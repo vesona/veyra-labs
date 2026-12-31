@@ -26,7 +26,8 @@
           "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb  252:16   0   5G  0 disk ",
           "note": "No partitions and nothing mounted. Still check that it is the disk you were told to use."
         }
-      ]
+      ],
+      "exercise": {"task": "Look at the disk `/dev/vdc` before touching it: what is on it?", "command": "lsblk /dev/vdc\nsudo parted /dev/vdc print", "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk\nError: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags:", "note": "A disk with no table has nothing listed under it."}
     },
     {
       "title": "fdisk, step by step",
@@ -69,7 +70,8 @@
           "output": "Error: You requested a partition from 1074MB to 3221MB (sectors 2097152..6291455).\nThe closest location we can manage is 1612MB to 3221MB (sectors 3147776..6291455).",
           "note": "The start lies inside partition 2. Use print free to see the gaps."
         }
-      ]
+      ],
+      "exercise": {"task": "Give `/dev/vdc` a new GPT table with one partition of 512 MiB called `test`.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart test 1MiB 513MiB\nlsblk /dev/vdc", "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n└─vdc1 252:33   0 512M  0 part", "note": "Only do this on a disk that holds nothing you need."}
     },
     {
       "title": "Deleting, safely",
@@ -78,7 +80,8 @@
         "Then delete with `d` in fdisk, or `sudo parted /dev/vdb rm 2`. Adding a partition in free space does not touch the others. That is what the exam means by adding storage **non-destructively**. If the kernel does not show a change, run `sudo partprobe /dev/vdb` and then `sudo udevadm settle`.",
         "For example, a disk has partition 1 from 1 MiB to 1 GiB, holding files. `sudo parted /dev/vdb mkpart logs 1GiB 2GiB` adds partition 2 in the free space, and `print` shows partition 1 with the same start and end as before. After `swapoff /dev/vdb3` and `rm 3`, `grep vdb3 /etc/fstab` still prints the old swap line until you delete it yourself.",
         "The `gdisk` and `sgdisk` tools that some guides use are not in the Rocky Linux 10 repositories, so practise with `parted` and `fdisk`."
-      ]
+      ],
+      "exercise": {"task": "Make a partition on an empty `/dev/vdc`, then remove it again.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart old 1MiB 257MiB\nsudo parted -s /dev/vdc rm 1\nlsblk /dev/vdc", "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk"}
     }
   ],
   "pitfalls": [

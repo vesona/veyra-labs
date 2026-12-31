@@ -134,69 +134,51 @@
   "checks": [
     {
       "id": "moved",
-      "prompt": "A web server will not start on its new port and reports Permission denied, although it starts as root. What should you check?",
-      "answer": "Whether SELinux allows that port for web servers",
-      "wrong": [
-        "Whether the page files are readable by every user on the machine",
-        "Whether the server's DNS name resolves to the right address from here",
-        "Whether the disk is full"
-      ],
-      "why": "SELinux only lets a restricted service listen on ports of the types its policy lists."
+      "prompt": "`httpd` fails with `Permission denied` after you set `Listen 7443`. `ss -tlnp` shows nothing on 7443, and the firewall allows it. What is left?",
+      "answer": "Label port 7443 for web servers with `semanage`",
+      "wrong": ["Open port 7443 in the firewall again", "Start `httpd` with `sudo`", "Change the mode of the config file"],
+      "why": "SELinux decides which ports the web server may listen on.",
+      "hint": "Nothing else holds the port and the firewall is fine. Who else decides? Part 2."
     },
     {
       "id": "lasting",
-      "prompt": "Which command turns a boolean on so that it stays on after a reboot?",
-      "answer": "setsebool -P name on",
-      "wrong": [
-        "setsebool name on",
-        "getsebool name",
-        "setenforce 0"
-      ],
-      "why": "-P writes the change to the policy store."
+      "prompt": "`setsebool httpd_can_network_connect on` fixed a site yesterday. After a reboot it fails again. Which command should you use?",
+      "answer": "`sudo setsebool -P httpd_can_network_connect on`",
+      "wrong": ["`sudo getsebool httpd_can_network_connect`", "`sudo setenforce 0`", "`sudo semanage port -a` for the port"],
+      "why": "Without `-P` the change lasts until the reboot.",
+      "hint": "What makes a boolean change last? Part 5."
     },
     {
       "id": "both2",
-      "prompt": "A web server now starts on port 7443, but other machines cannot reach it. SELinux allows the port. What is left to check?",
-      "answer": "Whether firewalld lets that port in",
-      "wrong": [
-        "Whether the port number is higher than 1024",
-        "Whether `httpd_can_network_connect` is on",
-        "Whether the server was started by root"
-      ],
-      "why": "SELinux decides what the program may listen on. firewalld decides who can reach it."
+      "prompt": "`httpd` listens on 7443 and `curl` on the server works. Other machines cannot connect. What do you change?",
+      "answer": "Open `7443/tcp` in the firewall, permanently",
+      "wrong": ["Add 7443 to `http_port_t` again", "Set a boolean for the web server", "Run `restorecon` on the pages"],
+      "why": "SELinux decides what a program may listen on, firewalld who can reach it.",
+      "hint": "It listens and answers locally. What stands between? Part 3."
     },
     {
       "id": "reboot2",
-      "prompt": "A fix with `setsebool` worked yesterday. After a restart the fault is back. Why?",
-      "answer": "The boolean was set without `-P`",
-      "wrong": [
-        "SELinux was updated during the night",
-        "Booleans only work until the service restarts",
-        "The port label replaced the boolean"
-      ],
-      "why": "Without `-P` the change lasts until the next reboot."
+      "prompt": "`semanage boolean -l` shows `(on , off)` for a switch you set. What will it be after a restart?",
+      "answer": "Off",
+      "wrong": ["On", "Removed from the list", "Whatever the service asks for"],
+      "why": "The first is the state now, the second the saved one.",
+      "hint": "There are two values. Which one survives? Part 5."
     },
     {
       "id": "taken",
-      "prompt": "`semanage port -a` answers that the port is already defined and is being modified. What happened?",
-      "answer": "The port moved from its old type to yours",
-      "wrong": [
-        "Nothing changed until you add the `-m` option",
-        "The port now belongs to both types at once",
-        "The command made a copy that a reboot removes"
-      ],
-      "why": "A port you add this way loses its earlier label, so check the list before adding."
+      "prompt": "`semanage port -a -t http_port_t -p tcp 8080` prints `already defined, modifying instead`. What did you just do?",
+      "answer": "Took 8080 away from its old type",
+      "wrong": ["Added 8080 to both types", "Changed nothing, as it was taken", "Removed 8080 from the firewall"],
+      "why": "A port has one type. Check with `semanage port -l | grep -w` first.",
+      "hint": "The message says what happens to the old definition. Part 3."
     },
     {
       "id": "pair",
-      "prompt": "`semanage boolean -l` shows `(on , off)` for a boolean. What does that mean?",
-      "answer": "It is on now but will be off after a reboot",
-      "wrong": [
-        "It is off now and will turn on after a reboot",
-        "It is on for root and off for the other users",
-        "It was saved, and the service needs a restart"
-      ],
-      "why": "The first value is current, the second is saved. `setsebool -P` sets both."
+      "prompt": "You must move SSH to port 2222 on a server with SELinux and a firewall. Which change is not needed?",
+      "answer": "A boolean switched on with `-P`",
+      "wrong": ["A `Port` line in the SSH settings", "A label of type `ssh_port_t` for 2222", "A firewall rule for `2222/tcp`"],
+      "why": "A port move needs the setting, the SELinux port label and the firewall rule.",
+      "hint": "Three things know about a port number. Part 3."
     }
   ],
   "practice": ["rhcsa-security-selinux-ssh-port", "rhcsa-security-selinux-boolean", "rocky-web-port", "rocky-proxy"]

@@ -125,58 +125,43 @@
   "checks": [
     {
       "id": "both",
-      "prompt": "A task says the server must be in permissive mode now and after a reboot. What do you do?",
-      "answer": "Run `setenforce 0` and set the config file",
-      "wrong": [
-        "Run `setenforce 0` two times in a row",
-        "Edit `/etc/selinux/config` and stop there",
-        "Set `SELINUX=disabled` in the config file"
-      ],
-      "why": "One command acts now, the file acts at boot."
+      "prompt": "`getenforce` says `Enforcing`, and the file says `SELINUX=enforcing`. A task wants permissive now and after reboots. What do you do?",
+      "answer": "`setenforce 0` and change the file",
+      "wrong": ["`setenforce 0` alone", "Change the file alone", "Set `SELINUXTYPE=permissive`"],
+      "why": "`setenforce` lasts until the reboot. The file takes effect at the reboot.",
+      "hint": "Now and later are two settings. Parts 3 and 4."
     },
     {
       "id": "differ",
-      "prompt": "`sestatus` shows current mode permissive and config file mode enforcing. What happens at the next reboot?",
-      "answer": "It starts in enforcing mode",
-      "wrong": [
-        "It stays permissive",
-        "SELinux is switched off",
-        "The file is rewritten"
-      ],
-      "why": "The file decides the mode at boot. Someone changed only the running system."
+      "prompt": "`sestatus` shows current mode `permissive` and config mode `enforcing`. You reboot, with nothing on the kernel line. What mode is it?",
+      "answer": "Enforcing",
+      "wrong": ["Permissive", "Disabled", "Whatever it was before the config was read"],
+      "why": "The file holds the mode used at boot.",
+      "hint": "Which value is read at boot? Part 4."
     },
     {
       "id": "after",
-      "prompt": "Someone ran `setenforce 1`, but the server is permissive again after each restart. Where do you look?",
-      "answer": "The `SELINUX=` line in `/etc/selinux/config`",
-      "wrong": [
-        "The `SELINUXTYPE=` line in the same file",
-        "The output of `ls -Z` on `/etc/selinux`",
-        "The list of enabled services at boot time"
-      ],
-      "why": "`setenforce` does not survive a reboot."
+      "prompt": "The file says `enforcing`, `setenforce 1` works, but each reboot comes up permissive. Where do you look?",
+      "answer": "`/proc/cmdline`, for `enforcing=0`",
+      "wrong": ["`SELINUXTYPE=` in the config file", "`ps -eZ`, for the domain", "`ls -Z /etc/selinux`"],
+      "why": "A saved `enforcing=0` on the kernel line wins over the file.",
+      "hint": "Something ranks above the file. Part 4."
     },
     {
       "id": "domain",
-      "prompt": "You want to know which SELinux domain a running service is in. Which command shows it?",
-      "answer": "ps -eZ",
-      "wrong": [
-        "ls -Z",
-        "getenforce",
-        "sestatus"
-      ],
-      "why": "`ps -Z` shows process labels. `ls -Z` shows files."
+      "prompt": "A web server is refused a file. You want the domain of the program and the type of the file. Which two commands?",
+      "answer": "`ps -eZ` and `ls -Z`",
+      "wrong": ["`id -Z` and `ls -l`", "`getenforce` and `ls -Z`", "`sestatus` and `ps -ef`"],
+      "why": "A process's type is its domain. `-Z` shows labels.",
+      "hint": "`-Z` shows a label. On which two things? Part 6."
     },
     {
       "id": "why",
-      "prompt": "A program works in permissive mode but fails in enforcing. What does that tell you?",
-      "answer": "The SELinux policy is refusing something it does",
-      "wrong": [
-        "The file permissions are wrong for its user",
-        "The program's package is damaged and needs reinstalling",
-        "The firewall treats the two modes in different ways"
-      ],
-      "why": "Only SELinux changed between the two tries. Find what it refused, fix that, and stay in enforcing."
+      "prompt": "A service fails in enforcing mode and works after `setenforce 0`. What should you do next?",
+      "answer": "Find and fix the label or rule, then enforce again",
+      "wrong": ["Leave it permissive for good", "Add `selinux=0` to the kernel line", "Run `chmod 777` on its files"],
+      "why": "Permissive is for finding the cause. SELinux was refusing something.",
+      "hint": "What did the test prove, and what is permissive for? Part 2."
     }
   ],
   "practice": ["rhcsa-security-selinux-mode", "rhcsa-security-selinux-contexts"]

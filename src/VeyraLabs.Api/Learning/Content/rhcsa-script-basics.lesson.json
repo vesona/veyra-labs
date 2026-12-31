@@ -172,69 +172,51 @@
   "checks": [
     {
       "id": "path",
-      "prompt": "You saved `report.sh` in your home folder and ran `chmod +x` on it. Typing `report.sh` there says command not found. What do you type?",
-      "answer": "./report.sh",
-      "wrong": [
-        "sh: report.sh",
-        "run report.sh",
-        "$report.sh"
-      ],
-      "why": "The current folder is not searched, so give the path."
+      "prompt": "`report.sh` is in your home folder. `bash report.sh` works, `./report.sh` says permission denied. Why?",
+      "answer": "It has no execute permission",
+      "wrong": ["It has no `.sh` in `$PATH`", "It lacks read permission", "The folder is not in `$PATH`"],
+      "why": "`bash file` only needs read. Starting it directly also needs `x`.",
+      "hint": "What does running it directly need that `bash` does not? Part 1."
     },
     {
       "id": "args",
-      "prompt": "A script is started as `deploy.sh web \"new york\" 3`. What does `$#` hold inside it?",
-      "answer": "The number 3, since the quotes join two words",
-      "wrong": [
-        "The number 4, since the shell splits at each space",
-        "The text of the last argument, which is also 3",
-        "The number 2, since the script name takes one place"
-      ],
-      "why": "Quoted words arrive as one argument."
+      "prompt": "A script runs `echo \"$2 $#\"` and is started as `deploy.sh web \"new york\" 3`. What does it print?",
+      "answer": "`new york 3`",
+      "wrong": ["`new 4`", "`york 3`", "`new york 2`"],
+      "why": "Quotes make `new york` one argument, so there are three, and the second is `new york`.",
+      "hint": "Count the arguments first. Part 3."
     },
     {
       "id": "status",
-      "prompt": "A script must report failure to whatever ran it when a file is missing. What goes in that branch?",
-      "answer": "exit 1",
-      "wrong": [
-        "exit 0",
-        "echo error",
-        "status=1"
-      ],
-      "why": "A non-zero exit status means failure. `echo` itself succeeds, so a script that only prints a message ends with 0."
+      "prompt": "A script ends with `echo done`. A check before it failed, but whatever ran the script sees success. Why?",
+      "answer": "The script returns the status of `echo`",
+      "wrong": ["A script always returns `0`", "`$?` is cleared when a script ends", "`echo` undoes the failed check"],
+      "why": "Without `exit`, a script returns the status of its last command. Use `exit 1` in the failing branch.",
+      "hint": "Which command ran last? Part 4."
     },
     {
       "id": "space",
-      "prompt": "A line reads `if [\"$1\" = start]; then` and fails with command not found. What is wrong?",
-      "answer": "A space is missing after `[` and before `]`",
-      "wrong": [
-        "`if` needs round brackets here",
-        "`=` must be written as `-eq` for words",
-        "The `then` has to sit on a separate line"
-      ],
-      "why": "`[` is a command, so it must stand alone as a word."
+      "prompt": "`[ \"$answer\"=yes ]` takes the yes branch even when `answer` is `no`. Why?",
+      "answer": "Without spaces it is one non-empty word",
+      "wrong": ["`=` cannot compare two texts", "`$answer` needs single quotes", "`[` only compares numbers"],
+      "why": "`[ \"$a\"=yes ]` is always true. Spaces go on both sides of `=`.",
+      "hint": "What does the test see between the brackets? Part 5."
     },
     {
       "id": "number",
-      "prompt": "You need to branch when the number in `$count` is greater than 5. Which test is right?",
-      "answer": "[ \"$count\" -gt 5 ]",
-      "wrong": [
-        "[ \"$count\" > 5 ]",
-        "[ $count gt 5 ]",
-        "test $count => 5"
-      ],
-      "why": "`-gt` compares numbers. A bare `>` inside `[ ]` redirects output to a file named 5."
+      "prompt": "`count` holds `10`. Which test is true?",
+      "answer": "`[ \"$count\" -gt 5 ]`",
+      "wrong": ["`[ \"$count\" -lt 5 ]`", "`[ \"$count\" = 5 ]`", "`[ -z \"$count\" ]`"],
+      "why": "`-gt` means greater than. `=` compares text, and `-z` asks for empty text.",
+      "hint": "Say each test in words. Part 5."
     },
     {
       "id": "debug",
-      "prompt": "A script runs without errors but takes the wrong branch. How do you see what each test was given?",
+      "prompt": "A script always takes the `else` branch, although you think the variable holds `yes`. How do you see what the test got?",
       "answer": "Run it with `bash -x`",
-      "wrong": [
-        "Run it with `bash -n`",
-        "Add `sudo` in front of it",
-        "Look in `/var/log/secure`"
-      ],
-      "why": "`-x` prints each command with its variables filled in. `-n` only checks syntax."
+      "wrong": ["Run it with `bash -n`", "Run it with `sudo`", "Add `exit 0` to the end"],
+      "why": "`-x` prints each command with variables filled in. `-n` only checks syntax.",
+      "hint": "One option runs nothing, one shows everything. Part 6."
     }
   ],
   "practice": ["rhcsa-scripts-first-script", "rhcsa-scripts-path-type"]

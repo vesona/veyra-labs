@@ -191,69 +191,51 @@
   "checks": [
     {
       "id": "quoted",
-      "prompt": "A script loops with `for f in $@` and is given the single argument `\"May report\"`. It handles two items. What is the fix?",
-      "answer": "Write `\"$@\"` with double quotes",
-      "wrong": [
-        "Write `'$@'` with single quotes",
-        "Use `$#` as the list instead",
-        "Add `break` after the first round"
-      ],
-      "why": "Double quotes around `$@` keep each argument whole."
+      "prompt": "A loop says `for f in $@`, and the script gets the one argument `\"May report\"`. What happens?",
+      "answer": "The loop runs twice, for `May` and `report`",
+      "wrong": ["The loop runs once, for `May report`", "The loop runs once, for `May`", "The script stops with a syntax error"],
+      "why": "Without quotes the value is split at spaces. Write `\"$@\"`.",
+      "hint": "What do the quotes around `$@` protect? Part 2."
     },
     {
       "id": "lines",
-      "prompt": "A file holds one full name with spaces on each line. Which loop gives you one name per round?",
-      "answer": "while read -r name; do ... done < names.txt",
-      "wrong": [
-        "for name in $(cat names.txt); do ... done",
-        "for name in names.txt; do ... done",
-        "while name in names.txt; do ... done"
-      ],
-      "why": "`read` takes a whole line. The `for` forms split at spaces or see only the file name."
+      "prompt": "A file holds `Ana Li` and `Ben Fox` on two lines. How many rounds does `for n in $(cat names.txt)` make?",
+      "answer": "Four",
+      "wrong": ["Two", "One", "Three"],
+      "why": "A `for` loop splits at spaces and line ends. `while read -r` takes a line at a time.",
+      "hint": "Where does a `for` list split? Part 4."
     },
     {
       "id": "subst",
-      "prompt": "A script must put the running kernel's release into a variable. Which line does it?",
-      "answer": "kernel=$(uname -r)",
-      "wrong": [
-        "kernel = uname -r",
-        "kernel=\"uname -r\"",
-        "$kernel=$(uname -r)"
-      ],
-      "why": "`$( )` captures output, and an assignment has no spaces or `$` on the left."
+      "prompt": "A script has `msg=\"Host: $(hostname)\"` on `servera`. What does `msg` hold?",
+      "answer": "`Host: servera`",
+      "wrong": ["`Host: $(hostname)`", "`Host: hostname`", "`servera`"],
+      "why": "Inside double quotes the command still runs and its output takes its place.",
+      "hint": "Double and single quotes treat `$` differently. Part 4."
     },
     {
       "id": "lost",
-      "prompt": "A total is added up inside `cat prices | while read p; do ... done`, but it prints 0 after the loop. Why?",
-      "answer": "The piped loop ran in a separate shell",
-      "wrong": [
-        "`read` can only handle text and never numbers",
-        "The total needs `$` in front when it is first set",
-        "`cat` removes the line endings before the loop starts"
-      ],
-      "why": "Changes made in that copy do not come back. Feed the loop with `< prices` instead."
+      "prompt": "`total=0; cat prices | while read p; do total=$((total + p)); done; echo $total` prints `0`. What fixes it?",
+      "answer": "Feed the loop with `done < prices`",
+      "wrong": ["Write `\"$total\"` inside the loop", "Use `for p in prices` instead", "Add `export total` after the loop"],
+      "why": "A piped loop runs in a separate copy of the shell, and its variables are lost.",
+      "hint": "Where does a loop after a pipe run? Part 6."
     },
     {
       "id": "empty",
-      "prompt": "`for f in /data/*.csv` runs once although the folder holds no csv files. What is `$f` in that round?",
-      "answer": "The pattern itself, unchanged",
-      "wrong": [
-        "An empty string with no name",
-        "The name of the folder above",
-        "The last file that was deleted"
-      ],
-      "why": "An unmatched pattern is left as written, so check `[ -f \"$f\" ]`."
+      "prompt": "`for f in /data/*.csv; do rm \"$f\"; done` runs in a folder with no csv file. What happens?",
+      "answer": "`rm` fails on the name `/data/*.csv`",
+      "wrong": ["The loop runs no times", "Every file in `/data` is removed", "The loop waits for a csv file"],
+      "why": "With no match the pattern stays as it is and the loop runs once. Test with `[ -f \"$f\" ]`.",
+      "hint": "What is `$f` when nothing matches? Part 3."
     },
     {
       "id": "math",
-      "prompt": "A variable `n` holds 7 and a script needs the next number in it. Which line works?",
-      "answer": "n=$((n + 1))",
-      "wrong": [
-        "n=$n+1",
-        "n=$(n + 1)",
-        "$n = $n + 1"
-      ],
-      "why": "`$(( ))` calculates. `$n+1` only glues text together, and `$( )` would run a command called n."
+      "prompt": "A loop must give `$code` the value `1` if any round fails. Why set `code=0` before the loop and use `exit $code`?",
+      "answer": "A loop only returns its last round's status",
+      "wrong": ["`exit` cannot be used inside a loop", "A loop always returns the status `1`", "`$?` does not exist after a `for` loop"],
+      "why": "An early failure is forgotten, so keep it in a variable.",
+      "hint": "What status does a loop end with? Part 6."
     }
   ],
   "practice": ["rhcsa-scripts-first-loop", "rhcsa-scripts-check-users", "rhcsa-scripts-sysreport"]

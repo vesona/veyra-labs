@@ -91,58 +91,43 @@
   "checks": [
     {
       "id": "restart",
-      "prompt": "You added a `server` line to `/etc/chrony.conf`, but `chronyc sources` still shows the old list. What is needed?",
-      "answer": "systemctl restart chronyd",
-      "wrong": [
-        "systemctl daemon-reload",
-        "timedatectl set-time now",
-        "reboot of the time server"
-      ],
-      "why": "chronyd reads its file when it starts."
+      "prompt": "You comment out the `pool` line, add your `server` line and check `chronyc sources`. The old pool servers are still listed. Why?",
+      "answer": "`chronyd` has not been restarted since",
+      "wrong": ["A `server` line needs `timedatectl` too", "The `pool` line must be deleted outright", "`chronyc` lists servers only after a reboot"],
+      "why": "The file is read when the service starts.",
+      "hint": "When does the service read its file? Part 3."
     },
     {
       "id": "mark",
-      "prompt": "`chronyc sources` shows your server as `^?` with Reach `0`. What does this tell you?",
-      "answer": "No usable answer has come back from it",
-      "wrong": [
-        "It is the source in use for the clock",
-        "The clock is correct to the microsecond",
-        "The zone does not match that of the server"
-      ],
-      "why": "Check the name, the network path and the server itself."
+      "prompt": "`chronyc sources` shows `^?` with Reach `0` for your server, and `getent hosts` on its name prints nothing. Where is the fault?",
+      "answer": "The name of the server does not resolve",
+      "wrong": ["The time zone is set wrongly", "A client must open UDP port 123", "The clock is too far off to be read"],
+      "why": "No address means no request can reach it. A client needs no open port.",
+      "hint": "Which step of the checking order failed? Part 5."
     },
     {
       "id": "zone",
-      "prompt": "Time is synchronised, but the clock reads one hour behind local time. What do you change?",
-      "answer": "The time zone, with timedatectl",
-      "wrong": [
-        "The server line in chrony.conf",
-        "The hardware clock, by hand",
-        "The iburst option on the server"
-      ],
-      "why": "NTP gives the moment. The zone decides how it is shown."
+      "prompt": "`timedatectl` says the clock is synchronised, but the shown time is one hour behind local time. What do you do?",
+      "answer": "Set the zone with `timedatectl set-timezone`",
+      "wrong": ["Restart `chronyd` to fetch the time again", "Turn NTP off and use `set-time`", "Add a second `server` line"],
+      "why": "Synchronising fixes the moment. The zone decides how it is shown.",
+      "hint": "Is the moment wrong, or how it is shown? Part 1."
     },
     {
       "id": "persist",
-      "prompt": "A task asks for time sync with a given server that still works after a reboot. What completes it?",
-      "answer": "The server line, plus chronyd enabled",
-      "wrong": [
-        "Starting chronyd once from the shell",
-        "Setting the time with timedatectl",
-        "Adding the server to /etc/hosts"
-      ],
-      "why": "A setting in the file only helps if the service starts at boot."
+      "prompt": "You add the server line, restart `chronyd`, and `^*` shows it. After a reboot the clock is not synchronised. What was skipped?",
+      "answer": "`systemctl enable chronyd`",
+      "wrong": ["`timedatectl set-timezone` again", "An `allow` line in `chrony.conf`", "A firewall rule for UDP 123"],
+      "why": "A restart starts it now. Only enabling starts it at boot.",
+      "hint": "What did the restart not do? Part 3."
     },
     {
       "id": "manual",
-      "prompt": "`timedatectl set-time` fails with `Automatic time synchronization is enabled`. Why?",
-      "answer": "NTP is on and owns the clock",
-      "wrong": [
-        "Root may not set it",
-        "The zone is not set",
-        "The hardware clock is missing"
-      ],
-      "why": "Turn it off with `set-ntp false` first, if you really mean to set the time by hand."
+      "prompt": "A task needs the clock set by hand, and `timedatectl set-time` is refused. What do you run first?",
+      "answer": "`timedatectl set-ntp false`",
+      "wrong": ["`timedatectl set-ntp true`", "`systemctl restart chronyd`", "`timedatectl set-timezone UTC`"],
+      "why": "Time can be set by hand only while NTP is off.",
+      "hint": "Who owns the clock now? Part 2."
     }
   ],
   "practice": ["rhcsa-deploy-time", "rhcsa-docs-time-source"]

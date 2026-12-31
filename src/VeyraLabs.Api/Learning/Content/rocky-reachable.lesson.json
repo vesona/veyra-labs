@@ -20,7 +20,8 @@
     {
       "title": "How it fails tells you where to look",
       "text": [
-        "**Connection refused** at once usually means the packet got in and nothing listens there. **No route to host** at once, from a machine you can otherwise ping, is often firewalld rejecting the port. **Silence** until a timeout means packets are being dropped or cannot get there. `curl -v` shows which of these you have. Without `-v` the message can be just `Could not connect to server`."
+        "**Connection refused** at once usually means the packet got in and nothing listens there. **No route to host** at once, from a machine you can otherwise ping, is often firewalld rejecting the port. **Silence** until a timeout means packets are being dropped or cannot get there. `curl -v` shows which of these you have. Without `-v` the message can be just `Could not connect to server`.",
+        "For example, a rule that drops packets, or an address that nothing answers, leaves `curl -m 5` waiting the full five seconds, and it ends with `timed out`."
       ],
       "walk": [
         {
@@ -39,7 +40,8 @@
       "title": "Start at the program",
       "text": [
         "Is the service running (`systemctl status`), and does it answer on the machine itself? Then check `sudo ss -tlnp`: the port, the program and the address. `0.0.0.0` or `*` accepts from anywhere. `127.0.0.1` means this machine only, and no firewall rule will change that.",
-        "A test on the server does not pass through the zone rules as an outside request does. `curl http://localhost/` working proves the program, not the path to it."
+        "A test on the server does not pass through the zone rules as an outside request does. `curl http://localhost/` working proves the program, not the path to it.",
+        "For example, on this server `curl http://localhost:7080/` gets an answer, while the other machine asking for port 7080 gets `No route to host`."
       ],
       "walk": [
         {
@@ -52,7 +54,8 @@
     {
       "title": "Then the firewall",
       "text": [
-        "Ask which zone the traffic is sorted into with `--get-active-zones`, and add the rule there, with `--permanent` and then `--reload`."
+        "Ask which zone the traffic is sorted into with `--get-active-zones`, and add the rule there, with `--permanent` and then `--reload`.",
+        "For example, both cards are in `public`. You open 7070 in `dmz`, which has no card and no source, and the other machine is turned away exactly as before."
       ],
       "walk": [
         {

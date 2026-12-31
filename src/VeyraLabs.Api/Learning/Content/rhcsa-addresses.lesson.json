@@ -18,7 +18,8 @@
       "title": "IPv4 in short",
       "text": [
         "An **IPv4 address** is four numbers from 0 to 255, such as `192.0.2.10`. The **prefix length** after the slash says how many bits name the network. Each of the four numbers is 8 bits. So `/24` covers the first three numbers, and `/16` the first two. In `192.0.2.10/24` the first three numbers are the network, which is the same as the mask `255.255.255.0`.",
-        "Machines on the same network talk directly. Traffic for anywhere else goes to the **gateway** (the router), which must itself be inside your network. A **DNS server** turns names into addresses. `127.0.0.1` is this machine itself."
+        "Machines on the same network talk directly. Traffic for anywhere else goes to the **gateway** (the router), which must itself be inside your network. A **DNS server** turns names into addresses. `127.0.0.1` is this machine itself.",
+        "For example, a card at `192.0.2.10/24` with gateway `192.0.2.1` reaches everything. Change only its address to `198.51.100.10/24`, and `192.0.2.1` is no longer in its network, so it cannot hand the router anything."
       ]
     },
     {

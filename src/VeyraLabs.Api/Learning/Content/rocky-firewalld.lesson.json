@@ -15,7 +15,8 @@
       "title": "What a firewall decides",
       "text": [
         "A packet that arrives is aimed at a **port**, the number that picks which program a connection is for. The firewall decides whether it is let through. **firewalld** is the service that manages those rules, and you talk to it with `firewall-cmd`. It must run now and at boot: `sudo systemctl enable --now firewalld`.",
-        "A **service** in firewalld is a name for a set of ports, such as `http` for 80/tcp. Opening a port starts nothing. A program still has to be listening. `--get-services` lists the names and `--info-service=<name>` shows their ports."
+        "A **service** in firewalld is a name for a set of ports, such as `http` for 80/tcp. Opening a port starts nothing. A program still has to be listening. `--get-services` lists the names and `--info-service=<name>` shows their ports.",
+        "For example, right after `--add-port=9000/tcp` on a server where no program uses port 9000, another machine asking for it gets `Connection refused`."
       ],
       "walk": [
         {
@@ -59,7 +60,8 @@
           "command": "sudo firewall-cmd --permanent --add-port=7080",
           "output": "Error: INVALID_PORT: bad port (most likely missing protocol), correct syntax is portid[-portid]/protocol",
           "note": "The protocol is required."
-        }
+        },
+        {"command": "sudo firewall-cmd --permanent --zone=work --add-port=6000/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --get-active-zones", "output": "success\nsuccess\npublic (default)\n  interfaces: enp0s2 enp0s3", "note": "`work` now has a port open, but it is not listed as active: no card or source sends traffic to it."}
       ]
     },
     {
@@ -88,7 +90,9 @@
           "command": "sudo firewall-cmd --list-ports",
           "output": "7080/tcp",
           "note": "Now both."
-        }
+        },
+        {"command": "sudo firewall-cmd --add-port=6100/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\n7080/tcp", "note": "6100 was added without `--permanent`, so the reload dropped it."},
+        {"command": "sudo firewall-cmd --add-port=6200/tcp\nsudo firewall-cmd --runtime-to-permanent\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\nsuccess\n6200/tcp 7080/tcp", "note": "This time the running rules were saved first, so 6200 is still there after the reload."}
       ]
     },
     {

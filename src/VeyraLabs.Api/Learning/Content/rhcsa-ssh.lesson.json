@@ -24,7 +24,8 @@
       "title": "A shell on another machine",
       "text": [
         "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh <user>@<host>` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session. In the examples `serverb` is that other machine, server B.",
-        "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R <host>`."
+        "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R <host>`.",
+        "For example, after `serverb` is installed again, `ssh student@serverb` prints `REMOTE HOST IDENTIFICATION HAS CHANGED` and refuses. `ssh-keygen -R serverb` removes the old line, and the next `ssh` asks you to trust the new key."
       ],
       "walk": [
         {
@@ -37,7 +38,8 @@
     {
       "title": "Copy with scp",
       "text": [
-        "`scp <source> <destination>` copies over SSH. A side with `host:` in front of the path is remote. `host:` with nothing after it means your home folder there. `-r` copies a folder, `-p` keeps times and permissions, and `-P` sets the port (capital, while `ssh` uses `-p`). Without the colon, `scp` makes a local copy with an odd name."
+        "`scp <source> <destination>` copies over SSH. A side with `host:` in front of the path is remote. `host:` with nothing after it means your home folder there. `-r` copies a folder, `-p` keeps times and permissions, and `-P` sets the port (capital, while `ssh` uses `-p`). Without the colon, `scp` makes a local copy with an odd name.",
+        "For example, `scp report.txt serverb` asks for no password and leaves a new file named `serverb` beside `report.txt`. For a server on port 2022 you write `ssh -p 2022 student@serverb` and `scp -P 2022 report.txt student@serverb:`."
       ],
       "walk": [
         {
@@ -99,6 +101,7 @@
       "text": [
         "For others to reach a machine, `sshd` must run now and at boot (`sudo systemctl enable --now sshd`) and the firewall must allow the `ssh` service. `PermitRootLogin` decides about root: the default, `prohibit-password`, lets root in with a key but not with a password, and `no` keeps root out in every way.",
         "Settings are in `/etc/ssh/sshd_config` and files in `/etc/ssh/sshd_config.d`. **The first value read wins**, the opposite of what most people expect, and those files are read in name order near the top. So put your own in a low-numbered file such as `10-local.conf`. Test with `sudo sshd -t`, then `sudo systemctl reload sshd`. Keep your session open and try a new sign-in before you close it. `sudo sshd -T` prints what is really in force. A different port also needs a firewall rule and an SELinux port label.",
+        "For example, if `10-a.conf` sets `MaxAuthTries 3` and `50-b.conf` sets `MaxAuthTries 6`, then `sudo sshd -T | grep maxauthtries` prints `maxauthtries 3`.",
         "`Port` sets where `sshd` listens. Port 22 is only the default, so a lone `Port 2200` line moves the service away from 22. To listen on both, write a `Port` line for each. `sudo sshd -T | grep ^port` shows the result before you reload."
       ],
       "walk": [

@@ -24,6 +24,7 @@
       "title": "A pair of keys",
       "text": [
         "A **key pair** is two files. The **private key** stays on your machine and is never copied or shared. The **public key** ends in `.pub` and goes on each server, in the account you want to sign in to, in `~/.ssh/authorized_keys`. The server asks you to prove you hold the private half.",
+        "For example, `sudo ssh-keygen` runs as root, so it writes the pair into `/root/.ssh/`, where your own `ssh` and `ssh-copy-id` never look.",
         "A **passphrase** encrypts the private key file. It protects a stolen file. An empty one suits an unattended job, or a task that asks to sign in without any prompt."
       ],
       "walk": [

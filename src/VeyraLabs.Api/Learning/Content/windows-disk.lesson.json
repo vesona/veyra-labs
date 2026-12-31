@@ -53,7 +53,7 @@
       "text": [
         "Remove only what you understand, such as old temporary files or logs past the time they must be kept. When unsure, move it to another volume instead of deleting it.",
         "A program may still hold a file open. Deleting it then may fail, or the space may not come back until the program lets go.",
-        "For example, a log viewer left open keeps a deleted file's room taken until you close it."
+        "For example, a log viewer left open can keep a deleted file's room taken until you close it."
       ]
     },
     {

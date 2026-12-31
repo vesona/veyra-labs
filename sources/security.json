@@ -1,7 +1,9 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/mail-protection", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/vulnerability-work", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "job/security-patch", "claim": "CVE-2024-38475: apache2, fixed in 2.4.58-1ubuntu8.2, CVSS 9.1 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2024-38475", "note": "Read from the data that OSV publishes for Ubuntu."},
     {"for": "job/security-patch", "claim": "CVE-2025-32463: sudo, fixed in 1.9.15p5-3ubuntu5.24.04.1, CVSS 9.3 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2025-32463", "note": "Read from the data that OSV publishes for Ubuntu."},
     {"for": "job/security-patch", "claim": "CVE-2025-38352: the kernel, fixed in 6.8.0-87, CVSS 7.8 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2025-38352", "note": "Read from the data that OSV publishes for Ubuntu."},

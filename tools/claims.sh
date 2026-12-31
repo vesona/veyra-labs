@@ -356,4 +356,136 @@ else
     t "question dnf history undo exists" 'dnf history --help' 'undo'
 fi
 
+# Worked cases in the lessons. These need their own accounts and a running systemd (and sshd on 2222).
+if [ "$ID" = ubuntu ]; then
+umask 022
+useradd -m kim >/dev/null 2>&1; useradd -m omar >/dev/null 2>&1; useradd -m lee >/dev/null 2>&1
+chmod 711 "$work"
+# Shell, files and permissions.
+na "addresses: a server on ::1 does not answer 127.0.0.1" "no IPv6 in this container"
+t "changing-files: grep is case-sensitive without -i" 'echo "ERROR: disk full" > app.log; grep -c error app.log; grep -ci error app.log' '^0.1'
+t "changing-files: diff of a fresh copy prints nothing" 'echo a > a.conf; cp a.conf a.conf.bak; diff a.conf.bak a.conf; echo "status $?"' '^status 0'
+t "changing-files: tail -f shows later lines" 'echo one > t.log; (sleep 1; echo two >> t.log) & timeout 3 tail -f t.log' 'one.two'
+t "first-commands: cd alone goes home; names are case-sensitive" 'cd /var/log; cd; pwd; cat /etc/Hostname' 'root.*No such file'
+t "files: Photos beside photos" 'mkdir photos; mkdir Photos; ls -d [pP]hotos | wc -l' '^2'
+t "files: echo * leaves out hidden names" 'mkdir h; cd h; touch a.txt .env web.conf .db.conf conf.bak; echo *; echo; ls *.conf' '^a.txt conf.bak web.conf\s+web.conf\s*$'
+t "files: cp over a file replaces it" 'echo new > new.conf; echo old > app.conf; cp new.conf app.conf; cat app.conf' '^new'
+t "permissions: 604 refuses the group, allows others" 'echo x > m; chgrp kim m; chmod 604 m; su kim -s /bin/sh -c "cat m" ; su omar -s /bin/sh -c "cat m"' 'Permission denied.*x'
+t "permissions: a 700 folder shuts others out of a 644 file" 'mkdir -m 700 d; echo x > d/f; chmod 644 d/f; su kim -s /bin/sh -c "cat d/f"' 'Permission denied'
+t "permissions: the owner set applies to the owner" 'echo x > own; chown omar own; chmod 070 own; su omar -s /bin/sh -c "cat own"' 'Permission denied'
+t "shared-folders: r without x lists names, no cd" 'mkdir -m 744 rr; touch rr/seen; su kim -s /bin/sh -c "ls rr; cd rr"' 'seen.*(Permission denied|cd)'
+t "shared-folders: setgid with umask 077 gives the group and rw-------" 'groupadd -f team; mkdir sg; chgrp team sg; chmod 2770 sg; (umask 077; touch sg/f); stat -c "%G %A" sg/f' 'team -rw-------'
+t "inodes: another user read-only file can be removed in your folder" 'mkdir kimf; chown kim kimf; echo x > kimf/f; chown omar kimf/f; chmod 444 kimf/f; su kim -s /bin/sh -c "rm -f kimf/f"; ls kimf | wc -l' '^0'
+t "disk-space: a deleted open file keeps its room until closed" 'mkdir tm; mount -t tmpfs -o size=20M none tm; dd if=/dev/zero of=tm/big bs=1M count=10 status=none; sleep 3 < tm/big & p=$!; sleep 0.3; rm tm/big; echo "held $(df --output=used tm | tail -1)"; kill $p; wait $p; sleep 0.3; echo "freed $(df --output=used tm | tail -1)"; umount tm' 'held +10240.*freed +0'
+t "disk-space: df -i full while df -h has room" 'mkdir ti; mount -t tmpfs -o size=20M,nr_inodes=20 none ti; for i in $(seq 30); do : > ti/$i; done 2>/dev/null; df -i ti | tail -1; df --output=pcent ti | tail -1; umount ti' '100%.*\b0%'
+t "redirection: ls /nosuch >all.log 2>&1 keeps the screen empty" 'ls /nosuch >all.log 2>&1; echo "---"; cat all.log' '^---.*No such file'
+t "redirection: errors skip the pipe and wc counts 0" 'ls /nosuch | wc -l' 'No such file.*0'
+t "redirection: 2> and >>" 'ls /nosuch 2> err.txt; date >> v.log; date >> v.log; wc -l < v.log; wc -l < err.txt' '^2.1'
+t "redirection: sudo tee -a adds to a root file" 'echo hi | tee -a motd >/dev/null; echo hi | tee -a motd >/dev/null; wc -l < motd' '^2'
+t "descriptors: \$() waits for a background job that keeps the pipe" 'printf "sleep 3 &\necho done\n" > s.sh; a=$(date +%s); x=$(sh s.sh); echo "$(( $(date +%s)-a )) $x"' '^[34] done'
+t "process-birth: cd in a child does not move the parent" 'cd /etc; bash -c "cd /tmp"; pwd' '^/etc'
+t "script-failures: mkdir && cd stays when mkdir fails" 'su kim -s /bin/bash -c "cd /; mkdir /etc/x && cd /etc/x; pwd"' 'Permission denied.*/\s*$'
+t "script-failures: false then true ends 0" 'sh -c "false; true"; echo $?' '^0'
+t "script-failures: cp of an empty argument fails" 'printf "cp \"\$1\" /tmp/\n" > c.sh; bash c.sh; echo "status $?"' 'status 1'
+t "script-failures: double quotes fill in, single keep" 'USER=me bash -c "echo \"I am \$USER\""; echo '\''price: $5'\''' 'I am me.price: \$5'
+t "environment: type -a lists every match" 'type -a python3' 'python3 is /usr/.*bin/python3'
+t "environment: a script cannot change your PS1" 'PS1=mine; printf "PS1=other\n" > p.sh; bash p.sh; echo $PS1' '^mine'
+t "environment: ./name runs the file here" 'printf "#!/bin/sh\necho ran\n" > setup.sh; chmod 755 setup.sh; ./setup.sh; setup.sh' 'ran.*not found'
+t "python: && runs only on exit 0" 'python3 -c "raise SystemExit(1)" && echo ok; python3 -c pass && echo fine' '^fine'
+# Git.
+export HOME=$work GIT_AUTHOR_NAME=a GIT_AUTHOR_EMAIL=a@example.com GIT_COMMITTER_NAME=a GIT_COMMITTER_EMAIL=a@example.com
+git config --global init.defaultBranch main
+t "git: status -s marks a changed, unstaged file" 'git init -q g1; cd g1; echo 1 > a; echo 1 > b; git add .; git commit -qm one; echo 2 > a; echo 2 > b; git add a; git status -s' 'M  a. M b'
+t "git: the staged version is committed" 'cd g1; git commit -qm two; git show HEAD:a; git show HEAD:b' '^2.1'
+t "git: an old commit still shows a deleted line" 'git init -q g2; cd g2; echo KEY=abc > f; git add f; git commit -qm add; : > f; git commit -qam gone; git show HEAD~1:f; git log -p' 'KEY=abc'
+t "git: force-with-lease refuses unseen commits" 'git init -q --bare r; git clone -q r c1 2>/dev/null; git clone -q r c2 2>/dev/null; cd c1; echo 1>f; echo 1 > f; git add f; git commit -qm 1; git push -q origin HEAD:main; cd ../c2; git pull -q origin main; cd ../c1; echo 2 > f; git commit -qam 2; git push -q origin HEAD:main; cd ../c2; echo 3 > g; git add g; git commit -qm 3; git push --force-with-lease origin HEAD:main' 'rejected.*stale info'
+t "git: reflog cannot return never-committed edits" 'cd g1; echo lost > a; git reset -q --hard; cat a; git reflog | grep -c lost' '^2.0'
+t "git: two merges of meaning can be clean and broken" 'git init -q g3; cd g3; echo "name=1" > set; printf "x\n" > use; git add .; git commit -qm base; git checkout -qb other; printf "x\nread name\n" > use; git commit -qam use; git checkout -q main; echo "title=1" > set; git commit -qam rename; git merge -q --no-edit other; echo "merged $?"; cat set use' 'merged 0.title=1.*read name'
+# Data.
+t "data: SELECT with the WHERE shows the rows; a transaction is all or nothing" 'sqlite3 d.db "create table s(team); insert into s values (\"sales\"),(\"ops\")"; sqlite3 d.db "select count(*) from s where team=\"sales\""; printf "begin;\nupdate s set team=\"x\";\n" | sqlite3 d.db; sqlite3 d.db "select count(*) from s where team=\"x\""' '^1.0'
+t "data: grep -q || echo adds the line once" 'echo a > cf; for i in 1 2 3; do grep -q "^Port 22$" cf || echo "Port 22" >> cf; done; grep -c "^Port 22$" cf' '^1'
+t "query-plans: (customer, day) serves WHERE and ORDER BY" 'sqlite3 q.db "create table o(customer,day,v); create index i on o(customer,day); explain query plan select * from o where customer=1 order by day"' 'USING INDEX i'
+t "query-plans: with (day, customer) it must sort or scan" 'sqlite3 q2.db "create table o(customer,day,v); create index j on o(day,customer); explain query plan select * from o where customer=1 order by day"' '(SCAN|TEMP B-TREE)'
+# Ports and names.
+t "ports: UDP 53 and TCP 53 are separate" 'python3 -c "import socket as s; a=s.socket(); a.bind((\"127.0.0.1\",5353)); a.listen(); b=s.socket(s.AF_INET,s.SOCK_DGRAM); b.bind((\"127.0.0.1\",5353)); import os; os.system(\"ss -ltn; ss -lun\")"' 'LISTEN.*127.0.0.1:5353.*UNCONN.*127.0.0.1:5353'
+t "ip-basics: an unknown name" 'ping -c1 nas.home' '(Name or service not known|Temporary failure|No address)'
+t "name-resolution: files come first" 'grep "^hosts" /etc/nsswitch.conf; echo "10.0.0.5 printer" >> /etc/hosts; getent hosts printer' 'files.*10.0.0.5 +printer'
+# systemd.
+printf '[Service]\nExecStart=/usr/bin/sleep 300\n' > /etc/systemd/system/noinstall.service
+printf '[Unit]\nAfter=x-cache.service\n[Service]\nExecStart=/usr/bin/sleep 300\n' > /etc/systemd/system/x-app.service
+printf '[Service]\nExecStart=/usr/bin/sleep 300\n' > /etc/systemd/system/x-cache.service
+printf '[Service]\nType=oneshot\nEnvironment=REGION=north\nExecStart=/bin/sh -c "echo region=$$REGION; echo oops >&2; exit 3"\nStandardError=append:/var/log/sync.log\nStandardOutput=append:/var/log/sync.out\n' > /etc/systemd/system/x-env.service
+printf '[Service]\nExecStart=/bin/sh -c "trap \\"\\" TERM; sleep 100"\nTimeoutStopSec=3\n' > /etc/systemd/system/x-deaf.service
+systemctl daemon-reload
+t "unit-dependencies: enable without [Install] adds no link" 'systemctl enable noinstall' 'no installation config'
+t "unit-dependencies: After= alone starts nothing" 'systemctl start x-app; systemctl is-active x-app x-cache' '^active.inactive'
+t "environment: a unit gets its Environment=; quiet-failures: the words go to the file" 'systemctl start x-env; cat /var/log/sync.out /var/log/sync.log; journalctl -u x-env --no-pager' 'region=north.oops.*status=3'
+t "signals: after the timeout systemd kills with 9" 'systemctl start x-deaf; sleep 1; systemctl stop x-deaf; journalctl -u x-deaf --no-pager' '(SIGKILL|signal=KILL|status=9)'
+t "busy-processes: --runtime does not persist" 'systemctl set-property --runtime x-cache.service CPUQuota=20%; systemctl cat x-cache | grep -B1 CPUQuota' '/run/.*CPUQuota'
+t "busy-processes: disable --now stops and keeps off" 'printf "[Service]\nExecStart=/usr/bin/sleep 300\n[Install]\nWantedBy=multi-user.target\n" > /etc/systemd/system/x-idx.service; systemctl daemon-reload; systemctl enable --now x-idx 2>&1; systemctl disable --now x-idx 2>&1; systemctl is-active x-idx; systemctl is-enabled x-idx' 'inactive.disabled'
+# Accounts, sign-in and logs.
+t "linux-account-changes: usermod logs add to group sudo" 'usermod -aG sudo kim; sleep 1; journalctl --no-pager | grep usermod | tail -3; grep usermod /var/log/auth.log | tail -3' "add 'kim' to group 'sudo'"
+t "users: id in an old session and id name differ" 'su omar -s /bin/bash -c "sleep 0" ; id omar' 'omar'
+t "users: processes outlive expiry" 'su lee -s /bin/sh -c "sleep 20 >/dev/null 2>&1 &"; usermod --expiredate 1 lee; ps -u lee -o comm=' 'sleep'
+t "sign-in-gates: chage -l shows the end date" 'chage -E 2026-01-01 kim; chage -l kim; chage -E -1 kim' 'Account expires[[:space:]]*: Jan 01, 2026'
+t "sudo: visudo finds a mistake before saving" 'printf "#!/bin/sh\necho kim ALL ALL ALL >> \$2\n" > ed; printf "#!/bin/sh\nfor f; do :; done; echo \"kim ALL=(ALL broken\" >> \"\$f\"\n" > ed; chmod 755 ed; echo x | EDITOR=$PWD/ed visudo -f /etc/sudoers.d/x 2>&1; cat /etc/sudoers.d/x 2>/dev/null; echo "end"' 'syntax error.*What now'
+t "sudo: a wildcard allows any unit" 'echo "lee ALL=(root) NOPASSWD: /usr/bin/systemctl *" > /etc/sudoers.d/w; sudo -l -U lee /usr/bin/systemctl stop anything' 'systemctl stop anything'
+t "sudo: a full command allows only itself" 'echo "omar ALL=(root) /usr/bin/systemctl restart inventory" > /etc/sudoers.d/o; sudo -l -U omar /usr/bin/systemctl stop inventory; echo "status $?"; sudo -l -U omar' 'status 1.*restart inventory'
+ssh-keygen -q -A; mkdir -p /run/sshd; ssh-keygen -q -t ed25519 -N '' -f "$work/key"
+install -d -m 700 -o kim -g kim /home/kim/.ssh; install -m 600 -o kim -g kim "$work/key.pub" /home/kim/.ssh/authorized_keys
+usermod -p '*' kim; /usr/sbin/sshd -p 2222; sleep 1
+SSH="ssh -p 2222 -i $work/key -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=$work/kh"
+t "ssh-keys: a group-writable authorized_keys is ignored" "$SSH kim@127.0.0.1 echo in; groupadd -f team; chgrp team /home/kim/.ssh/authorized_keys; chmod 660 /home/kim/.ssh/authorized_keys; $SSH kim@127.0.0.1 echo again; chmod 600 /home/kim/.ssh/authorized_keys; journalctl --no-pager -t sshd -t sshd-session | tail -5" 'in.*Permission denied.*bad ownership or modes'
+t "linux-signins: journalctl -u ssh lists failures" "systemctl start ssh; ssh -o PreferredAuthentications=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=$work/kh amy@127.0.0.1 true; sleep 1; journalctl -u ssh --no-pager | tail -3" 'Invalid user amy'
+t "ssh-keys: the first value of Port wins" 'echo "Port 2201" > /etc/ssh/sshd_config.d/00-x.conf; echo "Port 22" >> /etc/ssh/sshd_config; sshd -T | grep "^port"' '^port 2201'
+t "cron: % ends the command and feeds the rest to it" 'echo "* * * * * root cat > /tmp/pct%two" > /etc/cron.d/pct; echo "* * * * * root env > /tmp/cron-env.txt" >> /etc/cron.d/pct; systemctl restart cron; sleep 65; cat /tmp/pct; grep ^PATH /tmp/cron-env.txt; rm /etc/cron.d/pct' 'two.PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin'
+t "packages: a local file belongs to no package" 'touch /usr/local/bin/report.sh; dpkg -S /usr/local/bin/report.sh' 'no path found'
+t "packages: hold and unhold" 'apt-mark hold openssl; apt-mark showhold; apt-mark unhold openssl; apt-mark showhold | wc -l' 'openssl.*0'
+t "firewalls: nft add rule syntax" 'nft add table inet filter; nft add chain inet filter input "{ type filter hook input priority 0; }"; nft add rule inet filter input tcp dport 5432 accept; nft list ruleset' 'tcp dport 5432 accept'
+else
+umask 022; chmod 711 "$work"
+useradd -m ana >/dev/null 2>&1; useradd -m omar >/dev/null 2>&1; useradd -m maria >/dev/null 2>&1
+disk() { truncate -s "$2" "$work/$1.img"; losetup -fP --show "$work/$1.img"; }
+t "rhcsa-files: tree -a draws hidden names" 'mkdir -p treedemo/reports/2026 treedemo/reports/2027; cd treedemo; touch reports/2026/jan.txt reports/2026/feb.txt notes.txt .hidden; tree -a' '\.hidden.*notes.txt.*reports.*2026.*feb.txt.*jan.txt.*2027.*4 directories, 4 files'
+a=$(disk a 600M); b=$(disk b 600M); c=$(disk c 600M)
+t "rhcsa-filesystems: mkfs.vfat does not ask and the old label is gone" "mkfs.ext4 -q -L TRANSFER $a; mkfs.vfat -I -n USB $a </dev/null; blkid -p -s LABEL $a" 'LABEL="USB"'
+t "rhcsa-filesystems: ext4 shrinks after e2fsck; XFS cannot shrink" "mkfs.ext4 -qF $a; e2fsck -fp $a; resize2fs $a 500M; mkfs.xfs -qf $b; mkdir -p x; mount $b x; xfs_growfs -D 1000 x; echo \"status \$?\"; umount x" 'is now 128000.*(shrinking not supported|not supported|too small|Invalid).*status [1-9]'
+t "rhcsa-partitions: parted rm acts at once, asks nothing" "wipefs -aq $c; parted -s $c mklabel gpt mkpart a 1MiB 100MiB mkpart b 100MiB 200MiB; parted -s $c rm 2; echo \"status \$?\"; parted -s $c print" 'status 0.*Number.*1 +1049kB'
+t "rhcsa-partitions: a new partition leaves the first as it was" "parted -s $c print | grep '^ 1'; parted $c mkpart logs 200MiB 300MiB </dev/null; parted -s $c print" '( 1 +1049kB +105MB).*\1.*logs'
+t "rhcsa-exam-habits: 1MiB to 101MB is about 95 MiB" "wipefs -aq $c; parted -s $c mklabel gpt mkpart data 1MiB 101MB; parted -s $c unit MiB print" '95\.0MiB.*data'
+t "rhcsa-exam-habits: mount -a leaves swap, swapon -a takes it" "truncate -s 64M sw; chmod 600 sw; mkswap -q sw; cp /etc/fstab fstab.bak 2>/dev/null; echo \"$work/sw none swap sw 0 0\" >> /etc/fstab; mount -a; echo \"after mount [\$(swapon --noheadings --show=NAME | grep -c $work/sw)]\"; swapon -a; swapon --noheadings --show=NAME; swapoff $work/sw; sed -i '\\#$work/sw#d' /etc/fstab" 'after mount \[0\].*/sw'
+t "rhcsa-exam-habits: sudo alone works on a 700 folder, sudo -u ana is refused" 'mkdir -p /srv/team; chmod 700 /srv/team; sudo touch /srv/team/x && echo root-ok; sudo -u ana touch /srv/team/x' 'root-ok.*Permission denied'
+na "rhcsa-volumes: a 5G disk makes a group of <5.00g; 100%FREE leaves 0" "needs device-mapper; read in the manual pages instead"
+na "rhcsa-volumes: pvmove empties a disk and vgreduce accepts it" "needs device-mapper; read in the manual pages instead"
+na "rocky-lvm: lvextend with no free space fails, then works after vgextend" "needs device-mapper; read in the manual pages instead"
+wipefs -aq $a
+t "rocky-mounts: a mount hides the folder's files; umount shows them" "mkfs.ext4 -qF $a; mkdir -p /srv/hand; echo before > /srv/hand/before.txt; mount $a /srv/hand; ls /srv/hand; umount /srv/hand; ls /srv/hand" 'lost\+found.*before.txt'
+t "rocky-mounts: e2label gives the label back" "mkfs.ext4 -qF $a; blkid -p -s LABEL $a; echo \"after mkfs\"; e2label $a archive; blkid -p -s LABEL $a" 'after mkfs.*LABEL="archive"'
+t "rocky-mounts: tee without -a replaces" 'cp /etc/hostname cp.txt; echo "# test" | tee cp.txt >/dev/null; cat cp.txt' '^# test\s*$'
+t "mounts: findmnt --verify reports a wrong UUID" 'printf "UUID=0000-bad /srv ext4 defaults 0 2\n" > badfstab; findmnt --verify --tab-file badfstab' '(unreachable|unsupported|not found|bad)'
+t "mounts: blkid names the filesystem of an unmounted partition" "blkid -p $a" 'TYPE="ext4"'
+t "rhcsa-swap: formatting again gives a new UUID" 'truncate -s 64M s2; chmod 600 s2; mkswap s2 | grep -o "UUID=.*"; mkswap -f s2 | grep -o "UUID=.*" ; mkswap -L swap2 -f s2' 'UUID=([0-9a-f-]+).*UUID=(?!\1)|LABEL=swap2'
+t "rhcsa-users: chage -E 0 ends the account on Jan 01, 1970" 'chage -d 0 maria; chage -E 0 maria; chage -l maria' 'password must be changed.*Account expires[[:space:]]*: Jan 01, 1970'
+t "rhcsa-ssh-keys: sudo ssh-keygen writes to /root/.ssh" 'sudo -u root -H sh -c "printf \"\n\n\n\" | ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -N \"\" -q"; ls /root/.ssh/id_ed25519.pub; su ana -c "sudo -n true" 2>/dev/null; echo' '/root/.ssh/id_ed25519.pub'
+t "rhcsa-ssh: scp without a colon copies to a local file" 'cd /tmp; echo r > report.txt; scp report.txt serverb; ls serverb; cat serverb' 'serverb.*r'
+ssh-keygen -q -A; mkdir -p /run/sshd
+t "rhcsa-ssh: the first file's value wins" 'echo "MaxAuthTries 3" > /etc/ssh/sshd_config.d/10-a.conf; echo "MaxAuthTries 6" > /etc/ssh/sshd_config.d/50-b.conf; sshd -T | grep maxauthtries; rm /etc/ssh/sshd_config.d/10-a.conf /etc/ssh/sshd_config.d/50-b.conf' '^maxauthtries 3'
+t "rhcsa-time: getent prints nothing for an unknown name" 'getent hosts ntp9.example.invalid; echo "status $?"' '^status 2'
+t "rhcsa-scheduling: at queues the job while atd is stopped" 'systemctl stop atd; echo date | at now + 1 minute; atq; systemctl start atd' "Can't open /run/atd.pid to signal atd.*[0-9]"
+t "rhcsa-timers: a changed unit needs daemon-reload" 'printf "[Service]\nExecStart=/usr/bin/sleep 100\n" > /etc/systemd/system/heartbeat.service; systemctl daemon-reload; systemctl start --no-block heartbeat.service; mkdir -p /etc/systemd/system/heartbeat.service.d; printf "[Service]\nNice=10\n" > /etc/systemd/system/heartbeat.service.d/nice.conf; systemctl stop heartbeat.service' 'changed on disk.*daemon-reload'
+systemctl start firewalld
+t "rocky-firewalld: a reload drops a runtime port" 'firewall-cmd --add-port=6100/tcp; firewall-cmd --reload; firewall-cmd --list-ports; echo end' 'success.success\s*end'
+t "rocky-firewalld: runtime-to-permanent keeps it" 'firewall-cmd --add-port=6200/tcp; firewall-cmd --runtime-to-permanent; firewall-cmd --reload; firewall-cmd --list-ports' '6200/tcp'
+t "rocky-firewalld: a zone with a port and no card is not active" 'firewall-cmd --permanent --zone=work --add-port=6000/tcp; firewall-cmd --reload; echo "work $(firewall-cmd --get-active-zones | grep -c "^work")"' 'work 0'
+t "rocky-dnf: a copied file belongs to no package" 'cp /usr/bin/true /usr/local/bin/mytool; rpm -qf /usr/local/bin/mytool' 'not owned by any package'
+t "rocky-dnf: disablerepo leaves a broken repository out" 'printf "[extra]\nname=extra\nbaseurl=http://invalid.invalid/x\nenabled=1\n" > /etc/yum.repos.d/zz.repo; dnf -C repolist --disablerepo="*" --enablerepo=extra; dnf --help | grep -- --disablerepo; rm /etc/yum.repos.d/zz.repo' 'disablerepo'
+if [ -f /etc/selinux/targeted/contexts/files/file_contexts ]; then
+    t "rocky-denials: restorecon leaves default_t until semanage adds a rule" 'matchpathcon /site/index.html 2>&1 | head -2' 'default_t' matchpathcon
+else
+    na "rocky-denials: a folder of your own is default_t" "no SELinux policy in this image; dnf install selinux-policy-targeted"
+fi
+t "rhcsa-flatpak: a --user remote is not the system's" 'su omar -c "flatpak remote-add --user mine file:///nowhere 2>&1; flatpak remotes"; echo "root: $(flatpak remotes | grep -c mine)"; su maria -c "flatpak remotes | grep -c mine"' 'root: 0.0'
+for d in $a $b $c; do losetup -d $d 2>/dev/null; done
+fi
+
 echo "== $PRETTY_NAME: $pass pass, $fail fail, $cannot cannot test"

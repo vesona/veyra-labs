@@ -1,7 +1,9 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/cloud-access", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/cloud-networks", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "lesson/cloud-networks", "claim": "A route's state is blackhole when its target is not available", "how": "read", "source": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_Route.html"},
     {"for": "lesson/cloud-networks", "claim": "The routes in the table, one of them a blackhole", "how": "worked out", "source": "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-route-tables.html", "note": "The values are those of AWS's own example. The table was drawn from them by the formatter of the real command line tool."},
     {"for": "lesson/cloud-networks", "claim": "Security groups are stateful and only allow. Network ACLs are stateless, are read from the lowest number, and need rules for the answers", "how": "read", "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"},

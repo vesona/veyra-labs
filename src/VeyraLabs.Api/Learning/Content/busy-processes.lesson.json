@@ -15,7 +15,7 @@
       "text": [
         "The kernel shares the processors among all processes, a slice of time at a time. A **load average**, shown by `uptime`, counts how many want to run or are waiting on the disk: compare it with the number of processors from `nproc`.",
         "A high load with idle processors usually means waiting on a slow or failing **disk**, or memory being moved to it. Then the busiest process by CPU is not the culprit, and `free -h` and the logs are the next look.",
-        "For example, a load of 8 on a machine with 2 processors that `top` shows as 95% idle goes with disk errors in `journalctl -k`."
+        "For example, a load of 8 on a machine with 2 processors where `top` shows the processors doing almost nothing goes with disk errors in `journalctl -k`."
       ]
     },
     {

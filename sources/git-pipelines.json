@@ -1,7 +1,10 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/deployment-pipelines", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/git-undo-shared", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/git-with-others", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {
       "for": "lesson/git-with-others",
       "claim": "The outputs of git push, fetch, log and pull",

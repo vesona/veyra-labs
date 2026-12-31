@@ -16,7 +16,7 @@
         "Power on, and the **firmware** on the mainboard (UEFI, or BIOS on older machines) checks the hardware and picks a disk to start from. It runs a **boot loader** from it, on Linux usually **GRUB**.",
         "GRUB loads the **kernel** and a small temporary filesystem called the **initramfs**, which holds just enough drivers to find the real root filesystem. The kernel then starts the first program, **systemd**, which brings up everything else.",
         "Each stage needs the one before it. So the last thing that worked points at what to repair.",
-        "For example, a kernel loaded with the wrong `root=` line starts and then panics: it cannot find the filesystem it was told to use."
+        "For example, a kernel loaded with the wrong `root=` line starts and then cannot find the filesystem it was told to use, so no service starts."
       ]
     },
     {

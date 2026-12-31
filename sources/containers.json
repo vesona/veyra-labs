@@ -1,7 +1,10 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/container-compose", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/container-images", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/database-backups", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "lesson/container-images", "claim": "The outputs of docker images, docker history, curl and docker ps", "how": "run", "source": null, "note": "Ran with Docker 29 on a test computer. Images nginx:alpine, alpine and python:3.13-slim."},
     {"for": "lesson/container-images", "claim": "Steps add layers, and a changed step makes Docker repeat it and those after it", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/build/cache/_index.md"},
     {"for": "lesson/container-images", "claim": "A file deleted in a later step is still in the image", "how": "run", "source": "https://github.com/docker/docs/blob/main/content/manuals/build/building/secrets.md", "note": "Found the deleted file in the layer that docker save wrote."},

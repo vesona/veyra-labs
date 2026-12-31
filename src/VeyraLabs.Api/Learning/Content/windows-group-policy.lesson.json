@@ -22,7 +22,7 @@
       "title": "The order",
       "text": [
         "Policies apply in this order: **local**, then **site**, **domain** and **OU**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does. The exception: password and lockout rules for domain accounts come from the domain level. Linked to an OU, they affect only local accounts on the computers there. Settings that do not conflict all apply.",
-        "For example, the domain sets the screen saver to 20 minutes and the `Kiosk` OU sets 2. A PC in `Kiosk` uses 2, and still gets the domain's other settings.",
+        "For example, the domain locks an idle PC after 20 minutes and the `Kiosk` OU after 2. A PC in `Kiosk` locks after 2, and still gets the domain's other settings.",
         "Where several are linked to one place, **link order 1** has the highest precedence."
       ]
     },

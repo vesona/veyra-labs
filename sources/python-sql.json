@@ -1,7 +1,11 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/debugging-scripts", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/python-operations", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
+    {"for": "lesson/query-plans", "claim": "The worked cases added to the lesson", "how": "run", "source": null, "note": "the parts a container can show are in tools/claims.sh (Ubuntu 26.04 or Rocky 10); the rest follow from the other entries for this lesson"},
+    {"for": "lesson/using-an-api", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {
       "for": "lesson/python-operations",
       "claim": "The outputs of read.py and of the time comparison",

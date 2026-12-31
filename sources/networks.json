@@ -1,7 +1,8 @@
 {
-  "checked": "2026-12-30",
+  "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/routes-that-heal", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "job/networks-rules", "claim": "Lines are tested from the top, the first match decides, an unwritten deny ends the list, and what the router sends itself is not filtered", "how": "read", "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_data_acl/configuration/12-4t/sec-data-acl-12-4t-book/sec-access-list-ov.html", "note": "Read through a summary of the page, not word for word."},
     {"for": "job/networks-rules", "claim": "A list with no lines lets everything pass. Inbound lists are tested before the route is looked up, outbound ones after it. established is for TCP only", "how": "read", "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_data_acl/configuration/15-mt/sec-data-acl-15-mt-book/sec-create-ip-apply.html", "note": "Read through a summary of the page, not word for word."},
     {"for": "job/networks-rules", "claim": "access-class puts a list on the lines for signing in", "how": "read", "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/sec_data_acl/configuration/15-mt/sec-data-acl-15-mt-book/sec-cntrl-acc-vtl.pdf", "note": "Read through a summary of the page, not word for word. The page says that the list must be numbered. Later IOS versions take a name too, and so does the simulated router."},

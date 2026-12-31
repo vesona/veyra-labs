@@ -22,7 +22,7 @@
       "title": "Cloud only or synchronized",
       "text": [
         "An account can be made in the cloud, or **synchronized** from a company's own Active Directory. For a synchronized account most details are changed on the local side and then copied up. Editing it in the cloud is often blocked, or undone by the next sync.",
-        "For example, a phone number you edit in the cloud for a synchronized user is back to the old one after the next sync.",
+        "For example, a new office number saved in Active Directory on Monday shows in Microsoft 365 after the next sync, with nothing done in the cloud.",
         "So the first thing to learn about an account is where it comes from."
       ]
     },

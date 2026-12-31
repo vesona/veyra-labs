@@ -36,7 +36,7 @@
       "text": [
         "A new file takes its entries from the folder it is made in. That is why you set permissions on folders, and on single files only when there is a reason.",
         "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. A move only changes the folder that lists the file, so the file and its list stay as they were. A copy is a new file, and a new file takes its list from where it is made. So a file moved in from somewhere else can be unreadable in a folder where everything else works.",
-        "For example, a report moved from your own folder into the team share keeps your private list, and the team cannot open it."
+        "For example, a report moved from your own folder to the team's folder on the same drive keeps your private list, and the team cannot open it."
       ]
     },
     {

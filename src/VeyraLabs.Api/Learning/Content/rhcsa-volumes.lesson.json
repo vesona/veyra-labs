@@ -33,7 +33,7 @@
           "note": "<5.00g means a little under 5 GiB, because LVM keeps some space for its own records."
         },
         {
-          "command": "sudo lvcreate -n media -L 1G lessonvg\nsudo lvcreate -n logs -l 128 lessonvg\nsudo lvs lessonvg",
+          "command": "sudo lvcreate -n media -L 1G lessonvg\nsudo lvcreate -n logs -l 128 lessonvg\nsudo lvs lessonvg", "builds": true,
           "output": "  Logical volume \"media\" created.\n  Logical volume \"logs\" created.\n  LV    VG       Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-a----- 512.00m                                                    \n  media lessonvg -wi-a-----   1.00g                                                    ",
           "note": "-L takes a size. -l takes a number of extents: 128 of 4 MiB is 512 MiB."
         },
@@ -52,11 +52,11 @@
           "note": "A second empty disk, because a disk belongs to one group. PE Size is the extent size, chosen when the group is made."
         },
         {
-          "command": "sudo lvcreate -n files -l 50 bigvg\nsudo lvcreate -n odd -L 100M bigvg\nsudo lvs bigvg",
+          "command": "sudo lvcreate -n files -l 50 bigvg\nsudo lvcreate -n odd -L 100M bigvg\nsudo lvs bigvg", "builds": true,
           "output": "  Logical volume \"files\" created.\n  Rounding up size to full physical extent 112.00 MiB\n  Logical volume \"odd\" created.\n  LV    VG    Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  files bigvg -wi-a----- 800.00m                                                    \n  odd   bigvg -wi-a----- 112.00m                                                    ",
           "note": "50 extents of 16 MiB is 800 MiB. 100M does not divide evenly, so LVM rounds up."
         },
-        {"command": "sudo lvcreate -n rest -l 100%FREE bigvg\nsudo vgs bigvg", "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize VFree\n  bigvg   1   3   0 wz--n- 4.98g    0", "note": "`100%FREE` gave the new volume everything that was left, so `VFree` is now 0."}
+        {"command": "sudo lvcreate -n rest -l 100%FREE bigvg\nsudo vgs bigvg", "builds": true, "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize VFree\n  bigvg   1   3   0 wz--n- 4.98g    0", "note": "`100%FREE` gave the new volume everything that was left, so `VFree` is now 0."}
       ]
     },
     {

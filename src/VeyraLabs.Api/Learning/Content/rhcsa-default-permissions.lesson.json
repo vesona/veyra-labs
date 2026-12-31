@@ -45,7 +45,7 @@
           "note": "Run as ana. Others get nothing."
         },
         {
-          "command": "rm -r a d\numask 002\ntouch a; mkdir d\nls -ld a d",
+          "command": "rm -r a d\numask 002\ntouch a; mkdir d\nls -ld a d", "builds": true,
           "output": "-rw-rw-r--. 1 ana ana 0 Dec 29 17:33 a\ndrwxrwxr-x. 2 ana ana 6 Dec 29 17:33 d",
           "note": "A mask changes new files, so the old ones are removed first. The group (`ana`, not `garden`) can now write."
         },

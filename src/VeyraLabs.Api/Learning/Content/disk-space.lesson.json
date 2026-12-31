@@ -77,12 +77,12 @@
           "note": "Pack the folder. No output means it worked."
         },
         {
-          "command": "tar -tzf reports.tar.gz",
+          "command": "tar -tzf reports.tar.gz", "builds": true,
           "output": "reports/\nreports/q1.txt\nreports/q2.txt",
           "note": "List what is inside, without extracting."
         },
         {
-          "command": "mkdir restore; tar -xzf reports.tar.gz -C restore; ls restore/reports",
+          "command": "mkdir restore; tar -xzf reports.tar.gz -C restore; ls restore/reports", "builds": true,
           "output": "q1.txt\nq2.txt",
           "note": "-C extracts into another folder, so nothing is overwritten."
         }

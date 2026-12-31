@@ -54,22 +54,22 @@
       ],
       "walk": [
         {
-          "command": "cp reports backup",
+          "command": "cp reports backup", "builds": true,
           "output": "cp: -r not specified; omitting directory 'reports'",
           "note": "A folder needs `-r`."
         },
         {
-          "command": "cp -r reports backup\ntree backup",
+          "command": "cp -r reports backup\ntree backup", "builds": true,
           "output": "backup\n├── 2026\n│   ├── feb.txt\n│   └── jan.txt\n└── 2027\n\n3 directories, 2 files",
           "note": "`backup` did not exist, so it became the copy."
         },
         {
-          "command": "cp -r reports backup\ntree backup",
+          "command": "cp -r reports backup\ntree backup", "builds": true,
           "output": "backup\n├── 2026\n│   ├── feb.txt\n│   └── jan.txt\n├── 2027\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n6 directories, 4 files",
           "note": "The same command again. Now `backup` exists, so the copy lands **inside** it. This surprises people."
         },
         {"command": "mkdir conf plain whole\ntouch conf/app.ini conf/.secret\ncp -r conf/* plain/\nls -a plain", "output": ".  ..  app.ini", "note": "The shell turned `conf/*` into the names without a leading dot, so `.secret` was never handed to `cp`."},
-        {"command": "cp -a conf/. whole/\nls -a whole", "output": ".  ..  app.ini  .secret", "note": "`conf/.` means everything inside `conf`. No pattern is involved, so the hidden file comes too."},
+        {"command": "cp -a conf/. whole/\nls -a whole", "builds": true, "output": ".  ..  app.ini  .secret", "note": "`conf/.` means everything inside `conf`. No pattern is involved, so the hidden file comes too."},
         {
           "command": "touch a.txt b.txt",
           "output": "",
@@ -98,7 +98,7 @@
           "note": "A safety net."
         },
         {
-          "command": "rm backup",
+          "command": "rm backup", "builds": true,
           "output": "rm: cannot remove 'backup': Is a directory",
           "note": "It needs `-r`."
         },
@@ -108,7 +108,7 @@
           "note": "Two files that start in `/tmp`."
         },
         {
-          "command": "cp /tmp/copyme.txt .\nmv /tmp/moveme.txt .\nls -Z copyme.txt moveme.txt",
+          "command": "cp /tmp/copyme.txt .\nmv /tmp/moveme.txt .\nls -Z copyme.txt moveme.txt", "builds": true,
           "output": "unconfined_u:object_r:user_home_t:s0 copyme.txt\n unconfined_u:object_r:user_tmp_t:s0 moveme.txt",
           "note": "Run on a server with SELinux, in a home folder. The moved file still says `user_tmp_t`."
         }
@@ -127,17 +127,17 @@
           "note": "Make the practice files first. The braces give `touch` six names at once."
         },
         {
-          "command": "cd ~/glob\nls",
+          "command": "cd ~/glob\nls", "builds": true,
           "output": "db1.log  readme.md  web10.log  web1.log  web2.log  Web3.log",
           "note": "A practice folder with the files to match."
         },
         {
-          "command": "ls web?.log",
+          "command": "ls web?.log", "builds": true,
           "output": "web1.log  web2.log",
           "note": "Exactly one character after `web`, so `web10.log` is left out."
         },
         {
-          "command": "ls web*.log",
+          "command": "ls web*.log", "builds": true,
           "output": "web10.log  web1.log  web2.log",
           "note": "Any number of characters."
         },
@@ -163,18 +163,18 @@
       ],
       "walk": [
         {
-          "command": "find ~/glob -type f -name \"web*\"",
+          "command": "find ~/glob -type f -name \"web*\"", "builds": true,
           "output": "/home/student/glob/web1.log\n/home/student/glob/web10.log\n/home/student/glob/web2.log",
           "note": "Files whose name starts with `web`. `Web3.log` has a capital."
         },
-        {"command": "cd ~/glob\nfind . -name web*", "output": "find: paths must precede expression: `web1.log'\nfind: possible unquoted pattern after predicate `-name'?", "note": "No quotes, so the shell replaced `web*` with three file names before `find` started. With `-name \"web*\"`, `find` receives the pattern itself."},
+        {"command": "cd ~/glob\nfind . -name web*", "builds": true, "output": "find: paths must precede expression: `web1.log'\nfind: possible unquoted pattern after predicate `-name'?", "note": "No quotes, so the shell replaced `web*` with three file names before `find` started. With `-name \"web*\"`, `find` receives the pattern itself."},
         {
           "command": "sudo find /etc -user root -name \"host*\" -type f",
           "output": "/etc/hosts\n/etc/host.conf\n/etc/hostname",
           "note": "Several tests together must all be true."
         },
         {
-          "command": "find ~/glob -name \"db*\" -exec ls -l {} \\;",
+          "command": "find ~/glob -name \"db*\" -exec ls -l {} \\;", "builds": true,
           "output": "-rw-r--r--. 1 student student 0 Dec 29 17:36 /home/student/glob/db1.log",
           "note": "Run `ls -l` on what was found. To copy matches and keep mode and times: `-exec cp -p {} /target/ \\;`."
         }

@@ -25,7 +25,7 @@
           "note": "Open a root shell and stay in it for all examples."
         },
         {
-          "command": "mkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt",
+          "command": "mkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt", "builds": true,
           "output": "",
           "note": "Make a practice folder. Then the examples below can be typed as they are."
         },
@@ -47,12 +47,12 @@
       ],
       "walk": [
         {
-          "command": "chmod u+x hello.sh\n./hello.sh",
+          "command": "chmod u+x hello.sh\n./hello.sh", "builds": true,
           "output": "hello",
           "note": "Before this, running it gave `Permission denied`."
         },
         {
-          "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt",
+          "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt", "builds": true,
           "output": "-rw-rw-r--. 1 root root 10 Dec 29 17:33 plan.txt",
           "note": "`o=` cleared others, then two bits were added."
         },
@@ -62,7 +62,7 @@
           "note": "A small tree: one folder with one file."
         },
         {
-          "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree",
+          "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree", "builds": true,
           "output": "tree:\ntotal 0\ndrwxr-x---. 2 root root 15 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 root root 0 Dec 29 17:33 f",
           "note": "The folder got `x`, the file did not."
         }
@@ -76,12 +76,12 @@
       ],
       "walk": [
         {
-          "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben\nchmod 644 plan.txt",
+          "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben\nchmod 644 plan.txt", "builds": true,
           "output": "",
           "note": "If the group exists already, skip that line. If ana or ben exists, run `usermod -aG garden <name>` instead."
         },
         {
-          "command": "chown ben:garden plan.txt\nchown :ana plan.txt\nls -l plan.txt",
+          "command": "chown ben:garden plan.txt\nchown :ana plan.txt\nls -l plan.txt", "builds": true,
           "output": "-rw-r--r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
           "note": "The second command changed only the group."
         },
@@ -90,7 +90,7 @@
           "output": "chown: changing ownership of 'plan.txt': Operation not permitted",
           "note": "Even its owner cannot hand a file to someone else."
         },
-        {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
+        {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "builds": true, "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
       ]
     },
     {
@@ -106,12 +106,12 @@
           "note": "A folder with one file in it."
         },
         {
-          "command": "chmod 744 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'",
+          "command": "chmod 744 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'", "builds": true,
           "output": "note\ncat: /srv/demo/box/note: Permission denied",
           "note": "`r` on the folder lists names; without `x` the file is out of reach."
         },
         {
-          "command": "chmod 711 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'",
+          "command": "chmod 711 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'", "builds": true,
           "output": "ls: cannot open directory '/srv/demo/box': Permission denied\nhi",
           "note": "The reverse: no listing, but the known name opens."
         },
@@ -129,17 +129,17 @@
       ],
       "walk": [
         {
-          "command": "mkdir -p /srv/reports/june\necho total > /srv/reports/june/sum.txt\nchown -R root:garden /srv/reports\nchmod 640 /srv/reports/june/sum.txt\nchmod 750 /srv/reports/june\nchmod 700 /srv/reports",
+          "command": "mkdir -p /srv/reports/june\necho total > /srv/reports/june/sum.txt\nchown -R root:garden /srv/reports\nchmod 640 /srv/reports/june/sum.txt\nchmod 750 /srv/reports/june\nchmod 700 /srv/reports", "builds": true,
           "output": "",
           "note": "A path that is broken on purpose, to practice on."
         },
         {
-          "command": "su ana -c 'cat /srv/reports/june/sum.txt'\nnamei -l /srv/reports/june/sum.txt",
+          "command": "su ana -c 'cat /srv/reports/june/sum.txt'\nnamei -l /srv/reports/june/sum.txt", "builds": true,
           "output": "cat: /srv/reports/june/sum.txt: Permission denied\nf: /srv/reports/june/sum.txt\ndrwxr-xr-x root root   /\ndrwxr-xr-x root root   srv\ndrwx------ root garden reports\ndrwxr-x--- root garden june\n-rw-r----- root garden sum.txt",
           "note": "ana is in `garden`. The file and `june` allow the group. `reports` does not."
         },
         {
-          "command": "chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'",
+          "command": "chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'", "builds": true,
           "output": "total",
           "note": "One bit on one folder."
         }
@@ -152,12 +152,12 @@
       ],
       "walk": [
         {
-          "command": "touch locked\nchattr +i locked",
+          "command": "touch locked\nchattr +i locked", "builds": true,
           "output": "",
           "note": "Make a file that nobody can remove. Undo it afterwards with `chattr -i locked`."
         },
         {
-          "command": "rm -f locked\nlsattr locked",
+          "command": "rm -f locked\nlsattr locked", "builds": true,
           "output": "rm: cannot remove 'locked': Operation not permitted\n----i----------------- locked",
           "note": "The `i` attribute, not the mode, is stopping root."
         }

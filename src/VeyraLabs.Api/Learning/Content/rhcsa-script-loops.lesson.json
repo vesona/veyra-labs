@@ -72,7 +72,7 @@
           "note": "One round per file."
         },
         {
-          "command": "for f in $(ls logs); do echo \"found: $f\"; done",
+          "command": "for f in $(ls logs); do echo \"found: $f\"; done", "builds": true,
           "output": "found: app.log\nfound: db.log\nfound: old\nfound: report.log",
           "note": "The wrong way: `old report.log` became two items."
         },
@@ -142,7 +142,7 @@
           "note": "The file named by the first argument feeds the loop."
         },
         {
-          "command": "bash readfile.sh staff.txt",
+          "command": "bash readfile.sh staff.txt", "builds": true,
           "output": "maria works in ops\nli works in dev\nsam works in ops",
           "note": "`staff.txt` is the file made above, with lines such as `maria:ops`."
         },
@@ -166,7 +166,7 @@
           "note": "The pipe's loop counted in its own copy."
         },
         {
-          "command": "n=0; while read -r x; do n=$((n+1)); done < staff.txt; echo $n",
+          "command": "n=0; while read -r x; do n=$((n+1)); done < staff.txt; echo $n", "builds": true,
           "output": "3",
           "note": "Redirecting the file keeps the count."
         },

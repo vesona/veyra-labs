@@ -53,7 +53,7 @@
           "note": "hard means requests are retried until the server answers."
         },
         {
-          "command": "touch /mnt/projects/mine\nsudo touch /mnt/projects/byroot\nls -l /mnt/projects",
+          "command": "touch /mnt/projects/mine\nsudo touch /mnt/projects/byroot\nls -l /mnt/projects", "builds": true,
           "output": "total 4\n-rw-r--r--. 1 nobody  nobody   0 Dec 29 17:46 byroot\n-rw-r--r--. 1 student student  0 Dec 29 17:46 mine\n-rw-r--r--. 1 root    root    15 Dec 29 17:45 plan.txt",
           "note": "byroot was made with sudo and belongs to nobody. This export folder lets anyone write."
         },

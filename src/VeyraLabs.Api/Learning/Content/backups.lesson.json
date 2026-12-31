@@ -60,12 +60,12 @@
           "note": "The accident."
         },
         {
-          "command": "tar -tzf copy/data.tar.gz",
+          "command": "tar -tzf copy/data.tar.gz", "builds": true,
           "output": "data/\ndata/orders.csv",
           "note": "`t` lists what is inside without unpacking."
         },
         {
-          "command": "tar -xzf copy/data.tar.gz -C out",
+          "command": "tar -xzf copy/data.tar.gz -C out", "builds": true,
           "output": "",
           "note": "`x` unpacks, here into `out`, an empty folder made earlier."
         },

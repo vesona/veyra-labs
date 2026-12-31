@@ -42,7 +42,7 @@
           "note": "A disk, its partitions and the logical volumes inside the third one."
         },
         {"command": "sudo mkdir -p /srv/hand\necho before | sudo tee /srv/hand/before.txt\nsudo mount /dev/vdc2 /srv/hand\nls /srv/hand", "output": "before\nlost+found", "note": "`before.txt` is hidden under the mounted volume, not deleted."},
-        {"command": "grep -c hand /etc/fstab\nsudo umount /srv/hand\nls /srv/hand", "output": "0\nbefore.txt", "note": "No line in fstab, so a restart would not mount it again. Unmounted, the folder shows its own file."}
+        {"command": "grep -c hand /etc/fstab\nsudo umount /srv/hand\nls /srv/hand", "builds": true, "output": "0\nbefore.txt", "note": "No line in fstab, so a restart would not mount it again. Unmounted, the folder shows its own file."}
       ]
     },
     {

@@ -29,7 +29,7 @@
           "note": "Make a small folder to pack. `seq 2000` prints the numbers 1 to 2000, one on each line."
         },
         {
-          "command": "tar -czvf site.tar.gz site",
+          "command": "tar -czvf site.tar.gz site", "builds": true,
           "output": "site/\nsite/data.txt\nsite/index.html\nsite/css/\nsite/css/main.css",
           "note": "Create a gzip compressed archive of the folder `site` and name each item as it goes in."
         }
@@ -44,12 +44,12 @@
       ],
       "walk": [
         {
-          "command": "tar -cf site.tar site; tar -cjf site.tar.bz2 site; tar -cJf site.tar.xz site\nls -l site.tar*",
+          "command": "tar -cf site.tar site; tar -cjf site.tar.bz2 site; tar -cJf site.tar.xz site\nls -l site.tar*", "builds": true,
           "output": "-rw-r--r--. 1 student student 20480 Dec 29 17:45 site.tar\n-rw-r--r--. 1 student student  2634 Dec 29 17:45 site.tar.bz2\n-rw-r--r--. 1 student student  4573 Dec 29 17:45 site.tar.gz\n-rw-r--r--. 1 student student  1276 Dec 29 17:45 site.tar.xz",
           "note": "The same folder, four ways. Sizes vary with the data."
         },
         {
-          "command": "file site.tar site.tar.gz site.tar.bz2 site.tar.xz",
+          "command": "file site.tar site.tar.gz site.tar.bz2 site.tar.xz", "builds": true,
           "output": "site.tar:     POSIX tar archive (GNU)\nsite.tar.gz:  gzip compressed data, from Unix, original size modulo 2^32 20480\nsite.tar.bz2: bzip2 compressed data, block size = 900k\nsite.tar.xz:  XZ compressed data, checksum CRC64",
           "note": "`file` reads the content, not the name."
         }
@@ -63,12 +63,12 @@
       ],
       "walk": [
         {
-          "command": "tar -tvzf site.tar.gz",
+          "command": "tar -tvzf site.tar.gz", "builds": true,
           "output": "drwxr-xr-x student/student   0 2026-12-29 17:44 site/\n-rw-r--r-- student/student 8893 2026-12-29 17:44 site/data.txt\n-rw-r--r-- student/student   14 2026-12-29 17:44 site/index.html\ndrwxr-xr-x student/student    0 2026-12-29 17:44 site/css/\n-rw-r--r-- student/student    7 2026-12-29 17:44 site/css/main.css",
           "note": "Nothing is written to disk."
         },
         {
-          "command": "mkdir restore; tar -xzf site.tar.gz -C restore\ntree restore",
+          "command": "mkdir restore; tar -xzf site.tar.gz -C restore\ntree restore", "builds": true,
           "output": "restore\n└── site\n    ├── css\n    │   └── main.css\n    ├── data.txt\n    └── index.html\n\n3 directories, 3 files",
           "note": "Extracted into `restore`."
         },
@@ -79,7 +79,7 @@
           "note": "Make the folder first."
         },
         {
-          "command": "tar -xzf site.tar.bz2",
+          "command": "tar -xzf site.tar.bz2", "builds": true,
           "output": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now",
           "note": "`-z` asked for gzip, but this is bzip2."
         }
@@ -119,22 +119,22 @@
       ],
       "walk": [
         {
-          "command": "cp site/data.txt d.txt; ls -l d.txt; gzip d.txt; ls -l d.txt*",
+          "command": "cp site/data.txt d.txt; ls -l d.txt; gzip d.txt; ls -l d.txt*", "builds": true,
           "output": "-rw-r--r--. 1 student student 8893 Dec 29 17:44 d.txt\n-rw-r--r--. 1 student student 4224 Dec 29 17:44 d.txt.gz",
           "note": "The original is gone and a smaller `.gz` took its place."
         },
         {
-          "command": "zcat d.txt.gz | head -n 3",
+          "command": "zcat d.txt.gz | head -n 3", "builds": true,
           "output": "1\n2\n3",
           "note": "Read it while packed."
         },
         {
-          "command": "gunzip d.txt.gz; bzip2 d.txt; ls -l d.txt*",
+          "command": "gunzip d.txt.gz; bzip2 d.txt; ls -l d.txt*", "builds": true,
           "output": "-rw-r--r--. 1 student student 2140 Dec 29 17:44 d.txt.bz2",
           "note": "Unpacked, then packed with bzip2."
         },
         {
-          "command": "gzip site",
+          "command": "gzip site", "builds": true,
           "output": "gzip: site is a directory -- ignored",
           "note": "Folders need `tar`."
         }

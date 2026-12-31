@@ -39,17 +39,17 @@
           "note": "In a root shell. `garden` is the group from the [permissions lesson](/learn/rhcsa-permissions), with `ana` and `ben` in it."
         },
         {
-          "command": "chgrp garden /srv/team\nchmod 2770 /srv/team\nls -ld /srv/team",
+          "command": "chgrp garden /srv/team\nchmod 2770 /srv/team\nls -ld /srv/team", "builds": true,
           "output": "drwxrws---. 2 root garden 6 Dec 29 17:33 /srv/team",
           "note": "The `s` is in the group's execute place."
         },
         {
-          "command": "su - ana -c 'touch /srv/team/a.txt; mkdir /srv/team/sub; ls -l /srv/team'",
+          "command": "su - ana -c 'touch /srv/team/a.txt; mkdir /srv/team/sub; ls -l /srv/team'", "builds": true,
           "output": "total 0\n-rw-r-----. 1 ana garden 0 Dec 29 17:33 a.txt\ndrwxr-s---. 2 ana garden 6 Dec 29 17:33 sub",
           "note": "Both belong to `garden`. ana's umask is 027, so the group cannot write `a.txt`."
         },
         {
-          "command": "su - ana -c 'umask 007; touch /srv/team/b.txt; ls -l /srv/team/b.txt'",
+          "command": "su - ana -c 'umask 007; touch /srv/team/b.txt; ls -l /srv/team/b.txt'", "builds": true,
           "output": "-rw-rw----. 1 ana garden 0 Dec 29 17:33 /srv/team/b.txt",
           "note": "With a friendlier umask the team can edit it."
         }
@@ -62,17 +62,17 @@
       ],
       "walk": [
         {
-          "command": "su - ben -c 'rm -f /srv/team/a.txt; ls /srv/team'",
+          "command": "su - ben -c 'rm -f /srv/team/a.txt; ls /srv/team'", "builds": true,
           "output": "b.txt  sub",
           "note": "Before sticky: ben is in the group, so he may write to the folder. That is enough to remove ana's file. He needs no right on the file itself."
         },
         {
-          "command": "chmod +t /srv/team\nls -ld /srv/team",
+          "command": "chmod +t /srv/team\nls -ld /srv/team", "builds": true,
           "output": "drwxrws--T. 3 root garden 30 Dec 29 17:33 /srv/team",
           "note": "The mode is now `3770`. The `T` is a capital because others have no execute here, and that is right."
         },
         {
-          "command": "su - ana -c 'touch /srv/team/a.txt'\nsu - ben -c 'rm -f /srv/team/a.txt'",
+          "command": "su - ana -c 'touch /srv/team/a.txt'\nsu - ben -c 'rm -f /srv/team/a.txt'", "builds": true,
           "output": "rm: cannot remove '/srv/team/a.txt': Operation not permitted",
           "note": "ana makes the file again, and ben can no longer remove it."
         }
@@ -92,12 +92,12 @@
           "note": "An empty file to try it on, in a root shell."
         },
         {
-          "command": "chmod u+s f1; ls -l f1\nchmod u+x f1; ls -l f1",
+          "command": "chmod u+s f1; ls -l f1\nchmod u+x f1; ls -l f1", "builds": true,
           "output": "-rwSr--r--. 1 root root 0 Dec 29 17:33 f1\n-rwsr--r--. 1 root root 0 Dec 29 17:33 f1",
           "note": "Capital first, small once execute is there."
         },
         {
-          "command": "chmod 0770 /srv/team; ls -ld /srv/team\nchmod g-s /srv/team; ls -ld /srv/team",
+          "command": "chmod 0770 /srv/team; ls -ld /srv/team\nchmod g-s /srv/team; ls -ld /srv/team", "builds": true,
           "output": "drwxrws---. 3 root garden 43 Dec 29 17:33 /srv/team\ndrwxrwx---. 3 root garden 43 Dec 29 17:33 /srv/team",
           "note": "The number removed sticky but left setgid in place. `g-s` removed that."
         }

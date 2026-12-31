@@ -43,7 +43,7 @@
           "note": "Copies the list into `notes`. The `/` says you mean a folder."
         },
         {
-          "command": "ls notes",
+          "command": "ls notes", "builds": true,
           "output": "todo.txt",
           "note": "The copy is there."
         }
@@ -58,7 +58,7 @@
       ],
       "walk": [
         {
-          "command": "mv notes/todo.txt notes/monday.txt\nls notes",
+          "command": "mv notes/todo.txt notes/monday.txt\nls notes", "builds": true,
           "output": "monday.txt",
           "note": "The same file, with a new name."
         }
@@ -73,17 +73,17 @@
       ],
       "walk": [
         {
-          "command": "rm notes",
+          "command": "rm notes", "builds": true,
           "output": "rm: cannot remove 'notes': Is a directory",
           "note": "`rm` will not delete a folder unless you ask it to."
         },
         {
-          "command": "ls notes",
+          "command": "ls notes", "builds": true,
           "output": "monday.txt",
           "note": "This is what `rm -r notes` would take with it. Use `ls -A` to include hidden files."
         },
         {
-          "command": "rm -r notes\nls -F",
+          "command": "rm -r notes\nls -F", "builds": true,
           "output": "Documents/  todo.txt",
           "note": "The folder and the file in it are gone."
         }

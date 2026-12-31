@@ -58,7 +58,7 @@
           "output": "drwx------. 2 2351 2351 62 Dec 29 17:32 /home/temp1",
           "note": "The account is gone. The folder stayed, owned by a bare number."
         },
-        {"command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1", "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1", "note": "The folder stores the number 2351, not a name, so whoever holds that number owns it."}
+        {"command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1", "builds": true, "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1", "note": "The folder stores the number 2351, not a name, so whoever holds that number owns it."}
       ]
     },
     {
@@ -71,16 +71,16 @@
       ],
       "walk": [
         {
-          "command": "sudo chage -M 60 -m 2 -W 10 maria\nsudo chage -l maria",
+          "command": "sudo chage -M 60 -m 2 -W 10 maria\nsudo chage -l maria", "builds": true,
           "output": "Last password change\t\t\t\t\t: Dec 29, 2026\nPassword expires\t\t\t\t\t: Feb 27, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 2\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 10",
           "note": "These values are stored in the account's `/etc/shadow` line."
         },
         {
-          "command": "sudo chage -E 2027-06-30 maria\nsudo chage -d 0 maria\nsudo chage -l maria",
+          "command": "sudo chage -E 2027-06-30 maria\nsudo chage -d 0 maria\nsudo chage -l maria", "builds": true,
           "output": "Last password change\t\t\t\t\t: password must be changed\nPassword expires\t\t\t\t\t: password must be changed\nPassword inactive\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jun 30, 2027",
           "note": "Trimmed. The account has an end date and the password must change at the next login."
         },
-        {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970\nNumber of days of warning before password expires\t: 10", "note": "The last line is only the warning period. The first two are different things. The password only has to be changed, but the account ended long ago, and an ended account refuses the login before any new password is asked for."}
+        {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "builds": true, "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970\nNumber of days of warning before password expires\t: 10", "note": "The last line is only the warning period. The first two are different things. The password only has to be changed, but the account ended long ago, and an ended account refuses the login before any new password is asked for."}
       ]
     },
     {
@@ -97,7 +97,7 @@
           "note": "Make one user, then change the default. `sed -i` replaces the line in the file, as the [grep lesson](/learn/rhcsa-grep) showed."
         },
         {
-          "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum",
+          "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum", "builds": true,
           "output": "PASS_MAX_DAYS\t45\nMaximum number of days between password change\t\t: 45\nMaximum number of days between password change\t\t: 99999",
           "note": "The file was edited to 45 after `ben` was made. `rita`, made afterwards, got the new value. `ben` did not."
         }

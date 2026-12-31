@@ -14,6 +14,7 @@ of your own. A new kind of block is a new template in the app, used by every les
 | A command to run, with its output and a question first | a `walk` step: `command`, `output`, `note` | `Code` and `Ask` (`components/LessonBlocks.tsx`) |
 | Keys typed inside a program | the same, with `where` | the same |
 | A command that the practice server cannot do | `noTry`, a few words | the same, in the bar |
+| A command that only works after the ones above it | `"builds": true` | a note beside "Try it" |
 | Code within a sentence | backticks, one command as it is typed | `InlineCode` (`components/ui.tsx`) |
 | The shape of a command, with words to replace | `` `cd <path>` ``, `` `<name> <options>` `` | `InlineCode` |
 | The parts of one line, each named | `figure` (`prompt`, `command`) | `Named` (`components/Figures.tsx`) |

@@ -9,8 +9,9 @@ using VeyraLabs.Api.Services;
 namespace VeyraLabs.Api.Learning;
 
 /// <summary>A command in a guided walk-through, what it prints and what to notice. Where names the program that takes
-/// the keys, such as "In vim", when it is not typed at the prompt.</summary>
-public sealed record WalkStep(string Command, string Output, string Note, string? Where = null, string? NoTry = null)
+/// the keys, such as "In vim", when it is not typed at the prompt. Builds marks one that needs the commands above it,
+/// so that the page can say so beside its "Try it".</summary>
+public sealed record WalkStep(string Command, string Output, string Note, string? Where = null, string? NoTry = null, bool Builds = false)
 {
     /// <summary>The line as it is typed, for the search and the lab partner.</summary>
     public string Typed() => Where is null ? $"$ {Command}" : $"{Where}: {Command}";

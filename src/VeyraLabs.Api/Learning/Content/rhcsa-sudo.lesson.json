@@ -73,7 +73,7 @@
           "note": "This new file was made with `tee`."
         },
         {
-          "command": "sudo chmod 0440 /etc/sudoers.d/support\nsudo visudo -c",
+          "command": "sudo chmod 0440 /etc/sudoers.d/support\nsudo visudo -c", "builds": true,
           "output": "/etc/sudoers: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/support: parsed OK",
           "note": "The rule itself did not change."
         },

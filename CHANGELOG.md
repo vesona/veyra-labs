@@ -7,6 +7,12 @@
   Cable them, type anything and break anything. There is no task and no grade.
 - Watch who asks whom on the wire, look inside a machine while it runs, mark a moment and go back to it, and save setups.
 
+**Better and fixed**
+- A lesson command that needs the ones above it says so beside "Try it".
+- On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says
+  when a pattern was not quoted.
+- On Linux, the data folder is made in your home folder even when `~/.local/share` did not exist yet.
+
 ## 0.6.7 (2026-12-31, pre-release)
 
 **Finding your way**

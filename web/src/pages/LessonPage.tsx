@@ -43,6 +43,7 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
         return (
           <li key={i} className="shown">
             <Code name={step.where ?? (prompt === '$' ? 'Bash' : 'PowerShell')} actions={<>
+              {tries && step.builds && <span className="code-why">Try the ones above first</span>}
               {tries && lines.length === 1 && !lines[0].includes('\n') && <TryIt line={lines[0]} type={type} />}
               {/* A block with no Try it says why, where the button would be. */}
               {works && !(tries && (lines.length > 1 || !lines[0].includes('\n'))) && <span className="code-why">{step.where ? 'Typed inside the program' : step.noTry ?? 'Type this one yourself'}</span>}

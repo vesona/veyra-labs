@@ -101,11 +101,11 @@
           "note": "Only the wrong one changed."
         },
         {
-          "command": "sudo chcon -t tmp_t /srv/intranet/about.html\nsudo restorecon -v /srv/intranet/about.html",
+          "command": "sudo chcon -t tmp_t /srv/intranet/about.html\nsudo restorecon -v /srv/intranet/about.html", "builds": true,
           "output": "Relabeled /srv/intranet/about.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
           "note": "A hand-made label is undone."
         },
-        {"command": "sudo chcon -t tmp_t /srv/intranet/news.html\nsudo restorecon -nv /srv/intranet/news.html\nls -Z /srv/intranet/news.html", "output": "Would relabel /srv/intranet/news.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nunconfined_u:object_r:tmp_t:s0 /srv/intranet/news.html", "note": "With `-n` it only says what it would do. The label is still `tmp_t`."}
+        {"command": "sudo chcon -t tmp_t /srv/intranet/news.html\nsudo restorecon -nv /srv/intranet/news.html\nls -Z /srv/intranet/news.html", "builds": true, "output": "Would relabel /srv/intranet/news.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nunconfined_u:object_r:tmp_t:s0 /srv/intranet/news.html", "note": "With `-n` it only says what it would do. The label is still `tmp_t`."}
       ]
     },
     {

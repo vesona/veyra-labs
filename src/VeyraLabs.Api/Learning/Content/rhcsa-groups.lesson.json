@@ -65,7 +65,7 @@
           "note": "Without `-a`, `sales` is gone."
         },
         {
-          "command": "sudo usermod -aG sales maria\nsudo gpasswd -d maria design\ngetent group sales",
+          "command": "sudo usermod -aG sales maria\nsudo gpasswd -d maria design\ngetent group sales", "builds": true,
           "output": "Removing user maria from group design\nsales:x:3100:maria",
           "note": "Put back, then one membership removed cleanly."
         }
@@ -81,11 +81,11 @@
       ],
       "walk": [
         {
-          "command": "sudo useradd -g sales lee\nid lee",
+          "command": "sudo useradd -g sales lee\nid lee", "builds": true,
           "output": "uid=1002(lee) gid=3100(sales) groups=3100(sales)",
           "note": "No private group: `sales` is the primary one."
         },
-        {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go."}
+        {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "builds": true, "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go."}
       ]
     }
   ],

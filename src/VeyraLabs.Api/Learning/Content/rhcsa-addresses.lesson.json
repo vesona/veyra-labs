@@ -64,7 +64,7 @@
           "note": "IPv4 only. Read it in pairs: the name of a setting, then its value."
         },
         {
-          "command": "sudo nmcli connection delete small-net",
+          "command": "sudo nmcli connection delete small-net", "builds": true,
           "output": "Connection 'small-net' (c4f72f59-de94-4794-be07-35ff67776998) successfully deleted.",
           "note": "Removed again, so the card has one profile. The next one sets IPv4 and IPv6 together."
         },
@@ -74,7 +74,7 @@
           "note": "Saved. The addresses here are made-up examples."
         },
         {
-          "command": "sudo nmcli connection up lab-net",
+          "command": "sudo nmcli connection up lab-net", "builds": true,
           "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/5)",
           "note": "Now in use."
         },
@@ -99,7 +99,7 @@
       ],
       "walk": [
         {
-          "command": "sudo nmcli con mod lab-net +ipv4.addresses 192.0.2.11/24",
+          "command": "sudo nmcli con mod lab-net +ipv4.addresses 192.0.2.11/24", "builds": true,
           "output": "",
           "note": "A second address is saved."
         },
@@ -109,7 +109,7 @@
           "note": "Not there yet: the profile was not activated again."
         },
         {
-          "command": "sudo nmcli con up lab-net",
+          "command": "sudo nmcli con up lab-net", "builds": true,
           "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/6)",
           "note": ""
         },
@@ -128,7 +128,7 @@
       ],
       "walk": [
         {
-          "command": "nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,ipv6.method,ipv6.addresses,connection.autoconnect connection show lab-net",
+          "command": "nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,ipv6.method,ipv6.addresses,connection.autoconnect connection show lab-net", "builds": true,
           "output": "ipv4.method:                            manual\nipv4.addresses:                         192.0.2.10/24, 192.0.2.11/24\nipv4.gateway:                           192.0.2.1\nipv4.dns:                               192.0.2.53\nipv6.method:                            manual\nipv6.addresses:                         2001:db8:10::10/64\nconnection.autoconnect:                 yes",
           "note": "The saved settings, read back."
         }

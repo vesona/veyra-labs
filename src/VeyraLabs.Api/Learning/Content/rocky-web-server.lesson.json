@@ -70,12 +70,12 @@
           "note": "The link is what starts it at boot."
         },
         {
-          "command": "systemctl is-enabled httpd",
+          "command": "systemctl is-enabled httpd", "builds": true,
           "output": "enabled",
           "note": "Checked, not assumed."
         },
         {
-          "command": "sudo ss -tlnp | grep httpd",
+          "command": "sudo ss -tlnp | grep httpd", "builds": true,
           "output": "LISTEN 0      511                *:80              *:*    users:((\"httpd\",pid=16961,fd=4),(\"httpd\",pid=16960,fd=4),(\"httpd\",pid=16957,fd=4),(\"httpd\",pid=16864,fd=4))",
           "note": "Listening on port 80 on every address."
         }
@@ -112,7 +112,7 @@
       ],
       "walk": [
         {
-          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/",
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/", "builds": true,
           "output": "403",
           "note": "A new install without a page of its own."
         }

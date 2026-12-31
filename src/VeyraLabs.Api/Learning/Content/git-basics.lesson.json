@@ -33,17 +33,17 @@
           "note": "Start a history in the current folder."
         },
         {
-          "command": "git status -s",
+          "command": "git status -s", "builds": true,
           "output": "?? web.conf",
           "note": "Git sees the file and is not yet keeping it."
         },
         {
-          "command": "git add web.conf",
+          "command": "git add web.conf", "builds": true,
           "output": "",
           "note": "It prints nothing."
         },
         {
-          "command": "git commit -m \"Add web settings\"",
+          "command": "git commit -m \"Add web settings\"", "builds": true,
           "output": "[main (root-commit) 38ff1e7] Add web settings\n 1 file changed, 2 insertions(+)\n create mode 100644 web.conf",
           "note": "`38ff1e7` names this commit."
         }

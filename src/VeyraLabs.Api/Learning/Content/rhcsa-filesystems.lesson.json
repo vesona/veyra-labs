@@ -44,7 +44,7 @@
           "note": "A safety net. Stop and check the device before reaching for -f."
         },
         {"command": "sudo mkfs.vfat -n USB /dev/vdc3\nsudo blkid -s LABEL /dev/vdc3", "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL=\"USB\"", "note": "No question was asked, and the old label TRANSFER is gone with everything else on it."},
-        {"command": "sudo e2fsck -f /dev/vdc2\nsudo resize2fs /dev/vdc2 800M", "output": "e2fsck 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdc2 to 204800 (4k) blocks.\nThe filesystem on /dev/vdc2 is now 204800 (4k) blocks long.", "note": "ext4 gets smaller, unmounted and checked first. There is no command that does this to XFS."}
+        {"command": "sudo e2fsck -f /dev/vdc2\nsudo resize2fs /dev/vdc2 800M", "builds": true, "output": "e2fsck 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdc2 to 204800 (4k) blocks.\nThe filesystem on /dev/vdc2 is now 204800 (4k) blocks long.", "note": "ext4 gets smaller, unmounted and checked first. There is no command that does this to XFS."}
       ]
     },
     {

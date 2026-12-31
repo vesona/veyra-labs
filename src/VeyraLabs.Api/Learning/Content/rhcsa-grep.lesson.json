@@ -24,27 +24,27 @@
           "note": "Make this small log first. The examples search it, so you can check each answer yourself."
         },
         {
-          "command": "grep failed access.log",
+          "command": "grep failed access.log", "builds": true,
           "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
           "note": "Lines with `failed`."
         },
         {
-          "command": "grep -ci login access.log",
+          "command": "grep -ci login access.log", "builds": true,
           "output": "4",
           "note": "Count, ignoring case."
         },
         {
-          "command": "grep -v ok access.log",
+          "command": "grep -v ok access.log", "builds": true,
           "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
           "note": "Everything without `ok`."
         },
         {
-          "command": "grep -n carla access.log",
+          "command": "grep -n carla access.log", "builds": true,
           "output": "3:2026-12-02 11:05 carla login ok from 192.168.50.9",
           "note": "With the line number."
         },
         {
-          "command": "grep -A1 carla access.log",
+          "command": "grep -A1 carla access.log", "builds": true,
           "output": "2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12",
           "note": "The match and one line after it."
         },
@@ -59,12 +59,12 @@
       ],
       "walk": [
         {
-          "command": "grep -q anna access.log; echo $?",
+          "command": "grep -q anna access.log; echo $?", "builds": true,
           "output": "0",
           "note": "Found."
         },
         {
-          "command": "grep -q zoe access.log; echo $?",
+          "command": "grep -q zoe access.log; echo $?", "builds": true,
           "output": "1",
           "note": "Not found."
         },
@@ -89,27 +89,27 @@
           "note": "Make a file with one word on each line."
         },
         {
-          "command": "cat words.txt",
+          "command": "cat words.txt", "builds": true,
           "output": "cat\ncot\ncoat\nct\ncart\nscatter\nc.t\ncaat",
           "note": "The test file."
         },
         {
-          "command": "grep \"c.t\" words.txt",
+          "command": "grep \"c.t\" words.txt", "builds": true,
           "output": "cat\ncot\nscatter\nc.t",
           "note": "`c`, one character, `t`. It can sit inside a longer word such as `scatter`."
         },
         {
-          "command": "grep \"c\\.t\" words.txt",
+          "command": "grep \"c\\.t\" words.txt", "builds": true,
           "output": "c.t",
           "note": "A real dot."
         },
         {
-          "command": "grep '^cat$' words.txt",
+          "command": "grep '^cat$' words.txt", "builds": true,
           "output": "cat",
           "note": "The whole line is exactly `cat`."
         },
         {
-          "command": "grep \"ca*t\" words.txt",
+          "command": "grep \"ca*t\" words.txt", "builds": true,
           "output": "cat\nct\nscatter\ncaat",
           "note": "`a*` is zero or more `a`, so `ct` matches too."
         },
@@ -124,17 +124,17 @@
       ],
       "walk": [
         {
-          "command": "grep \"c[ao]t\" words.txt",
+          "command": "grep \"c[ao]t\" words.txt", "builds": true,
           "output": "cat\ncot\nscatter",
           "note": "`a` or `o` between `c` and `t`."
         },
         {
-          "command": "grep \"c[^a]t\" words.txt",
+          "command": "grep \"c[^a]t\" words.txt", "builds": true,
           "output": "cot\nc.t",
           "note": "Any single character except `a`."
         },
         {
-          "command": "grep \"\\<ben\\>\" access.log | wc -l",
+          "command": "grep \"\\<ben\\>\" access.log | wc -l", "builds": true,
           "output": "2",
           "note": "`ben` as a word of its own."
         }
@@ -149,22 +149,22 @@
       ],
       "walk": [
         {
-          "command": "grep -E \"ca+t\" words.txt",
+          "command": "grep -E \"ca+t\" words.txt", "builds": true,
           "output": "cat\nscatter\ncaat",
           "note": "One or more `a`, so `ct` is out."
         },
         {
-          "command": "grep -E \"ca{2}t\" words.txt",
+          "command": "grep -E \"ca{2}t\" words.txt", "builds": true,
           "output": "caat",
           "note": "Exactly two."
         },
         {
-          "command": "grep -E \"c(a|o)+t\" words.txt",
+          "command": "grep -E \"c(a|o)+t\" words.txt", "builds": true,
           "output": "cat\ncot\ncoat\nscatter\ncaat",
           "note": "A group that repeats."
         },
         {
-          "command": "grep -E \"[0-9]{1,3}(\\.[0-9]{1,3}){3}\" access.log | head -n 2",
+          "command": "grep -E \"[0-9]{1,3}(\\.[0-9]{1,3}){3}\" access.log | head -n 2", "builds": true,
           "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12",
           "note": "Four groups of digits with dots: the shape of an IPv4 address."
         },
@@ -174,12 +174,12 @@
           "note": "Another small log to search: the time, the program that wrote the line, then what it did."
         },
         {
-          "command": "grep web events.log",
+          "command": "grep web events.log", "builds": true,
           "output": "09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped",
           "note": "The word anywhere in the line."
         },
         {
-          "command": "grep -E '^[^ ]+ web ' events.log",
+          "command": "grep -E '^[^ ]+ web ' events.log", "builds": true,
           "output": "09:15 web started\n09:20 web stopped",
           "note": "One column first, then `web`. The spaces matter: they keep each word in its own column."
         }
@@ -199,17 +199,17 @@
           "note": "Make a small settings file. It has a blank line and an indented comment."
         },
         {
-          "command": "cat demo.conf",
+          "command": "cat demo.conf", "builds": true,
           "output": "# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30",
           "note": "The whole file, before you search it."
         },
         {
-          "command": "grep -v \"^#\" demo.conf",
+          "command": "grep -v \"^#\" demo.conf", "builds": true,
           "output": "\nlisten=8080\nname=demo\n  # indented note\ntimeout=30",
           "note": "Still a blank line and an indented comment."
         },
         {
-          "command": "grep -Ev '^\\s*(#|$)' demo.conf",
+          "command": "grep -Ev '^\\s*(#|$)' demo.conf", "builds": true,
           "output": "listen=8080\nname=demo\ntimeout=30",
           "note": "Only the settings remain."
         }
@@ -224,12 +224,12 @@
       ],
       "walk": [
         {
-          "command": "sed 's/^listen=.*/listen=9090/' demo.conf | grep listen\ngrep listen demo.conf",
+          "command": "sed 's/^listen=.*/listen=9090/' demo.conf | grep listen\ngrep listen demo.conf", "builds": true,
           "output": "listen=9090\nlisten=8080",
           "note": "`.*` takes the rest of the line. The file itself still has the old value."
         },
         {
-          "command": "sed -i 's/^listen=.*/listen=9090/; /^timeout=/d' demo.conf\ncat demo.conf",
+          "command": "sed -i 's/^listen=.*/listen=9090/; /^timeout=/d' demo.conf\ncat demo.conf", "builds": true,
           "output": "# demo service settings\n\nlisten=9090\n#debug=true\nname=demo\n  # indented note",
           "note": "One line changed and one deleted, this time in the file."
         },

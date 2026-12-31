@@ -39,7 +39,7 @@
           "note": "The result went into the file. The error still shows."
         },
         {
-          "command": "cat out.txt",
+          "command": "cat out.txt", "builds": true,
           "output": "/etc/hosts",
           "note": "Only standard output is in it."
         },
@@ -99,7 +99,7 @@
         },
         {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only channel 1 went into the file. The errors are on channel 2, so they still reach the screen."},
         {
-          "command": "tr a-z A-Z < log.txt",
+          "command": "tr a-z A-Z < log.txt", "builds": true,
           "output": "THREE",
           "note": "`tr` reads only standard input, so the file is redirected into it."
         },
@@ -126,7 +126,7 @@
           "note": "How many accounts use each login shell. `sort -rn` sorts by number, largest first."
         },
         {"command": "printf 'on\\noff\\non\\n' > state.txt; uniq -c state.txt", "output": "      1 on\n      1 off\n      1 on", "note": "Two lines say `on`, but they are not next to each other, so `uniq` counts them apart."},
-        {"command": "sort state.txt | uniq -c", "output": "      1 off\n      2 on", "note": "Sorted first, equal lines meet and are counted together."},
+        {"command": "sort state.txt | uniq -c", "builds": true, "output": "      1 off\n      2 on", "note": "Sorted first, equal lines meet and are counted together."},
         {
           "command": "ls /nothing | wc -l",
           "output": "ls: cannot access '/nothing': No such file or directory\n0",

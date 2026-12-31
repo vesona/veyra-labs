@@ -38,6 +38,46 @@ public sealed partial class LessonTests : IDisposable
         Assert.All(machines.Where(m => m.Value is not null), m => Assert.All(m.Key.Parts.Zip(m.Value!.Works), p => Assert.All((p.First.Walk ?? []).Zip(p.Second), s => Assert.False(s.First.Where is not null && s.Second))));
     }
 
+    // A learner may press any "Try it". One that only works after the examples above it says so, and no other does.
+    [Fact]
+    public void A_command_that_needs_the_ones_above_says_so()
+    {
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        List<string> wrong = [];
+        foreach (var lesson in LessonLibrary.All)
+        {
+            if (LessonMachines.View(lesson) is not { } view) continue;
+            SimCommands Fresh()
+            {
+                LessonMachines.Forget(lesson.Id);
+                var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
+                if (view.Root) shell.Run("sudo -i");
+                return shell;
+            }
+            var steps = lesson.Parts.Zip(view.Works).SelectMany(p => (p.First.Walk ?? []).Zip(p.Second)).Where(p => p.Second).Select(p => p.First).ToArray();
+            var inOrder = Fresh();
+            var whole = steps.Select(s => Typed(inOrder, s.Command, view.Names)).ToArray();
+            foreach (var (step, after) in steps.Zip(whole))
+            {
+                var alone = Typed(Fresh(), step.Command, view.Names);
+                var needs = after.Code == 0 && alone.Code != 0 || Missing(alone.Said) && !Missing(after.Said);
+                if (needs != step.Builds) wrong.Add($"{lesson.Id}: \"{step.Command}\" {(needs ? "needs the commands above it. Give it \"builds\": true." : "works by itself. Remove its \"builds\".")}");
+            }
+            LessonMachines.Forget(lesson.Id);
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+
+        static bool Missing(string said) => said.Contains("no such", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static (int Code, string Said) Typed(SimCommands shell, string command, Dictionary<string, string> names)
+    {
+        command = names.Aggregate(command, (t, n) => t.Replace(n.Key, n.Value, StringComparison.Ordinal));
+        var oneCommand = command.Contains("<<") || command.Contains("\\\n") || command.Contains("\n ") || command.StartsWith("for ", StringComparison.Ordinal);
+        var results = (oneCommand ? [command] : command.Split('\n')).Select(l => shell.Run(l)).ToArray();
+        return (results[^1].Code, string.Concat(results.Select(r => r.Output + r.Error)));
+    }
+
     [Fact]
     public void A_command_with_no_Try_it_says_why()
     {

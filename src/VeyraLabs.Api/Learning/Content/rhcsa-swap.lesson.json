@@ -58,11 +58,11 @@
           "note": "`if=` is where `dd` reads from, and `/dev/zero` gives endless zeros. `of=` is the file to write. count times bs is the size: 256 blocks of 1 MiB. Fix the mode before swapon."
         },
         {
-          "command": "sudo chmod 0600 /swapfile.demo\nsudo swapon /swapfile.demo",
+          "command": "sudo chmod 0600 /swapfile.demo\nsudo swapon /swapfile.demo", "builds": true,
           "output": "",
           "note": "Now only root can read the file, and the kernel uses it. No output means both worked."
         },
-        {"command": "sudo swapoff /swapfile.demo\nsudo mkswap /swapfile.demo\nsudo swapon /swapfile.demo", "output": "Setting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794", "note": "The same file, formatted again. Compare the UUID with the one the first `mkswap` printed: it is a new one."}
+        {"command": "sudo swapoff /swapfile.demo\nsudo mkswap /swapfile.demo\nsudo swapon /swapfile.demo", "builds": true, "output": "Setting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794", "note": "The same file, formatted again. Compare the UUID with the one the first `mkswap` printed: it is a new one."}
       ]
     },
     {

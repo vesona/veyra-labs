@@ -40,12 +40,12 @@
       ],
       "walk": [
         {
-          "command": "echo \"version 2\" >> report.txt; cat hard.txt",
+          "command": "echo \"version 2\" >> report.txt; cat hard.txt", "builds": true,
           "output": "version 1\nversion 2",
           "note": "A change through one name is seen through the other."
         },
         {
-          "command": "rm report.txt\ncat hard.txt",
+          "command": "rm report.txt\ncat hard.txt", "builds": true,
           "output": "version 1\nversion 2",
           "note": "The data survives under the remaining name."
         },
@@ -75,12 +75,12 @@
           "note": "`report.txt` is gone, so the link leads nowhere."
         },
         {
-          "command": "echo new > report.txt; cat soft.txt",
+          "command": "echo new > report.txt; cat soft.txt", "builds": true,
           "output": "new",
           "note": "A new file at the same path, and the link finds it."
         },
         {
-          "command": "ln -s app.log app.log.link\nfile soft.txt app.log.link",
+          "command": "ln -s app.log app.log.link\nfile soft.txt app.log.link", "builds": true,
           "output": "soft.txt:     symbolic link to report.txt\napp.log.link: broken symbolic link to app.log",
           "note": "A second link was made to a file that does not exist. `file` tells you when a link is broken. `find . -xtype l` lists the broken ones."
         }
@@ -99,12 +99,12 @@
           "note": "The link means `app/data`, which does not exist. The command raised no error when it was made."
         },
         {
-          "command": "rm app/current; ln -s ../data app/current; ls -ld app/current",
+          "command": "rm app/current; ln -s ../data app/current; ls -ld app/current", "builds": true,
           "output": "lrwxrwxrwx. 1 student student 7 Dec 29 17:43 app/current -> ../data",
           "note": "From inside `app`, `../data` is right."
         },
         {
-          "command": "readlink -f app/current",
+          "command": "readlink -f app/current", "builds": true,
           "output": "/home/student/links/data",
           "note": "Where it really leads."
         }
@@ -130,7 +130,7 @@
           "note": "The same file under a second name."
         },
         {
-          "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file",
+          "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file", "builds": true,
           "output": "lrwxrwxrwx. 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r--. 1 student student 4 Dec 29 17:44 copy-file",
           "note": "The first is a link, the second a plain file."
         }

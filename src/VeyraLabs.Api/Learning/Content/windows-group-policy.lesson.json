@@ -91,7 +91,7 @@
     },
     {
       "id": "where",
-      "prompt": "A computer setting is linked to the OU of the Sales users. Their user settings arrive, the computer setting does not. Why?",
+      "prompt": "A computer setting for the Sales team's laptops is linked to the OU of the Sales users. Their user settings arrive, the computer setting does not. Why?",
       "answer": "The laptops' accounts are elsewhere",
       "wrong": ["Computer settings need an enforced link", "Users must be in a group for that OU", "Sales is too low in the order"],
       "why": "Computer settings follow the computer account, user settings the user account.",

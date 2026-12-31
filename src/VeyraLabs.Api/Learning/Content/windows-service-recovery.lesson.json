@@ -66,7 +66,7 @@
     },
     {
       "id": "stop",
-      "prompt": "Recovery restarts `Sync`. At 09:00 an admin runs `Stop-Service Sync`; at 10:00 another service's crash makes users ask. Why is `Sync` still stopped?",
+      "prompt": "Recovery restarts `Sync`. At 09:00 an admin runs `Stop-Service Sync`. At 10:00 users report that `Sync` is down. Why is it still stopped?",
       "answer": "A normal stop is not a failure",
       "wrong": ["Recovery waits one full day", "The counter had reached zero", "Recovery works only at boot"],
       "why": "A service stopped in the normal way reported that it stopped, so recovery leaves it alone.",

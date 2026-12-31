@@ -94,10 +94,10 @@
     },
     {
       "id": "absent",
-      "prompt": "A user says they signed in at 09:00; no 4624 is there. What can you say?",
-      "answer": "Only if it would be recorded and kept",
-      "wrong": ["They did not sign in", "An attacker removed it", "The server's clock must have been wrong then"],
-      "why": "A missing event may mean off, overwritten, removed or not done.",
+      "prompt": "A user says they signed in at 09:00, and no 4624 is there. What can you say?",
+      "answer": "Nothing until the log is checked",
+      "wrong": ["They did not sign in", "An attacker removed it", "The server's clock was wrong"],
+      "why": "A missing event may mean it was not recorded, was overwritten or removed, or did not happen. Rule these out first.",
       "hint": "What else must be ruled out? Part 5."
     }
   ],

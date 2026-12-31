@@ -69,7 +69,7 @@
     {
       "id": "grant",
       "prompt": "A backup account must read one folder and nothing more. Which grant?",
-      "answer": "RX on that folder for that account",
+      "answer": "R on that folder for that account",
       "wrong": ["F for Everyone on that folder", "M for the Users group", "F for the account on the drive"],
       "why": "Grant the one account and only what it needs.",
       "hint": "Who needs it, and how much? Part 5."
@@ -78,8 +78,8 @@
       "id": "icacls",
       "prompt": "A file moved within one drive is unreadable among readable neighbours. What fixes it?",
       "answer": "Give it the folder's permissions",
-      "wrong": ["Copy it back over the network and try again", "Make it smaller", "Rename it"],
-      "why": "A move keeps old entries; a copy takes the folder's.",
+      "wrong": ["Restart the computer", "Make it smaller", "Rename it"],
+      "why": "A move keeps old entries. A new file takes the folder's.",
       "hint": "What travels with a moved file? Part 3."
     },
     {

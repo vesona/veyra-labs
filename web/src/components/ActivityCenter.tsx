@@ -143,7 +143,7 @@ export default function ActivityCenter() {
           ) : <p className="text-sm text-muted">This browser has no desktop notifications. Finished work is announced in the app.</p>}
           <div className="mt-3 flex items-center justify-between">
             <SettingsButton to="/settings/all?q=notices" what="notices" onClick={() => setOpen(false)} />
-            <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
+            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Close</Button>
           </div>
         </div>
       </Modal>

@@ -1,6 +1,5 @@
 import { ChevronDown, Cpu } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router'
 import { request } from '../lib/api'
 import { chooseModel, loadModel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
 import ConfirmButton from './ConfirmButton'
@@ -104,7 +103,6 @@ export default function ModelPicker({ placement = 'below', header }: { placement
             <>
               <p className="mb-2 text-sm text-warn">{data.reason}</p>
               <p className="mb-2 text-sm">A model is the AI itself. A free app such as LM Studio runs it, usually on this computer. Lessons, problems, checks and scores work without one. With one you also get the lab partner, new ticket wording and comments on your writing.</p>
-              <p className="text-sm"><Link to="/settings" className="link" onClick={() => setOpen(false)}>Set up AI in Settings</Link></p>
             </>
           )}
           {!data.managed && data.ready && <p className="text-sm text-muted">{data.problem}</p>}

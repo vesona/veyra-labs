@@ -1,26 +1,23 @@
 # Project state
 
-As of 2026-12-28. Update this when something here changes.
+As of 2026-12-31. Update this when something here changes.
 
 ## Released
 
-0.6.6 is the latest (tag `v0.6.6`, Veyra 7f355ea in the download). It adds the RHCSA track, seven Windows Server jobs,
-four network incidents, six security cases, two support tickets and four scripting tasks ([notes](release-notes-0.6.6.md)).
-Before it, 0.6.5 added data format jobs, two support calls and touch, 0.6.4 change records, controller support and
-"Update now", and 0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 94 tickets, 176 RHCSA tasks and
-five mock exams, 13 build projects, 20 scripting tasks, 145 lessons, over 800 questions, 33 investigations and six 3D
-places. On Windows, 0.6.6 had 1865 engine tests and 97 browser tests pass, and 2796 of 2799 app tests; the other three
-passed when run again alone. Sections below that say "not pushed" or "not released" and date from before 12-30 are in
-0.6.6, unless they are listed under unfinished work.
+0.6.7 is the latest (tag `v0.6.7`, Veyra 237f100 in the download). It adds a new look with two menus, a practice server beside
+most Linux lessons, containers with Compose and PostgreSQL, a team's Git server with pipelines, a practice AWS account, networks across
+sites, server security, SQL and Python tasks, more jobs in the 3D places, and RHCSA tasks on real machines
+([notes](release-notes-0.6.7.md)). Before it, 0.6.6 added the RHCSA track, seven Windows Server jobs and four network
+incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update now", and
+0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 95 tickets, 199 RHCSA tasks (23 of them on real machines) and
+five mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 162 lessons, over 800 questions, 33 investigations and
+six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
+listed under unfinished work.
 
-## Next: 0.6.7, combined and not released
+Progress from 0.6.6 was opened in 0.6.7 and again in 0.6.6 on Linux (12-31): work, XP, answers, lessons, settings and an open
+task with its files stayed.
 
-On top of 0.6.6: the new look and Your town on Today, containers with Compose and PostgreSQL, a team's Git server with
-pipelines, a practice AWS account, networks across sites, server security, SQL and Python tasks, more jobs in the 3D
-places, and RHCSA tasks on real machines. It has 95 tickets, 21 build projects, 26 scripting tasks, 162 lessons and 13
-terminal jobs. The parts are described below under their own headings. **Not tried on Windows or in VMware yet.**
-
-## Not released yet: NOC incidents
+## NOC incidents
 
 Four decision incidents on the Network operations page (`web/src/noc/incidents`), tested by their rules only
 (`web/world-tests/noc-incidents.spec.ts`). A passed one counts toward the networking skill on the Progress page (`noc-*` in

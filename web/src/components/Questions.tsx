@@ -40,6 +40,7 @@ export default function Questions() {
   const [hinted, setHinted] = useState('')
   const { ready } = useAiReady()
   const { prefs, set: setPrefs } = usePrefs()
+  const heard = prefs.sound && prefs.appSounds
   // The finder (Ctrl+K) links to one question, which is then asked first.
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('id') ?? ''
@@ -140,8 +141,8 @@ export default function Questions() {
       <div role="group" aria-label="Choose the questions" className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         <b className="text-base text-ink">{topics.find((t) => t.on)?.name}</b>
         {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
-        <button type="button" className="ml-auto inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:text-ink" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
-          {prefs.appSounds ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {prefs.appSounds ? 'on' : 'off'}
+        <button type="button" className="ml-auto inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:text-ink" aria-pressed={heard} onClick={() => setPrefs(heard ? { appSounds: false } : { sound: true, appSounds: true })}>
+          {heard ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {heard ? 'on' : 'off'}
         </button>
       </div>
 

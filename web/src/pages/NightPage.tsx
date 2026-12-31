@@ -194,7 +194,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
   const { prefs, set } = usePrefs()
   const volume: SoundChoice = { volume: prefs.nightVolume / 100, muted: !prefs.nightSound, music: prefs.nightMusic, musicVolume: prefs.nightMusicVolume / 100 }
   const choose = (next: SoundChoice) => set({ nightVolume: Math.round(next.volume * 100), nightSound: !next.muted, nightMusic: next.music, nightMusicVolume: Math.round(next.musicVolume * 100) })
-  const { nightSound, nightVolume, nightMusic, nightMusicVolume, nightLook, nightWalk, nightStart } = prefs
+  const { nightSound, nightVolume, nightMusic, nightMusicVolume, nightLook, nightWalk, nightStart, sound: allSound } = prefs
   // The scene reads these as it goes, so a change needs no new scene.
   const [feel] = useState(() => ({ look: nightLook, walk: nightWalk, start: nightStart }))
   useEffect(() => { Object.assign(feel, { look: nightLook, walk: nightWalk }) }, [feel, nightLook, nightWalk])
@@ -380,7 +380,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
     }
   }, [])
 
-  useEffect(() => { sound.current?.choose(latest.current.volume) }, [nightSound, nightVolume, nightMusic, nightMusicVolume])
+  useEffect(() => { sound.current?.choose(latest.current.volume) }, [allSound, nightSound, nightVolume, nightMusic, nightMusicVolume])
 
   const health = JSON.stringify(healthy)
   useEffect(() => {

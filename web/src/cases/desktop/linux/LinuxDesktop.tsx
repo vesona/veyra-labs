@@ -6,8 +6,6 @@ import { ProblemLook } from '../../../screens/os/linux/problemLook'
 import type { Attempt } from '../../../lib/api'
 import { linuxApps, problemApps, type Problem } from './apps'
 import { setOverlayHost } from '../../../lib/overlayHost'
-import { usePrefs } from '../../../lib/prefs'
-import { useKeySounds } from './keySounds'
 // Part of the desktop's own download: a window that arrives late would blank the whole desktop while it loads.
 import Brief from './Brief'
 import { useMachine } from './machine'
@@ -31,8 +29,6 @@ function Computer({ attempt, restarts = 0, lasting, brief, problem: job, close }
   const { machine, problem } = useMachine(attempt, !job?.real && !job?.closed)
   const look = useLinuxLook()
   const box = useRef<HTMLDialogElement>(null)
-  const { prefs } = usePrefs()
-  useKeySounds(box, prefs.nightSound, prefs.nightVolume)
   // A modal dialog keeps the keyboard on the desktop and the page behind out of reach. It is shown before the desktop
   // measures itself, or the first window has no width to go by.
   useLayoutEffect(() => {

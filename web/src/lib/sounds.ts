@@ -1,8 +1,10 @@
 /**
  * The app's own sounds: small, quiet and made here, so there is nothing to download. They are one family, a socket's click
- * and soft notes of one chord. A sound only repeats what the screen already says. One setting turns them all off (App
- * sounds). The 3D places have their own sound (places/sound.ts).
+ * and soft notes of one chord. A sound only repeats what the screen already says. Two settings turn them off: App
+ * sounds, and All sounds. The 3D places have their own sound (places/sound.ts).
  */
+import { feel } from '../places/feel'
+
 export type Cue = 'plug' | 'right' | 'wrong' | 'done'
 
 type Tone = { at: number; pitch: number; to?: number; length: number; level: number; wave?: OscillatorType }
@@ -24,7 +26,7 @@ export const setSounds = (wanted: boolean) => { on = wanted }
 
 /** Plays one. Call it from something the learner did: a browser allows no sound before that. */
 export function cue(name: Cue) {
-  if (!on || typeof AudioContext === 'undefined') return
+  if (!on || !feel.sound || typeof AudioContext === 'undefined') return
   context ??= new AudioContext()
   void context.resume()
   const now = context.currentTime + 0.005

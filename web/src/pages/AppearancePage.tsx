@@ -111,6 +111,8 @@ export default function AppearancePage() {
         <div className="space-y-4">
           <Toggle label="Reduce motion" checked={prefs.reduceMotion} onChange={(reduceMotion) => set({ reduceMotion })} />
           <Toggle label="Celebrate solved problems" checked={prefs.celebrations} onChange={(celebrations) => set({ celebrations })} />
+          <Toggle label="All sounds" help="Off means the app makes no sound at all." checked={prefs.sound} onChange={(sound) => set({ sound })} />
+          <Toggle label="Typing sounds" help="Key clicks while you type. Password boxes stay silent." checked={prefs.typingSound} onChange={(typingSound) => set({ typingSound })} />
           <Toggle label="App sounds" help="Short, quiet sounds when you answer a question." checked={prefs.appSounds} onChange={(appSounds) => set({ appSounds })} />
         </div>
       </Section>

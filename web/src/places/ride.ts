@@ -1,4 +1,5 @@
 /** The ride between the night office and the basement under it: a short fade with the lift's chime and hum. */
+import { feel } from './feel'
 import { levels } from './sound'
 
 let riding = false
@@ -25,7 +26,7 @@ export function ride(arrive: () => void) {
 /** Its own, because neither place's sound outlasts the page. */
 function sound() {
   const { muted, effects } = levels()
-  if (muted || !effects) return
+  if (muted || !effects || !feel.sound) return
   const ctx = new AudioContext()
   const out = new GainNode(ctx, { gain: effects * effects * 2 })
   out.connect(ctx.destination)

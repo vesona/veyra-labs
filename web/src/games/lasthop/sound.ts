@@ -1,4 +1,5 @@
 /** The game's sounds, all made on the spot from tones. They start quiet, and nothing plays until the player acts. */
+import { feel } from '../../places/feel'
 import type { Event } from './sim.ts'
 
 const LOUD = 0.12
@@ -8,7 +9,7 @@ export function createSound() {
   const last: Record<string, number> = {}
 
   function tone(name: string, from: number, to: number, seconds: number, volume: number, type: OscillatorType = 'sine', gap = 0.06, later = 0) {
-    if (!audio || !out || quiet || audio.state !== 'running') return
+    if (!audio || !out || quiet || !feel.sound || audio.state !== 'running') return
     const now = audio.currentTime + later
     // The same sound never piles up on itself.
     if (now - (last[name] ?? -1) < gap) return

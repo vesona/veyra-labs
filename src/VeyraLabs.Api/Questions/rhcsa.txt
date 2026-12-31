@@ -3,127 +3,127 @@
 
 d 1
 # shell
-= rocky-ex-hidden 2 @rhcsa-first-commands
-? ls -l /home/ana does not show the file .bashrc, but the file is there. Which command lists it with its owner, size and permissions?
+= rocky-ex-hidden 1 @rhcsa-first-commands
+? ls -l in /home/ana does not list .bashrc, although the file is there. Which command shows it with its owner and permissions?
 + ls -la
 - ls -a
-- ls -ld
 - ls -lh
-h One option adds the details and another stops names being skipped.
-e Names that start with a dot are hidden unless -a is given, and -l prints the details. ls -a prints names only, and ls -ld describes the directory itself.
-= rocky-ex-history 1 @rhcsa-first-commands
-? The history list shows your earlier command as number 214. What runs it again?
-+ !214
-- $214
-- #214
-- history -d 214
-h Bash has a short form that starts with a punctuation mark.
-e !214 runs entry 214 of the history. history -d would delete that entry, and # only starts a comment.
+- ls -ld
+h You need the long form, and names that are normally left out.
+e -a includes names that start with a dot and -l prints the details. ls -a prints names only, -h only changes how sizes look, and -d describes the directory itself.
+= rocky-ex-history 2 @rhcsa-first-commands
+? history shows  213  cd /etc/ssh  and  214  ls -l  . You are now in your home directory and type  !214  . What happens?
++ ls -l runs in your home directory
+- ls -l runs in /etc/ssh, where it ran before
+- cd /etc/ssh runs again, and then ls -l
+- Line 214 is shown, and nothing is run
+h The history keeps the words that were typed, and nothing else.
+e !214 runs the text of entry 214 again, as if you typed it now. It runs wherever you are, and entry 213 is not repeated.
 = rocky-ex-quotes 2 @rhcsa-first-commands
-? HOME is /home/ana. What does this print?  echo '$HOME' "$HOME"
-+ $HOME /home/ana
-- /home/ana /home/ana
-- $HOME $HOME
-- /home/ana $HOME
-h One kind of quote keeps every character as it is.
-e Single quotes keep the text exactly. Double quotes still let the shell put in the value of a variable.
-= rocky-ex-type 1 @rhcsa-first-commands
-? A command named ll works in your shell, but you can find no program with that name. Which command tells you what ll is?
-+ type
-- file
-- stat
-- man
-h Ask the shell itself how it would treat the name.
-e type says how the shell would treat the name. file describes the content of a file you name, and stat shows its details.
+? The directory holds a file named  my notes.txt . cat my notes.txt  fails with two error lines. Which command shows the file?
++ cat "my notes.txt"
+- cat "my" "notes.txt"
+- cat "my-notes.txt"
+- cat "my_notes.txt"
+h Ask how many names cat is given by each line.
+e One pair of quotes around the whole name keeps it together. Two pairs give cat two names, and the other two name files that are not there.
+= rocky-ex-type 2 @rhcsa-first-commands
+? help cd explains cd, but  help ls  says there is no help topic. Which command shows why the two differ?
++ type cd ls
+- whatis cd ls
+- man -k cd ls
+- file cd ls
+h Ask the shell what each of the two names stands for.
+e type says that cd is built into the shell and that ls is an alias or a program. help only covers what is built in. whatis and man -k read manual pages, and file looks for files with those names.
 = rocky-ex-man-section 1 @rhcsa-documentation
-? A search of the manual lists useradd(8). What does the 8 tell you?
-+ It is a command for administering the system
-- It is a command that every user would run
-- It describes the format of a settings file
-- It is the eighth version of the manual page
-h The manual is divided into numbered sections by the kind of thing described.
-e Section 8 holds administration commands. Section 1 holds ordinary user commands and section 5 file formats.
-= rocky-ex-man-k 2 @rhcsa-documentation
-? You need a command that works on partitions and do not know its name. Which command searches the manual's names and short descriptions?
-+ apropos partition
-- whatis partition
-- man partition
-- which partition
-h Its name is a word meaning "on the subject of".
-e apropos, the same as man -k, searches names and descriptions. whatis needs the exact name, man opens a page with that name, and which looks for a program.
+? whatis passwd  lists passwd (1), passwd (1ossl) and passwd (5). Which command opens the one about the fields of /etc/passwd?
++ man 5 passwd
+- man 1 passwd
+- man passwd
+- man -f passwd
+h The manual is divided into numbered sections, and one of them is for files.
+e Section 5 describes files and their formats. man passwd and man 1 passwd open the command's page, and man -f only repeats the one line descriptions.
+= rocky-ex-man-k 1 @rhcsa-documentation
+? You want to change when an account expires and do not know the command. Which of these searches for pages that mention it?
++ man -k expir
+- man expir
+- whatis expir
+- help expir
+h You have part of a word from a description, not the name of a page.
+e man -k, the same as apropos, searches names and short descriptions. man and whatis need the name of a page, and help only knows what is built into the shell.
 = rocky-ex-usr-share-doc 2 @rhcsa-documentation
-? A package may ship sample settings and notes that are not manual pages. Which command finds them for chrony?
+? The manual page of chrony is not enough, and the package may have shipped notes or an example. Which command lists its documentation files?
 + rpm -qd chrony
-- rpm -ql chrony-doc
-- man -K chrony
-- dnf info chrony
-h Ask the package database for only the documentation files.
-e rpm -qd lists a package's documentation files, many of them under /usr/share/doc. dnf info only describes the package.
+- rpm -qc chrony
+- rpm -qf chrony
+- man -k chrony
+h You are asking the package database about one package, and only about one kind of its files.
+e rpm -qd lists a package's documentation. -qc lists its settings files, -qf takes a path and names the package that owns it, and man -k searches manual pages only.
 = rocky-ex-help-option 2 @rhcsa-documentation
-? The help of cp shows the line  cp [OPTION]... SOURCE... DIRECTORY  . What is the least you must give this form?
-+ A source and a directory
-- An option, a source and a directory
-- Two sources and a directory
-- A directory and nothing else
-h Think about what the square brackets say about the part inside them.
-e Square brackets mark a part that may be left out. Three dots mean the part may be repeated, so one source is enough.
+? A help text shows  backup [-v] (full|quick) DIRECTORY...  . Which command fits it?
++ backup quick /etc /home
+- backup -v /etc
+- backup full quick /etc
+- backup -v quick
+h Check each part: what may be left out, where you choose one, and what may be repeated.
+e [-v] may be left out, (full|quick) means exactly one of the two, and at least one DIRECTORY is needed, with more allowed.
 = rocky-ex-cp-a 2 @rhcsa-files
-? Which cp option copies a directory and keeps owners, permissions and times as far as it can?
-+ -a
-- -r
-- -u
-- -i
-h It is short for "archive".
-e cp -a means archive: it copies directories and preserves their attributes. -r copies the directory, but the copies get new times and your ownership.
-= rocky-ex-mv-rename 1 @rhcsa-files
-? In /tmp there is a file draft and no directory named final. What does  mv draft final  do?
-+ Renames draft to final
-- Makes a directory final with draft in it
-- Copies draft and keeps both
-- Fails because final does not exist
-h mv has one job for both moving and another everyday change.
-e When the last name is not an existing directory, mv gives the file that new name. Nothing is copied and no directory is made.
-= rocky-ex-find-size 2 @rhcsa-files
-? Which test makes find match files larger than 10 MiB?
-+ -size +10M
-- -size 10M
-- -size -10M
-- -larger 10M
-h A sign says "more than" or "less than".
-e In find, +n means more than n, -n means less than n, and M means units of 1,048,576 bytes. A size is rounded up to whole units before it is compared.
+? As root you copy the directory /srv/site to /root/site.bak. The copy must keep the owners and times of the originals. Which command does that?
++ cp -a /srv/site /root/site.bak
+- cp -r /srv/site /root/site.bak
+- cp -p /srv/site /root/site.bak
+- cp -i /srv/site /root/site.bak
+h The command must take a whole directory and also keep what belongs to each file.
+e -a copies directories and keeps owners, times and permissions. -r copies but sets new times and root as owner, -p alone does not copy a directory, and -i only asks before replacing.
+= rocky-ex-mv-rename 2 @rhcsa-files
+? In /tmp there is a file draft and a directory final. What does  mv draft final  do?
++ Moves draft into the directory final
+- Replaces the directory with the file draft
+- Puts a copy in final and keeps draft in /tmp
+- Fails, because final is a directory
+h What mv does depends on what the last name already is.
+e When the last name is an existing directory, the file is moved into it and becomes final/draft. When there is no such directory, mv renames the file.
+= rocky-ex-find-size 3 @rhcsa-files
+? Which files does  find /var/log -type f -size +10M -mtime +7  list?
++ Over 10 MiB and not changed for at least 8 days
+- Over 10 MiB, or not changed for at least 8 days
+- Over 10 MiB and changed within the last 7 days
+- Under 10 MiB and not changed for over 8 days
+h Read the two signs, and ask how several tests are combined.
+e All tests must be true. +10M is more than 10 MiB, and -mtime +7 counts whole days, so it starts at 8.
 = rocky-ex-find-mtime 2 @rhcsa-files
 ? What does  find /var/log -type f -mtime -2  list?
 + Files changed within the last 48 hours
-- Files not changed for over two days
+- Files changed more than two days ago
 - Files changed exactly two days ago
-- Files with two or more hard links
-h The minus sign means "less than".
+- Files opened within the last two days
+h Look at the sign in front of the number, and at what the letter m stands for.
 e -mtime counts whole days since the content changed. -2 means fewer than 2, so the last 48 hours.
 = rocky-ex-vim-undo 1 @rhcsa-editing
-? In vim's normal mode, which key takes back your last change?
+? In vim you deleted the wrong line and are still in normal mode. What takes the change back?
 + The u key
-- The x key
-- The p key
-- The r key
-h It is the first letter of the word for taking a change back.
-e u undoes. x deletes a character, p pastes and r replaces one character.
+- Ctrl+Z
+- Ctrl+R
+- The Backspace key
+h It is a single letter, not a shortcut from a desktop editor.
+e u undoes the last change. Ctrl+R redoes, Ctrl+Z puts vim in the background, and Backspace only moves the cursor in normal mode.
 = rocky-ex-vim-lines 2 @rhcsa-editing
-? In vim's normal mode, what does dd followed by p do on a line?
-+ Moves that line below the next one
-- Deletes two lines for good
-- Copies the line and keeps the first
-- Joins the line with the next one
-h What is deleted is kept until you put it back.
-e dd cuts the current line and p puts it after the line the cursor is now on. yy would copy without removing.
+? A file has three lines, A, B and C. In vim the cursor is on A and you press dd and then p. What is the order now?
++ B, A, C
+- A, B, C
+- B, C, A
+- A, A, B, C
+h Follow where the cursor is after the first command.
+e dd cuts line A and leaves the cursor on B. p puts the cut line below the cursor, so A lands between B and C.
 = rocky-ex-less-end 1 @rhcsa-editing
-? You are reading a long log in less. Which key jumps to the last line?
+? You opened a long log in less and want to jump to its newest lines, at the bottom. Which key?
 + The G key
 - The g key
-- The q key
-- The h key
+- The b key
+- The n key
 h Keys in less are case-sensitive.
-e G goes to the end and g to the start. q leaves less and h shows its help.
-= rocky-ex-rel-path 2 @rhcsa-files
+e G goes to the end and g to the start. b goes back one screen and n repeats a search.
+= rocky-ex-rel-path 1 @rhcsa-files
 ? You are in /var/log/audit and type  cd ../../tmp  . Where are you now?
 + /var/tmp
 - /tmp
@@ -131,233 +131,233 @@ e G goes to the end and g to the start. q leaves less and h shows its help.
 - /var/log/audit/tmp
 h Follow the path one step at a time from where you stand.
 e Each .. goes up one level: from /var/log/audit to /var/log, then to /var, and tmp is below that.
-= rocky-ex-mkdir-p 1 @rhcsa-files
-? The directory /srv/web does not exist yet. What does  mkdir -p /srv/web/2027/jan  do?
-+ Makes jan and every missing directory above it
-- Fails, because web has to be made first
-- Makes one directory with the name 2027/jan
-- Makes the directory and opens it to all users
-h The letter is short for "parents".
-e -p makes missing parent directories and does not complain when the directory already exists. Without it, mkdir stops at the first missing parent.
-= rocky-ex-vim-substitute 2 @rhcsa-editing
-? In vim you type  :%s/web1/web2/g  and press Enter. What happens?
-+ Every web1 in the file becomes web2
-- Every web1 on this line becomes web2
-- The cursor jumps to the next web1
-- The file is saved with the name web2
-h The percent sign says how much of the file is meant.
-e % means all lines and g means every match on a line. Without % only the current line changes. Nothing is on disk until you save with :w.
+= rocky-ex-mkdir-p 3 @rhcsa-files
+? In an empty directory you run  mkdir -p web/{dev,test}/logs . How many directories does it make?
++ Five
+- Two
+- Three
+- Four
+h Write out the words the braces make, then count every level that did not exist.
+e The braces give web/dev/logs and web/test/logs. -p makes the parents too: web, dev, logs, test and logs.
+= rocky-ex-vim-substitute 3 @rhcsa-editing
+? Line 3 holds web1 twice and line 8 once. With the cursor on line 3 you run  :%s/web1/web2/  with no g at the end. What changes?
++ The first web1 on line 3 and the one on line 8
+- All three of them, as % means the whole file
+- Only the first web1 on line 3
+- Both on line 3, and not the one on line 8
+h One sign says which lines, and the missing letter says how often on each.
+e % takes every line. Without g only the first match on each line is replaced, so the second web1 on line 3 stays.
 = rocky-ex-man-search 1 @rhcsa-documentation
-? You opened a long manual page. What do you type to find the word "expire" in it?
-+ /expire
-- expire?
-- :expire
-- Ctrl+F expire
-h The pager less shows the page, so its search key works.
-e / and a word searches forward in less, n goes to the next match and N back. q leaves the page.
+? In a manual page you typed /expire and are at the first match. Which key takes you to the next one?
++ The n key
+- The N key
+- The Space key
+- The G key
+h One letter repeats the search in the same direction.
+e n jumps to the next match and N back to the one before. Space moves a screen forward and G goes to the end.
 = rocky-ex-man-same-name 2 @rhcsa-documentation
 ? crontab is a command and also a file format. Which command opens the page about how to write its lines?
 + man 5 crontab
 - man crontab
-- man 8 crontab
+- man crontab 5
 - man -k crontab
 h File formats have a section of their own.
 e man crontab opens the first match, the command in section 1. The number picks the section: 5 holds file formats. man -k only searches.
 = rocky-ex-cp-slash 2 @rhcsa-files
 ? The directory /backup exists. Where does  cp -r /etc/ssh /backup  put the files?
 + In /backup/ssh
-- Straight into /backup
-- In /backup/etc/ssh
-- Nowhere, it needs a final slash
+- Straight into /backup, with no ssh directory
+- In /backup/etc/ssh, with the whole path
+- In /backup/ssh only if you type a final slash
 h Compare it with moving something into a directory that is already there.
 e When the target directory exists, cp makes a copy with the same name inside it. If /backup did not exist, it would itself become the copy.
 = rocky-ex-find-exec 3 @rhcsa-files
-? What does  find /srv -name '*.tmp' -exec rm {} \;  do with the braces?
-+ Puts each file that was found in their place
-- Keeps the files that match and removes the others
-- Asks about each file before rm is started
-- Collects the names in a file for later use
-h rm needs a file name from find.
-e find runs the command once for each file and writes its path where {} stands. \; ends the command. Run find without -exec first to see what matches.
+? find /srv -name '*.tmp' -exec rm {} \;  is run. Which statement is true?
++ rm is run once for each file that is found
+- rm is run once, with *.tmp as its argument
+- rm is run on /srv each time a file matches
+- rm asks about each file before removing it
+h Think about what the braces stand for, and where the command ends.
+e {} is replaced by the path of one match and \; ends the command, so rm runs once per file. Nothing is asked: run find without -exec first to see the matches.
 
 d 2
 # shell
-= rocky-ex-redirect-both 2 @rhcsa-redirection
-? A script runs ./job, and everything it prints, errors too, has to end up in out.log. Which line does that?
-+ ./job &> out.log
-- ./job > out.log
-- ./job 2> out.log
+= rocky-ex-redirect-both 1 @rhcsa-redirection
+? A script runs ./job. All that it prints, errors too, has to end up in out.log. Which line does that?
++ ./job > out.log 2>&1
 - ./job 2>&1 > out.log
-h A program has two streams for what it prints, and both must be sent to the file.
-e &> sends standard output and standard error to the file. In 2>&1 > out.log, errors are pointed at the screen before output moves, so they stay there.
+- ./job > out.log 2>1
+- ./job > out.log
+h Read each line from left to right and ask where errors go at that moment.
+e > out.log moves standard output, then 2>&1 sends errors to the same place. In the other order errors stay on the screen, 2>1 writes them to a file named 1, and > alone leaves them on the screen.
 = rocky-ex-devnull 2 @rhcsa-redirection
-? find / -name core  fills the screen with "Permission denied". What do you add so that only the files it finds are shown?
+? find /etc -name "*.conf"  buries its results under "Permission denied" lines. Which ending leaves only the results on screen?
 + 2>/dev/null
 - >/dev/null
 - &>/dev/null
 - | grep -v denied
 h Those messages travel on another stream than the results.
 e 2> redirects standard error, and /dev/null discards it. > would discard the results, &> both, and a pipe passes on only standard output.
-= rocky-ex-pipe 1 @rhcsa-redirection
-? What does  ps aux | wc -l  report?
-+ How many lines ps printed
-- How many processes use the CPU
-- How many words ps printed
-- How long ps took to run
-h Look at what the letter after wc counts.
-e The pipe gives the output of ps to wc, and -l counts lines. The count includes the header line.
+= rocky-ex-pipe 2 @rhcsa-redirection
+? There is no /nothing. You run  ls /etc/hosts /nothing | wc -l . An error appears, and then a number. Which number?
++ 1
+- 0
+- 2
+- No number appears
+h Think about which of the two lines goes through the pipe.
+e A pipe passes on standard output only. The line for /etc/hosts reaches wc, and the error goes straight to the screen.
 = rocky-ex-tee 2 @rhcsa-redirection
-? Which command shows a command's output on screen and also saves it to list.txt?
-+ dnf repolist | tee list.txt
-- dnf repolist > list.txt
-- dnf repolist | cat list.txt
-- dnf repolist && list.txt
-h The command is named after a pipe fitting with two outlets.
-e tee copies its input to the screen and to the file. > saves it and shows nothing.
-= rocky-ex-grep-i 1 @rhcsa-grep
-? Which grep option makes "error" match ERROR and Error too?
-+ -i
-- -v
-- -c
-- -w
-h It is short for "ignore case".
-e -i ignores case. -v inverts the match, -c counts matching lines and -w matches whole words only.
+? You may use sudo, yet  sudo echo Hello >> /etc/motd  says Permission denied. Why?
++ Your own shell opens the file, not sudo
+- sudo cannot run echo, as it is built in
+- /etc/motd can be replaced but not added to
+- >> takes away the rights that sudo gave
+h Ask which program deals with >>, and when.
+e The shell sets up the redirection before sudo starts, with your own rights. echo Hello | sudo tee -a /etc/motd works, as tee opens the file itself.
+= rocky-ex-grep-i 2 @rhcsa-grep
+? A file has the lines  Failed,  FAILED,  failed  and  failover . What does  grep -ci fail  print for it?
++ 4
+- 1
+- 2
+- 3
+h Ask whether capitals matter here, and whether fail must be a whole word.
+e -i ignores case and nothing asks for a whole word, so all four lines count.
 = rocky-ex-grep-end 2 @rhcsa-grep
-? Which pattern matches only the lines that end with nologin?
-+ 'nologin$'
-- '^nologin'
-- 'nologin*'
-- '$nologin'
-h One sign stands for the start of a line and another for the end.
-e $ at the end of a pattern anchors it to the end of the line. ^ anchors to the start, and * repeats the letter before it.
+? A file has the lines  bash,  rebash,  bash2  and  my bash . How many of them does  grep 'bash$'  print?
++ Three
+- One
+- Two
+- Four
+h Ask what must come right after the word, and whether anything is said about what comes before.
+e $ only asks that bash ends the line, so bash, rebash and my bash match. bash2 does not.
 = rocky-ex-grep-class 2 @rhcsa-grep
-? Which lines does  grep -E '^[0-9]{3}$' codes  print?
-+ Lines that are exactly three digits
-- Lines holding any three digits in a row
-- Lines that start with the digit 3
-- Lines with at most three characters
-h Look at both ends of the pattern.
-e [0-9] is one digit, {3} asks for three of them, and ^ and $ allow nothing else on the line.
-= rocky-ex-grep-context 2 @rhcsa-grep
-? Which grep option also shows the three lines that follow each match?
-+ -A 3
-- -B 3
-- -m 3
-- -n 3
-h Think of "after".
-e -A prints lines after a match and -B lines before it. -m stops after a number of matches.
-= rocky-ex-soft-broken 2 @rhcsa-links
-? ls -l shows  current -> /srv/app/v2  and opening current says "No such file or directory". What is wrong?
-+ The path it points to does not exist
-- The link needs execute permission
-- Hard links cannot name a directory
-- The link was made with the wrong owner
-h A soft link stores only a path.
-e A soft link holds the path as text and does not keep the target alive. If nothing is at that path, the link is left dangling.
+? A file holds the lines  7,  123,  1234  and  a123 . Which of them does  grep -E '^[0-9]{3}$'  print?
++ 123
+- 123 and 1234
+- 123, 1234 and a123
+- 7 and 123
+h Both ends of the line are fixed, and the number in braces is exact.
+e ^ and $ make the whole line match, and {3} asks for exactly three digits. Without the two anchors, 1234 and a123 would match as well.
+= rocky-ex-grep-context 1 @rhcsa-grep
+? A log shows the word panic, and the cause is written in the three lines after it. Which command shows them too?
++ grep -A 3 panic app.log
+- grep -B 3 panic app.log
+- grep -m 3 panic app.log
+- grep -n 3 panic app.log
+h One letter stands for what comes after a match.
+e -A 3 prints three lines after each match and -B 3 three before. -m 3 stops after three matches, and -n numbers lines and takes no number.
+= rocky-ex-soft-broken 3 @rhcsa-links
+? current is a soft link to v2. You rename v2 to v3, then make a new, empty directory v2. What does  ls current/  show?
++ Nothing, as it lists the new empty v2
+- The files that are now in v3
+- An error, as the link stays broken
+- The old files, which the link kept
+h Think about what a soft link stores.
+e A soft link stores a path as text. After the rename it is broken, and as soon as something is at v2 again it leads there.
 = rocky-ex-hard-limit 2 @rhcsa-links
-? ln /home/ana/report /mnt/usb/report  fails, because the USB disk is another filesystem. Which command gives the file a name there?
-+ ln -s /home/ana/report /mnt/usb/report
-- ln -f /home/ana/report /mnt/usb/report
-- ln -r /home/ana/report /mnt/usb/report
-- sudo ln /home/ana/report /mnt/usb/report
-h One kind of link stores a path, the other points at the file's inode.
-e A hard link names an inode, and inodes belong to one filesystem. A soft link stores a path, so it can point anywhere. -f and root do not change that.
+? /home and /srv are two different filesystems. A file in /home also needs a name in /srv that always shows its newest contents. Which command works?
++ ln -s /home/ana/plan /srv/plan
+- ln /home/ana/plan /srv/plan
+- sudo ln /home/ana/plan /srv/plan
+- cp -a /home/ana/plan /srv/plan
+h One kind of link cannot leave its filesystem, and a copy does not stay up to date.
+e A hard link names an inode, which belongs to one filesystem, and root does not change that. A soft link stores a path. A copy is a second file that changes on its own.
 = rocky-ex-tar-create 1 @rhcsa-archives
-? Which command packs the directory site into a gzip archive named site.tar.gz?
-+ tar -czf site.tar.gz site
-- tar -xzf site.tar.gz site
-- tar -tzf site.tar.gz site
-- tar -cjf site.tar.gz site
-h One letter creates, one picks the compression, one names the file.
-e c creates, z uses gzip and f names the archive. x extracts, t lists and j would use bzip2.
+? A colleague types  tar -cz site.tar.gz site  and gets no archive file. What is missing?
++ The f before the name of the archive
+- The x, so that tar writes a file
+- The v, so that tar saves what it reads
+- The C before the directory to pack
+h One letter tells tar that the next word is a file name.
+e -f names the archive and must come last in the group: tar -czf site.tar.gz site. -v only lists names, -x extracts and -C changes directory.
 = rocky-ex-tar-xz 2 @rhcsa-archives
-? Which command packs the directory site into an archive compressed with xz?
-+ tar -cJf site.tar.xz site
-- tar -cjf site.tar.xz site
-- tar -czf site.tar.xz site
-- tar -cxf site.tar.xz site
-h The letters are case-sensitive, and the ending of the name does not choose the compressor here.
-e -J compresses with xz, -j with bzip2 and -z with gzip. -x extracts and cannot go with -c.
-= rocky-ex-gzip-only 2 @rhcsa-archives
-? What is left after  gzip report.txt  succeeds?
-+ Only report.txt.gz
-- report.txt and report.txt.gz
-- A directory named report.txt.gz
-- Only report.txt, now smaller
-h Compare it with the option that keeps the input.
-e gzip replaces the file with the compressed one. gzip -k keeps the original.
+? A colleague runs  tar -cf site.tar.xz site . What does  file site.tar.xz  say it is?
++ A tar archive, not compressed
+- XZ compressed data
+- gzip compressed data
+- Nothing, as tar made no file
+h Ask which letter, if any, asked for compression.
+e The name is only a habit. Without J, or a to choose by the name, tar packs and does not compress. tar -cJf would give xz data.
+= rocky-ex-gzip-only 1 @rhcsa-archives
+? You must keep data.csv as it is and also make a compressed copy of it. Which command does both at once?
++ gzip -k data.csv
+- gzip data.csv
+- tar -z data.csv
+- zcat data.csv
+h By default the compressor takes the place of the input.
+e gzip -k keeps the input and writes data.csv.gz beside it. Plain gzip removes the input, tar needs an action and a file name, and zcat reads a compressed file.
 = rocky-ex-bunzip 2 @rhcsa-archives
-? A colleague sends you notes.txt.bz2. Which command gives you notes.txt again?
-+ bzip2 -d notes.txt.bz2
-- gzip -d notes.txt.bz2
-- xz -d notes.txt.bz2
-- zip -d notes.txt.bz2
-h The ending names the compressor, and each compressor undoes only its own work.
-e -d decompresses, and each compressor handles its own format: bzip2 for .bz2, gzip for .gz and xz for .xz. zip -d deletes entries from a zip archive. bunzip2 does the same as bzip2 -d.
-= rocky-ex-append 1 @rhcsa-redirection
-? log.txt already has ten lines. What does  date >> log.txt  do?
-+ Adds a line at the end
-- Replaces the ten lines
-- Adds a line at the top
-- Fails, as the file exists
-h Compare the > and >> redirections.
-e >> appends. A single > empties the file first, which is a common way to lose a settings file.
+? file  reports that backup.tar.gz holds bzip2 data. Which command unpacks it?
++ tar -xf backup.tar.gz
+- tar -xzf backup.tar.gz
+- tar -xJf backup.tar.gz
+- gunzip backup.tar.gz
+h The name of a file does not decide what is inside.
+e When reading, tar finds the compression by itself. -z forces gzip and -J xz, both wrong here, and gunzip cannot read bzip2 data.
+= rocky-ex-append 2 @rhcsa-redirection
+? You run  echo a > f; echo b >> f; echo c > f; echo d >> f . What does f hold now, line by line?
++ c, d
+- a, b, c, d
+- a, b, d
+- d
+h Go through the four commands one at a time and see which of them empty the file first.
+e > empties the file before writing, so the third command drops a and b. >> adds to the end.
 = rocky-ex-redirect-order 3 @rhcsa-redirection
-? What does  ./job > all.txt 2>&1  put into all.txt?
-+ Standard output and standard error
-- Standard error and nothing else
-- Standard output and nothing else
-- Only the exit code of the job
+? ./job writes one result and one error. You run  ./job 2>&1 > out.txt . What is in out.txt, and what is on screen?
++ The result is in the file, the error on screen
+- Both are in the file, and the screen is empty
+- The error is in the file, the result on screen
+- Both are on screen, and the file stays empty
 h Read it from left to right: where does descriptor 2 go?
 e First standard output goes to the file, then 2>&1 sends errors to the same place. Written the other way round, 2>&1 > all.txt, the errors still go to the screen.
-= rocky-ex-grep-comments 2 @rhcsa-grep
-? What does  grep -v '^#' /etc/chrony.conf  show?
-+ The lines that do not start with #
-- The lines that start with a # sign
-- Only the number of comment lines
-- Every line, with its # taken away
-h The option turns the search around.
-e ^# matches lines that start with # and -v prints the others. It is a quick way to see the active settings. Empty lines still show.
+= rocky-ex-grep-comments 3 @rhcsa-grep
+? Which of these lines does  grep -v '^#'  leave out:  "# a",  "  # b",  "c # d"  and an empty line?
++ Only "# a"
+- "# a" and "  # b"
+- All lines that hold a #
+- "# a" and the empty line
+h The sign before the # ties it to one place in the line.
+e ^# is a # at the very start. The indented comment has spaces first, c # d starts with c and the empty line has no #.
 = rocky-ex-link-relative 3 @rhcsa-links
-? In /srv you run  ln -s app/v2 links/current  . Opening links/current fails. Why?
-+ The path is read from the directory of the link
-- A link to a directory has to be a hard link
-- The link was made before the directory v2
-- Only root can follow links inside /srv
-h Ask from which directory app/v2 is looked up.
-e A relative target is looked up from where the link is, so this one means /srv/links/app/v2. Use a full path, or ../app/v2.
+? In /srv you have app/v2 and the directory links. You run  ln -s app/v2 links/current . What does links/current point to?
++ /srv/links/app/v2, which does not exist
+- /srv/app/v2, as you were in /srv then
+- /srv/app/v2, as ln stores the full path
+- Nothing, as ln refuses to make the link
+h Ask from which directory the stored path is read.
+e The text app/v2 is stored as it is and read from the directory of the link, /srv/links. ln does not check it. ../app/v2 or a full path would work.
 = rocky-ex-link-delete 2 @rhcsa-links
-? notes has a hard link named copy. You delete notes. What happens to copy?
-+ It still opens the same contents
-- It becomes a broken link
-- It is deleted together with notes
-- It opens as an empty file
-h Both names lead to one inode.
-e The data stays until its last name is gone. A soft link would be broken, because it only stores the path.
+? notes and copy are hard links to one file. You delete notes and then make a new, different file called notes. What does copy show?
++ The old contents
+- The new contents of notes
+- Nothing, as it is broken
+- An error that notes is gone
+h A hard link is tied to the data, not to the other name.
+e copy and the old notes were two names for one inode. The new notes gets an inode of its own. A soft link would have shown the new contents.
 = rocky-ex-tar-target 2 @rhcsa-archives
-? What does  -C /restore  do in  tar -xf home.tar -C /restore ?
-+ Unpacks the files below /restore
-- Unpacks only the directory /restore
-- Checks the archive against /restore
-- Compresses the files into /restore
-h It is short for "change to that directory first".
-e tar moves to that directory before it unpacks. The directory must exist. Without -C the files land where you are.
-= rocky-ex-tar-list 2 @rhcsa-archives
-? You got backup.tar.gz and want to see what is inside before you unpack it. What do you run?
+? home.tar holds  ana/plan.txt . You run  tar -xf home.tar -C /restore  and /restore does not exist. What happens?
++ tar fails and unpacks nothing
+- tar makes /restore and unpacks into it
+- tar unpacks into the current directory
+- tar unpacks into / with the same names
+h Ask what -C does before the unpacking starts.
+e -C changes into that directory first, so it has to exist. mkdir /restore, then run the command again.
+= rocky-ex-tar-list 1 @rhcsa-archives
+? A colleague sent backup.tar.gz. Before unpacking it, you want to see which paths it would write. Which command?
 + tar -tf backup.tar.gz
 - tar -xf backup.tar.gz
 - tar -cf backup.tar.gz
-- tar -rf backup.tar.gz
-h Think of a table of contents.
-e t lists, x unpacks, c creates and r appends. With c and files named after it, the archive you wanted to read would be overwritten.
+- tar -xvf backup.tar.gz
+h Only one action reads the list without writing anything.
+e -t lists. -x unpacks, with or without the names shown by -v, and -c would make a new archive under that name.
 = rocky-ex-tar-leading-slash 3 @rhcsa-archives
-? You packed /etc/hosts with tar and unpack the archive in /tmp. Where does the file land?
-+ In /tmp/etc/hosts
-- In /tmp/hosts
-- In /etc/hosts
-- In /tmp/tar/hosts
-h tar prints a short message about the first character of the name.
-e tar removes the leading / from the names, so unpacking does not overwrite the real file. Use -C / to put it back in its place.
+? As root you run  tar -cf /root/e.tar /etc/hosts , then  cd /tmp  and  tar -xf /root/e.tar . Where is the unpacked file?
++ /tmp/etc/hosts
+- /etc/hosts, replacing the real one
+- /tmp/hosts
+- /root/etc/hosts
+h Look at how tar stores a name that starts with a slash.
+e tar removes the leading / when it stores the name, so unpacking writes etc/hosts below the current directory.
 
 d 3
 # users-groups

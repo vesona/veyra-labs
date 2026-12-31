@@ -13,6 +13,8 @@ Each solved task is marked:
 - **later**: solved alone again on a later day, at least 8 hours after the first solve.
 
 A solved task becomes due again with the same spacing as questions. At most 2 due tasks are asked for in one day.
+On a review day ([the guide](../guide.md#rhcsa-practice), off unless turned on) it is up to 6 solved tasks, due or not,
+soonest due first.
 
 **Blind retry.** A task you missed is done again with no hints, walkthrough or AI. Missed means: not solved, the answer
 was shown (last hint or walkthrough), or given up after at least two commands. Solving it clears the mark.

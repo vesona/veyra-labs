@@ -319,3 +319,60 @@ test('a mouse the browser would not give back is not taken by the phone later', 
   await expect(page.getByText(/Click to look around|did not give up the mouse/)).toBeVisible()
   expect(await locked()).toBe(false)
 })
+
+/** Into the night office, with its first notices put away. */
+async function enter(page: Page) {
+  await page.goto('/night?seed=7')
+  await page.getByRole('button', { name: 'No, I will check myself' }).click({ timeout: 3000 }).catch(() => {})
+  const show = page.getByRole('button', { name: 'Show the office' })
+  await expect(page.locator('[data-at]').or(show).first()).toBeVisible({ timeout: 30_000 })
+  if (await show.isVisible()) await show.click()
+  await expect(page.locator('[data-ready=true]')).toBeVisible({ timeout: 60_000 })
+  await closeGraphicsNotice(page)
+}
+
+test('full screen leaves only the room, is not heard while typing, and ends with the place', async ({ page }) => {
+  await enter(page)
+  const bar = page.locator('#masthead')
+  const room = () => page.locator('main canvas').evaluate((c) => Math.round(c.getBoundingClientRect().height - innerHeight))
+  await page.keyboard.press('F9')
+  await expect(bar).toBeHidden()
+  await expect.poll(room).toBe(0)
+  await page.keyboard.press('F9')
+  await expect(bar).toBeVisible()
+
+  await goTo(page, 'web-01')
+  await page.locator('[data-at]').focus()
+  await page.keyboard.press('e')
+  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await page.locator('.xterm-helper-textarea').press('F9')
+  await expect(bar).toBeVisible()
+  await page.keyboard.press('Control+.')
+
+  await page.getByRole('button', { name: /^Full screen/ }).click()
+  await expect(bar).toBeHidden()
+  // Left as a link leaves it, without loading the page again.
+  await page.evaluate(() => { history.pushState({}, '', '/places'); dispatchEvent(new PopStateEvent('popstate')) })
+  await expect(page.locator('main canvas')).toHaveCount(0)
+  await expect(bar).toBeVisible()
+})
+
+test('a loaded AI model that fills the graphics memory is named once, and unloads only on a press', async ({ page }) => {
+  let loaded = true
+  const asked: string[] = []
+  await page.route('**/api/ai/models', (r) => r.fulfill({ json: { managed: true, local: true, problem: '',
+    models: [{ key: 'big', name: 'Big Model', sizeMb: 20_000, embedding: false, instances: loaded ? ['big:1'] : [], loadedContext: 8192 }] } }))
+  await page.route('**/api/machine', (r) => r.fulfill({ json: { ram: null, gpus: [{ name: 'Card', totalMb: 24_000, usedMb: 22_500 }] } }))
+  await page.route('**/api/ai/models/unload', (r) => {
+    asked.push(r.request().postDataJSON().instanceId as string)
+    loaded = false
+    return r.fulfill({ json: {} })
+  })
+  await enter(page)
+  const line = page.getByRole('status').filter({ hasText: 'Big Model has nearly filled the graphics memory' })
+  await expect(line).toBeVisible({ timeout: 15_000 })
+  expect(asked).toEqual([])
+  await line.getByRole('button', { name: 'Unload' }).click()
+  await expect(line).toBeHidden()
+  expect(asked).toEqual(['big:1'])
+})

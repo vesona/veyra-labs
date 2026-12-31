@@ -1273,23 +1273,23 @@ d 7
 - It has no filesystem, only a partition
 h Read what each column answers: what is on it, and where it is in use.
 e FSTYPE and UUID show that a filesystem is there, so formatting would destroy it. An empty MOUNTPOINTS means it is not mounted.
-= rocky-ex-fdisk-write 1 @rhcsa-partitions
-? You made two partitions in fdisk and then left with q. What is on the disk now?
-+ The old partition table, unchanged
-- Both of the new partitions, unformatted
-- Only the first of the new partitions
-- An empty table with no partitions
-h Think about when fdisk writes to the disk.
-e fdisk keeps changes in memory until w writes them. q leaves without writing.
+= rocky-ex-fdisk-write 2 @rhcsa-partitions
+? In fdisk you pressed n, took the defaults and saw "Created a new partition 1". lsblk in another terminal shows none. Why?
++ Nothing is written until you press w
+- lsblk only lists formatted partitions
+- A partition shows up after a restart
+- The partition has to be mounted first
+h fdisk keeps a draft.
+e The new partition exists only in fdisk until w writes the table.
 = rocky-ex-fdisk-type 1 @rhcsa-partitions
-? In fdisk you made a partition that is to be swap. Which key lets you say so?
-+ The t key
-- The l key
-- The a key
-- The x key
-h The key you want changes what a partition is marked as, not its size or its boot flag.
-e t changes the type of a partition. l only lists the known types, a sets the boot flag on an MBR disk and x opens the expert menu.
-= rocky-ex-partprobe 2 @rhcsa-partitions
+? fdisk shows a new partition as Type "Linux filesystem", and it is meant for LVM. You press t and choose Linux LVM, then q. What is the type on disk now?
++ Unchanged, as q leaves without writing
+- Linux LVM, as t writes at once
+- Linux LVM, and the partition is formatted
+- Empty, as the old type was removed
+h Look at the last key.
+e Changes stay in memory until w. q throws them away.
+= rocky-ex-partprobe 1 @rhcsa-partitions
 ? fdisk has written the table, but lsblk still does not list the new partition. What do you run before mkfs?
 + partprobe /dev/sdb
 - mkfs.xfs /dev/sdb
@@ -1298,21 +1298,21 @@ e t changes the type of a partition. l only lists the known types, a sets the bo
 h The kernel still holds the old table.
 e partprobe asks the kernel to read the partition table again.
 = rocky-ex-blkid 2 @rhcsa-filesystems
-? mkfs has just made a filesystem on /dev/sdb1, and you write it into /etc/fstab as UUID=. Where do you get the value?
-+ From  blkid /dev/sdb1
-- From  findmnt /dev/sdb1
-- From  fdisk -l /dev/sdb1
-- From  uuidgen
-h The value was made together with the filesystem, and one command reads it from the device.
-e blkid reads the filesystem's UUID. findmnt only shows what is mounted, fdisk shows partitions, and uuidgen invents a new value.
-= rocky-ex-xfs-label 2 @rhcsa-filesystems
-? Which command sets the label DATA on an existing, unmounted XFS filesystem?
-+ xfs_admin -L DATA /dev/sdb1
-- e2label /dev/sdb1 DATA
-- mkfs.xfs -L DATA /dev/sdb1
-- fatlabel /dev/sdb1 DATA
-h You must change it without making the filesystem again.
-e xfs_admin -L relabels XFS. e2label is for ext filesystems, fatlabel for VFAT, and mkfs would make a new, empty filesystem.
+? blkid  prints for sdb1:  UUID="7f3a" TYPE="ext4" . The fstab line you wrote is  UUID=7f3a /data xfs defaults 0 0 . What does  mount -a  do?
++ Fails, as the type named is wrong
+- Mounts it, as the UUID is right
+- Converts the filesystem to XFS
+- Skips the line without a word
+h Compare each field of the line with what blkid reported.
+e The type field has to be ext4. The UUID only picks the device.
+= rocky-ex-xfs-label 3 @rhcsa-filesystems
+? xfs_admin -L DATA /dev/sdb1  answers that the filesystem is mounted. You add  LABEL=DATA /data xfs defaults 0 0  to fstab anyway and run  umount /data; mount /data . What happens?
++ It fails, as no filesystem has that label
+- It mounts, and the label is set by fstab
+- It mounts by the mount point alone
+- It formats the disk with that label
+h Ask whether the command before it changed anything.
+e The label was never written. Unmount, run xfs_admin -L, check with blkid, then mount.
 = rocky-ex-e2label 2 @rhcsa-filesystems
 ? An ext4 filesystem holds data and needs the label BACKUP. A colleague suggests  mkfs.ext4 -L BACKUP /dev/sdb1 . What would that do?
 + Make a new filesystem and destroy the data
@@ -1337,7 +1337,7 @@ e g makes an empty GPT table. On a disk in use press p first and only add with n
 - An error, as a unit needs a sign before it
 h Without a sign, a number there is a place, not a length.
 e +2G is a length counted from the first sector. 2G is a position 2 GiB into the disk, so the size depends on where the partition starts.
-= rocky-ex-mib-mb 2 @rhcsa-partitions
+= rocky-ex-mib-mb 1 @rhcsa-partitions
 ? A task asks for 512 MiB. In fdisk you type  +512MB  at the last sector. What happens?
 + The partition comes out smaller than asked
 - The partition comes out as exactly 512 MiB
@@ -1386,7 +1386,7 @@ e A shell whose current directory is on the filesystem keeps it busy. cd out and
 - A UUID mount allows only root to run files
 h Read the fourth field.
 e noexec stops programs on that filesystem from being run directly, whatever their mode says.
-= rocky-ex-fstab-order 2 @rocky-mounts
+= rocky-ex-fstab-order 1 @rocky-mounts
 ? What is wrong with this fstab line?  /dev/sdb1 xfs /data defaults 0 0
 + The mount point and the type are swapped
 - A device name is never allowed
@@ -1410,14 +1410,14 @@ e The driver for FAT16 and FAT32 is called vfat.
 - fstab options need systemd to be disabled
 h Ask when the line in the file is read.
 e Editing fstab does not change what is mounted. mount -o remount /data applies the new options, and findmnt /data shows them.
-= rocky-ex-man-fstab 1 @rocky-mounts
-? You forgot what the fields of /etc/fstab mean. Which manual page explains them?
-+ man 5 fstab
-- man 8 mount.fstab
-- man 1 fstab
-- man 5 filesystems.conf
-h Pages about file formats have their own section.
-e fstab(5) describes all six fields. Section 5 is for file formats.
+= rocky-ex-man-fstab 2 @rocky-mounts
+? An fstab line reads  nas:/docs /mnt/docs nfs ro,noauto 0 0 . The server restarts. What is at /mnt/docs afterwards?
++ Nothing is mounted until someone mounts it
+- The share is mounted and can only be read
+- The share is mounted when first opened
+- The boot stops, as the line is incomplete
+h One of the two options speaks about the boot.
+e noauto keeps the line out of mounting at boot and out of mount -a. mount /mnt/docs then mounts it, read-only.
 = rocky-ex-fstab-uuid-prefix 2 @rocky-mounts
 ? What is wrong with this fstab line?  0b5c-77aa-91d2 /data xfs defaults 0 0
 + The UUID is missing its UUID= prefix
@@ -1426,7 +1426,7 @@ e fstab(5) describes all six fields. Section 5 is for file formats.
 - The options must list rw and auto
 h Look at how the first field says what kind of name it is.
 e A filesystem is named as UUID=value or LABEL=value in the first field. A bare value is read as a device path.
-= rocky-ex-mount-hides 3 @rocky-mounts
+= rocky-ex-mount-hides 1 @rocky-mounts
 ? /data holds files. You mount a new disk on /data. What happened to the old files?
 + They are hidden until you unmount the disk
 - They are deleted when the disk is mounted
@@ -1484,13 +1484,13 @@ e crontab -e edits the table of whoever runs it. crontab -e -u ana edits ana's.
 h The number is a job number of at, not a process ID.
 e atrm removes a queued job. at -c only prints it, kill takes a process ID and crontab -r deletes a whole crontab.
 = rocky-ex-oncalendar-check 2 @rhcsa-timers
-? You wrote OnCalendar=Mon 09:00. Before enabling the timer, which command shows the next time that this text means?
-+ systemd-analyze calendar "Mon 09:00"
-- systemctl list-timers "Mon 09:00"
-- timedatectl show "Mon 09:00"
-- systemctl cat "Mon 09:00"
-h One tool only reads an expression and explains it, with no timer needed.
-e systemd-analyze calendar parses the text and prints the next run. list-timers only shows timers that are loaded and active.
+? systemd-analyze calendar "*-*-01 03:00"  is run on 15 March. What does it give as the next time?
++ 1 April at 03:00
+- 16 March at 03:00
+- 15 March at 03:00
+- 3 January at 01:00
+h In the date part, one field is fixed and the others are free.
+e Any year, any month, day 01, at 03:00.
 = rocky-ex-timer-unit-name 2 @rhcsa-timers
 ? You have report.timer, and the script is run by nightly.service. The timer fires but nothing happens. What do you add?
 + Unit=nightly.service under [Timer]
@@ -1499,14 +1499,14 @@ e systemd-analyze calendar parses the text and prints the next run. list-timers 
 - WantedBy=nightly under [Install]
 h By default a timer starts the service with its own name.
 e Without Unit= the timer starts report.service. Unit= names another.
-= rocky-ex-man-systemd-time 1 @rhcsa-timers
-? Which manual page explains how to write OnCalendar= values?
-+ man 7 systemd.time
-- man 5 systemd.calendar
-- man 5 crontab
-- man 1 date
-h The page is about times and dates in systemd.
-e systemd.time(7) defines calendar events and time spans, with examples. systemd.timer(5) points to it.
+= rocky-ex-man-systemd-time 2 @rhcsa-timers
+? A timer holds  OnCalendar=Mon..Fri *-*-* 18:30 . It is Friday 19:00. When does it fire next?
++ Monday at 18:30
+- Saturday at 18:30
+- Friday at once
+- Sunday at 18:30
+h Read the days at the front and whether today's time has passed.
+e Today's 18:30 is over and Saturday and Sunday are outside Mon..Fri.
 = rocky-ex-cron-d-user 3 @rhcsa-scheduling
 ? /etc/cron.d/clean holds  0 2 * * * /usr/local/bin/clean . The job never runs. What is wrong?
 + The user to run it as is missing
@@ -1556,13 +1556,13 @@ e The service is what runs and the timer says when. enable --now backup.timer is
 h Ask what remembers that a run was missed.
 e Without Persistent=true systemd does not catch up. With it, a missed run starts soon after the timer becomes active.
 = rocky-ex-timer-list 2 @rhcsa-timers
-? systemctl list-timers  shows no line for backup.timer. What is the likeliest reason?
-+ The timer is not active
-- The job has already run today
-- The service it starts has failed
-- The timer runs less than once a day
-h The list shows timers that are running now.
-e list-timers lists active timers. systemctl enable --now backup.timer makes it active; --all also shows inactive ones.
+? systemctl list-timers --all  shows backup.timer with no next time, and  systemctl is-active backup.timer  says inactive. What is the next command?
++ systemctl enable --now backup.timer
+- systemctl start backup.service
+- systemctl daemon-reload backup
+- systemctl enable backup.service
+h The unit that keeps the time is not running.
+e enable --now starts the timer and keeps it across restarts. Starting the service only runs the job once.
 
 d 8
 # lvm
@@ -1582,7 +1582,7 @@ e vgreduce leaves the partition as a physical volume, and pvremove wipes that la
 - The volumes go offline until vgextend
 h The disk held no part of any volume.
 e Removing an unused disk takes free space from the group. The logical volumes are not touched.
-= rocky-ex-lv-path 2 @rhcsa-volumes
+= rocky-ex-lv-path 1 @rhcsa-volumes
 ? A script uses /dev/mapper/vg0-web. Which other path names the same volume?
 + /dev/vg0/web
 - /dev/web/vg0
@@ -1811,14 +1811,14 @@ d 9
 - It is served only in permissive mode
 h Ask which of the four parts the targeted policy mostly decides by.
 e The targeted policy decides mostly by the type, httpd_sys_content_t in both.
-= rocky-ex-fcontext-pattern 2 @rocky-selinux
-? Which path pattern covers the directory /srv/site and everything inside it, and no other path?
-+ "/srv/site(/.*)?"
-- "/srv/site/*"
-- "/srv/site.*"
-- "/srv/site/"
-h It is a regular expression, not a shell pattern.
-e (/.*)? means "optionally a slash and anything after it", so it matches the directory itself and all below. "/srv/site.*" would also match /srv/site2. See semanage-fcontext(8).
+= rocky-ex-fcontext-pattern 3 @rocky-selinux
+? semanage fcontext -a -t httpd_sys_content_t "/srv/site"  and then  restorecon -R /srv/site . The page files inside keep their old label. Why?
++ The pattern names only the directory itself
+- restorecon never changes files, only dirs
+- The type is wrong for files of a web page
+- A relabel needs a restart before it works
+h Ask which paths that pattern matches.
+e "/srv/site" matches that one path. "/srv/site(/.*)?" covers everything inside too.
 = rocky-ex-fcontext-list 2 @rocky-selinux
 ? A server was set up by someone else. You want to see only the file label rules that were added here. Which command?
 + semanage fcontext -l -C
@@ -1827,14 +1827,14 @@ e (/.*)? means "optionally a slash and anything after it", so it matches the dir
 - ls -Z /etc/selinux
 h A capital letter limits a list to local changes.
 e -C lists local customizations only. -n drops the header, restorecon -nv shows files whose labels differ, and ls -Z shows labels.
-= rocky-ex-semanage-help 1 @rocky-selinux-ports
-? Where do you find examples of adding an SELinux port label, on the server itself?
-+ man semanage-port
-- man 8 sepolicy-network
-- man 5 selinux_config
-- man 8 restorecon
-h Each semanage subcommand has its own page.
-e semanage-port(8) describes the options and has an EXAMPLE section. man semanage lists the subpages under SEE ALSO.
+= rocky-ex-semanage-help 2 @rocky-selinux-ports
+? semanage port -a -t http_port_t -p tcp 8089  says the port is already defined. What do you run instead?
++ The same command with -m in place of -a
+- The same command with -d in place of -a
+- restorecon on the web server's files
+- setsebool -P for the web server
+h The port has a label already. It has to be changed, not added.
+e -a adds a new port label and -m modifies one that exists.
 = rocky-ex-port-list 2 @rocky-selinux-ports
 ? Apache must listen on port 8082 and SELinux refuses. Before changing anything, how do you see which ports its label already covers?
 + semanage port -l | grep http_port_t
@@ -1859,7 +1859,7 @@ e scontext is the source (the httpd process) and tcontext the target (index.html
 - setsebool -P httpd_enable_homedirs on
 h A rule says what the labels should be. Another command writes them.
 e semanage fcontext only records the rule. restorecon -R applies it to the files that exist.
-= rocky-ex-se-cp-label 2 @rocky-selinux
+= rocky-ex-se-cp-label 1 @rocky-selinux
 ? You make index.html in your home directory and use  mv  to put it in /var/www/html. The web server is refused. Why?
 + It kept the label it had in your home
 - mv gives a moved file no label at all
@@ -1884,13 +1884,13 @@ e restorecon and a full relabel put back what the rules say. Use chcon only to t
 h One command changes now, one file decides the boot.
 e setenforce changes the running system only. SELINUX=enforcing in /etc/selinux/config is needed for the next boot.
 = rocky-ex-se-permissive-test 2 @rhcsa-selinux-modes
-? A service fails. After setenforce 0 it works. What have you learned?
-+ SELinux is part of the cause, so read the denials
-- The file permissions are wrong, so read ls -l
-- The firewall is part of the cause, so list its rules
-- The service needs its boolean, so turn that on
-h It is a test, not a repair.
-e Set enforcing again, look with ausearch -m avc -ts recent, and correct the label, port or boolean.
+? A web page fails, then works after  setenforce 0 . You run  setenforce 1  again. Which command shows what was refused?
++ ausearch -m AVC -ts recent
+- journalctl -u httpd -p err
+- getsebool -a
+- ls -l /var/www/html
+h Refusals by SELinux are written as AVC messages by the audit system.
+e ausearch -m AVC lists the denials. The web server's own log only says that it was refused.
 = rocky-ex-se-perm-order 3 @rocky-denials
 ? A page is refused. ls -Z shows the right type, and no SELinux denial was logged for it. What do you look at next?
 + The file's mode and its directory's mode
@@ -1915,22 +1915,22 @@ e semanage deletes only what was added on this server, which semanage port -l -C
 - The user's key, the SELinux boolean, the network profile
 h Think about sshd, SELinux and the network.
 e Port 2222 in sshd's settings, semanage port -a -t ssh_port_t -p tcp 2222, and firewall-cmd --permanent --add-port=2222/tcp. Then restart sshd and reload the firewall.
-= rocky-ex-se-bool-lost 2 @rocky-selinux-ports
-? You ran  setsebool httpd_enable_homedirs on  . After a restart it is off again. Why?
-+ The option -P was left out
-- The web server switched it off
-- Booleans are always off at boot
-- The change needed restorecon first
-h The running value and the saved value are separate.
-e Without -P only the running value changes. semanage boolean -l shows the running and the saved value side by side.
+= rocky-ex-se-bool-lost 1 @rocky-selinux-ports
+? getsebool httpd_can_network_connect  says off, and Apache has to reach a database server. Which command makes it work now and after restarts?
++ setsebool -P httpd_can_network_connect on
+- setsebool httpd_can_network_connect on
+- setenforce 0
+- chcon -t httpd_can_network_connect /var/www
+h One letter writes the choice down.
+e -P makes a boolean persistent. Without it the change is lost at a restart.
 = rocky-ex-se-process-type 2 @rhcsa-selinux-modes
-? Apache runs with the type httpd_t. What does that type decide?
-+ Which file, port and other types it may use
-- Which Linux user account it is started with
-- How much memory and processor it may take
-- In which order it is started at boot
-h The type of a process is also called its domain.
-e The policy lists what each domain may do with each type. That limits Apache even where file permissions would allow more.
+? ps -eZ  shows a web server running as  unconfined_t  because someone started the program by hand from a shell. What follows?
++ The policy for web servers does not hold it
+- It is refused all files until it is stopped
+- It cannot open any port below 1024 at all
+- It runs as the SELinux user object_r
+h A confinement follows the type of the process.
+e Rules for httpd apply to httpd_t. Started through systemctl, it gets that type.
 = rocky-ex-se-default-t 3 @rocky-selinux
 ? ls -Z shows the type default_t on the files in /web, and Apache is refused them. What fixes it so that it stays fixed?
 + A semanage fcontext rule, then restorecon
@@ -1958,14 +1958,14 @@ e nmcli connection modify takes the name of a profile, and connection show lists
 - None until the method is removed
 h auto does not stop you adding an address of your own.
 e With auto, DHCP still gives an address and the typed one is added. Set ipv4.method manual to use only your own.
-= rocky-ex-nmcli-v6 1 @rhcsa-addresses
-? Which property holds a connection's static IPv6 address?
-+ ipv6.addresses
-- ipv6.gateway
-- ipv6.address-data
-- ip6.addr
-h It mirrors the name used for version 4.
-e ipv6.addresses takes the address with its prefix length. ipv6.gateway is the router.
+= rocky-ex-nmcli-v6 2 @rhcsa-addresses
+? You set ipv6.addresses on a profile and ran  nmcli connection up , but kept ipv6.method auto. What does the interface have?
++ Your address as well as automatic ones
+- Only the address that you typed in
+- Only the automatic addresses
+- No IPv6 address at all
+h It works as it does for IPv4.
+e With method auto, addresses from the network are kept and yours is added.
 = rocky-ex-prefix 2 @rhcsa-addresses
 ? A network is 192.0.2.0/24. How many machines besides a router at .1 can still get an address of their own?
 + 253
@@ -1974,14 +1974,14 @@ e ipv6.addresses takes the address with its prefix length. ipv6.gateway is the r
 - 256
 h Two addresses of the block are never given to a machine.
 e A /24 has 256 addresses. The network and broadcast addresses leave 254, and the router takes one of them.
-= rocky-ex-ip-route 2 @rhcsa-addresses
-? In  default via 192.0.2.1 dev enp1s0  what is 192.0.2.1?
-+ The gateway for other networks
-- This server's own address
-- The DNS server in use
-- The broadcast address
-h It follows the word "via".
-e The default route sends traffic for other networks via that router, out of enp1s0.
+= rocky-ex-ip-route 1 @rhcsa-addresses
+? ip route  shows  default via 192.0.2.1 dev enp1s0 . You ping 198.51.100.7. Where does the server send the packet first?
++ To 192.0.2.1 on the local network
+- Straight to 198.51.100.7 itself
+- To the DNS server of the profile
+- To every machine on the link
+h Read what follows the word via.
+e Addresses outside the local networks go to the gateway named after via.
 = rocky-ex-ss-listen 2 @rocky-reachable
 ? ss -tln shows  0.0.0.0:8080  but another machine gets no answer at all, not even a refusal. What do you check next?
 + The firewall of the server
@@ -1990,23 +1990,23 @@ e The default route sends traffic for other networks via that router, out of enp
 - The name of the client machine
 h The service is listening on every IPv4 address already.
 e 0.0.0.0 means it accepts on all IPv4 addresses, so it runs. A silent timeout points to a firewall that drops the packets.
-= rocky-ex-man-nmcli-examples 1 @rhcsa-addresses
-? You need to see a finished nmcli command that adds a static address, without the internet. Which command opens a page of them?
-+ man nmcli-examples
-- man nm-settings
-- man 5 NetworkManager.conf
-- man nmtui
-h The page is named after the tool and after what you are looking for.
-e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every property.
-= rocky-ex-ssh-user 2 @rhcsa-ssh
-? You are signed in to your laptop as lee and run  ssh serverb . As which user do you try to sign in there?
-+ lee
-- root
-- ssh
-- serverb
-h Ask what ssh assumes when no name is written.
-e Without user@ or -l, and with nothing set in the ssh config, ssh uses your local user name.
-= rocky-ex-scp-r 2 @rhcsa-ssh
+= rocky-ex-man-nmcli-examples 2 @rhcsa-addresses
+? A half-typed command:  nmcli connection add type ethernet con-name lan ____ enp1s0 . What goes in the gap?
++ ifname
+- device
+- con-device
+- interface
+h It is the short name for the interface.
+e ifname ties the profile to that interface. man nmcli-examples shows complete commands.
+= rocky-ex-ssh-user 1 @rhcsa-ssh
+? ssh serverb  asks for lee@serverb's password, but your account there is ops. Which command fixes this?
++ ssh ops@serverb
+- ssh serverb@ops
+- ssh -p ops serverb
+- sudo ssh serverb
+h The prompt shows which user is being tried.
+e Put the user before the host with @.
+= rocky-ex-scp-r 1 @rhcsa-ssh
 ? scp  notes  ops@serverb:  fails with "not a regular file". notes is a directory. Which option do you add?
 + -r
 - -a
@@ -2014,7 +2014,7 @@ e Without user@ or -l, and with nothing set in the ssh config, ssh uses your loc
 - -P
 h The same letter as cp uses for trees.
 e scp -r copies a directory and what is in it. -P sets the port.
-= rocky-ex-sftp 2 @rhcsa-ssh
+= rocky-ex-sftp 1 @rhcsa-ssh
 ? In an sftp session you type  put report.txt . Which way does the file go?
 + From your machine to the server
 - From the server to your machine
@@ -2022,14 +2022,14 @@ e scp -r copies a directory and what is in it. -P sets the port.
 - Nowhere, it is only listed
 h Read the word from where you sit.
 e put sends a local file to the server and get fetches one.
-= rocky-ex-sshd-test 1 @rhcsa-ssh
-? Which command checks the SSH server's configuration for mistakes before you reload it?
-+ sshd -t
-- ssh -t
-- systemctl status sshd
-- ssh-keygen -t
-h The server program has a test mode.
-e sshd -t tests the configuration and keys. ssh -t asks for a terminal, and ssh-keygen -t picks a key type.
+= rocky-ex-sshd-test 2 @rhcsa-ssh
+? sshd -t  prints nothing after you edited sshd's settings. What is the next step for the change to count?
++ systemctl reload sshd
+- ssh-keygen -A
+- nothing, it counts already
+- systemctl daemon-reload
+h A silent check only says the file can be read.
+e sshd -t found no error. The running server still uses its old settings until it is reloaded.
 = rocky-ex-rsync-a 2 @rhcsa-ssh
 ? You run  rsync -a site/ ops@serverb:web/  and then again with no change. What happens the second time?
 + Almost nothing is sent, as files match
@@ -2152,21 +2152,21 @@ e Restarting sshd does not end open sessions. Check with sshd -t, restart, then 
 h One command changes only the running name.
 e hostname web1 is lost at a restart. hostnamectl set-hostname writes it to /etc/hostname.
 = rocky-ex-getent-hosts 2 @rhcsa-hostnames
-? Which command looks up a name the way most programs do, using /etc/hosts and then DNS?
-+ getent hosts app1
-- dig app1
-- host app1
-- cat /etc/resolv.conf
-h It asks the system's name service switch.
-e getent follows the order in /etc/nsswitch.conf. dig and host ask a DNS server only.
-= rocky-ex-hosts-wins 2 @rhcsa-hostnames
-? /etc/hosts says app1 is 10.0.0.5, DNS says 10.0.0.9. Which does ping app1 use on a default install?
-+ 10.0.0.5, as the file is asked first
-- 10.0.0.9, as DNS is asked first
-- Both, one after the other
-- Neither, as they do not agree
-h Look at the hosts line in /etc/nsswitch.conf.
-e files stands before dns there. dig with the full name would still show 10.0.0.9, because dig does not read /etc/hosts.
+? /etc/hosts holds  10.0.0.5 app1 .  dig app1  returns 10.0.0.9. A program on the server connects to app1. Which address does it use?
++ 10.0.0.5
+- 10.0.0.9
+- Both in turn
+- Neither one
+h One of these tools asks DNS only.
+e Programs read /etc/hosts before DNS. dig queries DNS alone, so it does not show what programs get; getent hosts does.
+= rocky-ex-hosts-wins 3 @rhcsa-hostnames
+? /etc/hosts holds  10.0.0.5 app1 . You change app1 to 10.0.0.7 in DNS, and the server still uses the old one. What do you change?
++ The line in /etc/hosts
+- The DNS server of the profile
+- The gateway of the connection
+- The hostname of the server
+h Which source answers first?
+e The hosts file wins over DNS, so the stale line has to be changed or removed.
 = rocky-ex-set-hostname 2 @rhcsa-hostnames
 ? You set a new name with hostnamectl, but the prompt of your open shell still shows the old one. What do you do?
 + Start a new login shell
@@ -2184,22 +2184,22 @@ e hostnamectl changes it at once and keeps it. Your shell's prompt took the old 
 - Ports above 1024 need a rich rule
 h --permanent writes the rule somewhere that is not in force yet.
 e A permanent rule takes effect after firewall-cmd --reload.
-= rocky-ex-fw-list-permanent 2 @rocky-firewalld
-? Which command shows the saved rules of the default zone, which may differ from the running ones?
-+ firewall-cmd --permanent --list-all
-- firewall-cmd --list-all
-- firewall-cmd --permanent --get-zones
-- firewall-cmd --runtime-to-permanent
-h You need the flag that means "saved" and the full listing of a zone.
-e With --permanent the listing shows the saved configuration. Without it you see what runs now. --runtime-to-permanent saves the running rules over the saved ones.
-= rocky-ex-fw-rich-help 1 @rocky-firewalld
-? You need one firewalld rule that names a source network, a service and reject. Which manual page has the full syntax, with examples?
-+ man 5 firewalld.richlanguage
-- man 5 firewalld.service
-- man 5 firewalld.policies
-- man 5 firewalld.conf
-h The page is named after the language of these rules.
-e firewalld.richlanguage(5) gives the grammar and examples. firewall-cmd(1) points to it.
+= rocky-ex-fw-list-permanent 3 @rocky-firewalld
+? firewall-cmd --list-all  shows the service http.  firewall-cmd --permanent --list-all  does not. What happens at the next reload?
++ http is closed again
+- http stays open
+- http is saved for good
+- the zone is emptied
+h Ask which of the two lists is used to build the running rules.
+e A reload replaces the running rules with the saved ones. --runtime-to-permanent would have saved it.
+= rocky-ex-fw-rich-help 2 @rocky-firewalld
+? firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.0/24" service name="ssh" ____'  is to turn those clients away with an error reply. Which word goes in the gap?
++ reject
+- drop
+- accept
+- deny
+h One word answers the client, another stays silent.
+e reject sends a refusal back. drop discards without a reply.
 = rocky-ex-fw-runtime-gone 2 @rocky-firewalld
 ? You opened a port without --permanent and it worked. The next day, after a restart, it is closed. Why?
 + The rule was only in the running firewall
@@ -2252,7 +2252,7 @@ e With StrictModes sshd ignores a key file that others than the owner can write.
 
 d 11
 # dnf
-= rocky-ex-dnf-remove 2 @rocky-dnf
+= rocky-ex-dnf-remove 1 @rocky-dnf
 ? You ran  dnf install httpd, and it pulled in five other packages. You then run  dnf remove httpd . What usually happens to those five?
 + Those nothing else needs are removed too
 - All five stay until you name each one
@@ -2260,7 +2260,7 @@ d 11
 - They are only switched off and kept
 h Ask why they were installed in the first place.
 e By default dnf also removes dependencies that nothing else needs. Read the list before you answer y.
-= rocky-ex-repo-file 2 @rhcsa-repositories
+= rocky-ex-repo-file 1 @rhcsa-repositories
 ? What is wrong with this repository file section?  [lab] / name=Lab / url=http://repo.example.com/os / enabled=1
 + The address key must be baseurl
 - The name line is not allowed
@@ -2268,7 +2268,7 @@ e By default dnf also removes dependencies that nothing else needs. Read the lis
 - The section needs a full path as its name
 h Check each key name against dnf.conf(5).
 e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so the repository has no address.
-= rocky-ex-local-rpm 2 @rocky-dnf
+= rocky-ex-local-rpm 1 @rocky-dnf
 ? rpm -ivh ./tool.rpm  stops with "Failed dependencies". What is the usual way on?
 + dnf install ./tool.rpm
 - rpm -ivh --nodeps ./tool.rpm
@@ -2277,45 +2277,45 @@ e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so th
 h One tool reads the repositories and the other only the file you give it.
 e dnf installs the file and fetches what it needs. --nodeps installs it broken, and -U has the same dependencies to meet.
 = rocky-ex-config-manager 2 @rhcsa-repositories
-? dnf repolist  shows lab enabled. You want it skipped by every later command, not only this one. Which command?
-+ dnf config-manager --set-disabled lab
-- dnf --disablerepo=lab repolist
-- dnf clean all --repo lab
-- dnf makecache --disablerepo=lab
-h An option given to one command lasts as long as that command.
-e config-manager writes enabled=0 into the repository file. --disablerepo counts for one command only.
+? A repository file holds  [lab] / baseurl=http://repo/os / enabled=1 / gpgcheck=0 . After  dnf config-manager --set-disabled lab , which line reads differently?
++ enabled=1 becomes enabled=0
+- baseurl gets a # in front
+- [lab] is removed from the file
+- gpgcheck=0 becomes gpgcheck=1
+h The command records a choice in the file itself.
+e Disabling writes enabled=0 for that repository. The rest stays.
 = rocky-ex-gpg-import 2 @rocky-rpm
-? A package from a new supplier fails its signature check. You have checked the supplier's key file. Which command adds it?
-+ rpm --import KEYFILE
-- dnf install KEYFILE
-- rpm -K KEYFILE
-- gpg --list-keys KEYFILE
-h It is the package database that has to know the key.
-e rpm --import adds the public key to the RPM database. rpm -K only checks a package.
+? A repository file has gpgcheck=1 and no gpgkey= line, and the supplier's key was never added. What happens at  dnf install  from it?
++ The package is refused at the check
+- It installs with no check at all
+- dnf turns gpgcheck off and goes on
+- The key is made up from the package
+h The check is on, so think what it has to compare with.
+e Without the public key the signature cannot be verified. Name the key with gpgkey= or add it with rpm --import.
 = rocky-ex-flatpak-remote 2 @rhcsa-flatpak
-? flatpak install  fails to find an app that a colleague installed fine. Which command shows whether your machine knows the same source?
-+ flatpak remotes
-- flatpak list
-- flatpak info
-- flatpak history
-h An app is fetched from a place that must be added first.
-e flatpak remotes lists the sources. list shows what is installed, info one installed app and history past changes.
+? flatpak remotes  lists only a remote named company. You run  flatpak install flathub org.gimp.GIMP . What happens?
++ It fails, as flathub is not set up here
+- It adds flathub and then installs
+- It installs the app from company
+- It installs the app with dnf
+h The first word after install names a source.
+e The remote named has to exist. Add it with flatpak remote-add first.
 = rocky-ex-flatpak-list 2 @rhcsa-flatpak
-? flatpak list  shows eight lines, though you installed only two programs. Which command shows only those two?
-+ flatpak list --app
-- flatpak list --runtime
-- flatpak remote-ls --app
-- flatpak search --app
-h The other lines are what the programs run on.
-e --app hides runtimes. remote-ls and search look at what could be installed.
-= rocky-ex-installed-not-on 2 @rocky-dnf
-? You installed httpd with dnf and restarted the server. A browser cannot reach it. What is the state of httpd?
-+ Not running, and not set to start at boot
-- Running, but blocked from starting at boot
-- Set to start at boot, but failed on its own
-- Running, but it listens on no port yet
-h Ask what installing a package switches on by itself.
-e On Rocky Linux installing a package does not enable or start its service. systemctl enable --now httpd does both.
+? A user ran  flatpak install --user  for an app. Another user runs  flatpak list . Do they see it?
++ No, it belongs to the first user only
+- Yes, every app is shared by all users
+- Yes, but it cannot be started by them
+- Only after the server has restarted
+h Ask where --user puts things.
+e --user installs into that user's home directory. System-wide installs are seen by all.
+= rocky-ex-installed-not-on 3 @rocky-dnf
+? After  dnf install httpd  and  systemctl start httpd , the site works. Which single command keeps it working after a restart?
++ systemctl enable httpd
+- systemctl reload httpd
+- dnf mark install httpd
+- systemctl daemon-reload
+h Running now and starting at boot are set apart.
+e start runs it now only. enable makes it start at boot.
 = rocky-ex-baseurl-file 2 @rhcsa-repositories
 ? The packages are in the directory /mnt/repo on this server. What does the repository file need?
 + baseurl=file:///mnt/repo
@@ -2348,30 +2348,30 @@ e repolist only lists what is set up. Listing the packages makes dnf fetch the r
 - Which repositories have groups
 h A group here is a named set of packages.
 e dnf group install and dnf group remove work on the whole set. dnf group info NAME shows what belongs to it.
-= rocky-ex-kernel-kept 2 @rocky-dnf
-? The server has one kernel and dnf installs a newer one. What happens to the old one?
-+ It stays and can be chosen in the boot menu
-- It is removed as soon as the new one is there
-- It is overwritten, as both have the same name
-- It stays the one that starts, until you remove it
-h It is your way back when the new one does not start.
-e Kernels are installed next to each other, up to installonly_limit in dnf.conf. The new one is used after a restart.
+= rocky-ex-kernel-kept 3 @rocky-dnf
+? A new kernel was installed and the server will not start with it. What can you do at once?
++ Pick the older kernel in the boot menu
+- Restore /boot from the last backup
+- Reinstall the system from the disk
+- Remove the menu file and restart
+h dnf does not replace a kernel with the new one.
+e Older kernels are kept, so the boot menu still offers them.
 = rocky-ex-rpm-file-not-installed 3 @rocky-rpm
-? The command semanage is not installed. What does  rpm -qf /usr/sbin/semanage  give you?
-+ An error, as it only knows files that are here
-- The name of the package that would bring it
-- An offer to install the package that is missing
-- The name of the repository that holds the package
-h It looks into the database of what is on this server.
-e rpm -qf names the installed package a file belongs to. To find a package you do not have yet, dnf provides '*/semanage' searches the repositories.
+? semanage is not installed, so rpm -qf cannot help. Which command finds the package that would bring it?
++ dnf provides */semanage
+- dnf list installed semanage
+- rpm -qa semanage
+- dnf history semanage
+h You need the repositories, not the local database.
+e dnf provides searches the repositories for a package that holds a file.
 = rocky-ex-flatpak-user 2 @rhcsa-flatpak
-? You added a Flatpak remote with --user. Who can install apps from it?
-+ Only you
-- Every user
-- Only root
-- Everyone in wheel
-h There are two places: one for the system, one for a person.
-e --user keeps the remote and its apps in your home directory. Without it, or with --system, they are for everybody on the server.
+? An exam task says: add the remote so that every user can use it. You typed  flatpak remote-add --user lab URL . What has to change?
++ Run it as root without --user
+- Add --all in place of --user
+- Copy the URL into /etc/skel
+- Nothing, remotes are shared
+h One option limited it to you.
+e Without --user the remote is system-wide, which needs root.
 = rocky-ex-flatpak-empty 2 @rhcsa-flatpak
 ? flatpak install says it cannot find the app. flatpak remotes prints nothing. What comes first?
 + Adding a remote with flatpak remote-add
@@ -2381,22 +2381,22 @@ e --user keeps the remote and its apps in your home directory. Without it, or wi
 h Where would the app come from?
 e A remote is to Flatpak what a repository is to dnf. Then use flatpak install REMOTE APP.
 = rocky-ex-flatpak-runtime 2 @rhcsa-flatpak
-? You installed one Flatpak app and two things appear in the list. What is most likely the second?
-+ The runtime that the app needs
-- A copy of the app for each user
-- The remote the app came from
-- The older version of the app
-h Apps share a base with libraries.
-e Flatpak brings the runtime by itself. After apps are removed, flatpak uninstall --unused takes away runtimes that nothing needs.
+? You uninstall your only Flatpak app, and  flatpak list  still shows one large entry. Which command removes it?
++ flatpak uninstall --unused
+- flatpak repair
+- flatpak update
+- dnf autoremove
+h The entry is something no app needs any more.
+e Runtimes stay after their app is removed. uninstall --unused drops those that nothing uses.
 # disk-space
 = rocky-ex-nfs-fstab 2 @rhcsa-nfs
-? Which fstab line mounts the directory /exports/docs of the server nas on /mnt/docs over NFS?
-+ nas:/exports/docs /mnt/docs nfs defaults 0 0
-- //nas/exports/docs /mnt/docs nfs defaults 0 0
-- nas:/exports/docs /mnt/docs xfs defaults 0 0
-- /mnt/docs nas:/exports/docs nfs defaults 0 0
-h Check how the server is written, the order of the fields and the type.
-e The first field is server, colon and path, then comes the mount point, and the type is nfs. The double slash is how Windows shares are written.
+? An NFS line reads  nas:/exports/docs /mnt/docs nfs defaults 0 0 .  mount -a  says the mount point does not exist. What do you run?
++ mkdir -p /mnt/docs
+- mkdir -p /exports/docs
+- showmount -a nas
+- systemctl restart autofs
+h Ask which of the two paths is on your own machine.
+e The second field is the local directory, and it has to exist. The path after the colon is on the server.
 = rocky-ex-nfs-netdev 2 @rhcsa-nfs
 ? An NFS line in fstab has no _netdev. What is that option for?
 + It says the mount has to wait for the network
@@ -2413,14 +2413,14 @@ e _netdev marks a filesystem as needing the network, so it is mounted after the 
 - /direct
 h The full path is already in the map, so the master line gives no directory.
 e A direct map is named in the master map with /- and each key is a full path.
-= rocky-ex-autofs-options 2 @rhcsa-autofs
-? What is wrong with this line in an indirect autofs map?  docs rw nas:/exports/docs
-+ The options need a leading hyphen
-- The key must be a full path
-- The server must be named last
-- Options are not allowed in maps
-h Compare how options are marked in autofs(5).
-e A map entry is key, -options, location. Options must start with a hyphen. See autofs(5).
+= rocky-ex-autofs-options 1 @rhcsa-autofs
+? An indirect map holds  docs -ro nas:/exports/docs  under the master line  /shares /etc/auto.shares . Which path gives the files?
++ /shares/docs
+- /shares
+- /exports/docs
+- /mnt/docs
+h Join what the master map names and what the key names.
+e The master map gives the parent directory and the key the name under it.
 = rocky-ex-autofs-master-file 2 @rhcsa-autofs
 ? You wrote /etc/auto.master.d/shares.conf and autofs ignores it. Why?
 + The name has to end in .autofs
@@ -2429,7 +2429,7 @@ e A map entry is key, -options, location. Options must start with a hyphen. See 
 - Only /etc/auto.master is read
 h Look at the ending of the name.
 e Files in /etc/auto.master.d are read only if they end in .autofs.
-= rocky-ex-nfs-line-colon 2 @rhcsa-nfs
+= rocky-ex-nfs-line-colon 1 @rhcsa-nfs
 ? What is wrong with this fstab line?  nas/exports/docs /mnt/docs nfs defaults 0 0
 + A colon must follow the server's name
 - NFS shares cannot be listed in fstab
@@ -2461,7 +2461,7 @@ e With the usual sys security, NFS uses numbers for permissions. The same person
 - The server needs root's password every time
 h The server does not trust every machine's administrator.
 e This is root_squash, the default for an export. Write as a user that has rights there. The server can switch it off with no_root_squash.
-= rocky-ex-autofs-ls-empty 2 @rhcsa-autofs
+= rocky-ex-autofs-ls-empty 1 @rhcsa-autofs
 ? autofs manages /shares with the key docs. ls /shares shows nothing. What do you try?
 + ls /shares/docs
 - mkdir /shares/docs
@@ -2470,33 +2470,33 @@ e This is root_squash, the default for an export. Write as a user that has right
 h autofs mounts on demand.
 e An indirect map does not list its keys by default. Using the full path mounts it. Do not make the directory yourself, autofs does that.
 = rocky-ex-autofs-home-map 3 @rhcsa-autofs
-? An autofs map has the line  *  -rw  nas:/home/&  . What does the & stand for?
-+ The name that was asked for
-- Every directory on the server
-- The user that is signed in
-- A job that runs in the background
-h * matches the key that was looked up.
-e For /home/guests/ana, * matches ana and & becomes ana, so nas:/home/ana is mounted. One line serves every user.
+? The master line is  /rhome /etc/auto.rhome  and the map holds  * -rw nas:/home/& . You run  cd /rhome/ana . What gets mounted there?
++ nas:/home/ana
+- nas:/home
+- nas:/home/&
+- nas:/rhome/ana
+h The same name is taken from the path and used on the server.
+e The * matches the name asked for and & puts it in the server path.
 = rocky-ex-autofs-after-edit 2 @rhcsa-autofs
-? You added a new mount point to autofs's master map. What makes autofs use it?
-+ systemctl restart autofs
-- mount -a
-- systemctl daemon-reload
-- exportfs -r
-h The service reads its master map when it starts.
-e A reload works too. A change in an indirect map that is already in use is often seen without it. Do not forget to enable the service.
+? A new autofs map is written and  ls /shares/docs  says no such file. The master line is right. What did you most likely leave out?
++ Restarting the autofs service
+- Making the directory docs
+- Adding the line to fstab
+- Exporting the share again
+h The service reads its maps when it starts.
+e After a change to the master map, restart autofs.
 = rocky-ex-autofs-vs-fstab 2 @rhcsa-autofs
-? What is gained by mounting a share with autofs and not in /etc/fstab?
-+ It is only mounted while somebody uses it
-- It stays mounted when the NFS server is down
-- It is mounted earlier in the boot than fstab
-- It can be written by users with no permission
-h Think of the word automatic, and of the timeout.
-e After some minutes without use the share is unmounted again. A server that is away does not hold up the start. Do not list the same share in both.
+? An autofs share has not been used for an hour. What does  findmnt  show for it?
++ Nothing, as it was unmounted
+- The share, mounted as before
+- The share, mounted read-only
+- An error entry for the server
+h autofs works on demand in both directions.
+e autofs unmounts a share after a quiet time and mounts it again at the next access.
 
 d 12
 # web-server
-= rocky-ex-docroot 2 @rocky-web-server
+= rocky-ex-docroot 1 @rocky-web-server
 ? DocumentRoot is at its default and you save a page as /srv/site/index.html. The browser shows the test page. Why?
 + Apache does not look in that directory
 - Apache has to be installed once more
@@ -2505,13 +2505,13 @@ d 12
 h Ask where the web server looks unless you tell it otherwise.
 e The default document root is /var/www/html. Move the page there, or change DocumentRoot and label the new directory.
 = rocky-ex-web-order 3 @rocky-web-server
-? Your page works with curl on the server, but not from another machine. What do you check first?
-+ The firewall
-- The page's file mode
-- The page's SELinux label
-- The document root
-h Which check does a local request skip?
-e The server could read and send the page, so mode, label and directory are fine. Look for http in firewall-cmd --list-all, then at the address it listens on.
+? A page works with  curl localhost  on the server. From another machine the connection is refused at once by the firewall. Which command fixes that?
++ firewall-cmd --add-service=http --permanent, then reload
+- setsebool -P httpd_can_network_connect on, then restart
+- restorecon -R /var/www/html, then reload the service
+- chmod -R 755 /var/www/html, then restart the service
+h The page itself is served, so think of what stands between the machines.
+e The server answers itself, so files and labels are right. The port has to be opened in the firewall.
 = rocky-ex-web-forbidden 3 @rocky-web-server
 ? Your page gives 403 Forbidden, even on the server itself. File modes are right. What do you check next?
 + The SELinux label of the page
@@ -2529,7 +2529,7 @@ e Compare ls -Z with matchpathcon, or run restorecon -Rv on the directory. A dir
 - id
 h One command reads past sign-ins, not only the present ones.
 e last lists past sign-ins with their source and times. who shows only who is signed in now.
-= rocky-ex-lastb 2 @rocky-who-did-what
+= rocky-ex-lastb 1 @rocky-who-did-what
 ? last  shows nothing odd, yet you fear that someone is guessing passwords. Which command lists the attempts that failed?
 + lastb
 - last -a
@@ -2539,18 +2539,18 @@ h Failures are kept in a file of their own.
 e lastb reads the record of failed sign-ins and needs root. lastlog shows each account's latest successful one.
 # systemd
 = rocky-ex-final-restart 2 @rhcsa-exam-habits
-? A task list is done and all of it works. You skip the restart. Which of these would you miss?
-+ A mount that is missing from /etc/fstab
-- A user whose password you set wrong
-- A file that you gave the wrong mode
-- A package that you did not install
-h Only one of these works now and is gone later.
-e Passwords, modes and packages are on disk, so a restart changes nothing about them. A mount made by hand is not.
+? You reach the end of a task list and restart. Afterwards one of your jobs is gone. Which was done in a way that does not last?
++ A firewall port added without --permanent
+- A user added with the command useradd
+- A package installed with dnf install
+- A line added to the file /etc/fstab
+h Three of these are written to disk.
+e A rule without --permanent lives only in the running firewall.
 = rocky-ex-after-restart-first 2 @rhcsa-exam-habits
-? After the restart, which command shows quickly whether a service failed to start?
-+ systemctl --failed
-- systemctl list-unit-files
-- systemctl is-system-running
-- systemctl list-jobs
-h Ask for the units in a bad state only.
-e It lists failed units and nothing else. Then check mounts with findmnt, swap with swapon --show and the firewall with --list-all.
+? systemctl --failed  lists one unit,  mnt-data.mount . Where do you look first?
++ The line for /mnt/data in /etc/fstab
+- The service file of the web server
+- The firewall rules for the network
+- The password of the root account
+h The unit name is a path written with dashes.
+e A mount unit comes from fstab. journalctl -u mnt-data.mount gives the reason.

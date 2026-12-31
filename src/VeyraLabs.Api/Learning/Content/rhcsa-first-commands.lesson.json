@@ -174,11 +174,8 @@
           "output": "root",
           "note": "The same command, run as root. The first time, `sudo` also prints a short warning and asks for your password."
         },
-        {
-          "command": "sudo -i\nwhoami\nexit",
-          "output": "root",
-          "note": "`sudo -i` opens a shell as root. The prompt changes to `[root@servera ~]#` until you leave it with `exit`."
-        }
+        {"command": "sudo -i\nwhoami", "output": "root", "note": "`sudo -i` opens a shell as root and prints nothing itself. The prompt changes to `[root@servera ~]#`, and `whoami` answers `root`."},
+        {"command": "exit", "output": "", "note": "`exit` leaves the root shell and brings back your own."}
       ]
     }
   ],

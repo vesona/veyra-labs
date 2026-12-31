@@ -38,7 +38,7 @@
     {
       "title": "Manual pages",
       "text": [
-        "`man ls` opens the full manual for `ls`. It is shown in a pager called `less`. Keys: **Space** forward a screen, **b** back, **/word** search, **n** next match, **N** previous match, **g** top, **G** end, **q** quit, **h** help.",
+        "`man ls` opens the full manual for `ls`. It is shown in a pager called `less`. Keys: **Space** forward a screen, **b** back, **/word** search forward from where you are, **n** next match, **N** previous match, **g** top, **G** end, **q** quit, **h** help.",
         "For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
       ],
       "walk": [
@@ -155,11 +155,11 @@
     },
     {
       "id": "builtin",
-      "prompt": "`type history` answers `history is a shell builtin`. Where do you look first for its options?",
-      "answer": "`help history`",
-      "wrong": ["`man 8 history`", "`rpm -qd history`", "`info history`"],
-      "why": "A builtin is part of bash, not a program of its own, and `help` describes builtins.",
-      "hint": "What does it mean that the shell has it built in? Part 1."
+      "prompt": "`help ls` finds no help topic, though `help cd` works. Where do you read about the options of `ls`, and why there?",
+      "answer": "`man ls`, as `ls` is a program of its own",
+      "wrong": ["`man ls`, as `help` only works for root", "`type ls`, as it lists the options of a command", "`info cd`, as `ls` is a part of `cd`"],
+      "why": "`help` covers what is built into bash. Separate programs have manual pages.",
+      "hint": "What is the difference between `cd` and `ls`? Part 1."
     },
     {
       "id": "brackets",

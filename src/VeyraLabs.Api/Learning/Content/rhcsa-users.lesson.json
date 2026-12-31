@@ -121,11 +121,11 @@
     },
     {
       "id": "leftover",
-      "prompt": "You removed a user with `userdel`. A later new user can read the old user's files. Why?",
-      "answer": "The home folder stayed and the UID was reused",
-      "wrong": ["The account was only locked, so it still works", "The new user was copied from the old password line", "Files of deleted users become readable by the public"],
-      "why": "Ownership is stored as a number. Use `userdel -r`, or deal with the files yourself.",
-      "hint": "What does `userdel` leave behind without extra options? Part 3."
+      "prompt": "You run `userdel bo`, whose UID was 1002. The next user, `cy`, is given 1002. What can `cy` do with `/home/bo`?",
+      "answer": "Use it as the owner, as the number matches",
+      "wrong": ["Nothing, as the folder went with the account", "Nothing, as the folder belongs to the name `bo`", "List it only, until `cy` has a password"],
+      "why": "Without `-r` the folder stays, and files record a number, not a name.",
+      "hint": "What stays after `userdel`, and how is its owner recorded? Parts 1 and 3."
     },
     {
       "id": "lockssh",

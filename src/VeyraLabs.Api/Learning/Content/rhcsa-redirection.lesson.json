@@ -196,11 +196,11 @@
     },
     {
       "id": "order",
-      "prompt": "A script runs `./job.sh 2>&1 > run.log`. Where do the error messages of `job.sh` go?",
-      "answer": "To the screen, as before",
-      "wrong": ["Into `run.log`, with the normal output", "Nowhere, since they are thrown away", "Into `run.log`, over the normal output"],
-      "why": "Redirections are read from left to right. `2>&1` copies where output goes at that moment, the screen. Only then is output moved to the file.",
-      "hint": "The shell reads redirections from left to right. Ask where output went when `2>&1` was read."
+      "prompt": "`/nope` does not exist. What does `ls /etc/hosts /nope 2>&1 > out.txt | wc -l` print?",
+      "answer": "`1`, for the error line",
+      "wrong": ["`0`, as both lines went into `out.txt`", "`2`, one line for each name", "`0`, as errors never go into a pipe"],
+      "why": "Left to right: errors are pointed where output goes then, into the pipe. Only after that does output move to the file.",
+      "hint": "Where did output go at the moment `2>&1` was read? Parts 3 and 5."
     },
     {
       "id": "teeq",

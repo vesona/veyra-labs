@@ -257,15 +257,15 @@
     },
     {
       "id": "star",
-      "prompt": "A file has four lines: `ac`, `abc`, `abbbc` and `adc`. Which of them does `grep 'ab*c'` print?",
-      "answer": "`ac`, `abc` and `abbbc`",
-      "wrong": ["Only `abc` and `abbbc`", "All four of the lines", "Only the line `abc`"],
-      "why": "`b*` means any number of `b`, also none. The `d` in `adc` is not a `b`.",
-      "hint": "In a pattern, `*` belongs to what stands before it. Part 3."
+      "prompt": "A file has the lines `ac`, `abc`, `abbbc`, `adc` and `xabcx`. What does `grep -c 'ab*c'` print?",
+      "answer": "`4`",
+      "wrong": ["`2`", "`3`", "`5`"],
+      "why": "`b*` may be no `b` at all, so `ac` counts. Without `^` and `$` the match may sit inside a line, so `xabcx` counts too. `adc` does not.",
+      "hint": "Two questions: how few `b` will do, and must the match fill the line? Part 3."
     },
     {
       "id": "dot",
-      "prompt": "You search with `grep '10.1'`, and a line that holds `1071` is printed too. Which command matches only `10.1`?",
+      "prompt": "`grep '10.1' hosts.txt` also prints a line that holds `1071`. Which command stops that?",
       "answer": "`grep '10\\.1' hosts.txt`",
       "wrong": ["`grep \"10.1\" hosts.txt`", "`grep '10.1$' hosts.txt`", "`grep -w '10*1' hosts.txt`"],
       "why": "A `.` matches any character. `\\.` means a real dot. Quotes only protect the pattern from the shell.",
@@ -273,19 +273,19 @@
     },
     {
       "id": "script",
-      "prompt": "`grep -c error app.log; echo $?` prints `0` and then `1`. What happened?",
-      "answer": "No line matched: the count is 0, the status 1",
-      "wrong": ["One line was skipped, and the count failed", "One line matched, and `0` means it went well", "The file is missing, which `1` stands for"],
-      "why": "`-c` prints how many lines matched. The exit status is separate: `1` means nothing was found.",
-      "hint": "The two numbers come from two commands. Part 1 and part 2."
+      "prompt": "`less` shows lines with `Error` in `app.log`, but `grep -c error app.log` prints `0`. What fixes the command?",
+      "answer": "Add `-i`, as capitals count",
+      "wrong": ["Add `-w`, to match whole words", "Add `-v`, to turn the match around", "Add `-q`, to read the exit status"],
+      "why": "`grep` takes capitals into account unless you say `-i`.",
+      "hint": "Compare the two words letter by letter. Part 1."
     },
     {
       "id": "recurse",
-      "prompt": "You want just the names of the files under `/etc/ssh` that mention `MaxSessions`. Which command gives that?",
+      "prompt": "You want the names of all files under `/etc/ssh` that mention `MaxSessions`, and some are for root alone. Which command?",
       "answer": "`sudo grep -rl MaxSessions /etc/ssh`",
-      "wrong": ["`sudo grep -rn MaxSessions /etc/ssh`", "`sudo grep -l MaxSessions /etc/ssh`", "`sudo grep -ro MaxSessions /etc/ssh`"],
-      "why": "`-r` searches the whole tree and `-l` prints only the names of matching files.",
-      "hint": "Two needs: the whole folder, and names only. Part 1."
+      "wrong": ["`grep -rl MaxSessions /etc/ssh`", "`sudo grep -l MaxSessions /etc/ssh`", "`sudo grep -r MaxSessions /etc/ssh`"],
+      "why": "`sudo` to read every file, `-r` for the whole tree and `-l` for names only.",
+      "hint": "The task names three needs. Check each command against all of them. Parts 1 and 2."
     }
   ],
   "practice": ["rhcsa-tools-grep-logs"]

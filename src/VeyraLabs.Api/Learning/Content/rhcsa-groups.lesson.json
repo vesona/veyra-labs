@@ -106,11 +106,11 @@
     },
     {
       "id": "delgroup",
-      "prompt": "`groupdel web` answers that it cannot remove the primary group of a user. What is needed before it can be deleted?",
-      "answer": "Give that user a different primary group",
-      "wrong": ["Empty the member list for it in /etc/group", "Remove the files that the group still owns", "Lock that user's password before trying"],
-      "why": "A user's primary group must exist. Use `usermod -g` or remove the user.",
-      "hint": "Every user has one group that must exist. Part 2 and part 4."
+      "prompt": "`groupdel web` fails, as `web` is the primary group of `ana`. You run `usermod -aG staff ana` and try again. It still fails. Why?",
+      "answer": "`-aG` added a group; the primary one is still `web`",
+      "wrong": ["`ana` must log out before the change counts", "`-aG` needs a `gpasswd -d` run after it", "A group with files can never be deleted"],
+      "why": "The primary group is set with `-g`. `usermod -g staff ana` frees `web`.",
+      "hint": "Which of the two kinds of group did the command change? Parts 2 and 4."
     },
     {
       "id": "primary",

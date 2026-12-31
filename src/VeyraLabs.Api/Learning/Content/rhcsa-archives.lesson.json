@@ -150,11 +150,11 @@
     },
     {
       "id": "bzip",
-      "prompt": "What does `tar -caf logs.tar.xz /var/log` make?",
-      "answer": "An xz archive, chosen from the file name",
-      "wrong": ["A gzip archive with a misleading name", "A bzip2 archive with the ending `.xz`", "An archive that is not compressed at all"],
-      "why": "`-a` picks the compression by the ending of the name.",
-      "hint": "One of the letters reads the file name. Part 2."
+      "prompt": "As an ordinary user you run `tar -caf etc.tar.xz /etc`, and `tar` complains about some files. What do you have?",
+      "answer": "An xz archive without the files you could not read",
+      "wrong": ["An xz archive with those files left empty", "A gzip archive, since no letter chose xz", "No archive, as `tar` stops at the first one"],
+      "why": "`-a` picks xz from the name. Files you may not read are not archived, so use `sudo` for system files.",
+      "hint": "Ask what `-a` does, then what happens to unreadable files. Parts 2 and 4."
     },
     {
       "id": "forder",
@@ -182,10 +182,10 @@
     },
     {
       "id": "keep",
-      "prompt": "You want to see the first lines of `old.log.gz` without writing `old.log` to disk. Which command does that?",
-      "answer": "`zcat old.log.gz | head`",
-      "wrong": ["`gunzip old.log.gz | head`", "`head old.log.gz`", "`gzip -k old.log.gz | head`"],
-      "why": "`zcat` unpacks to the pipe only. `head` alone would show compressed bytes.",
+      "prompt": "There is only `old.log.gz`. You want its last five lines without writing `old.log` to disk. Which command?",
+      "answer": "`zcat old.log.gz | tail -n 5`",
+      "wrong": ["`tail -n 5 old.log.gz`", "`gunzip old.log.gz | tail -n 5`", "`gzip -k old.log.gz | tail -n 5`"],
+      "why": "`zcat` unpacks into the pipe and leaves the file as it is.",
       "hint": "Something must unpack without saving. Part 5."
     }
   ],

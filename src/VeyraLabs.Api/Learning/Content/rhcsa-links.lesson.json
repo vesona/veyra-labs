@@ -162,11 +162,11 @@
     },
     {
       "id": "count",
-      "prompt": "`ls -l` shows a link count of `3` for `report`. You run `rm report`. What happens to the data?",
-      "answer": "It stays, as two other names still point to it",
-      "wrong": ["It is freed, since the first name is gone", "It stays only until the next restart", "It moves into the two soft links of `report`"],
-      "why": "The count is the number of hard link names. The data is freed only when the last one is gone.",
-      "hint": "What does the count count? Part 2."
+      "prompt": "`a` and `b` are hard links, and `s` is a soft link to `b`. You run `rm b`. What does `cat s` do?",
+      "answer": "It fails, as the path `b` is gone",
+      "wrong": ["It shows the text, which `a` still holds", "It shows the text, as `s` moves over to `a`", "It fails, as the data was freed with `b`"],
+      "why": "The data lives on under `a`. `s` stores the path `b`, not the data.",
+      "hint": "What does `s` store, and is the data gone? Parts 2 and 3."
     },
     {
       "id": "same",

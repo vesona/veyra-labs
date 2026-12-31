@@ -161,7 +161,7 @@
   "checks": [
     {
       "id": "stuck",
-      "prompt": "In `vim` you pressed `dd` twice by mistake, among other unsaved changes you want to keep. What brings the two lines back?",
+      "prompt": "In `vim` the last two things you did were two `dd` by mistake, after other unsaved changes. What brings the two lines back?",
       "answer": "`u`, pressed twice",
       "wrong": ["`:q!`, then open the file again", "`p`, pressed twice", "`Ctrl+r`, pressed twice"],
       "why": "`u` undoes one change at a time. `:q!` would throw away everything, and `Ctrl+r` redoes.",

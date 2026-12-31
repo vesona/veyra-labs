@@ -21,6 +21,7 @@
       "text": [
         "Security updates close holes that attackers may already know about. Apply **security updates** quickly, the most exposed systems first.",
         "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then.",
+        "For example, a mail gateway reachable from the internet is patched the same day. Desktops behind the firewall follow in groups during the week.",
         "For example, an update goes to IT's own five laptops on Monday, one department on Wednesday and everyone the week after."
       ]
     },
@@ -45,6 +46,7 @@
       "title": "What comes first",
       "text": [
         "Sort by **impact** (how many, how badly) and **urgency** (how soon it matters). Everyone unable to work beats one person's second screen. A security problem in progress goes to the front.",
+        "For example, ransomware renaming files on one PC is handled before a report that is due for twenty people, because it can spread.",
         "For example, a site's internet is down for 40 people while one person asks for a new mouse. The outage comes first.",
         "An **SLA** (service level agreement) is the agreed level of service, often including how fast support must answer and fix. Say when you will next report, and do it, even with nothing new."
       ]
@@ -69,19 +71,19 @@
     },
     {
       "id": "rings",
-      "prompt": "An update fixes a hole now under attack. It is needed on 400 laptops and on 3 servers that face the internet. Which plan fits?",
-      "answer": "Servers first after a short test, laptops in rings",
-      "wrong": ["All laptops at once, as there are more of them", "Rings over a month, to be safe with each group", "Servers after the laptops have proved it stable"],
-      "why": "The most exposed systems go first, and a small group still proves the update before the rest.",
-      "hint": "Which systems can an attacker reach first, and what protects you from a bad update? Part 2."
+      "prompt": "The exposed servers are patched. On the first 20 laptops the same update breaks printing. What do you do with the other 380?",
+      "answer": "Hold them until it is understood",
+      "wrong": ["Patch them all, security comes first", "Patch them and fix printing later", "Cancel patching for the laptops"],
+      "why": "Rings exist so that a fault is found while it touches few people.",
+      "hint": "What is the first ring for? Part 2."
     },
     {
       "id": "back",
-      "prompt": "A new firewall rule for a server 300 km away is written down, approved and tested on a copy. It is Sunday night. What is still the gap?",
-      "answer": "A way in if the rule locks you out",
-      "wrong": ["A ticket for each user who may notice", "A second person to type the command", "A ping test from your desk afterwards"],
-      "why": "A tested rule can still cut your own way in. Plan the way back before you apply it.",
-      "hint": "If this goes wrong, what can you no longer do from your desk? Part 4."
+      "prompt": "A change record says who, what, when and how to test a disk replacement on a live server. Which line is still missing?",
+      "answer": "How to roll back",
+      "wrong": ["Who makes the tea", "What the old disk cost", "Which shift saw it last"],
+      "why": "A change is written with its way back before it starts.",
+      "hint": "Compare it with the list in part 4."
     },
     {
       "id": "noise",

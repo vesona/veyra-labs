@@ -68,27 +68,27 @@
     },
     {
       "id": "sendonly",
-      "prompt": "A user reads mail on port 993 but cannot send. Which port do you test?",
-      "answer": "587 or 465",
-      "wrong": ["995 or 110", "993 again", "80 or 8080"],
-      "why": "Sending uses SMTP submission; reading uses IMAP or POP.",
-      "hint": "Sending and reading use different doors. Part 2."
+      "prompt": "A mail program receives new messages but every message stays in the outbox. The server uses the usual encrypted ports. Which two do you test?",
+      "answer": "587 and 465",
+      "wrong": ["993 and 995", "993 and 443", "25 and 995"],
+      "why": "Sending is submission, on 587 or 465. 993 and 995 are for reading.",
+      "hint": "Which job is failing? Part 2."
     },
     {
       "id": "bounce",
-      "prompt": "A report says `550 user unknown`. A colleague says to wait, as mail is retried. What do you say?",
-      "answer": "No, a `5` code will not fix itself",
-      "wrong": ["Yes, all codes are retried", "Yes, but only for a day", "No, restart the mail program and send it again"],
-      "why": "Codes starting 4 are temporary; 5 means fix the cause.",
-      "hint": "What does the first digit mean? Part 3."
+      "prompt": "Mail to a partner returns a code starting `4`, and the server has now given up after several days. What do you do?",
+      "answer": "Send it again later",
+      "wrong": ["Wait, it is still retrying", "Change the address first", "Add the sender to SPF"],
+      "why": "A `4` is temporary, but once the server gives up, nothing more is sent by itself.",
+      "hint": "What happens when retrying ends? Part 3."
     },
     {
       "id": "spf",
-      "prompt": "You move invoices to a new mail service. Customers now find them in spam. What was most likely forgotten?",
-      "answer": "Adding it to the SPF record",
-      "wrong": ["Raising the mailbox size", "Changing the IMAP port", "Renewing the users' passwords"],
-      "why": "SPF names the servers that may send for the domain.",
-      "hint": "Who is now sending that was not before? Part 4."
+      "prompt": "A new system sends your invoices. It is listed in SPF, but receivers cannot tell whether a message was altered on the way. Which record adds that?",
+      "answer": "DKIM",
+      "wrong": ["MX", "SPF", "DMARC"],
+      "why": "DKIM is a signature showing your domain stands behind the message and that it was not changed.",
+      "hint": "Which record signs the message? Part 4."
     },
     {
       "id": "phish",

@@ -88,6 +88,7 @@
       "title": "When the loader or kernel is the problem",
       "text": [
         "If the system never reaches systemd, repair from outside it: start from installation or rescue media, mount the server's root filesystem and fix it there, often after entering it with `chroot`. A new kernel that will not start is left aside by choosing the older one in the GRUB menu.",
+        "For example, a server updated on Friday stops early on Monday's restart. In the GRUB menu you pick the entry with Friday's earlier kernel version, and it starts.",
         "For example, after an update a machine shows a `grub>` prompt and you start it from a USB stick to repair the loader.",
         "These steps need a real machine or VM. The practice server does not simulate them, so try them on a VM you can throw away, with a snapshot."
       ]
@@ -96,11 +97,11 @@
   "checks": [
     {
       "id": "order",
-      "prompt": "A server shows the GRUB menu, then panics because it cannot mount the root filesystem. Which part do you suspect?",
-      "answer": "What the kernel needs to reach the disk",
-      "wrong": ["The firmware and the boot loader on the disk", "The network settings", "A service that is enabled"],
-      "why": "Firmware and GRUB worked, so look after them.",
-      "hint": "What was the last thing that worked? Parts 1 and 2."
+      "prompt": "A machine with a new disk layout panics: it cannot mount the root filesystem. The GRUB menu showed normally. Which stage already worked?",
+      "answer": "The boot loader read its disk",
+      "wrong": ["systemd started the services", "The root filesystem was mounted", "The login prompt was reached"],
+      "why": "GRUB showed its menu and loaded the kernel. The kernel then could not reach the root filesystem.",
+      "hint": "Which stage comes before the kernel? Part 1."
     },
     {
       "id": "console",
@@ -136,11 +137,11 @@
     },
     {
       "id": "kernel",
-      "prompt": "After an update the new kernel stops early. What is the quickest way back?",
-      "answer": "Pick the older kernel in the GRUB menu",
-      "wrong": ["Reinstall the whole system", "Run `findmnt --verify`", "Edit `/etc/fstab` from SSH"],
-      "why": "The loader still offers the older one.",
-      "hint": "Which stage still works? Part 7."
+      "prompt": "A kernel update is planned for a server. What must still be there afterwards, so that you can get back if the new one fails?",
+      "answer": "The previous kernel",
+      "wrong": ["An open SSH session", "A copy of `/etc/passwd`", "The `nofail` option"],
+      "why": "GRUB can only start a kernel that is still installed, so the earlier one is the way back.",
+      "hint": "What would you choose in the GRUB menu? Part 7."
     }
   ],
   "practice": [

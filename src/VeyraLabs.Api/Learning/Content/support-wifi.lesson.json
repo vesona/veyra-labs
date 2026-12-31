@@ -14,6 +14,7 @@
       "title": "Who else, and where",
       "text": [
         "One device or many? One room or everywhere? One phone failing points to the phone. Every device in one corner points to the signal. Every device everywhere points to the access point or what is behind it.",
+        "For example, when only the desks by the lift complain, you stand there and read the signal before you touch any setting.",
         "For example, a TV that drops while two laptops in the same room stay connected makes you look at the TV, not the access point."
       ]
     },
@@ -22,6 +23,7 @@
       "text": [
         "The device must **see** the network, **join** it (the password or company sign-in is checked), get an **address** (DHCP), and then **use** it (names and routes).",
         "Find the last step that worked. An address starting `169.254.` means joining succeeded at most and no address was given. A right address with no web pages points to names or the way out.",
+        "For example, `nslookup example.com` asks the DNS server for that name. An address in the answer means names work, and `timed out` means the server did not answer.",
         "For example, the network is listed but the password is refused: see worked and join did not. A laptop with `192.168.1.40` that opens `http://192.168.1.1` but no named site has joined and has an address."
       ]
     },
@@ -44,6 +46,7 @@
       "title": "Small fixes, in order",
       "text": [
         "Turn Wi-Fi off and on. Move closer and try again. Then **forget** the network and join it again, which throws away a stale saved password: `netsh wlan delete profile` with the network's name does the same. Have the password before you forget a network.",
+        "For example, a visitor forgets the hotel network and then finds that the card with its password was left at the desk. They stay offline until they get it again.",
         "For example, after the home password is changed, a phone that keeps trying the old one connects once you forget the network and type the new one.",
         "Networks on 2.4 GHz reach further and are more crowded. 5 GHz is usually faster and fades sooner through walls."
       ]
@@ -66,11 +69,11 @@
     },
     {
       "id": "corner",
-      "prompt": "Everyone in one meeting room loses Wi-Fi; the rest of the floor is fine. What do you check first?",
-      "answer": "The signal in that room",
-      "wrong": ["Each person's password", "The DNS server", "The internet provider"],
-      "why": "Every device in one corner points to the signal.",
-      "hint": "What do the affected people share? Part 1."
+      "prompt": "Anyone who sits at one far desk has poor Wi-Fi; everyone else is fine. A colleague wants to restart the access point. Why is that a poor first step?",
+      "answer": "It cuts off many to fix one spot",
+      "wrong": ["It deletes the saved passwords", "It gives everyone a new name", "It moves them all to 2.4 GHz"],
+      "why": "The fault follows the place, so look at the signal there. A restart drops every user.",
+      "hint": "Who has the fault, and who would the restart hit? Parts 1 and 6."
     },
     {
       "id": "apipa",
@@ -82,27 +85,27 @@
     },
     {
       "id": "names",
-      "prompt": "`ping 1.1.1.1` works, but no web page opens by name. What do you run next?",
-      "answer": "`nslookup` with a site name",
-      "wrong": ["`netsh wlan delete profile`", "`netsh wlan show interfaces` alone", "Restart the access point"],
-      "why": "The way out works, so names are the suspect.",
-      "hint": "What does a number skip? Part 2."
+      "prompt": "`nslookup example.com` answers with an address, yet the browser cannot open the site. What does the answer rule out?",
+      "answer": "A failure to look up the name",
+      "wrong": ["A fault in the browser", "A blocked port on the way", "A fault in the web server"],
+      "why": "The name became an address. What happens after that is still unchecked.",
+      "hint": "What did the command do, and no more? Part 2."
     },
     {
       "id": "forget",
-      "prompt": "You are about to forget a company Wi-Fi network on a user's laptop, away from the office. What is the risk?",
-      "answer": "They may be unable to join again",
-      "wrong": ["The laptop loses the files saved from that network", "The access point restarts", "Other users are cut off"],
-      "why": "Forgetting removes the saved sign-in.",
-      "hint": "What is thrown away? Part 5."
+      "prompt": "After `netsh wlan delete profile` for the office network, the PC no longer joins it by itself. Is something broken?",
+      "answer": "No, the saved sign-in was deleted",
+      "wrong": ["Yes, the Wi-Fi card has failed", "Yes, the access point blocks it", "No, it joins again after an hour"],
+      "why": "Forgetting a network throws away what was saved, so it has to be typed again.",
+      "hint": "What does forgetting remove? Part 5."
     },
     {
       "id": "pool",
-      "prompt": "People already at work are fine; new arrivals get `169.254.` addresses. Why are the early ones not affected?",
-      "answer": "They already hold an address",
-      "wrong": ["They have better passwords", "Their laptops are newer", "They sit nearer the access point"],
-      "why": "A used-up pool only stops new requests.",
-      "hint": "What did they get before the pool ran out? Part 4."
+      "prompt": "The address pool is used up. A colleague who has worked all morning restarts their laptop, and it may get `169.254.` or work. Which decides it?",
+      "answer": "Whether its old address is still free",
+      "wrong": ["Whether the signal is strong enough", "Whether the Wi-Fi was forgotten", "Whether the DNS server answers"],
+      "why": "A used-up pool only hurts devices that need an address. One that can get its old one back carries on.",
+      "hint": "What does a restarting laptop need from the server? Part 4."
     }
   ],
   "practice": [

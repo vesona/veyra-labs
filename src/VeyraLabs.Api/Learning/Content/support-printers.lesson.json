@@ -44,7 +44,8 @@
     {
       "title": "Drivers",
       "text": [
-        "A driver turns a page into what the printer understands. Pages of strange symbols often mean the wrong driver. Remove the printer and add it again. Many newer printers work with the driver built into Windows (the IPP class driver). Use the maker's own package for an older printer, or if a feature you need is missing."
+        "A driver turns a page into what the printer understands. Pages of strange symbols often mean the wrong driver. Remove the printer and add it again. Many newer printers work with the driver built into Windows (the IPP class driver). Use the maker's own package for an older printer, or if a feature you need is missing.",
+        "For example, a printer replaced by a different model is sent pages built for the old one, and prints rows of boxes and symbols until it is added again."
       ]
     },
     {
@@ -66,19 +67,19 @@
     },
     {
       "id": "symbols",
-      "prompt": "A newly installed printer prints pages of strange symbols. What is the first fix to try?",
-      "answer": "Remove it and add it with the right driver",
-      "wrong": ["Replace the toner cartridge and print a page again", "Restart the spooler daily", "Give the printer a new address"],
-      "why": "A driver turns a page into what the printer understands.",
-      "hint": "What translates the page? Part 5."
+      "prompt": "One PC gets pages of strange symbols. Other PCs print fine to the same printer. Where is the fault?",
+      "answer": "In the driver on that PC",
+      "wrong": ["In the printer's network port", "In the paper or the toner", "In the shared print server"],
+      "why": "The printer prints others correctly, so the pages from this PC are what is wrong.",
+      "hint": "What turns the page into printer language? Part 5."
     },
     {
       "id": "shared",
-      "prompt": "Jobs are stuck on a shared print server. You plan to restart the spooler. What do you do first?",
-      "answer": "Warn the people who print through it",
-      "wrong": ["Delete all the printers", "Restart the server", "Nothing, a restart is invisible"],
-      "why": "The restart stops everyone's printing for a moment.",
-      "hint": "Who else is affected? Part 3."
+      "prompt": "One stuck job survives a spooler restart on a shared server. You delete the files in the queue folder. What must you tell people afterwards?",
+      "answer": "To send waiting jobs again",
+      "wrong": ["To add the printer again", "To restart their own PCs", "To change their passwords"],
+      "why": "Deleting those files drops every waiting job, not only the stuck one.",
+      "hint": "Whose jobs are in that folder? Part 3."
     },
     {
       "id": "answer",
@@ -98,11 +99,11 @@
     },
     {
       "id": "moved",
-      "prompt": "After a power cut nobody prints. The printer's page shows a new address. What stops this happening again?",
-      "answer": "Reserve its address in DHCP",
-      "wrong": ["Reinstall the driver on every PC", "Restart the spooler each morning", "Print a test page weekly"],
-      "why": "A reserved address does not move.",
-      "hint": "Why did the address change? Part 4."
+      "prompt": "A printer's address is reserved in DHCP. The printer is then replaced by a new one of the same model. After restart nobody prints. Why?",
+      "answer": "The reservation names the old hardware",
+      "wrong": ["The spooler must be reinstalled", "The driver is wrong for the model", "The new printer has no test page"],
+      "why": "A reservation ties an address to one hardware address, and the new device has another.",
+      "hint": "How does the router know which device is meant? Part 4."
     }
   ],
   "practice": [

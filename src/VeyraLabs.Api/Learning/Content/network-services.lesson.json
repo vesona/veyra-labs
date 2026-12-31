@@ -48,6 +48,7 @@
       "text": [
         "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers: it receives the request and passes it on, and can also handle the certificate.",
         "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front such as 502 (a bad answer from behind) or 504 (no answer in time) usually points to the servers behind it. A 503 means the request cannot be handled right now, because of overload or maintenance, either at the front or behind it.",
+        "For example, a shop's proxy shows 502 the moment its program behind it crashes. Starting that program again clears the error.",
         "For example, with three web servers behind it, one that stops answering its health check gets no more visitors until it passes again."
       ]
     },
@@ -79,11 +80,11 @@
     },
     {
       "id": "vlan",
-      "prompt": "`PC1` in VLAN 10 and `PC2` in VLAN 20 are on one switch. What is needed so they can talk?",
-      "answer": "Routing between the VLANs",
-      "wrong": ["A shorter cable to each PC", "The same name on both PCs", "A trunk to the same VLAN"],
-      "why": "A VLAN splits a switch into separate networks.",
-      "hint": "What joins two networks? Part 3."
+      "prompt": "Two PCs on different switches are both in VLAN 10. The link between the switches carries only VLAN 20. What happens when one calls the other?",
+      "answer": "It fails until the link carries VLAN 10",
+      "wrong": ["It works, the numbers match", "It works through any router", "It fails until both use VLAN 20"],
+      "why": "Frames cross between switches only for the VLANs the link carries.",
+      "hint": "What does a trunk carry? Part 3."
     },
     {
       "id": "aaaa",
@@ -95,11 +96,11 @@
     },
     {
       "id": "502",
-      "prompt": "A reverse proxy answers 502. The proxy itself is up. Where is the fault most likely?",
-      "answer": "In a server behind it",
-      "wrong": ["In the visitor's web browser", "In the visitor's DNS records", "In the certificate of the proxy"],
-      "why": "502 is a bad answer from behind.",
-      "hint": "Who gave the proxy the answer? Part 5."
+      "prompt": "A load balancer has three web servers behind it. About one visit in three ends in a 502. What do you suspect?",
+      "answer": "One of the three servers is failing",
+      "wrong": ["The visitors' own DNS is wrong", "The balancer has no public address", "The certificate has run out"],
+      "why": "Requests are shared among the servers, so one bad server shows up in a share of them.",
+      "hint": "How are requests shared out? Part 5."
     },
     {
       "id": "capture",

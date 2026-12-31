@@ -70,6 +70,7 @@
       "title": "Changing things safely",
       "text": [
         "Ask what changed, and check the cables and power before opening anything. Shut down and unplug. A laptop still has its battery, so disconnect that too, as the maker's manual shows. Then touch bare metal or wear a wrist strap so that static does not damage parts. Change one thing at a time, and back up before touching a drive that still reads.",
+        "For example, a laptop switched off and unplugged still has power on its mainboard from the battery, so the maker's manual has you unplug the battery inside first.",
         "For example, before adding memory to a desktop you shut it down, pull the power cord and touch the bare metal of the case.",
         "Clicking or grinding from a hard disk is urgent: copy what matters now and stop using it.",
         "For example, on a clicking drive you copy this week's documents first, not the whole disk in order, in case it stops halfway."
@@ -119,11 +120,11 @@
     },
     {
       "id": "static",
-      "prompt": "Before fitting memory into a laptop, what must you do besides unplugging it?",
-      "answer": "Disconnect the battery and discharge yourself",
-      "wrong": ["Update the firmware", "Remove the drive", "Leave it switched on to ground it"],
-      "why": "A laptop still has its battery after unplugging.",
-      "hint": "What still powers it? Part 6."
+      "prompt": "A laptop's battery is inside the case and you do not know how to disconnect it. The owner wants new memory fitted now. What do you do?",
+      "answer": "Find the maker's manual first",
+      "wrong": ["Fit it, unplugging is enough", "Fit it quickly while it is off", "Run the battery down to empty"],
+      "why": "A laptop keeps power from its battery. The manual shows how to disconnect it safely.",
+      "hint": "What still powers an unplugged laptop? Part 6."
     }
   ],
   "practice": [

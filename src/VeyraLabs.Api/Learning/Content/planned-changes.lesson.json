@@ -80,11 +80,11 @@
     },
     {
       "id": "approval",
-      "prompt": "You may patch `db1` tonight. Halfway, you see that `db2` has the same hole, nobody is attacking it, and the approver is asleep. What do you do?",
-      "answer": "Finish `db1`, then ask before `db2`",
-      "wrong": ["Patch both, as the fix is the same", "Patch `db2` and record it as an emergency", "Stop `db1` halfway until morning"],
-      "why": "Approval covers what was described. With no harm in progress there is no emergency.",
-      "hint": "What was approved, and is anything being harmed now? Part 2."
+      "prompt": "You are approved to add a disk to `files1`. Once inside, you see that its memory is faulty too, and a spare is on the shelf. What do you do?",
+      "answer": "Add the disk, ask before the memory",
+      "wrong": ["Fit both, the machine is open", "Fit only the memory, it matters more", "Fit both and note it afterwards"],
+      "why": "Approval covers what was described. More work needs a new yes.",
+      "hint": "What was approved? Part 2."
     },
     {
       "id": "emergency",
@@ -104,11 +104,11 @@
     },
     {
       "id": "ssh",
-      "prompt": "You changed `sshd_config`. `sudo sshd -t` prints nothing and the service restarted. What do you do with your open session?",
-      "answer": "Keep it, and sign in from a new window",
-      "wrong": ["Close it, as the syntax check passed", "Close it, then sign in again to check", "Restart once more, then close it"],
-      "why": "A valid file can still refuse you. Test a new sign-in while you still have a way to undo.",
-      "hint": "What has been proved, and what has not? Part 4."
+      "prompt": "Over SSH you apply a new firewall rule. Your open session still works, but a second sign-in times out. What do you do?",
+      "answer": "Undo the rule in the open session",
+      "wrong": ["Close the session and try again", "Restart the server to be sure", "Keep the rule, the session works"],
+      "why": "The open session is your way back. New sign-ins are what users will make.",
+      "hint": "What does the failed new session tell you? Part 4."
     },
     {
       "id": "check",

@@ -1266,13 +1266,13 @@ e The pieces are ana, x, 1001 and web. -f1,3 keeps the first and third, joined b
 d 7
 # disk-space
 = rocky-ex-lsblk-f 2 @rhcsa-filesystems
-? A second disk was added to a server. Before you touch it, which command shows whether its partitions already hold filesystems, and where they are mounted?
-+ lsblk -f
-- lsblk -d
-- df -h
-- fdisk -l
-h You want every device listed, mounted or not, together with what is on it.
-e lsblk -f lists each block device with filesystem, label, UUID and mount point. df shows only what is mounted, fdisk -l shows partitions but not filesystems, and lsblk -d leaves the partitions out.
+? lsblk -f  shows sdb1 with FSTYPE xfs, a UUID and an empty MOUNTPOINTS column. What is true about sdb1?
++ It holds a filesystem that is not mounted
+- It is empty and safe to format right away
+- It is mounted but holds no files at all
+- It has no filesystem, only a partition
+h Read what each column answers: what is on it, and where it is in use.
+e FSTYPE and UUID show that a filesystem is there, so formatting would destroy it. An empty MOUNTPOINTS means it is not mounted.
 = rocky-ex-fdisk-write 1 @rhcsa-partitions
 ? You made two partitions in fdisk and then left with q. What is on the disk now?
 + The old partition table, unchanged
@@ -1281,7 +1281,7 @@ e lsblk -f lists each block device with filesystem, label, UUID and mount point.
 - An empty table with no partitions
 h Think about when fdisk writes to the disk.
 e fdisk keeps changes in memory until w writes them. q leaves without writing.
-= rocky-ex-fdisk-type 2 @rhcsa-partitions
+= rocky-ex-fdisk-type 1 @rhcsa-partitions
 ? In fdisk you made a partition that is to be swap. Which key lets you say so?
 + The t key
 - The l key
@@ -1289,7 +1289,7 @@ e fdisk keeps changes in memory until w writes them. q leaves without writing.
 - The x key
 h The key you want changes what a partition is marked as, not its size or its boot flag.
 e t changes the type of a partition. l only lists the known types, a sets the boot flag on an MBR disk and x opens the expert menu.
-= rocky-ex-partprobe 2 @rhcsa-partitions
+= rocky-ex-partprobe 1 @rhcsa-partitions
 ? The kernel has not noticed a new partition on /dev/sdb. Which command asks it to read the table again?
 + partprobe /dev/sdb
 - mkfs /dev/sdb
@@ -1298,13 +1298,13 @@ e t changes the type of a partition. l only lists the known types, a sets the bo
 h The command's name means "look at partitions".
 e partprobe tells the kernel about partition table changes. mkfs and wipefs would destroy data.
 = rocky-ex-blkid 2 @rhcsa-filesystems
-? You are about to add a line for /dev/sdb1 to /etc/fstab by UUID. Which command prints the UUID to use?
-+ blkid /dev/sdb1
-- findmnt /dev/sdb1
-- fdisk -l /dev/sdb1
-- uuidgen /dev/sdb1
-h The filesystem is not mounted yet, so ask the device itself.
-e blkid reads the filesystem on the device and prints its UUID and type. findmnt shows only mounted filesystems, and uuidgen makes a new random UUID.
+? mkfs has just made a filesystem on /dev/sdb1, and you write it into /etc/fstab as UUID=. Where do you get the value?
++ From  blkid /dev/sdb1
+- From  findmnt /dev/sdb1
+- From  fdisk -l /dev/sdb1
+- From  uuidgen
+h The value was made together with the filesystem, and one command reads it from the device.
+e blkid reads the filesystem's UUID. findmnt only shows what is mounted, fdisk shows partitions, and uuidgen invents a new value.
 = rocky-ex-xfs-label 2 @rhcsa-filesystems
 ? Which command sets the label DATA on an existing, unmounted XFS filesystem?
 + xfs_admin -L DATA /dev/sdb1
@@ -1314,13 +1314,13 @@ e blkid reads the filesystem on the device and prints its UUID and type. findmnt
 h You must change it without making the filesystem again.
 e xfs_admin -L relabels XFS. e2label is for ext filesystems, fatlabel for VFAT, and mkfs would make a new, empty filesystem.
 = rocky-ex-e2label 2 @rhcsa-filesystems
-? An ext4 filesystem with data on it needs the label BACKUP. Which command sets it?
-+ e2label /dev/sdb1 BACKUP
-- xfs_admin -L BACKUP /dev/sdb1
-- mkfs.ext4 -L BACKUP /dev/sdb1
-- fatlabel /dev/sdb1 BACKUP
-h One of these works but destroys the data. Pick the tool made for this family.
-e e2label changes the label of ext2, ext3 and ext4. mkfs.ext4 would format the device.
+? An ext4 filesystem holds data and needs the label BACKUP. A colleague suggests  mkfs.ext4 -L BACKUP /dev/sdb1 . What would that do?
++ Make a new filesystem and destroy the data
+- Set the label and leave the data alone
+- Set the label after checking the filesystem
+- Refuse, as a label cannot be set that way
+h Look at what the program in that command is for.
+e mkfs makes a filesystem. e2label /dev/sdb1 BACKUP only changes the label.
 = rocky-ex-gpt-g 3 @rhcsa-partitions
 ? In fdisk you press g on a disk with partitions and then w. What have you done?
 + Replaced the table, so the partitions are gone
@@ -1330,21 +1330,21 @@ e e2label changes the label of ext2, ext3 and ext4. mkfs.ext4 would format the d
 h The letter makes something new and empty.
 e g makes an empty GPT table. On a disk in use press p first and only add with n. Until w, q leaves everything as it was.
 = rocky-ex-fdisk-plus 2 @rhcsa-partitions
-? In fdisk, what do you type as the last sector to get a partition of 2 GiB?
-+ +2G
-- 2G
-- +2GB
-- -2G
-h It is a length counted from the first sector, in binary units.
-e +2G means 2 GiB beyond the first sector. 2G alone is a position on the disk, GB is decimal and a minus sign counts back from the end.
+? You need a partition of exactly 2 GiB. At the last sector prompt you type  2G  without a plus. What do you get?
++ Not the size you want: it ends at the 2 GiB mark
+- A partition of 2 GiB from the first sector
+- A partition that is 2 GiB from the disk's end
+- An error, as a unit needs a sign before it
+h Without a sign, a number there is a place, not a length.
+e +2G is a length counted from the first sector. 2G is a position 2 GiB into the disk, so the size depends on where the partition starts.
 = rocky-ex-mib-mb 2 @rhcsa-partitions
-? A task asks for a 512 MiB partition. In fdisk, what do you type at the last sector?
-+ +512M
-- 512M
-- +512MB
-- +0.5T
-h The size is counted from where the partition starts, in binary units.
-e +512M makes the partition 512 MiB long, as fdisk reads M as MiB. Without + the number is a position, MB means 1000 by 1000 bytes, and T is far larger.
+? A task asks for 512 MiB. In fdisk you type  +512MB  at the last sector. What happens?
++ The partition comes out smaller than asked
+- The partition comes out as exactly 512 MiB
+- The partition comes out larger than asked
+- fdisk rejects the unit and asks once more
+h Two kinds of unit differ by a few percent.
+e In fdisk M means MiB, 1024 times 1024 bytes, while MB means a million. 512 MB is less than 512 MiB.
 = rocky-ex-delete-part-order 3 @rocky-mounts
 ? You want to delete a partition that is mounted at boot. What comes first?
 + Unmount it and remove its line in /etc/fstab
@@ -1378,14 +1378,14 @@ e Each mkfs makes a new UUID. blkid shows it. With the old one the next start wo
 h Your own shell can be the reason.
 e Leave the directory first with cd. lsof +D /data or fuser -vm /data names the processes.
 # lvm
-= rocky-ex-fstab-fields 1 @rocky-mounts
-? In the line  UUID=1a2b /data xfs defaults 0 0  what is  /data?
-+ The directory where it is mounted
-- The device that holds the files
-- The type of the filesystem
-- The mount options that apply
-h It is the second field.
-e The fields are device, mount point, type, options, dump and fsck order. See fstab(5).
+= rocky-ex-fstab-fields 2 @rocky-mounts
+? In  UUID=1a2b /data xfs noexec 0 0 , a script stored on /data says "Permission denied" when run as ./job, though it has mode 755. Why?
++ The mount option forbids running programs
+- The type xfs cannot hold executable files
+- The two zeros switch off all execution
+- A UUID mount allows only root to run files
+h Read the fourth field.
+e noexec stops programs on that filesystem from being run directly, whatever their mode says.
 = rocky-ex-fstab-order 2 @rocky-mounts
 ? What is wrong with this fstab line?  /dev/sdb1 xfs /data defaults 0 0
 + The mount point and the type are swapped
@@ -1403,13 +1403,13 @@ e The order is device, mount point, type, options. A device name is allowed, tho
 h Linux names the driver, not the format's marketing name.
 e The Linux filesystem type is vfat. There is no type called fat32.
 = rocky-ex-findmnt 2 @rocky-mounts
-? You changed the options of /data in /etc/fstab. Which command shows the options it is mounted with right now?
-+ findmnt /data
-- cat /etc/fstab
-- blkid /data
-- lsblk -f /data
-h The file says what should happen, and you need what the running system has.
-e findmnt reads the mounted filesystems from the kernel. /etc/fstab only says what is wanted, and blkid and lsblk -f do not show mount options.
+? You added noexec to the fstab line of /data, which is mounted. ./job on /data still runs. Why?
++ The mount has not been done again yet
+- noexec only counts for ordinary users
+- The file system has to be formatted again
+- fstab options need systemd to be disabled
+h Ask when the line in the file is read.
+e Editing fstab does not change what is mounted. mount -o remount /data applies the new options, and findmnt /data shows them.
 = rocky-ex-man-fstab 1 @rocky-mounts
 ? You forgot what the fields of /etc/fstab mean. Which manual page explains them?
 + man 5 fstab
@@ -1460,37 +1460,37 @@ h Think about what mount -a tries, and what it skips.
 e mount -a mounts what is listed and not yet mounted. Look with findmnt that your directory is really there. A filesystem that is already mounted is skipped, so unmount it first to test its line.
 # scheduling
 = rocky-ex-cron-fields 2 @rhcsa-scheduling
-? When does  */10 8-17 * * 1-5  run?
-+ Every 10 minutes, 08:00-17:59, Monday to Friday
-- At 10 past each hour, on days 1 to 5
-- Every 10 hours, from May to August
-- At 08:10 and 17:10 on the first five days
-h The fields are minute, hour, day, month, weekday.
-e */10 in the minute field means every 10 minutes, 8-17 is the hour range and 1-5 the weekdays Monday to Friday. See crontab(5).
+? A job has  */10 8-17 * * 1-5 . When is its last run on a Friday?
++ 17:50
+- 17:00
+- 18:00
+- 23:50
+h An hour in a range lasts until its last minute.
+e Hour 17 is included, so it runs at 17:00, 17:10 and so on up to 17:50.
 = rocky-ex-crontab-u 2 @rhcsa-scheduling
-? As root you must give the user ana a job that runs under her account. Which command opens the right file?
-+ crontab -e -u ana
-- crontab -e
-- su ana -c 'crontab -l'
-- vi /etc/cron.d/ana
-h A crontab belongs to one user, and you have to say which.
-e crontab -e -u ana edits ana's own crontab. Without -u, root edits root's, -l only lists, and a file in /etc/cron.d needs a user field and is not her crontab.
+? As root you run  crontab -e  and add a job that must run as ana. As which user will it run?
++ root, as you edited root's own table
+- ana, if the command is in her home
+- ana, if the line names her first
+- Whoever is signed in at that moment
+h Ask whose table is opened when no name is given.
+e crontab -e edits the table of whoever runs it. crontab -e -u ana edits ana's.
 = rocky-ex-at-remove 2 @rhcsa-scheduling
-? atq shows  4  Fri Jan  8 23:00  a root . How do you stop that job from running?
+? atq  shows  4  Fri Jan  8 23:00  a root . A colleague types  kill 4  to stop the job. What should they have typed?
 + atrm 4
 - at -c 4
-- kill 4
-- crontab -r 4
-h The number is at's own job number, not a process.
-e atrm removes a pending at job by its number. at -c only prints it, kill takes a process ID, and crontab -r removes a whole crontab.
+- kill -9 4
+- crontab -r
+h The number is a job number of at, not a process ID.
+e atrm removes a queued job. at -c only prints it, kill takes a process ID and crontab -r deletes a whole crontab.
 = rocky-ex-oncalendar-check 2 @rhcsa-timers
-? Which command shows when the timer expression "Mon 09:00" will next fire?
+? You wrote OnCalendar=Mon 09:00. Before enabling the timer, which command shows the next time that this text means?
 + systemd-analyze calendar "Mon 09:00"
 - systemctl list-timers "Mon 09:00"
 - timedatectl show "Mon 09:00"
-- date -d "Mon 09:00" --timer
-h An analysing tool can read calendar expressions.
-e systemd-analyze calendar prints the normal form and the next time. It is the way to test OnCalendar= before using it.
+- systemctl cat "Mon 09:00"
+h One tool only reads an expression and explains it, with no timer needed.
+e systemd-analyze calendar parses the text and prints the next run. list-timers only shows timers that are loaded and active.
 = rocky-ex-timer-unit-name 2 @rhcsa-timers
 ? By default, which unit does backup.timer start when it fires?
 + backup.service
@@ -1499,7 +1499,7 @@ e systemd-analyze calendar prints the normal form and the next time. It is the w
 - backup.target
 h The two units share everything but the ending.
 e A timer activates the service with the same name, unless Unit= names another. See systemd.timer(5).
-= rocky-ex-man-systemd-time 2 @rhcsa-timers
+= rocky-ex-man-systemd-time 1 @rhcsa-timers
 ? Which manual page explains how to write OnCalendar= values?
 + man 7 systemd.time
 - man 5 systemd.calendar
@@ -1540,13 +1540,13 @@ e If cron.allow exists, only users in it may use crontab, and cron.deny is not r
 h Compare at with cron.
 e at runs a job a single time. atq lists waiting jobs and atrm removes one. The service atd has to be running.
 = rocky-ex-timer-enable 2 @rhcsa-timers
-? You wrote backup.service and backup.timer. What do you enable so that it runs on schedule?
-+ backup.timer
-- backup.service
-- Both of them, in this order
-- timers.target
-h One unit holds the schedule, the other the job.
-e systemctl enable --now backup.timer starts the clock, and the clock starts the service. Enabling the service too would run the job at every boot.
+? You run  systemctl enable --now backup.service  but the nightly run never happens. backup.timer exists. Why?
++ The timer itself was not enabled
+- A service cannot be started by a timer
+- --now switches the timer off again
+- Timers only work for system services
+h Ask which of the two units knows the time.
+e The service is what runs and the timer says when. enable --now backup.timer is what schedules it.
 = rocky-ex-timer-persistent 3 @rhcsa-timers
 ? A nightly timer has  Persistent=true  . The server was off at that time. What happens?
 + The job runs soon after the server starts
@@ -1556,17 +1556,17 @@ e systemctl enable --now backup.timer starts the clock, and the clock starts the
 h systemd remembers when the job last ran.
 e With this setting a missed run is made up at the next start of the timer. It only works with OnCalendar=.
 = rocky-ex-timer-list 2 @rhcsa-timers
-? A nightly job run by a timer did not seem to run. Which command shows when its timer last fired and when it fires next?
-+ systemctl list-timers
-- systemctl list-jobs
-- systemctl status crond
-- systemd-analyze calendar daily
-h You want the schedule that systemd itself is keeping.
-e list-timers shows the next and last run of each timer. list-jobs shows work in progress, crond runs cron, and analyze calendar only reads an expression.
+? systemctl list-timers  shows no line for backup.timer. What is the likeliest reason?
++ The timer is not active
+- The job has already run today
+- The service it starts has failed
+- The timer runs less than once a day
+h The list shows timers that are running now.
+e list-timers lists active timers. systemctl enable --now backup.timer makes it active; --all also shows inactive ones.
 
 d 8
 # lvm
-= rocky-ex-pvremove 2 @rhcsa-volumes
+= rocky-ex-pvremove 1 @rhcsa-volumes
 ? vgreduce has taken /dev/sdc1 out of its group. Which command now wipes the LVM label, so that the partition can be used for something else?
 + pvremove /dev/sdc1
 - vgreduce --removemissing data
@@ -1575,13 +1575,13 @@ d 8
 h The group is done with the partition, but the partition still carries LVM's own mark.
 e vgreduce leaves the partition as a physical volume, and pvremove wipes that label. pvmove only moves data, lvremove acts on logical volumes and --removemissing drops disks that have gone.
 = rocky-ex-vgreduce 2 @rhcsa-volumes
-? Which command takes the unused disk /dev/sdc1 out of the volume group data?
-+ vgreduce data /dev/sdc1
-- vgremove data /dev/sdc1
-- pvremove data /dev/sdc1
-- lvreduce data /dev/sdc1
-h You shrink the group, you do not delete it.
-e vgreduce removes a physical volume from a group. vgremove deletes the whole group.
+? You run  vgreduce data /dev/sdc1  and it refuses because the disk is in use. What has to happen first?
++ Its data must be moved away with pvmove
+- The disk must be wiped with pvremove
+- Every volume of the group must be removed
+- The group must be renamed with vgrename
+h The group cannot give up a disk that still holds parts of volumes.
+e pvmove moves the extents to other disks in the group. Then vgreduce succeeds, and pvremove can wipe the label.
 = rocky-ex-lv-path 1 @rhcsa-volumes
 ? A volume group vg0 has a logical volume web. Which path names it?
 + /dev/vg0/web
@@ -1591,13 +1591,13 @@ e vgreduce removes a physical volume from a group. vgremove deletes the whole gr
 h The group comes first under /dev.
 e Logical volumes appear as /dev/GROUP/VOLUME, and also as /dev/mapper/GROUP-VOLUME.
 = rocky-ex-lv-extents 2 @rhcsa-volumes
-? vgdisplay shows  PE Size 4.00 MiB. How big is a volume made with  lvcreate -l 100 ?
+? vgdisplay shows PE Size 4.00 MiB. You run  lvcreate -l 100  where you meant  -L 100M . How big is the volume?
 + 400 MiB
 - 100 MiB
-- 100 GiB
+- 104 MiB
 - 25 MiB
-h Small l counts extents, capital L takes a size.
-e -l gives a number of extents: 100 extents of 4 MiB. -L 100M would be a size.
+h A small letter counts pieces, a capital gives a size.
+e -l counts extents, so 100 extents of 4 MiB. -L takes a size.
 = rocky-ex-lvdisplay 2 @rhcsa-volumes
 ? You need the size of one logical volume in extents. Which command shows it?
 + lvdisplay
@@ -1607,21 +1607,21 @@ e -l gives a number of extents: 100 extents of 4 MiB. -L 100M would be a size.
 h One layer has a short report and a long one, and the long one counts extents.
 e lvdisplay shows each logical volume in full, with Current LE. lvs gives a short table of sizes, vgdisplay is about the group and lsblk knows nothing of extents.
 = rocky-ex-df-h 2 @rocky-lvm
-? You extended a logical volume. Which command shows whether the filesystem on it grew as well?
-+ df -hT
-- lvs
-- lsblk
-- vgs
-h Three of these look at devices or volumes, not at what is inside.
-e df reports the size of the mounted filesystem, and -T its type. lvs, lsblk and vgs show the volume and group, which can be larger than the filesystem.
-= rocky-ex-lv-full-order 1 @rhcsa-volumes
-? You have an empty disk. Which order gives you a mounted logical volume?
-+ pvcreate, vgcreate, lvcreate, mkfs, mount
-- vgcreate, pvcreate, mkfs, lvcreate, mount
-- pvcreate, lvcreate, vgcreate, mkfs, mount
-- mkfs, pvcreate, vgcreate, lvcreate, mount
-h Each layer needs the one below it.
-e Disk, group, volume, filesystem, directory. Then add the line in /etc/fstab.
+? After  lvextend , lvs shows 3g for the volume but  df -h  shows 1.0G. What is true?
++ The volume grew, the filesystem did not
+- The filesystem grew, the volume did not
+- Both grew, and df needs a restart to see it
+- Neither grew, and lvs shows only the plan
+h Two layers, and each command reads one of them.
+e lvs reports the volume and df the filesystem on it. Grow the filesystem with xfs_growfs or resize2fs, or use lvextend -r next time.
+= rocky-ex-lv-full-order 2 @rhcsa-volumes
+? On an empty disk you run  vgcreate data /dev/sdb  without pvcreate. What happens?
++ It works, as vgcreate prepares the disk
+- It fails, as pvcreate has to come first
+- It makes a volume group with no space
+- It formats the disk with XFS first
+h Some LVM commands do an earlier step on their own.
+e vgcreate initializes a disk that is not yet a physical volume. pvcreate, vgcreate, lvcreate, mkfs and mount is still the full path.
 = rocky-ex-extend-no-r 2 @rocky-lvm
 ? You ran  lvextend -L +2G /dev/vg0/data  and df shows the old size. What is left to do?
 + Grow the filesystem on the volume
@@ -1687,22 +1687,22 @@ e xfs_growfs /data grows it to fill the volume. XFS grows only while mounted. re
 h Free extents come from physical volumes.
 e vgs shows free room in the column VFree. After vgextend the same lvextend works.
 # disk-space
-= rocky-ex-swapon-show 1 @rhcsa-swap
-? You added a second swap area. Which command shows each area in use and its size?
+= rocky-ex-swapon-show 2 @rhcsa-swap
+? free -h  shows 1.5 GiB of swap, and you expected 2 GiB. Which command shows which areas are in use and their sizes?
 + swapon --show
 - swapoff --show
 - findmnt -t swap
 - cat /etc/fstab
-h Swap is not mounted, and a line in a file does not prove it is on.
-e swapon --show lists the active areas. findmnt lists mounts, which swap is not, and fstab says only what should be turned on.
+h You want what is active now, not what is written for boot.
+e swapon --show lists the active areas. fstab shows what should be turned on, and swap is not a mounted filesystem.
 = rocky-ex-mkswap 2 @rhcsa-swap
-? You made a partition for swap, and  swapon /dev/sdb2  says it can't read a swap header. What was left out?
+? You made a partition with type Linux swap, and  swapon /dev/sdb2  says it can't read a swap header. What was left out?
 + mkswap /dev/sdb2
 - mkfs.ext4 /dev/sdb2
 - mount /dev/sdb2 swap
 - partprobe /dev/sdb2
-h Swap needs its own preparation, as a filesystem does.
-e mkswap writes the swap header that swapon looks for. A filesystem or a mount is not swap, and partprobe only reads partition tables.
+h The type in the partition table is only a label.
+e The partition type marks the intent. mkswap writes the header that swapon needs.
 = rocky-ex-swap-file-mode 2 @rhcsa-swap
 ? You made a swap file with dd and swapon warns about insecure permissions. What do you set?
 + chmod 600
@@ -1712,13 +1712,13 @@ e mkswap writes the swap header that swapon looks for. A filesystem or a mount i
 h Ask who may read memory that was written to disk, and whether the file is a program.
 e Swap can hold anything from memory, so only root may read and write it, and it is not run. 644 and 660 let others read it.
 = rocky-ex-swap-line 2 @rhcsa-swap
-? Which fstab line turns on a swap partition at boot?
-+ UUID=9f3c none swap defaults 0 0
-- UUID=9f3c swap none defaults 0 0
-- UUID=9f3c /swap xfs swap 0 0
-- UUID=9f3c none defaults swap 0 0
-h The third field is the type and nothing is mounted anywhere.
-e The type is swap and the mount point field is none. The other lines put swap in the wrong field.
+? A swap line reads  UUID=9f3c /swap swap defaults 0 0 . What should the second field be?
++ none
+- /
+- /dev/swap
+- swapfs
+h Swap is not reached through a directory.
+e Swap is not mounted anywhere, so the mount point is written none (swap is also seen). A path there is misleading.
 = rocky-ex-swap-order 2 @rhcsa-swap
 ? In which order do you make a swap file?
 + Make the file, chmod 600, mkswap, swapon
@@ -1744,30 +1744,30 @@ e swapon -a turns on every swap area in fstab. If it is on already, turn it off 
 h swapon --show can have more than one line.
 e Swap areas add up. That is what "without destroying what is there" means: add, do not replace.
 # systemd
-= rocky-ex-timedatectl-zone 1 @rhcsa-time
-? Which command sets the server's time zone to Europe/Paris?
-+ timedatectl set-timezone Europe/Paris
-- timedatectl set-time Europe/Paris
-- hostnamectl set-timezone Europe/Paris
-- chronyc timezone Europe/Paris
-h The verb names exactly what you change.
-e timedatectl set-timezone sets it, and timedatectl list-timezones shows the names.
+= rocky-ex-timedatectl-zone 2 @rhcsa-time
+? A server logs 09:00 while clocks in Paris show 10:00 and  timedatectl  says the clock is synchronized. What should you change?
++ The time zone, with set-timezone
+- The time, with set-time
+- The time server in chrony.conf
+- Nothing but a restart of chronyd
+h The moment is right. Ask what only changes how it is shown.
+e A synchronized clock has the right moment. timedatectl set-timezone Europe/Paris changes the displayed local time.
 = rocky-ex-chrony-star 2 @rhcsa-time
-? In chronyc sources, what does ^* before a server mean?
-+ It is the source now being followed
-- It is a source, but it cannot be reached
-- It is a source whose time is too far off
-- It is a source that is being combined
-h The second character gives the state of the source.
-e ^ means a server and * the source chronyd is synchronised to. ^? is unusable, ^x a false ticker. See chronyc(1).
+? chronyc sources  shows  ^?  before every server. What does it mean?
++ No server can be used at the moment
+- One server is now being followed
+- The servers are combined into one time
+- The clock is already exactly right
+h A question mark is a doubt, and the followed source has a star.
+e ^? means the source cannot be used, often because it is not reachable. ^* marks the one being followed.
 = rocky-ex-chrony-iburst 2 @rhcsa-time
-? What does iburst do on a server line in chrony.conf?
-+ Speeds up the first synchronisation
-- Ignores a server that answers slowly
-- Lets other machines ask this one
-- Sets the clock only at boot
-h It is about the first few requests.
-e iburst sends a quick series of requests at start, so the first update comes sooner.
+? A fresh server takes long to get its first good time. Which option on the server line in chrony.conf helps?
++ iburst
+- prefer
+- offline
+- noselect
+h It sends several requests close together at the start.
+e iburst speeds up the first synchronisation. prefer only favours a source, offline and noselect stop it being used.
 = rocky-ex-chrony-restart 2 @rhcsa-time
 ? You changed the server line in /etc/chrony.conf. When does it count?
 + After chronyd is restarted
@@ -1785,13 +1785,13 @@ e systemctl restart chronyd, then chronyc sources to see whether the new server 
 h Running and succeeding are two things.
 e Look at chronyc sources: no line with ^* means no source is followed. Check the server's name, the network and the firewall.
 = rocky-ex-set-ntp 2 @rhcsa-time
-? What does  timedatectl set-ntp true  do?
-+ Starts the time service and enables it
-- Sets the clock once from the internet
-- Turns this machine into a time server
-- Sets the time zone from the network
-h It is a switch, not a one-time action.
-e On Rocky Linux it starts and enables chronyd. With false it is stopped and disabled.
+? chronyd was disabled, and you run  timedatectl set-ntp true . What is true after the next restart?
++ The time service starts by itself
+- The time service stays off
+- The clock is set once and then drifts
+- The server answers time requests of others
+h Ask whether this command only starts, or also enables.
+e set-ntp true enables and starts the time service, chronyd here.
 = rocky-ex-tz-clock 2 @rhcsa-time
 ? You change the time zone from UTC to Europe/Paris. What happens to the moment the server counts?
 + It stays the same, only its display changes

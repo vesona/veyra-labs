@@ -56,17 +56,23 @@
 ::view-transition-new(sheet) { animation-duration: 180ms; animation-delay: 90ms; animation-fill-mode: both; }
 
 /* The town on Today (components/Town.tsx). It is night there in every theme, as in the office picture. */
+/* The colors of the night in the drawings. A theme may paint its own (themes.css). */
+:root {
+  --night-sky: #0a0f19; --night-wall: #1a2331; --night-wall2: #243042; --night-edge: #3a4a61; --night-ground: #2b3648;
+  --night-hover: #223047; --night-hover2: #2d3d55; --night-off: #0f1621; --night-lit: #f3c676; --night-ink: #cfd6dd; --night-muted: #97a3af;
+  --night-cool: #6fa8a0; --night-dim: #35445a; --night-screen: #0d1522; --night-net: #4f6c80;
+}
 .town { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); row-gap: 0; 
   background: radial-gradient(circle at 50% 7%, #cfd8e6 0 7px, transparent 8px),
     radial-gradient(circle at 12% 6%, #7f8da3 0 1px, transparent 1.5px), radial-gradient(circle at 31% 4%, #56637a 0 1px, transparent 1.5px), radial-gradient(circle at 86% 4%, #7f8da3 0 1px, transparent 1.5px),
-    radial-gradient(circle at 57% 3%, #56637a 0 1px, transparent 1.5px), radial-gradient(circle at 72% 6%, #7f8da3 0 1px, transparent 1.5px), #0a0f19; border: 1px solid var(--line); padding: 14px 10px 4px; }
-.town-building { display: block; color: #cfd6dd; text-align: center; }
-.town-building svg { display: block; width: 100%; height: auto; border-bottom: 2px solid #2b3648; }
-.t-wall { fill: #1a2331; } .t-wall2 { fill: #243042; } .t-line { fill: none; stroke: #3a4a61; stroke-width: 2; }
-.t-window { fill: #0f1621; transition: fill 300ms ease; } .t-window[data-on] { fill: #f3c676; }
-.town-building:is(:hover, :focus-visible) .t-wall { fill: #223047; } .town-building:is(:hover, :focus-visible) .t-wall2 { fill: #2d3d55; }
+    radial-gradient(circle at 57% 3%, #56637a 0 1px, transparent 1.5px), radial-gradient(circle at 72% 6%, #7f8da3 0 1px, transparent 1.5px), var(--night-sky); border: 1px solid var(--line); padding: 14px 10px 4px; }
+.town-building { display: block; color: var(--night-ink); text-align: center; }
+.town-building svg { display: block; width: 100%; height: auto; border-bottom: 2px solid var(--night-ground); }
+.t-wall { fill: var(--night-wall); } .t-wall2 { fill: var(--night-wall2); } .t-line { fill: none; stroke: var(--night-edge); stroke-width: 2; }
+.t-window { fill: var(--night-off); transition: fill 300ms ease; } .t-window[data-on] { fill: var(--night-lit); }
+.town-building:is(:hover, :focus-visible) .t-wall { fill: var(--night-hover); } .town-building:is(:hover, :focus-visible) .t-wall2 { fill: var(--night-hover2); }
 .town-label { display: block; padding: 6px 3px 12px; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; }
-.town-label > span { display: block; } .town-label > :last-child { color: #97a3af; font-weight: 400; }
+.town-label > span { display: block; } .town-label > :last-child { color: var(--night-muted); font-weight: 400; }
 
 /* A topic of the RHCSA plan as one line: a part for each step, filled as far as its tasks are solved. */
 .step-line { display: flex; gap: 3px; height: 5px; }
@@ -74,8 +80,8 @@
 .step-line > span > span { display: block; height: 100%; background: var(--good); transition: width 300ms ease; }
 
 /* The watch room on the Today page of Operations (components/Scenes.tsx). */
-.watch-lit { fill: #f3c676; } .watch-cool { fill: #6fa8a0; } .watch-dim { fill: #35445a; } .watch-screen { fill: #0d1522; }
-.watch-net { fill: none; stroke: #4f6c80; stroke-width: 2; }
+.watch-lit { fill: var(--night-lit); } .watch-cool { fill: var(--night-cool); } .watch-dim { fill: var(--night-dim); } .watch-screen { fill: var(--night-screen); }
+.watch-net { fill: none; stroke: var(--night-net); stroke-width: 2; }
 
 /* The bar over a running shift: its clock like one on the wall, what it is, and what can be done with the whole of it. */
 .desk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; border: 1px solid var(--edge); border-top: 3px solid var(--accent); background: var(--surface); padding: 0.75rem 1.125rem; }
@@ -86,7 +92,7 @@
 /* The review of a finished job: each part of it is a panel, with its own heading as the head. */
 .review { display: grid; gap: 1.25rem; max-width: 60rem; margin-inline: auto; }
 .review > * { position: relative; min-width: 0; margin: 0; padding: 0 1.125rem 0.875rem; border: 1px solid var(--edge); background: var(--surface); }
-.review > * > :is(h2, h3):first-child { margin: 0 -1.125rem 0.75rem; padding: 0.625rem 1.125rem; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.review > * > :is(h2, h3):first-child { margin: 0 -1.125rem 0.75rem; padding: 0.625rem 1.125rem; border-bottom: 1px solid var(--line); background: var(--head, var(--sunk)); }
 .review > *::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2.5rem; height: 3px; background: var(--accent); }
 
 /* The head of a worksheet that has more than one part, such as a shift on the alert queue. */

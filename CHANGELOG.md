@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- Five themes with color, beside the eight there were: Blueprint, Wren House, Patch Bay, Field Manual and Daylight. Choose
+  one under Settings, Appearance, where each theme now has a small picture.
 - Two menus beside the name: the operating system, and Operations for the work that belongs to none (security, networks and the
   cloud). Each has its own tabs, and switching changes only the page. Going back returns to where you were.
 - Today and the other pages have the same layout on every system. Every part has a clear border, and each system has its own

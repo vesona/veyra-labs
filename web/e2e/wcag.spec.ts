@@ -142,3 +142,24 @@ test('no accessibility violations in the RHCSA screens', async ({ browser, baseU
   await request.patch('/api/preferences', { data: { system: 'linux' } })
   expect(found).toEqual([])
 })
+
+// The themes with color change large areas, so their words are read again on a few pages that show most kinds of part.
+test('no contrast violations in the themes with color', async ({ browser, baseURL, request }) => {
+  test.setTimeout(240_000)
+  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  const page = await context.newPage(), found: string[] = []
+  for (const theme of ['blueprint', 'wren', 'patch', 'manual', 'daylight']) {
+    for (const [system, paths] of [['linux', ['/', '/learn/file-permissions', '/problems?view=questions', '/operations', '/settings/appearance']], ['windows', ['/']], ['rocky', ['/']]] as const) {
+      await request.patch('/api/preferences', { data: { theme, system } })
+      for (const path of paths) {
+        await page.goto(path)
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+        found.push(...await violations(page, `${theme} ${system} ${path}`))
+      }
+    }
+  }
+  await context.close()
+  await request.patch('/api/preferences', { data: { theme: 'system', system: 'linux' } })
+  expect(found.sort()).toEqual([])
+})

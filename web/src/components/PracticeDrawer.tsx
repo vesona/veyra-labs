@@ -90,13 +90,12 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
       </div>
       {started && (
         <div className="drawer-inside" hidden={!open}>
-          {(names.length > 0 || machine.root || machine.passwords) && (
-            <ul className="drawer-notes">
-              {machine.root && <li>This lesson works as root. Type <code>sudo -i</code> first.</li>}
-              {machine.passwords && <li>The password is <code>student</code>, and <code>redhat</code> for root.</li>}
-              {names.map(([said, here]) => <li key={said}>The lesson’s <code>{said}</code> is <code>{here}</code> here.</li>)}
-            </ul>
-          )}
+          <ul className="drawer-notes">
+            {machine.root && <li>This lesson works as root. Type <code>sudo -i</code> first.</li>}
+            {machine.passwords && <li>The password is <code>student</code>, and <code>redhat</code> for root.</li>}
+            {names.map(([said, here]) => <li key={said}>The lesson’s <code>{said}</code> is <code>{here}</code> here.</li>)}
+            <li>Dates, sizes and ID numbers here differ from the lesson’s. That is normal.</li>
+          </ul>
           <div className="min-h-0 flex-1">
             <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>
               <Terminal key={session} attemptId={`lesson:${id}`} short quiet={quiet && session === 0} typed={typed} />

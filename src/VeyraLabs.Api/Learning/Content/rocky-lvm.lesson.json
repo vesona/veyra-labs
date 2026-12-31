@@ -11,22 +11,7 @@
     "rhcsa-volumes",
     "rocky-mounts"
   ],
-  "machine": {
-    "setup": [
-      "pvcreate /dev/vdb",
-      "vgcreate lessonvg /dev/vdb",
-      "lvcreate -n media -L 1.5G lessonvg",
-      "lvcreate -n logs -L 512M lessonvg",
-      "mkfs.xfs /dev/lessonvg/media",
-      "mkfs.ext4 /dev/lessonvg/logs",
-      "mkdir -p /srv/media /srv/logs",
-      "mount /dev/lessonvg/media /srv/media",
-      "mount /dev/lessonvg/logs /srv/logs",
-      "pvcreate /dev/vdc",
-      "vgcreate veyradata /dev/vdc",
-      "lvcreate -n share -L 300M veyradata"
-    ]
-  },
+  "machine": {"setup": ["pvcreate /dev/vdb", "vgcreate lessonvg /dev/vdb", "lvcreate -n media -L 1.5G lessonvg", "lvcreate -n logs -L 1G lessonvg", "mkfs.xfs /dev/lessonvg/media", "mkfs.ext4 /dev/lessonvg/logs", "mkdir -p /srv/media /srv/logs", "mount /dev/lessonvg/media /srv/media", "mount /dev/lessonvg/logs /srv/logs", "parted -s /dev/vdc mklabel gpt", "parted -s /dev/vdc mkpart data 1MiB 1201MiB", "pvcreate /dev/vdc1", "vgcreate veyradata /dev/vdc1", "lvcreate -n share -L 300M veyradata"]},
   "parts": [
     {
       "title": "Three layers",
@@ -37,7 +22,7 @@
       "walk": [
         {
           "command": "sudo vgs veyradata",
-          "output": "  VG        #PV #LV #SN Attr    VSize  VFree  \n  veyradata   1   1   0 wz--n-- <1.17g 876.00m",
+          "output": "  VG        #PV #LV #SN Attr    VSize  VFree  \n  veyradata   1   1   0 wz--n- <1.17g 876.00m",
           "note": "VFree is space not yet given to any volume."
         }
       ]

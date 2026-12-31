@@ -8,11 +8,7 @@
   "minutes": 18,
   "summary": "Start from zero: what the shell is, how to read the prompt, how a command is built and how to move around.",
   "after": [],
-  "machine": {
-    "setup": [
-      "hostnamectl set-hostname servera"
-    ]
-  },
+  "machine": {"setup": ["hostnamectl set-hostname servera", "mkdir /home/student/projects", "chown student:student /home/student/projects", "printf 'multi on\\n' > /etc/host.conf"]},
   "parts": [
     {
       "title": "The shell and the prompt",

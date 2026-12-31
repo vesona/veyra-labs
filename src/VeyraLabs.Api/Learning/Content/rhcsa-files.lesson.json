@@ -10,11 +10,7 @@
   "after": [
     "rhcsa-documentation"
   ],
-  "machine": {
-    "setup": [
-      "dnf install -y tree"
-    ]
-  },
+  "machine": {"setup": ["dnf install -y tree", "printf 'multi on\\n' > /etc/host.conf"]},
   "parts": [
     {
       "title": "One tree",
@@ -46,7 +42,7 @@
         {
           "command": "mkdir -p reports/2026 reports/2027\ntouch reports/2026/jan.txt reports/2026/feb.txt notes.txt .hidden\ntree -a",
           "output": ".\n├── .hidden\n├── notes.txt\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n4 directories, 4 files",
-          "note": "`tree` draws a folder. If it is not installed, `ls -RA` lists the same names."
+          "note": "`tree` draws a folder. Your home folder holds more, so your picture is longer. If it is not installed, `ls -RA` lists the same names."
         }
       ]
     },

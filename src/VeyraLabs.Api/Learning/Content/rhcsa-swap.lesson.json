@@ -11,6 +11,7 @@
     "rhcsa-partitions",
     "rocky-mounts"
   ],
+  "machine": {"setup": ["parted -s /dev/vdb mklabel gpt", "parted -s /dev/vdb mkpart swap1 linux-swap 1MiB 513MiB", "parted -s /dev/vdb mkpart swap2 linux-swap 513MiB 1025MiB"]},
   "parts": [
     {
       "title": "What swap is",
@@ -34,7 +35,6 @@
       "walk": [
         {
           "command": "sudo mkswap -L swap2 /dev/vdb2",
-          "noTry": "The practice server lacks these files",
           "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=swap2, UUID=71adf908-912d-41b7-94e6-c737c78e58c0",
           "note": "-L gives it a label. Without it you get a UUID only."
         },

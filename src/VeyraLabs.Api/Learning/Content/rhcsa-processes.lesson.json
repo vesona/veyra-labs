@@ -10,11 +10,7 @@
   "after": [
     "rhcsa-sudo"
   ],
-  "machine": {
-    "setup": [
-      "useradd nina"
-    ]
-  },
+  "machine": {"setup": ["useradd nina", "su - nina -c 'sha1sum /dev/zero &'"], "names": {"2392": "704"}},
   "parts": [
     {
       "title": "Seeing what runs",
@@ -117,7 +113,6 @@
       "walk": [
         {
           "command": "chrt -p 2392",
-          "noTry": "The practice server is not set up for this",
           "output": "pid 2392's current scheduling policy: SCHED_OTHER\npid 2392's current scheduling priority: 0",
           "note": "An ordinary process."
         }

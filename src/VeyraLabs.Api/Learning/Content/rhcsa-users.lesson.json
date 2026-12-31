@@ -80,7 +80,7 @@
           "output": "Last password change\t\t\t\t\t: password must be changed\nPassword expires\t\t\t\t\t: password must be changed\nPassword inactive\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jun 30, 2027",
           "note": "Trimmed. The account has an end date and the password must change at the next login."
         },
-        {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970", "note": "Two lines, two different things. The password only has to be changed, but the account ended long ago, and an ended account refuses the login before any new password is asked for."}
+        {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970\nNumber of days of warning before password expires\t: 10", "note": "The last line is only the warning period. The first two are different things. The password only has to be changed, but the account ended long ago, and an ended account refuses the login before any new password is asked for."}
       ]
     },
     {

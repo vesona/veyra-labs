@@ -10,14 +10,7 @@
   "after": [
     "rhcsa-default-permissions"
   ],
-  "machine": {
-    "setup": [
-      "groupadd garden",
-      "useradd -G garden ana",
-      "useradd -G garden ben"
-    ],
-    "root": true
-  },
+  "machine": {"setup": ["groupadd garden", "useradd -G garden ana", "useradd -G garden ben", "echo 'umask 027' >> /home/ana/.bashrc"], "root": true},
   "parts": [
     {
       "title": "setuid: run as the owner",

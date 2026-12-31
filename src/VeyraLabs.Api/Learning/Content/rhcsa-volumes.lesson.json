@@ -29,7 +29,7 @@
       "walk": [
         {
           "command": "sudo pvcreate /dev/vdd\nsudo vgcreate lessonvg /dev/vdd\nsudo vgs lessonvg",
-          "output": "  Physical volume \"/dev/vdd\" successfully created.\n  Volume group \"lessonvg\" successfully created\n  VG       #PV #LV #SN Attr    VSize  VFree \n  lessonvg   1   0   0 wz--n-- <5.00g <5.00g",
+          "output": "  Physical volume \"/dev/vdd\" successfully created.\n  Volume group \"lessonvg\" successfully created\n  VG       #PV #LV #SN Attr    VSize  VFree \n  lessonvg   1   0   0 wz--n- <5.00g <5.00g",
           "note": "<5.00g means a little under 5 GiB, because LVM keeps some space for its own records."
         },
         {

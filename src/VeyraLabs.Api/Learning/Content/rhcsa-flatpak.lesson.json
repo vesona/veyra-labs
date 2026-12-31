@@ -10,15 +10,7 @@
   "after": [
     "rhcsa-repositories"
   ],
-  "machine": {
-    "operations": [
-      {"op": "rhcsa_software_flatpak_lab", "args": {}}
-    ],
-    "setup": [
-      "dnf install -y flatpak"
-    ],
-    "names": {"file:///srv/flatrepo": "http://repo.lab.example.com/flatpak"}
-  },
+  "machine": {"operations": [{"op": "rhcsa_software_flatpak_lab", "args": {}}], "setup": ["dnf install -y flatpak", "flatpak remote-add --if-not-exists --no-gpg-verify lesson http://repo.lab.example.com/flatpak"], "names": {"file:///srv/flatrepo": "http://repo.lab.example.com/flatpak"}},
   "parts": [
     {
       "title": "What Flatpak is",

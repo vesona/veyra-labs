@@ -1,10 +1,9 @@
-import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { post, request } from '../lib/api'
 import { cardNearlyFull, type Gpu } from '../lib/gpu'
 import { inUse } from '../places/inUse'
-import { Button } from './ui'
+import { Button, CloseX } from './ui'
 
 /** Set once a lower quality has been suggested, which happens one time only. */
 const suggested = 'veyralabs.places.suggested'
@@ -114,8 +113,7 @@ export default function SlowNotice() {
           ? `This place is running slowly. The AI model ${model.model.name} may be using the graphics card.`
           : `The AI model ${model.model.name} has nearly filled the graphics memory.`)}</p>
       {model?.unloads && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void unload()}>{busy ? 'Unloading…' : 'Unload'}</Button>}
-      <button type="button" aria-label="Dismiss" title={model ? 'Do not say this again for this model' : 'Dismiss'} onClick={dismiss}
-        className="flex size-6 cursor-pointer items-center justify-center text-muted hover:text-ink"><X size={16} aria-hidden /></button>
+      <CloseX close={dismiss} label="Dismiss" title={model ? 'Do not say this again for this model' : 'Dismiss'} />
     </div>
   )
 }

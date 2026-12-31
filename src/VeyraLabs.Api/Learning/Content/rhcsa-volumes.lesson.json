@@ -36,7 +36,8 @@
           "command": "sudo lvcreate -n media -L 1G lessonvg\nsudo lvcreate -n logs -l 128 lessonvg\nsudo lvs lessonvg",
           "output": "  Logical volume \"media\" created.\n  Logical volume \"logs\" created.\n  LV    VG       Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-a----- 512.00m                                                    \n  media lessonvg -wi-a-----   1.00g                                                    ",
           "note": "-L takes a size. -l takes a number of extents: 128 of 4 MiB is 512 MiB."
-        }
+        },
+        {"command": "sudo lvcreate -n empty -L 100M lessonvg\nsudo mkdir -p /srv/empty\nsudo mount /dev/lessonvg/empty /srv/empty", "output": "mount: /srv/empty: wrong fs type, bad option, bad superblock on /dev/mapper/lessonvg-empty, missing codepage or helper program, or other error.", "note": "A new volume is only raw space. `mount` needs a filesystem on it, so this waits for `mkfs`. The long message does not say that in plain words."}
       ]
     },
     {

@@ -39,7 +39,8 @@
           "command": "sudo timedatectl set-time \"2026-01-01 00:00:00\"",
           "output": "Failed to set time: Automatic time synchronization is enabled",
           "note": "Hand setting is refused while NTP is on."
-        }
+        },
+        {"command": "sudo timedatectl set-ntp false\nsystemctl is-enabled chronyd\nsudo timedatectl set-time \"2026-01-01 00:00:00\"\nsudo timedatectl set-ntp true", "output": "disabled", "note": "With NTP off, `chronyd` is stopped and disabled, and the hand setting is accepted without a word. The last line turns it on again."}
       ]
     },
     {

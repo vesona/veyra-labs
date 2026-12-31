@@ -38,7 +38,8 @@
           "command": "hostname -s",
           "output": "web1",
           "note": "The short part."
-        }
+        },
+        {"command": "sudo hostname spare\nhostname\ncat /etc/hostname\nsudo hostname web1.example.com", "output": "spare\nweb1.example.com", "note": "`hostname` changes the name in memory only. The file still holds the saved name, and the next boot reads the file. The last line puts it back."}
       ]
     },
     {

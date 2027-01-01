@@ -66,7 +66,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 ## Rules
 
 - **Practice is the point.** Practical ability is what Veyra Labs is for: everything, lessons included, centres on
-  practice, and the learner works things out alone. In teaching, clarity comes first and simplicity only supports it.
+  practice, and the learner works things out alone. In teaching, accuracy and clarity come first, and simplicity only supports them.
 
 - No reflection. Every type the API sends or reads is in a `JsonSerializerContext`. Warnings are errors.
 - Grade by the outcome: checks read the machine, never the commands typed. A model never writes an answer key.

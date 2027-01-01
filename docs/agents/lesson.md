@@ -54,6 +54,8 @@ A test runs every step, question and goal, in order, on the practice server.
 
 - Give the real term, then say what it means: "`-i` (`--ignore-case`): case-insensitive, so `login`, `Login` and `LOGIN`
   all match". Show an option's long name where Rocky has one.
+- **Accuracy comes before simple words.** "Ignores capitals" lets a reader think small letters are not covered. Test every
+  definition: what wrong idea could a beginner take from it?
 - A term in a list is explained before the list. Say what a match is before saying that `-v` shows the lines without one.
 - A definition is true everywhere, not only in this app. A hint about using the app is short and apart from the teaching.
 - No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit: split it or show it. A test

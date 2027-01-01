@@ -17,6 +17,7 @@ The owner's standing decisions. Change them only when the owner says so.
 - **Practical ability is what Veyra Labs is for.** Everything, lessons included, centres on practice.
 - **Independence first.** Explain how a thing works, show real examples, then give goals and let the learner work out how.
   Do not have them copy every command.
+- **Accurate before simple.** No definition that a beginner could take the wrong way.
 - **Clarity comes first when teaching; simplicity only supports it.** Give the real term, then say what it means. An extra
   sentence or example that makes something clear is worth its space.
 

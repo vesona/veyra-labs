@@ -33,8 +33,8 @@
       "exercise": {
         "task": "Make a file `a.txt` and a hard link `b.txt` to it, then show the inode numbers of both.",
         "command": "touch a.txt\nln a.txt b.txt\nls -i a.txt b.txt",
-        "output": "a.txt b.txt",
-        "note": "The two numbers are the same: one file with two names."
+        "output": "131001 a.txt  131001 b.txt",
+        "note": "Your number will differ, but both are the same: one file with two names."
       }
     },
     {

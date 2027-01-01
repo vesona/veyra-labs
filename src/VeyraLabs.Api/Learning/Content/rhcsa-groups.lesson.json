@@ -96,7 +96,7 @@
       "exercise": {
         "task": "Create a group `audit` and a user `rosa`, and add `rosa` to the group without touching any other membership. Check, then take `rosa` out again.",
         "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa\nsudo gpasswd -d rosa audit\nid rosa",
-        "output": "uid=1002(rosa) gid=1003(rosa) groups=1003(rosa),1002(audit)\nRemoving user rosa from group audit",
+        "output": "uid=1002(rosa) gid=1003(rosa) groups=1003(rosa),1002(audit)\nRemoving user rosa from group audit\nuid=1002(rosa) gid=1003(rosa) groups=1003(rosa)",
         "note": "The first `id` lists `audit` after their own group, the second does not."
       }
     },

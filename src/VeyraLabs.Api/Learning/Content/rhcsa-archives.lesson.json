@@ -121,7 +121,7 @@
       "exercise": {
         "task": "Pack the folder `/etc/skel` into `skel.tar` so that the stored names start with `skel/`, and list it.",
         "command": "tar -cf skel.tar -C /etc skel\ntar -tf skel.tar",
-        "output": "skel/",
+        "output": "skel/\nskel/.bash_logout\nskel/.bash_profile\nskel/.bashrc",
         "note": "`-C /etc` goes into `/etc` first. `/etc/skel` holds the starter files for new accounts."
       }
     },

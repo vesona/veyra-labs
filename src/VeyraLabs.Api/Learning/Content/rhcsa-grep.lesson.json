@@ -131,7 +131,8 @@
     {
       "title": "Sets of characters",
       "text": [
-        "`[ao]` is one character from the list, `[0-9]` one digit, `[^a]` one character that is **not** `a`. Named classes work inside brackets: `[[:digit:]]`, `[[:alpha:]]`, `[[:upper:]]`, `[[:space:]]`."
+        "`[ao]` is one character from the list, `[0-9]` one digit, `[^a]` one character that is **not** `a`.",
+        "Some sets have a name:\n- `[[:digit:]]`: any digit\n- `[[:alpha:]]`: any letter\n- `[[:upper:]]`: any capital letter\n- `[[:space:]]`: a space or a Tab"
       ],
       "walk": [
         {
@@ -147,7 +148,7 @@
         {
           "command": "grep \"\\<ben\\>\" access.log | wc -l", "builds": true,
           "output": "2",
-          "note": "`ben` as a word of its own."
+          "note": "`\\<` is the start of a word and `\\>` its end, so this finds `ben` only as a word of its own."
         }
       ],
       "exercise": {

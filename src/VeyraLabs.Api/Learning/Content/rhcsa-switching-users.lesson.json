@@ -29,7 +29,7 @@
         "task": "Print your own username, then your groups.",
         "command": "whoami\nid",
         "output": "student\nuid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
-        "note": "`wheel` is why you may use `sudo`."
+        "note": "`wheel` is why you may use `sudo`. Your line also ends with `context=`, which belongs to SELinux, an extra security system taught later. You do not need it yet."
       }
     },
     {

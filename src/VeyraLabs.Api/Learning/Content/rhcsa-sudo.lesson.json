@@ -29,7 +29,12 @@
         "It asks for **your own** password, not root's, checks the rules and writes down what you ran. The password is remembered for a few minutes.",
         "- `sudo -i`: a shell as root\n- `sudo -u <name> <command>`: run as another account\n- `sudo -l`: list what you may run\n- `sudo -l -U <name>`: list it for someone else"
       ],
-      "exercise": {"task": "Make a user `rex`, let them run any command with `sudo` through the group for that, and prove it.", "command": "sudo useradd rex\nsudo usermod -aG wheel rex\nsudo -l -U rex", "output": "User rex may run the following commands on servera:\n    (ALL) ALL"}
+      "exercise": {
+        "task": "See what you yourself may run with `sudo`.",
+        "command": "sudo -l",
+        "output": "User student may run the following commands on servera:\n    (ALL) ALL",
+        "note": "First come the settings of `sudo` itself, which you can skip. `(ALL) ALL` means any command, as any account. On this practice server a second line lets you do it without your password."
+      }
     },
     {
       "title": "The wheel group",
@@ -45,10 +50,9 @@
         }
       ],
       "exercise": {
-        "task": "See what you yourself may run with `sudo`, and which group gives you that.",
-        "command": "sudo -l\nid",
-        "output": "(ALL) ALL\nuid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
-        "note": "`(ALL) ALL` means any command, as any account. It comes from `wheel`."
+        "task": "Make a user `rex`, let them run any command with `sudo` through the group `wheel`, and prove it.",
+        "command": "sudo useradd rex\nsudo usermod -aG wheel rex\nsudo -l -U rex",
+        "output": "User rex may run the following commands on servera:\n    (ALL) ALL"
       }
     },
     {

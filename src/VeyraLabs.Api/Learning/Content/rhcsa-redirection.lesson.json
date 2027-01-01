@@ -15,8 +15,8 @@
       "title": "Three streams",
       "text": [
         "Some words you meet in this lesson and in today's tasks:\n- account: a name you sign in with, such as `student` or `root`\n- owner: the account a file belongs to, shown by `ls -l`\n- permissions, also called mode: which accounts may read, change or run a file\n- log: a file a program keeps adding lines to, to say what happened\n- configuration file: a text file with the settings of a program, often in `/etc`\n- `/srv`: the folder for files that a server hands out to others\n- `/root`: root's home folder, where only root may read or write\n- KiB: 1024 bytes. `find` writes it `k`",
-        "A command reads from one place and prints to two. These three are called **streams**, and each has a number:\n- **standard input** (0): what the command reads, normally your keyboard\n- **standard output** (1): its results\n- **standard error** (2): its error messages",
-        "When you type a command's name, the shell looks for the program in a fixed list of folders. A program somewhere else is run by typing its full path. Programs that someone added to a machine by hand are often in `/usr/local/bin`. Its warnings usually go to stream 2, like errors.",
+        "A command reads from one place and prints to two. These three are called **streams**, and each has a number:\n- **standard input** (0): what the command reads, normally your keyboard\n- **standard output** (1): its results\n- **standard error** (2): its error messages, and usually its warnings",
+        "When you type a command's name, the shell looks for the program in a fixed list of folders. A program somewhere else is run by typing its full path. Programs that someone added to a machine by hand are often in `/usr/local/bin`.",
         "Results and errors both show on your screen, so they look like one thing. **Redirection** sends one of them somewhere else, usually into a file."
       ],
       "walk": [
@@ -111,7 +111,7 @@
           "output": "105",
           "note": "Count of matches, without the `Permission denied` noise."
         },
-        {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only stream 1 went into the file. The errors are on stream 2, so they still reach the screen."},
+        {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only root may look into these three folders, so `find` complains. Only stream 1 went into the file. The errors are on stream 2, so they still reach the screen."},
         {
           "command": "tr a-z A-Z < log.txt", "builds": true,
           "output": "THREE",
@@ -135,7 +135,7 @@
       "title": "Pipes",
       "text": [
         "`a | b` is a **pipe**: what `a` prints becomes what `b` reads. Errors do not go through it, unless you write `2>&1` before the `|`.",
-        "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps the 1st piece of each line, cutting at every `:`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
+        "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps the first piece of each line, cutting at every `:`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
       ],
       "walk": [
         {
@@ -157,7 +157,7 @@
         }
       ],
       "exercise": {
-        "task": "Print the first three account names in `/etc/passwd`, in alphabetical order.",
+        "task": "Put the account names in `/etc/passwd` in alphabetical order, and print the first three.",
         "command": "cut -d: -f1 /etc/passwd | sort | head -n 3",
         "output": "adm\nbin\nchrony",
         "note": "`cut` keeps the names, `sort` orders them and `head` keeps the first three."

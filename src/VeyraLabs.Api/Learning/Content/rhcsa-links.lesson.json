@@ -19,7 +19,7 @@
     {
       "title": "Names and inodes",
       "text": [
-        "Sometimes one file should be reachable in two places: a program looks for its settings in one folder, and you keep them in another. Copying would give you two files that drift apart. A **link** gives the same file a second name."
+        "Sometimes one file should be reachable in two places: a program looks for its settings in one folder, and you keep them in another. Copying would give you two files that drift apart. A **link** is a second way to reach the same file."
       ],
       "steps": [
         {
@@ -50,7 +50,7 @@
           "type": "ls -li",
           "see": "`ls -l` lists the files with details, and `-i` adds a number in front. Look at that first number.",
           "output": "total 8\n131001 -rw-r--r--. 2 student student 10 Jan  1 02:21 hard.txt\n131001 -rw-r--r--. 2 student student 10 Jan  1 02:21 report.txt\n131002 lrwxrwxrwx. 1 student student 10 Jan  1 02:21 soft.txt -> report.txt",
-          "then": ["The first number is the **inode** number. A disk keeps one numbered record for each file, the inode, with its owner, permissions, times and where the content is. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the **same** number: one file with two names. The `2` near the start of their lines counts those names.", "`soft.txt` has its own number, its line starts with `l` for link, and `->` shows where it points."]
+          "then": ["The first number is the **inode** number. A **filesystem**, which is how a disk keeps its files, has one numbered record for each file, the inode, with its owner, permissions, times and where the content is. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the **same** number: one file with two names. The `2` near the start of their lines counts those names.", "`soft.txt` has its own number, its line starts with `l` for link, and `->` shows where it points."]
         }
       ],
       "then": ["So there are two kinds:", "- **hard link**: another name for the same inode. Made with `ln <what exists> <new name>`\n- **soft link**, or symbolic link: a tiny file that holds the path of another file. Made with `ln -s <what exists> <new name>`", "The order is always: what exists first, then the new name. The drawing shows the difference.", "The commands from this part:", "- `mkdir <folder>`: make a folder\n- `cd <folder>`: move into it\n- `ls -li`: list files with their inode numbers"],

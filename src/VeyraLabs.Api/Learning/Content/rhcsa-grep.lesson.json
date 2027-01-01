@@ -27,9 +27,9 @@
         },
         {
           "type": "cat access.log",
-          "see": "This prints a short **log**, a record of sign-ins, that is ready for you.",
+          "see": "This prints a short **log**, a record of what happened. This one records sign-ins, and is ready for you.",
           "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12",
-          "then": ["Each line holds:\n- a date and a time\n- a person\n- what happened\n- an **IP address**, the number of the computer on the network"]
+          "then": ["Each line holds:\n- a date and a time\n- a person\n- what happened\n- an **IP address**, a number that identifies a computer on a network. Here it shows where the sign-in came from"]
         },
         {
           "type": "grep failed access.log",

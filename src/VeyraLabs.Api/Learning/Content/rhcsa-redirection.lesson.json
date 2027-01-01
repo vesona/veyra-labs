@@ -19,8 +19,8 @@
     {
       "title": "Three streams",
       "text": [
-        "When you run a command, its words appear on your screen. Often you want to keep them instead: a list to hand to someone, or the errors to read later. **Redirection** means sending what a command prints into a file.",
-        "First you need to know that a command prints two different kinds of thing, even though they look alike."
+        "When you run a command, its words appear on your screen. Often you want to keep them instead: a list to hand to someone, or the errors to read later. **Redirection** means sending what a command prints into a file, or feeding it a file as its input.",
+        "First you need to know that a command can print two different kinds of thing, even though they look alike."
       ],
       "steps": [
         {
@@ -349,7 +349,7 @@
         "output": "# checked\n# checked",
         "note": "The first line is `tee` showing what it wrote, the second is `cat`."
       },
-      "then": ["Words today's tasks use:", "- account: a name you sign in with, such as `student` or `root`\n- owner: the account a file belongs to\n- mode, or permissions: who may read, change or run a file\n- log: a file that a program keeps adding lines to, to say what happened\n- configuration file: a settings file, often in `/etc`\n- `/srv`: the folder for files that a server hands out\n- KiB: 1024 bytes, which `find` writes `k`\n- `/usr/local/bin`: where programs added by hand are often kept. You run one by typing its full path", "The commands from this part:", "- `sudo <command>`: run one command as root\n- `tee <file>`: write what comes in to a file, and show it\n- `tee -a <file>`: the same, adding to the end\n- `sudo bash -c '<line>'`: run a whole line as root"]
+      "then": ["Words today's tasks use:", "- account: a user that the system knows by name, such as `student` or `root`\n- owner: the account a file belongs to\n- mode, or permissions: who may read, change or run a file\n- log: a file that a program keeps adding lines to, to say what happened\n- configuration file: a settings file, often in `/etc`\n- `/srv`: the folder for files that a server hands out\n- KiB: 1024 bytes, which `find` writes `k`\n- `/usr/local/bin`: where programs added by hand are often kept. You run one by typing its full path", "The commands from this part:", "- `sudo <command>`: run one command as root\n- `tee <file>`: write what comes in to a file, and show it\n- `tee -a <file>`: the same, adding to the end\n- `sudo bash -c '<line>'`: run a whole line as root"]
     }
   ],
   "pitfalls": [

@@ -134,7 +134,7 @@
     {
       "title": "Pipes",
       "text": [
-        "`a | b` is a **pipe**: what `a` prints becomes what `b` reads. Errors do not go through it, unless you write `2>&1` before the `|`.",
+        "`ls /etc | wc -l` prints one number: how many names `ls` found. The `|` is a **pipe**. What the command before it prints becomes what the command after it reads. Errors do not go through, unless you write `2>&1` before the `|`.",
         "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps the first piece of each line, cutting at every `:`. From `root:x:0:0` it keeps `root`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
       ],
       "walk": [

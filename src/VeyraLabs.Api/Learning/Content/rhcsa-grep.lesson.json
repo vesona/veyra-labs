@@ -131,7 +131,7 @@
     {
       "title": "Sets of characters",
       "text": [
-        "`[ao]` is one character from the list, `[0-9]` one digit, `[^a]` one character that is **not** `a`.",
+        "`c[ao]t` finds `cat` and `cot`: `[ao]` stands for one character, `a` or `o`. In the same way, `[0-9]` is one digit, and `[^a]` is one character that is **not** `a`.",
         "Some sets have a name:\n- `[[:digit:]]`: any digit\n- `[[:alpha:]]`: any letter\n- `[[:upper:]]`: any capital letter\n- `[[:space:]]`: a space or a Tab"
       ],
       "walk": [
@@ -161,7 +161,7 @@
     {
       "title": "Repeats and choices with -E",
       "text": [
-        "`grep -E 'ca+t'` finds `cat` and `caat`, but not `ct`: the `+` asks for at least one `a`. `-E` turns on **extended** regex, which has these signs: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
+        "`grep -E 'ca+t'` finds `cat` and `caat`, but not `ct`: the `+` asks for at least one `a`. `-E` turns on **extended** regex, which has more signs:\n- `+`: one or more of what stands before it\n- `?`: zero or one of it\n- `{2}`: exactly two\n- `{1,3}`: one to three\n- `a|b`: either `a` or `b`\n- `( )`: keeps a part together, so that the sign after it counts for all of it",
         "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read.",
         "Many logs are written in **columns**: the parts of a line, split by spaces. A plain `grep` finds a word in any column. To test one column, describe those before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space. Write it once for each column you skip."
       ],
@@ -238,7 +238,7 @@
     {
       "title": "Change text with sed",
       "text": [
-        "`sed` uses the same patterns to change text. `echo 'colour' | sed 's/our/or/'` prints `color`: the `s` means swap, then come the old text and the new, split by `/`. In general, `s/old/new/` replaces the first match on each line, and a `g` at the end replaces all of them. `/pattern/d` deletes the lines that match. Separate several changes with `;`.",
+        "`sed` uses the same patterns to change text. `echo 'colour' | sed 's/our/or/'` prints `color`: the `s` stands for substitute, which means replace. Then come the old text and the new, split by `/`. In general, `s/old/new/` replaces the first match on each line, and a `g` at the end replaces all of them. `/pattern/d` deletes the lines that match. Separate several changes with `;`.",
         "On its own, `sed` prints the result and leaves the file alone. Look at that first, then add `-i` to write it into the file, or `-i.bak` to keep a copy of the old one too.",
         "`vim` does the same job for one file. `sed` is handy when you change many lines, and in scripts. If the text holds slashes, such as a path, use another separator: `s|old|new|`."
       ],

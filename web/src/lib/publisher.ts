@@ -3,7 +3,7 @@ const publishers: [string, string][] = [
   ['attack.mitre.org', 'MITRE ATT&CK'], ['owasp.org', 'OWASP'], ['nist.gov', 'NIST'], ['cisa.gov', 'CISA'], ['rfc-editor.org', 'RFC Editor'],
   ['iana.org', 'IANA port registry'], ['learn.microsoft.com', 'Microsoft Learn'], ['manpages.ubuntu.com', 'Ubuntu manual'],
   ['ubuntu.com', 'Ubuntu documentation'], ['docs.redhat.com', 'Red Hat documentation'], ['rockylinux.org', 'Rocky Linux documentation'],
-  ['man7.org', 'Linux manual'], ['firewalld.org', 'firewalld documentation'], ['readthedocs.io', 'DNF documentation'],
+  ['man7.org', 'Linux manual'], ['firewalld.org', 'firewalld documentation'], ['netplan.readthedocs.io', 'Netplan documentation'],
   ['sudo.ws', 'sudo manual'], ['kernel.org', 'Linux kernel documentation'], ['debian.org', 'Debian documentation'],
   ['apache.org', 'Apache documentation'], ['zeek.org', 'Zeek documentation'], ['nmap.org', 'Nmap documentation'],
   ['freedesktop.org', 'systemd documentation'], ['gnu.org', 'GNU manual'],

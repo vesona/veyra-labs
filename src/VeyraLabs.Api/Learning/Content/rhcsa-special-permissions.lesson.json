@@ -35,7 +35,7 @@
       "text": [
         "Changing your password writes to `/etc/shadow`, which only root may touch. **setuid** (set user ID) makes that possible.",
         "A program with this bit runs with the rights of its owner, not of the person who starts it.",
-        "On this practice server you are root in this lesson, so no `sudo` is needed."
+        "On this practice server, type `sudo -i` first to be root. Then no `sudo` is needed."
       ],
       "list": [
         "- `s` in place of the owner's `x`: setuid is on\n- `u+s`, `u-s`: on, off\n- `4755`: a fourth digit `4` in front of the mode\n- `find /usr/bin -perm -4000`: list the programs that have it (`-` means: at least this bit)\n- ignored on shell scripts"

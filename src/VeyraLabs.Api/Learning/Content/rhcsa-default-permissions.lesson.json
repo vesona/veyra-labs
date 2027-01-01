@@ -35,7 +35,7 @@
       "text": [
         "Who chooses the mode of a new file? The **umask** (user file-creation mask): the rights that are switched off in every new file and folder. You change it so that new files are not readable by everyone.",
         "Programs ask for `666` for a file and `777` for a folder. The umask only takes away, so a new plain file is never executable.",
-        "On this practice server you are root in this lesson, so no `sudo` is needed."
+        "On this practice server, type `sudo -i` first to be root. Then no `sudo` is needed."
       ],
       "list": [
         "- `umask`: show the setting (the leading `0` can be ignored)\n- `umask 027`: set it for this shell\n- `022`: files `644`, folders `755`\n- `027`: files `640`, folders `750`\n- `077`: files `600`, folders `700`\n- `umask -S` (symbolic): show what is still allowed"

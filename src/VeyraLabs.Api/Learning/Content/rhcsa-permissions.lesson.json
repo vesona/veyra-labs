@@ -46,7 +46,7 @@
       "title": "Reading ls -l",
       "text": [
         "Linux decides who may use each file. Every file has an **owner**, a **group** and a **mode**. The mode says what the owner, the group and everyone else may do. You read it to find out who can open or change a file.",
-        "`ls -l <path>` shows the mode. On this practice server you are root, the administrator, and a folder `/srv/demo` is ready with files to look at."
+        "`ls -l <path>` shows the mode. On this practice server, type `sudo -i` first to be root, the administrator. A folder `/srv/demo` is ready with files to look at."
       ],
       "list": [
         "- `-rw-r--r--`: the first character is the type, then three sets of three\n- type: `-` file, `d` directory (folder), `l` symbolic link\n- first set: the owner, also called **user** (`u`)\n- second set: the **group** (`g`)\n- third set: **others** (`o`), everyone else\n- `r` (read): read a file, or list the names in a folder\n- `w` (write): change a file, or create and delete in a folder\n- `x` (execute): run a file, or enter a folder\n- Apart from the mode: `ls -d` (`--directory`) shows a folder itself, not what is in it"

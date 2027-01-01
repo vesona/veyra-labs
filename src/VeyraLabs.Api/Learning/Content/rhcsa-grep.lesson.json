@@ -50,23 +50,35 @@
         {
           "task": "In `access.log`, find every line about `ben`.",
           "command": "grep ben access.log",
-          "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12"
+          "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
+          "others": [
+            {"task": "In `access.log`, find every line about `anna`.", "command": "grep anna access.log", "output": "2026-12-01 09:14 anna login ok from 192.168.50.7"}
+          ]
         },
         {
           "task": "Find every line that does not mention `ben`.",
           "command": "grep -v ben access.log",
-          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-02 11:05 carla login ok from 192.168.50.9"
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-02 11:05 carla login ok from 192.168.50.9",
+          "others": [
+            {"task": "Find every line that does not mention `carla`.", "command": "grep -v carla access.log", "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12"}
+          ]
         },
         {
           "task": "Print only the number of lines that mention `carla`.",
           "command": "grep -c carla access.log",
-          "output": "1"
+          "output": "1",
+          "others": [
+            {"task": "Print only the number of lines that mention `ben`.", "command": "grep -c ben access.log", "output": "2"}
+          ]
         },
         {
           "task": "Save every line that contains `login`, however it is capitalised, with its line number, in the file `logins.txt`. Then print that file.",
           "command": "grep -in login access.log > logins.txt\ncat logins.txt",
           "output": "1:2026-12-01 09:14 anna login ok from 192.168.50.7\n2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n3:2026-12-02 11:05 carla login ok from 192.168.50.9\n4:2026-12-02 11:06 ben login failed from 10.0.0.12",
-          "note": "The options can be written together, as `-in`."
+          "note": "The options can be written together, as `-in`.",
+          "others": [
+            {"task": "Save every line that contains `failed`, however it is capitalised, with its line number, in the file `bad.txt`. Then print that file.", "command": "grep -in failed access.log > bad.txt\ncat bad.txt", "output": "2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n4:2026-12-02 11:06 ben login failed from 10.0.0.12"}
+          ]
         }
       ],
       "more": ["To keep a result, send it to a file with `>`, as in [redirection](/learn/rhcsa-redirection)."]
@@ -110,17 +122,26 @@
         {
           "task": "Find the line with `backup` in `mail.log`, together with the line before it.",
           "command": "grep -B1 backup mail.log",
-          "output": "2026-12-03 08:09 mail sent to emil\n2026-12-03 08:20 backup done"
+          "output": "2026-12-03 08:09 mail sent to emil\n2026-12-03 08:20 backup done",
+          "others": [
+            {"task": "Find the line with `refused` in `mail.log`, together with the line before it.", "command": "grep -B1 refused mail.log", "output": "2026-12-03 08:00 mail sent to dora\n2026-12-03 08:05 Mail refused for emil"}
+          ]
         },
         {
           "task": "Which of these files contain the word `student`? Print only their names:\n- /etc/passwd\n- /etc/hosts\n- /etc/group",
           "command": "grep -l student /etc/passwd /etc/hosts /etc/group",
-          "output": "/etc/passwd\n/etc/group"
+          "output": "/etc/passwd\n/etc/group",
+          "others": [
+            {"task": "Which of these files contain the word `root`? Print only their names:\n- /etc/passwd\n- /etc/hosts\n- /etc/group", "command": "grep -l root /etc/passwd /etc/hosts /etc/group", "output": "/etc/passwd\n/etc/group"}
+          ]
         },
         {
           "task": "`/etc/ssh` holds the settings for signing in from another computer. Print only the names of the files there that mention `Port`. Some of them only `root` may read.",
           "command": "sudo grep -rl Port /etc/ssh",
-          "output": "/etc/ssh/sshd_config"
+          "output": "/etc/ssh/sshd_config",
+          "others": [
+            {"task": "Print only the names of the files in `/etc/ssh` that mention `Subsystem`. Some of them only `root` may read.", "command": "sudo grep -rl Subsystem /etc/ssh", "output": "/etc/ssh/sshd_config"}
+          ]
         }
       ]
     },
@@ -164,18 +185,27 @@
         {
           "task": "In `words.txt`, find the lines that end in `at`.",
           "command": "grep 'at$' words.txt",
-          "output": "cat\ncoat\ncaat"
+          "output": "cat\ncoat\ncaat",
+          "others": [
+            {"task": "In `words.txt`, find the lines that end in `ot`.", "command": "grep 'ot$' words.txt", "output": "cot"}
+          ]
         },
         {
           "task": "In `/etc/passwd`, find the line of the account `bin`, and no other line.",
           "command": "grep '^bin:' /etc/passwd",
           "output": "bin:x:1:1:bin:/bin:/usr/sbin/nologin",
-          "note": "The `:` marks where the name ends."
+          "note": "The `:` marks where the name ends.",
+          "others": [
+            {"task": "In `/etc/passwd`, find the line of the account `adm`, and no other line.", "command": "grep '^adm:' /etc/passwd", "output": "adm:x:3:4:adm:/var/adm:/usr/sbin/nologin"}
+          ]
         },
         {
           "task": "Save the lines of `/etc/passwd` that end in `bash` to `shells.txt`, and count how many there are.",
           "command": "grep 'bash$' /etc/passwd > shells.txt\nwc -l shells.txt",
-          "output": "2 shells.txt"
+          "output": "2 shells.txt",
+          "others": [
+            {"task": "Save the lines of `/etc/passwd` that end in `nologin` to `closed.txt`, and count how many there are.", "command": "grep 'nologin$' /etc/passwd > closed.txt\nwc -l closed.txt", "output": "15 closed.txt"}
+          ]
         }
       ]
     },
@@ -213,18 +243,27 @@
         {
           "task": "Show the lines of `/etc/passwd` that start with `a` or with `d`.",
           "command": "grep '^[ad]' /etc/passwd",
-          "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin\nadm:x:3:4:adm:/var/adm:/usr/sbin/nologin\ndbus:x:81:81:System Message Bus:/:/usr/sbin/nologin"
+          "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin\nadm:x:3:4:adm:/var/adm:/usr/sbin/nologin\ndbus:x:81:81:System Message Bus:/:/usr/sbin/nologin",
+          "others": [
+            {"task": "Show the lines of `/etc/passwd` that start with `b` or with `m`.", "command": "grep '^[bm]' /etc/passwd", "output": "bin:x:1:1:bin:/bin:/usr/sbin/nologin\nmail:x:8:12:mail:/var/spool/mail:/usr/sbin/nologin"}
+          ]
         },
         {
           "task": "In `events.log`, find the lines that contain a digit directly before `:1`.",
           "command": "grep '[0-9]:1' events.log",
           "output": "09:12 db started\n09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web",
-          "note": "The times are at the start of each line."
+          "note": "The times are at the start of each line.",
+          "others": [
+            {"task": "In `events.log`, find the lines that contain a digit directly before `:2`.", "command": "grep '[0-9]:2' events.log", "output": "09:20 web stopped"}
+          ]
         },
         {
           "task": "In `mail.log`, find `mail` in either capitalisation by using a set, not an option.",
           "command": "grep '[Mm]ail' mail.log",
-          "output": "2026-12-03 08:00 mail sent to dora\n2026-12-03 08:05 Mail refused for emil\n2026-12-03 08:09 mail sent to emil"
+          "output": "2026-12-03 08:00 mail sent to dora\n2026-12-03 08:05 Mail refused for emil\n2026-12-03 08:09 mail sent to emil",
+          "others": [
+            {"task": "In `words.txt`, find the lines that hold `cat` or `cot`, by using a set for the middle letter.", "command": "grep 'c[ao]t' words.txt", "output": "cat\ncot\nscatter"}
+          ]
         }
       ]
     },
@@ -263,17 +302,26 @@
         {
           "task": "Show the lines of `/etc/passwd` that start with `root` or with `bin`.",
           "command": "grep -E '^(root|bin):' /etc/passwd",
-          "output": "root:x:0:0:Super User:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin"
+          "output": "root:x:0:0:Super User:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin",
+          "others": [
+            {"task": "Show the lines of `/etc/passwd` that start with `daemon` or with `adm`.", "command": "grep -E '^(daemon|adm):' /etc/passwd", "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin\nadm:x:3:4:adm:/var/adm:/usr/sbin/nologin"}
+          ]
         },
         {
           "task": "In `events.log`, find the lines that contain `started` or `stopped`.",
           "command": "grep -E 'started|stopped' events.log",
-          "output": "09:12 db started\n09:14 backup started by web\n09:15 web started\n09:20 web stopped"
+          "output": "09:12 db started\n09:14 backup started by web\n09:15 web started\n09:20 web stopped",
+          "others": [
+            {"task": "In `events.log`, find the lines that contain `backup` or `slow`.", "command": "grep -E 'backup|slow' events.log", "output": "09:14 backup started by web\n09:16 db slow answer to web"}
+          ]
         },
         {
           "task": "From `access.log`, print only the times, such as `09:14`, without the rest of each line.",
           "command": "grep -oE '[0-9]{2}:[0-9]{2}' access.log",
-          "output": "09:14\n09:20\n11:05\n11:06"
+          "output": "09:14\n09:20\n11:05\n11:06",
+          "others": [
+            {"task": "From `access.log`, print only the addresses, such as `10.0.0.12`, without the rest of each line.", "command": "grep -oE '([0-9]+\\.){3}[0-9]+' access.log", "output": "192.168.50.7\n10.0.0.12\n192.168.50.9\n10.0.0.12"}
+          ]
         }
       ]
     },
@@ -307,12 +355,18 @@
         {
           "task": "Show only the lines of `demo.conf` that are comments, including the indented one.",
           "command": "grep -E '^\\s*#' demo.conf",
-          "output": "# demo service settings\n#debug=true\n  # indented note"
+          "output": "# demo service settings\n#debug=true\n  # indented note",
+          "others": [
+            {"task": "Show only the lines of `demo.conf` that hold a `=` and do not start with `#`.", "command": "grep '=' demo.conf | grep -v '^#'", "output": "listen=8080\nname=demo\ntimeout=30"}
+          ]
         },
         {
           "task": "`/etc/chrony.conf` holds the settings of the program that keeps the clock right. Make a copy called `chrony.short` with no comment lines and no blank lines.",
           "command": "grep -Ev '^\\s*(#|$)' /etc/chrony.conf > chrony.short\ncat chrony.short",
-          "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony"
+          "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony",
+          "others": [
+            {"task": "Make a copy of `/etc/login.defs` called `login.short` with no comment lines and no blank lines.", "command": "grep -Ev '^\\s*(#|$)' /etc/login.defs > login.short\ncat login.short", "output": "MAIL_DIR\t/var/spool/mail\nUMASK\t\t022\nHOME_MODE\t0700\nPASS_MAX_DAYS\t99999\nPASS_MIN_DAYS\t0\nPASS_MIN_LEN\t8\nPASS_WARN_AGE\t7\nUID_MIN                  1000\nUID_MAX                 60000\nSYS_UID_MIN               201\nSYS_UID_MAX               999\nGID_MIN                  1000\nGID_MAX                 60000\nSYS_GID_MIN               201", "note": "There are more lines; these are the first."}
+          ]
         }
       ],
       "more": ["A setting after a `#` is switched off, although a plain search for its name still finds it."]
@@ -352,17 +406,26 @@
         {
           "task": "Make a file `color.conf` with the line `colour=green`. Then, in the file itself, change green to amber, and keep a copy of the old file.",
           "command": "echo 'colour=green' > color.conf\nsed -i.bak 's/green/amber/' color.conf\ncat color.conf color.conf.bak",
-          "output": "colour=amber\ncolour=green"
+          "output": "colour=amber\ncolour=green",
+          "others": [
+            {"task": "Make a file `size.conf` with the line `size=small`. Then, in the file itself, change small to large, and keep a copy of the old file.", "command": "echo 'size=small' > size.conf\nsed -i.bak 's/small/large/' size.conf\ncat size.conf size.conf.bak", "output": "size=large\nsize=small"}
+          ]
         },
         {
           "task": "Print `demo.conf` without its comment lines that start with `#`, changing nothing in the file.",
           "command": "sed '/^#/d' demo.conf",
-          "output": "\nlisten=8080\nname=demo\n  # indented note\ntimeout=30"
+          "output": "\nlisten=8080\nname=demo\n  # indented note\ntimeout=30",
+          "others": [
+            {"task": "Print `demo.conf` without its blank lines, changing nothing in the file.", "command": "sed '/^$/d' demo.conf", "output": "# demo service settings\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30"}
+          ]
         },
         {
           "task": "From the line `user=dora`, cut away everything up to and including `=`.",
           "command": "echo 'user=dora' | sed 's/.*=//'",
-          "output": "dora"
+          "output": "dora",
+          "others": [
+            {"task": "From the line `colour:teal`, cut away everything up to and including `:`.", "command": "echo 'colour:teal' | sed 's/.*://'", "output": "teal"}
+          ]
         }
       ]
     },
@@ -375,22 +438,34 @@
         {
           "task": "Which sign-ins in `access.log` failed on 2026-12-02? Show only those lines.",
           "command": "grep '^2026-12-02.*failed' access.log",
-          "output": "2026-12-02 11:06 ben login failed from 10.0.0.12"
+          "output": "2026-12-02 11:06 ben login failed from 10.0.0.12",
+          "others": [
+            {"task": "Which sign-ins in `access.log` were ok on 2026-12-01? Show only those lines.", "command": "grep '^2026-12-01.*ok' access.log", "output": "2026-12-01 09:14 anna login ok from 192.168.50.7"}
+          ]
         },
         {
           "task": "How many lines of `/etc/passwd` end in `nologin`?",
           "command": "grep -c 'nologin$' /etc/passwd",
-          "output": "15"
+          "output": "15",
+          "others": [
+            {"task": "How many lines of `/etc/passwd` end in `bash`?", "command": "grep -c 'bash$' /etc/passwd", "output": "2"}
+          ]
         },
         {
           "task": "Save every line of `mail.log` that mentions mail, however it is capitalised, with its line number, in `mail-lines.txt`. Then print that file.",
           "command": "grep -in mail mail.log > mail-lines.txt\ncat mail-lines.txt",
-          "output": "1:2026-12-03 08:00 mail sent to dora\n2:2026-12-03 08:05 Mail refused for emil\n3:2026-12-03 08:09 mail sent to emil"
+          "output": "1:2026-12-03 08:00 mail sent to dora\n2:2026-12-03 08:05 Mail refused for emil\n3:2026-12-03 08:09 mail sent to emil",
+          "others": [
+            {"task": "Save every line of `events.log` that mentions web, however it is capitalised, with its line number, in `web-lines.txt`. Then print that file.", "command": "grep -in web events.log > web-lines.txt\ncat web-lines.txt", "output": "2:09:14 backup started by web\n3:09:15 web started\n4:09:16 db slow answer to web\n5:09:20 web stopped"}
+          ]
         },
         {
           "task": "One file under `/etc` has a line that starts with `makestep`. Print only the name of that file.",
           "command": "sudo grep -rl '^makestep' /etc",
-          "output": "/etc/chrony.conf"
+          "output": "/etc/chrony.conf",
+          "others": [
+            {"task": "One file under `/etc` has a line that starts with `driftfile`. Print only the name of that file.", "command": "sudo grep -rl '^driftfile' /etc", "output": "/etc/chrony.conf"}
+          ]
         }
       ]
     }

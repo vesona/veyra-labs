@@ -54,7 +54,10 @@
         {
           "task": "Make a folder `notes` with two empty files in it, and pack it into a compressed archive `notes.tar.gz`.",
           "command": "mkdir notes\ntouch notes/a.txt notes/b.txt\ntar -czvf notes.tar.gz notes",
-          "output": "notes/\nnotes/a.txt\nnotes/b.txt"
+          "output": "notes/\nnotes/a.txt\nnotes/b.txt",
+          "others": [
+            {"task": "Make a folder `songs` with two empty files in it, and pack it into a compressed archive `songs.tar.gz`.", "command": "mkdir songs\ntouch songs/a songs/b\ntar -czvf songs.tar.gz songs", "output": "songs/\nsongs/a\nsongs/b"}
+          ]
         }
       ],
       "more": ["After the letters come the archive to make, then what goes into it. Your folder stays as it was.", "Getting files back out of an archive is called **extracting**, or restoring."]
@@ -93,12 +96,18 @@
         {
           "task": "Make a folder `trip` with an empty file `map.txt`. Pack it with xz into `trip.tar.xz`, and list what the archive holds.",
           "command": "mkdir trip\ntouch trip/map.txt\ntar -cJf trip.tar.xz trip\ntar -tf trip.tar.xz",
-          "output": "trip/\ntrip/map.txt"
+          "output": "trip/\ntrip/map.txt",
+          "others": [
+            {"task": "Make a folder `camp` with an empty file `gear.txt`. Pack it with xz into `camp.tar.xz`, and list what the archive holds.", "command": "mkdir camp\ntouch camp/gear.txt\ntar -cJf camp.tar.xz camp\ntar -tf camp.tar.xz", "output": "camp/\ncamp/gear.txt"}
+          ]
         },
         {
           "task": "Pack `/etc/skel` with bzip2 into `skel.tar.bz2` in your folder, and find out what `file` says it is.",
           "command": "tar -cjf skel.tar.bz2 /etc/skel\nfile skel.tar.bz2",
-          "output": "tar: Removing leading `/' from member names\nskel.tar.bz2: bzip2 compressed data, block size = 900k"
+          "output": "tar: Removing leading `/' from member names\nskel.tar.bz2: bzip2 compressed data, block size = 900k",
+          "others": [
+            {"task": "Make a folder `mail` with an empty file in it. Pack it with bzip2 into `mail.tar.bz2`, and find out what `file` says it is.", "command": "mkdir mail\ntouch mail/a\ntar -cjf mail.tar.bz2 mail\nfile mail.tar.bz2", "output": "mail.tar.bz2: bzip2 compressed data, block size = 900k"}
+          ]
         }
       ],
       "more": ["Choose one of `-c`, `-t` and `-x` each time.", "If `-j` fails because bzip2 is not installed, this installs it: `sudo dnf install bzip2`. The installer has [its own lesson](/learn/rocky-dnf)."]
@@ -136,12 +145,18 @@
         {
           "task": "Extract everything from `photos.tar.gz`, which is already in your folder, into a new folder `back`, and show what arrived.",
           "command": "mkdir back\ntar -xzf photos.tar.gz -C back\nfind back",
-          "output": "back\nback/photos\nback/photos/a.jpg\nback/photos/b.jpg"
+          "output": "back\nback/photos\nback/photos/a.jpg\nback/photos/b.jpg",
+          "others": [
+            {"task": "Extract everything from `site.tar.gz`, which is already in your folder, into a new folder `again`, and show what arrived.", "command": "mkdir again\ntar -xzf site.tar.gz -C again\nfind again", "output": "again\nagain/site\nagain/site/css\nagain/site/css/main.css\nagain/site/data.txt\nagain/site/index.html"}
+          ]
         },
         {
           "task": "Take only the file `photos/b.jpg` out of `photos.tar.gz` into a new folder `two`, and show it.",
           "command": "mkdir two\ntar -xzf photos.tar.gz -C two photos/b.jpg\nfind two",
-          "output": "two\ntwo/photos\ntwo/photos/b.jpg"
+          "output": "two\ntwo/photos\ntwo/photos/b.jpg",
+          "others": [
+            {"task": "Take only the file `photos/a.jpg` out of `photos.tar.gz` into a new folder `one-photo`, and show it.", "command": "mkdir one-photo\ntar -xzf photos.tar.gz -C one-photo photos/a.jpg\nfind one-photo", "output": "one-photo\none-photo/photos\none-photo/photos/a.jpg"}
+          ]
         }
       ],
       "more": ["A file inside an archive is called a **member**. Write its name exactly as the list shows it."]
@@ -187,7 +202,10 @@
           "task": "Pack `/etc/ssh` into `ssh.tar` in your home folder, so that the stored names start with `ssh/`. List it.",
           "command": "sudo tar -cf ssh.tar -C /etc ssh\ntar -tf ssh.tar",
           "output": "ssh/\nssh/ssh_config\nssh/ssh_config.d/\nssh/ssh_config.d/50-redhat.conf\nssh/ssh_host_ed25519_key\nssh/ssh_host_ed25519_key.pub\nssh/sshd_config\nssh/sshd_config.d/\nssh/sshd_config.d/40-redhat-crypto-policies.conf\nssh/sshd_config.d/50-redhat.conf",
-          "note": "`/etc/ssh` has files only `root` may read, so `sudo` is needed."
+          "note": "`/etc/ssh` has files only `root` may read, so `sudo` is needed.",
+          "others": [
+            {"task": "Pack `/etc/skel` into `skel.tar` in your home folder, so that the stored names start with `skel/`. List it.", "command": "tar -cf skel.tar -C /etc skel\ntar -tf skel.tar", "output": "skel/\nskel/.bash_logout\nskel/.bash_profile\nskel/.bashrc"}
+          ]
         }
       ],
       "more": ["You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."]
@@ -224,12 +242,18 @@
         {
           "task": "Make a file `big.txt` with the numbers 1 to 5000. Compress it with `xz` and keep the original.",
           "command": "seq 5000 > big.txt\nxz -k big.txt\nls big.txt*",
-          "output": "big.txt\nbig.txt.xz"
+          "output": "big.txt\nbig.txt.xz",
+          "others": [
+            {"task": "Make a file `wide.txt` with the numbers 1 to 4000. Compress it with `xz` and keep the original.", "command": "seq 4000 > wide.txt\nxz -k wide.txt\nls wide.txt*", "output": "wide.txt\nwide.txt.xz"}
+          ]
         },
         {
           "task": "Make a file `long.txt` with the numbers 1 to 50. Compress it with `gzip`, print its first two lines while compressed, then get `long.txt` back.",
           "command": "seq 50 > long.txt\ngzip long.txt\nzcat long.txt.gz | head -n 2\ngunzip long.txt.gz\nls long.txt*",
-          "output": "1\n2\nlong.txt"
+          "output": "1\n2\nlong.txt",
+          "others": [
+            {"task": "Make a file `tall.txt` with the numbers 1 to 80. Compress it with `gzip`, print its first three lines while compressed, then get `tall.txt` back.", "command": "seq 80 > tall.txt\ngzip tall.txt\nzcat tall.txt.gz | head -n 3\ngunzip tall.txt.gz\nls tall.txt*", "output": "1\n2\n3\ntall.txt"}
+          ]
         }
       ],
       "more": ["`gzip` is usually the fastest, and the other two usually make smaller files. In a folder that belongs to `root`, put `sudo` in front.", "These three compress single files only. A folder needs `tar`."]
@@ -243,17 +267,26 @@
         {
           "task": "Pack the folder `site/css` into `css.tar.xz`, and show what the archive holds.",
           "command": "tar -cJf css.tar.xz site/css\ntar -tf css.tar.xz",
-          "output": "site/css/\nsite/css/main.css"
+          "output": "site/css/\nsite/css/main.css",
+          "others": [
+            {"task": "Pack the folder `/home/student/site`, with names that start with `site/`, into `whole.tar.xz`, and show what the archive holds.", "command": "tar -cJf whole.tar.xz -C /home/student site\ntar -tf whole.tar.xz", "output": "site/\nsite/css/\nsite/css/main.css\nsite/data.txt\nsite/index.html"}
+          ]
         },
         {
           "task": "Get only `index.html` out of `site.tar.gz`, into a new folder `page`, and show what arrived.",
           "command": "mkdir page\ntar -xzf site.tar.gz -C page site/index.html\nfind page",
-          "output": "page\npage/site\npage/site/index.html"
+          "output": "page\npage/site\npage/site/index.html",
+          "others": [
+            {"task": "Get only `main.css` out of `site.tar.gz`, into a new folder `style`, and show what arrived.", "command": "mkdir style\ntar -xzf site.tar.gz -C style site/css/main.css\nfind style", "output": "style\nstyle/site\nstyle/site/css\nstyle/site/css/main.css"}
+          ]
         },
         {
           "task": "Make a file `numbers.txt` with the numbers 1 to 300. Make a smaller copy of the bzip2 kind and keep the original. Check what kind of file you made.",
           "command": "seq 300 > numbers.txt\nbzip2 -k numbers.txt\nfile numbers.txt.bz2",
-          "output": "numbers.txt.bz2: bzip2 compressed data, block size = 900k"
+          "output": "numbers.txt.bz2: bzip2 compressed data, block size = 900k",
+          "others": [
+            {"task": "Make a file `digits.txt` with the numbers 1 to 500. Make a smaller copy of the gzip kind and keep the original. Check what kind of file you made.", "command": "seq 500 > digits.txt\ngzip -k digits.txt\nfile digits.txt.gz", "output": "digits.txt.gz: gzip compressed data, from Unix, original size modulo 2^32 1892"}
+          ]
         }
       ]
     }

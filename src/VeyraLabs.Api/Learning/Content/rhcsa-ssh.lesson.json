@@ -72,13 +72,19 @@
           "task": "Without opening a session, show which user you are on `serverb`.",
           "command": "ssh student@serverb whoami",
           "output": "",
-          "note": "Give the password `student`. It prints `student`."
+          "note": "Give the password `student`. It prints `student`.",
+          "others": [
+            {"task": "Without opening a session, show the host name of `serverb`.", "command": "ssh student@serverb hostname", "output": ""}
+          ]
         },
         {
           "task": "Sign in to `serverb`, make an empty file `hello` in your home folder there, and leave.",
           "command": "ssh student@serverb touch hello",
           "output": "",
-          "note": "Signing in, typing the command and `exit` does the same."
+          "note": "Signing in, typing the command and `exit` does the same.",
+          "others": [
+            {"task": "Without staying signed in to `serverb`, make a folder `inbox` in your home folder there.", "command": "ssh student@serverb mkdir inbox", "output": ""}
+          ]
         },
         {
           "task": "Make your machine forget the host key of `serverb`, then connect again and accept it.",
@@ -127,19 +133,28 @@
           "task": "Send `docs/a.txt` to the folder `/tmp` on `serverb`.",
           "command": "scp docs/a.txt student@serverb:/tmp/",
           "output": "",
-          "note": "Give the password `student`."
+          "note": "Give the password `student`.",
+          "others": [
+            {"task": "Send `docs/b.txt` to the folder `/var/tmp` on `serverb`.", "command": "scp docs/b.txt student@serverb:/var/tmp/", "output": ""}
+          ]
         },
         {
           "task": "Send the folder `docs` to your home folder on `serverb`, keeping the file times.",
           "command": "scp -rp docs student@serverb:",
           "output": "",
-          "note": "Give the password `student`."
+          "note": "Give the password `student`.",
+          "others": [
+            {"task": "Send the file `report.txt` to your home folder on `serverb`, keeping its times.", "command": "scp -p report.txt student@serverb:", "output": ""}
+          ]
         },
         {
           "task": "Fetch `/etc/hostname` from `serverb` into a file `their-name.txt` here, and print it.",
           "command": "scp student@serverb:/etc/hostname their-name.txt",
           "output": "",
-          "note": "Give the password `student`. `cat their-name.txt` then shows the name of the other machine."
+          "note": "Give the password `student`. `cat their-name.txt` then shows the name of the other machine.",
+          "others": [
+            {"task": "Fetch `/etc/hosts` from `serverb` into a file `their-hosts.txt` here, and print it.", "command": "scp student@serverb:/etc/hosts their-hosts.txt\ncat their-hosts.txt", "output": ""}
+          ]
         }
       ]
     },
@@ -187,13 +202,19 @@
           "task": "Copy the contents of `docs` into a folder `backup`, and list it.",
           "command": "rsync -av docs/ backup/\nls backup",
           "output": "sending incremental file list\na.txt\nb.txt\nc.txt\n\ntotal size is 14\na.txt\nb.txt\nc.txt",
-          "note": "If you did the prediction, `c.txt` is there too."
+          "note": "If you did the prediction, `c.txt` is there too.",
+          "others": [
+            {"task": "Copy the contents of `docs` into a folder `second`, and list it.", "command": "rsync -av docs/ second/\nls second", "output": "sending incremental file list\na.txt\nb.txt\n\ntotal size is 8\na.txt\nb.txt"}
+          ]
         },
         {
           "task": "Send the folder `docs` itself, not only its contents, to your home folder on `serverb`.",
           "command": "rsync -av docs student@serverb:",
           "output": "",
-          "note": "Give the password `student`."
+          "note": "Give the password `student`.",
+          "others": [
+            {"task": "Send the folder `docs` itself, not only its contents, to `/tmp` on `serverb` with rsync.", "command": "rsync -av docs student@serverb:/tmp/", "output": ""}
+          ]
         }
       ]
     },
@@ -267,13 +288,19 @@
         {
           "task": "Keep root from signing in over SSH at all, with a file of your own. Show what is in force.",
           "command": "echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/01-noroot.conf\nsudo sshd -t\nsudo systemctl reload sshd\nsudo sshd -T | grep -i permitrootlogin",
-          "output": "PermitRootLogin no\npermitrootlogin no"
+          "output": "PermitRootLogin no\npermitrootlogin no",
+          "others": [
+            {"task": "Keep anyone from signing in with an empty password over SSH, with a file of your own. Show what is in force.", "command": "echo 'PermitEmptyPasswords no' | sudo tee /etc/ssh/sshd_config.d/02-empty.conf\nsudo sshd -t\nsudo systemctl reload sshd\nsudo sshd -T | grep -i permitemptypasswords", "output": "PermitEmptyPasswords no\npermitemptypasswords no"}
+          ]
         },
         {
           "task": "Find every line under `/etc/ssh/` that mentions password sign-in.",
           "command": "sudo grep -ri passwordauthentication /etc/ssh/",
           "output": "/etc/ssh/sshd_config:#PasswordAuthentication yes",
-          "note": "If you changed nothing, there is only a commented line."
+          "note": "If you changed nothing, there is only a commented line.",
+          "others": [
+            {"task": "Find every line under `/etc/ssh/` that mentions root signing in.", "command": "sudo grep -ri permitrootlogin /etc/ssh/", "output": "/etc/ssh/sshd_config:#PermitRootLogin prohibit-password"}
+          ]
         },
         {
           "task": "Remove your root setting again, and show that the default is back.",
@@ -296,23 +323,35 @@
           "task": "Find out how long `serverb` has been running, without staying signed in there.",
           "command": "ssh student@serverb uptime",
           "output": "",
-          "note": "Give the password `student`."
+          "note": "Give the password `student`.",
+          "others": [
+            {"task": "Find out which user you are on `serverb`, with all your groups there, without staying signed in.", "command": "ssh student@serverb id", "output": ""}
+          ]
         },
         {
           "task": "Put a copy of the folder `docs` into `/tmp` on `serverb`, keeping times.",
           "command": "scp -rp docs student@serverb:/tmp/",
           "output": "",
-          "note": "Give the password `student`."
+          "note": "Give the password `student`.",
+          "others": [
+            {"task": "Put a copy of the file `report.txt` into `/var/tmp` on `serverb`, keeping times.", "command": "scp -p report.txt student@serverb:/var/tmp/", "output": ""}
+          ]
         },
         {
           "task": "Check that the SSH service on this machine will start after a restart.",
           "command": "systemctl is-enabled sshd",
-          "output": "enabled"
+          "output": "enabled",
+          "others": [
+            {"task": "Check that the SSH service on this machine runs now.", "command": "systemctl is-active sshd", "output": "active"}
+          ]
         },
         {
           "task": "Show whether this machine accepts passwords over SSH.",
           "command": "sudo sshd -T | grep -i passwordauthentication",
-          "output": "passwordauthentication yes"
+          "output": "passwordauthentication yes",
+          "others": [
+            {"task": "Show whether this machine accepts keys for signing in over SSH.", "command": "sudo sshd -T | grep -i pubkeyauthentication", "output": "pubkeyauthentication yes"}
+          ]
         }
       ]
     }

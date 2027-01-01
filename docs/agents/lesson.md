@@ -84,6 +84,10 @@ These support the order. None of them proves it for this app.
   "record": "real lines", "answer": "No, ...", "working": ["One line for each step of the reasoning."]}`. `record` and
   `working` are optional. `answer` and `working` may be lists (lines that start with `- `) and stay hidden until asked for.
 
+`"others"` on a goal with a command holds more versions of it, for "Try another": each a whole goal (`task`,
+  `command`, `output`, `note`) with other names and numbers, the same skill, solvable with what the lesson taught, with
+  one clear result. A test runs each on a fresh practice server and again in turn.
+
 A goal has `command` with `output`, or `answer`. The practice server runs only what has a command, so a lesson whose
 examples are all records and whose goals are all judgments (Windows, support work) needs no server. A record is real:
 copy it from the system or a documented format, never invent fields. Put the reader in a new case, not the example's.

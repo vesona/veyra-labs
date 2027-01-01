@@ -69,13 +69,19 @@
           "task": "Make a second pair in the file `~/.ssh/try_key`, with an empty passphrase, and list the folder.",
           "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/try_key\nls ~/.ssh",
           "output": "",
-          "note": "Fingerprint and picture differ on your machine. Your list may hold more files."
+          "note": "Fingerprint and picture differ on your machine. Your list may hold more files.",
+          "others": [
+            {"task": "Make a second pair in the file `~/.ssh/spare_key`, with an empty passphrase, and list the folder.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/spare_key\nls ~/.ssh", "output": ""}
+          ]
         },
         {
           "task": "Print the public half of `try_key`.",
           "command": "cat ~/.ssh/try_key.pub",
           "output": "",
-          "note": "Your key differs."
+          "note": "Your key differs.",
+          "others": [
+            {"task": "Make a pair `~/.ssh/show_key` without passphrase, and print its public half.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/show_key\ncat ~/.ssh/show_key.pub", "output": ""}
+          ]
         }
       ],
       "more": [
@@ -109,13 +115,19 @@
           "task": "Make a key `~/.ssh/work_key` without passphrase, and install it for `student` on `serverb`.",
           "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/work_key\nssh-copy-id -i ~/.ssh/work_key.pub student@serverb",
           "output": "",
-          "note": "Give the password `student`."
+          "note": "Give the password `student`.",
+          "others": [
+            {"task": "Make a key `~/.ssh/team_key` without passphrase, and install it for `student` on `serverb`.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/team_key\nssh-copy-id -i ~/.ssh/team_key.pub student@serverb", "output": ""}
+          ]
         },
         {
           "task": "Sign in with that key and print the host name, without a password.",
           "command": "ssh -i ~/.ssh/work_key student@serverb hostname",
           "output": "",
-          "note": "It prints `serverb`."
+          "note": "It prints `serverb`.",
+          "others": [
+            {"task": "Make a key `~/.ssh/day_key`, install it on `serverb`, then sign in with it and print the host name, without a password.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/day_key\nssh-copy-id -i ~/.ssh/day_key.pub student@serverb\nssh -i ~/.ssh/day_key student@serverb hostname", "output": ""}
+          ]
         }
       ]
     },
@@ -203,13 +215,19 @@
           "task": "Create the account `dana` and let your key sign in to it.",
           "command": "sudo useradd dana\nsudo install -d -m 700 -o dana -g dana /home/dana/.ssh\nsudo install -m 600 -o dana -g dana /home/student/.ssh/id_ed25519.pub /home/dana/.ssh/authorized_keys\nsudo restorecon -R /home/dana/.ssh",
           "output": "",
-          "note": "You need the key from part 1."
+          "note": "You need the key from part 1.",
+          "others": [
+            {"task": "Make a key `~/.ssh/lee_key`. Create the account `lee` on this machine and let that key sign in to it.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/lee_key\nsudo useradd lee\nsudo install -d -m 700 -o lee -g lee /home/lee/.ssh\nsudo install -m 600 -o lee -g lee /home/student/.ssh/lee_key.pub /home/lee/.ssh/authorized_keys\nsudo ls -l /home/lee/.ssh", "output": ""}
+          ]
         },
         {
           "task": "Prove it: run a command as `dana` over SSH on this machine.",
           "command": "ssh dana@localhost whoami",
           "output": "",
-          "note": "Answer `yes` if asked. It prints `dana`."
+          "note": "Answer `yes` if asked. It prints `dana`.",
+          "others": [
+            {"task": "Make a key `~/.ssh/nia_key` and an account `nia` that accepts it. Prove it by running a command as `nia` over SSH.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/nia_key\nsudo useradd nia\nsudo install -d -m 700 -o nia -g nia /home/nia/.ssh\nsudo install -m 600 -o nia -g nia /home/student/.ssh/nia_key.pub /home/nia/.ssh/authorized_keys\nssh -i ~/.ssh/nia_key nia@localhost whoami", "output": ""}
+          ]
         }
       ]
     },
@@ -256,12 +274,18 @@
         {
           "task": "Make your own home folder writable by its group, look at it, and put it back to `700`.",
           "command": "chmod g+w ~\nls -ld ~\nchmod 700 ~",
-          "output": "drwx-w----. 4 student student 107 Jan  1 04:16 /home/student"
+          "output": "drwx-w----. 4 student student 107 Jan  1 04:16 /home/student",
+          "others": [
+            {"task": "Make your own home folder readable and writable by its group, look at it, and put it back to `700`.", "command": "chmod g+rwx ~\nls -ld ~\nchmod 700 ~", "output": "drwxrwx---. 3 student student 95 Jan  1 05:39 /home/student"}
+          ]
         },
         {
           "task": "Show owner, mode and SELinux label of your home folder in one line.",
           "command": "ls -ldZ ~",
-          "output": "drwx------. 4 student student unconfined_u:object_r:user_home_dir_t:s0 107 Jan  1 04:16 /home/student"
+          "output": "drwx------. 4 student student unconfined_u:object_r:user_home_dir_t:s0 107 Jan  1 04:16 /home/student",
+          "others": [
+            {"task": "Show owner, mode and SELinux label of your `.ssh` folder in one line.", "command": "mkdir -p -m 700 ~/.ssh\nls -ldZ ~/.ssh", "output": "drwx------. 2 student student unconfined_u:object_r:ssh_home_t:s0 6 Jan  1 05:39 /home/student/.ssh"}
+          ]
         }
       ]
     },
@@ -282,7 +306,10 @@
           "task": "You need a separate key for backups, in `~/.ssh/backup_key`, that works without any prompt. Make it.",
           "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/backup_key",
           "output": "",
-          "note": "Fingerprint and picture differ on your machine."
+          "note": "Fingerprint and picture differ on your machine.",
+          "others": [
+            {"task": "You need a separate key for copying files, in `~/.ssh/copy_key`, that works without any prompt. Make it.", "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/copy_key\n", "output": ""}
+          ]
         },
         {
           "task": "Let `student` on `serverb` accept that key.",

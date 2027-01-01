@@ -128,7 +128,10 @@
           "task": "Make `/srv/mine/data` show the projects share of `serverb`, `/srv/nfs-demo/projects`, whenever somebody opens it. Open it to prove it.",
           "command": "echo '/srv/mine /etc/auto.mine' | sudo tee /etc/auto.master.d/mine.autofs\necho 'data -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.mine\nsudo systemctl restart autofs\nls /srv/mine/data",
           "output": "plan.txt",
-          "note": "The shown way writes each file with `tee`. An editor does the same."
+          "note": "The shown way writes each file with `tee`. An editor does the same.",
+          "others": [
+            {"task": "Make `/srv/work/files` show the projects share of `serverb`, `/srv/nfs-demo/projects`, whenever somebody opens it. Open it to prove it.", "command": "echo '/srv/work /etc/auto.work' | sudo tee /etc/auto.master.d/work.autofs\necho 'files -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.work\nsudo systemctl restart autofs\nls /srv/work/files", "output": "/srv/work /etc/auto.work\nfiles -rw serverb:/srv/nfs-demo/projects\nplan.txt"}
+          ]
         },
         {
           "task": "Show what is mounted there, with its source and type.",
@@ -176,7 +179,10 @@
         {
           "task": "With a direct map, make the projects share of `serverb` appear at `/srv/one/report`, read-only. Read `plan.txt` through that path.",
           "command": "echo '/- /etc/auto.one' | sudo tee /etc/auto.master.d/one.autofs\necho '/srv/one/report -ro serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.one\nsudo systemctl restart autofs\ncat /srv/one/report/plan.txt",
-          "output": "plan"
+          "output": "plan",
+          "others": [
+            {"task": "With a direct map, make the projects share of `serverb` appear at `/srv/two/summary`, read-only. Read `plan.txt` through that path.", "command": "echo '/- /etc/auto.two' | sudo tee /etc/auto.master.d/two.autofs\necho '/srv/two/summary -ro serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.two\nsudo systemctl restart autofs\ncat /srv/two/summary/plan.txt", "output": "/- /etc/auto.two\n/srv/two/summary -ro serverb:/srv/nfs-demo/projects\nplan"}
+          ]
         }
       ]
     },
@@ -213,7 +219,10 @@
         {
           "task": "With one line in the map, make `/srv/people/<name>` show the folder of that name below `/srv/nfs-demo/home` on the server. Then list the folder of tom.",
           "command": "echo '/srv/people /etc/auto.people' | sudo tee /etc/auto.master.d/people.autofs\necho '* -rw serverb:/srv/nfs-demo/home/&' | sudo tee /etc/auto.people\nsudo systemctl restart autofs\nls /srv/people/tom",
-          "output": "todo.txt"
+          "output": "todo.txt",
+          "others": [
+            {"task": "With one line in the map, make `/srv/staff/<name>` show the folder of that name below `/srv/nfs-demo/home` on the server. Then list the folder of tom.", "command": "echo '/srv/staff /etc/auto.staff' | sudo tee /etc/auto.master.d/staff.autofs\necho '* -rw serverb:/srv/nfs-demo/home/&' | sudo tee /etc/auto.staff\nsudo systemctl restart autofs\nls /srv/staff/tom", "output": "/srv/staff /etc/auto.staff\n* -rw serverb:/srv/nfs-demo/home/&\ntodo.txt"}
+          ]
         }
       ]
     },
@@ -259,7 +268,10 @@
         {
           "task": "Show that autofs will still be running after a restart.",
           "command": "systemctl is-enabled autofs",
-          "output": "enabled"
+          "output": "enabled",
+          "others": [
+            {"task": "Show that autofs is running now.", "command": "systemctl is-active autofs", "output": "active"}
+          ]
         }
       ]
     }

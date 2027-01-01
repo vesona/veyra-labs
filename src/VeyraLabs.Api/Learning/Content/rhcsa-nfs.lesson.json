@@ -87,7 +87,10 @@
         {
           "task": "Mount the top of what `serverb` shares on a new folder `/mnt/top`, print the names there, and unmount it again.",
           "command": "sudo mkdir -p /mnt/top\nsudo mount -t nfs serverb:/ /mnt/top\nls /mnt/top\nsudo umount /mnt/top",
-          "output": "srv"
+          "output": "srv",
+          "others": [
+            {"task": "Mount the top of what `serverb` shares on a new folder `/mnt/look`, print the names there, and unmount it again.", "command": "sudo mkdir -p /mnt/look\nsudo mount -t nfs serverb:/ /mnt/look\nls /mnt/look\nsudo umount /mnt/look", "output": "srv"}
+          ]
         }
       ]
     },
@@ -127,12 +130,18 @@
         {
           "task": "Mount the projects share of `serverb` read-only on a new folder `/mnt/reading`, and show that you cannot create a file there.",
           "command": "sudo mkdir -p /mnt/reading\nsudo mount -t nfs -o ro serverb:/srv/nfs-demo/projects /mnt/reading\ntouch /mnt/reading/x",
-          "output": "touch: cannot touch '/mnt/reading/x': Read-only file system"
+          "output": "touch: cannot touch '/mnt/reading/x': Read-only file system",
+          "others": [
+            {"task": "Mount the projects share of `serverb` read-only on a new folder `/mnt/view`, and show that you cannot create a folder there.", "command": "sudo mkdir -p /mnt/view\nsudo mount -t nfs -o ro serverb:/srv/nfs-demo/projects /mnt/view\nmkdir /mnt/view/new", "output": "mkdir: cannot create directory ‘/mnt/view/new’: Read-only file system"}
+          ]
         },
         {
           "task": "Show the size and type of what you mounted, then unmount it.",
           "command": "df -hT /mnt/reading\nsudo umount /mnt/reading",
-          "output": "Filesystem                     Type  Size  Used Avail Use% Mounted on\nserverb:/srv/nfs-demo/projects nfs4   10G  1.2G  8.9G  12% /mnt/reading"
+          "output": "Filesystem                     Type  Size  Used Avail Use% Mounted on\nserverb:/srv/nfs-demo/projects nfs4   10G  1.2G  8.9G  12% /mnt/reading",
+          "others": [
+            {"task": "Mount the projects share of `serverb` on a new folder `/mnt/size`. Show its size and type, then unmount it.", "command": "sudo mkdir -p /mnt/size\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/size\ndf -hT /mnt/size\nsudo umount /mnt/size", "output": "Filesystem                     Type  Size  Used Avail Use% Mounted on\nserverb:/srv/nfs-demo/projects nfs4   10G  1.2G  8.9G  12% /mnt/size"}
+          ]
         }
       ],
       "more": [
@@ -179,7 +188,10 @@
         {
           "task": "Make `/srv/nfs-demo/home` of `serverb` mounted read-only on `/mnt/home` at every start. Test it without restarting.",
           "command": "sudo mkdir -p /mnt/home\necho 'serverb:/srv/nfs-demo/home /mnt/home nfs ro 0 0' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/home",
-          "output": "TARGET    SOURCE                     FSTYPE\n/mnt/home serverb:/srv/nfs-demo/home nfs4"
+          "output": "TARGET    SOURCE                     FSTYPE\n/mnt/home serverb:/srv/nfs-demo/home nfs4",
+          "others": [
+            {"task": "Make `/srv/nfs-demo/projects` of `serverb` mounted read-only on `/mnt/daily` at every start. Test it without restarting.", "command": "sudo mkdir -p /mnt/daily\necho 'serverb:/srv/nfs-demo/projects /mnt/daily nfs ro 0 0' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt /mnt/daily", "output": "serverb:/srv/nfs-demo/projects /mnt/daily nfs ro 0 0\nTARGET     SOURCE                         FSTYPE OPTIONS\n/mnt/daily serverb:/srv/nfs-demo/projects nfs4   ro,relatime,vers=4.2,rsize=524288,wsize=524288,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=172.25.250.10,local_lock=none,addr=172.25.250.11"}
+          ]
         },
         {
           "task": "That share is no longer wanted. Unmount it, take its line out of `fstab`, and check that the line is gone.",
@@ -225,7 +237,10 @@
           "task": "Get out of the folder and unmount `/mnt/test`, then show that nothing is mounted there.",
           "command": "cd\nsudo umount /mnt/test\nfindmnt /mnt/test\necho $?",
           "output": "1",
-          "note": "`findmnt` prints nothing and ends with status 1."
+          "note": "`findmnt` prints nothing and ends with status 1.",
+          "others": [
+            {"task": "Mount the projects share on a new folder `/mnt/brief`. Then unmount it, and show that nothing is mounted there.", "command": "sudo mkdir -p /mnt/brief\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/brief\nsudo umount /mnt/brief\nfindmnt /mnt/brief\necho $?", "output": "1"}
+          ]
         }
       ]
     },
@@ -243,7 +258,10 @@
         {
           "task": "Check which type of filesystem is on `/mnt/plans`, then detach it.",
           "command": "findmnt -o TARGET,SOURCE,FSTYPE /mnt/plans\nsudo umount /mnt/plans",
-          "output": "TARGET     SOURCE                         FSTYPE\n/mnt/plans serverb:/srv/nfs-demo/projects nfs4"
+          "output": "TARGET     SOURCE                         FSTYPE\n/mnt/plans serverb:/srv/nfs-demo/projects nfs4",
+          "others": [
+            {"task": "Mount the projects share on a new folder `/mnt/kind`. Check which type of filesystem is there, then detach it.", "command": "sudo mkdir -p /mnt/kind\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/kind\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/kind\nsudo umount /mnt/kind", "output": "TARGET    SOURCE                         FSTYPE\n/mnt/kind serverb:/srv/nfs-demo/projects nfs4"}
+          ]
         }
       ]
     }

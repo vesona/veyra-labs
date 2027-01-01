@@ -64,17 +64,26 @@
         {
           "task": "Find out which port the service `https` stands for.",
           "command": "sudo firewall-cmd --info-service=https",
-          "output": "https\n  ports: 443/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers: "
+          "output": "https\n  ports: 443/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers: ",
+          "others": [
+            {"task": "Find out which port the service `smtp` stands for.", "command": "sudo firewall-cmd --info-service=smtp", "output": "smtp\n  ports: 25/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers: "}
+          ]
         },
         {
           "task": "Check that the firewall will start again after a restart.",
           "command": "systemctl is-enabled firewalld",
-          "output": "enabled"
+          "output": "enabled",
+          "others": [
+            {"task": "Check that the firewall runs right now.", "command": "sudo firewall-cmd --state", "output": "running"}
+          ]
         },
         {
           "task": "Save the list of allowed services in `allowed.txt` and print the file.",
           "command": "sudo firewall-cmd --list-services > allowed.txt\ncat allowed.txt",
-          "output": "cockpit dhcpv6-client ssh"
+          "output": "cockpit dhcpv6-client ssh",
+          "others": [
+            {"task": "Save the list of allowed ports and services of the default zone in `zone.txt` and print the file.", "command": "sudo firewall-cmd --list-all > zone.txt\ncat zone.txt", "output": "public (default, active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: enp1s0\n  sources: \n  services: cockpit dhcpv6-client ssh\n  ports: \n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: ", "note": "There are more lines; these are the first."}
+          ]
         }
       ],
       "more": [
@@ -124,18 +133,27 @@
         {
           "task": "Let secure web traffic (`https`) in, show the allowed services, then take it out again.",
           "command": "sudo firewall-cmd --add-service=https\nsudo firewall-cmd --list-services\nsudo firewall-cmd --remove-service=https",
-          "output": "success\ncockpit dhcpv6-client https ssh\nsuccess"
+          "output": "success\ncockpit dhcpv6-client https ssh\nsuccess",
+          "others": [
+            {"task": "Let mail traffic (`smtp`) in, show the allowed services, then take it out again.", "command": "sudo firewall-cmd --add-service=smtp\nsudo firewall-cmd --list-services\nsudo firewall-cmd --remove-service=smtp", "output": "success\ncockpit dhcpv6-client smtp ssh\nsuccess"}
+          ]
         },
         {
           "task": "Allow the UDP ports 6000 to 6010 as one rule, and show the allowed ports.",
           "command": "sudo firewall-cmd --add-port=6000-6010/udp\nsudo firewall-cmd --list-ports",
           "output": "success\n7080/tcp 6000-6010/udp",
-          "note": "If you did the examples, port 7080 is listed too."
+          "note": "If you did the examples, port 7080 is listed too.",
+          "others": [
+            {"task": "Allow the TCP ports 8000 to 8005 as one rule, and show the allowed ports.", "command": "sudo firewall-cmd --add-port=8000-8005/tcp\nsudo firewall-cmd --list-ports", "output": "success\n8000-8005/tcp"}
+          ]
         },
         {
           "task": "Remove that range again.",
           "command": "sudo firewall-cmd --remove-port=6000-6010/udp",
-          "output": "success"
+          "output": "success",
+          "others": [
+            {"task": "Allow the UDP ports 9000 to 9003 as one rule, then remove that range again.", "command": "sudo firewall-cmd --add-port=9000-9003/udp\nsudo firewall-cmd --remove-port=9000-9003/udp", "output": "success\nsuccess"}
+          ]
         }
       ]
     },
@@ -184,19 +202,28 @@
           "task": "Open port `7100/tcp` so that it works now and after a restart. Show the allowed ports.",
           "command": "sudo firewall-cmd --permanent --add-port=7100/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports",
           "output": "success\nsuccess\n7090/tcp 7100/tcp",
-          "note": "Ports that you saved earlier are listed too."
+          "note": "Ports that you saved earlier are listed too.",
+          "others": [
+            {"task": "Open port `6100/udp` so that it works now and after a restart. Show the allowed ports.", "command": "sudo firewall-cmd --permanent --add-port=6100/udp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\n6100/udp"}
+          ]
         },
         {
           "task": "Open `7200/tcp` in the running rules only. Then keep it, by saving the running setup, and reload to prove it.",
           "command": "sudo firewall-cmd --add-port=7200/tcp\nsudo firewall-cmd --runtime-to-permanent\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports",
           "output": "success\nsuccess\nsuccess\n7090/tcp 7100/tcp 7200/tcp",
-          "note": "Ports that you saved earlier are listed too."
+          "note": "Ports that you saved earlier are listed too.",
+          "others": [
+            {"task": "Open `6200/tcp` in the running rules only. Then keep it, by saving the running setup, and reload to prove it.", "command": "sudo firewall-cmd --add-port=6200/tcp\nsudo firewall-cmd --runtime-to-permanent\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\nsuccess\n6200/tcp"}
+          ]
         },
         {
           "task": "Close both ports for good, and show what is left.",
           "command": "sudo firewall-cmd --permanent --remove-port=7100/tcp\nsudo firewall-cmd --permanent --remove-port=7200/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports",
           "output": "success\nsuccess\nsuccess\n7090/tcp",
-          "note": "If you did the examples, port 7090 is left."
+          "note": "If you did the examples, port 7090 is left.",
+          "others": [
+            {"task": "Open port `6300/tcp` for good, then close it for good, and show what is left.", "command": "sudo firewall-cmd --permanent --add-port=6300/tcp\nsudo firewall-cmd --permanent --remove-port=6300/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-ports", "output": "success\nsuccess\nsuccess"}
+          ]
         }
       ]
     },
@@ -243,17 +270,26 @@
         {
           "task": "Show only the services that the zone `dmz` allows.",
           "command": "sudo firewall-cmd --zone=dmz --list-services",
-          "output": "ssh"
+          "output": "ssh",
+          "others": [
+            {"task": "Show only the services that the zone `home` allows.", "command": "sudo firewall-cmd --zone=home --list-services", "output": "cockpit dhcpv6-client mdns samba-client ssh"}
+          ]
         },
         {
           "task": "Add the service `http` to the zone `home`, for good, and show that zone's services.",
           "command": "sudo firewall-cmd --permanent --zone=home --add-service=http\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=home --list-services",
-          "output": "success\nsuccess\ncockpit dhcpv6-client http mdns samba-client ssh"
+          "output": "success\nsuccess\ncockpit dhcpv6-client http mdns samba-client ssh",
+          "others": [
+            {"task": "Add the service `https` to the zone `work`, for good, and show that zone's services.", "command": "sudo firewall-cmd --permanent --zone=work --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=work --list-services", "output": "success\nsuccess\ncockpit dhcpv6-client https ssh"}
+          ]
         },
         {
           "task": "Take `http` out of `home` again.",
           "command": "sudo firewall-cmd --permanent --zone=home --remove-service=http\nsudo firewall-cmd --reload",
-          "output": "success\nsuccess"
+          "output": "success\nsuccess",
+          "others": [
+            {"task": "Add the service `smtp` to the zone `dmz` for good, then take it out of that zone again.", "command": "sudo firewall-cmd --permanent --zone=dmz --add-service=smtp\nsudo firewall-cmd --permanent --zone=dmz --remove-service=smtp\nsudo firewall-cmd --reload", "output": "success\nsuccess\nsuccess"}
+          ]
         }
       ]
     },
@@ -302,7 +338,10 @@
           "task": "Let only machines from `192.0.2.0/24` reach port `7300/tcp`, for good, with one rich rule in the default zone. Show the rule.",
           "command": "sudo firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"192.0.2.0/24\" port port=\"7300\" protocol=\"tcp\" accept'\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-rich-rules",
           "output": "success\nsuccess\nrule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept\nrule family=\"ipv4\" source address=\"192.0.2.0/24\" port port=\"7300\" protocol=\"tcp\" accept",
-          "note": "If you did the example, its rule is listed too."
+          "note": "If you did the example, its rule is listed too.",
+          "others": [
+            {"task": "Let only machines from `198.51.100.0/24` reach port `6400/tcp`, for good, with one rich rule in the default zone. Show the rule.", "command": "sudo firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"198.51.100.0/24\" port port=\"6400\" protocol=\"tcp\" accept'\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-rich-rules", "output": "success\nsuccess\nrule family=\"ipv4\" source address=\"198.51.100.0/24\" port port=\"6400\" protocol=\"tcp\" accept"}
+          ]
         },
         {
           "task": "Remove that rule again.",
@@ -312,7 +351,10 @@
         {
           "task": "Sort the network `203.0.113.0/24` into the zone `work`, allow web traffic (http) there, and show the zone. Check that SSH is allowed in it.",
           "command": "sudo firewall-cmd --permanent --zone=work --add-source=203.0.113.0/24\nsudo firewall-cmd --permanent --zone=work --add-service=http\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=work --list-all",
-          "output": "success\nsuccess\nsuccess\nwork (active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: 203.0.113.0/24\n  services: cockpit dhcpv6-client http ssh\n  ports: 6100/tcp\n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: "
+          "output": "success\nsuccess\nsuccess\nwork (active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: 203.0.113.0/24\n  services: cockpit dhcpv6-client http ssh\n  ports: 6100/tcp\n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: ",
+          "others": [
+            {"task": "Sort the network `198.51.100.0/24` into the zone `home`, allow web traffic (https) there, and show the zone. Check that SSH is allowed in it.", "command": "sudo firewall-cmd --permanent --zone=home --add-source=198.51.100.0/24\nsudo firewall-cmd --permanent --zone=home --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=home --list-all", "output": "success\nsuccess\nsuccess\nhome (active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: 198.51.100.0/24\n  services: cockpit dhcpv6-client https mdns samba-client ssh\n  ports: \n  protocols: \n  forward: yes", "note": "There are more lines; these are the first."}
+          ]
         }
       ],
       "more": [
@@ -329,7 +371,10 @@
         {
           "task": "A web application will answer on port 7500. Let everyone reach it, now and after a restart, and prove that the rule is in force.",
           "command": "sudo firewall-cmd --permanent --add-port=7500/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7500/tcp",
-          "output": "success\nsuccess\nyes"
+          "output": "success\nsuccess\nyes",
+          "others": [
+            {"task": "A web application will answer on port 6500. Let everyone reach it, now and after a restart, and prove that the rule is in force.", "command": "sudo firewall-cmd --permanent --add-port=6500/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=6500/tcp", "output": "success\nsuccess\nyes"}
+          ]
         },
         {
           "task": "The application was dropped. Close the port for good and prove it.",
@@ -339,13 +384,19 @@
         {
           "task": "Let web traffic in on the normal port, for good, using a name and no number.",
           "command": "sudo firewall-cmd --permanent --add-service=http\nsudo firewall-cmd --reload",
-          "output": "success\nsuccess"
+          "output": "success\nsuccess",
+          "others": [
+            {"task": "Let secure web traffic in on the normal port, for good, using a name and no number.", "command": "sudo firewall-cmd --permanent --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-services", "output": "success\nsuccess\ncockpit dhcpv6-client https ssh"}
+          ]
         },
         {
           "task": "Show everything the default zone now allows.",
           "command": "sudo firewall-cmd --list-all",
           "output": "public (default, active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: enp1s0\n  sources: \n  services: cockpit dhcpv6-client http ssh\n  ports: 7090/tcp\n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: \n\trule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept",
-          "note": "What you opened and saved earlier is listed too."
+          "note": "What you opened and saved earlier is listed too.",
+          "others": [
+            {"task": "Show everything the zone `dmz` allows.", "command": "sudo firewall-cmd --zone=dmz --list-all", "output": "dmz\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: \n  services: ssh\n  ports: \n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: ", "note": "There are more lines; these are the first."}
+          ]
         }
       ]
     }

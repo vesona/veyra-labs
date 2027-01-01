@@ -18,6 +18,7 @@
   shows two or three real examples that open and close.
 - Then it is your turn: small goals to work out alone in the practice terminal. The expected result and one way to get there
   stay shut until you ask. Nothing is graded, and the last part mixes everything.
+- **Try another** on a goal in the RHCSA lessons gives you the same skill again with other names and numbers.
 - **Before you start**, on every RHCSA lesson, names what it builds on, with a link.
 - The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
 - Windows lessons use PowerShell on your own PC, with commands that change no settings. Support and security lessons give you

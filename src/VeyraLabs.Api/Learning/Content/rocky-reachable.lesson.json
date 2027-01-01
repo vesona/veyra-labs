@@ -66,13 +66,19 @@
         {
           "task": "Ask this machine's web server for its page by the name `servera`.",
           "command": "curl http://servera/",
-          "output": "hello from servera"
+          "output": "hello from servera",
+          "others": [
+            {"task": "Ask this machine's web server for its page by the name `localhost`, and save it in `page.txt`. Print the file.", "command": "curl http://localhost/ > page.txt\ncat page.txt", "output": "hello from servera"}
+          ]
         },
         {
           "task": "Find out what happens when `serverb` asks `servera` for a page on port 7000.",
           "command": "ssh student@serverb curl -sS -m 5 http://servera:7000/",
           "output": "",
-          "note": "It fails: `curl` says that it could not connect. Give the password `student` when asked."
+          "note": "It fails: `curl` says that it could not connect. Give the password `student` when asked.",
+          "others": [
+            {"task": "Find out what happens when `serverb` asks `servera` for a page on port 7100.", "command": "ssh student@serverb curl -sS -m 5 http://servera:7100/", "output": "Host key verification failed."}
+          ]
         }
       ]
     },
@@ -110,12 +116,18 @@
           "task": "Show only the line of the web server among the listening programs.",
           "command": "sudo ss -tlnp | grep httpd",
           "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))",
-          "note": "The process number differs on your machine."
+          "note": "The process number differs on your machine.",
+          "others": [
+            {"task": "Show only the line of the program that listens on port 22.", "command": "sudo ss -tlnp | grep ':22 '", "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))"}
+          ]
         },
         {
           "task": "Save the state of the web service, one word, in `web-state.txt`, and print the file.",
           "command": "systemctl is-active httpd > web-state.txt\ncat web-state.txt",
-          "output": "active"
+          "output": "active",
+          "others": [
+            {"task": "Save the one word that says whether the web service starts at boot in `web-boot.txt`, and print the file.", "command": "systemctl is-enabled httpd > web-boot.txt\ncat web-boot.txt", "output": "disabled"}
+          ]
         }
       ]
     },
@@ -207,13 +219,19 @@
         {
           "task": "Make the web server start at every boot as well as now, and prove both.",
           "command": "sudo systemctl enable --now httpd\nsystemctl is-active httpd\nsystemctl is-enabled httpd",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nactive\nenabled"
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nactive\nenabled",
+          "others": [
+            {"task": "Make the firewall service start at every boot as well as now, and prove both.", "command": "sudo systemctl enable --now firewalld\nsystemctl is-active firewalld\nsystemctl is-enabled firewalld", "output": "active\nenabled"}
+          ]
         },
         {
           "task": "Show that the web rule is in the saved rules, not only in the running ones.",
           "command": "sudo firewall-cmd --permanent --query-service=http",
           "output": "yes",
-          "note": "The answer is `yes` if you added the rule for good earlier."
+          "note": "The answer is `yes` if you added the rule for good earlier.",
+          "others": [
+            {"task": "Show that the SSH rule is in the saved rules, not only in the running ones.", "command": "sudo firewall-cmd --permanent --query-service=ssh", "output": "yes"}
+          ]
         }
       ]
     },
@@ -238,7 +256,10 @@
           "task": "Which program answers on port 22 of `servera`?",
           "command": "sudo ss -tlnp | grep ':22 '",
           "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))",
-          "note": "The process number differs on your machine."
+          "note": "The process number differs on your machine.",
+          "others": [
+            {"task": "Which program listens on port 80 of `servera`?", "command": "sudo ss -tlnp | grep ':80 '", "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))"}
+          ]
         }
       ]
     }

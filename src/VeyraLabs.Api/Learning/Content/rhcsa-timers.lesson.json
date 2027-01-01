@@ -59,7 +59,10 @@
         {
           "task": "Find out what `heartbeat` runs, and print only that line.",
           "command": "grep ExecStart /etc/systemd/system/heartbeat.service",
-          "output": "ExecStart=/bin/bash -c \"echo beat >> /var/tmp/beat.log\""
+          "output": "ExecStart=/bin/bash -c \"echo beat >> /var/tmp/beat.log\"",
+          "others": [
+            {"task": "Find out when `heartbeat` is set to run, and print only that line.", "command": "grep OnCalendar /etc/systemd/system/heartbeat.timer", "output": "OnCalendar=*:0/2"}
+          ]
         }
       ]
     },
@@ -100,13 +103,19 @@
           "task": "Check the text for a job that runs on Sundays at 03:00.",
           "command": "systemd-analyze calendar \"Sun 03:00\"",
           "note": "The first two lines are shown.",
-          "output": "  Original form: Sun 03:00\nNormalized form: Sun *-*-* 03:00:00"
+          "output": "  Original form: Sun 03:00\nNormalized form: Sun *-*-* 03:00:00",
+          "others": [
+            {"task": "Check the text for a job that runs on Saturdays at 22:30.", "command": "systemd-analyze calendar \"Sat 22:30\"", "output": "  Original form: Sat 22:30\nNormalized form: Sat *-*-* 22:30:00\n    Next elapse: Sat 2027-01-02 22:30:00 UTC\n       From now: 1 days left"}
+          ]
         },
         {
           "task": "Check the text for a job that runs at 04:00 on the first day of every month.",
           "command": "systemd-analyze calendar \"*-*-01 04:00\"",
           "note": "A date is written year-month-day. The first two lines are shown.",
-          "output": "  Original form: *-*-01 04:00\nNormalized form: *-*-01 04:00:00"
+          "output": "  Original form: *-*-01 04:00\nNormalized form: *-*-01 04:00:00",
+          "others": [
+            {"task": "Check the text for a job that runs at 12:00 on the 15th day of every month.", "command": "systemd-analyze calendar \"*-*-15 12:00\"", "output": "  Original form: *-*-15 12:00\nNormalized form: *-*-15 12:00:00\n    Next elapse: Fri 2027-01-15 12:00:00 UTC\n       From now: 14 days left"}
+          ]
         }
       ],
       "more": [
@@ -138,7 +147,10 @@
           "task": "Write a service and a timer called `note` that add the line `saved` to `/var/tmp/note.log` once a week. Start the timer now and at boot.",
           "command": "printf '[Unit]\\nDescription=Note\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/bash -c \"echo saved >> /var/tmp/note.log\"\\n' | sudo tee /etc/systemd/system/note.service\nprintf '[Unit]\\nDescription=Timer for note\\n\\n[Timer]\\nOnCalendar=weekly\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/note.timer\nsudo systemctl daemon-reload\nsudo systemctl enable --now note.timer\nsystemctl is-enabled note.timer",
           "note": "You can write both files in `sudo vim` instead. `printf` writes a new line at each `\\n`.",
-          "output": "[Unit]\nDescription=Note\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"echo saved >> /var/tmp/note.log\"\n[Unit]\nDescription=Timer for note\n\n[Timer]\nOnCalendar=weekly\n\n[Install]\nWantedBy=timers.target\nCreated symlink '/etc/systemd/system/timers.target.wants/note.timer' → '/etc/systemd/system/note.timer'.\nenabled"
+          "output": "[Unit]\nDescription=Note\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"echo saved >> /var/tmp/note.log\"\n[Unit]\nDescription=Timer for note\n\n[Timer]\nOnCalendar=weekly\n\n[Install]\nWantedBy=timers.target\nCreated symlink '/etc/systemd/system/timers.target.wants/note.timer' → '/etc/systemd/system/note.timer'.\nenabled",
+          "others": [
+            {"task": "Write a service and a timer called `mark` that add the line `ran` to `/var/tmp/mark.log` once a day. Start the timer now and at boot.", "command": "printf '[Unit]\\nDescription=Mark\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/bash -c \"echo ran >> /var/tmp/mark.log\"\\n' | sudo tee /etc/systemd/system/mark.service\nprintf '[Unit]\\nDescription=Timer for mark\\n\\n[Timer]\\nOnCalendar=daily\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/mark.timer\nsudo systemctl daemon-reload\nsudo systemctl enable --now mark.timer\nsystemctl is-enabled mark.timer", "output": "[Unit]\nDescription=Mark\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"echo ran >> /var/tmp/mark.log\"\n[Unit]\nDescription=Timer for mark\n\n[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target", "note": "There are more lines; these are the first."}
+          ]
         }
       ]
     },
@@ -167,12 +179,18 @@
         {
           "task": "Run your `note` job now, and show that it did its work.",
           "command": "sudo systemctl start note.service\ncat /var/tmp/note.log",
-          "output": "saved"
+          "output": "saved",
+          "others": [
+            {"task": "Run the `heartbeat` job now, without waiting for its timer, and show that it did its work.", "command": "sudo systemctl start heartbeat.service\ncat /var/tmp/beat.log", "output": "beat"}
+          ]
         },
         {
           "task": "Check whether the `note` timer will start at boot, then stop it and keep it from starting.",
           "command": "systemctl is-enabled note.timer\nsudo systemctl disable --now note.timer",
-          "output": "enabled\nRemoved '/etc/systemd/system/timers.target.wants/note.timer'."
+          "output": "enabled\nRemoved '/etc/systemd/system/timers.target.wants/note.timer'.",
+          "others": [
+            {"task": "Have the `heartbeat` timer start at boot and now, check it, then stop it and keep it from starting.", "command": "sudo systemctl enable --now heartbeat.timer\nsystemctl is-enabled heartbeat.timer\nsudo systemctl disable --now heartbeat.timer", "output": "Created symlink '/etc/systemd/system/timers.target.wants/heartbeat.timer' → '/etc/systemd/system/heartbeat.timer'.\nenabled\nRemoved '/etc/systemd/system/timers.target.wants/heartbeat.timer'."}
+          ]
         }
       ]
     },
@@ -186,7 +204,10 @@
           "task": "`heartbeat` should now run only once a day, at 01:00, and make up a missed run. Change it, and show when it will run next.",
           "command": "sudo sed -i 's|OnCalendar=.*|OnCalendar=*-*-* 01:00|' /etc/systemd/system/heartbeat.timer\nsudo systemctl daemon-reload\nsudo systemctl restart heartbeat.timer\nsystemctl list-timers heartbeat.timer",
           "note": "Only the top line of the last command is shown here.",
-          "output": "NEXT                        LEFT LAST PASSED UNIT            ACTIVATES"
+          "output": "NEXT                        LEFT LAST PASSED UNIT            ACTIVATES",
+          "others": [
+            {"task": "`heartbeat` should now run only on Sundays, at 04:00. Change it, and show when it will run next.", "command": "sudo sed -i 's|OnCalendar=.*|OnCalendar=Sun 04:00|' /etc/systemd/system/heartbeat.timer\nsudo systemctl daemon-reload\nsudo systemctl restart heartbeat.timer\nsystemctl list-timers heartbeat.timer", "output": "NEXT                             LEFT LAST PASSED UNIT            ACTIVATES\nSun 2027-01-03 04:00:00 UTC 1 day 22h -         - heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too."}
+          ]
         }
       ]
     }

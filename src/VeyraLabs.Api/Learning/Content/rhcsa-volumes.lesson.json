@@ -77,17 +77,26 @@
         {
           "task": "Give `/dev/vdc` a GPT table with one partition of 2 GiB, marked for LVM.",
           "command": "sudo parted -s /dev/vdc mklabel gpt mkpart store 1MiB 2049MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo parted /dev/vdc print",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  2149MB  2147MB               store  lvm"
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  2149MB  2147MB               store  lvm",
+          "others": [
+            {"task": "Give `/dev/vdc` a new GPT table with one partition of 1 GiB, marked for LVM.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo parted /dev/vdc print", "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  1075MB  1074MB               work  lvm"}
+          ]
         },
         {
           "task": "On that partition, build a volume group `shopvg` with a logical volume `orders` of 300 MiB.",
           "command": "sudo pvcreate /dev/vdc1\nsudo vgcreate shopvg /dev/vdc1\nsudo lvcreate -n orders -L 300M shopvg\nsudo lvs shopvg",
-          "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"shopvg\" successfully created\n  Logical volume \"orders\" created.\n  LV     VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  orders shopvg -wi-a----- 300.00m                                                  "
+          "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"shopvg\" successfully created\n  Logical volume \"orders\" created.\n  LV     VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  orders shopvg -wi-a----- 300.00m                                                  ",
+          "others": [
+            {"task": "Give `/dev/vdc` a partition of 1 GiB marked for LVM. On it, build a volume group `teamvg` with a logical volume `docs` of 200 MiB.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo pvcreate /dev/vdc1\nsudo vgcreate teamvg /dev/vdc1\nsudo lvcreate -n docs -L 200M teamvg\nsudo lvs teamvg", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"teamvg\" successfully created\n  Logical volume \"docs\" created.\n  LV   VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  docs teamvg -wi-a----- 200.00m                                                  "}
+          ]
         },
         {
           "task": "Find out how much room `shopvg` has left.",
           "command": "sudo vgs shopvg",
-          "output": "  VG     #PV #LV #SN Attr   VSize  VFree\n  shopvg   1   1   0 wz--n- <2.00g 1.70g"
+          "output": "  VG     #PV #LV #SN Attr   VSize  VFree\n  shopvg   1   1   0 wz--n- <2.00g 1.70g",
+          "others": [
+            {"task": "Put a partition of 1 GiB on `/dev/vdc`, make a volume group `sparevg` on it, and find out how much room the group has.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo vgcreate sparevg /dev/vdc1\nsudo vgs sparevg", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"sparevg\" successfully created\n  VG      #PV #LV #SN Attr   VSize    VFree   \n  sparevg   1   0   0 wz--n- 1020.00m 1020.00m"}
+          ]
         }
       ]
     },
@@ -130,7 +139,10 @@
           "task": "Have `orders` hold an ext4 filesystem and be mounted on `/srv/orders` at every start.",
           "command": "sudo mkfs.ext4 /dev/shopvg/orders\nsudo mkdir /srv/orders\necho '/dev/shopvg/orders /srv/orders ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt /srv/orders",
           "note": "Check the line with `sudo findmnt --verify` before you trust it.",
-          "output": "mke2fs 1.47.1 (20-May-2024)\nCreating filesystem with 307200 1k blocks and 76912 inodes\nFilesystem UUID: 66f504ae-9b75-41f5-a2d5-c1b47d9be794\nSuperblock backups stored on blocks: \n\t8193, 24577, 40961, 57345, 73729, 204801, 221185\n\nAllocating group tables: done                            \nWriting inode tables: done                            \nCreating journal (8192 blocks): done\nWriting superblocks and filesystem accounting information: done\n\n/dev/shopvg/orders /srv/orders ext4 defaults 0 2\nTARGET      SOURCE                    FSTYPE OPTIONS\n/srv/orders /dev/mapper/shopvg-orders ext4   rw,relatime,seclabel"
+          "output": "mke2fs 1.47.1 (20-May-2024)\nCreating filesystem with 307200 1k blocks and 76912 inodes\nFilesystem UUID: 66f504ae-9b75-41f5-a2d5-c1b47d9be794\nSuperblock backups stored on blocks: \n\t8193, 24577, 40961, 57345, 73729, 204801, 221185\n\nAllocating group tables: done                            \nWriting inode tables: done                            \nCreating journal (8192 blocks): done\nWriting superblocks and filesystem accounting information: done\n\n/dev/shopvg/orders /srv/orders ext4 defaults 0 2\nTARGET      SOURCE                    FSTYPE OPTIONS\n/srv/orders /dev/mapper/shopvg-orders ext4   rw,relatime,seclabel",
+          "others": [
+            {"task": "On a partition of `/dev/vdc`, make a group `appsvg` with a volume of 250 MiB. Have it hold an ext4 filesystem, mounted on `/srv/web` at every start.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo vgcreate appsvg /dev/vdc1\nsudo lvcreate -n web -L 250M appsvg\nsudo mkfs.ext4 -q /dev/appsvg/web\nsudo mkdir /srv/web\necho '/dev/appsvg/web /srv/web ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt /srv/web", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"appsvg\" successfully created\n  Rounding up size to full physical extent 252.00 MiB\n  Logical volume \"web\" created.\n/dev/appsvg/web /srv/web ext4 defaults 0 2\nTARGET   SOURCE                 FSTYPE OPTIONS\n/srv/web /dev/mapper/appsvg-web ext4   rw,relatime,seclabel"}
+          ]
         }
       ]
     },
@@ -166,17 +178,26 @@
         {
           "task": "Add a second partition of 1 GiB on `/dev/vdc`, marked for LVM. Make a group `labvg` on it with extents of 8 MiB.",
           "command": "sudo parted -s /dev/vdc mkpart lab 2049MiB 3073MiB\nsudo parted -s /dev/vdc set 2 lvm on\nsudo vgcreate -s 8M labvg /dev/vdc2\nsudo vgdisplay labvg | grep 'PE Size'",
-          "output": "  Physical volume \"/dev/vdc2\" successfully created.\n  Volume group \"labvg\" successfully created\n  PE Size               8.00 MiB"
+          "output": "  Physical volume \"/dev/vdc2\" successfully created.\n  Volume group \"labvg\" successfully created\n  PE Size               8.00 MiB",
+          "others": [
+            {"task": "Put a partition of 1 GiB on `/dev/vdc`. Make a group `bigvg` on it with extents of 16 MiB.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo vgcreate -s 16M bigvg /dev/vdc1\nsudo vgdisplay bigvg | grep 'PE Size'", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"bigvg\" successfully created\n  PE Size               16.00 MiB"}
+          ]
         },
         {
           "task": "In `labvg`, make a volume `small` of 20 extents.",
           "command": "sudo lvcreate -n small -l 20 labvg\nsudo lvs labvg",
-          "output": "  Logical volume \"small\" created.\n  LV    VG    Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  small labvg -wi-a----- 160.00m                                                  "
+          "output": "  Logical volume \"small\" created.\n  LV    VG    Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  small labvg -wi-a----- 160.00m                                                  ",
+          "others": [
+            {"task": "Make a group `partvg` on a partition of `/dev/vdc`, and in it a volume `ten` of 10 extents.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo vgcreate partvg /dev/vdc1\nsudo lvcreate -n ten -l 10 partvg\nsudo lvs partvg", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"partvg\" successfully created\n  Logical volume \"ten\" created.\n  LV  VG     Attr       LSize  Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  ten partvg -wi-a----- 40.00m                                                  "}
+          ]
         },
         {
           "task": "Make a second volume `rest` in `labvg` that takes all the room left.",
           "command": "sudo lvcreate -n rest -l 100%FREE labvg\nsudo vgs labvg",
-          "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize    VFree\n  labvg   1   2   0 wz--n- 1016.00m    0 "
+          "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize    VFree\n  labvg   1   2   0 wz--n- 1016.00m    0 ",
+          "others": [
+            {"task": "Make a group `fullvg` on a partition of `/dev/vdc` and a volume of 100 MiB in it. Then make a second volume that takes all the room left.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo vgcreate fullvg /dev/vdc1\nsudo lvcreate -n first -L 100M fullvg\nsudo lvcreate -n others -l 100%FREE fullvg\nsudo vgs fullvg", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"fullvg\" successfully created\n  Logical volume \"first\" created.\n  Logical volume \"others\" created.\n  VG     #PV #LV #SN Attr   VSize    VFree\n  fullvg   1   2   0 wz--n- 1020.00m    0 "}
+          ]
         }
       ]
     },
@@ -269,7 +290,10 @@
         {
           "task": "The group `labvg` is not needed, and nothing on it matters. Remove it completely, so that its partition is no longer a physical volume.",
           "command": "sudo vgremove -y labvg\nsudo pvremove /dev/vdc2\nsudo pvs",
-          "output": "  Logical volume \"small\" successfully removed.\n  Logical volume \"rest\" successfully removed.\n  Volume group \"labvg\" successfully removed\n  Labels on physical volume \"/dev/vdc2\" successfully wiped.\n  PV        VG     Fmt  Attr PSize  PFree\n  /dev/vdc3 shopvg lvm2 a--  <2.00g 1.70g"
+          "output": "  Logical volume \"small\" successfully removed.\n  Logical volume \"rest\" successfully removed.\n  Volume group \"labvg\" successfully removed\n  Labels on physical volume \"/dev/vdc2\" successfully wiped.\n  PV        VG     Fmt  Attr PSize  PFree\n  /dev/vdc3 shopvg lvm2 a--  <2.00g 1.70g",
+          "others": [
+            {"task": "Make a group `tempvg` on a partition of `/dev/vdc`. Then remove it completely, so that the partition is no longer a physical volume.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart work 1MiB 1025MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo vgcreate tempvg /dev/vdc1\nsudo vgremove -y tempvg\nsudo pvremove /dev/vdc1\nsudo pvs", "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"tempvg\" successfully created\n  Volume group \"tempvg\" successfully removed\n  Labels on physical volume \"/dev/vdc1\" successfully wiped."}
+          ]
         }
       ],
       "more": [

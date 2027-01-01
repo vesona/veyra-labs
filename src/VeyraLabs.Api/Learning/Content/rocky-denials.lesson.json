@@ -63,13 +63,19 @@
         {
           "task": "Print only the status code for `times.html`, on this same web server.",
           "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/times.html",
-          "output": "403"
+          "output": "403",
+          "others": [
+            {"task": "Print only the status code for `menu.html`, on this same web server.", "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html", "output": "403"}
+          ]
         },
         {
           "task": "Show the permissions and the context of that file, `times.html`.",
           "command": "ls -lZ /var/www/html/times.html",
           "output": "-rw-r--r--. 1 root root unconfined_u:object_r:user_home_t:s0 14 Jan  1 03:28 /var/www/html/times.html",
-          "note": "The date differs on your machine."
+          "note": "The date differs on your machine.",
+          "others": [
+            {"task": "Show the permissions and the context of the file `menu.html` of the web server.", "command": "ls -lZ /var/www/html/menu.html", "output": "-rw-r--r--. 1 root root unconfined_u:object_r:user_tmp_t:s0 11 Jan  1 05:38 /var/www/html/menu.html"}
+          ]
         }
       ]
     },
@@ -100,7 +106,10 @@
           "task": "Have the web server refuse `times.html` once more, and show only the newest refusal of `httpd`.",
           "command": "curl -s -o /dev/null http://localhost/times.html\nsudo ausearch -m avc -ts recent -c httpd | tail -n 1",
           "output": "type=AVC msg=audit(1798774122.682:207): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/times.html\" dev=\"vda4\" ino=100024 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0",
-          "note": "Times and numbers differ on your machine."
+          "note": "Times and numbers differ on your machine.",
+          "others": [
+            {"task": "Have the web server refuse `menu.html`, and show only the newest refusal of `httpd`.", "command": "curl -s -o /dev/null http://localhost/menu.html\nsudo ausearch -m avc -ts recent -c httpd | tail -n 1", "output": "type=AVC msg=audit(1798781897.887:201): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/menu.html\" dev=\"vda4\" ino=100023 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_tmp_t:s0 tclass=file permissive=0"}
+          ]
         }
       ],
       "more": [
@@ -141,7 +150,10 @@
         {
           "task": "Find out in the same way whether SELinux is what refuses `plan.html`, and leave the mode as it should be.",
           "command": "sudo setenforce 0\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/plan.html\nsudo setenforce 1\ngetenforce",
-          "output": "200\nEnforcing"
+          "output": "200\nEnforcing",
+          "others": [
+            {"task": "Find out in the same way whether SELinux is what refuses `menu.html`, and leave the mode as it should be.", "command": "sudo setenforce 0\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html\nsudo setenforce 1\ngetenforce", "output": "200\nEnforcing"}
+          ]
         }
       ]
     },
@@ -169,7 +181,10 @@
         {
           "task": "Repair `times.html` so that the web server serves it, and fetch it.",
           "command": "sudo restorecon -v /var/www/html/times.html\ncurl http://localhost/times.html",
-          "output": "Relabeled /var/www/html/times.html from unconfined_u:object_r:user_home_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nOpening hours"
+          "output": "Relabeled /var/www/html/times.html from unconfined_u:object_r:user_home_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nOpening hours",
+          "others": [
+            {"task": "Repair `menu.html` so that the web server serves it, and fetch it.", "command": "sudo restorecon -v /var/www/html/menu.html\ncurl http://localhost/menu.html", "output": "Relabeled /var/www/html/menu.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nLunch menu"}
+          ]
         }
       ],
       "more": [
@@ -187,12 +202,18 @@
           "task": "Confirm that `plan.html` is refused, and find the log line that says why.",
           "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/plan.html\nsudo ausearch -m avc -ts recent -c httpd | tail -n 1",
           "output": "403\ntype=AVC msg=audit(1798774122.689:213): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/plan.html\" dev=\"vda4\" ino=100023 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:tmp_t:s0 tclass=file permissive=0",
-          "note": "Times and numbers differ on your machine."
+          "note": "Times and numbers differ on your machine.",
+          "others": [
+            {"task": "Confirm that `menu.html` is refused, and find the log line that says why.", "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html\nsudo ausearch -m avc -ts recent -c httpd | tail -n 1", "output": "403\ntype=AVC msg=audit(1798781898.408:201): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/menu.html\" dev=\"vda4\" ino=100023 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_tmp_t:s0 tclass=file permissive=0"}
+          ]
         },
         {
           "task": "Compare the type the file has with the type the policy expects at that path.",
           "command": "ls -Z /var/www/html/plan.html\nmatchpathcon /var/www/html/plan.html",
-          "output": "unconfined_u:object_r:tmp_t:s0 /var/www/html/plan.html\n/var/www/html/plan.html\tsystem_u:object_r:httpd_sys_content_t:s0"
+          "output": "unconfined_u:object_r:tmp_t:s0 /var/www/html/plan.html\n/var/www/html/plan.html\tsystem_u:object_r:httpd_sys_content_t:s0",
+          "others": [
+            {"task": "Compare the type that `menu.html` has with the type the policy expects at that path.", "command": "ls -Z /var/www/html/menu.html\nmatchpathcon /var/www/html/menu.html", "output": "unconfined_u:object_r:user_tmp_t:s0 /var/www/html/menu.html\n/var/www/html/menu.html\tsystem_u:object_r:httpd_sys_content_t:s0"}
+          ]
         },
         {
           "task": "Apply the fix that fits, and fetch the page.",

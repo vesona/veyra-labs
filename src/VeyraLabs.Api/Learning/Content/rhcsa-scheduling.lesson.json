@@ -65,7 +65,10 @@
         {
           "task": "Make sure that both services run now and after a restart.",
           "command": "sudo systemctl enable --now atd crond\nsystemctl is-enabled atd crond",
-          "output": "enabled\nenabled"
+          "output": "enabled\nenabled",
+          "others": [
+            {"task": "Make sure that `crond` runs now and after a restart, and check it.", "command": "sudo systemctl enable --now crond\nsystemctl is-active crond\nsystemctl is-enabled crond", "output": "active\nenabled"}
+          ]
         }
       ]
     },
@@ -107,7 +110,10 @@
         {
           "task": "Have `date` run once, one hour from now, and see that it is waiting.",
           "command": "echo date | at now + 1 hour\natq",
-          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 04:52:00 2027\n1\tFri Jan  1 04:52:00 2027 a student"
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 04:52:00 2027\n1\tFri Jan  1 04:52:00 2027 a student",
+          "others": [
+            {"task": "Have `uptime` run once, two hours from now, and see that it is waiting.", "command": "echo uptime | at now + 2 hours\natq", "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 07:26:00 2027\n1\tFri Jan  1 07:26:00 2027 a student"}
+          ]
         },
         {
           "task": "Have the command `uptime` run at 23:00, then remove that job again.",
@@ -166,12 +172,18 @@
           "task": "Add a job for yourself that runs `/usr/bin/true` every day at 06:15. Keep the two jobs you already have.",
           "command": "crontab -l > jobs\necho '15 6 * * * /usr/bin/true' >> jobs\ncrontab jobs\ncrontab -l",
           "note": "`crontab -e` does the same in an editor. `crontab <file>` installs a file as your table.",
-          "output": "*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n15 6 * * * /usr/bin/true"
+          "output": "*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n15 6 * * * /usr/bin/true",
+          "others": [
+            {"task": "Add a job for yourself that runs `/usr/bin/id` every day at 18:45. Keep the jobs you already have.", "command": "crontab -l > jobs\necho '45 18 * * * /usr/bin/id' >> jobs\ncrontab jobs\ncrontab -l", "output": "*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n45 18 * * * /usr/bin/id"}
+          ]
         },
         {
           "task": "Give `maria` a job that runs `/usr/bin/id` every 20 minutes from 06:00 to 11:59, on Saturdays and Sundays, keeping any job she has.",
           "command": "sudo crontab -u maria -l > /tmp/m\necho '*/20 6-11 * * 6,0 /usr/bin/id' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo crontab -u maria -l",
-          "output": "0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id"
+          "output": "0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id",
+          "others": [
+            {"task": "Give `maria` a job that runs `/usr/bin/date` every 10 minutes from 13:00 to 17:59, from Monday to Wednesday, keeping any job the account has.", "command": "sudo crontab -u maria -l > /tmp/m2\necho '*/10 13-17 * * 1-3 /usr/bin/date' >> /tmp/m2\nsudo crontab -u maria /tmp/m2\nsudo crontab -u maria -l", "output": "0 12 * * * /usr/bin/uptime\n*/10 13-17 * * 1-3 /usr/bin/date"}
+          ]
         }
       ]
     },
@@ -195,7 +207,10 @@
         {
           "task": "Find the full path of the command `tar`.",
           "command": "command -v tar",
-          "output": "/usr/bin/tar"
+          "output": "/usr/bin/tar",
+          "others": [
+            {"task": "Find the full path of the command `gzip`.", "command": "command -v gzip", "output": "/usr/bin/gzip"}
+          ]
         }
       ]
     },
@@ -233,7 +248,10 @@
           "task": "Let only `maria` and `student` use `crontab`.",
           "command": "echo maria | sudo tee /etc/cron.allow\necho student | sudo tee -a /etc/cron.allow\ncrontab -l",
           "note": "One name on each line. An editor works too.",
-          "output": "maria\nstudent\n*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n15 6 * * * /usr/bin/true"
+          "output": "maria\nstudent\n*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n15 6 * * * /usr/bin/true",
+          "others": [
+            {"task": "Let only `otto` and `student` use `crontab`.", "command": "echo otto | sudo tee /etc/cron.allow\necho student | sudo tee -a /etc/cron.allow\ncrontab -l", "output": "otto\nstudent\n*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh"}
+          ]
         }
       ],
       "more": [
@@ -249,7 +267,10 @@
         {
           "task": "`maria` needs `/usr/bin/uptime` to run once at 22:00, and `/usr/bin/date` to run every Sunday at 07:15. Set up both, keeping what she has, and check.",
           "command": "echo /usr/bin/uptime | sudo -iu maria at 22:00\nsudo crontab -u maria -l > /tmp/m\necho '15 7 * * 0 /usr/bin/date' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo atq\nsudo crontab -u maria -l",
-          "output": "warning: commands will be executed using /bin/sh\njob 4 at Fri Jan  1 22:00:00 2027\n1\tFri Jan  1 04:52:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria\n4\tFri Jan  1 22:00:00 2027 a maria\n0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id\n15 7 * * 0 /usr/bin/date"
+          "output": "warning: commands will be executed using /bin/sh\njob 4 at Fri Jan  1 22:00:00 2027\n1\tFri Jan  1 04:52:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria\n4\tFri Jan  1 22:00:00 2027 a maria\n0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id\n15 7 * * 0 /usr/bin/date",
+          "others": [
+            {"task": "`otto` needs `/usr/bin/id` to run once at 21:00, and `/usr/bin/uptime` to run every Monday at 05:30. Set up both, and check.", "command": "echo /usr/bin/id | sudo -iu otto at 21:00\necho '30 5 * * 1 /usr/bin/uptime' | sudo crontab -u otto -\nsudo atq\nsudo crontab -u otto -l", "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 21:00:00 2027\n1\tFri Jan  1 21:00:00 2027 a otto\n30 5 * * 1 /usr/bin/uptime"}
+          ]
         }
       ]
     }

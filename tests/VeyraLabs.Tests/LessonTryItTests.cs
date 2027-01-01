@@ -122,6 +122,43 @@ public partial class LessonTryItTests
         Assert.True(broken.Count == 0, string.Join('\n', broken));
     }
 
+    /// <summary>"Try another": each other version of a goal works on a new server, and after the goal itself.</summary>
+    [Fact]
+    public void Every_other_version_of_a_goal_can_be_done()
+    {
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        var broken = new List<string>();
+        foreach (var lesson in LessonLibrary.All)
+            foreach (var goal in lesson.Parts.SelectMany(p => p.Goals ?? []).Where(g => g.Others is not null))
+            {
+                if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
+                foreach (var version in goal.Others!) Do([version], fresh: true);
+                // A learner may press "Try another" with the earlier ones done on the same machine.
+                Do(goal.Versions(), fresh: false);
+
+                void Do(Exercise[] versions, bool fresh)
+                {
+                    LessonMachines.Forget(lesson.Id);
+                    var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
+                    if (view.Root) shell.Run("sudo -i");
+                    foreach (var version in versions)
+                    {
+                        var said = string.Join('\n', LessonMachines.Lines(version.Command!.Split('\n')).Select(line => shell.Run(line)).Select(r => r.Output + r.Error));
+                        // The first wording builds on the lesson so far, and has its own checks.
+                        if (version == goal) continue;
+                        // On a used machine the words may differ, but nothing new may get in the way.
+                        var expected = fresh ? version.Output! : said;
+                        var there = Words(said.Replace("'", "")).ToHashSet();
+                        var missing = fresh ? Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray()
+                            : InTheWay().Matches(said).Select(m => m.Value).Where(m => !InTheWay().IsMatch(version.Output!)).ToArray();
+                        if (missing.Length > 0) broken.Add($"{lesson.Id}: {version.Task}{(fresh ? ": not printed: " : ": in the way after the ones before: ")}{string.Join(' ', missing)}\n{said}");
+                    }
+                    LessonMachines.Forget(lesson.Id);
+                }
+            }
+        Assert.True(broken.Count == 0, string.Join('\n', broken.Distinct()));
+    }
+
     /// <summary>The steps of these parts that are typed at the prompt, each with the line the shell gets. The lines of a
     /// here document are typed one by one and run together. An editor is left out.</summary>
     private static IEnumerable<(DoStep Step, string Line)> Typed(IEnumerable<LessonPart> parts)
@@ -157,6 +194,9 @@ public partial class LessonTryItTests
 
     /// <summary>A Git commit id holds the time of the commit, so it differs on every run.</summary>
     private static string NoCommitIds(string command, string text) => GitCommand().IsMatch(command) ? CommitId().Replace(text, "id") : text;
+
+    [GeneratedRegex("File exists|already exists|is busy|already in use")]
+    private static partial Regex InTheWay();
 
     [GeneratedRegex(@"(^|&& |\n)git ")]
     private static partial Regex GitCommand();

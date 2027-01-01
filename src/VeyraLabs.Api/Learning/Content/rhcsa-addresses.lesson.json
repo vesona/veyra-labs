@@ -85,17 +85,26 @@
         {
           "task": "Show only the card `enp1s0` with its address.",
           "command": "ip -br addr show enp1s0",
-          "output": "enp1s0           UP             172.25.250.10/24"
+          "output": "enp1s0           UP             172.25.250.10/24",
+          "others": [
+            {"task": "Show only the card `lo` with its address.", "command": "ip -br addr show lo", "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp1s0           UP             172.25.250.10/24\nenp2s0           UP             "}
+          ]
         },
         {
           "task": "Save the gateway line of the routing table in `gateway.txt` and print the file.",
           "command": "ip route | grep default > gateway.txt\ncat gateway.txt",
-          "output": "default via 172.25.250.254 dev enp1s0 proto static metric 100 "
+          "output": "default via 172.25.250.254 dev enp1s0 proto static metric 100 ",
+          "others": [
+            {"task": "Save the line of the routing table for the card `enp1s0` that names the gateway in `way.txt`, and print the file.", "command": "ip route | grep via > way.txt\ncat way.txt", "output": "default via 172.25.250.254 dev enp1s0 proto static metric 100 "}
+          ]
         },
         {
           "task": "Show the saved gateway of the profile `enp1s0`, and nothing else of that profile.",
           "command": "nmcli -f ipv4.gateway connection show enp1s0",
-          "output": "ipv4.gateway:                           172.25.250.254"
+          "output": "ipv4.gateway:                           172.25.250.254",
+          "others": [
+            {"task": "Show the saved DNS servers of the profile `enp1s0`, and nothing else of that profile.", "command": "nmcli -f ipv4.dns connection show enp1s0", "output": "ipv4.dns:                               172.25.250.254"}
+          ]
         }
       ]
     },
@@ -138,13 +147,19 @@
           "task": "Check with exactly two questions that the machine `servera` answers.",
           "command": "ping -c 2 servera",
           "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms",
-          "note": "Times differ on your machine."
+          "note": "Times differ on your machine.",
+          "others": [
+            {"task": "Check with exactly three questions that the machine `serverb` answers.", "command": "ping -c 3 serverb", "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms"}
+          ]
         },
         {
           "task": "Ping `serverb` once, and save only the line about packet loss in `ping.txt`. Print the file.",
           "command": "ping -c 1 serverb | grep loss > ping.txt\ncat ping.txt",
           "output": "",
-          "note": "The time differs on your machine."
+          "note": "The time differs on your machine.",
+          "others": [
+            {"task": "Ping `servera` once, and save only the line about packet loss in `loss.txt`. Print the file.", "command": "ping -c 1 servera | grep loss > loss.txt\ncat loss.txt", "output": "1 packets transmitted, 1 received, 0% packet loss, time 0ms"}
+          ]
         }
       ]
     },
@@ -192,18 +207,27 @@
         {
           "task": "Make a profile `spare` for `enp2s0` with the address `192.0.2.50/24`, set by hand, without switching to it. Show its saved address.",
           "command": "sudo nmcli connection add type ethernet con-name spare ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.50/24\nnmcli -f ipv4.addresses connection show spare",
-          "output": "Connection 'spare' (06972dcf-6973-fb82-2616-56d2e712344c) successfully added.\nipv4.addresses:                         192.0.2.50/24"
+          "output": "Connection 'spare' (06972dcf-6973-fb82-2616-56d2e712344c) successfully added.\nipv4.addresses:                         192.0.2.50/24",
+          "others": [
+            {"task": "Make a profile `second` for `enp2s0` with the address `192.0.2.60/24`, set by hand, without switching to it. Show its saved address.", "command": "sudo nmcli con add type ethernet con-name second ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.60/24\nnmcli -f ipv4.addresses connection show second", "output": "Connection 'second' (ac7a3616-7ab6-014a-7c8d-a8ab95682ccb) successfully added.\nipv4.addresses:                         192.0.2.60/24"}
+          ]
         },
         {
           "task": "Now use `spare`, and prove that the card has the address.",
           "command": "sudo nmcli connection up spare\nip -br -4 addr show enp2s0",
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             192.0.2.50/24"
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             192.0.2.50/24",
+          "others": [
+            {"task": "Make a profile `bench` for `enp2s0` with the address `192.0.2.70/24`, use it, and prove that the card has the address.", "command": "sudo nmcli con add type ethernet con-name bench ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.70/24\nsudo nmcli con up bench\nip -br -4 addr show enp2s0", "output": "Connection 'bench' (8cc2321b-8cb3-4805-0ecc-c1bd60ff9702) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             192.0.2.70/24"}
+          ]
         },
         {
           "task": "Delete the profile `spare`, and list the profiles that are left.",
           "command": "sudo nmcli connection delete spare\nnmcli connection show",
           "output": "Connection 'spare' (06972dcf-6973-fb82-2616-56d2e712344c) successfully deleted.\nNAME     UUID                                  TYPE      DEVICE \nenp1s0   89c1dc81-dae7-58f3-b99b-b5c14eb0295f  ethernet  enp1s0\nlo       3abf28e5-6a75-4d3a-9281-a1eb213c9f72  loopback  lo\nlab-net  34f50876-6569-d77c-6845-c3378b3e9361  ethernet  --",
-          "note": "If you made `lab-net` above, it is listed too."
+          "note": "If you made `lab-net` above, it is listed too.",
+          "others": [
+            {"task": "Make a profile `temp` for `enp2s0` with any address, delete it, and list the profiles that are left.", "command": "sudo nmcli con add type ethernet con-name temp ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.80/24\nsudo nmcli connection delete temp\nnmcli connection show", "output": "Connection 'temp' (b34e86a6-b039-f6e1-e00d-75293a8840ab) successfully added.\nConnection 'temp' (b34e86a6-b039-f6e1-e00d-75293a8840ab) successfully deleted.\nNAME    UUID                                  TYPE      DEVICE \nenp1s0  89c1dc81-dae7-58f3-b99b-b5c14eb0295f  ethernet  enp1s0\nlo      3abf28e5-6a75-4d3a-9281-a1eb213c9f72  loopback  lo"}
+          ]
         }
       ]
     },
@@ -251,22 +275,34 @@
           "task": "Make a profile `work` for `enp2s0` with the address `198.51.100.10/24`, set by hand, and use it.",
           "command": "sudo nmcli con add type ethernet con-name work ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.10/24\nsudo nmcli con up work",
           "output": "Connection 'work' (d73ee100-55af-76b2-22f1-d6eab5bec014) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)",
-          "note": "The number in brackets differs on your machine."
+          "note": "The number in brackets differs on your machine.",
+          "others": [
+            {"task": "Make a profile `desk` for `enp2s0` with the address `198.51.100.30/24`, set by hand, and use it.", "command": "sudo nmcli con add type ethernet con-name desk ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.30/24\nsudo nmcli con up desk\nip -br -4 addr show enp2s0", "output": "Connection 'desk' (7a41be49-40d7-a080-031b-636b44cfc26f) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.30/24"}
+          ]
         },
         {
           "task": "Add a second address, `198.51.100.11/24`, and make the card use both. Show them.",
           "command": "sudo nmcli con mod work +ipv4.addresses 198.51.100.11/24\nsudo nmcli con up work\nip -br -4 addr show enp2s0",
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.10/24 198.51.100.11/24"
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.10/24 198.51.100.11/24",
+          "others": [
+            {"task": "Make a profile `pair` for `enp2s0` with the address `198.51.100.40/24`. Add a second one, ending in .41, then use both and show them.", "command": "sudo nmcli con add type ethernet con-name pair ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.40/24\nsudo nmcli con mod pair +ipv4.addresses 198.51.100.41/24\nsudo nmcli con up pair\nip -br -4 addr show enp2s0", "output": "Connection 'pair' (46bdd847-7887-cc31-d61c-1cfac962cd41) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.40/24 198.51.100.41/24"}
+          ]
         },
         {
           "task": "Take `198.51.100.11/24` off again, and apply that.",
           "command": "sudo nmcli con mod work -ipv4.addresses 198.51.100.11/24\nsudo nmcli con up work\nip -br -4 addr show enp2s0",
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.10/24"
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.10/24",
+          "others": [
+            {"task": "Make a profile `trim` for `enp2s0` with two addresses, 198.51.100.50 and .51, both /24. Take the second off again, apply it and show it.", "command": "sudo nmcli con add type ethernet con-name trim ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.50/24,198.51.100.51/24\nsudo nmcli con up trim\nsudo nmcli con mod trim -ipv4.addresses 198.51.100.51/24\nsudo nmcli con up trim\nip -br -4 addr show enp2s0", "output": "Connection 'trim' (bf977c65-f32d-e2f6-3696-9d30e1f0b422) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.50/24"}
+          ]
         },
         {
           "task": "Replace the address with `198.51.100.20/24`, apply it and show it.",
           "command": "sudo nmcli con mod work ipv4.addresses 198.51.100.20/24\nsudo nmcli con up work\nip -br -4 addr show enp2s0",
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.20/24"
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.20/24",
+          "others": [
+            {"task": "Make a profile `swapip` for `enp2s0` with `198.51.100.60/24`. Then replace the address with one ending in .61, apply it and show it.", "command": "sudo nmcli con add type ethernet con-name swapip ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.60/24\nsudo nmcli con mod swapip ipv4.addresses 198.51.100.61/24\nsudo nmcli con up swapip\nip -br -4 addr show enp2s0", "output": "Connection 'swapip' (96a8aa5e-56f1-c084-3dc9-87291794f650) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.61/24"}
+          ]
         },
         {
           "task": "Delete the profile `work`.",
@@ -319,13 +355,19 @@
         {
           "task": "Show whether NetworkManager starts at boot.",
           "command": "systemctl is-enabled NetworkManager",
-          "output": "enabled"
+          "output": "enabled",
+          "others": [
+            {"task": "Show whether NetworkManager runs now.", "command": "systemctl is-active NetworkManager", "output": "active"}
+          ]
         },
         {
           "task": "Make a profile `later` for `enp2s0` that uses DHCP and does not start by itself. Show that it does not.",
           "command": "sudo nmcli con add type ethernet con-name later ifname enp2s0 connection.autoconnect no\nnmcli -f connection.autoconnect connection show later",
           "output": "Connection 'later' (d883921d-ea48-1a94-ce1f-e0d2378ef8b7) successfully added.\nconnection.autoconnect:                 no",
-          "note": "The number in brackets differs on your machine."
+          "note": "The number in brackets differs on your machine.",
+          "others": [
+            {"task": "Make a profile `quiet` for `enp2s0` that uses DHCP and does not start by itself. Show that it does not.", "command": "sudo nmcli con add type ethernet con-name quiet ifname enp2s0 connection.autoconnect no\nnmcli -f connection.autoconnect connection show quiet", "output": "Connection 'quiet' (47078f00-e2f4-847c-62ba-a991a538025b) successfully added.\nconnection.autoconnect:                 no"}
+          ]
         },
         {
           "task": "Make it start by itself after all, show the setting, then delete the profile.",
@@ -384,18 +426,27 @@
         {
           "task": "Write `2001:0db8:0020:0000:0000:0000:0000:0020` in its shortest form into `short.txt`, and print the file.",
           "command": "echo 2001:db8:20::20 > short.txt\ncat short.txt",
-          "output": "2001:db8:20::20"
+          "output": "2001:db8:20::20",
+          "others": [
+            {"task": "Write `2001:0db8:0000:0000:0030:0000:0000:0005` in its shortest form into `brief.txt`, and print the file.", "command": "echo 2001:db8::30:0:0:5 > brief.txt\ncat brief.txt", "output": "2001:db8::30:0:0:5"}
+          ]
         },
         {
           "task": "Make a profile `six` for `enp2s0` with that address, set by hand, and the gateway `2001:db8:20::1`. Use it and show the card's IPv6 addresses.",
           "command": "sudo nmcli con add type ethernet con-name six ifname enp2s0 ipv6.method manual ipv6.addresses 2001:db8:20::20/64 ipv6.gateway 2001:db8:20::1\nsudo nmcli con up six\nip -br -6 addr show enp2s0",
           "output": "Connection 'six' (828d7744-5e36-f64a-81c4-0d5f0eef5cf6) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             2001:db8:20::20/64",
-          "note": "The number in brackets differs on your machine."
+          "note": "The number in brackets differs on your machine.",
+          "others": [
+            {"task": "Make a profile `seven` for `enp2s0` with the address `2001:db8:40::40/64` and the gateway 2001:db8:40::1. Use it and show the card's IPv6 addresses.", "command": "sudo nmcli con add type ethernet con-name seven ifname enp2s0 ipv6.method manual ipv6.addresses 2001:db8:40::40/64 ipv6.gateway 2001:db8:40::1\nsudo nmcli con up seven\nip -br -6 addr show enp2s0", "output": "Connection 'seven' (2bd0a83b-fd16-012a-c1a8-ba1a1f036d7c) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             2001:db8:40::40/64"}
+          ]
         },
         {
           "task": "Show only the line of the IPv6 routes that names the gateway of `enp2s0`.",
           "command": "ip -6 route | grep 2001:db8:20::1",
-          "output": "default via 2001:db8:20::1 dev enp2s0 proto static metric 101 "
+          "output": "default via 2001:db8:20::1 dev enp2s0 proto static metric 101 ",
+          "others": [
+            {"task": "Show only the line of the IPv6 routes that names the card `enp1s0`.", "command": "ip -6 route | grep enp1s0", "output": ""}
+          ]
         }
       ]
     },
@@ -410,7 +461,10 @@
           "task": "The card `enp2s0` needs a lasting profile called `office` with the address `203.0.113.10/24`. Its gateway is 203.0.113.1 and its DNS server 203.0.113.53. Put it into use.",
           "command": "sudo nmcli con add type ethernet con-name office ifname enp2s0 ipv4.method manual ipv4.addresses 203.0.113.10/24 ipv4.gateway 203.0.113.1 ipv4.dns 203.0.113.53\nsudo nmcli con up office",
           "output": "Connection 'office' (28f8c35c-ba38-6072-203e-4590ce03d00e) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)",
-          "note": "The number in brackets differs on your machine."
+          "note": "The number in brackets differs on your machine.",
+          "others": [
+            {"task": "The card `enp2s0` needs a lasting profile called `branch` with the address `203.0.113.80/24`. Its gateway is 203.0.113.1 and its DNS server 203.0.113.54. Put it into use.", "command": "sudo nmcli con add type ethernet con-name branch ifname enp2s0 ipv4.method manual ipv4.addresses 203.0.113.80/24 ipv4.gateway 203.0.113.1 ipv4.dns 203.0.113.54\nsudo nmcli con up branch\nip -br -4 addr show enp2s0", "output": "Connection 'branch' (4c768cf3-a08a-650b-78f4-254a4dc6d9b5) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             203.0.113.80/24"}
+          ]
         },
         {
           "task": "Give `office` the IPv6 address `2001:db8:30::10/64` as well, without losing anything, and apply it.",
@@ -425,18 +479,27 @@
         {
           "task": "Prove which addresses the card holds now, of both kinds.",
           "command": "ip -br addr show enp2s0",
-          "output": "enp2s0           UP             203.0.113.10/24 203.0.113.11/24 2001:db8:30::10/64"
+          "output": "enp2s0           UP             203.0.113.10/24 203.0.113.11/24 2001:db8:30::10/64",
+          "others": [
+            {"task": "Prove which addresses every card holds now, of both kinds.", "command": "ip -br addr", "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp1s0           UP             172.25.250.10/24\nenp2s0           UP             "}
+          ]
         },
         {
           "task": "Check that `serverb` still answers.",
           "command": "ping -c 1 serverb",
           "output": "",
-          "note": "The time differs on your machine."
+          "note": "The time differs on your machine.",
+          "others": [
+            {"task": "Check that `servera` still answers.", "command": "ping -c 1 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- servera ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms"}
+          ]
         },
         {
           "task": "Remove the profile `office`.",
           "command": "sudo nmcli con delete office",
-          "output": "Connection 'office' (28f8c35c-ba38-6072-203e-4590ce03d00e) successfully deleted."
+          "output": "Connection 'office' (28f8c35c-ba38-6072-203e-4590ce03d00e) successfully deleted.",
+          "others": [
+            {"task": "Make a profile `gone` for `enp2s0` with any address, and remove it again.", "command": "sudo nmcli con add type ethernet con-name gone ifname enp2s0 ipv4.method manual ipv4.addresses 203.0.113.90/24\nsudo nmcli con delete gone", "output": "Connection 'gone' (deb93b28-02ef-84e6-3abf-b538efa1eca7) successfully added.\nConnection 'gone' (deb93b28-02ef-84e6-3abf-b538efa1eca7) successfully deleted."}
+          ]
         }
       ]
     }

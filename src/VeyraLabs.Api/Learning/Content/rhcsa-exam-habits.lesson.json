@@ -76,13 +76,19 @@
         {
           "task": "Work out how many bytes 2 GiB are.",
           "command": "echo $((2 * 1024 * 1024 * 1024))",
-          "output": "2147483648"
+          "output": "2147483648",
+          "others": [
+            {"task": "Work out how many bytes 3 GiB are.", "command": "echo $((3 * 1024 * 1024 * 1024))", "output": "3221225472"}
+          ]
         },
         {
           "task": "Find the disks of this machine that have no parts on them yet.",
           "command": "lsblk",
           "output": "vdb    252:16   0    5G  0 disk\nvdc    252:32   0    5G  0 disk",
-          "note": "These are the last two lines. No lines hang under them."
+          "note": "These are the last two lines. No lines hang under them.",
+          "others": [
+            {"task": "Show the disks with their parts and where each is mounted, with the filesystem on each.", "command": "lsblk -f", "output": "NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvda\n├─vda1\n├─vda2 vfat   FAT16 EFI   07AF-A9AC                               191M     5% /boot/efi\n├─vda3 swap   1           5b9e1c3a-6f0e-4d0a-9a51-2f4f7a1d8c22                [SWAP]\n└─vda4 xfs          rocky 726bc781-b6f1-49ed-b938-17929071430d     16G    10% /\nvdb\nvdc"}
+          ]
         }
       ]
     },
@@ -123,13 +129,19 @@
         {
           "task": "Make `chronyd` stay off after a restart while it keeps running now. Prove both.",
           "command": "sudo systemctl disable chronyd\nsystemctl is-enabled chronyd\nsystemctl is-active chronyd",
-          "output": "Removed '/etc/systemd/system/multi-user.target.wants/chronyd.service'.\ndisabled\nactive"
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/chronyd.service'.\ndisabled\nactive",
+          "others": [
+            {"task": "Make `crond` stay off after a restart while it keeps running now. Prove both.", "command": "sudo systemctl disable crond\nsystemctl is-enabled crond\nsystemctl is-active crond", "output": "Removed '/etc/systemd/system/multi-user.target.wants/crond.service'.\ndisabled\nactive"}
+          ]
         },
         {
           "task": "Put `chronyd` right again, so that it starts at boot, and prove it.",
           "command": "sudo systemctl enable --now chronyd\nsystemctl is-enabled chronyd",
           "output": "enabled",
-          "note": "On a server where the goal before was done, a line about the new link appears too."
+          "note": "On a server where the goal before was done, a line about the new link appears too.",
+          "others": [
+            {"task": "Stop `crond` from starting at boot, then put it right again so that it starts at boot, and prove it.", "command": "sudo systemctl disable crond\nsudo systemctl enable --now crond\nsystemctl is-enabled crond", "output": "Removed '/etc/systemd/system/multi-user.target.wants/crond.service'.\nCreated symlink '/etc/systemd/system/multi-user.target.wants/crond.service' → '/usr/lib/systemd/system/crond.service'.\nenabled"}
+          ]
         }
       ]
     },
@@ -170,7 +182,10 @@
         {
           "task": "Make a user `vera` and a folder `/srv/vera` that only that user can write in. Test it as the new user, and as `nobody`.",
           "command": "sudo useradd vera\nsudo mkdir /srv/vera\nsudo chown vera /srv/vera\nsudo chmod 700 /srv/vera\nsudo -u vera touch /srv/vera/ok\nsudo -u nobody touch /srv/vera/no",
-          "output": "touch: cannot touch '/srv/vera/no': Permission denied"
+          "output": "touch: cannot touch '/srv/vera/no': Permission denied",
+          "others": [
+            {"task": "Make a user `ines` and a folder `/srv/ines` that only that user can write in. Test it as the new user, and as `nobody`.", "command": "sudo useradd ines\nsudo mkdir /srv/ines\nsudo chown ines /srv/ines\nsudo chmod 700 /srv/ines\nsudo -u ines touch /srv/ines/ok\nsudo -u nobody touch /srv/ines/no", "output": "touch: cannot touch '/srv/ines/no': Permission denied"}
+          ]
         }
       ]
     },
@@ -199,7 +214,10 @@
         {
           "task": "Give the empty disk `/dev/vdb` an XFS filesystem, and have it mounted at `/mnt/habits` at every start. Check `fstab` and try the mount without restarting.",
           "command": "sudo mkfs.xfs -q /dev/vdb\nsudo mkdir /mnt/habits\necho \"UUID=$(sudo blkid -s UUID -o value /dev/vdb) /mnt/habits xfs defaults 0 0\" | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /mnt/habits",
-          "output": "Success, no errors or warnings detected\nTARGET      SOURCE   FSTYPE OPTIONS\n/mnt/habits /dev/vdb xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+          "output": "Success, no errors or warnings detected\nTARGET      SOURCE   FSTYPE OPTIONS\n/mnt/habits /dev/vdb xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota",
+          "others": [
+            {"task": "Give the empty disk `/dev/vdc` an ext4 filesystem, and have it mounted at `/mnt/drill` at every start. Check `fstab` and try the mount without restarting.", "command": "sudo mkfs.ext4 -q -F /dev/vdc\nsudo mkdir /mnt/drill\necho \"UUID=$(sudo blkid -s UUID -o value /dev/vdc) /mnt/drill ext4 defaults 0 2\" | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /mnt/drill", "output": "UUID=fec50738-aa75-4e2c-a649-e35886a978c8 /mnt/drill ext4 defaults 0 2\nSuccess, no errors or warnings detected\nTARGET     SOURCE   FSTYPE OPTIONS\n/mnt/drill /dev/vdc ext4   rw,relatime,seclabel"}
+          ]
         },
         {
           "task": "Restart the server, then prove that the mount came back and that nothing failed.",
@@ -223,12 +241,18 @@
         {
           "task": "Show that both the saved and the running firewall rules leave out the service `http`.",
           "command": "sudo firewall-cmd --permanent --list-services\nsudo firewall-cmd --list-services",
-          "output": "cockpit dhcpv6-client ssh\ncockpit dhcpv6-client ssh"
+          "output": "cockpit dhcpv6-client ssh\ncockpit dhcpv6-client ssh",
+          "others": [
+            {"task": "Show that both the saved and the running firewall rules leave out the service `ftp`.", "command": "sudo firewall-cmd --permanent --list-services\nsudo firewall-cmd --list-services", "output": "cockpit dhcpv6-client ssh\ncockpit dhcpv6-client ssh"}
+          ]
         },
         {
           "task": "Prove that `crond` runs now and will run after a restart.",
           "command": "systemctl is-active crond\nsystemctl is-enabled crond",
-          "output": "active\nenabled"
+          "output": "active\nenabled",
+          "others": [
+            {"task": "Prove that `sshd` runs now and will run after a restart.", "command": "systemctl is-active sshd\nsystemctl is-enabled sshd", "output": "active\nenabled"}
+          ]
         }
       ]
     }

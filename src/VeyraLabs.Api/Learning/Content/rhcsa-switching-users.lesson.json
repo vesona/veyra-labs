@@ -40,7 +40,10 @@
         {
           "task": "Print your own username, then the names of all your groups.",
           "command": "whoami\ngroups",
-          "output": "student\nstudent wheel"
+          "output": "student\nstudent wheel",
+          "others": [
+            {"task": "Print the names of all your groups, then your numbers with `id`.", "command": "groups\nid", "output": "student wheel\nuid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"}
+          ]
         }
       ],
       "more": ["From another computer you sign in with `ssh <user>@<host>`. SSH, a safe way to sign in over a network, has [its own lesson](/learn/rhcsa-ssh).", "A server usually runs in text mode, with no desktop. Red Hat calls this the **multi-user target**. You do not need it yet.", "A console offers several screens to log in on, the **virtual terminals**. Ctrl+Alt+F1 to F6 move between them."]
@@ -79,7 +82,10 @@
         {
           "task": "Without staying logged in as `omar`, make a file `note` in that home folder as `omar`, and show who owns it.",
           "command": "sudo su - omar -c 'touch note; ls -l note'",
-          "output": "-rw-r--r--. 1 omar omar 0 Jan  1 03:44 note"
+          "output": "-rw-r--r--. 1 omar omar 0 Jan  1 03:44 note",
+          "others": [
+            {"task": "Without staying logged in as `omar`, make a folder `inbox` in that home folder as `omar`, and show who owns it.", "command": "sudo su - omar -c 'mkdir inbox; ls -ld inbox'", "output": "drwxr-xr-x. 2 omar omar 6 Jan  1 05:25 inbox"}
+          ]
         }
       ],
       "more": ["The settings a shell carries are its **environment**. One of them, `PATH`, lists the folders the shell searches for programs.", "If root has no password, `su -` to root always fails. Use `sudo -i` instead."]
@@ -114,7 +120,10 @@
         {
           "task": "The account `backupbot` refuses logins. Make it create the file `/tmp/from-bot` all the same, and show the owner.",
           "command": "sudo -u backupbot touch /tmp/from-bot\nls -l /tmp/from-bot",
-          "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 03:44 /tmp/from-bot"
+          "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 03:44 /tmp/from-bot",
+          "others": [
+            {"task": "The account `backupbot` refuses logins. Make it create the folder `/tmp/bot-box` all the same, and show the owner.", "command": "sudo -u backupbot mkdir /tmp/bot-box\nls -ld /tmp/bot-box", "output": "drwxr-xr-x. 2 backupbot backupbot 6 Jan  1 05:25 /tmp/bot-box"}
+          ]
         }
       ],
       "more": ["An expired account says so, and a forced change asks for a new password first."]
@@ -136,7 +145,10 @@
         {
           "task": "Make a user `ivo`. Show `ivo`'s `id` from a login shell of that account, without staying logged in.",
           "command": "sudo useradd ivo\nsudo su - ivo -c id",
-          "output": "uid=1002(ivo) gid=1002(ivo) groups=1002(ivo) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"
+          "output": "uid=1002(ivo) gid=1002(ivo) groups=1002(ivo) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
+          "others": [
+            {"task": "Make a user `ren`. Show the home folder you land in with a login shell of that account, without staying logged in.", "command": "sudo useradd ren\nsudo su - ren -c pwd", "output": "/home/ren"}
+          ]
         }
       ],
       "more": ["To prove that someone can really log in, switch from an ordinary account and type the password. A test as root proves little.", "Each `su` opens a new shell inside the last one."]
@@ -150,12 +162,18 @@
         {
           "task": "Make an account `rui`. As `rui`, and without staying logged in, write the word `hello` into a file in that home folder, and print it.",
           "command": "sudo useradd rui\nsudo su - rui -c 'echo hello > hi.txt; cat hi.txt'",
-          "output": "hello"
+          "output": "hello",
+          "others": [
+            {"task": "Make an account `sia`. As `sia`, and without staying logged in, write the word `ready` into a file in that home folder, and print it.", "command": "sudo useradd sia\nsudo su - sia -c 'echo ready > ok.txt; cat ok.txt'", "output": "ready"}
+          ]
         },
         {
           "task": "Make an account `bot5` that can get no shell. Then show the name it runs commands under.",
           "command": "sudo useradd -s /sbin/nologin bot5\nsudo -u bot5 whoami",
-          "output": "bot5"
+          "output": "bot5",
+          "others": [
+            {"task": "Make an account `bot8` that can get no shell. Then show the `id` a command run under it has.", "command": "sudo useradd -s /sbin/nologin bot8\nsudo -u bot8 id", "output": "uid=1002(bot8) gid=1002(bot8) groups=1002(bot8) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"}
+          ]
         }
       ]
     }

@@ -79,12 +79,18 @@
         {
           "task": "Make a page `rooms.html` in the web folder that says `open`, and fetch it through the web server.",
           "command": "echo open | sudo tee /var/www/html/rooms.html\ncurl http://localhost/rooms.html",
-          "output": "open\nopen"
+          "output": "open\nopen",
+          "others": [
+            {"task": "Make a page `hours.html` in the web folder that says `today`, and fetch it through the web server.", "command": "echo today | sudo tee /var/www/html/hours.html\ncurl http://localhost/hours.html", "output": "today\ntoday"}
+          ]
         },
         {
           "task": "Show the context of the page you just made.",
           "command": "ls -Z /var/www/html/rooms.html",
-          "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/rooms.html"
+          "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/rooms.html",
+          "others": [
+            {"task": "Make a page `new.html` in the web folder and show its context.", "command": "echo new | sudo tee /var/www/html/new.html\nls -Z /var/www/html/new.html", "output": "new\nunconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/new.html"}
+          ]
         }
       ]
     },
@@ -133,13 +139,19 @@
           "task": "Move the page `/tmp/staff.html` into the web folder, then ask the web server for it. Read what comes back.",
           "command": "sudo mv /tmp/staff.html /var/www/html/\ncurl http://localhost/staff.html",
           "output": "<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n</body></html>",
-          "note": "**403** is the web's code for \"refused\". The permissions are fine here: SELinux said no. The first lines of the answer are left out."
+          "note": "**403** is the web's code for \"refused\". The permissions are fine here: SELinux said no. The first lines of the answer are left out.",
+          "others": [
+            {"task": "Move the page `/tmp/about.html` into the web folder, then ask the web server for it. Read what comes back.", "command": "sudo mv /tmp/about.html /var/www/html/\ncurl http://localhost/about.html", "output": "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head>\n<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n</body></html>"}
+          ]
         },
         {
           "task": "Find out which context the policy expects for the folder `/srv/museum`.",
           "command": "matchpathcon /srv/museum",
           "output": "/srv/museum\tsystem_u:object_r:var_t:s0",
-          "note": "The policy knows nothing special about this folder, so it expects the general type `var_t`."
+          "note": "The policy knows nothing special about this folder, so it expects the general type `var_t`.",
+          "others": [
+            {"task": "Find out which context the policy expects for the folder `/srv/press`.", "command": "matchpathcon /srv/press", "output": "/srv/press\tsystem_u:object_r:var_t:s0"}
+          ]
         }
       ],
       "more": [
@@ -186,17 +198,26 @@
         {
           "task": "Move `/tmp/fees.html` into the web folder and give it the type the policy expects, so that the change is reported.",
           "command": "sudo mv /tmp/fees.html /var/www/html/\nsudo restorecon -v /var/www/html/fees.html",
-          "output": "Relabeled /var/www/html/fees.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+          "output": "Relabeled /var/www/html/fees.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "others": [
+            {"task": "Move `/tmp/timetable.html` into the web folder and give it the type the policy expects, so that the change is reported.", "command": "sudo mv /tmp/timetable.html /var/www/html/\nsudo restorecon -v /var/www/html/timetable.html", "output": "Relabeled /var/www/html/timetable.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"}
+          ]
         },
         {
           "task": "Set the type of that page to `tmp_t` by hand. Then see what a repair would do, without doing it.",
           "command": "sudo chcon -t tmp_t /var/www/html/fees.html\nsudo restorecon -nv /var/www/html/fees.html",
-          "output": "Would relabel /var/www/html/fees.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+          "output": "Would relabel /var/www/html/fees.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "others": [
+            {"task": "Make a page `draft.html` in the web folder and set its type to `user_tmp_t` by hand. Then see what a repair would do, without doing it.", "command": "echo draft | sudo tee /var/www/html/draft.html\nsudo chcon -t user_tmp_t /var/www/html/draft.html\nsudo restorecon -nv /var/www/html/draft.html", "output": "draft\nWould relabel /var/www/html/draft.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"}
+          ]
         },
         {
           "task": "Now repair it.",
           "command": "sudo restorecon -v /var/www/html/fees.html",
-          "output": "Relabeled /var/www/html/fees.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+          "output": "Relabeled /var/www/html/fees.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "others": [
+            {"task": "Make a page `broken.html` in the web folder with the type `tmp_t`, then repair it.", "command": "echo x | sudo tee /var/www/html/broken.html\nsudo chcon -t tmp_t /var/www/html/broken.html\nsudo restorecon -v /var/www/html/broken.html", "output": "x\nRelabeled /var/www/html/broken.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"}
+          ]
         }
       ],
       "more": [
@@ -247,7 +268,10 @@
         {
           "task": "`/srv/press` holds another website. Give it and its files the web type so that it survives a relabel.",
           "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/press(/.*)?'\nsudo restorecon -Rv /srv/press",
-          "output": "Relabeled /srv/press from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/press/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+          "output": "Relabeled /srv/press from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/press/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "others": [
+            {"task": "`/srv/museum` holds another website. Give it and its files the web type so that it survives a relabel.", "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/museum(/.*)?'\nsudo restorecon -Rv /srv/museum", "output": "Relabeled /srv/museum from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/museum/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"}
+          ]
         },
         {
           "task": "The press site must now accept files sent by visitors. Change its rule to the type `httpd_sys_rw_content_t`, which the web server may also write, and apply it.",
@@ -277,12 +301,18 @@
         {
           "task": "Create the folder `/srv/library` with a page `index.html` that says `library`. Then show the context of the page.",
           "command": "sudo mkdir /srv/library\necho library | sudo tee /srv/library/index.html\nls -Z /srv/library/index.html",
-          "output": "library\nunconfined_u:object_r:var_t:s0 /srv/library/index.html"
+          "output": "library\nunconfined_u:object_r:var_t:s0 /srv/library/index.html",
+          "others": [
+            {"task": "Create the folder `/srv/atlas` with a page `index.html` that says `atlas`. Then show the context of the page.", "command": "sudo mkdir /srv/atlas\necho atlas | sudo tee /srv/atlas/index.html\nls -Z /srv/atlas/index.html", "output": "atlas\nunconfined_u:object_r:var_t:s0 /srv/atlas/index.html"}
+          ]
         },
         {
           "task": "Label the folder and its page for the web server, so that a relabel of the system keeps it.",
           "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/library(/.*)?'\nsudo restorecon -Rv /srv/library",
-          "output": "Relabeled /srv/library from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/library/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+          "output": "Relabeled /srv/library from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/library/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "others": [
+            {"task": "Make a folder `/srv/shop` with a page `index.html`. Label both for the web server, so that a relabel of the system keeps it.", "command": "sudo mkdir /srv/shop\necho shop | sudo tee /srv/shop/index.html\nsudo semanage fcontext -a -t httpd_sys_content_t '/srv/shop(/.*)?'\nsudo restorecon -Rv /srv/shop", "output": "shop\nRelabeled /srv/shop from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/shop/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"}
+          ]
         },
         {
           "task": "Someone saved a page in `/tmp` and moved it into the library site. Do it yourself: write `/tmp/sale.html`, move it in, and give it the right type.",
@@ -293,7 +323,10 @@
           "task": "Prove that no file in the new site differs from the rules.",
           "command": "sudo restorecon -Rnv /srv/library",
           "output": "",
-          "note": "No output is the proof."
+          "note": "No output is the proof.",
+          "others": [
+            {"task": "Give `/srv/press` a lasting rule for the web type, apply it, and prove that no file there differs from the rules.", "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/press(/.*)?'\nsudo restorecon -R /srv/press\nsudo restorecon -Rnv /srv/press\nls -Z /srv/press", "output": "unconfined_u:object_r:httpd_sys_content_t:s0 index.html"}
+          ]
         }
       ]
     }

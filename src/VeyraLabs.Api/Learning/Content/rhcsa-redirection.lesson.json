@@ -52,12 +52,18 @@
         {
           "task": "Run one command that prints only a normal result about `/etc/shells`.",
           "command": "ls /etc/shells",
-          "output": "/etc/shells"
+          "output": "/etc/shells",
+          "others": [
+            {"task": "Run one command that prints only a normal result about `/etc/hosts`.", "command": "ls /etc/hosts", "output": "/etc/hosts"}
+          ]
         },
         {
           "task": "Run one command that prints a normal result about `/etc/shells` and an error about `/nowhere`.",
           "command": "ls /etc/shells /nowhere",
-          "output": "ls: cannot access '/nowhere': No such file or directory\n/etc/shells"
+          "output": "ls: cannot access '/nowhere': No such file or directory\n/etc/shells",
+          "others": [
+            {"task": "Run one command that prints a normal result about `/etc/hosts` and an error about `/gone`.", "command": "ls /etc/hosts /gone", "output": "/etc/hosts\nls: cannot access '/gone': No such file or directory"}
+          ]
         }
       ]
     },
@@ -94,17 +100,26 @@
         {
           "task": "Write the word `milk` into a new file `buy.txt`, add `bread` on a second line, and print the file.",
           "command": "echo milk > buy.txt\necho bread >> buy.txt\ncat buy.txt",
-          "output": "milk\nbread"
+          "output": "milk\nbread",
+          "others": [
+            {"task": "Write the word `tea` into a new file `list.txt`, add `rice` on a second line, and print the file.", "command": "echo tea > list.txt\necho rice >> list.txt\ncat list.txt", "output": "tea\nrice"}
+          ]
         },
         {
           "task": "Save the list of what is in `/etc/ssh` in a file `ssh-list.txt`, then print the file.",
           "command": "ls /etc/ssh > ssh-list.txt\ncat ssh-list.txt",
-          "output": "ssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub"
+          "output": "ssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub",
+          "others": [
+            {"task": "Save the list of what is in `/etc/skel` in a file `skel-list.txt`, then print the file.", "command": "ls -A /etc/skel > skel-list.txt\ncat skel-list.txt", "output": ".bash_logout\n.bash_profile\n.bashrc"}
+          ]
         },
         {
           "task": "Ask `ls` about `/missing` and keep the error message in `oops.txt`. Then print the file.",
           "command": "ls /missing 2> oops.txt\ncat oops.txt",
-          "output": "ls: cannot access '/missing': No such file or directory"
+          "output": "ls: cannot access '/missing': No such file or directory",
+          "others": [
+            {"task": "Ask `ls` about `/lost` and keep the error message in `err.txt`. Then print the file.", "command": "ls /lost 2> err.txt\ncat err.txt", "output": "ls: cannot access '/lost': No such file or directory"}
+          ]
         }
       ],
       "more": ["Type a file name where `<file>` stands, without the `<` and `>`."]
@@ -143,12 +158,18 @@
         {
           "task": "With one `ls`, ask about `/etc/shells` and about something that is not there. Put the result and the error together in `seen.txt`, and print it.",
           "command": "ls /etc/shells /missing > seen.txt 2>&1\ncat seen.txt",
-          "output": "ls: cannot access '/missing': No such file or directory\n/etc/shells"
+          "output": "ls: cannot access '/missing': No such file or directory\n/etc/shells",
+          "others": [
+            {"task": "With one `ls`, ask about `/etc/hosts` and about something that is not there. Put the result and the error together in `both.txt`, and print it.", "command": "ls /etc/hosts /gone > both.txt 2>&1\ncat both.txt", "output": "ls: cannot access '/gone': No such file or directory\n/etc/hosts"}
+          ]
         },
         {
           "task": "Make a file `record.txt` with the word start in it. Then add the result and the error of `ls /etc/passwd /nowhere` to its end, keeping what it holds. Print it.",
           "command": "echo start > record.txt\nls /etc/passwd /nowhere >> record.txt 2>&1\ncat record.txt",
-          "output": "start\nls: cannot access '/nowhere': No such file or directory\n/etc/passwd"
+          "output": "start\nls: cannot access '/nowhere': No such file or directory\n/etc/passwd",
+          "others": [
+            {"task": "Make a file `diary.txt` with the word monday in it. Then add the result and the error of `ls /etc/shells /gone` to its end, keeping what it holds. Print it.", "command": "echo monday > diary.txt\nls /etc/shells /gone >> diary.txt 2>&1\ncat diary.txt", "output": "monday\nls: cannot access '/gone': No such file or directory\n/etc/shells"}
+          ]
         }
       ],
       "more": ["The `&` in `2>&1` says that the 1 is a stream. Without it, the errors go into a file whose name is 1."]
@@ -196,12 +217,18 @@
         {
           "task": "Without an editor, make a file `colors.txt` with three lines: red, green and blue. Then count its lines.",
           "command": "cat > colors.txt <<EOF\nred\ngreen\nblue\nEOF\nwc -l < colors.txt",
-          "output": "3"
+          "output": "3",
+          "others": [
+            {"task": "Without an editor, make a file `pets.list` with four lines: cat, dog, fish and hen. Then count its lines.", "command": "cat > pets.list <<EOF\ncat\ndog\nfish\nhen\nEOF\nwc -l < pets.list", "output": "4"}
+          ]
         },
         {
           "task": "List every file under `/etc` whose name ends in `.conf`, save the list in `conf.txt`, and let no error reach the screen. Print the list.",
           "command": "find /etc -name \"*.conf\" > conf.txt 2>/dev/null\ncat conf.txt",
-          "output": "/etc/chrony.conf\n/etc/dnf/dnf.conf\n/etc/nsswitch.conf\n/etc/resolv.conf\n/etc/rsyslog.conf\n/etc/ssh/ssh_config.d/50-redhat.conf"
+          "output": "/etc/chrony.conf\n/etc/dnf/dnf.conf\n/etc/nsswitch.conf\n/etc/resolv.conf\n/etc/rsyslog.conf\n/etc/ssh/ssh_config.d/50-redhat.conf",
+          "others": [
+            {"task": "List every file under `/etc` whose name ends in `.repo`, save the list in `repo.txt`, and let no error reach the screen. Print the list.", "command": "find /etc -name \"*.repo\" > repo.txt 2>/dev/null\ncat repo.txt", "output": "/etc/yum.repos.d/rocky-extras.repo\n/etc/yum.repos.d/rocky.repo"}
+          ]
         }
       ],
       "more": ["`/dev/null` is a special file that throws away everything written to it. Use it to keep a search tidy, not to hide a problem you are trying to solve."]
@@ -241,17 +268,26 @@
         {
           "task": "Print the number of lines in `/etc/passwd`, reading it through a pipe.",
           "command": "cat /etc/passwd | wc -l",
-          "output": "21"
+          "output": "21",
+          "others": [
+            {"task": "Print the number of lines in `/etc/group`, reading it through a pipe.", "command": "cat /etc/group | wc -l", "output": "40"}
+          ]
         },
         {
           "task": "Print the last two account names in `/etc/passwd`, in alphabetical order.",
           "command": "cut -d: -f1 /etc/passwd | sort | tail -n 2",
-          "output": "systemd-oom\ntss"
+          "output": "systemd-oom\ntss",
+          "others": [
+            {"task": "Print the first three group names in `/etc/group`, in alphabetical order.", "command": "cut -d: -f1 /etc/group | sort | head -n 3", "output": "adm\naudio\nbin"}
+          ]
         },
         {
           "task": "Print each different program named in the 7th piece of `/etc/passwd`, once each.",
           "command": "cut -d: -f7 /etc/passwd | sort -u",
-          "output": "/bin/bash\n/bin/sync\n/sbin/halt\n/sbin/nologin\n/sbin/shutdown\n/usr/sbin/nologin"
+          "output": "/bin/bash\n/bin/sync\n/sbin/halt\n/sbin/nologin\n/sbin/shutdown\n/usr/sbin/nologin",
+          "others": [
+            {"task": "Print each different home folder named in the 6th piece of `/etc/passwd`, once each.", "command": "cut -d: -f6 /etc/passwd | sort -u", "output": "/\n/bin\n/home/jo\n/home/student\n/root\n/sbin\n/usr/games\n/usr/share/empty.sshd\n/var/adm\n/var/ftp\n/var/lib/chrony\n/var/spool/lpd\n/var/spool/mail"}
+          ]
         }
       ],
       "more": ["A pipe carries only standard output. Error messages still go to the screen, unless `2>&1` comes before the `|`.", "Never write into the file a command is reading. `sort list > list` leaves `list` empty."]
@@ -290,13 +326,19 @@
         {
           "task": "Print one line that says `I am` and then your account name, without typing the name yourself.",
           "command": "echo \"I am $(whoami)\"",
-          "output": "I am student"
+          "output": "I am student",
+          "others": [
+            {"task": "Print one line that says `This is` and then the name of this computer, without typing the name yourself.", "command": "echo \"This is $(hostname)\"", "output": "This is servera.lab.example"}
+          ]
         },
         {
           "task": "Make an empty file whose name is `backup-`, then today's date, then `.log`. List it.",
           "command": "touch backup-$(date +%F).log\nls backup-*",
           "output": "backup-2027-01-01.log",
-          "note": "Yours shows the date of the day you run it."
+          "note": "Yours shows the date of the day you run it.",
+          "others": [
+            {"task": "Make an empty file whose name is `report-`, then today's date, then `.txt`. List it.", "command": "touch report-$(date +%F).txt\nls report-*", "output": "report-2027-01-01.txt"}
+          ]
         }
       ]
     },
@@ -336,12 +378,18 @@
         {
           "task": "Only root can write in `/etc`. Make a new file `/etc/demo-list` there with the line `# checked`, then print it.",
           "command": "echo '# checked' | sudo tee -a /etc/demo-list\ncat /etc/demo-list",
-          "output": "# checked\n# checked"
+          "output": "# checked\n# checked",
+          "others": [
+            {"task": "Only root can write in `/etc`. Make a new file `/etc/demo-note2` there with the line `# seen`, then print it.", "command": "echo '# seen' | sudo tee -a /etc/demo-note2\ncat /etc/demo-note2", "output": "# seen\n# seen"}
+          ]
         },
         {
           "task": "Save the list of what is in `/etc/ssh` in a new file `/root/ssh-names.txt`, then print that file.",
           "command": "ls /etc/ssh | sudo tee /root/ssh-names.txt\nsudo cat /root/ssh-names.txt",
-          "output": "ssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub\nssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub"
+          "output": "ssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub\nssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub",
+          "others": [
+            {"task": "Save the list of what is in `/etc/skel` in a new file `/root/skel-names.txt`, then print that file.", "command": "ls -A /etc/skel | sudo tee /root/skel-names.txt\nsudo cat /root/skel-names.txt", "output": ".bash_logout\n.bash_profile\n.bashrc\n.bash_logout\n.bash_profile\n.bashrc"}
+          ]
         }
       ]
     },
@@ -380,22 +428,34 @@
         {
           "task": "Which files in `depot` have not changed for more than 100 days?",
           "command": "find depot -type f -mtime +100",
-          "output": "depot/old/plan.txt"
+          "output": "depot/old/plan.txt",
+          "others": [
+            {"task": "Which files in `depot` have not changed for more than 30 days?", "command": "find depot -type f -mtime +30", "output": "depot/old/cache.bak\ndepot/old/plan.txt"}
+          ]
         },
         {
           "task": "Save the full path of every file in `depot` smaller than 3 KiB in `small.txt`, and print it. A search that starts with a full path prints full paths.",
           "command": "find /home/student/depot -type f -size -3k > small.txt\ncat small.txt",
-          "output": "/home/student/depot/new.bak\n/home/student/depot/note.txt"
+          "output": "/home/student/depot/new.bak\n/home/student/depot/note.txt",
+          "others": [
+            {"task": "Save the full path of every file in `depot` bigger than 10 KiB in `large.txt`, and print it. A search that starts with a full path prints full paths.", "command": "find /home/student/depot -type f -size +10k > large.txt\ncat large.txt", "output": "/home/student/depot/photo.bin\n/home/student/depot/video.bin"}
+          ]
         },
         {
           "task": "Copy every file in `depot` bigger than 50 KiB into a new folder `big-copies`, keeping its times. Show what arrived.",
           "command": "mkdir big-copies\nfind depot -type f -size +50k -exec cp -a {} big-copies/ \\;\nls big-copies",
-          "output": "video.bin"
+          "output": "video.bin",
+          "others": [
+            {"task": "Copy every file in `depot` whose name ends in `.txt` into a new folder `text-copies`, keeping its times. Show what arrived.", "command": "mkdir text-copies\nfind depot -type f -name \"*.txt\" -exec cp -a {} text-copies/ \\;\nls text-copies", "output": "note.txt\nplan.txt"}
+          ]
         },
         {
           "task": "Delete the `.bak` files in `depot` that are more than 10 days old, and no others. Then list the `.bak` files that are left.",
           "command": "find depot -name \"*.bak\" -mtime +10 -delete\nfind depot -name \"*.bak\"",
-          "output": "depot/new.bak"
+          "output": "depot/new.bak",
+          "others": [
+            {"task": "In a new folder `scratch`, make two files ending in .tmp dated 30 days ago, and a new one. Delete those more than 10 days old, and list what is left.", "command": "mkdir scratch\ntouch -d \"30 days ago\" scratch/old1.tmp scratch/old2.tmp\ntouch scratch/now.tmp\nfind scratch -name \"*.tmp\" -mtime +10 -delete\nls scratch", "output": "now.tmp"}
+          ]
         }
       ],
       "more": ["`find` counts whole units and rounds up, so `-size -3k` means 2 KiB or less. Run a search without `-delete` first, to see what it would remove."]
@@ -409,17 +469,26 @@
         {
           "task": "How many different programs are named in the 7th piece of `/etc/passwd`? Save only that number in `programs.txt`, and print it.",
           "command": "cut -d: -f7 /etc/passwd | sort -u | wc -l > programs.txt\ncat programs.txt",
-          "output": "6"
+          "output": "6",
+          "others": [
+            {"task": "How many different home folders are named in the 6th piece of `/etc/passwd`? Save only that number in `homes.txt`, and print it.", "command": "cut -d: -f6 /etc/passwd | sort -u | wc -l > homes.txt\ncat homes.txt", "output": "13"}
+          ]
         },
         {
           "task": "Check whether `/etc/hosts` and `/missing` exist, with one command. Keep the normal result in `found.txt` and the error in lost.txt. Print both.",
           "command": "ls /etc/hosts /missing > found.txt 2> lost.txt\ncat found.txt lost.txt",
-          "output": "/etc/hosts\nls: cannot access '/missing': No such file or directory"
+          "output": "/etc/hosts\nls: cannot access '/missing': No such file or directory",
+          "others": [
+            {"task": "Check whether `/etc/shells` and `/gone` exist, with one command. Keep the normal result in one file and the error in another, and print both.", "command": "ls /etc/shells /gone > have.txt 2> miss.txt\ncat have.txt miss.txt", "output": "/etc/shells\nls: cannot access '/gone': No such file or directory"}
+          ]
         },
         {
           "task": "Write one line that says how many lines `/etc/shells` has, followed by the word shells, into `count.txt`. Do not type the number yourself.",
           "command": "echo \"$(wc -l < /etc/shells) shells\" > count.txt\ncat count.txt",
-          "output": "4 shells"
+          "output": "4 shells",
+          "others": [
+            {"task": "Write one line that says how many lines `/etc/hosts` has, followed by the word hosts, into `lines.txt`. Do not type the number yourself.", "command": "echo \"$(wc -l < /etc/hosts) hosts\" > lines.txt\ncat lines.txt", "output": "4 hosts"}
+          ]
         }
       ]
     }

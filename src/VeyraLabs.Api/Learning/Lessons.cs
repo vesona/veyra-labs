@@ -21,7 +21,13 @@ public sealed record WalkStep(string Command, string Output, string Note, string
 /// reading a record or putting steps in order: <c>Answer</c> is shown when asked for, with <c>Working</c>, how one gets
 /// there. <c>Record</c> is the log lines or the note the task is about. <c>Note</c> says what to look for.</summary>
 public sealed record Exercise(string Task, string? Command = null, string? Output = null, string? Note = null,
-    string? Record = null, string? Answer = null, string[]? Working = null);
+    string? Record = null, string? Answer = null, string[]? Working = null)
+{
+    /// <summary>The same goal with other names and numbers, for "Try another". Each one is a whole goal of its own.</summary>
+    public Exercise[]? Others { get; init; }
+    /// <summary>The goal as first shown, then the others.</summary>
+    public Exercise[] Versions() => [this, .. Others ?? []];
+}
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null,
     Exercise? Exercise = null, DoStep[]? Steps = null, string[]? Then = null, Exercise[]? Goals = null, string[]? List = null, string[]? More = null)
@@ -31,7 +37,7 @@ public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = 
         .Concat(List ?? [])
         .Concat((Steps ?? []).SelectMany(s => new[] { s.Do, s.See }.OfType<string>().Concat(s.Then ?? [])))
         .Concat(Then ?? [])
-        .Concat((Goals ?? []).SelectMany(g => new[] { g.Task, g.Answer }.OfType<string>().Concat(g.Working ?? [])))
+        .Concat((Goals ?? []).SelectMany(g => g.Versions()).SelectMany(g => new[] { g.Task, g.Answer }.OfType<string>().Concat(g.Working ?? [])))
         .Concat(More ?? []);
     /// <summary>The steps and the words as plain text, for the search and the lab partner.</summary>
     public string Read() => string.Join('\n', Text

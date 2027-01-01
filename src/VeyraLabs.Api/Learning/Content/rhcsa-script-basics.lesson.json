@@ -63,7 +63,10 @@
         {
           "task": "Make a script `today.sh` that prints your user name, make it executable and run it.",
           "command": "echo '#!/bin/bash' > today.sh\necho 'echo \"$USER\"' >> today.sh\nchmod +x today.sh\n./today.sh",
-          "output": "student"
+          "output": "student",
+          "others": [
+            {"task": "Make a script `where.sh` that prints the folder you are in, make it executable and run it.", "command": "echo '#!/bin/bash' > where.sh\necho 'echo \"$PWD\"' >> where.sh\nchmod +x where.sh\n./where.sh", "output": "/home/student"}
+          ]
         }
       ],
       "more": [
@@ -105,7 +108,10 @@
         {
           "task": "Save your name in a variable who. Print I am and the name, once with double and once with single quotes.",
           "command": "who=Sam\necho \"I am $who\"\necho 'I am $who'",
-          "output": "I am Sam\nI am $who"
+          "output": "I am Sam\nI am $who",
+          "others": [
+            {"task": "Save the name of a city in a variable town. Print I live in and the name, once with double and once with single quotes.", "command": "town=Oslo\necho \"I live in $town\"\necho 'I live in $town'", "output": "I live in Oslo\nI live in $town"}
+          ]
         }
       ],
       "more": [
@@ -148,12 +154,18 @@
         {
           "task": "Make a script `greet.sh` that prints hello and its first argument. Run it for Sam.",
           "command": "printf '#!/bin/bash\\necho \"hello $1\"\\n' > greet.sh\nbash greet.sh Sam",
-          "output": "hello Sam"
+          "output": "hello Sam",
+          "others": [
+            {"task": "Make a script `bye.sh` that prints bye and its first argument. Run it for Kim.", "command": "printf '#!/bin/bash\\necho \"bye $1\"\\n' > bye.sh\nbash bye.sh Kim", "output": "bye Kim"}
+          ]
         },
         {
           "task": "Make a script `swap.sh` that prints its two arguments in the opposite order.",
           "command": "printf '#!/bin/bash\\necho \"$2 $1\"\\n' > swap.sh\nbash swap.sh one two",
-          "output": "two one"
+          "output": "two one",
+          "others": [
+            {"task": "Make a script `three.sh` that prints its three arguments in the opposite order.", "command": "printf '#!/bin/bash\\necho \"$3 $2 $1\"\\n' > three.sh\nbash three.sh one two three", "output": "three two one"}
+          ]
         }
       ]
     },
@@ -193,7 +205,10 @@
         {
           "task": "In one line and without `if`, print the word found only if `/etc/hosts` mentions localhost.",
           "command": "grep -q localhost /etc/hosts && echo found",
-          "output": "found"
+          "output": "found",
+          "others": [
+            {"task": "In one line and without `if`, print the word missing only if `/etc/passwd` has no line with the word nobody2.", "command": "grep -q nobody2 /etc/passwd || echo missing", "output": "missing"}
+          ]
         }
       ],
       "more": [
@@ -242,17 +257,26 @@
         {
           "task": "Make a script `isdir.sh` that prints folder when its first argument is a folder. Try it on `/etc/ssh`.",
           "command": "printf '#!/bin/bash\\nif [ -d \"$1\" ]; then echo folder; fi\\n' > isdir.sh\nbash isdir.sh /etc/ssh",
-          "output": "folder"
+          "output": "folder",
+          "others": [
+            {"task": "Make a script `isfile.sh` that prints file when its first argument is an ordinary file. Try it on `/etc/hosts`.", "command": "printf '#!/bin/bash\\nif [ -f \"$1\" ]; then echo file; fi\\n' > isfile.sh\nbash isfile.sh /etc/hosts", "output": "file"}
+          ]
         },
         {
           "task": "Make a script `need.sh`. Run without a word, it prints need a name to standard error and ends with status 3. With a word, it prints hello and the word.",
           "command": "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"need a name\" >&2; exit 3; fi\\necho \"hello $1\"\\n' > need.sh\nbash need.sh\necho $?\nbash need.sh Sam",
-          "output": "need a name\n3\nhello Sam"
+          "output": "need a name\n3\nhello Sam",
+          "others": [
+            {"task": "Make a script `pick.sh`. Run without a word, it prints pick a colour to standard error and ends with status 4. With a word, it prints you picked and the word.", "command": "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"pick a colour\" >&2; exit 4; fi\\necho \"you picked $1\"\\n' > pick.sh\nbash pick.sh\necho $?\nbash pick.sh blue", "output": "pick a colour\n4\nyou picked blue"}
+          ]
         },
         {
           "task": "Make a script `kind.sh` that prints folder, file or missing for its argument. Try all three.",
           "command": "printf '#!/bin/bash\\nif [ -d \"$1\" ]; then echo folder; elif [ -e \"$1\" ]; then echo file; else echo missing; fi\\n' > kind.sh\nbash kind.sh /etc\nbash kind.sh /etc/hosts\nbash kind.sh /nothing",
-          "output": "folder\nfile\nmissing"
+          "output": "folder\nfile\nmissing",
+          "others": [
+            {"task": "Make a script `has.sh` that prints program, present or missing for its argument: program for a file you may run, present for anything else that exists. Try all three.", "command": "printf '#!/bin/bash\\nif [ -f \"$1\" ] && [ -x \"$1\" ]; then echo program; elif [ -e \"$1\" ]; then echo present; else echo missing; fi\\n' > has.sh\nbash has.sh /usr/bin/ls\nbash has.sh /etc/hosts\nbash has.sh /nothing", "output": "program\npresent\nmissing"}
+          ]
         }
       ],
       "more": [
@@ -295,7 +319,10 @@
         {
           "task": "Write a script `ok.sh` that prints hi. Check it without running it, then watch it run.",
           "command": "printf '#!/bin/bash\\necho hi\\n' > ok.sh\nbash -n ok.sh\nbash -x ok.sh",
-          "output": "+ echo hi\nhi"
+          "output": "+ echo hi\nhi",
+          "others": [
+            {"task": "Write a script `yo.sh` that prints yo. Check it without running it, then watch it run.", "command": "printf '#!/bin/bash\\necho yo\\n' > yo.sh\nbash -n yo.sh\nbash -x yo.sh", "output": "yo\n+ echo yo"}
+          ]
         }
       ],
       "more": [
@@ -312,7 +339,10 @@
         {
           "task": "Write a script `hasuser.sh` that takes a user name and prints yes if that account exists and no if not. Try root and nobody2.",
           "command": "printf '#!/bin/bash\\nif grep -q \"^$1:\" /etc/passwd; then echo yes; else echo no; fi\\n' > hasuser.sh\nbash hasuser.sh root\nbash hasuser.sh nobody2",
-          "output": "yes\nno"
+          "output": "yes\nno",
+          "others": [
+            {"task": "Write a script `hasgroup.sh` that takes a group name and prints yes if that group exists and no if not. Try wheel and nogroup2.", "command": "printf '#!/bin/bash\\nif grep -q \"^$1:\" /etc/group; then echo yes; else echo no; fi\\n' > hasgroup.sh\nbash hasgroup.sh wheel\nbash hasgroup.sh nogroup2", "output": "yes\nno"}
+          ]
         }
       ]
     }

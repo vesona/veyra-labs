@@ -76,19 +76,28 @@
         {
           "task": "Find out which version of `sudo` is installed.",
           "command": "rpm -q sudo",
-          "output": "sudo-1.9.17-10.p2.el10_3.13.x86_64"
+          "output": "sudo-1.9.17-10.p2.el10_3.13.x86_64",
+          "others": [
+            {"task": "Find out which version of `bash` is installed.", "command": "rpm -q bash", "output": "bash-5.2.26-6.el10.x86_64"}
+          ]
         },
         {
           "task": "Read what the package `sudo` is for.",
           "command": "rpm -qi sudo",
           "output": "Name        : sudo\nSummary     : Allows restricted root access for specified users",
-          "note": "There is more in the output."
+          "note": "There is more in the output.",
+          "others": [
+            {"task": "Read what the package `bash` is for.", "command": "rpm -qi bash", "output": "Name        : bash\nVersion     : 5.2.26\nRelease     : 6.el10\nArchitecture: x86_64\nInstall Date: Sun Nov 22 05:38:19 2026\nGroup       : Unspecified\nSize        : 8542584\nLicense     : GPL-3.0-or-later\nSignature   : RSA/SHA256, Key ID 5b106c736fedfc85\nSource RPM  : bash-5.2.26-6.el10.src.rpm\nPackager    : Rocky Linux Build System (Peridot) <releng@rockylinux.org>\nVendor      : Rocky Enterprise Software Foundation\nURL         : https://www.gnu.org/software/bash\nSummary     : The GNU Bourne Again shell", "note": "There are more lines; these are the first."}
+          ]
         },
         {
           "task": "Save the list of the documentation files of `sudo` in the file `sudo-docs.txt`, and print the file.",
           "command": "rpm -qd sudo > sudo-docs.txt\ncat sudo-docs.txt",
           "output": "/usr/share/doc/sudo\n/usr/share/doc/sudo/CONTRIBUTING.md\n/usr/share/doc/sudo/CONTRIBUTORS.md\n/usr/share/man/man1/cvtsudoers.1.gz",
-          "note": "Only the first lines are shown."
+          "note": "Only the first lines are shown.",
+          "others": [
+            {"task": "Save the list of the settings files of `sudo` in the file `sudo-conf.txt`, and print the file.", "command": "rpm -qc sudo > sudo-conf.txt\ncat sudo-conf.txt", "output": "/etc/dnf/protected.d/sudo.conf\n/etc/pam.d/sudo\n/etc/pam.d/sudo-i\n/etc/sudo-ldap.conf\n/etc/sudo.conf\n/etc/sudoers"}
+          ]
         }
       ],
       "more": [
@@ -132,18 +141,27 @@
         {
           "task": "Which package did the file `/etc/passwd` come from?",
           "command": "rpm -qf /etc/passwd",
-          "output": "setup-2.14.5-7.el10.noarch"
+          "output": "setup-2.14.5-7.el10.noarch",
+          "others": [
+            {"task": "Which package did the file `/etc/group` come from?", "command": "rpm -qf /etc/group", "output": "setup-2.14.5-7.el10.noarch"}
+          ]
         },
         {
           "task": "You only know the command name `grep`. Find the package it belongs to.",
           "command": "which grep\nrpm -qf /usr/bin/grep",
           "output": "grep-3.11-10.el10.x86_64",
-          "note": "`which` also prints a second line here, about an **alias**: a short name the shell replaces with a longer command."
+          "note": "`which` also prints a second line here, about an **alias**: a short name the shell replaces with a longer command.",
+          "others": [
+            {"task": "You only know the command name `tar`. Find the package it belongs to.", "command": "which tar\nrpm -qf /usr/bin/tar", "output": "/usr/bin/tar\ntar-1.35-13.el10_2.x86_64"}
+          ]
         },
         {
           "task": "Find out whether any package made your home folder `/home/student`.",
           "command": "rpm -qf /home/student",
-          "output": "file /home/student is not owned by any package"
+          "output": "file /home/student is not owned by any package",
+          "others": [
+            {"task": "Find out whether any package made the folder `/tmp`.", "command": "rpm -qf /tmp", "output": "file /tmp is not owned by any package"}
+          ]
         }
       ]
     },
@@ -184,7 +202,10 @@
         {
           "task": "List the files that the package file would put on the system.",
           "command": "rpm -qpl tree-2.1.0-8.el10.x86_64.rpm",
-          "output": "/usr/bin/tree\n/usr/share/doc/tree\n/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz"
+          "output": "/usr/bin/tree\n/usr/share/doc/tree\n/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
+          "others": [
+            {"task": "Show what the package file of `tree` in your folder is for.", "command": "rpm -qpi tree-2.1.0-8.el10.x86_64.rpm", "output": "Name        : tree\nVersion     : 2.1.0\nRelease     : 8.el10\nArchitecture: x86_64\nInstall Date: (not installed)\nGroup       : Unspecified\nSize        : 110278\nLicense     : GPL-2.0-or-later AND LGPL-2.1-or-later\nSignature   : RSA/SHA256, Key ID 5b106c736fedfc85\nSource RPM  : tree-2.1.0-8.el10.src.rpm\nPackager    : Rocky Linux Build System (Peridot) <releng@rockylinux.org>\nVendor      : Rocky Enterprise Software Foundation\nURL         : https://mama.indstate.edu/users/ice/tree/\nSummary     : File system tree viewer", "note": "There are more lines; these are the first."}
+          ]
         },
         {
           "task": "Install `tree` from the file, with the tool that would also fetch dependencies. Then remove it without that tool, and check that it is gone.",
@@ -239,12 +260,18 @@
           "task": "Change the permissions of `/usr/sbin/rotatelogs`, a program of `httpd-core`, to `700`. Show that the package notices.",
           "command": "sudo chmod 700 /usr/sbin/rotatelogs\nsudo rpm -V httpd-core",
           "output": ".M.......    /usr/sbin/rotatelogs",
-          "note": "Other files you changed are listed too."
+          "note": "Other files you changed are listed too.",
+          "others": [
+            {"task": "Change the permissions of `/usr/sbin/httpd`, a program of `httpd-core`, to `700`. Show that the package notices.", "command": "sudo chmod 700 /usr/sbin/httpd\nsudo rpm -V httpd-core", "output": ".M.......    /usr/sbin/httpd"}
+          ]
         },
         {
           "task": "Change the permissions of `/usr/lib/systemd/system/httpd.service` to `600`. Then find the package that file belongs to, and show that it notices.",
           "command": "sudo chmod 600 /usr/lib/systemd/system/httpd.service\nrpm -qf /usr/lib/systemd/system/httpd.service\nsudo rpm -V httpd",
-          "output": ".M.......    /usr/lib/systemd/system/httpd.service"
+          "output": ".M.......    /usr/lib/systemd/system/httpd.service",
+          "others": [
+            {"task": "Change the permissions of `/etc/httpd/conf/httpd.conf` to `600`. Then find the package that file belongs to, and show that it notices.", "command": "sudo chmod 600 /etc/httpd/conf/httpd.conf\nrpm -qf /etc/httpd/conf/httpd.conf\nsudo rpm -V httpd-core", "output": "httpd-core-2.4.63-20.el10_3.1.x86_64\n.M.......  c /etc/httpd/conf/httpd.conf"}
+          ]
         }
       ],
       "more": [
@@ -261,18 +288,27 @@
           "task": "The clock service runs the program `/usr/sbin/chronyd`. Find the package it belongs to, then list that package's settings files.",
           "command": "rpm -qf /usr/sbin/chronyd\nrpm -qc chrony",
           "output": "/etc/chrony.conf\n/etc/chrony.keys\n/etc/logrotate.d/chrony\n/etc/sysconfig/chronyd",
-          "note": "This is what the second command prints."
+          "note": "This is what the second command prints.",
+          "others": [
+            {"task": "`/usr/bin/sudo` is giving trouble. Find the package it belongs to, then list that package's settings files.", "command": "rpm -qf /usr/bin/sudo\nrpm -qc sudo", "output": "sudo-1.9.17-10.p2.el10_3.13.x86_64\n/etc/dnf/protected.d/sudo.conf\n/etc/pam.d/sudo\n/etc/pam.d/sudo-i\n/etc/sudo-ldap.conf\n/etc/sudo.conf\n/etc/sudoers"}
+          ]
         },
         {
           "task": "Add the line `# checked` to the end of `/etc/httpd/conf/httpd.conf`. Then find the package the file belongs to, and see how that package now sees it.",
           "command": "echo '# checked' | sudo tee -a /etc/httpd/conf/httpd.conf\nrpm -qf /etc/httpd/conf/httpd.conf\nsudo rpm -V httpd-core",
           "output": "S.5....T.  c /etc/httpd/conf/httpd.conf",
-          "note": "Only the line about that file is shown."
+          "note": "Only the line about that file is shown.",
+          "others": [
+            {"task": "Add the line `# seen` to the end of `/etc/sudoers`. Then find the package the file belongs to, and see how that package now sees it.", "command": "echo '# seen' | sudo tee -a /etc/sudoers\nrpm -qf /etc/sudoers\nsudo rpm -V sudo", "output": "# seen\nsudo-1.9.17-10.p2.el10_3.13.x86_64"}
+          ]
         },
         {
           "task": "How many files and folders does the package `sudo` put on the system?",
           "command": "rpm -ql sudo | wc -l",
-          "output": "19"
+          "output": "19",
+          "others": [
+            {"task": "How many files and folders does the package `bash` put on the system?", "command": "rpm -ql bash | wc -l", "output": "29"}
+          ]
         }
       ]
     }

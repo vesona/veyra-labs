@@ -84,17 +84,26 @@
         {
           "task": "Put SELinux back into enforcing mode and prove that it worked.",
           "command": "sudo setenforce 1\ngetenforce",
-          "output": "Enforcing"
+          "output": "Enforcing",
+          "others": [
+            {"task": "Make SELinux permissive for now, then make it refuse again, and prove the end state.", "command": "sudo setenforce 0\nsudo setenforce 1\ngetenforce", "output": "Enforcing"}
+          ]
         },
         {
           "task": "Print only the two lines of the long report that show the mode now and the mode for the next start.",
           "command": "sestatus | grep -i mode",
-          "output": "Current mode:                   enforcing\nMode from config file:          enforcing"
+          "output": "Current mode:                   enforcing\nMode from config file:          enforcing",
+          "others": [
+            {"task": "Save the two lines of the long report that show the two modes in `modes.txt`, and print the file.", "command": "sestatus | grep -i mode > modes.txt\ncat modes.txt", "output": "Current mode:                   enforcing\nMode from config file:          enforcing"}
+          ]
         },
         {
           "task": "Switch to permissive by name instead of by number, check it, and switch back by name.",
           "command": "sudo setenforce Permissive\ngetenforce\nsudo setenforce Enforcing\ngetenforce",
-          "output": "Permissive\nEnforcing"
+          "output": "Permissive\nEnforcing",
+          "others": [
+            {"task": "Switch to permissive by name, and show the mode in the long report. Then switch back by name.", "command": "sudo setenforce Permissive\nsestatus | grep -i mode\nsudo setenforce Enforcing\ngetenforce", "output": "Current mode:                   permissive\nMode from config file:          enforcing\nEnforcing"}
+          ]
         }
       ]
     },
@@ -193,23 +202,35 @@
         {
           "task": "Show the context of the folder `/var/www/html` itself. It is where the web server keeps its pages.",
           "command": "ls -dZ /var/www/html",
-          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html"
+          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html",
+          "others": [
+            {"task": "Show the context of the folder `/etc` itself.", "command": "ls -dZ /etc", "output": "system_u:object_r:etc_t:s0 /etc"}
+          ]
         },
         {
           "task": "Find the type of the running `sshd` process, the service that lets people sign in from other machines.",
           "command": "ps -eZ | grep ' sshd$'",
           "output": "system_u:system_r:sshd_t:s0-s0:c0.c1023 683 ?    00:00:00 sshd",
-          "note": "The numbers differ on your machine."
+          "note": "The numbers differ on your machine.",
+          "others": [
+            {"task": "Find the type of the running `crond` process.", "command": "ps -eZ | grep ' crond$'", "output": "system_u:system_r:crond_t:s0-s0:c0.c1023 662 ?   00:00:00 crond"}
+          ]
         },
         {
           "task": "Make an empty file in `/tmp` and one in your home folder. Then show both contexts with one command.",
           "command": "touch /tmp/one ~/two\nls -Z /tmp/one ~/two",
-          "output": "unconfined_u:object_r:user_home_t:s0 /home/student/two\n unconfined_u:object_r:user_tmp_t:s0 /tmp/one"
+          "output": "unconfined_u:object_r:user_home_t:s0 /home/student/two\n unconfined_u:object_r:user_tmp_t:s0 /tmp/one",
+          "others": [
+            {"task": "Make an empty file in `/var/tmp` and one in your home folder. Then show both contexts with one command.", "command": "touch /var/tmp/red ~/blue\nls -Z /var/tmp/red ~/blue", "output": "unconfined_u:object_r:user_home_t:s0 /home/student/blue\n      unconfined_u:object_r:var_t:s0 /var/tmp/red"}
+          ]
         },
         {
           "task": "Write only the type of `/etc/shadow` into a file called `shadow-type.txt`, and print the file.",
           "command": "ls -Z /etc/shadow\necho shadow_t > shadow-type.txt\ncat shadow-type.txt",
-          "output": "system_u:object_r:shadow_t:s0 /etc/shadow\nshadow_t"
+          "output": "system_u:object_r:shadow_t:s0 /etc/shadow\nshadow_t",
+          "others": [
+            {"task": "Write only the type of `/etc/passwd` into a file called `passwd-type.txt`, and print the file.", "command": "ls -Z /etc/passwd\necho passwd_file_t > passwd-type.txt\ncat passwd-type.txt", "output": "system_u:object_r:passwd_file_t:s0 /etc/passwd\npasswd_file_t"}
+          ]
         }
       ],
       "more": [
@@ -235,12 +256,18 @@
         {
           "task": "Which mode will the machine use after its next restart? Answer without changing anything.",
           "command": "grep '^SELINUX=' /etc/selinux/config",
-          "output": "SELINUX=enforcing"
+          "output": "SELINUX=enforcing",
+          "others": [
+            {"task": "Show the mode in use now and the mode saved for the next start, changing neither.", "command": "getenforce\ngrep '^SELINUX=' /etc/selinux/config", "output": "Enforcing\nSELINUX=enforcing"}
+          ]
         },
         {
           "task": "Save the type of the folder `/var/www` in `folder-type.txt`, as one word, and print the file.",
           "command": "ls -dZ /var/www\necho httpd_sys_content_t > folder-type.txt\ncat folder-type.txt",
-          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www\nhttpd_sys_content_t"
+          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www\nhttpd_sys_content_t",
+          "others": [
+            {"task": "Save the type of the folder `/var/log` in `log-type.txt`, as one word, and print the file.", "command": "ls -dZ /var/log\necho var_log_t > log-type.txt\ncat log-type.txt", "output": "system_u:object_r:var_log_t:s0 /var/log\nvar_log_t"}
+          ]
         }
       ]
     }

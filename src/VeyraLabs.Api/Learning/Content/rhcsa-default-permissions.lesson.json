@@ -63,12 +63,18 @@
         {
           "task": "Choose a umask so that a new folder gets `770`. Set it, make a folder team and check.",
           "command": "umask 007\nmkdir team\nls -ld team",
-          "output": "drwxrwx---. 2 root root 6 Jan  1 03:42 team"
+          "output": "drwxrwx---. 2 root root 6 Jan  1 03:42 team",
+          "others": [
+            {"task": "Choose a umask so that a new file gets `600`. Set it, make a file diary and check.", "command": "umask 077\ntouch diary\nls -l diary", "output": "-rw-------. 1 root root 0 Jan  1 05:37 diary"}
+          ]
         },
         {
           "task": "Show in letters what your umask now allows.",
           "command": "umask -S",
-          "output": "u=rwx,g=rwx,o="
+          "output": "u=rwx,g=rwx,o=",
+          "others": [
+            {"task": "Set your umask to `002`, then show in letters what it allows.", "command": "umask 002\numask -S", "output": "u=rwx,g=rwx,o=rx"}
+          ]
         }
       ],
       "more": [
@@ -111,7 +117,10 @@
         {
           "task": "Make your own umask `027` for every new shell, and show the last line of the file you changed.",
           "command": "echo 'umask 027' >> ~/.bashrc\ntail -n 1 ~/.bashrc",
-          "output": "umask 027"
+          "output": "umask 027",
+          "others": [
+            {"task": "Make your own umask `007` for every new shell, and show the last line of the file you changed.", "command": "echo 'umask 007' >> ~/.bashrc\ntail -n 1 ~/.bashrc", "output": "umask 007"}
+          ]
         }
       ],
       "more": [
@@ -148,7 +157,10 @@
         {
           "task": "Find which mode new home folders are set to get. Then make a user uma and prove that the home folder got it.",
           "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma",
-          "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 03:42 /home/uma"
+          "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 03:42 /home/uma",
+          "others": [
+            {"task": "Find which mode new home folders are set to get. Then make a user ola and prove that the home folder got it.", "command": "grep HOME_MODE /etc/login.defs\nuseradd ola\nls -ld /home/ola", "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 ola ola 62 Jan  1 05:37 /home/ola"}
+          ]
         }
       ],
       "more": [
@@ -191,7 +203,10 @@
         {
           "task": "With umask `022`, make a file a.txt. Then set `027` and make b.txt. Compare the two.",
           "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt",
-          "output": "-rw-r--r--. 1 root root 0 Jan  1 03:42 a.txt\n-rw-r-----. 1 root root 0 Jan  1 03:42 b.txt"
+          "output": "-rw-r--r--. 1 root root 0 Jan  1 03:42 a.txt\n-rw-r-----. 1 root root 0 Jan  1 03:42 b.txt",
+          "others": [
+            {"task": "With umask `077`, make a folder c. Then set `022` and make a folder d. Compare the two.", "command": "umask 077\nmkdir c\numask 022\nmkdir d\nls -ld c d", "output": "drwx------. 2 root root 6 Jan  1 05:37 c\ndrwxr-xr-x. 2 root root 6 Jan  1 05:37 d"}
+          ]
         }
       ],
       "more": [
@@ -207,7 +222,10 @@
         {
           "task": "Add a user nora whose new files only they can read, and prove it.",
           "command": "useradd nora\necho 'umask 077' >> /home/nora/.bashrc\nsu - nora -c umask",
-          "output": "0077"
+          "output": "0077",
+          "others": [
+            {"task": "Add a user finn whose new files the group can read and others cannot, and prove it.", "command": "useradd finn\necho 'umask 027' >> /home/finn/.bashrc\nsu - finn -c umask", "output": "0027"}
+          ]
         }
       ]
     }

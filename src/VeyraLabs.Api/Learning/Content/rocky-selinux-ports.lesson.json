@@ -73,7 +73,10 @@
         {
           "task": "Find which type holds port 443.",
           "command": "sudo semanage port -l | grep -w 443",
-          "output": "http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000\nhttp_port_t                    udp      80, 443"
+          "output": "http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000\nhttp_port_t                    udp      80, 443",
+          "others": [
+            {"task": "Find which type holds port 22.", "command": "sudo semanage port -l | grep -w 22", "output": "ssh_port_t                     tcp      22"}
+          ]
         }
       ],
       "more": [
@@ -117,7 +120,10 @@
           "task": "SSH on this server was told to listen on 22 and on 2345. Show what `sshd` logged about it.",
           "command": "sudo journalctl -u sshd -n 6 --no-pager",
           "output": "Jan 01 03:24:19 servera sshd[1201]: error: Bind to port 2345 on 0.0.0.0 failed: Permission denied.\nJan 01 03:24:19 servera systemd[1]: Started sshd.service - OpenSSH server daemon.",
-          "note": "`sshd` still started, because port 22 works. Times and numbers differ on your machine, and there are more lines."
+          "note": "`sshd` still started, because port 22 works. Times and numbers differ on your machine, and there are more lines.",
+          "others": [
+            {"task": "Show the last four lines that `sshd` logged.", "command": "sudo journalctl -u sshd -n 4 --no-pager", "output": "Jan 01 05:38:15 servera systemd[1]: Stopped sshd.service - OpenSSH server daemon.\nJan 01 05:38:15 servera systemd[1]: Starting sshd.service - OpenSSH server daemon...\nJan 01 05:38:15 servera sshd[1201]: error: Bind to port 2345 on 0.0.0.0 failed: Permission denied.\nJan 01 05:38:15 servera systemd[1]: Started sshd.service - OpenSSH server daemon."}
+          ]
         }
       ]
     },
@@ -163,18 +169,27 @@
         {
           "task": "Make port 8123 count as a web port, and read what the command says.",
           "command": "sudo semanage port -a -t http_port_t -p tcp 8123",
-          "output": "Port tcp/8123 already defined, modifying instead"
+          "output": "Port tcp/8123 already defined, modifying instead",
+          "others": [
+            {"task": "Make port 8111 count as a web port, and check that it is listed.", "command": "sudo semanage port -a -t http_port_t -p tcp 8111\nsudo semanage port -l | grep -w 8111", "output": "http_port_t                    tcp      8111, 80, 81, 443, 488, 8008, 8009, 8443, 9000"}
+          ]
         },
         {
           "task": "Take that change back, and check which type port 8123 has again.",
           "command": "sudo semanage port -d -p tcp 8123\nsudo semanage port -l | grep -w 8123",
-          "output": "http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010"
+          "output": "http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010",
+          "others": [
+            {"task": "Give port 8222 the web type, take that change back again, and check that it is no longer listed.", "command": "sudo semanage port -a -t http_port_t -p tcp 8222\nsudo semanage port -d -p tcp 8222\nsudo semanage port -l | grep -w 8222", "output": ""}
+          ]
         },
         {
           "task": "Let `sshd` listen on port 2345 as well as 22, and prove that it does. `ss -tlnp` lists the ports that programs listen on.",
           "command": "sudo semanage port -a -t ssh_port_t -p tcp 2345\nsudo systemctl restart sshd\nsudo ss -tlnp | grep sshd",
           "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=830,fd=4))\nLISTEN 0      128               0.0.0.0:2345        0.0.0.0:*    users:((\"sshd\",pid=830,fd=4))",
-          "note": "`0.0.0.0` means every network address of the machine. The process number differs."
+          "note": "`0.0.0.0` means every network address of the machine. The process number differs.",
+          "others": [
+            {"task": "Let `sshd` be allowed to use port 2345, restart it, and show the ports that programs named `sshd` listen on.", "command": "sudo semanage port -a -t ssh_port_t -p tcp 2345\nsudo systemctl restart sshd\nsudo ss -tlnp | grep sshd", "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=739,fd=4))\nLISTEN 0      128               0.0.0.0:2345        0.0.0.0:*    users:((\"sshd\",pid=739,fd=4))"}
+          ]
         }
       ]
     },
@@ -220,7 +235,10 @@
         {
           "task": "Open the web server's port 7443 so that it works now and after a restart, then ask whether it is open.",
           "command": "sudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7443/tcp",
-          "output": "success\nsuccess\nyes"
+          "output": "success\nsuccess\nyes",
+          "others": [
+            {"task": "Open port 7600 so that it works now and after a restart, then ask whether it is open.", "command": "sudo firewall-cmd --permanent --add-port=7600/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7600/tcp", "output": "success\nsuccess\nyes"}
+          ]
         }
       ]
     },
@@ -261,12 +279,18 @@
         {
           "task": "Let the web server use home folders, so that it stays after a restart. The switch has `enable_homedirs` in its name. Show its value.",
           "command": "sudo setsebool -P httpd_enable_homedirs on\ngetsebool httpd_enable_homedirs",
-          "output": "httpd_enable_homedirs --> on"
+          "output": "httpd_enable_homedirs --> on",
+          "others": [
+            {"task": "Let the web server make network connections, so that it stays after a restart. The switch is `httpd_can_network_connect`. Show its value.", "command": "sudo setsebool -P httpd_can_network_connect on\ngetsebool httpd_can_network_connect", "output": "httpd_can_network_connect --> on"}
+          ]
         },
         {
           "task": "Switch `httpd_can_network_connect` off, now and for later, and show both values.",
           "command": "sudo setsebool -P httpd_can_network_connect off\nsudo semanage boolean -l | grep -w httpd_can_network_connect",
-          "output": "httpd_can_network_connect      (off  ,  off)  Allow httpd to can network connect"
+          "output": "httpd_can_network_connect      (off  ,  off)  Allow httpd to can network connect",
+          "others": [
+            {"task": "Switch `httpd_enable_homedirs` off, now and for later, and show both values.", "command": "sudo setsebool -P httpd_enable_homedirs off\nsudo semanage boolean -l | grep -w httpd_enable_homedirs", "output": "httpd_enable_homedirs          (off  ,  off)  Allow httpd to enable homedirs"}
+          ]
         }
       ],
       "more": [
@@ -289,18 +313,27 @@
         {
           "task": "Other machines must be able to reach port 7444, now and after a restart. Open it and prove that it is open.",
           "command": "sudo firewall-cmd --permanent --add-port=7444/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7444/tcp",
-          "output": "success\nsuccess\nyes"
+          "output": "success\nsuccess\nyes",
+          "others": [
+            {"task": "Other machines must be able to reach port 7700, now and after a restart. Open it and prove that it is open.", "command": "sudo firewall-cmd --permanent --add-port=7700/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7700/tcp", "output": "success\nsuccess\nyes"}
+          ]
         },
         {
           "task": "A web application must be able to send mail. Find the switch for that, turn it on so that it lasts, and show its value.",
           "command": "getsebool -a | grep sendmail\nsudo setsebool -P httpd_can_sendmail on\ngetsebool httpd_can_sendmail",
-          "output": "httpd_can_sendmail --> on"
+          "output": "httpd_can_sendmail --> on",
+          "others": [
+            {"task": "A web application must be able to connect to a database over the network. Find the switches with `db` in their name for the web server, turn on the one for that, so that it lasts, and show its value.", "command": "getsebool -a | grep httpd_can_network\nsudo setsebool -P httpd_can_network_connect_db on\ngetsebool httpd_can_network_connect_db", "output": "httpd_can_network_connect --> off\nhttpd_can_network_connect_cobbler --> off\nhttpd_can_network_connect_db --> off\nhttpd_can_network_memcache --> off\nhttpd_can_network_redis --> off\nhttpd_can_network_relay --> off\nhttpd_can_network_connect_db --> on"}
+          ]
         },
         {
           "task": "SSH is to answer on port 2444 as well. Do the SELinux part only, and show the ports that SSH's type holds.",
           "command": "sudo semanage port -a -t ssh_port_t -p tcp 2444\nsudo semanage port -l | grep ssh_port_t",
           "output": "ssh_port_t                     tcp      2444, 2345, 22",
-          "note": "Without port 2345 from earlier, your list is shorter."
+          "note": "Without port 2345 from earlier, your list is shorter.",
+          "others": [
+            {"task": "SSH is to answer on port 2555 as well. Do the SELinux part only, and show the ports that the SSH type holds.", "command": "sudo semanage port -a -t ssh_port_t -p tcp 2555\nsudo semanage port -l | grep ssh_port_t", "output": "ssh_port_t                     tcp      2555, 22"}
+          ]
         }
       ]
     }

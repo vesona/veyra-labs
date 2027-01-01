@@ -48,12 +48,18 @@
         {
           "task": "Show the line of the account `root`. Which UID and which login shell does it have?",
           "command": "getent passwd root",
-          "output": "root:x:0:0:Super User:/root:/bin/bash"
+          "output": "root:x:0:0:Super User:/root:/bin/bash",
+          "others": [
+            {"task": "Show the line of the account `student`. Which UID and which login shell does it have?", "command": "getent passwd student", "output": "student:x:1000:1000:Student:/home/student:/bin/bash"}
+          ]
         },
         {
           "task": "Find the home folder and the login shell of the account `bin`.",
           "command": "getent passwd bin",
-          "output": "bin:x:1:1:bin:/bin:/usr/sbin/nologin"
+          "output": "bin:x:1:1:bin:/bin:/usr/sbin/nologin",
+          "others": [
+            {"task": "Find the home folder and the login shell of the account `daemon`.", "command": "getent passwd daemon", "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin"}
+          ]
         }
       ],
       "more": ["A **group** is a named set of accounts, used to give several of them the same rights. It has [its own lesson](/learn/rhcsa-groups).", "A password in `/etc/shadow` is stored as a **hash**: a scrambled form that can be checked but not read back."]
@@ -96,17 +102,26 @@
         {
           "task": "Create a user `nina` with the comment `Nina Berg`. Then change the comment to `Nina Holm`, and show the account's line.",
           "command": "sudo useradd -c \"Nina Berg\" nina\nsudo usermod -c \"Nina Holm\" nina\ngetent passwd nina",
-          "output": "nina:x:2351:2351:Nina Holm:/home/nina:/bin/bash"
+          "output": "nina:x:2351:2351:Nina Holm:/home/nina:/bin/bash",
+          "others": [
+            {"task": "Create a user `dora` with the comment `Dora Quinn`. Then change the comment to `Dora Lane`, and show the account's line.", "command": "sudo useradd -c \"Dora Quinn\" dora\nsudo usermod -c \"Dora Lane\" dora\ngetent passwd dora", "output": "dora:x:1002:1002:Dora Lane:/home/dora:/bin/bash"}
+          ]
         },
         {
           "task": "Create a user `lena` who may not get a shell. Then let the account have `/bin/bash` after all. Show the line before and after.",
           "command": "sudo useradd -s /sbin/nologin lena\ngetent passwd lena\nsudo usermod -s /bin/bash lena\ngetent passwd lena",
-          "output": "lena:x:2352:2352::/home/lena:/sbin/nologin\nlena:x:2352:2352::/home/lena:/bin/bash"
+          "output": "lena:x:2352:2352::/home/lena:/sbin/nologin\nlena:x:2352:2352::/home/lena:/bin/bash",
+          "others": [
+            {"task": "Create a user `gus` who may not get a shell. Then let the account have `/bin/bash` after all. Show the line before and after.", "command": "sudo useradd -s /sbin/nologin gus\ngetent passwd gus\nsudo usermod -s /bin/bash gus\ngetent passwd gus", "output": "gus:x:1002:1002::/home/gus:/sbin/nologin\ngus:x:1002:1002::/home/gus:/bin/bash"}
+          ]
         },
         {
           "task": "Create a user `pat`. Then rename it to `patricia`, with the home folder `/home/patricia`, and show the result.",
           "command": "sudo useradd pat\nsudo usermod -l patricia -d /home/patricia -m pat\ngetent passwd patricia",
-          "output": "patricia:x:2353:2353::/home/patricia:/bin/bash"
+          "output": "patricia:x:2353:2353::/home/patricia:/bin/bash",
+          "others": [
+            {"task": "Create a user `sam`. Then rename it to `samira`, with the home folder `/home/samira`, and show the result.", "command": "sudo useradd sam\nsudo usermod -l samira -d /home/samira -m sam\ngetent passwd samira", "output": "samira:x:1002:1002::/home/samira:/bin/bash"}
+          ]
         }
       ],
       "more": ["Changing the UID with `usermod -u` moves the files in the home folder along, but files elsewhere keep the old number.", "`usermod` refuses to change the name or UID while the account still has a program running."]
@@ -149,12 +164,18 @@
           "task": "Create a user `finn` with a password of your choice, and lock it. Then let `finn` log in with the password again, and show the state.",
           "command": "sudo useradd finn\necho 'finn:Green-Lamp-63' | sudo chpasswd\nsudo usermod -L finn\nsudo usermod -U finn\nsudo passwd -S finn",
           "output": "finn P 2027-01-01 0 99999 7 -1",
-          "note": "Your dates will be today's."
+          "note": "Your dates will be today's.",
+          "others": [
+            {"task": "Create a user `hal` with a password of your choice, and lock it. Then let `hal` log in with the password again, and show the state.", "command": "sudo useradd hal\necho 'hal:Quiet-River-27' | sudo chpasswd\nsudo usermod -L hal\nsudo usermod -U hal\nsudo passwd -S hal", "output": "hal P 2027-01-01 0 99999 7 -1"}
+          ]
         },
         {
           "task": "Create a user `otto`, then remove the account together with its home folder. Show that both are gone.",
           "command": "sudo useradd otto\nsudo userdel -r otto\nid otto\nls -d /home/otto",
-          "output": "id: ‘otto’: no such user\nls: cannot access '/home/otto': No such file or directory"
+          "output": "id: ‘otto’: no such user\nls: cannot access '/home/otto': No such file or directory",
+          "others": [
+            {"task": "Create a user `ida`, then remove the account together with its home folder. Show that both are gone.", "command": "sudo useradd ida\nsudo userdel -r ida\nid ida\nls -d /home/ida", "output": "id: ‘ida’: no such user\nls: cannot access '/home/ida': No such file or directory"}
+          ]
         }
       ],
       "more": ["`-e` sets the date the account ends, and 1 is a day long ago.", "A password typed in a command stays in your shell history.", "A home folder left behind shows only a number as its owner. A later account can get that number, and then owns the files."]
@@ -191,12 +212,18 @@
         {
           "task": "Create a user `pia` whose account ends on 31 December 2028, and show the line of the rules that says so.",
           "command": "sudo useradd pia\nsudo chage -E 2028-12-31 pia\nsudo chage -l pia | grep Account",
-          "output": "Account expires\t\t\t\t\t\t: Dec 31, 2028"
+          "output": "Account expires\t\t\t\t\t\t: Dec 31, 2028",
+          "others": [
+            {"task": "Create a user `jan` whose account ends on 30 June 2029, and show the line of the rules that says so.", "command": "sudo useradd jan\nsudo chage -E 2029-06-30 jan\nsudo chage -l jan | grep Account", "output": "Account expires\t\t\t\t\t\t: Jun 30, 2029"}
+          ]
         },
         {
           "task": "Create a user `noor` who must choose a new password at the first login, and at least every 90 days after that. Show the two lines of the rules that say so.",
           "command": "sudo useradd noor\nsudo chage -d 0 -M 90 noor\nsudo chage -l noor | grep -E '^(Last|Maximum)'",
-          "output": "Last password change\t\t\t\t\t: password must be changed\nMaximum number of days between password change\t\t: 90"
+          "output": "Last password change\t\t\t\t\t: password must be changed\nMaximum number of days between password change\t\t: 90",
+          "others": [
+            {"task": "Create a user `kai` who must choose a new password at the first login, and at least every 45 days after that. Show the two lines of the rules that say so.", "command": "sudo useradd kai\nsudo chage -d 0 -M 45 kai\nsudo chage -l kai | grep -E '^(Last|Maximum)'", "output": "Last password change\t\t\t\t\t: password must be changed\nMaximum number of days between password change\t\t: 45"}
+          ]
         }
       ],
       "more": ["`date -d '+90 days' +%F` works out the date 90 days from today, ready for `-E`.", "Test a login from an ordinary account, because root skips these checks. See [switching users](/learn/rhcsa-switching-users)."]
@@ -239,12 +266,18 @@
         {
           "task": "From now on, a new account should be warned 10 days before its password runs out. Set that default, make a user `vera`, and show that rule for the account.",
           "command": "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE\\t10/' /etc/login.defs\nsudo useradd vera\nsudo chage -l vera | grep warning",
-          "output": "Number of days of warning before password expires\t: 10"
+          "output": "Number of days of warning before password expires\t: 10",
+          "others": [
+            {"task": "From now on, a new account should be warned 14 days before its password runs out. Set that default, make a user `liv`, and show that rule for the account.", "command": "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE\\t14/' /etc/login.defs\nsudo useradd liv\nsudo chage -l liv | grep warning", "output": "Number of days of warning before password expires\t: 14"}
+          ]
         },
         {
           "task": "Make every new account start with an empty file `rules.txt` in its home folder. Create a user `nils`, and show that it is there.",
           "command": "sudo touch /etc/skel/rules.txt\nsudo useradd nils\nsudo ls /home/nils/rules.txt",
-          "output": "/home/nils/rules.txt"
+          "output": "/home/nils/rules.txt",
+          "others": [
+            {"task": "Make every new account start with an empty file `welcome.txt` in its home folder. Create a user `max`, and show that it is there.", "command": "sudo touch /etc/skel/welcome.txt\nsudo useradd max\nsudo ls /home/max/welcome.txt", "output": "/home/max/welcome.txt"}
+          ]
         }
       ],
       "more": ["In a task, \"new users\" means change the file. A named user means run `chage` on that user.", "The `UMASK` line of the same file, which decides the permissions of new files, is read at every login. You do not need it yet."]
@@ -258,17 +291,26 @@
         {
           "task": "Create `mira` with the comment `Mira Sand` and the UID 2400. Give it a password that must be changed at the first login. Show the line of the rules that says so.",
           "command": "sudo useradd -c \"Mira Sand\" -u 2400 mira\necho 'mira:Blue-Kite-48' | sudo chpasswd\nsudo chage -d 0 mira\nsudo chage -l mira | grep Last",
-          "output": "Last password change\t\t\t\t\t: password must be changed"
+          "output": "Last password change\t\t\t\t\t: password must be changed",
+          "others": [
+            {"task": "Create `noel` with the comment `Noel Park` and the UID 2600. Give it a password that must be changed at the first login. Show the line of the rules that says so.", "command": "sudo useradd -c \"Noel Park\" -u 2600 noel\necho 'noel:Red-Cloud-52' | sudo chpasswd\nsudo chage -d 0 noel\nsudo chage -l noel | grep Last", "output": "Last password change\t\t\t\t\t: password must be changed"}
+          ]
         },
         {
           "task": "A helper, `temp9`, has left. Make the account so that it can no longer be used at all, but keep its files. Create it first, then show its state.",
           "command": "sudo useradd temp9\nsudo usermod -L -e 1 temp9\nsudo chage -l temp9 | grep Account\nls -d /home/temp9",
-          "output": "Account expires\t\t\t\t\t\t: Jan 02, 1970\n/home/temp9"
+          "output": "Account expires\t\t\t\t\t\t: Jan 02, 1970\n/home/temp9",
+          "others": [
+            {"task": "A trainee, `trial4`, has left. Make the account so that it can no longer be used at all, but keep its files. Create it first, then show its state.", "command": "sudo useradd trial4\nsudo usermod -L -e 1 trial4\nsudo chage -l trial4 | grep Account\nls -d /home/trial4", "output": "Account expires\t\t\t\t\t\t: Jan 02, 1970\n/home/trial4"}
+          ]
         },
         {
           "task": "Create an account `svc7` for a service, with no way to get a shell. Show its line.",
           "command": "sudo useradd -r -s /sbin/nologin svc7\ngetent passwd svc7",
-          "output": "svc7:x:997:997::/home/svc7:/sbin/nologin"
+          "output": "svc7:x:997:997::/home/svc7:/sbin/nologin",
+          "others": [
+            {"task": "Create an account `job3` for a service, with no way to get a shell. Show its line.", "command": "sudo useradd -r -s /sbin/nologin job3\ngetent passwd job3", "output": "job3:x:997:997::/home/job3:/sbin/nologin"}
+          ]
         }
       ]
     }

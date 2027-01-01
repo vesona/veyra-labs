@@ -53,7 +53,10 @@
         {
           "task": "Check whether any partition on `/dev/vdc` holds a filesystem.",
           "command": "lsblk -f /dev/vdc",
-          "output": "NAME   FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS\nvdc\n├─vdc1\n├─vdc2\n└─vdc3"
+          "output": "NAME   FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS\nvdc\n├─vdc1\n├─vdc2\n└─vdc3",
+          "others": [
+            {"task": "Check whether any partition on `/dev/vdb` holds a filesystem.", "command": "lsblk -f /dev/vdb", "output": "NAME   FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS\nvdb\n├─vdb1\n├─vdb2\n└─vdb3"}
+          ]
         }
       ]
     },
@@ -97,17 +100,26 @@
         {
           "task": "Make an ext4 filesystem labelled `backup` on `/dev/vdc2`, and check the result.",
           "command": "sudo mkfs.ext4 -q -L backup /dev/vdc2\nlsblk -f /dev/vdc2",
-          "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fec50738-aa75-4e2c-a649-e35886a978c8"
+          "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fec50738-aa75-4e2c-a649-e35886a978c8",
+          "others": [
+            {"task": "Make an ext4 filesystem labelled `records` on `/dev/vdb2`, and check the result.", "command": "sudo mkfs.ext4 -q -L records /dev/vdb2\nlsblk -f /dev/vdb2", "output": "NAME FSTYPE FSVER LABEL   UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdb2 ext4   1.0   records fec50738-aa75-4e2c-a649-e35886a978c8"}
+          ]
         },
         {
           "task": "Format `/dev/vdc3` so that a Windows computer can read it, with the label `MUSIC`.",
           "command": "sudo mkfs.vfat -n MUSIC /dev/vdc3\nsudo blkid -s LABEL /dev/vdc3",
-          "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL=\"MUSIC\""
+          "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL=\"MUSIC\"",
+          "others": [
+            {"task": "Format `/dev/vdb3` so that a Windows computer can read it, with the label `VIDEO`.", "command": "sudo mkfs.vfat -n VIDEO /dev/vdb3\nsudo blkid -s LABEL /dev/vdb3", "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdb3: LABEL=\"VIDEO\""}
+          ]
         },
         {
           "task": "Make an XFS filesystem on `/dev/vdc1`, and read its UUID.",
           "command": "sudo mkfs.xfs -q /dev/vdc1\nsudo blkid /dev/vdc1",
-          "output": "/dev/vdc1: UUID=\"fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"a\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\""
+          "output": "/dev/vdc1: UUID=\"fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"a\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\"",
+          "others": [
+            {"task": "Make an XFS filesystem on `/dev/vdb1`, and read its UUID.", "command": "sudo mkfs.xfs -q -f /dev/vdb1\nsudo blkid /dev/vdb1", "output": "/dev/vdb1: UUID=\"fec50738-aa75-4e2c-a649-e35886a978c8\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"reports\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-620000000001\""}
+          ]
         }
       ],
       "more": [
@@ -160,17 +172,26 @@
         {
           "task": "Mount the filesystem on `/dev/vdc1` on a new folder `/mnt/data`, and show that it is there.",
           "command": "sudo mkdir /mnt/data\nsudo mount /dev/vdc1 /mnt/data\nfindmnt /mnt/data",
-          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/data /dev/vdc1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/data /dev/vdc1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota",
+          "others": [
+            {"task": "Make an XFS filesystem on `/dev/vdb1`, mount it on a new folder `/mnt/work`, and show that it is there.", "command": "sudo mkfs.xfs -q -f /dev/vdb1\nsudo mkdir /mnt/work\nsudo mount /dev/vdb1 /mnt/work\nfindmnt /mnt/work", "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/work /dev/vdb1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"}
+          ]
         },
         {
           "task": "Create a file `note` in `/mnt/data` that you own.",
           "command": "sudo chown student:student /mnt/data\ntouch /mnt/data/note\nls -l /mnt/data",
-          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:52 note"
+          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:52 note",
+          "others": [
+            {"task": "Make an ext4 filesystem on `/dev/vdb2`, mount it on a new folder `/mnt/mine`, and create a file `todo` there that you own.", "command": "sudo mkfs.ext4 -q -F /dev/vdb2\nsudo mkdir /mnt/mine\nsudo mount /dev/vdb2 /mnt/mine\nsudo chown student:student /mnt/mine\ntouch /mnt/mine/todo\nls -l /mnt/mine", "output": "total 4\ndrwx------. 2 root    root    4096 Jan  1 05:26 lost+found\n-rw-r--r--. 1 student student    0 Jan  1 05:26 todo"}
+          ]
         },
         {
           "task": "Detach that filesystem, then attach it again so that nobody can change anything on it.",
           "command": "sudo umount /mnt/data\nsudo mount -o ro /dev/vdc1 /mnt/data\nfindmnt /mnt/data",
-          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/data /dev/vdc1 xfs    ro,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/data /dev/vdc1 xfs    ro,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota",
+          "others": [
+            {"task": "Make an XFS filesystem on `/dev/vdb1` and mount it on a new folder `/mnt/ref` so that nobody can change anything on it.", "command": "sudo mkfs.xfs -q -f /dev/vdb1\nsudo mkdir /mnt/ref\nsudo mount -o ro /dev/vdb1 /mnt/ref\nfindmnt /mnt/ref", "output": "TARGET   SOURCE    FSTYPE OPTIONS\n/mnt/ref /dev/vdb1 xfs    ro,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"}
+          ]
         }
       ]
     },
@@ -200,7 +221,10 @@
           "task": "Check the ext4 filesystem on `/dev/vdc2` for errors, then shrink it to 800 MiB.",
           "command": "sudo e2fsck -f /dev/vdc2\nsudo resize2fs /dev/vdc2 800M",
           "note": "Check first: `resize2fs` asks for it before it shrinks.",
-          "output": "Pass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nbackup: 12/65536 files (0.0% non-contiguous), 12950/262144 blocks\ne2fsck 1.47.1 (20-May-2024)\nresize2fs 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdc2 to 204800 (4k) blocks.\nThe filesystem on /dev/vdc2 is now 204800 (4k) blocks long."
+          "output": "Pass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nbackup: 12/65536 files (0.0% non-contiguous), 12950/262144 blocks\ne2fsck 1.47.1 (20-May-2024)\nresize2fs 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdc2 to 204800 (4k) blocks.\nThe filesystem on /dev/vdc2 is now 204800 (4k) blocks long.",
+          "others": [
+            {"task": "Make an ext4 filesystem on `/dev/vdb2`, check it for errors, then shrink it to 600 MiB.", "command": "sudo mkfs.ext4 -q -F /dev/vdb2\nsudo e2fsck -f /dev/vdb2\nsudo resize2fs /dev/vdb2 600M", "output": "Pass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\n/dev/vdb2: 12/65536 files (0.0% non-contiguous), 12950/262144 blocks\ne2fsck 1.47.1 (20-May-2024)\nresize2fs 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdb2 to 153600 (4k) blocks.\nThe filesystem on /dev/vdb2 is now 153600 (4k) blocks long."}
+          ]
         }
       ],
       "more": [
@@ -217,12 +241,18 @@
         {
           "task": "Make the files on the VFAT filesystem of `/dev/vdc3` appear in a new folder `/mnt/usb`, and show how full it is.",
           "command": "sudo mkdir /mnt/usb\nsudo mount /dev/vdc3 /mnt/usb\ndf -hT /mnt/usb",
-          "output": "Filesystem     Type  Size  Used Avail Use% Mounted on\n/dev/vdc3      vfat  511M  4.0K  511M   1% /mnt/usb"
+          "output": "Filesystem     Type  Size  Used Avail Use% Mounted on\n/dev/vdc3      vfat  511M  4.0K  511M   1% /mnt/usb",
+          "others": [
+            {"task": "Put a VFAT filesystem on `/dev/vdb3`, mount it on a new folder `/mnt/stick`, and show how full it is.", "command": "sudo mkfs.vfat /dev/vdb3\nsudo mkdir /mnt/stick\nsudo mount /dev/vdb3 /mnt/stick\ndf -hT /mnt/stick", "output": "mkfs.fat 4.2 (2021-01-31)\nFilesystem     Type  Size  Used Avail Use% Mounted on\n/dev/vdb3      vfat  511M  4.0K  511M   1% /mnt/stick"}
+          ]
         },
         {
           "task": "Take that filesystem out of use, and give it the label `PHOTOS` without losing what is on it.",
           "command": "sudo umount /mnt/usb\nsudo fatlabel /dev/vdc3 PHOTOS\nsudo blkid -s LABEL /dev/vdc3",
-          "output": "/dev/vdc3: LABEL=\"PHOTOS\""
+          "output": "/dev/vdc3: LABEL=\"PHOTOS\"",
+          "others": [
+            {"task": "Put a VFAT filesystem with the label `OLD` on `/dev/vdb3`. Then give it the label `SCANS` without formatting it again.", "command": "sudo mkfs.vfat -n OLD /dev/vdb3\nsudo fatlabel /dev/vdb3 SCANS\nsudo blkid -s LABEL /dev/vdb3", "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdb3: LABEL=\"SCANS\""}
+          ]
         }
       ]
     }

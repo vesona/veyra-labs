@@ -28,7 +28,7 @@ export const saidIn = (part: LessonPart) => [...part.text, ...(part.list ?? []),
 export const typedIn = (part: LessonPart) => commandsIn((part.steps ?? []).flatMap((s) => (s.type ? [{ command: s.type, note: s.see ?? '' }] : [])))
 const commandsIn = (lines: { command: string; note: string }[]) => lines.filter((_, i) => atPrompt(lines.map((l) => l.command))[i])
 /** Something to work out alone after a part. Nothing checks it. `command` is one way to reach it at the prompt; a judgment has `answer` and `working` in its place. `record` is what the task is about. */
-export type Exercise = { task: string; command?: string | null; output?: string | null; note?: string | null; record?: string | null; answer?: string | null; working?: string[] | null }
+export type Exercise = { task: string; command?: string | null; output?: string | null; note?: string | null; record?: string | null; answer?: string | null; working?: string[] | null; /** The same goal with other names and numbers. */ others?: Exercise[] | null }
 /** A mistake that is easy to make, how it shows and how to avoid it. `task` is a practice task to try it on. */
 export type Pitfall = { wrong: string; notice: string; avoid: string; task?: string | null }
 export type LessonPitfalls = { id: string; title: string; pitfalls: Pitfall[]; practice: LessonView['practice'] }

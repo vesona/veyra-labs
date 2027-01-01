@@ -69,7 +69,10 @@
         {
           "task": "Show the failed password sign-ins, without your search appearing among them.",
           "command": "sudo cat /var/log/secure | grep \"Failed password\"",
-          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2"
+          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2",
+          "others": [
+            {"task": "Show the sign-ins that used a key, without your search appearing among them.", "command": "sudo cat /var/log/secure | grep \"Accepted publickey\"", "output": "Jan 01 05:38:59 servera sshd-session[2101]: Accepted publickey for student from 192.0.2.10 port 51022 ssh2"}
+          ]
         }
       ],
       "more": [
@@ -107,7 +110,10 @@
         {
           "task": "As root, make a folder `/srv/audit-demo`. Then find the record of that, without your search appearing.",
           "command": "cd ~\nsudo mkdir /srv/audit-demo\nsudo cat /var/log/secure | grep audit-demo",
-          "output": "Jan 01 03:45:52 servera sudo[746]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/mkdir /srv/audit-demo"
+          "output": "Jan 01 03:45:52 servera sudo[746]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/mkdir /srv/audit-demo",
+          "others": [
+            {"task": "As root, make a folder `/srv/check-demo`. Then find the record of that, without your search appearing.", "command": "cd ~\nsudo mkdir /srv/check-demo\nsudo cat /var/log/secure | grep check-demo", "output": "Jan 01 05:38:59 servera sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/mkdir /srv/check-demo"}
+          ]
         }
       ]
     },
@@ -145,7 +151,10 @@
         {
           "task": "Show the two newest messages of the program that handles sign-ins.",
           "command": "sudo journalctl -t sshd-session -n 2",
-          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356"
+          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356",
+          "others": [
+            {"task": "Show the three newest messages of the program that handles sign-ins.", "command": "sudo journalctl -t sshd-session -n 3", "output": "Jan 01 05:38:59 servera sshd-session[2101]: Accepted publickey for student from 192.0.2.10 port 51022 ssh2\nJan 01 05:38:59 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 05:38:59 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356"}
+          ]
         },
         {
           "task": "Find out what your own account may run with sudo.",
@@ -164,12 +173,18 @@
         {
           "task": "Find every message about the address `192.0.2.44`.",
           "command": "sudo cat /var/log/secure | grep 192.0.2.44",
-          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356"
+          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356",
+          "others": [
+            {"task": "Find every message about the address `192.0.2.10`.", "command": "sudo cat /var/log/secure | grep 192.0.2.10", "output": "Jan 01 05:38:59 servera sshd-session[2101]: Accepted publickey for student from 192.0.2.10 port 51022 ssh2"}
+          ]
         },
         {
           "task": "As root, make an empty file `/srv/report.txt`. Then show who did that, and from which folder.",
           "command": "cd ~\nsudo touch /srv/report.txt\nsudo cat /var/log/secure | grep report.txt",
-          "output": "Jan 01 03:45:52 servera sudo[812]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/touch /srv/report.txt"
+          "output": "Jan 01 03:45:52 servera sudo[812]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/touch /srv/report.txt",
+          "others": [
+            {"task": "As root, make an empty file `/srv/notes.txt`. Then show who did that, and from which folder.", "command": "cd ~\nsudo touch /srv/notes.txt\nsudo cat /var/log/secure | grep notes.txt", "output": "Jan 01 05:38:59 servera sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/touch /srv/notes.txt"}
+          ]
         }
       ]
     }

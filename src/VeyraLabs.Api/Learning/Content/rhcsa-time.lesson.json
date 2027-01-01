@@ -53,7 +53,10 @@
         {
           "task": "Find out whether `chronyd` runs now and will start at every boot.",
           "command": "systemctl is-active chronyd\nsystemctl is-enabled chronyd",
-          "output": "active\nenabled"
+          "output": "active\nenabled",
+          "others": [
+            {"task": "Find out whether `sshd` runs now and will start at every boot.", "command": "systemctl is-active sshd\nsystemctl is-enabled sshd", "output": "active\nenabled"}
+          ]
         }
       ]
     },
@@ -90,12 +93,18 @@
           "task": "Set the time zone of this server to Tokyo, and show it.",
           "command": "sudo timedatectl set-timezone Asia/Tokyo\ntimedatectl",
           "note": "Search the list for `Tokyo`.",
-          "output": "               Local time: Fri 2027-01-01 13:12:34 JST\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Asia/Tokyo (JST, +0900)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"
+          "output": "               Local time: Fri 2027-01-01 13:12:34 JST\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Asia/Tokyo (JST, +0900)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no",
+          "others": [
+            {"task": "Set the time zone of this server to Sydney, and show it.", "command": "sudo timedatectl set-timezone Australia/Sydney\ntimedatectl", "output": "               Local time: Fri 2027-01-01 16:27:15 AEDT\n           Universal time: Fri 2027-01-01 05:27:15 UTC\n                 RTC time: Fri 2027-01-01 05:27:15\n                Time zone: Australia/Sydney (AEDT, +1100)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+          ]
         },
         {
           "task": "Switch synchronising off, show that `chronyd` stopped, and switch it on again.",
           "command": "sudo timedatectl set-ntp false\nsystemctl is-active chronyd\nsudo timedatectl set-ntp true\nsystemctl is-active chronyd",
-          "output": "inactive\nactive"
+          "output": "inactive\nactive",
+          "others": [
+            {"task": "Switch synchronising off, check what `timedatectl` says, and switch it on again.", "command": "sudo timedatectl set-ntp false\ntimedatectl\nsudo timedatectl set-ntp true\ntimedatectl", "output": "               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: no\n              NTP service: inactive\n          RTC in local TZ: no\n               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+          ]
         }
       ]
     },
@@ -132,7 +141,10 @@
           "task": "Give this server a second time server, `ntp2.example.com`, and make `chronyd` use the new file.",
           "command": "echo 'server ntp2.example.com iburst' | sudo tee -a /etc/chrony.conf\nsudo systemctl restart chronyd\ngrep -E '^(server|pool)' /etc/chrony.conf",
           "note": "The example adds the line with `tee -a`. Doing it in `sudo vim` is just as good.",
-          "output": "server ntp2.example.com iburst\nserver ntp1.example.com iburst\nserver ntp2.example.com iburst"
+          "output": "server ntp2.example.com iburst\nserver ntp1.example.com iburst\nserver ntp2.example.com iburst",
+          "others": [
+            {"task": "Give this server another time server, `ntp5.example.com`, and make `chronyd` use the new file.", "command": "echo 'server ntp5.example.com iburst' | sudo tee -a /etc/chrony.conf\nsudo systemctl restart chronyd\ngrep -E '^(server|pool)' /etc/chrony.conf", "output": "server ntp5.example.com iburst\nserver ntp1.example.com iburst\nserver ntp5.example.com iburst"}
+          ]
         }
       ]
     },
@@ -161,7 +173,10 @@
         {
           "task": "Find out which server this machine takes its time from now.",
           "command": "chronyc sources",
-          "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.example.com              2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.example.com              2   6   377    24  +157us[ +191us] +/-   13ms"
+          "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.example.com              2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.example.com              2   6   377    24  +157us[ +191us] +/-   13ms",
+          "others": [
+            {"task": "Find out which time servers this machine is set to use in its settings file.", "command": "grep -E '^(server|pool)' /etc/chrony.conf", "output": "server ntp1.example.com iburst"}
+          ]
         }
       ]
     },
@@ -197,7 +212,10 @@
         {
           "task": "A colleague says the time server is `ntp7.example.com`. Find out whether that name leads anywhere.",
           "command": "getent hosts ntp7.example.com",
-          "output": ""
+          "output": "",
+          "others": [
+            {"task": "Find out whether the name `ntp1.example.com` leads anywhere.", "command": "getent hosts ntp1.example.com", "output": "172.25.250.254  ntp1.example.com"}
+          ]
         }
       ],
       "more": [
@@ -213,7 +231,10 @@
         {
           "task": "Move this server to London time, and make sure that it keeps synchronising after every restart.",
           "command": "sudo timedatectl set-timezone Europe/London\nsudo systemctl enable --now chronyd\ntimedatectl",
-          "output": "               Local time: Fri 2027-01-01 04:12:34 GMT\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Europe/London (GMT, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"
+          "output": "               Local time: Fri 2027-01-01 04:12:34 GMT\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Europe/London (GMT, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no",
+          "others": [
+            {"task": "Move this server to New York time, and make sure that it keeps synchronising after every restart.", "command": "sudo timedatectl set-timezone America/New_York\nsudo systemctl enable --now chronyd\ntimedatectl", "output": "               Local time: Fri 2027-01-01 00:27:16 EST\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: America/New_York (EST, -0500)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+          ]
         },
         {
           "task": "The only time source must now be `ntp2.example.com`. Offers from the network must be ignored too. Make it so, and show which server is in use.",

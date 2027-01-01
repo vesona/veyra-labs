@@ -62,7 +62,10 @@
         {
           "task": "Find out how much swap this server has in total, and how much of it is used.",
           "command": "free -h",
-          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       528Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi"
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       528Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi",
+          "others": [
+            {"task": "Find out which swap areas are in use now, and how big each one is.", "command": "swapon --show", "output": "NAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2"}
+          ]
         }
       ]
     },
@@ -99,12 +102,18 @@
         {
           "task": "Make a partition of 512 MiB with the swap type on `/dev/vdc`. The disk has no table yet.",
           "command": "sudo parted -s /dev/vdc mklabel gpt mkpart myswap linux-swap 1MiB 513MiB\nsudo parted /dev/vdc print",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End    Size   File system  Name    Flags\n 1      1049kB  538MB  537MB               myswap  swap"
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End    Size   File system  Name    Flags\n 1      1049kB  538MB  537MB               myswap  swap",
+          "others": [
+            {"task": "Give `/dev/vdc` a new table with a partition of 300 MiB of the swap type.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart spare linux-swap 1MiB 301MiB\nsudo parted /dev/vdc print", "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End    Size   File system  Name   Flags\n 1      1049kB  316MB  315MB               spare  swap"}
+          ]
         },
         {
           "task": "Put swap on that partition, with the label `extra`, and start using it.",
           "command": "sudo mkswap -L extra /dev/vdc1\nsudo swapon /dev/vdc1\nswapon --show",
-          "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=extra, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdc1 partition 512M   0B   -3"
+          "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=extra, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdc1 partition 512M   0B   -3",
+          "others": [
+            {"task": "Put swap with the label `more` on `/dev/vdb1`, and start using it.", "command": "sudo mkswap -L more /dev/vdb1\nsudo swapon /dev/vdb1\nswapon --show", "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=more, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdb1 partition 512M   0B   -3"}
+          ]
         }
       ]
     },
@@ -152,12 +161,18 @@
         {
           "task": "Add 128 MiB of swap in the file `/swapfile.try`, safe from other users, and start using it.",
           "command": "sudo dd if=/dev/zero of=/swapfile.try bs=1M count=128 status=none\nsudo chmod 600 /swapfile.try\nsudo mkswap /swapfile.try\nsudo swapon /swapfile.try\nswapon --show",
-          "output": "Setting up swapspace version 1, size = 128 MiB (134213632 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/dev/vdc1     partition 512M   0B   -3\n/swapfile.try file      128M   0B   -4"
+          "output": "Setting up swapspace version 1, size = 128 MiB (134213632 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/dev/vdc1     partition 512M   0B   -3\n/swapfile.try file      128M   0B   -4",
+          "others": [
+            {"task": "Add 64 MiB of swap in the file `/swapfile.two`, safe from other users, and start using it.", "command": "sudo dd if=/dev/zero of=/swapfile.two bs=1M count=64 status=none\nsudo chmod 600 /swapfile.two\nsudo mkswap /swapfile.two\nsudo swapon /swapfile.two\nswapon --show", "output": "Setting up swapspace version 1, size = 64 MiB (67104768 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/swapfile.two file       64M   0B   -3"}
+          ]
         },
         {
           "task": "Add 300 MiB of swap on a logical volume called `myswapvol` in `lessonvg`.",
           "command": "sudo lvcreate -n myswapvol -L 300M lessonvg\nsudo mkswap /dev/lessonvg/myswapvol\nsudo swapon /dev/lessonvg/myswapvol\nswapon --show",
-          "output": "  Logical volume \"myswapvol\" created.\nSetting up swapspace version 1, size = 300 MiB (314568704 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/dev/vdc1     partition 512M   0B   -3\n/swapfile.try file      128M   0B   -4\n/dev/dm-0     partition 300M   0B   -5"
+          "output": "  Logical volume \"myswapvol\" created.\nSetting up swapspace version 1, size = 300 MiB (314568704 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/dev/vdc1     partition 512M   0B   -3\n/swapfile.try file      128M   0B   -4\n/dev/dm-0     partition 300M   0B   -5",
+          "others": [
+            {"task": "Add 200 MiB of swap on a logical volume called `pagevol` in `lessonvg`.", "command": "sudo lvcreate -n pagevol -L 200M lessonvg\nsudo mkswap /dev/lessonvg/pagevol\nsudo swapon /dev/lessonvg/pagevol\nswapon --show", "output": "  Logical volume \"pagevol\" created.\nSetting up swapspace version 1, size = 200 MiB (209711104 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/dm-0 partition 200M   0B   -3"}
+          ]
         }
       ],
       "more": [
@@ -198,7 +213,10 @@
         {
           "task": "Make your swap partition on `/dev/vdc` come back after every restart, by UUID.",
           "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload",
-          "output": "UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794 none swap defaults 0 0"
+          "output": "UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794 none swap defaults 0 0",
+          "others": [
+            {"task": "Put swap on `/dev/vdb2` and make it come back after every restart, by UUID.", "command": "sudo mkswap /dev/vdb2\necho \"UUID=$(sudo blkid -s UUID -o value /dev/vdb2) none swap defaults 0 0\" | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload", "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nUUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794 none swap defaults 0 0"}
+          ]
         },
         {
           "task": "Test that the line works, without restarting.",

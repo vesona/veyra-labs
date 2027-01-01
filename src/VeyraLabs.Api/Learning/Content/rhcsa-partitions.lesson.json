@@ -59,7 +59,10 @@
         {
           "task": "Find out whether `/dev/vdc` already has a partition table.",
           "command": "sudo parted /dev/vdc print",
-          "output": "Error: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: "
+          "output": "Error: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: ",
+          "others": [
+            {"task": "Find out whether `/dev/vdb` already has a partition table.", "command": "sudo parted /dev/vdb print", "output": "Error: /dev/vdb: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: "}
+          ]
         }
       ]
     },
@@ -106,13 +109,19 @@
         {
           "task": "Give `/dev/vdc` a GPT table with one partition of 512 MiB called `test`.",
           "command": "sudo parted -s /dev/vdc mklabel gpt\nsudo parted -s /dev/vdc mkpart test 1MiB 513MiB\nlsblk /dev/vdc",
-          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n└─vdc1 252:33   0 512M  0 part"
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n└─vdc1 252:33   0 512M  0 part",
+          "others": [
+            {"task": "Give `/dev/vdb` a new GPT table with one partition of 768 MiB called `lab`.", "command": "sudo parted -s /dev/vdb mklabel gpt\nsudo parted -s /dev/vdb mkpart lab 1MiB 769MiB\nlsblk /dev/vdb", "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb    252:16   0   5G  0 disk\n└─vdb1 252:17   0 768M  0 part"}
+          ]
         },
         {
           "task": "Add a partition of 1 GiB on `/dev/vdc`, directly after the first one. Call it `more`.",
           "command": "sudo parted -s /dev/vdc mkpart more 513MiB 1537MiB\nlsblk /dev/vdc",
           "note": "The end of the first partition is the start of the second.",
-          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n├─vdc1 252:33   0 512M  0 part\n└─vdc2 252:34   0   1G  0 part"
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n├─vdc1 252:33   0 512M  0 part\n└─vdc2 252:34   0   1G  0 part",
+          "others": [
+            {"task": "Give `/dev/vdb` a new GPT table with a partition of 768 MiB, then a partition of 700 MiB directly after it, called `next`.", "command": "sudo parted -s /dev/vdb mklabel gpt mkpart data 1MiB 769MiB\nsudo parted -s /dev/vdb mkpart next 769MiB 1469MiB\nlsblk /dev/vdb", "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb    252:16   0   5G  0 disk\n├─vdb1 252:17   0 768M  0 part\n└─vdb2 252:18   0 700M  0 part"}
+          ]
         }
       ],
       "more": [
@@ -156,7 +165,10 @@
           "task": "Using `fdisk`, add a partition of 256 MiB to `/dev/vdc`, next to those already there.",
           "command": "printf 'n\\n\\n\\n+256M\\nw\\n' | sudo fdisk /dev/vdc\nlsblk /dev/vdc",
           "note": "In the menu you type `n`, Enter, Enter, `+256M`, `w`. The line shown here sends those keys to `fdisk`: `printf` writes text, and each `\\n` in it is a press of Enter.",
-          "output": "\nWelcome to fdisk (util-linux 2.40.2).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nCommand (m for help): Partition number (3-128, default 3): First sector (3147776-10485726, default 3147776): Last sector, +/-sectors or +/-size{K,M,G,T,P} (3147776-10485726, default 10483711): \nCreated a new partition 3 of type 'Linux filesystem' and of size 256 MiB.\n\nCommand (m for help): The partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\nNAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n├─vdc1 252:33   0 512M  0 part\n├─vdc2 252:34   0   1G  0 part\n└─vdc3 252:35   0 256M  0 part"
+          "output": "\nWelcome to fdisk (util-linux 2.40.2).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nCommand (m for help): Partition number (3-128, default 3): First sector (3147776-10485726, default 3147776): Last sector, +/-sectors or +/-size{K,M,G,T,P} (3147776-10485726, default 10483711): \nCreated a new partition 3 of type 'Linux filesystem' and of size 256 MiB.\n\nCommand (m for help): The partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\nNAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n├─vdc1 252:33   0 512M  0 part\n├─vdc2 252:34   0   1G  0 part\n└─vdc3 252:35   0 256M  0 part",
+          "others": [
+            {"task": "Give `/dev/vdb` a new GPT table with one partition of 768 MiB. Then, using `fdisk`, add a partition of 128 MiB to it.", "command": "sudo parted -s /dev/vdb mklabel gpt mkpart data 1MiB 769MiB\nprintf 'n\\n\\n\\n+128M\\nw\\n' | sudo fdisk /dev/vdb\nlsblk /dev/vdb", "output": "\nWelcome to fdisk (util-linux 2.40.2).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nCommand (m for help): Partition number (2-128, default 2): First sector (1574912-10485726, default 1574912): Last sector, +/-sectors or +/-size{K,M,G,T,P} (1574912-10485726, default 10483711): \nCreated a new partition 2 of type 'Linux filesystem' and of size 128 MiB.\n\nCommand (m for help): The partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\nNAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb    252:16   0   5G  0 disk", "note": "There are more lines; these are the first."}
+          ]
         }
       ],
       "more": [
@@ -206,12 +218,18 @@
         {
           "task": "Mark the partition `more` on `/dev/vdc` for LVM.",
           "command": "sudo parted -s /dev/vdc set 2 lvm on\nsudo parted /dev/vdc print",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  538MB   537MB                test\n 2      538MB   1612MB  1074MB               more  lvm\n 3      1612MB  1880MB  268MB"
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  538MB   537MB                test\n 2      538MB   1612MB  1074MB               more  lvm\n 3      1612MB  1880MB  268MB",
+          "others": [
+            {"task": "Give `/dev/vdb` a new GPT table with one partition of 768 MiB, and mark that partition for LVM.", "command": "sudo parted -s /dev/vdb mklabel gpt mkpart data 1MiB 769MiB\nsudo parted -s /dev/vdb set 1 lvm on\nsudo parted /dev/vdb print", "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End    Size   File system  Name  Flags\n 1      1049kB  806MB  805MB               data  lvm"}
+          ]
         },
         {
           "task": "Delete the partition called `test` from `/dev/vdc`, and check that the others are still there.",
           "command": "sudo parted -s /dev/vdc rm 1\nsudo parted /dev/vdc print",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 2      538MB   1612MB  1074MB               more  lvm\n 3      1612MB  1880MB  268MB"
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 2      538MB   1612MB  1074MB               more  lvm\n 3      1612MB  1880MB  268MB",
+          "others": [
+            {"task": "Give `/dev/vdb` a new GPT table with two partitions of 500 MiB each. Then delete the first, and check that the second is still there.", "command": "sudo parted -s /dev/vdb mklabel gpt mkpart one 1MiB 501MiB mkpart two 501MiB 1001MiB\nsudo parted -s /dev/vdb rm 1\nsudo parted /dev/vdb print", "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start  End     Size   File system  Name  Flags\n 2      525MB  1050MB  524MB               two"}
+          ]
         }
       ]
     },
@@ -225,12 +243,18 @@
           "task": "`/dev/vdc` needs one more partition of 300 MiB, marked as swap. Add it without harming anything that is already on the disk.",
           "command": "sudo parted -s /dev/vdc mkpart extra linux-swap 2049MiB 2349MiB\nsudo parted /dev/vdc print",
           "note": "Yours may start elsewhere: any free space will do. A disk with no table needs one first. `linux-swap` gives the swap type at once, and `set <number> swap on` does it afterwards.",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 2      538MB   1612MB  1074MB               more   lvm\n 3      1612MB  1880MB  268MB\n 1      2149MB  2463MB  315MB                extra  swap"
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 2      538MB   1612MB  1074MB               more   lvm\n 3      1612MB  1880MB  268MB\n 1      2149MB  2463MB  315MB                extra  swap",
+          "others": [
+            {"task": "Give `/dev/vdb` a new GPT table with one partition of 768 MiB. Then add one of 200 MiB marked as swap, without harming the first.", "command": "sudo parted -s /dev/vdb mklabel gpt mkpart data 1MiB 769MiB\nsudo parted -s /dev/vdb mkpart swp linux-swap 769MiB 969MiB\nsudo parted /dev/vdb print", "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size   File system  Name  Flags\n 1      1049kB  806MB   805MB               data\n 2      806MB   1016MB  210MB               swp   swap"}
+          ]
         },
         {
           "task": "`/dev/vda` holds the running system. Save the list of its partitions, with their sizes, in the file `system.txt`, then print that file.",
           "command": "lsblk /dev/vda > system.txt\ncat system.txt",
-          "output": "NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nvda    252:0    0   20G  0 disk\n├─vda1 252:1    0    2M  0 part\n├─vda2 252:2    0  200M  0 part /boot/efi\n├─vda3 252:3    0    2G  0 part [SWAP]\n└─vda4 252:4    0 17.8G  0 part /"
+          "output": "NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nvda    252:0    0   20G  0 disk\n├─vda1 252:1    0    2M  0 part\n├─vda2 252:2    0  200M  0 part /boot/efi\n├─vda3 252:3    0    2G  0 part [SWAP]\n└─vda4 252:4    0 17.8G  0 part /",
+          "others": [
+            {"task": "Save the list of all the disks and partitions of this server in the file `disks.txt`, then print that file.", "command": "lsblk > disks.txt\ncat disks.txt", "output": "NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nvda    252:0    0   20G  0 disk\n├─vda1 252:1    0    2M  0 part\n├─vda2 252:2    0  200M  0 part /boot/efi\n├─vda3 252:3    0    2G  0 part [SWAP]\n└─vda4 252:4    0 17.8G  0 part /\nvdb    252:16   0    5G  0 disk\nvdc    252:32   0    5G  0 disk"}
+          ]
         }
       ]
     }

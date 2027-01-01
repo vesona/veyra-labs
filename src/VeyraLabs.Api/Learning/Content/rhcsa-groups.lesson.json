@@ -47,7 +47,10 @@
           "task": "Print the line of your own group, `student`.",
           "command": "getent group student",
           "output": "student:x:1000:",
-          "note": "The last field is empty although you belong to it, because it is your primary group."
+          "note": "The last field is empty although you belong to it, because it is your primary group.",
+          "others": [
+            {"task": "Print the line of the group `wheel`.", "command": "getent group wheel", "output": "wheel:x:10:student"}
+          ]
         }
       ]
     },
@@ -83,7 +86,10 @@
         {
           "task": "Create a group `press` with the number 3200, rename it to `media` and show its line. Then delete it.",
           "command": "sudo groupadd -g 3200 press\nsudo groupmod -n media press\ngetent group media\nsudo groupdel media",
-          "output": "media:x:3200:"
+          "output": "media:x:3200:",
+          "others": [
+            {"task": "Create a group `art` with the number 3400, rename it to `design` and show its line. Then delete it.", "command": "sudo groupadd -g 3400 art\nsudo groupmod -n design art\ngetent group design\nsudo groupdel design", "output": "design:x:3400:"}
+          ]
         }
       ],
       "more": ["After a new number or a deletion, `sudo find / -nogroup` lists the files left without a group. `chgrp <group> <file>` gives them one again."]
@@ -120,7 +126,10 @@
         {
           "task": "Create a group `audit` and a user `rosa`, and add `rosa` to it without touching any other membership. Show the result, then take rosa out again.",
           "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa\nsudo gpasswd -d rosa audit\nid rosa",
-          "output": "uid=1003(rosa) gid=1003(rosa) groups=1003(rosa),3103(audit)\nRemoving user rosa from group audit\nuid=1003(rosa) gid=1003(rosa) groups=1003(rosa)"
+          "output": "uid=1003(rosa) gid=1003(rosa) groups=1003(rosa),3103(audit)\nRemoving user rosa from group audit\nuid=1003(rosa) gid=1003(rosa) groups=1003(rosa)",
+          "others": [
+            {"task": "Create a group `stock` and a user `eli`, and add `eli` to it without touching any other membership. Show the result, then take eli out again.", "command": "sudo groupadd stock\nsudo useradd eli\nsudo usermod -aG stock eli\nid eli\nsudo gpasswd -d eli stock\nid eli", "output": "uid=1002(eli) gid=1003(eli) groups=1003(eli),1002(stock)\nRemoving user eli from group stock\nuid=1002(eli) gid=1003(eli) groups=1003(eli)"}
+          ]
         }
       ],
       "more": ["This is the classic mistake: an administrator who loses `wheel` this way can no longer use `sudo`."]
@@ -159,12 +168,18 @@
         {
           "task": "Create a group `ops`, then a user `sven` whose primary group is `ops`. Show the result.",
           "command": "sudo groupadd ops\nsudo useradd -g ops sven\nid sven",
-          "output": "uid=1006(sven) gid=3106(ops) groups=3106(ops)"
+          "output": "uid=1006(sven) gid=3106(ops) groups=3106(ops)",
+          "others": [
+            {"task": "Create a group `web`, then a user `tia` whose primary group is `web`. Show the result.", "command": "sudo groupadd web\nsudo useradd -g web tia\nid tia", "output": "uid=1002(tia) gid=1002(web) groups=1002(web)"}
+          ]
         },
         {
           "task": "Create the groups `red` and `blue`, then a user `ada` who is in both as extra groups. Show the result.",
           "command": "sudo groupadd red\nsudo groupadd blue\nsudo useradd -G red,blue ada\nid ada",
-          "output": "uid=1007(ada) gid=1007(ada) groups=1007(ada),3107(red),3108(blue)"
+          "output": "uid=1007(ada) gid=1007(ada) groups=1007(ada),3107(red),3108(blue)",
+          "others": [
+            {"task": "Create the groups `north` and `south`, then a user `ben` who is in both as extra groups. Show the result.", "command": "sudo groupadd north\nsudo groupadd south\nsudo useradd -G north,south ben\nid ben", "output": "uid=1002(ben) gid=1004(ben) groups=1004(ben),1002(north),1003(south)"}
+          ]
         }
       ],
       "more": ["`/etc/group` lists only extra members. To see an account's primary group, use `id`."]
@@ -178,12 +193,18 @@
         {
           "task": "Make a group `lab` with the number 3300, and an account `zed` that is an extra member of it. Show the group's line.",
           "command": "sudo groupadd -g 3300 lab\nsudo useradd -G lab zed\ngetent group lab",
-          "output": "lab:x:3300:zed"
+          "output": "lab:x:3300:zed",
+          "others": [
+            {"task": "Make a group `crew` with the number 3500, and an account `pim` that is an extra member of it. Show the group's line.", "command": "sudo groupadd -g 3500 crew\nsudo useradd -G crew pim\ngetent group crew", "output": "crew:x:3500:pim"}
+          ]
         },
         {
           "task": "Make an account `ola` that is in the extra groups one and two. Then take it out of one only, and show what is left.",
           "command": "sudo groupadd one\nsudo groupadd two\nsudo useradd -G one,two ola\nsudo gpasswd -d ola one\nid ola",
-          "output": "Removing user ola from group one\nuid=1009(ola) gid=1009(ola) groups=1009(ola),3302(two)"
+          "output": "Removing user ola from group one\nuid=1009(ola) gid=1009(ola) groups=1009(ola),3302(two)",
+          "others": [
+            {"task": "Make an account `una` that is in the extra groups left and right. Then take it out of one of them only, and show what is left.", "command": "sudo groupadd left\nsudo groupadd right\nsudo useradd -G left,right una\nsudo gpasswd -d una right\nid una", "output": "Removing user una from group right\nuid=1002(una) gid=1004(una) groups=1004(una),1002(left)"}
+          ]
         }
       ]
     }

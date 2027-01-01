@@ -72,12 +72,18 @@
         {
           "task": "Find out whether the service `greeter` will start at the next boot.",
           "command": "systemctl is-enabled greeter",
-          "output": "disabled"
+          "output": "disabled",
+          "others": [
+            {"task": "Find out whether the service `sshd` will start at the next boot.", "command": "systemctl is-enabled sshd", "output": "enabled"}
+          ]
         },
         {
           "task": "Save the one word that says whether `ticker` runs now into a file `state.txt`, and show the file.",
           "command": "systemctl is-active ticker > state.txt\ncat state.txt",
-          "output": "active"
+          "output": "active",
+          "others": [
+            {"task": "Save the one word that says whether `greeter` runs now into a file `greeter.txt`, and show the file.", "command": "systemctl is-active greeter > greeter.txt\ncat greeter.txt", "output": "inactive"}
+          ]
         }
       ],
       "more": [
@@ -122,12 +128,18 @@
         {
           "task": "Leave `ticker` stopped now, and make sure it will not start at boot. Check both.",
           "command": "sudo systemctl disable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
-          "output": "inactive\ndisabled"
+          "output": "inactive\ndisabled",
+          "others": [
+            {"task": "Leave `crond` stopped now, and make sure it will not start at boot. Check both.", "command": "sudo systemctl disable --now crond\nsystemctl is-active crond\nsystemctl is-enabled crond", "output": "Removed '/etc/systemd/system/multi-user.target.wants/crond.service'.\ninactive\ndisabled"}
+          ]
         },
         {
           "task": "Now make `ticker` run and also start at boot, with one command, and check both.",
           "command": "sudo systemctl enable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.\nactive\nenabled"
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.\nactive\nenabled",
+          "others": [
+            {"task": "Now make `greeter` run and also start at boot, with one command, and check both.", "command": "sudo systemctl enable --now greeter\nsystemctl is-active greeter\nsystemctl is-enabled greeter", "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nactive\nenabled"}
+          ]
         }
       ],
       "more": [
@@ -171,12 +183,18 @@
         {
           "task": "Make it impossible to start `ticker`, try it, then allow it again.",
           "command": "sudo systemctl stop ticker\nsudo systemctl mask ticker\nsudo systemctl start ticker\nsudo systemctl unmask ticker",
-          "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.\nRemoved '/etc/systemd/system/ticker.service'."
+          "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.\nRemoved '/etc/systemd/system/ticker.service'.",
+          "others": [
+            {"task": "Make it impossible to start `crond`, try it, then allow it again.", "command": "sudo systemctl stop crond\nsudo systemctl mask crond\nsudo systemctl start crond\nsudo systemctl unmask crond", "output": "Created symlink '/etc/systemd/system/crond.service' → '/dev/null'.\nFailed to start crond.service: Unit crond.service is masked.\nRemoved '/etc/systemd/system/crond.service'."}
+          ]
         },
         {
           "task": "Find the line about `ticker` in the list of installed services.",
           "command": "systemctl list-unit-files --type=service | grep ticker",
-          "output": "ticker.service                 enabled  disabled"
+          "output": "ticker.service                 enabled  disabled",
+          "others": [
+            {"task": "Find the line about `sshd` in the list of installed services.", "command": "systemctl list-unit-files --type=service | grep sshd", "output": "sshd.service                   enabled  enabled"}
+          ]
         }
       ],
       "more": [
@@ -221,7 +239,10 @@
         {
           "task": "Make a service `tick2` that runs `/usr/bin/sleep infinity` as the user student. Have it run now and at boot, and prove both.",
           "command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\nUser=student\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/tick2.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now tick2\nsystemctl is-active tick2\nsystemctl is-enabled tick2",
-          "output": "[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/tick2.service' → '/etc/systemd/system/tick2.service'.\nactive\nenabled"
+          "output": "[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/tick2.service' → '/etc/systemd/system/tick2.service'.\nactive\nenabled",
+          "others": [
+            {"task": "Make a service `nap3` that runs `/usr/bin/sleep infinity` as the user student. Have it run now and at boot, and prove both.", "command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\nUser=student\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/nap3.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now nap3\nsystemctl is-active nap3\nsystemctl is-enabled nap3", "output": "[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/nap3.service' → '/etc/systemd/system/nap3.service'.\nactive\nenabled"}
+          ]
         }
       ],
       "more": [
@@ -264,7 +285,10 @@
         {
           "task": "Give the service `greeter` a drop-in of your own that sets `Restart=always`, and prove that it is in use.",
           "command": "sudo mkdir -p /etc/systemd/system/greeter.service.d\nprintf '[Service]\\nRestart=always\\n' | sudo tee /etc/systemd/system/greeter.service.d/always.conf\nsudo systemctl daemon-reload\nsudo systemctl restart greeter\nsystemctl show greeter -p Restart",
-          "output": "[Service]\nRestart=always\nRestart=always"
+          "output": "[Service]\nRestart=always\nRestart=always",
+          "others": [
+            {"task": "Give the service `ticker` a drop-in of your own that sets `Restart=on-failure`, and prove that it is in use.", "command": "sudo mkdir -p /etc/systemd/system/ticker.service.d\nprintf '[Service]\\nRestart=on-failure\\n' | sudo tee /etc/systemd/system/ticker.service.d/again.conf\nsudo systemctl daemon-reload\nsudo systemctl restart ticker\nsystemctl show ticker -p Restart", "output": "[Service]\nRestart=on-failure\nRestart=on-failure"}
+          ]
         }
       ],
       "more": [
@@ -309,12 +333,18 @@
         {
           "task": "Save the last three messages about `mailer` to a file `mailer.log`, and show it.",
           "command": "sudo journalctl -u mailer -n 3 > mailer.log\ncat mailer.log",
-          "output": "Jan 01 03:51:23 servera (sendmal.sh)[970]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:51:23 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:51:23 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+          "output": "Jan 01 03:51:23 servera (sendmal.sh)[970]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:51:23 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:51:23 servera systemd[1]: mailer.service: Failed with result 'exit-code'.",
+          "others": [
+            {"task": "Save the last four messages about `ticker` to a file `ticker.log`, and show it.", "command": "sudo journalctl -u ticker -n 4 > ticker.log\ncat ticker.log", "output": "Jan 01 05:37:40 servera systemd[1]: Started ticker.service - Ticker demo service."}
+          ]
         },
         {
           "task": "List every unit that has failed.",
           "command": "systemctl --failed",
-          "output": "  UNIT           LOAD   ACTIVE SUB    DESCRIPTION\n● mailer.service loaded failed failed Mail sender\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed."
+          "output": "  UNIT           LOAD   ACTIVE SUB    DESCRIPTION\n● mailer.service loaded failed failed Mail sender\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed.",
+          "others": [
+            {"task": "Save the list of every unit that has failed to `failed.txt`, and show it.", "command": "systemctl --failed > failed.txt\ncat failed.txt", "output": "  UNIT           LOAD   ACTIVE SUB    DESCRIPTION\n● mailer.service loaded failed failed Mail sender\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed."}
+          ]
         }
       ],
       "more": [
@@ -330,12 +360,18 @@
         {
           "task": "Make a service `lamp` that runs `/usr/bin/sleep infinity`. It must run now and after every restart. Prove both.",
           "command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/lamp.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now lamp\nsystemctl is-active lamp\nsystemctl is-enabled lamp",
-          "output": "[Service]\nExecStart=/usr/bin/sleep infinity\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/lamp.service' → '/etc/systemd/system/lamp.service'.\nactive\nenabled"
+          "output": "[Service]\nExecStart=/usr/bin/sleep infinity\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/lamp.service' → '/etc/systemd/system/lamp.service'.\nactive\nenabled",
+          "others": [
+            {"task": "Make a service `bell` that runs `/usr/bin/sleep infinity`. It must run now and after every restart. Prove both.", "command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/bell.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now bell\nsystemctl is-active bell\nsystemctl is-enabled bell", "output": "[Service]\nExecStart=/usr/bin/sleep infinity\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/bell.service' → '/etc/systemd/system/bell.service'.\nactive\nenabled"}
+          ]
         },
         {
           "task": "Retire `ticker`: it must not run, and it must not start at boot.",
           "command": "sudo systemctl disable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
-          "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'.\ninactive\ndisabled"
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'.\ninactive\ndisabled",
+          "others": [
+            {"task": "Retire `greeter`: it must not run, and it must not start at boot.", "command": "sudo systemctl disable --now greeter\nsystemctl is-active greeter\nsystemctl is-enabled greeter", "output": "inactive\ndisabled"}
+          ]
         }
       ]
     }

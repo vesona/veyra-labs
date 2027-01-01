@@ -76,12 +76,18 @@
         {
           "task": "Find out how much room the group `shopvg` has free.",
           "command": "sudo vgs shopvg",
-          "output": "  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   2   0 wz--n- <1.17g 496.00m"
+          "output": "  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   2   0 wz--n- <1.17g 496.00m",
+          "others": [
+            {"task": "Find out how much room the group `lessonvg` has free.", "command": "sudo vgs lessonvg", "output": "  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   2   0 wz--n- <5.00g <2.50g"}
+          ]
         },
         {
           "task": "Find out the sizes of the logical volumes in `shopvg`.",
           "command": "sudo lvs shopvg",
-          "output": "  LV    VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  old   shopvg -wi-a----- 400.00m                                                  \n  share shopvg -wi-ao---- 300.00m                                                  "
+          "output": "  LV    VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  old   shopvg -wi-a----- 400.00m                                                  \n  share shopvg -wi-ao---- 300.00m                                                  ",
+          "others": [
+            {"task": "Find out the sizes of the logical volumes in `lessonvg`.", "command": "sudo lvs lessonvg", "output": "  LV    VG       Attr       LSize Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-ao---- 1.00g                                                  \n  media lessonvg -wi-ao---- 1.50g                                                  "}
+          ]
         }
       ]
     },
@@ -112,12 +118,18 @@
         {
           "task": "Give the filesystem on `/srv/share` 200 MiB more.",
           "command": "sudo lvextend -r -L +200M shopvg/share\ndf -h /srv/share",
-          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 300.00 MiB (75 extents) to 500.00 MiB (125 extents).\n  Extending file system xfs to 500.00 MiB (524288000 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 76800 to 128000\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  436M   34M  403M   8% /srv/share"
+          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 300.00 MiB (75 extents) to 500.00 MiB (125 extents).\n  Extending file system xfs to 500.00 MiB (524288000 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 76800 to 128000\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  436M   34M  403M   8% /srv/share",
+          "others": [
+            {"task": "Give the filesystem on `/srv/media` 100 MiB more.", "command": "sudo lvextend -r -L +100M lessonvg/media\ndf -h /srv/media", "output": "  File system xfs found on lessonvg/media mounted at /srv/media.\n  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to <1.60 GiB (409 extents).\n  Extending file system xfs to <1.60 GiB (1715470336 bytes) on lessonvg/media...\nxfs_growfs /dev/lessonvg/media\ndata blocks changed from 393216 to 418816\nxfs_growfs done\n  Extended file system xfs on lessonvg/media.\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.6G   63M  1.5G   4% /srv/media"}
+          ]
         },
         {
           "task": "Now make the volume `share` exactly 600 MiB, filesystem included.",
           "command": "sudo lvextend -r -L 600M shopvg/share\nsudo lvs shopvg",
-          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 500.00 MiB (125 extents) to 600.00 MiB (150 extents).\n  Extending file system xfs to 600.00 MiB (629145600 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 128000 to 153600\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\n  LV    VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  old   shopvg -wi-a----- 400.00m                                                  \n  share shopvg -wi-ao---- 600.00m                                                  "
+          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 500.00 MiB (125 extents) to 600.00 MiB (150 extents).\n  Extending file system xfs to 600.00 MiB (629145600 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 128000 to 153600\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\n  LV    VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  old   shopvg -wi-a----- 400.00m                                                  \n  share shopvg -wi-ao---- 600.00m                                                  ",
+          "others": [
+            {"task": "Make the volume `logs` exactly 1200 MiB, filesystem included.", "command": "sudo lvextend -r -L 1200M lessonvg/logs\nsudo lvs lessonvg", "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to 1.17 GiB (300 extents).\n  Extending file system ext4 to 1.17 GiB (1258291200 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 307200 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.\n  LV    VG       Attr       LSize Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-ao---- 1.17g                                                  ", "note": "There are more lines; these are the first."}
+          ]
         }
       ],
       "more": [
@@ -161,12 +173,18 @@
         {
           "task": "Grow the volume `share` by 100 MiB without touching its filesystem, and show that `df` has not changed.",
           "command": "sudo lvextend -L +100M shopvg/share\ndf -h /srv/share",
-          "output": "  Size of logical volume shopvg/share changed from 600.00 MiB (150 extents) to 700.00 MiB (175 extents).\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  536M   41M  496M   8% /srv/share"
+          "output": "  Size of logical volume shopvg/share changed from 600.00 MiB (150 extents) to 700.00 MiB (175 extents).\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  536M   41M  496M   8% /srv/share",
+          "others": [
+            {"task": "Grow the volume `media` by 50 MiB without touching its filesystem, and show that `df` has not changed.", "command": "sudo lvextend -L +50M lessonvg/media\ndf -h /srv/media", "output": "  Rounding size to boundary between physical extents: 52.00 MiB.\n  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to 1.55 GiB (397 extents).\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.5G   61M  1.4G   5% /srv/media"}
+          ]
         },
         {
           "task": "Make the filesystem use the new room.",
           "command": "sudo xfs_growfs /srv/share\ndf -h /srv/share",
-          "output": "meta-data=/dev/mapper/shopvg-share isize=512    agcount=4, agsize=38400 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=1\n         =                       exchange=0   metadir=0\ndata     =                       bsize=4096   blocks=153600, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=0\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n         =                       rgcount=0    rgsize=0 extents\n         =                       zoned=0      start=0 reserved=0\ndata blocks changed from 153600 to 179200\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  636M   45M  592M   7% /srv/share"
+          "output": "meta-data=/dev/mapper/shopvg-share isize=512    agcount=4, agsize=38400 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=1\n         =                       exchange=0   metadir=0\ndata     =                       bsize=4096   blocks=153600, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=0\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n         =                       rgcount=0    rgsize=0 extents\n         =                       zoned=0      start=0 reserved=0\ndata blocks changed from 153600 to 179200\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  636M   45M  592M   7% /srv/share",
+          "others": [
+            {"task": "Grow the volume `logs` by 100 MiB, and only then make its ext4 filesystem use the new room.", "command": "sudo lvextend -L +100M lessonvg/logs\nsudo resize2fs /dev/lessonvg/logs\ndf -h /srv/logs", "output": "  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to <1.10 GiB (281 extents).\n  Logical volume lessonvg/logs successfully resized.\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 287744 (4k) blocks long.\n\nFilesystem                 Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-logs  1.1G   24K 1000M   1% /srv/logs"}
+          ]
         }
       ]
     },
@@ -202,12 +220,18 @@
         {
           "task": "The volume `old` in `shopvg` is not needed. Delete it, and show that its room is free in the group.",
           "command": "sudo lvremove -y shopvg/old\nsudo vgs shopvg",
-          "output": "  Logical volume \"old\" successfully removed.\n  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   1   0 wz--n- <1.17g 496.00m"
+          "output": "  Logical volume \"old\" successfully removed.\n  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   1   0 wz--n- <1.17g 496.00m",
+          "others": [
+            {"task": "Make a volume `scrap` of 100 MiB in `shopvg`. Then delete it, and show that its room is free again.", "command": "sudo lvcreate -y -n scrap -L 100M shopvg\nsudo lvremove -y shopvg/scrap\nsudo vgs shopvg", "output": "  Logical volume \"scrap\" created.\n  Logical volume \"scrap\" successfully removed.\n  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   2   0 wz--n- <1.17g 496.00m"}
+          ]
         },
         {
           "task": "Give all the free room of `shopvg` to `share`, filesystem included.",
           "command": "sudo lvextend -r -l +100%FREE shopvg/share\ndf -h /srv/share",
-          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 700.00 MiB (175 extents) to <1.17 GiB (299 extents).\n  Extending file system xfs to <1.17 GiB (1254096896 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 179200 to 306176\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  1.2G   54M  1.1G   5% /srv/share"
+          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 700.00 MiB (175 extents) to <1.17 GiB (299 extents).\n  Extending file system xfs to <1.17 GiB (1254096896 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 179200 to 306176\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  1.2G   54M  1.1G   5% /srv/share",
+          "others": [
+            {"task": "Give all the free room of `lessonvg` to `logs`, filesystem included.", "command": "sudo lvextend -r -l +100%FREE lessonvg/logs\ndf -h /srv/logs", "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to <3.50 GiB (895 extents).\n  Extending file system ext4 to <3.50 GiB (3753902080 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 916480 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.\nFilesystem                 Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-logs  3.4G   24K  3.2G   1% /srv/logs"}
+          ]
         }
       ]
     },
@@ -236,7 +260,10 @@
         {
           "task": "Make sure that `share` is mounted on `/srv/share` after every restart, and test the line without restarting.",
           "command": "echo '/dev/shopvg/share /srv/share xfs defaults 0 0' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo umount /srv/share\nsudo mount -a\nfindmnt /srv/share",
-          "output": "/dev/shopvg/share /srv/share xfs defaults 0 0\nSuccess, no errors or warnings detected\nTARGET     SOURCE                   FSTYPE OPTIONS\n/srv/share /dev/mapper/shopvg-share xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+          "output": "/dev/shopvg/share /srv/share xfs defaults 0 0\nSuccess, no errors or warnings detected\nTARGET     SOURCE                   FSTYPE OPTIONS\n/srv/share /dev/mapper/shopvg-share xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota",
+          "others": [
+            {"task": "Make sure that `logs` is mounted on `/srv/logs` after every restart, and test the line without restarting.", "command": "echo '/dev/lessonvg/logs /srv/logs ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo umount /srv/logs\nsudo mount -a\nfindmnt /srv/logs", "output": "/dev/lessonvg/logs /srv/logs ext4 defaults 0 2\nSuccess, no errors or warnings detected\nTARGET    SOURCE                    FSTYPE OPTIONS\n/srv/logs /dev/mapper/lessonvg-logs ext4   rw,relatime,seclabel"}
+          ]
         }
       ]
     },

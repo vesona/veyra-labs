@@ -68,18 +68,27 @@
         {
           "task": "Name the machine `db1.example.com` so that the name stays after a restart, and show the file that keeps it.",
           "command": "sudo hostnamectl set-hostname db1.example.com\ncat /etc/hostname",
-          "output": "db1.example.com"
+          "output": "db1.example.com",
+          "others": [
+            {"task": "Name the machine `mail.example.com` so that the name stays after a restart, and show the file that keeps it.", "command": "sudo hostnamectl set-hostname mail.example.com\ncat /etc/hostname", "output": "mail.example.com"}
+          ]
         },
         {
           "task": "Show only the short name.",
           "command": "hostname -s",
           "output": "db1",
-          "note": "If you skipped the goal above, yours is the short form of your own name."
+          "note": "If you skipped the goal above, yours is the short form of your own name.",
+          "others": [
+            {"task": "Show only the part of the name after the first dot.", "command": "hostname -d", "output": "hostname: you must be root to change the host name"}
+          ]
         },
         {
           "task": "Give the machine its first name, `servera.lab.example`, back, and show the name in use.",
           "command": "sudo hostnamectl set-hostname servera.lab.example\nhostname",
-          "output": "servera.lab.example"
+          "output": "servera.lab.example",
+          "others": [
+            {"task": "Name the machine `node7.lab.example`, and show the name in use.", "command": "sudo hostnamectl set-hostname node7.lab.example\nhostname", "output": "node7.lab.example"}
+          ]
         }
       ]
     },
@@ -129,12 +138,18 @@
         {
           "task": "Show what the system finds for the name `servera`.",
           "command": "getent hosts servera",
-          "output": "172.25.250.10   servera.lab.example.com servera"
+          "output": "172.25.250.10   servera.lab.example.com servera",
+          "others": [
+            {"task": "Show what the system finds for the name `serverb`.", "command": "getent hosts serverb", "output": "172.25.250.11   serverb.lab.example.com serverb"}
+          ]
         },
         {
           "task": "Ask the DNS server alone about `servera.lab.example.com`.",
           "command": "host servera.lab.example.com",
-          "output": "servera.lab.example.com has address 172.25.250.10"
+          "output": "servera.lab.example.com has address 172.25.250.10",
+          "others": [
+            {"task": "Ask the DNS server alone about `serverb.lab.example.com`.", "command": "host serverb.lab.example.com", "output": "serverb.lab.example.com has address 172.25.250.11"}
+          ]
         }
       ]
     },
@@ -178,18 +193,27 @@
         {
           "task": "Make this machine know the name `printer.example.com`, short name `printer`, at 192.0.2.77. Look the short name up.",
           "command": "echo '192.0.2.77 printer.example.com printer' | sudo tee -a /etc/hosts\ngetent hosts printer",
-          "output": "192.0.2.77 printer.example.com printer\n192.0.2.77      printer.example.com printer"
+          "output": "192.0.2.77 printer.example.com printer\n192.0.2.77      printer.example.com printer",
+          "others": [
+            {"task": "Make this machine know the name `scanner.example.com`, short name `scanner`, at 192.0.2.66. Look the short name up.", "command": "echo '192.0.2.66 scanner.example.com scanner' | sudo tee -a /etc/hosts\ngetent hosts scanner", "output": "192.0.2.66 scanner.example.com scanner\n192.0.2.66      scanner.example.com scanner"}
+          ]
         },
         {
           "task": "The printer moved to 192.0.2.78. Correct the entry and look it up again.",
           "command": "sudo sed -i 's/192.0.2.77/192.0.2.78/' /etc/hosts\ngetent hosts printer",
           "output": "192.0.2.78      printer.example.com printer",
-          "note": "An editor works too."
+          "note": "An editor works too.",
+          "others": [
+            {"task": "Add the name `camera` at 192.0.2.67 to this machine, then change its address to 192.0.2.68 and look it up.", "command": "echo '192.0.2.67 camera' | sudo tee -a /etc/hosts\nsudo sed -i 's/192.0.2.67/192.0.2.68/' /etc/hosts\ngetent hosts camera", "output": "192.0.2.67 camera\n192.0.2.68      camera"}
+          ]
         },
         {
           "task": "The printer is gone. Remove its line, then show that the file no longer mentions it.",
           "command": "sudo sed -i '/printer/d' /etc/hosts\ngrep -c printer /etc/hosts",
-          "output": "0"
+          "output": "0",
+          "others": [
+            {"task": "Add the name `plotter` at 192.0.2.69 to this machine. Remove its line again, then show that the file no longer mentions it.", "command": "echo '192.0.2.69 plotter' | sudo tee -a /etc/hosts\nsudo sed -i '/plotter/d' /etc/hosts\ngrep -c plotter /etc/hosts", "output": "192.0.2.69 plotter\n0"}
+          ]
         }
       ]
     },
@@ -237,13 +261,19 @@
         {
           "task": "Add the DNS server 192.0.2.54 to the profile `enp1s0` without losing the present one. Apply it and show the server lines.",
           "command": "sudo nmcli con mod enp1s0 +ipv4.dns 192.0.2.54\nsudo nmcli con up enp1s0\ngrep nameserver /etc/resolv.conf",
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nnameserver 172.25.250.254\nnameserver 192.0.2.54"
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nnameserver 172.25.250.254\nnameserver 192.0.2.54",
+          "others": [
+            {"task": "Add the DNS server 192.0.2.55 to the profile `enp1s0` without losing the present one. Apply it and show the server lines.", "command": "sudo nmcli con mod enp1s0 +ipv4.dns 192.0.2.55\nsudo nmcli con up enp1s0\ngrep nameserver /etc/resolv.conf", "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nnameserver 172.25.250.254\nnameserver 192.0.2.55"}
+          ]
         },
         {
           "task": "Add the search domain `test.example.com` as well, and show the line of search domains.",
           "command": "sudo nmcli con mod enp1s0 +ipv4.dns-search test.example.com\nsudo nmcli con up enp1s0\ngrep search /etc/resolv.conf",
           "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nsearch lab.example example.com test.example.com",
-          "note": "If you skipped the examples, your line is shorter."
+          "note": "If you skipped the examples, your line is shorter.",
+          "others": [
+            {"task": "Add the search domain `office.example.com` to the profile `enp1s0`, apply it, and show the line of search domains.", "command": "sudo nmcli con mod enp1s0 +ipv4.dns-search office.example.com\nsudo nmcli con up enp1s0\ngrep search /etc/resolv.conf", "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nsearch lab.example office.example.com"}
+          ]
         },
         {
           "task": "Take the server 192.0.2.54 and the domain `test.example.com` out again.",
@@ -292,12 +322,18 @@
           "task": "Check by name, with one question, that `serverb` answers.",
           "command": "ping -c 1 serverb",
           "output": "",
-          "note": "The time differs on your machine."
+          "note": "The time differs on your machine.",
+          "others": [
+            {"task": "Check by name, with two questions, that `servera` answers.", "command": "ping -c 2 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms"}
+          ]
         },
         {
           "task": "Save the address that DNS holds for `servera.lab.example.com` in `dns.txt`, as the address alone, and print the file.",
           "command": "dig +short servera.lab.example.com > dns.txt\ncat dns.txt",
-          "output": "172.25.250.10"
+          "output": "172.25.250.10",
+          "others": [
+            {"task": "Save the address that DNS holds for `serverb.lab.example.com` in `other.txt`, as the address alone, and print the file.", "command": "dig +short serverb.lab.example.com > other.txt\ncat other.txt", "output": "172.25.250.11"}
+          ]
         }
       ]
     },
@@ -310,12 +346,18 @@
         {
           "task": "Name this machine `app.example.com`, for after restarts too, and prove it.",
           "command": "sudo hostnamectl set-hostname app.example.com\nhostname",
-          "output": "app.example.com"
+          "output": "app.example.com",
+          "others": [
+            {"task": "Name this machine `files.example.com`, for after restarts too, and prove it.", "command": "sudo hostnamectl set-hostname files.example.com\nhostname", "output": "files.example.com"}
+          ]
         },
         {
           "task": "Make the names `store.example.com` and `store` point to 192.0.2.90 on this machine, and prove that programs get that answer.",
           "command": "echo '192.0.2.90 store.example.com store' | sudo tee -a /etc/hosts\ngetent hosts store",
-          "output": "192.0.2.90 store.example.com store\n192.0.2.90      store.example.com store"
+          "output": "192.0.2.90 store.example.com store\n192.0.2.90      store.example.com store",
+          "others": [
+            {"task": "Make the names `portal.example.com` and `portal` point to 192.0.2.95 on this machine, and prove that programs get that answer.", "command": "echo '192.0.2.95 portal.example.com portal' | sudo tee -a /etc/hosts\ngetent hosts portal", "output": "192.0.2.95 portal.example.com portal\n192.0.2.95      portal.example.com portal"}
+          ]
         },
         {
           "task": "Undo both: remove the line, and name the machine `servera.lab.example` again.",

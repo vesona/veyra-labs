@@ -87,7 +87,10 @@
           "task": "`rocky.repo` describes several repositories. Print only the lines that start their sections.",
           "command": "grep '^\\[' /etc/yum.repos.d/rocky.repo",
           "output": "[baseos]\n[appstream]",
-          "note": "There are more. Some of them are switched off."
+          "note": "There are more. Some of them are switched off.",
+          "others": [
+            {"task": "`rocky-extras.repo` describes repositories too. Print only the lines that start their sections.", "command": "grep '^\\[' /etc/yum.repos.d/rocky-extras.repo", "output": "[extras]"}
+          ]
         }
       ],
       "more": [
@@ -133,13 +136,19 @@
           "task": "Write `/etc/yum.repos.d/apps.repo` for the folder `/srv/media/AppStream`, with the id `media-apps`, signature checking on and the same signing key as the files of Rocky.",
           "command": "printf '[media-apps]\\nname=Media AppStream\\nbaseurl=file:///srv/media/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/apps.repo\ndnf repolist",
           "output": "media-apps                      Media AppStream",
-          "note": "The shown way writes the file without an editor. Your `name=` may differ."
+          "note": "The shown way writes the file without an editor. Your `name=` may differ.",
+          "others": [
+            {"task": "Write `/etc/yum.repos.d/base-copy.repo` for the folder `/srv/media/BaseOS`, with the id `media-base`, signature checking on and the same signing key as the files of Rocky.", "command": "printf '[media-base]\\nname=Media copy\\nbaseurl=file:///srv/media/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/base-copy.repo\ncat /etc/yum.repos.d/base-copy.repo", "output": "[media-base]\nname=Media copy\nbaseurl=file:///srv/media/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\n[media-base]\nname=Media copy\nbaseurl=file:///srv/media/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10"}
+          ]
         },
         {
           "task": "Install `wget`, using only your new repository.",
           "command": "sudo dnf --disablerepo='*' --enablerepo=media-apps install -y wget",
           "output": "Installed:\n  wget-1.24.5-8.el10_2.x86_64\n\nComplete!",
-          "note": "The `Repository` column of the table dnf prints shows where it came from."
+          "note": "The `Repository` column of the table dnf prints shows where it came from.",
+          "others": [
+            {"task": "Write a repository file with the id `media-base` for `/srv/media/BaseOS`, then install `zsh` using only that repository.", "command": "printf '[media-base]\\nname=Media copy\\nbaseurl=file:///srv/media/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/base-copy.repo\nsudo dnf --disablerepo='*' --enablerepo=media-base install -y zsh", "output": "[media-base]\nname=Media copy\nbaseurl=file:///srv/media/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\nMedia copy                                2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:53 2027.\nDependencies resolved.\n================================================================================\n Package        Architecture Version                 Repository          Size\n================================================================================\nInstalling:\n zsh            x86_64       5.9-15.el10             media-base         3.3 M", "note": "There are more lines; these are the first."}
+          ]
         }
       ]
     },
@@ -253,7 +262,10 @@
           "task": "Switch `old` off for good, but keep its file. Check that it is off.",
           "command": "sudo dnf config-manager --set-disabled old\ndnf repolist --all",
           "output": "old                             Old                            disabled",
-          "note": "Only the line about `old` is shown."
+          "note": "Only the line about `old` is shown.",
+          "others": [
+            {"task": "Switch `extras` off for good, but keep its file. Check that it is off.", "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all", "output": "repo id                         repo name                      status\nappstream                       Rocky Linux 10 - AppStream     enabled\nbaseos                          Rocky Linux 10 - BaseOS        enabled\ncrb                             Rocky Linux 10 - CRB           disabled\nextras                          Rocky Linux 10 - Extras        disabled\nold                             Old                            disabled"}
+          ]
         }
       ]
     },
@@ -280,18 +292,27 @@
         {
           "task": "A colleague asks which file describes the repository `media-apps`, and what address it uses. Find out.",
           "command": "dnf repoinfo media-apps",
-          "output": "Repo-baseurl       : file:///srv/media/AppStream\nRepo-filename      : /etc/yum.repos.d/apps.repo"
+          "output": "Repo-baseurl       : file:///srv/media/AppStream\nRepo-filename      : /etc/yum.repos.d/apps.repo",
+          "others": [
+            {"task": "A colleague asks which file describes the repository `baseos`, and what address it uses. Find out.", "command": "dnf repoinfo baseos", "output": "Repo-id            : baseos\nRepo-name          : Rocky Linux 10 - BaseOS\nRepo-status        : enabled\nRepo-pkgs          : 346\nRepo-mirrors       : https://mirrors.rockylinux.org/mirrorlist?arch=x86_64&repo=BaseOS-10\nRepo-filename      : /etc/yum.repos.d/rocky.repo\n\nTotal packages: 346"}
+          ]
         },
         {
           "task": "The repository `media-apps` is to stay off from now on, but its file stays. Do that, and prove it.",
           "command": "sudo dnf config-manager --set-disabled media-apps\ndnf repolist --all",
           "output": "media-apps                      Media AppStream                disabled",
-          "note": "One line of the list is shown."
+          "note": "One line of the list is shown.",
+          "others": [
+            {"task": "The repository `crb` is to be on from now on. Do that, and prove it.", "command": "sudo dnf config-manager --set-enabled crb\ndnf repolist", "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\ncrb                             Rocky Linux 10 - CRB\nextras                          Rocky Linux 10 - Extras"}
+          ]
         },
         {
           "task": "Let dnf write a repository file for `/srv/media/BaseOS`, then install `zsh` while using only that repository.",
           "command": "sudo dnf config-manager --add-repo file:///srv/media/BaseOS\nsudo dnf --disablerepo='*' --enablerepo=srv_media_BaseOS install -y zsh",
-          "output": "Installed:\n  zsh-5.9-15.el10.x86_64\nComplete!"
+          "output": "Installed:\n  zsh-5.9-15.el10.x86_64\nComplete!",
+          "others": [
+            {"task": "Let dnf write a repository file for `/srv/media/AppStream`, then list all repositories with it.", "command": "sudo dnf config-manager --add-repo file:///srv/media/AppStream\ndnf repolist --all", "output": "Adding repo from: file:///srv/media/AppStream\nrepo id                         repo name                                                      status\nappstream                       Rocky Linux 10 - AppStream                                     enabled\nbaseos                          Rocky Linux 10 - BaseOS                                        enabled\ncrb                             Rocky Linux 10 - CRB                                           disabled\nextras                          Rocky Linux 10 - Extras                                        enabled\nold                             Old                                                            disabled\nsrv_media_AppStream             created by dnf config-manager from file:///srv/media/AppStream enabled"}
+          ]
         }
       ]
     }

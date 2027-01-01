@@ -63,12 +63,18 @@
         {
           "task": "Copy `/usr/bin/id` to tool2, give it mode `4750` with digits and check. Then remove only setuid.",
           "command": "cp /usr/bin/id tool2\nchmod 4750 tool2\nls -l tool2\nchmod u-s tool2\nls -l tool2",
-          "output": "-rwsr-x---. 1 root root 44912 Jan  1 03:42 tool2\n-rwxr-x---. 1 root root 44912 Jan  1 03:42 tool2"
+          "output": "-rwsr-x---. 1 root root 44912 Jan  1 03:42 tool2\n-rwxr-x---. 1 root root 44912 Jan  1 03:42 tool2",
+          "others": [
+            {"task": "Copy `/usr/bin/id` to tool7, give it mode `4755` with digits and check. Then remove only setuid.", "command": "cp /usr/bin/id tool7\nchmod 4755 tool7\nls -l tool7\nchmod u-s tool7\nls -l tool7", "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 05:37 tool7\n-rwxr-xr-x. 1 root root 44912 Jan  1 05:37 tool7"}
+          ]
         },
         {
           "task": "List every program in `/usr/bin` that has setuid.",
           "command": "find /usr/bin -perm -4000",
-          "output": "/usr/bin/at\n/usr/bin/chage\n/usr/bin/chfn\n/usr/bin/chsh\n/usr/bin/crontab\n/usr/bin/gpasswd\n/usr/bin/mount\n/usr/bin/newgrp\n/usr/bin/passwd\n/usr/bin/pkexec\n/usr/bin/su\n/usr/bin/sudo\n/usr/bin/umount"
+          "output": "/usr/bin/at\n/usr/bin/chage\n/usr/bin/chfn\n/usr/bin/chsh\n/usr/bin/crontab\n/usr/bin/gpasswd\n/usr/bin/mount\n/usr/bin/newgrp\n/usr/bin/passwd\n/usr/bin/pkexec\n/usr/bin/su\n/usr/bin/sudo\n/usr/bin/umount",
+          "others": [
+            {"task": "List every program in `/usr/bin` that has setgid.", "command": "find /usr/bin -perm -2000", "output": "/usr/bin/write"}
+          ]
         }
       ],
       "more": [
@@ -110,7 +116,10 @@
         {
           "task": "Make a group lab and a folder `/srv/lab` for it, in which new files get the group lab and others have no access.",
           "command": "groupadd lab\nmkdir /srv/lab\nchgrp lab /srv/lab\nchmod 2770 /srv/lab\nls -ld /srv/lab",
-          "output": "drwxrws---. 2 root lab 6 Jan  1 03:42 /srv/lab"
+          "output": "drwxrws---. 2 root lab 6 Jan  1 03:42 /srv/lab",
+          "others": [
+            {"task": "Make a group docs and a folder `/srv/papers` for it, in which new files get the group docs and others can only look.", "command": "groupadd docs\nmkdir /srv/papers\nchgrp docs /srv/papers\nchmod 2775 /srv/papers\nls -ld /srv/papers", "output": "drwxrwsr-x. 2 root docs 6 Jan  1 05:37 /srv/papers"}
+          ]
         }
       ],
       "more": [
@@ -148,7 +157,10 @@
         {
           "task": "Make a folder `/srv/open` that everyone may write to, where only a file's owner can delete it.",
           "command": "mkdir /srv/open\nchmod 1777 /srv/open\nls -ld /srv/open",
-          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:42 /srv/open"
+          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:42 /srv/open",
+          "others": [
+            {"task": "Make a folder `/srv/swap` where the owner and the group may do everything, others nothing, and only a file's owner can delete it.", "command": "mkdir /srv/swap\nchmod 1770 /srv/swap\nls -ld /srv/swap", "output": "drwxrwx--T. 2 root root 6 Jan  1 05:37 /srv/swap"}
+          ]
         }
       ],
       "more": [
@@ -192,7 +204,10 @@
         {
           "task": "Make a file prog, give it mode `2755` with digits, look, then remove only setgid.",
           "command": "touch prog\nchmod 2755 prog\nls -l prog\nchmod g-s prog\nls -l prog",
-          "output": "-rwxr-sr-x. 1 root root 0 Jan  1 03:42 prog\n-rwxr-xr-x. 1 root root 0 Jan  1 03:42 prog"
+          "output": "-rwxr-sr-x. 1 root root 0 Jan  1 03:42 prog\n-rwxr-xr-x. 1 root root 0 Jan  1 03:42 prog",
+          "others": [
+            {"task": "Make a file tool, give it mode `2750` with digits, look, then remove only setgid.", "command": "touch tool\nchmod 2750 tool\nls -l tool\nchmod g-s tool\nls -l tool", "output": "-rwxr-s---. 1 root root 0 Jan  1 05:37 tool\n-rwxr-x---. 1 root root 0 Jan  1 05:37 tool"}
+          ]
         }
       ],
       "more": [
@@ -209,7 +224,10 @@
         {
           "task": "Make a folder `/srv/drop` for the group garden: new files belong to the group, members cannot delete each other's files, and others get nothing.",
           "command": "mkdir /srv/drop\nchgrp garden /srv/drop\nchmod 3770 /srv/drop\nls -ld /srv/drop",
-          "output": "drwxrws--T. 2 root garden 6 Jan  1 03:42 /srv/drop"
+          "output": "drwxrws--T. 2 root garden 6 Jan  1 03:42 /srv/drop",
+          "others": [
+            {"task": "Make a folder `/srv/post` for the group garden: new files belong to the group, members cannot delete each other's files, and others can only look.", "command": "mkdir /srv/post\nchgrp garden /srv/post\nchmod 3775 /srv/post\nls -ld /srv/post", "output": "drwxrwsr-t. 2 root garden 6 Jan  1 05:37 /srv/post"}
+          ]
         }
       ]
     }

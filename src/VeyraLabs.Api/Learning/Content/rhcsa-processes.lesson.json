@@ -64,12 +64,18 @@
         {
           "task": "Start `sleep 500` in the background and find its PID by name.",
           "command": "sleep 500 &\npgrep -l sleep",
-          "output": "[1] 711\n711 sleep"
+          "output": "[1] 711\n711 sleep",
+          "others": [
+            {"task": "Start `sleep 600` in the background and find its PID by name.", "command": "sleep 600 &\npgrep -l sleep", "output": "[1] 711\n711 sleep"}
+          ]
         },
         {
           "task": "Save the five processes that use the most memory to `top.txt`, and show the file.",
           "command": "ps aux --sort=-%mem | head -n 6 > top.txt\ncat top.txt",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:51   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:51   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31\nroot         648  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/atd -f\nroot         655  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/chronyd -F 2\nroot         662  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/crond -n"
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:51   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:51   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31\nroot         648  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/atd -f\nroot         655  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/chronyd -F 2\nroot         662  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/crond -n",
+          "others": [
+            {"task": "Save the three processes that use the most processor to `cpu.txt`, and show the file.", "command": "ps aux --sort=-%cpu | head -n 4 > cpu.txt\ncat cpu.txt", "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nnina         704 99.3  0.1   9600  3200 pts/0    R    05:37   0:00 sha1sum /dev/zero\nroot           1  0.0  0.4  51600 17200 ?        Ss   05:37   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31\nroot         641  0.0  0.1   9600  3200 ?        Ss   05:37   0:00 /usr/sbin/NetworkManager --no-daemon"}
+          ]
         }
       ],
       "more": [
@@ -114,12 +120,18 @@
         {
           "task": "Save the number of processors and the load to one file, `load.txt`, and show it.",
           "command": "nproc > load.txt\nuptime >> load.txt\ncat load.txt",
-          "output": "2\n 03:51:23 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
+          "output": "2\n 03:51:23 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45",
+          "others": [
+            {"task": "Save the load and then the number of processors to one file, `power.txt`, and show it.", "command": "uptime > power.txt\nnproc >> power.txt\ncat power.txt", "output": " 05:37:40 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45\n2"}
+          ]
         },
         {
           "task": "Save how much memory there is, in readable units, to `mem.txt`.",
           "command": "free -h > mem.txt\ncat mem.txt",
-          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       534Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi"
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       534Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi",
+          "others": [
+            {"task": "Save how much memory there is, counted in mebibytes, to `mib.txt`.", "command": "free -m > mib.txt\ncat mib.txt", "output": "               total        used        free      shared  buff/cache   available\nMem:            3835         531        2707           8         595        3303\nSwap:           2047           0        2047"}
+          ]
         }
       ]
     },
@@ -160,7 +172,10 @@
         {
           "task": "Start `sleep 500` in the background, end it the usual way and check that it is gone.",
           "command": "sleep 500 &\npkill -f 'sleep 500'\npgrep -af 'sleep 500'",
-          "output": "[1] 739\n[1]+  Terminated              sleep 500"
+          "output": "[1] 739\n[1]+  Terminated              sleep 500",
+          "others": [
+            {"task": "Start `sleep 650` in the background, end it the usual way and check that it is gone.", "command": "sleep 650 &\npkill -f 'sleep 650'\npgrep -af 'sleep 650'", "output": "[1] 711\n[1]+  Terminated              sleep 650"}
+          ]
         },
         {
           "task": "Pause the program of `nina` that runs `sha1sum`, prove that it is paused, then let it go on.",
@@ -210,12 +225,18 @@
         {
           "task": "Start `sleep 500` in the background with a nice value of 15, and check it.",
           "command": "nice -n 15 sleep 500 &\nps -o pid,ni,comm -C sleep",
-          "output": "[1] 781\n    PID  NI COMMAND\n    781  15 sleep"
+          "output": "[1] 781\n    PID  NI COMMAND\n    781  15 sleep",
+          "others": [
+            {"task": "Start `sleep 550` in the background with a nice value of 7, and check it.", "command": "nice -n 7 sleep 550 &\nps -o pid,ni,comm -C sleep", "output": "[1] 711\n    PID  NI COMMAND\n    711   7 sleep"}
+          ]
         },
         {
           "task": "Give every process of the user nina a nice value of 12, and check it.",
           "command": "sudo renice -n 12 -u nina\nps -o pid,ni,comm -u nina",
-          "output": "1001 (user ID) old priority 5, new priority 12\n    PID  NI COMMAND\n    704  12 sha1sum"
+          "output": "1001 (user ID) old priority 5, new priority 12\n    PID  NI COMMAND\n    704  12 sha1sum",
+          "others": [
+            {"task": "Give every process of the user nina a nice value of 5, and check it.", "command": "sudo renice -n 5 -u nina\nps -o pid,ni,comm -u nina", "output": "1001 (user ID) old priority 0, new priority 5\n    PID  NI COMMAND\n    704   5 sha1sum"}
+          ]
         }
       ],
       "more": [
@@ -260,7 +281,10 @@
         {
           "task": "Start `sleep 900` in the background and show your shell's jobs.",
           "command": "sleep 900 &\njobs",
-          "output": "[1] 802\n[1]+  Running                 sleep 900 &"
+          "output": "[1] 802\n[1]+  Running                 sleep 900 &",
+          "others": [
+            {"task": "Start `sleep 800` and `sleep 850` in the background and show your shell's jobs.", "command": "sleep 800 &\nsleep 850 &\njobs", "output": "[1] 711\n[2] 718\n[1]-  Running                 sleep 800 &\n[2]+  Running                 sleep 850 &"}
+          ]
         }
       ],
       "more": [
@@ -276,12 +300,18 @@
         {
           "task": "Find which user's program uses the most processor, and save that line to `busy.txt`.",
           "command": "ps -eo pid,user,%cpu,comm --sort=-%cpu | head -n 2 | tail -n 1 > busy.txt\ncat busy.txt",
-          "output": "    704 nina     99.3 sha1sum"
+          "output": "    704 nina     99.3 sha1sum",
+          "others": [
+            {"task": "Find which process uses the most memory, and save that line to `heavy.txt`.", "command": "ps -eo pid,user,%mem,comm --sort=-%mem | head -n 2 | tail -n 1 > heavy.txt\ncat heavy.txt", "output": "    697 root      0.8 tuned"}
+          ]
         },
         {
           "task": "Start a program in the background that only waits 700 seconds. Lower its priority to a nice value of 9, check it, then end it.",
           "command": "sleep 700 &\nrenice -n 9 -p $(pgrep -f 'sleep 700')\nps -o pid,ni,comm -C sleep\npkill -f 'sleep 700'",
-          "output": "[1] 809\n809 (process ID) old priority 0, new priority 9\n    PID  NI COMMAND\n    809   9 sleep\n[1]+  Terminated              sleep 700"
+          "output": "[1] 809\n809 (process ID) old priority 0, new priority 9\n    PID  NI COMMAND\n    809   9 sleep\n[1]+  Terminated              sleep 700",
+          "others": [
+            {"task": "Start a program in the background that only waits 750 seconds. Lower its priority to a nice value of 14, check it, then end it.", "command": "sleep 750 &\nrenice -n 14 -p $(pgrep -f 'sleep 750')\nps -o pid,ni,comm -C sleep\npkill -f 'sleep 750'", "output": "[1] 711\n711 (process ID) old priority 0, new priority 14\n    PID  NI COMMAND\n    711  14 sleep\n[1]+  Terminated              sleep 750"}
+          ]
         }
       ]
     }

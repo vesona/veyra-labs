@@ -62,12 +62,18 @@
         {
           "task": "The folder `/srv/hand` holds a file `before.txt`. Mount `/dev/vdc3` on the folder, and show what is mounted there.",
           "command": "sudo mount /dev/vdc3 /srv/hand\nfindmnt /srv/hand",
-          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/srv/hand /dev/vdc3 ext4   rw,relatime,seclabel"
+          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/srv/hand /dev/vdc3 ext4   rw,relatime,seclabel",
+          "others": [
+            {"task": "Make a folder `/srv/spot`, mount `/dev/vdc2` on it, and show what is mounted there.", "command": "sudo mkdir /srv/spot\nsudo mount /dev/vdc2 /srv/spot\nfindmnt /srv/spot", "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/srv/spot /dev/vdc2 ext4   rw,relatime,seclabel"}
+          ]
         },
         {
           "task": "Detach it again and show that your file is still there.",
           "command": "sudo umount /srv/hand\ncat /srv/hand/before.txt",
-          "output": "before"
+          "output": "before",
+          "others": [
+            {"task": "Make a folder `/srv/keep` with a file `keep.txt` in it. Mount `/dev/vdc2` there, detach it again, and show that your file is still there.", "command": "sudo mkdir /srv/keep\necho mine | sudo tee /srv/keep/keep.txt\nsudo mount /dev/vdc2 /srv/keep\nsudo umount /srv/keep\ncat /srv/keep/keep.txt", "output": "mine\nmine"}
+          ]
         }
       ]
     },
@@ -94,7 +100,10 @@
         {
           "task": "Show only the line of `/etc/fstab` that belongs to `/srv/reports`.",
           "command": "grep reports /etc/fstab",
-          "output": "UUID=fec50738-aa75-4e2c-a649-e35886a978c8 /srv/reports xfs defaults 0 0"
+          "output": "UUID=fec50738-aa75-4e2c-a649-e35886a978c8 /srv/reports xfs defaults 0 0",
+          "others": [
+            {"task": "Show only the line of `/etc/fstab` that mounts `/boot/efi`.", "command": "grep efi /etc/fstab", "output": "UUID=07AF-A9AC          /boot/efi               vfat    defaults,umask=0077,shortname=winnt 0 2"}
+          ]
         }
       ],
       "more": [
@@ -134,7 +143,10 @@
         {
           "task": "Find the label and the type of the filesystem on `/dev/vdc3`.",
           "command": "sudo blkid /dev/vdc3",
-          "output": "/dev/vdc3: LABEL=\"extra\" UUID=\"fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\" PARTLABEL=\"extra\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\""
+          "output": "/dev/vdc3: LABEL=\"extra\" UUID=\"fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\" PARTLABEL=\"extra\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\"",
+          "others": [
+            {"task": "Find the label and the type of the filesystem on `/dev/vdc2`.", "command": "sudo blkid /dev/vdc2", "output": "/dev/vdc2: LABEL=\"archive\" UUID=\"66f504ae-9b75-41f5-a2d5-c1b47d9be794\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\" PARTLABEL=\"archive\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000002\""}
+          ]
         }
       ]
     },
@@ -171,7 +183,10 @@
           "task": "Make `/dev/vdc3` mount on `/srv/extra` at every start, by its UUID.",
           "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc3) /srv/extra ext4 defaults 0 2\" | sudo tee -a /etc/fstab",
           "note": "Double quotes let the shell fill in `$(...)`. In single quotes it would stay as typed.",
-          "output": "UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b /srv/extra ext4 defaults 0 2"
+          "output": "UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b /srv/extra ext4 defaults 0 2",
+          "others": [
+            {"task": "Make `/dev/vdc2` mount on `/srv/archive` at every start, by its UUID.", "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc2) /srv/archive ext4 defaults 0 2\" | sudo tee -a /etc/fstab", "output": "UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794 /srv/archive ext4 defaults 0 2"}
+          ]
         }
       ]
     },
@@ -212,7 +227,10 @@
         {
           "task": "Check your line for `/srv/extra`, mount it, and show that it is mounted.",
           "command": "sudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/extra",
-          "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   rw,relatime,seclabel"
+          "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   rw,relatime,seclabel",
+          "others": [
+            {"task": "Write a line that mounts the filesystem labelled `archive` on `/srv/archive`, check it, mount it, and show it.", "command": "echo 'LABEL=archive /srv/archive ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/archive", "output": "LABEL=archive /srv/archive ext4 defaults 0 2\nSuccess, no errors or warnings detected\nTARGET       SOURCE    FSTYPE OPTIONS\n/srv/archive /dev/vdc2 ext4   rw,relatime,seclabel"}
+          ]
         }
       ]
     },
@@ -226,7 +244,10 @@
           "task": "`/srv/extra` must be available after every restart, but nobody may change the files there. Change the setup, make it take effect now, and prove it.",
           "command": "sudo sed -i 's|/srv/extra ext4 defaults|/srv/extra ext4 ro|' /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo umount /srv/extra\nsudo mount -a\nfindmnt /srv/extra",
           "note": "`sudo vim /etc/fstab` does the same change by hand.",
-          "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   ro,relatime,seclabel"
+          "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   ro,relatime,seclabel",
+          "others": [
+            {"task": "`/srv/archive` must hold `/dev/vdc2` after every restart, read only. Set that up, make it take effect now, and prove it.", "command": "echo 'LABEL=archive /srv/archive ext4 ro 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/archive", "output": "LABEL=archive /srv/archive ext4 ro 0 2\nSuccess, no errors or warnings detected\nTARGET       SOURCE    FSTYPE OPTIONS\n/srv/archive /dev/vdc2 ext4   ro,relatime,seclabel"}
+          ]
         }
       ]
     }

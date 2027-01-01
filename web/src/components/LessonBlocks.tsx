@@ -132,18 +132,24 @@ export function YourTurn({ id, exercise, prompt, open, ownPc }: { /** Under whic
 }
 
 /** One goal. What it should print and one way to get there are shut away, each until it is asked for. */
-function Goal({ id, goal, prompt }: { id: string; goal: Exercise; prompt: string }) {
+function Goal({ id, goal: first, prompt }: { id: string; goal: Exercise; prompt: string }) {
   const [result, setResult] = useRemembered(`goal.result.${id}`, false)
   const [way, setWay] = useRemembered(`goal.way.${id}`, false)
+  // "Try another" goes round the versions of the goal: the same thing to do, with other names and numbers.
+  const [turn, setTurn] = useRemembered(`goal.turn.${id}`, 0)
+  const versions = [first, ...(first.others ?? [])]
+  const goal = versions[turn % versions.length]
+  const next = () => { setTurn(turn + 1); setResult(false); setWay(false) }
   const judged = !!goal.answer
   return (
     <li>
       {/* A task may end in a list, such as steps to put in order. */}
-      <div className="reading">{goal.task.includes('\n- ') ? <Article text={[goal.task]} /> : formatted(goal.task)}</div>
+      <div className="reading" aria-live="polite">{goal.task.includes('\n- ') ? <Article text={[goal.task]} /> : formatted(goal.task)}</div>
       {goal.record && <Code name="Record" actions={<CopyButton label what="record" text={goal.record} />}><pre tabIndex={0} className="code-body goal-record">{goal.record}</pre></Code>}
       <p className="mt-1 flex flex-wrap items-center gap-2">
         {goal.output && !result && <Button type="button" size="sm" variant="ghost" onClick={() => setResult(true)}>Show the expected result</Button>}
         {!way && <Button type="button" size="sm" variant="ghost" onClick={() => setWay(true)}>{judged ? 'Show the answer' : 'Show one way'}</Button>}
+        {versions.length > 1 && <Button type="button" size="sm" variant="ghost" onClick={next}>Try another</Button>}
       </p>
       {goal.output && result && <div className="appear"><Code name="Expected result"><pre tabIndex={0} className="code-body">{goal.output}</pre></Code></div>}
       {way && (

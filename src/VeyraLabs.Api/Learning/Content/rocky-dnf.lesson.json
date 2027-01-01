@@ -84,23 +84,35 @@
           "task": "Find out what the package `zsh` is for, without installing it.",
           "command": "dnf info zsh",
           "output": "Name         : zsh\nVersion      : 5.9\nSummary      : Powerful interactive shell",
-          "note": "There is more in the output. The `Summary` line answers the question."
+          "note": "There is more in the output. The `Summary` line answers the question.",
+          "others": [
+            {"task": "Find out what the package `tmux` is for, without installing it.", "command": "dnf info tmux", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:18 2027.\nAvailable Packages\nName         : tmux\nVersion      : 3.3a\nRelease      : 14.20240224gitb202a2f.el10\nArchitecture : x86_64\nSize         : 516 k\nSource       : tmux-3.3a-14.20240224gitb202a2f.el10.src.rpm\nRepository   : baseos\nSummary      : A terminal multiplexer\nURL          : https://tmux.github.io/\nLicense      : ISC AND others\nDescription  : A terminal multiplexer."}
+          ]
         },
         {
           "task": "The command `dig` asks a DNS server for an address. Which package does it come from?",
           "command": "dnf provides '*/bin/dig'",
           "output": "bind-utils-32:9.18.33-30.el10_3.1.x86_64 : Utilities for querying DNS name servers",
-          "note": "The package is `bind-utils`. Nothing in that name says `dig`."
+          "note": "The package is `bind-utils`. Nothing in that name says `dig`.",
+          "others": [
+            {"task": "Which package does the command `restorecon` come from?", "command": "dnf provides '*/restorecon'", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:18 2027.\npolicycoreutils-3.11-1.el10.x86_64 : SELinux policy core utilities\nRepo        : @System\nMatched from:\nFilename    : /usr/sbin/restorecon\n\npolicycoreutils-3.11-1.el10.x86_64 : SELinux policy core utilities\nRepo        : baseos\nMatched from:\nFilename    : /usr/sbin/restorecon"}
+          ]
         },
         {
           "task": "Install the package `zsh`, then remove it again.",
           "command": "sudo dnf install -y zsh\nsudo dnf remove -y zsh",
-          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!"
+          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!",
+          "others": [
+            {"task": "Install the package `tmux`, then remove it again.", "command": "sudo dnf install -y tmux\nsudo dnf remove -y tmux", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:18 2027.\nDependencies resolved.\n=======================================================================================\n Package        Architecture Version                         Repository          Size\n=======================================================================================\nInstalling:\n tmux           x86_64       3.3a-14.20240224gitb202a2f.el10 baseos             516 k\n\nTransaction Summary\n================================================================================\nInstall  1 Package\n\nTotal download size: 516 k", "note": "There are more lines; these are the first."}
+          ]
         },
         {
           "task": "Bring the package `curl` up to date, and leave the other packages as they are.",
           "command": "sudo dnf upgrade -y curl",
-          "output": "Upgraded:\n  curl-8.12.1-9.el10_3.x86_64\n\nComplete!"
+          "output": "Upgraded:\n  curl-8.12.1-9.el10_3.x86_64\n\nComplete!",
+          "others": [
+            {"task": "Bring the package `sudo` up to date, and leave the other packages as they are.", "command": "sudo dnf upgrade -y sudo", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:19 2027.\nDependencies resolved.\nNothing to do.\nComplete!"}
+          ]
         }
       ],
       "more": [
@@ -149,7 +161,10 @@
           "task": "Switch the repository `extras` off so that it stays off, and check.",
           "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all",
           "output": "extras                          Rocky Linux 10 - Extras        disabled",
-          "note": "Only the line about `extras` is shown here."
+          "note": "Only the line about `extras` is shown here.",
+          "others": [
+            {"task": "Switch the repository `crb` on so that it stays on, and check.", "command": "sudo dnf config-manager --set-enabled crb\ndnf repolist", "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\ncrb                             Rocky Linux 10 - CRB\nextras                          Rocky Linux 10 - Extras\nveyra-internal                  Internal packages"}
+          ]
         },
         {
           "task": "Switch it on again, and check that dnf uses it.",
@@ -203,7 +218,10 @@
           "task": "A developer asks what the group `Development Tools` would put on the server. Look, without installing it.",
           "command": "dnf group info \"Development Tools\"",
           "output": "Group: Development Tools\n Description: A basic development environment.\n Mandatory Packages:\n   autoconf\n   automake",
-          "note": "Only the first lines are shown. `Mandatory Packages` are always installed with a group."
+          "note": "Only the first lines are shown. `Mandatory Packages` are always installed with a group.",
+          "others": [
+            {"task": "Look what the group `System Tools` would put on the server, without installing it.", "command": "dnf group info \"System Tools\"", "output": "Group: System Tools\n Description: This group is a collection of various tools for the system, such as the client for connecting to SMB shares and tools to monitor network traffic.\n Default Packages:\n   NetworkManager-libreswan\n   chrony\n   cifs-utils\n   libreswan\n   nmap\n   openldap-clients\n   samba-client\n   setserial\n   tmux\n   zsh\n Optional Packages:", "note": "There are more lines; these are the first."}
+          ]
         }
       ]
     },
@@ -245,13 +263,19 @@
         {
           "task": "Install `zsh`. Then take that change back without naming the package again.",
           "command": "sudo dnf install -y zsh\nsudo dnf history undo last -y",
-          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!"
+          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!",
+          "others": [
+            {"task": "Install `tmux`. Then take that change back without naming the package again.", "command": "sudo dnf install -y tmux\nsudo dnf history undo last -y", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:19 2027.\nDependencies resolved.\n=======================================================================================\n Package        Architecture Version                         Repository          Size\n=======================================================================================\nInstalling:\n tmux           x86_64       3.3a-14.20240224gitb202a2f.el10 baseos             516 k\n\nTransaction Summary\n================================================================================\nInstall  1 Package\n\nTotal download size: 516 k", "note": "There are more lines; these are the first."}
+          ]
         },
         {
           "task": "Show what your last change did.",
           "command": "dnf history info last",
           "output": "Command Line   : history undo last -y\nPackages Altered:\n    Removed   zsh-5.9-15.el10.x86_64                        @baseos",
-          "note": "Only some lines are shown here. Undoing is itself a transaction in the history."
+          "note": "Only some lines are shown here. Undoing is itself a transaction in the history.",
+          "others": [
+            {"task": "List every change dnf has made on this server.", "command": "dnf history", "output": "ID     | Command line             | Date and time    | Action(s)      | Altered\n-------------------------------------------------------------------------------\n     2 | install -y createrepo_c  | 2027-01-01 05:38 | Install        |    2\n     1 | --config anaconda.conf i | 2026-11-22 05:38 | Install        |  285"}
+          ]
         }
       ],
       "more": [
@@ -303,7 +327,10 @@
         {
           "task": "Fetch the package file of `tree` and make sure `tree` is not installed. Then install it from the file, with every repository off.",
           "command": "dnf download tree\nsudo dnf remove -y tree\nsudo dnf --disablerepo='*' install -y ./tree*.rpm",
-          "output": "Installed:\n  tree-2.1.0-8.el10.x86_64\nComplete!"
+          "output": "Installed:\n  tree-2.1.0-8.el10.x86_64\nComplete!",
+          "others": [
+            {"task": "Fetch the package file of `zsh` and make sure `zsh` is not installed. Then install it from the file, with every repository off.", "command": "dnf download zsh\nsudo dnf remove -y zsh\nsudo dnf --disablerepo='*' install -y ./zsh*.rpm", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:19 2027.\nzsh-5.9-15.el10.x86_64.rpm                                   1.2 MB/s |   3.3 M     00:00    \nDependencies resolved.\nNothing to do.\nComplete!\nNo match for argument: zsh\nNo packages marked for removal.\nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:19 2027.\nDependencies resolved.\n================================================================================\n Package        Architecture Version                 Repository          Size\n================================================================================\nInstalling:", "note": "There are more lines; these are the first."}
+          ]
         }
       ]
     },
@@ -317,18 +344,27 @@
           "task": "A script needs the command `ss`. Which package provides it?",
           "command": "dnf provides '*/bin/ss'",
           "output": "iproute-7.0.0-2.el10.x86_64 : Advanced IP routing and network device configuration tools",
-          "note": "The answer may be listed twice."
+          "note": "The answer may be listed twice.",
+          "others": [
+            {"task": "A script needs the command `dig`. Which package provides it?", "command": "dnf provides '*/bin/dig'", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:19 2027.\nbind-utils-32:9.18.33-30.el10_3.1.x86_64 : Utilities for querying DNS name servers\nRepo        : appstream\nMatched from:\nFilename    : /usr/bin/dig"}
+          ]
         },
         {
           "task": "A colleague asks whether the repository `crb` is in use on this server. Find out.",
           "command": "dnf repolist --all",
           "output": "crb                             Rocky Linux 10 - CRB           disabled",
-          "note": "One line of the list is shown here."
+          "note": "One line of the list is shown here.",
+          "others": [
+            {"task": "A colleague asks whether the repository `extras` is in use on this server. Find out.", "command": "dnf repolist --all", "output": "repo id                         repo name                      status\nappstream                       Rocky Linux 10 - AppStream     enabled\nbaseos                          Rocky Linux 10 - BaseOS        enabled\ncrb                             Rocky Linux 10 - CRB           disabled\nextras                          Rocky Linux 10 - Extras        enabled\nveyra-internal                  Internal packages              enabled"}
+          ]
         },
         {
           "task": "Install `zsh`, look up which change that was, and then reverse it.",
           "command": "sudo dnf install -y zsh\ndnf history\nsudo dnf history undo last -y",
-          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!"
+          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!",
+          "others": [
+            {"task": "Install `tmux`, look up which change that was, and then reverse it.", "command": "sudo dnf install -y tmux\ndnf history\nsudo dnf history undo last -y", "output": "Internal packages                         2.1 MB/s |  4.1 kB     00:00    \nLast metadata expiration check: 0:00:01 ago on Fri Jan 01 05:38:19 2027.\nDependencies resolved.\n=======================================================================================\n Package        Architecture Version                         Repository          Size\n=======================================================================================\nInstalling:\n tmux           x86_64       3.3a-14.20240224gitb202a2f.el10 baseos             516 k\n\nTransaction Summary\n================================================================================\nInstall  1 Package\n\nTotal download size: 516 k", "note": "There are more lines; these are the first."}
+          ]
         }
       ]
     }

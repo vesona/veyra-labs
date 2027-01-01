@@ -88,12 +88,18 @@
         {
           "task": "List the extra settings files that the web server reads.",
           "command": "ls /etc/httpd/conf.d",
-          "output": "autoindex.conf\nREADME\nuserdir.conf\nwelcome.conf"
+          "output": "autoindex.conf\nREADME\nuserdir.conf\nwelcome.conf",
+          "others": [
+            {"task": "List the settings files of the web server that load its modules.", "command": "ls /etc/httpd/conf.modules.d", "output": "00-base.conf\n00-brotli.conf\n00-dav.conf\n00-lua.conf\n00-mpm.conf\n00-optional.conf\n00-proxy.conf\n00-systemd.conf\n01-cgi.conf\n10-h2.conf\n10-proxy_h2.conf\nREADME"}
+          ]
         },
         {
           "task": "Find out whether the web server will start at the next boot, without changing it.",
           "command": "systemctl is-enabled httpd",
-          "output": "disabled"
+          "output": "disabled",
+          "others": [
+            {"task": "Find out whether the web server runs right now, without changing it.", "command": "systemctl is-active httpd", "output": "inactive"}
+          ]
         }
       ]
     },
@@ -135,7 +141,10 @@
         {
           "task": "Put the line `DocumentRot /srv/pages` in a new file `/etc/httpd/conf.d/typo.conf`, and let the test find it. Then delete the file and test again.",
           "command": "echo 'DocumentRot /srv/pages' | sudo tee /etc/httpd/conf.d/typo.conf\nsudo httpd -t\nsudo rm /etc/httpd/conf.d/typo.conf\nsudo httpd -t",
-          "output": "AH00526: Syntax error on line 1 of /etc/httpd/conf.d/typo.conf:\nInvalid command 'DocumentRot', perhaps misspelled or defined by a module not included in the server configuration\nSyntax OK"
+          "output": "AH00526: Syntax error on line 1 of /etc/httpd/conf.d/typo.conf:\nInvalid command 'DocumentRot', perhaps misspelled or defined by a module not included in the server configuration\nSyntax OK",
+          "others": [
+            {"task": "Put the line `Lissten 81` in a new file `/etc/httpd/conf.d/slip.conf`, and let the test find it. Then delete the file and test again.", "command": "echo 'Lissten 81' | sudo tee /etc/httpd/conf.d/slip.conf\nsudo httpd -t\nsudo rm /etc/httpd/conf.d/slip.conf\nsudo httpd -t", "output": "Lissten 81\nAH00526: Syntax error on line 1 of /etc/httpd/conf.d/slip.conf:\nInvalid command 'Lissten', perhaps misspelled or defined by a module not included in the server configuration\nSyntax OK"}
+          ]
         }
       ]
     },
@@ -183,7 +192,10 @@
         {
           "task": "Bring it back, now and for every boot. Show that it listens.",
           "command": "sudo systemctl enable --now httpd\nsudo ss -tlnp | grep httpd",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=767,fd=4))"
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=767,fd=4))",
+          "others": [
+            {"task": "Restart the web server, make sure it starts at every boot, and show that it listens.", "command": "sudo systemctl restart httpd\nsudo systemctl enable httpd\nsudo ss -tlnp | grep httpd", "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=711,fd=4))"}
+          ]
         }
       ]
     },
@@ -226,7 +238,10 @@
           "task": "Let other machines reach the web server over HTTP, now and after a restart. Then show the services that are let in.",
           "command": "sudo firewall-cmd --permanent --add-service=http\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-services",
           "output": "success\nsuccess\ncockpit dhcpv6-client http ssh",
-          "note": "If the rule was saved already, a warning says so. That is fine."
+          "note": "If the rule was saved already, a warning says so. That is fine.",
+          "others": [
+            {"task": "Let other machines reach the web server over HTTPS, now and after a restart. Then show the services that are let in.", "command": "sudo firewall-cmd --permanent --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-services", "output": "success\nsuccess\ncockpit dhcpv6-client https ssh"}
+          ]
         }
       ],
       "more": [
@@ -279,7 +294,10 @@
           "task": "Make a page `about.html` with the word `about` where the server looks for pages. Then get only its status code, and then the page.",
           "command": "echo about | sudo tee /var/www/html/about.html\nsudo systemctl start httpd\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/about.html\ncurl http://localhost/about.html",
           "output": "200\nabout",
-          "note": "The server has to be running."
+          "note": "The server has to be running.",
+          "others": [
+            {"task": "Make a page `news.html` with the word `news` where the server looks for pages. Then get only its status code, and then the page.", "command": "echo news | sudo tee /var/www/html/news.html\nsudo systemctl start httpd\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/news.html\ncurl http://localhost/news.html", "output": "news\n200\nnews"}
+          ]
         }
       ]
     },
@@ -297,7 +315,10 @@
         {
           "task": "Make the web server listen on port 7443 as well, and let the network reach it, after every restart too. Prove that it listens and that the port is let in.",
           "command": "echo 'Listen 7443' | sudo tee /etc/httpd/conf.d/port.conf\nsudo semanage port -a -t http_port_t -p tcp 7443\nsudo httpd -t\nsudo systemctl restart httpd\nsudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo ss -tlnp | grep 7443\nsudo firewall-cmd --permanent --list-ports",
-          "output": "LISTEN 0      511                     *:7443        0.0.0.0:*    users:((\"httpd\",pid=809,fd=6))\n7443/tcp"
+          "output": "LISTEN 0      511                     *:7443        0.0.0.0:*    users:((\"httpd\",pid=809,fd=6))\n7443/tcp",
+          "others": [
+            {"task": "Make the web server listen on port 7611 as well, and let the network reach it, after every restart too. Prove that it listens and that the port is let in.", "command": "echo 'Listen 7611' | sudo tee /etc/httpd/conf.d/more.conf\nsudo semanage port -a -t http_port_t -p tcp 7611\nsudo systemctl restart httpd\nsudo firewall-cmd --permanent --add-port=7611/tcp\nsudo firewall-cmd --reload\nsudo ss -tlnp | grep 7611\nsudo firewall-cmd --query-port=7611/tcp", "output": "Listen 7611\nsuccess\nsuccess\nLISTEN 0      511                     *:7611        0.0.0.0:*    users:((\"httpd\",pid=725,fd=4))\nyes"}
+          ]
         }
       ]
     }

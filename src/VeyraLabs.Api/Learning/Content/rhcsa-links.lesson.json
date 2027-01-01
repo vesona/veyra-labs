@@ -55,12 +55,18 @@
         {
           "task": "Make an empty file `a.txt` and a hard link `b.txt` to it. Show that the two have one inode number.",
           "command": "touch a.txt\nln a.txt b.txt\nls -i a.txt b.txt",
-          "output": "131005 a.txt\n131005 b.txt"
+          "output": "131005 a.txt\n131005 b.txt",
+          "others": [
+            {"task": "Make an empty file `one.txt` and a hard link `two.txt` to it. Show that the two have one inode number.", "command": "touch one.txt\nln one.txt two.txt\nls -i one.txt two.txt", "output": "131001 one.txt\n131001 two.txt"}
+          ]
         },
         {
           "task": "Make a soft link `a-soft` that leads to `a.txt`, and show where it points.",
           "command": "ln -s a.txt a-soft\nls -l a-soft",
-          "output": "lrwxrwxrwx. 1 student student 5 Jan  1 03:46 a-soft -> a.txt"
+          "output": "lrwxrwxrwx. 1 student student 5 Jan  1 03:46 a-soft -> a.txt",
+          "others": [
+            {"task": "Make an empty file `map.txt` and a soft link `map-soft` that leads to it, and show where it points.", "command": "touch map.txt\nln -s map.txt map-soft\nls -l map-soft", "output": "lrwxrwxrwx. 1 student student 7 Jan  1 05:25 map-soft -> map.txt"}
+          ]
         }
       ],
       "more": ["The order is always the same: what exists comes first, then the new name."],
@@ -102,7 +108,10 @@
         {
           "task": "Make a file `plan.txt` with the word draft in it. Arrange things so that the word survives when the file is deleted. Delete it, and prove that the word is still there.",
           "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt",
-          "output": "draft"
+          "output": "draft",
+          "others": [
+            {"task": "Make a file `song.txt` with the word chorus in it. Arrange things so that the word survives when the file is deleted. Delete it, and prove that the word is still there.", "command": "echo chorus > song.txt\nln song.txt spare.txt\nrm song.txt\ncat spare.txt", "output": "chorus"}
+          ]
         }
       ],
       "more": ["Check what two names share with `ls -li`."]
@@ -140,12 +149,18 @@
         {
           "task": "Make a soft link `etc-hosts`, in the folder you are in, that leads to `/etc/hosts`. Show where it points.",
           "command": "ln -s /etc/hosts etc-hosts\nls -l etc-hosts",
-          "output": "lrwxrwxrwx. 1 student student 10 Jan  1 03:46 etc-hosts -> /etc/hosts"
+          "output": "lrwxrwxrwx. 1 student student 10 Jan  1 03:46 etc-hosts -> /etc/hosts",
+          "others": [
+            {"task": "Make a soft link `etc-shells`, in the folder you are in, that leads to `/etc/shells`. Show where it points.", "command": "ln -s /etc/shells etc-shells\nls -l etc-shells", "output": "lrwxrwxrwx. 1 student student 11 Jan  1 05:25 etc-shells -> /etc/shells"}
+          ]
         },
         {
           "task": "Make a soft link `later` to a file `todo` that does not exist yet. Show that it is broken, then make it work.",
           "command": "ln -s todo later\nfile later\necho buy > todo\ncat later",
-          "output": "later: broken symbolic link to todo\nbuy"
+          "output": "later: broken symbolic link to todo\nbuy",
+          "others": [
+            {"task": "Make a soft link `soon` to a file `memo` that does not exist yet. Show that it is broken, then make it work.", "command": "ln -s memo soon\nfile soon\necho call > memo\ncat soon", "output": "soon: broken symbolic link to memo\ncall"}
+          ]
         }
       ]
     },
@@ -182,12 +197,18 @@
         {
           "task": "Make a folder `box`, and in it a link `hosts` that leads to `/etc/hosts`. Print where it really leads.",
           "command": "mkdir box\nln -s /etc/hosts box/hosts\nreadlink -f box/hosts",
-          "output": "/etc/hosts"
+          "output": "/etc/hosts",
+          "others": [
+            {"task": "Make a folder `shelf`, and in it a link `shells` that leads to `/etc/shells`. Print where it really leads.", "command": "mkdir shelf\nln -s /etc/shells shelf/shells\nreadlink -f shelf/shells", "output": "/etc/shells"}
+          ]
         },
         {
           "task": "Make two folders, site and pages. Inside site, make a link `live` with a relative target that really leads to pages. Check where it leads.",
           "command": "mkdir site pages\nln -s ../pages site/live\nreadlink -f site/live",
-          "output": "/home/student/pages"
+          "output": "/home/student/pages",
+          "others": [
+            {"task": "Make two folders, web and docs. Inside web, make a link `now` with a relative target that really leads to docs. Check where it leads.", "command": "mkdir web docs\nln -s ../docs web/now\nreadlink -f web/now", "output": "/home/student/docs"}
+          ]
         }
       ],
       "more": ["A target that starts with `/` works from anywhere. It breaks only if the whole tree is moved."]
@@ -229,12 +250,18 @@
         {
           "task": "Make two folders, old and new, and a link `door` that leads to old. Then point the link at new, and show it.",
           "command": "mkdir old new\nln -s old door\nln -sfn new door\nls -l door",
-          "output": "lrwxrwxrwx. 1 student student 3 Jan  1 03:46 door -> new"
+          "output": "lrwxrwxrwx. 1 student student 3 Jan  1 03:46 door -> new",
+          "others": [
+            {"task": "Make two folders, red and blue, and a link `flag` that leads to red. Then point the link at blue, and show it.", "command": "mkdir red blue\nln -s red flag\nln -sfn blue flag\nls -l flag", "output": "lrwxrwxrwx. 1 student student 4 Jan  1 05:25 flag -> blue"}
+          ]
         },
         {
           "task": "Make a folder `keep` and a link `gate` that leads to it. Remove the link, and show that the folder is still there.",
           "command": "mkdir keep\nln -s keep gate\nrm gate\nls -ld keep",
-          "output": "drwxr-xr-x. 2 student student 6 Jan  1 03:46 keep"
+          "output": "drwxr-xr-x. 2 student student 6 Jan  1 03:46 keep",
+          "others": [
+            {"task": "Make a folder `safe` and a link `key` that leads to it. Remove the link, and show that the folder is still there.", "command": "mkdir safe\nln -s safe key\nrm key\nls -ld safe", "output": "drwxr-xr-x. 2 student student 6 Jan  1 05:25 safe"}
+          ]
         }
       ],
       "more": ["Without `-n`, `ln` goes into the folder that the link leads to and puts the new link in there. Check first with `ls -ld <name>`."]
@@ -248,17 +275,26 @@
         {
           "task": "Give `report.txt` a second name, `report-copy`, that keeps working if `report.txt` is deleted. Show that both have one number.",
           "command": "ln report.txt report-copy\nls -i report.txt report-copy",
-          "output": "131006 report-copy\n131006 report.txt"
+          "output": "131006 report-copy\n131006 report.txt",
+          "others": [
+            {"task": "Make a file `bill.txt`, give it a second name `bill-copy` that keeps working if `bill.txt` is deleted, and show that both have one number.", "command": "touch bill.txt\nln bill.txt bill-copy\nls -i bill.txt bill-copy", "output": "131001 bill-copy\n131001 bill.txt"}
+          ]
         },
         {
           "task": "Make a folder `v3` and make the link `live` lead to it. Then show where `live` leads.",
           "command": "mkdir v3\nln -sfn v3 live\nls -l live",
-          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:46 live -> v3"
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:46 live -> v3",
+          "others": [
+            {"task": "Make a folder `r7` and a link `current` that leads to it. Then show where `current` leads.", "command": "mkdir r7\nln -sfn r7 current\nls -l current", "output": "lrwxrwxrwx. 1 student student 2 Jan  1 05:25 current -> r7"}
+          ]
         },
         {
           "task": "Make a folder `lab`, and in it a link `ghost` to something that does not exist. Then list every broken link in `lab`.",
           "command": "mkdir lab\nln -s nothing lab/ghost\nfind lab -xtype l",
-          "output": "lab/ghost"
+          "output": "lab/ghost",
+          "others": [
+            {"task": "Make a folder `shed`, and in it a link `gone` to something that does not exist. Then list every broken link in `shed`.", "command": "mkdir shed\nln -s nowhere shed/gone\nfind shed -xtype l", "output": "shed/gone"}
+          ]
         }
       ]
     }

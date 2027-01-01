@@ -51,7 +51,10 @@
         {
           "task": "Run the command that prints your username. Then run the same command as root.",
           "command": "whoami\nsudo whoami",
-          "output": "student\nroot"
+          "output": "student\nroot",
+          "others": [
+            {"task": "Print your numbers with `id`. Then run the same command as root.", "command": "id\nsudo id", "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023\nuid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"}
+          ]
         }
       ]
     },
@@ -81,7 +84,10 @@
           "task": "Make a user `rex`, let them run any command with `sudo` through the group `wheel`, and show their rules.",
           "command": "sudo useradd rex\nsudo usermod -aG wheel rex\nsudo -l -U rex",
           "output": "User rex may run the following commands on servera:\n    (ALL) ALL",
-          "note": "The list starts with some settings. These are its last lines."
+          "note": "The list starts with some settings. These are its last lines.",
+          "others": [
+            {"task": "Make a user `gil`, let them run any command with `sudo` through the group `wheel`, and show their rules.", "command": "sudo useradd gil\nsudo usermod -aG wheel gil\nsudo -l -U gil", "output": "Matching Defaults entries for gil on servera:\n    !visiblepw, always_set_home, match_group_by_gid, always_query_group_plugin,\n    env_reset, env_keep=\"COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS\",\n    env_keep+=\"MAIL PS1 PS2 QTDIR USERNAME LANG LC_ADDRESS LC_CTYPE\",\n    env_keep+=\"LC_COLLATE LC_IDENTIFICATION LC_MEASUREMENT LC_MESSAGES\",\n    env_keep+=\"LC_MONETARY LC_NAME LC_NUMERIC LC_PAPER LC_TELEPHONE\",\n    env_keep+=\"LC_TIME LC_ALL LANGUAGE LINGUAS _XKB_CHARSET XAUTHORITY\",\n    secure_path=/sbin\\:/bin\\:/usr/sbin\\:/usr/bin\n\nUser gil may run the following commands on servera:\n    (ALL) ALL"}
+          ]
         }
       ]
     },
@@ -123,12 +129,18 @@
           "task": "Make a user `tess`, then let them run `/usr/bin/whoami` as root without a password, in a file of their own. Check the syntax and show their rules.",
           "command": "sudo useradd tess\necho 'tess ALL=(root) NOPASSWD: /usr/bin/whoami' | sudo tee /etc/sudoers.d/tess\nsudo chmod 0440 /etc/sudoers.d/tess\nsudo visudo -c\nsudo -l -U tess",
           "output": "User tess may run the following commands on servera:\n    (root) NOPASSWD: /usr/bin/whoami",
-          "note": "`sudo visudo -f /etc/sudoers.d/tess` does the writing in an editor. The list starts with some settings. These are its last lines."
+          "note": "`sudo visudo -f /etc/sudoers.d/tess` does the writing in an editor. The list starts with some settings. These are its last lines.",
+          "others": [
+            {"task": "Make a user `hana`, then let them run `/usr/bin/id` as root without a password, in a file of their own. Check the syntax and show their rules.", "command": "sudo useradd hana\necho 'hana ALL=(root) NOPASSWD: /usr/bin/id' | sudo tee /etc/sudoers.d/hana\nsudo chmod 0440 /etc/sudoers.d/hana\nsudo visudo -c\nsudo -l -U hana", "output": "hana ALL=(root) NOPASSWD: /usr/bin/id\n/etc/sudoers: parsed OK\n/etc/sudoers.d/hana: parsed OK\n/etc/sudoers.d/omar: parsed OK\n/etc/sudoers.d/sales: parsed OK\n/etc/sudoers.d/student: parsed OK\nMatching Defaults entries for hana on servera:\n    !visiblepw, always_set_home, match_group_by_gid, always_query_group_plugin,\n    env_reset, env_keep=\"COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS\",\n    env_keep+=\"MAIL PS1 PS2 QTDIR USERNAME LANG LC_ADDRESS LC_CTYPE\",\n    env_keep+=\"LC_COLLATE LC_IDENTIFICATION LC_MEASUREMENT LC_MESSAGES\",\n    env_keep+=\"LC_MONETARY LC_NAME LC_NUMERIC LC_PAPER LC_TELEPHONE\",\n    env_keep+=\"LC_TIME LC_ALL LANGUAGE LINGUAS _XKB_CHARSET XAUTHORITY\",\n    secure_path=/sbin\\:/bin\\:/usr/sbin\\:/usr/bin", "note": "There are more lines; these are the first."}
+          ]
         },
         {
           "task": "Let every member of a new group `helpers` run `/usr/bin/tail` and `/usr/bin/head` as root. Check the syntax.",
           "command": "sudo groupadd helpers\necho '%helpers ALL=(root) /usr/bin/tail, /usr/bin/head' | sudo tee /etc/sudoers.d/helpers\nsudo chmod 0440 /etc/sudoers.d/helpers\nsudo visudo -cf /etc/sudoers.d/helpers",
-          "output": "%helpers ALL=(root) /usr/bin/tail, /usr/bin/head\n/etc/sudoers.d/helpers: parsed OK"
+          "output": "%helpers ALL=(root) /usr/bin/tail, /usr/bin/head\n/etc/sudoers.d/helpers: parsed OK",
+          "others": [
+            {"task": "Let every member of a new group `readers` run `/usr/bin/cat` and `/usr/bin/tail` as root. Check the syntax.", "command": "sudo groupadd readers\necho '%readers ALL=(root) /usr/bin/cat, /usr/bin/tail' | sudo tee /etc/sudoers.d/readers\nsudo chmod 0440 /etc/sudoers.d/readers\nsudo visudo -cf /etc/sudoers.d/readers", "output": "%readers ALL=(root) /usr/bin/cat, /usr/bin/tail\n/etc/sudoers.d/readers: parsed OK"}
+          ]
         }
       ],
       "more": ["`visudo` opens the file in `vi`: press i, type the rule, press Esc and type `:wq`.", "On Rocky 10 a new file from `visudo -f` can come out as mode 0640, and one from `tee` as 0644. `sudo visudo -c` checks the mode of every rules file.", "The mode is explained in the [permissions lesson](/learn/rhcsa-permissions)."]
@@ -157,7 +169,10 @@
         {
           "task": "Write the rule `student ALL=(ALL) ALL` into a new file `/tmp/try`, and check its syntax with `sudo`, without putting it in force.",
           "command": "echo 'student ALL=(ALL) ALL' > /tmp/try\nsudo visudo -cf /tmp/try",
-          "output": "/tmp/try: parsed OK"
+          "output": "/tmp/try: parsed OK",
+          "others": [
+            {"task": "Write the rule `%wheel ALL=(ALL) ALL` into a new file `/tmp/draft`, and check its syntax with `sudo`, without putting it in force.", "command": "echo '%wheel ALL=(ALL) ALL' > /tmp/draft\nsudo visudo -cf /tmp/draft", "output": "/tmp/draft: parsed OK"}
+          ]
         }
       ],
       "more": ["Also log in as the account, and try one command it may run and one it may not. A refusal says why.", "Think before allowing a program that can start a shell, edit files or change passwords. As root it gives away far more than the task needs."]
@@ -172,13 +187,19 @@
           "task": "Make a user `uma` who may run `/usr/bin/dnf` as root and nothing else. Check the file and show the rules.",
           "command": "sudo useradd uma\necho 'uma ALL=(root) /usr/bin/dnf' | sudo tee /etc/sudoers.d/uma\nsudo chmod 0440 /etc/sudoers.d/uma\nsudo visudo -cf /etc/sudoers.d/uma\nsudo -l -U uma",
           "output": "User uma may run the following commands on servera:\n    (root) /usr/bin/dnf",
-          "note": "The list starts with some settings. These are its last lines."
+          "note": "The list starts with some settings. These are its last lines.",
+          "others": [
+            {"task": "Make a user `ina` who may run `/usr/bin/systemctl` as root and nothing else. Check the file and show the rules.", "command": "sudo useradd ina\necho 'ina ALL=(root) /usr/bin/systemctl' | sudo tee /etc/sudoers.d/ina\nsudo chmod 0440 /etc/sudoers.d/ina\nsudo visudo -cf /etc/sudoers.d/ina\nsudo -l -U ina", "output": "ina ALL=(root) /usr/bin/systemctl\n/etc/sudoers.d/ina: parsed OK\nMatching Defaults entries for ina on servera:\n    !visiblepw, always_set_home, match_group_by_gid, always_query_group_plugin,\n    env_reset, env_keep=\"COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS\",\n    env_keep+=\"MAIL PS1 PS2 QTDIR USERNAME LANG LC_ADDRESS LC_CTYPE\",\n    env_keep+=\"LC_COLLATE LC_IDENTIFICATION LC_MEASUREMENT LC_MESSAGES\",\n    env_keep+=\"LC_MONETARY LC_NAME LC_NUMERIC LC_PAPER LC_TELEPHONE\",\n    env_keep+=\"LC_TIME LC_ALL LANGUAGE LINGUAS _XKB_CHARSET XAUTHORITY\",\n    secure_path=/sbin\\:/bin\\:/usr/sbin\\:/usr/bin\n\nUser ina may run the following commands on servera:\n    (root) /usr/bin/systemctl"}
+          ]
         },
         {
           "task": "Make an administrator `bo` without writing any rules file, and show their rights.",
           "command": "sudo useradd bo\nsudo usermod -aG wheel bo\nsudo -l -U bo",
           "output": "User bo may run the following commands on servera:\n    (ALL) ALL",
-          "note": "The list starts with some settings. These are its last lines."
+          "note": "The list starts with some settings. These are its last lines.",
+          "others": [
+            {"task": "Make an administrator `jo` without writing any rules file, and show their rights.", "command": "sudo useradd jo\nsudo usermod -aG wheel jo\nsudo -l -U jo", "output": "Matching Defaults entries for jo on servera:\n    !visiblepw, always_set_home, match_group_by_gid, always_query_group_plugin,\n    env_reset, env_keep=\"COLORS DISPLAY HOSTNAME HISTSIZE KDEDIR LS_COLORS\",\n    env_keep+=\"MAIL PS1 PS2 QTDIR USERNAME LANG LC_ADDRESS LC_CTYPE\",\n    env_keep+=\"LC_COLLATE LC_IDENTIFICATION LC_MEASUREMENT LC_MESSAGES\",\n    env_keep+=\"LC_MONETARY LC_NAME LC_NUMERIC LC_PAPER LC_TELEPHONE\",\n    env_keep+=\"LC_TIME LC_ALL LANGUAGE LINGUAS _XKB_CHARSET XAUTHORITY\",\n    secure_path=/sbin\\:/bin\\:/usr/sbin\\:/usr/bin\n\nUser jo may run the following commands on servera:\n    (ALL) ALL"}
+          ]
         }
       ]
     }

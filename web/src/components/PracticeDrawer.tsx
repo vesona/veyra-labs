@@ -104,6 +104,7 @@ export default function PracticeDrawer({ id, machine, pc, open, setOpen, typed }
                 {machine.passwords && <li>The password is <code>student</code>, and <code>redhat</code> for root.</li>}
                 {names.map(([said, here]) => <li key={said}>The lesson’s <code>{said}</code> is <code>{here}</code> here.</li>)}
                 <li>Dates, sizes and ID numbers here differ from the lesson’s. That is normal.</li>
+                <li>Closing the app starts this server fresh.</li>
               </ul>
               <div className="min-h-0 flex-1">
                 <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>

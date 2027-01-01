@@ -11,10 +11,22 @@
     "rocky-selinux"
   ],
   "before": [
-    {"lesson": "rhcsa-selinux-modes", "need": "SELinux decides by types what each program may do."},
-    {"lesson": "rhcsa-services", "need": "`systemctl restart <service>` stops a service and starts it again, so it reads its settings afresh."},
-    {"lesson": "rhcsa-logs", "need": "`journalctl -u <service>` shows what a service wrote to the system log."},
-    {"lesson": "rhcsa-grep", "need": "`grep -w` matches whole words only, and `-E` allows `|` for \"or\"."}
+    {
+      "lesson": "rhcsa-selinux-modes",
+      "need": "SELinux decides by types what each program may do."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl restart <service>` stops a service and starts it again, so it reads its settings afresh."
+    },
+    {
+      "lesson": "rhcsa-logs",
+      "need": "`journalctl -u <service>` shows what a service wrote to the system log."
+    },
+    {
+      "lesson": "rhcsa-grep",
+      "need": "`grep -w` matches whole words only, and `-E` allows `|` for \"or\"."
+    }
   ],
   "machine": {
     "setup": [
@@ -76,7 +88,7 @@
         "This practice server's web server was told to use port 7443, and it has not started since."
       ],
       "list": [
-        "- `systemctl is-active <service>`: is it running?\n- `journalctl -u <service> -n 6`: the last six lines it logged\n- `ausearch -m avc -ts recent` (`--message`, `--start`): SELinux refusals of the last ten minutes"
+        "- `systemctl is-active <service>`: is it running?\n- `journalctl -u <service> -n 6`: the last six lines it logged\n- `ausearch -m avc -ts recent` (`--message`, `--start`): SELinux refusals of the last ten minutes\n- `-c <program>` (`--comm`): only the refusals of one program"
       ],
       "steps": [
         {
@@ -88,7 +100,9 @@
           "type": "sudo journalctl -u httpd -n 6 --no-pager",
           "see": "The first line names the port that was refused. `--no-pager` prints straight to the screen.",
           "output": "Jan 01 03:24:19 servera httpd[704]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:7443\nJan 01 03:24:19 servera httpd[704]: no listening sockets available, shutting down\nJan 01 03:24:19 servera httpd[704]: AH00015: Unable to open logs\nJan 01 03:24:19 servera systemd[1]: httpd.service: Main process exited, code=exited, status=1/FAILURE\nJan 01 03:24:19 servera systemd[1]: httpd.service: Failed with result 'exit-code'.\nJan 01 03:24:19 servera systemd[1]: Failed to start httpd.service - The Apache HTTP Server.",
-          "then": ["To **bind** to a port is to take it."]
+          "then": [
+            "To **bind** to a port is to take it."
+          ]
         }
       ],
       "walk": [
@@ -146,16 +160,29 @@
         }
       ],
       "goals": [
-        {"task": "Make port 8123 count as a web port, and read what the command says.", "command": "sudo semanage port -a -t http_port_t -p tcp 8123", "output": "Port tcp/8123 already defined, modifying instead"},
-        {"task": "Take that change back, and check which type port 8123 has again.", "command": "sudo semanage port -d -p tcp 8123\nsudo semanage port -l | grep -w 8123", "output": "http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010"},
-        {"task": "Let `sshd` listen on port 2345 as well as 22, and prove that it does. `ss -tlnp` lists the ports that programs listen on.", "command": "sudo semanage port -a -t ssh_port_t -p tcp 2345\nsudo systemctl restart sshd\nsudo ss -tlnp | grep sshd", "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=830,fd=4))\nLISTEN 0      128               0.0.0.0:2345        0.0.0.0:*    users:((\"sshd\",pid=830,fd=4))", "note": "`0.0.0.0` means every network address of the machine. The process number differs."}
+        {
+          "task": "Make port 8123 count as a web port, and read what the command says.",
+          "command": "sudo semanage port -a -t http_port_t -p tcp 8123",
+          "output": "Port tcp/8123 already defined, modifying instead"
+        },
+        {
+          "task": "Take that change back, and check which type port 8123 has again.",
+          "command": "sudo semanage port -d -p tcp 8123\nsudo semanage port -l | grep -w 8123",
+          "output": "http_cache_port_t              tcp      8080, 8118, 8123, 10001-10010"
+        },
+        {
+          "task": "Let `sshd` listen on port 2345 as well as 22, and prove that it does. `ss -tlnp` lists the ports that programs listen on.",
+          "command": "sudo semanage port -a -t ssh_port_t -p tcp 2345\nsudo systemctl restart sshd\nsudo ss -tlnp | grep sshd",
+          "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=830,fd=4))\nLISTEN 0      128               0.0.0.0:2345        0.0.0.0:*    users:((\"sshd\",pid=830,fd=4))",
+          "note": "`0.0.0.0` means every network address of the machine. The process number differs."
+        }
       ]
     },
     {
       "title": "Let the network reach the port",
       "text": [
         "SELinux decides whether a program may listen on a port. The **firewall** decides separately whether other machines may reach that port. A new port usually needs both.",
-        "The firewall on Rocky is the service `firewalld`, and `firewall-cmd` changes its rules. The [firewall lesson](/learn/rocky-firewalld) teaches it properly. Here you need three options."
+        "The firewall on Rocky is the service `firewalld`, and `firewall-cmd` changes its rules. The [firewall lesson](/learn/rocky-firewalld) teaches it properly. Here you need four options."
       ],
       "list": [
         "- `firewall-cmd --permanent --add-port=<port>/tcp`: save a rule that opens the port\n- `firewall-cmd --reload`: put the saved rules into use\n- `firewall-cmd --list-ports`: the ports open right now\n- `firewall-cmd --query-port=<port>/tcp`: is this one port open now? `yes` or `no`"
@@ -190,7 +217,11 @@
         }
       ],
       "goals": [
-        {"task": "Open the web server's port 7443 so that it works now and after a restart, then ask whether it is open.", "command": "sudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7443/tcp", "output": "success\nsuccess\nyes"}
+        {
+          "task": "Open the web server's port 7443 so that it works now and after a restart, then ask whether it is open.",
+          "command": "sudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7443/tcp",
+          "output": "success\nsuccess\nyes"
+        }
       ]
     },
     {
@@ -249,22 +280,49 @@
         "These use everything from the parts above, and no goal names a command."
       ],
       "goals": [
-        {"task": "The web server has not run since it was told to use port 7443. Let SELinux allow that port and get the server running.", "command": "sudo semanage port -a -t http_port_t -p tcp 7443\nsudo systemctl restart httpd\nsystemctl is-active httpd", "output": "active", "note": "If you did this already, `-a` says that the port is `already defined`."},
-        {"task": "Other machines must be able to reach it too, now and after a restart. Open the port and prove that it is open.", "command": "sudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7443/tcp", "output": "success\nsuccess\nyes", "note": "If the port is open already, you also see a warning that says so."},
-        {"task": "A web application must be able to send mail. Find the switch for that, turn it on so that it lasts, and show its value.", "command": "getsebool -a | grep sendmail\nsudo setsebool -P httpd_can_sendmail on\ngetsebool httpd_can_sendmail", "output": "httpd_can_sendmail --> on"},
-        {"task": "SSH is to answer on port 2444 as well. Do the SELinux part only, and show the ports that SSH's type holds.", "command": "sudo semanage port -a -t ssh_port_t -p tcp 2444\nsudo semanage port -l | grep ssh_port_t", "output": "ssh_port_t                     tcp      2444, 2345, 22", "note": "Without port 2345 from earlier, your list is shorter."}
+        {
+          "task": "The web server is to listen on port 7444 as well. Put the line `Listen 7444` in a new file, `/etc/httpd/conf.d/extra.conf`. Then get the server running, with every port it is told to use allowed.",
+          "command": "echo 'Listen 7444' | sudo tee /etc/httpd/conf.d/extra.conf\nsudo semanage port -a -t http_port_t -p tcp 7443\nsudo semanage port -a -t http_port_t -p tcp 7444\nsudo systemctl restart httpd\nsystemctl is-active httpd",
+          "output": "Listen 7444\nactive",
+          "note": "If you did the examples, `semanage` says that port 7443 is `already defined`."
+        },
+        {
+          "task": "Other machines must be able to reach port 7444, now and after a restart. Open it and prove that it is open.",
+          "command": "sudo firewall-cmd --permanent --add-port=7444/tcp\nsudo firewall-cmd --reload\nsudo firewall-cmd --query-port=7444/tcp",
+          "output": "success\nsuccess\nyes"
+        },
+        {
+          "task": "A web application must be able to send mail. Find the switch for that, turn it on so that it lasts, and show its value.",
+          "command": "getsebool -a | grep sendmail\nsudo setsebool -P httpd_can_sendmail on\ngetsebool httpd_can_sendmail",
+          "output": "httpd_can_sendmail --> on"
+        },
+        {
+          "task": "SSH is to answer on port 2444 as well. Do the SELinux part only, and show the ports that SSH's type holds.",
+          "command": "sudo semanage port -a -t ssh_port_t -p tcp 2444\nsudo semanage port -l | grep ssh_port_t",
+          "output": "ssh_port_t                     tcp      2444, 2345, 22",
+          "note": "Without port 2345 from earlier, your list is shorter."
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "A boolean is set only until the restart", "notice": "`getsebool` shows `off` again.", "avoid": "Use `setsebool -P`.", "task": "rhcsa-security-selinux-boolean"}
+    {
+      "wrong": "A boolean is set only until the restart",
+      "notice": "`getsebool` shows `off` again.",
+      "avoid": "Use `setsebool -P`.",
+      "task": "rhcsa-security-selinux-boolean"
+    }
   ],
   "checks": [
     {
       "id": "moved",
       "prompt": "`sshd` goes back to port 22 only. You added a label and a firewall rule for port 2222 earlier. What do you remove?",
       "answer": "The port label and the firewall rule",
-      "wrong": ["The boolean and the port label", "The `ssh` service and the label", "The label on `sshd_config`"],
+      "wrong": [
+        "The boolean and the port label",
+        "The `ssh` service and the label",
+        "The label on `sshd_config`"
+      ],
       "why": "Both were added for 2222: SELinux lets `sshd` listen there, and the firewall lets others reach it.",
       "hint": "Which two changes did the move need? Parts 3 and 4."
     },
@@ -272,7 +330,11 @@
       "id": "lasting",
       "prompt": "A boolean fixed a site; after reboot it fails again. Which command was needed?",
       "answer": "`setsebool -P ... on`",
-      "wrong": ["`getsebool ...`", "`setenforce 0`", "`semanage port -a ...`"],
+      "wrong": [
+        "`getsebool ...`",
+        "`setenforce 0`",
+        "`semanage port -a ...`"
+      ],
       "why": "`-P` saves it.",
       "hint": "What survives a reboot? Part 5."
     },
@@ -280,7 +342,11 @@
       "id": "both2",
       "prompt": "You opened port 8090 in the firewall for `httpd`, set `Listen 8090`, and the service fails with `Permission denied`. What is missing?",
       "answer": "An SELinux label for the port",
-      "wrong": ["A reload of the firewall rules", "A boolean for web connections", "The `--permanent` firewall option"],
+      "wrong": [
+        "A reload of the firewall rules",
+        "A boolean for web connections",
+        "The `--permanent` firewall option"
+      ],
       "why": "The firewall decides who can reach a port. SELinux decides whether the program may listen on it.",
       "hint": "Who decides what a program may listen on? Parts 1 and 4."
     },
@@ -288,7 +354,11 @@
       "id": "reboot2",
       "prompt": "`semanage boolean -l` shows `(off , on)` for a switch: off now, on as the saved default. What is it after a restart?",
       "answer": "On",
-      "wrong": ["Off", "Removed", "Set by the service"],
+      "wrong": [
+        "Off",
+        "Removed",
+        "Set by the service"
+      ],
       "why": "The first word is the state now, the second is what is stored for the next start.",
       "hint": "Which of the two words is kept? Part 5."
     },
@@ -296,7 +366,11 @@
       "id": "taken",
       "prompt": "`semanage port -a` for port 8090 answers `modifying instead`. What does that say about 8090 before the command?",
       "answer": "Another type already held it",
-      "wrong": ["It was closed in the firewall", "No service had ever used it", "It was already of the new type"],
+      "wrong": [
+        "It was closed in the firewall",
+        "No service had ever used it",
+        "It was already of the new type"
+      ],
       "why": "`-a` adds a free port. For a port that has a type it changes the type instead.",
       "hint": "Can a port keep its old type? Part 3."
     },
@@ -304,10 +378,19 @@
       "id": "pair",
       "prompt": "Moving SSH to 2222 with SELinux and a firewall: which step is not needed?",
       "answer": "Switching on a boolean",
-      "wrong": ["A `Port` line for SSH", "An `ssh_port_t` label", "A firewall rule for 2222"],
+      "wrong": [
+        "A `Port` line for SSH",
+        "An `ssh_port_t` label",
+        "A firewall rule for 2222"
+      ],
       "why": "A port needs a setting, a label and a rule.",
       "hint": "What does each layer want? Parts 3 and 4."
     }
   ],
-  "practice": ["rhcsa-security-selinux-ssh-port", "rhcsa-security-selinux-boolean", "rocky-web-port", "rocky-proxy"]
+  "practice": [
+    "rhcsa-security-selinux-ssh-port",
+    "rhcsa-security-selinux-boolean",
+    "rocky-web-port",
+    "rocky-proxy"
+  ]
 }

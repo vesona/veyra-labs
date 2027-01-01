@@ -12,10 +12,22 @@
     "rhcsa-processes"
   ],
   "before": [
-    {"lesson": "rhcsa-permissions", "need": "Every file has an owner, a group and permissions that say who may read, write or run it."},
-    {"lesson": "rhcsa-services", "need": "A service is a program that runs in the background, and `systemctl` starts and stops it."},
-    {"lesson": "rhcsa-processes", "need": "A process is a running program, and `ps` lists processes."},
-    {"lesson": "rhcsa-editing", "need": "You can change a settings file with `vim` or `nano`, using `sudo`."}
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "Every file has an owner, a group and permissions that say who may read, write or run it."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "A service is a program that runs in the background, and `systemctl` starts and stops it."
+    },
+    {
+      "lesson": "rhcsa-processes",
+      "need": "A process is a running program, and `ps` lists processes."
+    },
+    {
+      "lesson": "rhcsa-editing",
+      "need": "You can change a settings file with `vim` or `nano`, using `sudo`."
+    }
   ],
   "machine": {
     "setup": [
@@ -91,10 +103,11 @@
       "text": [
         "`setenforce` is forgotten at a restart. The mode used at start-up comes from the file `/etc/selinux/config`, on the line that begins `SELINUX=`.",
         "Changing the file does nothing until the next start. A task that wants a mode now **and** after restarts needs both: `setenforce` and the file.",
-        "The file also has a line `SELINUXTYPE=targeted`. It names the policy, not the mode. Leave it as it is."
+        "The file also has a line `SELINUXTYPE=targeted`. It names the policy, not the mode. Leave it as it is.",
+        "A **kernel argument** is a setting handed to the kernel when the machine starts. `enforcing=0` there starts the machine permissive, whatever the file says. Removing it, with `grubby`, changes only the next start."
       ],
       "list": [
-        "- `SELINUX=enforcing`: refuse and log, from the next start\n- `SELINUX=permissive`: only log, from the next start"
+        "- `SELINUX=enforcing`: refuse and log, from the next start\n- `SELINUX=permissive`: only log, from the next start\n- `sudo vim /etc/selinux/config` (or `nano`): open the file and change the word"
       ],
       "steps": [
         {
@@ -142,8 +155,7 @@
         }
       ],
       "more": [
-        "A **kernel argument** is a setting handed to the kernel when the machine starts. The argument `enforcing=0` starts it permissive, whatever the file says.",
-        "So if the file says `enforcing` and the machine still starts permissive, look with `cat /proc/cmdline`. A saved argument is removed with `grubby`, from the [boot loader lesson](/learn/rhcsa-bootloader).",
+        "If the file says `enforcing` and the machine still starts permissive, look with `cat /proc/cmdline`. A saved argument is removed with `grubby`, from the [boot loader lesson](/learn/rhcsa-bootloader).",
         "Disabling SELinux is not needed for the exam and Red Hat advises against it. On RHEL 10, `SELINUX=disabled` in the file is deprecated: it does not switch SELinux off completely.",
         "Red Hat's way to disable it is the kernel argument `selinux=0`. Files made while SELinux is off get no mark, so turning it on again means relabeling the whole disk."
       ]
@@ -152,7 +164,7 @@
       "title": "Labels",
       "text": [
         "How does SELinux know what a program may touch? Every file, folder and process carries a mark called a **label**, or **context**.",
-        "A context has four fields with colons between them: `user:role:type:level`. The third field, the **type**, is the one you need. It ends in `_t`.",
+        "A context has four fields with colons between them: `user:role:type:level`.  The last field can hold colons of its own, as in `s0-s0:c0.c1023`. The third field, the **type**, is the one you need. It ends in `_t`.",
         "The policy says which types of process may use which types of file. A process's type is also called its **domain**."
       ],
       "list": [
@@ -234,14 +246,23 @@
     }
   ],
   "pitfalls": [
-    {"wrong": "The mode is changed only until the restart", "notice": "`sestatus` shows one current mode and another one from the config file.", "avoid": "Use `setenforce` for now and `SELINUX=` in `/etc/selinux/config` for every boot.", "task": "rhcsa-security-selinux-mode"}
+    {
+      "wrong": "The mode is changed only until the restart",
+      "notice": "`sestatus` shows one current mode and another one from the config file.",
+      "avoid": "Use `setenforce` for now and `SELINUX=` in `/etc/selinux/config` for every boot.",
+      "task": "rhcsa-security-selinux-mode"
+    }
   ],
   "checks": [
     {
       "id": "both",
       "prompt": "`getenforce` says `Enforcing`, and the file says `SELINUX=enforcing`. A task wants permissive now and after reboots. What do you do?",
       "answer": "`setenforce 0` and change the file",
-      "wrong": ["`setenforce 0` alone, as it is kept", "Change the file alone", "Set `SELINUXTYPE=permissive` in the file only"],
+      "wrong": [
+        "`setenforce 0` alone, as it is kept",
+        "Change the file alone",
+        "Set `SELINUXTYPE=permissive` in the file only"
+      ],
       "why": "`setenforce` lasts until the reboot. The file takes effect at the reboot.",
       "hint": "Now and later are two settings. Parts 2 and 3."
     },
@@ -249,7 +270,11 @@
       "id": "differ",
       "prompt": "`sestatus` shows current mode `permissive` and config mode `enforcing`. You reboot, with nothing on the kernel line. What mode is it?",
       "answer": "Enforcing",
-      "wrong": ["Permissive", "Disabled", "Whatever it was before the config was read"],
+      "wrong": [
+        "Permissive",
+        "Disabled",
+        "Whatever it was before the config was read"
+      ],
       "why": "The file holds the mode used at boot.",
       "hint": "Which value is read at boot? Part 3."
     },
@@ -257,7 +282,11 @@
       "id": "after",
       "prompt": "A server started permissive because of `enforcing=0`. You remove that argument with `grubby` and do nothing else. What does `getenforce` say now?",
       "answer": "Permissive",
-      "wrong": ["Enforcing", "Disabled", "Unlabeled"],
+      "wrong": [
+        "Enforcing",
+        "Disabled",
+        "Unlabeled"
+      ],
       "why": "`grubby` changes what the next start gets. The running system keeps its mode until `setenforce 1` or a reboot.",
       "hint": "Does `grubby` change the running kernel? Part 3."
     },
@@ -265,7 +294,11 @@
       "id": "domain",
       "prompt": "A web server is refused a file. You want the domain of the program and the type of the file. Which two commands?",
       "answer": "`ps -eZ` and `ls -Z`",
-      "wrong": ["`id -Z` and `ls -l`", "`getenforce` and `ls -Z`", "`sestatus` and `ps -ef`"],
+      "wrong": [
+        "`id -Z` and `ls -l`",
+        "`getenforce` and `ls -Z`",
+        "`sestatus` and `ps -ef`"
+      ],
       "why": "A process's type is its domain. `-Z` shows labels.",
       "hint": "`-Z` shows a label. On which two things? Part 4."
     },
@@ -273,10 +306,17 @@
       "id": "why",
       "prompt": "A service fails in enforcing mode and works after `setenforce 0`. What should you do next?",
       "answer": "Find and fix the label or rule, then enforce again",
-      "wrong": ["Leave it permissive for good", "Add `selinux=0` to the kernel line in the boot menu", "Run `chmod 777` on its files"],
+      "wrong": [
+        "Leave it permissive for good",
+        "Add `selinux=0` to the kernel line in the boot menu",
+        "Run `chmod 777` on its files"
+      ],
       "why": "Permissive is for finding the cause. SELinux was refusing something.",
       "hint": "What did the test prove, and what is permissive for? Part 2."
     }
   ],
-  "practice": ["rhcsa-security-selinux-mode", "rhcsa-security-selinux-contexts"]
+  "practice": [
+    "rhcsa-security-selinux-mode",
+    "rhcsa-security-selinux-contexts"
+  ]
 }

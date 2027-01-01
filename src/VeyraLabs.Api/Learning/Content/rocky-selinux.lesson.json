@@ -98,7 +98,7 @@
       "title": "Where a label comes from",
       "text": [
         "The policy holds a list of paths and the type that each path should have. The type a file really has depends on how it got there.",
-        "A **new** file takes the type of the folder it is made in. A copy is a new file. A **moved** file is the old file in a new place, so it keeps its old type.",
+        "A **new** file normally takes the type of the folder it is made in. A copy is a new file. A **moved** file is the old file in a new place, so it keeps its old type.",
         "This is the classic mistake: a page is written somewhere else, moved into the web folder, and refused.",
         "A **new file system**, such as a freshly formatted disk, has no labels at all. Its top folder shows `unlabeled_t`, and so does everything made in it, which the web server cannot read."
       ],

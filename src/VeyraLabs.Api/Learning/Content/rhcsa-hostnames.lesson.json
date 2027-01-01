@@ -160,7 +160,7 @@
         "A line holds the address, then the full name, then any short names, with spaces between. IPv6 addresses go on lines of their own.",
         "The file belongs to the administrator. You can edit it with `sudo vim /etc/hosts`, or add a line with `tee -a`.",
         "Without `-a`, `tee` would replace the whole file.",
-        "If a name has an old address, change that line or remove it. With two lines for one name, programs get the first one."
+        "If a name has an old address, change that line or remove it. With two lines for one name, programs get both addresses, and usually try the first one."
       ],
       "list": [
         "- `echo '<address> <full name> <short name>' | sudo tee -a /etc/hosts`: add a line\n- `sudo vim /etc/hosts`: change or remove lines by hand\n- `sudo sed -i 's/<old>/<new>/' /etc/hosts`: replace text in the file\n- `sudo sed -i '/<text>/d' /etc/hosts`: delete every line that contains the text"

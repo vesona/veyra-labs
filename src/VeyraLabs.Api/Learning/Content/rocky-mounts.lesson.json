@@ -36,7 +36,7 @@
     {
       "title": "One tree, many disks",
       "text": [
-        "Linux has a single tree of folders that starts at `/`. A disk does not get a letter of its own. Its filesystem is mounted on a folder, the mount point, and its files appear there.",
+        "Linux has a single tree of folders that starts at `/`. A disk does not get a letter of its own. Its filesystem is mounted on a folder, the **mount point**, and its files appear there.",
         "Whatever was in that folder before is hidden while the filesystem is mounted. It is not deleted. `/srv` is the usual folder for the data that a server offers to others."
       ],
       "steps": [
@@ -75,7 +75,7 @@
       "title": "Now, and at every start",
       "text": [
         "`mount` lasts only until the computer restarts. After that the folder shows only what it holds itself, although the files are still on the disk.",
-        "`/etc` is the folder that holds the system's settings. The file `/etc/fstab` there lists what is mounted at every start. Each line describes one mount."
+        "`/etc` is the folder that holds the system's settings. The file `/etc/fstab` there, called **fstab**, lists what is mounted at every start. Each line describes one mount."
       ],
       "list": [
         "- 1st field: what to mount, such as `UUID=...` or `LABEL=...`\n- 2nd field: the mount point\n- 3rd field: the filesystem type, such as `xfs`\n- 4th field: the options. `defaults` is the usual set\n- 5th field: used by an old backup tool. Write `0`\n- 6th field: the order of the disk check at start: `0` no check, `1` first, for `/`, and `2` after it. XFS uses `0`"
@@ -106,7 +106,7 @@
       "title": "UUID and label",
       "text": [
         "Names such as `/dev/vdc1` depend on the order in which disks are found. They can change when a disk is added or removed, and then a line in `/etc/fstab` would point at the wrong disk.",
-        "The UUID and the label are stored in the filesystem, so they move with it. The exam asks you to mount by one of these two."
+        "The **UUID** and the **label** are stored in the filesystem, so they move with it. The exam asks you to mount by one of these two."
       ],
       "list": [
         "- `sudo blkid <device>`: show the label, UUID and type\n- `lsblk -f`: show the same for every disk\n- `-s UUID -o value` (with `blkid`): print the UUID alone"

@@ -163,7 +163,7 @@
         {
           "task": "Create a file `note` in `/mnt/data` that you own.",
           "command": "sudo chown student:student /mnt/data\ntouch /mnt/data/note\nls -l /mnt/data",
-          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:31 note"
+          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:35 note"
         },
         {
           "task": "Detach that filesystem, then attach it again so that nobody can change anything on it.",

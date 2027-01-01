@@ -152,18 +152,29 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         ("project-offboard-leaver", 2, "install_leaver_leftovers"),
     ];
 
+    // Tasks that call something on the server by another name since a later version. The command renames it on a server
+    // already in use, or the ticket and the checks would ask for a name that is not there.
+    private static readonly (string Exercise, int Version, string Command)[] Renamed =
+    [
+        ("rhcsa-files-first-edit", 2, "sudo sed -i 's/^colour/color/' /srv/practice/*.conf"),
+    ];
+
     private void BringUpToDate(AttemptRecord attempt)
     {
-        foreach (var grown in Grown)
-        {
-            if (grown.Exercise != attempt.ExerciseId || attempt.ExerciseVersion >= grown.Version) continue;
-            if (library.Find(grown.Exercise) is not { } definition || Simulated(attempt.Id) is not { } sim) continue;
-            foreach (var step in ExerciseLibrary.Instantiate(definition, attempt.Seed).Operations)
-                if (step.Op == grown.Operation) sim.Machine.Apply(step);
-            store.SaveSim(attempt.Id, sim.Machine.Export());
-            store.SetExerciseVersion(attempt.Id, definition.Version);
-            store.AddEvent(attempt.Id, "Updated", "This project grew in the new version. What it now asks for is on the server.");
-        }
+        bool Before(string exercise, int version) => attempt.ExerciseId == exercise && attempt.ExerciseVersion < version;
+        string[] added = [.. Grown.Where(g => Before(g.Exercise, g.Version)).Select(g => g.Operation)];
+        string[] renames = [.. Renamed.Where(r => Before(r.Exercise, r.Version)).Select(r => r.Command)];
+        if (added.Length + renames.Length == 0) return;
+        if (library.Find(attempt.ExerciseId) is not { } definition || Simulated(attempt.Id) is not { } sim) return;
+
+        foreach (var step in ExerciseLibrary.Instantiate(definition, attempt.Seed).Operations)
+            if (added.Contains(step.Op)) sim.Machine.Apply(step);
+        foreach (var command in renames) new SimCommands(sim.Machine) { Interactive = false }.Run(command);
+        store.SaveSim(attempt.Id, sim.Machine.Export());
+        store.SetExerciseVersion(attempt.Id, definition.Version);
+        store.AddEvent(attempt.Id, "Updated", added.Length > 0
+            ? "This project grew in the new version. What it now asks for is on the server."
+            : "A name on the server was changed to match the ticket of the new version.");
     }
 
     /// <summary>Drops the simulated machines of attempts whose stored data is being deleted.</summary>

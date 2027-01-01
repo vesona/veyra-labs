@@ -6,7 +6,7 @@ using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Tests;
 
-/// <summary>Open projects from an earlier version can still be finished.</summary>
+/// <summary>Open projects and tasks from an earlier version can still be finished.</summary>
 public sealed class GrownProjectTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-upgrade-").FullName;
@@ -45,5 +45,29 @@ public sealed class GrownProjectTests : IDisposable
         Assert.Equal(0, shell.Run("getent group mine").Code);
         Assert.Equal(definition.Version, _store.FindAttempt(id)!.ExerciseVersion);
         Assert.Single(_store.Events(id), e => e.Action == "Updated");
+    }
+
+    [Fact]
+    public async Task An_open_task_whose_setting_got_another_name_can_still_be_finished()
+    {
+        const string task = "rhcsa-files-first-edit";
+        var id = (await Attempts().StartAsync(task, null, 1, false)).Id;
+        var exercise = ExerciseLibrary.Instantiate(_library.Find(task)!, 1);
+
+        // The server as version 1 set it up, with the learner's first step already done.
+        var old = new SimulatedLab();
+        foreach (var step in exercise.Operations) old.Machine.Apply(step);
+        var shell = new SimCommands(old.Machine) { Interactive = false };
+        Assert.Equal(0, shell.Run("sudo sed -i 's/^color/colour/; s/^sound/# sound/' /srv/practice/*.conf").Code);
+        _store.SaveSim(id, old.Machine.Export());
+        _store.SetExerciseVersion(id, 1);
+
+        Attempts().CloseOrphans();
+
+        var now = new SimulatedLab();
+        now.Machine.Import(_store.FindSim(id)!);
+        shell = new SimCommands(now.Machine) { Interactive = false };
+        Assert.Equal("color = green\nsize = 10\n# sound = on\n", shell.Run("cat /srv/practice/*.conf").Output);
+        Assert.Equal(exercise.Version, _store.FindAttempt(id)!.ExerciseVersion);
     }
 }

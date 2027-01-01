@@ -7,9 +7,9 @@ namespace VeyraLabs.Tests;
 /// <summary>Rules for every lesson, question and problem file as it is written.</summary>
 public class ContentFileTests
 {
-    // Common British spellings. `{colour}` and `"colour"` alone are names, not text. parted itself writes "unrecognised".
+    // Common British spellings. `{colour}`, `"colour"` alone and `|licences` are names, not text. parted itself writes "unrecognised".
     private static readonly Regex British = new(
-        @"(?<!\{)(?<!""(?=\w+""))(colour|neighbour|grey|licence|practis|labelled|defence|(?<!un)recognis|organis(?!m)|authoris|prioritis|synchronis|capitalis|realise|travelled)",
+        @"(?<![{|])(?<!""(?=\w+""))(colour|neighbour|grey|licence|practis|labelled|defence|(?<!un)recognis|organis(?!m)|authoris|prioritis|synchronis|capitalis|realise|travelled)",
         RegexOptions.IgnoreCase);
 
     [Theory]

@@ -1,7 +1,7 @@
 {
   "id": "rhcsa-files-first-edit",
   "os": "rocky",
-  "version": 1,
+  "version": 2,
   "title": "Your first change to a file",
   "category": "RHCSA",
   "difficulty": 1,

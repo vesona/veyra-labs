@@ -122,6 +122,9 @@ plays every problem. Commands never come from a model.
   the mark out: it is then still needed to solve the problem, and a simulated server gives no points for it. The base's
   `running` and `health` checks are not marked, so restate the one your fault leaves passing, as `running` is above.
 - A check must accept every sound fix, not only the one in `solution`.
+- A task left open keeps the server it started with, also after an update, but takes the new ticket and checks. So do not
+  give a file, user or setting another name without need. If you must, or if the task needs a new file, raise `version` and
+  add a line to `Renamed` or `Grown` in `Services/Attempts.cs`. Changing only text needs neither.
 - A new operation or check is code in Veyra. A new first operation also needs its skills and tools in
   `Exercises/Families.cs`.
 

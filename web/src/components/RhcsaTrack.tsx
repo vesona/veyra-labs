@@ -46,7 +46,7 @@ function paceText({ left, available, state, starts, needs, dayHours, review }: P
   const end = review === 0 ? 'your exam' : review === 1 ? 'your review day' : `your ${review} review days`
   const fewer = review === 0 ? 'Move' : 'Use fewer review days, move'
   if (state === 'short') return `${begin}${size}This does not fit. Even shortened, ${days(left)} of the plan are left, and before ${end} you have time for ${room}. ${fewer} the exam or add study time, or you will miss topics. A mock exam now shows what to work on first.`
-  if (state === 'shorter') return `${begin}${size}The plan is shortened to fit before ${end}: ${days(left)} left, with extra tasks left out where needed. Every exam objective stays in.`
+  if (state === 'shorter') return `${begin}${size}To fit before ${end}, the plan leaves out extra tasks where needed. Every exam objective stays in. Plan days left: ${left}.`
   return `${begin}${size}${days(left)} of the plan left. Before ${end} you have time for ${room}.`
 }
 

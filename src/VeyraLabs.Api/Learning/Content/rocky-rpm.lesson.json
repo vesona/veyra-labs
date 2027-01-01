@@ -177,7 +177,7 @@
       "steps": [
         {
           "type": "rpm -K tree-2.1.0-8.el10.x86_64.rpm",
-          "see": "This package file is in your folder. `digests` is OK when the file is undamaged, and `signatures` when it is signed by a trusted key. A file with no signature shows only `digests OK`.",
+          "see": "This package file is in your folder. The one `OK` covers both words: `digests` means the file is undamaged, `signatures` that a trusted key signed it. An unsigned file lacks the second word.",
           "output": "tree-2.1.0-8.el10.x86_64.rpm: digests signatures OK"
         },
         {

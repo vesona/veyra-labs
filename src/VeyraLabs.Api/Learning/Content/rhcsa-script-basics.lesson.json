@@ -76,7 +76,7 @@
     {
       "title": "Where to keep it, and variables",
       "text": [
-        "A **variable** is a name that stands for a value. A script uses variables to keep something for later."
+        "A **variable** is a name that stands for a value. A script uses variables to keep something for later.", "The shell looks for a command in a list of folders, called `PATH`. `~/bin` and `/usr/local/bin` are on it, so a script there starts by its name alone."
       ],
       "list": [
         "- `name=value`: set it, with no spaces around `=`\n- `$name` or `${name}`: use it\n- `\"$name\"`: double quotes put the value in\n- `'$name'`: single quotes keep the text as written\n- `~/bin`: a place for your own scripts\n- `/usr/local/bin`: a place for scripts for every user\n- `sudo nano /usr/local/bin/<name>`, then `sudo chmod 755`: put one there"
@@ -115,7 +115,7 @@
         }
       ],
       "more": [
-        "When you sign in, the shell searches `~/bin` and `/usr/local/bin`, so the name of a script there is enough. That list of folders is `$PATH`.",
+        "`echo $PATH` prints the list.",
         "With `sudo`, type the full path. In an exam task, save the script at exactly the path it asks for."
       ]
     },

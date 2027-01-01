@@ -458,7 +458,7 @@
           ]
         }
       ],
-      "more": ["For sizes, `find` counts whole units and rounds up, so `-size -3k` means 2 KiB or less. For ages it counts whole days and drops the rest. Run a search without `-delete` first, to see what it would remove."]
+      "more": ["For sizes, `find` counts whole units and rounds up, so `-size -3k` means 2 KiB or less. For ages it counts whole days and ignores the part of a day left over. Run a search without `-delete` first, to see what it would remove."]
     },
     {
       "title": "Mixed practice",

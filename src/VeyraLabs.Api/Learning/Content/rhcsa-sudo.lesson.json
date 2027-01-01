@@ -90,9 +90,10 @@
       "text": [
         "To allow less than everything, write your own rule in a new file in the folder `/etc/sudoers.d/`.",
         "Edit it with `visudo`, which checks the **syntax**, how the rule is written, before it saves. **Never edit these files with a plain editor.** One typo can stop `sudo` working.",
-        "`sudo` **skips** a file whose name has a dot or ends in `~`, so a file called `helpdesk.conf` does nothing."
+        "`sudo` **skips** a file whose name has a dot or ends in `~`, so a file called `helpdesk.conf` does nothing.",
+        "The rules here name two things you do not need to learn yet: `chronyd` keeps the clock right, and `systemctl restart` restarts a service."
       ],
-      "list": ["- `visudo -f <file>` (`--file`): edit a rules file, and check it\n- `visudo -cf <file>` (`--check`): check it only\n- `<name> ALL=(root) <command>`: one account may run that command as root\n- `%<group>`: the same for a group\n- commands need their full path, which `command -v <name>` shows\n- several commands are separated with commas\n- `NOPASSWD:` before the commands: no password question\n- `chmod 0440 <file>`: the **mode** a rules file should have"],
+      "list": ["- `visudo -f <file>` (`--file`): edit a rules file, and check it\n- `visudo -cf <file>` (`--check`): check it only\n- `<name> ALL=(root) <command>`: one account may run that command as root\n- `%<group>`: the same for a group\n- commands need their full path, which `command -v <name>` shows\n- several commands are separated with commas\n- `NOPASSWD:` before the commands: no password question\n- `chmod 0440 <file>`: the **mode** a rules file should have\\n- when two rules match the same thing, the later one wins\\n- a command listed without arguments allows every argument"],
       "steps": [
         {
           "type": "sudo cat /etc/sudoers.d/omar",
@@ -130,7 +131,7 @@
           "output": "%helpers ALL=(root) /usr/bin/tail, /usr/bin/head\n/etc/sudoers.d/helpers: parsed OK"
         }
       ],
-      "more": ["`visudo` opens the file in `vi`: press i, type the rule, press Esc and type `:wq`.", "When two rules match the same thing, the later one wins. A command listed without arguments allows every argument.", "On Rocky 10 a new file from `visudo -f` can come out as mode 0640, and one from `tee` as 0644. `sudo visudo -c` checks the mode of every rules file.", "The mode is explained in the [permissions lesson](/learn/rhcsa-permissions). `chronyd` keeps the clock right, and `systemctl restart` restarts a service. You do not need them yet."]
+      "more": ["`visudo` opens the file in `vi`: press i, type the rule, press Esc and type `:wq`.", "On Rocky 10 a new file from `visudo -f` can come out as mode 0640, and one from `tee` as 0644. `sudo visudo -c` checks the mode of every rules file.", "The mode is explained in the [permissions lesson](/learn/rhcsa-permissions)."]
     },
     {
       "title": "Verify and troubleshoot",

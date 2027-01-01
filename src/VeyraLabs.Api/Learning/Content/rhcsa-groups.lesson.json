@@ -129,7 +129,8 @@
       "title": "Primary group and when it takes effect",
       "text": [
         "You can also choose an account's primary group, and give extra groups while creating it.",
-        "Groups are read at **login**. Someone who is already logged in keeps the old list until they log out and in again."
+        "Groups are read at **login**. Someone who is already logged in keeps the old list until they log out and in again.",
+        "`id <name>` shows what the files say. Plain `id` shows what your own login has."
       ],
       "list": ["- `usermod -g <group> <user>` (`--gid`): change the **primary** group\n- `useradd -g <group> <user>`: set it when creating\n- `useradd -G a,b <user>`: extra groups, with commas and no spaces\n- `newgrp <group>`: start a new shell with that group as primary"],
       "steps": [
@@ -166,7 +167,7 @@
           "output": "uid=1007(ada) gid=1007(ada) groups=1007(ada),3107(red),3108(blue)"
         }
       ],
-      "more": ["`id <name>` shows what the files say. Plain `id` shows what your own login has.", "`/etc/group` lists only extra members. To see an account's primary group, use `id`."]
+      "more": ["`/etc/group` lists only extra members. To see an account's primary group, use `id`."]
     },
     {
       "title": "Mixed practice",

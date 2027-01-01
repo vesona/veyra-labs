@@ -43,6 +43,8 @@ about this" open and close. `then` holds words that only make sense after the ex
 10. **No wall of text.** No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit:
     split it, or show it. A test holds this for lessons with `steps` or `goals` and lists the rest
     (`--filter FullyQualifiedName~No_paragraph --logger "console;verbosity=detailed"`).
+11. **`more` is optional.** A learner may never open it, so no goal, question or task depends on it. What is needed goes
+    in `text`, `list` or an example, where it is first needed.
 
 ### Rules that were misread
 

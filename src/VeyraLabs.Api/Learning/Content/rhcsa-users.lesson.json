@@ -64,7 +64,7 @@
         "`useradd` creates an account. It also makes a group with the same name, and a home folder. `usermod` changes an account that exists.",
         "Both need the rights of root, so put `sudo` in front. `sudo` has [its own lesson](/learn/rhcsa-sudo)."
       ],
-      "list": ["- `useradd <name>`: create an account\n- `-c \"<comment>\"` (`--comment`): the comment, such as the full name\n- `-u <number>` (`--uid`): choose the UID\n- `-s <shell>` (`--shell`): the login shell, also with `usermod`\n- `-M` (`--no-create-home`): no home folder\n- `-r` (`--system`): a system account for a service\n- `usermod -l <new-name>` (`--login`): rename the account\n- `usermod -d <folder> -m` (`--home`, `--move-home`): a new home folder, with the files moved there"],
+      "list": ["- `useradd <name>`: create an account\n- `-c \"<comment>\"` (`--comment`): the comment, such as the full name\n- `-u <number>` (`--uid`): choose the UID\n- `-s <shell>` (`--shell`): the login shell, also with `usermod`\n- `-M` (`--no-create-home`): no home folder\n- `-r` (`--system`): a system account for a service\n- `usermod -l <new-name>` (`--login`): rename the account\n- `usermod -d <folder> -m` (`--home`, `--move-home`): a new home folder, with the files moved there\\n- `sudo find / -nouser`: list files whose owner number has no account"],
       "steps": [
         {
           "type": "sudo useradd -c \"Maria Lopez\" maria",
@@ -109,12 +109,13 @@
           "output": "patricia:x:2353:2353::/home/patricia:/bin/bash"
         }
       ],
-      "more": ["Changing the UID with `usermod -u` moves the files in the home folder along, but files elsewhere keep the old number. `sudo find / -nouser` lists files whose number has no account.", "`usermod` refuses to change the name or UID while the account still has a program running."]
+      "more": ["Changing the UID with `usermod -u` moves the files in the home folder along, but files elsewhere keep the old number.", "`usermod` refuses to change the name or UID while the account still has a program running."]
     },
     {
       "title": "Passwords and deleting",
       "text": [
-        "An account can log in with a password once it has one. You can also stop it from logging in, and remove it when it is no longer needed."
+        "An account can log in with a password once it has one. You can also stop it from logging in, and remove it when it is no longer needed.",
+        "`-L` locks the password only. An **SSH key**, a file that lets someone sign in from another computer, still works."
       ],
       "list": ["- `passwd <name>`: set a password, asked for twice\n- `echo '<name>:<password>' | sudo chpasswd`: set it without being asked\n- `passwd -S <name>` (`--status`): the state of the password\n- `usermod -L <name>` (`--lock`): lock the password\n- `usermod -U <name>` (`--unlock`): unlock it again\n- `usermod -L -e 1 <name>`: lock the password and end the whole account\n- `userdel <name>`: remove the account, and keep its home folder\n- `userdel -r <name>` (`--remove`): remove the home folder too"],
       "steps": [
@@ -156,7 +157,7 @@
           "output": "id: ‘otto’: no such user\nls: cannot access '/home/otto': No such file or directory"
         }
       ],
-      "more": ["`-L` locks the password only. An **SSH key**, a file that lets someone sign in from another computer, still works. `-e` sets the date the account ends, and 1 is a day long ago.", "A password typed in a command stays in your shell history.", "A home folder left behind shows only a number as its owner. A later account can get that number, and then owns the files."]
+      "more": ["`-e` sets the date the account ends, and 1 is a day long ago.", "A password typed in a command stays in your shell history.", "A home folder left behind shows only a number as its owner. A later account can get that number, and then owns the files."]
     },
     {
       "title": "Password aging with chage",

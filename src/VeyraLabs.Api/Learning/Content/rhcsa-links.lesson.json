@@ -40,7 +40,7 @@
         {
           "type": "ls -li",
           "see": "The list with details. `-i` adds a number in front of each line.",
-          "output": "total 12\n131001 drwxr-xr-x. 2 student student 45 Jan  1 03:32 Documents\n131002 -rw-r--r--. 2 student student 10 Jan  1 03:32 hard.txt\n131002 -rw-r--r--. 2 student student 10 Jan  1 03:32 report.txt\n131003 lrwxrwxrwx. 1 student student 10 Jan  1 03:32 soft.txt -> report.txt\n131004 -rw-r--r--. 1 student student 90 Jan  1 03:32 todo.txt",
+          "output": "total 12\n131001 drwxr-xr-x. 2 student student 45 Jan  1 03:46 Documents\n131002 -rw-r--r--. 2 student student 10 Jan  1 03:46 hard.txt\n131002 -rw-r--r--. 2 student student 10 Jan  1 03:46 report.txt\n131003 lrwxrwxrwx. 1 student student 10 Jan  1 03:46 soft.txt -> report.txt\n131004 -rw-r--r--. 1 student student 90 Jan  1 03:46 todo.txt",
           "then": ["That first number is the **inode** number. A **filesystem**, which is how a disk keeps its files, has one numbered record for each file: the inode. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the **same** number: one file with two names. The `2` near the start of their lines counts the names.", "The line of `soft.txt` has its own number, starts with `l` for link, and `->` shows where it points."]
         }
       ],
@@ -60,7 +60,7 @@
         {
           "task": "Make a soft link `a-soft` that leads to `a.txt`, and show where it points.",
           "command": "ln -s a.txt a-soft\nls -l a-soft",
-          "output": "lrwxrwxrwx. 1 student student 5 Jan  1 03:32 a-soft -> a.txt"
+          "output": "lrwxrwxrwx. 1 student student 5 Jan  1 03:46 a-soft -> a.txt"
         }
       ],
       "more": ["The order is always the same: what exists comes first, then the new name."],
@@ -70,7 +70,9 @@
       "title": "Hard links",
       "text": [
         "A hard link matters when the data must stay even if one name is deleted.",
-        "Neither name is the original. The content is removed only when its last name is gone and no program has it open."
+        "Neither name is the original. The content is removed only when its last name is gone and no program has it open.",
+        "A folder cannot have a hard link, and a hard link cannot reach another **filesystem**, a separate area of storage with its own inode numbers.",
+        "`sed -i` saves by writing a new file under the old name, so two hard-linked names become two separate files."
       ],
       "list": ["- `rm <name>`: delete one name\n- `find <folder> -samefile <name>`: all the names of one file\n- `df <path>`: which filesystem a path is on"],
       "steps": [
@@ -103,7 +105,7 @@
           "output": "draft"
         }
       ],
-      "more": ["A hard link has two limits:", "- a folder cannot have one\n- it cannot point to another **filesystem**, a separate area of storage with its own inode numbers", "`sed -i` saves by writing a new file under the old name, so two names become two separate files. Check with `ls -li`."]
+      "more": ["Check what two names share with `ls -li`."]
     },
     {
       "title": "Soft links",
@@ -138,7 +140,7 @@
         {
           "task": "Make a soft link `etc-hosts`, in the folder you are in, that leads to `/etc/hosts`. Show where it points.",
           "command": "ln -s /etc/hosts etc-hosts\nls -l etc-hosts",
-          "output": "lrwxrwxrwx. 1 student student 10 Jan  1 03:32 etc-hosts -> /etc/hosts"
+          "output": "lrwxrwxrwx. 1 student student 10 Jan  1 03:46 etc-hosts -> /etc/hosts"
         },
         {
           "task": "Make a soft link `later` to a file `todo` that does not exist yet. Show that it is broken, then make it work.",
@@ -193,7 +195,8 @@
     {
       "title": "Change, remove and copy links",
       "text": [
-        "A common job is to switch a link such as `current` to a newer folder. One option is needed, and without it things go wrong silently."
+        "A common job is to switch a link such as `current` to a newer folder. One option is needed, and without it things go wrong silently.",
+        "`-n` only helps when the name is a link. If it is a real folder, the new link lands inside it."
       ],
       "list": ["- `-f` (`--force`): replace what already has that name\n- `-n` (`--no-dereference`): change the link itself, not the folder it leads to\n- `ls -ld <name>` (`--directory`): is it a link or a folder\n- `cp -a` (`--archive`): copy, keeping links and permissions\n- `rm <link>`: remove a link, not what it points at"],
       "steps": [
@@ -212,13 +215,13 @@
         {
           "type": "ls -l live",
           "see": "It now leads to `v2`.",
-          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:32 live -> v2"
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:46 live -> v2"
         }
       ],
       "walk": [
         {
           "command": "cp -a live same; ls -l same",
-          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:32 same -> v2",
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:46 same -> v2",
           "note": "`cp -a` copies a link as a link, so `same` leads to `v2` too."
         }
       ],
@@ -226,15 +229,15 @@
         {
           "task": "Make two folders, old and new, and a link `door` that leads to old. Then point the link at new, and show it.",
           "command": "mkdir old new\nln -s old door\nln -sfn new door\nls -l door",
-          "output": "lrwxrwxrwx. 1 student student 3 Jan  1 03:32 door -> new"
+          "output": "lrwxrwxrwx. 1 student student 3 Jan  1 03:46 door -> new"
         },
         {
           "task": "Make a folder `keep` and a link `gate` that leads to it. Remove the link, and show that the folder is still there.",
           "command": "mkdir keep\nln -s keep gate\nrm gate\nls -ld keep",
-          "output": "drwxr-xr-x. 2 student student 6 Jan  1 03:32 keep"
+          "output": "drwxr-xr-x. 2 student student 6 Jan  1 03:46 keep"
         }
       ],
-      "more": ["Without `-n`, `ln` goes into the folder that `live` leads to and puts the new link in there.", "`-n` only helps when the name is a link. If it is a real folder, the new link lands inside it. Check first with `ls -ld <name>`."]
+      "more": ["Without `-n`, `ln` goes into the folder that the link leads to and puts the new link in there. Check first with `ls -ld <name>`."]
     },
     {
       "title": "Mixed practice",
@@ -250,7 +253,7 @@
         {
           "task": "Make a folder `v3` and make the link `live` lead to it. Then show where `live` leads.",
           "command": "mkdir v3\nln -sfn v3 live\nls -l live",
-          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:32 live -> v3"
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:46 live -> v3"
         },
         {
           "task": "Make a folder `lab`, and in it a link `ghost` to something that does not exist. Then list every broken link in `lab`.",

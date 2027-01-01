@@ -192,7 +192,7 @@ public sealed partial class LessonTests : IDisposable
         foreach (var lesson in LessonLibrary.All)
         {
             var taught = string.Join('\n', LessonLibrary.All.Where(l => l.Os == lesson.Os && l.Order <= lesson.Order).SelectMany(l => l.Parts)
-                .SelectMany(p => p.Said().Concat((p.Walk ?? []).Select(s => s.Command)).Concat((p.Steps ?? []).Select(s => s.Type).OfType<string>()).Concat((p.Goals ?? []).Select(g => g.Command).OfType<string>())));
+                .SelectMany(p => p.Said().Except(p.More ?? []).Concat((p.Walk ?? []).Select(s => s.Command)).Concat((p.Steps ?? []).Select(s => s.Type).OfType<string>()).Concat((p.Goals ?? []).Select(g => g.Command).OfType<string>())));
             foreach (var check in lesson.Checks.Where(c => c.Hint is not null))
                 wrong.AddRange(new[] { check.Prompt, check.Answer }.Concat(check.Wrong).SelectMany(Quoted).Distinct()
                     .Where(c => commands.Contains(c) && !Regex.IsMatch(taught, $@"(?<![\w-]){c}(?![\w-])"))

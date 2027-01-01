@@ -79,7 +79,7 @@
         {
           "task": "Without staying logged in as `omar`, make a file `note` in that home folder as `omar`, and show who owns it.",
           "command": "sudo su - omar -c 'touch note; ls -l note'",
-          "output": "-rw-r--r--. 1 omar omar 0 Jan  1 03:39 note"
+          "output": "-rw-r--r--. 1 omar omar 0 Jan  1 03:44 note"
         }
       ],
       "more": ["The settings a shell carries are its **environment**. One of them, `PATH`, lists the folders the shell searches for programs.", "If root has no password, `su -` to root always fails. Use `sudo -i` instead."]
@@ -87,7 +87,8 @@
     {
       "title": "When switching fails",
       "text": [
-        "Switching can be refused. An account with the shell `/sbin/nologin` refuses `su - <name>`, even from root. Services use such accounts."
+        "Switching can be refused. An account with the shell `/sbin/nologin` refuses `su - <name>`, even from root. Services use such accounts.",
+        "Root skips the password and expiry checks, but not a `nologin` shell."
       ],
       "list": ["- `sudo -u <name> <command>` (`--user`): run one command as that account, with no shell and no login\n- `Authentication failure`: the password was wrong, was never set, or is locked"],
       "steps": [
@@ -113,10 +114,10 @@
         {
           "task": "The account `backupbot` refuses logins. Make it create the file `/tmp/from-bot` all the same, and show the owner.",
           "command": "sudo -u backupbot touch /tmp/from-bot\nls -l /tmp/from-bot",
-          "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 03:39 /tmp/from-bot"
+          "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 03:44 /tmp/from-bot"
         }
       ],
-      "more": ["An expired account says so, and a forced change asks for a new password first.", "Root skips the password and expiry checks, but not a `nologin` shell."]
+      "more": ["An expired account says so, and a forced change asks for a new password first."]
     },
     {
       "title": "Checking a user's access",

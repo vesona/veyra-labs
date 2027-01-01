@@ -87,7 +87,7 @@
         {
           "type": "grep -r iburst /etc",
           "see": "Every file under `/etc` is searched, and each result starts with the file it came from. Files you may not read give an error. With `sudo` in front, all of them are read.",
-          "output": "grep: /etc/firewalld: Permission denied\ngrep: /etc/gshadow: Permission denied\ngrep: /etc/NetworkManager/system-connections/enp1s0.nmconnection: Permission denied\ngrep: /etc/shadow: Permission denied\ngrep: /etc/ssh/sshd_config: Permission denied\ngrep: /etc/ssh/sshd_config.d: Permission denied\ngrep: /etc/ssh/ssh_host_ed25519_key: Permission denied\ngrep: /etc/sudoers: Permission denied\ngrep: /etc/sudoers.d: Permission denied\n/etc/chrony.conf:pool 2.rocky.pool.ntp.org iburst"
+          "output": "/etc/chrony.conf:pool 2.rocky.pool.ntp.org iburst\ngrep: /etc/firewalld: Permission denied\ngrep: /etc/gshadow: Permission denied\ngrep: /etc/NetworkManager/system-connections/enp1s0.nmconnection: Permission denied\ngrep: /etc/shadow: Permission denied\ngrep: /etc/ssh/sshd_config: Permission denied\ngrep: /etc/ssh/sshd_config.d: Permission denied\ngrep: /etc/ssh/ssh_host_ed25519_key: Permission denied\ngrep: /etc/sudoers: Permission denied\ngrep: /etc/sudoers.d: Permission denied"
         },
         {
           "type": "grep -q dora mail.log",
@@ -321,9 +321,9 @@
       "title": "Change text with sed",
       "text": [
         "Finding a setting is half the job. `sed`, the stream editor, changes text by rules you give on the command line. It uses the same patterns, and is handy in scripts.",
-        "No practice task needs `sed`, so it is fine to leave this part for later."
+        "No practice task needs `sed`. The [links lesson](/learn/rhcsa-links) uses `sed -i` once."
       ],
-      "list": ["- `s/old/new/`: replace the first match on each line\n- `s/old/new/g`: replace every match\n- `/pattern/d`: delete the matching lines\n- `;`: join two changes, as in `s/a/b/; /x/d`\n- `-i` (`--in-place`): change the file itself. `-i.bak` also keeps the old file, as a copy ending in `.bak`"],
+      "list": ["- `s/old/new/`: replace the first match on each line\n- `s/old/new/g`: replace every match\n- `/pattern/d`: delete the matching lines\n- `;`: join two changes, as in `s/a/b/; /x/d`\n- `-i` (`--in-place`): change the file itself. `-i.bak` also keeps the old file, as a copy ending in `.bak`\\n- `s|old|new|`: the sign after `s` is the separator, so `|` helps where the text holds `/`\\n- `s/old//`: with nothing as the new text, the old text is removed"],
       "steps": [
         {
           "type": "echo banana | sed 's/a/o/g'",

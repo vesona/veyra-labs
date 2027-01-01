@@ -40,7 +40,7 @@
         {
           "type": "ls -l site.tar.gz",
           "see": "One file, and your folder is untouched.",
-          "output": "-rw-r--r--. 1 student student 9221 Jan  1 03:29 site.tar.gz"
+          "output": "-rw-r--r--. 1 student student 9221 Jan  1 03:44 site.tar.gz"
         }
       ],
       "walk": [
@@ -149,7 +149,8 @@
     {
       "title": "Paths, permissions and root",
       "text": [
-        "Backing up system folders raises two questions: which path is stored in the archive, and who may read the files."
+        "Backing up system folders raises two questions: which path is stored in the archive, and who may read the files.",
+        "Without `sudo`, `tar` leaves out any file you may not read and reports an error. The archive is still made."
       ],
       "list": ["- `-C <folder> <name>`: go into the folder first, and store the shorter name\n- `sudo tar`: read every file, and give files their owners back when extracting"],
       "steps": [
@@ -189,18 +190,18 @@
           "note": "`/etc/ssh` has files only `root` may read, so `sudo` is needed."
         }
       ],
-      "more": ["The file `/etc/shadow` holds the passwords, and only root may read it. Without `sudo`, `tar` leaves such a file out and reports an error.", "You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."]
+      "more": ["You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."]
     },
     {
       "title": "gzip, bzip2 and xz on single files",
       "text": [
         "For one big file you do not need `tar`. Three programs compress a single file, and they replace it with the compressed one."
       ],
-      "list": ["- `gzip`: makes `.gz`, undone by `gunzip`\n- `bzip2`: makes `.bz2`, undone by `bunzip2`\n- `xz`: makes `.xz`, undone by `unxz`\n- `-k` (`--keep`): keep the original\n- `zcat`, `bzcat`, `xzcat`: print what is inside"],
+      "list": ["- `gzip`: makes `.gz`, undone by `gunzip`\n- `bzip2`: makes `.bz2`, undone by `bunzip2`\n- `xz`: makes `.xz`, undone by `unxz`\n- `-k` (`--keep`): keep the original\n- `zcat`, `bzcat`, `xzcat`: print what is inside\n- `seq <first> <last>`: print the numbers from the first to the last, one to a line"],
       "steps": [
         {
           "type": "gzip site/data.txt",
-          "see": "`data.txt` is gone, and `data.txt.gz` is in its place. A real server makes it much smaller. This practice one does not."
+          "see": "`data.txt` is gone, and `data.txt.gz` is in its place, normally much smaller. The practice server does not shrink files."
         },
         {
           "type": "zcat site/data.txt.gz | head -n 3",

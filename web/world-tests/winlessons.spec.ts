@@ -44,14 +44,22 @@ for (const { file, lesson } of lessons) {
         out.push(...shell.out)
       }
       const printed = out.join('\n').replace(/^\n+|\n+$/g, '')
-      // A search of the logs that finds nothing says so in red, and a lesson may ask for one.
-      expect(printed.replace(/Get-WinEvent : No events were found that match the specified selection criteria\./g, ''), typed).not.toMatch(/(^|\n)([A-Za-z]+-[A-Za-z0-9]+|icacls|klist|whoami) : |not recognized|not simulated|does not simulate|simulates only/)
+      // A search of the logs that finds nothing says so in red, and a lesson may ask for one. A lesson about errors asks for a file that is not there.
+      expect(printed.replace(/Get-WinEvent : No events were found that match the specified selection criteria\./g, '').replace(/(Get-Content|Get-ChildItem) : Cannot find path '[^']+' because it does not exist\./g, ''), typed).not.toMatch(/(^|\n)([A-Za-z]+-[A-Za-z0-9]+|icacls|klist|whoami) : |not recognized|not simulated|does not simulate|simulates only|not one of the commands|does not list/)
       if (!process.env.WRITE) { expect(printed, typed).toBe(item.output ?? ''); continue }
+      if (printed === item.output) continue
       // Only the output changes; the rest of the file stays as it was written by hand.
       const key = `"${item.type ? 'type' : 'command'}": ${JSON.stringify(typed)}`
       const at = written.indexOf(key)
       expect(at, typed).toBeGreaterThan(-1)
       const after = written.slice(at + key.length), had = /^(,\s*)"output": "(?:[^"\\]|\\.)*"/.exec(after)
+      if (!had && item.output !== undefined && item.output !== null) {
+        // The output stands further down in the item.
+        const old = `"output": ${JSON.stringify(item.output)}`, from = written.indexOf(old, at)
+        expect(from, typed).toBeGreaterThan(-1)
+        written = written.slice(0, from) + `"output": ${JSON.stringify(printed)}` + written.slice(from + old.length)
+        continue
+      }
       written = written.slice(0, at + key.length) + (had ? `${had[1]}"output": ${JSON.stringify(printed)}${after.slice(had[0].length)}` : `, "output": ${JSON.stringify(printed)}${after}`)
     }
     if (process.env.WRITE) writeFileSync(`${folder}/${file}`, written)
@@ -81,4 +89,21 @@ test('a deleted file is gone, a preview deletes nothing, and a disabled task doe
   said("Disable-ScheduledTask -TaskName 'Nightly report'")
   expect(said("Start-ScheduledTask -TaskName 'Nightly report'")).toContain('disabled')
   expect(said('Get-ScheduledTaskInfo -TaskName ScheduledDefrag')).toContain('cannot find')
+})
+
+test('the practice PC runs variations of its own, and says what it cannot do', () => {
+  let shell: Shell = { server: ownComputer(), out: [], vars: {} }
+  const said = (line: string) => { shell = run(shell.server, line, undefined, shell.vars); return shell.out.join('\n') }
+  said("cd Documents; Set-Content a.txt 'one','two'; Add-Content a.txt three; cp a.txt b.txt; ren b.txt c.txt")
+  expect(said('(Get-Content c.txt).Count')).toBe('3')
+  expect(said('1..3 | % { $_ * 2 }')).toBe('2\n4\n6')
+  expect(said('$n = 5; $n += 2; if ($n -gt 10) { "big" } elseif ($n -eq 7) { "seven" } else { "small" }')).toBe('seven')
+  expect(said('Get-ChildItem | Where-Object { $_.Name -like "c*" } | ForEach-Object Name')).toBe('c.txt')
+  expect(said('try { Get-Item nope -ErrorAction Stop } catch { "caught" } finally { "done" }')).toBe('caught\ndone')
+  expect(said('try { Get-Item nope; "went on" } catch { "caught" }')).toContain('went on')
+  said('Remove-Item a.txt -WhatIf')
+  expect(said('Test-Path a.txt')).toBe('True')
+  expect(said('Remove-Item ..\\Documents')).toContain('Recurse')
+  expect(said('function f {}')).toContain('does not simulate')
+  expect(said('Select-String one a.txt')).toContain('not one of the commands on this practice PC')
 })

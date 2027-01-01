@@ -8,7 +8,8 @@ import Computer from '../places/Computer'
 import { all } from './cmdlets'
 import { company, type Server } from './model'
 import { ownComputer } from './pc'
-import { prompt, run, type Shell } from './shell'
+import { fileCommands } from './userfiles'
+import { promptOf, run, type Shell } from './shell'
 import { lessonKey } from './lessonKey'
 
 const opening = (pc?: boolean) => ['Windows PowerShell', `You are signed in on ${pc ? 'PRACTICE-PC as alex' : 'DC01 as CORP\\Administrator'}. Type man for the commands.`, '']
@@ -18,7 +19,7 @@ function load(id: string, pc?: boolean): Server {
   try {
     const found = JSON.parse(localStorage.getItem(lessonKey(id)) ?? '') as Server
     // A server saved by an older version may lack parts; then it starts again.
-    if (Object.keys(fresh).every((part) => part in found)) return found
+    if (Object.keys(fresh).every((part) => part in found) && (!pc || found.pc?.disk)) return found
   } catch { /* Nothing saved yet. */ }
   return fresh
 }
@@ -26,7 +27,7 @@ function load(id: string, pc?: boolean): Server {
 export default function LessonServer({ id, pc, typed }: { id: string; pc?: boolean; typed?: Typed }) {
   const [server, setServer] = useState(() => load(id, pc))
   const [terminal, setTerminal] = useState<{ lines: string[]; pending?: Shell['pending']; vars: Shell['vars'] }>({ lines: opening(pc), vars: {} })
-  const shown = terminal.pending ? 'Password:' : prompt
+  const shown = terminal.pending ? 'Password:' : promptOf(server)
 
   const send = (line: string) => {
     const next = run(server, line, terminal.pending, terminal.vars)
@@ -34,5 +35,5 @@ export default function LessonServer({ id, pc, typed }: { id: string; pc?: boole
     localStorage.setItem(lessonKey(id), JSON.stringify(next.server))
     setTerminal({ pending: next.pending, vars: next.vars, lines: [...terminal.lines, `${shown} ${terminal.pending ? '********' : line}`, ...next.out].slice(-400) })
   }
-  return <Computer book="winserver" more={all().map((c) => ({ use: c.use, does: c.does }))} prompt={shown} secret={!!terminal.pending} lines={terminal.lines} send={send} typed={typed} />
+  return <Computer book="winserver" more={(pc ? [...fileCommands, ...all().filter((c) => !/-(AD|GP|DnsServer|DhcpServer|WB)/i.test(c.name) && !fileCommands.some((own) => own.name === c.name))] : all()).map((c) => ({ use: c.use, does: c.does }))} prompt={shown} secret={!!terminal.pending} lines={terminal.lines} send={send} typed={typed} />
 }

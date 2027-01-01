@@ -132,8 +132,8 @@ it. [site-model.md](site-model.md) says why.
 
 ## Windows lessons' practice server
 
-Seventeen lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log,
-connection problems, firewall, disks, scheduled tasks, updates, startup places, local accounts, remoting, sign-ins) use the same model as the jobs, with nothing to grade.
+Eighteen lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log,
+connection problems, firewall, disks, scheduled tasks, updates, startup places, local accounts, remoting, sign-ins, PowerShell basics) use the same model as the jobs, with nothing to grade.
 The permission lists of Windows' own folders are fixed text and cannot be changed. Public names answer with made-up
 addresses, and mail records are there for gmail.com and microsoft.com only. Services, listening ports, tickets and the
 client's DNS cache are stand-ins for a domain controller. Services start and stop only in this model, and the
@@ -144,6 +144,10 @@ Windows Server. Disks, files, tasks, updates and
 registry values are a short fixed list; update numbers and the signing certificate are made up. Local accounts and remoting use a
 simulated Windows 11 PC instead of the server, with a shorter list of built-in groups than a real one has. Nothing in it
 was run on a real server.
+
+The practice PC also has files of its own and enough of the PowerShell language for the basics lesson and variations of
+it: variables, expressions, if, foreach, while, try and catch. It has no functions, hashtables, output to a file with >,
+or most methods, and says so. Get-Member, Get-Command and Get-Help know only a part, and say so too.
 
 ## Windows Server jobs: what Microsoft Learn does not show
 

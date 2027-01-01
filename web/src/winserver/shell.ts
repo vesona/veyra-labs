@@ -6,6 +6,7 @@
 import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
 import { cmdlet as named, positions } from './cmdlets'
 import { HOME, type Server } from './model'
+import { runScript } from './script'
 import { MY_HOME } from './pc'
 
 /**
@@ -21,6 +22,8 @@ export type Obj = { kind: string; ref: string; props: Record<string, unknown>; s
   left?: string[]; headLeft?: string[]
   /** Columns that Windows sets to the right under their headings, such as yes-or-no settings of the network commands. */
   right?: string[]
+  /** Columns whose heading is set to the right though they hold words. */
+  headRight?: string[]
   /** What a list shows, under which labels, when that is not every property by its own name. */
   listed?: [label: string, property: string][]
   /** How the usual table or list words a value, where that is not the value itself, such as a size in GB. */
@@ -70,6 +73,8 @@ class Failed extends Error {}
 class NeedsInput extends Error {}
 
 export const prompt = 'PS C:\\>'
+/** The practice PC's prompt says which folder you are in. */
+export const promptOf = (server: Server) => (server.pc ? `PS ${server.pc.cwd}>` : prompt)
 
 /** How each kind of object is shown when the pipe does not choose: a table of these, or a list of everything. */
 const views: Record<string, string[] | 'list'> = {
@@ -264,7 +269,7 @@ function forEachObject(session: Session, rest: string[], input: Obj[]): Obj[] {
   return out
 }
 
-function selectObject(rest: string[], input: Obj[]): Obj[] {
+export function selectObject(rest: string[], input: Obj[]): Obj[] {
   const { named, loose } = args(rest, ['property', 'first', 'last', 'expandproperty'])
   let out = input
   if (named.first) out = out.slice(0, Number(named.first))
@@ -293,7 +298,7 @@ const wrapped = (value: string, room: number) => value.split('\n').flatMap((line
 })
 
 /** Prints objects as PowerShell would: a table of a few values, or a list. */
-function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: string[] = [], all = false) {
+export function show(session: { out: string[] }, objects: Obj[], as?: 'list' | 'table', only: string[] = [], all = false) {
   if (!objects.length) return
   // An alias and the address behind it have different properties, so each kind of answer gets its own table.
   const shape = (o: Obj) => Object.keys(o.props).join()
@@ -332,7 +337,7 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
   const named = (some: string[] | undefined, n: string) => !!some?.some((one) => one.toLowerCase() === n.toLowerCase())
   const numbers = names.map((n) => objects.some((o) => typeof prop(o, n) === 'number') && objects.every((o) => ['number', 'undefined'].includes(typeof prop(o, n))))
   const right = names.map((n, i) => named(objects[0].right, n) || (numbers[i] && !named(objects[0].left, n)))
-  const headRight = names.map((n, i) => right[i] && numbers[i] && !named(objects[0].headLeft, n))
+  const headRight = names.map((n, i) => (right[i] && numbers[i] && !named(objects[0].headLeft, n)) || (!only.length && named(objects[0].headRight, n)))
   const line = (cells: string[], to = right) => cells.map((c, i) => (to[i] ? `${c.padStart(widths[i] - 1)} ` : c.padEnd(widths[i]))).join('').trimEnd()
   const head = heads.some((h) => h.length > 1) ? [0, 1].map((n) => line(heads.map((h) => h[n] ?? ''), headRight)) : [line(heads.map((h) => h[0]), headRight)]
   session.out.push('', ...head, line(heads.map((h) => '-'.repeat(Math.max(...h.map((l) => l.length)))), headRight), ...rows.map((r) => line(r)), '')
@@ -375,6 +380,8 @@ function statement(shell: Shell, one: Statement, answers: string[]): Shell {
 }
 
 export function run(server: Server, line: string, pending?: Shell['pending'], vars: Record<string, Value> = {}): Shell {
+  // The practice PC runs the whole language; see script.ts.
+  if (server.pc) return runScript(server, line, vars)
   let shell: Shell = { server, out: [], vars }
   const statements = pending ? [pending.statement, ...pending.rest] : parse(line)
   let answers = pending ? [...pending.answers, line] : []

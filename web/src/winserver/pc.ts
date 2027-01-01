@@ -4,6 +4,7 @@
  */
 import { company, type Server } from './model'
 import { text, type Call, type Cmdlet, type Obj } from './shell'
+import { startingDisk, type Disk } from './userfiles'
 
 export const PC = 'PRACTICE-PC'
 export const ME = 'alex'
@@ -11,7 +12,7 @@ export const MY_HOME = `C:\\Users\\${ME}`
 
 export type Account = { name: string; full?: string; enabled: boolean; rid: number; about: string }
 export type LocalGroup = { name: string; rid: number; about: string; members: string[] }
-export type Pc = { accounts: Account[]; groups: LocalGroup[] }
+export type Pc = { accounts: Account[]; groups: LocalGroup[]; /** Its files, and the folder the console stands in. */ disk: Disk; cwd: string }
 
 const sid = (rid: number) => `S-1-5-21-2718281828-3141592653-1618033988-${rid}`
 
@@ -21,6 +22,7 @@ export function ownComputer(): Server {
   return {
     ...company(),
     pc: {
+      disk: startingDisk(), cwd: MY_HOME,
       accounts: [
         account('Administrator', 500, false, 'Built-in account for administering the computer/domain'),
         account(ME, 1001, true, '', 'Alex Reed'),

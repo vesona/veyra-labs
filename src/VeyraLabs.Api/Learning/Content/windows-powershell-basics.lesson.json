@@ -2,6 +2,8 @@
   "id": "windows-powershell-basics",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
+  "practicePc": true,
   "order": 99,
   "title": "Finding your way in PowerShell",
   "skill": "windows-powershell",
@@ -20,11 +22,11 @@
       ],
       "steps": [
         {
-          "type": "mkdir ps-practice; cd ps-practice; mkdir archive",
+          "type": "mkdir ps-practice; cd ps-practice; mkdir archive", "output": "    Directory: C:\\Users\\alex\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        12/29/2026  10:00 AM                ps-practice\n\n\n    Directory: C:\\Users\\alex\\ps-practice\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        12/29/2026  10:00 AM                archive",
           "see": "This makes a folder called `ps-practice`, goes into it, and makes a folder called `archive` inside. A `;` separates two commands on one line. If the folder is already there, you made it earlier."
         },
         {
-          "type": "'app.log:300','web.log:1200','backup.log:5000','notes.txt:25','cache.tmp:40','archive\\trace.tmp:900' | ForEach-Object { $name, $size = $_ -split ':'; Set-Content -NoNewline -Path $name -Value ('x' * [int]$size) }",
+          "type": "'app.log:300','web.log:1200','backup.log:5000','notes.txt:25','cache.tmp:40','archive\\trace.tmp:900' | ForEach-Object { $name, $size = $_ -split ':'; Set-Content -NoNewline -Path $name -Value ('x' * [int]$size) }", "output": "",
           "see": "Six files of known sizes, five here and one in `archive`. Nothing is printed when it works."
         }
       ],
@@ -51,7 +53,7 @@
           "output": "CommandType Name\n----------- ----\n     Cmdlet New-Item\n     Cmdlet New-ItemProperty"
         },
         {
-          "type": "Get-Help Get-Content -Examples",
+          "type": "Get-Help Get-Content -Examples", "output": "NAME\n    Get-Content\n    \nSYNOPSIS\n    Gets the content of the item at the specified location.\n    \n    \n    --------- Example 1: Get the content of a text file ---------\n    \n    This example gets the content of a file in the current directory. The `LineNumbers.txt` file\n    has 100 lines in the format, **This is Line X** and is used in several examples.\n    \n    ```powershell\n    1..100 | ForEach-Object { Add-Content -Path .\\LineNumbers.txt -Value \"This is line $_.\" }\n    Get-Content -Path .\\LineNumbers.txt\n    ```\n    \n(The practice PC shows only the first example. Your own computer shows them all.)",
           "see": "Worked examples for `Get-Content`. A new computer may show only a short form until `Update-Help` has downloaded the full help."
         }
       ],
@@ -142,7 +144,7 @@
           "output": "Name       : web.log\nLength     : 1200\nExtension  : .log\nIsReadOnly : False"
         },
         {
-          "type": "Get-Item web.log | Get-Member",
+          "type": "Get-Item web.log | Get-Member", "output": "   TypeName: System.IO.FileInfo\n\nName                      MemberType\n----                      ----------\nLinkType                  CodeProperty\nMode                      CodeProperty\nTarget                    CodeProperty\nAppendText                Method\nCopyTo                    Method\nCreate                    Method\nCreateObjRef              Method\nCreateText                Method\nDecrypt                   Method\nDelete                    Method\nEncrypt                   Method\nEquals                    Method\nGetAccessControl          Method\nGetHashCode               Method\nGetLifetimeService        Method\nGetObjectData             Method\nGetType                   Method\nInitializeLifetimeService Method\nMoveTo                    Method\nOpen                      Method\nOpenRead                  Method\nOpenText                  Method\nOpenWrite                 Method\nRefresh                   Method\nReplace                   Method\nSetAccessControl          Method\nToString                  Method\nPSChildName               NoteProperty\nPSDrive                   NoteProperty\nPSIsContainer             NoteProperty\nPSParentPath              NoteProperty\nPSPath                    NoteProperty\nPSProvider                NoteProperty\nAttributes                Property\nCreationTime              Property\nCreationTimeUtc           Property\nDirectory                 Property\nDirectoryName             Property\nExists                    Property\nExtension                 Property\nFullName                  Property\nIsReadOnly                Property\nLastAccessTime            Property\nLastAccessTimeUtc         Property\nLastWriteTime             Property\nLastWriteTimeUtc          Property\nLength                    Property\nName                      Property\nBaseName                  ScriptProperty\nVersionInfo               ScriptProperty",
           "see": "A long list of everything the object holds. Use it when you do not know what a property is called."
         }
       ],
@@ -270,13 +272,13 @@
         "- `$name = <value or command>`: store it\n- `'single quotes'`: text exactly as written\n- `\"double quotes\"`: variables inside are replaced by their values\n- `.Count`: how many there are\n- `$( )`: inside double quotes, works out what is between the brackets, such as a property\n- `foreach ($item in $items) { }`: run the block once for each item"
       ],
       "steps": [
-        {"type": "$user = 'ana'", "see": "The variable `$user` now holds `ana`. Nothing is printed."},
+        {"type": "$user = 'ana'", "output": "", "see": "The variable `$user` now holds `ana`. Nothing is printed."},
         {
           "type": "\"Hello $user\"",
           "see": "In double quotes the variable is replaced. Single quotes would print `Hello $user` as it stands.",
           "output": "Hello ana"
         },
-        {"type": "$logs = Get-ChildItem -Filter *.log", "see": "The three log files are stored, as objects."},
+        {"type": "$logs = Get-ChildItem -Filter *.log", "output": "", "see": "The three log files are stored, as objects."},
         {
           "type": "foreach ($log in $logs) { \"$($log.Name) is $($log.Length) bytes\" }",
           "see": "One line for each log. Inside the block, `$log` is the one being handled.",
@@ -308,11 +310,11 @@
       ],
       "steps": [
         {
-          "type": "Remove-Item cache.tmp -WhatIf",
+          "type": "Remove-Item cache.tmp -WhatIf", "output": "What if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\cache.tmp\".",
           "see": "A line that starts `What if:` names the operation and the full path of the file. The file is still there."
         },
         {
-          "type": "Get-ChildItem -Recurse -File -Filter *.tmp | Remove-Item -WhatIf",
+          "type": "Get-ChildItem -Recurse -File -Filter *.tmp | Remove-Item -WhatIf", "output": "What if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\cache.tmp\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\archive\\trace.tmp\".",
           "see": "Two `What if:` lines, because `-Recurse` also found the file in the folder below. Without `-WhatIf` both would be deleted."
         }
       ],
@@ -327,7 +329,7 @@
         {
           "task": "Find out what deleting every `.log` file here would do, without deleting anything.",
           "command": "Get-ChildItem -File -Filter *.log | Remove-Item -WhatIf",
-          "output": "",
+          "output": "What if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\app.log\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\backup.log\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\web.log\".",
           "note": "You should see three `What if:` lines, and all three logs are still there."
         },
         {
@@ -352,7 +354,7 @@
       ],
       "steps": [
         {
-          "type": "Get-Content missing.txt",
+          "type": "Get-Content missing.txt", "output": "Get-Content : Cannot find path 'C:\\Users\\alex\\ps-practice\\missing.txt' because it does not exist.",
           "see": "There is no such file. The error says that it cannot find the path, and shows the full path it looked for."
         },
         {
@@ -377,7 +379,7 @@
         {
           "task": "Make an error by listing a folder called `nothing`. Then print the most recent error again.",
           "command": "Get-ChildItem nothing\n$Error[0]",
-          "output": "",
+          "output": "Get-ChildItem : Cannot find path 'C:\\Users\\alex\\ps-practice\\nothing' because it does not exist.\nGet-ChildItem : Cannot find path 'C:\\Users\\alex\\ps-practice\\nothing' because it does not exist.",
           "note": "Both show the same message, that the path cannot be found."
         }
       ],
@@ -411,7 +413,7 @@
         {
           "task": "See what would happen if you deleted every file larger than 1KB. Delete nothing.",
           "command": "Get-ChildItem -File | Where-Object Length -gt 1KB | Remove-Item -WhatIf",
-          "output": "",
+          "output": "What if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\backup.log\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\alex\\ps-practice\\web.log\".",
           "note": "Two `What if:` lines, for `backup.log` and `web.log`."
         }
       ]

@@ -153,7 +153,8 @@
           "type": "echo 'LABEL=archive /srv/archive ext4 defaults 0 2' | sudo tee -a /etc/fstab",
           "see": "`tee` shows the line and adds it. Read it before you go on.",
           "then": [
-            "With a UUID: `sudo blkid -s UUID -o value <device> | sudo tee -a /etc/fstab`. Then open the file in `vim`, type `UUID=` before the value and the other five fields after it."
+            "To write a line with a UUID, put `$(...)` in it. The shell replaces it with what the command inside prints.",
+            "`echo \"UUID=$(sudo blkid -s UUID -o value <device>) <folder> <type> defaults 0 0\" | sudo tee -a /etc/fstab`"
           ],
           "output": "LABEL=archive /srv/archive ext4 defaults 0 2"
         }
@@ -169,7 +170,7 @@
         {
           "task": "Make `/dev/vdc3` mount on `/srv/extra` at every start, by its UUID.",
           "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc3) /srv/extra ext4 defaults 0 2\" | sudo tee -a /etc/fstab",
-          "note": "`$(...)` puts what a command prints into the line. You can also add the UUID with `tee -a` and finish the line in `vim`.",
+          "note": "Double quotes let the shell fill in `$(...)`. In single quotes it would stay as typed.",
           "output": "UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b /srv/extra ext4 defaults 0 2"
         }
       ]

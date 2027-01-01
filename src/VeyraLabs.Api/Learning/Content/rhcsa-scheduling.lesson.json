@@ -83,12 +83,12 @@
         {
           "type": "echo \"date >> /home/student/at.log\" | at now + 2 minutes",
           "see": "The job number and the time it will run. `/bin/sh` is the program that will read your commands.",
-          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 03:41:00 2027"
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 03:48:00 2027"
         },
         {
           "type": "atq",
           "see": "The job number, the time, and who owns it.",
-          "output": "1\tFri Jan  1 03:41:00 2027 a student"
+          "output": "1\tFri Jan  1 03:48:00 2027 a student"
         },
         {
           "type": "at -c 1",
@@ -100,25 +100,25 @@
         {
           "command": "sudo systemctl stop atd; echo date | at now + 1 minute; sudo systemctl start atd",
           "note": "The last line warns that `atd` was not running. The job is queued all the same, and can run only once `atd` is back.",
-          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 03:40:00 2027\nCan't open /run/atd.pid to signal atd. No atd running?"
+          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 03:47:00 2027\nCan't open /run/atd.pid to signal atd. No atd running?"
         }
       ],
       "goals": [
         {
           "task": "Have `date` run once, one hour from now, and see that it is waiting.",
           "command": "echo date | at now + 1 hour\natq",
-          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 04:39:00 2027\n1\tFri Jan  1 04:39:00 2027 a student"
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 04:46:00 2027\n1\tFri Jan  1 04:46:00 2027 a student"
         },
         {
           "task": "Have the command `uptime` run at 23:00, then remove that job again.",
           "command": "echo uptime | at 23:00\natq\natrm 2\natq",
           "note": "Read the number from `atq`. Yours may be another one.",
-          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 23:00:00 2027\n1\tFri Jan  1 04:39:00 2027 a student\n2\tFri Jan  1 23:00:00 2027 a student\n1\tFri Jan  1 04:39:00 2027 a student"
+          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 23:00:00 2027\n1\tFri Jan  1 04:46:00 2027 a student\n2\tFri Jan  1 23:00:00 2027 a student\n1\tFri Jan  1 04:46:00 2027 a student"
         },
         {
           "task": "This server has a second user, `maria`. Have `id` run as `maria` at 23:30.",
           "command": "echo id | sudo -iu maria at 23:30\nsudo atq",
-          "output": "warning: commands will be executed using /bin/sh\njob 3 at Fri Jan  1 23:30:00 2027\n1\tFri Jan  1 04:39:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria"
+          "output": "warning: commands will be executed using /bin/sh\njob 3 at Fri Jan  1 23:30:00 2027\n1\tFri Jan  1 04:46:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria"
         }
       ]
     },
@@ -249,7 +249,7 @@
         {
           "task": "`maria` needs `/usr/bin/uptime` to run once at 22:00, and `/usr/bin/date` to run every Sunday at 07:15. Set up both, keeping what she has, and check.",
           "command": "echo /usr/bin/uptime | sudo -iu maria at 22:00\nsudo crontab -u maria -l > /tmp/m\necho '15 7 * * 0 /usr/bin/date' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo atq\nsudo crontab -u maria -l",
-          "output": "warning: commands will be executed using /bin/sh\njob 4 at Fri Jan  1 22:00:00 2027\n1\tFri Jan  1 04:39:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria\n4\tFri Jan  1 22:00:00 2027 a maria\n0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id\n15 7 * * 0 /usr/bin/date"
+          "output": "warning: commands will be executed using /bin/sh\njob 4 at Fri Jan  1 22:00:00 2027\n1\tFri Jan  1 04:46:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria\n4\tFri Jan  1 22:00:00 2027 a maria\n0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id\n15 7 * * 0 /usr/bin/date"
         }
       ]
     }

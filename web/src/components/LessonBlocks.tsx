@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { DoStep, Exercise } from '../lib/lessons'
@@ -34,28 +35,70 @@ export function Ask({ question, show, onShow }: { question: string; show: string
   )
 }
 
-/** The examples of a part: a line, what it prints and what that shows. Nothing is hidden and nothing is an order: the
- * learner runs what they want to see. Where there are keys to press, as in an editor, it is a numbered procedure. */
-export function DoSteps({ steps, prompt, type }: { steps: DoStep[]; prompt: string; /** Puts a line in the practice terminal. */ type?: (line: string) => void }) {
-  const procedure = steps.some((step) => step.do)
-  // A line that goes on with what the line above began, as in a file typed at the prompt, is not typed at the prompt.
-  const typed = atPrompt(steps.map((step) => step.type ?? ''))
-  const blocks = steps.map((step, i) => (
-    <li key={i}>
-      {step.do && <p className="reading-face">{formatted(step.do)}</p>}
-      {step.type && (
-        <Code name="Example" actions={<>{type && <TryIt line={step.type} type={type} />}<CopyButton label text={step.type} /></>}>
-          <div className="code-body"><code tabIndex={0}><span className="code-mark">{typed[i] ? prompt : '>'} </span>{step.type}</code></div>
-        </Code>
-      )}
+/** What a part shows before it asks: examples, or, where there are keys to press as in an editor, a numbered
+ * procedure with nothing hidden. */
+export function DoSteps({ id, steps, prompt, type }: { /** Under which what has been opened is kept. */ id: string; steps: DoStep[]; prompt: string
+  /** Puts a line in the practice terminal. */ type?: (line: string) => void }) {
+  if (!steps.some((step) => step.do)) return <Examples id={id} steps={steps} prompt={prompt} type={type} />
+  return (
+    <ol className="do-steps task-steps" aria-label="Do it">
+      {steps.map((step, i) => (
+        <li key={i}>
+          {step.do && <p className="reading-face">{formatted(step.do)}</p>}
+          {step.type && (
+            <Code name="Example" actions={<>{type && <TryIt line={step.type} type={type} />}<CopyButton label text={step.type} /></>}>
+              <div className="code-body"><code tabIndex={0}><span className="code-mark">{prompt} </span>{step.type}</code></div>
+            </Code>
+          )}
+          <Result step={step} />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** What a line prints, what that shows and what its pieces are called. */
+function Result({ step }: { step: DoStep }) {
+  return (
+    <>
       {step.output && <Code name="Output"><pre tabIndex={0} className="code-body">{step.output}</pre></Code>}
       {step.see && <p className="code-note reading-face">{formatted(step.see)}</p>}
       {step.then && <div className="mt-2"><Article text={step.then} /></div>}
-    </li>
-  ))
-  return procedure
-    ? <ol className="do-steps task-steps" aria-label="Do it">{blocks}</ol>
-    : <ul className="do-steps" aria-label="Examples">{blocks}</ul>
+    </>
+  )
+}
+
+/** One row for each command, opened to see what it prints and what that shows. The first is open. A file typed at the
+ * prompt is one example, with its lines together. */
+function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; prompt: string; type?: (line: string) => void }) {
+  const typed = atPrompt(steps.map((step) => step.type ?? ''))
+  const examples = steps.reduce<DoStep[][]>((all, step, i) => (typed[i] ? [...all, [step]] : [...all.slice(0, -1), [...all[all.length - 1], step]]), [])
+  const [open, setOpen] = useRemembered<number[]>(`examples.${id}`, [0])
+  return (
+    <ul className="examples" aria-label="Examples">
+      {examples.map((lines, i) => {
+        const shown = open.includes(i), first = lines[0].type!
+        return (
+          <li key={i} className="shown">
+            <div className="code">
+              <div className="code-bar example-bar">
+                <button type="button" className="example-line" aria-expanded={shown} onClick={() => setOpen(shown ? open.filter((n) => n !== i) : [...open, i])}>
+                  {shown ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
+                  <code><span className="code-mark">{prompt} </span>{first}</code>
+                </button>
+                {lines.length === 1 && type ? <TryIt line={first} type={type} /> : <CopyButton label text={lines.map((l) => l.type).join('\n')} />}
+              </div>
+              {shown && lines.length > 1 && (
+                <pre tabIndex={0} className="code-body">{lines.slice(1).map((l, n) => <Fragment key={n}><span className="code-mark">&gt; </span>{l.type}{'\n'}</Fragment>)}</pre>
+              )}
+              {shown && lines.map((l) => l.output && <pre key={l.type} tabIndex={0} aria-label="Output" className="code-body example-output">{l.output}</pre>)}
+            </div>
+            {shown && lines.map((l, n) => <Fragment key={n}><Result step={{ ...l, output: null }} /></Fragment>)}
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 /**

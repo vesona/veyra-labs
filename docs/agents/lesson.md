@@ -37,20 +37,26 @@ man page or from real output stays as the system prints it.
 Practical ability is what Veyra Labs is for, and the learner gets there by working things out, not by copying. **Clarity
 comes first; simplicity only supports it.** Each part goes in this order:
 
-1. **What it is and why** you would want it, in everyday words (`text`).
-2. **How it works**, with real examples and their results (`steps`). An easy part needs one or two, a hard one several,
-   each adding one idea.
-3. **What do you think it prints?** One or two predictions close to the examples, answer hidden (`walk`).
-4. **The short list** of the options or signs of this part (the part's `then`).
+1. **What it is and why** you would want it, in everyday words, and the shape of the command (`text`).
+2. **The short list** of the options or signs of this part, before anything uses them (`list`).
+3. **How it works**: two or three examples (`steps`), each a row that opens to its result and explanation, the first one
+   open. Enough to understand the command, not one for every option: a goal may use an option that no example showed.
+4. **What do you think it prints?** One prediction close to the examples, answer hidden (`walk`).
 5. **Goals** the learner works out alone, easier first (`goals`). A goal says what to reach, never what to type.
    Everything it needs is explained before it, here or in an earlier lesson. Examples do not give the goals away: they use
    another file or other words.
 
+The `output` of an example or a goal is the real, whole output the learner will see, copied from the practice server. The
+test only looks for its words, so a wrong result can pass: read each one. Where it is long, show its first lines and say
+in the `note` or `see` that there is more.
+
+Words that only make sense after the examples go in the part's `then`. Nothing else on a lesson page opens and closes.
+
 The shapes:
 
 - a step: `{"type": "grep failed access.log", "see": "What happens.", "output": "real lines", "then": ["..."]}`. A key or a
-  press is `"do"` in place of `"type"`. Write a long row of steps only where the learner cannot work it out, such as the
-  first time in `nano`, `vim` or a new tool.
+  press is `"do"` in place of `"type"`. Steps with a `"do"` among them are a numbered procedure with everything shown, for
+  what cannot be worked out, such as the first time in `nano` or `vim`.
 - a prediction: `{"command": "grep -c ben access.log", "output": "2", "note": "Why."}`
 - a goal: `{"task": "Find every line about ben.", "command": "grep ben access.log", "output": "what it prints", "note":
   "optional"}`. The page hides the command and the output until each is asked for.

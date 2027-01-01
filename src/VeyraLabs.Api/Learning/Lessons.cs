@@ -21,15 +21,17 @@ public sealed record WalkStep(string Command, string Output, string Note, string
 public sealed record Exercise(string Task, string Command, string Output, string? Note = null);
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null,
-    Exercise? Exercise = null, DoStep[]? Steps = null, string[]? Then = null, Exercise[]? Goals = null)
+    Exercise? Exercise = null, DoStep[]? Steps = null, string[]? Then = null, Exercise[]? Goals = null, string[]? List = null)
 {
     /// <summary>Everything the part says in its own words, in the order it is read.</summary>
     public IEnumerable<string> Said() => Text
+        .Concat(List ?? [])
         .Concat((Steps ?? []).SelectMany(s => new[] { s.Do, s.See }.OfType<string>().Concat(s.Then ?? [])))
         .Concat(Then ?? [])
         .Concat((Goals ?? []).Select(g => g.Task));
     /// <summary>The steps and the words as plain text, for the search and the lab partner.</summary>
     public string Read() => string.Join('\n', Text
+        .Concat(List ?? [])
         .Concat((Steps ?? []).SelectMany(s => new[] { s.Type is null ? s.Do : $"$ {s.Type}", s.See, s.Output }.OfType<string>().Concat(s.Then ?? [])))
         .Concat(Then ?? [])
         // The one way to reach a goal is left out: the learner is to work it out.

@@ -59,6 +59,25 @@ public sealed class WalkPlanTests
     }
 
     [Fact]
+    public void Every_change_says_what_it_does_with_no_model()
+    {
+        var silent = new List<string>();
+        foreach (var problem in new ExerciseLibrary().BuiltIn.Where(p => p.Exam is null))
+        foreach (var step in WalkPlan.For(ExerciseLibrary.Instantiate(problem, 1)).Where(s => s.Kind == "change"))
+            if (step.Why.StartsWith("Apply the next step", StringComparison.Ordinal) || step.Why.Contains("the next command of the tested solution"))
+                silent.Add($"{problem.Id}: {step.Command}");
+        Assert.True(silent.Count == 0, silent.Count + "\n" + string.Join("\n", silent));
+    }
+
+    [Fact]
+    public void A_change_says_which_part_of_the_task_it_brings_about()
+    {
+        var exercise = ExerciseLibrary.Instantiate(new ExerciseLibrary().Find("rhcsa-files-first-folder")!, 0);
+        var steps = WalkPlan.For(exercise);
+        Assert.Contains(steps, s => s.Why.StartsWith("Delete scratch.tmp.", StringComparison.Ordinal) && s.Why.Contains("scratch.tmp is deleted"));
+    }
+
+    [Fact]
     public void Lines_of_shell_are_split_into_one_command_each()
     {
         Assert.Equal(["a one", "b 'x; y && z'", "c | d", "e"], WalkPlan.Split("a one && b 'x; y && z' ; c | d && e"));

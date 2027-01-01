@@ -113,7 +113,8 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
                 ? new(text, model, "")
                 : new(written, "", $"What {model} wrote did not pass the app's checks, so this is the app's own wording.");
         }
-        catch (LabException e) { return new(written, "", $"No model wrote this ({e.Message})"); }
+        // The app's own words stand. The box to ask a question says, once, that no model is ready.
+        catch (LabException) { return new(written, "", ""); }
     }
 
     public async IAsyncEnumerable<string> AskAsync(string id, int step, string? question, [EnumeratorCancellation] CancellationToken cancel)

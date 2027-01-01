@@ -37,10 +37,14 @@ public static class WalkPlan
             Look(new("look", "journalctl -u veyra-inventory -n 12", "Read what the service wrote when things went wrong.",
                 "Look for the first line that reports an error, and what it names."));
 
-        foreach (var command in solution.SelectMany(Split))
+        var commands = solution.SelectMany(Split).ToArray();
+        var effects = WalkWords.Effects(exercise, commands);
+        for (var i = 0; i < commands.Length; i++)
         {
-            Look(Before(command));
-            steps.Add(Change(command));
+            var command = commands[i];
+            // A line that answers a question on screen is not a command, and touches nothing.
+            if (!effects[i].Answer) Look(Before(command));
+            steps.Add(new("change", command, WalkWords.Why(exercise, command, effects[i]), "Commands that change something often print nothing when they work."));
         }
 
         // The same looks again, so that the difference the fix made is on screen.
@@ -151,27 +155,5 @@ public static class WalkPlan
                 return Look("df -h", "See how full each filesystem is before removing anything.", "Use% near 100 is the one in trouble.");
             default: return null;
         }
-    }
-
-    private static WalkStep Change(string command)
-    {
-        var words = Words(command).SkipWhile(w => w == "sudo").ToArray();
-        var last = words[^1].Trim('\'', '"');
-        var why = words[0] switch
-        {
-            "chmod" => $"Change who may use {last}.",
-            "chown" => $"Give {last} the right owner.",
-            "chgrp" => $"Give {last} the right group.",
-            "sed" => $"Change the line in {last}. sed does it in one command; opening the file in nano and editing it works as well.",
-            "mkdir" => $"Make the folder {last}. It starts empty.",
-            "cp" when words.Length > 2 => $"Copy {words[^2]} to {last}. The original stays as it was.",
-            "mv" when words.Length > 2 => $"Move {words[^2]} to {last}. Nothing is left under the old name.",
-            "usermod" or "gpasswd" or "passwd" or "chage" => "Correct the account.",
-            "systemctl" when words[1] == "daemon-reload" => "Tell systemd to read its unit files again.",
-            "systemctl" => $"Change the state of {last} with systemctl {words[1]}.",
-            "rm" or "find" => "Remove what should not be there.",
-            _ => "Apply the next step of the fix.",
-        };
-        return new("change", command, why, "Commands that change something often print nothing when they work.");
     }
 }

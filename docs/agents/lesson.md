@@ -207,7 +207,8 @@ what the practice server prints; where that server cannot print the same, the co
 
 **Traps**
 
-- Command output must be real: run it on a real system, or ask the owner to. Never invent it.
+- Command output must be real: run it on a real system, or ask the owner to. Never invent it. For the RHCSA lessons
+  `tools/rocky-lessons.py` runs every line on a throwaway Rocky machine and lists what prints differently.
 - A part may leave the learner in any folder. If an example needs the home folder, start with `cd`.
 - A terminal, a shell, a prompt and a command line are four things. Check a definition against an official source.
 - A task after a lesson practices that lesson on things already known. Its ticket says in one sentence what it practices.

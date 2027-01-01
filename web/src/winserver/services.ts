@@ -107,14 +107,16 @@ export const serviceCmdlets: Cmdlet[] = [
     name: 'Get-Service', params: ['name', 'displayname'], switches: ['dependentservices', 'requiredservices'], use: 'Get-Service <name>',
     does: 'Lists services. -DisplayName finds one by the name people see; -RequiredServices and -DependentServices show what it leans on and what leans on it.',
     run(call): Obj[] {
-      let found = services
+      // A driver is a service to Windows too, but it is not in the list: only its name or what needs it leads there.
+      const listed = services.filter((s) => s.account)
+      let found = listed
       if ('displayname' in call.named) {
         const pattern = text(call.named.displayname), fits = wildcard(pattern)
-        found = services.filter((s) => fits.test(s.display))
+        found = listed.filter((s) => fits.test(s.display))
         if (!found.length && !pattern.includes('*')) call.fail(`Cannot find any service with display name '${pattern}'.`)
       } else {
         const names = many(call.named.name ?? call.loose[0]).map(text)
-        if (names.length) found = names.flatMap((name) => (name.includes('*') ? services.filter((s) => wildcard(name).test(s.name)) : [find(name) ?? noService(call, name)]))
+        if (names.length) found = names.flatMap((name) => (name.includes('*') ? listed.filter((s) => wildcard(name).test(s.name)) : [find(name) ?? noService(call, name)]))
       }
       if ('requiredservices' in call.named) found = found.flatMap((s) => (s.needs ?? []).map((n) => find(n)!))
       if ('dependentservices' in call.named) found = found.flatMap((s) => services.filter((other) => other.needs?.includes(s.name)))

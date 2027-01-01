@@ -32,7 +32,7 @@ const events: Event[] = [
   event('Application', 95, 8224, 4, 'VSS', 'The VSS service is shutting down due to idle timeout.'),
   event('Application', 600, 1530, 3, 'Microsoft-Windows-User Profiles Service', 'Windows detected your registry file is still in use by other applications or services. The file will be unloaded now.'),
   event('Application', 1600, 1001, 4, 'Windows Error Reporting', 'Fault bucket , type 0\nEvent Name: ServiceHang\nResponse: Not available'),
-  event('Application', 4320, 326, 4, 'ESENT', 'NTDS (712) NTDSA: The database engine attached a database.'),
+  event('Application', 4320, 326, 4, 'ESENT', 'svchost (1288,D,50) SRUJet: The database engine attached a database (1, C:\\Windows\\system32\\SRU\\SRUDB.dat).'),
 ]
 
 const levels = { 2: 'Error', 3: 'Warning', 4: 'Information' }

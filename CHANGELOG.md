@@ -25,9 +25,9 @@
 - **Try another** on a goal in the RHCSA lessons gives you the same skill again with other names and numbers.
 - **Before you start**, on every RHCSA lesson, names what it builds on, with a link.
 - The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
-- Windows lessons use PowerShell on your own PC, with commands that change no settings. The ones on Active Directory, DNS,
-  shares and permissions also have a simulated Windows Server beside them. Support and security lessons give you real
-  records to read.
+- Windows lessons use PowerShell on your own PC, with commands that change no settings. Eight of them, such as
+  those on DNS, permissions, services and the event log, also have a simulated Windows Server beside them. Support and
+  security lessons give you real records to read.
 - **Permission drills**, from the lessons on permissions: modes, `chmod`, `umask` and who may read a file, with new numbers
   every time.
 - 114 new questions, for the lessons that had none and on phones, Macs and computer hardware.

@@ -114,7 +114,7 @@
         "A **service** is a program that `systemd`, the service manager, runs. Use `systemctl stop` for it, and not `kill`.",
         "`systemctl stop` signals every process of the service and waits. What is still there after the stop timeout, often 90 seconds, gets `SIGKILL`."
       ],
-      "list": ["- `systemctl is-active <service>`: whether it runs\n- `sudo systemctl stop <service>`: stop it properly\n- `pgrep -a <name>` (`--list-full`): PIDs with the whole command\n- `pkill <name>`: signal every process that matches. Look with `pgrep` first"],
+      "list": ["- `systemctl is-active <service>`: whether it runs\n- `sudo systemctl start <service>`: start it\n- `sudo systemctl stop <service>`: stop it properly\n- `pgrep -a <name>` (`--list-full`): PIDs with the whole command\n- `pkill <name>`: signal every process that matches. Look with `pgrep` first"],
       "steps": [
         {
           "type": "systemctl is-active nap",

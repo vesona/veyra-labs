@@ -106,7 +106,7 @@
       "title": "Writing schedules and checking them",
       "text": [
         "`OnCalendar=` takes an optional day of the week, then a date and a time. A `*` means any.",
-        "All the parts must fit at the same time. Test an expression before you trust it."
+        "All the parts must fit at the same time. Test an expression before you trust it.", "The practice terminal does not have `systemd-analyze`. Try it on a real Ubuntu."
       ],
       "list": ["- `daily`, `weekly`, `monthly`: at midnight of each day, Monday or first of the month\n- `*-*-* 02:00:00`: every night at two\n- `Mon..Fri 09:00`: working days at nine\n- `systemd-analyze calendar '<expression>'`: show when it next matches\n- `OnBootSec=`: a time after startup\n- `OnUnitActiveSec=`: a time after the last run\n- `RandomizedDelaySec=`: a random wait, so many machines do not all start at once"],
       "walk": [

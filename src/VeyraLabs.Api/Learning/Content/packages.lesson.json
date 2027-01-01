@@ -14,7 +14,7 @@
       "title": "Lists, then upgrades",
       "text": [
         "A **package** is a bundle of a program's files that the system can install, update and remove. A **repository** is a server that offers packages.",
-        "Ubuntu and Debian use `apt` for this. Rocky Linux uses `dnf` and `rpm`."
+        "Ubuntu and Debian use `apt` for this. Rocky Linux uses `dnf` and `rpm`.", "The practice terminal has no `apt` commands. Run them on a real Ubuntu, and here read what they would do."
       ],
       "list": [
         "- `sudo apt update`: fetch the lists of what is available. It installs nothing\n- `sudo apt upgrade`: install newer versions. It never removes a package to do it\n- `sudo apt full-upgrade`: may also remove packages, when that is needed\n- `sudo apt install <name>`: install a package\n- `sudo apt remove <name>`: remove it, and keep its settings files\n- `sudo apt purge <name>`: remove it and its settings files"
@@ -36,7 +36,7 @@
       "title": "Asking what is there",
       "text": [
         "`dpkg` is the tool underneath `apt`. It can say which package a file came from and which files a package brought.",
-        "A file that no package owns needs explaining. It may have been copied there by hand, or be a link that a package set up."
+        "A file that no package owns needs explaining. It may have been copied there by hand, or be a link that a package set up.", "It has no `dpkg` or `apt-cache` either. The examples show what a real server prints."
       ],
       "list": [
         "- `dpkg -S <file>` (`--search`): which package owns a file\n- `dpkg -L <package>` (`--listfiles`): the files of a package\n- `apt-cache policy <package>`: installed version and available version\n- `which <command>`: where a command's file is"
@@ -72,7 +72,7 @@
       "title": "Versions, holds and where packages come from",
       "text": [
         "A repository is trusted to install software as `root`. Add one only from a source you trust, with its signing key, which proves who made the packages.",
-        "A **hold** keeps a package at its version. It also holds back security fixes, so write down why, and remove it when the reason is gone."
+        "A **hold** keeps a package at its version. It also holds back security fixes, so write down why, and remove it when the reason is gone.", "The practice terminal does not have `apt-mark` or `apt-cache`."
       ],
       "list": [
         "- `sudo apt-mark hold <package>`: keep it at this version\n- `sudo apt-mark unhold <package>`: let it move again\n- `apt-mark showhold`: list the holds\n- `apt-cache policy <package>`: also lists the repositories that offer it"

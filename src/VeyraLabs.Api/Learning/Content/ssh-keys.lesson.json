@@ -26,7 +26,7 @@
       "text": [
         "**SSH** is the usual way to sign in to a server from another computer. Instead of a password, you can use a pair of **keys**, two files made to go together.",
         "The **private key** stays on your own computer. The **public key** is copied to each server that should let you in.",
-        "At sign-in your computer proves that it holds the private key. The key itself is never sent."
+        "At sign-in your computer proves that it holds the private key. The key itself is never sent.", "The practice terminal has no `ssh-keygen`. Try it on your own computer."
       ],
       "list": [
         "- `cat <file> >> <other-file>`: add the text of one file to the end of another\n- `ssh-keygen -t ed25519`: make a pair of keys\n- `~/.ssh/id_ed25519`: the private key. Never give it away\n- `~/.ssh/id_ed25519.pub`: the public key, safe to give away\n- `~/.ssh/authorized_keys`: on the server, the public keys that may sign in\n- `ssh-keygen -lf <file>` (`-l` list, `-f` file): show a key's **fingerprint**, a short form to compare keys by"
@@ -64,7 +64,7 @@
       "title": "On the server",
       "text": [
         "The program on the server that accepts sign-ins is `sshd`. With `StrictModes`, on by default, it ignores your keys if others can write to your home folder or to your SSH files, because they could add a key.",
-        "Its main settings file is `/etc/ssh/sshd_config`. Files in `/etc/ssh/sshd_config.d/` are read first on Ubuntu, and **the first value found wins**."
+        "Its main settings file is `/etc/ssh/sshd_config`. Files in `/etc/ssh/sshd_config.d/` are read first on Ubuntu, and **the first value found wins**.", "It has no `sshd` either, so the two `sshd` checks need a real server."
       ],
       "list": [
         "- `ls -ld <folder>`: who may write in a folder\n- `grep -r <text> <folder>` (`--recursive`): search every file in a folder\n- `PasswordAuthentication no`: no sign-in by password\n- `KbdInteractiveAuthentication no`: also no password asked for another way\n- `sudo sshd -t` (`-t` test): check the settings files for mistakes\n- `sudo sshd -T`: show the settings that will really be used\n- `sudo systemctl restart ssh`: apply changes"

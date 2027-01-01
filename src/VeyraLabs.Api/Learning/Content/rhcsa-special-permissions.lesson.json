@@ -23,306 +23,182 @@
     {
       "title": "setuid: run as the owner",
       "text": [
-        "Sometimes an ordinary user must do one thing that only the owner of a file may do. Changing your password writes to `/etc/shadow`, the file that holds everyone's password in scrambled form, which ordinary users cannot touch. A switch called **setuid** solves this. You are root here."
+        "Changing your password writes to `/etc/shadow`, which only root may touch. **setuid** (set user ID) makes that possible.",
+        "A program with this bit runs with the rights of its owner, not of the person who starts it."
+      ],
+      "list": [
+        "- `s` in place of the owner's `x`: setuid is on\n- `u+s`, `u-s`: on, off\n- `4755`: a fourth digit `4` in front of the mode\n- `find /usr/bin -perm -4000`: list the programs that have it (`-` means: at least this bit)\n- ignored on shell scripts"
       ],
       "steps": [
         {
-          "type": "ls -l /etc/shadow",
-          "see": "Nobody but root may even read it.",
-          "output": "----------. 1 root root 752 Jan  1 02:58 /etc/shadow"
-        },
-        {
           "type": "ls -l /usr/bin/passwd",
-          "see": "The program that changes passwords has an `s` where the owner's `x` would be.",
-          "then": [
-            "With setuid, a program runs with the rights of the file's **owner**, here root, whoever starts it."
-          ],
+          "see": "The program that changes passwords. See the `s`.",
           "output": "-rwsr-xr-x. 1 root root 91424 Sep 14 00:00 /usr/bin/passwd"
         },
         {
-          "type": "cp /usr/bin/id myid",
-          "see": "A copy of a small program to practise on."
-        },
-        {
-          "type": "chmod u+s myid",
-          "see": "Switches setuid on."
-        },
-        {
-          "type": "ls -l myid",
-          "see": "There is the `s`.",
-          "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 02:58 myid"
-        },
-        {
-          "type": "chmod u-s myid",
-          "see": "Switches it off."
-        },
-        {
-          "type": "chmod 4755 myid",
-          "see": "The same switch as a number: a fourth digit `4` in front."
-        },
-        {
-          "type": "ls -l myid",
-          "see": "The `s` is back.",
-          "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 02:58 myid"
-        },
-        {
-          "type": "find /usr/bin -perm -4000",
-          "see": "Lists every program in `/usr/bin` that has it.",
-          "then": [
-            "The `-` before `4000` means: has at least this switch."
-          ],
-          "output": "/usr/bin/at\n/usr/bin/chage\n/usr/bin/chfn\n/usr/bin/chsh\n/usr/bin/crontab\n/usr/bin/gpasswd\n/usr/bin/mount\n/usr/bin/newgrp\n/usr/bin/passwd\n/usr/bin/pkexec\n/usr/bin/su\n/usr/bin/sudo\n/usr/bin/umount"
-        },
-        {
-          "type": "cp /usr/bin/id q",
-          "see": "Another copy of the small program."
-        },
-        {
-          "type": "chmod 4711 q",
-          "see": "Sets a mode with four digits."
+          "type": "cp /usr/bin/id myid; chmod u+s myid; ls -l myid",
+          "see": "Switched on, on a copy of a small program.",
+          "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 03:30 myid"
         }
       ],
       "walk": [
         {
-          "command": "stat -c '%A' q",
+          "command": "chmod 4711 myid; stat -c '%A' myid",
           "output": "-rws--x--x",
           "note": "`4` is setuid, then `7`, `1`, `1`."
         }
       ],
-      "then": [
-        "setuid:\n- `u+s`, `u-s`: on, off\n- `4755`: setuid with mode `755`\n- `find /usr/bin -perm -4000`: list programs that have it\n- ignored on shell scripts",
-        "A setuid program owned by root is powerful. Do not add the bit without a reason."
-      ],
       "goals": [
         {
-          "task": "Copy `/usr/bin/id` to `tool2`, give it mode `4750` with digits and check. Then remove only setuid.",
+          "task": "Copy `/usr/bin/id` to tool2, give it mode `4750` with digits and check. Then remove only setuid.",
           "command": "cp /usr/bin/id tool2\nchmod 4750 tool2\nls -l tool2\nchmod u-s tool2\nls -l tool2",
-          "output": "-rwsr-x---. 1 root root 44912 Jan  1 02:58 tool2\n-rwxr-x---. 1 root root 44912 Jan  1 02:58 tool2"
+          "output": "-rwsr-x---. 1 root root 44912 Jan  1 03:30 tool2\n-rwxr-x---. 1 root root 44912 Jan  1 03:30 tool2"
         },
         {
           "task": "List every program in `/usr/bin` that has setuid.",
           "command": "find /usr/bin -perm -4000",
           "output": "/usr/bin/at\n/usr/bin/chage\n/usr/bin/chfn\n/usr/bin/chsh\n/usr/bin/crontab\n/usr/bin/gpasswd\n/usr/bin/mount\n/usr/bin/newgrp\n/usr/bin/passwd\n/usr/bin/pkexec\n/usr/bin/su\n/usr/bin/sudo\n/usr/bin/umount"
         }
+      ],
+      "more": [
+        "A setuid program owned by root is powerful. Do not add the bit without a reason."
       ]
     },
     {
       "title": "setgid: the group, and shared folders",
       "text": [
-        "A team needs one folder where every new file belongs to the team. **setgid** on a folder does that."
+        "A team needs a folder where every new file belongs to the team, not to whoever made it. **setgid** (set group ID) on a folder does that.",
+        "The group `garden` has the users `ana` and `ben`."
+      ],
+      "list": [
+        "- `g+s` or a leading `2`: switch setgid on\n- `s` in the group's set shows it\n- new files get the folder's group, new folders get setgid too\n- a file moved in with `mv` keeps its old group\n- setgid sets only the group; for the team to change each other's files, the umask must also leave group `w` (`007` or `002`)"
       ],
       "steps": [
         {
-          "type": "mkdir -p /srv/team",
-          "see": "The shared folder."
+          "type": "mkdir /srv/team; chgrp garden /srv/team; chmod 2770 /srv/team",
+          "see": "A shared folder for the group."
         },
         {
-          "type": "chgrp garden /srv/team",
-          "see": "Gives it to the group `garden`."
+          "type": "su - ana -c 'touch /srv/team/a.txt'",
+          "see": "`ana` makes a file in it."
         },
         {
-          "type": "chmod 2770 /srv/team",
-          "see": "The `2` is setgid, `770` lets owner and group do everything."
-        },
-        {
-          "type": "ls -ld /srv/team",
-          "see": "The group's `x` shows as `s`.",
-          "output": "drwxrws---. 2 root garden 6 Jan  1 02:58 /srv/team"
-        },
-        {
-          "type": "su - ana -c 'touch /srv/team/a.txt; mkdir /srv/team/sub; ls -l /srv/team'",
-          "see": "`;` runs the next command after the first. The new file and folder belong to `garden`, not to `ana`'s own group.",
-          "then": [
-            "The mode of `a.txt` comes from the umask of `ana`, which is `027`.",
-            "New files take the folder's group, and new folders take the switch too. A file moved in with `mv` keeps its old group."
-          ],
-          "output": "total 0\n-rw-r-----. 1 ana garden 0 Jan  1 02:58 a.txt\ndrwxr-s---. 2 ana garden 6 Jan  1 02:58 sub"
-        },
-        {
-          "type": "su - ana -c 'umask 007; touch /srv/team/b.txt; ls -l /srv/team/b.txt'",
-          "see": "With this umask the group may also change the new file.",
-          "then": [
-            "The group is right because of setgid.",
-            "Whether others in the team can **change** a file still depends on the umask. `007` or `002` lets them. The usual `022` does not."
-          ],
-          "output": "-rw-rw----. 1 ana garden 0 Jan  1 02:58 /srv/team/b.txt"
+          "type": "ls -l /srv/team",
+          "see": "The group of the file is `garden`, not `ana`'s own group.",
+          "output": "total 0\n-rw-r-----. 1 ana garden 0 Jan  1 03:30 a.txt"
         }
       ],
       "walk": [
         {
-          "command": "su - ben -c 'mkdir /srv/team/q; stat -c \"%G %A\" /srv/team/q'",
-          "output": "garden drwxr-sr-x",
-          "note": "A new folder gets the group and setgid."
+          "command": "su - ben -c 'mkdir /srv/team/q'; ls -ld /srv/team/q",
+          "output": "drwxr-sr-x. 2 ben garden 6 Jan  1 03:30 /srv/team/q",
+          "note": "A new folder gets the group, and setgid with it."
         }
-      ],
-      "then": [
-        "setgid on a folder:\n- `g+s` or a leading `2`: switch it on\n- new files get the folder's group, new folders get setgid too\n- a file moved in with `mv` keeps its old group\n- umask `007` or `002`: the team can change each other's files"
       ],
       "goals": [
         {
-          "task": "Make a group `lab` and a folder `/srv/lab` for it, in which new files get the group `lab` and others have no access.",
-          "command": "sudo groupadd lab\nsudo mkdir /srv/lab\nsudo chgrp lab /srv/lab\nsudo chmod 2770 /srv/lab\nls -ld /srv/lab",
-          "output": "drwxrws---. 2 root lab 6 Jan  1 02:58 /srv/lab"
+          "task": "Make a group lab and a folder `/srv/lab` for it, in which new files get the group lab and others have no access.",
+          "command": "groupadd lab\nmkdir /srv/lab\nchgrp lab /srv/lab\nchmod 2770 /srv/lab\nls -ld /srv/lab",
+          "output": "drwxrws---. 2 root lab 6 Jan  1 03:30 /srv/lab"
         }
+      ],
+      "more": [
+        "The file of `ana` has mode `640`, because that umask is `027`. So the group can read it but not change it."
       ]
     },
     {
       "title": "The sticky bit",
       "text": [
-        "In a folder that everyone can write to, anyone could delete anyone's file. The **sticky bit** stops that."
+        "In a folder that everyone may write to, anyone could delete anyone's file. The **sticky bit** stops that: a file can then be removed or renamed only by its owner, the folder's owner or root."
+      ],
+      "list": [
+        "- `+t`, `-t`: on, off\n- `1777`: a folder everyone can write to, with sticky\n- shows as `t` at the end, or `T` when others lack `x`"
       ],
       "steps": [
         {
-          "type": "su - ben -c 'rm -f /srv/team/a.txt; ls /srv/team'",
-          "see": "`ben` deletes `ana`'s file, because `ben` may write in the folder.",
-          "output": "b.txt\nq\nsub"
+          "type": "su - ben -c 'rm -f /srv/team/a.txt'; ls /srv/team",
+          "see": "`ben` deleted `ana`'s file, because `ben` may write in the folder.",
+          "output": "q"
         },
         {
-          "type": "chmod +t /srv/team",
-          "see": "Switches the sticky bit on."
-        },
-        {
-          "type": "ls -ld /srv/team",
-          "see": "A `t` or `T` in the last place.",
-          "output": "drwxrws--T. 4 root garden 39 Jan  1 02:58 /srv/team"
-        },
-        {
-          "type": "su - ana -c 'touch /srv/team/a.txt'",
-          "see": "`ana` makes the file again."
-        },
-        {
-          "type": "su - ben -c 'rm -f /srv/team/a.txt'",
-          "see": "Now `ben` is refused.",
-          "output": "rm: cannot remove '/srv/team/a.txt': Operation not permitted"
-        },
-        {
-          "type": "ls -ld /tmp",
-          "see": "The shared folder for temporary files has it too.",
-          "output": "drwxrwxrwt. 2 root root 6 Jan  1 02:58 /tmp"
+          "type": "chmod +t /srv/team; ls -ld /srv/team",
+          "see": "Sticky is on. It shows as a capital `T` because others have no `x` on this folder.",
+          "output": "drwxrws--T. 3 root garden 15 Jan  1 03:30 /srv/team"
         }
       ],
       "walk": [
         {
-          "command": "su - ben -c 'rm -f /srv/team/b.txt; ls /srv/team'",
-          "output": "a.txt\nb.txt\nq\nsub\nrm: cannot remove '/srv/team/b.txt': Operation not permitted",
-          "note": "`b.txt` belongs to `ana`, and the sticky bit is on."
+          "command": "su - ana -c 'touch /srv/team/a.txt'; su - ben -c 'rm -f /srv/team/a.txt'",
+          "output": "rm: cannot remove '/srv/team/a.txt': Operation not permitted",
+          "note": "Now `ben` is refused."
         }
-      ],
-      "then": [
-        "The sticky bit:\n- `+t`, `-t`: on, off\n- `1777`: a folder everyone can write to, with sticky\n- shows as `t`, or `T` when others lack `x`"
       ],
       "goals": [
         {
-          "task": "In your home folder, make a folder `open` that everyone may write to, where only a file's owner can delete it.",
-          "command": "mkdir open\nchmod 1777 open\nls -ld open",
-          "output": "drwxrwxrwt. 2 root root 6 Jan  1 02:58 open"
+          "task": "Make a folder `/srv/open` that everyone may write to, where only a file's owner can delete it.",
+          "command": "mkdir /srv/open\nchmod 1777 /srv/open\nls -ld /srv/open",
+          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:30 /srv/open"
         }
+      ],
+      "more": [
+        "`/tmp`, the shared folder for temporary files, has the sticky bit."
       ]
     },
     {
       "title": "Capital letters, numbers and removing",
       "figure": "special-bits",
       "text": [
-        "Two things trip people up: capital letters, and what removes these switches."
+        "Two things trip people up: capital letters in `ls -l`, and commands that silently remove these bits."
+      ],
+      "list": [
+        "- `4`, `2`, `1` as a first digit: setuid, setgid, sticky\n- `S` or `T`: the bit is on, but the `x` under it is not\n- `chown` and `chgrp` remove setuid and setgid from a program file, even when root runs them\n- so change the owner first and the mode second"
       ],
       "steps": [
         {
-          "type": "touch f1",
-          "see": "An empty file."
+          "type": "touch f1; chmod u+s f1; ls -l f1",
+          "see": "A capital `S`: setuid without execute. Usually a mistake.",
+          "output": "-rwSr--r--. 1 root root 0 Jan  1 03:30 f1"
         },
         {
-          "type": "chmod 644 f1",
-          "see": "An ordinary mode."
+          "type": "chmod u+x f1; ls -l f1",
+          "see": "With `x`, the letter is small.",
+          "output": "-rwsr--r--. 1 root root 0 Jan  1 03:30 f1"
         },
         {
-          "type": "chmod u+s f1",
-          "see": "setuid on a file nobody can run."
-        },
-        {
-          "type": "ls -l f1",
-          "see": "A capital `S`.",
-          "then": [
-            "Capital letters are a warning:\n- `S` or `T`: the switch is set, but the `x` under it is not\n- `S`: usually a mistake\n- `T`: normal on a team folder with mode `3770`"
-          ],
-          "output": "-rwSr--r--. 1 root root 0 Jan  1 02:58 f1"
-        },
-        {
-          "type": "chmod u+x f1",
-          "see": "Add the missing `x`."
-        },
-        {
-          "type": "ls -l f1",
-          "see": "Now a small `s`.",
-          "output": "-rwsr--r--. 1 root root 0 Jan  1 02:58 f1"
-        },
-        {
-          "type": "chmod 0770 /srv/team",
-          "see": "Try to clear everything with a number."
-        },
-        {
-          "type": "ls -ld /srv/team",
-          "see": "The sticky bit is gone, but setgid is still there.",
-          "output": "drwxrws---. 4 root garden 52 Jan  1 02:58 /srv/team"
-        },
-        {
-          "type": "find /srv -perm -2000",
-          "see": "Finds what has setgid.",
-          "output": "/srv/lab\n/srv/team\n/srv/team/q\n/srv/team/sub"
-        },
-        {
-          "type": "chmod g-s /srv/team",
-          "see": "Removes it by letter."
-        },
-        {
-          "type": "ls -ld /srv/team",
-          "see": "A plain folder again.",
-          "output": "drwxrwx---. 4 root garden 52 Jan  1 02:58 /srv/team"
-        },
-        {
-          "type": "touch tool",
-          "see": "A file for the last trap."
-        },
-        {
-          "type": "chmod 4755 tool",
-          "see": "setuid on."
-        },
-        {
-          "type": "chown ana tool",
-          "see": "Give the file away."
-        },
-        {
-          "type": "ls -l tool",
-          "see": "The `s` has vanished.",
-          "then": [
-            "`chown` and `chgrp` remove setuid and setgid from a program. Run them first and `chmod` second."
-          ],
-          "output": "-rwxr-xr-x. 1 ana root 0 Jan  1 02:58 tool"
-        },
-        {
-          "type": "touch z",
-          "see": "Makes an empty file."
-        },
-        {
-          "type": "chmod 1770 z",
-          "see": "Sticky, and nothing for others."
+          "type": "chmod 4755 f1; chown nobody f1; ls -l f1",
+          "see": "`chown` removed setuid.",
+          "output": "-rwxr-xr-x. 1 nobody root 0 Jan  1 03:30 f1"
         }
       ],
       "walk": [
         {
-          "command": "stat -c '%A' z",
+          "command": "touch z; chmod 1770 z; stat -c '%A' z",
           "output": "-rwxrwx--T",
           "note": "Sticky with no `x` for others shows as a capital `T`."
         }
       ],
-      "then": [
-        "The first of four digits:\n- `4`: setuid\n- `2`: setgid\n- `1`: sticky\n- `S` or `T`: the bit is on, the `x` under it is not",
-        "On a folder, `chmod 0770` removes sticky but not setgid; use `g-s`. These bits are stored with the file, so they survive a restart."
+      "goals": [
+        {
+          "task": "Make a file prog, give it mode `2755` with digits, look, then remove only setgid.",
+          "command": "touch prog\nchmod 2755 prog\nls -l prog\nchmod g-s prog\nls -l prog",
+          "output": "-rwxr-sr-x. 1 root root 0 Jan  1 03:30 prog\n-rwxr-xr-x. 1 root root 0 Jan  1 03:30 prog"
+        }
+      ],
+      "more": [
+        "On a folder, `chmod 0770` removes sticky but not setgid; use `g-s` for that.",
+        "These bits are stored with the file, so they survive a restart."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught."
       ],
       "goals": [
         {
-          "task": "Make a file `prog`, give it mode `2755` with digits, look, then remove only setgid.",
-          "command": "touch prog\nchmod 2755 prog\nls -l prog\nchmod g-s prog\nls -l prog",
-          "output": "-rwxr-sr-x. 1 root root 0 Jan  1 02:58 prog\n-rwxr-xr-x. 1 root root 0 Jan  1 02:58 prog"
+          "task": "Make a folder `/srv/drop` for the group garden: new files belong to the group, members cannot delete each other's files, and others get nothing.",
+          "command": "mkdir /srv/drop\nchgrp garden /srv/drop\nchmod 3770 /srv/drop\nls -ld /srv/drop",
+          "output": "drwxrws--T. 2 root garden 6 Jan  1 03:30 /srv/drop"
         }
       ]
     }

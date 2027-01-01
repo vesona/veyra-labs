@@ -299,7 +299,7 @@ function Lesson({ id }: { id: string }) {
           </Button>
         )}
         {/* The first lesson says this in its own text. */}
-        {!machine && lesson.id !== 'first-commands' && lesson.parts.some((p) => p.walk) && (
+        {!machine && !lesson.ownPc && lesson.id !== 'first-commands' && lesson.parts.some((p) => p.walk) && (
           <div className="mt-5 border-t border-line pt-3 text-muted">
             <p className="font-semibold text-ink">Type along</p>
             <p className="mt-1">You type what follows <code className="font-mono">{prompt}</code>, in a terminal. Every problem has one.</p>
@@ -328,9 +328,9 @@ function Lesson({ id }: { id: string }) {
           {/* The short list to look back at comes after the examples and the questions on them. */}
           {part.then && <div className="mt-6"><Article text={part.then} /></div>}
           {part.demo && <Demo name={part.demo} />}
-          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt}
+          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt} ownPc={lesson.ownPc}
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
-          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt}
+          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt} ownPc={lesson.ownPc}
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
           {part.more && <details className="part-more"><summary>More about this</summary><Article text={part.more} /></details>}
         </Part>

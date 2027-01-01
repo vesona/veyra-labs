@@ -36,11 +36,11 @@ public partial class LessonTryItTests
     {
         SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
         var broken = new List<string>();
-        foreach (var lesson in LessonLibrary.All)
+        foreach (var lesson in LessonLibrary.All.Where(l => !l.OwnPc))
             foreach (var (part, index) in lesson.Parts.Select((p, i) => (p, i)).Where(p => p.p.Exercise is not null))
             {
                 var exercise = part.Exercise!;
-                var command = exercise.Command;
+                var command = exercise.Command!;
                 var lines = Longer().IsMatch(command) ? [command] : command.Split('\n');
                 if (lines.Any(l => l.StartsWith("nano ", StringComparison.Ordinal) || l.StartsWith("vim ", StringComparison.Ordinal))) continue;
                 if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
@@ -54,7 +54,7 @@ public partial class LessonTryItTests
                 foreach (var (_, line) in Typed(lesson.Parts.Take(index + 1))) shell.Run(line);
                 // A real server's ls puts a name with a space in quotes; the practice server does not.
                 var there = Words(string.Concat(lines.Select(l => shell.Run(l)).Select(r => r.Output + r.Error)).Replace("'", "")).ToHashSet();
-                var missing = Words(exercise.Output.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
+                var missing = Words(exercise.Output!.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {exercise.Task}: not printed: {string.Join(' ', missing)}");
                 LessonMachines.Forget(lesson.Id);
             }
@@ -68,7 +68,7 @@ public partial class LessonTryItTests
     {
         SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
         var broken = new List<string>();
-        foreach (var lesson in LessonLibrary.All.Where(l => l.Parts.Any(p => p.Steps is not null || p.Goals is not null)))
+        foreach (var lesson in LessonLibrary.All.Where(l => !l.OwnPc && LessonMachines.Typed(l)))
         {
             if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
             LessonMachines.Forget(lesson.Id);
@@ -113,7 +113,7 @@ public partial class LessonTryItTests
                 // A question is checked only where the practice server can answer it, which the page tells the learner.
                 foreach (var (ask, n) in (part.Walk ?? []).Select((w, n) => (w, n)))
                     if (view.Works[Array.IndexOf(lesson.Parts, part)][n]) Together(ask.Command, ask.Command, ask.Output);
-                foreach (var goal in part.Goals ?? []) Together(goal.Task, goal.Command, goal.Output);
+                foreach (var goal in (part.Goals ?? []).Where(g => g.Command is not null)) Together(goal.Task, goal.Command!, goal.Output!);
             }
             LessonMachines.Forget(lesson.Id);
         }

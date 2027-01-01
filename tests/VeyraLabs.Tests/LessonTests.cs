@@ -112,19 +112,34 @@ public sealed partial class LessonTests : IDisposable
     public void A_step_says_what_to_do_and_holds_no_placeholder() => Assert.All(LessonLibrary.All, lesson =>
         Assert.All(lesson.Parts.SelectMany(p => p.Steps ?? []), step =>
         {
-            Assert.True(step.Type is null != step.Do is null, $"{lesson.Id}: a step has either \"type\" or \"do\": {step.Type} {step.Do}");
+            Assert.True(new[] { step.Type, step.Do, step.Name }.Count(s => s is not null) == 1, $"{lesson.Id}: a step has one of \"type\", \"do\" and \"name\": {step.Type} {step.Do} {step.Name}");
+            Assert.True(step.Name is null || step.Output is not null, $"{lesson.Id}: \"{step.Name}\" has no record in \"output\"");
             Assert.DoesNotMatch("<[a-z][a-z-]*>", step.Type ?? "");
         }));
+
+    [Fact]
+    public void A_goal_is_reached_at_the_prompt_or_has_an_answer() => Assert.All(LessonLibrary.All, lesson =>
+    {
+        Assert.All(lesson.Parts.SelectMany(p => p.Goals ?? []), goal =>
+        {
+            Assert.True(goal.Command is null != goal.Answer is null, $"{lesson.Id}: a goal has either \"command\" or \"answer\": {goal.Task}");
+            Assert.True(goal.Command is null == goal.Output is null, $"{lesson.Id}: \"command\" and \"output\" go together: {goal.Task}");
+            Assert.True(goal.Working is null || goal.Answer is not null, $"{lesson.Id}: \"working\" goes with \"answer\": {goal.Task}");
+        });
+        // Only Windows lessons send the learner to their own PC.
+        Assert.True(!lesson.OwnPc || lesson.Os == OperatingSystems.Windows, lesson.Id);
+        Assert.All(lesson.Parts.Select(p => p.Exercise).OfType<Exercise>(), e => Assert.True(e is { Command: not null, Output: not null }, $"{lesson.Id}: {e.Task}"));
+    });
 
     /// <summary>The standard in docs/agents/lesson.md, for lessons written to it: those with a "list".</summary>
     [Fact]
     public void A_lesson_in_the_standard_shape_has_few_examples_and_ends_with_mixed_practice() => Assert.All(
         LessonLibrary.All.Where(l => l.Parts.Any(p => p.List is not null)), lesson =>
         {
-            Assert.All(lesson.Parts, part => Assert.True((part.Steps ?? []).Count(s => s.Type is not null) <= 4, $"{lesson.Id}, {part.Title}: more examples than a file and three"));
+            Assert.All(lesson.Parts, part => Assert.True((part.Steps ?? []).Count(s => s.Do is null) <= 4, $"{lesson.Id}, {part.Title}: more examples than a file and three"));
             var last = lesson.Parts[^1];
             Assert.True(last is { Title: "Mixed practice", Goals.Length: > 0, Steps: null, Walk: null, List: null }, $"{lesson.Id}: ends with \"Mixed practice\", goals only");
-            Assert.All(last.Goals!, goal => Assert.DoesNotMatch($"`(-|{goal.Command.Split(' ')[0]}\\b)", goal.Task));
+            Assert.All(last.Goals!.Where(g => g.Command is not null), goal => Assert.DoesNotMatch($"`(-|{Regex.Escape(goal.Command!.Split(' ')[0])}(?![\\w-]))", goal.Task));
         });
 
     /// <summary>The most pieces of code one paragraph may hold, and the most words. Past that it is a wall of text that a
@@ -164,7 +179,7 @@ public sealed partial class LessonTests : IDisposable
         foreach (var lesson in LessonLibrary.All)
         {
             var taught = string.Join('\n', LessonLibrary.All.Where(l => l.Os == lesson.Os && l.Order <= lesson.Order).SelectMany(l => l.Parts)
-                .SelectMany(p => p.Said().Concat((p.Walk ?? []).Select(s => s.Command)).Concat((p.Steps ?? []).Select(s => s.Type).OfType<string>()).Concat((p.Goals ?? []).Select(g => g.Command))));
+                .SelectMany(p => p.Said().Concat((p.Walk ?? []).Select(s => s.Command)).Concat((p.Steps ?? []).Select(s => s.Type).OfType<string>()).Concat((p.Goals ?? []).Select(g => g.Command).OfType<string>())));
             foreach (var check in lesson.Checks.Where(c => c.Hint is not null))
                 wrong.AddRange(new[] { check.Prompt, check.Answer }.Concat(check.Wrong).SelectMany(Quoted).Distinct()
                     .Where(c => commands.Contains(c) && !Regex.IsMatch(taught, $@"(?<![\w-]){c}(?![\w-])"))

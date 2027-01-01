@@ -16,9 +16,12 @@ public sealed record WalkStep(string Command, string Output, string Note, string
     /// <summary>The line as it is typed, for the search and the lab partner.</summary>
     public string Typed() => Where is null ? $"$ {Command}" : $"{Where}: {Command}";
 }
-/// <summary>A small goal to type in the practice terminal after a part. Nothing checks it. <c>Command</c> is one way to
-/// reach it, shown when asked for, with what it then prints. <c>Note</c> says what to look for.</summary>
-public sealed record Exercise(string Task, string Command, string Output, string? Note = null);
+/// <summary>Something to work out alone after a part. Nothing checks it. It is one of two kinds. At the prompt:
+/// <c>Command</c> is one way to reach it, shown when asked for, and <c>Output</c> what that prints. A judgment, such as
+/// reading a record or putting steps in order: <c>Answer</c> is shown when asked for, with <c>Working</c>, how one gets
+/// there. <c>Record</c> is the log lines or the note the task is about. <c>Note</c> says what to look for.</summary>
+public sealed record Exercise(string Task, string? Command = null, string? Output = null, string? Note = null,
+    string? Record = null, string? Answer = null, string[]? Working = null);
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null,
     Exercise? Exercise = null, DoStep[]? Steps = null, string[]? Then = null, Exercise[]? Goals = null, string[]? List = null, string[]? More = null)
@@ -28,21 +31,22 @@ public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = 
         .Concat(List ?? [])
         .Concat((Steps ?? []).SelectMany(s => new[] { s.Do, s.See }.OfType<string>().Concat(s.Then ?? [])))
         .Concat(Then ?? [])
-        .Concat((Goals ?? []).Select(g => g.Task))
+        .Concat((Goals ?? []).SelectMany(g => new[] { g.Task, g.Answer }.OfType<string>().Concat(g.Working ?? [])))
         .Concat(More ?? []);
     /// <summary>The steps and the words as plain text, for the search and the lab partner.</summary>
     public string Read() => string.Join('\n', Text
         .Concat(List ?? [])
-        .Concat((Steps ?? []).SelectMany(s => new[] { s.Type is null ? s.Do : $"$ {s.Type}", s.See, s.Output }.OfType<string>().Concat(s.Then ?? [])))
+        .Concat((Steps ?? []).SelectMany(s => new[] { s.Type is null ? s.Do ?? s.Name : $"$ {s.Type}", s.See, s.Output }.OfType<string>().Concat(s.Then ?? [])))
         .Concat(Then ?? [])
-        // The one way to reach a goal is left out: the learner is to work it out.
-        .Concat((Goals ?? []).Select(g => $"Goal for the learner: {g.Task}"))
+        // The one way to reach a goal, or its answer, is left out: the learner is to work it out.
+        .Concat((Goals ?? []).SelectMany(g => new[] { $"Goal for the learner: {g.Task}", g.Record }.OfType<string>()))
         .Concat(More ?? []));
 }
 /// <summary>One thing the learner does while following along. <c>Type</c> is a line typed at the prompt, <c>Do</c> anything
 /// else, such as "Hold Ctrl and press O." <c>See</c> says what then happens, <c>Output</c> is what is printed and
-/// <c>Then</c> names the parts of it, right beside it.</summary>
-public sealed record DoStep(string? Type = null, string? Do = null, string? See = null, string? Output = null, string[]? Then = null);
+/// <c>Then</c> names the parts of it, right beside it. With <c>Name</c> in place of both, such as "Security log", the
+/// step is an example to read: <c>Output</c> is the record.</summary>
+public sealed record DoStep(string? Type = null, string? Do = null, string? See = null, string? Output = null, string[]? Then = null, string? Name = null);
 /// <summary>A mistake that is easy to make with what the lesson teaches: what goes wrong, how it shows and how to
 /// avoid it. <c>Task</c> names one of the lesson's own practice tasks to try it on.</summary>
 public sealed record Pitfall(string Wrong, string Notice, string Avoid, string? Task = null);
@@ -69,6 +73,8 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     public bool Drills { get; init; }
     /// <summary>The network builder practices it.</summary>
     public bool Builder { get; init; }
+    /// <summary>A Windows lesson whose commands only read, typed on the learner's own PC as there is no practice server.</summary>
+    public bool OwnPc { get; init; }
     /// <summary>Jobs with a terminal in the browser that use what the lesson teaches, by their id in PlaceJobs.</summary>
     public string[] Jobs { get; init; } = [];
     /// <summary>What its practice machine needs. Null means the plain server is enough.</summary>
@@ -93,7 +99,7 @@ public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
     bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
-    Pitfall[] Pitfalls, PriorLink[]? Before);
+    Pitfall[] Pitfalls, PriorLink[]? Before, bool OwnPc);
 /// <summary>One lesson's pitfalls on the page that gathers them, with the tasks they name.</summary>
 public sealed record LessonPitfalls(string Id, string Title, Pitfall[] Pitfalls, Practice[] Practice);
 public sealed record CheckRequest(string[] Choices);
@@ -213,7 +219,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), lesson.Drills, lesson.Builder,
             lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls,
-            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray());
+            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc);
     }
 
     /// <summary>Every pitfall of the system's lessons, in the order the lessons are studied.</summary>

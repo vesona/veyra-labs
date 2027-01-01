@@ -79,21 +79,23 @@ function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; pr
   return (
     <ul className="examples" aria-label="Examples">
       {examples.map((lines, i) => {
-        const shown = open.includes(i), first = lines[0].type!
+        // An example to read has a name and a record in place of a line to type.
+        const shown = open.includes(i), { type: first, name } = lines[0]
         return (
           <li key={i} className="shown">
             <div className="code">
               <div className="code-bar example-bar">
                 <button type="button" className="example-line" aria-expanded={shown} onClick={() => setOpen((now) => (shown ? now.filter((n) => n !== i) : [...now, i]))}>
                   {shown ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
-                  <code><span className="code-mark">{prompt} </span><Unbroken text={first} /></code>
+                  {name ? <span>{name}</span> : <code><span className="code-mark">{prompt} </span><Unbroken text={first!} /></code>}
                 </button>
-                {lines.length === 1 && type ? <TryIt line={first} type={type} /> : <CopyButton label text={lines.map((l) => l.type).join('\n')} />}
+                {name ? <CopyButton label what="record" text={lines[0].output!} />
+                  : lines.length === 1 && type ? <TryIt line={first!} type={type} /> : <CopyButton label text={lines.map((l) => l.type).join('\n')} />}
               </div>
               {shown && lines.length > 1 && (
                 <pre tabIndex={0} className="code-body">{lines.slice(1).map((l, n) => <Fragment key={n}><span className="code-mark">&gt; </span>{l.type}{'\n'}</Fragment>)}</pre>
               )}
-              {shown && lines.map((l) => l.output && <pre key={l.type} tabIndex={0} aria-label="Output" className="code-body example-output">{l.output}</pre>)}
+              {shown && lines.map((l) => l.output && <pre key={l.type} tabIndex={0} aria-label={name ? 'Record' : 'Output'} className="code-body example-output">{l.output}</pre>)}
             </div>
             {shown && lines.map((l, n) => <Fragment key={n}><Result step={{ ...l, output: null }} /></Fragment>)}
           </li>
@@ -107,11 +109,12 @@ function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; pr
  * A small goal after a part, for the learner to type without a command to copy. Nothing checks it: one way to do it is
  * there when asked for, to compare. `open` pulls out the practice terminal, where there is one that is shut.
  */
-export function YourTurn({ id, exercise, prompt, open }: { /** Under which what has been shown is kept. */ id: string; exercise: Exercise; prompt: string; open?: () => void }) {
+export function YourTurn({ id, exercise, prompt, open, ownPc }: { /** Under which what has been shown is kept. */ id: string; exercise: Exercise; prompt: string; open?: () => void; ownPc?: boolean }) {
   const [shown, setShown] = useRemembered(`exercise.${id}`, false)
   return (
     <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
       <h3>Your turn</h3>
+      {ownPc && <OwnPc />}
       <p className="reading">{formatted(exercise.task)}</p>
       <p className="mt-2 flex flex-wrap items-center gap-2">
         {open && <Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button>}
@@ -119,7 +122,7 @@ export function YourTurn({ id, exercise, prompt, open }: { /** Under which what 
       </p>
       {shown && (
         <div className="appear">
-          <OneWay command={exercise.command} prompt={prompt} />
+          <OneWay command={exercise.command!} prompt={prompt} />
           {exercise.output && <Code name="Output"><pre tabIndex={0} className="code-body">{exercise.output}</pre></Code>}
           {exercise.note && <p className="code-note reading-face">{formatted(exercise.note)}</p>}
         </div>
@@ -132,17 +135,21 @@ export function YourTurn({ id, exercise, prompt, open }: { /** Under which what 
 function Goal({ id, goal, prompt }: { id: string; goal: Exercise; prompt: string }) {
   const [result, setResult] = useRemembered(`goal.result.${id}`, false)
   const [way, setWay] = useRemembered(`goal.way.${id}`, false)
+  const judged = !!goal.answer
   return (
     <li>
-      <p className="reading">{formatted(goal.task)}</p>
+      {/* A task may end in a list, such as steps to put in order. */}
+      <div className="reading">{goal.task.includes('\n- ') ? <Article text={[goal.task]} /> : formatted(goal.task)}</div>
+      {goal.record && <Code name="Record" actions={<CopyButton label what="record" text={goal.record} />}><pre tabIndex={0} className="code-body">{goal.record}</pre></Code>}
       <p className="mt-1 flex flex-wrap items-center gap-2">
         {goal.output && !result && <Button type="button" size="sm" variant="ghost" onClick={() => setResult(true)}>Show the expected result</Button>}
-        {!way && <Button type="button" size="sm" variant="ghost" onClick={() => setWay(true)}>Show one way</Button>}
+        {!way && <Button type="button" size="sm" variant="ghost" onClick={() => setWay(true)}>{judged ? 'Show the answer' : 'Show one way'}</Button>}
       </p>
       {goal.output && result && <div className="appear"><Code name="Expected result"><pre tabIndex={0} className="code-body">{goal.output}</pre></Code></div>}
       {way && (
         <div className="appear">
-          <OneWay command={goal.command} prompt={prompt} />
+          {judged ? <Article text={[goal.answer!]} /> : <OneWay command={goal.command!} prompt={prompt} />}
+          {goal.working && <div className="mt-2"><p className="font-semibold">Working</p><Article text={goal.working} /></div>}
           {goal.note && <p className="code-note reading-face">{formatted(goal.note)}</p>}
         </div>
       )}
@@ -151,14 +158,20 @@ function Goal({ id, goal, prompt }: { id: string; goal: Exercise; prompt: string
 }
 
 /** What the learner works out alone after a part: what to reach, never what to type. */
-export function Goals({ id, goals, prompt, open }: { id: string; goals: Exercise[]; prompt: string; open?: () => void }) {
+export function Goals({ id, goals, prompt, open, ownPc }: { id: string; goals: Exercise[]; prompt: string; open?: () => void; ownPc?: boolean }) {
   return (
     <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
       <h3>Your turn</h3>
+      {ownPc && goals.some((goal) => goal.command) && <OwnPc />}
       {open && <p className="mt-2"><Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button></p>}
       <ol className="goals task-steps">{goals.map((goal, i) => <Goal key={goal.task} id={`${id}.${i}`} goal={goal} prompt={prompt} />)}</ol>
     </Note>
   )
+}
+
+/** In place of a practice terminal, where a lesson's commands only read. */
+function OwnPc() {
+  return <p className="text-sm text-muted">Use PowerShell on your own Windows PC. These commands only read and change nothing.</p>
 }
 
 function OneWay({ command, prompt }: { command: string; prompt: string }) {

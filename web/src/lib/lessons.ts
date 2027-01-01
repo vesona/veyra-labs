@@ -21,14 +21,14 @@ export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | nul
   /** What the learner then works out alone, easiest first. */
   goals?: Exercise[] | null }
 /** One thing to do. `type` is a line for the prompt, `do` anything else. `then` names the parts of the output beside it. */
-export type DoStep = { type?: string | null; do?: string | null; see?: string | null; output?: string | null; then?: string[] | null }
+export type DoStep = { type?: string | null; do?: string | null; see?: string | null; output?: string | null; then?: string[] | null; /** In place of both: an example to read, with its record in `output`. */ name?: string | null }
 /** A part's own words, and the lines it has the learner type. */
-export const saidIn = (part: LessonPart) => [...part.text, ...(part.list ?? []), ...(part.steps ?? []).flatMap((s) => [s.do, s.see, ...(s.then ?? [])]).filter((t): t is string => !!t), ...(part.then ?? []), ...(part.goals ?? []).map((g) => g.task), ...(part.more ?? [])]
+export const saidIn = (part: LessonPart) => [...part.text, ...(part.list ?? []), ...(part.steps ?? []).flatMap((s) => [s.do, s.see, ...(s.then ?? [])]).filter((t): t is string => !!t), ...(part.then ?? []), ...(part.goals ?? []).flatMap((g) => [g.task, g.answer, ...(g.working ?? [])]).filter((t): t is string => !!t), ...(part.more ?? [])]
 /** Not the lines of a here document: they are text, not commands. */
 export const typedIn = (part: LessonPart) => commandsIn((part.steps ?? []).flatMap((s) => (s.type ? [{ command: s.type, note: s.see ?? '' }] : [])))
 const commandsIn = (lines: { command: string; note: string }[]) => lines.filter((_, i) => atPrompt(lines.map((l) => l.command))[i])
-/** A small goal to type after a part. Nothing checks it. `command` is one way to reach it. */
-export type Exercise = { task: string; command: string; output: string; note?: string | null }
+/** Something to work out alone after a part. Nothing checks it. `command` is one way to reach it at the prompt; a judgment has `answer` and `working` in its place. `record` is what the task is about. */
+export type Exercise = { task: string; command?: string | null; output?: string | null; note?: string | null; record?: string | null; answer?: string | null; working?: string[] | null }
 /** A mistake that is easy to make, how it shows and how to avoid it. `task` is a practice task to try it on. */
 export type Pitfall = { wrong: string; notice: string; avoid: string; task?: string | null }
 export type LessonPitfalls = { id: string; title: string; pitfalls: Pitfall[]; practice: LessonView['practice'] }
@@ -40,7 +40,7 @@ export type LessonView = {
   /** What the lesson relies on. Empty: it needs nothing. Missing: not written for it. */
   before?: { id: string; title: string; need: string }[] | null
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
-  completed: boolean; points: number; sources: SourcePage[]; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
+  completed: boolean; points: number; sources: SourcePage[]; drills: boolean; /** Its commands only read, and are typed on the learner's own Windows PC. */ ownPc?: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
   /** Listed under Operations, with the work it teaches for. */ operations?: boolean
   /** The operating system it is about. */ os: string
   /** The practice machine beside the lesson. Null for a lesson that has none. */ machine?: PracticeMachine | null

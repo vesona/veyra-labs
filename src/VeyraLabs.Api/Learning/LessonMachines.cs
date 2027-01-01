@@ -116,7 +116,7 @@ public static partial class LessonMachines
     private static MachineView? Rehearse(Lesson lesson)
     {
         if (lesson.Os == OperatingSystems.Windows || lesson.Machine?.None == true
-            || !Steps(lesson).Any() && !lesson.Parts.Any(p => p.Steps is not null || p.Goals is not null)) return null;
+            || !Steps(lesson).Any() && !Typed(lesson)) return null;
         var names = lesson.Machine?.Names ?? [];
         var shell = new SimCommands(Make(lesson).Machine) { Interactive = false };
         if (lesson.Machine?.Root == true) shell.Run("sudo -i");
@@ -130,10 +130,13 @@ public static partial class LessonMachines
         }).ToArray();
         // A lesson that describes its machine always has one.
         // One with examples to run or goals to reach always has one too.
-        return lesson.Machine is not null || lesson.Parts.Any(p => p.Steps is not null || p.Goals is not null)
+        return lesson.Machine is not null || Typed(lesson)
             || works.Sum(p => p.Count(w => w)) * 2 >= works.Sum(p => p.Length)
             ? new(works, names, lesson.Machine?.Root == true, lesson.Os == OperatingSystems.Rocky && Steps(lesson).Any(s => s.Output.Contains("assword:", StringComparison.Ordinal))) : null;
     }
+
+    /// <summary>It has an example to run or a goal to reach at the prompt. Records to read and judgments are neither.</summary>
+    public static bool Typed(Lesson lesson) => lesson.Parts.Any(p => (p.Steps ?? []).Any(s => s.Type is not null) || (p.Goals ?? []).Any(g => g.Command is not null));
 
     private static bool Answers(SimCommands shell, WalkStep step, Dictionary<string, string> names)
     {

@@ -75,6 +75,20 @@ These support the order. None of them proves it for this app.
 - a prediction: `{"command": "grep -c ben access.log", "output": "2", "note": "Why."}`
 - a goal: `{"task": "Find every line about ben.", "command": "grep ben access.log", "output": "what it prints", "note":
   "optional"}`
+- an example to read, where nothing is typed: `{"name": "Security log", "output": "real lines", "see": "What it shows."}`.
+  It opens and closes like a command.
+- a judgment goal, such as reading a record, deciding or putting steps in order: `{"task": "Is this account expected?",
+  "record": "real lines", "answer": "No, ...", "working": ["One line for each step of the reasoning."]}`. `record` and
+  `working` are optional. `answer` and `working` may be lists (lines that start with `- `) and stay hidden until asked for.
+
+A goal has `command` with `output`, or `answer`. The practice server runs only what has a command, so a lesson whose
+examples are all records and whose goals are all judgments (Windows, support work) needs no server. A record is real:
+copy it from the system or a documented format, never invent fields. Put the reader in a new case, not the example's.
+
+**Windows commands, on the reader's own PC.** There is no Windows practice server. A Windows lesson with `"ownPc": true`
+shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC, and is left out of the practice
+server test. **Every command in such a lesson must only read and never change a system**: examples, predictions and
+goals alike. No test can check this, so check each one, and check what it prints on a real Windows system.
 
 Tests run every example, prediction and goal, in order, on the practice server. For a lesson with `list` they also hold
 the Mixed practice at the end, at most four examples in a part, and no command named in a Mixed practice goal. The other

@@ -93,6 +93,10 @@ command and what a ticket needs. Search in plain words ("a short one about backu
 the matches, and without one the search matches words. Commands are listed by kind of problem, so a filter does not give the
 fault away. **Find practice** lists every kind of work for every system in one place, and **History** what you did.
 
+On Linux, **Today** follows a [plan from zero](behaviour/plan-from-zero.md): 13 steps of lessons, each with problems that use only
+what you have read. Problems also has a [mixed test](behaviour/mixed-test.md): a few problems you have never opened, from areas you
+have practiced. On every system, Today now and then offers [a problem you solved](behaviour/coming-back.md) again, with new values.
+
 Each problem lists the broad skills it can use before you start. After you submit, **Skills learned** shows what you
 practiced, how each skill level moved and what is worth remembering.
 
@@ -100,8 +104,8 @@ practiced, how each skill level moved and what is worth remembering.
 
 **Learn** has short lessons with commands to step through, small models to try and a knowledge check, each leading
 into matching problems, projects and questions. Most Linux lessons have a practice server: **Open the practice terminal**
-starts it beside the text, and **Try it** puts a command there for you to run. Some parts end with **Your turn**: a small
-goal to type yourself, without a command to copy. Nothing checks it, and **Show one way** gives one answer to compare. **Recap** shows a lesson's parts, key words and
+starts it beside the text, and **Try it** puts a command there for you to run. Most parts end with **Your turn**: small
+goals to work out yourself, without a command to copy. Nothing checks it, and **Show one way** gives one answer to compare. **Recap** shows a lesson's parts, key words and
 commands on one sheet. Each lesson ends with the pages its facts were checked against. The lessons need no model. The lab partner can see the lesson you are reading, and can teach other topics with
 your model, which may get facts wrong.
 
@@ -109,8 +113,8 @@ Most Windows lessons open a simulated Windows Server or Windows PC in the same p
 a command it does not simulate says so. The same commands can be typed in PowerShell on your own Windows PC, which shows its
 own names and addresses.
 
-Many lessons of the RHCSA plan open with **Before you start**: what they rely on, each in a sentence with the lesson
-that teaches it.
+The lessons of the RHCSA plan and of the Linux plan open with **Before you start**: what they rely on, each in a sentence
+with the lesson that teaches it.
 
 Most lessons of the RHCSA plan have **Common pitfalls** below the check: what goes wrong, how you notice it and how to avoid it.
 With Rocky Linux chosen, Learn has a link to all of them on one page.

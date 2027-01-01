@@ -9,9 +9,9 @@ most Linux lessons, containers with Compose and PostgreSQL, a team's Git server 
 sites, server security, SQL and Python tasks, more jobs in the 3D places, and RHCSA tasks on real machines
 ([notes](release-notes-0.6.7.md)). Before it, 0.6.6 added the RHCSA track, seven Windows Server jobs and four network
 incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update now", and
-0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 95 tickets, 199 RHCSA tasks (23 of them on real machines) and
-six mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 168 lessons, over 800 questions, 33 investigations and
-six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
+0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). With what is coming in 0.6.8, the app has 95 tickets, 201 RHCSA tasks (23 of them on
+real machines) and six mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 11 jobs on a simulated Windows Server,
+168 lessons, over 900 questions, 33 investigations and six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
 listed under unfinished work.
 
 Progress from 0.6.6 was opened in 0.6.7 and again in 0.6.6 on Linux (12-31): work, XP, answers, lessons, settings and an open

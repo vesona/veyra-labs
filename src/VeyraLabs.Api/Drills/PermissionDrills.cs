@@ -160,13 +160,13 @@ public static class PermissionDrills
         var mode = (r.Next(8) << 6) | (r.Next(8) << 3) | r.Next(8);
         var (user, groups, which, shift) = r.Next(3) switch
         {
-            0 => ("alice", "alice and devs", 0, 6),
-            1 => ("bob", "bob and devs", 1, 3),
-            _ => ("carol", "carol only", 2, 0),
+            0 => ("alice", "the groups alice and devs", 0, 6),
+            1 => ("bob", "the groups bob and devs", 1, 3),
+            _ => ("carol", "the group carol only", 2, 0),
         };
         var digit = (mode >> shift) & 7;
         string Answer(int bit) => (digit & bit) != 0 ? "Yes" : "No";
-        return new($"The user {user} belongs to these groups: {groups}. {user} is not root and can open the folder. What can {user} do with this file?",
+        return new($"The user {user} belongs to {groups}, is not root, and can open the folder. What can {user} do with this file?",
             Line('-', mode, "notes.txt"),
             [new("Read it", Answer(4), "choice", ["Yes", "No"]), new("Change its contents", Answer(2), "choice", ["Yes", "No"])],
             $"Linux uses one set of three and stops there: the owner's if you own the file, else the group's if you are in its group, else the last one. " +

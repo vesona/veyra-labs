@@ -105,6 +105,9 @@ goal to type yourself, without a command to copy. Nothing checks it, and **Show 
 commands on one sheet. Each lesson ends with the pages its facts were checked against. The lessons need no model. The lab partner can see the lesson you are reading, and can teach other topics with
 your model, which may get facts wrong.
 
+Many lessons of the RHCSA plan open with **Before you start**: what they rely on, each in a sentence with the lesson
+that teaches it.
+
 Most lessons of the RHCSA plan have **Common pitfalls** below the check: what goes wrong, how you notice it and how to avoid it.
 With Rocky Linux chosen, Learn has a link to all of them on one page.
 

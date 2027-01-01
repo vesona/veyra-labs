@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-grep"
   ],
+  "before": [
+    {"lesson": "rhcsa-first-commands", "need": "A path that starts with `/` is absolute. Any other starts from the folder you are in."},
+    {"lesson": "rhcsa-files", "need": "`mkdir` makes a folder, `cp` copies and `rm` deletes."},
+    {"lesson": "rhcsa-grep", "need": "`sed -i` changes the text inside a file."}
+  ],
   "parts": [
     {
       "title": "Names and inodes", "figure": "links",

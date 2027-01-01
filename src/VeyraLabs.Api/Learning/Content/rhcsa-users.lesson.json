@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-first-commands"
   ],
+  "before": [
+    {"lesson": "rhcsa-first-commands", "need": "`sudo` in front runs one command as root, the administrator."},
+    {"lesson": "rhcsa-redirection", "need": "`|` sends text into a command, and `>` into a file."},
+    {"lesson": "rhcsa-grep", "need": "`grep` prints the lines that match, and `sed -i` changes lines in a file."}
+  ],
   "parts": [
     {
       "title": "What an account is",

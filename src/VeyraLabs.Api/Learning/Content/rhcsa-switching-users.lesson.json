@@ -16,6 +16,10 @@
       "useradd -r -s /sbin/nologin backupbot"
     ]
   },
+  "before": [
+    {"lesson": "rhcsa-users", "need": "An account has a password, a home folder and a login shell."},
+    {"lesson": "rhcsa-groups", "need": "`id` shows an account's groups, and members of `wheel` may use `sudo`."}
+  ],
   "parts": [
     {
       "title": "Getting a shell",

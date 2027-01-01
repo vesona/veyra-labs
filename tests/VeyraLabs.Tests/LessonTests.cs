@@ -142,6 +142,21 @@ public sealed partial class LessonTests : IDisposable
             Assert.DoesNotContain("exam", pitfall.Task ?? "");
         }));
 
+    /// <summary>"Before you start" sends the reader back, never ahead: to a lesson the study plan has had by then.</summary>
+    [Fact]
+    public void What_a_lesson_relies_on_comes_earlier_in_the_study_plan()
+    {
+        var studied = RhcsaStudy.Plan.Days.SelectMany(d => d.Lessons ?? []).ToList();
+        Assert.All(LessonLibrary.All, lesson => Assert.All(lesson.Before ?? [], prior =>
+        {
+            var at = studied.IndexOf(lesson.Id);
+            var taught = studied.IndexOf(prior.Lesson);
+            Assert.True(LessonLibrary.Find(prior.Lesson) is not null && taught >= 0 && taught < at, $"{lesson.Id}: {prior.Lesson}");
+            Assert.False(string.IsNullOrWhiteSpace(prior.Need), lesson.Id);
+            Assert.DoesNotContain("/learn/", prior.Need);
+        }));
+    }
+
     [Fact]
     public void Every_lesson_is_complete_and_points_at_things_that_exist()
     {

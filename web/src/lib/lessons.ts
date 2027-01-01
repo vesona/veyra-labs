@@ -20,6 +20,8 @@ export type LessonView = {
   checks: { id: string; prompt: string; options: string[]; hint?: string | null }[]
   practice: { id: string; title: string; difficulty: number; project: boolean; solved: boolean; investigation?: boolean }[]
   pitfalls?: Pitfall[]
+  /** What the lesson relies on. Empty: it needs nothing. Missing: not written for it. */
+  before?: { id: string; title: string; need: string }[] | null
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
   completed: boolean; points: number; sources: SourcePage[]; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
   /** Listed under Operations, with the work it teaches for. */ operations?: boolean

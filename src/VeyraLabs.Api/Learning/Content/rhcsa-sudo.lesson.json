@@ -21,6 +21,12 @@
       "printf 'omar ALL=(ALL NOPASSWD: ALL\\n' > /tmp/bad"
     ]
   },
+  "before": [
+    {"lesson": "rhcsa-editing", "need": "In `vim`, `i` starts typing, Esc stops, and `:wq` saves and leaves."},
+    {"lesson": "rhcsa-redirection", "need": "`sudo` does not cover `>`, so a protected file is written with `sudo tee`."},
+    {"lesson": "rhcsa-groups", "need": "`usermod -aG` adds an account to a group, and it counts from the next login."},
+    {"lesson": "rhcsa-switching-users", "need": "`su - <name>` starts a shell as another account."}
+  ],
   "parts": [
     {
       "title": "What sudo does",

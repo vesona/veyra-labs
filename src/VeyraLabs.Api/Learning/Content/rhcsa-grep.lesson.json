@@ -10,6 +10,10 @@
   "after": [
     "rhcsa-redirection"
   ],
+  "before": [
+    {"lesson": "rhcsa-first-commands", "need": "Each command leaves a number behind, its exit status, which `echo $?` prints."},
+    {"lesson": "rhcsa-redirection", "need": "`>` sends what a command prints into a file, and `|` sends it into another command."}
+  ],
   "parts": [
     {
       "title": "grep basics",

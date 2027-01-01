@@ -46,6 +46,8 @@ Look at `ports.lesson.json` for a finished one.
   is a list; when every line is `thing: what it does`, it becomes two columns.
 - Name another lesson as a link: `the [SSH lesson](/learn/rhcsa-ssh)`. This works in every text of the app except a mock
   exam, and a test fails when a lesson is named without one or the link leads nowhere.
+- `before`: what the lesson relies on, shown as "Before you start": `{"lesson": "<id>", "need": "one plain sentence"}`.
+  Each lesson must come earlier in the study plan. No links or lesson names in `need`. `[]` says it needs nothing.
 - `order` places it in the list. `after`: ids of lessons with a **lower** order.
 - `parts`: `title`, `text` (paragraphs), and optionally `walk`: a `command`, its real `output` and a `note`.
   `demo` names a model to try (`web/src/components/Demos.tsx`) and `figure` a drawing (`web/src/components/Figures.tsx`, which

@@ -90,6 +90,20 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
   )
 }
 
+/** What the lesson relies on, each brought back in a sentence, with the lesson that teaches it. */
+function BeforeYouStart({ lessons }: { lessons: NonNullable<LessonView['before']> }) {
+  return (
+    <section aria-label="Before you start" className="before-start">
+      <h2>Before you start</h2>
+      {lessons.length === 0 ? <p className="reading-face">You need nothing from another lesson.</p> : (
+        <dl>
+          {lessons.map((l) => <div key={l.id}><dt><Link to={`/learn/${l.id}`} className="link">{l.title}</Link></dt><dd className="reading-face">{formatted(l.need)}</dd></div>)}
+        </dl>
+      )}
+    </section>
+  )
+}
+
 /** What the lesson holds, gathered from its own text and commands. */
 function Overview({ lesson }: { lesson: LessonView }) {
   const words = wordsOf(lesson.parts.flatMap((p) => p.text))
@@ -276,7 +290,7 @@ function Lesson({ id }: { id: string }) {
           <span className="max-lg:hidden">{skillName(lesson.skill)}</span>
           <Difficulty level={lesson.difficulty} />
           {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
-          {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
+          {!lesson.before && lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         </div>
         <Recap lesson={lesson} className="mt-4 lg:w-full" />
         {machine && !open && (
@@ -298,6 +312,7 @@ function Lesson({ id }: { id: string }) {
         <p className="crumbs"><Link to={lesson.operations ? '/operations/learn' : '/learn'} className="link">All lessons</Link><span aria-hidden>/</span>{skillName(lesson.skill)}</p>
         <h1>{lesson.title}</h1>
       </header>
+      {lesson.before && <BeforeYouStart lessons={lesson.before} />}
       <Overview lesson={lesson} />
       {lesson.parts.map((part, i) => (
         <Part key={part.title} id={`part-${i + 1}`} title={part.title} aside={

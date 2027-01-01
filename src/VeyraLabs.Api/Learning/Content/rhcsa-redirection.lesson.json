@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-editing"
   ],
+  "before": [
+    {"lesson": "rhcsa-first-commands", "need": "A command is a name, then options, then what it works on, and `sudo` runs it as the administrator, root."},
+    {"lesson": "rhcsa-files", "need": "`find` searches a folder and everything below it."},
+    {"lesson": "rhcsa-editing", "need": "`cat` prints what is in a file."}
+  ],
   "parts": [
     {
       "title": "Three streams",

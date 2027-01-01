@@ -15,6 +15,11 @@
       "dnf install -y tree"
     ]
   },
+  "before": [
+    {"lesson": "rhcsa-first-commands", "need": "`sudo` in front runs a command as root, who may read every file."},
+    {"lesson": "rhcsa-files", "need": "A folder can hold files and more folders, all below one tree that starts at `/`."},
+    {"lesson": "rhcsa-redirection", "need": "`a | b` sends what `a` prints into `b`."}
+  ],
   "parts": [
     {
       "title": "Two different jobs",

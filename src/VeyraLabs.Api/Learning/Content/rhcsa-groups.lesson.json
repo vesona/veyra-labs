@@ -15,6 +15,9 @@
       "useradd maria"
     ]
   },
+  "before": [
+    {"lesson": "rhcsa-users", "need": "An account has a name and a number, the UID. `useradd` makes one and `usermod` changes it."}
+  ],
   "parts": [
     {
       "title": "Why groups exist",

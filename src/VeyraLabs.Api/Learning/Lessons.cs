@@ -25,6 +25,10 @@ public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = 
 /// <summary>A mistake that is easy to make with what the lesson teaches: what goes wrong, how it shows and how to
 /// avoid it. <c>Task</c> names one of the lesson's own practice tasks to try it on.</summary>
 public sealed record Pitfall(string Wrong, string Notice, string Avoid, string? Task = null);
+/// <summary>Something a lesson relies on: one sentence that brings it back, and the earlier lesson that teaches it.</summary>
+public sealed record Prior(string Lesson, string Need);
+/// <summary>The same as the page shows it, with that lesson's title.</summary>
+public sealed record PriorLink(string Id, string Title, string Need);
 /// <summary><c>Hint</c>, shown only when asked for, points to the idea without giving the answer.</summary>
 public sealed record LessonCheck(string Id, string Prompt, string Answer, string[] Wrong, string Why, string? Hint = null);
 
@@ -35,6 +39,8 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     /// <summary>Investigations that use what the lesson teaches, by folder name.</summary>
     public string[] Investigations { get; init; } = [];
     public Pitfall[] Pitfalls { get; init; } = [];
+    /// <summary>Shown as "Before you start". An empty list says the lesson needs nothing; none says nothing.</summary>
+    public Prior[]? Before { get; init; }
     public string Os { get; init; } = OperatingSystems.Linux;
     /// <summary>Its practice is under Operations, so it is listed there and not with its system. It still counts under <see cref="Os"/>.</summary>
     public bool Operations { get; init; }
@@ -66,7 +72,7 @@ public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
     bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
-    Pitfall[] Pitfalls);
+    Pitfall[] Pitfalls, PriorLink[]? Before);
 /// <summary>One lesson's pitfalls on the page that gathers them, with the tasks they name.</summary>
 public sealed record LessonPitfalls(string Id, string Title, Pitfall[] Pitfalls, Practice[] Practice);
 public sealed record CheckRequest(string[] Choices);
@@ -185,7 +191,8 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), lesson.Drills, lesson.Builder,
-            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls);
+            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls,
+            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray());
     }
 
     /// <summary>Every pitfall of the system's lessons, in the order the lessons are studied.</summary>

@@ -1,0 +1,225 @@
+{
+  "id": "open-file-limits",
+  "order": 45,
+  "title": "Too many open files",
+  "skill": "systemd",
+  "difficulty": 2,
+  "minutes": 25,
+  "summary": "Find the limit a shell, a login or a service has on open files, and raise the right one.",
+  "after": [
+    "services",
+    "users-and-groups"
+  ],
+  "machine": {
+    "setup": [
+      "useradd -m ben",
+      "useradd -m maria",
+      "groupadd auditors",
+      "usermod -aG auditors maria",
+      "mkdir -p /etc/security/limits.d",
+      "printf '[Unit]\\nDescription=Demo ticker\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n' > /etc/systemd/system/ticker.service",
+      "printf '[Unit]\\nDescription=Demo report maker\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n' > /etc/systemd/system/report.service",
+      "printf '[Unit]\\nDescription=Demo greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n' > /etc/systemd/system/greeter.service",
+      "systemctl daemon-reload",
+      "systemctl start ticker",
+      "systemctl start report",
+      "systemctl start greeter"
+    ]
+  },
+  "parts": [
+    {
+      "title": "A soft limit and a hard one",
+      "text": [
+        "A program opens files, and network connections count too. Linux limits how many each process may have open. Past the limit, a program reports `Too many open files`.",
+        "There are two numbers. The **soft limit** is the one in force. The **hard limit** is how far a user may raise the soft one."
+      ],
+      "list": [
+        "- `ulimit -n`: the soft limit on open files in this shell\n- `ulimit -Hn`: the hard limit\n- `ulimit -Sn <number>`: set the soft limit. `hard` in place of a number means as high as allowed\n- `ulimit -n <number>`: sets both, and a lowered hard limit cannot be raised again without root\n- programs started from a shell get its limits"
+      ],
+      "steps": [
+        {
+          "type": "ulimit -n",
+          "see": "The soft limit of a normal login.",
+          "output": "1024"
+        },
+        {
+          "type": "ulimit -Hn",
+          "see": "This shell may raise itself this far.",
+          "output": "524288"
+        },
+        {
+          "type": "ulimit -Sn 4096 && ulimit -n",
+          "see": "Raised, without `sudo`, for this shell only.",
+          "output": "4096"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ulimit -Sn 600000",
+          "output": "bash: ulimit: open files: cannot modify limit: Invalid argument",
+          "note": "The soft limit cannot pass the hard one."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give this shell a soft limit of 2048, and show both numbers.",
+          "command": "ulimit -Sn 2048 && ulimit -n && ulimit -Hn",
+          "output": "2048\n524288"
+        },
+        {
+          "task": "Raise the soft limit as far as you may without `sudo`, and show it.",
+          "command": "ulimit -Sn hard && ulimit -n",
+          "output": "524288"
+        }
+      ]
+    },
+    {
+      "title": "Limits for a user's logins",
+      "text": [
+        "When someone logs in, limits are read from `/etc/security/limits.conf` and from files ending in `.conf` in `/etc/security/limits.d`. A shell that is already open keeps what it has.",
+        "Each line is `<who> <type> nofile <number>`, where **nofile** means open files."
+      ],
+      "list": [
+        "- `<who>`: a user, `@<group>`, or `*` for everyone but root\n- `<type>`: `soft`, `hard`, or `-` for both\n- `sudo su - <user> -c 'ulimit -n'`: start a new login for a user and ask it\n- services do not read these files"
+      ],
+      "steps": [
+        {
+          "type": "echo 'ben soft nofile 4096' | sudo tee /etc/security/limits.d/ben.conf",
+          "see": "One line in a file of its own.",
+          "output": "ben soft nofile 4096"
+        },
+        {
+          "type": "sudo su - ben -c 'ulimit -n'",
+          "see": "A new login for `ben` has the new soft limit.",
+          "output": "4096"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo su - maria -c 'ulimit -n'",
+          "output": "1024",
+          "note": "No line names `maria`, so the usual number applies."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give members of `auditors` a soft limit of 3000 at login, and prove it with `maria`.",
+          "command": "echo '@auditors soft nofile 3000' | sudo tee /etc/security/limits.d/auditors.conf && sudo su - maria -c 'ulimit -n'",
+          "output": "@auditors soft nofile 3000\n3000"
+        },
+        {
+          "task": "Cap `maria` at 512 open files, so that the account cannot raise it. Show both numbers.",
+          "command": "echo 'maria - nofile 512' | sudo tee /etc/security/limits.d/maria.conf && sudo su - maria -c 'ulimit -Sn; ulimit -Hn'",
+          "output": "maria - nofile 512\n512\n512"
+        }
+      ]
+    },
+    {
+      "title": "Limits for a service",
+      "text": [
+        "A service is not a login, so its limit comes from its unit: `LimitNOFILE=` under `[Service]`. Put it in a drop-in, reload, and restart the service.",
+        "One number sets both limits. `<soft>:<hard>` sets them apart."
+      ],
+      "list": [
+        "- `systemctl show <service> -p LimitNOFILE`: the hard limit systemd gives it\n- `-p LimitNOFILESoft`: the soft one\n- `/etc/systemd/system/<service>.service.d/`: the folder for the service's drop-ins\n- `sudo systemctl daemon-reload`, then `restart`: a running process keeps its old limit until it starts again"
+      ],
+      "steps": [
+        {
+          "type": "systemctl show ticker -p LimitNOFILE",
+          "see": "What the service gets when its unit says nothing.",
+          "output": "LimitNOFILE=524288"
+        },
+        {
+          "type": "sudo mkdir -p /etc/systemd/system/ticker.service.d && printf '[Service]\\nLimitNOFILE=8192\\n' | sudo tee /etc/systemd/system/ticker.service.d/limits.conf",
+          "see": "The drop-in holds only the change.",
+          "output": "[Service]\nLimitNOFILE=8192"
+        },
+        {
+          "type": "sudo systemctl daemon-reload && sudo systemctl restart ticker && systemctl show ticker -p LimitNOFILE",
+          "see": "systemd has read it, and the restarted process has it.",
+          "output": "LimitNOFILE=8192"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give the `report` service a soft limit of 4096 and a hard limit of 16384, put it in force, and show both.",
+          "command": "sudo mkdir -p /etc/systemd/system/report.service.d && printf '[Service]\\nLimitNOFILE=4096:16384\\n' | sudo tee /etc/systemd/system/report.service.d/limits.conf && sudo systemctl daemon-reload && sudo systemctl restart report && systemctl show report -p LimitNOFILESoft && systemctl show report -p LimitNOFILE",
+          "output": "[Service]\nLimitNOFILE=4096:16384\nLimitNOFILESoft=4096\nLimitNOFILE=16384"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Decide for yourself which limit matters."
+      ],
+      "goals": [
+        {
+          "task": "A web service logs `Too many open files`. A colleague raised the limit and nothing changed. Say why, and what to do.",
+          "record": "/etc/security/limits.d/web.conf:\nwww-data - nofile 65536",
+          "answer": "That file is for logins. Set `LimitNOFILE=` in a drop-in for the service, reload and restart it.",
+          "working": [
+            "The service never logs in."
+          ]
+        },
+        {
+          "task": "The `greeter` service must be able to hold 20000 connections at once. Make it so, and show the soft limit it will start with.",
+          "command": "sudo mkdir -p /etc/systemd/system/greeter.service.d && printf '[Service]\\nLimitNOFILE=32768\\n' | sudo tee /etc/systemd/system/greeter.service.d/limits.conf && sudo systemctl daemon-reload && sudo systemctl restart greeter && systemctl show greeter -p LimitNOFILESoft",
+          "note": "Each connection is an open file, so the soft limit must be above 20000.",
+          "output": "[Service]\nLimitNOFILE=32768\nLimitNOFILESoft=32768"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "soft",
+      "prompt": "A shell has a soft limit of 1024 and a hard limit of 524288. A program started from it opens its 1025th file. What happens?",
+      "answer": "It is refused",
+      "wrong": [
+        "It is allowed until 524288",
+        "The shell closes",
+        "The limit raises itself"
+      ],
+      "why": "The soft limit is the one in force.",
+      "hint": "Which number applies now? Part 1."
+    },
+    {
+      "id": "open",
+      "prompt": "A new line in `limits.d` gives a user a higher limit. Their terminal, open since morning, still shows the old one. Why?",
+      "answer": "The files are read at login",
+      "wrong": [
+        "The file needs to run",
+        "Only root sees new limits",
+        "The number is too large"
+      ],
+      "why": "A shell keeps what it started with.",
+      "hint": "When are the files read? Part 2."
+    },
+    {
+      "id": "reload",
+      "prompt": "A drop-in sets `LimitNOFILE=8192`, and `systemctl show` still gives the old number. What was missed?",
+      "answer": "A daemon-reload",
+      "wrong": [
+        "A reboot of the network",
+        "A change to limits.conf",
+        "A new user for the service"
+      ],
+      "why": "systemd answers from what it last read.",
+      "hint": "Has systemd read the file? Part 3."
+    },
+    {
+      "id": "who",
+      "prompt": "Which setting changes the limit of a service that starts at boot?",
+      "answer": "LimitNOFILE= in its unit",
+      "wrong": [
+        "A line in limits.conf",
+        "ulimit in your shell",
+        "A line in your profile"
+      ],
+      "why": "A service gets its limits from systemd.",
+      "hint": "Does a service log in? Part 3."
+    }
+  ],
+  "practice": []
+}

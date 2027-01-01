@@ -1,5 +1,7 @@
 {
   "lessons": {
+    "file-access-lists": ["https://manpages.ubuntu.com/manpages/resolute/man1/setfacl.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/getfacl.1.html", "https://manpages.ubuntu.com/manpages/resolute/man5/acl.5.html"],
+    "open-file-limits": ["https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man5/limits.conf.5.html", "https://manpages.ubuntu.com/manpages/resolute/man5/systemd.exec.5.html"],
     "first-commands": ["https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/mkdir.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/less.1.html"],
     "files-and-folders": ["https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/ls.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/mv.1.html"],
     "changing-files": ["https://manpages.ubuntu.com/manpages/resolute/man1/diff.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/tail.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/grep.1.html"],
@@ -154,6 +156,10 @@
     "rhcsa-exam-habits": ["https://man7.org/linux/man-pages/man8/lvcreate.8.html"]
   },
   "titles": {
+    "https://manpages.ubuntu.com/manpages/resolute/man1/setfacl.1.html": "setfacl(1)",
+    "https://manpages.ubuntu.com/manpages/resolute/man1/getfacl.1.html": "getfacl(1)",
+    "https://manpages.ubuntu.com/manpages/resolute/man5/acl.5.html": "acl(5)",
+    "https://manpages.ubuntu.com/manpages/resolute/man5/limits.conf.5.html": "limits.conf(5)",
     "https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows": "Configure Startup applications in Windows",
     "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows": "Free up drive space in Windows",
     "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states": "System power states",

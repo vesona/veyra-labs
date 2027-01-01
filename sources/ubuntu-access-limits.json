@@ -1,0 +1,14 @@
+{
+  "checked": "2027-01-01",
+  "spoilers": true,
+  "claims": [
+    {"for": "lesson/file-access-lists", "claim": "getfacl and setfacl commands and output as run on Ubuntu 26.04 with acl 2.3.2", "how": "run", "source": "https://manpages.ubuntu.com/manpages/resolute/man1/setfacl.1.html"},
+    {"for": "lesson/file-access-lists", "claim": "Ubuntu Server 26.04 does not install the acl package (not in the server installer manifest)", "how": "read", "source": "https://releases.ubuntu.com/26.04/ubuntu-26.04.1-live-server-amd64.manifest"},
+    {"for": "lesson/open-file-limits", "claim": "ulimit and limits.d behaviour as run on Ubuntu 26.04 in a container", "how": "run", "source": "https://manpages.ubuntu.com/manpages/resolute/man5/limits.conf.5.html"},
+    {"for": "lesson/open-file-limits", "claim": "LimitNOFILE= and its default of 1024 soft, 524288 hard", "how": "read", "source": "https://manpages.ubuntu.com/manpages/resolute/man5/systemd.exec.5.html"}
+  ],
+  "changes": [],
+  "unchecked": [
+    {"for": "lesson/open-file-limits", "what": "the service limit commands were not run on a real systemd, and the hard default of 524288 was not seen on a real server"}
+  ]
+}

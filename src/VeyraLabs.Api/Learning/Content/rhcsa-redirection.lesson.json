@@ -90,9 +90,19 @@
           "see": "Only `three` is left.",
           "output": "three",
           "then": ["One `>` empties the file first and then writes. Two `>>` add to the end. When a file matters, use `>>`, and read it afterwards."]
+        },
+        {
+          "type": "ls /etc/hosts /nothing 2> errors.txt",
+          "see": "Now the errors. This time there is a 2, the number of their stream, in front of the sign. You see the normal result, and no error.",
+          "output": "/etc/hosts"
+        },
+        {
+          "type": "cat errors.txt",
+          "see": "Here is the error: `2>` sent it into this file.",
+          "output": "ls: cannot access '/nothing': No such file or directory"
         }
       ],
-      "then": ["Now the errors. Put the stream's number, 2, in front of the sign: `2>` writes errors into a file, and `2>>` adds them to the end.", "- `> <file>`: write the results, emptying the file first\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors\n- `2>> <file>`: add the errors to the end", "`<file>` stands for a file name that you choose. Do not type the `<` and `>` around it.", "The commands from this part:", "- `echo <words>`: print the words\n- `cat <file>`: print a file"],
+      "then": ["The signs from this part:", "- `> <file>`: write the results, emptying the file first\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors\n- `2>> <file>`: add the errors to the end", "`<file>` stands for a file name that you choose. Do not type the `<` and `>` around it.", "The commands from this part:", "- `echo <words>`: print the words\n- `cat <file>`: print a file"],
       "exercise": {
         "task": "Write the line `milk` into a new file `buy.txt`, add the line `bread` below it without losing the first, then print the file.",
         "command": "echo milk > buy.txt\necho bread >> buy.txt\ncat buy.txt",
@@ -170,7 +180,7 @@
           "see": "This writes a file from what you type next. `<<EOF` means: stop at a line that says `EOF`. The prompt changes while the shell waits."
         },
         {
-          "type": "cat",
+          "type": "rabbit",
           "see": "This is the first line of the file. Nothing happens yet."
         },
         {
@@ -184,8 +194,8 @@
         {
           "type": "cat pets.txt",
           "see": "Your two lines, without `EOF`.",
-          "output": "cat\ndog",
-          "then": ["`<<EOF` means: take what I type next, until a line that is only `EOF`. It is a quick way to write a short file without an editor."]
+          "output": "rabbit\ndog",
+          "then": ["This is a quick way to write a short file without an editor."]
         },
         {
           "type": "wc -l < pets.txt",

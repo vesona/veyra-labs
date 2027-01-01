@@ -50,7 +50,7 @@
           "type": "ls -li",
           "see": "`ls -l` lists the files with details, and `-i` adds a number in front. Look at that first number.",
           "output": "total 8\n131001 -rw-r--r--. 2 student student 10 Jan  1 02:21 hard.txt\n131001 -rw-r--r--. 2 student student 10 Jan  1 02:21 report.txt\n131002 lrwxrwxrwx. 1 student student 10 Jan  1 02:21 soft.txt -> report.txt",
-          "then": ["The first number is the **inode** number. A **filesystem**, which is how a disk keeps its files, has one numbered record for each file, the inode, with its owner, permissions, times and where the content is. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the **same** number: one file with two names. The `2` near the start of their lines counts those names.", "`soft.txt` has its own number, its line starts with `l` for link, and `->` shows where it points."]
+          "then": ["The first number is the **inode** number. A **filesystem**, which is how a disk keeps its files, has one numbered record for each file, the inode, with its owner, permissions, times and where the content is. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the same number: one file with two names. The `2` near the start of their lines counts those names.", "`soft.txt` has its own number, its line starts with `l` for link, and `->` shows where it points."]
         }
       ],
       "then": ["So there are two kinds:", "- **hard link**: another name for the same inode. Made with `ln <what exists> <new name>`\n- **soft link**, or symbolic link: a tiny file that holds the path of another file. Made with `ln -s <what exists> <new name>`", "The order is always: what exists first, then the new name. The drawing shows the difference.", "The commands from this part:", "- `mkdir <folder>`: make a folder\n- `cd <folder>`: move into it\n- `ls -li`: list files with their inode numbers"],
@@ -97,7 +97,7 @@
           "output": "ln: data: hard link not allowed for directory"
         }
       ],
-      "then": ["A hard link has two limits:\n- a folder cannot have one\n- it cannot point to another **filesystem**, a separate area of storage with its own inode numbers. `df <path>` shows which one a path is on", "Also:\n- `find <folder> -samefile <name>`: list all the names of one file\n- an ordinary account may be refused a hard link to another account's file (`Operation not permitted`): use `sudo` or a soft link\n- `sed -i` saves by writing a new file under the old name, so two names become two separate files. Check with `ls -li`", "The commands from this part:", "- `rm <name>`: delete a name\n- `df <path>`: which filesystem a path is on"],
+      "then": ["A hard link has two limits:\n- a folder cannot have one\n- it cannot point to another filesystem, such as one on another disk, which has inode numbers of its own. `df <path>` shows which one a path is on", "Also:\n- `find <folder> -samefile <name>`: list all the names of one file\n- an ordinary account may be refused a hard link to another account's file (`Operation not permitted`): use `sudo` or a soft link\n- `sed -i` saves by writing a new file under the old name, so two names become two separate files. Check with `ls -li`", "The commands from this part:", "- `rm <name>`: delete a name\n- `df <path>`: which filesystem a path is on"],
       "exercise": {
         "task": "Make a file `plan.txt` holding the word `draft`, give it a second name `keep.txt` as a hard link, delete `plan.txt` and print `keep.txt`.",
         "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt",
@@ -226,9 +226,9 @@
         },
         {
           "type": "ls -l docs",
-          "see": "The link went **inside** `docs`.",
+          "see": "`docs` is still a folder, and now it holds a link.",
           "output": "total 0\nlrwxrwxrwx. 1 student student 2 Jan  1 02:21 v2 -> v2",
-          "then": ["The new link went **inside** `docs`, and is called `v2`. It is not what you wanted.", "`-n` only helps when the name is a link. Check first with `ls -ld <linkname>`."]
+          "then": ["The new link went inside `docs`, and is called `v2`. It is not what you wanted.", "`-n` only helps when the name is a link. Check first with `ls -ld <linkname>`."]
         },
         {
           "type": "cp -a soft.txt copy-link",

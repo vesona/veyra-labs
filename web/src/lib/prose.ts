@@ -26,6 +26,9 @@ export function withList(text: string) {
 }
 const listAfter = (prose: string, list: string[]) => [prose, ...list].join('\n- ').trimStart()
 
+/** Only the lists of a text, each as a paragraph of its own. */
+export const listsOf = (paragraphs: string[]) => paragraphs.map((p) => listAfter('', withList(p).slice(1))).filter(Boolean)
+
 /** How long a piece may grow before the next sentence starts a new one. About two and a half lines. */
 const ROOM = 170
 
@@ -86,6 +89,19 @@ export function wordsOf(paragraphs: string[]) {
     const small = term[0].toLowerCase() + term.slice(1)
     return small === term.toLowerCase() && new RegExp(`\\b${small.replace(/[^\w ]/g, '.')}\\b`).test(text) ? small : term
   }))]
+}
+
+/** Whether each line is typed at the prompt. The lines of a here document, from `<<EOF` to `EOF`, go into a file. */
+export function atPrompt(lines: string[]) {
+  let end = ''
+  return lines.map((line) => {
+    if (end) {
+      if (line === end) end = ''
+      return false
+    }
+    end = /(?<!<)<<-?\s*['"]?(\w+)/.exec(line)?.[1] ?? ''
+    return true
+  })
 }
 
 /** The name of the program a command line runs, or nothing when it is not a plain one. */

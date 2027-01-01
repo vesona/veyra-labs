@@ -1,3 +1,5 @@
+import { atPrompt } from './prose'
+
 /** A page something was checked against. */
 export interface SourcePage { url: string; title: string }
 export type LessonSummary = {
@@ -16,7 +18,9 @@ export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | nul
 export type DoStep = { type?: string | null; do?: string | null; see?: string | null; output?: string | null; then?: string[] | null }
 /** A part's own words, and the lines it has the learner type. */
 export const saidIn = (part: LessonPart) => [...part.text, ...(part.steps ?? []).flatMap((s) => [s.do, s.see, ...(s.then ?? [])]).filter((t): t is string => !!t), ...(part.then ?? [])]
-export const typedIn = (part: LessonPart) => (part.steps ?? []).flatMap((s) => (s.type ? [{ command: s.type, note: s.see ?? '' }] : []))
+/** Not the lines of a here document: they are text, not commands. */
+export const typedIn = (part: LessonPart) => commandsIn((part.steps ?? []).flatMap((s) => (s.type ? [{ command: s.type, note: s.see ?? '' }] : [])))
+const commandsIn = (lines: { command: string; note: string }[]) => lines.filter((_, i) => atPrompt(lines.map((l) => l.command))[i])
 /** A small goal to type after a part. Nothing checks it. `command` is one way to reach it. */
 export type Exercise = { task: string; command: string; output: string; note?: string | null }
 /** A mistake that is easy to make, how it shows and how to avoid it. `task` is a practice task to try it on. */

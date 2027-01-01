@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { rowsOf, taskOf, withList, wordsOf } from '../src/lib/prose'
+import { atPrompt, listsOf, rowsOf, taskOf, withList, wordsOf } from '../src/lib/prose'
 
 const content = join(import.meta.dirname, '../../src/VeyraLabs.Api')
 const files = (folder: string, end: string) => readdirSync(join(content, folder)).filter((f) => f.endsWith(end))
@@ -17,6 +17,16 @@ test('a list is a list also where it comes first, and a term that opens a point 
   expect(withList('- **hard link**: a second name\n- a **plain** point')).toEqual(['', '**hard link**: a second name', 'a **plain** point'])
   expect(withList('Two kinds:\n- one\n- two')).toEqual(['Two kinds:', 'one', 'two'])
   expect(wordsOf(['- **hard link**: a second name\n- a **plain** point'])).toEqual(['hard link'])
+})
+
+test('the lines of a here document are not commands', () => {
+  expect(atPrompt(['cat > a <<EOF', 'dog', 'EOF', 'cat a'])).toEqual([true, false, false, true])
+  expect(atPrompt(["cat <<'END'", 'x', 'END'])).toEqual([true, false, false])
+  expect(atPrompt(['crontab - <<< "a line"', 'ls'])).toEqual([true, true])
+})
+
+test('a recap takes only the lists of a text', () => {
+  expect(listsOf(['Two signs:', '- `>`: write\n- `>>`: add', 'One more:\n- `2>`: errors'])).toEqual(['- `>`: write\n- `>>`: add', '- `2>`: errors'])
 })
 
 test('every word of every ticket is still there, in order', () => {

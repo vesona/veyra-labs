@@ -219,7 +219,7 @@
           "type": "tar -czf bad.tar.gz /etc/shadow",
           "see": "Errors.",
           "output": "tar: Removing leading `/' from member names\ntar: etc/shadow: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors",
-          "then": ["`/etc/shadow` holds the passwords, and only root may read it. An archive was still made, without that file. Read the messages, and back up system files with `sudo`."]
+          "then": ["`/etc/shadow` holds the scrambled passwords, and only root may read it. An archive was still made, without that file. Read the messages, and back up system files with `sudo`."]
         }
       ],
       "then": ["You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting.", "The commands from this part:", "- `tar -C <folder> <name>`: store the shorter name\n- `sudo tar`: read every file, and restore owners"],
@@ -227,13 +227,13 @@
         "task": "Pack the folder `/etc/ssh`, which holds the settings for signing in from another computer, into `ssh.tar` in your home folder. The stored names must start with `ssh/`. List it.",
         "command": "sudo tar -cf ssh.tar -C /etc ssh\ntar -tf ssh.tar",
         "output": "ssh/\nssh/ssh_config\nssh/ssh_config.d/\nssh/ssh_config.d/50-redhat.conf\nssh/ssh_host_ed25519_key\nssh/ssh_host_ed25519_key.pub\nssh/sshd_config\nssh/sshd_config.d/\nssh/sshd_config.d/40-redhat-crypto-policies.conf\nssh/sshd_config.d/50-redhat.conf",
-        "note": ""
+        "note": "The archive now also holds the server's secret keys. On a real server, delete it when you are done with it."
       }
     },
     {
       "title": "gzip, bzip2 and xz on single files",
       "text": [
-        "For one big file you do not need `tar`. Three programs compress a single file, and they **replace** it with the smaller one."
+        "For one big file you do not need `tar`. Three programs compress a single file, and they replace it with the smaller one."
       ],
       "steps": [
         {

@@ -3,8 +3,9 @@ import { Link, useLocation } from 'react-router'
 import { askPartner, type Study } from '../lib/labContext'
 import { useAiReady } from '../lib/models'
 import { saidIn, typedIn, type LessonView } from '../lib/lessons'
-import { wordsOf } from '../lib/prose'
+import { listsOf, wordsOf } from '../lib/prose'
 import { formatted } from './Debrief'
+import { Article } from './Prose'
 import { Button, Modal, cn } from './ui'
 
 /*
@@ -38,11 +39,14 @@ export function Recap({ lesson, className }: { lesson: LessonView; className?: s
         <ol>
           {lesson.parts.map((part, i) => {
             const words = wordsOf(saidIn(part))
-            const steps = [...typedIn(part), ...(part.walk ?? []).filter((s) => !s.where)]
+            // The lists that close a part's steps sum it up. A part without them is summed up by its commands.
+            const lists = part.steps ? listsOf(part.then ?? []) : []
+            const steps = lists.length ? [] : [...typedIn(part), ...(part.walk ?? []).filter((s) => !s.where)]
             return (
               <li key={part.title} className="border-t border-line py-3">
                 <Link to={`#part-${i + 1}`} replace state={state} className="link font-semibold" onClick={() => setOpen(false)}>{i + 1}. {part.title}</Link>
                 {words.length > 0 && <p className="mt-1 text-sm text-muted">{words.join(', ')}</p>}
+                {lists.length > 0 && <Article text={lists} />}
                 {steps.length > 0 && (
                   <dl className="mt-2 grid items-baseline gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
                     {steps.map((step, n) => (

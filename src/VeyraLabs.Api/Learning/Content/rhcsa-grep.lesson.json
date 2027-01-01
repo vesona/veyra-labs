@@ -47,7 +47,7 @@
         },
         {
           "type": "grep -v ok access.log",
-          "see": "This prints the lines that do **not** contain `ok`.",
+          "see": "This prints the lines that do not contain `ok`.",
           "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12"
         },
         {

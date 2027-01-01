@@ -74,7 +74,7 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
           <button type="button" className="drawer-title drawer-pull" aria-expanded={false} onClick={pull} title="Open a terminal on a server for this lesson">
             <ChevronUp size={18} aria-hidden />
             <b>Practice</b>
-            <span className="drawer-about">Open a terminal</span>
+            <span className="drawer-about">Open the practice terminal</span>
           </button>
         )}
         {open && (

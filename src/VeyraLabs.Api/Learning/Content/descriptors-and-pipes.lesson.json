@@ -102,7 +102,7 @@
         {
           "type": "ls /nowhere | wc -l",
           "see": "The error does not go through the pipe, so it is on the screen, and `wc` counted no lines.",
-          "output": "0\nls: cannot access '/nowhere': No such file or directory"
+          "output": "ls: cannot access '/nowhere': No such file or directory\n0"
         },
         {
           "type": "ls /nowhere 2>&1 | wc -l",

@@ -20,7 +20,7 @@
         "- `sudo apt update`: fetch the lists of what is available. It installs nothing\n- `sudo apt upgrade`: install newer versions. It never removes a package to do it\n- `sudo apt full-upgrade`: may also remove packages, when that is needed\n- `sudo apt install <name>`: install a package\n- `sudo apt remove <name>`: remove it, and keep its settings files\n- `sudo apt purge <name>`: remove it and its settings files"
       ],
       "walk": [
-        {"command": "sudo apt update", "noTry": "The practice server has no package tools", "output": "Hit:1 http://archive.ubuntu.com/ubuntu resolute InRelease\nReading package lists...", "note": "On a real server, and only the first and last lines. It needs the network."}
+        {"command": "sudo apt update", "noTry": "The practice server has no package tools", "output": "Hit:1 http://archive.ubuntu.com/ubuntu resolute InRelease\nReading package lists...\n18 packages can be upgraded. Run 'apt list --upgradable' to see them.", "note": "On a real server, with only some of the lines shown. It needs the network, and your count will differ."}
       ],
       "steps": [
         {"type": "cat /etc/os-release", "see": "Says which system this is, and so which package tools it has.", "output": "PRETTY_NAME=\"Ubuntu Server (simulated)\"\nID=ubuntu"}
@@ -46,7 +46,7 @@
       ],
       "walk": [
         {"command": "dpkg -S /usr/bin/grep", "noTry": "The practice server has no package tools", "output": "grep: /usr/bin/grep", "note": "On a real server: this file came from the `grep` package."},
-        {"command": "apt-cache policy bash", "noTry": "The practice server has no package tools", "output": "bash:\n  Installed: 5.3-2ubuntu1\n  Candidate: 5.3-2ubuntu1", "note": "On a real server. **Installed** is what you have, and **candidate** what an upgrade would give."}
+        {"command": "apt-cache policy bash", "noTry": "The practice server has no package tools", "output": "bash:\n  Installed: 5.3-2ubuntu1\n  Candidate: 5.3-2ubuntu1\n  Version table:\n *** 5.3-2ubuntu1 500\n        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages\n        100 /var/lib/dpkg/status", "note": "On a real server. **Installed** is what you have, and **candidate** what an upgrade would give."}
       ],
       "goals": [
         {"task": "Before asking which package it came from, find the full path of the program `sed`.", "command": "which sed", "output": "/usr/bin/sed"}
@@ -78,7 +78,7 @@
         "- `sudo apt-mark hold <package>`: keep it at this version\n- `sudo apt-mark unhold <package>`: let it move again\n- `apt-mark showhold`: list the holds\n- `apt-cache policy <package>`: also lists the repositories that offer it"
       ],
       "walk": [
-        {"command": "apt-cache policy sudo", "noTry": "The practice server has no package tools", "output": "sudo:\n  Installed: 1.9.17p2-1ubuntu3.3\n  Candidate: 1.9.17p2-1ubuntu3.3\n  Version table:\n *** 1.9.17p2-1ubuntu3.3 500\n        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages\n        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages", "note": "On a real server: the installed version is already the candidate. It comes from the updates and security repositories."}
+        {"command": "apt-cache policy sudo", "noTry": "The practice server has no package tools", "output": "sudo:\n  Installed: 1.9.17p2-1ubuntu3.4\n  Candidate: 1.9.17p2-1ubuntu3.4\n  Version table:\n *** 1.9.17p2-1ubuntu3.4 500\n        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages\n        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages\n        100 /var/lib/dpkg/status\n     1.9.17p2-1ubuntu3 500\n        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages", "note": "On a real server: the installed version is already the candidate. It comes from the updates and security repositories."}
       ]
     },
     {

@@ -74,12 +74,12 @@
         {
           "type": "ls /nowhere; echo $?",
           "see": "A failure has a status that is not 0. Which number is the command's own choice.",
-          "output": "2\nls: cannot access '/nowhere': No such file or directory"
+          "output": "ls: cannot access '/nowhere': No such file or directory\n2"
         },
         {
           "type": "./notes.txt; echo $?",
           "see": "Found, but the file has no permission to be run.",
-          "output": "126\nbash: ./notes.txt: Permission denied"
+          "output": "bash: ./notes.txt: Permission denied\n126"
         }
       ],
       "walk": [
@@ -98,7 +98,7 @@
         {
           "task": "Make the shell report that it found no command called `nothing-here`.",
           "command": "nothing-here; echo $?",
-          "output": "127\nnothing-here: command not found"
+          "output": "nothing-here: command not found\n127"
         }
       ]
     },
@@ -135,7 +135,7 @@
         {
           "task": "Find the status that a command ends with when it cannot be found.",
           "command": "qqq; echo $?",
-          "output": "127\nqqq: command not found"
+          "output": "qqq: command not found\n127"
         },
         {
           "task": "Find out what happens to your variable `n`, set to 5, when a child shell sets its own `n` to 9.",

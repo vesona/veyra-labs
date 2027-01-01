@@ -88,7 +88,7 @@
         {
           "task": "Give `week.txt` a second name, `plan.txt`, that stays good even if `week.txt` is deleted.",
           "command": "ln week.txt plan.txt\nls -l week.txt plan.txt",
-          "output": "-rw-r--r-- 2 student student 13 Jan  1 03:45 week.txt\n-rw-r--r-- 2 student student 13 Jan  1 03:45 plan.txt"
+          "output": "-rw-r--r-- 2 student student 13 Jan  1 03:45 plan.txt\n-rw-r--r-- 2 student student 13 Jan  1 03:45 week.txt"
         },
         {
           "task": "Make a link in the folder `old` called `now`, which holds the path to your `week.txt` from the top, and read the file through it.",

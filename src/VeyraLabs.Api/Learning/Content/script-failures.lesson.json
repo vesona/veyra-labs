@@ -38,12 +38,12 @@
         {
           "type": "ls /nowhere; echo $?",
           "see": "It failed, so the status is not 0. The number can differ between commands.",
-          "output": "2\nls: cannot access '/nowhere': No such file or directory"
+          "output": "ls: cannot access '/nowhere': No such file or directory\n2"
         },
         {
           "type": "ls /nowhere || echo 'not there'",
           "see": "The right side runs because the left one failed.",
-          "output": "not there\nls: cannot access '/nowhere': No such file or directory"
+          "output": "ls: cannot access '/nowhere': No such file or directory\nnot there"
         }
       ],
       "walk": [
@@ -62,7 +62,7 @@
         {
           "task": "Try to make a folder `/etc/try`, which you may not, and print `could not` only if it fails.",
           "command": "mkdir /etc/try || echo 'could not'",
-          "output": "could not\nmkdir: cannot create directory ‘/etc/try’: Permission denied"
+          "output": "mkdir: cannot create directory ‘/etc/try’: Permission denied\ncould not"
         }
       ]
     },
@@ -96,7 +96,7 @@
         {
           "task": "Make the shell report a failure for `ls /nowhere | sort`, and show the status.",
           "command": "set -o pipefail\nls /nowhere | sort; echo $?",
-          "output": "2\nls: cannot access '/nowhere': No such file or directory"
+          "output": "ls: cannot access '/nowhere': No such file or directory\n2"
         }
       ]
     },

@@ -75,7 +75,7 @@
         {"type": "cat /etc/ssh/sshd_config.d/10-screen.conf", "see": "An extra file, read first, and so it wins over the main file.", "output": "X11Forwarding yes"}
       ],
       "goals": [
-        {"task": "Find every line about `X11Forwarding`, and decide which value is used.", "command": "grep -r X11Forwarding /etc/ssh", "output": "/etc/ssh/sshd_config:X11Forwarding no\n/etc/ssh/sshd_config.d/10-screen.conf:X11Forwarding yes", "note": "The file in `sshd_config.d` is read first, so the value is `yes`."}
+        {"task": "Find every line about `X11Forwarding`, and decide which value is used.", "command": "grep -r X11Forwarding /etc/ssh", "output": "/etc/ssh/sshd_config:X11Forwarding no\n/etc/ssh/sshd_config.d/10-screen.conf:X11Forwarding yes", "note": "The file in `sshd_config.d` is read first, so the value is `yes`. A real server also says that you may not read its private host keys."}
       ],
       "more": [
         "Keep your current session open, and test a new sign-in before you close it. With password sign-in off, guessing passwords over SSH no longer works."

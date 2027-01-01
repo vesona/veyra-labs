@@ -68,11 +68,11 @@
           ]
         },
         {
-          "task": "`ana` only ever types a password. This line appears at 03:00. What does it suggest?",
-          "record": "Nov 06 03:00:12 db01 sshd-session[902]: Accepted publickey for ana from 203.0.113.77 port 52200 ssh2: RSA SHA256:<fingerprint>",
-          "answer": "Someone holds a key that opens the account: either a stolen one or one that was added.",
+          "task": "The account `deploy` is meant to sign in with a key only. Which line needs a closer look, and why?",
+          "record": "Nov 07 02:00:04 db01 sshd-session[950]: Accepted publickey for deploy from 198.51.100.9 port 50010 ssh2: ED25519 SHA256:<fingerprint>\nNov 07 02:41:18 db01 sshd-session[961]: Accepted password for deploy from 203.0.113.12 port 50200 ssh2",
+          "answer": "The second. A password was accepted, so password sign-in is still possible and someone knows the password.",
           "working": [
-            "- `publickey` means no password was asked\n- So the account's list of allowed keys is the next thing to read"
+            "`publickey` and `password` say how each person proved who they were."
           ]
         }
       ]
@@ -115,10 +115,10 @@
       ],
       "goals": [
         {
-          "task": "You must list every SSH sign-in to a Rocky server last night, file copies included. What do you read?",
-          "answer": "The journal: `sudo journalctl -u sshd`, limited to last night.",
+          "task": "`last` shows nobody signed in to this Rocky server last night, yet a file appeared at 02:00. What do you read next, and why?",
+          "answer": "The journal for `sshd` around 02:00. A file copy opens no terminal, so `last` can leave it out.",
           "working": [
-            "`last` can miss a connection that opened no terminal."
+            "An empty list from `last` does not mean no sign-in."
           ]
         }
       ]

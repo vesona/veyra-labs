@@ -55,13 +55,12 @@
       ],
       "goals": [
         {
-          "task": "Where did the person behind the account `ops9` connect from?",
-          "record": "02:00 sshd: Failed password for bo from 198.51.100.4\n02:01 sshd: Accepted password for ana from 203.0.113.9\n02:04 sudo:  ana : TTY=pts/0 ; USER=root ; COMMAND=/sbin/useradd ops9\n02:04 useradd: new user: name=ops9",
-          "answer": "`203.0.113.9`, using the account `ana`.",
+          "task": "What can you say about who made `ops7`, and what can you not?",
+          "record": "14:00 sshd: Accepted password for root from 198.51.100.77\n14:03 useradd: new user: name=ops7",
+          "answer": "Someone signed in as `root` from `198.51.100.77` and the account appeared three minutes later. With no `sudo` line and a shared account, which person it was is not shown.",
           "working": [
-            "- The `sudo` line just before names `ana`\n- `ana`'s `Accepted` line shows the address\n- The failed line for `bo` is a different person and a different session"
-          ],
-          "note": "Each line is shortened."
+            "Signing in as root leaves no line naming who asked, so the SSH line is the place to look."
+          ]
         }
       ],
       "more": [
@@ -104,10 +103,11 @@
       ],
       "goals": [
         {
-          "task": "A ticket asks `it-admin` to create `maria`, and the log shows just that. But `it-admin` signed in from an address never seen before. What now?",
-          "answer": "Ask the real `it-admin`, by a route you already trust.",
+          "task": "No ticket mentions this account. Is that enough to call it an intrusion? Say what you would do.",
+          "record": "Usual address of it-admin: 198.51.100.20\nTue 10:02 sshd: Accepted publickey for it-admin from 198.51.100.20\nTue 10:04 useradd: new user: name=backup2",
+          "answer": "No. The sign-in comes from the administrator's usual address in working hours, so it may be a missing ticket. Ask `it-admin` by a route you already trust before calling it either.",
           "working": [
-            "- The ticket explains the account\n- It does not explain the address, so the sign-in is still open"
+            "A missing request is a question to ask, not a finding."
           ]
         }
       ]

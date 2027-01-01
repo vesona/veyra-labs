@@ -95,10 +95,10 @@
       ],
       "goals": [
         {
-          "task": "A user's history shows no copy command. A network log shows a large copy from that account. Which do you rely on?",
-          "answer": "The network log.",
+          "task": "`~/.bash_history` shows `rm report.csv`. The user says they never ran it. What can the history file settle?",
+          "answer": "Nothing on its own. The user can edit it, and so can anyone who gets into that account. Look for a record the user cannot change.",
           "working": [
-            "A history can simply lack the line."
+            "A history is a clue in both directions."
           ]
         }
       ]
@@ -114,10 +114,10 @@
       ],
       "goals": [
         {
-          "task": "A watch was added on Tuesday at 09:00. The file was changed that day at 08:30 and at 10:00. What do the audit records show?",
-          "answer": "Only the 10:00 change.",
+          "task": "An audit watch was added at 09:00 and removed at 12:00. A file was changed at some point today, and the watch shows nothing. When could the change have happened?",
+          "answer": "Before 09:00 or after 12:00.",
           "working": [
-            "The rule did not exist at 08:30."
+            "A rule records only while it is in place."
           ]
         }
       ]

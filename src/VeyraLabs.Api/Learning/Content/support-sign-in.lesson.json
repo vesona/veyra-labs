@@ -27,10 +27,10 @@
       ],
       "goals": [
         {
-          "task": "You ring the number on record before a reset. Sam answers and says they asked for nothing. What do you do?",
-          "answer": "Change nothing, and report it.",
+          "task": "A caller asks for a reset and gives a mobile number to ring back. It is not the one on record. What do you do?",
+          "answer": "Do not ring that number. Ring the one on record, or confirm identity another way your company allows.",
           "working": [
-            "Someone else tried to get into Sam's account."
+            "A number supplied by the caller proves nothing about who the caller is."
           ]
         }
       ]
@@ -65,10 +65,11 @@
           "note": "The account's end date has passed."
         },
         {
-          "task": "`sudo faillock --user lee` lists many failed tries, and Lee has since found the right password. What lets Lee in?",
-          "answer": "`sudo faillock --user lee --reset`",
+          "task": "Kim cannot sign in. These two commands show this. What do you do, and what do you leave alone?",
+          "record": "$ sudo passwd -S kim\nkim P 2026-01-01 0 99999 7 -1\n$ sudo faillock --user kim\n(three valid entries from the last minutes)",
+          "answer": "Clear the wrong tries with `sudo faillock --user kim --reset`, after confirming it is Kim. Leave the password as it is: `P` shows it is not locked.",
           "working": [
-            "It clears the count of wrong tries. Unlocking the password does not."
+            "Two separate locks, each shown by its own command."
           ]
         }
       ],
@@ -112,17 +113,17 @@
       ],
       "goals": [
         {
-          "task": "Since a password change, an account locks on weekdays, soon after the office PC is switched on. What do you check?",
-          "answer": "Passwords saved on that PC.",
+          "task": "An account locks again ten minutes after each unlock, even at night when the user's PC is switched off. Where else do you look?",
+          "answer": "At other things that may hold the old password: a phone's mail, a mapped drive on another computer, a service or a scheduled task. The sign-in log names where the tries come from.",
           "working": [
-            "Something starts with the PC and tries the old one."
+            "Something is still trying. Find the source before unlocking again."
           ]
         },
         {
-          "task": "Lee left last month. A colleague says Lee's manager agreed that you enable the account to fetch a file. What do you do first?",
-          "answer": "Get the yes from whoever decides it, and hear it yourself.",
+          "task": "A manager writes from their own company address: enable Lee's old account today, HR already knows. What do you check before acting?",
+          "answer": "That the person who owns the decision agrees, confirmed by a route you already know, and recorded in a ticket.",
           "working": [
-            "A colleague's report of a yes is not the yes."
+            "A mail can be wrong or forged, and one person saying another knows is not that person's yes."
           ]
         }
       ]
@@ -138,10 +139,10 @@
       ],
       "goals": [
         {
-          "task": "A user approved a prompt they had not started, to make it go away. What do you do first?",
-          "answer": "End their sessions and change the password.",
+          "task": "A user's phone keeps showing sign-in prompts while they are at lunch. They denied each one. Is anything left to do?",
+          "answer": "Yes. Someone has their password: change it, end sessions and report it.",
           "working": [
-            "The approval let someone in, and they already had the password."
+            "A prompt appears after the first step has already succeeded."
           ]
         }
       ]
@@ -156,10 +157,10 @@
       ],
       "goals": [
         {
-          "task": "A locked-out worker is at home and can read mail only at work. Where do you send the temporary password?",
-          "answer": "Say it on a call to their known number.",
+          "task": "A locked-out worker asks you to text the temporary password to a colleague's phone, since theirs is broken. What do you do?",
+          "answer": "Do not. Give it to the worker alone, by a route you can confirm is theirs, for example in person or a call to a number on record.",
           "working": [
-            "It reaches that person and nobody else."
+            "Whoever holds the temporary password can get in as them."
           ]
         }
       ]

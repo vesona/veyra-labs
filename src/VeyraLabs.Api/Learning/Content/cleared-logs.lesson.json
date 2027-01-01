@@ -100,10 +100,11 @@
       ],
       "goals": [
         {
-          "task": "An administrator emptied the log at 09:00 on a day with planned maintenance, from their usual PC. What is the sound call?",
-          "answer": "Likely planned. Confirm it with the administrator and the plan, then record both.",
+          "task": "This Security log was emptied inside a planned change window. Does the plan cover it? Say what you would do.",
+          "record": "Change plan: Sat 22:00-23:00, j.doyle installs updates on FS02\n1102  Sat 22:14  DC01  SubjectUserName: r.haddad",
+          "answer": "Not as far as this shows. The plan names updates on FS02 by another administrator, not emptying the log on DC01. Ask both, and read the collected copy.",
           "working": [
-            "- The facts around it fit ordinary work\n- \"Likely\" is not proof until someone confirms it"
+            "A planned window explains the work that was planned, not everything done during it."
           ]
         }
       ]

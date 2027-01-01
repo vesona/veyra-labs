@@ -28,11 +28,11 @@
       ],
       "goals": [
         {
-          "task": "Which of the five is missing here?",
-          "record": "Sam cannot print since 08:40. Queue was stuck. Restarted the print service.",
-          "answer": "How you know it works. Nothing shows that Sam can print now.",
+          "task": "Which of the five is missing from this note?",
+          "record": "Rosa's laptop could not open the shared drive. Reconnected the drive. At 10:15 Rosa opened a file on it and saved it.",
+          "answer": "What was found: why the drive was not connected. Without it, the next person cannot tell whether it will happen again.",
           "working": [
-            "Restarting the service is what was changed, not proof."
+            "The note says who, what was seen, what was changed and how it was checked."
           ]
         }
       ]
@@ -55,10 +55,10 @@
       ],
       "goals": [
         {
-          "task": "You ran `Get-Service Spooler` once and saw `Stopped`. Which line can go in the ticket as a fact?",
-          "answer": "\"Spooler was stopped when checked.\"",
+          "task": "A user says the spooler \"crashes every morning\". You check once, at 14:00, and it runs. Which two lines go in the ticket?",
+          "answer": "- Reported by the user: the print service stops in the mornings\n- Checked at 14:00: the service was running",
           "working": [
-            "- You saw it once, at one moment\n- \"Keeps stopping\" or \"crashed\" would be guesses"
+            "Keep what you were told apart from what you saw."
           ]
         },
         {
@@ -88,10 +88,10 @@
       ],
       "goals": [
         {
-          "task": "A user mails you their password so that you can test, and you use it. What goes in the ticket, and what happens next?",
-          "answer": "Note the test without the password. Have them change it.",
+          "task": "A screenshot a user sent for a ticket shows the office Wi-Fi password on a sticky note. What do you do with it?",
+          "answer": "Do not attach it. Crop or blank the password first, delete the original where you can, and have the password changed according to your rules.",
           "working": [
-            "The password still exists in the mail and has been seen by you."
+            "A ticket is read by many people and kept for a long time."
           ]
         }
       ]

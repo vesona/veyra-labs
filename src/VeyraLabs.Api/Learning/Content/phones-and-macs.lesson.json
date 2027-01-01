@@ -45,10 +45,10 @@
           ]
         },
         {
-          "task": "FileVault is on, the password is forgotten and there is no recovery key or other way to reset it. A colleague says to move the disk to another Mac. Why will that fail?",
-          "answer": "The data stays encrypted.",
+          "task": "A Mac with FileVault on is going to a repair shop. The owner wants the shop to be unable to read the files, but must get them back afterwards. What do you check before it leaves?",
+          "answer": "- A current backup, such as Time Machine, that can be restored\n- That the recovery key, or the Apple Account reset, works and is kept by the owner",
           "working": [
-            "Without the password or key, the disk is unreadable anywhere."
+            "Encryption protects the files from others and from the owner alike, if every way back is lost."
           ]
         }
       ]
@@ -70,10 +70,10 @@
       ],
       "goals": [
         {
-          "task": "One app fails on Wi-Fi and on mobile data, while other apps work on both. What is now unlikely?",
-          "answer": "A fault in one network.",
+          "task": "A mail app fails on the office Wi-Fi only. It works on mobile data and at home. Where do you look now?",
+          "answer": "At the office network, for example what it blocks or which address it gives the server's name.",
           "working": [
-            "The app fails on both."
+            "The app, the phone and the account all work elsewhere."
           ]
         }
       ]
@@ -89,10 +89,10 @@
       ],
       "goals": [
         {
-          "task": "An employee saved a company file in their own photo album. They leave, and the company removes the work profile. What happens to the file?",
-          "answer": "It stays on the phone.",
+          "task": "A leaver's personal phone has company mail in a work profile, and one company file saved to the ordinary downloads folder. You remove the profile. What is left to do?",
+          "answer": "Ask them to delete the saved file, record it, and end their sign-ins. Removing the profile does not reach the file.",
           "working": [
-            "It was saved outside the work area."
+            "Control of a personal phone stops at the edge of the work area."
           ]
         }
       ]
@@ -115,17 +115,17 @@
       ],
       "goals": [
         {
-          "task": "A stolen laptop had company mail open in its browser. A colleague changes the password and calls the job done. What may still be true?",
-          "answer": "The thief's open session still works.",
+          "task": "A laptop is stolen. You have changed the password. Write the two things still to do about access.",
+          "answer": "- End every signed-in session of that account\n- Lock or erase the laptop from the management service",
           "working": [
-            "Sessions need to be ended."
+            "A new password does not by itself sign out what is already signed in."
           ]
         },
         {
-          "task": "A person wiped their old phone, then found the sign-in app had not been moved. What happens at the next sign-in?",
-          "answer": "They are locked out until another way to sign in is set up.",
+          "task": "Someone gets a new phone on Friday. Their sign-in codes come from an app on the old one. What do you tell them to do, and in what order?",
+          "answer": "Set up the app on the new phone while the old one still works, test a sign-in with it, and only then wipe the old phone.",
           "working": [
-            "The codes lived on the wiped phone."
+            "Keep one working way in until the next one is proven."
           ]
         }
       ]

@@ -28,10 +28,10 @@
       ],
       "goals": [
         {
-          "task": "A server with default settings shows 4624 events and no 4688 events. Did any program run?",
-          "answer": "The log cannot say.",
+          "task": "This server has default audit settings. Which of the two questions can its Security log answer: who signed in, and which programs they ran?",
+          "answer": "Only who signed in. Successful sign-ins are recorded by default, and program starts are not.",
           "working": [
-            "- 4688 is not recorded by default\n- No record is not the same as no event"
+            "Ask of each question which event would answer it, then whether that event is on."
           ]
         }
       ]
@@ -85,10 +85,10 @@
           ]
         },
         {
-          "task": "After an incident you switch on process recording. A colleague asks what ran last night. What do you say?",
-          "answer": "These logs cannot determine it.",
+          "task": "Process recording was switched on last Monday, without command lines. You are asked what `net.exe` was told to do on Tuesday. What do you report?",
+          "answer": "That it ran, by which account and when, and that what it was told to do cannot be determined. Command line recording would have shown it.",
           "working": [
-            "The setting was not on last night."
+            "One setting gives the program, a second one gives the words typed after it."
           ]
         }
       ]

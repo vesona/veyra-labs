@@ -104,10 +104,10 @@
           ]
         },
         {
-          "task": "Sam's 20-letter password has not changed in two years. Today Sam typed it into a page that turned out to be fake. What now?",
-          "answer": "Change it at once from a clean device, and end the open sessions.",
+          "task": "A user typed their password into a fake page, and the account has a second factor. A colleague says nothing needs doing. What do you do?",
+          "answer": "Change the password from a clean device, end open sessions, look for sign-ins and new second factors, and report it.",
           "working": [
-            "- Its length does not help once someone has it\n- A fake page is a sign that it has leaked"
+            "The password is known to someone else. A second factor lowers the risk and does not make the leak harmless."
           ]
         }
       ]

@@ -46,10 +46,11 @@
       ],
       "goals": [
         {
-          "task": "A PC shows the maker's logo, then \"no boot device\". Which parts are probably working?",
-          "answer": "Power, processor, memory and firmware.",
+          "task": "This PC stops before any logo appears. Where in the start is it stuck, and what can you leave alone for now?",
+          "record": "Power button: fans spin\nScreen: black\nSpeaker: one long beep, two short",
+          "answer": "It is in the firmware's checks. The drive's system, its boot loader and the kernel have not been reached, so leave them for now.",
           "working": [
-            "The firmware ran and looked for a drive. The fault is with the drive, its cable or the boot order."
+            "Nothing is loaded from the drive until the checks pass. The beeps come from the mainboard: look them up in its manual."
           ]
         }
       ]
@@ -71,17 +72,18 @@
       ],
       "goals": [
         {
-          "task": "A laptop stalls with many tabs open. The drive light stays on and the processor is mostly idle. What would help most?",
-          "answer": "More memory, or fewer tabs.",
+          "task": "A colleague wants to buy a faster processor for this slow PC. What do you say?",
+          "record": "Processor: 8% busy\nMemory: 97% in use\nDrive: 100% busy",
+          "answer": "It would not help. The processor is mostly waiting while the drive is busy and memory is full, so more memory or fewer open programs is the fix.",
           "working": [
-            "The drive is busy with swapping."
+            "Buy for the part that is short."
           ]
         },
         {
-          "task": "A PC is fast when started and slow after 20 minutes, with loud fans. Why would cleaning help?",
-          "answer": "Dust traps heat, and heat makes the processor slow itself.",
+          "task": "A PC slows after an hour. It is cooler on the floor by a heater than it was last week on the desk. Give two checks before replacing any part.",
+          "answer": "- Read the temperature, or listen for the fans running hard\n- Move it away from the heater and clear dust from its vents",
           "working": [
-            "It takes time to heat up."
+            "Heat makes a processor slow itself. Change one thing and see whether the slowness goes with it."
           ]
         }
       ]
@@ -147,10 +149,10 @@
       ],
       "goals": [
         {
-          "task": "Drives are mirrored. A user deleted a folder yesterday, and a colleague says the second drive has it. Do you agree?",
-          "answer": "No. The delete was copied to both. Restore from a backup.",
+          "task": "A server with two mirrored drives is hit by ransomware tonight. There is also a copy made last month on a drive that was unplugged afterwards. What can you get back?",
+          "answer": "What was in the copy from last month. Both mirrored drives hold the encrypted files.",
           "working": [
-            "A mirror follows every change."
+            "- A mirror follows every change\n- The unplugged drive could not be reached, but anything newer than it is lost"
           ]
         }
       ]
@@ -166,10 +168,10 @@
       ],
       "goals": [
         {
-          "task": "A hard disk clicks and some files will not open. Which first step is risky?",
-          "answer": "A full repair scan.",
+          "task": "A drive has started clicking. The user wants three things today: a disk repair, their photos and a system update. In what order, and what do you drop?",
+          "answer": "Copy the photos first, smallest and most wanted before the rest. Drop the repair and the update: replace the drive.",
           "working": [
-            "It makes the failing drive read the most. Copy what matters first."
+            "Every extra read or write may be the drive's last, so spend them on what cannot be made again."
           ]
         },
         {

@@ -27,10 +27,10 @@
       ],
       "goals": [
         {
-          "task": "A caller says the shared drive is broken. You may ask one question before you touch anything. Which one rules out the most?",
-          "answer": "\"Can the others still open it?\"",
+          "task": "A caller says \"email is down\". Write one question that tells you whether to look at their computer or at the mail service.",
+          "answer": "\"Can you, or a colleague, get your mail in webmail or on another computer?\"",
           "working": [
-            "Yes points to this person's computer or account. No points to the server or network."
+            "A good first question splits the causes into two groups."
           ]
         },
         {
@@ -78,17 +78,17 @@
       ],
       "goals": [
         {
-          "task": "You believe the file server is down, as one user cannot open a file. Which check could show that you are wrong?",
-          "answer": "A colleague opens the same file.",
+          "task": "You suspect a bad network cable on one PC. Which single change would show that you are wrong?",
+          "answer": "Use a cable that is known to work. If the PC still has no network, the cable was not the cause.",
           "working": [
-            "If it opens for them, the server is not down."
+            "A useful check can come out against your idea."
           ]
         },
         {
-          "task": "You changed the DNS setting: no help. You then changed the proxy, and it works. What do you do before you write that the proxy was wrong?",
-          "answer": "Put the DNS setting back and test once more.",
+          "task": "A slow PC got faster after you removed a program, cleared temporary files and restarted it, all at once. A second PC has the same complaint. What do you do?",
+          "answer": "Change one thing at a time on the second PC, testing after each, starting with the restart.",
           "working": [
-            "Two things differ from before, so either or both could be the cure."
+            "From the first PC you cannot tell which of the three mattered."
           ]
         }
       ]
@@ -103,10 +103,10 @@
       ],
       "goals": [
         {
-          "task": "You cleared a print queue. The user needs to print a two-sided invoice. When is the ticket done?",
-          "answer": "When their invoice comes out, on both sides.",
+          "task": "You changed a setting and the error message is gone. The user has left for the day. Can you close the ticket?",
+          "answer": "Not yet. Keep it open until they have done their own task and say it works.",
           "working": [
-            "A test page shows the path works, not their job."
+            "A missing error is not the same as the work succeeding."
           ]
         }
       ]

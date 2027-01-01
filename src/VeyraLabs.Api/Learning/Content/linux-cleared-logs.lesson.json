@@ -72,10 +72,10 @@
       ],
       "goals": [
         {
-          "task": "On a server without sealing, `journalctl --verify` passes. An administrator says the logs are therefore genuine. What do you answer?",
-          "answer": "No. It shows only that the files that are left are consistent.",
+          "task": "On a server without sealing, `journalctl --verify` reports that one journal file fails. What does that tell you, and what does it not?",
+          "answer": "That file is damaged or was changed. It does not show which, or who did it: a crash or a bad disk can do this too.",
           "working": [
-            "- Whole files could have been removed\n- Without sealing, a carefully rewritten file can pass"
+            "The check looks at whether a file is consistent, not at why it is not."
           ]
         }
       ]
@@ -97,10 +97,11 @@
       ],
       "goals": [
         {
-          "task": "A server stopped forwarding at 02:55, and its `auth.log` was emptied at 03:00. What does the collector hold?",
-          "answer": "The lines up to 02:55. The five minutes after that were never sent.",
+          "task": "The collector's last line from this server is older than the emptying. What can you say about 02:55 to 03:00, and where would you look?",
+          "record": "Collector, last line from db01:  02:55:00\nauth.log on db01 emptied:       03:00:00",
+          "answer": "The collector cannot say what happened then. Look at the journal on the server, and at the sign-in records kept apart from `auth.log`.",
           "working": [
-            "A collector only has what reached it."
+            "Nothing there is not the same as nothing happened. The lines were simply never sent."
           ]
         }
       ]
@@ -112,10 +113,10 @@
       ],
       "goals": [
         {
-          "task": "On Rocky, someone empties `/var/log/secure` and `/var/log/wtmp`. Name two places that may still show tries to get in.",
-          "answer": "- `/var/log/btmp`, read with `lastb`\n- The journal, or a log collector",
+          "task": "On a Rocky server, `/var/log/btmp` is empty but `/var/log/secure` is full of failed passwords from last night. What does that suggest?",
+          "answer": "`btmp` was emptied or replaced after those tries, since failed tries are normally written to both. Check its owner, its time of change and whether rotation was due.",
           "working": [
-            "Each is stored apart from the two files that were emptied."
+            "Two records of the same events that disagree are themselves a finding."
           ]
         },
         {

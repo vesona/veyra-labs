@@ -45,17 +45,17 @@
       ],
       "goals": [
         {
-          "task": "Sam cannot print, and Priya prints to the same printer now. Which is not worth checking first?",
-          "answer": "The printer's toner.",
+          "task": "Nobody in the office can print to one printer, but everyone can print to the other. Is it worth restarting Sam's PC?",
+          "answer": "No. The fault is with that printer, its address or the server that shares it.",
           "working": [
-            "Priya's page shows that the printer prints."
+            "When many people fail in the same place, look at what they share."
           ]
         },
         {
-          "task": "The printer shows Ready. The test to its address fails from every PC. What do you suspect?",
-          "answer": "The printer's network connection or its address.",
+          "task": "`Test-NetConnection` to the printer succeeds from every PC, but no job prints and its screen says `Paper jam`. Where is the fault?",
+          "answer": "At the printer itself. Clear the jam.",
           "working": [
-            "The test asks only whether it can be reached."
+            "The network test only shows that the printer can be reached. Its own screen says what stops it."
           ]
         }
       ]
@@ -70,10 +70,10 @@
       ],
       "goals": [
         {
-          "task": "One stuck job survives a restart on a shared server. You delete the files in the queue folder. What must you tell people?",
-          "answer": "To send their waiting jobs again.",
+          "task": "On a shared print server, one person's job is stuck at the top of the queue and six wait behind it. What do you try before deleting files in the spool folder, and why?",
+          "answer": "Cancel that one job, then restart the spooler. Deleting the files throws away the other people's jobs too.",
           "working": [
-            "The folder held everyone's waiting jobs."
+            "Start with the step that removes the least."
           ]
         }
       ]
@@ -96,17 +96,17 @@
       ],
       "goals": [
         {
-          "task": "A printer with a reserved address is replaced by a new one of the same model. After a restart nobody can print. Why?",
-          "answer": "The reservation names the old printer's hardware address.",
+          "task": "A printer has no reservation. After a power cut it shows a different address on its screen, and nobody can print. What do you change, now and for next time?",
+          "answer": "Point the queue at the new address, or give the printer back the old one. Then make a DHCP reservation so the address stays.",
           "working": [
-            "The new device is a stranger to the reservation."
+            "The computers send to an address, not to a device."
           ]
         },
         {
-          "task": "One PC gets pages of strange symbols. Others print fine to the same printer. Where is the fault?",
-          "answer": "In the driver on that PC.",
+          "task": "Every PC that was set up this week prints strange symbols to one printer. Older PCs print well. What do you suspect?",
+          "answer": "The driver installed on the new PCs, for example the wrong model or language for that printer.",
           "working": [
-            "The printer and network work for everyone else."
+            "Find what the failing machines share that the working ones do not."
           ]
         }
       ]
@@ -121,10 +121,10 @@
       ],
       "goals": [
         {
-          "task": "A test page prints, but the user's PDF does not. Is the ticket done?",
-          "answer": "No. Their own document must print.",
+          "task": "You fixed a queue and the test page prints. The user needed labels from their stock program. What do you do before closing the ticket?",
+          "answer": "Have them print labels from the stock program, on the label paper, and check the result with them.",
           "working": [
-            "The test page is not what they needed."
+            "Their job can differ in program, paper and settings from a test page."
           ]
         }
       ]

@@ -20,10 +20,10 @@
       ],
       "goals": [
         {
-          "task": "Mail fails in Priya's program but works in webmail. What is now unlikely?",
-          "answer": "That the mailbox is gone or the password is wrong on the web.",
+          "task": "Priya's mail fails in webmail too, from two computers, while colleagues send and receive. What is now unlikely, and what do you look at?",
+          "answer": "A fault in one computer's mail program is unlikely. Look at Priya's account: password, lock, and the mailbox itself.",
           "working": [
-            "Webmail reached the mailbox with that password."
+            "The failure follows the person, not the device."
           ]
         }
       ]
@@ -45,10 +45,10 @@
       ],
       "goals": [
         {
-          "task": "A program receives new mail, but everything stays in the outbox. The server uses the usual encrypted ports. Which two do you test?",
-          "answer": "587 and 465.",
+          "task": "A user can send mail, but nothing new arrives in their program since this morning. Webmail shows the new messages. Which port do you test first, if the program uses IMAP?",
+          "answer": "Port 993 to the mail server.",
           "working": [
-            "Sending is what fails, and those are the sending ports."
+            "Reading is what fails, and IMAP reads on 993. Sending ports tell you nothing here."
           ]
         }
       ]
@@ -70,10 +70,10 @@
       ],
       "goals": [
         {
-          "task": "Mail to a partner returned a code starting with 4, and after several days the server gave up. What do you do?",
-          "answer": "Send it again later, and tell the partner by another route if it is urgent.",
+          "task": "A user has sent the same message five times, and each came back with `550 5.1.1`. What do you tell them?",
+          "answer": "Sending it again will not help. Check the address with the person by another route, correct it, then send once.",
           "working": [
-            "The cause was temporary, but nothing is retrying any more."
+            "A code that starts with 5 fails until the cause is fixed, and 5.1.1 points to the address."
           ]
         }
       ]
@@ -96,17 +96,18 @@
       ],
       "goals": [
         {
-          "task": "A new system sends your invoices. It is listed in SPF, but receivers cannot tell whether a message was altered on the way. Which record adds that?",
-          "answer": "DKIM.",
+          "task": "A partner says mail from your new invoice system arrives in junk. The headers show these results. Which check fails, and what do you add?",
+          "record": "spf=fail   (sender address 203.0.113.80 not permitted)\ndkim=none  (message not signed)",
+          "answer": "SPF fails: add the system to your SPF record, with what its maker says to include. DKIM is missing too, so set up signing.",
           "working": [
-            "It is the one that signs the message."
+            "Read each result on its own. One record lists who may send, the other signs the message."
           ]
         },
         {
-          "task": "A user finds a rule they did not make, forwarding bank mail outside. You delete it. What else is needed?",
-          "answer": "Change the password, end all sessions, check the second factors, and report it.",
+          "task": "You removed a strange forwarding rule yesterday. This morning it is back. What does that tell you, and what do you do?",
+          "answer": "Someone can still get into the account. Change the password, end all sessions, check second factors and connected apps, and report it.",
           "working": [
-            "Someone could create rules, so they had the account."
+            "Deleting the rule removed the sign of the problem, not the way in."
           ]
         }
       ],
@@ -124,10 +125,10 @@
       ],
       "goals": [
         {
-          "task": "A user typed their password into a fake page an hour ago. You delete the message. Is that enough?",
-          "answer": "No. Change the password, end sessions and report it.",
+          "task": "A user opened a link in a strange message, saw a sign-in page and closed it without typing. What do you do?",
+          "answer": "Report the message and have it removed for others. Check the account's recent sign-ins, and ask whether anything was downloaded.",
           "working": [
-            "The attacker holds the password, which deleting the message does not undo."
+            "Without a typed password the risk is lower, but the message may have reached others."
           ]
         }
       ]

@@ -20,10 +20,10 @@
       ],
       "goals": [
         {
-          "task": "\"The VPN is broken.\" With it off, no website opens either. What does this show?",
-          "answer": "The fault is in the network below the VPN.",
+          "task": "With the VPN off, websites open on a hotel network only after clicking Accept on a page. The VPN failed before that click. What do you try?",
+          "answer": "Accept the hotel's page first, then connect the VPN again.",
           "working": [
-            "The VPN cannot work without it."
+            "The tunnel needs a working network under it."
           ]
         }
       ]
@@ -45,10 +45,10 @@
       ],
       "goals": [
         {
-          "task": "A VPN gives error 809 on hotel Wi-Fi, and also on your phone's hotspot. What does the second test tell you?",
-          "answer": "The hotel is not the only cause.",
+          "task": "A VPN gives error 13801 at home and on a phone hotspot, and colleagues connect fine. Where do you look?",
+          "answer": "At this PC's certificates and the server name it uses: a missing root certificate or a wrong name. Pass it on with the error number.",
           "working": [
-            "The same error on a different network means something else also blocks it, such as the PC or the server."
+            "The networks differ and the others work, so look at what only this PC has."
           ]
         }
       ]
@@ -70,17 +70,17 @@
       ],
       "goals": [
         {
-          "task": "With the VPN on, `ping files` finds an address, but the wrong one, and the share does not open. By address it opens. Where do you look?",
-          "answer": "At the DNS server the PC is asking.",
+          "task": "With the VPN on, `ping files.office.lan` gives the right address, but `ping files` does not find the host. What is likely missing?",
+          "answer": "The office's DNS suffix, so the short name is not completed. Whoever runs the VPN can add it.",
           "working": [
-            "The connection works, and the name gives a wrong answer."
+            "The DNS server answers for the full name, so the server itself is reachable and asked."
           ]
         },
         {
-          "task": "A home printer stops when the VPN connects, and works when it disconnects. Why?",
-          "answer": "All traffic goes through the VPN: it is a full tunnel.",
+          "task": "With the VPN on, company files open and other websites load very slowly. A colleague's split tunnel does not do this. Why might that be?",
+          "answer": "This tunnel is probably full, so web traffic takes the long way through the company.",
           "working": [
-            "Traffic for the printer no longer stays in the house."
+            "Ask which traffic goes through the tunnel."
           ]
         }
       ]
@@ -102,10 +102,10 @@
       ],
       "goals": [
         {
-          "task": "At home the PC is `192.168.1.57`, the office server is `192.168.1.20`, and the VPN connects. What fails, and why?",
-          "answer": "Reaching the server: the PC looks for `.20` in the house.",
+          "task": "At home a PC is `192.168.0.20`. The office server is `192.168.1.20`. Will the home range hide the server?",
+          "answer": "No. The ranges differ in the third number, so the PC sends it through the VPN if the VPN gives it a route.",
           "working": [
-            "Both are in the same range."
+            "With a `/24` mask, the first three numbers decide what counts as the house."
           ]
         }
       ]
@@ -120,10 +120,10 @@
       ],
       "goals": [
         {
-          "task": "A director has a deadline and a certificate error. A colleague says \"just turn off the check\". What do you do?",
-          "answer": "Pass it to the VPN's owner with the details, and look for another way to meet the deadline.",
+          "task": "A user's VPN certificate expired last night and they ask you to change the PC's date back so it works today. What do you do?",
+          "answer": "Do not. Ask whoever runs the VPN for a new certificate, and say how urgent it is.",
           "working": [
-            "The check stops the PC from trusting an impostor."
+            "Changing the date weakens the same check, and breaks other things."
           ]
         }
       ]

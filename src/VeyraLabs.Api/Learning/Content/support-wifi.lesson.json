@@ -20,10 +20,10 @@
       ],
       "goals": [
         {
-          "task": "Ten phones work beside a laptop that cannot join. Which is the least likely cause?",
-          "answer": "That the access point is down.",
+          "task": "At one table, every laptop and phone drops off Wi-Fi. At other tables they work. What is the least likely cause?",
+          "answer": "A fault in one of the laptops.",
           "working": [
-            "The phones are using it."
+            "The trouble follows the place, not one device."
           ]
         }
       ]
@@ -53,10 +53,10 @@
           ]
         },
         {
-          "task": "`nslookup example.com` answers with an address, yet the browser cannot open the site. What does the answer rule out?",
-          "answer": "A failure to look up the name.",
+          "task": "A browser cannot open `example.com`. `nslookup example.com` times out, but `ping 192.0.2.10`, outside your network, gets replies. Which step fails?",
+          "answer": "Looking up names. The network connection works.",
           "working": [
-            "It says nothing about whether the site can be reached."
+            "An address that answers shows the link and route are fine."
           ]
         }
       ]
@@ -96,10 +96,10 @@
       ],
       "goals": [
         {
-          "task": "The pool is used up. A colleague who has worked all morning restarts the laptop. It may work, or get `169.254.`. What decides it?",
-          "answer": "Whether its old address is still free.",
+          "task": "The pool is used up. A visitor's laptop gets `169.254.`, while everyone already connected works. Restarting the visitor's laptop does not help. What would?",
+          "answer": "A free address: a larger pool, shorter leases, or disconnecting devices that no longer need one. Ask whoever runs DHCP.",
           "working": [
-            "A restarting laptop asks the server for an address again."
+            "The laptop is fine. There is nothing left to give it."
           ]
         },
         {
@@ -121,10 +121,10 @@
       ],
       "goals": [
         {
-          "task": "After you delete the profile of the office network, the PC no longer joins it by itself. Is something broken?",
-          "answer": "No. The saved sign-in was deleted.",
+          "task": "A user forgot the office network to fix a fault, and now it asks for a sign-in they do not know. What should have been checked first?",
+          "answer": "That they had the password or account details needed to join again.",
           "working": [
-            "Join it again with the password or account."
+            "Forgetting a network deletes what was saved."
           ]
         }
       ]
@@ -139,10 +139,10 @@
       ],
       "goals": [
         {
-          "task": "Only one far desk has poor Wi-Fi. A colleague wants to restart the access point. Why is that a poor first step?",
-          "answer": "It cuts off many to fix one spot, and the signal there would stay weak.",
+          "task": "One far desk has poor signal. Name two things to try that cut nobody else off.",
+          "answer": "- Move the laptop or the desk closer, or out from behind what blocks the signal\n- Try the other band, 2.4 GHz, which reaches further",
           "working": [
-            "The fault is the distance or what is in the way."
+            "Change what is at the desk before what everyone shares."
           ]
         }
       ]

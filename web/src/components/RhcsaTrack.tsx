@@ -104,7 +104,7 @@ export function dayItems(day: PlanDay, lessons: LessonSummary[], tasks: Exercise
   return [
     ...(day.lessons ?? []).flatMap((id): Coming[] => {
       const l = lessons.find((x) => x.id === id)
-      return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed, note: 'Lesson' }] : []
+      return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed, marked: l.marked, note: 'Lesson' }] : []
     }),
     // A mock exam comes before the day's tasks, while the learner is fresh.
     ...exams.map((e): Coming => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),

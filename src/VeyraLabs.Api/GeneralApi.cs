@@ -22,7 +22,7 @@ public static class GeneralApi
                     "rocky" => attempts.Track(DateTimeOffset.Now).Days,
                     "linux" when store.FollowsLinuxPlan() => LinuxStudy.Plan.Days,
                     _ => null,
-                }));
+                }, store.MarkedLessons()));
         api.MapGet("/systems", (ExerciseLibrary library) => new SystemChoice(library.Os,
             OperatingSystems.Ids.Where(library.HasContent).ToArray()));
         api.MapGet("/exercises", (string? system, AttemptService attempts) => attempts.Exercises(system));

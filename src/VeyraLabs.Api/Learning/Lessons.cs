@@ -100,8 +100,12 @@ public sealed record LessonRun(string LessonId, int Right, int Total, DateTimeOf
     public bool Passed => Right == Total;
 }
 
+/// <summary>A lesson the learner marked as done by hand. It is kept apart from check results: it counts as done on
+/// the lesson list and in study plans, and gives no points or skill progress.</summary>
+public sealed record LessonMark(string LessonId, DateTimeOffset At);
+
 public sealed record LessonSummary(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
-    bool Completed, bool Tried, string[] Practice);
+    bool Completed, bool Marked, bool Tried, string[] Practice);
 public sealed record NextLesson(string Id, string Title, string Reason);
 public sealed record LessonList(LessonSummary[] Lessons, NextLesson? Next);
 public sealed record CheckQuestion(string Id, string Prompt, string[] Options, string? Hint = null);
@@ -112,10 +116,11 @@ public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
     bool Completed, int Points, SourcePage[] Sources, string? Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
-    Pitfall[] Pitfalls, PriorLink[]? Before, bool OwnPc, bool PracticeServer, bool PracticePc);
+    Pitfall[] Pitfalls, PriorLink[]? Before, bool OwnPc, bool PracticeServer, bool PracticePc, bool Marked);
 /// <summary>One lesson's pitfalls on the page that gathers them, with the tasks they name.</summary>
 public sealed record LessonPitfalls(string Id, string Title, Pitfall[] Pitfalls, Practice[] Practice);
 public sealed record CheckRequest(string[] Choices);
+public sealed record MarkRequest(bool Done);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
 
@@ -125,6 +130,7 @@ public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers,
 [JsonSerializable(typeof(LessonView))]
 [JsonSerializable(typeof(LessonPitfalls[]))]
 [JsonSerializable(typeof(CheckRequest))]
+[JsonSerializable(typeof(MarkRequest))]
 [JsonSerializable(typeof(LessonResult))]
 public sealed partial class LessonJson : JsonSerializerContext;
 
@@ -174,8 +180,13 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
     public LessonList List(bool operations = false)
     {
         var runs = store.LessonRuns().ToLookup(r => r.LessonId);
-        var lessons = (operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(library.Os)).Select(l => new LessonSummary(l.Id, l.Title, l.Skill, l.Difficulty, l.Minutes, l.Summary,
-            runs[l.Id].Any(r => r.Passed), runs[l.Id].Any(), l.Practice)).ToArray();
+        var marked = store.MarkedLessons();
+        var lessons = (operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(library.Os)).Select(l =>
+        {
+            var passed = runs[l.Id].Any(r => r.Passed);
+            var byHand = !passed && marked.Contains(l.Id);
+            return new LessonSummary(l.Id, l.Title, l.Skill, l.Difficulty, l.Minutes, l.Summary, passed || byHand, byHand, runs[l.Id].Any(), l.Practice);
+        }).ToArray();
         return new(lessons, (operations ? null : OnThePath(lessons)) ?? Next(lessons));
     }
 
@@ -183,7 +194,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
     private NextLesson? OnThePath(LessonSummary[] lessons)
     {
         var plan = library.Os == OperatingSystems.Rocky ? attempts.Track(DateTimeOffset.Now).Days : null;
-        return LearningPath.Next(store.Attempts(), library, store.LessonRuns(), plan)?.Step is { Kind: "lesson" } step
+        return LearningPath.Next(store.Attempts(), library, store.LessonRuns(), plan, store.MarkedLessons())?.Step is { Kind: "lesson" } step
             && lessons.Any(l => l.Id == step.Id && !l.Completed) ? new(step.Id, step.Title, step.Why) : null;
     }
 
@@ -232,12 +243,22 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             ?? (lesson.Operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(lesson.Os));
         var index = Array.IndexOf(course, lesson);
         var runs = store.LessonRuns();
+        var passed = runs.Any(r => r.LessonId == lesson.Id && r.Passed);
+        var marked = !passed && store.MarkedLessons().Contains(lesson.Id);
         return new(lesson.Id, lesson.Title, lesson.Skill, lesson.Difficulty, lesson.Minutes, lesson.Summary, lesson.Parts, checks, practice,
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
-            runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), DrillsFor(lesson), lesson.Builder,
+            passed || marked, Scoring.LessonPoints, LessonSources.For(lesson.Id), DrillsFor(lesson), lesson.Builder,
             lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls,
-            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc, lesson.PracticeServer, lesson.PracticePc);
+            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc, lesson.PracticeServer, lesson.PracticePc, marked);
+    }
+
+    /// <summary>Marks a lesson as done by hand, or takes the mark back. Passed checks are never touched.</summary>
+    public void Mark(string id, bool done)
+    {
+        var lesson = Get(id);
+        if (done) store.MarkLesson(new(lesson.Id, DateTimeOffset.UtcNow));
+        else store.UnmarkLesson(lesson.Id);
     }
 
     /// <summary>The skill whose drills practice the lesson, or null when none do.</summary>
@@ -302,6 +323,11 @@ public static class LessonApi
         api.MapGet("/lessons/pitfalls", (LessonService lessons) => lessons.Pitfalls());
         api.MapGet("/lessons/{id}", (string id, LessonService lessons) => lessons.View(id));
         api.MapPost("/lessons/{id}/check", (string id, CheckRequest r, LessonService lessons) => lessons.Check(id, r));
+        api.MapPost("/lessons/{id}/done", (string id, MarkRequest r, LessonService lessons) =>
+        {
+            lessons.Mark(id, r.Done);
+            return Results.NoContent();
+        });
         api.MapPost("/lessons/{id}/machine/fresh", (string id) =>
         {
             LessonMachines.Forget(id);

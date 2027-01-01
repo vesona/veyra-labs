@@ -7,7 +7,7 @@ import { Alert, Button, Done } from './ui'
 import { reach } from '../lib/api'
 
 type Result = {
-  attempts: number; questions: number; lessons: number; alreadyHere: number; unknown: number
+  attempts: number; questions: number; lessons: number; marked: number; alreadyHere: number; unknown: number
   places?: Record<string, string> | null; settings: number
 }
 
@@ -50,7 +50,8 @@ export default function ProgressTransfer() {
       tellDone()
       if (r.settings > 0) await reload()
       setDone([
-        r.attempts + r.questions + r.lessons + places.added + r.settings === 0 ? 'Nothing new to add.' : `Added ${count(r.attempts, 'attempt')}, ${count(r.questions, 'question answer')} and ${count(r.lessons, 'lesson check')}.`,
+        r.attempts + r.questions + r.lessons + places.added + r.settings + r.marked === 0 ? 'Nothing new to add.' : `Added ${count(r.attempts, 'attempt')}, ${count(r.questions, 'question answer')} and ${count(r.lessons, 'lesson check')}.`,
+        r.marked > 0 ? `${count(r.marked, 'lesson')} marked done.` : '',
         places.added > 0 ? `Added ${count(places.added, 'saved item')} from the 3D places.` : '',
         places.kept > 0 ? `${count(places.kept, 'saved item')} from the 3D places ${places.kept === 1 ? 'is' : 'are'} different here, so yours ${places.kept === 1 ? 'was' : 'were'} kept.` : '',
         places.full > 0 ? `${count(places.full, 'report')} left out: there is room for 20, and yours were kept.` : '',
@@ -77,7 +78,7 @@ export default function ProgressTransfer() {
           onChange={(e) => { const file = e.target.files?.[0]; if (file) void bring(file) }} />
       </div>
       <p className="max-w-prose text-sm text-muted">
-        The file holds your finished problems and investigations, lesson checks and question answers, including what you wrote,
+        The file holds your finished problems and investigations, lesson checks, lessons you marked as done and question answers, including what you wrote,
         and your progress, reports and settings in the 3D places. It does not include other settings, keys, VMs or problems you made.
         Importing adds what is missing and keeps what is already here.
       </p>

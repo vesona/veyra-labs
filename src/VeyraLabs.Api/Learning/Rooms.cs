@@ -31,10 +31,10 @@ public static class Rooms
     public const int QuestionsPerPart = 5;
 
     public static Room[] Build(ExerciseLibrary library, IReadOnlyList<AttemptRecord> attempts, IEnumerable<LessonRun> runs,
-        IEnumerable<QuestionAnswer> answers)
+        IEnumerable<QuestionAnswer> answers, IEnumerable<string>? marked = null)
     {
         var solved = attempts.Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
-        var passed = runs.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+        var passed = runs.Where(r => r.Passed).Select(r => r.LessonId).Concat(marked ?? []).ToHashSet();
         var latest = answers.GroupBy(a => a.QuestionId).Select(g => g.MaxBy(a => a.At)!).ToArray();
         var os = library.Os; // read once: it comes from the database
         var bank = QuestionBank.All.Where(q => q.Os == os).GroupBy(q => q.Skill).ToDictionary(g => g.Key, g => g.Count());
@@ -99,6 +99,6 @@ public static class Rooms
     public static void MapRooms(this IEndpointRouteBuilder api)
     {
         api.MapGet("/rooms", (Store store, ExerciseLibrary library) =>
-            Build(library, store.Attempts(), store.LessonRuns(), store.QuestionAnswers()));
+            Build(library, store.Attempts(), store.LessonRuns(), store.QuestionAnswers(), store.MarkedLessons()));
     }
 }

@@ -4,7 +4,7 @@ import { atPrompt } from './prose'
 export interface SourcePage { url: string; title: string }
 export type LessonSummary = {
   id: string; title: string; skill: string; difficulty: number; minutes: number; summary: string
-  completed: boolean; tried: boolean; practice: string[]
+  completed: boolean; /** Done by hand, with no check passed. */ marked: boolean; tried: boolean; practice: string[]
 }
 export type LessonList = { lessons: LessonSummary[]; next: { id: string; title: string; reason: string } | null }
 /** `where` names the program that takes the keys, such as "In vim", when a step is not typed at the prompt. */
@@ -40,7 +40,7 @@ export type LessonView = {
   /** What the lesson relies on. Empty: it needs nothing. Missing: not written for it. */
   before?: { id: string; title: string; need: string }[] | null
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
-  completed: boolean; points: number; sources: SourcePage[]; drills: 'networking' | 'linux-permissions' | null; /** Its commands only read, and are typed on the learner's own Windows PC. */ ownPc?: boolean; /** It has the simulated Windows Server beside it. */ practiceServer?: boolean; /** That machine is a Windows PC. */ practicePc?: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
+  completed: boolean; marked: boolean; points: number; sources: SourcePage[]; drills: 'networking' | 'linux-permissions' | null; /** Its commands only read, and are typed on the learner's own Windows PC. */ ownPc?: boolean; /** It has the simulated Windows Server beside it. */ practiceServer?: boolean; /** That machine is a Windows PC. */ practicePc?: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
   /** Listed under Operations, with the work it teaches for. */ operations?: boolean
   /** The operating system it is about. */ os: string
   /** The practice machine beside the lesson. Null for a lesson that has none. */ machine?: PracticeMachine | null

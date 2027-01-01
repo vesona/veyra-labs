@@ -34,7 +34,7 @@ export default function TodayFrame({ subtitle, picture, caption: [place, note], 
   )
 }
 
-export type Coming = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done?: boolean; note?: ReactNode }
+export type Coming = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done?: boolean; /** Done by the learner's word, with no check passed. */ marked?: boolean; note?: ReactNode }
 
 /** How many are listed before the rest is asked for. */
 const SHOWN = 5
@@ -76,7 +76,7 @@ export function ComingUp({ items, aside, foot, unit = 'day' }: { items: Coming[]
               {/* Every row is laid out the same, however long its title: the note in its own column, or below on a phone. */}
               <span className="grid items-baseline gap-x-4 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
-                <span className="text-sm text-muted">{item.done ? 'Done' : <>{item.kind}{item.note && <> · {item.note}</>}</>}</span>
+                <span className="text-sm text-muted">{item.done ? (item.marked ? 'Marked done' : 'Done') : <>{item.kind}{item.note && <> · {item.note}</>}</>}</span>
               </span>
             </RunStop>
           ))}

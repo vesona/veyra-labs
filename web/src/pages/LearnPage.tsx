@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 import Filtered, { countOf, useFilters } from '../components/Filtered'
 import ListActions from '../components/ListActions'
 import ListAndSheet, { RowStatus, useWide, type Group } from '../components/ListAndSheet'
+import MarkDone from '../components/MarkDone'
 import Sheet from '../components/Sheet'
 import { Button, Difficulty, Loading, Page, Title } from '../components/ui'
 import { Task } from '../components/Prose'
@@ -16,7 +17,7 @@ import type { Room } from '../lib/rooms'
 
 export default function LearnPage() {
   const operations = useSide() === 'operations'
-  const { data, error } = useApi<LessonList>(operations ? '/api/lessons?operations=true' : '/api/lessons')
+  const { data, error, reload } = useApi<LessonList>(operations ? '/api/lessons?operations=true' : '/api/lessons')
   // A practice set gathers the work of one system, so there is none under Operations.
   const rooms = useApi<Room[]>(operations ? null : '/api/rooms').data
   const lessons = data?.lessons ?? []
@@ -44,7 +45,7 @@ export default function LearnPage() {
 
   const row = (l: LessonSummary) => ({
     id: l.id, state: l.completed ? 'on' as const : l.tried ? 'open' as const : 'off' as const, title: l.title, detail: <Difficulty level={l.difficulty} />,
-    status: <RowStatus done={l.completed && 'Completed'} tried={l.tried} />,
+    status: <RowStatus done={l.completed && (l.marked ? 'Marked done' : 'Completed')} tried={l.tried} />,
   })
   const groups: Group[] = [
     ...next ? [{ title: lessons.some((l) => l.completed) ? 'Your next lesson' : 'Start here', rows: [row(next)] }] : [],
@@ -75,7 +76,9 @@ export default function LearnPage() {
         ) : 'No lesson matches. Take a filter off.'}
         sheet={(id, titled) => {
           const lesson = lessons.find((l) => l.id === id)
-          return lesson ? <LessonSheet key={id} lesson={lesson} titled={titled} why={next?.id === id ? data.next?.reason : undefined} />
+          return lesson ? <LessonSheet key={id} lesson={lesson} titled={titled} why={next?.id === id ? data.next?.reason : undefined}
+            // The sheet stays on this lesson, though another may now be the next one.
+            changed={() => { setPicked(id); reload() }} />
             : <SetSheet key={id} room={rooms!.find((r) => r.id === id)!} titled={titled} />
         }} />
       </Filtered>
@@ -84,13 +87,14 @@ export default function LearnPage() {
 }
 
 /** What a lesson is about, before it is opened: its parts, and the work it prepares for. */
-function LessonSheet({ lesson, titled, why }: { lesson: LessonSummary; titled: boolean; why?: string }) {
+function LessonSheet({ lesson, titled, why, changed }: { lesson: LessonSummary; titled: boolean; why?: string; changed: () => void }) {
   const whole = useApi<LessonView>(`/api/lessons/${encodeURIComponent(lesson.id)}`).data
   return (
     <Sheet aria-label={lesson.title} className="appear"
       stub={<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Button asChild><Link to={`/learn/${lesson.id}`}>{lesson.completed ? 'Read it again' : 'Read the lesson'}</Link></Button>
         <Link to={practiceLink(lesson.skill)} className="link text-sm">Practice {skillName(lesson.skill)}</Link>
+        {(!lesson.completed || lesson.marked) && <MarkDone id={lesson.id} marked={lesson.marked} changed={changed} />}
       </div>}>
       {why && <p className="label text-accent">Your next lesson</p>}
       {titled && <Title size="lg" className="mt-1">{lesson.title}</Title>}

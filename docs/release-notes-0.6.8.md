@@ -5,6 +5,7 @@
   Then you get small goals to work out yourself. The result and one way to get there stay hidden until you ask.
 - Most Windows lessons now have a simulated Windows Server or PC beside the text, as most Linux lessons already had.
 - **Try another** repeats most goals of the RHCSA lessons with other names and numbers.
+- **Mark as done** for a lesson you already know. It gives no points, and you can take it back.
 - New lessons on Macs, phones, computer hardware, slow and broken Windows PCs, and two for Ubuntu.
 - 114 new questions, and drills on permissions with new numbers every time.
 

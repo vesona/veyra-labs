@@ -192,14 +192,13 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     {
         if (library.Os != OperatingSystems.Rocky) return pool;
         var planned = RhcsaStudy.Plan.Days.SelectMany(d => d.Lessons ?? []).ToHashSet();
-        var passed = PassedLessons();
+        var passed = store.DoneLessons();
         if (planned.IsSubsetOf(passed)) return pool;
         passed.IntersectWith(planned);
         if (passed.Count == 0) passed.Add(RhcsaStudy.Plan.Days[0].Lessons![0]);
         return pool.Where(c => c.Memory is not null || c.FromHistory || passed.Contains(c.Question.Lesson));
     }
 
-    private HashSet<string> PassedLessons() => store.LessonRuns().Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
 
     /// <summary>A lesson's own questions, or those of its skill where none is marked with it.</summary>
     private static IEnumerable<Candidate> OfLesson(IEnumerable<Candidate> pool, string lesson)
@@ -242,7 +241,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     private int StudyDay()
     {
         if (library.Os != OperatingSystems.Rocky) return 0;
-        var passed = PassedLessons();
+        var passed = store.DoneLessons();
         var seen = new HashSet<string>();
         var reached = 0;
         var days = RhcsaStudy.Plan.Days;

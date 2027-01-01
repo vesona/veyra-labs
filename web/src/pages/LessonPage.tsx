@@ -15,6 +15,7 @@ import type { Typed } from '../components/Terminal'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
 import Figure from '../components/Figures'
+import MarkDone from '../components/MarkDone'
 import PartList from '../components/PartList'
 import Pitfalls from '../components/Pitfalls'
 import { Article } from '../components/Prose'
@@ -252,6 +253,8 @@ function Lesson({ id }: { id: string }) {
   const half = lesson && (lesson.operations ? 'operations' : 'system')
   useBelongs(half, half === 'operations' ? '/operations/learn' : '/learn', lesson?.os)
   const [go, setGo] = useState(0)
+  // Kept here: asking the server for the lesson again would shuffle the choices of a check being answered.
+  const [mark, setMark] = useState<boolean>()
   const [open, keepOpen] = usePracticeOpen()
   const setOpen = useSteady(open, keepOpen)
   const [typed, setTyped] = useState<Typed>()
@@ -262,6 +265,8 @@ function Lesson({ id }: { id: string }) {
   const from = (here.state as { from?: CameFrom } | null)?.from
   const at = useWhere(places.map((p) => p.id))
   if (!lesson) return <Loading error={error} />
+  const marked = mark ?? lesson.marked
+  const passed = lesson.completed && !lesson.marked
   // The first one still to do is put forward; the rest are listed under it.
   const work = workOf(lesson)
   const first = work.find((w) => !w.solved)
@@ -293,9 +298,10 @@ function Lesson({ id }: { id: string }) {
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted lg:mt-5 lg:flex-col lg:items-start">
           <span className="max-lg:hidden">{skillName(lesson.skill)}</span>
           <Difficulty level={lesson.difficulty} />
-          {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
+          {(passed || marked) && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> {passed ? 'Completed' : 'Marked done'}</span>}
           {!lesson.before && lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         </div>
+        {!passed && <MarkDone id={lesson.id} marked={marked} changed={setMark} className="mt-4" />}
         <Recap lesson={lesson} className="mt-4 lg:w-full" />
         {practice && !open && (
           <Button type="button" variant="secondary" className="open-practice mt-5" onClick={() => { cue('plug'); setOpen(true) }}>

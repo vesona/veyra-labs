@@ -30,12 +30,13 @@ public static class LearningPath
     /// What fits the time there is. Questions that are due come first in the short one, as they are what is being
     /// forgotten. Nothing open or already offered as the next step is offered twice.
     /// </summary>
-    public static TimeChoices ForTime(IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs, int due, PlanDay[]? plan = null)
+    public static TimeChoices ForTime(IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs, int due, PlanDay[]? plan = null,
+        IReadOnlySet<string>? marked = null)
     {
         var solved = attempts.Where(a => a.Status == "completed" && a.Resolved).Select(a => a.ExerciseId).ToHashSet();
         var taken = attempts.Where(a => a.Status is "active" or "paused" or "preparing").Select(a => a.ExerciseId).ToHashSet();
         // With something open, the page leads with that and the next step is not shown.
-        if (taken.Count == 0 && Next(attempts, library, runs, plan)?.Step is { } main) taken.Add(main.Id);
+        if (taken.Count == 0 && Next(attempts, library, runs, plan, marked)?.Step is { } main) taken.Add(main.Id);
         bool Free(ExerciseDefinition e) => !solved.Contains(e.Id) && !taken.Contains(e.Id);
 
         PathStep? quick = null;
@@ -44,7 +45,7 @@ public static class LearningPath
                 due == 1 ? "1 question is due, before it slips." : $"{due} questions are due, including any you got wrong. One short set is enough.", 5);
         if (quick is null)
         {
-            var passed = runs.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+            var passed = Done(runs, marked);
             if (LessonLibrary.ListedFor(library.Os).OrderBy(l => l.Difficulty).FirstOrDefault(l => !passed.Contains(l.Id) && !taken.Contains(l.Id)
                     && l.Minutes <= ShortMinutes && l.After.All(passed.Contains)) is { } lesson)
                 quick = new("lesson", lesson.Id, lesson.Title, "A short lesson with a check at the end.", lesson.Minutes);
@@ -58,10 +59,13 @@ public static class LearningPath
             project is null ? "The longest problem you have not solved." : "A project: build something from a blank server.", large.EstimatedMinutes));
     }
 
+    /// <summary>Lessons whose check was passed, and those marked as done by hand.</summary>
+    private static HashSet<string> Done(IEnumerable<LessonRun> runs, IReadOnlySet<string>? marked) =>
+        [.. runs.Where(r => r.Passed).Select(r => r.LessonId), .. marked ?? Enumerable.Empty<string>()];
+
     /// <summary>The first thing not done yet in a study plan, as Today shows it. Null once the plan is finished.</summary>
-    private static NextStep? NextInPlan(PlanDay[] plan, IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs)
+    private static NextStep? NextInPlan(PlanDay[] plan, IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, HashSet<string> passed)
     {
-        var passed = runs.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
         var sat = attempts.Where(a => a.Status == "completed").ToArray();
         var solved = sat.Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
         // The RHCSA plan counts in days. The plan from zero has steps, taken at any pace.
@@ -84,16 +88,17 @@ public static class LearningPath
 
     /// <param name="plan">The study plan to lead the way: on Rocky Linux the RHCSA plan as fitted to the learner, which
     /// leads even when none is given, and on Linux the plan from zero while it is followed.</param>
-    public static NextStep? Next(IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs, PlanDay[]? plan = null)
+    public static NextStep? Next(IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs, PlanDay[]? plan = null,
+        IReadOnlySet<string>? marked = null)
     {
+        var checks = runs.ToArray();
+        var passed = Done(checks, marked);
         var steps = plan ?? (library.Os == "rocky" ? RhcsaStudy.Plan.Days : null);
-        if (steps is not null && NextInPlan(steps, attempts, library, runs) is { } planned) return planned;
+        if (steps is not null && NextInPlan(steps, attempts, library, passed) is { } planned) return planned;
         var completed = attempts.Where(a => a.Status == "completed").ToArray();
         var solved = completed.Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
         var problems = library.All.OrderBy(e => e.Difficulty).ToArray(); // a stable sort: the teaching order within a level
         var lessons = LessonLibrary.ListedFor(library.Os).OrderBy(l => l.Difficulty).ToArray();
-        var checks = runs.ToArray();
-        var passed = checks.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
         var tried = checks.Select(r => r.LessonId).ToHashSet();
 
         PathStep Read(Lesson l, string why) => new("lesson", l.Id, l.Title, why);
@@ -118,7 +123,7 @@ public static class LearningPath
         {
             var practice = Practice(lesson).FirstOrDefault(e => !solved.Contains(e.Id));
             if (passed.Contains(lesson.Id))
-                return new(Solve(practice!, $"You passed \"{lesson.Title}\". Now use it on a broken server."), null);
+                return new(Solve(practice!, $"{(checks.Any(r => r.LessonId == lesson.Id && r.Passed) ? "You passed" : "You marked as done")} \"{lesson.Title}\". Now use it on a broken server."), null);
             var why = tried.Contains(lesson.Id) ? "You started its check and have not passed it yet."
                 : passed.Count == 0 && solved.Count == 0 ? "Start here. It explains what the first problems ask of you."
                 : practice is null ? "The next lesson on the path. Answer its questions at the end to finish it."

@@ -29,7 +29,7 @@ Settings, Advanced: **Export progress** on one copy, **Import progress** on the 
 | In the file | Not in the file |
 | --- | --- |
 | Finished and given-up attempts, with scores, time away and change records | Open attempts |
-| Question answers and lesson checks | Tutor chats and the bench |
+| Question answers, lesson checks and lessons marked as done | Tutor chats and the bench |
 | Progress in places and page jobs | Keys, AI settings, VMs |
 | Settings for the 3D places | All other settings, including RHCSA dates and hours |
 | | Problems you made |

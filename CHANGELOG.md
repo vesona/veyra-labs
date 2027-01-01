@@ -13,6 +13,8 @@
 - The lab partner trusts what the terminal printed over what it remembers.
 - The box for allowing an online AI service now says what it allows.
 
+- Mark a lesson as done when you already know it, and take the mark back if you like. It gives no points.
+
 **A plan from zero**
 - On Linux, Today now follows 13 steps from your first command to finding where a request stops: lessons, then problems
   that use only what you have read. No dates, and you can leave it whenever you like.

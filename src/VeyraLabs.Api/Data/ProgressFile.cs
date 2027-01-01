@@ -29,11 +29,13 @@ public sealed record SavedAttempt(string Id, string ExerciseId, int ExerciseVers
 /// </summary>
 public sealed record Progress(string Format, int Version, DateTimeOffset Exported, SavedAttempt[] Attempts,
     QuestionAnswer[] Questions, LessonRun[] Lessons, Dictionary<string, string>? Places = null,
-    Dictionary<string, JsonElement>? Settings = null);
+    Dictionary<string, JsonElement>? Settings = null,
+    // Left out when there is none, so a file without marks still opens in an earlier version.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LessonMark[]? Marks = null);
 
 /// <summary><c>Places</c> is handed back for the browser to keep; <c>Settings</c> counts the ones taken from the file.</summary>
 public sealed record ImportResult(int Attempts, int Questions, int Lessons, int AlreadyHere, int Unknown,
-    Dictionary<string, string>? Places = null, int Settings = 0);
+    Dictionary<string, string>? Places = null, int Settings = 0, int Marked = 0);
 
 /// <summary>Strict: a property that is not expected, is missing, repeated or null where it may not be refuses the file.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = false,
@@ -78,7 +80,8 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
             a.ResultJson.Length == 0 ? null : JsonSerializer.Deserialize(a.ResultJson, AppJson.Default.Debrief),
             [.. store.Hints(a.Id).Select(h => new SavedHint(h.Level, h.RequestedAt))], store.Events(a.Id), store.FindReview(a.Id),
             store.FindChangeRecord(a.Id), a.AwaySeconds, a.Untimed))],
-        [.. store.QuestionAnswers()], [.. store.LessonRuns()], places ?? [], ChangedPlaceSettings());
+        [.. store.QuestionAnswers()], [.. store.LessonRuns()], places ?? [], ChangedPlaceSettings(),
+        store.LessonMarks() is { Count: > 0 } marks ? [.. marks] : null);
 
     private JsonObject SavedSettings() => JsonNode.Parse(store.Preferences()) as JsonObject ?? [];
 
@@ -188,6 +191,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
                     && Text(q.Prompt) && Text(q.Chosen) && Text(q.Answer) && Text(q.Source, 500)), "a question answer that cannot be read");
         Require(All(file.Lessons, 20_000, l => Named(l.LessonId) && l.Total is > 0 and <= 100 && l.Right >= 0 && l.Right <= l.Total && Time(l.At)),
             "a lesson result that cannot be read");
+        Require(file.Marks is null || All(file.Marks, 5_000, m => Named(m.LessonId) && Time(m.At)), "a lesson mark that cannot be read");
     }
 
     private ImportResult Add(Progress file)
@@ -233,7 +237,15 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
             store.AddLessonRun(l);
             lessons++;
         }
+        var done = store.MarkedLessons();
+        var marked = 0;
+        foreach (var m in file.Marks ?? [])
+        {
+            if (!done.Add(m.LessonId)) { already++; continue; }
+            store.MarkLesson(m);
+            marked++;
+        }
         var settings = AddSettings(file.Settings ?? []);
-        return new(added, questions, lessons, already, unknown, file.Places is { Count: > 0 } places ? places : null, settings);
+        return new(added, questions, lessons, already, unknown, file.Places is { Count: > 0 } places ? places : null, settings, marked);
     }
 }

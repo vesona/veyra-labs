@@ -65,10 +65,10 @@ namespace VeyraLabs.Api.Services
         public RhcsaTrack Track(DateTimeOffset now)
         {
             var attempts = store.Attempts().OrderBy(a => a.StartedAt).ToArray();
-            var passed = store.LessonRuns().Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+            var read = store.DoneLessons();
             var solved = attempts.Where(a => a.Status == "completed" && a.Resolved).Select(a => a.ExerciseId).ToHashSet();
             var sat = attempts.Where(a => a.Status == "completed").Select(a => a.ExerciseId).ToHashSet();
-            bool Done(PlanDay d) => (d.Lessons ?? []).All(passed.Contains) && (d.Tasks ?? []).All(solved.Contains) && (d.Exam is null || sat.Contains(d.Exam) || library.Find(d.Exam)?.ComingSoon == true);
+            bool Done(PlanDay d) => (d.Lessons ?? []).All(read.Contains) && (d.Tasks ?? []).All(solved.Contains) && (d.Exam is null || sat.Contains(d.Exam) || library.Find(d.Exam)?.ComingSoon == true);
 
             var (days, pace) = RhcsaSchedule.Fit(RhcsaStudy.Plan, Done, DateOnly.FromDateTime(now.LocalDateTime),
                 Date("studyStart"), Date("examDate"), Number("studyHours", 0), (int)Number("studyDays", 7), ReviewDays());

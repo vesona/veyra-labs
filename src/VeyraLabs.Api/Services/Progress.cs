@@ -330,7 +330,8 @@ public static partial class Scoring
     }
 
     public static Dashboard Dashboard(List<AttemptRecord> attempts, ExerciseLibrary library, DateTimeOffset now,
-        IEnumerable<QuestionAnswer>? answers = null, IEnumerable<LessonRun>? lessons = null, int due = 0, PlanDay[]? plan = null)
+        IEnumerable<QuestionAnswer>? answers = null, IEnumerable<LessonRun>? lessons = null, int due = 0, PlanDay[]? plan = null,
+        IReadOnlySet<string>? marked = null)
     {
         var completed = attempts.Where(a => a.Status == "completed").ToList();
         var resolved = completed.Where(a => a.Resolved).ToList();
@@ -379,13 +380,13 @@ public static partial class Scoring
         if (Content(library, Rhcsa).Count > 0) areas.Add(new(Rhcsa, "RHCSA", exam.Overall));
         return new Dashboard(xp, level, xp - floor, 100 * level * level - floor, solvedIds.Count, completed.Count, streak, minutes,
             replay.Skills, achievements, next, Totals(library),
-            replay.Overall, LearningPath.Next(attempts, library, lessons ?? [], plan))
+            replay.Overall, LearningPath.Next(attempts, library, lessons ?? [], plan, marked))
         {
             Areas = [.. areas],
             RhcsaSkills = exam.Skills,
             DaysPracticed = days.Concat((answers ?? []).Select(a => a.At.ToLocalTime().Date))
                 .Concat((lessons ?? []).Select(l => l.At.ToLocalTime().Date)).Distinct().Count(),
-            Time = LearningPath.ForTime(attempts, library, lessons ?? [], due, plan),
+            Time = LearningPath.ForTime(attempts, library, lessons ?? [], due, plan, marked),
         };
     }
 }

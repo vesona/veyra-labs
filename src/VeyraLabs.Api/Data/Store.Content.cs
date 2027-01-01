@@ -26,6 +26,20 @@ public sealed partial class Store
     public void AddLessonRun(LessonRun run) => Execute("INSERT INTO lesson_runs(lesson_id, correct, total, at) VALUES($l,$r,$n,$t)",
         ("$l", run.LessonId), ("$r", run.Right), ("$n", run.Total), ("$t", Text(run.At)));
 
+    /// <summary>Lessons marked as done by hand.</summary>
+    public List<LessonMark> LessonMarks() => Query("SELECT lesson_id, at FROM lesson_marks ORDER BY at",
+        r => new LessonMark(r.GetString(0), Time(r.GetString(1))));
+
+    public HashSet<string> MarkedLessons() => LessonMarks().Select(m => m.LessonId).ToHashSet();
+
+    /// <summary>Every lesson that counts as done: its check passed, or marked by hand.</summary>
+    public HashSet<string> DoneLessons() => [.. LessonRuns().Where(r => r.Passed).Select(r => r.LessonId), .. MarkedLessons()];
+
+    public void MarkLesson(LessonMark mark) => Execute("INSERT OR IGNORE INTO lesson_marks VALUES($l,$t)",
+        ("$l", mark.LessonId), ("$t", Text(mark.At)));
+
+    public void UnmarkLesson(string id) => Execute("DELETE FROM lesson_marks WHERE lesson_id=$l", ("$l", id));
+
     public ChangeRecord? FindChangeRecord(string attemptId) => Query("SELECT json FROM change_records WHERE attempt_id=$a",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.ChangeRecord), ("$a", attemptId)).FirstOrDefault();
 

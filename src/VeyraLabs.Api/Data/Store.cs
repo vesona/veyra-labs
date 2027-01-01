@@ -84,6 +84,7 @@ public sealed partial class Store
             CREATE TABLE IF NOT EXISTS model_questions(seq INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS lesson_runs(seq INTEGER PRIMARY KEY AUTOINCREMENT, lesson_id TEXT NOT NULL,
                 correct INTEGER NOT NULL, total INTEGER NOT NULL, at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS lesson_marks(lesson_id TEXT PRIMARY KEY, at TEXT NOT NULL);
             """);
         if (!Query("SELECT name FROM pragma_table_info('question_answers')", r => r.GetString(0)).Contains("hinted"))
             Execute("ALTER TABLE question_answers ADD COLUMN hinted INTEGER NOT NULL DEFAULT 0");

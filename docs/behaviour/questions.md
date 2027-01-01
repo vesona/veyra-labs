@@ -49,8 +49,15 @@ A question that would give away a problem or investigation that is still open is
 ## Your turn, in a lesson
 
 - In the lessons of the RHCSA plan, some parts end with a small goal to type in the practice terminal.
-- Nothing checks it and it gives no points. A lesson is completed by its check alone.
+- Nothing checks it and it gives no points. It is not needed to finish the lesson.
 - **Show one way** shows one set of commands, what they print and what to look for. Any other way is as good.
+
+## Marking a lesson as done
+
+**Mark as done** is on the lesson page and on the lesson's sheet in Learn. It needs no check. The lesson then reads
+**Marked done** and counts as done in the list, Today, the study plans, practice sets and the choice of questions.
+It gives no points, XP or skill progress, and the check is still worth full points on the first go.
+**Mark as not done** takes it back. Passing the check turns it into **Completed**, and the button goes.
 
 ## Lesson checks
 

@@ -76,7 +76,7 @@ public sealed partial class AttemptService
         if (test is null || records.Length != test.Attempts.Length)
             return new(areas.Length, FewestTestAreas, areas, false, 0, null, false, []);
         var running = test.EndedAt is null;
-        var taken = store.LessonRuns().Select(r => r.LessonId).ToHashSet();
+        var taken = store.LessonRuns().Select(r => r.LessonId).Concat(store.MarkedLessons()).ToHashSet();
         var tasks = records.Select(a =>
         {
             var definition = library.Find(a.ExerciseId);

@@ -37,7 +37,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
 
     private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "sim_saves", "events", "writing_optional", "attempt_away", "untimed", "steps", "change_records"];
     private static readonly string[] QuestionTables = ["question_answers", "shown_questions", "model_questions"];
-    private static readonly string[] LessonTables = ["lesson_runs"];
+    private static readonly string[] LessonTables = ["lesson_runs", "lesson_marks"];
     private static readonly string[] ChatTables = ["chat_sessions", "chat_messages"];
     private static readonly string[] LabTables = ["labs", "lab_systems"];
     private static readonly string[] ActivityTables = ["jobs"];
@@ -127,7 +127,8 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         var chats = store.ChatSessions().Count;
         var registered = store.Labs().Count;
         var logged = store.Measure("jobs").Rows;
-        var lessons = LessonTables.Sum(t => store.Measure(t).Rows);
+        var checks = store.Measure("lesson_runs").Rows;
+        var marks = store.Measure("lesson_marks").Rows;
         var caseBytes = Size(CaseFiles);
         var ai = store.Measure("settings", "key", new HashSet<string> { "ai" });
         var preferences = PreferenceKeys();
@@ -147,7 +148,9 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             new("bench", Work, "Bench", BenchFiles.Any() ? "The rack and saved setups" : "Nothing kept", "What is in the rack, its marks and every saved setup.",
                 Size(BenchFiles), !BenchFiles.Any()),
             Tabled("questions", Work, "Questions", Count(answers, "answer"), "Answers, the review schedule and questions your model wrote.", answers, QuestionTables),
-            Tabled("lessons", Work, "Lessons", Count(lessons, "knowledge check"), "Your results on lesson checks, and the place jobs you solved by hand.", lessons, LessonTables),
+            Tabled("lessons", Work, "Lessons", 
+                Count(checks, "knowledge check") + (marks > 0 ? $", {Count(marks, "lesson")} marked done" : ""),
+                "Your results on lesson checks, lessons you marked as done, and the place jobs you solved by hand.", checks + marks, LessonTables),
             Tabled("create", Work, "Problem chats", Count(chats, "chat"), "The chats and attached pictures. Problems you added from them stay.", chats, ChatTables),
             Tabled("made", Work, "Problems and projects you made", Count(made, "item"), "Ones you keep history for are only hidden, so History still reads.", made, "custom_exercises"),
             new("preferences", Setup, "Appearance and preferences", "Theme, layout, 3D and VM options",

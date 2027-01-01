@@ -109,6 +109,9 @@ goals to work out yourself, without a command to copy. Nothing checks it, and **
 commands on one sheet. Each lesson ends with the pages its facts were checked against. The lessons need no model. The lab partner can see the lesson you are reading, and can teach other topics with
 your model, which may get facts wrong.
 
+Already know a lesson? **Mark as done** counts it as done in the list and your study plan without the check. It gives no
+points or skill progress, reads **Marked done** rather than **Completed**, and can be taken back.
+
 Most Windows lessons open a simulated Windows Server or Windows PC in the same place. It has the commands of the lesson, and
 a command it does not simulate says so. The same commands can be typed in PowerShell on your own Windows PC, which shows its
 own names and addresses.

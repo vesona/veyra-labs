@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Fold } from './disclosure'
 import CopyButton from './CopyButton'
 import { KeepOptions, cn } from './ui'
-import type { Attempt } from '../lib/api'
+import type { Attempt, JobStep } from '../lib/api'
 import { lasting } from '../lib/clock'
 
 /** The time since the job was started. */
@@ -43,6 +43,8 @@ export function WhatYouDid({ attempt: a, small }: { attempt: Attempt; small?: bo
   const missed = a.investigation
     ? (a.debrief?.questions ?? []).flatMap((q, i) => q.evidence.length && !found.has(`Showed the evidence for question ${i + 1}`) ? [i + 1] : [])
     : []
+  // A file copied in one step and renamed in the next fails "has only its new name" in between, which is no mistake.
+  const cameBack = (label: string, step: JobStep) => steps.slice(steps.indexOf(step) + 1).some((later) => later.fixed.includes(label))
   const rows = [
     ...steps.map((step) => ({ at: step.at, step, hint: 0 })),
     ...a.hints.map((h) => ({ at: h.requestedAt, step: undefined, hint: h.level })),
@@ -62,7 +64,9 @@ export function WhatYouDid({ attempt: a, small }: { attempt: Attempt; small?: bo
                   <ul className="text-sm">
                     {step.changes.map((c) => <li key={c} className="break-words text-muted">{c}</li>)}
                     {step.fixed.map((label) => <Effect key={label} good>{a.investigation ? label : `Now passes: ${label}`}</Effect>)}
-                    {step.broke.map((label) => <Effect key={label}>No longer passes: {label}</Effect>)}
+                    {step.broke.map((label) => cameBack(label, step)
+                      ? <li key={label} className="text-muted">Not met until a later step: {label}</li>
+                      : <Effect key={label}>No longer passes: {label}</Effect>)}
                   </ul>
                 </div>
               ) : <p className="text-sm text-muted">Took hint {hint}</p>}

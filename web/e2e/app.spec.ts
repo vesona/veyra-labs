@@ -132,6 +132,20 @@ test('a simulated problem: find text in the terminal', async ({ page }) => {
   await expect(page.getByRole('search').getByText('No match')).toBeHidden()
 })
 
+test('the review of a task does not call a step that a later one finishes a mistake', async ({ page, request }) => {
+  const task = await (await request.post('/api/attempts', { data: { exerciseId: 'rhcsa-files-first-folder', seed: 1 } })).json() as { id: string; ticket: string }
+  const [file, folder] = [/file `(\w+)\.txt`/, /folder `(\w+)`/].map((name) => name.exec(task.ticket)![1])
+  await page.goto(`/attempts/${task.id}`)
+  await expect(page.getByText(/^Connected/)).toBeVisible()
+  const type = page.locator('.xterm-helper-textarea')
+  for (const line of ['cd /srv/practice', `sudo mkdir -p ${folder}/old`, `sudo cp ${file}.txt ${folder}`, `sudo mv ${file}.txt ${folder}/old`, `sudo mv ${folder}/${file}.txt ${folder}/today.txt`, 'sudo rm scratch.tmp', 'ls -R'])
+    await type.pressSequentially(`${line}\n`)
+  await expect(page.locator('.xterm-rows')).toContainText(`./${folder}/old:`)
+  await page.getByRole('button', { name: 'Check my work' }).click()
+  await expect(page.getByText(`Not met until a later step: The copy in ${folder} has only its new name`)).toBeVisible()
+  await expect(page.getByText(/^No longer passes/)).toHaveCount(0)
+})
+
 test('a SOC shift: work an alert, build a timeline and hand over', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/soc')

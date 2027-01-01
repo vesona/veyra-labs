@@ -62,6 +62,8 @@
   **Close desktop** stays on the screen.
 - An open ticket starts at the top of the page, level with its terminal.
 - After a check of a job in a place or in a terminal, you see how many checks passed, with what is still wrong at the top.
+- After a task, "What you did" shows a check in red only when it never passed again. A step that the next one finishes is
+  no mistake.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

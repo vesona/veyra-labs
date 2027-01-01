@@ -23,8 +23,9 @@ What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever work
 
 - All 168 lessons follow [agents/lesson.md](agents/lesson.md): what it is, commands and options, a few examples, goals to work out
   alone, and "Mixed practice" last. Tests keep the shape, and every command of a Linux lesson prints on the practice server what the
-  lesson shows. "Before you start" is on the 53 RHCSA lessons only.
-- The 22 Windows lessons have no practice terminal. Their goals are read-only commands on the learner's own PC, or records to judge.
+  lesson shows. "Before you start" is on the RHCSA lessons and those of the Linux plan.
+- 19 of the 27 Windows lessons have a simulated Windows Server or PC beside them (`web/src/winserver`). Goals elsewhere are
+  read-only commands on the learner's own PC, or records to judge.
 - No task of the RHCSA plan comes before its lesson (`RhcsaTaughtFirstTests`).
 - A saved problem keeps only what changed on its server. 0.6.7 can't read an open problem that 0.6.8 has saved.
 

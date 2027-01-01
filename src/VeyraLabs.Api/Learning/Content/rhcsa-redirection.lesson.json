@@ -6,7 +6,7 @@
   "skill": "shell",
   "difficulty": 2,
   "minutes": 17,
-  "summary": "Send output and errors to files, feed input from files and join commands together.",
+  "summary": "Send what a command prints into a file, and join commands together.",
   "after": [
     "rhcsa-editing"
   ],
@@ -14,23 +14,31 @@
     {
       "title": "Three streams",
       "text": [
-        "Every command has three channels. **Standard input** (number 0) is what it reads, by default your keyboard. **Standard output** (1) carries results. **Standard error** (2) carries error messages. Both outputs reach your screen, so they look like one thing until you separate them.",
-        "**Redirection** tells the shell to point a channel somewhere else, usually at a file. The shell does this before the command starts."
+        "Some words you meet in this lesson and in today's tasks:\n- account: a name you sign in with, such as `student` or `root`\n- owner: the account a file belongs to, shown by `ls -l`\n- permissions, also called mode: which accounts may read, change or run a file\n- log: a file a program keeps adding lines to, to say what happened\n- configuration file: a text file with the settings of a program, often in `/etc`\n- `/srv`: the folder for files that a server hands out to others\n- `/root`: root's home folder, where only root may read or write\n- KiB: 1024 bytes. `find` writes it `k`",
+        "A command reads from one place and prints to two. These three are called **streams**, and each has a number:\n- **standard input** (0): what the command reads, normally your keyboard\n- **standard output** (1): its results\n- **standard error** (2): its error messages",
+        "A program outside the folders the shell searches is run by typing its full path, such as `/usr/local/bin/<name>`. Its warnings usually go to stream 2, like errors.",
+        "Results and errors both show on your screen, so they look like one thing. **Redirection** sends one of them somewhere else, usually into a file."
       ],
       "walk": [
         {
+          "command": "ls -l /etc/hosts",
+          "output": "-rw-r--r--. 1 root root 174 Dec 29 17:32 /etc/hosts",
+          "note": "The two names after the number are the owner and the group. This file belongs to `root`."
+        },
+        {
           "command": "ls /etc/hosts /nothing",
           "output": "ls: cannot access '/nothing': No such file or directory\n/etc/hosts",
-          "note": "One error (channel 2) and one result (channel 1)."
+          "note": "One error (stream 2) and one result (stream 1)."
         }
       ]
     },
     {
       "title": "Send output to a file",
       "text": [
-        "`> <file>` writes standard output to the file and **empties it first**. `>> <file>` adds to the end. `2>` and `2>>` do the same for errors.",
-        "Never send output to the file the command is reading: `sort list > list` leaves it empty. Write to a new file, then copy it back with `cp new list`. That keeps the owner, permissions and SELinux label of `list`, which a rename would replace.",
-        "A single `>` in the wrong place destroys a configuration file. When you add a line to an existing file, use `>>` and read the file afterwards. `set -o noclobber` makes the shell refuse to overwrite with `>`, and `>|` forces it."
+        "- `> <file>`: write the results into the file, **emptying it first**\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors into the file\n- `2>> <file>`: add the errors to the end",
+        "One `>` too few destroys a file. To add a line to a file that matters, use `>>`, then read the file.",
+        "Never write into the file the command is reading: `sort list > list` leaves `list` empty. Write to a new file, then copy it back with `cp new list`.",
+        "`set -o noclobber` makes the shell refuse to overwrite with `>`. `>|` forces it."
       ],
       "walk": [
         {
@@ -65,8 +73,9 @@
     {
       "title": "Both outputs together",
       "text": [
-        "`> <file> 2>&1` sends output to the file, then sends errors to the same place as output. Read `2>&1` as: channel 2 goes where channel 1 goes now. The `&` says that 1 is a channel. Without it, `2>1` writes the errors to a file named `1`. `&> <file>` is the short bash form, and `&>>` appends.",
-        "Order matters, because the shell reads redirections from left to right. In `2>&1 > <file>`, errors are pointed at the screen (where output points at that moment) before output moves to the file."
+        "`> <file> 2>&1` puts results and errors in the same file. Read `2>&1` as: send stream 2 where stream 1 goes **now**. Without the `&`, `2>1` just writes the errors into a file named `1`.",
+        "`&> <file>` is the short form, and `&>> <file>` adds to the end.",
+        "Order matters, because the shell reads the line from left to right. In `2>&1 > <file>` the errors go to the screen, where stream 1 pointed at that moment."
       ],
       "walk": [
         {
@@ -90,8 +99,11 @@
     {
       "title": "Throw away, and read from a file",
       "text": [
-        "`/dev/null` is a device that swallows whatever is written to it. `2>/dev/null` hides errors. Use it to tidy a search, not to hide a problem you are trying to solve.",
-        "`< <file>` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. Any word works in place of `EOF`, as long as the same word ends the text. It is a quick way to write a short file. The shell still fills in `$name`, `$1` and `$(...)` in those lines. When you write a script this way, quote the word, `<<'EOF'`, and the text is kept exactly."
+        "`/dev/null` is a file that throws away everything written to it. `2>/dev/null` hides errors. Use it to keep a search tidy, not to hide a problem you are trying to solve.",
+        "`< <file>` makes a command read a file instead of your keyboard.",
+        "`<<EOF` lets you type the input yourself. Every line goes to the command until a line that is just `EOF`. It is a quick way to write a short file.",
+        "Inside those lines the shell still replaces a `$name` with what is stored under that name. To keep the text exactly as typed, quote the word: `<<'EOF'`.",
+        "Two commands in the examples: `printf` prints text and turns each `\\n` into a new line, and `date +%F` prints today's date as year-month-day."
       ],
       "walk": [
         {
@@ -99,7 +111,7 @@
           "output": "105",
           "note": "Count of matches, without the `Permission denied` noise."
         },
-        {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only channel 1 went into the file. The errors are on channel 2, so they still reach the screen."},
+        {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only stream 1 went into the file. The errors are on stream 2, so they still reach the screen."},
         {
           "command": "tr a-z A-Z < log.txt", "builds": true,
           "output": "THREE",
@@ -116,10 +128,8 @@
     {
       "title": "Pipes",
       "text": [
-        "`a | b` sends the standard output of `a` to the standard input of `b`. The shell connects the pipe first and then reads the redirections of each command, so inside `a` the output already points into the pipe. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions.",
-        "`sort` puts lines in order, and `sort -u` also drops repeats. `uniq -c` counts equal lines that stand next to each other, so sort first. `wc -l` counts lines.",
-        "`head` and `tail` keep the first or last lines. `cut -d: -f7` keeps the 7th piece of each line, cut at every `:`. `grep` keeps the lines with a word in them and has [its own lesson](/learn/rhcsa-grep).",
-        "`tee` copies its input to a file and also passes it on, so you see the output and keep it."
+        "`a | b` is a **pipe**: what `a` prints becomes what `b` reads. Errors do not go through it, unless you write `2>&1` before the `|`.",
+        "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f7`: keeps the 7th piece of each line, cutting at every `:`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
       ],
       "walk": [
         {
@@ -153,13 +163,20 @@
           "output": "Today is 2026-12-29",
           "note": "The shell ran `date` first and put its answer into the line."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Print one line that says `I am`, then your account name, without typing the name yourself.",
+        "command": "echo \"I am $(whoami)\"",
+        "output": "I am student",
+        "note": "The shell ran `whoami` first and put its answer into the line."
+      }
     },
     {
       "title": "Redirection and sudo",
       "text": [
-        "The shell opens the file **before** the command starts, with your own rights. In `sudo echo x > /etc/file` your own shell tries to open the file, is refused, and nothing runs at all. `sudo` only covers `echo`, never the `>`. Let `tee` open the file as root: `echo x | sudo tee /etc/file`. Use `sudo tee -a` to append.",
-        "When a command must run as root and its results and errors go to separate files, `tee` is awkward. Hand the whole line to a root shell instead: `sudo bash -c '...'`. Everything inside the quotes, the redirections too, is then done by root."
+        "Your own shell opens the file for `>`, **before** `sudo` starts anything. So `sudo echo x > /etc/file` is refused: `sudo` covers `echo`, never the `>`.",
+        "Let `tee` write the file, because `sudo` can run `tee` as root: `echo x | sudo tee <file>`. Use `sudo tee -a <file>` to add to it.",
+        "When root must write results and errors into two files, give a root shell the whole line: `sudo bash -c '...'`. Everything inside the quotes runs as root, the redirections too."
       ],
       "walk": [
         {

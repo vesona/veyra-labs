@@ -19,8 +19,9 @@
     {
       "title": "Two different jobs",
       "text": [
-        "**Archiving** puts many files and folders into one file, keeping names and permissions. That is `tar`. **Compressing** makes one file smaller. That is `gzip`, `bzip2` or `xz`. `tar` can do both in one command.",
-        "The usual names: `.tar` (not compressed), `.tar.gz` or `.tgz` (gzip), `.tar.bz2` (bzip2), `.tar.xz` (xz). The name is only a habit: `file name` tells you what it really is."
+        "Two words first:\n- **archive**: one file that holds many files and folders, made with `tar`\n- **compress**: make a file smaller, with `gzip`, `bzip2` or `xz`",
+        "`tar` can do both in one command. People use archives to keep a **backup**, a spare copy in case the original is lost. Getting files back out of one is called **extracting** or restoring.",
+        "The usual endings are `.tar` (not compressed), `.tar.gz` or `.tgz` (gzip), `.tar.bz2` (bzip2) and `.tar.xz` (xz). The ending is only a habit: `file <name>` tells you what a file really is."
       ],
       "walk": [
         {
@@ -38,9 +39,10 @@
     {
       "title": "The tar options",
       "text": [
-        "Choose one action: `-c` create, `-t` list, `-x` extract. Then: `-f <file>` names the archive (put `f` last in a group, because the file name must follow it), `-v` show names. Compression: `-z` gzip, `-j` bzip2, `-J` xz. `-a` picks by the file name's ending.",
-        "`-j` runs the program `bzip2`, which a small installation may not have. `tar` then says `bzip2: command not found` and leaves an empty archive behind. Run `sudo dnf install bzip2`, make the archive again and list it with `tar -tf`.",
-        "`man tar` and `tar --help` list them. Forgetting which letter is bzip2 is common, so learn to search there."
+        "Choose one action:\n- `-c`: create an archive\n- `-t`: list what it holds\n- `-x`: extract",
+        "Then add:\n- `-f <file>`: the archive's name. Put `f` last, as in `-czf`, because the name must follow it\n- `-v`: show each name\n- `-z`: gzip\n- `-j`: bzip2\n- `-J`: xz\n- `-a`: choose by the ending of the name",
+        "Forgot a letter? `tar --help` and `man tar` list them.",
+        "On a small installation `-j` may fail with `bzip2: command not found`, and leave an empty archive. Install it with `sudo dnf install bzip2`, make the archive again and list it. `dnf` installs programs and has [its own lesson](/learn/rocky-dnf)."
       ],
       "walk": [
         {
@@ -59,8 +61,9 @@
     {
       "title": "Look, then extract",
       "text": [
-        "List first with `-t`, so you know what will appear and where. Extract with `-x`. It lands in the current folder, or in the folder given to `-C`, which must exist. You may name single items to extract, written exactly as `-t` shows them.",
-        "When reading, GNU `tar` detects the compression itself, so `tar -xf` works for all. A wrong letter such as `-z` on a bzip2 file fails."
+        "List with `-t` first, so you know what will appear. Then extract with `-x`. The files land in the folder you are in, or in the one given to `-C`, which must exist.",
+        "To take out only one item inside, also called a **member**, write its name after the archive, exactly as `-t` shows it.",
+        "When reading, `tar` finds out the compression itself, so `tar -xf` works for all of them. A wrong letter such as `-z` on a bzip2 file fails."
       ],
       "walk": [
         {
@@ -90,8 +93,11 @@
     {
       "title": "Paths, permissions and root",
       "text": [
-        "`tar` removes the leading `/` from names, so files land under the folder you extract in, not straight back over the originals. **Files of the same name in that folder are replaced without a question**, so extracting in `/` does overwrite the system's own. `-C dir name` changes into `dir` first and stores short paths.",
-        "Files you cannot read are not archived, so back up system files with `sudo`. When root extracts, owners and permissions are restored. `tar` leaves SELinux labels out unless you ask for them: add `--selinux` both when creating and when extracting. Otherwise check the labels with `ls -Z` and repair them with `restorecon`."
+        "`tar` removes the first `/` from names. So files land under the folder you extract in, not back over the originals.",
+        "**Files with the same name are replaced without a question.** Extracting in `/` does overwrite the system's files.",
+        "`-C <folder> <name>` goes into the folder first, and stores the shorter name.",
+        "A file you cannot read is left out, so back up system files with `sudo`. Extracting as root also brings back owners and permissions.",
+        "SELinux, a later topic, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."
       ],
       "walk": [
         {
@@ -116,8 +122,10 @@
     {
       "title": "gzip, bzip2 and xz on single files",
       "text": [
-        "`gzip <file>` replaces `file` with `file.gz`. `bzip2` makes `.bz2` and `xz` makes `.xz`. Undo with `gunzip`, `bunzip2` and `unxz`. `-k` keeps the original. `zcat`, `bzcat` and `xzcat` print the content without unpacking the file on disk.",
-        "They compress each file on its own and cannot pack a folder into one file: use `tar` for that. As a rule of thumb `gzip` is quickest, while `bzip2` and `xz` usually squeeze harder."
+        "These three compress one file each and **replace** it:\n- `gzip <file>` makes `<file>.gz`, undone by `gunzip`\n- `bzip2 <file>` makes `<file>.bz2`, undone by `bunzip2`\n- `xz <file>` makes `<file>.xz`, undone by `unxz`",
+        "`-k` keeps the original. `zcat`, `bzcat` and `xzcat` print what is inside without unpacking the file.",
+        "They cannot pack a folder: that is the job of `tar`. `gzip` is usually the fastest, and the other two usually make smaller files.",
+        "To change files in a folder that belongs to root or another account, put `sudo` in front."
       ],
       "walk": [
         {

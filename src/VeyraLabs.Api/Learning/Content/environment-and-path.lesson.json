@@ -4,72 +4,194 @@
   "title": "Environment variables and PATH",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 11,
+  "minutes": 25,
   "summary": "Why a command works in your terminal and fails in a service or a scheduled job.",
   "after": [
     "services"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /home/student/tools",
+      "printf '#!/bin/bash\\necho report ready\\n' > /home/student/tools/report.sh",
+      "printf '#!/bin/bash\\necho check done\\n' > /home/student/tools/check.sh",
+      "chmod 755 /home/student/tools/report.sh /home/student/tools/check.sh",
+      "printf 'cd /tmp\\nCOLOR=blue\\n' > /home/student/move.sh",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "What a program inherits",
       "text": [
-        "Every running program has an **environment**: a list of names and values. A new program gets a **copy** of the list from the one that started it. It cannot change its parent's copy.",
-        "That explains both surprises: a variable you never exported is not in the copy, and a script that sets one leaves your shell unchanged when it ends."
+        "A **program** that is running is a **process**. Every process has an **environment**: a list of names and values, such as `HOME=/home/student`. Programs read it to learn about their surroundings.",
+        "A new process gets a **copy** of the list from the one that started it, called its **parent**. The new one, the **child**, cannot change its parent's copy."
+      ],
+      "list": ["- `env`: print the environment\n- `printenv <name>`: print one value\n- `HOME`: your home folder\n- `USER`: your account's name\n- `echo \"$<name>\"`: print a value the shell holds\n- `bash <file>`: run the commands in a file, in a new shell"],
+      "steps": [
+        {
+          "type": "env",
+          "see": "The whole list. Each line is a name, `=` and a value.",
+          "output": "SHELL=/bin/bash\nPWD=/home/student\nLOGNAME=student\nHOME=/home/student\nLANG=C.UTF-8\nTERM=xterm-256color\nUSER=student\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        {
+          "type": "printenv HOME",
+          "see": "One value.",
+          "output": "/home/student"
+        },
+        {
+          "type": "cat move.sh",
+          "see": "A small script, a file of commands. It changes folder and sets a value.",
+          "output": "cd /tmp\nCOLOR=blue"
+        },
+        {
+          "type": "bash move.sh; pwd; echo \"[$COLOR]\"",
+          "see": "The script ran in a child shell. Your folder and your shell's values are as before.",
+          "output": "/home/student\n[]"
+        }
+      ],
+      "walk": [
+        {
+          "command": "printenv USER",
+          "output": "student",
+          "note": "The account that the shell runs as."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the value of `SHELL`, which says which shell your account uses.",
+          "command": "printenv SHELL",
+          "output": "/bin/bash"
+        }
       ]
     },
     {
       "title": "PATH",
       "text": [
-        "When you type a command name, the shell looks through the folders in **PATH**, in order, and runs the first match. Some commands, such as `cd`, are built into the shell and are not files at all.",
-        "For example, `type -a python3` lists every match along `PATH`. The first one listed is the one that runs."
+        "When you type a command's name, the shell has to find its file. It looks through the folders in the variable **PATH**, in order, and runs the first match. The folders are separated by colons.",
+        "A file that is in no folder of `PATH` is run by giving its path. Some commands, such as `cd`, are part of the shell itself and are not files."
+      ],
+      "list": ["- `echo \"$PATH\"`: the folders that are searched\n- `type <name>`: what the shell would run for a name\n- `which <name>`: the file that would be run\n- `./<file>`: run a file in this folder\n- `~/<folder>/<file>`: run a file by its path from your home folder"],
+      "steps": [
+        {
+          "type": "echo \"$PATH\"",
+          "see": "The folders searched, first to last.",
+          "output": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        {
+          "type": "type cd ls",
+          "see": "`cd` is built into the shell. `ls` is a file in one of those folders.",
+          "output": "cd is a shell builtin\nls is /usr/bin/ls"
+        },
+        {
+          "type": "~/tools/report.sh",
+          "see": "`~/tools` is not in `PATH`, so the name alone would not be found. With its path, the script runs.",
+          "output": "report ready"
+        }
       ],
       "walk": [
         {
-          "command": "echo \"$PATH\"",
-          "output": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
-          "note": "The folders searched, separated by colons."
+          "command": "which ls",
+          "output": "/usr/bin/ls",
+          "note": "The first folder in `PATH` that holds a file named `ls` wins."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Run the script `check.sh`, which is in your folder `tools`.",
+          "command": "~/tools/check.sh",
+          "output": "check done"
         },
         {
-          "command": "type cd ls grep",
-          "output": "cd is a shell builtin\nls is aliased to `ls --color=auto'\ngrep is aliased to `grep --color=auto'",
-          "note": "`ls` and `grep` are aliases here, shortcuts the shell expands first. `cd` is part of the shell itself."
+          "task": "Find out where the program `bash` is kept.",
+          "command": "which bash",
+          "output": "/usr/bin/bash"
         }
-      ]
+      ],
+      "more": ["To search your own folder too, add it: `PATH=\"$PATH:$HOME/<folder>\"`. It lasts until that shell ends."]
     },
     {
       "title": "A variable is not passed on by itself",
       "text": [
-        "A variable you set belongs to your shell. Programs you start see it only after `export`.",
-        "For example, a script that changes `PS1` leaves your own prompt as it was when it ends."
+        "A variable you set belongs to your shell only. Programs that you start see it after you **export** it, which puts it into the environment."
       ],
-      "walk": [
+      "list": ["- `<name>=<value>`: a variable of this shell\n- `export <name>`: pass it on to programs started from now on\n- `export <name>=<value>`: set and export in one step\n- `env | grep <name>`: check that a name is in the environment\n- `unset <name>`: remove a variable"],
+      "steps": [
         {
-          "command": "greeting=hi; bash -c 'echo \"[$greeting]\"'",
-          "output": "[]",
-          "note": "The new shell knows nothing about it."
+          "type": "greeting=hi",
+          "see": "A variable of your shell.",
+          "output": ""
         },
         {
-          "command": "export greeting; bash -c 'echo \"[$greeting]\"'",
-          "noTry": "The practice server answers differently",
-          "output": "[hi]",
-          "note": "Exported, so it is passed on."
+          "type": "env | grep greeting",
+          "see": "Nothing: it is not in the environment.",
+          "output": ""
+        },
+        {
+          "type": "export greeting",
+          "see": "Now it is passed on.",
+          "output": ""
+        },
+        {
+          "type": "env | grep greeting",
+          "see": "Every program started from now on gets a copy.",
+          "output": "greeting=hi"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make `TEAM=green` part of the environment in one command, and show that it is there.",
+          "command": "export TEAM=green\nprintenv TEAM",
+          "output": "green"
+        },
+        {
+          "task": "Remove `TEAM` again, and show that the environment no longer has it.",
+          "command": "unset TEAM\nenv | grep TEAM",
+          "output": ""
         }
       ]
     },
     {
       "title": "Services and scheduled jobs",
       "text": [
-        "A service or a timer does not read your shell's start-up files, so what you exported there is not set for it. systemd gives a unit a small set of its own, including a `PATH`. You add variables with `Environment=` and `EnvironmentFile=`.",
-        "For example, a unit with `Environment=REGION=north` gives the service that variable, whatever your shell holds.",
-        "In a script that runs unattended, write the full path of a program if it is not in one of the standard folders.",
-        "For example, `./setup.sh` runs the file in the current folder, and `/srv/app/setup.sh` runs it from anywhere."
+        "A **service** is a program that runs in the background, and **systemd** is the system that starts it. A timer starts a service at set times.",
+        "Neither reads your shell's start-up files, so what you exported there is not set for them. systemd gives a service a small environment of its own, with a short `PATH`.",
+        "A service's settings file is its **unit**. Extra values are added there. In a script that runs unattended, give the full path of a program that is not in a standard folder."
       ],
+      "list": ["- `Environment=<name>=<value>`: a line in a unit that sets a value\n- `EnvironmentFile=<file>`: read values from a file\n- `ExecStart=<full-path>`: the program a service runs\n- `systemctl show <service> -p Environment`: what a service is given"],
       "walk": [
         {
           "command": "systemctl show ssh -p Environment -p EnvironmentFiles",
           "noTry": "The practice server is not set up for this",
           "output": "Environment=\nEnvironmentFiles=/etc/default/ssh (ignore_errors=yes)",
-          "note": "What this service is given."
+          "note": "On a real server: the SSH service gets its extra values from a file."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A job will run your script `report.sh` every night, so it needs the full path. Find the full path of the folder that holds it.",
+          "command": "cd ~/tools\npwd",
+          "output": "/home/student/tools"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Which folders does your shell search for commands?",
+          "command": "printenv PATH",
+          "output": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        },
+        {
+          "task": "Go to the folder `/tmp`, and from there run your script `report.sh`.",
+          "command": "cd /tmp\n~/tools/report.sh",
+          "output": "report ready"
+        },
+        {
+          "task": "Set `ROOM=lab` so that programs you start can see it, and prove it.",
+          "command": "export ROOM=lab\nenv | grep ROOM",
+          "output": "ROOM=lab"
         }
       ]
     }

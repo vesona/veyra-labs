@@ -4,99 +4,236 @@
   "title": "Did it actually work?",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Every command leaves an exit status. Scripts that ignore it carry on after a failure and report success.",
   "after": [
     "redirection",
     "logs"
   ],
+  "machine": {
+    "setup": [
+      "printf 'false\\necho finished\\n' > /home/student/last.sh",
+      "printf 'set -e\\necho start\\nfalse\\necho never\\n' > /home/student/stop.sh",
+      "printf 'trap \"echo cleaning up\" EXIT\\nset -e\\necho working\\nfalse\\necho never\\n' > /home/student/t.sh",
+      "printf 'name=web\\necho \"check $name\"\\n' > /home/student/ok.sh",
+      "printf '#!/bin/bash\\nif [ $# -ne 1 ]; then echo \"give one name\"; exit 2; fi\\nfor i in 1 2; do echo \"hello $1\"; done\\n' > /home/student/greet.sh",
+      "printf 'red\\ngreen\\n' > /home/student/colours.txt",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Exit status",
       "text": [
-        "A command ends with a number: `0` for success, anything else for failure. `$?` holds the last one.",
-        "For example, `mkdir /etc/x && cd /etc/x` as an ordinary user leaves you where you were, because `mkdir` failed.",
-        "`a && b` runs `b` only if `a` succeeded. `a || b` runs `b` only if it failed."
+        "A **script** is a file of commands that the shell runs one after another. Every command ends with a number, its **exit status**: `0` for success, anything else for failure.",
+        "Scripts and the shell use that number to decide what to do next. The message on the screen is for people."
+      ],
+      "list": ["- `echo $?`: the exit status of the last command\n- `<a> && <b>`: run `<b>` only if `<a>` succeeded\n- `<a> || <b>`: run `<b>` only if `<a>` failed\n- `true` and `false`: commands that do nothing but succeed or fail"],
+      "steps": [
+        {
+          "type": "ls /etc/hostname; echo $?",
+          "see": "It worked, so the status is 0.",
+          "output": "/etc/hostname\n0"
+        },
+        {
+          "type": "ls /nowhere; echo $?",
+          "see": "It failed, so the status is not 0. The number can differ between commands.",
+          "output": "2\nls: cannot access '/nowhere': No such file or directory"
+        },
+        {
+          "type": "ls /nowhere || echo 'not there'",
+          "see": "The right side runs because the left one failed.",
+          "output": "not there\nls: cannot access '/nowhere': No such file or directory"
+        }
       ],
       "walk": [
         {
-          "command": "false\necho $?",
+          "command": "false && echo done; echo $?",
           "output": "1",
-          "note": "`false` does nothing and fails."
+          "note": "`&&` skips the `echo`, and the status stays that of `false`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print `found` only if the file `/etc/passwd` can be listed.",
+          "command": "ls /etc/passwd && echo found",
+          "output": "/etc/passwd\nfound"
+        },
+        {
+          "task": "Try to make a folder `/etc/try`, which you may not, and print `could not` only if it fails.",
+          "command": "mkdir /etc/try || echo 'could not'",
+          "output": "could not\nmkdir: cannot create directory ‘/etc/try’: Permission denied"
         }
       ]
     },
     {
       "title": "The status of a pipe",
       "text": [
-        "A pipeline reports the status of its **last** command. A failure earlier in the chain is lost unless `set -o pipefail` is on."
+        "A **pipeline**, commands joined by `|`, reports the status of its **last** command. A failure earlier in the chain is lost.",
+        "An option of the shell changes that. `set -o` turns an option on, for this shell."
+      ],
+      "list": ["- `set -o pipefail`: a pipeline fails if any command in it fails\n- `set +o pipefail`: turn it off again"],
+      "steps": [
+        {
+          "type": "false | true; echo $?",
+          "see": "The first command failed, yet the pipeline reports success.",
+          "output": "0"
+        },
+        {
+          "type": "set -o pipefail\nfalse | true; echo $?",
+          "see": "Now a failing part makes the whole pipeline fail.",
+          "output": "1"
+        }
       ],
       "walk": [
         {
-          "command": "false | true\necho $?",
-          "output": "0",
-          "note": "The first command failed, the pipeline did not."
-        },
+          "command": "set +o pipefail\nls /nowhere | wc -l; echo $?",
+          "output": "ls: cannot access '/nowhere': No such file or directory\n0\n0",
+          "note": "`ls` failed and `wc` worked. Without `pipefail` only `wc` counts."
+        }
+      ],
+      "goals": [
         {
-          "command": "set -o pipefail\nfalse | true\necho $?",
-          "output": "1",
-          "note": "Now any failing part makes the whole pipeline fail."
+          "task": "Make the shell report a failure for `ls /nowhere | sort`, and show the status.",
+          "command": "set -o pipefail\nls /nowhere | sort; echo $?",
+          "output": "2\nls: cannot access '/nowhere': No such file or directory"
         }
       ]
     },
     {
       "title": "Stopping on failure",
       "text": [
-        "`set -e` ends a script when a command fails, with exceptions: commands tested by `if`, `while` or `until`, negated with `!`, on the left side of `&&` or `||`, or earlier in a pipeline (without `pipefail`) do not end it.",
-        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and by default marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails.",
-        "For example, a script that runs `false` and then `true` ends with `0`."
+        "By default a script carries on after a command fails. `set -e`, written near the top, ends the script at the first failure.",
+        "It makes exceptions for a command whose result is being tested, such as the left side of `||`. A script's own exit status is that of the last command it ran."
+      ],
+      "list": ["- `set -e`: stop at the first command that fails\n- `set -u`: stop when a variable was never set\n- `trap '<command>' EXIT`: run a command when the script ends, worked or not"],
+      "steps": [
+        {
+          "type": "cat last.sh",
+          "see": "A script whose first command fails.",
+          "output": "false\necho finished"
+        },
+        {
+          "type": "bash last.sh; echo $?",
+          "see": "It ran to the end and reports success, because the last command worked.",
+          "output": "finished\n0"
+        },
+        {
+          "type": "bash stop.sh; echo $?",
+          "see": "This one has `set -e`. It stopped at the failure and reports it.",
+          "output": "start\n1"
+        }
+      ],
+      "walk": [
+        {
+          "command": "bash t.sh; echo $?",
+          "output": "working\ncleaning up\n1",
+          "note": "`t.sh` has `set -e` and a `trap`. The trap ran although the script stopped early."
+        }
+      ],
+      "goals": [
+        {
+          "task": "`stop.sh` has `set -e`. Find the line of the script that made it stop, by reading it.",
+          "command": "cat stop.sh",
+          "output": "set -e\necho start\nfalse\necho never"
+        }
+      ],
+      "more": [
+        "A service manager such as systemd sees only the final number, and marks the service failed if it is not 0.",
+        "A `trap` does not run if the script is killed outright, with the signal `SIGKILL`."
       ]
     },
     {
       "title": "Finding the mistake in a script",
       "text": [
-        "`bash -n script.sh` reads a script and reports syntax errors without running it. `bash -x script.sh` runs it and prints each command, with variables filled in, before doing it.",
-        "`set -u` stops a script that uses a variable that was never set, which catches a mistyped name before it turns a path into something else. `trap \"...\" EXIT` runs a command when the script ends, whether it worked or failed (not if it is killed with `SIGKILL`), which is the place to remove temporary files."
+        "Bash can check a script without running it, or show each line as it runs.",
+        "`set -u` catches a mistyped variable name before it turns a path into something else."
       ],
+      "list": ["- `bash -n <script>`: report mistakes in how it is written, without running it\n- `bash -x <script>`: run it and print each command, with values filled in, before doing it"],
       "walk": [
         {
           "command": "bash -x ok.sh",
           "noTry": "The practice server cannot do this",
           "output": "+ name=web\n+ echo 'check web'\ncheck web",
-          "note": "Lines starting with `+` show what is about to run."
-        },
+          "note": "On a real server: lines that start with `+` show what is about to run."
+        }
+      ],
+      "goals": [
         {
-          "command": "bash t.sh; echo $?",
-          "noTry": "The practice server lacks these files",
-          "output": "working\ncleaning up\n1",
-          "note": "A script with `set -e` and an `EXIT` trap: a command failed, the script stopped, and the trap still ran."
+          "task": "Read `ok.sh` and then run it, to compare what is written with what it prints.",
+          "command": "cat ok.sh\nbash ok.sh",
+          "output": "name=web\necho \"check $name\"\ncheck web"
         }
       ]
     },
     {
       "title": "Arguments, choices and loops",
       "text": [
-        "The words after a script's name arrive as `$1`, `$2` and so on, and `$#` is how many there are. `exit 2` ends the script with that status.",
-        "For example, `echo \"I am $USER\"` prints your name, because double quotes let the shell fill it in.",
-        "For example, `cp \"$1\" /backup/` started with no argument asks `cp` to copy an empty name, and it fails.",
-        "`if <command>; then ... else ... fi` runs one of two blocks by whether the command succeeded. `[ -f \"$1\" ]` is such a command: true if the file exists. `-d` asks for a folder, `-z` for empty text, and `[ $# -ne 2 ]` compares numbers.",
-        "`for x in one two; do ... done` repeats for each word, and `while read -r line; do ... done < <file>` for each line. `case $x in a) ...;; *) ...;; esac` picks by pattern."
+        "The words after a script's name are its **arguments**. Inside the script they are `$1`, `$2` and so on.",
+        "`if` runs one block or another, by whether a command succeeded. The brackets `[ ]` are such a command: they succeed when what is inside is true."
+      ],
+      "list": ["- `$#`: how many arguments there are\n- `exit 2`: end the script with that status\n- `if <command>; then ... else ... fi`: choose\n- `[ -f <file> ]`: the file exists. `-d` asks for a folder, `-z` for empty text\n- `[ $# -ne 2 ]`: the numbers differ\n- `for x in one two; do ... done`: repeat for each word\n- `while read -r line; do ... done < <file>`: repeat for each line\n- `case $x in a) ...;; *) ...;; esac`: pick by pattern"],
+      "steps": [
+        {
+          "type": "cat greet.sh",
+          "see": "A script that checks what it was given before it uses it.",
+          "output": "#!/bin/bash\nif [ $# -ne 1 ]; then echo \"give one name\"; exit 2; fi\nfor i in 1 2; do echo \"hello $1\"; done"
+        },
+        {
+          "type": "bash greet.sh Sam",
+          "see": "`Sam` is `$1`.",
+          "output": "hello Sam\nhello Sam"
+        },
+        {
+          "type": "bash greet.sh; echo $?",
+          "see": "With no name it says why, and ends with 2.",
+          "output": "give one name\n2"
+        },
+        {
+          "type": "for x in one two; do echo \"item $x\"; done",
+          "see": "The loop runs once for each word, with the word in `x`.",
+          "output": "item one\nitem two"
+        }
       ],
       "walk": [
         {
-          "command": "cat greet.sh",
-          "output": "#!/bin/bash\nif [ $# -ne 1 ]; then echo \"give one name\"; exit 2; fi\nfor i in 1 2; do echo \"hello $1\"; done",
-          "note": "A script that checks what it was given before using it."
+          "command": "echo 'price: $5'\necho \"price: $5\"",
+          "output": "price: $5\nprice: ",
+          "note": "Inside double quotes `$5` means the fifth argument, which is empty here. Single quotes keep every sign as typed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print `folder` only if `/etc` is a folder, using `if`.",
+          "command": "if [ -d /etc ]; then echo folder; fi",
+          "output": "folder"
         },
         {
-          "command": "bash greet.sh Sam",
-          "output": "hello Sam\nhello Sam",
-          "note": ""
+          "task": "`colours.txt` holds one colour on each line. Print each one with the word `colour` in front, using a loop over the lines.",
+          "command": "while read -r line; do echo \"colour $line\"; done < colours.txt",
+          "output": "colour red\ncolour green"
+        }
+      ],
+      "more": ["A script may be started with no argument at all, so check `$#` first.", "Without the check, `\"$1/tmp\"` quietly means `/tmp`."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command or sign to use."],
+      "goals": [
+        {
+          "task": "Run `stop.sh`, and print `it failed` only if it does.",
+          "command": "bash stop.sh || echo 'it failed'",
+          "output": "start\nit failed"
         },
         {
-          "command": "bash greet.sh; echo $?",
-          "output": "give one name\n2",
-          "note": "With no name it says why and ends with 2."
+          "task": "Run `greet.sh` with two names, and show the number it ends with.",
+          "command": "bash greet.sh Ann Bo; echo $?",
+          "output": "give one name\n2"
+        },
+        {
+          "task": "Check two paths, `/etc/hosts` and `/etc/nothing`. For each, print yes or no to say whether the file exists, with its path.",
+          "command": "for f in /etc/hosts /etc/nothing; do if [ -f \"$f\" ]; then echo \"yes $f\"; else echo \"no $f\"; fi; done",
+          "output": "yes /etc/hosts\nno /etc/nothing"
         }
       ]
     }

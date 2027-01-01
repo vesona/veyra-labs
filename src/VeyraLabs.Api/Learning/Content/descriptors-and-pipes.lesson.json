@@ -4,44 +4,154 @@
   "title": "File descriptors and pipes",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 25,
   "summary": "Programs read and write through numbered descriptors. Redirection and pipes change where those numbers point.",
   "after": [
     "process-birth"
   ],
+  "machine": {
+    "setup": [
+      "printf 'beta\\nalpha\\ngamma\\n' > /home/student/names.txt",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Three numbers to start with",
       "text": [
-        "An open file, pipe or socket is referred to by a small number, a **file descriptor**. By convention 0 is standard input, 1 standard output and 2 standard error. A child inherits its parent's descriptors, and they normally stay open across exec."
+        "When a program opens a file, the system gives it a small number for it. The number is called a **file descriptor**, and the program reads and writes through it. The same goes for pipes and network connections.",
+        "Every program starts with three of them already open."
+      ],
+      "list": ["- `0`, **standard input**: what the program reads. Normally the keyboard\n- `1`, **standard output**: its results. Normally the screen\n- `2`, **standard error**: its error messages. Normally the screen too\n- `< <file>`: read standard input from a file, short for `0<`\n- `> <file>`: send standard output to a file, short for `1>`\n- `2> <file>`: send standard error to a file"],
+      "steps": [
+        {
+          "type": "wc -l < names.txt",
+          "see": "The shell opens the file as descriptor 0. `wc` (word count) reads its input and counts lines, with `-l` (`--lines`). It never learns the file's name.",
+          "output": "3"
+        },
+        {
+          "type": "wc -l names.txt",
+          "see": "Here `wc` opens the file itself, so it knows the name and prints it.",
+          "output": "3 names.txt"
+        }
       ],
       "walk": [
         {
           "command": "ls -l /proc/self/fd < /dev/null | cat",
           "noTry": "The practice server lacks these files",
           "output": "total 0\nlr-x------ 1 sam sam 64 Dec 23 15:52 0 -> /dev/null\nl-wx------ 1 sam sam 64 Dec 23 15:52 1 -> pipe:[3406]\nlrwx------ 1 sam sam 64 Dec 23 15:52 2 -> /dev/pts/0\nlr-x------ 1 sam sam 64 Dec 23 15:52 3 -> /proc/952/fd",
-          "note": "Input was redirected, output is a pipe, errors still go to the terminal. 3 is the folder ls is reading."
+          "note": "On a real server. Input was redirected, output is a pipe, errors still go to the terminal. 3 is the folder that `ls` is reading."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Sort the lines of `names.txt` by giving the file to `sort` as its standard input.",
+          "command": "sort < names.txt",
+          "output": "alpha\nbeta\ngamma"
+        }
+      ],
+      "more": ["A program started by another gets copies of its descriptors. That is why a command writes to the same screen as your shell."]
     },
     {
       "title": "Redirection is set up before the program runs",
       "text": [
-        "The shell changes the descriptors, then runs the program, which does not need to know. Redirections apply left to right: `>out 2>&1` sends both streams to `out`, but `2>&1 >out` points errors at where output went **before** the file was opened."
+        "The shell changes the descriptors first and then starts the program. The program writes to 1 and 2 as always, and does not know where they lead.",
+        "The changes are made from left to right. `2>&1` means: let 2 lead wherever 1 leads **now**."
+      ],
+      "list": ["- `> <file> 2>&1`: both outputs go to the file\n- `2>&1 > <file>`: errors go where output went before, usually the screen"],
+      "steps": [
+        {
+          "type": "ls names.txt gone.txt > out.log 2>&1",
+          "see": "First 1 is pointed at the file, then 2 is pointed where 1 is. Nothing reaches the screen.",
+          "output": ""
+        },
+        {
+          "type": "cat out.log",
+          "see": "Both the error and the result are here.",
+          "output": "ls: cannot access 'gone.txt': No such file or directory\nnames.txt"
+        },
+        {
+          "type": "ls names.txt gone.txt 2>&1 > out.log",
+          "see": "The other order. 2 copied the screen before 1 was moved, so the error appears here.",
+          "output": "ls: cannot access 'gone.txt': No such file or directory"
+        }
+      ],
+      "walk": [
+        {
+          "command": "cat out.log",
+          "output": "names.txt",
+          "note": "Only the result went into the file."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Run `ls /etc/hostname /nowhere`. Send the results to `found.txt` and the errors to `missing.txt`. Show both files.",
+          "command": "ls /etc/hostname /nowhere > found.txt 2> missing.txt\ncat found.txt missing.txt",
+          "output": "/etc/hostname\nls: cannot access '/nowhere': No such file or directory"
+        }
       ]
     },
     {
       "title": "Pipes",
       "text": [
-        "A pipe connects one program's output to the next one's input. It holds a limited amount, so a fast writer waits for a slow reader. When every writer has closed, the reader sees end of file. When every reader has closed, the writer gets `SIGPIPE`.",
-        "For example, a script starts a job in the background that keeps its output open. `$(...)` around the script goes on waiting after the script has ended.",
-        "For example, `ls /nosuch | wc -l` shows the error on the screen and counts `0` lines."
+        "A pipe connects one program's output, descriptor 1, to the next program's input, descriptor 0. Both programs run at the same time.",
+        "A pipe holds only a limited amount, so a fast writer waits for a slow reader."
+      ],
+      "list": ["- `<command> | <command>`: output of the first becomes input of the second\n- `<command> 2>&1 | <command>`: send errors through the pipe too\n- `tee <file>` in a pipe: save a copy and pass it all on\n- `${PIPESTATUS[0]}`: the exit status of the first command of the last pipe. An **exit status** is the number a command ends with, 0 for success"],
+      "steps": [
+        {
+          "type": "ls /nowhere | wc -l",
+          "see": "The error does not go through the pipe, so it is on the screen, and `wc` counted no lines.",
+          "output": "0\nls: cannot access '/nowhere': No such file or directory"
+        },
+        {
+          "type": "ls /nowhere 2>&1 | wc -l",
+          "see": "Now the error goes into the pipe, and is counted as one line.",
+          "output": "1"
+        },
+        {
+          "type": "sort names.txt | tee sorted.txt | head -n 1",
+          "see": "`tee` keeps all of the sorted lines in a file, while `head` shows only the first.",
+          "output": "alpha"
+        }
       ],
       "walk": [
         {
-          "command": "yes | head -1; echo ${PIPESTATUS[*]}",
-          "output": "y\n141 0",
-          "note": "head left after one line, and yes was ended by SIGPIPE (128 + 13)."
+          "command": "yes | head -n 1; echo ${PIPESTATUS[0]}",
+          "output": "y\n141",
+          "note": "`yes` prints `y` for ever. `head` left after one line, and the system ended `yes` with a **signal**, a short message to a program. This one is `SIGPIPE`, and 141 means ended by it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Count how many lines `ls` prints for `/etc/hostname` and `/nowhere` together, errors included.",
+          "command": "ls /etc/hostname /nowhere 2>&1 | wc -l",
+          "output": "2"
+        }
+      ],
+      "more": [
+        "When every program writing to a pipe has closed it, the reader sees the end of the file. A job left running in the background, started with `&` after it, keeps its copy open.",
+        "That is why `$(<command>)` can go on waiting after a script has ended: something it started still holds the pipe. Send that job's output to a file."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which sign to use."],
+      "goals": [
+        {
+          "task": "Count the lines in `/etc/passwd` so that only the number is printed.",
+          "command": "wc -l < /etc/passwd",
+          "output": "5"
+        },
+        {
+          "task": "List `/etc/group` and `/nowhere` in one command. Keep the results and the errors together in one file, `run.log`, and show it.",
+          "command": "ls /etc/group /nowhere > run.log 2>&1\ncat run.log",
+          "output": "ls: cannot access '/nowhere': No such file or directory\n/etc/group"
+        },
+        {
+          "task": "Save all of `names.txt` in order to `all.txt`, and see only the last line on the screen.",
+          "command": "sort names.txt | tee all.txt | tail -n 1",
+          "output": "gamma"
         }
       ]
     }

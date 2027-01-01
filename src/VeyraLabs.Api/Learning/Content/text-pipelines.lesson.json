@@ -4,52 +4,147 @@
   "title": "Counting and filtering with pipes",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 11,
+  "minutes": 25,
   "summary": "Join small commands to answer a question about a file.",
   "after": [
     "logs"
   ],
   "machine": {
   },
+  "machine": {
+    "setup": [
+      "printf 'mon ana front\\ntue ben back\\nwed ana front\\nthu cem front\\nfri ana back\\nsat ben front\\n' > /home/student/door.log",
+      "printf 'tea:3:kitchen\\npens:12:office\\ncable:7:office\\nmilk:1:kitchen\\nplug:4:store\\n' > /home/student/stock.txt",
+      "printf '7\\n100\\n25\\n3\\n' > /home/student/sizes.txt",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "One step at a time",
       "text": [
-        "A pipe `|` sends what one command prints into the next. `cut` takes columns, `sort` orders lines and `uniq -c` counts repeats that are next to each other."
+        "A pipe, `|`, sends what one command prints into the next command. With a few small commands you can answer a question about a file.",
+        "Many files are laid out in **columns**: the parts of each line, set apart by one sign, such as a space or a colon. That sign is the **delimiter**."
+      ],
+      "list": ["- `cut -d' ' -f2 <file>`: the second column. `-d` (`--delimiter`) names the sign, `-f` (`--fields`) the column\n- `sort`: put lines in order\n- `sort -n` (`--numeric-sort`): order as numbers, so 7 comes before 25\n- `sort -r` (`--reverse`): the other way round\n- `uniq -c` (`--count`): count equal lines that stand next to each other\n- `head -n <number>`: keep only the first lines"],
+      "steps": [
+        {
+          "type": "cat door.log",
+          "see": "Who opened which door. Each line holds a day, a name and a door.",
+          "output": "mon ana front\ntue ben back\nwed ana front\nthu cem front\nfri ana back\nsat ben front"
+        },
+        {
+          "type": "cut -d' ' -f2 door.log",
+          "see": "Only the names, which is the second column.",
+          "output": "ana\nben\nana\ncem\nana\nben"
+        },
+        {
+          "type": "cut -d' ' -f2 door.log | sort | uniq -c",
+          "see": "The names are put together, then counted.",
+          "output": "      3 ana\n      2 ben\n      1 cem"
+        },
+        {
+          "type": "cut -d' ' -f2 door.log | sort | uniq -c | sort -rn",
+          "see": "The counts are ordered as numbers, biggest first.",
+          "output": "      3 ana\n      2 ben\n      1 cem"
+        }
       ],
       "walk": [
         {
-          "command": "cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn",
-          "noTry": "The practice server answers differently",
-          "output": "     29 /usr/sbin/nologin\n      3 /bin/bash\n      1 /bin/sync\n      1 /bin/false",
-          "note": "How many accounts use each login shell, most common first."
+          "command": "sort sizes.txt",
+          "output": "100\n25\n3\n7",
+          "note": "Without `-n`, lines are compared sign by sign, so `100` comes before `25`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "`stock.txt` lists things with an amount and a room, split by colons. Print only the names of the things.",
+          "command": "cut -d: -f1 stock.txt",
+          "output": "tea\npens\ncable\nmilk\nplug"
+        },
+        {
+          "task": "How many things in `stock.txt` are kept in each room?",
+          "command": "cut -d: -f3 stock.txt | sort | uniq -c",
+          "output": "      2 kitchen\n      2 office\n      1 store"
         }
       ]
     },
     {
       "title": "Why sort comes first",
       "text": [
-        "`uniq` only compares a line with the one before it. Without sorting, the same value can be counted more than once."
+        "`uniq` only compares a line with the one just before it. It never looks further back.",
+        "So equal lines must stand together before they are counted, and `sort` puts them together."
+      ],
+      "list": ["- `uniq`: drop a line equal to the one before it\n- `sort -u` (`--unique`): sort and drop the repeats in one step"],
+      "steps": [
+        {
+          "type": "printf 'b\\na\\nb\\n' | uniq -c",
+          "see": "`printf` prints three lines here, with `\\n` ending each one. `b` appears twice and is counted twice, because the two are apart.",
+          "output": "      1 b\n      1 a\n      1 b"
+        },
+        {
+          "type": "printf 'b\\na\\nb\\n' | sort | uniq -c",
+          "see": "Sorted first, the two are neighbours and are counted as one.",
+          "output": "      1 a\n      2 b"
+        }
       ],
       "walk": [
         {
-          "command": "printf 'b\\na\\nb\\n' | uniq -c",
-          "output": "      1 b\n      1 a\n      1 b",
-          "note": "b appears twice and is counted twice."
+          "command": "cut -d' ' -f3 door.log | sort -u",
+          "output": "back\nfront",
+          "note": "Each door once."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which rooms are named in `stock.txt`? Print each room once.",
+          "command": "cut -d: -f3 stock.txt | sort -u",
+          "output": "kitchen\noffice\nstore"
         }
       ]
     },
     {
       "title": "Picking by a condition",
       "text": [
-        "`awk` can test a column and print others. Here `-F:` splits on colons and `$3` is the user id. Ordinary accounts start at 1000; **nobody** has a high id and is not a person."
+        "`awk` reads a file line by line and can test a column before it prints anything. It calls the first column `$1`, the second `$2`, and so on.",
+        "Put the whole `awk` program in single quotes, so that the shell leaves `$` alone."
+      ],
+      "list": ["- `awk '{print $2}' <file>`: print the second column\n- `-F:`: columns are split at colons, not at spaces\n- `'$2 > 5 {print $1}'`: for lines where column 2 is over 5, print column 1\n- `'$3 == \"office\"'`: lines where column 3 is exactly that word"],
+      "steps": [
+        {
+          "type": "cat stock.txt",
+          "see": "Thing, amount and room.",
+          "output": "tea:3:kitchen\npens:12:office\ncable:7:office\nmilk:1:kitchen\nplug:4:store"
+        },
+        {
+          "type": "awk -F: '{print $2, $1}' stock.txt",
+          "see": "Two columns, in the order you ask for.",
+          "output": "3 tea\n12 pens\n7 cable\n1 milk\n4 plug"
+        },
+        {
+          "type": "awk -F: '$2 > 5 {print $1}' stock.txt",
+          "see": "Only the things with more than 5.",
+          "output": "pens\ncable"
+        }
       ],
       "walk": [
         {
+          "command": "awk '$3 == \"back\" {print $1, $2}' door.log",
+          "output": "tue ben\nfri ana",
+          "note": "Without `-F`, `awk` splits at spaces."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print the things in `stock.txt` that are kept in the office.",
+          "command": "awk -F: '$3 == \"office\" {print $1}' stock.txt",
+          "output": "pens\ncable"
+        },
+        {
+          "task": "Accounts for people have a user id of 1000 or more. It is the third column of `/etc/passwd`. Print the name and id of each such account.",
           "command": "awk -F: '$3 >= 1000 {print $1, $3}' /etc/passwd",
-          "noTry": "The practice server answers differently",
-          "output": "nobody 65534\ndemo 1000\nveyralab 1001",
-          "note": "Name and id of each matching line."
+          "output": "student 1000\nnobody 65534",
+          "note": "`nobody` has a high id and is not a person."
         }
       ]
     },
@@ -57,8 +152,37 @@
       "title": "Build it one stage at a time",
       "text": [
         "Run the first command alone and look at what it prints. Add one stage, look again, and go on. When the result is wrong, you know which stage did it.",
-        "For example, `cut -d: -f1 /etc/passwd > /etc/passwd` would empty the accounts file before `cut` read a line.",
-        "Use `head` to work on a few lines of a big file while you get it right. A pipeline only reads, so trying it costs nothing, until you redirect into a file: never redirect onto the file you are reading, because `>` empties it first."
+        "On a big file, work on a few lines with `head` while you get it right.",
+        "A pipe only reads, so trying it costs nothing. Never send the result into the file you are reading, because `>` empties that file before the command starts."
+      ],
+      "list": ["- `head -n <number> <file> | <command>`: try a command on the first lines\n- `<command> > <other-file>`: keep the result, under another name"],
+      "goals": [
+        {
+          "task": "Which day did each entry of the front door happen on? Build the pipe in two stages, and keep the days in `front-days.txt`.",
+          "command": "awk '$3 == \"front\" {print $1}' door.log > front-days.txt\ncat front-days.txt",
+          "output": "mon\nwed\nthu\nsat"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Which door is used most often in `door.log`? Print one line with its count and name.",
+          "command": "cut -d' ' -f3 door.log | sort | uniq -c | sort -rn | head -n 1",
+          "output": "      4 front"
+        },
+        {
+          "task": "Print the two biggest numbers in `sizes.txt`.",
+          "command": "sort -rn sizes.txt | head -n 2",
+          "output": "100\n25"
+        },
+        {
+          "task": "How many different login shells are named in `/etc/passwd`? The shell is the seventh column. Show how often each is used.",
+          "command": "cut -d: -f7 /etc/passwd | sort | uniq -c",
+          "output": "      2 /bin/bash\n      3 /usr/sbin/nologin"
+        }
       ]
     }
   ],

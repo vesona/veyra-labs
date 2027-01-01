@@ -4,70 +4,215 @@
   "title": "Where output goes",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "A command has one input and two outputs. The shell can point each of them somewhere else.",
   "after": [
     "file-permissions"
   ],
+  "machine": {
+    "setup": [
+      "printf 'beta\\nalpha\\nbeta\\n' > /home/student/names.txt",
+      "printf 'pear\\napple\\nplum\\napple\\npear\\napple\\n' > /home/student/fruit.txt",
+      "echo hello > '/home/student/my notes.txt'",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Two outputs",
       "text": [
-        "A command writes results to **standard output** and error messages to **standard error**. Both show on your screen, which makes them look like one.",
-        "`>` sends standard output to a file and replaces what was there. `>>` adds to the end. `2>` does for errors what `>` does for results.",
-        "For example, `ls /nosuch 2> err.txt` leaves the screen empty, and `date >> visits.log` run twice leaves two lines."
+        "What a command prints normally appears on the screen. The shell can send it into a file instead. This is called **redirection**.",
+        "A command has two outputs. Results go to **standard output**, and error messages go to **standard error**. Both show on the screen, which makes them look like one."
+      ],
+      "list": ["- `>`: send standard output into a file, replacing what was there\n- `>>`: add to the end of the file\n- `2>`: do for errors what `>` does for results\n- `2>&1`: send errors to wherever standard output goes at that moment\n- `/dev/null`: a special file that throws away all it is given"],
+      "steps": [
+        {
+          "type": "ls names.txt missing.txt > out.txt",
+          "see": "The error still reaches the screen. Only standard output went into the file.",
+          "output": "ls: cannot access 'missing.txt': No such file or directory"
+        },
+        {
+          "type": "cat out.txt",
+          "see": "The result is in the file.",
+          "output": "names.txt"
+        },
+        {
+          "type": "ls names.txt missing.txt > all.txt 2>&1; cat all.txt",
+          "see": "Now both are in the file. `2>&1` stands after `> all.txt`, because it copies where output points at that moment.",
+          "output": "ls: cannot access 'missing.txt': No such file or directory\nnames.txt"
+        }
       ],
       "walk": [
         {
-          "command": "ls names.txt missing.txt > out.txt",
-          "output": "ls: cannot access 'missing.txt': No such file or directory",
-          "note": "The error still reaches the screen. Only standard output went to the file."
+          "command": "echo one > log.txt\necho two > log.txt\ncat log.txt",
+          "output": "two",
+          "note": "The second `>` replaced the file. `>>` would have added a line. `echo` prints the words you give it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Save the list of what is in `/etc` in a file called `etc-list.txt`, and show the first three lines of it.",
+          "command": "ls /etc > etc-list.txt\nhead -n 3 etc-list.txt",
+          "output": "cron.d\ncron.daily\ncron.hourly"
         },
         {
-          "command": "ls names.txt missing.txt > all.txt 2>&1\ncat all.txt",
-          "output": "ls: cannot access 'missing.txt': No such file or directory\nnames.txt",
-          "note": "`2>&1` sends errors to wherever standard output points at that moment, so it comes after the file."
+          "task": "Write the line `first` into `diary.txt`, then add the line `second` below it. Show the file.",
+          "command": "echo first > diary.txt\necho second >> diary.txt\ncat diary.txt",
+          "output": "first\nsecond"
+        },
+        {
+          "task": "List `/etc/hostname` and `/nowhere` in one command. Keep only the error, in `errors.txt`, and show that file.",
+          "command": "ls /etc/hostname /nowhere 2> errors.txt\ncat errors.txt",
+          "output": "/etc/hostname\nls: cannot access '/nowhere': No such file or directory"
         }
       ]
     },
     {
       "title": "Pipes",
       "text": [
-        "`a | b` gives the standard output of `a` to `b` as its input. Errors from `a` are not part of it.",
-        "Small tools become useful in a chain: `uniq` only compares neighboring lines, so sort first."
+        "A **pipe**, written `|`, gives the standard output of one command to the next one as its **standard input**, which is what a command reads. Errors do not go through a pipe.",
+        "Small commands become useful in a chain. Each does one job."
+      ],
+      "list": ["- `sort <file>`: put the lines in order\n- `uniq`: drop a line that is the same as the one before it\n- `uniq -c` (`--count`): say how many times each was there\n- `wc -l` (`--lines`): count lines"],
+      "steps": [
+        {
+          "type": "cat fruit.txt",
+          "see": "The list for these examples.",
+          "output": "pear\napple\nplum\napple\npear\napple"
+        },
+        {
+          "type": "sort fruit.txt",
+          "see": "Equal lines now stand next to each other.",
+          "output": "apple\napple\napple\npear\npear\nplum"
+        },
+        {
+          "type": "sort fruit.txt | uniq -c",
+          "see": "The sorted lines go on to `uniq`, which counts them. Sort first, because `uniq` only compares neighbouring lines.",
+          "output": "      3 apple\n      2 pear\n      1 plum"
+        }
       ],
       "walk": [
         {
+          "command": "sort fruit.txt | uniq | wc -l",
+          "output": "3",
+          "note": "`uniq` leaves one line for each name, and `wc -l` counts them."
+        }
+      ],
+      "goals": [
+        {
+          "task": "How many different names are there in `names.txt`, and how often does each one appear?",
           "command": "sort names.txt | uniq -c",
-          "noTry": "The practice server lacks these files",
-          "output": "      2 alpha\n      1 beta",
-          "note": "Count how often each line appears."
+          "output": "      1 alpha\n      2 beta"
+        },
+        {
+          "task": "Count how many entries `/etc` holds, without counting them by eye.",
+          "command": "ls /etc | wc -l",
+          "output": "15"
         }
       ]
     },
     {
       "title": "Redirection and sudo",
       "text": [
-        "Your shell opens the file **before** the command starts, as you. So `sudo echo x > /etc/file` runs `echo` as root but writes as you, and is refused. `echo x | sudo tee /etc/file` lets `tee` open it as root.",
-        "For example, `echo 'hi' | sudo tee -a /etc/motd` adds a line to a file that only root may write."
+        "Your shell opens the file of a redirection **before** the command starts, and it does so as you. So `sudo` in front of the command does not help with writing that file.",
+        "`tee` solves this. It is a program that copies its input to the screen and into a file, so `sudo` can run it as root."
+      ],
+      "list": ["- `<command> | sudo tee <file>`: write the file as root\n- `<command> | sudo tee -a <file>` (`--append`): add to the end as root"],
+      "steps": [
+        {
+          "type": "sudo echo hi > /etc/greeting",
+          "see": "Refused. `echo` would run as root, but your own shell had to open the file.",
+          "output": "bash: /etc/greeting: Permission denied"
+        },
+        {
+          "type": "echo hi | sudo tee /etc/greeting",
+          "see": "`tee` opens the file as root. It also prints what it wrote.",
+          "output": "hi"
+        }
+      ],
+      "walk": [
+        {
+          "command": "echo bye | sudo tee -a /etc/greeting\ncat /etc/greeting",
+          "output": "bye\nhi\nbye",
+          "note": "`-a` adds a line and keeps what was there."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a file `/etc/motto` with the line `keep calm`. Only root may add files in `/etc`.",
+          "command": "echo 'keep calm' | sudo tee /etc/motto",
+          "output": "keep calm"
+        },
+        {
+          "task": "Add a second line, `carry on`, to `/etc/motto` without losing the first. Show the file.",
+          "command": "echo 'carry on' | sudo tee -a /etc/motto\ncat /etc/motto",
+          "output": "carry on\nkeep calm\ncarry on"
+        }
       ]
     },
     {
       "title": "Variables and quotes",
       "text": [
-        "`name=value` sets a variable, with no spaces around `=`, and `$name` reads it. `$(command)` is replaced by what the command prints.",
-        "After filling in a variable that is not quoted, the shell splits it at spaces and expands any `*`. Write `\"$name\"` unless you want that. Inside single quotes nothing is replaced at all."
+        "A **variable** is a name that holds a value in the shell. `name=value` sets it, with no spaces around `=`, and `$name` is replaced by the value.",
+        "When a variable is not in quotes, the shell splits its value at spaces. That turns one file name into several."
+      ],
+      "list": ["- `\"$name\"`: the value, kept in one piece\n- `'$name'`: inside single quotes nothing is replaced\n- `$(<command>)`: replaced by what the command prints"],
+      "steps": [
+        {
+          "type": "f=\"my notes.txt\"",
+          "see": "Sets the variable `f`. Your home folder has a file of that name.",
+          "output": ""
+        },
+        {
+          "type": "ls $f",
+          "see": "Without quotes, one name became two, and neither exists.",
+          "output": "ls: cannot access 'my': No such file or directory\nls: cannot access 'notes.txt': No such file or directory"
+        },
+        {
+          "type": "ls \"$f\"",
+          "see": "With quotes it stays one name.",
+          "output": "my notes.txt"
+        }
       ],
       "walk": [
         {
-          "command": "f=\"my notes.txt\"; ls $f",
-          "output": "ls: cannot access 'my': No such file or directory\nls: cannot access 'notes.txt': No such file or directory",
-          "note": "Without quotes, one name became two."
+          "command": "who_am_i=$(whoami)\necho 'user: $who_am_i'\necho \"user: $who_am_i\"",
+          "output": "user: $who_am_i\nuser: student",
+          "note": "Single quotes print the text as it is. Double quotes put the value in."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Put the text `weekly report.txt` into a variable, make an empty file of that name with `touch`, and list just that file.",
+          "command": "r=\"weekly report.txt\"\ntouch \"$r\"\nls \"$r\"",
+          "output": "weekly report.txt",
+          "note": "`touch <file>` makes an empty file."
         },
         {
-          "command": "ls \"$f\"",
-          "output": "'my notes.txt'",
-          "note": "With quotes it stays one."
+          "task": "Write a line into `where.txt` that says `I am on` followed by the computer's name, taken from a command.",
+          "command": "echo \"I am on $(hostname)\" > where.txt\ncat where.txt",
+          "output": "I am on veyra-sim"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command or sign to use."],
+      "goals": [
+        {
+          "task": "Make a file `sorted.txt` that holds the lines of `fruit.txt` in order, each name only once.",
+          "command": "sort fruit.txt | uniq > sorted.txt\ncat sorted.txt",
+          "output": "apple\npear\nplum"
+        },
+        {
+          "task": "List `names.txt` and `gone.txt` together, and save the results and the error in one file, `both.txt`.",
+          "command": "ls names.txt gone.txt > both.txt 2>&1\ncat both.txt",
+          "output": "ls: cannot access 'gone.txt': No such file or directory\nnames.txt"
+        },
+        {
+          "task": "Add the name of your account as a new line at the end of `/etc/motto`, which only root may write.",
+          "command": "whoami | sudo tee -a /etc/motto\ncat /etc/motto",
+          "output": "student\nkeep calm\ncarry on\nstudent"
         }
       ]
     }

@@ -4,55 +4,133 @@
   "title": "Failed, and the journal says nothing",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "A service can send its errors somewhere other than the journal.",
   "after": [
     "logs"
   ],
+  "machine": {
+    "setup": [
+      "useradd -r jobs",
+      "mkdir -p /opt/demo /srv/exports /srv/notes",
+      "printf '#!/bin/sh\\nexec 2>>/tmp/export.log\\ncp /etc/hostname /srv/exports/list.txt\\n' > /opt/demo/export.sh",
+      "printf '#!/bin/sh\\ncp /etc/hostname /srv/notes/copy.txt > /dev/null 2>&1\\n' > /opt/demo/quiet.sh",
+      "chmod 755 /opt/demo/export.sh /opt/demo/quiet.sh",
+      "touch /tmp/export.log",
+      "chown jobs /tmp/export.log",
+      "printf '[Unit]\\nDescription=Nightly sync\\n[Service]\\nUser=jobs\\nExecStart=/opt/demo/sync.sh\\nStandardError=append:/var/log/sync.log\\n' > /etc/systemd/system/sync.service",
+      "printf 'sync: cannot reach the share\\n' > /var/log/sync.log"
+    ]
+  },
   "parts": [
     {
       "title": "Where a program's words go",
       "text": [
-        "Every program starts with two ways to speak: **standard output** for results and **standard error** for complaints. A service run by systemd normally has both collected into the **journal**, but its unit, or the program itself, can send them to a file instead.",
-        "A program also ends with an **exit status**: `0` for success, anything else for failure. systemd reports that number even when the program said nothing, so a bare status means \"look for the words elsewhere\"."
+        "Every program has two ways to speak: **standard output** for results and **standard error** for complaints. A **service**, a program that runs in the background, normally has both collected into the **journal**, the system's log.",
+        "A script or a setting can send them somewhere else, and then the journal says nothing.",
+        "A program also ends with an **exit status**: `0` for success, anything else for failure. The status is reported even when no words were."
+      ],
+      "list": ["- `<command>; echo \"status $?\"`: run it and show the exit status\n- `sudo -u <account> <command>`: run a command as another account\n- `exec 2>><file>`: in a script, send all later errors to the end of a file\n- `> /dev/null 2>&1`: throw both kinds of words away"],
+      "steps": [
+        {
+          "type": "sudo -u jobs /opt/demo/export.sh; echo \"status $?\"",
+          "see": "A job run as its own account, `jobs`. It failed and printed nothing.",
+          "output": "status 1"
+        },
+        {
+          "type": "cat /opt/demo/export.sh",
+          "see": "The second line sends every error into a file.",
+          "output": "#!/bin/sh\nexec 2>>/tmp/export.log\ncp /etc/hostname /srv/exports/list.txt"
+        }
+      ],
+      "walk": [
+        {
+          "command": "cat /opt/demo/quiet.sh",
+          "output": "#!/bin/sh\ncp /etc/hostname /srv/notes/copy.txt > /dev/null 2>&1",
+          "note": "This script throws its errors away. Its status is then all that is left, and the reason is nowhere."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Run `/opt/demo/quiet.sh` as `jobs`, and show the status it ends with.",
+          "command": "sudo -u jobs /opt/demo/quiet.sh; echo $?",
+          "output": "1"
+        }
       ]
     },
     {
       "title": "When the journal is not enough",
       "text": [
-        "A service or script may only report that it failed. Where its messages go is decided by the script, or by the unit that runs it, so read both.",
-        "In a unit, `StandardError=append:` followed by a path sends error messages to that file. `systemctl cat` shows the unit with its drop-ins.",
-        "For example, a unit with `StandardError=append:/var/log/sync.log` leaves only the exit status in the journal, and the words are in that file."
+        "A service's settings file is its **unit**. A line in it can send errors to a file, and a small extra file, called a **drop-in**, can add such a line.",
+        "Where the words go is decided by the script, or by the unit that runs it, so read both. When both say something, the script is closer to the program and wins."
       ],
-      "walk": [
+      "list": ["- `systemctl cat <service>`: show the unit with its drop-ins\n- `StandardError=append:<file>`: send errors to the end of a file\n- `ExecStart=<program>`: what the service runs"],
+      "steps": [
         {
-          "command": "sudo -u jobs /opt/demo/export.sh; echo \"status $?\"",
-          "output": "status 1",
-          "note": "It failed and printed nothing."
+          "type": "systemctl cat sync",
+          "see": "A unit of a job that runs as `jobs`. Its errors go to a file, not to the journal.",
+          "output": "# /etc/systemd/system/sync.service\n[Unit]\nDescription=Nightly sync\n[Service]\nUser=jobs\nExecStart=/opt/demo/sync.sh\nStandardError=append:/var/log/sync.log"
         },
         {
-          "command": "cat /opt/demo/export.sh",
-          "noTry": "The practice server lacks these files",
-          "output": "#!/bin/sh\nexec 2>>/tmp/export.log\ncp /etc/hostname /srv/exports/list.txt",
-          "note": "The second line sends every error to a file."
+          "type": "cat /var/log/sync.log",
+          "see": "The words are here.",
+          "output": "sync: cannot reach the share"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find in the unit of `sync` only the lines that say which account it runs as and where its errors go.",
+          "command": "systemctl cat sync | grep -E 'User|StandardError'",
+          "output": "User=jobs\nStandardError=append:/var/log/sync.log",
+          "note": "`grep -E` with `|` between two words finds lines with either."
         }
       ]
     },
     {
       "title": "Read the real message",
       "text": [
-        "The message names the file and the refusal. Then ask who the job runs as and who owns the folder. Give that account what it needs, and no one else."
+        "The message names the file and the refusal. Then ask who the job runs as, and who owns the folder.",
+        "Give that account what it needs, and no one else. A job that creates a file needs `w` and `x` on the folder."
       ],
-      "walk": [
+      "list": ["- `cat <log>`: read the message\n- `ls -ld <folder>`: who owns the folder, and who may write in it\n- `sudo chown <account> <folder>`: give one account the folder"],
+      "steps": [
         {
-          "command": "cat /tmp/export.log",
+          "type": "cat /tmp/export.log",
+          "see": "The error that the script of part 1 hid from the screen.",
           "output": "cp: cannot create regular file '/srv/exports/list.txt': Permission denied"
         },
         {
-          "command": "ls -ld /srv/exports",
-          "noTry": "The practice server lacks these files",
-          "output": "drwxr-xr-x 2 root root 4096 Dec 27 18:35 /srv/exports",
-          "note": "Only `root` may create files here, and the job runs as `jobs`."
+          "type": "ls -ld /srv/exports",
+          "see": "Only `root` may create files here, and the job runs as `jobs`.",
+          "output": "drwxr-xr-x 2 root root 4096 Jan  1 03:33 /srv/exports"
+        }
+      ],
+      "goals": [
+        {
+          "task": "`quiet.sh` writes into `/srv/notes`. Find out, from the folder itself, whether `jobs` may write there.",
+          "command": "ls -ld /srv/notes",
+          "output": "drwxr-xr-x 2 root root 4096 Jan  1 03:33 /srv/notes"
+        },
+        {
+          "task": "Make it possible for `jobs`, and nobody else new, to write in `/srv/notes`. Run `quiet.sh` again and check the status.",
+          "command": "sudo chown jobs /srv/notes\nsudo -u jobs /opt/demo/quiet.sh; echo $?",
+          "output": "0"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Find out which program the service `sync` runs.",
+          "command": "systemctl cat sync | grep ExecStart",
+          "output": "ExecStart=/opt/demo/sync.sh"
+        },
+        {
+          "task": "Run `/opt/demo/export.sh` as `jobs` once more, and then show the newest line of the file it writes its errors to.",
+          "command": "sudo -u jobs /opt/demo/export.sh\ntail -n 1 /tmp/export.log",
+          "output": "cp: cannot create regular file '/srv/exports/list.txt': Permission denied"
         }
       ]
     }

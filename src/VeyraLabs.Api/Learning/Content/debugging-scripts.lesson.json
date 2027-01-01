@@ -4,7 +4,7 @@
   "title": "Repairing a script somebody else wrote",
   "skill": "debugging",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 30,
   "summary": "Find out what a script promises, follow the data to the fault, and prove the repair with a test.",
   "after": [
     "python-operations"
@@ -13,60 +13,106 @@
     {
       "title": "First, what it should do",
       "text": [
-        "Do not start with line 1. Start with what goes in, what comes out and who uses it. Read the comment at the top, the names of the functions and the main part. Then run it on a **copy** of real data. You now know what it does, and can compare that with what people expect.",
-        "For example, a script reads `hosts.csv` and writes `down.txt`. You note those two and the person who reads `down.txt` before opening any function."
+        "Do not start with line 1 of the code. Start with what goes in, what comes out and who uses it.",
+        "Read the comment at the top, the names of the **functions**, which are named blocks of code, and the main part. Then run the script on a **copy** of real data and compare the result with what people expect."
+      ],
+      "list": [
+        "- `cat <script>`: read a whole script\n- `head -n <number> <file>`: see the shape of its input\n- `cp <file> <folder>/`: work on a copy of the data"
+      ],
+      "steps": [
+        {"type": "cat most.py", "see": "The comment says what the script promises: the server with the most free space.", "output": "# Which server has the most free space?\nimport csv\n\nrows = list(csv.DictReader(open(\"free.csv\")))\nbest = max(rows, key=lambda row: row[\"free_gb\"])\nprint(\"most room:\", best[\"server\"])"},
+        {"type": "cat free.csv", "see": "The input. The first line names the columns, and each later line is one record.", "output": "server,free_gb\nweb-1,9\ndb-1,120\nmail-1,14"}
+      ],
+      "walk": [
+        {"command": "python3 most.py", "noTry": "The practice server cannot run Python", "output": "most room: web-1", "note": "But `free.csv` says that web-1 has 9 GB free and db-1 has 120. The promise is broken."}
+      ],
+      "goals": [
+        {"task": "Without reading all of `free.csv`, look at the line that names the columns and the first record.", "command": "head -n 2 free.csv", "output": "server,free_gb\nweb-1,9"}
       ]
     },
     {
       "title": "Follow one thing",
       "text": [
-        "Take one record that went wrong and follow it by hand through the script. At each step ask what the value is, and check instead of guessing. `print(repr(value))` shows what a plain `print` hides: whether it is text or a number, and spaces or odd characters around it."
+        "Take one record that went wrong and follow it by hand through the script. At each step ask what the value is, and check instead of guessing."
+      ],
+      "list": [
+        "- `print(<value>)`: show a value while the script runs\n- `print(repr(<value>))`: also show whether it is text or a number, and hidden spaces\n- text, or **string**: letters and digits in quotes, such as `'9'`\n- `sorted as text`: compared sign by sign, so `'9'` comes after `'120'`"
       ],
       "walk": [
-        {
-          "command": "python3 most.py",
-          "output": "most room: web-1",
-          "note": "But `free.csv` says that web-1 has 9 GB free and db-1 has 120."
-        },
-        {
-          "command": "python3 m2.py",
-          "output": "['9', '120', '14']\nmost room: web-1",
-          "note": "With one line added, `print([row[\"free_gb\"] for row in rows])`. Python shows the items of a list as `repr` does, and the quotes say that these are texts, and as text 9 comes after 1."
-        }
+        {"command": "python3 m2.py", "noTry": "The practice server cannot run Python", "output": "['9', '120', '14']\nmost room: web-1", "note": "`m2.py` is `most.py` with one line added, which prints the list of free sizes. The quotes show that these are texts, and as text `9` is the largest."}
+      ],
+      "goals": [
+        {"task": "In `free.csv`, print only the free sizes, to see exactly what the script is given.", "command": "cut -d, -f2 free.csv", "output": "free_gb\n9\n120\n14"}
       ]
     },
     {
       "title": "Read the error from below",
       "text": [
         "A Python error ends with the line that matters: what kind of error, and why. The lines above it say where it happened, with the innermost place last.",
-        "The harder faults make no noise. Look for the places where a script catches an error, skips something or gives up. Ask what is lost there and who would hear of it. Counting what goes in and what comes out finds such losses quickly."
+        "The harder faults make no noise. A script may catch an error, skip something or give up without a word."
+      ],
+      "list": [
+        "- `Traceback`: the list of places, ending with the failing one\n- `ValueError`: a value of the wrong kind\n- `try: ... except: ...`: run code, and do something else if it fails\n- `pass`: do nothing at all"
+      ],
+      "steps": [
+        {"type": "cat load.py", "see": "A second script, which adds up readings. It catches one kind of error.", "output": "# Reads readings.txt and prints the total of all readings\ntotal = 0\nfor line in open(\"readings.txt\"):\n    try:\n        total += int(line)\n    except ValueError:\n        pass\nprint(\"total:\", total)"},
+        {"type": "cat readings.txt", "see": "Its input. Look closely at the third line: it holds a letter.", "output": "20\n22\n2l\n19"}
+      ],
+      "walk": [
+        {"command": "python3 -c 'int(\"12a\")'", "noTry": "The practice server cannot run Python", "output": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    int(\"12a\")\n    ~~~^^^^^^^\nValueError: invalid literal for int() with base 10: '12a'", "note": "The last line names the error and the value that caused it. `int` turns text into a number."}
+      ],
+      "goals": [
+        {"task": "Find the place in `load.py` where an error is caught, with the line numbers.", "command": "grep -n -A1 except load.py", "output": "6:    except ValueError:\n7-        pass"},
+        {"task": "Count the lines of `readings.txt`, so that you can later compare with how many the script really adds up.", "command": "wc -l readings.txt", "output": "4 readings.txt"}
+      ],
+      "more": [
+        "Counting what goes in and what comes out finds silent losses quickly. Ask of each place that skips something: what is lost, and who would hear of it?"
       ]
     },
     {
       "title": "Pin it down with a test",
       "text": [
-        "A **test** runs a piece of code with a known input and compares the result with what is right. Write one that fails because of the fault, then repair the fault and watch the test pass. It stays, and warns the next person.",
-        "For example, a new test passes at once, so you break the function on purpose. The test still passes, which shows it never ran that code.",
-        "Test the edges: nothing, one, the last day that counts and the first that does not. Work out the right answer yourself, and not with the code you are testing.",
-        "For example, a rule for accounts unused for 90 days is tried with one unused for 90 and one for 91."
+        "A **test** runs a piece of code with a known input and compares the result with what is right. Write one that fails because of the fault, then repair the fault and watch it pass.",
+        "Work out the right answer yourself, and not with the code you are testing. The test stays, and warns the next person."
+      ],
+      "list": [
+        "- `assertEqual(<got>, <wanted>)`: fail if the two differ\n- `.`: a test that passed\n- `F`: a test that failed\n- edges: nothing, one, the last value that counts and the first that does not"
+      ],
+      "steps": [
+        {"type": "cat half.py", "see": "It should round a half up. Python's `round` rounds a half to the nearest even number.", "output": "def half_up(number):\n    return round(number)"},
+        {"type": "cat test_half.py", "see": "Two tests: one for a half, one for less than a half.", "output": "import unittest\nfrom half import half_up\n\n\nclass HalfUp(unittest.TestCase):\n\n    def test_a_half_goes_up(self):\n        self.assertEqual(half_up(2.5), 3)\n\n    def test_less_than_half_goes_down(self):\n        self.assertEqual(half_up(2.4), 2)\n\n\nunittest.main()"}
       ],
       "walk": [
-        {
-          "command": "cat half.py",
-          "output": "def half_up(number):\n    return round(number)",
-          "note": "It should round a half up. Python rounds a half to the even number."
-        },
-        {
-          "command": "python3 test_half.py",
-          "output": "F.\n======================================================================\nFAIL: test_a_half_goes_up (__main__.HalfUp.test_a_half_goes_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/sam/test_half.py\", line 8, in test_a_half_goes_up\n    self.assertEqual(half_up(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nFAILED (failures=1)",
-          "note": "One test for a half, one for less than a half. The first number is what the code gave, the second what was wanted."
-        }
+        {"command": "python3 test_half.py", "noTry": "The practice server cannot run Python", "output": "F.\n======================================================================\nFAIL: test_a_half_goes_up (__main__.HalfUp.test_a_half_goes_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/sam/test_half.py\", line 8, in test_a_half_goes_up\n    self.assertEqual(half_up(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nFAILED (failures=1)", "note": "`F.` means the first test failed and the second passed. In `2 != 3`, the first number is what the code gave."}
+      ],
+      "goals": [
+        {"task": "Find the names of the tests in `test_half.py`, without reading the whole file.", "command": "grep 'def test' test_half.py", "output": "    def test_a_half_goes_up(self):\n    def test_less_than_half_goes_down(self):"}
+      ],
+      "more": [
+        "A test that still passes when you break the function on purpose never ran that code."
       ]
     },
     {
       "title": "Change little",
       "text": [
-        "Repair one thing at a time and run everything again after each. Leave the rest as it is, even if you would have written it in another way: every other change is one more thing that can break. Others may rely on the exact names, columns and answers."
+        "Repair one thing at a time and run everything again after each. Leave the rest as it is, even if you would have written it in another way.",
+        "Others may rely on the exact names, columns and answers."
+      ],
+      "list": [
+        "- `cp <script> <script>.bak`: keep the old version\n- `diff <old> <new>`: check that only what you meant has changed"
+      ],
+      "goals": [
+        {"task": "Before any repair of `load.py`, keep a copy of it, and check that the two do not differ.", "command": "cp load.py load.py.bak\ndiff load.py.bak load.py", "output": ""}
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {"task": "Which line of `readings.txt` is not a number? Print the lines that hold anything but digits, with their line numbers.", "command": "grep -nv '^[0-9]*$' readings.txt", "output": "3:2l"},
+        {"task": "Where in `most.py` is the largest server chosen? Print that line with its number.", "command": "grep -n max most.py", "output": "5:best = max(rows, key=lambda row: row[\"free_gb\"])"}
       ]
     }
   ],

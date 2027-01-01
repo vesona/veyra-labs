@@ -2,6 +2,7 @@
   "id": "windows-web",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 119,
   "title": "A website on IIS",
   "skill": "windows-web",
@@ -21,7 +22,7 @@
       ],
       "steps": [
         {
-          "type": "(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode",
+          "type": "(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode", "output": "200",
           "see": "Only the status code of the answer."
         }
       ],
@@ -29,7 +30,7 @@
         {
           "task": "Find the status code that `https://learn.microsoft.com` answers with.",
           "command": "(Invoke-WebRequest https://learn.microsoft.com -UseBasicParsing).StatusCode",
-          "output": ""
+          "output": "200"
         }
       ]
     },
@@ -42,7 +43,7 @@
       "list": [
         "- `Get-Website`: the sites and their bindings, on a server with IIS\n- Two sites can share port 443 when their host names differ\n- Server Name Indication: the binding setting that lets each of those have its own certificate"
       ],
-      "steps": [{"type": "Get-Website", "see": "Each site with its state, folder and bindings. It needs IIS."}],
+      "steps": [{"type": "Get-Website", "output": "Name             ID State   Physical Path                 Bindings\n----             -- -----   -------------                 --------\nDefault Web Site 1  Started %SystemDrive%\\inetpub\\wwwroot http *:80:\nIntranet         2  Started C:\\inetpub\\intranet           https *:443:intra.corp.example", "see": "Each site with its state, folder and bindings. It needs IIS."}],
       "goals": [
         {
           "task": "Which of these would break only one site?",
@@ -107,7 +108,7 @@
         {
           "task": "List the certificates of your computer with their end dates. There may be none.",
           "command": "Get-ChildItem Cert:\\LocalMachine\\My | Format-List Subject, NotAfter",
-          "output": ""
+          "output": "Subject  : CN=intra.corp.example\nNotAfter : 6/30/2027 11:59:59 PM"
         }
       ]
     },
@@ -122,7 +123,7 @@
       ],
       "steps": [
         {
-          "type": "Test-NetConnection www.microsoft.com -Port 443",
+          "type": "Test-NetConnection www.microsoft.com -Port 443", "output": "ComputerName     : www.microsoft.com\nRemoteAddress    : 203.0.113.80\nRemotePort       : 443\nInterfaceAlias   : Ethernet\nSourceAddress    : 192.168.10.10\nTcpTestSucceeded : True",
           "see": "`TcpTestSucceeded` says whether the port answered. A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."
         }
       ],
@@ -141,7 +142,7 @@
         {
           "task": "For `www.microsoft.com`: does the name resolve, does port 443 answer, and which status code comes back?",
           "command": "Resolve-DnsName www.microsoft.com\nTest-NetConnection www.microsoft.com -Port 443\n(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode",
-          "output": "",
+          "output": "Name                                           Type   TTL   Section    IPAddress\n----                                           ----   ---   -------    ---------\nwww.microsoft.com                              A      3600  Answer     203.0.113.80\n\n\nComputerName     : www.microsoft.com\nRemoteAddress    : 203.0.113.80\nRemotePort       : 443\nInterfaceAlias   : Ethernet\nSourceAddress    : 192.168.10.10\nTcpTestSucceeded : True\n\n200",
           "note": "A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."
         },
         {

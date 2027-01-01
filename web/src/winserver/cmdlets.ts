@@ -1,4 +1,5 @@
 /** Every command the practice server answers. A new one goes in one of these files, or in a new one added here. */
+import { webCmdlets } from './web'
 import { ME, myGroups, PC, pcCmdlets } from './pc'
 import { adCmdlets } from './ad'
 import { computerCmdlets, groupTable } from './computer'
@@ -112,5 +113,5 @@ export const positions: Record<string, string[]> = Object.fromEntries(
 
 /** Built when first asked for: these files and the shell import each other. */
 let byName: Map<string, Cmdlet> | undefined
-export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...machineCmdlets, ...pcCmdlets, ...policyCmdlets, ...small]
+export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...machineCmdlets, ...webCmdlets, ...pcCmdlets, ...policyCmdlets, ...small]
 export const cmdlet = (name: string) => (byName ??= new Map(all().map((c) => [c.name.toLowerCase(), c]))).get(name)

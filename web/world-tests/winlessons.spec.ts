@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { company } from '../src/winserver/model'
 import { ownComputer } from '../src/winserver/pc'
+import { withIis } from '../src/winserver/web'
 import { run, type Shell } from '../src/winserver/shell'
 
 const folder = '../src/VeyraLabs.Api/Learning/Content'
@@ -33,7 +34,7 @@ test('a service stops only with -Force while others need it, and a disabled one 
 
 for (const { file, lesson } of lessons) {
   test(file, () => {
-    let shell: Shell = { server: lesson.practicePc ? ownComputer() : company(), out: [], vars: {} }
+    let shell: Shell = { server: lesson.practicePc ? ownComputer() : file === 'windows-web.lesson.json' ? withIis() : company(), out: [], vars: {} }
     let written = readFileSync(`${folder}/${file}`, 'utf8')
     for (const item of lesson.parts.flatMap((p) => [...(p.steps ?? []), ...(p.goals ?? [])])) {
       const typed = item.type ?? item.command

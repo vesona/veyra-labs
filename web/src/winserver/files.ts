@@ -2,6 +2,7 @@
 import { wildcard } from '../site/psline'
 import { DOMAIN, PASSED_ON, findGroup, findUser, folderAcl, parentOf, reachOf, type Acl, type Right, type Server } from './model'
 import { filesIn } from './machine'
+import { certificates } from './web'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 import { systemPath, systemPaths } from './system'
 
@@ -129,6 +130,10 @@ export const fileCmdlets: Cmdlet[] = [
     name: 'Get-ChildItem', params: ['path', 'filter'], switches: ['recurse', 'file', 'force'], use: 'Get-ChildItem <path>', does: 'Lists what a folder holds. -File shows only files, -Recurse looks in the folders below too.',
     run(call) {
       const given = text(call.named.path ?? call.loose[0] ?? 'C:\\')
+      if (/^cert:/i.test(given)) {
+        if (!/^cert:\\localmachine\\my\\?$/i.test(given)) call.fail('Only Cert:\\LocalMachine\\My, the computer\u2019s own certificates, is simulated.')
+        return certificates(call.server)
+      }
       const own = filesIn(call.server, given, 'recurse' in call.named)
       const path = folderPath(call.server, given) ?? (own ? undefined : call.fail(`Cannot find path '${given}' because it does not exist.`))
       const folders = path && !('file' in call.named) ? Object.keys(call.server.folders).filter((f) => f !== path && parentOf(f) === path).map(folderObj) : []

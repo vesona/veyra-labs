@@ -4,69 +4,229 @@
   "title": "Git with other people",
   "skill": "git",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Send and fetch commits, join work that went two ways, and get a change through a pull request.",
   "after": [
     "git-basics"
   ],
+  "machine": {
+    "setup": [
+      "printf '[user]\\n\\tname = Student\\n\\temail = student@example.com\\n' > /home/student/.gitconfig && chown student:student /home/student/.gitconfig",
+      "mkdir -p /srv/git && chown student:student /srv/git",
+      "sudo -u student bash -c 'git init -q --bare -b main /srv/git/shop.git && git clone -q /srv/git/shop.git /home/student/shop'",
+      "sudo -u student bash -c 'cd /home/student/shop && echo \"tea 2\" > prices.txt && git add prices.txt && git commit -qm \"Add prices\" && git push -q'",
+      "sudo -u student bash -c 'git clone -q /srv/git/shop.git /home/student/ana-shop'",
+      "sudo -u student bash -c 'cd /home/student/ana-shop && git config user.name Ana && git config user.email ana@example.com && echo \"open 9 to 17\" >> hours.txt && git add hours.txt && git commit -qm \"Add opening hours\" && git push -q'",
+      "sudo -u student bash -c 'git init -q --bare -b main /srv/git/club.git && git clone -q /srv/git/club.git /home/student/club'",
+      "sudo -u student bash -c 'cd /home/student/club && echo \"Dara\" > members.txt && git add members.txt && git commit -qm \"Start the member list\" && git push -q'",
+      "sudo -u student bash -c 'git clone -q /srv/git/club.git /home/student/ana-club'",
+      "sudo -u student bash -c 'cd /home/student/ana-club && git config user.name Ana && git config user.email ana@example.com && echo \"bring a mug\" >> rules.txt && git add rules.txt && git commit -qm \"Add the rules\" && git push -q'",
+      "sudo -u student bash -c 'git clone -q /srv/git/shop.git /home/student/review'",
+      "sudo -u student bash -c 'git init -q --bare -b main /srv/git/wiki.git && git clone -q /srv/git/wiki.git /home/student/wiki'",
+      "sudo -u student bash -c 'cd /home/student/wiki && echo \"Welcome\" > page.txt && git add page.txt && git commit -qm \"Start the page\" && git push -q'",
+      "sudo -u student bash -c 'git clone -q /srv/git/wiki.git /home/student/ana-wiki'",
+      "sudo -u student bash -c 'cd /home/student/ana-wiki && git config user.name Ana && git config user.email ana@example.com && echo \"Ask Ana about keys\" >> page.txt && git add page.txt && git commit -qm \"Say who has the keys\" && git push -q'"
+    ]
+  },
   "parts": [
     {
-      "title": "Two copies of one history",
+      "title": "A shared repository",
       "text": [
-        "A team keeps one repository on a server, the **remote**, usually called `origin`. `git clone` gives you a full copy. You commit in your copy, and nobody sees it until you `git push`.",
-        "Your copy also remembers where each branch on the server was the last time you looked, under names such as `origin/main`. `git fetch` brings those up to date and changes nothing in your files. `git pull` does a fetch, and then joins the result with your branch."
+        "Two people work on the same files. Each needs a full copy, and their work has to meet somewhere. That meeting place is a repository on a server, called a **remote**. By default its name is `origin`.",
+        "Your copy is a whole repository with its own history. A commit you make stays on your computer until you send it.",
+        "Your copy also remembers where the remote's branches were when you last looked, under names such as `origin/main`."
+      ],
+      "list": [
+        "- `git clone <address>`: copy a remote repository to a new folder\n- `git push`: send your commits to the remote\n- `git fetch`: get the remote's new commits. Your files and branches stay as they are\n- `git log --oneline --graph --all`: every branch, drawn as lines. `--graph` draws the lines and `--all` includes `origin/main`\n- `git log HEAD..origin/main`: the commits the remote has and your branch does not"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && echo 'cake 3' >> prices.txt && git commit -q -a -m \"Add cake\"",
+          "see": "In `shop`, your copy, you add a price and commit it. The server for these examples is just another folder, which behaves as a server would."
+        },
+        {
+          "type": "git push",
+          "see": "Refused. Ana pushed a commit that you do not have. Nothing was sent and nothing is broken.",
+          "output": "To /srv/git/shop.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '/srv/git/shop.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details."
+        },
+        {
+          "type": "git fetch",
+          "see": "Brings Ana's commit into your copy, as `origin/main`.",
+          "output": "From /srv/git/shop\n   0bebf93..204d0f5  main       -> origin/main"
+        },
+        {
+          "type": "git log --oneline --graph --all",
+          "see": "Yours and Ana's commit both come after the first one. The history has gone two ways.",
+          "output": "* fb2f983 Add cake\n| * 204d0f5 Add opening hours\n|/  \n* 0bebf93 Add prices"
+        }
       ],
       "walk": [
         {
-          "command": "git push",
-          "output": "To /srv/git/conf.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '/srv/git/conf.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
-          "note": "Somebody was faster. Nothing is broken, and nothing was sent."
+          "command": "git log HEAD..origin/main --oneline",
+          "note": "One commit: the one Ana made.",
+          "output": "204d0f5 Add opening hours"
+        }
+      ],
+      "goals": [
+        {
+          "task": "`~/club` is your copy of another shared repository. Add the name `Eli` to `members.txt`, commit it and try to send it.",
+          "command": "cd ~/club\necho 'Eli' >> members.txt\ngit commit -q -a -m \"Add Eli\"\ngit push",
+          "note": "It is refused here too.",
+          "output": "To /srv/git/club.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '/srv/git/club.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details."
         },
         {
-          "command": "git fetch",
-          "output": "From /srv/git/conf\n   495e4cc..1ad9dc5  main       -> origin/main",
-          "note": "Now you have their commit, beside your own."
+          "task": "Without changing any of your files, find out what the others added that you do not have.",
+          "command": "git fetch\ngit log HEAD..origin/main --oneline",
+          "output": "From /srv/git/club\n   6f55f83..072e89b  main       -> origin/main\n072e89b Add the rules"
+        }
+      ],
+      "more": [
+        "`git pull` is a fetch followed by joining the result with your branch. The next part shows the two ways of joining."
+      ]
+    },
+    {
+      "title": "Joining two histories",
+      "text": [
+        "Both sides now have a commit of their own. To send yours, your branch must first contain theirs. There are two ways.",
+        "A **merge** ties the two ends together with an extra commit, and every commit stays as it was. A **rebase** takes your commits off, and makes them again on top of theirs. The history stays one straight line.",
+        "A rebased commit is a new commit with a new ID. So rebase only commits that nobody else has yet. When unsure, merge."
+      ],
+      "list": [
+        "- `git pull --rebase`: fetch, then make your commits again on top\n- `git pull --no-rebase`: fetch, then merge\n- `git merge origin/main`: merge what you already fetched"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && git pull --rebase",
+          "see": "Your commit is remade on top of Ana's.",
+          "output": "Successfully rebased and updated refs/heads/main."
         },
         {
-          "command": "git log --oneline --graph --all",
-          "output": "* d6535c1 Say who to ask\n| * 1ad9dc5 Wait 30 seconds\n|/  \n* 495e4cc Add web settings",
-          "note": "Two commits after the same one: the history went two ways."
+          "type": "git log --oneline --graph",
+          "see": "One line. `Add cake` now has a different ID than before.",
+          "output": "* b68859d Add cake\n* 204d0f5 Add opening hours\n* 0bebf93 Add prices"
+        },
+        {
+          "type": "git push",
+          "see": "Now the server accepts it, because your branch only adds to what is there.",
+          "output": "To /srv/git/shop.git\n   204d0f5..b68859d  main -> main"
+        }
+      ],
+      "walk": [
+        {
+          "command": "git status",
+          "note": "Your branch and `origin/main` point at the same commit.",
+          "output": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/club`, get the others' work into your branch so that the history is one straight line, then send your commit.",
+          "command": "cd ~/club\ngit pull --rebase\ngit log --oneline --graph\ngit push",
+          "output": "Successfully rebased and updated refs/heads/main.\n* d9f3261 Add Eli\n* 072e89b Add the rules\n* 6f55f83 Start the member list\nTo /srv/git/club.git\n   072e89b..d9f3261  main -> main"
         }
       ]
     },
     {
-      "title": "Joining them: merge or rebase",
+      "title": "Branches and pull requests",
       "text": [
-        "`git merge` ties both ends together with a new commit. Every commit stays as it was. `git rebase` takes your commits off, moves to the other end, and makes them again there. The history becomes one line, but your commits are new ones with new ids.",
-        "So rebase only what nobody else has. If others already have a commit and you replace it, their copy and yours no longer fit together. When in doubt, merge.",
-        "For example, a branch you have shared with a tester is updated by merging, so their copy still fits yours."
+        "Most teams protect `main`, so that nobody pushes to it directly. You put your work on a branch, push the branch, and open a **pull request**. That is a page on the server that asks for the branch to be merged.",
+        "Others read the changes there, tests run on them, and the server merges the branch when the team's rules are met. GitLab calls it a merge request.",
+        "Keep a pull request small and about one thing. Say in it why you made the change, because the changed lines already show what it is."
+      ],
+      "list": [
+        "- `git switch -c <branch>`: make a branch and go to it\n- `git push -u origin <branch>`: send a new branch. `-u` (`--set-upstream`) remembers where it goes, so that later `git push` is enough\n- `git branch -vv`: your branches, and which remote branch each one follows"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && git switch -c coffee",
+          "see": "A branch for a new idea.",
+          "output": "Switched to a new branch 'coffee'"
+        },
+        {
+          "type": "echo 'coffee 2' >> prices.txt && git commit -q -a -m \"Add coffee\" && git push -u origin coffee",
+          "see": "The branch is now on the server too. A team would open a pull request for it there.",
+          "output": "branch 'coffee' set up to track 'origin/coffee'.\nTo /srv/git/shop.git\n * [new branch]      coffee -> coffee"
+        },
+        {
+          "type": "git branch -vv",
+          "see": "`[origin/coffee]` shows what the branch follows.",
+          "output": "* coffee 1ba35b5 [origin/coffee] Add coffee\n  main   b68859d [origin/main] Add cake"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/club`, put a new rule, `wash your mug`, on a branch called `kitchen` and send the branch to the server. Leave main as it is.",
+          "command": "cd ~/club\ngit switch -c kitchen\necho 'wash your mug' >> rules.txt\ngit commit -q -a -m \"Add a kitchen rule\"\ngit push -u origin kitchen",
+          "output": "Switched to a new branch 'kitchen'\nbranch 'kitchen' set up to track 'origin/kitchen'.\nTo /srv/git/club.git\n * [new branch]      kitchen -> kitchen"
+        },
+        {
+          "task": "Show which remote branch each of your branches follows.",
+          "command": "git branch -vv",
+          "output": "* kitchen 9b35918 [origin/kitchen] Add a kitchen rule\n  main    d9f3261 [origin/main] Add Eli"
+        }
+      ],
+      "more": [
+        "The practice server has no web page for pull requests. The practice task of this lesson has a stand-in for GitHub, with the `gh` command."
+      ]
+    },
+    {
+      "title": "A clean merge can still be wrong",
+      "text": [
+        "A **conflict** only means that both sides changed the same lines. Git compares lines and knows nothing about what they mean.",
+        "One person renames a setting, and another adds a line that uses the old name, in a different file. Git merges both without a word, and the program then fails.",
+        "So after every merge, with or without a conflict, run the tests on the result. For a conflict, first find out what each side wanted, then write lines that do both."
+      ],
+      "list": [
+        "- `git log HEAD..origin/main`: what you are about to get\n- `git show <id>`: one commit, with its message and changes\n- `git diff HEAD origin/main`: how their files differ from yours"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/review && git switch -q main && git pull -q && git log --oneline",
+          "see": "`review` is a third copy of the shop. It now has everything on `main`.",
+          "output": "b68859d Add cake\n204d0f5 Add opening hours\n0bebf93 Add prices"
+        },
+        {
+          "type": "git show HEAD",
+          "see": "The newest commit: who made it, when, why, and which lines changed.",
+          "output": "commit b68859d0ba50ca8dbbf67fa3631125eeaaebe0d8\nAuthor: Student <student@example.com>\nDate:   Fri Jan 1 03:28:43 2027 +0000\n\n    Add cake\n\ndiff --git a/prices.txt b/prices.txt\nindex 05b1f1c..8f73acc 100644\n--- a/prices.txt\n+++ b/prices.txt\n@@ -1 +1,2 @@\n tea 2\n+cake 3"
+        }
       ],
       "walk": [
         {
-          "command": "git pull --rebase",
-          "output": "Successfully rebased and updated refs/heads/main.",
-          "note": "A fetch, then your own commits again on top."
+          "command": "git log --oneline -1",
+          "note": "`-1` shows only the newest commit.",
+          "output": "b68859d Add cake"
+        }
+      ],
+      "goals": [
+        {
+          "task": "`~/wiki` is your copy of a shared page. Find out what is on the server that your copy does not have, before taking any of it.",
+          "command": "cd ~/wiki\ngit fetch\ngit log HEAD..origin/main --oneline",
+          "output": "From /srv/git/wiki\n   fb1f664..9326a52  main       -> origin/main\n9326a52 Say who has the keys"
         },
         {
-          "command": "git log --oneline --graph",
-          "output": "* da591f4 Say who to ask\n* 1ad9dc5 Wait 30 seconds\n* 495e4cc Add web settings",
-          "note": "“Say who to ask” was `d6535c1`, and is `da591f4` now."
+          "task": "Read the newest of those commits in full, then bring your copy up to date.",
+          "command": "git show origin/main\ngit pull --rebase\ncat page.txt",
+          "output": "commit 9326a5275389a8dee62e00da1eea962d2c5b26c9\nAuthor: Ana <ana@example.com>\nDate:   Fri Jan 1 03:28:43 2027 +0000\n\n    Say who has the keys\n\ndiff --git a/page.txt b/page.txt\nindex ba4c514..3c62c28 100644\n--- a/page.txt\n+++ b/page.txt\n@@ -1 +1,2 @@\n Welcome\n+Ask Ana about keys\nUpdating fb1f664..9326a52\nFast-forward\n page.txt | 1 +\n 1 file changed, 1 insertion(+)\nWelcome\nAsk Ana about keys"
         }
       ]
     },
     {
-      "title": "Pull requests",
+      "title": "Mixed practice",
       "text": [
-        "Most teams protect `main`: nobody pushes to it directly. You push a branch and open a **pull request**, which asks to merge that branch. Others read it, tests run on it, and the server merges it when the rules are met. GitLab calls it a merge request.",
-        "Keep a pull request small and about one thing. A person reads forty lines with care, and four hundred with hope. Say why you made the change, because the lines already show what it is."
-      ]
-    },
-    {
-      "title": "No conflict is not the same as correct",
-      "text": [
-        "A **conflict** only means that both sides changed the same lines. Git knows nothing about meaning. If you call a program by its name, and a colleague renames that program in another file, both changes merge without a word and the result does not work.",
-        "For example, one person changes a setting's name and another adds a line that reads the old name. Both merge cleanly and the program fails at start.",
-        "For a conflict, find out what each side wanted: `git log --oneline HEAD..origin/main` lists what you do not have yet, and `git show` with its id prints one commit. Then write the lines that do both. After every merge, conflict or not, run the tests on the result."
+        "These use the parts above. The folder `~/ana-club` is Ana's copy of the club repository, and you may work in it as Ana."
+      ],
+      "goals": [
+        {
+          "task": "Ana wants to add the rule `no phones at the table` to `main`. Commit it in her copy and get it to the server, keeping the history one straight line.",
+          "command": "cd ~/ana-club\necho 'no phones at the table' >> rules.txt\ngit commit -q -a -m \"Add a phone rule\"\ngit pull --rebase\ngit push",
+          "output": "From /srv/git/club\n   072e89b..d9f3261  main       -> origin/main\n * [new branch]      kitchen    -> origin/kitchen\nSuccessfully rebased and updated refs/heads/main.\nTo /srv/git/club.git\n   d9f3261..e69949d  main -> main"
+        },
+        {
+          "task": "Back in your own copy, on `main`, look at what is new before you take it. Then take it.",
+          "command": "cd ~/club\ngit switch main\ngit fetch\ngit log HEAD..origin/main --oneline\ngit pull --rebase\ncat rules.txt",
+          "output": "Your branch is up to date with 'origin/main'.\nSwitched to branch 'main'\nFrom /srv/git/club\n   d9f3261..e69949d  main       -> origin/main\ne69949d Add a phone rule\nUpdating d9f3261..e69949d\nFast-forward\n rules.txt | 1 +\n 1 file changed, 1 insertion(+)\nbring a mug\nno phones at the table"
+        }
       ]
     }
   ],
@@ -75,7 +235,11 @@
       "id": "fetch",
       "prompt": "You want to see what a colleague pushed without touching your files. What do you run?",
       "answer": "`git fetch`, then look at `origin/main`",
-      "wrong": ["`git pull`", "`git merge origin/main`, then look at your own files", "`git push`"],
+      "wrong": [
+        "`git pull`",
+        "`git merge origin/main`, then look at your own files",
+        "`git push`"
+      ],
       "why": "`fetch` updates what you know and changes no file.",
       "hint": "Which step of `pull` is safe on its own? Part 1."
     },
@@ -83,7 +247,11 @@
       "id": "rebase",
       "prompt": "Your commits have never been pushed and `main` moved on. You want one straight line of history. What do you do?",
       "answer": "Rebase onto `main`",
-      "wrong": ["Merge `main` into it", "Force-push `main`", "Delete `main` and clone"],
+      "wrong": [
+        "Merge `main` into it",
+        "Force-push `main`",
+        "Delete `main` and clone"
+      ],
       "why": "Nobody else has these commits, so replacing them harms no one.",
       "hint": "Who has your commits? Part 2."
     },
@@ -91,7 +259,11 @@
       "id": "meaning",
       "prompt": "After a merge with no conflicts, what should you do before you push?",
       "answer": "Run the tests on the result",
-      "wrong": ["Nothing, no conflict means fine", "Revert the merge to be safe", "Rebase it a second time"],
+      "wrong": [
+        "Nothing, no conflict means fine",
+        "Revert the merge to be safe",
+        "Rebase it a second time"
+      ],
       "why": "Git compares lines, not meaning, so a clean merge can still be broken.",
       "hint": "What does git know about meaning? Part 4."
     },
@@ -99,7 +271,11 @@
       "id": "rejected",
       "prompt": "`git push` says `! [rejected] ... (fetch first)`. What is the next step?",
       "answer": "Fetch and join their commits, then push",
-      "wrong": ["`git push --force`", "Delete your commits", "Rename your branch and push it again under the new name"],
+      "wrong": [
+        "`git push --force`",
+        "Delete your commits",
+        "Rename your branch and push it again under the new name"
+      ],
       "why": "The server has commits you do not have.",
       "hint": "Whose work would `--force` remove? Parts 1 and 2."
     }

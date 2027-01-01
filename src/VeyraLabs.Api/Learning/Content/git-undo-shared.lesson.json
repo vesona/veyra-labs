@@ -4,73 +4,212 @@
   "title": "Undoing when others have it too",
   "skill": "git",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Take back a change that is already shared, and find commits that seem lost.",
   "after": [
     "git-with-others"
   ],
+  "machine": {
+    "setup": [
+      "printf '[user]\\n\\tname = Student\\n\\temail = student@example.com\\n' > /home/student/.gitconfig && chown student:student /home/student/.gitconfig",
+      "mkdir -p /srv/git && chown student:student /srv/git",
+      "sudo -u student bash -c 'git init -q --bare -b main /srv/git/blog.git && git clone -q /srv/git/blog.git /home/student/blog'",
+      "sudo -u student bash -c 'cd /home/student/blog && echo \"My first post\" > post.txt && git add post.txt && git commit -qm \"Start the blog\" && git push -q'",
+      "sudo -u student bash -c 'cd /home/student/blog && git switch -q -c footer && echo \"Thanks for reading\" >> post.txt && git commit -qam \"Add footer\" && git switch -q main && git merge --no-ff -m \"Merge branch footer\" footer'",
+      "sudo -u student bash -c 'cd /home/student/blog && echo \"mail@example.com\" > contact.txt && git add contact.txt && git commit -qm \"Add a contact\" && git push -q'",
+      "sudo -u student bash -c 'git init -q --bare -b main /srv/git/menu.git && git clone -q /srv/git/menu.git /home/student/menu'",
+      "sudo -u student bash -c 'cd /home/student/menu && echo \"soup 4\" > menu.txt && git add menu.txt && git commit -qm \"Start the menu\" && git push -q'",
+      "sudo -u student bash -c 'cd /home/student/menu && git switch -q -c specials && echo \"chilli 6\" >> menu.txt && git commit -qam \"Add specials\" && git switch -q main && git merge --no-ff -m \"Merge branch specials\" specials'",
+      "sudo -u student bash -c 'cd /home/student/menu && echo \"ask at the counter\" > contact.txt && git add contact.txt && git commit -qm \"Add a contact\" && git push -q'"
+    ]
+  },
   "parts": [
     {
       "title": "Shared or not decides how you undo",
       "text": [
-        "Before a push, a commit is yours. You may change it (`git commit --amend`), move the branch back (`git reset`) or rebase. After a push, others may have it. Then undo by adding: `git revert` makes a new commit with the opposite change. Everyone gets it with the next pull.",
-        "For example, a wrong version number that the team already pulled is fixed with a new commit made by `git revert`.",
-        "A push that is not simply an addition is refused, because it would drop commits. `--force` does it anyway, and drops whatever is there, also what a colleague pushed a minute ago. If you really must replace a branch that is yours, use `--force-with-lease`: it stops when the server has something that you have not fetched.",
-        "For example, you have not fetched since Monday and a colleague pushed on Tuesday. `--force-with-lease` refuses, where `--force` would drop their work."
+        "You notice a mistake in a commit. What you may do about it depends on one question: does anyone else have that commit?",
+        "Before you push, the commit exists only in your copy, and you may replace it or remove it. After you push, others may have built on it. Then you undo by **adding** a commit with the opposite change, which everyone gets with their next pull."
+      ],
+      "list": [
+        "- `git commit --amend -m \"<message>\"`: replace the newest commit. For a commit that only you have\n- `git revert <id>`: add a commit that undoes another one. Safe for shared commits\n- `git push --force-with-lease`: replace a branch on the server, but only if it is still as you last saw it\n- `git push --force`: replace it whatever is there. It can delete a colleague's work"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/blog && echo 'Second post' >> post.txt && git commit -q -a -m \"Add secnd post\"",
+          "see": "A commit with a typo in its message. It has not been pushed."
+        },
+        {
+          "type": "git commit --amend -m \"Add the second post\"",
+          "see": "The commit is replaced. Its ID is new, and the typo is gone.",
+          "output": "[main 180b10d] Add the second post\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 insertion(+)"
+        },
+        {
+          "type": "git push",
+          "see": "The server now has it, so from here on you would undo with `git revert`.",
+          "output": "To /srv/git/blog.git\n   6d07812..180b10d  main -> main"
+        },
+        {
+          "type": "git revert --no-edit HEAD",
+          "see": "A new commit takes the post out again.",
+          "output": "[main cb8a022] Revert \"Add the second post\"\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 deletion(-)"
+        }
+      ],
+      "walk": [
+        {
+          "command": "git log --oneline -2",
+          "note": "The revert and the commit it undid, both on record. `-2` shows two commits.",
+          "output": "cb8a022 Revert \"Add the second post\"\n180b10d Add the second post"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/menu`, add the line `tea 2` to the menu file and commit it with the message \"Add coffee\". The message is wrong: correct it to \"Add tea\" before anyone sees it, then push.",
+          "command": "cd ~/menu\necho 'tea 2' >> menu.txt\ngit commit -q -a -m \"Add coffee\"\ngit commit --amend -m \"Add tea\"\ngit push",
+          "output": "[main ccb705b] Add tea\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 insertion(+)\nTo /srv/git/menu.git\n   19f6307..ccb705b  main -> main"
+        },
+        {
+          "task": "Tea is off the menu again, and the team already has that commit. Undo it and send the result.",
+          "command": "git revert --no-edit HEAD\ngit push\ncat menu.txt",
+          "output": "[main 121491d] Revert \"Add tea\"\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 deletion(-)\nTo /srv/git/menu.git\n   ccb705b..121491d  main -> main\nsoup 4\nchilli 6"
+        }
+      ],
+      "more": [
+        "A forced push that you really need, on a branch of your own, is safer with `--force-with-lease`. Fetching just before it removes that protection, because the lease only checks that you have seen what is there."
       ]
     },
     {
       "title": "Reverting a merge",
       "text": [
-        "A merge commit has two parents: the branch it was made on, and the branch that came in. Git cannot know which of them you want to go back to, so you say it. `-m 1` keeps the first parent, usually main."
+        "A **merge commit** has two parents: the branch you were on, and the branch that came in. To undo it, Git has to know which side you want to go back to.",
+        "You say it with `-m`, short for mainline. `-m 1` keeps the first parent, which is the branch the merge was made on, usually `main`."
+      ],
+      "list": [
+        "- `git log --oneline --graph`: shows where a branch came in\n- `git revert -m 1 <id>`: undo everything the merged branch brought\n- `--no-edit`: use the message Git suggests"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/blog && git log --oneline --graph",
+          "see": "The line that splits and joins is the branch `footer`. Its merge is the commit with the message `Merge branch footer`.",
+          "output": "* cb8a022 Revert \"Add the second post\"\n* 180b10d Add the second post\n* 6d07812 Add a contact\n*   8e75072 Merge branch footer\n|\\  \n| * 8eb8b0e Add footer\n|/  \n* 59a63ce Start the blog"
+        },
+        {
+          "type": "git revert --no-edit HEAD~3",
+          "see": "`HEAD~3` means three commits before the newest, which here is the merge. Without `-m`, Git stops and asks.",
+          "output": "error: commit 8e750727dbf049fc3812e0306e272129a7d67c4f is a merge but no -m option was given.\nfatal: revert failed"
+        }
       ],
       "walk": [
         {
-          "command": "git log --oneline --graph",
-          "output": "* c3b5beb Where the log is\n*   015e700 Merge branch 'bigger'\n|\\  \n| * 31ddcd5 Add a queue\n| * 20fd623 More workers\n|/  \n* da591f4 Say who to ask",
-          "note": "The branch `bigger` came in with 015e700."
-        },
+          "command": "git revert -m 1 --no-edit HEAD~3",
+          "note": "The footer line is gone, and the later commits stay.",
+          "output": "[main 4caec16] Revert \"Merge branch footer\"\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 deletion(-)"
+        }
+      ],
+      "goals": [
         {
-          "command": "git revert --no-edit 015e700",
-          "output": "error: commit 015e70033545d08c56e92d7a7bbab6c81824228e is a merge but no -m option was given.\nfatal: revert failed",
-          "note": "Git asks which side was the main line."
-        },
-        {
-          "command": "git revert -m 1 --no-edit 015e700",
-          "output": "[main 7f7a0bc] Revert \"Merge branch 'bigger'\"\n Date: Mon Dec 28 10:00:00 2026 +0000\n 1 file changed, 1 insertion(+), 2 deletions(-)",
-          "note": "Both changes of the branch are out again. “Where the log is” stays."
+          "task": "The branch `specials` that came into `~/menu` has to go. Find its merge commit, undo it, and keep everything committed after it. Then send the result.",
+          "command": "cd ~/menu\ngit log --oneline --graph\ngit revert -m 1 --no-edit HEAD~3\ngit push\ncat menu.txt",
+          "note": "The count after `HEAD~` is the number of commits on `main` after the merge. Using the merge's short ID works as well.",
+          "output": "* 121491d Revert \"Add tea\"\n* ccb705b Add tea\n* 19f6307 Add a contact\n*   8c1ee42 Merge branch specials\n|\\  \n| * 3b12a4f Add specials\n|/  \n* ef3de0a Start the menu\n[main 42a7447] Revert \"Merge branch specials\"\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 deletion(-)\nTo /srv/git/menu.git\n   121491d..42a7447  main -> main\nsoup 4"
         }
       ]
     },
     {
-      "title": "What Git thinks you have",
+      "title": "A reverted merge is still merged",
       "text": [
-        "A merge brings the commits that a branch does not have yet. A revert takes the changes out of the files, but the commits it undoes are still in the history. The manual of git revert says it like this: reverting a merge declares that you will never want those changes.",
-        "So a change that was reverted and should come back later needs some thought. Check with `git log main..branch` what a merge would bring. Then try the merge on a branch that you do not push, and look at the files."
+        "A revert takes changes out of the files. It does not take commits out of the history.",
+        "Git decides what a merge would bring by looking at the history. The commits of the reverted branch are already in it, so merging that branch again brings nothing back."
+      ],
+      "list": [
+        "- `git log main..<branch> --oneline`: the commits a merge would bring into `main`\n- `git revert <id of the revert>`: undo the undoing, which brings the changes back"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/blog && git log main..footer --oneline",
+          "see": "Prints nothing: `main` already has every commit of `footer`."
+        },
+        {
+          "type": "git merge footer",
+          "see": "So the merge does nothing, although the footer line is not in the file.",
+          "output": "Already up to date."
+        },
+        {
+          "type": "cat post.txt",
+          "see": "The footer is still missing.",
+          "output": "My first post"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/menu`, check what merging `specials` again would bring. Then get its changes back onto `main`.",
+          "command": "cd ~/menu\ngit log main..specials --oneline\ngit revert --no-edit HEAD\ncat menu.txt",
+          "note": "The newest commit is the revert of the merge. Undoing it brings the changes back.",
+          "output": "[main 1e78b23] Reapply \"Merge branch specials\"\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 insertion(+)\nsoup 4\nchilli 6"
+        }
+      ],
+      "more": [
+        "A branch that gets new commits after such a revert brings only those new ones when merged. Undo the revert first, or the older changes stay missing."
       ]
     },
     {
       "title": "Commits that seem lost",
       "text": [
-        "A branch is only a name that points to a commit. When the name moves, after a reset, a rebase or a forced push by someone else, the commits stay behind without a name. Git keeps such commits for weeks before it cleans up.",
-        "The **reflog** is a diary of where a name has been. `git reflog` shows it for `HEAD`, and `git reflog show origin/main` for what you last fetched. `HEAD@{1}` means: where HEAD was one move ago. It exists only in your own copy, and it knows commits only. A change that you never committed is not in it.",
-        "For example, a file you edited, never added and then lost to `git reset --hard` cannot be brought back from the reflog."
+        "A branch is only a name that points at a commit. When the name moves, after a reset or a rebase, the old commits are still stored, with no name pointing at them.",
+        "Git writes down each move of `HEAD` in the **reflog**. `HEAD@{1}` means where `HEAD` was one move ago. The reflog is in your copy only, and it knows commits only.",
+        "A change that you never committed is not in it. That is why you commit before anything risky."
+      ],
+      "list": [
+        "- `git reset --hard HEAD~<n>`: move the branch back `n` commits and change the files to match\n- `git reflog`: where `HEAD` has been, newest first. `-n 3` shows three lines\n- `git branch <name> <commit>`: give a commit a name again\n- `git branch -D <name>`: delete a branch, also one that was never merged"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/blog && git reset --hard HEAD~2",
+          "see": "Two commits disappear from `main`.",
+          "output": "HEAD is now at 180b10d Add the second post"
+        },
+        {
+          "type": "git reflog -n 3",
+          "see": "The line `HEAD@{1}` is where you were before the reset.",
+          "output": "180b10d HEAD@{0}: reset: moving to HEAD~2\n4caec16 HEAD@{1}: revert: Revert \"Merge branch footer\"\ncb8a022 HEAD@{2}: revert: Revert \"Add the second post\""
+        },
+        {
+          "type": "git branch rescued HEAD@{1}",
+          "see": "A new branch points at the old commit, so it cannot get lost again."
+        }
       ],
       "walk": [
         {
-          "command": "git reset --hard HEAD~2",
-          "output": "HEAD is now at 015e700 Merge branch 'bigger'",
-          "note": "Two commits are gone from the branch."
+          "command": "git log --oneline rescued -1",
+          "note": "The newest commit is there under the name `rescued`.",
+          "output": "4caec16 Revert \"Merge branch footer\""
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/menu`, remove the newest commit from `main` with a reset. Then find it again and bring `main` forward to it.",
+          "command": "cd ~/menu\ngit reset --hard HEAD~1\ngit reflog -n 2\ngit reset --hard HEAD@{1}\ngit log --oneline -1",
+          "output": "HEAD is now at 42a7447 Revert \"Merge branch specials\"\n42a7447 HEAD@{0}: reset: moving to HEAD~1\n1e78b23 HEAD@{1}: revert: Reapply \"Merge branch specials\"\nHEAD is now at 1e78b23 Reapply \"Merge branch specials\"\n1e78b23 Reapply \"Merge branch specials\""
+        }
+      ],
+      "more": [
+        "Git keeps commits that have no name for some weeks before it cleans them up."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Work in `~/menu`."
+      ],
+      "goals": [
+        {
+          "task": "Make a branch `prices`, commit the line `cake 3` in the menu on it, and go back to main. Delete that branch although it was never merged, as if by mistake, then get its commit back under a new name.",
+          "command": "cd ~/menu\ngit switch -q -c prices\necho 'cake 3' >> menu.txt\ngit commit -q -a -m \"Add cake\"\ngit switch -q main\ngit branch -D prices\ngit reflog -n 2\ngit branch cake HEAD@{1}\ngit log --oneline cake -1",
+          "output": "Deleted branch prices (was 1197ce1).\n1e78b23 HEAD@{0}: checkout: moving from prices to main\n1197ce1 HEAD@{1}: commit: Add cake\n1197ce1 Add cake"
         },
         {
-          "command": "git reflog -n 3",
-          "output": "015e700 HEAD@{0}: reset: moving to HEAD~2\n7f7a0bc HEAD@{1}: revert: Revert \"Merge branch 'bigger'\"\nc3b5beb HEAD@{2}: commit: Where the log is",
-          "note": "Each line is one move of HEAD, newest first."
-        },
-        {
-          "command": "git branch rescued HEAD@{1}",
-          "output": "",
-          "note": "A name for the old commit. Now it is safe, and you can take your time."
+          "task": "Put a commit on `main` that adds the line `juice 2`, push it, and then take it back the way that is safe for the team.",
+          "command": "echo 'juice 2' >> menu.txt\ngit commit -q -a -m \"Add juice\"\ngit push -q\ngit revert --no-edit HEAD\ngit push -q\ncat menu.txt",
+          "output": "[main 0d88db2] Revert \"Add juice\"\n Date: Fri Jan 1 03:28:43 2027 +0000\n 1 file changed, 1 deletion(-)\nsoup 4\nchilli 6"
         }
       ]
     }
@@ -80,7 +219,11 @@
       "id": "shared",
       "prompt": "You committed a mistake and have not pushed it. You want it gone from your history. What is fine here?",
       "answer": "`git reset` or `--amend`",
-      "wrong": ["`git push --force` at once", "Only `git revert`", "Deleting the repository"],
+      "wrong": [
+        "`git push --force` at once",
+        "Only `git revert`",
+        "Deleting the repository"
+      ],
       "why": "Nobody else has the commit, so you may change your own history.",
       "hint": "Has it left your machine? Part 1."
     },
@@ -88,7 +231,11 @@
       "id": "lease",
       "prompt": "You ran `git fetch` a second ago and saw a colleague's commit on your branch. You force-push with lease anyway. What happens?",
       "answer": "It goes through and drops it",
-      "wrong": ["It is refused", "It merges the commit", "It asks your colleague first"],
+      "wrong": [
+        "It is refused",
+        "It merges the commit",
+        "It asks your colleague first"
+      ],
       "why": "The lease only checks that you have seen what the server holds. It does not keep it.",
       "hint": "What does the lease compare? Part 1."
     },
@@ -96,7 +243,11 @@
       "id": "lost",
       "prompt": "After `git reset --hard HEAD~3` you want the commits back. What do you look at first?",
       "answer": "`git reflog`",
-      "wrong": ["`git log origin/main` only", "`git status`", "`git diff --staged`"],
+      "wrong": [
+        "`git log origin/main` only",
+        "`git status`",
+        "`git diff --staged`"
+      ],
       "why": "The reflog records where the name has been.",
       "hint": "Which diary still holds the old position? Part 4."
     },
@@ -104,7 +255,11 @@
       "id": "uncommitted",
       "prompt": "Before a risky `git reset --hard`, you have edits you may want. What do you do first?",
       "answer": "Commit them",
-      "wrong": ["Note the reflog position", "Run `git fetch`", "Run `git status`"],
+      "wrong": [
+        "Note the reflog position",
+        "Run `git fetch`",
+        "Run `git status`"
+      ],
       "why": "The reflog can only return what was committed.",
       "hint": "What does the reflog remember? Part 4."
     }

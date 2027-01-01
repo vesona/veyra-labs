@@ -4,7 +4,7 @@
   "title": "Git: a history you can go back to",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Record changes to text files, see what changed, and undo it safely.",
   "after": [
     "changing-files",
@@ -12,8 +12,10 @@
   ],
   "machine": {
     "setup": [
-      "printf 'port=80\\nworkers=2\\n' > /home/student/web.conf",
-      "printf '[user]\\n\tname = Student\\n\temail = student@example.com\\n' > /home/student/.gitconfig",
+      "printf '[user]\\n\\tname = Student\\n\\temail = student@example.com\\n' > /home/student/.gitconfig",
+      "mkdir /home/student/site /home/student/conf",
+      "printf 'Welcome\\n' > /home/student/site/page.txt",
+      "printf 'port=80\\nworkers=2\\n' > /home/student/conf/web.conf",
       "chown -R student:student /home/student"
     ]
   },
@@ -21,88 +23,243 @@
     {
       "title": "Recording a change",
       "text": [
-        "**Git** keeps the history of a folder of text files. That folder, with its history in `.git`, is a **repository**.",
-        "A change is recorded in two steps. `git add` puts it in the **staging area**, the list of what the next commit holds. `git commit` saves that list with your name, the time and a message saying why. `git status -s` shows what is new (`??`) or changed (`M`).",
-        "For example, you edit two files and add one. `git status -s` marks the other as changed and not yet staged.",
-        "Before the first commit, tell git who you are with `git config --global user.name` and `user.email`."
+        "You edit a settings file, something stops working, and you want the version from yesterday. **Git** is a program that keeps that history: each time you ask it to, it saves how your files look at that moment.",
+        "A folder that Git keeps history for is a **repository**. The history is stored inside it, in a hidden folder called `.git`. One saved moment is a **commit**.",
+        "Saving takes two steps. First you choose which changes go in, by putting them in the **staging area**. Then you commit what is there, with a message that says why you made the change."
+      ],
+      "list": [
+        "- `git init -b main`: start a repository in this folder. `-b` (`--initial-branch`) names its first line of history `main`\n- `git status -s`: what has changed. `-s` (`--short`) gives one line for each file\n- `git add <file>`: put a file's changes in the staging area\n- `git commit -m \"<message>\"`: save what is staged. `-m` (`--message`) gives the message\n- `??`: in the status, a file that Git does not keep history for yet. `A` means new and staged, `M` means changed"
+      ],
+      "steps": [
+        {
+          "type": "cd site && git init -b main",
+          "see": "`cd` goes into the folder `site`, and `&&` runs the next command if that worked. The folder is now a repository with no commits.",
+          "output": "Initialized empty Git repository in /home/student/site/.git/"
+        },
+        {
+          "type": "git status -s",
+          "see": "The file is there, but Git is not keeping it yet.",
+          "output": "?? page.txt"
+        },
+        {
+          "type": "git add page.txt && git commit -m \"Add the home page\"",
+          "see": "The file is staged and saved as the first commit. The letters and digits after `root-commit` are the start of the commit's **ID**, which is different for every commit.",
+          "output": "[main (root-commit) b5c4c64] Add the home page\n 1 file changed, 1 insertion(+)\n create mode 100644 page.txt"
+        }
       ],
       "walk": [
         {
-          "command": "git init -b main",
-          "output": "Initialized empty Git repository in /home/student/conf/.git/",
-          "note": "Start a history in the current folder."
-        },
-        {
-          "command": "git status -s", "builds": true,
-          "output": "?? web.conf",
-          "note": "Git sees the file and is not yet keeping it."
-        },
-        {
-          "command": "git add web.conf", "builds": true,
-          "output": "",
-          "note": "It prints nothing."
-        },
-        {
-          "command": "git commit -m \"Add web settings\"", "builds": true,
-          "output": "[main (root-commit) 38ff1e7] Add web settings\n 1 file changed, 2 insertions(+)\n create mode 100644 web.conf",
-          "note": "`38ff1e7` names this commit."
+          "command": "git status -s",
+          "note": "Nothing is printed, because no file differs from the last commit. That is called a clean **working tree**: the files as they are in the folder now.",
+          "output": ""
         }
+      ],
+      "goals": [
+        {
+          "task": "The folder `/home/student/conf` has a settings file. Make that folder a repository with a first line of history called `main`, and see what Git says about the file.",
+          "command": "cd ~/conf\ngit init -b main\ngit status -s",
+          "output": "Initialized empty Git repository in /home/student/conf/.git/\n?? web.conf"
+        },
+        {
+          "task": "Save the file as the first commit, with the message `Add web settings`. Then check that nothing is left to save.",
+          "command": "git add web.conf\ngit commit -m \"Add web settings\"\ngit status -s",
+          "output": "[main (root-commit) 01b0555] Add web settings\n 1 file changed, 2 insertions(+)\n create mode 100644 web.conf"
+        }
+      ],
+      "more": [
+        "Git records your name and email address in each commit. They are set once with `git config --global user.name` and `user.email`. The practice server has them already."
       ]
     },
     {
       "title": "Seeing what changed",
       "text": [
-        "`git diff` shows changes that are not staged yet, and `git diff --staged` those that are. `git log --oneline` lists commits, newest first, and `git show` with a commit's name prints what it changed."
+        "Before you save anything, read what you are about to save. Git can show the exact lines that differ, and the list of earlier commits.",
+        "A **diff** is a listing of differences. A line that starts with `-` was removed, and a line that starts with `+` was added. A changed line shows as both."
+      ],
+      "list": [
+        "- `git diff`: changes that are not staged yet\n- `git diff --staged`: changes that are staged, so what the next commit will hold\n- `git log --oneline`: the commits, newest first, each as its short ID and message\n- `git show <id>`: one commit, with its message and diff. `HEAD` can stand for the ID of the commit you are on"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/site && echo 'Open 9 to 5' >> page.txt",
+          "see": "Adds one line to the end of the page."
+        },
+        {
+          "type": "git diff",
+          "see": "Only the added line has a `+`. The lines above it, that start with `@@`, say which part of which file this is.",
+          "output": "diff --git a/page.txt b/page.txt\nindex ba4c514..afb1015 100644\n--- a/page.txt\n+++ b/page.txt\n@@ -1 +1,2 @@\n Welcome\n+Open 9 to 5"
+        },
+        {
+          "type": "git add page.txt && git commit -q -m \"Add opening hours\"",
+          "see": "Saves it. `-q` (`--quiet`) leaves out the summary."
+        },
+        {
+          "type": "git log --oneline",
+          "see": "Both commits. The short ID at the start of each line is yours, so it differs from anyone else's.",
+          "output": "f532cf3 Add opening hours\nb5c4c64 Add the home page"
+        }
       ],
       "walk": [
         {
           "command": "git diff",
-          "noTry": "The practice server is not set up for this",
-          "output": "diff --git a/web.conf b/web.conf\nindex da93575..d7d669e 100644\n--- a/web.conf\n+++ b/web.conf\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n workers=2",
-          "note": "Read this before you commit."
+          "note": "The change is committed, so the files match the last commit and there is nothing to show.",
+          "output": ""
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/conf`, change the port in `web.conf` from 80 to 8080, and read the difference before you save anything.",
+          "command": "cd ~/conf\nsed -i 's/80/8080/' web.conf\ngit diff",
+          "note": "`sed -i` changes a file in place. An editor such as `nano` does as well.",
+          "output": "diff --git a/web.conf b/web.conf\nindex da93575..d7d669e 100644\n--- a/web.conf\n+++ b/web.conf\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n workers=2"
+        },
+        {
+          "task": "Stage the change, look at what the next commit will hold, then commit it with the message `Move to port 8080`.",
+          "command": "git add web.conf\ngit diff --staged\ngit commit -m \"Move to port 8080\"",
+          "output": "diff --git a/web.conf b/web.conf\nindex da93575..d7d669e 100644\n--- a/web.conf\n+++ b/web.conf\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n workers=2\n[main 582d854] Move to port 8080\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+        },
+        {
+          "task": "Show the list of commits of this repository.",
+          "command": "git log --oneline",
+          "output": "582d854 Move to port 8080\n01b0555 Add web settings"
         }
       ]
     },
     {
       "title": "Undoing",
       "text": [
-        "`git restore <file>` throws away changes you have not staged, and they cannot be brought back. `git restore --staged <file>` only takes a file off the staging area.",
-        "For example, a key deleted in today's commit is still printed by `git show` on last week's commit.",
-        "`git revert` makes a new commit that undoes an older one, so the history stays true and others can follow it. `git reset --hard` throws away for good every uncommitted change to the files git keeps. Given an older commit, it also takes the later commits off the branch, so never do that to shared history."
+        "How you undo a change depends on how far it has got: still only in the file, staged, or committed.",
+        "`git revert` undoes a commit by adding a new one that does the opposite. Both stay in the history, so others can see what happened.",
+        "So deleting a password in a new commit does not remove it. The old commit still holds it, and the password has to be changed where it is used."
+      ],
+      "list": [
+        "- `git restore <file>`: throw away changes that are not staged. They cannot be brought back\n- `git restore --staged <file>`: take a file out of the staging area. The change stays in the file\n- `git revert HEAD`: a new commit that undoes the newest one\n- `--no-edit`: use the message Git suggests, without opening an editor\n- `git reset --hard`: throw away every uncommitted change to files that Git keeps. Use it with great care"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/site && echo 'typo' >> page.txt && git status -s",
+          "see": "A line that should not be there. `M` says the file is changed.",
+          "output": " M page.txt"
+        },
+        {
+          "type": "git restore page.txt && git status -s",
+          "see": "The file is as it was in the last commit, so the status prints nothing."
+        },
+        {
+          "type": "git revert --no-edit HEAD",
+          "see": "A new commit takes the opening hours out again.",
+          "output": "[main 9b061b2] Revert \"Add opening hours\"\n Date: Fri Jan 1 03:37:52 2027 +0000\n 1 file changed, 1 deletion(-)"
+        }
       ],
       "walk": [
         {
-          "command": "git revert --no-edit HEAD",
-          "noTry": "The practice server answers differently",
-          "output": "[main 7cfc7d5] Revert \"Move to port 8080\"\n Date: Sun Dec 27 10:00:00 2026 +0000\n 1 file changed, 1 insertion(+), 1 deletion(-)",
-          "note": "`HEAD` is the newest commit."
+          "command": "git log --oneline",
+          "note": "Three commits. The revert is on top, and the commit it undid is still below it.",
+          "output": "9b061b2 Revert \"Add opening hours\"\nf532cf3 Add opening hours\nb5c4c64 Add the home page"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/conf`, add the line `debug=on` to `web.conf`, stage it, then change your mind: take it out of the staging area but keep it in the file.",
+          "command": "cd ~/conf\necho 'debug=on' >> web.conf\ngit add web.conf\ngit restore --staged web.conf\ngit status -s",
+          "output": " M web.conf"
         },
         {
-          "command": "git log --oneline",
-          "noTry": "The practice server answers differently",
-          "output": "7cfc7d5 Revert \"Move to port 8080\"\n78e160b Move to port 8080\n38ff1e7 Add web settings",
-          "note": "Both the change and its undoing are on record."
+          "task": "Now throw that line away too, so that the file is as committed.",
+          "command": "git restore web.conf\ncat web.conf",
+          "output": "port=8080\nworkers=2"
+        },
+        {
+          "task": "The move to port 8080 was a mistake. Undo that commit in a way that keeps the history.",
+          "command": "git revert --no-edit HEAD\ncat web.conf\ngit log --oneline",
+          "output": "[main e6b991d] Revert \"Move to port 8080\"\n Date: Fri Jan 1 03:37:52 2027 +0000\n 1 file changed, 1 insertion(+), 1 deletion(-)\nport=80\nworkers=2\ne6b991d Revert \"Move to port 8080\"\n582d854 Move to port 8080\n01b0555 Add web settings"
         }
       ]
     },
     {
       "title": "Branches and conflicts",
       "text": [
-        "A **branch** is a separate line of commits. Try a change on one, and `git merge` brings it into the branch you are on when it is ready.",
-        "If both branches changed the same lines, git cannot choose and reports a **conflict**. It marks both versions in the file. Edit it to what it should be, remove the markers, then `git add` and `git commit`. Commit your work before you merge: then `git merge --abort` takes you back, while uncommitted changes might not come back."
+        "You want to try a change without disturbing the version that works. A **branch** is a separate line of commits for that. Your first one is `main`.",
+        "**Merging** brings the commits of another branch into the one you are on. If both changed the same lines, Git cannot choose and reports a **conflict**. It writes both versions into the file, and you decide what the lines should be."
+      ],
+      "list": [
+        "- `git switch -c <branch>`: make a branch and go to it. `-c` is short for `--create`\n- `git switch <branch>`: go to a branch that exists\n- `git merge <branch>`: bring that branch into this one\n- `git merge --abort`: give up a merge that stopped, and go back to how it was before\n- `<<<<<<<`, `=======`, `>>>>>>>`: in a file with a conflict, your version is above the middle line and the other one below it"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/site && git switch -c title && sed -i 's/Welcome/Hello/' page.txt && git commit -q -a -m \"Greet with Hello\"",
+          "see": "On a new branch, the title changes and is committed. `-a` (`--all`) stages every changed file that Git already keeps.",
+          "output": "Switched to a new branch 'title'"
+        },
+        {
+          "type": "git switch main && sed -i 's/Welcome/Good day/' page.txt && git commit -q -a -m \"Greet with Good day\"",
+          "see": "Back on `main`, the same line is changed in another way.",
+          "output": "Switched to branch 'main'"
+        },
+        {
+          "type": "git merge title",
+          "see": "Both branches changed that line, so Git stops.",
+          "output": "Auto-merging page.txt\nCONFLICT (content): Merge conflict in page.txt\nAutomatic merge failed; fix conflicts and then commit the result."
+        },
+        {
+          "type": "cat page.txt",
+          "see": "Both versions, between the markers. Nothing is committed yet.",
+          "output": "<<<<<<< HEAD\nGood day\n=======\nHello\n>>>>>>> title"
+        }
       ],
       "walk": [
         {
-          "command": "git merge more-workers",
-          "noTry": "The practice server answers differently",
-          "output": "Auto-merging web.conf\nCONFLICT (content): Merge conflict in web.conf\nAutomatic merge failed; fix conflicts and then commit the result.",
-          "note": "Nothing is committed yet."
+          "command": "git status -s",
+          "note": "`UU` means that both sides changed the file and you have not settled it yet.",
+          "output": "UU page.txt"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/conf`, make a branch called `more-workers`, set `workers=4` there and commit. Go back to main and check that the file there still says 2.",
+          "command": "cd ~/conf\ngit switch -c more-workers\nsed -i 's/workers=2/workers=4/' web.conf\ngit commit -a -m \"Use four workers\"\ngit switch main\ncat web.conf",
+          "output": "Switched to a new branch 'more-workers'\n[more-workers 4d0d11e] Use four workers\n 1 file changed, 1 insertion(+), 1 deletion(-)\nSwitched to branch 'main'\nport=80\nworkers=2"
         },
         {
-          "command": "cat web.conf",
-          "noTry": "The practice server lacks these files",
-          "output": "port=80\n<<<<<<< HEAD\nworkers=8\n=======\nworkers=4\n>>>>>>> more-workers",
-          "note": "Above `=======` is your branch, below it the one being merged."
+          "task": "Bring the change from that branch into `main`.",
+          "command": "git merge more-workers\ncat web.conf",
+          "output": "Updating e6b991d..4d0d11e\nFast-forward\n web.conf | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\nport=80\nworkers=4"
+        },
+        {
+          "task": "Now make a conflict and settle it. Give the port a different value on a new branch `port90` (90) and on `main` (100), commit each, merge, and keep 90.",
+          "command": "git switch -c port90\nsed -i 's/port=80/port=90/' web.conf\ngit commit -a -m \"Port 90\"\ngit switch main\nsed -i 's/port=80/port=100/' web.conf\ngit commit -a -m \"Port 100\"\ngit merge port90\nprintf 'port=90\\nworkers=4\\n' > web.conf\ngit add web.conf\ngit commit -m \"Settle the port\"\ncat web.conf",
+          "output": "Switched to a new branch 'port90'\n[port90 48d5187] Port 90\n 1 file changed, 1 insertion(+), 1 deletion(-)\nSwitched to branch 'main'\n[main 3325869] Port 100\n 1 file changed, 1 insertion(+), 1 deletion(-)\nAuto-merging web.conf\nCONFLICT (content): Merge conflict in web.conf\nAutomatic merge failed; fix conflicts and then commit the result.\n[main ff2fcd6] Settle the port\nport=90\nworkers=4"
+        }
+      ],
+      "more": [
+        "If there are uncommitted changes when a merge starts, `--abort` may not be able to bring them back. Commit first, then merge."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use what the parts above showed. Start in `/home/student`."
+      ],
+      "goals": [
+        {
+          "task": "Make a new folder `notes` that is a repository with a first branch called main. Put a file `todo.txt` in it with the line `call Ana`, and save it in the history.",
+          "command": "mkdir ~/notes\ncd ~/notes\ngit init -b main\necho 'call Ana' > todo.txt\ngit add todo.txt\ngit commit -m \"Start the list\"",
+          "output": "Initialized empty Git repository in /home/student/notes/.git/\n[main (root-commit) 64dfed6] Start the list\n 1 file changed, 1 insertion(+)\n create mode 100644 todo.txt"
+        },
+        {
+          "task": "Add the line `order cables`. Before saving, check exactly what will change. Then save it.",
+          "command": "echo 'order cables' >> todo.txt\ngit diff\ngit commit -a -m \"Add cables\"",
+          "output": "diff --git a/todo.txt b/todo.txt\nindex d633953..7c69410 100644\n--- a/todo.txt\n+++ b/todo.txt\n@@ -1 +1,2 @@\n call Ana\n+order cables\n[main f043176] Add cables\n 1 file changed, 1 insertion(+)"
+        },
+        {
+          "task": "Empty `todo.txt`, as if somebody had done it by accident, then get the saved text back.",
+          "command": "> todo.txt\ngit restore todo.txt\ncat todo.txt",
+          "output": "call Ana\norder cables"
+        },
+        {
+          "task": "The cables were already ordered. Take that commit's change out again without removing it from the history.",
+          "command": "git revert --no-edit HEAD\ncat todo.txt\ngit log --oneline",
+          "output": "[main 0ee0941] Revert \"Add cables\"\n Date: Fri Jan 1 03:37:52 2027 +0000\n 1 file changed, 1 deletion(-)\ncall Ana\n0ee0941 Revert \"Add cables\"\nf043176 Add cables\n64dfed6 Start the list"
         }
       ]
     }
@@ -112,7 +269,11 @@
       "id": "stage",
       "prompt": "You stage `app.conf`, then edit it again, then commit. Which version is committed?",
       "answer": "The one you staged",
-      "wrong": ["The newest one in the file", "Both, as two commits", "Neither, git refuses"],
+      "wrong": [
+        "The newest one in the file",
+        "Both, as two commits",
+        "Neither, git refuses"
+      ],
       "why": "The staging area holds the file as it was when you added it.",
       "hint": "What does `git add` take? Part 1."
     },
@@ -120,7 +281,11 @@
       "id": "revert",
       "prompt": "A bad commit is three back and others have pulled it. Which command removes its effect safely?",
       "answer": "`git revert <id>`",
-      "wrong": ["`git reset --hard <id>`", "`git restore <file>`", "`git restore --staged <file>`"],
+      "wrong": [
+        "`git reset --hard <id>`",
+        "`git restore <file>`",
+        "`git restore --staged <file>`"
+      ],
       "why": "A revert adds a new commit, so shared history stays true.",
       "hint": "Which one only adds? Part 3."
     },
@@ -128,7 +293,11 @@
       "id": "conflict",
       "prompt": "A merge stops. A file shows markers with both versions. What do you do, in order?",
       "answer": "Edit, `git add`, `git commit`",
-      "wrong": ["`git commit`, then edit", "Delete the file, then push", "`git restore` the file, then push"],
+      "wrong": [
+        "`git commit`, then edit",
+        "Delete the file, then push",
+        "`git restore` the file, then push"
+      ],
       "why": "Choose what the lines should be, remove markers, stage and commit.",
       "hint": "What does git need to know the conflict is solved? Part 4."
     },
@@ -136,9 +305,13 @@
       "id": "secret",
       "prompt": "An API key was committed last week to a shared repository. What makes it harmless?",
       "answer": "Replacing the key at its provider",
-      "wrong": ["Deleting the line and committing", "Adding the file to `.gitignore`", "Renaming the file it was in"],
+      "wrong": [
+        "Deleting the line and committing",
+        "Adding the file to `.gitignore`",
+        "Renaming the file it was in"
+      ],
       "why": "Everyone with the history can still read the old key, so it has to stop working.",
-      "hint": "Can a later commit erase an earlier one? Part 2."
+      "hint": "Can a later commit erase an earlier one? Part 3."
     }
   ],
   "practice": [

@@ -7,7 +7,7 @@ import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
 import { useWhere } from '../lib/useWhere'
 import CopyButton from '../components/CopyButton'
-import { Ask, Code, DoSteps, Hint, YourTurn } from '../components/LessonBlocks'
+import { Ask, Code, DoSteps, Goals, Hint, YourTurn } from '../components/LessonBlocks'
 import { AskStudy, Recap } from '../components/StudyHelp'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
 import { usePracticeOpen } from '../lib/practiceOpen'
@@ -322,10 +322,13 @@ function Lesson({ id }: { id: string }) {
           </Button>}>
           <Article text={part.text} />
           {part.steps && <DoSteps steps={part.steps} />}
-          {part.then && <div className="mt-6"><Article text={part.then} /></div>}
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
+          {/* The short list to look back at comes after the examples and the questions on them. */}
+          {part.then && <div className="mt-6"><Article text={part.then} /></div>}
           {part.demo && <Demo name={part.demo} />}
+          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt}
+            open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
           {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt}
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
         </Part>

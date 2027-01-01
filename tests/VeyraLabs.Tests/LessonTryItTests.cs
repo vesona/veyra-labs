@@ -61,27 +61,46 @@ public partial class LessonTryItTests
         Assert.True(broken.Count == 0, string.Join('\n', broken));
     }
 
-    /// <summary>A learner who types every step of a lesson, in order, sees what the lesson says. An editor takes the whole
-    /// screen, so its line is not run.</summary>
+    /// <summary>A learner who types every step of a lesson and reaches every goal, in order, sees what the lesson says. An
+    /// editor takes the whole screen, so its line is not run.</summary>
     [Fact]
-    public void Every_step_can_be_followed_on_the_practice_server()
+    public void Every_step_and_goal_can_be_done_on_the_practice_server()
     {
         SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
         var broken = new List<string>();
-        foreach (var lesson in LessonLibrary.All.Where(l => l.Parts.Any(p => p.Steps is not null)))
+        foreach (var lesson in LessonLibrary.All.Where(l => l.Parts.Any(p => p.Steps is not null || p.Goals is not null)))
         {
             if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
             LessonMachines.Forget(lesson.Id);
             var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
             if (view.Root) shell.Run("sudo -i");
-            foreach (var (step, line) in Typed(lesson.Parts))
+            void Run(string line, string expected)
             {
                 var result = shell.Run(line);
                 var said = result.Output + result.Error;
                 var there = Words(said.Replace("'", "")).ToHashSet();
-                var missing = Words((step.Output ?? "").Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
+                var missing = Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {line}: not printed: {string.Join(' ', missing)}\n{said}");
                 if (said.Contains("command not found", StringComparison.Ordinal)) broken.Add($"{lesson.Id}: {line}: {said}");
+            }
+            foreach (var part in lesson.Parts)
+            {
+                foreach (var (step, line) in Typed([part])) Run(line, step.Output ?? "");
+                // A question is checked only where the practice server can answer it, which the page tells the learner.
+                foreach (var (ask, n) in (part.Walk ?? []).Select((w, n) => (w, n)))
+                    if (view.Works[Array.IndexOf(lesson.Parts, part)][n]) Run(ask.Command, ask.Output);
+                foreach (var goal in part.Goals ?? [])
+                {
+                    var said = new System.Text.StringBuilder();
+                    foreach (var line in LessonMachines.Lines(goal.Command.Split('\n')))
+                    {
+                        var result = shell.Run(line);
+                        said.Append(result.Output).Append(result.Error).Append('\n');
+                    }
+                    var there = Words(said.ToString().Replace("'", "")).ToHashSet();
+                    var missing = Words(goal.Output.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
+                    if (missing.Length > 0) broken.Add($"{lesson.Id}: {goal.Task}: not printed: {string.Join(' ', missing)}\n{said}");
+                }
             }
             LessonMachines.Forget(lesson.Id);
         }
@@ -92,20 +111,12 @@ public partial class LessonTryItTests
     /// here document are typed one by one and run together. An editor is left out.</summary>
     private static IEnumerable<(DoStep Step, string Line)> Typed(IEnumerable<LessonPart> parts)
     {
-        var document = new List<string>();
-        foreach (var step in parts.SelectMany(p => p.Steps ?? []).Where(s => s.Type is not null))
-        {
-            var line = step.Type!;
-            if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal))
-            {
-                document.Add(line);
-                if (document.Count == 1 || line != document[0].Split("<<")[1].Trim(' ', '\'', '-')) continue;
-                line = string.Join('\n', document);
-                document.Clear();
-            }
-            if (line.StartsWith("nano ", StringComparison.Ordinal) || line.StartsWith("vim ", StringComparison.Ordinal) || line.Contains("visudo -f", StringComparison.Ordinal)) continue;
-            yield return (step, line);
-        }
+        var steps = parts.SelectMany(p => p.Steps ?? []).Where(s => s.Type is not null);
+        // A here document belongs to the step that ends it.
+        var typed = new Queue<DoStep>(steps);
+        DoStep? last = null;
+        IEnumerable<string> All() { while (typed.TryDequeue(out last)) yield return last.Type!; }
+        foreach (var line in LessonMachines.Lines(All())) yield return (last!, line);
     }
 
     private static IEnumerable<string> Differences(Lesson lesson)
@@ -115,8 +126,10 @@ public partial class LessonTryItTests
         LessonMachines.Forget(lesson.Id);
         var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
         if (view.Root) shell.Run("sudo -i");
-        foreach (var (step, works) in lesson.Parts.Zip(view.Works).SelectMany(p => (p.First.Walk ?? []).Zip(p.Second)))
+        var at = 0;
+        foreach (var (step, works, part) in lesson.Parts.Zip(view.Works).SelectMany((p, n) => (p.First.Walk ?? []).Zip(p.Second, (w, ok) => (w, ok, n))))
         {
+            for (; at <= part; at++) foreach (var line in LessonMachines.TypedLines(lesson.Parts[at])) shell.Run(line);
             if (!works) continue;
             var command = Here(step.Command);
             var lines = Longer().IsMatch(command) || command.Count(c => c == '\'') % 2 == 1 ? [command] : command.Split('\n');

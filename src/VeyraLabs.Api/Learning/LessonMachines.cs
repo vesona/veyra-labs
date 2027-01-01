@@ -87,17 +87,45 @@ public static partial class LessonMachines
 
     private static IEnumerable<WalkStep> Steps(Lesson lesson) => lesson.Parts.SelectMany(p => p.Walk ?? []);
 
+    /// <summary>The typed steps of a part as the shell gets them: the lines of a here document run together, and an editor
+    /// is left out.</summary>
+    public static IEnumerable<string> TypedLines(LessonPart part) =>
+        Lines((part.Steps ?? []).Select(s => s.Type).OfType<string>());
+
+    public static IEnumerable<string> Lines(IEnumerable<string> typed)
+    {
+        var document = new List<string>();
+        foreach (var next in typed)
+        {
+            var line = next;
+            if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal))
+            {
+                document.Add(line);
+                if (document.Count == 1 || line != document[0].Split("<<")[1].Trim(' ', '\'', '-')) continue;
+                line = string.Join('\n', document);
+                document.Clear();
+            }
+            if (line.StartsWith("nano ", StringComparison.Ordinal) || line.StartsWith("vim ", StringComparison.Ordinal) || line.Contains("visudo -f", StringComparison.Ordinal)) continue;
+            yield return line;
+        }
+    }
+
     /// <summary>Goes through the lesson on a machine nobody sees, and notes which commands answer as the lesson says.</summary>
     private static MachineView? Rehearse(Lesson lesson)
     {
         if (lesson.Os == OperatingSystems.Windows || lesson.Machine?.None == true
-            || !Steps(lesson).Any() && !lesson.Parts.Any(p => p.Steps is not null)) return null;
+            || !Steps(lesson).Any() && !lesson.Parts.Any(p => p.Steps is not null || p.Goals is not null)) return null;
         var names = lesson.Machine?.Names ?? [];
         var shell = new SimCommands(Make(lesson).Machine) { Interactive = false };
         if (lesson.Machine?.Root == true) shell.Run("sudo -i");
-        var works = lesson.Parts.Select(p => (p.Walk ?? []).Select(s => s.Where is null
-            // An editor takes the whole screen, which only the real terminal has.
-            && (Editor().IsMatch(s.Command) || Answers(shell, s, names))).ToArray()).ToArray();
+        var works = lesson.Parts.Select(p =>
+        {
+            // The examples of a part come before its questions, and may make what those ask about.
+            foreach (var line in TypedLines(p)) shell.Run(line);
+            return (p.Walk ?? []).Select(s => s.Where is null
+                // An editor takes the whole screen, which only the real terminal has.
+                && (Editor().IsMatch(s.Command) || Answers(shell, s, names))).ToArray();
+        }).ToArray();
         // A lesson that describes its machine always has one.
         return lesson.Machine is not null || works.Sum(p => p.Count(w => w)) * 2 >= works.Sum(p => p.Length)
             ? new(works, names, lesson.Machine?.Root == true, lesson.Os == OperatingSystems.Rocky && Steps(lesson).Any(s => s.Output.Contains("assword:", StringComparison.Ordinal))) : null;

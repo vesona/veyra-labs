@@ -35,7 +35,8 @@ export function Ask({ question, show, onShow }: { question: string; show: string
 /** What the learner does, one numbered step at a time, each with what it brings up. Nothing is hidden: this is the teaching. */
 export function DoSteps({ steps }: { steps: DoStep[] }) {
   return (
-    <ol className="do-steps task-steps reading-face" aria-label="Do it">
+    // One line on its own is an example to try, so it has no number.
+    <ol className={cn('do-steps reading-face', steps.length > 1 && 'task-steps')} aria-label={steps.length > 1 ? 'Do it' : 'Example'}>
       {steps.map((step, i) => (
         <li key={i}>
           <p>
@@ -56,7 +57,6 @@ export function DoSteps({ steps }: { steps: DoStep[] }) {
  */
 export function YourTurn({ id, exercise, prompt, open }: { /** Under which what has been shown is kept. */ id: string; exercise: Exercise; prompt: string; open?: () => void }) {
   const [shown, setShown] = useRemembered(`exercise.${id}`, false)
-  const lines = exercise.command.split('\n'), typed = atPrompt(lines)
   return (
     <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
       <h3>Your turn</h3>
@@ -67,14 +67,54 @@ export function YourTurn({ id, exercise, prompt, open }: { /** Under which what 
       </p>
       {shown && (
         <div className="appear">
-          <Code name="One way">
-            <pre tabIndex={0} className="code-body">{lines.map((line, i) => <Fragment key={i}><span className="code-mark">{typed[i] ? prompt : '>'} </span>{line}{'\n'}</Fragment>)}</pre>
-          </Code>
+          <OneWay command={exercise.command} prompt={prompt} />
           {exercise.output && <Code name="Output"><pre tabIndex={0} className="code-body">{exercise.output}</pre></Code>}
           {exercise.note && <p className="code-note reading-face">{formatted(exercise.note)}</p>}
         </div>
       )}
     </Note>
+  )
+}
+
+/** One goal. What it should print and one way to get there are shut away, each until it is asked for. */
+function Goal({ id, goal, prompt }: { id: string; goal: Exercise; prompt: string }) {
+  const [result, setResult] = useRemembered(`goal.result.${id}`, false)
+  const [way, setWay] = useRemembered(`goal.way.${id}`, false)
+  return (
+    <li>
+      <p className="reading">{formatted(goal.task)}</p>
+      <p className="mt-1 flex flex-wrap items-center gap-2">
+        {goal.output && !result && <Button type="button" size="sm" variant="ghost" onClick={() => setResult(true)}>Show the expected result</Button>}
+        {!way && <Button type="button" size="sm" variant="ghost" onClick={() => setWay(true)}>Show one way</Button>}
+      </p>
+      {goal.output && result && <div className="appear"><Code name="Expected result"><pre tabIndex={0} className="code-body">{goal.output}</pre></Code></div>}
+      {way && (
+        <div className="appear">
+          <OneWay command={goal.command} prompt={prompt} />
+          {goal.note && <p className="code-note reading-face">{formatted(goal.note)}</p>}
+        </div>
+      )}
+    </li>
+  )
+}
+
+/** What the learner works out alone after a part: what to reach, never what to type. */
+export function Goals({ id, goals, prompt, open }: { id: string; goals: Exercise[]; prompt: string; open?: () => void }) {
+  return (
+    <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
+      <h3>Your turn</h3>
+      {open && <p className="mt-2"><Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button></p>}
+      <ol className="goals">{goals.map((goal, i) => <Goal key={goal.task} id={`${id}.${i}`} goal={goal} prompt={prompt} />)}</ol>
+    </Note>
+  )
+}
+
+function OneWay({ command, prompt }: { command: string; prompt: string }) {
+  const lines = command.split('\n'), typed = atPrompt(lines)
+  return (
+    <Code name="One way">
+      <pre tabIndex={0} className="code-body">{lines.map((line, i) => <Fragment key={i}><span className="code-mark">{typed[i] ? prompt : '>'} </span>{line}{'\n'}</Fragment>)}</pre>
+    </Code>
   )
 }
 

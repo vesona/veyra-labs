@@ -35,6 +35,15 @@ body:has(.drawer[data-open]) .to-top { display: none; }
   .lesson-desk[data-open] { grid-template-columns: 12rem minmax(0, 46rem) clamp(35rem, 38vw, 66rem); column-gap: 2.25rem; }
   .drawer[data-open] { grid-column: auto; top: calc(var(--bar) + 0.75rem); bottom: auto; align-self: start; height: max(20rem, calc(100vh - max(var(--bar) + 0.75rem, var(--top, 1rem)) - max(1rem, var(--below, 1rem)))); margin: 1rem 0 0; animation: drawer-out 220ms var(--move-ease); }
 }
+/* With the lab partner docked on a laptop, a terminal at the foot left a strip of the lesson. The list of parts makes way,
+   and comes back when either of the two is closed, so the lesson and the terminal stand side by side at full height. */
+@container lesson (52rem <= width < 66rem) {
+  body:has(.partner[data-mode='dock']) .lesson-desk[data-open] { grid-template-columns: minmax(0, 1fr) minmax(26rem, 48%); column-gap: 1.5rem; }
+  body:has(.partner[data-mode='dock']) .lesson-desk[data-open] > :is(.lesson-side, .lesson-article) { grid-column: 1; }
+  body:has(.partner[data-mode='dock']) .lesson-desk[data-open] > .lesson-side { position: static; max-height: none; padding-top: 1rem; }
+  body:has(.partner[data-mode='dock']) .lesson-desk[data-open] .lesson-side nav { display: none; }
+  body:has(.partner[data-mode='dock']) .lesson-desk[data-open] > .drawer { grid-column: 2; grid-row: 1 / span 2; top: calc(var(--bar) + 0.75rem); bottom: auto; align-self: start; height: max(20rem, calc(100vh - max(var(--bar) + 0.75rem, var(--top, 1rem)) - max(1rem, var(--below, 1rem)))); margin-top: 1rem; }
+}
 @keyframes drawer-out { from { clip-path: inset(0 0 0 85%); translate: 1.5rem; } to { clip-path: inset(0 0 0 -3rem); } }
 
 /* The port in the edge, and the cable across the gap. */

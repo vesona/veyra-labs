@@ -184,9 +184,10 @@
           "output": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
         },
         {
-          "task": "Go to the folder `/tmp`, and from there run your script `report.sh`.",
-          "command": "cd /tmp\n~/tools/report.sh",
-          "output": "report ready"
+          "task": "Go into the folder `tools`, and run `check.sh` from there without writing any folder's name.",
+          "command": "cd ~/tools\n./check.sh",
+          "output": "check done",
+          "note": "`check.sh` alone is not found: the shell does not search the folder you are in."
         },
         {
           "task": "Set `ROOM=lab` so that programs you start can see it, and prove it.",

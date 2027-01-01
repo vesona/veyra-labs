@@ -146,9 +146,9 @@
       ],
       "goals": [
         {
-          "task": "Which service does process number 812 belong to?",
-          "command": "systemctl status 812",
-          "output": "● ssh.service - OpenBSD Secure Shell server\n     Active: active (running)\n   Main PID: 812 (sshd)"
+          "task": "Process number 600 is running on this server. Which service does it belong to?",
+          "command": "systemctl status 600",
+          "output": "● systemd-resolved.service - Network Name Resolution\n     Active: active (running)\n   Main PID: 600 (systemd-resolve)"
         },
         {
           "task": "Limit the service `greeter` to half of one processor, so that the limit survives a restart, and check it.",

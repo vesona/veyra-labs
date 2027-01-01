@@ -43,17 +43,28 @@ const listed = (s: Server, name: string): Obj => {
 
 const noObject = (call: Call, who: string) => call.fail(`Cannot find an object with identity: '${who}' under: '${ROOT}'.`)
 
+/**
+ * The account a typed value names. -Identity takes a sign-in name, distinguished name, GUID or SID, not the full name;
+ * an object from a pipe is the account itself.
+ */
+function account(s: Server, value: Value): User | undefined {
+  const found = findUser(s, text(value))
+  if (!found || typeof value !== 'string') return found
+  const typed = value.toLowerCase()
+  return typed === found.name.toLowerCase() && typed !== found.sam.toLowerCase() ? undefined : found
+}
+
 /** The users a command is about: piped in, or named by -Identity. */
 function users(call: Call): User[] {
   const given = call.named.identity ?? (call.input ? undefined : call.loose[0])
-  const names = given === undefined ? (call.input ?? []).map((o) => o.ref) : many(given).map(text)
-  if (!names.length) call.fail('Name the account with -Identity.')
-  return names.map((n) => findUser(call.server, n) ?? noObject(call, n))
+  const named: Value[] = given === undefined ? call.input ?? [] : many(given)
+  if (!named.length) call.fail('Name the account with -Identity.')
+  return named.map((n) => account(call.server, n) ?? noObject(call, text(n)))
 }
 const oneGroup = (call: Call, value: Value) => findGroup(call.server, text(value)) ?? noObject(call, text(value))
 
 /** An account or group name, as one that can be put in a group. */
-const member = (call: Call, value: Value) => findUser(call.server, text(value))?.sam ?? findGroup(call.server, text(value))?.name ?? noObject(call, text(value))
+const member = (call: Call, value: Value) => account(call.server, value)?.sam ?? findGroup(call.server, text(value))?.name ?? noObject(call, text(value))
 
 const boolean = (value: Value) => value === true || text(value).toLowerCase() === 'true' || text(value) === '1'
 
@@ -91,7 +102,7 @@ export const adCmdlets: Cmdlet[] = [
     run(call) {
       const extra = many(call.named.properties).map(text)
       const who = call.named.identity ?? call.loose[0]
-      if (who !== undefined) return [userProps(call.server, findUser(call.server, text(who)) ?? noObject(call, text(who)), extra)]
+      if (who !== undefined) return [userProps(call.server, account(call.server, who) ?? noObject(call, text(who)), extra)]
       if (!('filter' in call.named)) call.fail('Give -Identity <name> or -Filter *.')
       return call.server.users.filter((u) => inside(dnOf(u), call.named.searchbase))
         .filter((u) => call.passes(userProps(call.server, u, ['*'])))

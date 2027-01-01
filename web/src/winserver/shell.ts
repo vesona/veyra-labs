@@ -107,9 +107,9 @@ function valueOf(session: Session, word: string): Value {
   if (/^\$false$/i.test(word)) return false
   if (/^\$null$/i.test(word)) return undefined
   // The two variables of Windows itself that lessons use.
-  const env = /^\$env:(temp|username)((?:\\.*)?)$/i.exec(word)
+  const env = /^\$env:(temp|username|userprofile)((?:\\.*)?)$/i.exec(word)
   const me = session.server.pc ? MY_HOME : HOME
-  if (env) return (env[1].toLowerCase() === 'temp' ? `${me}\\AppData\\Local\\Temp` : me.slice(me.lastIndexOf('\\') + 1)) + env[2]
+  if (env) return ({ temp: `${me}\\AppData\\Local\\Temp`, userprofile: me, username: me.slice(me.lastIndexOf('\\') + 1) } as Record<string, string>)[env[1].toLowerCase()] + env[2]
   // Kept by PowerShell itself, and not to be set.
   const home = /^\$home((?:\\.*)?)$/i.exec(word)
   if (home) return me + home[1]
@@ -270,8 +270,9 @@ function forEachObject(session: Session, rest: string[], input: Obj[]): Obj[] {
 }
 
 export function selectObject(rest: string[], input: Obj[]): Obj[] {
-  const { named, loose } = args(rest, ['property', 'first', 'last', 'expandproperty'])
+  const { named, loose } = args(rest, ['property', 'first', 'last', 'expandproperty', 'skip'])
   let out = input
+  if (named.skip) out = out.slice(Number(named.skip))
   if (named.first) out = out.slice(0, Number(named.first))
   if (named.last) out = out.slice(-Number(named.last))
   if (named.expandproperty) {

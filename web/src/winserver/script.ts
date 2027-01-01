@@ -110,6 +110,7 @@ function variable(run: Run, name: string): Value {
   if (low === 'home') return MY_HOME
   if (low === 'pwd') return run.server.pc!.cwd
   if (low === 'env:username') return 'alex'
+  if (low === 'env:userprofile') return MY_HOME
   if (low === 'env:temp') return `${MY_HOME}\\AppData\\Local\\Temp`
   if (low === 'env:computername') return 'PRACTICE-PC'
   if (low.startsWith('env:')) return unsupported(`$${name}`)
@@ -426,7 +427,7 @@ function shaping(run: Run, { name, rest }: Command, input: Obj[]): Obj[] | undef
     return input.flatMap((o) => within(run, asValue(o), inside(braces[0]))).map(asObj)
   }
   if (name === 'select-object') {
-    const skip = rest.findIndex((w) => /^-(skip|unique|index|excludeproperty)/i.test(w))
+    const skip = rest.findIndex((w) => /^-(unique|index|excludeproperty)/i.test(w))
     if (skip >= 0) return unsupported(`Select-Object ${rest[skip]}`)
     return selectObject(rest.map((w) => w.replace(/,\s+/g, ',').replace(/,/g, '\u0001')), input)
   }

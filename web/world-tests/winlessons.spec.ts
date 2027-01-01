@@ -108,3 +108,12 @@ test('the practice PC runs variations of its own, and says what it cannot do', (
   expect(said('function f {}')).toContain('does not simulate')
   expect(said('Select-String one a.txt')).toContain('not one of the commands on this practice PC')
 })
+
+test('an account is named by its sign-in name, and a profile folder by its variable', () => {
+  let shell: Shell = { server: company(), out: [], vars: {} }
+  const said = (line: string) => { shell = run(shell.server, line, undefined, shell.vars); return shell.out.join('\n') }
+  expect(said("Get-ADUser 'Nina Cole'")).toContain('Cannot find an object')
+  expect(said('Get-ADUser -Filter * | Select-Object -Skip 1 -First 1 Name')).toContain('Nina Cole')
+  expect(said('Get-ADUser -Filter "Name -eq \'Nina Cole\'" | Disable-ADAccount; Get-ADUser -Filter "Name -eq \'Nina Cole\'" | Select-Object Enabled')).toContain('False')
+  expect(said('Get-ChildItem $env:USERPROFILE')).not.toContain('Cannot find')
+})

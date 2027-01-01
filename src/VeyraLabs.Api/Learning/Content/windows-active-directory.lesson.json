@@ -119,11 +119,11 @@
         "Check who is asking before you reset a password, because attackers ring help desks. Give that right on one OU instead of making support staff domain administrators."
       ],
       "list": [
-        "- `Get-ADUser <name>`: one user\n- `Get-ADGroupMember <group>`: a group's members\n- `Search-ADAccount -LockedOut`: locked accounts\n- `Unlock-ADAccount <name>` and `Set-ADAccountPassword <name>`: common help desk actions"
+        "- `Get-ADUser <sign-in name>`: one user, named by `SamAccountName`, not the full name\n- `Get-ADGroupMember <group>`: a group's members\n- `Search-ADAccount -LockedOut`: locked accounts\n- `Unlock-ADAccount <name>` and `Set-ADAccountPassword <name>`: common help desk actions"
       ],
       "steps": [
         {
-          "type": "Get-ADUser -Filter * | Select-Object -First 5 Name, Enabled", "output": "Name          Enabled\n----          -------\nAdministrator True\nNina Cole     True\nOmar Haddad   True\nLucy Evans    True\nMarek Nowak   True",
+          "type": "Get-ADUser -Filter * | Select-Object -First 5 Name, SamAccountName, Enabled", "output": "Name          SamAccountName Enabled\n----          -------------- -------\nAdministrator administrator  True\nNina Cole     nina.cole      True\nOmar Haddad   omar.haddad    True\nLucy Evans    lucy.evans     True\nMarek Nowak   marek.nowak    True",
           "see": "Five users of the domain. This needs a domain and the module."
         }
       ],

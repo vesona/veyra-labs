@@ -131,12 +131,25 @@ public sealed partial class LessonTests : IDisposable
         Assert.All(lesson.Parts.Select(p => p.Exercise).OfType<Exercise>(), e => Assert.True(e is { Command: not null, Output: not null }, $"{lesson.Id}: {e.Task}"));
     });
 
+    /// <summary>How many examples a part shows: a file typed at the prompt with "&lt;&lt;EOF" is one, with its lines, and so is a record to read.</summary>
+    private static int Examples(DoStep[] steps)
+    {
+        var (count, end) = (0, "");
+        foreach (var line in steps.Select(s => s.Type ?? s.Name).OfType<string>())
+        {
+            if (end.Length > 0) { if (line == end) end = ""; continue; }
+            count++;
+            end = Regex.Match(line, @"(?<!<)<<-?\s*['""]?(\w+)").Groups[1].Value;
+        }
+        return count;
+    }
+
     /// <summary>The standard in docs/agents/lesson.md, for lessons written to it: those with a "list".</summary>
     [Fact]
     public void A_lesson_in_the_standard_shape_has_few_examples_and_ends_with_mixed_practice() => Assert.All(
         LessonLibrary.All.Where(l => l.Parts.Any(p => p.List is not null)), lesson =>
         {
-            Assert.All(lesson.Parts, part => Assert.True((part.Steps ?? []).Count(s => s.Do is null) <= 4, $"{lesson.Id}, {part.Title}: more examples than a file and three"));
+            Assert.All(lesson.Parts, part => Assert.True(Examples(part.Steps ?? []) <= 4, $"{lesson.Id}, {part.Title}: more examples than a file and three"));
             var last = lesson.Parts[^1];
             Assert.True(last is { Title: "Mixed practice", Goals.Length: > 0, Steps: null, Walk: null, List: null }, $"{lesson.Id}: ends with \"Mixed practice\", goals only");
             Assert.All(last.Goals!.Where(g => g.Command is not null), goal => Assert.DoesNotMatch($"`(-|{Regex.Escape(goal.Command!.Split(' ')[0])}(?![\\w-]))", goal.Task));

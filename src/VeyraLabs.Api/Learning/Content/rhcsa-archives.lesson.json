@@ -11,9 +11,7 @@
     "rhcsa-links"
   ],
   "machine": {
-    "setup": [
-      "dnf install -y tree"
-    ]
+    "setup": ["dnf install -y tree", "mkdir -p /home/student/site/css", "echo '<h1>Home</h1>' > /home/student/site/index.html", "echo 'body{}' > /home/student/site/css/main.css", "seq 2000 > /home/student/site/data.txt", "chown -R student:student /home/student/site"]
   },
   "before": [
     {"lesson": "rhcsa-first-commands", "need": "`sudo` in front runs a command as root, who may read every file."},
@@ -27,33 +25,22 @@
         "Before you change something important, you want a spare copy of it: a **backup**. Copying hundreds of files one by one is clumsy, so you put them all into one file, an **archive**.",
         "The program for that is `tar`. It can also make the archive smaller, which is called **compressing** it."
       ],
+      "list": ["- `c` (`--create`): make an archive\n- `z` (`--gzip`): compress it with gzip\n- `v` (`--verbose`): name each file\n- `f` (`--file`): the archive's file name comes next, so keep `f` last"],
       "steps": [
         {
-          "type": "mkdir -p site/css",
-          "see": "A folder `site` with a folder `css` inside, to practise on. `-p` makes both at once."
-        },
-        {
-          "type": "echo '<h1>Home</h1>' > site/index.html",
-          "see": "A small web page."
-        },
-        {
-          "type": "echo 'body{}' > site/css/main.css",
-          "see": "A second file."
-        },
-        {
-          "type": "seq 2000 > site/data.txt",
-          "see": "`seq 2000` prints the numbers 1 to 2000, saved as a third file."
+          "type": "find site",
+          "see": "The folder for these examples. It is already on the practice server, with a small web page and a long file of numbers.",
+          "output": "site\nsite/css\nsite/css/main.css\nsite/data.txt\nsite/index.html"
         },
         {
           "type": "tar -czvf site.tar.gz site",
           "see": "Each name is printed as it goes into the archive.",
-          "output": "site/\nsite/css/\nsite/css/main.css\nsite/data.txt\nsite/index.html",
-          "then": ["The line, from the left:", "- `tar`: the program\n- `c`: create an archive\n- `z`: compress it with gzip\n- `v`: show each name\n- `f`: the file name comes next, so keep `f` last\n- `site.tar.gz`: the archive to make\n- `site`: what goes into it"]
+          "output": "site/\nsite/css/\nsite/css/main.css\nsite/data.txt\nsite/index.html"
         },
         {
           "type": "ls -l site.tar.gz",
           "see": "One file, and your folder is untouched.",
-          "output": "-rw-r--r--. 1 student student 9221 Jan  1 02:59 site.tar.gz"
+          "output": "-rw-r--r--. 1 student student 9221 Jan  1 03:20 site.tar.gz"
         }
       ],
       "walk": [
@@ -63,54 +50,45 @@
           "note": "Only the folder `css` and what is in it goes in."
         }
       ],
-      "then": ["The letters from this part:", "- `c` (`--create`): make an archive\n- `z` (`--gzip`): compress with gzip\n- `v` (`--verbose`): name each file\n- `f` (`--file`): the archive's file name follows", "Getting files back out of an archive is called **extracting**, or restoring."],
       "goals": [
         {
           "task": "Make a folder `notes` with two empty files in it, and pack it into a compressed archive `notes.tar.gz`.",
           "command": "mkdir notes\ntouch notes/a.txt notes/b.txt\ntar -czvf notes.tar.gz notes",
           "output": "notes/\nnotes/a.txt\nnotes/b.txt"
         }
-      ]
+      ],
+      "more": ["After the letters come the archive to make, then what goes into it. Your folder stays as it was.", "Getting files back out of an archive is called **extracting**, or restoring."]
     },
     {
       "title": "The tar options",
       "text": [
         "`tar` can compress in three ways, and it can show what an archive holds without unpacking it."
       ],
+      "list": ["- `-c` (`--create`): make an archive\n- `-t` (`--list`): list what is inside\n- `-x` (`--extract`): take files out\n- `-f <file>`: the archive's name\n- `-z` (`--gzip`): gzip, ending `.tar.gz` or `.tgz`\n- `-j` (`--bzip2`): bzip2, ending `.tar.bz2`\n- `-J` (`--xz`): xz, ending `.tar.xz`\n- `-a` (`--auto-compress`): choose by the ending"],
       "steps": [
         {
-          "type": "tar -cf site.tar site",
-          "see": "An archive without compression."
-        },
-        {
-          "type": "tar -cjf site.tar.bz2 site",
-          "see": "The letter `j` compresses with bzip2."
-        },
-        {
           "type": "tar -cJf site.tar.xz site",
-          "see": "A capital `J` compresses with xz."
+          "see": "A capital `J` compresses with xz. Without `v`, nothing is printed."
         },
         {
-          "type": "file site.tar site.tar.gz site.tar.bz2 site.tar.xz",
-          "see": "`file` says what each really is. Only the first words of each line matter.",
-          "output": "site.tar:     POSIX tar archive (GNU)\nsite.tar.gz:  gzip compressed data, from Unix, original size modulo 2^32 9209\nsite.tar.bz2: bzip2 compressed data, block size = 900k\nsite.tar.xz:  XZ compressed data, checksum CRC64",
+          "type": "file site.tar.gz site.tar.xz",
+          "see": "`file` says what each one really is. Only the first words of each line matter.",
+          "output": "site.tar.gz: gzip compressed data, from Unix, original size modulo 2^32 9209\nsite.tar.xz: XZ compressed data, checksum CRC64",
           "then": ["The ending of a name is only a habit. Trust `file` over the name."]
         },
         {
-          "type": "tar -tf site.tar.bz2",
-          "see": "The names inside. Nothing is unpacked.",
-          "output": "site/\nsite/css/\nsite/css/main.css\nsite/data.txt\nsite/index.html",
-          "then": ["`t` lists. When reading, `tar` finds out the compression by itself."]
+          "type": "tar -tf site.tar.xz",
+          "see": "The names inside. Nothing is unpacked, and `tar` finds out the compression by itself.",
+          "output": "site/\nsite/css/\nsite/css/main.css\nsite/data.txt\nsite/index.html"
         }
       ],
       "walk": [
         {
-          "command": "tar -tf site.tar",
+          "command": "tar -cf site.tar site; tar -tf site.tar",
           "output": "site/\nsite/css/\nsite/css/main.css\nsite/data.txt\nsite/index.html",
-          "note": "The same folder went in, so the same names are listed."
+          "note": "No compression letter, and the same folder went in, so the same names are listed."
         }
       ],
-      "then": ["Choose one action:", "- `-c` (`--create`): make\n- `-t` (`--list`): list\n- `-x` (`--extract`): take out", "Then add:", "- `-f <file>`: the archive's name\n- `-v`: show each name\n- `-z`: gzip, ending `.tar.gz` or `.tgz`\n- `-j` (`--bzip2`): bzip2, ending `.tar.bz2`\n- `-J` (`--xz`): xz, ending `.tar.xz`\n- `-a` (`--auto-compress`): choose by the ending", "If `-j` fails because bzip2 is not installed, this installs it: `sudo dnf install bzip2`. The installer has [its own lesson](/learn/rocky-dnf)."],
       "goals": [
         {
           "task": "Make a folder `trip` with an empty file `map.txt`. Pack it with xz into `trip.tar.xz`, and list what the archive holds.",
@@ -122,19 +100,17 @@
           "command": "tar -cjf skel.tar.bz2 /etc/skel\nfile skel.tar.bz2",
           "output": "tar: Removing leading `/' from member names\nskel.tar.bz2: bzip2 compressed data, block size = 900k"
         }
-      ]
+      ],
+      "more": ["Choose one of `-c`, `-t` and `-x` each time.", "If `-j` fails because bzip2 is not installed, this installs it: `sudo dnf install bzip2`. The installer has [its own lesson](/learn/rocky-dnf)."]
     },
     {
       "title": "Look, then extract",
       "text": [
-        "Extracting can replace files, so list first, and choose where the files go."
+        "Extracting can replace files, so list first, and choose where the files go.",
+        "Extracting asks no question: a file with the same name is replaced."
       ],
+      "list": ["- `-tvzf <archive>`: list with permissions, owner and size\n- `-xzf <archive>`: extract into the folder you are in\n- `-C <folder>` (`--directory`): extract into that folder, which must exist\n- a name after the archive: take out only that member"],
       "steps": [
-        {
-          "type": "tar -tvzf site.tar.gz",
-          "see": "With `v`, the list shows permissions, owner and size. Nothing is written.",
-          "output": "drwxr-xr-x student/student   0 2027-01-01 02:59 site/\ndrwxr-xr-x student/student   0 2027-01-01 02:59 site/css/\n-rw-r--r-- student/student   7 2027-01-01 02:59 site/css/main.css\n-rw-r--r-- student/student 8893 2027-01-01 02:59 site/data.txt\n-rw-r--r-- student/student  14 2027-01-01 02:59 site/index.html"
-        },
         {
           "type": "mkdir restore",
           "see": "A folder to extract into."
@@ -146,43 +122,7 @@
         {
           "type": "find restore",
           "see": "The whole folder is back, inside `restore`.",
-          "output": "restore\nrestore/site\nrestore/site/css\nrestore/site/css/main.css\nrestore/site/data.txt\nrestore/site/index.html",
-          "then": ["`x` extracts. `-C <folder>` says where, and that folder must exist. Without it, the files land where you are."]
-        },
-        {
-          "type": "mkdir one",
-          "see": "Another empty folder."
-        },
-        {
-          "type": "tar -xzf site.tar.gz -C one site/index.html",
-          "see": "The name after the archive asks for that one file."
-        },
-        {
-          "type": "find one",
-          "see": "Just that file, with its folder.",
-          "output": "one\none/site\none/site/index.html",
-          "then": ["A file inside an archive is called a **member**. Write its name exactly as the list shows it."]
-        },
-        {
-          "type": "echo old > note",
-          "see": "A file."
-        },
-        {
-          "type": "tar -cf note.tar note",
-          "see": "It is packed."
-        },
-        {
-          "type": "echo new > note",
-          "see": "Then changed."
-        },
-        {
-          "type": "tar -xf note.tar",
-          "see": "Extracting asks no question."
-        },
-        {
-          "type": "cat note",
-          "see": "`old`: the newer text is gone. Files with the same name are replaced.",
-          "output": "old"
+          "output": "restore\nrestore/site\nrestore/site/css\nrestore/site/css/main.css\nrestore/site/data.txt\nrestore/site/index.html"
         }
       ],
       "walk": [
@@ -192,7 +132,6 @@
           "note": "One member, with the folders on the way to it."
         }
       ],
-      "then": ["From this part:", "- `tar -tvzf <archive>`: list with details\n- `tar -xzf <archive>`: extract here\n- `-C <folder>` (`--directory`): work in that folder\n- a name after the archive: only that member"],
       "goals": [
         {
           "task": "Extract everything from `notes.tar.gz` into a new folder `back`, and show what arrived.",
@@ -204,13 +143,15 @@
           "command": "mkdir two\ntar -xzf site.tar.gz -C two site/data.txt\nfind two",
           "output": "two\ntwo/site\ntwo/site/data.txt"
         }
-      ]
+      ],
+      "more": ["A file inside an archive is called a **member**. Write its name exactly as the list shows it."]
     },
     {
       "title": "Paths, permissions and root",
       "text": [
         "Backing up system folders raises two questions: which path is stored in the archive, and who may read the files."
       ],
+      "list": ["- `-C <folder> <name>`: go into the folder first, and store the shorter name\n- `sudo tar`: read every file, and give files their owners back when extracting"],
       "steps": [
         {
           "type": "tar -czf etc.tar.gz /etc/hosts",
@@ -231,25 +172,6 @@
           "type": "sudo tar -tf /root/skel.tar",
           "see": "The names start at `skel/`, with no `etc/`.",
           "output": "skel/\nskel/.bash_logout\nskel/.bash_profile\nskel/.bashrc"
-        },
-        {
-          "type": "sudo mkdir /root/out",
-          "see": "A folder for `root` to extract into."
-        },
-        {
-          "type": "sudo tar -xf /root/skel.tar -C /root/out",
-          "see": "Extracted by `root`."
-        },
-        {
-          "type": "sudo ls -la /root/out/skel",
-          "see": "The files are back, each with the owner and permissions that the archive holds.",
-          "output": "total 12\ndrwxr-xr-x. 2 root root  62 Jan  1 02:59 .\ndrwxr-xr-x. 3 root root  18 Jan  1 02:59 ..\n-rw-r--r--. 1 root root  17 Jan  1 02:59 .bash_logout\n-rw-r--r--. 1 root root 144 Jan  1 02:59 .bash_profile\n-rw-r--r--. 1 root root 415 Jan  1 02:59 .bashrc"
-        },
-        {
-          "type": "tar -czf bad.tar.gz /etc/shadow",
-          "see": "Errors.",
-          "output": "tar: Removing leading `/' from member names\ntar: etc/shadow: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors",
-          "then": ["`/etc/shadow` holds the passwords, and only `root` may read it. An archive was still made, without that file. Back up system files with `sudo`."]
         }
       ],
       "walk": [
@@ -259,7 +181,6 @@
           "note": "The warning about `/` again, and the stored name without it."
         }
       ],
-      "then": ["From this part:", "- `-C <folder> <name>`: store the shorter name\n- `sudo tar`: read every file, and restore owners", "You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."],
       "goals": [
         {
           "task": "Pack `/etc/ssh` into `ssh.tar` in your home folder, so that the stored names start with `ssh/`. List it.",
@@ -267,59 +188,37 @@
           "output": "ssh/\nssh/ssh_config\nssh/ssh_config.d/\nssh/ssh_config.d/50-redhat.conf\nssh/ssh_host_ed25519_key\nssh/ssh_host_ed25519_key.pub\nssh/sshd_config\nssh/sshd_config.d/\nssh/sshd_config.d/40-redhat-crypto-policies.conf\nssh/sshd_config.d/50-redhat.conf",
           "note": "`/etc/ssh` has files only `root` may read, so `sudo` is needed."
         }
-      ]
+      ],
+      "more": ["The file `/etc/shadow` holds the passwords, and only root may read it. Without `sudo`, `tar` leaves such a file out and reports an error.", "You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."]
     },
     {
       "title": "gzip, bzip2 and xz on single files",
       "text": [
-        "For one big file you do not need `tar`. Three programs compress a single file, and they **replace** it with the compressed one."
+        "For one big file you do not need `tar`. Three programs compress a single file, and they replace it with the compressed one."
       ],
+      "list": ["- `gzip`: makes `.gz`, undone by `gunzip`\n- `bzip2`: makes `.bz2`, undone by `bunzip2`\n- `xz`: makes `.xz`, undone by `unxz`\n- `-k` (`--keep`): keep the original\n- `zcat`, `bzcat`, `xzcat`: print what is inside"],
       "steps": [
         {
-          "type": "cp site/data.txt d.txt",
-          "see": "A copy of the long file, to work on."
+          "type": "gzip site/data.txt",
+          "see": "`data.txt` is gone, and `data.txt.gz` is in its place. A real server makes it much smaller. This practice one does not."
         },
         {
-          "type": "gzip d.txt",
-          "see": "Compressed."
-        },
-        {
-          "type": "ls d.txt*",
-          "see": "`d.txt` is gone and `d.txt.gz` is there. A real server makes it much smaller. This practice one does not.",
-          "output": "d.txt.gz"
-        },
-        {
-          "type": "zcat d.txt.gz | head -n 3",
+          "type": "zcat site/data.txt.gz | head -n 3",
           "see": "You can read it while it is compressed.",
           "output": "1\n2\n3"
         },
         {
-          "type": "gunzip d.txt.gz",
-          "see": "`gunzip` undoes it, and `d.txt` is back."
-        },
-        {
-          "type": "xz -k d.txt",
-          "see": "`-k` keeps the original."
-        },
-        {
-          "type": "ls d.txt*",
-          "see": "Both are there.",
-          "output": "d.txt\nd.txt.xz"
-        },
-        {
-          "type": "gzip site",
-          "see": "A folder is refused. That is `tar`'s job.",
-          "output": "gzip: site is a directory -- ignored"
+          "type": "gunzip site/data.txt.gz",
+          "see": "`gunzip` undoes it, and `data.txt` is back."
         }
       ],
       "walk": [
         {
-          "command": "bzip2 d.txt; ls d.txt*",
-          "output": "d.txt.bz2\nd.txt.xz",
-          "note": "Without `-k`, the original is replaced."
+          "command": "xz -k site/data.txt; ls site",
+          "output": "css\ndata.txt\ndata.txt.xz\nindex.html",
+          "note": "With `-k` the original stays, beside the compressed file."
         }
       ],
-      "then": ["The three pairs:", "- `gzip` makes `.gz`, undone by `gunzip`\n- `bzip2` makes `.bz2`, undone by `bunzip2`\n- `xz` makes `.xz`, undone by `unxz`", "- `-k` (`--keep`): keep the original\n- `zcat`, `bzcat`, `xzcat`: print what is inside", "`gzip` is usually the fastest, and the other two usually make smaller files. In a folder that belongs to `root`, put `sudo` in front."],
       "goals": [
         {
           "task": "Make a file `big.txt` with the numbers 1 to 5000. Compress it with `xz` and keep the original.",
@@ -330,6 +229,30 @@
           "task": "Compress `big.txt` with `gzip`, print its first two lines while compressed, then get `big.txt` back.",
           "command": "gzip big.txt\nzcat big.txt.gz | head -n 2\ngunzip big.txt.gz\nls big.txt*",
           "output": "1\n2\nbig.txt\nbig.txt.xz"
+        }
+      ],
+      "more": ["`gzip` is usually the fastest, and the other two usually make smaller files. In a folder that belongs to `root`, put `sudo` in front.", "These three compress single files only. A folder needs `tar`."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Pack the folder `site/css` into `css.tar.xz`, and show what the archive holds.",
+          "command": "tar -cJf css.tar.xz site/css\ntar -tf css.tar.xz",
+          "output": "site/css/\nsite/css/main.css"
+        },
+        {
+          "task": "Get only `index.html` out of `site.tar.gz`, into a new folder `page`, and show what arrived.",
+          "command": "mkdir page\ntar -xzf site.tar.gz -C page site/index.html\nfind page",
+          "output": "page\npage/site\npage/site/index.html"
+        },
+        {
+          "task": "Make a file `numbers.txt` with the numbers 1 to 300. Make a smaller copy of the bzip2 kind and keep the original. Check what kind of file you made.",
+          "command": "seq 300 > numbers.txt\nbzip2 -k numbers.txt\nfile numbers.txt.bz2",
+          "output": "numbers.txt.bz2: bzip2 compressed data, block size = 900k"
         }
       ]
     }

@@ -58,6 +58,8 @@
 - Checking a task before it is finished no longer takes points for a step that was still to come.
 - In a mock exam you can jump to any task from a list and mark the ones to come back to. The box before it says the time and the
   rules, and the result says how much of the time you used.
+- Each task you pass in a mock exam now counts on Progress for the skill it uses. Before, a whole exam counted only for storage
+  and LVM, and only when every task passed. Exams you took before count this way too.
 - You decide how much the lab partner holds back. **Give full answers** beside its badge ends "try first" and the steps.
 - Hints take no points off any more. Your record still says which help you used.
 - Making writing optional now frees problems that are already open, and the choice is on the problem's page.

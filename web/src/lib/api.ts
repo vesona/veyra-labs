@@ -52,7 +52,7 @@ export type Exercise = {
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; ticket: string
   prerequisites: string[]; attempts: number; solved: boolean; bestScore: number | null; custom: boolean; tools: string[]; skills: string[]
 }
-export type Skill = { skill: string; proficiency: number; attempts: number; resolved: number; hints: number; lastPracticed: string | null; questions: number; questionsRight: number; solved: number; alone: number; withHints: number; work: number; known: number; bank: number; ceiling: number; read: number; lessons: number }
+export type Skill = { skill: string; proficiency: number; attempts: number; resolved: number; hints: number; lastPracticed: string | null; questions: number; questionsRight: number; solved: number; alone: number; withHints: number; work: number; examTasks: number; examTasksPassed: number; known: number; bank: number; ceiling: number; read: number; lessons: number }
 export type PathStep = { kind: 'lesson' | 'problem' | 'exam' | 'review'; id: string; title: string; why: string; minutes: number; needs?: string | null }
 export type Dashboard = {
   xp: number; level: number; xpIntoLevel: number; xpForLevel: number; resolved: number; completed: number

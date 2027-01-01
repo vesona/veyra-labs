@@ -1,3 +1,5 @@
+using VeyraLabs.Api.Services;
+
 namespace VeyraLabs.Api.Exercises;
 
 /// <summary>
@@ -30,4 +32,10 @@ public sealed record ExamTask(string Id, string Area, string Text, string[] Chec
 
     /// <summary>A sentence or two below the commands, where they alone explain too little, such as at the boot menu.</summary>
     public string AnswerNote { get; init; } = "";
+
+    /// <summary>Its checks in a result. An update may have added some since the exam was handed in. Only those graded then count.</summary>
+    public CheckOutcome[] Graded(CheckOutcome[] results) => [.. results.Where(r => Checks.Contains(r.Id))];
+
+    /// <summary>A task counts only when all of it is right.</summary>
+    public bool Passed(CheckOutcome[] results) => Graded(results) is { Length: > 0 } graded && graded.All(c => c.Passed);
 }

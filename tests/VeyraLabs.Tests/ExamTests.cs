@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
+using VeyraLabs.Api.Services;
 using Xunit;
 
 namespace VeyraLabs.Tests;
@@ -60,6 +61,14 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var tasks = new ExerciseLibrary().BuiltIn.Where(e => e.Exam is not null).SelectMany(e => e.Exam!.Tasks.Select(t => (Name: $"{e.Id} {t.Id}", t.Lessons)));
         var without = tasks.Where(t => t.Lessons.Length == 0 || t.Lessons.Any(l => LessonLibrary.Find(l) is null)).Select(t => t.Name).ToArray();
         Assert.True(without.Length == 0, "no lesson, or one that does not exist: " + string.Join(", ", without));
+    }
+
+    [Fact]
+    public void An_exam_lists_the_skills_its_tasks_count_for()
+    {
+        // "skills" in the exam's file. The tasks get theirs from their lessons.
+        foreach (var exam in new ExerciseLibrary().BuiltIn.Where(e => e.Exam is not null))
+            Assert.Equal(exam.Exam!.Tasks.SelectMany(Scoring.SkillsOf).Distinct(), exam.Skills);
     }
 
     private static async Task<JsonElement> Get(HttpClient client, string path) =>

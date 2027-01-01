@@ -16,6 +16,9 @@ public sealed record SkillState(string Skill, double Proficiency, int Attempts, 
     public int Alone { get; init; }
     /// <summary>How many were only ever solved with hints. Jobs in the places are in neither: their hints are not kept.</summary>
     public int WithHints { get; init; }
+    /// <summary>Tasks of mock exams, told apart from the rest of the work: there are many, and nobody practices them one by one.</summary>
+    public int ExamTasks { get; init; }
+    public int ExamTasksPassed { get; init; }
 }
 /// <summary>How much there is to do in all.</summary>
 public sealed record ContentTotals(int Problems, int Projects, int Investigations, int Questions, int Points, int Lessons);
@@ -72,14 +75,26 @@ public static partial class Scoring
     /// <summary>For passing a lesson's check first time. Passing it on a later go is worth half.</summary>
     public const int LessonPoints = 2;
 
-    private sealed record Item(string[] Skills, int Points);
+    private sealed record Item(string[] Skills, double Points, bool ExamTask = false);
+
+    /// <summary>The skills an exam task counts for: those of the lessons that teach it.</summary>
+    public static string[] SkillsOf(ExamTask task) =>
+        [.. task.Lessons.Select(LessonLibrary.Find).OfType<Lesson>().Select(l => l.Skill).Distinct()];
+
+    // A mock exam is not one item. Each of its tasks is, and its points are split evenly over them.
+    private static string ExamItem(string exam, ExamTask task) => $"{exam}/{task.Id}";
 
     /// <summary>Everything of one area that counts toward a skill, keyed by exercise id or bank question id.</summary>
     private static Dictionary<string, Item> Content(ExerciseLibrary library, string area)
     {
         var items = new Dictionary<string, Item>();
         var os = area == Rhcsa ? OperatingSystems.Rocky : area;
-        foreach (var e in library.Offering.Where(e => AreaOf(e) == area)) items[e.Id] = new(e.Skills, e.Difficulty * PointsPerLevel);
+        foreach (var e in library.Offering.Where(e => AreaOf(e) == area))
+        {
+            double points = e.Difficulty * PointsPerLevel;
+            if (e.Exam is not { } exam) items[e.Id] = new(e.Skills, points);
+            else foreach (var task in exam.Tasks) items[ExamItem(e.Id, task)] = new(SkillsOf(task), points / exam.Tasks.Length, ExamTask: true);
+        }
         foreach (var q in QuestionBank.All.Where(q => AreaOf(q) == area)) items[q.Id] = new([q.Skill], 1);
         foreach (var l in LessonLibrary.For(os).Where(l => AreaOf(l) == area)) items["lesson." + l.Id] = new([l.Skill], LessonPoints);
         // Investigations, shifts and jobs in the places belong to the systems.
@@ -98,15 +113,15 @@ public static partial class Scoring
     {
         var os = library.Os; // read once: it comes from the database
         return new(library.All.Count, library.Projects.Count, InvestigationKind.All.Length, QuestionBank.All.Count(q => q.Os == os),
-            Content(library, os).Values.Sum(i => i.Points)
-                + (os == OperatingSystems.Rocky ? Content(library, Rhcsa).Values.Sum(i => i.Points) : 0), LessonLibrary.For(os).Length);
+            (int)Math.Round(Content(library, os).Values.Sum(i => i.Points)
+                + (os == OperatingSystems.Rocky ? Content(library, Rhcsa).Values.Sum(i => i.Points) : 0)), LessonLibrary.For(os).Length);
     }
 
     /// <summary>
     /// Points as a score out of 100, rounded down, so 100 is only ever everything. Two decimals, because one easy problem
     /// solved with every hint can be less than a tenth of a point.
     /// </summary>
-    private static double OutOf(double points, int total) => Math.Floor(10000 * points / total + 1e-9) / 100;
+    private static double OutOf(double points, double total) => Math.Floor(10000 * points / total + 1e-9) / 100;
 
     /// <summary>The score across all skills, each item counted once.</summary>
     public static double Overall(IEnumerable<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<QuestionAnswer>? answers = null,
@@ -240,14 +255,14 @@ public static partial class Scoring
             // Server problems and investigations feed the same skills.
             var skills = InvestigationKind.Find(attempt.ExerciseId)?.Skills ?? library.Find(attempt.ExerciseId)?.Skills ?? [];
             var before = skills.Select(Score).ToArray();
-            if (content.TryGetValue(attempt.ExerciseId, out var item))
+            foreach (var (id, solved, share) in Graded(attempt, library.Find(attempt.ExerciseId)?.Exam))
             {
-                var had = earned.GetValueOrDefault(attempt.ExerciseId);
+                if (!content.TryGetValue(id, out var item)) continue;
+                var had = earned.GetValueOrDefault(id);
                 // The best score stands; failing it later halves what it is worth until it is solved again.
-                var share = attempt.ExerciseId == InvestigationKind.Shift.ExerciseId ? ShiftShare(attempt.ExerciseVersion) : 1;
-                if (attempt.Resolved) (attempt.Hints == 0 ? alone : hinted).Add(attempt.ExerciseId);
-                if (attempt.Resolved) Earn(attempt.ExerciseId, Math.Max(had, item.Points * share * Counted(attempt) / 100.0));
-                else if (had > 0) Earn(attempt.ExerciseId, had / 2);
+                if (solved && !item.ExamTask) (attempt.Hints == 0 ? alone : hinted).Add(id);
+                if (solved) Earn(id, Math.Max(had, item.Points * share));
+                else if (had > 0) Earn(id, had / 2);
             }
             var changed = new List<SkillChange>();
             foreach (var (skill, was) in skills.Zip(before))
@@ -269,17 +284,37 @@ public static partial class Scoring
                 var known = mine.Count(id => IsQuestion(id) && earned.ContainsKey(id));
                 var read = mine.Count(id => id.StartsWith("lesson.", StringComparison.Ordinal));
                 var passed = mine.Count(id => id.StartsWith("lesson.", StringComparison.Ordinal) && earned.ContainsKey(id));
-                var solved = mine.Count(earned.ContainsKey) - known - passed;
+                var examTasks = mine.Count(id => content[id].ExamTask);
+                var examPassed = mine.Count(id => content[id].ExamTask && earned.ContainsKey(id));
+                var solved = mine.Count(earned.ContainsKey) - known - passed - examPassed;
                 return new SkillState(v.Key, Score(v.Key), v.Value.Attempts, v.Value.Resolved, v.Value.Hints, v.Value.Last,
                     tally.GetValueOrDefault(v.Key).Asked, tally.GetValueOrDefault(v.Key).Right,
-                    solved, mine.Length - questions - read, known, questions, OutOf(mine.Sum(id => content[id].Points), everything),
+                    solved, mine.Length - questions - read - examTasks, known, questions, OutOf(mine.Sum(id => content[id].Points), everything),
                     passed, read)
                     {
                         Alone = mine.Count(alone.Contains),
                         WithHints = mine.Count(id => hinted.Contains(id) && !alone.Contains(id)),
+                        ExamTasks = examTasks,
+                        ExamTasksPassed = examPassed,
                     };
             })
             .OrderByDescending(s => s.Proficiency).ThenBy(s => s.Skill).ToArray(), changes, OutOf(earned.Values.Sum(), everything));
+    }
+
+    /// <summary>
+    /// What an attempt was graded on: the exercise itself, or each task of a mock exam. Share is how much of the item's
+    /// points a solved one earns. A task that passed counts even if the exam as a whole did not.
+    /// </summary>
+    private static IEnumerable<(string Id, bool Solved, double Share)> Graded(AttemptRecord attempt, ExamSpec? exam)
+    {
+        if (exam is null)
+        {
+            var size = attempt.ExerciseId == InvestigationKind.Shift.ExerciseId ? ShiftShare(attempt.ExerciseVersion) : 1;
+            return [(attempt.ExerciseId, attempt.Resolved, attempt.Resolved ? size * Counted(attempt) / 100.0 : 0)];
+        }
+        var checks = attempt.ResultJson.Length == 0 ? null
+            : JsonSerializer.Deserialize(attempt.ResultJson, AppJson.Default.Debrief)?.Card.Checks;
+        return exam.Tasks.Select(task => (ExamItem(attempt.ExerciseId, task), checks is null ? attempt.Resolved : task.Passed(checks), 1.0));
     }
 
     // The score as skill counts it: less what the hints did.

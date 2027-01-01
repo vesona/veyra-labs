@@ -33,6 +33,7 @@ function SkillList({ skills }: { skills: Skill[] }) {
           <p className="mt-0.5 text-sm text-muted">
             {[
               s.lessons > 0 && `${s.read} of ${s.lessons} lessons completed`,
+              s.examTasks > 0 && `${s.examTasksPassed} of ${s.examTasks} mock exam tasks passed`,
               s.bank > 0 && `${s.known} of ${s.bank} questions known`,
               s.lastPracticed && `last practiced ${when(s.lastPracticed)}`,
             ].filter(Boolean).join(' · ')}
@@ -107,7 +108,8 @@ export default function SkillsPage() {
         <p className="reading">
           Every score is out of all the points in its area. After a problem you also see what it added to the score of each skill, which
           can only reach that skill's share of the points. A problem, project or investigation is worth
-          five points per difficulty level, scaled by your best score. A lesson is two points for passing its check first time, or one on a
+          five points per difficulty level, scaled by your best score. A mock exam's points are split over its tasks, and each task you pass counts for its own skills,
+          even if you missed others. A lesson is two points for passing its check first time, or one on a
           later go. A question is one point, or half with a hint. A hint takes nothing off a
           score, but a solve with hints adds a little less to skills and XP. Getting a
           question wrong takes its point back, and failing something you had solved halves its points until you solve it again.

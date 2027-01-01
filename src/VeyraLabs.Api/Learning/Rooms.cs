@@ -79,6 +79,7 @@ public static class Rooms
     {
         var failed = attempts.Where(a => a.Status == "completed" && !a.Resolved && !solved.Contains(a.ExerciseId))
             .Select(a => a.ExerciseId).Distinct().Select(library.Offered).OfType<ExerciseDefinition>()
+            .Where(e => e.Exam is null) // it covers every topic, so its first skill is not what went wrong
             .SelectMany(e => e.Skills.Take(1)).CountBy(s => s).ToDictionary();
         var missed = latest.Where(a => !a.Correct).CountBy(a => a.Skill).ToDictionary();
 

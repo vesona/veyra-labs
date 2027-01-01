@@ -33,10 +33,14 @@ Each system has its own score, and RHCSA is scored apart.
 | Item | Worth |
 | --- | --- |
 | Ticket, project, investigation, job | difficulty × 5, times your score |
+| Mock exam | difficulty × 5, split evenly over its tasks |
 | Lesson check | 2 on the first go, 1 if passed later |
 | Question or drill | 1, or half with a hint |
 
 - Your best result stands.
+- Each mock exam task is an item of its own. It counts for the skills of the lessons listed for it, and a task you pass
+  counts even if you missed others. XP still needs the whole exam. Progress counts
+  these tasks on their own, in the line under a skill's bar. The bar holds the work practiced one by one.
 - Failing something you had solved halves it until you solve it again.
 - A wrong answer to a question takes its point back.
 

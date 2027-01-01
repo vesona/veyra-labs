@@ -41,14 +41,12 @@ public sealed partial class AttemptService
     private static ExamView? ExamOf(AttemptRecord attempt, ExerciseDefinition? exercise, Debrief? debrief)
     {
         if (exercise?.Exam is not { } exam) return null;
-        var results = debrief?.Card.Checks.ToDictionary(c => c.Id);
+        var results = debrief?.Card.Checks;
         return new(exam.Minutes, attempt.StartedAt.AddMinutes(exam.Minutes), [.. exam.Tasks.Select(task =>
         {
             if (results is null) return new ExamTaskView(task.Id, task.Area, task.Text, null, [], [], "", []);
-            // An update may have added checks since this exam was handed in. Only those that were graded then count.
-            var graded = task.Checks.Where(results.ContainsKey).Select(c => results[c]).ToArray();
-            var failed = graded.Where(c => !c.Passed).Select(c => c.Label).ToArray();
-            return new ExamTaskView(task.Id, task.Area, task.Text, graded.Length > 0 && failed.Length == 0, failed, task.Solution, task.AnswerNote,
+            var failed = task.Graded(results).Where(c => !c.Passed).Select(c => c.Label).ToArray();
+            return new ExamTaskView(task.Id, task.Area, task.Text, task.Passed(results), failed, task.Solution, task.AnswerNote,
                 [.. task.Lessons.Select(LessonLibrary.Find).OfType<Lesson>().Select(l => new ExamLesson(l.Id, l.Title))]);
         })]);
     }

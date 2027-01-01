@@ -11,10 +11,7 @@
  "prerequisites": [
   "Mock exam 3"
  ],
- "skills": [
-  "storage",
-  "lvm"
- ],
+ "skills": ["systemd", "users-groups", "disk-space", "lvm", "linux-permissions", "selinux", "firewalld", "authentication", "networking", "name-resolution", "dnf", "scheduling", "log-analysis", "processes", "shell"],
  "variables": {
   "rootpass": [
    "Harbor-Flint-27",

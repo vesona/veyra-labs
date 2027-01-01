@@ -9,7 +9,7 @@
   "simulated": true,
   "writingOptional": true,
   "prerequisites": ["The RHCSA practice tasks"],
-  "skills": ["storage", "lvm"],
+  "skills": ["systemd", "users-groups", "lvm", "disk-space", "linux-permissions", "dnf", "processes", "scheduling", "log-analysis", "web-server", "selinux", "firewalld", "networking", "authentication", "shell"],
   "ticket": "servera was left half finished by someone else, and parts of it are broken. Some tasks depend on others. Everything must still work after the server is restarted.",
   "variables": {
     "diska|diskb": ["vdb|vdc", "vdc|vdb"],

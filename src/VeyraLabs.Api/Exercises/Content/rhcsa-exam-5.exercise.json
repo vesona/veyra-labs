@@ -11,10 +11,7 @@
  "prerequisites": [
   "Mock exam 4"
  ],
- "skills": [
-  "storage",
-  "lvm"
- ],
+ "skills": ["systemd", "selinux", "lvm", "disk-space", "firewalld", "networking", "name-resolution", "users-groups", "shell", "log-analysis", "scheduling", "authentication", "dnf"],
  "variables": {
   "rootpw": [
    "Basalt-Anchor-58",

@@ -58,6 +58,9 @@
 .example-line code { min-width: 0; font-family: var(--font-mono); font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .example-line svg { flex: none; }
 .example-output { border-top: 1px solid #25322c; }
+.part-more { width: 100%; margin-top: 1.25rem; }
+.part-more summary { cursor: pointer; color: var(--muted); font-size: 0.875rem; }
+.part-more[open] summary { margin-bottom: 0.75rem; }
 .do-steps { margin-top: 1.5rem; font-size: 1.0625rem; list-style: none; }
 .do-steps > li > * { min-width: 0; }
 .your-turn { margin-top: 1.75rem; }

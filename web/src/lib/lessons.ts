@@ -15,13 +15,15 @@ export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | nul
   /** What the learner does step by step, and what the part says after it. */
   /** The options or signs of the part, before the examples that use them. */
   list?: string[] | null
+  /** Extra information, closed until it is wanted. */
+  more?: string[] | null
   steps?: DoStep[] | null; then?: string[] | null
   /** What the learner then works out alone, easiest first. */
   goals?: Exercise[] | null }
 /** One thing to do. `type` is a line for the prompt, `do` anything else. `then` names the parts of the output beside it. */
 export type DoStep = { type?: string | null; do?: string | null; see?: string | null; output?: string | null; then?: string[] | null }
 /** A part's own words, and the lines it has the learner type. */
-export const saidIn = (part: LessonPart) => [...part.text, ...(part.list ?? []), ...(part.steps ?? []).flatMap((s) => [s.do, s.see, ...(s.then ?? [])]).filter((t): t is string => !!t), ...(part.then ?? []), ...(part.goals ?? []).map((g) => g.task)]
+export const saidIn = (part: LessonPart) => [...part.text, ...(part.list ?? []), ...(part.steps ?? []).flatMap((s) => [s.do, s.see, ...(s.then ?? [])]).filter((t): t is string => !!t), ...(part.then ?? []), ...(part.goals ?? []).map((g) => g.task), ...(part.more ?? [])]
 /** Not the lines of a here document: they are text, not commands. */
 export const typedIn = (part: LessonPart) => commandsIn((part.steps ?? []).flatMap((s) => (s.type ? [{ command: s.type, note: s.see ?? '' }] : [])))
 const commandsIn = (lines: { command: string; note: string }[]) => lines.filter((_, i) => atPrompt(lines.map((l) => l.command))[i])

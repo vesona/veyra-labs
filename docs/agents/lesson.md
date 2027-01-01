@@ -37,14 +37,21 @@ man page or from real output stays as the system prints it.
 Practical ability is what Veyra Labs is for, and the learner gets there by working things out, not by copying. **Clarity
 comes first; simplicity only supports it.** Each part goes in this order:
 
-1. **What it is and why** you would want it, in everyday words, and the shape of the command (`text`).
-2. **The short list** of the options or signs of this part, before anything uses them (`list`).
-3. **How it works**: two or three examples (`steps`), each a row that opens to its result and explanation, the first one
-   open. Enough to understand the command, not one for every option: a goal may use an option that no example showed.
-4. **What do you think it prints?** One prediction close to the examples, answer hidden (`walk`).
-5. **Goals** the learner works out alone, easier first (`goals`). A goal says what to reach, never what to type.
-   Everything it needs is explained before it, here or in an earlier lesson. Examples do not give the goals away: they use
-   another file or other words.
+1. **What it is** (`text`): a clear, accurate description, when you would use it, the shape of the command, and a tip if
+   there is a real one.
+2. **Commands and options** (`list`): what each means and how it is used, before anything uses it.
+3. **Examples** (`steps`): two or three, each a row that opens to its result and explanation, the first one open, with a
+   usage tip in `see` where one helps. Enough to understand the command, not one for every option.
+   Then one **"What do you think it prints?"** close to the examples, answer hidden (`walk`).
+4. **Practice** (`goals`): what to reach, never what to type, easier first; expected result and one way hidden. Everything
+   a goal needs is explained before it. Examples do not give goals away: they use another file or other words.
+5. **Extra** (`more`): additional information, closed until wanted. The lab partner's "Explain it another way" is already
+   on every part when a model is loaded; a lesson must be complete without it.
+
+A lesson ends with a short part called "Mixed practice": `text` and `goals` only, using only what was taught so far,
+and no goal says which command or option to use. Leave any section out when it has nothing real to say. No filler tips.
+Keep the page calm: only examples and "More about this" open and close. `then` holds words that only make sense after
+the examples, and is rarely needed.
 
 The `output` of an example or a goal is the real, whole output the learner will see, copied from the practice server. The
 test only looks for its words, so a wrong result can pass: read each one. Where it is long, show its first lines and say

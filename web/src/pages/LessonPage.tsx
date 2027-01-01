@@ -332,6 +332,7 @@ function Lesson({ id }: { id: string }) {
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
           {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt}
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
+          {part.more && <details className="part-more"><summary>More about this</summary><Article text={part.more} /></details>}
         </Part>
       ))}
       <Part id="check" title="Check yourself">

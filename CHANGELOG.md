@@ -18,7 +18,7 @@
 - The list of problems says whether you solved each one with help, alone, or alone again on a later day.
 
 **Lessons that teach before they ask**
-- All 164 lessons are written again. Each part says what something is and when you use it, lists the commands and options, and
+- All 166 lessons are written again. Each part says what something is and when you use it, lists the commands and options, and
   shows two or three real examples that open and close.
 - Then it is your turn: small goals to work out alone in the practice terminal. The expected result and one way to get there
   stay shut until you ask. Nothing is graded, and the last part mixes everything.
@@ -30,7 +30,8 @@
   security lessons give you real records to read.
 - **Permission drills**, from the lessons on permissions: modes, `chmod`, `umask` and who may read a file, with new numbers
   every time.
-- New lessons: one on Macs, one on iPhone and Android phones, and one on finding the broken part of a computer.
+- Five new lessons for the help desk: Macs, iPhone and Android phones, finding the broken part of a computer, a slow or full
+  Windows PC, and a device or PC that stopped working.
 - 114 new questions, for the lessons that had none and on phones, Macs and computer hardware.
 
 **Common pitfalls**

@@ -17,7 +17,7 @@ working: you find out why and put it right. Then what you did is checked, includ
 - **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams, and 23 tasks on
   two real servers of your own
 - **33 security investigations**, SOC shifts with a queue of alerts, and four network incidents
-- **164 lessons** and **over 800 review questions**
+- **166 lessons** and **over 800 review questions**
 - **21 build projects** and **26 scripting tasks** in Bash, PowerShell and Python
 - **6 places in 3D** to walk through, network operations shifts and a network builder
 

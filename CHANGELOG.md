@@ -39,6 +39,7 @@
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says
   when a pattern was not quoted.
+- In the simulated `nano`, Enter after Ctrl+O saves the file and no longer adds an empty line.
 - The Ubuntu practice server has `/etc/crontab`, `/etc/cron.d`, `timedatectl` and `iptables`.
 - `iptables` adds and removes rules in the same firewall as `nft`, and `reject` refuses at once.
 - A port that a Docker container publishes goes around the firewall's input rules, as on a real server.

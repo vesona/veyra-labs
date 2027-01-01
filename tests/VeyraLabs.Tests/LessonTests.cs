@@ -155,6 +155,32 @@ public sealed partial class LessonTests : IDisposable
             Assert.All(last.Goals!.Where(g => g.Command is not null), goal => Assert.DoesNotMatch($"`(-|{Regex.Escape(goal.Command!.Split(' ')[0])}(?![\\w-]))", goal.Task));
         });
 
+    /// <summary>A goal shows its answer, so "Check yourself" must not ask the same again. Small words do not count.</summary>
+    [Fact]
+    public void No_goal_asks_a_question_of_check_yourself()
+    {
+        var repeats = from lesson in LessonLibrary.All
+                      from goal in lesson.Parts.SelectMany(p => p.Goals ?? [])
+                      from check in lesson.Checks
+                      where Math.Max(Alike(goal.Task, check.Prompt), Alike($"{goal.Record} {goal.Task}", check.Prompt)) >= 0.65
+                      select $"{lesson.Id}, question \"{check.Id}\": {goal.Task}";
+        Assert.Empty(repeats.Distinct());
+    }
+
+    private static readonly HashSet<string> SmallWords = [.. ("a an the is are of to in on and or it its you your what which who how do does did "
+        + "that this with for by from at be has have not no").Split(' ')];
+
+    /// <summary>How many words two texts share, from 0 to 1.</summary>
+    private static double Alike(string a, string b)
+    {
+        var (one, two) = (Words(a), Words(b));
+        var shared = one.Sum(w => Math.Min(w.Value, two.GetValueOrDefault(w.Key)));
+        return 2.0 * shared / Math.Max(1, one.Values.Sum() + two.Values.Sum());
+
+        static Dictionary<string, int> Words(string text) => Regex.Matches(text.ToLowerInvariant(), "[a-z0-9$%./:_-]+")
+            .Select(m => m.Value.Trim('.')).Where(w => w.Length > 0 && !SmallWords.Contains(w)).CountBy(w => w).ToDictionary();
+    }
+
     /// <summary>The most pieces of code one paragraph may hold, and the most words. Past that it is a wall of text that a
     /// beginner skips: make a list of it ("- `-i`: ignore capitals"), or teach one piece at a time.</summary>
     private const int CodePiecesInParagraph = 3, WordsInParagraph = 60;

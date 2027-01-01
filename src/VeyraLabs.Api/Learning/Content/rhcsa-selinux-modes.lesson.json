@@ -164,7 +164,7 @@
       "title": "Labels",
       "text": [
         "How does SELinux know what a program may touch? Every file, folder and process carries a mark called a **label**, or **context**.",
-        "A context has four fields with colons between them: `user:role:type:level`.  The last field can hold colons of its own, as in `s0-s0:c0.c1023`. The third field, the **type**, is the one you need. It ends in `_t`.",
+        "A context has four fields with colons between them: `user:role:type:level`. The last field can hold colons of its own, as in `s0-s0:c0.c1023`. The third field, the **type**, is the one you need. It ends in `_t`.",
         "The policy says which types of process may use which types of file. A process's type is also called its **domain**."
       ],
       "list": [

@@ -89,7 +89,8 @@ examples are all records and whose goals are all judgments (Windows, support wor
 copy it from the system or a documented format, never invent fields. Put the reader in a new case, not the example's.
 
 **A goal is never a question of "Check yourself" again**, in the same or nearly the same words: the check would then only
-ask what was just shown. The two may test the same idea in different situations.
+ask what was just shown. The two may test the same idea in different situations. A test compares their words, with the
+record above the goal.
 
 **Windows commands, on the reader's own PC.** There is no Windows practice server. A Windows lesson with `"ownPc": true`
 shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC (so no goal says it again), and is

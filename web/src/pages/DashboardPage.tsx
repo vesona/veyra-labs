@@ -108,7 +108,7 @@ export default function DashboardPage() {
   const from = (topic ? requests[topic] : undefined) ?? anyRequest[os ?? 'linux']
 
   return (
-    <TodayFrame subtitle={data.completed === 0 && !active ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}
+    <TodayFrame subtitle={data.completed === 0 && !active ? `Welcome. No experience needed: start with the step below.${os === 'linux' ? ' The RHCSA plan is under Rocky Linux, at the top.' : ''}` : 'Where you are, and what to work on next.'}
       caption={place.caption}
       picture={<RoomPicture room={place.room} about={place.about} to={place.to} lit={lit}
         // In the Operations Room, a server with a problem open on it is marked, one problem to a server.

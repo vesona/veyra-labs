@@ -17,7 +17,7 @@
     "users"
   ],
   "lessons": ["rhcsa-users", "rhcsa-documentation"],
-  "ticket": "Somebody new starts on servera for a limited time. Create the account {user} with useradd, with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and its expiry date is {expires}. Do not set a password. Find the options you need on the server itself. This is graded after a restart, as in the exam.",
+  "ticket": "Somebody new starts on servera for a limited time. Create the account {user} with useradd, with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and its expiry date is {expires}. Do not set a password. Find the options you need on the server itself. This is graded after a restart, as in the exam. This practises looking up options of useradd, which you met with user accounts.",
   "variables": {
     "user": ["tkovac", "rmensah"],
     "comment": ["contractor", "auditor"],

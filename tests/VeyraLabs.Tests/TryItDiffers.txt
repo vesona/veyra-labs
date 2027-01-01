@@ -6,17 +6,7 @@ rhcsa-boot-recovery: ls -Z /etc/shadow
 rhcsa-bootloader: cat /proc/cmdline
 rhcsa-bootloader: sudo grubby --info=DEFAULT
 rhcsa-bootloader: sudo grubby --info=DEFAULT | grep args
-rhcsa-documentation: info ls
-rhcsa-documentation: man -k "list directory"
-rhcsa-documentation: man ls
-rhcsa-editing: nano app.conf
-rhcsa-editing: vim /etc/hosts
-rhcsa-editing: vim new.txt
-rhcsa-files: ls -F /
 rhcsa-filesystems: sudo mkfs.xfs -L reports /dev/vdc1 ; sudo mkfs.ext4 -L archive /dev/vdc2 ; sudo mkfs.vfat -n TRANSFER /dev/vdc3 ; lsblk -f /dev/vdc
-rhcsa-first-commands: cd ; cd documents
-rhcsa-first-commands: touch "meeting plan.txt" ; ls
-rhcsa-first-commands: whoAmI
 rhcsa-flatpak: sudo flatpak remote-delete lesson
 rhcsa-hostnames: cat /etc/resolv.conf
 rhcsa-logs: logger -p user.warning "backup drive is almost full" ; journalctl -p warning -n 1

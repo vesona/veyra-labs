@@ -30,7 +30,7 @@
       "white"
     ]
   },
-  "ticket": "A settings file is a text file that tells a program how to behave. 1: open /srv/practice/{name}.conf in nano or vim. The file belongs to root, so put sudo in front. 2: change the colour from green to {colour}. 3: switch off the line sound = on, by putting # at its start. A line that starts with # is a comment, and the program skips it. 4: add the line owner = student at the end. 5: save, leave the editor and print the file to check it.",
+  "ticket": "A settings file is a text file that tells a program how to behave. 1: open /srv/practice/{name}.conf in nano or vim. The file belongs to root, so put sudo in front. 2: change the colour from green to {colour}. 3: switch off the line sound = on, by putting # at its start. A line that starts with # is a comment, and the program skips it. 4: add the line owner = student at the end. 5: save, leave the editor and print the file to check it. This practises changing a file in an editor.",
   "operations": [
     {
       "op": "rhcsa_depth_lines",

@@ -7,239 +7,27 @@
   "difficulty": 1,
   "minutes": 20,
   "summary": "The directory tree, mkdir, cp, mv, rm, wildcards and find, with the mistakes that lose data.",
-  "after": [
-    "rhcsa-first-commands"
-  ],
+  "after": ["rhcsa-first-commands"],
   "machine": {"setup": ["dnf install -y tree", "printf 'multi on\\n' > /etc/host.conf"]},
   "parts": [
-    {
-      "title": "One tree",
-      "text": [
-        "Everything hangs from `/`, the **root directory**. Places you will meet often: `/etc` holds configuration, `/home` holds users' own folders, `/root` is root's home, `/var` holds data that grows such as logs (`/var/log`), `/tmp` is for temporary files, `/usr` holds installed programs, `/boot` holds what starts the system, and `/dev` holds devices such as disks.",
-        "`man hier` describes each of them."
-      ],
-      "walk": [
-        {
-          "command": "ls -F /",
-          "output": "afs/  boot/  etc/   lib@    media/  opt/   root/  sbin@  sys/  usr/\nbin@  dev/   home/  lib64@  mnt/    proc/  run/   srv/   tmp/  var/",
-          "note": "`-F` adds `/` after folders and `@` after links. `bin`, `sbin`, `lib` and `lib64` are links into `/usr`."
-        }
-      ],
-      "exercise": {"task": "Go to `/var`, list it so that folders and links are marked, then get back where you were without naming the folder.", "command": "cd /var\nls -F\ncd -", "output": "backups/\ncache/\nlib/\nlog/\nmail@\nrun@\nspool/\ntmp/\n/home/student"}
-    },
-    {
-      "title": "Create",
-      "text": [
-        "`mkdir <name>` makes a folder. `mkdir -p a/b/c` also makes the missing parents and does not complain if it exists already. `touch <file>` creates an empty file, or updates the time of one that exists.",
-        "Pick names without spaces when you can. If a task gives you an exact path, type it exactly: a file in the wrong folder or with a wrong capital letter scores nothing.",
-        "Folder names are case-sensitive too: `mkdir Photos` beside `photos` makes a second folder."
-      ],
-      "walk": [
-        {
-          "command": "mkdir reports/2026",
-          "output": "mkdir: cannot create directory ‘reports/2026’: No such file or directory",
-          "note": "The parent `reports` is not there yet."
-        },
-        {
-          "command": "mkdir -p reports/2026 reports/2027\ntouch reports/2026/jan.txt reports/2026/feb.txt notes.txt .hidden\ntree -a",
-          "output": ".\n├── .hidden\n├── notes.txt\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n4 directories, 4 files",
-          "note": "`tree` draws a folder. Your home folder holds more, so your picture is longer. If it is not installed, `ls -RA` lists the same names."
-        }
-      ],
-      "exercise": {"task": "Make the folders `shop/2027/june` with one command, then put an empty file `list.txt` in `june`.", "command": "mkdir -p shop/2027/june\ntouch shop/2027/june/list.txt\nls shop/2027/june", "output": "list.txt"}
-    },
-    {
-      "title": "Copy",
-      "text": [
-        "`cp <source> <target>` copies a file. If the target is an existing folder, the copy goes inside it. Folders need `-r` (recursive). `-a` (archive) copies folders and also keeps permissions, times, links and SELinux labels. `-p` keeps mode and times. Both keep the owner only when root runs them.",
-        "`cp` overwrites without asking. `-i` makes it ask first. On Rocky, a root shell has `cp`, `mv` and `rm` set up as aliases with `-i`. Ordinary users do not, and `sudo cp` does not ask either."
-      ],
-      "walk": [
-        {
-          "command": "cp reports backup", "builds": true,
-          "output": "cp: -r not specified; omitting directory 'reports'",
-          "note": "A folder needs `-r`."
-        },
-        {
-          "command": "cp -r reports backup\ntree backup", "builds": true,
-          "output": "backup\n├── 2026\n│   ├── feb.txt\n│   └── jan.txt\n└── 2027\n\n3 directories, 2 files",
-          "note": "`backup` did not exist, so it became the copy."
-        },
-        {
-          "command": "cp -r reports backup\ntree backup", "builds": true,
-          "output": "backup\n├── 2026\n│   ├── feb.txt\n│   └── jan.txt\n├── 2027\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n6 directories, 4 files",
-          "note": "The same command again. Now `backup` exists, so the copy lands **inside** it. This surprises people."
-        },
-        {"command": "mkdir conf plain whole\ntouch conf/app.ini conf/.secret\ncp -r conf/* plain/\nls -a plain", "output": ".  ..  app.ini", "note": "The shell turned `conf/*` into the names without a leading dot, so `.secret` was never handed to `cp`."},
-        {"command": "cp -a conf/. whole/\nls -a whole", "builds": true, "output": ".  ..  app.ini  .secret", "note": "`conf/.` means everything inside `conf`. No pattern is involved, so the hidden file comes too."},
-        {
-          "command": "touch a.txt b.txt",
-          "output": "",
-          "note": "Two files to practice on."
-        },
-        {
-          "command": "cp -i a.txt b.txt",
-          "noTry": "The practice server is not set up for this",
-          "output": "cp: overwrite 'b.txt'? n",
-          "note": "Answer `n` to keep the old file."
-        }
-      ],
-      "exercise": {"task": "Make a folder `menu` with an empty file `lunch.txt` in it. Then copy the whole folder to `menu-old`.", "command": "mkdir menu\ntouch menu/lunch.txt\ncp -r menu menu-old\nls menu-old", "output": "lunch.txt"}
-    },
-    {
-      "title": "Move, rename and delete",
-      "text": [
-        "`mv` moves and renames: `mv old new`, or `mv <file> <folder>/`. It needs no `-r`. `rm <file>` deletes a file and `rm -r <folder>` a folder with everything in it. `-f` asks nothing and ignores missing files. `rmdir` removes empty folders only.",
-        "There is **no undo** and no trash can. Run `ls` with the same path or pattern first, and be very careful with `sudo rm -rf`. `ls -d <pattern>` shows the folders that match, instead of what is inside them. A space in the wrong place turns one target into two: `rm -rf ~/work /old` instead of `~/work/old` deletes the whole `work` folder.",
-        "A moved file also keeps a hidden security label that can matter on a server. You do not need this yet: the [SELinux lesson](/learn/rocky-selinux) comes on a later day."
-      ],
-      "walk": [
-        {
-          "command": "rmdir reports",
-          "noTry": "The practice server is not set up for this",
-          "output": "rmdir: failed to remove 'reports': Directory not empty",
-          "note": "A safety net."
-        },
-        {
-          "command": "rm backup", "builds": true,
-          "output": "rm: cannot remove 'backup': Is a directory",
-          "note": "It needs `-r`."
-        },
-        {
-          "command": "touch /tmp/copyme.txt /tmp/moveme.txt",
-          "output": "",
-          "note": "Two files that start in `/tmp`."
-        },
-        {
-          "command": "cp /tmp/copyme.txt .\nmv /tmp/moveme.txt .\nls -Z copyme.txt moveme.txt", "builds": true,
-          "output": "unconfined_u:object_r:user_home_t:s0 copyme.txt\n unconfined_u:object_r:user_tmp_t:s0 moveme.txt",
-          "note": "Run on a server with SELinux, in a home folder. The moved file still says `user_tmp_t`."
-        }
-      ],
-      "exercise": {"task": "Make an empty file `draft.txt`, rename it to `final.txt`, then delete it. List it before and after you delete it.", "command": "touch draft.txt\nmv draft.txt final.txt\nls final.txt\nrm final.txt\nls final.txt", "output": "final.txt\nls: cannot access 'final.txt': No such file or directory", "note": "The error at the end is what you want: the file is gone."}
-    },
-    {
-      "title": "Wildcards",
-      "text": [
-        "The shell replaces patterns with matching file names **before** the command runs. `*` is any run of characters, `?` exactly one, `[abc]` or `[0-9]` one from a set, `[[:upper:]]` one capital. Braces such as `{1..4}` or `{dev,test}` make words whether or not files exist.",
-        "`*` does not match names that start with a dot, so `cp -r dir/* new/` leaves hidden files behind. `cp -a dir/. new/` takes everything. Put quotes around a pattern when the command itself should receive it, as with `find`."
-      ],
-      "walk": [
-        {
-          "command": "mkdir ~/glob\ntouch ~/glob/{db1.log,readme.md,web1.log,web2.log,web10.log,Web3.log}",
-          "output": "",
-          "note": "Make the practice files first. The braces give `touch` six names at once."
-        },
-        {
-          "command": "cd ~/glob\nls", "builds": true,
-          "output": "db1.log  readme.md  web10.log  web1.log  web2.log  Web3.log",
-          "note": "A practice folder with the files to match."
-        },
-        {
-          "command": "ls web?.log", "builds": true,
-          "output": "web1.log  web2.log",
-          "note": "Exactly one character after `web`, so `web10.log` is left out."
-        },
-        {
-          "command": "ls web*.log", "builds": true,
-          "output": "web10.log  web1.log  web2.log",
-          "note": "Any number of characters."
-        },
-        {
-          "command": "echo file{1..4}.txt",
-          "output": "file1.txt file2.txt file3.txt file4.txt",
-          "note": "Braces. `echo` shows what the shell would pass on, which is a good way to test a pattern before `rm`."
-        },
-        {
-          "command": "ls *.xml",
-          "output": "ls: cannot access '*.xml': No such file or directory",
-          "note": "A pattern with no match is passed on unchanged."
-        }
-      ],
-      "exercise": {"task": "Make a folder `pics` holding `cat1.jpg`, `cat2.jpg`, `cat10.jpg` and `dog1.jpg`. Then list only the cats with a one digit number.", "command": "mkdir pics\ntouch pics/{cat1,cat2,cat10,dog1}.jpg\nls pics/cat?.jpg", "output": "pics/cat1.jpg  pics/cat2.jpg"}
-    },
-    {
-      "title": "Search with find",
-      "text": [
-        "`find where tests` walks a folder and everything below it. Useful tests: `-name` (quoted pattern, `-iname` ignores case), `-type f` or `-type d`, `-user`, `-size +2M` (bigger than), `-mtime -1` (changed in the last day). `-exec command {} \\;` runs a command on each match, where `{}` is the name found. `\\;` marks the end of the command: the `\\` stops the shell from using the `;` itself. `-delete`, written last, removes each match, so run the same line without it first. `man find` has many examples.",
-        "As an ordinary user you will see `Permission denied` for folders you may not read. Use `sudo`, or throw the errors away with `2>/dev/null`.",
-        "Numbers in a test work the same way each time: `+` means more than and `-` means less than. A size takes a unit, `k`, `M` or `G`. Days are counted whole, so `-mtime +7` finds files last changed 8 or more days ago. Sizes are rounded up to the unit, so `-size -1M` finds only empty files: write `-size -1024k` instead.",
-        "`find` goes down into every folder it meets. `-maxdepth 1`, written right after the folder, keeps it to that folder alone. Each result starts with the folder you typed, so type a full path when you need full paths back."
-      ],
-      "walk": [
-        {
-          "command": "find ~/glob -type f -name \"web*\"", "builds": true,
-          "output": "/home/student/glob/web1.log\n/home/student/glob/web10.log\n/home/student/glob/web2.log",
-          "note": "Files whose name starts with `web`. `Web3.log` has a capital."
-        },
-        {"command": "cd ~/glob\nfind . -name web*", "builds": true, "output": "find: paths must precede expression: `web1.log'\nfind: possible unquoted pattern after predicate `-name'?", "note": "No quotes, so the shell replaced `web*` with three file names before `find` started. With `-name \"web*\"`, `find` receives the pattern itself."},
-        {
-          "command": "sudo find /etc -user root -name \"host*\" -type f",
-          "output": "/etc/hosts\n/etc/host.conf\n/etc/hostname",
-          "note": "Several tests together must all be true."
-        },
-        {
-          "command": "find ~/glob -name \"db*\" -exec ls -l {} \\;", "builds": true,
-          "output": "-rw-r--r--. 1 student student 0 Dec 29 17:36 /home/student/glob/db1.log",
-          "note": "Run `ls -l` on what was found. To copy matches and keep mode and times: `-exec cp -p {} /target/ \\;`."
-        }
-      ],
-      "exercise": {"task": "Make a folder `logs` with `a.log`, `b.log` and `keep.txt`. Find the `.log` files, delete them, and prove that only `keep.txt` is left.", "command": "mkdir logs\ntouch logs/a.log logs/b.log logs/keep.txt\nfind logs -name \"*.log\"\nrm logs/*.log\nls logs", "output": "logs/a.log\nlogs/b.log\nkeep.txt"}
-    },
+    {"title": "One tree", "text": ["Every file on a Linux computer is somewhere inside the top folder, `/`. Knowing what the main folders are for tells you where to look."], "steps": [{"type": "ls -F /", "see": "A list of the folders directly inside `/`. A `/` after a name marks a folder, and `@` marks a **link**: a name that only points to another place.", "output": "boot/  etc/   lib@    media/  opt/   root/  sbin@  sys/  usr/\nbin@  dev/   home/  lib64@  mnt/    proc/  run/   srv/   tmp/  var/"}, {"type": "ls /home", "see": "One folder for each ordinary user. Yours is `student`."}], "then": ["These are the ones you will meet. The rest you can leave alone for now.\n- `/etc`: settings files\n- `/home`: users' own folders\n- `/root`: root's own folder\n- `/var/log`: logs, which are files where programs note what happened\n- `/tmp`: short-lived files\n- `/usr`: installed programs"], "exercise": {"task": "Go to `/var`, list it so that folders and links are marked, then get back where you were without naming the folder.", "command": "cd /var\nls -F\ncd -", "output": "backups/\ncache/\nlib/\nlog/\nmail@\nrun@\nspool/\ntmp/\n/home/student"}},
+    {"title": "Make folders and files", "text": ["Before you can keep anything, you need a place for it. `mkdir` makes a folder and `touch` makes an empty file."], "steps": [{"type": "mkdir work", "see": "`mkdir` makes a folder called `work`. Nothing is printed, which means it worked."}, {"type": "ls", "see": "`ls` lists the folder you are in: `work` is there now."}, {"type": "touch work/list.txt", "see": "`touch` makes an empty file inside `work`."}, {"type": "ls work", "see": "`ls` shows what is inside `work`: the new file.", "output": "list.txt"}, {"type": "mkdir reports/2026", "see": "An error. There is no folder `reports` to put `2026` in.", "output": "mkdir: cannot create directory ‘reports/2026’: No such file or directory"}, {"type": "mkdir -p reports/2026 reports/2027", "see": "`-p` makes `reports` first and then both folders in it."}, {"type": "ls reports", "see": "Both folders.", "output": "2026  2027"}], "then": ["- `mkdir <folder>`: makes a folder\n- `mkdir -p <folder>`: also makes any missing folder above it\n- `touch <file>`: makes an empty file", "Names are case-sensitive: `mkdir Photos` beside `photos` makes a second folder. In the exam, type a path exactly as the task gives it."], "exercise": {"task": "Make the folders `shop/2027/june` with one command, then put an empty file `list.txt` in `june`.", "command": "mkdir -p shop/2027/june\ntouch shop/2027/june/list.txt\nls shop/2027/june", "output": "list.txt"}},
+    {"title": "Copy", "text": ["A copy lets you keep the original safe while you change the other one. `cp <what> <where>` makes one."], "steps": [{"type": "touch reports/2026/jan.txt", "see": "`touch` makes a file to copy."}, {"type": "cp reports/2026/jan.txt reports/2027", "see": "`cp` copies the file. As `2027` is a folder, the copy goes inside it."}, {"type": "ls reports/2027", "see": "The copy.", "output": "jan.txt"}, {"type": "cp reports backup", "see": "An error. A folder is not copied unless you ask for all that is in it.", "output": "cp: -r not specified; omitting directory 'reports'"}, {"type": "cp -r reports backup", "see": "`-r` copies the folder with everything in it."}, {"type": "ls backup", "see": "The same folders as in `reports`.", "output": "2026  2027"}, {"type": "cp -r reports backup", "see": "The same line again."}, {"type": "ls backup", "see": "Now there is also a `reports` inside `backup`.", "output": "2026  2027  reports"}], "then": ["- `cp <file> <new-name>`: copies a file\n- `cp <file> <folder>`: puts a copy inside the folder\n- `cp -r <folder> <new-name>`: copies a folder and all that is in it\n- `cp -a`: like `-r`, and keeps details such as the time\n- `cp -i`: asks before it replaces a file", "If the place you copy a folder to already exists, the copy goes **inside** it. That is what happened the second time."], "exercise": {"task": "Make a folder `menu` with an empty file `lunch.txt` in it. Then copy the whole folder to `menu-old`.", "command": "mkdir menu\ntouch menu/lunch.txt\ncp -r menu menu-old\nls menu-old", "output": "lunch.txt"}},
+    {"title": "Move, rename and delete", "text": ["`mv` moves a file and also renames it. `rm` deletes. `rm` uses no trash can, so a file it deletes is gone."], "steps": [{"type": "touch draft.txt", "see": "`touch` makes a file to practise on."}, {"type": "mv draft.txt final.txt", "see": "`mv` gives the file the new name `final.txt`."}, {"type": "mv final.txt work", "see": "`mv` again. As `work` is a folder, the file moves into it."}, {"type": "ls work", "see": "It is there, beside the first file.", "output": "final.txt  list.txt"}, {"type": "rm work/final.txt", "see": "`rm` deletes the file, without asking."}, {"type": "rm backup", "see": "An error. `rm` alone does not delete folders.", "output": "rm: cannot remove 'backup': Is a directory"}, {"type": "rm -r backup", "see": "`rm -r` deletes the folder and everything in it."}], "then": ["- `mv <old> <new>`: renames\n- `mv <file> <folder>`: moves\n- `rm <file>`: deletes a file\n- `rm -r <folder>`: deletes a folder and all it holds\n- `rmdir <folder>`: deletes only an empty folder", "There is no undo. Run `ls` with the same name first.", "A stray space is dangerous: `rm -r work /old` deletes two folders, not one inside the other."], "exercise": {"task": "Make an empty file `draft.txt`, rename it to `final.txt`, then delete it. List it before and after you delete it.", "command": "touch draft.txt\nmv draft.txt final.txt\nls final.txt\nrm final.txt\nls final.txt", "output": "final.txt\nls: cannot access 'final.txt': No such file or directory", "note": "The error at the end is what you want: the file is gone."}},
+    {"title": "Wildcards: many names at once", "text": ["Typing ten file names one by one is slow. A **wildcard** is a sign that stands for part of a name, so one short line can mean many files."], "steps": [{"type": "mkdir glob", "see": "`mkdir` makes a folder, here one called `glob` to practise in."}, {"type": "cd glob", "see": "`cd` moves you into it."}, {"type": "touch web1.log web2.log web10.log db1.log readme.md", "see": "`touch` makes empty files, here five of them."}, {"type": "ls", "see": "`ls` shows all five.", "output": "db1.log  readme.md  web10.log  web1.log  web2.log"}, {"type": "ls web*", "see": "Only the names that start with `web`.", "output": "web10.log  web1.log  web2.log", "then": ["`*` stands for any characters, as many as there are, or none."]}, {"type": "ls *.log", "see": "Every name that ends in `.log`.", "output": "db1.log  web10.log  web1.log  web2.log"}, {"type": "ls web?.log", "see": "`web10.log` is left out.", "output": "web1.log  web2.log", "then": ["`?` stands for exactly one character, and `10` is two."]}, {"type": "echo *.log", "see": "`echo` prints its words. You see the names the shell put in place of `*.log`.", "output": "db1.log web10.log web1.log web2.log"}, {"type": "cd", "see": "Back to your home folder."}], "then": ["- `*`: any characters\n- `?`: exactly one character", "The shell swaps the pattern for the matching names **before** the command runs. So `ls` never sees the `*`.", "Try a pattern with `echo` before you give it to `rm`.", "You will meet these less often:\n- `[0-9]`: one digit\n- `[abc]`: one of these letters\n- `{1..4}`: writes out 1, 2, 3 and 4, whether or not such files exist", "`*` skips names that start with a dot. So `cp -r folder/* new` leaves hidden files behind, and `cp -a folder/. new` takes everything."], "exercise": {"task": "Make a folder `pics` holding `cat1.jpg`, `cat2.jpg`, `cat10.jpg` and `dog1.jpg`. Then list only the cats with a one digit number.", "command": "mkdir pics\ntouch pics/{cat1,cat2,cat10,dog1}.jpg\nls pics/cat?.jpg", "output": "pics/cat1.jpg  pics/cat2.jpg"}},
+    {"title": "Search with find", "text": ["When you do not know where a file is, `find` looks through a folder and everything below it. You say where to look and what it must be like."], "steps": [{"type": "find glob -name \"web*\"", "see": "Each file below `glob` whose name starts with `web`.", "output": "glob/web1.log\nglob/web10.log\nglob/web2.log"}, {"type": "find reports -type d", "see": "Only folders. `reports` itself is one.", "output": "reports\nreports/2026\nreports/2027"}, {"type": "find reports -type f", "see": "Only files.", "output": "reports/2026/jan.txt\nreports/2027/jan.txt"}, {"type": "sudo find /etc -name \"host*\" -type f", "see": "Files in `/etc` that fit both tests. `sudo` lets it look into every folder.", "output": "/etc/hosts\n/etc/host.conf\n/etc/hostname"}], "then": ["The shape is `find <where> <tests>`. These are the tests you used:\n- `-name \"web*\"`: by name, in quotes so that `find` gets the `*` itself\n- `-type f`: files only\n- `-type d`: folders only", "Useful later, and fine to skim now:\n- `-user <name>`: files owned by that account\n- `-size +2M`: bigger than 2 MB, while `-size -1024k` is smaller than 1 MB\n- `-mtime -1`: changed in the last day\n- `-maxdepth 1`: only the folder itself\n- `-exec <command> {} \\;`: runs a command on each file found, with `{}` standing for its name\n- `-delete`: removes what was found, so run the line without it first", "Without `sudo` you may see `Permission denied` for folders you cannot read."], "exercise": {"task": "Make a folder `logs` with `a.log`, `b.log` and `keep.txt`. Find the `.log` files, delete them, and prove that only `keep.txt` is left.", "command": "mkdir logs\ntouch logs/a.log logs/b.log logs/keep.txt\nfind logs -name \"*.log\"\nrm logs/*.log\nls logs", "output": "logs/a.log\nlogs/b.log\nkeep.txt"}},
     {"title": "From memory", "text": ["Do this without scrolling up. Typing a command from memory is what makes it stay. If one will not come back, look it up, then do the whole list once more."], "exercise": {"task": "1. Make the folders `memo/jan` with one command.\n2. Make an empty file `a.txt` in `jan`.\n3. Copy it to `b.txt` in the same folder.\n4. Rename `b.txt` to `c.txt`.\n5. Let `find` show every `.txt` file under `memo`.\n6. Delete `memo` and all that is in it.", "command": "mkdir -p memo/jan\ntouch memo/jan/a.txt\ncp memo/jan/a.txt memo/jan/b.txt\nmv memo/jan/b.txt memo/jan/c.txt\nfind memo -name \"*.txt\"\nrm -r memo", "output": "memo/jan/a.txt\nmemo/jan/c.txt"}}
   ],
   "pitfalls": [
     {"wrong": "A wildcard or an extra space deletes more than you meant", "notice": "Nothing warns you. The files are just gone.", "avoid": "Run `ls` with the same path or pattern first, then `rm`."}
   ],
   "checks": [
-    {
-      "id": "into",
-      "prompt": "`site` holds `a.txt` and `.env`. `new` is an empty folder. You run `cp -r site/* new/`. What is in `new`?",
-      "answer": "`a.txt` only",
-      "wrong": ["`a.txt` and `.env`", "A folder `site` holding both files", "Nothing, as `cp` stops at `.env`"],
-      "why": "`*` does not match names that start with a dot, so the shell never passes `.env` to `cp`.",
-      "hint": "First work out which names the shell puts in place of `*`. Part 5."
-    },
-    {
-      "id": "parents",
-      "prompt": "Your home has a folder `reports`. You run `mkdir -p Reports/2026` there. What do you have now?",
-      "answer": "A second folder, `Reports`, with `2026` inside it",
-      "wrong": ["`2026` is made inside the folder `reports` that you already had", "An error that the folder already exists", "No change, since `-p` skips what exists"],
-      "why": "A capital makes a different name, and `-p` creates any parent that is missing.",
-      "hint": "Compare the two names letter by letter, then ask what `-p` does with a missing parent. Part 2."
-    },
-    {
-      "id": "label",
-      "prompt": "A page that you moved from `/tmp` into a web folder is refused, although its permissions are right. Which command puts it right?",
-      "answer": "`sudo restorecon -Rv <path>`",
-      "wrong": ["`sudo chmod -R 777 <path>`", "`sudo chown -R root <path>`", "`sudo touch <path>`"],
-      "why": "A moved file keeps the label it had in `/tmp`. `restorecon` gives it the label of its new place.",
-      "hint": "Besides permissions, what does a file carry? Part 4."
-    },
-    {
-      "id": "glob",
-      "prompt": "A folder holds `log1`, `log2`, `log10`, `Log3` and `.log4`. Which names does `ls log*` show?",
-      "answer": "`log1`, `log2` and `log10`",
-      "wrong": ["`log1` and `log2`", "`log1`, `log2`, `log10` and `Log3`", "All five of the names"],
-      "why": "`*` is any run of characters, so `log10` matches. A capital is a different letter, and a name that starts with a dot is left out.",
-      "hint": "Read the pattern one sign at a time. Part 5."
-    },
-    {
-      "id": "safe",
-      "prompt": "You mean to type `rm -rf old*` but type `rm -rf old *`. What gets deleted in the current folder?",
-      "answer": "`old` and everything whose name has no leading dot",
-      "wrong": ["Only the files and folders whose names start with those letters `old`", "Only `old`, as a lone `*` matches nothing", "Everything, hidden files included"],
-      "why": "The space makes two arguments. `*` alone matches every name that does not start with a dot.",
-      "hint": "Count the arguments, then think what `*` alone matches. Parts 4 and 5."
-    },
-    {
-      "id": "findq",
-      "prompt": "A folder holds only `a.log`. There, `find /var/log -name *.log` finds only files named `a.log`. Why?",
-      "answer": "The shell put `a.log` in place of `*.log`",
-      "wrong": ["`find` searches only for one file at a time", "`/var/log` allows only names that start with `a`", "`*` means a single letter when `find` reads it"],
-      "why": "The shell expands the pattern where you stand, before `find` starts. Quote it: `-name \"*.log\"`.",
-      "hint": "Who reads a `*` first, the shell or `find`? Part 5."
-    }
+    {"id": "into", "prompt": "`site` holds `a.txt` and `.env`. `new` is an empty folder. You run `cp -r site/* new/`. What is in `new`?", "answer": "`a.txt` only", "wrong": ["`a.txt` and `.env`", "A folder `site` holding both files", "Nothing, as `cp` stops at `.env`"], "why": "`*` does not match names that start with a dot, so the shell never passes `.env` to `cp`.", "hint": "First work out which names the shell puts in place of `*`. Part 5."},
+    {"id": "parents", "prompt": "Your home has a folder `reports`. You run `mkdir -p Reports/2026` there. What do you have now?", "answer": "A second folder, `Reports`, with `2026` inside it", "wrong": ["`2026` is made inside the folder `reports` that you already had", "An error that the folder already exists", "No change, since `-p` skips what exists"], "why": "A capital makes a different name, and `-p` creates any parent that is missing.", "hint": "Compare the two names letter by letter, then ask what `-p` does with a missing parent. Part 2."},
+    {"id": "label", "prompt": "A page that you moved from `/tmp` into a web folder is refused, although its permissions are right. Which command puts it right?", "answer": "`sudo restorecon -Rv <path>`", "wrong": ["`sudo chmod -R 777 <path>`", "`sudo chown -R root <path>`", "`sudo touch <path>`"], "why": "A moved file keeps the label it had in `/tmp`. `restorecon` gives it the label of its new place.", "hint": "Besides permissions, what does a file carry? Part 4."},
+    {"id": "glob", "prompt": "A folder holds `log1`, `log2`, `log10`, `Log3` and `.log4`. Which names does `ls log*` show?", "answer": "`log1`, `log2` and `log10`", "wrong": ["`log1` and `log2`", "`log1`, `log2`, `log10` and `Log3`", "All five of the names"], "why": "`*` is any run of characters, so `log10` matches. A capital is a different letter, and a name that starts with a dot is left out.", "hint": "Read the pattern one sign at a time. Part 5."},
+    {"id": "safe", "prompt": "You mean to type `rm -rf old*` but type `rm -rf old *`. What gets deleted in the current folder?", "answer": "`old` and everything whose name has no leading dot", "wrong": ["Only the files and folders whose names start with those letters `old`", "Only `old`, as a lone `*` matches nothing", "Everything, hidden files included"], "why": "The space makes two arguments. `*` alone matches every name that does not start with a dot.", "hint": "Count the arguments, then think what `*` alone matches. Parts 4 and 5."},
+    {"id": "findq", "prompt": "A folder holds only `a.log`. There, `find /var/log -name *.log` finds only files named `a.log`. Why?", "answer": "The shell put `a.log` in place of `*.log`", "wrong": ["`find` searches only for one file at a time", "`/var/log` allows only names that start with `a`", "`*` means a single letter when `find` reads it"], "why": "The shell expands the pattern where you stand, before `find` starts. Quote it: `-name \"*.log\"`.", "hint": "Who reads a `*` first, the shell or `find`? Part 5."}
   ],
   "practice": ["rhcsa-tools-file-tree", "rhcsa-tools-docs"]
 }

@@ -24,7 +24,7 @@
     ]
   },
   "lessons": ["rhcsa-editing"],
-  "ticket": "Change /etc/veyra-app/app.conf: port must be {port}, workers must be 8 and debug must be false. The setting legacy_mode must be switched off. Add the setting owner = ops on a line of its own. Leave the other settings as they are.",
+  "ticket": "Change /etc/veyra-app/app.conf: port must be {port}, workers must be 8 and debug must be false. The setting legacy_mode must be switched off. Add the setting owner = ops on a line of its own. Leave the other settings as they are. This practises editing a settings file that belongs to root.",
   "operations": [
     {
       "op": "rhcsa_depth_lines",

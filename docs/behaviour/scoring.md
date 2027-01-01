@@ -7,7 +7,7 @@ Progress, under "How this is scored", shows this in the app. The rules are `Scor
 | Part | Points |
 | --- | --- |
 | Share of the conditions that needed work and are met | up to 100 |
-| Each thing you broke | -15 |
+| Each thing you broke, once the task is done (always in a mock exam) | -15 |
 | Hints | nothing off: the card lists how many |
 | Cause named wrong | -10 |
 | "Not sure" about the cause | -5 |

@@ -54,6 +54,7 @@
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
+- Checking a task before it is finished no longer takes points for a step that was still to come.
 - You decide how much the lab partner holds back. **Give full answers** beside its badge ends "try first" and the steps.
 - Hints take no points off any more. Your record still says which help you used.
 - Making writing optional now frees problems that are already open, and the choice is on the problem's page.

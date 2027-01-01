@@ -16,7 +16,8 @@ Grading reads the result, never the commands you typed. Any way that works passe
 - Beside an open problem, the task names its lessons. An RHCSA task lists every lesson it needs, and two or more open
   from one button. A lesson opens in a new tab, so the task and its terminal stay.
 - **Resolved** means every condition the ticket asks for is met.
-- Checks for damage look for things that worked before and must still work.
+- Checks for damage look for things that worked before and must still work. While something asked for is still open,
+  they are listed without taking points, as a step that waits for a later one looks the same. Mock exams always take them.
 - **Start over** sets the server up again. Hints and your note stay, so the score cannot be reset.
 - **Give up** ends the attempt. It does not change skills or XP.
 - **Walkthrough**: the app plays its solution on your server. Reading it costs nothing. Once it has run a command, that

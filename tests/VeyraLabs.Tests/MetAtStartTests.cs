@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Veyra.Labs.Simulated;
 using VeyraLabs.Api;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Services;
@@ -49,8 +50,42 @@ public sealed class MetAtStartTests
 
         // The ticket asked for it, so without it the task is not done.
         var broken = Score([Check("a", true, false), Check("b", false, false), Check("c", false, false), Check("there", false, true)]);
-        Assert.Equal((33 - Scoring.CollateralPenalty, false), (broken.Score, broken.Resolved));
+        Assert.Equal((33, false), (broken.Score, broken.Resolved));
         Assert.False(Score([Check("a", true, false), Check("there", false, true)]).Resolved);
+    }
+
+    [Fact]
+    public void Checking_early_costs_nothing_and_damage_still_costs_once_the_task_is_done()
+    {
+        CheckOutcome Goal(string id, bool passed) => new(id, id, passed, Collateral: false);
+        CheckOutcome Damage(bool passed) => new("kept", "kept", passed, Collateral: true);
+
+        var early = Score([Goal("a", true), Goal("b", false), Damage(false)]);
+        Assert.Equal(50 > Scoring.UnresolvedCap ? Scoring.UnresolvedCap : 50, early.Score);
+        // Still found and listed, with nothing taken yet.
+        Assert.Contains(early.Breakdown, line => line.Label.StartsWith("Not as it should be yet: 1", StringComparison.Ordinal) && line.Points == 0);
+
+        Assert.Equal(100 - Scoring.CollateralPenalty, Score([Goal("a", true), Goal("b", true), Damage(false)]).Score);
+
+        var exam = Scoring.Score(3, [Goal("a", true), Goal("b", false), Goal("c", false), Damage(false)], 0, false, exam: true);
+        Assert.Equal(33 - Scoring.CollateralPenalty, exam.Score);
+    }
+
+    /// <summary>The walk through day 1 that found it: checked after the first four commands.</summary>
+    [Fact]
+    public async Task A_half_done_first_task_loses_no_points_for_the_steps_still_to_come()
+    {
+        var exercise = ExerciseLibrary.Instantiate(Library.Find("rhcsa-files-first-folder")!, 0);
+        var catalog = OperatingSystems.Get(exercise.Os).Catalog;
+        var lab = LabChecks.FreshServer(exercise);
+        var shell = new SimCommands(lab.Machine);
+        foreach (var line in exercise.Solution.Take(4)) shell.Run(line);
+
+        var card = Score(await LabChecks.MarkMetAtStartAsync(catalog, exercise, await LabChecks.RunAsync(lab, catalog, exercise)));
+
+        Assert.True(card.Score > 0);
+        Assert.DoesNotContain(card.Breakdown, line => line.Label.StartsWith("New problems", StringComparison.Ordinal));
+        Assert.Contains(card.Breakdown, line => line.Label.StartsWith("Not as it should be yet", StringComparison.Ordinal));
     }
 
     [Fact]

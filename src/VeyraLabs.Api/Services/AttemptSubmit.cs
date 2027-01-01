@@ -41,8 +41,8 @@ public sealed partial class AttemptService
             attempt = Find(id);
             var solvedBefore = store.Attempts().Any(a => a.ExerciseId == attempt.ExerciseId && a.Resolved);
             ScoreCard Card(int causeCost) =>
-                Scoring.KeepShownWork(Scoring.Score(exercise.Difficulty, outcomes, attempt.Hints, solvedBefore, exercise.Project, causeCost),
-                    Scoring.Score(exercise.Difficulty, before, attempt.Hints, solvedBefore, exercise.Project, causeCost));
+                Scoring.KeepShownWork(Scoring.Score(exercise.Difficulty, outcomes, attempt.Hints, solvedBefore, exercise.Project, causeCost, exercise.Exam is not null),
+                    Scoring.Score(exercise.Difficulty, before, attempt.Hints, solvedBefore, exercise.Project, causeCost, exercise.Exam is not null));
             // Asked only by a page that has room for it. Until it is answered, it counts as "not sure".
             var held = askCause && CauseOf(attempt, exercise) is not null ? new HeldCause(Card(0), Card(Scoring.CausePenalty)) : null;
             var card = Card(held is null ? 0 : Scoring.UnsurePenalty);

@@ -36,7 +36,7 @@ public static partial class Scoring
     public const int UnsurePenalty = 5;
     public const int UnresolvedCap = 40;
 
-    public static ScoreCard Score(int difficulty, CheckOutcome[] checks, int hints, bool solvedBefore, bool project = false, int causeCost = 0)
+    public static ScoreCard Score(int difficulty, CheckOutcome[] checks, int hints, bool solvedBefore, bool project = false, int causeCost = 0, bool exam = false)
     {
         var goals = checks.Where(c => c.Earns).ToArray();
         var passed = goals.Count(c => c.Passed);
@@ -45,7 +45,11 @@ public static partial class Scoring
         var resolved = checks.All(c => c.Passed || c.Collateral);
 
         var breakdown = new List<ScoreLine> { new($"Success conditions met: {passed} of {goals.Length}", (int)Math.Round(100.0 * passed / goals.Length)) };
-        if (broken > 0) breakdown.Add(new($"New problems introduced: {broken}", -CollateralPenalty * broken));
+        // While something asked for is still open, a step that waits for a later one looks the same as damage, so nothing
+        // is taken for it. Once the task is done it counts. A mock exam is handed in once, so it always counts there.
+        if (broken > 0)
+            breakdown.Add(resolved || exam ? new($"New problems introduced: {broken}", -CollateralPenalty * broken)
+                : new($"Not as it should be yet: {broken}, no points off", 0));
         if (hints > 0) breakdown.Add(new(HintLine(hints), 0));
         if (causeCost > 0) breakdown.Add(new("Cause not named", -causeCost));
         var score = Math.Clamp(breakdown.Sum(b => b.Points), 0, 100);

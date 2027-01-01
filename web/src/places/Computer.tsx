@@ -85,7 +85,8 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
       }
       // The machine still answers for itself; this only points the way.
       // PowerShell takes quotes, pipes and more switches than the pages list: a known command name needs no hint.
-      const named = look === 'term-windows' && book.some((c) => c.use.toLowerCase().split(' ')[0] === word)
+      // A name in brackets is the same command, and a line that starts with a variable is PowerShell's own.
+      const named = look === 'term-windows' && (word.startsWith('$') || book.some((c) => c.use.toLowerCase().split(' ')[0] === word.replace(/^\(+/, '')))
       if (near && !named) setHint(`Did you mean ${near.use}? Type man ${near.use.replace(/ <.*$/, '')} to read about it.`)
     }
     send(line)

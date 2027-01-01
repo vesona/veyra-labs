@@ -55,6 +55,9 @@ export type Server = {
   shares: Record<string, Share>
   folders: Record<string, Folder>
   features: string[]
+  /** Services started or stopped since the server was made, and start types changed. */
+  serviceStates?: Record<string, boolean>
+  serviceStarts?: Record<string, 'Automatic' | 'Manual' | 'Disabled'>
   /** The answers the server has remembered as a DNS client. */
   dnsCache?: { name: string; type: 'A' | 'CNAME' | 'MX'; data: string; ttl: number }[]
   policy?: BackupPolicy

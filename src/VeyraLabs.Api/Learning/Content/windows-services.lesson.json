@@ -2,6 +2,7 @@
   "id": "windows-services",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 101,
   "title": "Windows services",
   "skill": "windows-services",
@@ -22,11 +23,11 @@
       ],
       "steps": [
         {
-          "type": "Get-Service",
+          "type": "Get-Service", "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  CryptSvc           Cryptographic Services\nRunning  DHCPServer         DHCP Server\nRunning  DNS                DNS Server\nRunning  Dnscache           DNS Client\nRunning  EventLog           Windows Event Log\nRunning  HTTP               HTTP Service\nRunning  Kdc                Kerberos Key Distribution Center\nRunning  LanmanServer       Server\nRunning  LanmanWorkstation  Workstation\nRunning  Netlogon           Netlogon\nRunning  NTDS               Active Directory Domain Services\nRunning  RpcSs              Remote Procedure Call (RPC)\nRunning  SamSs              Security Accounts Manager\nRunning  Spooler            Print Spooler\nStopped  sppsvc             Software Protection\nRunning  Srv2               Server SMB 2.xxx Driver\nRunning  TermService        Remote Desktop Services\nRunning  W32Time            Windows Time\nStopped  Wecsvc             Windows Event Collector\nRunning  WinRM              Windows Remote Management (WS-Management)\nStopped  wuauserv           Windows Update",
           "see": "A table with three columns: `Status`, `Name` and `DisplayName`. A computer has many services, so the list is long."
         },
         {
-          "type": "Get-Service -DisplayName '*Print*'",
+          "type": "Get-Service -DisplayName '*Print*'", "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  Spooler            Print Spooler",
           "see": "Only services with `Print` in their display name, such as the print spooler, whose short name is `Spooler`."
         }
       ],
@@ -34,7 +35,7 @@
         {
           "task": "You know a service only as `Windows Time`. Find its short name.",
           "command": "Get-Service -DisplayName 'Windows Time'",
-          "output": "",
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  W32Time            Windows Time",
           "note": "The `Name` column shows `W32Time`."
         }
       ]
@@ -51,11 +52,11 @@
       ],
       "steps": [
         {
-          "type": "Get-Service Spooler | Format-List Name, Status, StartType",
+          "type": "Get-Service Spooler | Format-List Name, Status, StartType", "output": "Name      : Spooler\nStatus    : Running\nStartType : Automatic",
           "see": "`Status` is the state and `StartType` the start type of the print spooler, the service that queues print jobs."
         },
         {
-          "type": "Set-Service Spooler -StartupType Disabled -WhatIf",
+          "type": "Set-Service Spooler -StartupType Disabled -WhatIf", "output": "What if: Performing the operation \"Set-Service\" on target \"Print Spooler (Spooler)\".",
           "see": "`-WhatIf` only says what would happen. Without it, a running spooler would keep running until it is stopped or the computer restarts."
         }
       ],
@@ -70,7 +71,7 @@
         {
           "task": "Show the state and the start type of the `Windows Update` service, whose short name is `wuauserv`.",
           "command": "Get-Service wuauserv | Format-List Name, Status, StartType",
-          "output": "",
+          "output": "Name      : wuauserv\nStatus    : Stopped\nStartType : Manual",
           "note": "Your values may differ from another computer's."
         },
         {
@@ -95,7 +96,7 @@
       ],
       "steps": [
         {
-          "type": "Get-Service LanmanServer -DependentServices",
+          "type": "Get-Service LanmanServer -DependentServices", "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  Netlogon           Netlogon",
           "see": "The services that need file sharing, whose short name is `LanmanServer`. The answer differs from computer to computer."
         }
       ],
@@ -110,7 +111,7 @@
         {
           "task": "Before anyone stops the print spooler, find out what it needs.",
           "command": "Get-Service Spooler -RequiredServices",
-          "output": ""
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  HTTP               HTTP Service\nRunning  RpcSs              Remote Procedure Call (RPC)"
         }
       ]
     },
@@ -126,7 +127,7 @@
       ],
       "steps": [
         {
-          "type": "Get-CimInstance Win32_Service -Filter \"Name='Spooler'\" | Format-List Name, StartName",
+          "type": "Get-CimInstance Win32_Service -Filter \"Name='Spooler'\" | Format-List Name, StartName", "output": "Name      : Spooler\nStartName : LocalSystem",
           "see": "The account the print spooler runs as. `-Filter` picks the service by its short name."
         }
       ],
@@ -134,7 +135,7 @@
         {
           "task": "Find which account the `Windows Time` service runs as.",
           "command": "Get-CimInstance Win32_Service -Filter \"Name='W32Time'\" | Format-List Name, StartName",
-          "output": ""
+          "output": "Name      : W32Time\nStartName : NT AUTHORITY\\LocalService"
         }
       ],
       "more": [
@@ -153,11 +154,11 @@
       ],
       "steps": [
         {
-          "type": "Get-WinEvent -LogName System -MaxEvents 5",
+          "type": "Get-WinEvent -LogName System -MaxEvents 5", "output": "   ProviderName: Microsoft-Windows-DNS-Client\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 9:52:00 AM 1014 Warning          Name resolution for the name wpad.corp.example timed out aft...\n\n\n   ProviderName: Service Control Manager\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 9:35:00 AM 7036 Information      The Software Protection service entered the stopped state.\n12/29/2026 9:34:00 AM 7036 Information      The Software Protection service entered the running state.\n12/29/2026 7:40:00 AM 7040 Information      The start type of the Background Intelligent Transfer Servic...\n12/29/2026 5:00:00 AM 7000 Error            The Backup Agent service failed to start due to the followin...",
           "see": "The five newest entries of the System log, with their time, number and message."
         },
         {
-          "type": "Get-WinEvent -LogName Application -MaxEvents 5 | Format-List TimeCreated, ProviderName, Message",
+          "type": "Get-WinEvent -LogName Application -MaxEvents 5 | Format-List TimeCreated, ProviderName, Message", "output": "TimeCreated  : 12/29/2026 9:35:00 AM\nProviderName : Microsoft-Windows-Security-SPP\nMessage      : Successfully scheduled Software Protection service for re-start at 2027-01-05T09:35:00Z. Reason: RulesEngine.\n\nTimeCreated  : 12/29/2026 8:25:00 AM\nProviderName : VSS\nMessage      : The VSS service is shutting down due to idle timeout.\n\nTimeCreated  : 12/29/2026 12:00:00 AM\nProviderName : Microsoft-Windows-User Profiles Service\nMessage      : Windows detected your registry file is still in use by other applications or services. The file will be unloaded now.\n\nTimeCreated  : 12/28/2026 7:20:00 AM\nProviderName : Windows Error Reporting\nMessage      : Fault bucket , type 0\nEvent Name: ServiceHang\nResponse: Not available\n\nTimeCreated  : 12/26/2026 10:00:00 AM\nProviderName : ESENT\nMessage      : NTDS (712) NTDSA: The database engine attached a database.",
           "see": "The same from the Application log, with the whole message. `ProviderName` is the program that wrote it."
         }
       ],
@@ -165,7 +166,7 @@
         {
           "task": "Show the three newest entries of the System log with their whole messages.",
           "command": "Get-WinEvent -LogName System -MaxEvents 3 | Format-List TimeCreated, ProviderName, Message",
-          "output": ""
+          "output": "TimeCreated  : 12/29/2026 9:52:00 AM\nProviderName : Microsoft-Windows-DNS-Client\nMessage      : Name resolution for the name wpad.corp.example timed out after none of the configured DNS servers responded.\n\nTimeCreated  : 12/29/2026 9:35:00 AM\nProviderName : Service Control Manager\nMessage      : The Software Protection service entered the stopped state.\n\nTimeCreated  : 12/29/2026 9:34:00 AM\nProviderName : Service Control Manager\nMessage      : The Software Protection service entered the running state."
         }
       ],
       "more": [
@@ -179,7 +180,7 @@
         "Note the state and the log entries first. After a restart, test what people actually use. A running service is not proof that it works."
       ],
       "list": ["- `Restart-Service <name>`: stop and start in one step\n- `-WhatIf`: say what would happen, and do nothing"],
-      "steps": [{"type": "Restart-Service Spooler -WhatIf", "see": "A line that starts `What if:`. Nothing is restarted."}]
+      "steps": [{"type": "Restart-Service Spooler -WhatIf", "output": "What if: Performing the operation \"Restart-Service\" on target \"Print Spooler (Spooler)\".", "see": "A line that starts `What if:`. Nothing is restarted."}]
     },
     {
       "title": "Mixed practice",
@@ -188,17 +189,17 @@
         {
           "task": "The event log has a service of its own, shown as `Windows Event Log`. Find whether it is running and how it starts.",
           "command": "Get-Service -DisplayName 'Windows Event Log' | Format-List Name, Status, StartType",
-          "output": ""
+          "output": "Name      : EventLog\nStatus    : Running\nStartType : Automatic"
         },
         {
           "task": "Which services would be affected if that one stopped?",
           "command": "Get-Service EventLog -DependentServices",
-          "output": ""
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nStopped  Wecsvc             Windows Event Collector"
         },
         {
           "task": "List only the services that are stopped although their start type is Automatic.",
           "command": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
-          "output": "",
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nStopped  sppsvc             Software Protection",
           "note": "An empty result means there are none."
         }
       ]

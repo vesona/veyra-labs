@@ -2,6 +2,7 @@
   "id": "windows-service-recovery",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 122,
   "title": "Services that come back by themselves",
   "skill": "windows-services",
@@ -19,7 +20,7 @@
       "list": [
         "- Start type: speaks about the computer starting\n- Recovery: speaks about a failure\n- Automatic with no recovery: starts after every restart, and stays down after a crash"
       ],
-      "steps": [{"type": "Get-Service Spooler | Format-List Name, StartType", "see": "The start type of the print spooler."}],
+      "steps": [{"type": "Get-Service Spooler | Format-List Name, StartType", "output": "Name      : Spooler\nStartType : Automatic", "see": "The start type of the print spooler."}],
       "goals": [
         {
           "task": "Is the print service running at 11:00?",
@@ -37,7 +38,7 @@
       "list": [
         "- The Recovery tab of a service: where to set it by hand\n- `sc.exe failure <name>`: set it by command\n- `sc.exe qfailure <name>`: show the current settings\n- Write `sc.exe` in PowerShell, because `sc` alone can mean another command"
       ],
-      "steps": [{"type": "sc.exe qfailure Spooler", "see": "The recovery settings of the print spooler."}],
+      "steps": [{"type": "sc.exe qfailure Spooler", "output": "[SC] QueryServiceConfig2 SUCCESS\n\nSERVICE_NAME: Spooler\n        RESET_PERIOD (in seconds)    : 3600\n        REBOOT_MESSAGE               :\n        COMMAND_LINE                 :\n        FAILURE_ACTIONS              : RESTART -- Delay = 5000 milliseconds.\n                                       RESTART -- Delay = 5000 milliseconds.", "see": "The recovery settings of the print spooler."}],
       "walk": [
         {
           "command": "sc.exe qfailure BeaconSync",
@@ -49,7 +50,7 @@
         {
           "task": "Find what Windows does if the `Windows Time` service fails.",
           "command": "sc.exe qfailure W32Time",
-          "output": ""
+          "output": "[SC] QueryServiceConfig2 SUCCESS\n\nSERVICE_NAME: W32Time\n        RESET_PERIOD (in seconds)    : 86400\n        REBOOT_MESSAGE               :\n        COMMAND_LINE                 :\n        FAILURE_ACTIONS              : RESTART -- Delay = 60000 milliseconds.\n                                       RESTART -- Delay = 120000 milliseconds."
         }
       ]
     },
@@ -79,7 +80,7 @@
       "list": ["- Event 7031 and 7034, in the System log: a service stopped unexpectedly"],
       "steps": [
         {
-          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7031,7034} -MaxEvents 10",
+          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7031,7034} -MaxEvents 10", "output": "Get-WinEvent : No events were found that match the specified selection criteria.",
           "see": "The latest unexpected stops. An error that no events were found means there are none."
         }
       ],
@@ -115,12 +116,12 @@
         {
           "task": "For your print spooler: how does it start, and what happens if it fails?",
           "command": "Get-Service Spooler | Format-List StartType\nsc.exe qfailure Spooler",
-          "output": ""
+          "output": "StartType : Automatic\n\n[SC] QueryServiceConfig2 SUCCESS\n\nSERVICE_NAME: Spooler\n        RESET_PERIOD (in seconds)    : 3600\n        REBOOT_MESSAGE               :\n        COMMAND_LINE                 :\n        FAILURE_ACTIONS              : RESTART -- Delay = 5000 milliseconds.\n                                       RESTART -- Delay = 5000 milliseconds."
         },
         {
           "task": "Has any service on your computer stopped unexpectedly in the last week?",
           "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7031,7034; StartTime=(Get-Date).AddDays(-7)}",
-          "output": "",
+          "output": "Get-WinEvent : No events were found that match the specified selection criteria.",
           "note": "An error that no events were found means none."
         },
         {

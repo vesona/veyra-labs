@@ -1,9 +1,11 @@
 /** Every command the practice server answers. A new one goes in one of these files, or in a new one added here. */
 import { adCmdlets } from './ad'
 import { computerCmdlets, groupTable } from './computer'
+import { eventCmdlets } from './events'
 import { fileCmdlets } from './files'
 import { networkCmdlets } from './network'
 import { policyCmdlets } from './policy'
+import { serviceCmdlets } from './services'
 import { many, text, type Call, type Cmdlet, type Obj } from './shell'
 
 /** A SecureString: it prints as its type, never as what was typed. */
@@ -85,7 +87,8 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['volumepath', 'New-WBBackupTarget'],
     ['prompt', 'Read-Host'],
     ['classname', 'Get-CimInstance'],
-    ['name', 'Get-Service'],
+    ['name', 'Get-Service Set-Service Start-Service Stop-Service Restart-Service'],
+    ['logname', 'Get-WinEvent'],
     ['entry', 'Get-DnsClientCache'],
     ['path', 'Get-Content Get-Acl'],
     ['name', 'Import-Module'],
@@ -96,5 +99,5 @@ export const positions: Record<string, string[]> = Object.fromEntries(
 
 /** Built when first asked for: these files and the shell import each other. */
 let byName: Map<string, Cmdlet> | undefined
-export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...policyCmdlets, ...small]
+export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...policyCmdlets, ...small]
 export const cmdlet = (name: string) => (byName ??= new Map(all().map((c) => [c.name.toLowerCase(), c]))).get(name)

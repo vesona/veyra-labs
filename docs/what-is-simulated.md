@@ -132,10 +132,11 @@ it. [site-model.md](site-model.md) says why.
 
 ## Windows lessons' practice server
 
-The lessons on Active Directory, DNS, shares and permissions use the same model as the jobs, with nothing to grade.
+Eight lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log) use the same model as the jobs, with nothing to grade.
 The permission lists of Windows' own folders are fixed text and cannot be changed. Public names answer with made-up
 addresses, and mail records are there for gmail.com and microsoft.com only. Services, listening ports, tickets and the
-client's DNS cache are stand-ins for a domain controller. Nothing in it was run on a real server.
+client's DNS cache are stand-ins for a domain controller. Services start and stop only in this model, and the
+events in the two logs are written for the server, with the clock at 12/29/2026 10:00. Nothing in it was run on a real server.
 
 ## Windows Server jobs: what Microsoft Learn does not show
 

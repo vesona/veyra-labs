@@ -14,7 +14,9 @@ import type { Server } from './model'
  */
 export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string; view?: string[]; heading?: string
   /** Where Windows heads a column otherwise than by the property's name, on one line or two, or makes it wider. */
-  titles?: Record<string, string>; widths?: number[] }
+  titles?: Record<string, string>; widths?: number[]
+  /** How much of a property's first line a table shows. */
+  cut?: Record<string, number> }
 export type Secure = { secure: string }
 export type Value = string | boolean | number | Secure | Obj | Value[] | undefined
 
@@ -32,6 +34,8 @@ export type Call = {
   fail: (message: string) => never
   /** Asks for a password on the next line. */
   ask: () => Secure
+  /** What the command is about, as -WhatIf names it. */
+  target?: string
   /** Set when the command ran with -WhatIf, so nothing may change. */
   whatIf: boolean
 }
@@ -205,8 +209,9 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
   const whatIf = given.whatIf
   const call: Call = {
     server: whatIf ? structuredClone(session.server) : session.server,
-    named: Object.fromEntries(Object.entries(given.named).map(([k, v]) => [k, k === 'filter' ? v : values(session, v)])),
-    passes: directoryFilter(session, given.named.filter ?? '*'),
+    named: Object.fromEntries(Object.entries(given.named).map(([k, v]) => [k, k === 'filter' || k === 'filterhashtable' ? v : values(session, v)])),
+    // Get-CimInstance has a filter language of its own, which it reads itself.
+    passes: directoryFilter(session, (cmdlet.name === 'Get-CimInstance' ? undefined : given.named.filter) ?? '*'),
     loose: given.loose.map((w) => values(session, w)),
     input, fail, whatIf,
     print: (...lines) => { session.out.push(...lines) },
@@ -217,7 +222,7 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
     },
   }
   const result = cmdlet.run(call) ?? []
-  if (whatIf) { session.out.push(`What if: Performing the operation "${cmdlet.name}".`); return [] }
+  if (whatIf) { session.out.push(`What if: Performing the operation "${cmdlet.name}"${call.target ? ` on target "${call.target}"` : ''}.`); return [] }
   return result
 }
 
@@ -262,14 +267,24 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
   // An alias and the address behind it have different properties, so each kind of answer gets its own table.
   const shape = (o: Obj) => Object.keys(o.props).join()
   const other = objects[0].kind === 'DnsAnswer' && !only.length ? objects.findIndex((o) => shape(o) !== shape(objects[0])) : -1
+  // A table starts again, under its own heading, where the next object belongs under another one.
+  const next = !only.length && !as ? objects.findIndex((o) => o.heading !== objects[0].heading) : -1
+  if (next > 0) { show(session, objects.slice(0, next), as, only, all); show(session, objects.slice(next), as, only, all); return }
   if (other > 0) { show(session, objects.slice(0, other), as, only, all); show(session, objects.slice(other), as, only, all); return }
   if (objects.every((o) => o.kind === 'Text')) { session.out.push(...objects.map((o) => o.ref)); return }
   const view = views[objects[0].kind]
   const usual = !only.length && !all && as !== 'list' ? objects[0].view : undefined
   const names = only.length ? only : usual ?? Object.keys(objects[0].props)
   const form = as ?? (usual ? 'table' : view === 'list' || names.length > 5 ? 'list' : 'table')
-  if (objects[0].heading) session.out.push('', objects[0].heading)
-  const rows = objects.map((o) => names.map((n) => text(prop(o, n))))
+  // Windows drops the heading once the properties are named.
+  if (objects[0].heading && !only.length) session.out.push('', objects[0].heading)
+  // In a table a long text stops at the end of its first line or where there is no more room.
+  const short = (o: Obj, n: string, whole: string) => {
+    const room = o.cut?.[n]
+    const first = whole.split('\n')[0].trimEnd()
+    return form === 'list' || !room || (first === whole && whole.length <= room) ? whole : `${first.slice(0, room)}...`
+  }
+  const rows = objects.map((o) => names.map((n) => short(o, n, text(prop(o, n)))))
   const titles = names.map((n) => Object.keys(objects[0].props).find((k) => k.toLowerCase() === n.toLowerCase()) ?? n)
   if (form === 'list') {
     const wide = Math.max(...titles.map((t) => t.length))

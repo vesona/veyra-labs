@@ -3,7 +3,8 @@
  * folders Windows makes. Output follows Windows Server 2025. The values are this practice server's.
  */
 import { DOMAIN, type Server } from './model'
-import { many, text, type Call, type Cmdlet, type Obj } from './shell'
+import { win32Services } from './services'
+import { text, type Call, type Cmdlet, type Obj } from './shell'
 
 export const HOME = 'C:\\Users\\Administrator'
 const ADDRESS = '192.168.10.10'
@@ -34,13 +35,6 @@ const HOSTS = `# Copyright (c) 1993-2009 Microsoft Corp.
 /** What a domain controller has already looked up when a lesson starts. */
 export const clientCache = (): NonNullable<Server['dnsCache']> => ['dc01', 'app01'].map((host, i) => ({ name: `${host}.${DOMAIN}`, type: 'A', data: `192.168.10.${(i + 1) * 10}`, ttl: 1200 }))
 
-/** The services a lesson can ask about. A domain controller has many more. */
-const services: [name: string, display: string][] = [
-  ['DHCPServer', 'DHCP Server'], ['DNS', 'DNS Server'], ['Kdc', 'Kerberos Key Distribution Center'], ['LanmanServer', 'Server'],
-  ['LanmanWorkstation', 'Workstation'], ['Netlogon', 'Netlogon'], ['NTDS', 'Active Directory Domain Services'], ['W32Time', 'Windows Time'],
-]
-const serviceObj = ([name, display]: [string, string]): Obj => ({ kind: 'Service', ref: name, view: ['Status', 'Name', 'DisplayName'], widths: [8, 18], props: { Status: 'Running', Name: name, DisplayName: display } })
-
 /** What listens on TCP, by port, and the process that does. */
 const listening: [port: number, process: number][] = [[53, 2840], [88, 712], [135, 936], [389, 712], [445, 4], [3389, 408]]
 
@@ -62,22 +56,15 @@ const only = (call: Call, value: string, wanted: string, what: string) => { if (
 
 export const computerCmdlets: Cmdlet[] = [
   {
-    name: 'Get-CimInstance', params: ['classname'], use: 'Get-CimInstance Win32_ComputerSystem', does: 'Shows facts about the computer, such as whether it is in a domain.',
+    name: 'Get-CimInstance', params: ['classname', 'filter'], use: 'Get-CimInstance Win32_ComputerSystem', does: 'Shows facts about the computer (Win32_ComputerSystem) or its services (Win32_Service).',
     run(call): Obj[] {
-      only(call, text(call.named.classname ?? call.loose[0]), 'Win32_ComputerSystem', 'Only the class Win32_ComputerSystem is simulated on this server.')
+      const wanted = text(call.named.classname ?? call.loose[0])
+      if (wanted.toLowerCase() === 'win32_service') return win32Services(call)
+      only(call, wanted, 'Win32_ComputerSystem', 'Only the classes Win32_ComputerSystem and Win32_Service are simulated on this server.')
       return [{
         kind: 'Computer', ref: 'DC01', view: ['Name', 'PrimaryOwnerName', 'Domain', 'TotalPhysicalMemory', 'Model', 'Manufacturer'],
         props: { Name: 'DC01', PrimaryOwnerName: 'Windows User', Domain: DOMAIN, TotalPhysicalMemory: 4294496256, Model: 'Virtual Machine', Manufacturer: 'Microsoft Corporation', PartOfDomain: true },
       }]
-    },
-  },
-  {
-    name: 'Get-Service', params: ['name'], use: 'Get-Service <name>', does: `Shows a service. Simulated: ${services.map(([n]) => n).join(', ')}.`,
-    run(call): Obj[] {
-      const names = many(call.named.name ?? call.loose[0]).map(text)
-      if (!names.length) call.fail(`Name the service. This server simulates: ${services.map(([n]) => n).join(', ')}.`)
-      return names.map((name) => serviceObj(services.find(([n]) => n.toLowerCase() === name.toLowerCase())
-        ?? call.fail(`Cannot find any service with service name '${name}'.\nThis server simulates only: ${services.map(([n]) => n).join(', ')}.`)))
     },
   },
   {

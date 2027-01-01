@@ -2,6 +2,7 @@
   "id": "windows-service-identities",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 112,
   "title": "Who a service runs as",
   "skill": "windows-services",
@@ -19,7 +20,7 @@
       "list": ["- `Get-CimInstance Win32_Service`: services with more details\n- `StartName`: the account a service runs as"],
       "steps": [
         {
-          "type": "Get-CimInstance Win32_Service | Select-Object -First 5 Name, StartName",
+          "type": "Get-CimInstance Win32_Service | Select-Object -First 5 Name, StartName", "output": "Name       StartName\n----       ---------\nCryptSvc   NT AUTHORITY\\NetworkService\nDHCPServer NT AUTHORITY\\NetworkService\nDNS        LocalSystem\nDnscache   NT AUTHORITY\\NetworkService\nEventLog   NT AUTHORITY\\LocalService",
           "see": "Five services and the account of each."
         }
       ],
@@ -27,7 +28,7 @@
         {
           "task": "Find the account of the `Spooler` service.",
           "command": "Get-CimInstance Win32_Service -Filter \"Name='Spooler'\" | Select-Object Name, StartName",
-          "output": ""
+          "output": "Name    StartName\n----    ---------\nSpooler LocalSystem"
         }
       ]
     },
@@ -120,7 +121,7 @@
       ],
       "steps": [
         {
-          "type": "Get-CimInstance Win32_Service -Filter \"StartName='LocalSystem'\" | Select-Object Name, DisplayName",
+          "type": "Get-CimInstance Win32_Service -Filter \"StartName='LocalSystem'\" | Select-Object Name, DisplayName", "output": "Name         DisplayName\n----         -----------\nDNS          DNS Server\nKdc          Kerberos Key Distribution Center\nLanmanServer Server\nNetlogon     Netlogon\nNTDS         Active Directory Domain Services\nSamSs        Security Accounts Manager\nSpooler      Print Spooler\nwuauserv     Windows Update",
           "see": "Every service that runs with very wide rights."
         }
       ],
@@ -140,7 +141,7 @@
         {
           "task": "Which services on your computer run as Network Service?",
           "command": "Get-CimInstance Win32_Service -Filter \"StartName='NT AUTHORITY\\\\NetworkService'\" | Select-Object Name",
-          "output": ""
+          "output": "Name\n----\nCryptSvc\nDHCPServer\nDnscache\nLanmanWorkstation\nRpcSs\nsppsvc\nTermService\nWecsvc\nWinRM"
         },
         {
           "task": "Is there any service that runs as an account which is not built in?",

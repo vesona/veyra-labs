@@ -2,6 +2,7 @@
   "id": "windows-event-log",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 110,
   "title": "Reading the event logs",
   "skill": "log-analysis",
@@ -19,12 +20,12 @@
       "list": [
         "- Security: sign-ins and account changes\n- System: what Windows, its drivers and services report\n- Application: what programs report\n- Applications and Services Logs: logs that parts of Windows keep for themselves\n- `Get-WinEvent -LogName <log>`: read a log, newest first\n- `-MaxEvents <number>`: only that many"
       ],
-      "steps": [{"type": "Get-WinEvent -LogName System -MaxEvents 5", "see": "The five newest events in the System log."}],
+      "steps": [{"type": "Get-WinEvent -LogName System -MaxEvents 5", "output": "   ProviderName: Microsoft-Windows-DNS-Client\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 9:52:00 AM 1014 Warning          Name resolution for the name wpad.corp.example timed out aft...\n\n\n   ProviderName: Service Control Manager\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 9:35:00 AM 7036 Information      The Software Protection service entered the stopped state.\n12/29/2026 9:34:00 AM 7036 Information      The Software Protection service entered the running state.\n12/29/2026 7:40:00 AM 7040 Information      The start type of the Background Intelligent Transfer Servic...\n12/29/2026 5:00:00 AM 7000 Error            The Backup Agent service failed to start due to the followin...", "see": "The five newest events in the System log."}],
       "goals": [
         {
           "task": "Show the five newest events from programs.",
           "command": "Get-WinEvent -LogName Application -MaxEvents 5",
-          "output": ""
+          "output": "   ProviderName: Microsoft-Windows-Security-SPP\n\nTimeCreated              Id LevelDisplayName Message\n-----------              -- ---------------- -------\n12/29/2026 9:35:00 AM 16384 Information      Successfully scheduled Software Protection service for re-st...\n\n\n   ProviderName: VSS\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 8:25:00 AM 8224 Information      The VSS service is shutting down due to idle timeout.\n\n\n   ProviderName: Microsoft-Windows-User Profiles Service\n\nTimeCreated              Id LevelDisplayName Message\n-----------              -- ---------------- -------\n12/29/2026 12:00:00 AM 1530 Warning          Windows detected your registry file is still in use by other...\n\n\n   ProviderName: Windows Error Reporting\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/28/2026 7:20:00 AM 1001 Information      Fault bucket , type 0...\n\n\n   ProviderName: ESENT\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/26/2026 10:00:00 AM 326 Information      NTDS (712) NTDSA: The database engine attached a database."
         }
       ],
       "more": ["Reading the Security log needs PowerShell run as administrator, or membership of the group Event Log Readers."]
@@ -41,7 +42,7 @@
       ],
       "steps": [
         {
-          "type": "Get-WinEvent -LogName System -MaxEvents 1 | Format-List TimeCreated, LevelDisplayName, ProviderName, Id, Message",
+          "type": "Get-WinEvent -LogName System -MaxEvents 1 | Format-List TimeCreated, LevelDisplayName, ProviderName, Id, Message", "output": "TimeCreated      : 12/29/2026 9:52:00 AM\nLevelDisplayName : Warning\nProviderName     : Microsoft-Windows-DNS-Client\nId               : 1014\nMessage          : Name resolution for the name wpad.corp.example timed out after none of the configured DNS servers responded.",
           "see": "Every piece of one event."
         }
       ],
@@ -49,7 +50,7 @@
         {
           "task": "For the three newest Application events, show only the time, the source and the number.",
           "command": "Get-WinEvent -LogName Application -MaxEvents 3 | Format-Table TimeCreated, ProviderName, Id",
-          "output": ""
+          "output": "TimeCreated            ProviderName                               Id\n-----------            ------------                               --\n12/29/2026 9:35:00 AM  Microsoft-Windows-Security-SPP          16384\n12/29/2026 8:25:00 AM  VSS                                      8224\n12/29/2026 12:00:00 AM Microsoft-Windows-User Profiles Service  1530"
         }
       ],
       "more": [
@@ -67,11 +68,11 @@
       ],
       "steps": [
         {
-          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5",
+          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5", "output": "   ProviderName: Service Control Manager\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 5:00:00 AM 7000 Error            The Backup Agent service failed to start due to the followin...\n12/29/2026 4:59:00 AM 7009 Error            A timeout was reached (30000 milliseconds) while waiting for...",
           "see": "The five newest errors in the System log."
         },
         {
-          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-1)}",
+          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-1)}", "output": "   ProviderName: Microsoft-Windows-DNS-Client\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 9:52:00 AM 1014 Warning          Name resolution for the name wpad.corp.example timed out aft...\n\n\n   ProviderName: Service Control Manager\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/29/2026 9:35:00 AM 7036 Information      The Software Protection service entered the stopped state.\n12/29/2026 9:34:00 AM 7036 Information      The Software Protection service entered the running state.",
           "see": "Everything from the last hour."
         }
       ],
@@ -79,7 +80,7 @@
         {
           "task": "Show the warnings in the Application log from the last day.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='Application'; Level=3; StartTime=(Get-Date).AddDays(-1)}",
-          "output": "",
+          "output": "   ProviderName: Microsoft-Windows-User Profiles Service\n\nTimeCreated              Id LevelDisplayName Message\n-----------              -- ---------------- -------\n12/29/2026 12:00:00 AM 1530 Warning          Windows detected your registry file is still in use by other...",
           "note": "An error that no events were found means there are none."
         }
       ]
@@ -101,7 +102,7 @@
         {
           "task": "Has a new service been installed lately? Look for the event.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} -MaxEvents 5",
-          "output": "",
+          "output": "   ProviderName: Service Control Manager\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/28/2026 9:00:00 AM 7045 Information      A service was installed in the system....",
           "note": "An error that no events were found means there are none."
         }
       ]
@@ -117,11 +118,11 @@
       ],
       "steps": [
         {
-          "type": "Get-WinEvent -ListLog System | Format-List LogName, MaximumSizeInBytes, LogMode, RecordCount",
+          "type": "Get-WinEvent -ListLog System | Format-List LogName, MaximumSizeInBytes, LogMode, RecordCount", "output": "LogName            : System\nMaximumSizeInBytes : 20971520\nLogMode            : Circular\nRecordCount        : 10",
           "see": "`Circular` means that the oldest events are overwritten when the log is full."
         },
         {
-          "type": "Get-WinEvent -LogName System -MaxEvents 1 -Oldest",
+          "type": "Get-WinEvent -LogName System -MaxEvents 1 -Oldest", "output": "   ProviderName: EventLog\n\nTimeCreated              Id LevelDisplayName Message\n-----------              -- ---------------- -------\n12/26/2026 10:00:00 AM 6009 Information      Microsoft (R) Windows (R) 10.00. 26100  Multiprocessor Free.",
           "see": "The oldest event still there. Nothing before it can be read from this log."
         }
       ],
@@ -140,12 +141,12 @@
         {
           "task": "How far back does your Application log go?",
           "command": "Get-WinEvent -LogName Application -MaxEvents 1 -Oldest",
-          "output": ""
+          "output": "   ProviderName: ESENT\n\nTimeCreated             Id LevelDisplayName Message\n-----------             -- ---------------- -------\n12/26/2026 10:00:00 AM 326 Information      NTDS (712) NTDSA: The database engine attached a database."
         },
         {
           "task": "Find the newest error that Windows recorded in the System log, with its whole message.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 1 | Format-List TimeCreated, ProviderName, Id, Message",
-          "output": ""
+          "output": "TimeCreated  : 12/29/2026 5:00:00 AM\nProviderName : Service Control Manager\nId           : 7000\nMessage      : The Backup Agent service failed to start due to the following error: \nThe service did not respond to the start or control request in a timely fashion."
         },
         {
           "task": "Decide without typing. Around which time do you look in Event Viewer?",

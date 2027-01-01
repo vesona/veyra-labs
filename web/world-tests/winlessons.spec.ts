@@ -18,6 +18,18 @@ const lessons = readdirSync(folder).filter((f) => f.startsWith('windows-') && f.
 
 test('there are lessons with a practice server', () => expect(lessons.length).toBeGreaterThan(0))
 
+test('a service stops only with -Force while others need it, and a disabled one does not start', () => {
+  let shell: Shell = { server: company(), out: [], vars: {} }
+  const said = (line: string) => { shell = run(shell.server, line, undefined, shell.vars); return shell.out.join('\n') }
+  expect(said('Stop-Service LanmanServer')).toContain('has dependent services')
+  said('Stop-Service LanmanServer -Force')
+  expect(said('Get-Service LanmanServer, Netlogon')).not.toContain('Running')
+  said('Set-Service Spooler -StartupType Disabled; Stop-Service Spooler')
+  expect(said('Start-Service Spooler')).toContain('cannot be started')
+  said('Restart-Service W32Time -WhatIf; Stop-Service W32Time -WhatIf')
+  expect(said('Get-Service W32Time')).toContain('Running')
+})
+
 for (const { file, lesson } of lessons) {
   test(file, () => {
     let shell: Shell = { server: company(), out: [], vars: {} }
@@ -31,7 +43,8 @@ for (const { file, lesson } of lessons) {
         out.push(...shell.out)
       }
       const printed = out.join('\n').replace(/^\n+|\n+$/g, '')
-      expect(printed, typed).not.toMatch(/(^|\n)([A-Za-z]+-[A-Za-z0-9]+|icacls|klist|whoami) : |not recognized|not simulated|does not simulate|simulates only/)
+      // A search of the logs that finds nothing says so in red, and a lesson may ask for one.
+      expect(printed.replace(/Get-WinEvent : No events were found that match the specified selection criteria\./g, ''), typed).not.toMatch(/(^|\n)([A-Za-z]+-[A-Za-z0-9]+|icacls|klist|whoami) : |not recognized|not simulated|does not simulate|simulates only/)
       if (!process.env.WRITE) { expect(printed, typed).toBe(item.output ?? ''); continue }
       // Only the output changes; the rest of the file stays as it was written by hand.
       const key = `"${item.type ? 'type' : 'command'}": ${JSON.stringify(typed)}`

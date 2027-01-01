@@ -27,21 +27,17 @@
 .lesson-head h1 { font-family: var(--font-serif); font-size: 2.375rem; font-weight: 600; line-height: 1.2; }
 .crumbs { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.875rem; color: var(--muted); }
 
-/* Read first, so it is plain: no rule and no colour of its own. Same columns as the overview. */
-.before-start { margin-top: 1.5rem; padding-left: var(--inset); }
-.before-start h2 { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; }
-.before-start p { margin-top: 0.35rem; }
-.before-start dl > div { display: grid; align-items: baseline; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 1rem; margin-top: 0.6rem; }
-@container (width < 40rem) { .before-start dl > div { grid-template-columns: minmax(0, 1fr); } }
-
+/* What opens a lesson: what it relies on, which is plain because it is read first, and the overview with its rule. */
+.before-start, .overview { margin-top: 1.5rem; }
+:is(.before-start, .overview) h2 { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; }
+:is(.before-start, .overview) p { margin-top: 0.35rem; }
+:is(.before-start, .overview) dl > div { display: grid; align-items: baseline; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 1rem; margin-top: 0.6rem; }
+@container (width < 40rem) { :is(.before-start, .overview) dl > div { grid-template-columns: minmax(0, 1fr); } }
+.before-start { padding-left: var(--inset); }
 /* Its words start where a sheet's do: the wider rule comes out of the inset. */
-.overview { margin-top: 1.5rem; padding: 0.2rem 0 0.2rem calc(var(--inset) - 2px); border-left: 3px solid var(--accent); }
-.overview h2 { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; }
-.overview p { margin-top: 0.35rem; }
-.overview dl > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 1rem; margin-top: 0.6rem; }
+.overview { padding: 0.2rem 0 0.2rem calc(var(--inset) - 2px); border-left: 3px solid var(--accent); }
 .overview dt { color: var(--muted); }
 .overview dd code { display: inline-block; margin: 0 0.35rem 0.3rem 0; padding: 0 0.4rem; background: var(--sunk); font-family: var(--font-mono); font-size: 0.875em; }
-@container (width < 40rem) { .overview dl > div { grid-template-columns: minmax(0, 1fr); } }
 
 .lesson-part { margin-top: 3.25rem; scroll-margin-top: 1.5rem; }
 .lesson-part h2 { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 600; line-height: 1.25; margin-bottom: 1rem; }

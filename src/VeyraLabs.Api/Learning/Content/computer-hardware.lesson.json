@@ -80,7 +80,7 @@
           ]
         },
         {
-          "task": "A PC slows after an hour. It is cooler on the floor by a heater than it was last week on the desk. Give two checks before replacing any part.",
+          "task": "A PC slows down after an hour. Last week it stood on the desk, and now it stands on the floor by a heater. Give two checks before replacing any part.",
           "answer": "- Read the temperature, or listen for the fans running hard\n- Move it away from the heater and clear dust from its vents",
           "working": [
             "Heat makes a processor slow itself. Change one thing and see whether the slowness goes with it."

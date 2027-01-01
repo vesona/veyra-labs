@@ -49,7 +49,7 @@
         },
         {
           "task": "What happens to the other 195?",
-          "record": "Yesterday 5 PCs got the update first.\nToday one of them cannot print.",
+          "record": "Yesterday 5 of 200 PCs got the update first.\nToday one of them cannot print.",
           "answer": "They wait until you know why.",
           "working": ["Finding such a fault early is why a few go first. Have a way back for the five."]
         }

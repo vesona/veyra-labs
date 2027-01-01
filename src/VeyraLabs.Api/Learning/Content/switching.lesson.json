@@ -39,7 +39,7 @@
           ]
         },
         {
-          "task": "A switch knows PC A's address from this table's port `Gi0/3`. A sends to an address that is not listed. Which ports send the frame on?",
+          "task": "In this table, the address on port `Gi0/3` is PC A's. A sends to an address that is not listed. Which ports send the frame on?",
           "record": "Vlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    0011.2233.4455    DYNAMIC     Gi0/3",
           "answer": "Every other port in VLAN 10.",
           "working": [

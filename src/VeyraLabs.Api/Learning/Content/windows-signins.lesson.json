@@ -117,7 +117,7 @@
       "goals": [
         {
           "task": "What do you do now?",
-          "record": "02:58  4672  admin, from an unknown address\n03:02  7045  a new service\nNothing was planned.",
+          "record": "02:58  4624  admin, from an unknown address\n03:02  7045  a new service\nNothing was planned.",
           "answer": "Treat it as a likely intrusion: keep the records, raise it at once and contain the account and computer.",
           "working": ["Do not delete the service or the logs before they are saved."]
         }

@@ -208,6 +208,8 @@ type FilterRules = {
   directory?: boolean
   /** What a value stands for, as it was typed: a word, something in quotes, or a variable. */
   resolve?: (typed: string) => string
+  /** Also takes a plain $_, which asks about the object itself, named ''. */
+  self?: boolean
 }
 
 const operators = ['eq', 'ne', 'like', 'notlike', 'match', 'notmatch', 'gt', 'ge', 'lt', 'le']
@@ -220,7 +222,7 @@ const directoryHelp = 'This server reads tests such as Name -like \'n*\' or Enab
  * Reads tests such as `$_.Status -eq 'Running' -and $_.Name -like 'n*'`, with -not and brackets. PowerShell takes -and and
  * -or in the order they are written; an Active Directory -Filter takes every -and before any -or.
  */
-export function readFilter(text: string, { directory = false, resolve = bareValue }: FilterRules = {}): Filter | { error: string } {
+export function readFilter(text: string, { directory = false, resolve = bareValue, self = false }: FilterRules = {}): Filter | { error: string } {
   const token = /'[^']*'|"[^"]*"|[()]|!(?=[$(\s])|[^\s()'"]+/g
   const words = text.match(token) ?? []
   const help = { error: directory ? directoryHelp : whereHelp }
@@ -238,8 +240,8 @@ export function readFilter(text: string, { directory = false, resolve = bareValu
       if (words[at++] !== ')') throw help
       return inner
     }
-    const property = (directory ? /^([a-z][\w-]*)$/i : /^\$(?:_|psitem)\.(\w+)$/i).exec(word ?? '')?.[1]
-    if (!property) throw help
+    const property = self && /^\$(?:_|psitem)$/i.test(word ?? '') ? '' : (directory ? /^([a-z][\w-]*)$/i : /^\$(?:_|psitem)\.(\w+)$/i).exec(word ?? '')?.[1]
+    if (property === undefined) throw help
     properties.push(property)
     if (words[at] === undefined || words[at] === ')' || isJoin(words[at])) {
       if (directory) throw help
@@ -274,10 +276,10 @@ export function readFilter(text: string, { directory = false, resolve = bareValu
 }
 
 /** What follows Where-Object, in the short form or between braces. */
-export function whereFilter(rest: string[], resolve = bareValue): Filter | { error: string } {
+export function whereFilter(rest: string[], resolve = bareValue, self = false): Filter | { error: string } {
   const words = rest.filter((w) => !/^-(filterscript|property|value)$/i.test(w))
   const block = words.length === 1 ? /^\{(.*)\}$/s.exec(words[0].trim())?.[1] : undefined
-  if (block !== undefined) return readFilter(block, { resolve })
+  if (block !== undefined) return readFilter(block, { resolve, self })
   const [property, typedOp, typed, ...more] = words
   const op = operators.find((o) => `-${o}` === typedOp?.toLowerCase())
   if (!/^\w+$/.test(property ?? '') || more.length || (typedOp !== undefined && (!op || typed === undefined))) return { error: whereHelp }

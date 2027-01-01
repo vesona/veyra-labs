@@ -55,6 +55,8 @@ export type Server = {
   shares: Record<string, Share>
   folders: Record<string, Folder>
   features: string[]
+  /** The answers the server has remembered as a DNS client. */
+  dnsCache?: { name: string; type: 'A' | 'CNAME' | 'MX'; data: string; ttl: number }[]
   policy?: BackupPolicy
   backups: Backup[]
   /** The next object number, so that a new object is never taken for one that was deleted. */

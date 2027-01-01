@@ -130,6 +130,13 @@ it. [site-model.md](site-model.md) says why.
 - A real machine feeding the 3D world. `outside()` in `world/engine.ts` could take one, but only the
   rooms' own consoles and objects call it.
 
+## Windows lessons' practice server
+
+The lessons on Active Directory, DNS, shares and permissions use the same model as the jobs, with nothing to grade.
+The permission lists of Windows' own folders are fixed text and cannot be changed. Public names answer with made-up
+addresses, and mail records are there for gmail.com and microsoft.com only. Services, listening ports, tickets and the
+client's DNS cache are stand-ins for a domain controller. Nothing in it was run on a real server.
+
 ## Windows Server jobs: what Microsoft Learn does not show
 
 Parameter names and positions follow the cmdlet pages on Learn. So do the usual columns for users, groups, group

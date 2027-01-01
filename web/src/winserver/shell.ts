@@ -5,6 +5,7 @@
  */
 import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
 import { cmdlet as named, positions } from './cmdlets'
+import { HOME } from './computer'
 import type { Server } from './model'
 
 /**
@@ -75,7 +76,7 @@ export const prop = (o: Obj, name: string): Value => {
   return key === undefined ? undefined : (o.props[key] as Value)
 }
 
-const passes = (filter: Filter, o: Obj) => filter.passes((name) => { const had = prop(o, name); return Array.isArray(had) && !had.length ? '' : text(had) })
+const passes = (filter: Filter, o: Obj) => filter.passes((name) => { const had = name ? prop(o, name) : o.ref; return Array.isArray(had) && !had.length ? '' : text(had) })
 
 type Session = { server: Server; vars: Record<string, Value>; out: string[]; answers: string[]; asked: number }
 
@@ -84,6 +85,9 @@ function valueOf(session: Session, word: string): Value {
   if (/^\$true$/i.test(word)) return true
   if (/^\$false$/i.test(word)) return false
   if (/^\$null$/i.test(word)) return undefined
+  // Kept by PowerShell itself, and not to be set.
+  const home = /^\$home((?:\\.*)?)$/i.exec(word)
+  if (home) return HOME + home[1]
   const variable = /^\$(\w+|_)(\[(\d+)\])?((?:\.\w+)*)$/.exec(word)
   if (variable) {
     let found = session.vars[variable[1].toLowerCase()]
@@ -216,7 +220,7 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
 }
 
 function whereObject(session: Session, rest: string[], input: Obj[]): Obj[] {
-  const filter = whereFilter(rest, filterValue(session))
+  const filter = whereFilter(rest, filterValue(session), true)
   if ('error' in filter) throw new Failed(filter.error)
   return input.filter((o) => passes(filter, o))
 }

@@ -1,0 +1,45 @@
+/**
+ * The Windows lessons with a practice server: every command an example shows and every goal's one way is typed into a
+ * fresh server, in the lesson's order, and must print what the lesson says it prints. WRITE=1 writes the outputs into
+ * the lessons, to be read through before they are committed.
+ */
+import { expect, test } from '@playwright/test'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { company } from '../src/winserver/model'
+import { run, type Shell } from '../src/winserver/shell'
+
+const folder = '../src/VeyraLabs.Api/Learning/Content'
+type Typed = { type?: string; command?: string; output?: string | null }
+type Lesson = { practiceServer?: boolean; parts: { steps?: Typed[]; goals?: Typed[] }[] }
+
+const lessons = readdirSync(folder).filter((f) => f.startsWith('windows-') && f.endsWith('.lesson.json'))
+  .map((file) => ({ file, lesson: JSON.parse(readFileSync(`${folder}/${file}`, 'utf8')) as Lesson }))
+  .filter(({ lesson }) => lesson.practiceServer)
+
+test('there are lessons with a practice server', () => expect(lessons.length).toBeGreaterThan(0))
+
+for (const { file, lesson } of lessons) {
+  test(file, () => {
+    let shell: Shell = { server: company(), out: [], vars: {} }
+    let written = readFileSync(`${folder}/${file}`, 'utf8')
+    for (const item of lesson.parts.flatMap((p) => [...(p.steps ?? []), ...(p.goals ?? [])])) {
+      const typed = item.type ?? item.command
+      if (!typed) continue
+      const out: string[] = []
+      for (const line of typed.split('\n')) {
+        shell = run(shell.server, line, shell.pending, shell.vars)
+        out.push(...shell.out)
+      }
+      const printed = out.join('\n').replace(/^\n+|\n+$/g, '')
+      expect(printed, typed).not.toMatch(/(^|\n)([A-Za-z]+-[A-Za-z0-9]+|icacls|klist|whoami) : |not recognized|not simulated|does not simulate|simulates only/)
+      if (!process.env.WRITE) { expect(printed, typed).toBe(item.output ?? ''); continue }
+      // Only the output changes; the rest of the file stays as it was written by hand.
+      const key = `"${item.type ? 'type' : 'command'}": ${JSON.stringify(typed)}`
+      const at = written.indexOf(key)
+      expect(at, typed).toBeGreaterThan(-1)
+      const after = written.slice(at + key.length), had = /^(,\s*)"output": "(?:[^"\\]|\\.)*"/.exec(after)
+      written = written.slice(0, at + key.length) + (had ? `${had[1]}"output": ${JSON.stringify(printed)}${after.slice(had[0].length)}` : `, "output": ${JSON.stringify(printed)}${after}`)
+    }
+    if (process.env.WRITE) writeFileSync(`${folder}/${file}`, written)
+  })
+}

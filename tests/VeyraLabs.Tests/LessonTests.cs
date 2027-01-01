@@ -128,6 +128,8 @@ public sealed partial class LessonTests : IDisposable
         });
         // Only Windows lessons send the learner to their own PC.
         Assert.True(!lesson.OwnPc || lesson.Os == OperatingSystems.Windows, lesson.Id);
+            // The simulated server stands beside the same lessons: its commands only read.
+            Assert.True(!lesson.PracticeServer || lesson.OwnPc, lesson.Id);
         Assert.All(lesson.Parts.Select(p => p.Exercise).OfType<Exercise>(), e => Assert.True(e is { Command: not null, Output: not null }, $"{lesson.Id}: {e.Task}"));
     });
 

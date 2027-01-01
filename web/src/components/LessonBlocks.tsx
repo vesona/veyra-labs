@@ -109,12 +109,12 @@ function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; pr
  * A small goal after a part, for the learner to type without a command to copy. Nothing checks it: one way to do it is
  * there when asked for, to compare. `open` pulls out the practice terminal, where there is one that is shut.
  */
-export function YourTurn({ id, exercise, prompt, open, ownPc }: { /** Under which what has been shown is kept. */ id: string; exercise: Exercise; prompt: string; open?: () => void; ownPc?: OwnPcNote }) {
+export function YourTurn({ id, exercise, prompt, open, ownPc, server }: { /** Under which what has been shown is kept. */ id: string; exercise: Exercise; prompt: string; open?: () => void; ownPc?: OwnPcNote; server?: boolean }) {
   const [shown, setShown] = useRemembered(`exercise.${id}`, false)
   return (
     <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
       <h3>Your turn</h3>
-      {ownPc && <OwnPc note={ownPc} />}
+      {ownPc && <OwnPc note={ownPc} server={server} />}
       <p className="reading">{formatted(exercise.task)}</p>
       <p className="mt-2 flex flex-wrap items-center gap-2">
         {open && <Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button>}
@@ -164,23 +164,28 @@ function Goal({ id, goal: first, prompt }: { id: string; goal: Exercise; prompt:
 }
 
 /** What the learner works out alone after a part: what to reach, never what to type. */
-export function Goals({ id, goals, prompt, open, ownPc }: { id: string; goals: Exercise[]; prompt: string; open?: () => void; ownPc?: OwnPcNote }) {
+export function Goals({ id, goals, prompt, open, ownPc, server }: { id: string; goals: Exercise[]; prompt: string; open?: () => void; ownPc?: OwnPcNote; server?: boolean }) {
   // Goals that are only judged need nothing to type in.
   const typed = goals.some((goal) => goal.command)
   return (
     <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
       <h3>Your turn</h3>
-      {ownPc && typed && <OwnPc note={ownPc} />}
+      {ownPc && typed && <OwnPc note={ownPc} server={server} />}
       {open && typed && <p className="mt-2"><Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button></p>}
       <ol className="goals task-steps">{goals.map((goal, i) => <Goal key={goal.task} id={`${id}.${i}`} goal={goal} prompt={prompt} />)}</ol>
     </Note>
   )
 }
 
-/** In place of a practice terminal, where a lesson's commands only read: the whole note once in a lesson, then its first words. */
+/** Where to type the commands of a lesson that only reads: the whole note once in a lesson, then its first words. */
 type OwnPcNote = 'whole' | 'short'
-function OwnPc({ note }: { note: OwnPcNote }) {
-  return <p className="text-sm text-muted">Use PowerShell on your own Windows PC.{note === 'whole' && ' These commands change no settings. Any files they make stay in the lesson’s own practice folder.'}</p>
+function OwnPc({ note, server }: { note: OwnPcNote; server?: boolean }) {
+  return (
+    <p className="text-sm text-muted">
+      {server ? 'Use the practice terminal, or PowerShell on your own Windows PC.' : 'Use PowerShell on your own Windows PC.'}
+      {note === 'whole' && ' These commands change no settings. Any files they make stay in the lesson’s own practice folder.'}
+    </p>
+  )
 }
 
 function OneWay({ command, prompt }: { command: string; prompt: string }) {

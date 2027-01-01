@@ -81,6 +81,8 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     public bool Builder { get; init; }
     /// <summary>A Windows lesson whose commands change no settings, typed on the learner's own PC as there is no practice server.</summary>
     public bool OwnPc { get; init; }
+    /// <summary>A Windows lesson with the simulated Windows Server beside it, where its commands also run.</summary>
+    public bool PracticeServer { get; init; }
     /// <summary>Jobs with a terminal in the browser that use what the lesson teaches, by their id in PlaceJobs.</summary>
     public string[] Jobs { get; init; } = [];
     /// <summary>What its practice machine needs. Null means the plain server is enough.</summary>
@@ -105,7 +107,7 @@ public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
     bool Completed, int Points, SourcePage[] Sources, string? Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
-    Pitfall[] Pitfalls, PriorLink[]? Before, bool OwnPc);
+    Pitfall[] Pitfalls, PriorLink[]? Before, bool OwnPc, bool PracticeServer);
 /// <summary>One lesson's pitfalls on the page that gathers them, with the tasks they name.</summary>
 public sealed record LessonPitfalls(string Id, string Title, Pitfall[] Pitfalls, Practice[] Practice);
 public sealed record CheckRequest(string[] Choices);
@@ -225,7 +227,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), DrillsFor(lesson), lesson.Builder,
             lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls,
-            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc);
+            lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc, lesson.PracticeServer);
     }
 
     /// <summary>The skill whose drills practice the lesson, or null when none do.</summary>

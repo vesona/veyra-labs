@@ -2,6 +2,7 @@
   "id": "windows-permissions",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 102,
   "title": "NTFS permissions",
   "skill": "windows-permissions",
@@ -21,9 +22,9 @@
         "- `icacls <path>`: print the list of a file or folder\n- `Get-Acl <path>`: read the same list as an object, with its owner\n- `NT SERVICE\\<name>`: the account name of one service, which can be given rights of its own"
       ],
       "steps": [
-        {"type": "Get-Acl C:\\Windows | Format-List Owner", "see": "Who owns the `Windows` folder."},
+        {"type": "Get-Acl C:\\Windows | Format-List Owner", "output": "Owner : NT SERVICE\\TrustedInstaller", "see": "Who owns the `Windows` folder."},
         {
-          "type": "icacls C:\\Windows",
+          "type": "icacls C:\\Windows", "output": "C:\\Windows NT SERVICE\\TrustedInstaller:(F)\n           NT SERVICE\\TrustedInstaller:(CI)(IO)(F)\n           NT AUTHORITY\\SYSTEM:(M)\n           NT AUTHORITY\\SYSTEM:(OI)(CI)(IO)(F)\n           BUILTIN\\Administrators:(M)\n           BUILTIN\\Administrators:(OI)(CI)(IO)(F)\n           BUILTIN\\Users:(RX)\n           BUILTIN\\Users:(OI)(CI)(IO)(GR,GE)\n           CREATOR OWNER:(OI)(CI)(IO)(F)\n           APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(RX)\n           APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)\n           APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(RX)\n           APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)\n\nSuccessfully processed 1 files; Failed processing 0 files",
           "see": "Its whole list, one entry on a line. The next part explains the letters."
         }
       ],
@@ -31,7 +32,7 @@
         {
           "task": "Find who owns the folder `C:\\Users`.",
           "command": "Get-Acl C:\\Users | Format-List Owner",
-          "output": ""
+          "output": "Owner : NT AUTHORITY\\SYSTEM"
         }
       ]
     },
@@ -46,7 +47,7 @@
       ],
       "steps": [
         {
-          "type": "icacls C:\\Windows\\notepad.exe",
+          "type": "icacls C:\\Windows\\notepad.exe", "output": "C:\\Windows\\notepad.exe NT SERVICE\\TrustedInstaller:(F)\n                       BUILTIN\\Administrators:(RX)\n                       NT AUTHORITY\\SYSTEM:(RX)\n                       BUILTIN\\Users:(RX)\n                       APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(RX)\n                       APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(RX)\n\nSuccessfully processed 1 files; Failed processing 0 files",
           "see": "The list of one program. Ordinary users have `(RX)`: they can run it and cannot change it."
         }
       ],
@@ -61,7 +62,7 @@
         {
           "task": "Find what the group `Users` may do in `C:\\Program Files`.",
           "command": "icacls 'C:\\Program Files'",
-          "output": "",
+          "output": "C:\\Program Files NT SERVICE\\TrustedInstaller:(F)\n                 NT SERVICE\\TrustedInstaller:(CI)(IO)(F)\n                 NT AUTHORITY\\SYSTEM:(M)\n                 NT AUTHORITY\\SYSTEM:(OI)(CI)(IO)(F)\n                 BUILTIN\\Administrators:(M)\n                 BUILTIN\\Administrators:(OI)(CI)(IO)(F)\n                 BUILTIN\\Users:(RX)\n                 BUILTIN\\Users:(OI)(CI)(IO)(GR,GE)\n                 CREATOR OWNER:(OI)(CI)(IO)(F)\n                 APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(RX)\n                 APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)\n                 APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(RX)\n                 APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)\n\nSuccessfully processed 1 files; Failed processing 0 files",
           "note": "A path with a space needs quotes."
         }
       ]
@@ -99,7 +100,7 @@
       ],
       "steps": [
         {
-          "type": "whoami /groups",
+          "type": "whoami /groups", "output": "GROUP INFORMATION\n-----------------\n\nGroup Name                           Type             SID                                          Attributes\n==================================== ================ ============================================ ===============================================================\nEveryone                             Well-known group S-1-1-0                                      Mandatory group, Enabled by default, Enabled group\nBUILTIN\\Administrators               Alias            S-1-5-32-544                                 Mandatory group, Enabled by default, Enabled group, Group owner\nBUILTIN\\Users                        Alias            S-1-5-32-545                                 Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\INTERACTIVE             Well-known group S-1-5-4                                      Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Authenticated Users     Well-known group S-1-5-11                                     Mandatory group, Enabled by default, Enabled group\nCORP\\Domain Admins                   Group            S-1-5-21-1004336348-1177238915-682003330-512 Mandatory group, Enabled by default, Enabled group\nCORP\\Domain Users                    Group            S-1-5-21-1004336348-1177238915-682003330-513 Mandatory group, Enabled by default, Enabled group\nMandatory Label\\High Mandatory Level Label            S-1-16-12288",
           "see": "Every group that counts for you now. Any entry for one of these applies to you."
         }
       ],
@@ -107,7 +108,7 @@
         {
           "task": "Which of your groups are named in the list of `C:\\Users\\Public`? Find the two lists you need to compare.",
           "command": "whoami /groups\nicacls C:\\Users\\Public",
-          "output": ""
+          "output": "GROUP INFORMATION\n-----------------\n\nGroup Name                           Type             SID                                          Attributes\n==================================== ================ ============================================ ===============================================================\nEveryone                             Well-known group S-1-1-0                                      Mandatory group, Enabled by default, Enabled group\nBUILTIN\\Administrators               Alias            S-1-5-32-544                                 Mandatory group, Enabled by default, Enabled group, Group owner\nBUILTIN\\Users                        Alias            S-1-5-32-545                                 Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\INTERACTIVE             Well-known group S-1-5-4                                      Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Authenticated Users     Well-known group S-1-5-11                                     Mandatory group, Enabled by default, Enabled group\nCORP\\Domain Admins                   Group            S-1-5-21-1004336348-1177238915-682003330-512 Mandatory group, Enabled by default, Enabled group\nCORP\\Domain Users                    Group            S-1-5-21-1004336348-1177238915-682003330-513 Mandatory group, Enabled by default, Enabled group\nMandatory Label\\High Mandatory Level Label            S-1-16-12288\nC:\\Users\\Public NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\n                BUILTIN\\Administrators:(OI)(CI)(F)\n                CREATOR OWNER:(OI)(CI)(IO)(F)\n                NT AUTHORITY\\INTERACTIVE:(RX,WD,AD)\n                NT AUTHORITY\\INTERACTIVE:(OI)(CI)(IO)(M,DC)\n                NT AUTHORITY\\SERVICE:(RX,WD,AD)\n                NT AUTHORITY\\SERVICE:(OI)(CI)(IO)(M,DC)\n                NT AUTHORITY\\BATCH:(RX,WD,AD)\n                NT AUTHORITY\\BATCH:(OI)(CI)(IO)(M,DC)\n\nSuccessfully processed 1 files; Failed processing 0 files"
         },
         {
           "task": "Decide without typing. Kim is in both groups. What may Kim do with the folder?",
@@ -144,7 +145,7 @@
       "list": [
         "- `whoami`: the account you are using\n- `icacls <path>`: what that account is allowed, directly or through groups"
       ],
-      "steps": [{"type": "whoami", "see": "The account name, with the computer or domain in front."}],
+      "steps": [{"type": "whoami", "output": "corp\\administrator", "see": "The account name, with the computer or domain in front."}],
       "goals": [
         {
           "task": "Decide without typing. The script works when you run it and fails as a scheduled task. What do you check first?",
@@ -161,18 +162,18 @@
         {
           "task": "Can an ordinary user change files in `C:\\Windows`? Find the evidence.",
           "command": "icacls C:\\Windows",
-          "output": "",
+          "output": "C:\\Windows NT SERVICE\\TrustedInstaller:(F)\n           NT SERVICE\\TrustedInstaller:(CI)(IO)(F)\n           NT AUTHORITY\\SYSTEM:(M)\n           NT AUTHORITY\\SYSTEM:(OI)(CI)(IO)(F)\n           BUILTIN\\Administrators:(M)\n           BUILTIN\\Administrators:(OI)(CI)(IO)(F)\n           BUILTIN\\Users:(RX)\n           BUILTIN\\Users:(OI)(CI)(IO)(GR,GE)\n           CREATOR OWNER:(OI)(CI)(IO)(F)\n           APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(RX)\n           APPLICATION PACKAGE AUTHORITY\\ALL APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)\n           APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(RX)\n           APPLICATION PACKAGE AUTHORITY\\ALL RESTRICTED APPLICATION PACKAGES:(OI)(CI)(IO)(GR,GE)\n\nSuccessfully processed 1 files; Failed processing 0 files",
           "note": "Look for `BUILTIN\\Users` and the letters after it."
         },
         {
           "task": "Find the owner of your own user folder.",
           "command": "Get-Acl $HOME | Format-List Owner",
-          "output": ""
+          "output": "Owner : NT AUTHORITY\\SYSTEM"
         },
         {
           "task": "Read the list of your own user folder, and find who besides you has full control.",
           "command": "icacls $HOME",
-          "output": ""
+          "output": "C:\\Users\\Administrator NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\n                       BUILTIN\\Administrators:(OI)(CI)(F)\n                       CORP\\Administrator:(OI)(CI)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files"
         }
       ]
     }

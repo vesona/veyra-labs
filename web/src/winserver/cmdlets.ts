@@ -1,5 +1,6 @@
 /** Every command the practice server answers. A new one goes in one of these files, or in a new one added here. */
 import { adCmdlets } from './ad'
+import { computerCmdlets, groupTable } from './computer'
 import { fileCmdlets } from './files'
 import { networkCmdlets } from './network'
 import { policyCmdlets } from './policy'
@@ -11,7 +12,14 @@ const hidden = (secure: string): Obj => ({ kind: 'Secure', ref: 'System.Security
 const small: Cmdlet[] = [
   { name: 'hostname', params: [], use: 'hostname', does: 'Shows the server’s name.', run: ({ print }) => print('DC01') },
   { name: 'Import-Module', params: ['name'], use: 'Import-Module <name>', does: 'Loads a set of commands. The ones here are loaded already.', run: () => {} },
-  { name: 'whoami', params: [], use: 'whoami', does: 'Shows who you are signed in as.', run: ({ print }) => print('corp\\administrator') },
+  {
+    name: 'whoami', params: [], use: 'whoami', does: 'Shows who you are signed in as. /groups lists your groups.',
+    run({ loose, print, fail }) {
+      const asked = loose.flatMap(many).map(text).join(' ').toLowerCase()
+      if (asked && asked !== '/groups') fail('Only whoami and whoami /groups are simulated.')
+      print(...(asked ? groupTable() : ['corp\\administrator']))
+    },
+  },
   { name: 'Write-Output', params: ['inputobject'], use: 'Write-Output <text>', does: 'Prints a value.', run: ({ loose, print }) => print(...loose.flatMap(many).map(text)) },
   {
     name: 'Read-Host', params: ['prompt'], switches: ['assecurestring'], use: 'Read-Host -AsSecureString', does: 'Asks you to type a password, without showing it.',
@@ -76,13 +84,17 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['filespec', 'New-WBFileSpec'],
     ['volumepath', 'New-WBBackupTarget'],
     ['prompt', 'Read-Host'],
+    ['classname', 'Get-CimInstance'],
+    ['name', 'Get-Service'],
+    ['entry', 'Get-DnsClientCache'],
+    ['path', 'Get-Content Get-Acl'],
     ['name', 'Import-Module'],
     ['string', 'ConvertTo-SecureString'],
-    ['', 'New-TimeSpan Search-ADAccount Get-ADDomain Clear-DnsServerCache Get-DnsServerForwarder Get-DhcpServerv4OptionValue New-WBPolicy Get-WBPolicy Get-WBVolume Get-WBSummary'],
+    ['', 'New-TimeSpan Search-ADAccount Get-ADDomain Clear-DnsServerCache Get-DnsServerForwarder Get-NetTCPConnection Get-DnsClientServerAddress Clear-DnsClientCache Get-DhcpServerv4OptionValue New-WBPolicy Get-WBPolicy Get-WBVolume Get-WBSummary'],
   ] as const).flatMap(([order, names]) => names.split(' ').map((name) => [name, order ? order.split(' ') : []])),
 )
 
 /** Built when first asked for: these files and the shell import each other. */
 let byName: Map<string, Cmdlet> | undefined
-export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...policyCmdlets, ...small]
+export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...policyCmdlets, ...small]
 export const cmdlet = (name: string) => (byName ??= new Map(all().map((c) => [c.name.toLowerCase(), c]))).get(name)

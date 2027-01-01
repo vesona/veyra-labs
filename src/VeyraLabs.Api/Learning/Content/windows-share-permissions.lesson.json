@@ -2,6 +2,7 @@
   "id": "windows-share-permissions",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 111,
   "title": "Shares and NTFS together",
   "skill": "windows-permissions",
@@ -18,12 +19,12 @@
         "The `Get-Smb` commands usually need PowerShell run as administrator."
       ],
       "list": ["- `Get-SmbShare`: the shares and the folder behind each\n- `\\\\server\\share`: how a share is written"],
-      "steps": [{"type": "Get-SmbShare", "see": "The shares of this computer. Windows makes some by itself, ending in `$`."}],
+      "steps": [{"type": "Get-SmbShare", "output": "Name   ScopeName Path       Description\n----   --------- ----       -----------\nADMIN$ *         C:\\Windows Remote Admin\nC$     *         C:\\        Default share\nD$     *         D:\\        Default share\nE$     *         E:\\        Default share\nIPC$   *                    Remote IPC", "see": "The shares of this computer. Windows makes some by itself, ending in `$`."}],
       "goals": [
         {
           "task": "Find which folder the share `C$` leads to.",
           "command": "Get-SmbShare -Name C$ | Format-List Name, Path",
-          "output": "",
+          "output": "Name : C$\nPath : C:\\",
           "note": "It needs PowerShell run as administrator."
         }
       ]
@@ -48,7 +49,7 @@
         {
           "task": "See who the share `C$` allows.",
           "command": "Get-SmbShareAccess -Name C$",
-          "output": "",
+          "output": "Name ScopeName AccountName              AccessControlType AccessRight\n---- --------- -----------              ----------------- -----------\nC$   *         BUILTIN\\Administrators   Allow             Full\nC$   *         BUILTIN\\Backup Operators Allow             Full\nC$   *         NT AUTHORITY\\INTERACTIVE Allow             Full",
           "note": "It needs PowerShell run as administrator."
         }
       ]
@@ -101,7 +102,7 @@
       ],
       "steps": [
         {
-          "type": "Get-Service LanmanServer | Format-List DisplayName, Status",
+          "type": "Get-Service LanmanServer | Format-List DisplayName, Status", "output": "DisplayName : Server\nStatus      : Running",
           "see": "The Server service, which serves shares."
         }
       ],
@@ -121,13 +122,13 @@
         {
           "task": "Is your computer's Server service running, and is it listening on port 445?",
           "command": "Get-Service LanmanServer\nGet-NetTCPConnection -State Listen -LocalPort 445",
-          "output": "",
+          "output": "Status  Name         DisplayName\n------  ----         -----------\nRunning LanmanServer Server\n\n\nLocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess\n------------ --------- ------------- ---------- -----  -------------- -------------\n::           445       ::            0          Listen                4",
           "note": "Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {
           "task": "List your computer's shares with the folder behind each.",
           "command": "Get-SmbShare | Format-Table Name, Path",
-          "output": ""
+          "output": "Name   Path\n----   ----\nADMIN$ C:\\Windows\nC$     C:\\\nD$     D:\\\nE$     E:\\\nIPC$"
         },
         {
           "task": "What do you change?",

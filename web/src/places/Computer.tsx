@@ -10,8 +10,10 @@ import '../screens/desktop.css'
 
 type Note = { after: number; lines: string[] }
 
-export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw, completes }:
+export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw, completes, typed: given }:
   { prompt: string; lines: string[]; send: (line: string) => void; side?: string; book?: string
+    /** Put on the command line, for the learner to run. A new `at` puts it there again. */
+    typed?: { text: string; at: number }
     /** Commands this one machine answers on top of its book's. */
     more?: Command[]
     /** The next line is a password: it is not shown, kept or checked against the manual. */
@@ -37,6 +39,9 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
   const back = useRef(0)
   const end = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const [took, setTook] = useState(0)
+  if (given && given.at !== took) { setTook(given.at); setTyped(given.text) }
+  useEffect(() => { if (took) input.current?.focus() }, [took])
   // After the screen it sits on has taken the focus for itself.
   useEffect(() => { const next = requestAnimationFrame(() => input.current?.focus({ preventScroll: true })); return () => cancelAnimationFrame(next) }, [])
   // Only the log scrolls: scrollIntoView would move the whole page along when the window is near an edge.

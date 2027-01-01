@@ -1,6 +1,7 @@
 /** Folders, shares and their permissions: the SmbShare cmdlets and icacls. */
 import { PASSED_ON, findGroup, findUser, folderAcl, parentOf, reachOf, type Acl, type Right, type Server } from './model'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
+import { systemPath, systemPaths } from './system'
 
 const builtIn = ['Everyone', 'Authenticated Users', 'Users', 'Administrators', 'SYSTEM']
 /** A name for a permission list, as it is kept: CORP\x, BUILTIN\x and the bare name all mean the same. */
@@ -23,6 +24,13 @@ const share = (call: Call) => {
   const key = Object.keys(call.server.shares).find((s) => s.toLowerCase() === name.toLowerCase())
   return key ? { key, ...call.server.shares[key], it: call.server.shares[key] } : call.fail(`No MSFT_SMBShare objects found with property 'Name' equal to '${name}'.`)
 }
+/** A share Windows made itself, such as C$. */
+const builtInShare = (call: Call) => {
+  const name = text(call.named.name ?? call.loose[0] ?? call.input?.[0]).toLowerCase()
+  return hiddenShares().find((s) => s.ref.toLowerCase() === name)
+}
+/** Windows shows these three on a drive's share and does not let them be changed. */
+const adminAccess = ['BUILTIN\\Administrators', 'BUILTIN\\Backup Operators', 'NT AUTHORITY\\INTERACTIVE']
 const accessView = ['Name', 'ScopeName', 'AccountName', 'AccessControlType', 'AccessRight']
 const accessRows = (name: string, acl: Acl): Obj[] => Object.entries(acl).map(([w, r]) => ({ kind: 'SmbAccess', ref: name, view: accessView, props: { Name: name, ScopeName: '*', AccountName: full(w), AccessControlType: 'Allow', AccessRight: titled[r] } }))
 const shareObj = (name: string, path: string, abe: boolean, description = ''): Obj => ({ kind: 'SmbShare', ref: name, view: ['Name', 'ScopeName', 'Path', 'Description'], props: { Name: name, ScopeName: '*', Path: path, Description: description, FolderEnumerationMode: abe ? 'AccessBased' : 'Unrestricted' } })
@@ -52,6 +60,12 @@ const letters: Record<Right, string> = { full: 'F', change: 'M', read: 'RX' }
 
 function icacls(call: Call) {
   const words = call.loose.flatMap(many).map(text)
+  const own = systemPath(words[0] ?? '')
+  if (own) {
+    if (words.length > 1) call.fail('This server does not simulate changing the permissions of Windows’ own folders. Nothing was changed.')
+    call.print(...systemPaths[own].entries.map((entry, i) => `${i ? ' '.repeat(own.length) : own} ${entry}`), '', 'Successfully processed 1 files; Failed processing 0 files')
+    return
+  }
   const path = folderPath(call.server, words[0] ?? '') ?? call.fail(`${words[0] ?? ''}: The system cannot find the file specified.`)
   const folder = call.server.folders[path]
   let verb = ''
@@ -127,6 +141,8 @@ export const fileCmdlets: Cmdlet[] = [
   {
     name: 'Get-SmbShare', params: ['name'], use: 'Get-SmbShare', does: 'Lists the shared folders.',
     run(call) {
+      const own = builtInShare(call)
+      if (own) return [own]
       if (call.named.name !== undefined || call.loose.length) { const s = share(call); return [shareObj(s.key, s.path, s.abe)] }
       return [...hiddenShares(), ...Object.entries(call.server.shares).map(([n, s]) => shareObj(n, s.path, s.abe))]
     },
@@ -144,7 +160,14 @@ export const fileCmdlets: Cmdlet[] = [
   },
   {
     name: 'Get-SmbShareAccess', params: ['name'], use: 'Get-SmbShareAccess <name>', does: 'Shows who may use a share.',
-    run(call) { const s = share(call); return accessRows(s.key, s.access) },
+    run(call) {
+      const own = builtInShare(call)
+      if (own && /^([a-z]|admin)\$$/i.test(own.ref)) {
+        return adminAccess.map((account): Obj => ({ kind: 'SmbAccess', ref: own.ref, view: accessView, props: { Name: own.ref, ScopeName: '*', AccountName: account, AccessControlType: 'Allow', AccessRight: 'Full' } }))
+      }
+      const s = share(call)
+      return accessRows(s.key, s.access)
+    },
   },
   ...(['Grant', 'Revoke'] as const).map((verb): Cmdlet => ({
     name: `${verb}-SmbShareAccess`, params: verb === 'Grant' ? ['name', 'accountname', 'accessright'] : ['name', 'accountname'], use: `${verb}-SmbShareAccess -Name <share> -AccountName <group>`, does: verb === 'Grant' ? 'Allows a group on a share: -AccessRight Read, Change or Full.' : 'Takes a group off a share.',
@@ -159,5 +182,16 @@ export const fileCmdlets: Cmdlet[] = [
       return accessRows(s.key, s.it.access)
     },
   })),
+  {
+    name: 'Get-Acl', params: ['path'], use: 'Get-Acl <path> | Format-List Owner', does: 'Reads who owns a file or folder. icacls shows its permissions.',
+    run(call): Obj[] {
+      const given = text(call.named.path ?? call.loose[0])
+      const own = systemPath(given)
+      const path = own ?? folderPath(call.server, given) ?? call.fail(`Cannot find path '${given}' because it does not exist.`)
+      const owner = own ? systemPaths[own].owner : 'BUILTIN\\Administrators'
+      const access = own ? systemPaths[own].entries : Object.keys(folderAcl(call.server, path)).map(full)
+      return [{ kind: 'Acl', ref: path, view: ['Path', 'Owner'], props: { Path: `Microsoft.PowerShell.Core\\FileSystem::${path}`, Owner: owner, Access: access } }]
+    },
+  },
   { name: 'icacls', params: [], use: 'icacls <folder>', does: 'Shows and changes a folder’s permissions: /grant, /remove, /inheritance:r or /inheritance:d.', run: icacls },
 ]

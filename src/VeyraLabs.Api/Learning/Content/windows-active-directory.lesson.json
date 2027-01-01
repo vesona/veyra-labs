@@ -2,6 +2,7 @@
   "id": "windows-active-directory",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 114,
   "title": "Active Directory: domains, units and groups",
   "skill": "windows-accounts",
@@ -21,7 +22,7 @@
       ],
       "steps": [
         {
-          "type": "(Get-CimInstance Win32_ComputerSystem).PartOfDomain",
+          "type": "(Get-CimInstance Win32_ComputerSystem).PartOfDomain", "output": "True",
           "see": "`True` when the computer belongs to a domain."
         }
       ],
@@ -29,7 +30,7 @@
         {
           "task": "Find whether your computer is in a domain.",
           "command": "Get-CimInstance Win32_ComputerSystem | Format-List Name, PartOfDomain, Domain",
-          "output": ""
+          "output": "Name         : DC01\nPartOfDomain : True\nDomain       : corp.example"
         },
         {
           "task": "Which account has the new password?",
@@ -65,7 +66,7 @@
         "Tickets also carry times. A computer whose clock is more than a few minutes off, five by default, is refused."
       ],
       "list": ["- `klist`: the tickets you hold now\n- Keep clocks synchronized"],
-      "steps": [{"type": "klist", "see": "The tickets of your sign-in. Outside a domain there are usually none."}],
+      "steps": [{"type": "klist", "output": "Current LogonId is 0:0x5f2e1\n\nCached Tickets: (2)\n\n#0>     Client: Administrator @ CORP.EXAMPLE\n        Server: krbtgt/CORP.EXAMPLE @ CORP.EXAMPLE\n        KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96\n        Ticket Flags 0x40e10000 -> forwardable renewable initial pre_authent name_canonicalize\n        Start Time: 12/29/2026 9:00:00 (local)\n        End Time:   12/29/2026 19:00:00 (local)\n        Renew Time: 1/5/2027 9:00:00 (local)\n        Session Key Type: AES-256-CTS-HMAC-SHA1-96\n        Cache Flags: 0x1 -> PRIMARY\n        Kdc Called: DC01.corp.example\n\n#1>     Client: Administrator @ CORP.EXAMPLE\n        Server: ldap/DC01.corp.example @ CORP.EXAMPLE\n        KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96\n        Ticket Flags 0x40a50000 -> forwardable renewable pre_authent ok_as_delegate name_canonicalize\n        Start Time: 12/29/2026 9:00:00 (local)\n        End Time:   12/29/2026 19:00:00 (local)\n        Renew Time: 1/5/2027 9:00:00 (local)\n        Session Key Type: AES-256-CTS-HMAC-SHA1-96\n        Cache Flags: 0\n        Kdc Called: DC01.corp.example", "see": "The tickets of your sign-in. Outside a domain there are usually none."}],
       "goals": [
         {
           "task": "What does Ana do next, and why?",
@@ -122,7 +123,7 @@
       ],
       "steps": [
         {
-          "type": "Get-ADUser -Filter * | Select-Object -First 5 Name, Enabled",
+          "type": "Get-ADUser -Filter * | Select-Object -First 5 Name, Enabled", "output": "Name          Enabled\n----          -------\nAdministrator True\nNina Cole     True\nOmar Haddad   True\nLucy Evans    True\nMarek Nowak   True",
           "see": "Five users of the domain. This needs a domain and the module."
         }
       ],

@@ -105,6 +105,10 @@ goal to type yourself, without a command to copy. Nothing checks it, and **Show 
 commands on one sheet. Each lesson ends with the pages its facts were checked against. The lessons need no model. The lab partner can see the lesson you are reading, and can teach other topics with
 your model, which may get facts wrong.
 
+The Windows lessons on Active Directory, DNS, shares and permissions open a simulated Windows Server in the same place,
+in the page. It has their commands, and a command it does not simulate says so. The same commands can be typed in
+PowerShell on your own Windows PC, which shows its own names and addresses. The other Windows lessons have no terminal.
+
 Many lessons of the RHCSA plan open with **Before you start**: what they rely on, each in a sentence with the lesson
 that teaches it.
 

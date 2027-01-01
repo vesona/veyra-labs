@@ -1,4 +1,5 @@
 /** The DnsServer and DhcpServer cmdlets the jobs need, and Resolve-DnsName to try a name. */
+import { clientCache } from './computer'
 import { DOMAIN, isIp, num, type DhcpOptions, type DhcpScope, type DnsRecord, type Server } from './model'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
@@ -48,6 +49,19 @@ export function resolve(server: Server, asked: string, seen = 0): DnsRecord[] {
   const found = server.zones[z].filter((r) => r.name === hostName(full, z) && (r.type === 'A' || r.type === 'CNAME'))
   return found.flatMap((r) => [{ ...r, name: full }, ...(r.type === 'CNAME' && seen < 5 ? resolve(server, r.data, seen + 1) : [])])
 }
+
+const answerView = ['Name', 'Type', 'TTL', 'Section']
+const answer = (r: DnsRecord): Obj => {
+  const held = r.type === 'A' ? 'IPAddress' : 'NameHost'
+  return { kind: 'DnsAnswer', ref: r.name, view: [...answerView, held], props: { Name: r.name, Type: r.type, TTL: 3600, Section: 'Answer', [held]: r.data.replace(/\.$/, '') } }
+}
+/** The mail servers of the outside names a lesson asks about, as these domains publish them. */
+const mail: Record<string, [server: string, preference: number][]> = {
+  'gmail.com': [['gmail-smtp-in.l.google.com', 5], ...[1, 2, 3, 4].map((n): [string, number] => [`alt${n}.gmail-smtp-in.l.google.com`, (n + 1) * 10 - 10])],
+  'microsoft.com': [['microsoft-com.mail.protection.outlook.com', 10]],
+}
+const mailOf = (call: Call, name: string): Obj[] => (mail[name] ?? call.fail(`${name} : The mail records of this name are not simulated here. Those of gmail.com and microsoft.com are.`))
+  .map(([server, preference]) => ({ kind: 'DnsAnswer', ref: name, view: [...answerView, 'NameExchange', 'Preference'], props: { Name: name, Type: 'MX', TTL: 3600, Section: 'Answer', NameExchange: server, Preference: preference } }))
 
 const scopeObj = (s: DhcpScope): Obj => ({ kind: 'DhcpScope', ref: s.id, props: { ScopeId: s.id, SubnetMask: s.mask, Name: s.name, State: s.active ? 'Active' : 'Inactive', StartRange: s.start, EndRange: s.end, LeaseDuration: `${s.leaseDays}.00:00:00` } })
 const scope = (call: Call): DhcpScope => {
@@ -149,13 +163,27 @@ export const networkCmdlets: Cmdlet[] = [
     },
   })),
   {
-    name: 'Resolve-DnsName', params: ['name', 'type', 'server'], use: 'Resolve-DnsName <name>', does: 'Asks the DNS server for a name, or for the name behind an address.',
+    name: 'Resolve-DnsName', params: ['name', 'type', 'server'], use: 'Resolve-DnsName <name>', does: 'Asks a DNS server for a name, or for the name behind an address. -Type MX asks where mail goes; -Server picks whom to ask.',
     run(call) {
-      const name = text(call.named.name ?? call.loose[0])
+      const name = text(call.named.name ?? call.loose[0]).toLowerCase().replace(/\.$/, '')
       if (!name) call.fail('Give the name.')
-      const found = resolve(call.server, name)
+      const type = text(call.named.type).toUpperCase()
+      if (type && type !== 'A' && type !== 'MX') call.fail(`Asking for ${type} records is not simulated here. -Type A and -Type MX are.`)
+      const server = text(call.named.server).toLowerCase().replace(/\.$/, '')
+      const open = ['1.1.1.1', '8.8.8.8'].includes(server)
+      if (server && !open && !['192.168.10.10', '127.0.0.1', 'dc01', `dc01.${DOMAIN}`].includes(server)) {
+        call.fail(`${name} : This operation returned because the timeout period expired`)
+      }
+      const inside = Object.keys(call.server.zones).some((z) => name === z || name.endsWith(`.${z}`)) || !name.includes('.')
+      // A public server knows nothing of the company's own names.
+      const found = open && inside ? [] : type === 'MX' ? mailOf(call, name) : resolve(call.server, name).map(answer)
       if (!found.length) call.fail(`${name} : DNS name does not exist`)
-      return found.map((r): Obj => ({ kind: 'DnsAnswer', ref: r.name, props: { Name: r.name, Type: r.type, [r.type === 'A' ? 'IPAddress' : 'NameHost']: r.data.replace(/\.$/, '') } }))
+      // Only what this computer asked its own server is remembered.
+      if (!server) {
+        const had = (call.server.dnsCache ?? clientCache()).filter((c) => !found.some((o) => c.name === o.ref && c.type === o.props.Type))
+        call.server.dnsCache = [...had, ...found.map((o) => ({ name: o.ref, type: o.props.Type as 'A', data: String(o.props.IPAddress ?? o.props.NameHost ?? o.props.NameExchange), ttl: 3600 }))]
+      }
+      return found
     },
   },
   { name: 'Clear-DnsServerCache', params: [], use: 'Clear-DnsServerCache', does: 'Empties the answers the DNS server has remembered.', run: () => {} },

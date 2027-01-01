@@ -268,9 +268,11 @@ function Lesson({ id }: { id: string }) {
   // A task on a simulated server has a terminal that anybody can open while reading.
   const prompt = promptOf(lesson)
   const machine = lesson.machine
+  // Either has a terminal beside the text: a machine, or the simulated Windows Server.
+  const practice = !!machine || !!lesson.practiceServer
   // The first box with something to type says where to type it in full.
   const firstTyped = lesson.parts.findIndex((p) => p.exercise || p.goals?.some((goal) => goal.command))
-  const beside = !!machine && open
+  const beside = practice && open
   const type = (line: string) => {
     setOpen(true)
     setTyped({ text: Object.entries(machine?.names ?? {}).reduce((text, [said, here]) => text.replaceAll(said, here), line), at: Date.now() })
@@ -282,7 +284,7 @@ function Lesson({ id }: { id: string }) {
       {!beside && <div className="lesson-place lg:hidden" style={{ '--read': `${(at + 1) / places.length * 100}%` } as CSSProperties}>
         <span className="text-muted tabular-nums">{at + 1} of {places.length}</span> <b className="ml-2">{places[at].title}</b>
       </div>}
-      <div className="lesson-desk" data-machine={!!machine || undefined} data-open={beside || undefined}>
+      <div className="lesson-desk" data-machine={practice || undefined} data-open={beside || undefined}>
       <aside className="lesson-side">
         <nav aria-label="In this lesson" className="max-lg:hidden">
           <p className="label mb-2">In this lesson</p>
@@ -295,7 +297,7 @@ function Lesson({ id }: { id: string }) {
           {!lesson.before && lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         </div>
         <Recap lesson={lesson} className="mt-4 lg:w-full" />
-        {machine && !open && (
+        {practice && !open && (
           <Button type="button" variant="secondary" className="open-practice mt-5" onClick={() => { cue('plug'); setOpen(true) }}>
             <Port state="off" size={18} /> Open the practice terminal
           </Button>
@@ -324,16 +326,16 @@ function Lesson({ id }: { id: string }) {
           </Button>}>
           <Article text={part.text} />
           {part.list && <div className="mt-4"><Article text={part.list} /></div>}
-          {part.steps && <DoSteps id={`${lesson.id}.${i}`} steps={part.steps} prompt={prompt} type={machine ? type : undefined} />}
+          {part.steps && <DoSteps id={`${lesson.id}.${i}`} steps={part.steps} prompt={prompt} type={practice ? type : undefined} />}
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {/* The short list to look back at comes after the examples and the questions on them. */}
           {part.then && <div className="mt-6"><Article text={part.then} /></div>}
           {part.demo && <Demo name={part.demo} />}
-          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt} ownPc={lesson.ownPc ? (i === firstTyped ? 'whole' : 'short') : undefined}
-            open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
-          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt} ownPc={lesson.ownPc ? (i === firstTyped ? 'whole' : 'short') : undefined}
-            open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
+          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt} ownPc={lesson.ownPc ? (i === firstTyped ? 'whole' : 'short') : undefined} server={lesson.practiceServer}
+            open={practice && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
+          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt} ownPc={lesson.ownPc ? (i === firstTyped ? 'whole' : 'short') : undefined} server={lesson.practiceServer}
+            open={practice && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
           {part.more && <details className="part-more"><summary>More about this</summary><Article text={part.more} /></details>}
         </Part>
       ))}
@@ -387,7 +389,7 @@ function Lesson({ id }: { id: string }) {
         </Part>
       )}
       </article>
-      {machine && <PracticeDrawer id={lesson.id} machine={machine} open={open} setOpen={setOpen} typed={typed} />}
+      {practice && <PracticeDrawer id={lesson.id} machine={machine ?? undefined} open={open} setOpen={setOpen} typed={typed} />}
       </div>
     </main>
   )

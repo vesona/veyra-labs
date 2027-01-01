@@ -78,11 +78,15 @@ public partial class LessonTryItTests
     }
 
     private static IEnumerable<string> Words(string text) =>
-        Number().Replace(Id().Replace(Day().Replace(text, "day"), "id"), "0")
+        Number().Replace(Id().Replace(Day().Replace(Left().Replace(text, "From now: later"), "day"), "id"), "0")
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(w => w.TrimEnd('/', '@', '*'));
 
     [GeneratedRegex(@"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b")]
     private static partial Regex Day();
+
+    /// <summary>How long until a timer runs is in days, hours or minutes, depending on when the test runs.</summary>
+    [GeneratedRegex("From now: .+ left")]
+    private static partial Regex Left();
 
     [GeneratedRegex("[0-9a-f]{8}-[0-9a-f-]{13,}|[0-9a-f]{32}")]
     private static partial Regex Id();

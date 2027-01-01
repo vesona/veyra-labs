@@ -10,7 +10,7 @@
     "file-permissions"
   ],
   "before": [
-    {"lesson": "file-permissions", "need": "`sudo` runs one command as the administrator."}
+    {"lesson": "first-commands", "need": "`sudo` runs one command as the administrator, root."}
   ],
   "parts": [
     {

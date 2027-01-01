@@ -29,7 +29,7 @@
         "A rule says who, on which hosts, as which account, may run which commands:",
         "`%sudo ALL=(ALL:ALL) ALL`"
       ],
-      "list": ["- `%sudo`: the group `sudo`. A `%` means a group, and a name without it is an account\n- the first `ALL`: on every host\n- `(ALL:ALL)`: as any account and any group\n- the last `ALL`: every command\n- `/etc/sudoers`: the main rules file\n- `sudo -l` (`--list`): what you may run"],
+      "list": ["- `%sudo`: the group `sudo`. A `%` means a group, and a name without it is an account\n- the first `ALL`: on every host\n- `(ALL:ALL)`: as any account and any group\n- the last `ALL`: every command\n- `NOPASSWD:` before a command: no password is asked for it\n- `/etc/sudoers`: the main rules file\n- `sudo -l` (`--list`): what you may run"],
       "steps": [
         {
           "type": "sudo -l",
@@ -63,7 +63,7 @@
         "To let a team do one job, name the exact command with its full path.",
         "Be careful with programs that can start a shell or edit any file, such as editors and **pagers**, which show text a screen at a time. Allowing one as root is close to allowing everything."
       ],
-      "list": ["- `%ops ALL=(root) /usr/bin/systemctl restart inventory`: members of `ops` may restart that one service\n- `/usr/bin/systemctl *`: any action on any service, which is far too much\n- `which <command>`: find a command's full path"],
+      "list": ["- `%ops ALL=(root) /usr/bin/systemctl restart inventory`: members of `ops` may restart that one service\n- `/usr/bin/systemctl *`: any action on any service, which is far too much\n- `which <command>`: find a command's full path\n- `echo '<line>' > <file>`: write that one line into a file of your own. An editor such as `nano` does too"],
       "steps": [
         {
           "type": "cat team-rule.txt",

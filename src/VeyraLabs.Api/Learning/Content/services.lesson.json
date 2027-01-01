@@ -10,7 +10,8 @@
     "file-permissions"
   ],
   "before": [
-    {"lesson": "file-permissions", "need": "`sudo` runs one command as the administrator, and files belong to accounts."}
+    {"lesson": "first-commands", "need": "`sudo` runs one command as the administrator, root."},
+    {"lesson": "file-permissions", "need": "Every file belongs to an account and a group."}
   ],
   "machine": {
     "setup": [

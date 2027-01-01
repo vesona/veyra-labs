@@ -5,7 +5,7 @@
   "title": "Asking the package database",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Find which package owns a file, what a package installed and what has changed since.",
   "after": [
     "rocky-dnf"
@@ -16,85 +16,263 @@
       "cd /home/student && dnf download tree"
     ]
   },
+  "before": [
+    {
+      "lesson": "rocky-dnf",
+      "need": "A package is software in one file, and dnf installs it together with what it needs."
+    },
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`>` sends what a command prints into a file, and `|` into another command."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "`chmod` sets who may read, write and run a file."
+    }
+  ],
   "parts": [
     {
       "title": "A package and its record",
       "text": [
-        "An **rpm** file is one package. When it is installed, its name, version, files, sizes, permissions and checksums are written to a database on the machine. `dnf` fetches packages and resolves what they need; `rpm` answers questions from that database."
+        "A package comes as one file whose name ends in `.rpm`. When it is installed, the system writes down its name, its version and every file it put on the disk.",
+        "For each file the record holds the size, the permissions and a **checksum**: a short code calculated from the file's contents. If the contents change, the checksum changes too.",
+        "This record is the **package database**. dnf fetches and installs packages. The **rpm** command reads the database, so it can say where a file came from and whether it has changed."
       ]
     },
     {
       "title": "Asking about installed packages",
       "text": [
-        "`rpm -q <name>` says whether a package is installed and which version. `rpm -qa` lists them all. `rpm -qi` describes one, `-ql` lists its files, `-qc` its configuration files and `-qd` its documentation. `rpm -qR` lists what it requires. This is a quick way to find where a service keeps its settings."
+        "On a server you did not set up, you often need to know whether something is installed, and where it keeps its settings.",
+        "The shape is `rpm -q <package>`. `-q` means **query**: ask a question and change nothing. A second letter says what you want to know."
+      ],
+      "list": [
+        "- `rpm -q <package>`: is it installed, and in which version\n- `rpm -qa`: every installed package\n- `rpm -qi <package>`: information about it, with a summary of what it is for\n- `rpm -ql <package>`: the files it installed\n- `rpm -qc <package>`: only its settings files, also called configuration files\n- `rpm -qd <package>`: only its documentation files\n- `rpm -qR <package>`: what it needs in order to run"
+      ],
+      "steps": [
+        {
+          "type": "rpm -q httpd",
+          "see": "The web server package is installed. After the name come the version, the release (the distribution's own build number) and the processor type.",
+          "output": "httpd-2.4.63-20.el10_3.1.x86_64"
+        },
+        {
+          "type": "rpm -ql httpd",
+          "see": "Every file the package installed. Only the first lines are shown.",
+          "output": "/etc/httpd/conf.modules.d/00-brotli.conf\n/etc/httpd/conf.modules.d/00-systemd.conf\n/usr/lib/systemd/system/htcacheclean.service\n/usr/lib/systemd/system/httpd.service"
+        },
+        {
+          "type": "rpm -qc httpd",
+          "see": "Only the settings files of the same package: the ones you might edit.",
+          "output": "/etc/httpd/conf.modules.d/00-brotli.conf\n/etc/httpd/conf.modules.d/00-systemd.conf"
+        }
       ],
       "walk": [
         {
-          "command": "rpm -qc openssh-server",
-          "output": "/etc/pam.d/sshd\n/etc/ssh/sshd_config\n/etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf\n/etc/ssh/sshd_config.d/50-redhat.conf\n/etc/sysconfig/sshd",
-          "note": "The files you would edit."
-        },
-        {
-          "command": "rpm -qd tree",
-          "noTry": "The practice server is not set up for this",
-          "output": "/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
-          "note": "Documentation that came with the package."
+          "command": "rpm -q tree",
+          "output": "package tree is not installed",
+          "note": "rpm only knows what is installed. A package that is waiting in a repository is not in its database."
         }
       ],
-      "exercise": {"task": "Save the list of settings files of `openssh-server` to `sshd-files.txt`.", "command": "rpm -qc openssh-server > sshd-files.txt\ncat sshd-files.txt", "output": "/etc/pam.d/sshd\n/etc/ssh/sshd_config\n/etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf\n/etc/ssh/sshd_config.d/50-redhat.conf\n/etc/sysconfig/sshd"}
+      "goals": [
+        {
+          "task": "Find out which version of `sudo` is installed.",
+          "command": "rpm -q sudo",
+          "output": "sudo-1.9.17-10.p2.el10_3.13.x86_64"
+        },
+        {
+          "task": "Read what the package `sudo` is for.",
+          "command": "rpm -qi sudo",
+          "output": "Name        : sudo\nSummary     : Allows restricted root access for specified users",
+          "note": "There is more in the output."
+        },
+        {
+          "task": "Save the list of the documentation files of `sudo` in the file `sudo-docs.txt`, and print the file.",
+          "command": "rpm -qd sudo > sudo-docs.txt\ncat sudo-docs.txt",
+          "output": "/usr/share/doc/sudo\n/usr/share/doc/sudo/CONTRIBUTING.md\n/usr/share/doc/sudo/CONTRIBUTORS.md\n/usr/share/man/man1/cvtsudoers.1.gz",
+          "note": "Only the first lines are shown."
+        }
+      ],
+      "more": [
+        "Documentation often has its own folder, `/usr/share/doc/<package>`. Manual pages are under `/usr/share/man`, and `man <name>` opens them."
+      ]
     },
     {
       "title": "Who owns this file?",
       "text": [
-        "`rpm` keeps a record of every installed file. `rpm -qf` names the package a file came from, and `rpm -ql` lists a package's files."
+        "You find a file or a command on a server and want to know what put it there. rpm can look the file up the other way round: from the file to the package.",
+        "The shape is `rpm -qf <path>`. It needs the path of the file, not only a command's name. `which <command>` prints the path of a command."
+      ],
+      "list": [
+        "- `rpm -qf <path>`: the package the file came from (`f` for file)\n- `which <command>`: where that command's program is"
+      ],
+      "steps": [
+        {
+          "type": "rpm -qf /usr/sbin/httpd",
+          "see": "The web server program comes from `httpd-core`, not from the package called `httpd`. One piece of software is often split into several packages.",
+          "output": "httpd-core-2.4.63-20.el10_3.1.x86_64"
+        },
+        {
+          "type": "which tar",
+          "see": "The path of the program that runs when you type `tar`.",
+          "output": "/usr/bin/tar"
+        },
+        {
+          "type": "rpm -qf /usr/bin/tar",
+          "see": "Now the path can be looked up.",
+          "output": "tar-1.35-13.el10_2.x86_64"
+        }
       ],
       "walk": [
         {
-          "command": "rpm -qf /usr/sbin/httpd",
-          "output": "httpd-core-2.4.63-20.el10_3.1.x86_64",
-          "note": "The program is in httpd-core, not in the package named httpd."
+          "command": "rpm -qf /etc/hosts",
+          "output": "setup-2.14.5-7.el10.noarch",
+          "note": "Settings files belong to packages too. This one is from `setup`, which holds basic files of the system."
         }
       ],
-      "exercise": {"task": "Find which package the command `ls` comes from, starting from where the command is.", "command": "which ls\nrpm -qf /usr/bin/ls", "output": "alias ls='ls --color=auto'\n\t/usr/bin/ls\ncoreutils-single-9.5-14.el10_3.x86_64"}
+      "goals": [
+        {
+          "task": "Which package did the file `/etc/passwd` come from?",
+          "command": "rpm -qf /etc/passwd",
+          "output": "setup-2.14.5-7.el10.noarch"
+        },
+        {
+          "task": "You only know the command name `grep`. Find the package it belongs to.",
+          "command": "which grep\nrpm -qf /usr/bin/grep",
+          "output": "grep-3.11-10.el10.x86_64",
+          "note": "`which` also prints a second line here, about an **alias**: a short name the shell replaces with a longer command."
+        },
+        {
+          "task": "Find out whether any package made your home folder `/home/student`.",
+          "command": "rpm -qf /home/student",
+          "output": "file /home/student is not owned by any package"
+        }
+      ]
     },
     {
       "title": "Package files",
       "text": [
-        "Add `-p` to ask about an `.rpm` file that is not installed: `rpm -qpi`, `-qpl`, `-qp --requires`. `dnf download <name>` fetches one. `rpm -K <file>.rpm` checks its signature. `rpm -ivh` installs, `-Uvh` upgrades and `-e` removes, but none of them fetches dependencies. Use `sudo dnf install ./<file>.rpm` instead when you can.",
-        "For example, before you install `tree`, `rpm -qpl tree-2.1.0-8.el10.x86_64.rpm` lists every path the file would write, such as `/usr/bin/tree`."
+        "Sometimes you have an `.rpm` file that is not installed yet, and want to look inside it first. Add `-p` to a query, and rpm reads the file instead of the database.",
+        "rpm can also install and remove packages itself. It does not fetch dependencies, so use dnf for installing when you can."
+      ],
+      "list": [
+        "- `rpm -qpi <file>.rpm`: information about a package file\n- `rpm -qpl <file>.rpm`: the files it would install\n- `rpm -qpc <file>.rpm`: the settings files among them\n- `rpm -K <file>.rpm`: check that the file is undamaged and signed by a key this system trusts\n- `sudo rpm -ivh <file>.rpm`: install it; `-v` says more, `-h` draws a progress bar\n- `sudo rpm -Uvh <file>.rpm`: upgrade to it, or install it if it is not there\n- `sudo rpm -e <package>`: remove an installed package (`e` for erase)\n- `dnf download <package>`: fetch a package file without installing it"
+      ],
+      "steps": [
+        {
+          "type": "rpm -K tree-2.1.0-8.el10.x86_64.rpm",
+          "see": "This package file is in your folder. `OK` means it is undamaged, and its signature matches a trusted key.",
+          "output": "tree-2.1.0-8.el10.x86_64.rpm: digests signatures OK"
+        },
+        {
+          "type": "rpm -qpi tree-2.1.0-8.el10.x86_64.rpm",
+          "see": "What the file holds, before you install it. Only some lines are shown.",
+          "output": "Name        : tree\nVersion     : 2.1.0\nRelease     : 8.el10\nArchitecture: x86_64\nInstall Date: (not installed)"
+        },
+        {
+          "type": "sudo rpm -ivh tree-2.1.0-8.el10.x86_64.rpm",
+          "see": "rpm installs it and draws a row of `#` signs as it goes.",
+          "output": "Verifying...                          ########################################\nPreparing...                          ########################################\nUpdating / installing...\ntree-2.1.0-8.el10                     ########################################"
+        }
       ],
       "walk": [
         {
-          "command": "rpm -K tree-2.1.0-8.el10.x86_64.rpm",
-          "output": "tree-2.1.0-8.el10.x86_64.rpm: digests signatures OK",
-          "note": "The file is intact and signed with a key this system trusts."
+          "command": "rpm -q tree",
+          "output": "tree-2.1.0-8.el10.x86_64",
+          "note": "Installed, so the database knows it now. Note that you query it by name, without `.rpm`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "List the files that the package file would put on the system.",
+          "command": "rpm -qpl tree-2.1.0-8.el10.x86_64.rpm",
+          "output": "/usr/bin/tree\n/usr/share/doc/tree\n/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz"
         },
         {
-          "command": "sudo rpm -ivh tree-2.1.0-8.el10.x86_64.rpm",
-          "output": "Verifying...                          ################################# [100%]\nPreparing...                          ################################# [100%]\nUpdating / installing...\n   1:tree-2.1.0-8.el10                ################################# [100%]",
-          "note": "-i install, -v verbose, -h the row of hash marks. This works only while tree is not installed yet."
+          "task": "Install `tree` from the file, with the tool that would also fetch dependencies. Then remove it without that tool, and check that it is gone.",
+          "command": "sudo dnf install -y ./tree-2.1.0-8.el10.x86_64.rpm\nsudo rpm -e tree\nrpm -q tree",
+          "output": "package tree is not installed"
+        },
+        {
+          "task": "Now install `tree` from the file without using dnf, and check that the database knows it.",
+          "command": "sudo rpm -ivh tree-2.1.0-8.el10.x86_64.rpm\nrpm -q tree",
+          "output": "tree-2.1.0-8.el10.x86_64"
         }
       ]
     },
     {
       "title": "Has it been changed?",
       "text": [
-        "`rpm -V <name>` compares installed files with what the package recorded. No output means no difference. In the line of symbols, `S` is size, `5` is content (checksum), `T` is time, `M` is mode (permissions), `U` is the owner and `G` the group. A letter **c** marks a configuration file, which is expected to be edited, and **d** a documentation file.",
-        "`sudo dnf reinstall <name>` puts back missing or damaged program files. In our test it also put back a mode changed by hand on a program file. Configuration files that you edited are normally kept. A `?` means the check could not read the file, and \"missing (Permission denied)\" means the same: run it with sudo before believing either.",
-        "For example, you delete one of a package's programs and also edit its settings file. After `sudo dnf reinstall <name>` the program is back, and the settings file still holds your edit."
+        "When a program misbehaves, it helps to know whether its files are still as they were installed. **Verifying** compares them with the record in the database.",
+        "The shape is `rpm -V <package>`. No output means that no difference was found. Each line of output is one file that differs, with a row of signs in front.",
+        "Use `sudo`. Without it, some files cannot be read, and rpm prints `?` or `Permission denied` for them. That does not mean they are damaged."
+      ],
+      "list": [
+        "- `S`: the size differs\n- `5`: the contents differ (the checksum)\n- `M`: the mode differs, which means the permissions\n- `U` and `G`: the owner or the group differs\n- `T`: the time of the last change differs\n- `c`: before the path, marks a settings file, which you are expected to edit\n- `d`: marks a documentation file\n- `sudo dnf reinstall <package>`: put back damaged or missing program files"
+      ],
+      "steps": [
+        {
+          "type": "sudo rpm -V sudo",
+          "see": "Nothing is printed: the files of `sudo` are as they were installed."
+        },
+        {
+          "type": "echo '# note' | sudo tee -a /etc/httpd/conf/httpd.conf",
+          "see": "This adds a comment line to a settings file of the web server.",
+          "output": "# note"
+        },
+        {
+          "type": "sudo rpm -V httpd-core",
+          "see": "The size, the contents and the time differ. The `c` says it is a settings file, so a change is normal.",
+          "output": "S.5....T.  c /etc/httpd/conf/httpd.conf",
+          "then": [
+            "A dot means that this test found no difference."
+          ]
+        }
       ],
       "walk": [
         {
-          "command": "sudo rpm -V openssh-server\nsudo rpm -V tree",
-          "noTry": "The practice server is not set up for this",
-          "output": "S.5....T.  c /etc/ssh/sshd_config\n.M.......  d /usr/share/doc/tree/README",
-          "note": "A line was added to the settings file, and the mode of the README was changed."
+          "command": "sudo chmod 700 /usr/sbin/httpd\nsudo rpm -V httpd-core",
+          "output": "S.5....T.  c /etc/httpd/conf/httpd.conf\n.M.......    /usr/sbin/httpd",
+          "note": "`M` alone: only the permissions of the program were changed. It has no `c`, and nobody is meant to change it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Change the permissions of `/usr/sbin/rotatelogs`, a program of `httpd-core`, to `700`. Show that the package notices.",
+          "command": "sudo chmod 700 /usr/sbin/rotatelogs\nsudo rpm -V httpd-core",
+          "output": ".M.......    /usr/sbin/rotatelogs",
+          "note": "Other files you changed are listed too."
         },
         {
-          "command": "rpm -V openssh-server",
-          "noTry": "The practice server is not set up for this",
-          "output": "S.?....T.  c /etc/ssh/sshd_config\nmissing   c /etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf (Permission denied)\nmissing   c /etc/ssh/sshd_config.d/50-redhat.conf (Permission denied)\n..?......  c /etc/sysconfig/sshd",
-          "note": "Run without sudo: `?` and `Permission denied` mark files it may not read, not damage. The `S` and `T` are the earlier edit."
+          "task": "Change the permissions of `/usr/lib/systemd/system/httpd.service` to `600`. Then find the package that file belongs to, and show that it notices.",
+          "command": "sudo chmod 600 /usr/lib/systemd/system/httpd.service\nrpm -qf /usr/lib/systemd/system/httpd.service\nsudo rpm -V httpd",
+          "output": ".M.......    /usr/lib/systemd/system/httpd.service"
+        }
+      ],
+      "more": [
+        "`dnf reinstall` normally keeps the settings files that you edited, so `rpm -V` still lists them afterwards."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "`/usr/sbin/httpd` is giving trouble. Find the package it belongs to, then list that package's settings files.",
+          "command": "rpm -qf /usr/sbin/httpd\nrpm -qc httpd-core",
+          "output": "/etc/httpd/conf/httpd.conf",
+          "note": "One line of the list is shown here."
+        },
+        {
+          "task": "Add the line `# checked` to the end of `/etc/httpd/conf/httpd.conf`. Then find the package the file belongs to, and see how that package now sees it.",
+          "command": "echo '# checked' | sudo tee -a /etc/httpd/conf/httpd.conf\nrpm -qf /etc/httpd/conf/httpd.conf\nsudo rpm -V httpd-core",
+          "output": "S.5....T.  c /etc/httpd/conf/httpd.conf",
+          "note": "Only the line about that file is shown."
+        },
+        {
+          "task": "How many files and folders does the package `sudo` put on the system?",
+          "command": "rpm -ql sudo | wc -l",
+          "output": "19"
         }
       ]
     }
@@ -104,7 +282,11 @@
       "id": "owner",
       "prompt": "`/usr/sbin/httpd` misbehaves. How do you list its package's settings files?",
       "answer": "`rpm -qf` the file, then `rpm -qc` the package",
-      "wrong": ["`rpm -qc` the file, then `rpm -qf` the package", "`rpm -ql` the file, then `rpm -qd` it", "`rpm -V` the file, then `rpm -qi` it"],
+      "wrong": [
+        "`rpm -qc` the file, then `rpm -qf` the package",
+        "`rpm -ql` the file, then `rpm -qd` it",
+        "`rpm -V` the file, then `rpm -qi` it"
+      ],
       "why": "First find the owner, then ask for configuration files.",
       "hint": "What do you need before you can ask about a package? Parts 2 and 3."
     },
@@ -112,7 +294,11 @@
       "id": "denied",
       "prompt": "As an ordinary user, `rpm -V` calls some files missing with `Permission denied`. What do you do before you reinstall the package?",
       "answer": "Run the check again with `sudo`",
-      "wrong": ["Run `dnf reinstall` straight away", "Set those files to mode `644`", "Run `rpm -qf` on each of them"],
+      "wrong": [
+        "Run `dnf reinstall` straight away",
+        "Set those files to mode `644`",
+        "Run `rpm -qf` on each of them"
+      ],
       "why": "It could not read them.",
       "hint": "Were the files checked at all? Part 5."
     },
@@ -120,7 +306,11 @@
       "id": "config2",
       "prompt": "`rpm -V` lists `S.5....T.` for a program in `/usr/bin` that nobody was meant to touch. What do you do?",
       "answer": "Reinstall the package",
-      "wrong": ["Leave it, as edits are expected", "Set its mode back with `chmod`", "Run `rpm -qc` to restore it"],
+      "wrong": [
+        "Leave it, as edits are expected",
+        "Set its mode back with `chmod`",
+        "Run `rpm -qc` to restore it"
+      ],
       "why": "Size and checksum changed, and the file is a program, not a `c` configuration file. Restore it from the package.",
       "hint": "Is this a settings file that someone is meant to edit? Look for the `c`."
     },
@@ -128,7 +318,11 @@
       "id": "quiet2",
       "prompt": "You `chmod` a program file of `httpd-core`. What does `rpm -V httpd-core` show?",
       "answer": "A line with `M`",
-      "wrong": ["Nothing at all", "A line with `5`", "A line with `c`"],
+      "wrong": [
+        "Nothing at all",
+        "A line with `5`",
+        "A line with `c`"
+      ],
       "why": "`M` is mode.",
       "hint": "Which letter stands for permissions? Part 5."
     },
@@ -136,7 +330,11 @@
       "id": "how4",
       "prompt": "`rpm -V` flags a program file and a config file that you changed. You run `dnf reinstall`. What does `rpm -V` still list?",
       "answer": "The config file only",
-      "wrong": ["Both files, as before", "The program file only", "Nothing at all"],
+      "wrong": [
+        "Both files, as before",
+        "The program file only",
+        "Nothing at all"
+      ],
       "why": "Reinstalling puts the program back and normally leaves your edited settings, which still differ from the record.",
       "hint": "Which kind of file does a reinstall keep? Part 5."
     },
@@ -144,10 +342,19 @@
       "id": "pfile",
       "prompt": "Before installing `app.rpm`, you want to know which of its files are configuration files. Which command?",
       "answer": "`rpm -qpc app.rpm`",
-      "wrong": ["`rpm -qc app.rpm`", "`rpm -qpl app.rpm`", "`rpm -qc app`"],
+      "wrong": [
+        "`rpm -qc app.rpm`",
+        "`rpm -qpl app.rpm`",
+        "`rpm -qc app`"
+      ],
       "why": "`-c` lists configuration files, and `-p` reads the package file instead of the database.",
       "hint": "Join the letter for a package file to the letter for settings. Parts 2 and 4."
     }
   ],
-  "practice": ["rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm", "rocky-repo"]
+  "practice": [
+    "rhcsa-software-queries",
+    "rhcsa-software-find-command",
+    "rhcsa-software-local-rpm",
+    "rocky-repo"
+  ]
 }

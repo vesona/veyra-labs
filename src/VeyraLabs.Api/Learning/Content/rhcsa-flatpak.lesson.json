@@ -5,95 +5,246 @@
   "title": "Flatpak remotes and apps",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 15,
+  "minutes": 28,
   "summary": "Add a Flatpak remote, then install and remove applications, for the system or for one user.",
   "after": [
     "rhcsa-repositories"
   ],
-  "machine": {"operations": [{"op": "rhcsa_software_flatpak_lab", "args": {}}], "setup": ["dnf install -y flatpak", "flatpak remote-add --if-not-exists --no-gpg-verify lesson http://repo.lab.example.com/flatpak"], "names": {"file:///srv/flatrepo": "http://repo.lab.example.com/flatpak"}},
+  "machine": {
+    "operations": [
+      {
+        "op": "rhcsa_software_flatpak_lab",
+        "args": {}
+      }
+    ],
+    "setup": [
+      "dnf install -y flatpak",
+      "flatpak remote-add --if-not-exists --no-gpg-verify lesson http://repo.lab.example.com/flatpak"
+    ]
+  },
+  "before": [
+    {
+      "lesson": "rocky-dnf",
+      "need": "`sudo dnf install <name>` installs a package."
+    },
+    {
+      "lesson": "rhcsa-switching-users",
+      "need": "Each account has its own home folder and its own rights."
+    }
+  ],
   "parts": [
     {
       "title": "What Flatpak is",
       "text": [
-        "**Flatpak** is a second way to install software, mostly desktop applications. Each app runs in a sandbox (cut off from much of the system) on a shared base called a **runtime**, which is installed with it. Apps come from **remotes**, which are like repositories. `dnf` and `rpm` do not see them.",
-        "Install the tool with `sudo dnf install flatpak`. An app has an ID such as `org.example.Notes`. `man flatpak` lists the commands, and each has its own page, such as `man flatpak-remote-add`."
+        "**Flatpak** is a second way to install software, used mostly for desktop applications. A publisher can make one package that runs on many Linux distributions.",
+        "Each application runs in a **sandbox**, cut off from much of the system. It uses a **runtime**, a shared set of the basic files it needs, which is installed along with it.",
+        "Applications come from **remotes**, which are to Flatpak what repositories are to dnf. dnf and rpm do not see anything that Flatpak installed.",
+        "The tool itself is an ordinary package: `sudo dnf install flatpak`. It is already installed on the practice server."
       ]
     },
     {
       "title": "System or user",
       "text": [
-        "`--system` installs for everyone and is the default; it needs root or permission. `--user` installs into your own home folder and needs neither. The two sets are separate: a remote added for one user is not there for others. Read the task to see which is wanted, and use the same word on every command.",
-        "For example, `flatpak remote-add --user mine <url>` run by `omar` shows in `omar`'s `flatpak remotes` only. Neither `maria` nor `sudo flatpak remotes` lists it, so every later command for it needs `--user` too, without `sudo`."
+        "Flatpak can install for the whole machine, or for one account only. Which one is wanted changes the command, and who can see the result.",
+        "The **system** set is for everyone, and changing it needs administrator rights. The **user** set lives in one account's home folder and needs none.",
+        "The two are separate. A remote added to one set is not there in the other. Tip: once you choose `--user`, write it on every command that follows, without `sudo`."
+      ],
+      "list": [
+        "- `--system`: the set for everyone; this is what you get when you write neither\n- `--user`: your own set\n- `flatpak remotes`: lists the remotes of both sets, and says which set each is in\n- `flatpak remotes --user`, `--system`: only one set"
+      ],
+      "steps": [
+        {
+          "type": "flatpak remotes",
+          "see": "The practice server has one remote, named `lesson`, in the system set. `no-gpg-verify` means its signatures are not checked.",
+          "output": "lesson\tsystem,no-gpg-verify"
+        },
+        {
+          "type": "flatpak remote-add --user --no-gpg-verify mine http://repo.lab.example.com/flatpak",
+          "see": "This adds a remote for your account alone. No `sudo` is needed. Nothing is printed."
+        },
+        {
+          "type": "flatpak remotes",
+          "see": "Both are listed. The second column tells them apart.",
+          "output": "lesson\tsystem,no-gpg-verify\nmine\tuser,no-gpg-verify"
+        }
       ],
       "walk": [
         {
-          "command": "flatpak remote-add --no-gpg-verify other file:///srv/flatrepo",
-          "output": "error: Flatpak system operation ConfigureRemote not allowed for user",
-          "note": "An ordinary user tried to change the system set. In a terminal, a user in `wheel` is first asked for a password; with the right one the change is made, without it you get this error."
-        },
-        {
-          "command": "flatpak remote-add --user --no-gpg-verify mine file:///srv/flatrepo\nflatpak remotes",
-          "output": "lesson\tsystem,no-gpg-verify\nmine\tuser,no-gpg-verify",
-          "note": "The same user sees both sets. lesson is a system remote, added as the next part shows."
+          "command": "sudo flatpak remotes",
+          "output": "lesson\tsystem,no-gpg-verify",
+          "note": "With `sudo` you are `root`, and `mine` belongs to your account, so it is not there."
         }
       ],
-      "exercise": {"task": "Add a remote named `own` for yourself alone, and prove that the system list does not have it.", "command": "flatpak remote-add --user --no-gpg-verify own http://repo.lab.example.com/flatpak\nflatpak remotes --user\nflatpak remotes --system", "output": "own\tuser,no-gpg-verify\nlesson\tsystem,no-gpg-verify", "note": "That address is the practice server's name for the lesson's local folder."}
+      "goals": [
+        {
+          "task": "Give your own account a remote named `own` for `http://repo.lab.example.com/flatpak`, which is unsigned. Then show only your own remotes.",
+          "command": "flatpak remote-add --user --no-gpg-verify own http://repo.lab.example.com/flatpak\nflatpak remotes --user",
+          "output": "own\tuser,no-gpg-verify"
+        }
+      ],
+      "more": [
+        "Without `sudo` and without `--user`, a change is aimed at the system set. An ordinary account is then asked for a password, or is refused with `not allowed for user`."
+      ]
     },
     {
       "title": "Adding a remote",
       "text": [
-        "`sudo flatpak remote-add --if-not-exists <name> <location>`. The location is usually a URL of a `.flatpakrepo` file, which holds the address and signing key. These examples use a small test repository in a local folder, so they turn signature checks off with `--no-gpg-verify`. Do not do that with a real remote.",
-        "`flatpak remotes --show-details` shows what is set up. `flatpak remote-delete <name>` removes one. A task normally gives you the name and URL."
+        "Before you can install anything, Flatpak has to know where to get it. You add a remote with a name you choose and an address.",
+        "The shape is `flatpak remote-add <name> <address>`. The address is often a file ending in `.flatpakrepo`, which describes the remote and holds its signing key.",
+        "The remotes here are unsigned practice ones, so they need `--no-gpg-verify`. Do not switch the check off for a real remote."
+      ],
+      "list": [
+        "- `sudo flatpak remote-add <name> <address>`: add a remote for everyone\n- `--if-not-exists`: do nothing, without an error, when the name is there already\n- `--no-gpg-verify`: do not check signatures\n- `flatpak remotes --show-details`: also show each remote's address\n- `flatpak remote-ls <name>`: what the remote offers\n- `sudo flatpak remote-delete <name>`: remove a remote"
+      ],
+      "steps": [
+        {
+          "type": "flatpak remote-ls lesson",
+          "see": "Three applications and one runtime. The third column is the **application ID**, the name you install by.",
+          "output": "Calculator\torg.example.Calculator\t\tstable\nNotes\torg.example.Notes\t\tstable\nTimer\torg.example.Timer\t\tstable\nPlatform\torg.example.Platform\t\t1"
+        },
+        {
+          "type": "sudo flatpak remote-add --if-not-exists --no-gpg-verify second http://repo.lab.example.com/flatpak",
+          "see": "A second system remote. Nothing is printed."
+        },
+        {
+          "type": "sudo flatpak remotes --show-details",
+          "see": "The address is in the third column.",
+          "output": "lesson\t-\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify\nsecond\t-\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify"
+        }
       ],
       "walk": [
         {
-          "command": "sudo flatpak remote-add --if-not-exists --no-gpg-verify lesson file:///srv/flatrepo\nflatpak remotes",
-          "output": "lesson\tsystem,no-gpg-verify",
-          "note": "The second column shows the set and options."
+          "command": "sudo flatpak remote-add --if-not-exists --no-gpg-verify second http://repo.lab.example.com/flatpak\necho $?",
+          "output": "0",
+          "note": "The remote exists already. Because of `--if-not-exists` that is not an error, so the exit status is 0."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Add a system remote named `demo` from the description file `http://repo.lab.example.com/flatpak/lab.flatpakrepo`, without a signature check. Then show the addresses of the remotes.",
+          "command": "sudo flatpak remote-add --no-gpg-verify demo http://repo.lab.example.com/flatpak/lab.flatpakrepo\nsudo flatpak remotes --show-details",
+          "output": "demo\tLab Apps\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify",
+          "note": "Only the line about `demo` is shown. The name `Lab Apps` came from the file."
+        },
+        {
+          "task": "Remove the remote `demo`, and check that it is gone.",
+          "command": "sudo flatpak remote-delete demo\nflatpak remotes",
+          "output": "lesson\tsystem,no-gpg-verify"
         }
       ]
     },
     {
       "title": "Red Hat's remote",
       "text": [
-        "RHEL's documentation adds Red Hat's remote with `flatpak remote-add --if-not-exists rhel https://flatpaks.redhat.io/rhel.flatpakrepo`. On a system without a subscription you then log in with `podman login flatpaks.registry.redhat.io` using a Red Hat account. That login ends when you log out. To keep it for the whole system, copy `$XDG_RUNTIME_DIR/containers/auth.json` to `/etc/flatpak/oci-auth.json` as root. Flathub is a well known community remote. Neither is set up on Rocky by default."
+        "Red Hat publishes its own applications in a remote for RHEL. You add it from its `.flatpakrepo` file, the same way as any other.",
+        "Red Hat's documentation gives this command: `flatpak remote-add --if-not-exists rhel https://flatpaks.redhat.io/rhel.flatpakrepo`.",
+        "On a system without a subscription you then sign in to Red Hat's registry, the server that holds the applications, with `podman login flatpaks.registry.redhat.io`. **podman** is a tool you do not need to learn here.",
+        "**Flathub** is a well known community remote. Neither is set up on Rocky by default, and the practice server cannot reach them."
+      ],
+      "more": [
+        "The sign-in ends when you log out. To keep it for the whole system, copy `$XDG_RUNTIME_DIR/containers/auth.json` to `/etc/flatpak/oci-auth.json` as `root`."
       ]
     },
     {
       "title": "Install, list, remove",
       "text": [
-        "`flatpak search word` searches, `flatpak remote-ls <name>` lists what a remote has, and `sudo flatpak install <name> <app-id>` installs. `flatpak list --app` shows apps, `flatpak info <app-id>` details, `flatpak run <app-id>` starts one and `sudo flatpak update` updates.",
-        "`sudo flatpak uninstall <app-id>` removes an app. Its runtime stays, so `sudo flatpak uninstall --unused` clears runtimes nothing needs. `-y` skips the questions.",
-        "For example, after you remove `org.example.Notes`, `flatpak list` still shows `org.example.Platform`, the runtime it used. `uninstall --unused` removes it, unless another app needs it."
+        "With a remote in place you install by application ID, and name the remote to take it from. The runtime the application needs comes with it.",
+        "Removing an application leaves its runtime behind, because another application might use it. A separate command clears the ones nothing needs."
+      ],
+      "list": [
+        "- `flatpak search <word>`: search the remotes\n- `sudo flatpak install <remote> <app-id>`: install; `-y` skips the questions\n- `flatpak list`: everything installed; `--app` leaves the runtimes out\n- `flatpak info <app-id>`: details, with the remote it came from\n- `sudo flatpak update`: bring everything up to date; with an app ID, only that one\n- `sudo flatpak uninstall <app-id>`: remove an application\n- `sudo flatpak uninstall --unused`: remove the runtimes that nothing needs"
+      ],
+      "steps": [
+        {
+          "type": "flatpak search note",
+          "see": "Finds the application, with its ID and the remote that has it.",
+          "output": "Notes\torg.example.Notes\t\tstable\tlesson",
+          "then": [
+            "The remote you added earlier may be listed too."
+          ]
+        },
+        {
+          "type": "sudo flatpak install -y lesson org.example.Notes",
+          "see": "The runtime is found and installed first. Only some lines are shown.",
+          "output": "Required runtime for org.example.Notes/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote lesson\nInstallation complete."
+        },
+        {
+          "type": "flatpak list",
+          "see": "Both are installed, in the system set.",
+          "output": "Notes\torg.example.Notes\t\tstable\tsystem\nPlatform\torg.example.Platform\t\t1\tsystem"
+        }
       ],
       "walk": [
         {
-          "command": "sudo flatpak install -y lesson org.example.Notes",
-          "output": "Required runtime for org.example.Notes/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote lesson\nInstallation complete.",
-          "note": "The progress lines are trimmed. The runtime came too."
+          "command": "sudo flatpak uninstall -y org.example.Notes\nflatpak list",
+          "output": "Platform\torg.example.Platform\t\t1\tsystem",
+          "note": "The application is gone and its runtime stays. Only the list is shown."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Install the calculator from `lesson` for everyone, and show where it came from.",
+          "command": "sudo flatpak install -y lesson org.example.Calculator\nflatpak info org.example.Calculator",
+          "output": "ID: org.example.Calculator\nOrigin: lesson\nInstallation: system",
+          "note": "There is more in the output."
         },
         {
-          "command": "flatpak list --columns=application,branch,origin,installation",
-          "output": "org.example.Notes\tstable\tlesson\tsystem\norg.example.Platform\t1\tlesson\tsystem",
-          "note": "origin is the remote; installation is system or user."
+          "task": "Ask Flatpak to bring the calculator up to date, and no other application.",
+          "command": "sudo flatpak update -y org.example.Calculator",
+          "output": "Nothing to update.",
+          "note": "It is already the newest."
         },
         {
-          "command": "sudo flatpak remote-delete lesson",
-          "output": "The following refs are installed from remote 'lesson':\n\n   1) runtime/org.example.Platform/x86_64/1\n   2) app/org.example.Notes/x86_64/stable\n\nRemove them? [y/n]: n\nerror: Can't remove remote 'lesson' with installed refs",
-          "note": "A remote in use asks first. A ref is one installed app or runtime."
+          "task": "Remove the calculator, and whatever runtime is then left without a user.",
+          "command": "sudo flatpak uninstall -y org.example.Calculator\nsudo flatpak uninstall -y --unused\nflatpak list",
+          "output": "Uninstall complete.",
+          "note": "The last command prints an empty list."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Give your account a remote named `home` for `http://repo.lab.example.com/flatpak`, which is unsigned. Find out which application there is a timer, and install it for yourself only.",
+          "command": "flatpak remote-add --user --no-gpg-verify home http://repo.lab.example.com/flatpak\nflatpak remote-ls home\nflatpak install -y --user home org.example.Timer",
+          "output": "Installation complete."
+        },
+        {
+          "task": "Show that the timer is yours alone: list your own applications, then the system's.",
+          "command": "flatpak list --user --app\nflatpak list --system --app",
+          "output": "Timer\torg.example.Timer\t\tstable"
+        },
+        {
+          "task": "Clean up your account: remove the application, its unused runtime and the remote `home`.",
+          "command": "flatpak uninstall -y --user org.example.Timer\nflatpak uninstall -y --user --unused\nflatpak remote-delete --user home\nflatpak remotes --user",
+          "output": "Uninstall complete.",
+          "note": "The last command no longer lists `home`."
         }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "The remote or app is added for the wrong side", "notice": "`flatpak remotes` shows it for one account, and `sudo flatpak remotes` does not, or the other way round.", "avoid": "Read whether the task says system or one user. Use `--user` or `--system` on every command.", "task": "rhcsa-software-flatpak-user"}
+    {
+      "wrong": "The remote or app is added for the wrong side",
+      "notice": "`flatpak remotes` shows it for one account, and `sudo flatpak remotes` does not, or the other way round.",
+      "avoid": "Read whether the task says system or one user. Use `--user` or `--system` on every command.",
+      "task": "rhcsa-software-flatpak-user"
+    }
   ],
   "checks": [
     {
       "id": "user",
       "prompt": "A task says one user, without root, must have an app for herself. Which command fits?",
       "answer": "`flatpak install --user hub org.x.App`",
-      "wrong": ["`flatpak install --system hub org.x.App`", "`sudo flatpak install hub org.x.App`", "`sudo dnf install --user org.x.App`"],
+      "wrong": [
+        "`flatpak install --system hub org.x.App`",
+        "`sudo flatpak install hub org.x.App`",
+        "`sudo dnf install --user org.x.App`"
+      ],
       "why": "--user installs into her home. The remote must be added with --user too.",
       "hint": "An install is for the system or for one account. Part 2."
     },
@@ -101,7 +252,11 @@
       "id": "remote",
       "prompt": "`dnf search` and `rpm -qa` show nothing of an app that a colleague says is installed. Which command shows it?",
       "answer": "`flatpak list --app`",
-      "wrong": ["`dnf list --installed`", "`flatpak remotes`", "`rpm -ql flatpak`"],
+      "wrong": [
+        "`dnf list --installed`",
+        "`flatpak remotes`",
+        "`rpm -ql flatpak`"
+      ],
       "why": "`dnf` and `rpm` do not see Flatpak apps. `remotes` lists sources, not apps.",
       "hint": "Which tool keeps the record of these apps? Parts 1 and 5."
     },
@@ -109,7 +264,11 @@
       "id": "unused",
       "prompt": "Two apps share one runtime. You uninstall one and run `flatpak uninstall --unused`. What happens to the runtime?",
       "answer": "It stays, as the other app uses it",
-      "wrong": ["It goes, and the other app breaks", "It goes, and is fetched on next run", "It stays only if installed with `-y`"],
+      "wrong": [
+        "It goes, and the other app breaks",
+        "It goes, and is fetched on next run",
+        "It stays only if installed with `-y`"
+      ],
       "why": "`--unused` removes only runtimes that no installed app needs.",
       "hint": "What makes a runtime unused? Part 5."
     },
@@ -117,7 +276,11 @@
       "id": "other",
       "prompt": "`omar` adds a remote with `--user`. An admin must give the same app to every account. What do they need first?",
       "answer": "A system remote of their own",
-      "wrong": ["`omar` to log in and share it", "`sudo` with `--user` on each command", "A copy of `omar`'s app list"],
+      "wrong": [
+        "`omar` to log in and share it",
+        "`sudo` with `--user` on each command",
+        "A copy of `omar`'s app list"
+      ],
       "why": "The two sets are separate. An install for everyone needs the remote added system-wide.",
       "hint": "Who can see a user remote? Part 2."
     },
@@ -125,10 +288,19 @@
       "id": "name",
       "prompt": "`flatpak remote-add --user hub <url>` worked. `flatpak install --user hub org.x.App` works too. What does `sudo flatpak list` show?",
       "answer": "Nothing about this app",
-      "wrong": ["The app, marked as `user`", "The app, marked as `system`", "An error that `hub` exists"],
+      "wrong": [
+        "The app, marked as `user`",
+        "The app, marked as `system`",
+        "An error that `hub` exists"
+      ],
       "why": "With `sudo` you look at the system set and root's own, not at yours.",
       "hint": "Use the same word on every command. Which set does `sudo` see? Part 2."
     }
   ],
-  "practice": ["rhcsa-software-first-flatpak", "rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]
+  "practice": [
+    "rhcsa-software-first-flatpak",
+    "rhcsa-software-flatpak-system",
+    "rhcsa-software-flatpak-user",
+    "rhcsa-software-flatpak-cleanup"
+  ]
 }

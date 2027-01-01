@@ -5,108 +5,288 @@
   "title": "Autofs: mounting on demand",
   "skill": "disk-space",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 35,
   "summary": "Mount shares when they are first used, with indirect, direct and wildcard maps.",
   "after": [
     "rhcsa-nfs"
   ],
   "machine": {
     "operations": [
-      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/projects", "file": "plan.txt", "text": "plan"}},
-      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/home/maria", "file": "notes.txt", "text": "hello"}},
-      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/home/tom", "file": "todo.txt", "text": "todo"}}
+      {
+        "op": "rhcsa_network_export",
+        "args": {
+          "path": "/srv/nfs-demo/projects",
+          "file": "plan.txt",
+          "text": "plan"
+        }
+      },
+      {
+        "op": "rhcsa_network_export",
+        "args": {
+          "path": "/srv/nfs-demo/home/maria",
+          "file": "notes.txt",
+          "text": "hello"
+        }
+      },
+      {
+        "op": "rhcsa_network_export",
+        "args": {
+          "path": "/srv/nfs-demo/home/tom",
+          "file": "todo.txt",
+          "text": "todo"
+        }
+      }
     ],
     "setup": [
       "dnf install -y autofs",
-      "printf '/srv/demo-remote /etc/auto.lessondemo --timeout=60 nobind\\n' > /etc/auto.master.d/lessondemo.autofs",
+      "printf '/srv/demo-remote /etc/auto.lessondemo --timeout=60\\n' > /etc/auto.master.d/lessondemo.autofs",
       "printf 'projects -rw serverb:/srv/nfs-demo/projects\\n' > /etc/auto.lessondemo",
-      "printf '/- /etc/auto.lessondirect nobind\\n' > /etc/auto.master.d/lessondirect.autofs",
+      "printf '/- /etc/auto.lessondirect\\n' > /etc/auto.master.d/lessondirect.autofs",
       "printf '/srv/demo-direct/plans -ro serverb:/srv/nfs-demo/projects\\n' > /etc/auto.lessondirect",
-      "printf '/srv/demo-home /etc/auto.lessonhome nobind\\n' > /etc/auto.master.d/lessonhome.autofs",
+      "printf '/srv/demo-home /etc/auto.lessonhome\\n' > /etc/auto.master.d/lessonhome.autofs",
       "printf '* -rw serverb:/srv/nfs-demo/home/&\\n' > /etc/auto.lessonhome",
+      "printf '/srv/broken /etc/auto.broken\\n' > /etc/auto.master.d/broken.autofs",
+      "printf 'docs -rw serverb:/srv/nfs-demo/project\\n' > /etc/auto.broken",
       "systemctl enable --now autofs"
-    ],
-    "names": {"localhost": "serverb"}
+    ]
   },
+  "before": [
+    {
+      "lesson": "rhcsa-nfs",
+      "need": "A share is mounted from `<server>:<path>`."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl enable --now` starts a service now and at every start."
+    },
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`| sudo tee` writes a file that only `root` may write."
+    }
+  ],
   "parts": [
     {
       "title": "Why autofs",
       "text": [
-        "**autofs** is a service that mounts a filesystem the moment someone opens its folder, and unmounts it after it has been idle. Nothing is attached at boot, so a server that is down does not hold up the start. Install it with `sudo dnf install autofs`, plus `nfs-utils` to mount NFS shares, and start it with `sudo systemctl enable --now autofs`. Without `enable`, it is gone after a reboot.",
-        "For example, `sudo systemctl start autofs` alone works until the next restart. Afterwards `systemctl is-active autofs` says `inactive`, and opening the folder mounts nothing.",
-        "Say you want `/srv/demo-remote/projects` to appear when someone opens it. Cut the path in two.",
-        "The first file, the **master map**, names the parent folder, `/srv/demo-remote`, and points to a second file. The second file, the **map**, says what `projects` is and where it comes from. The name `projects` is called the **key**.",
-        "Put your master entries in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`. `man auto.master` and `man 5 autofs` give the formats.",
-        "There are two kinds of map. Use an **indirect** map for several folders under one parent. Use a **direct** map when a task gives one exact path."
+        "A share listed in `fstab` is mounted at every start and stays mounted, even if nobody looks at it. If its server is down, the start is slowed or a mount fails.",
+        "**autofs** is a service that mounts a share when somebody uses its folder, and unmounts it again after a quiet time. Nothing is mounted at start.",
+        "It needs the package `autofs`, and `nfs-utils` for NFS shares. Tip: enable the service as well as starting it, or it is gone after a restart."
+      ],
+      "list": [
+        "- `sudo dnf install autofs`: install it\n- `sudo systemctl enable --now autofs`: start it now and at every start\n- `systemctl is-enabled autofs`: will it start at the next start\n- `systemctl is-active autofs`: is it running now"
+      ],
+      "steps": [
+        {
+          "type": "systemctl is-enabled autofs",
+          "see": "On the practice server it is installed and set to start.",
+          "output": "enabled"
+        },
+        {
+          "type": "systemctl is-active autofs",
+          "see": "And it is running now. These are two different questions.",
+          "output": "active"
+        }
       ]
     },
     {
-      "title": "An indirect map", "figure": "autofs",
+      "title": "An indirect map",
       "text": [
-        "A master line is `/<parent> /etc/auto.<name>`. Each map line is `<key> [-<options>] <server>:/<path>`, and the folder appears as `/parent/key`. autofs makes the parent folder itself. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
-        "`--timeout=60` after the map name unmounts after 60 idle seconds; the default in `/etc/autofs.conf` here is 300. After a change to the master map, run `sudo systemctl restart autofs`."
+        "autofs has to be told two things: which folder to watch, and what to mount there. Say that you want a share to appear at `/srv/demo-remote/projects`.",
+        "The **master map** is the list of folders to watch. Each line names a parent folder and a second file. Add your lines in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`.",
+        "The second file is the **map**. It says, for each name under the parent, what to mount. That name, here `projects`, is the **key**.",
+        "This kind is an **indirect map**. autofs creates the parent folder itself, and a key does not show in it until somebody uses it."
+      ],
+      "list": [
+        "- `<parent> <map file>`: a line of the master map\n- `<key> -<options> <server>:<path>`: a line of the map\n- `-rw`, `-ro`: read and write, or read-only\n- `--timeout=60`: in the master line, unmount after 60 quiet seconds; without it, `/etc/autofs.conf` decides (300)\n- `sudo systemctl restart autofs`: needed after you change the maps"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/auto.master.d/lessondemo.autofs",
+          "see": "The master line: watch `/srv/demo-remote`, and read `/etc/auto.lessondemo`.",
+          "output": "/srv/demo-remote /etc/auto.lessondemo --timeout=60"
+        },
+        {
+          "type": "cat /etc/auto.lessondemo",
+          "see": "The map: the key, the options, and the source, written as for `mount`.",
+          "output": "projects -rw serverb:/srv/nfs-demo/projects"
+        },
+        {
+          "type": "ls /srv/demo-remote/projects",
+          "see": "Using the full path makes autofs mount the share.",
+          "output": "plan.txt"
+        }
       ],
       "walk": [
         {
-          "command": "cat /etc/auto.master.d/lessondemo.autofs\ncat /etc/auto.lessondemo",
-          "output": "/srv/demo-remote /etc/auto.lessondemo --timeout=60 nobind\nprojects -rw localhost:/srv/nfs-demo/projects",
-          "note": "The last word, nobind, is explained below."
-        },
-        {
-          "command": "ls /srv/demo-remote\nls /srv/demo-remote/projects\nls /srv/demo-remote\nfindmnt -t nfs4 -o TARGET,SOURCE,FSTYPE",
-          "output": "byroot\nmine\nplan.txt\nprojects\nTARGET                    SOURCE                           FSTYPE\n/srv/demo-remote/projects localhost:/srv/nfs-demo/projects nfs4",
-          "note": "The first ls printed nothing. Naming the key mounted it, and then it was listed."
+          "command": "ls /srv/demo-remote",
+          "output": "projects",
+          "note": "Now the key is listed, because it is mounted. Before its first use this folder looks empty."
         }
       ],
-      "exercise": {"task": "Make your own map so that `/srv/mine/data` mounts `serverb:/srv/nfs-demo/projects` when opened. Prove it.", "command": "echo '/srv/mine /etc/auto.mine' | sudo tee /etc/auto.master.d/mine.autofs\necho 'data -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.mine\nsudo systemctl restart autofs\nls /srv/mine/data\nfindmnt -t nfs4 -o TARGET,SOURCE,FSTYPE", "output": "/srv/mine /etc/auto.mine\ndata -rw serverb:/srv/nfs-demo/projects\nplan.txt\nTARGET         SOURCE                         FSTYPE\n/srv/mine/data serverb:/srv/nfs-demo/projects nfs4"}
+      "goals": [
+        {
+          "task": "Make `/srv/mine/data` show the projects share of `serverb`, `/srv/nfs-demo/projects`, whenever somebody opens it. Open it to prove it.",
+          "command": "echo '/srv/mine /etc/auto.mine' | sudo tee /etc/auto.master.d/mine.autofs\necho 'data -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.mine\nsudo systemctl restart autofs\nls /srv/mine/data",
+          "output": "plan.txt",
+          "note": "The shown way writes each file with `tee`. An editor does the same."
+        },
+        {
+          "task": "Show what is mounted there, with its source and type.",
+          "command": "findmnt -t nfs4 -o TARGET,SOURCE,FSTYPE",
+          "output": "/srv/mine/data serverb:/srv/nfs-demo/projects nfs4",
+          "note": "Other mounts may be listed too."
+        }
+      ],
+      "figure": "autofs"
     },
     {
       "title": "A direct map",
       "text": [
-        "A **direct map** puts mounts at full paths of your choosing. The master line starts with `/-`, and each map key is the full path. These folders are visible before they are used."
+        "Sometimes a share has to appear at one exact path, inside a folder that holds other things. autofs must not take over that whole folder.",
+        "A **direct map** does this. Its master line starts with `/-`, which means that there is no parent, and each key in the map is a full path."
+      ],
+      "list": [
+        "- `/- <map file>`: the master line of a direct map\n- `<full path> -<options> <server>:<path>`: a line of the map"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/auto.master.d/lessondirect.autofs",
+          "see": "`/-` where the parent would be.",
+          "output": "/- /etc/auto.lessondirect"
+        },
+        {
+          "type": "cat /etc/auto.lessondirect",
+          "see": "The key is a whole path.",
+          "output": "/srv/demo-direct/plans -ro serverb:/srv/nfs-demo/projects"
+        },
+        {
+          "type": "ls /srv/demo-direct",
+          "see": "Unlike an indirect key, this one can be seen before it is used.",
+          "output": "plans"
+        }
       ],
       "walk": [
         {
-          "command": "cat /etc/auto.master.d/lessondirect.autofs\ncat /etc/auto.lessondirect\nls /srv/demo-direct",
-          "output": "/- /etc/auto.lessondirect nobind\n/srv/demo-direct/plans -ro localhost:/srv/nfs-demo/projects\nplans",
-          "note": "Indirect keys are single names. Direct keys are full paths."
+          "command": "cat /srv/demo-direct/plans/plan.txt",
+          "output": "plan",
+          "note": "Reading a file inside mounts the share."
+        }
+      ],
+      "goals": [
+        {
+          "task": "With a direct map, make the projects share of `serverb` appear at `/srv/one/report`, read-only. Read `plan.txt` through that path.",
+          "command": "echo '/- /etc/auto.one' | sudo tee /etc/auto.master.d/one.autofs\necho '/srv/one/report -ro serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.one\nsudo systemctl restart autofs\ncat /srv/one/report/plan.txt",
+          "output": "plan"
         }
       ]
     },
     {
       "title": "The wildcard",
       "text": [
-        "One line can serve any number of folders. The key `*` matches whatever name is asked for, and `&` in the location is replaced by that name. This is the usual way to give each user a home folder from a server: the map's parent folder plus the user name must equal the home directory in `getent passwd <user>`.",
-        "With SELinux, home folders on NFS also need `sudo setsebool -P use_nfs_home_dirs on`."
+        "A server often holds one folder for each user, and you do not want a line for each. One line can serve them all.",
+        "In an indirect map, the key `*` matches whatever name is asked for. A `&` in the source is replaced by that name.",
+        "For home folders, the parent plus the user's name must equal the home folder that `getent passwd <user>` shows. With SELinux, also run `sudo setsebool -P use_nfs_home_dirs on`."
+      ],
+      "list": [
+        "- `*`: as the key, any name\n- `&`: in the source, the name that was asked for"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/auto.lessonhome",
+          "see": "One line. The master map watches `/srv/demo-home` with this file.",
+          "output": "* -rw serverb:/srv/nfs-demo/home/&"
+        },
+        {
+          "type": "ls /srv/demo-home/maria",
+          "see": "autofs mounts `serverb:/srv/nfs-demo/home/maria` here.",
+          "output": "notes.txt"
+        }
       ],
       "walk": [
         {
-          "command": "cat /etc/auto.master.d/lessonhome.autofs\ncat /etc/auto.lessonhome\ncat /srv/demo-home/maria/notes.txt\nls /srv/demo-home/tom\nls /srv/demo-home",
-          "output": "/srv/demo-home /etc/auto.lessonhome nobind\n* -rw localhost:/srv/nfs-demo/home/&\nhello\nmaria\ntom",
-          "note": "tom is empty, so its ls printed nothing. Both folders were mounted by being asked for."
+          "command": "ls /srv/demo-home/tom\nls /srv/demo-home",
+          "output": "todo.txt\nmaria\ntom",
+          "note": "The same line served `tom`. Both folders are listed once they have been used."
+        }
+      ],
+      "goals": [
+        {
+          "task": "With one line in the map, make `/srv/people/<name>` show the folder of that name below `/srv/nfs-demo/home` on the server. Then list the folder of tom.",
+          "command": "echo '/srv/people /etc/auto.people' | sudo tee /etc/auto.master.d/people.autofs\necho '* -rw serverb:/srv/nfs-demo/home/&' | sudo tee /etc/auto.people\nsudo systemctl restart autofs\nls /srv/people/tom",
+          "output": "todo.txt"
         }
       ]
     },
     {
       "title": "Checking and fixing",
       "text": [
-        "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps as they are written now. The service itself may still need a restart to read them. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
-        "For example, you change the server name in a direct map and the folder still shows the old server's files. `automount -m` prints the new line. After `sudo systemctl restart autofs` the folder shows the new server's files.",
-        "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
+        "Test a map by using its path. If nothing appears, look for a typing mistake: in the parent folder, the map's file name, the key, the server or the path.",
+        "autofs reads the master map when it starts, so restart it after every change, and then test again.",
+        "Do not list the same share in `/etc/fstab` as well. If it is there, unmount it and delete that line before autofs takes over."
       ],
-      "exercise": {"task": "Break and fix: map `/srv/fix/docs` to the wrong path `serverb:/srv/nfs-demo/nothing`, see it fail, then correct it.", "command": "echo '/srv/fix /etc/auto.fix' | sudo tee /etc/auto.master.d/fix.autofs\necho 'docs -rw serverb:/srv/nfs-demo/nothing' | sudo tee /etc/auto.fix\nsudo systemctl restart autofs\nls /srv/fix/docs\necho 'docs -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.fix\nsudo systemctl restart autofs\nls /srv/fix/docs", "output": "/srv/fix /etc/auto.fix\ndocs -rw serverb:/srv/nfs-demo/nothing\nls: cannot access '/srv/fix/docs': No such file or directory\ndocs -rw serverb:/srv/nfs-demo/projects\nplan.txt"}
+      "list": [
+        "- `systemctl status autofs`: is it running\n- `sudo journalctl -u autofs`: what it reported\n- `sudo automount -m`: the maps as autofs reads them; the practice server cannot run it\n- `findmnt`: what is really mounted"
+      ],
+      "steps": [
+        {
+          "type": "ls /srv/broken/docs",
+          "see": "This practice server has a map with a mistake in it. The path does not open.",
+          "output": "ls: cannot access '/srv/broken/docs': No such file or directory"
+        }
+      ],
+      "goals": [
+        {
+          "task": "`/srv/broken/docs` should show the projects share of `serverb`. Find out why it does not, repair it and prove it.",
+          "command": "cat /etc/auto.master.d/broken.autofs\ncat /etc/auto.broken\nsudo sed -i 's#nfs-demo/project$#nfs-demo/projects#' /etc/auto.broken\nsudo systemctl restart autofs\nls /srv/broken/docs",
+          "output": "plan.txt"
+        }
+      ],
+      "more": [
+        "When the server and the client are the same machine, autofs may use a local shortcut in place of NFS. The option `nobind` stops that."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which kind of map to use."
+      ],
+      "goals": [
+        {
+          "task": "A team wants the projects share at `/srv/team/plans` only, and `/srv/team` holds other files that must stay. Set it up and read `plan.txt`.",
+          "command": "sudo mkdir -p /srv/team\necho '/- /etc/auto.team' | sudo tee /etc/auto.master.d/team.autofs\necho '/srv/team/plans -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.team\nsudo systemctl restart autofs\ncat /srv/team/plans/plan.txt",
+          "output": "plan"
+        },
+        {
+          "task": "Show that autofs will still be running after a restart.",
+          "command": "systemctl is-enabled autofs",
+          "output": "enabled"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "autofs is started but not enabled", "notice": "The folder mounts today and nothing happens after a restart.", "avoid": "Use `sudo systemctl enable --now autofs`.", "task": "rhcsa-network-autofs-first"},
-    {"wrong": "A map is changed but the old one is still used", "notice": "The folder shows the old files, or stays empty.", "avoid": "Restart autofs, then compare with `sudo automount -m`."}
+    {
+      "wrong": "autofs is started but not enabled",
+      "notice": "The folder mounts today and nothing happens after a restart.",
+      "avoid": "Use `sudo systemctl enable --now autofs`.",
+      "task": "rhcsa-network-autofs-first"
+    },
+    {
+      "wrong": "A map is changed but the old one is still used",
+      "notice": "The folder shows the old files, or stays empty.",
+      "avoid": "Restart autofs, then compare with `sudo automount -m`."
+    }
   ],
   "checks": [
     {
       "id": "enable",
       "prompt": "`systemctl is-enabled autofs` says `enabled` and `is-active` says `inactive`. A user opens a mapped folder. What happens?",
       "answer": "Nothing is mounted until it starts",
-      "wrong": ["It mounts, as it is enabled", "It mounts after the idle timeout", "It starts the service by itself"],
+      "wrong": [
+        "It mounts, as it is enabled",
+        "It mounts after the idle timeout",
+        "It starts the service by itself"
+      ],
       "why": "`enabled` is about the next boot. Now the service is not running, so nothing watches the folder.",
       "hint": "`enable` and `start` answer different questions. Part 1."
     },
@@ -114,7 +294,11 @@
       "id": "empty",
       "prompt": "The master line is `/remote /etc/auto.remote` and the map has the key `docs`. `ls /remote` is empty. Is it broken?",
       "answer": "Not yet known: try `ls /remote/docs`",
-      "wrong": ["Yes, the key should show at once", "Yes, `/remote/docs` must be made by hand", "No, it works only for `root`"],
+      "wrong": [
+        "Yes, the key should show at once",
+        "Yes, `/remote/docs` must be made by hand",
+        "No, it works only for `root`"
+      ],
       "why": "A key of an indirect map appears when its full path is used.",
       "hint": "When does autofs mount? Part 2."
     },
@@ -122,7 +306,11 @@
       "id": "direct",
       "prompt": "A task wants a share at `/srv/reports`, and `/srv` holds other folders that must stay. Which master line fits best?",
       "answer": "`/- /etc/auto.direct`",
-      "wrong": ["`/srv /etc/auto.srv`", "`/srv/reports /etc/auto.direct`", "`* /etc/auto.direct`"],
+      "wrong": [
+        "`/srv /etc/auto.srv`",
+        "`/srv/reports /etc/auto.direct`",
+        "`* /etc/auto.direct`"
+      ],
       "why": "A direct map puts mounts at full paths and does not take over the parent folder.",
       "hint": "One exact path is asked. Which kind of map is for that? Part 3."
     },
@@ -130,7 +318,11 @@
       "id": "wild",
       "prompt": "The master line is `/people /etc/auto.people` and the map says `* -rw nas:/home/&`. What is mounted when `ana` opens `/people/ben`?",
       "answer": "`nas:/home/ben`",
-      "wrong": ["`nas:/home/ana`", "`nas:/home`", "`nas:/people/ben`"],
+      "wrong": [
+        "`nas:/home/ana`",
+        "`nas:/home`",
+        "`nas:/people/ben`"
+      ],
       "why": "`*` matches the name asked for and `&` is replaced by it, whoever asks.",
       "hint": "Which name takes the place of `&`: the user or the folder? Part 4."
     },
@@ -138,10 +330,18 @@
       "id": "where",
       "prompt": "You add a new indirect map for `/data` to the master map. `ls /data` says there is no such folder. What did you skip?",
       "answer": "Restarting `autofs`",
-      "wrong": ["Making `/data` with `mkdir`", "Listing the share in fstab", "Mounting `/data` once by hand"],
+      "wrong": [
+        "Making `/data` with `mkdir`",
+        "Listing the share in fstab",
+        "Mounting `/data` once by hand"
+      ],
       "why": "The service reads the master map when it starts. It makes the parent folder itself.",
       "hint": "Who creates the parent folder, and when does it read the map? Part 2."
     }
   ],
-  "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
+  "practice": [
+    "rhcsa-network-autofs-first",
+    "rhcsa-network-autofs-direct",
+    "rhcsa-network-autofs-home"
+  ]
 }

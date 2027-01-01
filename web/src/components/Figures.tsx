@@ -351,25 +351,25 @@ function Autofs() {
   const parent = 'font-bold underline decoration-dotted decoration-2 underline-offset-4'
   const steps = [
     { when: 'Someone opens the path', text: <><Mono className={parent}>/srv/demo-remote</Mono><Mono>/</Mono><Mono className={marked}>projects</Mono></> },
-    { when: 'autofs mounts the share there', text: <Mono>localhost:/srv/nfs-demo/projects</Mono> },
+    { when: 'autofs mounts the share there', text: <Mono>serverb:/srv/nfs-demo/projects</Mono> },
     { when: 'Nobody uses it for 60 seconds', text: 'autofs unmounts it, until the path is opened again' },
   ]
   return (
     <Drawing title="Two files make one path, and opening that path mounts it." says={[
       'The master map file `/etc/auto.master.d/lessondemo.autofs` names the parent folder `/srv/demo-remote` and the map file `/etc/auto.lessondemo`.',
-      'The map file `/etc/auto.lessondemo` names the key `projects` and the share `localhost:/srv/nfs-demo/projects`.',
+      'The map file `/etc/auto.lessondemo` names the key `projects` and the share `serverb:/srv/nfs-demo/projects`.',
       'Parent and key together make the path `/srv/demo-remote/projects`.',
       'When someone opens that path, autofs mounts the share there. After 60 seconds without use it unmounts it, until the path is opened again.',
     ]}>
       <div className="grid gap-3 @xl:grid-cols-2">
         <div className={box}>
           <p className="text-muted">Master map <Mono>/etc/auto.master.d/lessondemo.autofs</Mono></p>
-          <p className="mt-2"><Mono className={parent}>/srv/demo-remote</Mono> <Mono>/etc/auto.lessondemo --timeout=60 nobind</Mono></p>
+          <p className="mt-2"><Mono className={parent}>/srv/demo-remote</Mono> <Mono>/etc/auto.lessondemo --timeout=60</Mono></p>
           <p className="mt-1">the parent folder, then the map file</p>
         </div>
         <div className={box}>
           <p className="text-muted">Map <Mono>/etc/auto.lessondemo</Mono></p>
-          <p className="mt-2"><Mono className={marked}>projects</Mono> <Mono>-rw localhost:/srv/nfs-demo/projects</Mono></p>
+          <p className="mt-2"><Mono className={marked}>projects</Mono> <Mono>-rw serverb:/srv/nfs-demo/projects</Mono></p>
           <p className="mt-1">the key, options, then the share</p>
         </div>
       </div>

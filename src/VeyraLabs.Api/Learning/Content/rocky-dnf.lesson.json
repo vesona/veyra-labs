@@ -5,7 +5,7 @@
   "title": "Installing software with dnf",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 16,
+  "minutes": 35,
   "summary": "Find, install, update and remove packages, and undo a change.",
   "after": [],
   "machine": {
@@ -15,104 +15,320 @@
       "createrepo_c /var/lib/veyralab/repo"
     ]
   },
+  "before": [
+    {
+      "lesson": "rhcsa-first-commands",
+      "need": "`sudo` in front of a command runs it as `root`, the administrator."
+    },
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`|` sends what one command prints into another, and `tee -a` adds it to a file."
+    },
+    {
+      "lesson": "rhcsa-editing",
+      "need": "You can change a settings file in an editor."
+    }
+  ],
   "parts": [
     {
       "title": "What a package manager does",
       "text": [
-        "A **package** holds a program's files, its version and a list of what it needs. **dnf** reads the lists each repository publishes, works out those **dependencies**, downloads the packages and records what it installed.",
-        "Because it keeps that record, software installed this way can be updated and removed cleanly. A file copied in by hand cannot."
+        "A program on Linux is usually many files: the program itself, its settings and its manual page. A **package** bundles them into one file, with a version number and a list of what the program needs in order to run.",
+        "What it needs are its **dependencies**: other packages that must be installed too. Finding and installing them one by one is slow and easy to get wrong.",
+        "**dnf** is the **package manager** of Rocky Linux and RHEL, the tool that installs, updates and removes software. It downloads a package, adds its dependencies and keeps a record of everything it installed.",
+        "Packages are published in **repositories**, collections that dnf downloads from. A file you copy onto the system yourself is not in dnf's record, so dnf will never update or remove it."
       ]
     },
     {
       "title": "Finding and installing",
       "text": [
-        "`dnf search word` looks in names and summaries. `dnf info <name>` describes a package. `dnf provides '*/<name>'` finds which package supplies a file or command you are missing. `sudo dnf install <name>` installs, `remove` takes away, and `upgrade` updates one package or, with no name, everything. `-y` answers yes. `dnf list --installed` and `dnf check-upgrade` show what you have and what is newer.",
-        "`sudo dnf install ./<file>.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file.",
-        "For example, you copy a new version of a tool into `/usr/local/bin` with `cp`. `dnf list --installed` does not show it, `rpm -qf` says no package owns it, and `dnf upgrade` never touches it.",
-        "Without a repository to fetch from, dnf can use only the files you name. Give it a package and what it needs in one command, for example with `./*.rpm`."
+        "Before you can install something, you need the name of its package. That name is not always the name of the command, so dnf can look it up.",
+        "The shape is `dnf <subcommand> <name>`, where the **subcommand** is the word that says what to do. Looking things up works for anyone. Changing what is installed needs `sudo`.",
+        "Tip: before you answer `y`, read the list dnf shows. Removing one package can take others with it."
+      ],
+      "list": [
+        "- `dnf search <word>`: find packages by a word in their name or short description\n- `dnf info <name>`: describe one package\n- `dnf provides '*/<file>'`: find the package that contains a file\n- `sudo dnf install <name>`: install a package and its dependencies\n- `sudo dnf remove <name>`: remove a package\n- `sudo dnf upgrade <name>`: move a package to the newest version; without a name, every package\n- `dnf check-upgrade`: list the packages that have a newer version\n- `dnf list --installed`: list what is installed\n- `-y` (`--assumeyes`): answer yes to dnf's question in advance"
+      ],
+      "steps": [
+        {
+          "type": "dnf info tree",
+          "see": "What is known about the package `tree`, which is not installed yet. `Repository` is where it would come from, and `Summary` says what it is for. Only the first lines are shown.",
+          "output": "Available Packages\nName         : tree\nVersion      : 2.1.0\nRelease      : 8.el10\nArchitecture : x86_64\nSize         : 56 k\nSource       : tree-2.1.0-8.el10.src.rpm\nRepository   : baseos\nSummary      : File system tree viewer"
+        },
+        {
+          "type": "sudo dnf install -y tree",
+          "see": "dnf downloads the package and installs it. `Complete!` means it worked. Only the end of the output is shown.",
+          "output": "Installed:\n  tree-2.1.0-8.el10.x86_64\n\nComplete!",
+          "then": [
+            "Without `-y`, dnf first shows what it is going to do and asks `Is this ok [y/N]`."
+          ]
+        },
+        {
+          "type": "dnf provides '*/bin/nmap'",
+          "see": "Which package holds the command `nmap`. The first line starts with the package name, then its version, so the package is `nmap`.",
+          "output": "nmap-4:7.92-5.el10.x86_64 : Network exploration tool and security scanner\nRepo        : appstream\nMatched from:\nFilename    : /usr/bin/nmap",
+          "then": [
+            "The `*` stands for any folders in front of `bin/nmap`. The quotes stop the shell from treating `*` as a pattern for file names."
+          ]
+        }
       ],
       "walk": [
         {
-          "command": "dnf provides '*/bin/nmap'",
-          "output": "nmap-4:7.92-5.el10.x86_64 : Network exploration tool and security scanner\nRepo        : appstream\nMatched from:\nFilename    : /usr/bin/nmap",
-          "note": "The package name is before the version. Here it is nmap."
-        },
-        {
-          "command": "sudo dnf upgrade -y curl",
-          "output": "Upgraded:\n  curl-8.12.1-9.el10_3.x86_64       libcurl-minimal-8.12.1-9.el10_3.x86_64      \n\nComplete!",
-          "note": "The last lines. dnf also upgraded the library curl needs."
-        },
-        {
-          "command": "sudo dnf --disablerepo='*' install -y ./tcpdump*.rpm",
-          "noTry": "The practice server answers differently",
-          "output": "Error: \n Problem: conflicting requests\n  - nothing provides libpcap.so.1()(64bit) needed by tcpdump-14:4.99.4-10.el10.x86_64 from @commandline",
-          "note": "With every repository off, one file is not enough. The message names what is missing."
-        },
-        {
-          "command": "sudo dnf --disablerepo='*' install -y ./*.rpm",
-          "noTry": "The practice server answers differently",
-          "output": "Installed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  tcpdump-14:4.99.4-10.el10.x86_64     \n\nComplete!",
-          "note": "The last lines. The two libraries were in the same folder."
+          "command": "sudo dnf install -y tree",
+          "output": "Package tree-2.1.0-8.el10.x86_64 is already installed.\nDependencies resolved.\nNothing to do.\nComplete!",
+          "note": "Asking for what is already there does no harm and changes nothing."
         }
       ],
-      "exercise": {"task": "Find which package brings the command `semanage`, and prove that it is installed here.", "command": "dnf provides '*/semanage'\nrpm -q policycoreutils-python-utils", "output": "policycoreutils-python-utils-3.11-1.el10.noarch : SELinux policy core python utilities\npolicycoreutils-python-utils-3.11-1.el10.noarch"}
+      "goals": [
+        {
+          "task": "Find out what the package `zsh` is for, without installing it.",
+          "command": "dnf info zsh",
+          "output": "Name         : zsh\nVersion      : 5.9\nSummary      : Powerful interactive shell",
+          "note": "There is more in the output. The `Summary` line answers the question."
+        },
+        {
+          "task": "The command `semanage` is used to change SELinux settings. Which package does it come from?",
+          "command": "dnf provides '*/semanage'",
+          "output": "policycoreutils-python-utils-3.11-1.el10.noarch : SELinux policy core python utilities",
+          "note": "The same package may be listed twice: once as installed, once in its repository."
+        },
+        {
+          "task": "Install the package `zsh`, then remove it again.",
+          "command": "sudo dnf install -y zsh\nsudo dnf remove -y zsh",
+          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!"
+        },
+        {
+          "task": "Bring the package `curl` up to date, and leave the other packages as they are.",
+          "command": "sudo dnf upgrade -y curl",
+          "output": "Upgraded:\n  curl-8.12.1-9.el10_3.x86_64\n\nComplete!"
+        }
+      ],
+      "more": [
+        "Older guides use `yum`. On RHEL 10 and Rocky 10 that name still works and runs dnf."
+      ]
     },
     {
       "title": "Repositories",
       "text": [
-        "`dnf` installs packages from **repositories**. Each is described in a `.repo` file in `/etc/yum.repos.d`: an id in brackets, a `baseurl` or mirror list, `enabled`, and `gpgcheck`.",
-        "The publisher **signs** a package with a private key. With `gpgcheck=1`, dnf checks that with the matching public key: who made it, and that nobody changed it. Leave it on. Writing these files is the next lesson but one, [Setting up repositories](/learn/rhcsa-repositories).",
-        "For example, someone who controls a mirror swaps in a changed package. With `gpgcheck=1`, dnf refuses it because the signature does not match. With `gpgcheck=0`, dnf installs it without a word."
+        "dnf does not search the whole internet. It asks only the repositories the computer has been told about. Each one is described in a file that ends in `.repo`, in the folder `/etc/yum.repos.d`.",
+        "The publisher **signs** each package with a secret key. A matching public key checks it, which shows who made the package and that nobody changed it since. With checking on, dnf refuses a package that is unsigned or was changed.",
+        "You will write these files yourself in [Setting up repositories](/learn/rhcsa-repositories). Here you look at them and switch them on and off."
+      ],
+      "list": [
+        "- `dnf repolist`: the repositories that are switched on\n- `dnf repolist --all`: every repository, with `enabled` or `disabled` beside it\n- `sudo dnf config-manager --set-disabled <id>`: switch one off, until you switch it on again\n- `sudo dnf config-manager --set-enabled <id>`: switch one on\n- `--disablerepo=<id>`: leave one out, for this command only\n- `--enablerepo=<id>`: use one that is off, for this command only"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/yum.repos.d/veyra-internal.repo",
+          "see": "The description of one repository on this practice server.",
+          "output": "[veyra-internal]\nname=Internal packages\nbaseurl=file:///var/lib/veyralab/repo\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10",
+          "then": [
+            "- `[veyra-internal]`: the **id**, the short name you give to dnf\n- `baseurl`: where the packages are, here a folder on this computer\n- `enabled=1`: it is switched on; `0` would be off\n- `gpgcheck=1`: check every signature, with the public key named in `gpgkey`"
+          ]
+        },
+        {
+          "type": "dnf repolist",
+          "see": "The repositories dnf uses now: the id of each, then its longer name.",
+          "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\nextras                          Rocky Linux 10 - Extras\nveyra-internal                  Internal packages"
+        },
+        {
+          "type": "dnf --disablerepo=extras repolist",
+          "see": "The same list without `extras`.",
+          "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\nveyra-internal                  Internal packages"
+        }
       ],
       "walk": [
         {
-          "command": "cat /etc/yum.repos.d/veyra-internal.repo",
-          "output": "[veyra-internal]\nname=Internal packages\nbaseurl=file:///var/lib/veyralab/repo\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10",
-          "note": "A repository can be a folder on the disk, with the index createrepo_c makes. This lab signs its packages with Rocky's key. A repository of your own would name your own key."
+          "command": "dnf repolist",
+          "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\nextras                          Rocky Linux 10 - Extras\nveyra-internal                  Internal packages",
+          "note": "`extras` is back: `--disablerepo` lasted for one command and changed no file."
         }
       ],
-      "exercise": {"task": "Switch the repository `extras` off, prove that it is off, then switch it on again.", "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all | grep extras\nsudo dnf config-manager --set-enabled extras", "output": "extras                          Rocky Linux 10 - Extras        disabled"}
+      "goals": [
+        {
+          "task": "Switch the repository `extras` off so that it stays off, and check.",
+          "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all",
+          "output": "extras                          Rocky Linux 10 - Extras        disabled",
+          "note": "Only the line about `extras` is shown here."
+        },
+        {
+          "task": "Switch it on again, and check that dnf uses it.",
+          "command": "sudo dnf config-manager --set-enabled extras\ndnf repolist",
+          "output": "extras                          Rocky Linux 10 - Extras"
+        },
+        {
+          "task": "List every repository this server knows, also the ones that are switched off.",
+          "command": "dnf repolist --all",
+          "output": "crb                             Rocky Linux 10 - CRB           disabled",
+          "note": "One line of the list is shown here."
+        }
+      ]
     },
     {
       "title": "Groups",
       "text": [
-        "A **package group** is a named set for a job. `dnf group list` shows them, `dnf group info \"System Tools\"` shows what is inside, and `sudo dnf group install \"System Tools\"` installs its default members. `sudo dnf group remove \"System Tools\"` removes the packages that came with the group. Read the list before you agree."
+        "Some jobs need many packages at once. A **package group** is a named set of them, such as `System Tools`.",
+        "A name with a space in it must be in quotes, so the shell passes it on as one word. `Default Packages` in a group are installed with it. `Optional Packages` are not."
+      ],
+      "list": [
+        "- `dnf group list`: the groups there are\n- `dnf group list --installed`: the groups that are installed\n- `dnf group info \"<group>\"`: what is in one group\n- `sudo dnf group install \"<group>\"`: install a group\n- `sudo dnf group remove \"<group>\"`: remove a group and what came with it"
+      ],
+      "steps": [
+        {
+          "type": "dnf group list",
+          "see": "Two kinds. An **environment group** is a set of groups, picked when a system is installed, and you do not need it here. The ordinary groups are listed under `Available Groups`. Only some lines are shown.",
+          "output": "Available Environment Groups:\n   Server with GUI\n   Server\n   Minimal Install\nAvailable Groups:\n   Legacy UNIX Compatibility\n   Console Internet Tools\n   Development Tools\n   Network Servers\n   Security Tools\n   System Tools"
+        },
+        {
+          "type": "dnf group info \"System Tools\"",
+          "see": "What the group holds. Only the first lines are shown.",
+          "output": "Group: System Tools\n Description: This group is a collection of various tools for the system, such as the client for connecting to SMB shares and tools to monitor network traffic.\n Default Packages:\n   NetworkManager-libreswan\n   chrony\n   cifs-utils\n   libreswan\n   nmap"
+        }
       ],
       "walk": [
         {
-          "command": "dnf group info \"System Tools\"",
-          "output": "Group: System Tools\n Description: This group is a collection of various tools for the system, such as the client for connecting to SMB shares and tools to monitor network traffic.\n Default Packages:\n   NetworkManager-libreswan\n   chrony\n   cifs-utils",
-          "note": "The first lines only."
+          "command": "sudo dnf group install -y \"System Tools\"\ndnf group list --installed",
+          "output": "Installed Groups:\n   System Tools",
+          "note": "The system remembers that you installed the group, not only its packages. The output of the first command is left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Install the group `System Tools`, then remove it again with what it brought.",
+          "command": "sudo dnf group install -y \"System Tools\"\nsudo dnf group remove -y \"System Tools\"",
+          "output": "Removing Groups:\n System Tools\nComplete!",
+          "note": "Only the end of the output is shown."
+        },
+        {
+          "task": "A developer asks what the group `Development Tools` would put on the server. Look, without installing it.",
+          "command": "dnf group info \"Development Tools\"",
+          "output": "Group: Development Tools\n Description: A basic development environment.\n Mandatory Packages:\n   autoconf\n   automake",
+          "note": "Only the first lines are shown. `Mandatory Packages` are always installed with a group."
         }
       ]
     },
     {
       "title": "History and undo",
       "text": [
-        "`dnf history` lists each change with a number. `dnf history info 5` shows what one did, and `sudo dnf history undo 5` reverses it. Undoing an update works only while the old version is still in a repository. `last` means the newest."
+        "dnf writes down every change it makes and gives it a number. This **history** lets you see what happened, and take a change back.",
+        "One change is called a **transaction**: everything a single command installed, updated or removed, dependencies included."
+      ],
+      "list": [
+        "- `dnf history`: the list of transactions, newest first\n- `dnf history info <number>`: what one transaction did\n- `sudo dnf history undo <number>`: reverse it\n- `last`: can stand in place of a number, and means the newest transaction"
+      ],
+      "steps": [
+        {
+          "type": "sudo dnf install -y nmap-ncat",
+          "see": "A package with two dependencies. Only the end of the output is shown.",
+          "output": "Installed:\n  libibverbs-1:61.0-2.el10_2.x86_64\n  libpcap-14:1.10.4-7.el10_3.2.x86_64\n  nmap-ncat-4:7.92-5.el10.x86_64\n\nComplete!"
+        },
+        {
+          "type": "dnf history info last",
+          "see": "What that command did: three packages in one transaction. Only some lines are shown.",
+          "output": "Command Line   : install -y nmap-ncat\nPackages Altered:\n    Install   nmap-ncat-7.92-5.el10.x86_64                  @appstream\n    Install   libibverbs-61.0-2.el10_2.x86_64               @baseos\n    Install   libpcap-1.10.4-7.el10_3.2.x86_64              @baseos"
+        },
+        {
+          "type": "sudo dnf history undo last -y",
+          "see": "All three are removed again.",
+          "output": "Removed:\n  libibverbs-1:61.0-2.el10_2.x86_64\n  libpcap-14:1.10.4-7.el10_3.2.x86_64\n  nmap-ncat-4:7.92-5.el10.x86_64\n\nComplete!"
+        }
       ],
       "walk": [
         {
-          "command": "sudo dnf history undo last -y",
-          "noTry": "The practice server answers differently",
-          "output": "Removed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  nmap-ncat-4:7.92-5.el10.x86_64       \n\nComplete!",
-          "note": "Here the last change had installed nmap-ncat and two packages it needs. Undo removed all three."
+          "command": "dnf list --installed nmap-ncat",
+          "output": "Error: No matching Packages to list",
+          "note": "The package is gone: undoing the transaction removed it together with its dependencies.",
+          "builds": true
         }
       ],
-      "exercise": {"task": "Install the package `tree`, find the change in the history, and undo it.", "command": "sudo dnf install -y tree\ndnf history\nsudo dnf history undo last -y\nrpm -q tree", "output": "Removing:\npackage tree is not installed"}
+      "goals": [
+        {
+          "task": "Install `zsh`. Then take that change back without naming the package again.",
+          "command": "sudo dnf install -y zsh\nsudo dnf history undo last -y",
+          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!"
+        },
+        {
+          "task": "Show what your last change did.",
+          "command": "dnf history info last",
+          "output": "Command Line   : history undo last -y\nPackages Altered:\n    Removed   zsh-5.9-15.el10.x86_64                        @baseos",
+          "note": "Only some lines are shown here. Undoing is itself a transaction in the history."
+        }
+      ],
+      "more": [
+        "Undoing an update works only while the old version is still in a repository."
+      ]
     },
     {
       "title": "When a package is missing",
       "text": [
-        "`dnf repolist --all` shows every repository and whether it is on. An `excludepkgs` line in `/etc/dnf/dnf.conf` hides packages even when their repository is fine.",
-        "For example, `dnf info zsh` answers `No matching Packages`, and `dnf repolist --all` shows the repository that holds it as `disabled`. Switching it on is all that is needed."
+        "`Unable to find a match` means that no repository dnf is using offers that name. Check the likely causes: a spelling mistake, a repository that is switched off, or a rule that hides the package.",
+        "The rule is an `excludepkgs=` line in `/etc/dnf/dnf.conf`, the settings file of dnf. It hides packages by name, although their repository works.",
+        "Sometimes there is no repository at all, only package files, which end in `.rpm`. dnf can install those directly, and still adds their dependencies.",
+        "With every repository off, dnf can use only the files you name. If a package needs others, name all the files in one command, such as `./*.rpm`."
+      ],
+      "list": [
+        "- `dnf repolist --all`: is a repository switched off?\n- `cat /etc/dnf/dnf.conf`: is there an `excludepkgs` line?\n- `--disableexcludes=all`: ignore those lines, for this command only\n- `dnf download <name>`: fetch a package file into your folder without installing it\n- `sudo dnf install ./<file>.rpm`: install a package file; the `./` tells dnf it is a file, not a name\n- `--disablerepo='*'`: use no repository at all"
+      ],
+      "steps": [
+        {
+          "type": "echo 'excludepkgs=nmap*' | sudo tee -a /etc/dnf/dnf.conf",
+          "see": "This adds a hiding rule, so that you can see what it does. `nmap*` means every name that starts with `nmap`.",
+          "output": "excludepkgs=nmap*"
+        },
+        {
+          "type": "sudo dnf install -y nmap",
+          "see": "The package exists, but the rule hides it. The message says that it was filtered out.",
+          "output": "All matches were filtered out by exclude filtering for argument: nmap\nError: Unable to find a match: nmap"
+        },
+        {
+          "type": "dnf download tree",
+          "see": "The package file is fetched into the folder you are in. Nothing is installed. `ls` shows the file, named `tree-2.1.0-8.el10.x86_64.rpm`."
+        }
       ],
       "walk": [
         {
-          "command": "sudo dnf install -y nmap-ncat",
-          "noTry": "The practice server answers differently",
-          "output": "All matches were filtered out by exclude filtering for argument: nmap-ncat\nError: Unable to find a match: nmap-ncat",
-          "note": "With excludepkgs=nmap* set. --disableexcludes=all ignores it for one command."
+          "command": "sudo dnf install -y --disableexcludes=all nmap",
+          "output": "Complete!",
+          "note": "The rule is still in the file. This one command did not look at it. Only the last line is shown.",
+          "builds": false
+        }
+      ],
+      "goals": [
+        {
+          "task": "Hide every package whose name starts with `zsh`, see what installing `zsh` says then, and delete the hiding rule afterwards.",
+          "command": "echo 'excludepkgs=zsh*' | sudo tee -a /etc/dnf/dnf.conf\nsudo dnf install -y zsh\nsudo sed -i '/^excludepkgs=/d' /etc/dnf/dnf.conf",
+          "output": "Error: Unable to find a match: zsh",
+          "note": "One line of the output is shown. An editor works as well as `sed`."
+        },
+        {
+          "task": "Fetch the package file of `tree` and make sure `tree` is not installed. Then install it from the file, with every repository off.",
+          "command": "dnf download tree\nsudo dnf remove -y tree\nsudo dnf --disablerepo='*' install -y ./tree*.rpm",
+          "output": "Installed:\n  tree-2.1.0-8.el10.x86_64\nComplete!"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "A script needs the command `ss`. Which package provides it?",
+          "command": "dnf provides '*/bin/ss'",
+          "output": "iproute-7.0.0-2.el10.x86_64 : Advanced IP routing and network device configuration tools",
+          "note": "The answer may be listed twice."
+        },
+        {
+          "task": "A colleague asks whether the repository `crb` is in use on this server. Find out.",
+          "command": "dnf repolist --all",
+          "output": "crb                             Rocky Linux 10 - CRB           disabled",
+          "note": "One line of the list is shown here."
+        },
+        {
+          "task": "Install `zsh`, look up which change that was, and then reverse it.",
+          "command": "sudo dnf install -y zsh\ndnf history\nsudo dnf history undo last -y",
+          "output": "Removed:\n  zsh-5.9-15.el10.x86_64\n\nComplete!"
         }
       ]
     }
@@ -122,7 +338,11 @@
       "id": "list",
       "prompt": "`dnf info htop` finds nothing. `dnf repolist --all` has no line at all for the repository that should offer it. What do you check?",
       "answer": "That its `.repo` file is there",
-      "wrong": ["That its `enabled` line is 1", "That `gpgcheck` is set to 0", "That `htop` is not excluded"],
+      "wrong": [
+        "That its `enabled` line is 1",
+        "That `gpgcheck` is set to 0",
+        "That `htop` is not excluded"
+      ],
       "why": "`--all` shows disabled repositories too. One that is not listed has not been described to `dnf`.",
       "hint": "What tells `dnf` that a repository exists? Parts 3 and 6."
     },
@@ -130,7 +350,11 @@
       "id": "gpg",
       "prompt": "A repository has `gpgcheck=1`. Its owner rebuilds a package and forgets to sign it. What happens when you install it?",
       "answer": "`dnf` refuses the unsigned package",
-      "wrong": ["It installs, as the repo is known", "It installs after a warning line", "It installs the older version"],
+      "wrong": [
+        "It installs, as the repo is known",
+        "It installs after a warning line",
+        "It installs the older version"
+      ],
       "why": "With checking on, a package needs a signature that matches a known key.",
       "hint": "What does `gpgcheck=1` ask of every package? Part 3."
     },
@@ -138,7 +362,11 @@
       "id": "hidden2",
       "prompt": "A repo is enabled and holds `foo`, but `dnf install foo` says no match. What do you check?",
       "answer": "`excludepkgs` in `dnf.conf`",
-      "wrong": ["Whether `foo` is running", "Whether `gpgcheck=1`", "The last reboot time"],
+      "wrong": [
+        "Whether `foo` is running",
+        "Whether `gpgcheck=1`",
+        "The last reboot time"
+      ],
       "why": "An exclude hides packages from a good repository.",
       "hint": "What can hide one package? Part 6."
     },
@@ -146,7 +374,11 @@
       "id": "unsigned2",
       "prompt": "A vendor's repository fails the signature check. A web page suggests `gpgcheck=0`. What do you lose if you follow it?",
       "answer": "Proof of who made each package",
-      "wrong": ["The ability to update later", "The check for dependencies", "The package's configuration files"],
+      "wrong": [
+        "The ability to update later",
+        "The check for dependencies",
+        "The package's configuration files"
+      ],
       "why": "The signature shows who built the package and that nobody changed it. Without the check, a swapped package installs.",
       "hint": "What does the signature prove? Part 3."
     },
@@ -154,18 +386,31 @@
       "id": "how4",
       "prompt": "You copied a tool into `/usr/local/bin` by hand. A colleague now wants it gone. What works?",
       "answer": "Delete its files by hand",
-      "wrong": ["`sudo dnf remove` with its name", "`sudo dnf history undo last`", "`sudo rpm -e` with its name"],
+      "wrong": [
+        "`sudo dnf remove` with its name",
+        "`sudo dnf history undo last`",
+        "`sudo rpm -e` with its name"
+      ],
       "why": "Neither `dnf` nor `rpm` has a record of it, so they cannot remove it.",
-      "hint": "What does `dnf` know about a file it did not install? Parts 1 and 2."
+      "hint": "What does `dnf` know about a file it did not install? Part 1."
     },
     {
       "id": "provides",
       "prompt": "`semanage` is missing. Which command tells you the package?",
       "answer": "`dnf provides '*/semanage'`",
-      "wrong": ["`rpm -qf /usr/sbin/semanage`", "`dnf search semanage`", "`rpm -ql semanage`"],
+      "wrong": [
+        "`rpm -qf /usr/sbin/semanage`",
+        "`dnf search semanage`",
+        "`rpm -ql semanage`"
+      ],
       "why": "`provides` searches which package supplies a file.",
-      "hint": "`rpm` only knows installed packages. Part 6."
+      "hint": "`rpm` only knows installed packages. Part 2."
     }
   ],
-  "practice": ["rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update", "rocky-repo"]
+  "practice": [
+    "rhcsa-software-install-remove",
+    "rhcsa-software-group",
+    "rhcsa-software-update",
+    "rocky-repo"
+  ]
 }

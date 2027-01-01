@@ -5,126 +5,320 @@
   "title": "Setting up repositories",
   "skill": "dnf",
   "difficulty": 2,
-  "minutes": 18,
+  "minutes": 35,
   "summary": "Write .repo files for a server, a folder or an install disc, check signatures, and know Red Hat's CDN.",
   "after": [
     "rocky-dnf"
   ],
   "machine": {
     "operations": [
-      {"op": "rhcsa_software_lab", "args": {"at": "/mnt/disc", "baseos": "zsh,tree", "appstream": "wget"}}
+      {
+        "op": "rhcsa_software_lab",
+        "args": {
+          "at": "/srv/media",
+          "baseos": "zsh,tree",
+          "appstream": "wget"
+        }
+      }
+    ],
+    "setup": [
+      "rm -f /etc/yum.repos.d/disc.repo",
+      "dnf install -y createrepo_c",
+      "mkdir -p /srv/tools",
+      "cd /srv/tools && dnf download tmux",
+      "printf '[old]\\nname=Old\\nbaseurl=file:///srv/media/BasOS\\nenabled=0\\n' > /etc/yum.repos.d/old.repo"
     ]
   },
-  "parts": [
+  "before": [
     {
-      "title": "The .repo file",
-      "text": [
-        "Files in `/etc/yum.repos.d` whose names end in `.repo` tell dnf where packages are. Each repository is a section: `[id]` (no spaces, unique), `name` (free text), `baseurl` (where it is), `enabled` (1 or 0), `gpgcheck` (1 or 0) and `gpgkey` (where the signing key is). `man dnf.conf` lists every option.",
-        "A `baseurl` is `http://`, `https://`, `ftp://` or `file://`. For a local folder that is `file://` plus a path starting with `/`, so three slashes. It must point at the folder that **contains** `repodata`. RHEL 10 and Rocky 10 usually need two repositories, **BaseOS** (the core system) and **AppStream** (applications)."
-      ]
+      "lesson": "rocky-dnf",
+      "need": "A repository is a collection of packages that dnf installs from."
     },
     {
-      "title": "From a remote server",
+      "lesson": "rocky-mounts",
+      "need": "Mounting puts a filesystem into a folder, and `/etc/fstab` does it at every start."
+    },
+    {
+      "lesson": "rhcsa-editing",
+      "need": "You can change a settings file in an editor."
+    }
+  ],
+  "parts": [
+    {
+      "title": "What a .repo file says",
       "text": [
-        "A task gives you one or two URLs. Make one file with a section for each, then test with `dnf repolist` and by installing something. `dnf config-manager --add-repo <url>` writes a basic file for you, but it adds no `gpgkey`. Checking is still on through `/etc/dnf/dnf.conf`, so add a `gpgkey` line."
+        "dnf only installs from repositories it has been told about. On a server with no internet, or with a company's own packages, you have to tell it yourself.",
+        "You do that with a text file in `/etc/yum.repos.d` whose name ends in `.repo`. It has one section for each repository: a line in brackets, then lines of the form `key=value`.",
+        "dnf reads these files each time it starts, so a change counts at the next command."
+      ],
+      "list": [
+        "- `[<id>]`: starts a section and names it; no spaces, and no two alike\n- `name=`: a longer name, for people to read\n- `baseurl=`: where the packages are\n- `mirrorlist=`: used instead of `baseurl`, an address that answers with a list of copies of the repository\n- `enabled=`: `1` for on, `0` for off\n- `gpgcheck=`: `1` to check each package's signature\n- `gpgkey=`: where the public key for that check is"
+      ],
+      "steps": [
+        {
+          "type": "ls /etc/yum.repos.d",
+          "see": "The files that describe repositories on this server.",
+          "output": "rocky-extras.repo\nrocky.repo"
+        },
+        {
+          "type": "cat /etc/yum.repos.d/rocky-extras.repo",
+          "see": "A file that came with Rocky. A line starting with `#` is a comment, which dnf skips. The words with `$` are filled in by dnf, and you do not need them.",
+          "output": "# rocky-extras.repo\n[extras]\nname=Rocky Linux $releasever - Extras\nmirrorlist=https://mirrors.rockylinux.org/mirrorlist?arch=$basearch&repo=extras-$releasever$rltype\n#baseurl=http://dl.rockylinux.org/$contentdir/$releasever/extras/$basearch/os/\ngpgcheck=1\nenabled=1\ncountme=1\nmetadata_expire=6h\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10"
+        },
+        {
+          "type": "ls /srv/media/BaseOS",
+          "see": "A repository kept in a folder. It holds the packages, and `repodata`, the list of what they are. `baseurl` must point at the folder that contains `repodata`.",
+          "output": "Packages\nrepodata",
+          "then": [
+            "For a folder, `baseurl` is `file://` followed by the full path, as in `file:///srv/media/BaseOS`. The path starts with a slash, which makes three of them.",
+            "For a server it is an address that starts with `http://`, `https://` or `ftp://`."
+          ]
+        }
       ],
       "walk": [
         {
-          "command": "sudo dnf config-manager --add-repo file:///mnt/disc/BaseOS\ncat /etc/yum.repos.d/mnt_disc_BaseOS.repo",
-          "output": "Adding repo from: file:///mnt/disc/BaseOS\n[mnt_disc_BaseOS]\nname=created by dnf config-manager from file:///mnt/disc/BaseOS\nbaseurl=file:///mnt/disc/BaseOS\nenabled=1",
-          "note": "The id and name are made from the URL."
+          "command": "grep '^\\[' /etc/yum.repos.d/rocky-extras.repo",
+          "output": "[extras]",
+          "note": "Only the lines that start a section, so this file describes one repository."
+        }
+      ],
+      "goals": [
+        {
+          "task": "`rocky.repo` describes several repositories. Print only the lines that start their sections.",
+          "command": "grep '^\\[' /etc/yum.repos.d/rocky.repo",
+          "output": "[baseos]\n[appstream]",
+          "note": "There are more. Some of them are switched off."
+        }
+      ],
+      "more": [
+        "`man dnf.conf` describes every key. You do not need the others yet."
+      ]
+    },
+    {
+      "title": "Adding a repository",
+      "text": [
+        "RHEL and Rocky split their packages into two repositories: **BaseOS**, the core system, and **AppStream**, the applications. When you set up a server by hand you usually need both.",
+        "You can type a `.repo` file in an editor with `sudo`, which gives you every line. Or dnf can write a basic one from an address.",
+        "Tip: the file dnf writes has no `gpgkey=` line. Add it yourself, with `gpgcheck=1`."
+      ],
+      "list": [
+        "- `sudo dnf config-manager --add-repo <url>`: write a basic `.repo` file for that address\n- `dnf repolist`: check that the new repository is in use\n- `dnf repoinfo <id>`: its address, its file and how many packages it has\n- `--disablerepo='*' --enablerepo=<id>`: use only this repository, for one command"
+      ],
+      "steps": [
+        {
+          "type": "sudo dnf config-manager --add-repo file:///srv/media/BaseOS",
+          "see": "dnf writes the file for you.",
+          "output": "Adding repo from: file:///srv/media/BaseOS"
+        },
+        {
+          "type": "cat /etc/yum.repos.d/srv_media_BaseOS.repo",
+          "see": "The id and the file name are made from the address.",
+          "output": "[srv_media_BaseOS]\nname=created by dnf config-manager from file:///srv/media/BaseOS\nbaseurl=file:///srv/media/BaseOS\nenabled=1"
+        },
+        {
+          "type": "dnf repoinfo srv_media_BaseOS",
+          "see": "dnf can read it: it found two packages there.",
+          "output": "Repo-id            : srv_media_BaseOS\nRepo-status        : enabled\nRepo-pkgs          : 2\nRepo-baseurl       : file:///srv/media/BaseOS\nRepo-filename      : /etc/yum.repos.d/srv_media_BaseOS.repo"
+        }
+      ],
+      "walk": [
+        {
+          "command": "dnf --disablerepo='*' --enablerepo=srv_media_BaseOS repolist",
+          "output": "repo id                                 repo name\nsrv_media_BaseOS                        created by dnf config-manager from file:///srv/media/BaseOS",
+          "note": "`'*'` switches every repository off, then one is switched on again. The quotes keep the shell from touching `*`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write `/etc/yum.repos.d/apps.repo` for the folder `/srv/media/AppStream`, with the id `media-apps`, signature checking on and the same signing key as the files of Rocky.",
+          "command": "printf '[media-apps]\\nname=Media AppStream\\nbaseurl=file:///srv/media/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/apps.repo\ndnf repolist",
+          "output": "media-apps                      Media AppStream",
+          "note": "The shown way writes the file without an editor. Your `name=` may differ."
+        },
+        {
+          "task": "Install `wget`, using only your new repository.",
+          "command": "sudo dnf --disablerepo='*' --enablerepo=media-apps install -y wget",
+          "output": "Installed:\n  wget-1.24.5-8.el10_2.x86_64\n\nComplete!",
+          "note": "The `Repository` column of the table dnf prints shows where it came from."
         }
       ]
     },
     {
       "title": "From an install disc or ISO",
       "text": [
-        "An install image holds `BaseOS` and `AppStream` folders. Mount it, then point a repository at each. An ISO file is mounted through a loop device, which `-o loop` asks for (`mount` also does it by itself); a real disc is usually `/dev/sr0`. To keep it after a reboot, put it in `/etc/fstab`, or the repository breaks on the next boot.",
-        "For example, you mount an ISO on `/mnt/disc` by hand and install from it. After a restart `/mnt/disc` is empty again, and dnf fails to download that repository's metadata."
+        "The file that an operating system is installed from also holds its packages, in a `BaseOS` and an `AppStream` folder. A server without internet can install from it.",
+        "An **ISO file** is the contents of a disc saved as one file. You mount it like a disk, then point a repository at each of the two folders. A real disc is usually `/dev/sr0`.",
+        "Tip: a mount you make by hand is gone after a restart, and the repository stops working. Add the line to `/etc/fstab`, and keep the ISO file somewhere lasting, not in `/tmp`."
+      ],
+      "list": [
+        "- `sudo mount -o loop,ro <file>.iso <folder>`: mount an ISO file, read-only; `loop` treats the file as a disk\n- `<file>.iso <folder> iso9660 loop,ro 0 0`: the `fstab` line for it; `iso9660` is the filesystem used on discs"
       ],
       "walk": [
         {
           "command": "sudo mkdir -p /mnt/disc\nsudo mount -o loop,ro /srv/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
-          "noTry": "The practice server is not set up for this",
           "output": "TARGET    SOURCE     FSTYPE  OPTIONS\n/mnt/disc /dev/loop0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8",
-          "note": "To keep it after a reboot, keep the image somewhere lasting, not in `/tmp`, and add a line such as: /srv/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
-        },
-        {
-          "command": "cat /etc/yum.repos.d/disc.repo",
-          "output": "[disc-baseos]\nname=Disc BaseOS\nbaseurl=file:///mnt/disc/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\n\n[disc-appstream]\nname=Disc AppStream\nbaseurl=file:///mnt/disc/AppStream\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10",
-          "note": "A small practice disc. The paths follow the folders on the disc."
-        },
-        {
-          "command": "dnf repolist",
-          "output": "repo id                                 repo name\ndisc-appstream                          Disc AppStream\ndisc-baseos                             Disc BaseOS",
-          "note": "The other .repo files were moved away for this test."
+          "note": "`findmnt` confirms the mount. `loop0` is the stand-in disk that holds the file.",
+          "noTry": "The practice server is not set up for this"
         }
       ]
     },
     {
       "title": "Your own folder, and signatures",
       "text": [
-        "Any folder of `.rpm` files becomes a repository with `createrepo_c <folder>` (package `createrepo_c`), which writes `repodata`. Run it again after adding packages, then `dnf clean all`.",
-        "With `gpgcheck=1`, dnf installs a package from a repository only if it is signed by a known key. An `.rpm` file you name yourself is not checked by default, so run `rpm -K` on it first. A signature shows who made the package and that nobody changed it. Give the key file with `gpgkey=`, or import it with `sudo rpm --import <file>`. Do not use `gpgcheck=0` to get past an error unless a task says the packages are unsigned.",
-        "The example installs the same package three times. First the package is not signed. Then it is signed, but dnf does not know the key. Last, `gpgkey=` is added to the repository file."
+        "Any folder of `.rpm` files can become a repository. The tool `createrepo_c`, from the package of the same name, reads the files and writes `repodata` beside them.",
+        "Signatures matter most here. A **public key** is the half of the publisher's key pair that anyone may have, and it checks what the secret half signed. With `gpgcheck=1`, dnf needs it.",
+        "Tip: do not set `gpgcheck=0` to get past an error, unless you are told that the packages are unsigned. It removes the check for every package from that repository."
+      ],
+      "list": [
+        "- `sudo createrepo_c <folder>`: make the folder a repository; run it again after adding packages\n- `sudo dnf clean all`: forget the saved lists, so dnf reads them fresh\n- `gpgkey=file://<path>`: in the `.repo` file, the key to check with\n- `sudo rpm --import <file>`: tell the system to trust a key\n- `rpm -K <file>.rpm`: check one file yourself; dnf does not check a file you name directly\n- `Public key for … is not installed`: signed, but dnf does not have the key\n- `Package … is not signed`: there is no signature to check"
+      ],
+      "steps": [
+        {
+          "type": "ls /srv/tools",
+          "see": "A folder with one package file.",
+          "output": "tmux-3.3a-14.20240224gitb202a2f.el10.x86_64.rpm"
+        },
+        {
+          "type": "sudo createrepo_c /srv/tools",
+          "see": "The folder gets its list of packages. Only some lines are shown.",
+          "output": "Directory walk started\nDirectory walk done - 1 packages"
+        },
+        {
+          "type": "ls /srv/tools",
+          "see": "Now it is a repository.",
+          "output": "repodata\ntmux-3.3a-14.20240224gitb202a2f.el10.x86_64.rpm"
+        }
       ],
       "walk": [
         {
           "command": "sudo dnf install -y hello-lesson",
-          "noTry": "The practice server answers differently",
-          "output": "Package hello-lesson-1.0-1.noarch.rpm is not signed\nError: GPG check FAILED",
-          "note": "A home-made package without a signature."
-        },
-        {
-          "command": "sudo dnf install -y hello-lesson",
-          "noTry": "The practice server answers differently",
           "output": "Public key for hello-lesson-1.0-1.noarch.rpm is not installed\nError: GPG check FAILED",
-          "note": "Now signed, but the repo file gives no gpgkey."
-        },
+          "note": "The package is signed, but its repository file names no key. Adding `gpgkey=` fixes it: dnf then imports the key and installs.",
+          "noTry": "The practice server answers differently"
+        }
+      ],
+      "goals": [
         {
-          "command": "sudo dnf install -y hello-lesson",
-          "noTry": "The practice server answers differently",
-          "output": "Importing GPG key 0xE9741830:\n Userid     : \"Lesson Signer <signer@example.com>\"\n Fingerprint: 51DF 57C4 4CF1 9237 478F 938E 1284 DE46 E974 1830\n From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-lesson\nKey imported successfully",
-          "note": "With gpgkey= added. dnf imports it once, then installs."
+          "task": "Write a repository file for `/srv/tools` with the id `tools`, signature checking on. This package is signed with Rocky's key. Then install `tmux` from that repository alone.",
+          "command": "printf '[tools]\\nname=Team tools\\nbaseurl=file:///srv/tools\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/tools.repo\nsudo dnf --disablerepo='*' --enablerepo=tools install -y tmux",
+          "output": "Installed:\n  tmux-3.3a-14.20240224gitb202a2f.el10.x86_64\n\nComplete!"
         }
       ]
     },
     {
       "title": "Check, switch and fix",
       "text": [
-        "`dnf repolist --all` shows each repository and its state, and `dnf repoinfo id` shows its URL and file. Switch one off with `sudo dnf config-manager --set-disabled id` (and `--set-enabled`), or for one command with `--disablerepo=id` and `--enablerepo=id`. After editing a file, `sudo dnf clean all` and `dnf makecache` force a fresh read.",
-        "For example, a repository with id `extra` has a mistyped URL and every `dnf install` fails. `sudo dnf --disablerepo=extra install tree` leaves it out for that one command.",
-        "`Failed to download metadata` means the URL is wrong or unreachable. Check the spelling and capitals, and that `repodata/repomd.xml` is there. One broken repository stops dnf for all of them."
+        "One repository that cannot be read stops dnf for all of them, so a single wrong letter blocks every install.",
+        "`Failed to download metadata` means dnf could not read the list of packages. **Metadata** is that list, in `repodata`. The message names the repository and the address it tried.",
+        "Read the address in the message, and check that the folder or server exists and is spelled that way. Capital and small letters differ."
+      ],
+      "list": [
+        "- `dnf makecache`: read every repository's metadata now, so mistakes show at once\n- `dnf repolist --all`: each repository, and whether it is on\n- `dnf repoinfo <id>`: which file describes it\n- `sudo dnf config-manager --set-disabled <id>`: switch it off; this writes `enabled=0` in its file and keeps the file\n- `--disablerepo=<id>`: leave it out for one command"
+      ],
+      "steps": [
+        {
+          "type": "printf '[broken]\\nname=Broken\\nbaseurl=file:///srv/medai/BaseOS\\nenabled=1\\n' | sudo tee /etc/yum.repos.d/broken.repo",
+          "see": "This writes a repository with a typing mistake, to show what happens.",
+          "output": "[broken]\nname=Broken\nbaseurl=file:///srv/medai/BaseOS\nenabled=1"
+        },
+        {
+          "type": "dnf makecache",
+          "see": "The message names the repository and the path it could not read. Only some lines are shown.",
+          "output": "Errors during downloading metadata for repository 'broken':\n  - Curl error (37): Could not read a file:// file for file:///srv/medai/BaseOS/repodata/repomd.xml [Couldn't open file /srv/medai/BaseOS/repodata/repomd.xml]"
+        },
+        {
+          "type": "dnf --disablerepo=broken repolist",
+          "see": "Leaving it out lets dnf work again, for this command. Only some lines are shown.",
+          "output": "appstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS"
+        },
+        {
+          "type": "sudo dnf config-manager --set-disabled broken",
+          "see": "Now it is off until someone switches it on. Nothing is printed."
+        }
       ],
       "walk": [
         {
-          "command": "dnf makecache",
-          "noTry": "The practice server answers differently",
-          "output": "Errors during downloading metadata for repository 'disc-appstream':\n  - Curl error (37): Could not read a file:// file for file:///mnt/disc/Appstream/repodata/repomd.xml [Couldn't open file /mnt/disc/Appstream/repodata/repomd.xml]\nError: Failed to download metadata for repo 'disc-appstream': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried",
-          "note": "One letter wrong: Appstream instead of AppStream."
+          "command": "dnf repolist --all | grep broken",
+          "output": "broken                          Broken                         disabled",
+          "note": "The repository is still listed, because its file is kept. It has `enabled=0` now."
         }
       ],
-      "exercise": {"task": "Switch off the repository `extras` for good, prove it among all repositories, and switch it back on.", "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all | grep extras\nsudo dnf config-manager --set-enabled extras\ndnf repolist | grep extras", "output": "extras                          Rocky Linux 10 - Extras        disabled\nextras                          Rocky Linux 10 - Extras"}
+      "goals": [
+        {
+          "task": "The file `/etc/yum.repos.d/old.repo` describes the repository `old`, which is switched off. Switch it on, find out why dnf then fails, repair it and check.",
+          "command": "sudo dnf config-manager --set-enabled old\ndnf makecache\nsudo sed -i 's/BasOS/BaseOS/' /etc/yum.repos.d/old.repo\ndnf repoinfo old",
+          "output": "Repo-status        : enabled\nRepo-baseurl       : file:///srv/media/BaseOS"
+        },
+        {
+          "task": "Switch `old` off for good, but keep its file. Check that it is off.",
+          "command": "sudo dnf config-manager --set-disabled old\ndnf repolist --all",
+          "output": "old                             Old                            disabled",
+          "note": "Only the line about `old` is shown."
+        }
+      ]
     },
     {
       "title": "Red Hat's CDN",
       "text": [
-        "On RHEL, packages come from Red Hat's **Content Delivery Network** (CDN) once the system is registered. `sudo subscription-manager register` asks for your Red Hat account (or takes `--org` and `--activationkey`). `subscription-manager status` shows the result, and `sudo subscription-manager repos --list` and `--enable=ID` choose repositories. dnf then works as usual. You do not need to attach a subscription: that command is obsolete.",
-        "For example, a RHEL server installed an hour ago answers `This system is not registered` to `dnf install`. After `sudo subscription-manager register`, the same command finds the package.",
-        "Rocky Linux has no registration. It comes with repositories already set up, so practise the `.repo` side here and remember the registration commands. `man subscription-manager` describes them; on Rocky, install the package of that name first to get the page."
+        "On RHEL, packages come from Red Hat's **Content Delivery Network** (CDN), its servers on the internet. A system has to be **registered** first: linked to a Red Hat account. After that, dnf works as you know it.",
+        "Rocky Linux has no registration. Its repositories are set up when it is installed, so on the practice server you can only read these commands.",
+        "For example, a RHEL server installed an hour ago answers `This system is not registered` to `dnf install`. After registering, the same command finds the package."
+      ],
+      "list": [
+        "- `sudo subscription-manager register`: register the system; it asks for the account\n- `--org=<id> --activationkey=<key>`: register with a key from your organization instead\n- `sudo subscription-manager status`: is it registered\n- `sudo subscription-manager repos --list`: the repositories it may use\n- `sudo subscription-manager repos --enable=<id>`: switch one on"
+      ],
+      "more": [
+        "Older guides also attach a subscription after registering. You no longer need to."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "A colleague asks which file describes the repository `media-apps`, and what address it uses. Find out.",
+          "command": "dnf repoinfo media-apps",
+          "output": "Repo-baseurl       : file:///srv/media/AppStream\nRepo-filename      : /etc/yum.repos.d/apps.repo"
+        },
+        {
+          "task": "The repository `media-apps` is to stay off from now on, but its file stays. Do that, and prove it.",
+          "command": "sudo dnf config-manager --set-disabled media-apps\ndnf repolist --all",
+          "output": "media-apps                      Media AppStream                disabled",
+          "note": "One line of the list is shown."
+        },
+        {
+          "task": "Let dnf write a repository file for `/srv/media/BaseOS`, then install `zsh` while using only that repository.",
+          "command": "sudo dnf config-manager --add-repo file:///srv/media/BaseOS\nsudo dnf --disablerepo='*' --enablerepo=srv_media_BaseOS install -y zsh",
+          "output": "Installed:\n  zsh-5.9-15.el10.x86_64\nComplete!"
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "A typing mistake in one `.repo` file stops every install", "notice": "`Failed to download metadata`, and the message names the repository.", "avoid": "Check the spelling of `baseurl`, then run `dnf repolist` and install something."},
-    {"wrong": "A mounted ISO is gone after a restart", "notice": "The repository worked yesterday and now has no metadata.", "avoid": "Put the mount in `/etc/fstab`.", "task": "rhcsa-software-local-repo"}
+    {
+      "wrong": "A typing mistake in one `.repo` file stops every install",
+      "notice": "`Failed to download metadata`, and the message names the repository.",
+      "avoid": "Check the spelling of `baseurl`, then run `dnf repolist` and install something."
+    },
+    {
+      "wrong": "A mounted ISO is gone after a restart",
+      "notice": "The repository worked yesterday and now has no metadata.",
+      "avoid": "Put the mount in `/etc/fstab`.",
+      "task": "rhcsa-software-local-repo"
+    }
   ],
   "checks": [
     {
       "id": "path",
       "prompt": "A disc is mounted on `/mnt/dvd` with `BaseOS/repodata` inside. You wrote `baseurl=file://mnt/dvd/BaseOS`. Why does it fail?",
       "answer": "It needs a third `/` before `mnt`",
-      "wrong": ["It should end in `/repodata`", "`file:` only works for an ISO file", "It should point at `/mnt/dvd` alone"],
+      "wrong": [
+        "It should end in `/repodata`",
+        "`file:` only works for an ISO file",
+        "It should point at `/mnt/dvd` alone"
+      ],
       "why": "`file://` is followed by a full path that starts with `/`, so there are three slashes.",
       "hint": "Count the slashes and check what the path starts with. Parts 1 and 2."
     },
@@ -132,7 +326,11 @@
       "id": "reboot",
       "prompt": "You add an fstab line for your ISO repository, and `mount -a` runs with no error. The ISO file is in `/tmp`. What risk is left?",
       "answer": "The file may be gone after a restart",
-      "wrong": ["ISO files cannot be listed in fstab", "The repository needs `createrepo_c`", "`dnf` cannot read a mounted image"],
+      "wrong": [
+        "ISO files cannot be listed in fstab",
+        "The repository needs `createrepo_c`",
+        "`dnf` cannot read a mounted image"
+      ],
       "why": "The line mounts the file at start. If `/tmp` has been cleared, there is nothing to mount.",
       "hint": "What does the fstab line depend on? Part 3."
     },
@@ -140,7 +338,11 @@
       "id": "stops",
       "prompt": "One repository has a mistyped URL. You use `--disablerepo` and the install works. What happens at your next plain `dnf install`?",
       "answer": "It fails on the same repository",
-      "wrong": ["It works, as `dnf` remembers", "It skips that repository quietly", "It asks whether to keep it off"],
+      "wrong": [
+        "It works, as `dnf` remembers",
+        "It skips that repository quietly",
+        "It asks whether to keep it off"
+      ],
       "why": "The option lasts for one command. Fix the URL or switch the repository off.",
       "hint": "How long does `--disablerepo` last? Part 5."
     },
@@ -148,7 +350,11 @@
       "id": "key",
       "prompt": "A package is signed, but `dnf install` from your own repository fails because the public key is not installed. What is the usual fix?",
       "answer": "Give the key with `gpgkey=` in the repo file",
-      "wrong": ["Set `gpgcheck=0` in the repo file", "Run `createrepo_c` on the folder again to sign it", "Run `dnf clean all` and try it again"],
+      "wrong": [
+        "Set `gpgcheck=0` in the repo file",
+        "Run `createrepo_c` on the folder again to sign it",
+        "Run `dnf clean all` and try it again"
+      ],
       "why": "Signed is not enough: `dnf` must know the public key that goes with the signature.",
       "hint": "A signature is checked with something. Part 4."
     },
@@ -156,10 +362,18 @@
       "id": "cdn",
       "prompt": "All the `.repo` files on a Rocky 10 practice server were deleted. How do you get `dnf` working again?",
       "answer": "Write `.repo` files with a `baseurl`",
-      "wrong": ["Register with `subscription-manager`", "Attach a subscription to the server", "Run `dnf makecache` to rebuild them"],
+      "wrong": [
+        "Register with `subscription-manager`",
+        "Attach a subscription to the server",
+        "Run `dnf makecache` to rebuild them"
+      ],
       "why": "Rocky has no registration. Its repositories are described only by `.repo` files.",
       "hint": "Does this system have registration? Parts 1 and 6."
     }
   ],
-  "practice": ["rhcsa-software-first-repo", "rhcsa-software-local-repo", "rhcsa-software-web-repo"]
+  "practice": [
+    "rhcsa-software-first-repo",
+    "rhcsa-software-local-repo",
+    "rhcsa-software-web-repo"
+  ]
 }

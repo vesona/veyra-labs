@@ -5,105 +5,266 @@
   "title": "NFS network filesystems",
   "skill": "disk-space",
   "difficulty": 2,
-  "minutes": 16,
+  "minutes": 30,
   "summary": "Mount a folder shared by another server, by hand and at boot, and unmount it.",
   "after": [
     "rocky-mounts"
   ],
   "machine": {
     "operations": [
-      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/projects", "file": "plan.txt", "text": "plan"}},
-      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/home"}}
-    ],
-    "names": {"localhost": "serverb"}
+      {
+        "op": "rhcsa_network_export",
+        "args": {
+          "path": "/srv/nfs-demo/projects",
+          "file": "plan.txt",
+          "text": "plan"
+        }
+      },
+      {
+        "op": "rhcsa_network_export",
+        "args": {
+          "path": "/srv/nfs-demo/home"
+        }
+      }
+    ]
   },
+  "before": [
+    {
+      "lesson": "rocky-mounts",
+      "need": "Mounting puts a filesystem into a folder, and `/etc/fstab` does it at every start."
+    },
+    {
+      "lesson": "rocky-dnf",
+      "need": "`sudo dnf install <name>` installs a package."
+    },
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`| sudo tee -a` adds a line to a file that only `root` may write."
+    }
+  ],
   "parts": [
     {
       "title": "A folder from another machine",
       "text": [
-        "**NFS** (Network File System) lets a server share folders that other machines mount like local ones. The server **exports** a folder; you, the **client**, mount `server:/path`. The client needs the `nfs-utils` package. Rocky 10 tries NFS version 4.2 first.",
-        "The exam asks you to mount and unmount. The server is usually set up for you, and you are told its name and the exported path."
+        "Several servers often need the same files, such as a team's documents or people's home folders. Keeping them in one place is easier than copying them around.",
+        "**NFS** (Network File System) lets a server offer folders that other machines use like their own. The server **exports** a folder. The machine that mounts it is the **client**.",
+        "A mounted folder from another machine is called a **share**. The client needs the package `nfs-utils`. In the exam the server is usually ready, and you do the client's side.",
+        "On the practice server, the other machine is called `serverb`."
       ]
     },
     {
       "title": "Finding what is shared",
       "text": [
-        "`showmount -e server` asks for the export list. It talks to an older helper service, which an NFS version 4 only server or a firewall may not offer, so no answer does not prove there is no share. With NFS 4 you can also mount the server's top, `server:/`, and look around.",
-        "For example, `showmount -e nas` hangs, yet `sudo mount -t nfs nas:/ /mnt/look` works and `ls /mnt/look` shows the shared folders."
+        "You are often told the server's name and not the exact path. You can ask the server, or look.",
+        "With NFS version 4, which Rocky 10 tries first, you can mount the server's top folder, `/`, and see every export below it."
+      ],
+      "list": [
+        "- `showmount -e <server>`: ask for the list of exports; a server that offers only NFS 4 does not answer\n- `sudo mount -t nfs <server>:/ <folder>`: mount the top, then look inside\n- `ls -R <folder>`: list a folder and everything below it"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir -p /mnt/look",
+          "see": "An empty folder to mount on, called a **mount point**. Nothing is printed."
+        },
+        {
+          "type": "sudo mount -t nfs serverb:/ /mnt/look",
+          "see": "The top of what `serverb` shares now appears in `/mnt/look`. Nothing is printed."
+        },
+        {
+          "type": "ls -R /mnt/look",
+          "see": "The folders below are the path to each export. Here `projects` is at `/srv/nfs-demo/projects` on the server.",
+          "output": "/mnt/look:\nsrv\n/mnt/look/srv:\nnfs-demo\n/mnt/look/srv/nfs-demo:\nhome\nprojects"
+        }
       ],
       "walk": [
         {
-          "command": "showmount -e localhost",
-          "noTry": "The practice server answers differently",
-          "output": "Export list for localhost:\n/srv/nfs-demo/home     localhost\n/srv/nfs-demo/projects localhost",
-          "note": "These examples use a machine that exports to itself. The second column says who may mount."
+          "command": "showmount -e serverb",
+          "output": "clnt_create: RPC: Unable to receive",
+          "note": "This server offers only NFS 4, so it does not answer. That does not prove that it shares nothing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Mount the top of what `serverb` shares on a new folder `/mnt/top`, print the names there, and unmount it again.",
+          "command": "sudo mkdir -p /mnt/top\nsudo mount -t nfs serverb:/ /mnt/top\nls /mnt/top\nsudo umount /mnt/top",
+          "output": "srv"
         }
       ]
     },
     {
       "title": "Mounting and unmounting",
       "text": [
-        "Make a mount point, then `sudo mount -t nfs <server>:/<path> /mnt/<name>`. The `-t nfs` part may be left out when the source has the `server:/` form. `findmnt` or `df -hT` confirm it, and the type shows as `nfs4`. `sudo umount /mnt/<name>` detaches it.",
-        "**Root is squashed** by default: files that root creates on the share belong to `nobody`, not to root. So `sudo` does not give you more rights there. Ordinary users are matched by number (UID), so the same name with a different UID is a different user."
+        "To use a share, you mount it on an empty folder, as you would a disk. The source is the server, a colon and the exported path.",
+        "The shape is `sudo mount -t nfs <server>:<path> <folder>`. It lasts until you unmount it or the machine restarts.",
+        "**Root is squashed** by default: what `root` does on the share is done as `nobody`, an account with almost no rights. So `sudo` does not give you more rights there."
+      ],
+      "list": [
+        "- `-t nfs`: the type of filesystem; `findmnt` then shows it as `nfs4`\n- `-o ro`: mount read-only, so that nothing can be changed from this machine\n- `findmnt <folder>`: check what is mounted there\n- `df -hT <folder>`: its size, free space and type\n- `sudo umount <folder>`: unmount it"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir -p /mnt/projects",
+          "see": "The mount point."
+        },
+        {
+          "type": "sudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/projects",
+          "see": "The share is mounted. Nothing is printed."
+        },
+        {
+          "type": "findmnt -o TARGET,SOURCE,FSTYPE /mnt/projects",
+          "see": "Where it is, where it comes from, and its type. `-o` picks the columns.",
+          "output": "TARGET        SOURCE                         FSTYPE\n/mnt/projects serverb:/srv/nfs-demo/projects nfs4"
+        }
       ],
       "walk": [
         {
-          "command": "sudo mkdir -p /mnt/projects\nsudo mount -t nfs localhost:/srv/nfs-demo/projects /mnt/projects\nfindmnt /mnt/projects",
-          "output": "TARGET        SOURCE                           FSTYPE OPTIONS\n/mnt/projects localhost:/srv/nfs-demo/projects nfs4   rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp6,timeo=600,retrans=2,sec=sys,clientaddr=::1,local_lock=none,addr=::1",
-          "note": "hard means requests are retried until the server answers."
-        },
-        {
-          "command": "touch /mnt/projects/mine\nsudo touch /mnt/projects/byroot\nls -l /mnt/projects", "builds": true,
-          "output": "total 4\n-rw-r--r--. 1 nobody  nobody   0 Dec 29 17:46 byroot\n-rw-r--r--. 1 student student  0 Dec 29 17:46 mine\n-rw-r--r--. 1 root    root    15 Dec 29 17:45 plan.txt",
-          "note": "byroot was made with sudo and belongs to nobody. This export folder lets anyone write."
-        },
-        {
-          "command": "sudo mount -t nfs localhost:/srv/nfs-demo/nothing /mnt/projects",
-          "noTry": "The practice server answers differently",
-          "output": "mount.nfs: access denied by server while mounting localhost:/srv/nfs-demo/nothing",
-          "note": "A wrong path reads like a refusal. Check the spelling against the export list."
+          "command": "touch /mnt/projects/mine\nsudo touch /mnt/projects/byroot\nls -l /mnt/projects",
+          "output": "total 4\n-rw-r--r--. 1 nobody  nobody  0 Jan  1 03:28 byroot\n-rw-r--r--. 1 student student 0 Jan  1 03:28 mine\n-rw-r--r--. 1 root    root    5 Jan  1 03:28 plan.txt",
+          "note": "`byroot` was made with `sudo`, yet it belongs to `nobody`. This export lets anyone write."
         }
       ],
-      "exercise": {"task": "Mount the share `serverb:/srv/nfs-demo/projects` on a new folder `/mnt/look`, check the type, and unmount it.", "command": "sudo mkdir -p /mnt/look\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/look\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/look\nsudo umount /mnt/look", "output": "TARGET    SOURCE                         FSTYPE\n/mnt/look serverb:/srv/nfs-demo/projects nfs4", "note": "`serverb` is the practice server's name for the lesson's `localhost`."}
+      "goals": [
+        {
+          "task": "Mount the projects share of `serverb` read-only on a new folder `/mnt/reading`, and show that you cannot create a file there.",
+          "command": "sudo mkdir -p /mnt/reading\nsudo mount -t nfs -o ro serverb:/srv/nfs-demo/projects /mnt/reading\ntouch /mnt/reading/x",
+          "output": "touch: cannot touch '/mnt/reading/x': Read-only file system"
+        },
+        {
+          "task": "Show the size and type of what you mounted, then unmount it.",
+          "command": "df -hT /mnt/reading\nsudo umount /mnt/reading",
+          "output": "Filesystem                     Type  Size  Used Avail Use% Mounted on\nserverb:/srv/nfs-demo/projects nfs4   10G  1.2G  8.9G  12% /mnt/reading"
+        }
+      ],
+      "more": [
+        "Accounts on a share are matched by their number, the **UID**, not by their name. The same name with a different UID on the server counts as someone else."
+      ]
     },
     {
-      "title": "Keeping it after a reboot",
+      "title": "Keeping it after a restart",
       "text": [
-        "Add a line to `/etc/fstab`: `server:/path`, the mount point, `nfs`, options, `0 0`. `defaults` works. `_netdev` says the mount needs the network; systemd already knows that for the `nfs` type, so it is optional. `nofail` lets the boot continue if the server is down.",
-        "For example, with the server switched off, a start with a plain `defaults` line is held up while it tries, and reports a failed mount. With `defaults,nofail` the start goes on without the share, and the folder stays empty.",
-        "To test the line, unmount the share if you mounted it by hand. Then `sudo systemctl daemon-reload`, `sudo mount -a` and `findmnt`. If the share should be mounted only when someone uses it, use autofs instead, not both.",
-        "For example, a share is already mounted by hand and its `fstab` line asks for `vers=9`, a version that does not exist. `sudo mount -a` reports nothing, because it skips what is mounted. After `umount`, the same `mount -a` reports the mistake."
+        "A share you mounted by hand is gone after a restart. A line in `/etc/fstab` mounts it at every start.",
+        "The line has six fields, like the one for a disk: source, mount point, type, options, `0` and `0`. The source is `<server>:<path>`.",
+        "Test the line without restarting. `mount -a` mounts what is listed and not yet mounted, so unmount the share first, or a mistake in the line goes unnoticed."
+      ],
+      "list": [
+        "- `defaults`: the usual options\n- `ro`: read-only\n- `nofail`: let the start go on when the server cannot be reached\n- `_netdev`: this mount needs the network; optional for the type `nfs`, which the system already knows about\n- `sudo systemctl daemon-reload`: make the system read the changed file\n- `sudo mount -a`: mount everything in `fstab` that is not mounted\n- `sudo findmnt --verify`: check `fstab` for mistakes"
+      ],
+      "steps": [
+        {
+          "type": "echo 'serverb:/srv/nfs-demo/projects /mnt/projects nfs defaults,nofail 0 0' | sudo tee -a /etc/fstab",
+          "see": "This adds the line to the end of `fstab`. An editor does the same.",
+          "output": "serverb:/srv/nfs-demo/projects /mnt/projects nfs defaults,nofail 0 0"
+        },
+        {
+          "type": "sudo mkdir -p /mnt/projects",
+          "see": "The mount point has to exist."
+        },
+        {
+          "type": "sudo systemctl daemon-reload",
+          "see": "The system reads the new line."
+        },
+        {
+          "type": "sudo mount -a",
+          "see": "Silence means that nothing failed."
+        }
       ],
       "walk": [
         {
-          "command": "tail -1 /etc/fstab",
-          "noTry": "The practice server answers differently",
-          "output": "localhost:/srv/nfs-demo/projects /mnt/projects nfs _netdev 0 0",
-          "note": "The source takes the place of a device or UUID."
+          "command": "findmnt -o TARGET,SOURCE,FSTYPE /mnt/projects",
+          "output": "TARGET        SOURCE                         FSTYPE\n/mnt/projects serverb:/srv/nfs-demo/projects nfs4",
+          "note": "The share is there, at the path named in the line."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make `/srv/nfs-demo/home` of `serverb` mounted read-only on `/mnt/home` at every start. Test it without restarting.",
+          "command": "sudo mkdir -p /mnt/home\necho 'serverb:/srv/nfs-demo/home /mnt/home nfs ro 0 0' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/home",
+          "output": "TARGET    SOURCE                     FSTYPE\n/mnt/home serverb:/srv/nfs-demo/home nfs4"
         },
         {
-          "command": "sudo systemctl daemon-reload\nsudo mount -a\nsudo findmnt --verify",
-          "output": "Success, no errors or warnings detected",
-          "note": "findmnt printed this after mount -a had mounted the share. mount -a itself is silent."
+          "task": "That share is no longer wanted. Unmount it, take its line out of `fstab`, and check that the line is gone.",
+          "command": "sudo umount /mnt/home\nsudo sed -i '\\#/mnt/home#d' /etc/fstab\nsudo systemctl daemon-reload\ngrep -c /mnt/home /etc/fstab",
+          "output": "0"
         }
+      ],
+      "more": [
+        "To mount a share only when somebody uses it, use autofs and leave it out of `fstab`. The [autofs lesson](/learn/rhcsa-autofs) shows how.",
+        "`man 5 nfs` lists the other options."
       ]
     },
     {
       "title": "When it does not work",
       "text": [
-        "`Connection refused` or a long hang points at the server's service or a firewall. NFS 4 uses TCP port 2049, and on the server `sudo firewall-cmd --permanent --add-service=nfs` and then `sudo firewall-cmd --reload` open it. `access denied by server` points at the path or the export list. `nfsstat -m` shows the options a mounted share is using. `man 5 nfs` lists them."
+        "Read the message, because it tells you which side to look at. A refusal from the server points at the path or at who may mount it.",
+        "`Connection refused` or a long wait points at the network: the NFS service on the server, or a firewall. NFS 4 uses TCP port 2049.",
+        "When you look after the server too, its firewall needs the service `nfs`, which the [firewall lesson](/learn/rocky-firewalld) shows how to add."
+      ],
+      "list": [
+        "- `reason given by server: No such file or directory`: the path is wrong\n- `access denied by server`: this client may not mount it\n- `device is busy`: something is still using the share, such as a shell standing in it"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir -p /mnt/test",
+          "see": "A folder to try with."
+        },
+        {
+          "type": "sudo mount -t nfs serverb:/srv/nfs-demo/nothing /mnt/test",
+          "see": "There is no such export.",
+          "output": "mount.nfs: mounting serverb:/srv/nfs-demo/nothing failed, reason given by server: No such file or directory"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/test\ncd /mnt/test\nsudo umount /mnt/test",
+          "output": "umount.nfs4: /mnt/test: device is busy",
+          "note": "Your own shell is standing in the folder. Type `cd` to leave it, then unmount."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Get out of the folder and unmount `/mnt/test`, then show that nothing is mounted there.",
+          "command": "cd\nsudo umount /mnt/test\nfindmnt /mnt/test\necho $?",
+          "output": "1",
+          "note": "`findmnt` prints nothing and ends with status 1."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "Somewhere on `serverb` there is an export that holds `plan.txt`. Find its path, mount it on `/mnt/plans` and print the file.",
+          "command": "sudo mkdir -p /mnt/plans\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/plans\ncat /mnt/plans/plan.txt",
+          "output": "plan"
+        },
+        {
+          "task": "Check which type of filesystem is on `/mnt/plans`, then detach it.",
+          "command": "findmnt -o TARGET,SOURCE,FSTYPE /mnt/plans\nsudo umount /mnt/plans",
+          "output": "TARGET     SOURCE                         FSTYPE\n/mnt/plans serverb:/srv/nfs-demo/projects nfs4"
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "`mount -a` skips what is already mounted", "notice": "It reports nothing, yet the `fstab` line is wrong.", "avoid": "Run `umount` on the share first, then `mount -a` and `findmnt`."}
+    {
+      "wrong": "`mount -a` skips what is already mounted",
+      "notice": "It reports nothing, yet the `fstab` line is wrong.",
+      "avoid": "Run `umount` on the share first, then `mount -a` and `findmnt`."
+    }
   ],
   "checks": [
     {
       "id": "form",
       "prompt": "`showmount -e files` lists `/exports/docs`. You make `/mnt/docs`. Which command mounts it, and as what type will `findmnt` show it?",
       "answer": "`mount -t nfs files:/exports/docs /mnt/docs`, type `nfs4`",
-      "wrong": ["`mount files/exports/docs /mnt/docs`, type `nfs`", "`mount -t nfs /mnt/docs files:/exports/docs`, type `nfs4`", "`mount -t nfs4 files /exports/docs /mnt/docs`, type `xfs`"],
+      "wrong": [
+        "`mount files/exports/docs /mnt/docs`, type `nfs`",
+        "`mount -t nfs /mnt/docs files:/exports/docs`, type `nfs4`",
+        "`mount -t nfs4 files /exports/docs /mnt/docs`, type `xfs`"
+      ],
       "why": "The source is `server:/path`, then the mount point. NFS 4 shows as `nfs4`.",
       "hint": "Check the order and the colon, then the version. Part 3."
     },
@@ -111,7 +272,11 @@
       "id": "fstab",
       "prompt": "You mount a share by hand, add its line to `/etc/fstab` and run `mount -a` with no errors. Has the line been tested?",
       "answer": "No, the share was mounted already; unmount it first",
-      "wrong": ["Yes, because `mount -a` reads and tests every line in the file", "Yes, as long as `findmnt` shows it", "No, `mount -a` skips all NFS lines"],
+      "wrong": [
+        "Yes, because `mount -a` reads and tests every line in the file",
+        "Yes, as long as `findmnt` shows it",
+        "No, `mount -a` skips all NFS lines"
+      ],
       "why": "`mount -a` mounts what is listed and not yet mounted. A mounted share is skipped.",
       "hint": "What does `mount -a` do with something already mounted? Part 4."
     },
@@ -119,7 +284,11 @@
       "id": "squash",
       "prompt": "Root on a client saves a file on an NFS share and is refused, although root owns the machine. The share's folder lets only its owner write. Why?",
       "answer": "The server treats that root as `nobody`",
-      "wrong": ["The share is always mounted read-only", "`root` needs a second password there", "The client's firewall blocks writes"],
+      "wrong": [
+        "The share is always mounted read-only",
+        "`root` needs a second password there",
+        "The client's firewall blocks writes"
+      ],
       "why": "By default the server squashes `root` from a client to `nobody`, who has no write right.",
       "hint": "Who did the command run as? Part 3."
     },
@@ -127,7 +296,11 @@
       "id": "boot",
       "prompt": "Someone removes `nofail` from an NFS line in fstab while the server is up, and everything works. When would the change show?",
       "answer": "At a start with the server down",
-      "wrong": ["At the next `mount -a`", "At the first write to the share", "At the next `daemon-reload`"],
+      "wrong": [
+        "At the next `mount -a`",
+        "At the first write to the share",
+        "At the next `daemon-reload`"
+      ],
       "why": "`nofail` only matters when the share cannot be mounted at start.",
       "hint": "In what situation is the option used? Part 4."
     },
@@ -135,10 +308,17 @@
       "id": "probe",
       "prompt": "You mount `nas:/` and see a folder `exports/docs`. A task wants those files on `/mnt/docs`. What do you mount?",
       "answer": "`nas:/exports/docs` on `/mnt/docs`",
-      "wrong": ["`nas:/` on `/mnt/docs`", "`/exports/docs` on `/mnt/docs`", "`nas:/docs` on `/mnt/docs`"],
+      "wrong": [
+        "`nas:/` on `/mnt/docs`",
+        "`/exports/docs` on `/mnt/docs`",
+        "`nas:/docs` on `/mnt/docs`"
+      ],
       "why": "The source is the server, a colon and the path you found below its top.",
       "hint": "What is the form of an NFS source? Parts 1 and 2."
     }
   ],
-  "practice": ["rhcsa-network-nfs-first", "rhcsa-network-nfs-mount"]
+  "practice": [
+    "rhcsa-network-nfs-first",
+    "rhcsa-network-nfs-mount"
+  ]
 }

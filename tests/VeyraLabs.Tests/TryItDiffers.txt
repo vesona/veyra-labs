@@ -1,17 +1,14 @@
 # Commands whose practice output still differs from the lesson. See LessonTryItTests.
 rhcsa-addresses: ip -6 route
 rhcsa-addresses: nmcli device status
-rhcsa-autofs: ls /srv/demo-remote ; ls /srv/demo-remote/projects ; ls /srv/demo-remote ; findmnt -t nfs4 -o TARGET,SOURCE,FSTYPE
 rhcsa-boot-recovery: ls -Z /etc/shadow
 rhcsa-bootloader: cat /proc/cmdline
 rhcsa-bootloader: sudo grubby --info=DEFAULT
 rhcsa-bootloader: sudo grubby --info=DEFAULT | grep args
-rhcsa-flatpak: sudo flatpak remote-delete lesson
 rhcsa-hostnames: cat /etc/resolv.conf
 rhcsa-logs: logger -p user.warning "backup drive is almost full" ; journalctl -p warning -n 1
 rhcsa-logs: ls -d /var/log/journal /run/log/journal
 rhcsa-logs: sudo systemctl restart systemd-journald ; sudo journalctl --flush ; ls -d /var/log/journal /run/log/journal
-rhcsa-nfs: sudo mkdir -p /mnt/projects ; sudo mount -t nfs localhost:/srv/nfs-demo/projects /mnt/projects ; findmnt /mnt/projects
 rhcsa-processes: ps aux --sort=-%mem | head -3
 rhcsa-processes: uptime ; nproc ; free -h
 rhcsa-script-basics: chmod +x hello.sh ; ./hello.sh
@@ -31,9 +28,7 @@ rhcsa-ssh: ssh student@serverb ls -l report.txt /tmp/docs
 rhcsa-swap: tail -2 /etc/fstab
 rhcsa-time: chronyc sources
 rhcsa-time: chronyc tracking
-rocky-dnf: sudo dnf upgrade -y curl
 rocky-reachable: curl -v -sS -m 5 http://198.51.100.1:7080/
 rocky-reachable: curl -v -sS -m 5 http://198.51.100.1:7095/
 rocky-reachable: sudo ss -tlnp "( sport = :7080 or sport = :7090 )"
-rocky-rpm: sudo rpm -ivh tree-2.1.0-8.el10.x86_64.rpm
 rocky-web-server: sudo ss -tlnp | grep httpd

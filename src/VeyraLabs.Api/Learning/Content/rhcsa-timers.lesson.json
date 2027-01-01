@@ -47,7 +47,7 @@
           "note": "It shows how the text is understood and when it fires next."
         }
       ],
-      "exercise": {"task": "Ask systemd when `Sat *-*-* 04:00` would next run.", "command": "systemd-analyze calendar \"Sat *-*-* 04:00\"", "output": "  Original form: Sat *-*-* 04:00\nNormalized form: Sat *-*-* 04:00:00\n    Next elapse: Sat 2027-01-02 04:00:00 UTC\n       From now: 1 days left", "note": "Read `Next elapse`."}
+      "exercise": {"task": "Write the time for a timer that runs every weekday at 18:30, and let systemd confirm that you wrote what you meant.", "command": "systemd-analyze calendar \"Mon..Fri 18:30\"", "output": "  Original form: Mon..Fri 18:30\nNormalized form: Mon..Fri *-*-* 18:30:00\n    Next elapse: Fri 2027-01-01 18:30:00 UTC\n       From now: 18h left"}
     },
     {
       "title": "Enable the timer",

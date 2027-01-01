@@ -31,7 +31,7 @@
           "note": "Ports for the web server and for SSH."
         }
       ],
-      "exercise": {"task": "Find which ports the type `ssh_port_t` holds.", "command": "sudo semanage port -l | grep ssh_port_t", "output": "ssh_port_t                     tcp      22"}
+      "exercise": {"task": "Save the ports that the types for web and SSH hold to `ports.txt`.", "command": "sudo semanage port -l | grep -E '^(http_port_t|ssh_port_t)' > ports.txt\ncat ports.txt", "output": "http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000\nhttp_port_t                    udp      80, 443\nssh_port_t                     tcp      22"}
     },
     {
       "title": "A refused port",
@@ -108,7 +108,7 @@
           "note": "The first value is the current one, the second the saved one."
         }
       ],
-      "exercise": {"task": "Find out whether web servers may serve home folders.", "command": "getsebool httpd_enable_homedirs", "output": "httpd_enable_homedirs --> off"}
+      "exercise": {"task": "Let web servers serve home folders, so that it stays after a reboot, and check it.", "command": "sudo setsebool -P httpd_enable_homedirs on\ngetsebool httpd_enable_homedirs", "output": "httpd_enable_homedirs --> on"}
     },
     {
       "title": "setsebool -P",

@@ -71,7 +71,7 @@
           "note": "Nothing from an earlier boot is available."
         }
       ],
-      "exercise": {"task": "Find out whether this server keeps its journal on disk.", "command": "ls -d /var/log/journal", "output": "/var/log/journal", "note": "If the folder is listed, and no setting says otherwise, the journal survives a reboot."}
+      "exercise": {"task": "Make sure the journal is kept on disk: set it in a drop-in file of your own, restart the journal service and check the folder.", "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf\nsudo systemctl restart systemd-journald\nsudo journalctl --flush\nls -d /var/log/journal", "output": "[Journal]\nStorage=persistent\n/var/log/journal"}
     },
     {
       "title": "Make it persistent",

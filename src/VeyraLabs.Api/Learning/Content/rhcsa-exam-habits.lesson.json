@@ -41,7 +41,7 @@
           "note": "Checks `/etc/fstab` before a restart does."
         }
       ],
-      "exercise": {"task": "Prove whether `chronyd` will still run after a restart.", "command": "systemctl is-enabled chronyd\nsystemctl is-active chronyd", "output": "enabled\nactive", "note": "`enabled` is about the next start, `active` about now."}
+      "exercise": {"task": "Make `chronyd` stay off after a restart, prove it, then put it right and prove that too.", "command": "sudo systemctl disable chronyd\nsystemctl is-enabled chronyd\nsudo systemctl enable --now chronyd\nsystemctl is-enabled chronyd\nsystemctl is-active chronyd", "output": "Removed '/etc/systemd/system/multi-user.target.wants/chronyd.service'.\ndisabled\nCreated symlink '/etc/systemd/system/multi-user.target.wants/chronyd.service' → '/usr/lib/systemd/system/chronyd.service'.\nenabled\nactive"}
     },
     {
       "title": "Test as the person who needs it",
@@ -49,7 +49,7 @@
         "Root can read and write almost anything, so a test as root proves little about permissions. Become the user the task names with `su - <name>`, or run one command with `sudo -u <name>`, and try the real action. For sudo rules, `sudo -l -U <name>` lists what that user may run.",
         "For example, `sudo touch /srv/team/x` works even when the folder is `root:root` with mode `700`. `sudo -u ana touch /srv/team/x` is refused, and that is the answer the task cares about."
       ],
-      "exercise": {"task": "Make a user `vera`, then test as `vera` whether they can write in `/root`.", "command": "sudo useradd vera\nsudo -u vera touch /root/x", "output": "touch: cannot touch '/root/x': Permission denied", "note": "The refusal is the answer."}
+      "exercise": {"task": "Make a user `vera` and a folder `/srv/vera` that only `vera` can write in. Test it as `vera`.", "command": "sudo useradd vera\nsudo mkdir /srv/vera\nsudo chown vera /srv/vera\nsudo chmod 700 /srv/vera\nsudo -u vera touch /srv/vera/ok\nsudo ls -l /srv/vera", "output": "total 0\n-rw-r--r--. 1 vera vera 0 Jan  1 00:26 ok"}
     },
     {
       "title": "Keep time for a restart",

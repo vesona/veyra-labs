@@ -25,7 +25,7 @@
           "note": "`-F` adds `/` after folders and `@` after links. `bin`, `sbin`, `lib` and `lib64` are links into `/usr`."
         }
       ],
-      "exercise": {"task": "List what is in `/var` so that you can tell folders from links.", "command": "ls -F /var", "output": "backups/  cache/  lib/  log/  mail@  run@  spool/  tmp/", "note": "A name ending in `/` is a folder, one ending in `@` is a link."}
+      "exercise": {"task": "Go to `/var`, list it so that folders and links are marked, then get back where you were without naming the folder.", "command": "cd /var\nls -F\ncd -", "output": "backups/\ncache/\nlib/\nlog/\nmail@\nrun@\nspool/\ntmp/\n/home/student"}
     },
     {
       "title": "Create",
@@ -184,7 +184,7 @@
           "note": "Run `ls -l` on what was found. To copy matches and keep mode and times: `-exec cp -p {} /target/ \\;`."
         }
       ],
-      "exercise": {"task": "Find everything in `/etc` itself, not in the folders below it, whose name ends in `.conf`.", "command": "find /etc -maxdepth 1 -name \"*.conf\"", "output": "/etc/chrony.conf\n/etc/host.conf\n/etc/nsswitch.conf\n/etc/resolv.conf\n/etc/rsyslog.conf", "note": "Your list may be in another order or longer."}
+      "exercise": {"task": "Make a folder `logs` with `a.log`, `b.log` and `keep.txt`. Find the `.log` files, delete them, and prove that only `keep.txt` is left.", "command": "mkdir logs\ntouch logs/a.log logs/b.log logs/keep.txt\nfind logs -name \"*.log\"\nrm logs/*.log\nls logs", "output": "logs/a.log\nlogs/b.log\nkeep.txt"}
     }
   ],
   "pitfalls": [

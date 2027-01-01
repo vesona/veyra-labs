@@ -57,7 +57,7 @@
           "note": "Load 2.5 on 4 CPUs, with plenty of memory available."
         }
       ],
-      "exercise": {"task": "Find out how many CPUs this server has, then look at its load.", "command": "nproc\nuptime", "output": "2\n 23:38:29 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45", "note": "Compare each load figure with the number of CPUs."}
+      "exercise": {"task": "Save the number of CPUs and the load to one file, `load.txt`, and print it.", "command": "nproc > load.txt\nuptime >> load.txt\ncat load.txt", "output": "2\n 00:26:18 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"}
     },
     {
       "title": "Stopping processes",

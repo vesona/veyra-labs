@@ -37,7 +37,7 @@
           "note": "The same user sees both sets. lesson is a system remote, added as the next part shows."
         }
       ],
-      "exercise": {"task": "List the remotes that are set up for you alone.", "command": "flatpak remotes --user", "output": "", "note": "Nothing listed means none yet."}
+      "exercise": {"task": "Add a remote named `own` for yourself alone, and prove that the system list does not have it.", "command": "flatpak remote-add --user --no-gpg-verify own http://repo.lab.example.com/flatpak\nflatpak remotes --user\nflatpak remotes --system", "output": "own\tuser,no-gpg-verify\nlesson\tsystem,no-gpg-verify", "note": "That address is the practice server's name for the lesson's local folder."}
     },
     {
       "title": "Adding a remote",

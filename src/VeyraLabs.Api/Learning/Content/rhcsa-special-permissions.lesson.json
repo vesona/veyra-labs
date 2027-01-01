@@ -25,7 +25,7 @@
           "note": "One example of each: sticky on `/tmp`, setuid on `passwd`, setgid on `write`."
         }
       ],
-      "exercise": {"task": "Show whether the program `/usr/bin/su` runs with its owner's rights.", "command": "ls -l /usr/bin/su", "output": "-rwsr-xr-x. 1 root root 57344 Sep 14 00:00 /usr/bin/su", "note": "An `s` in the owner's execute place says yes."}
+      "exercise": {"task": "Copy `/usr/bin/id` to a file `myid` of your own, add setuid, check for the `s`, then take it off again.", "command": "cp /usr/bin/id myid\nchmod u+s myid\nls -l myid\nchmod u-s myid\nls -l myid", "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 00:26 myid\n-rwxr-xr-x. 1 root root 44912 Jan  1 00:26 myid"}
     },
     {
       "title": "setgid: the group, and shared folders",

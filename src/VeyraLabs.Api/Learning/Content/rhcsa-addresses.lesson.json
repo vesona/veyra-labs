@@ -48,7 +48,7 @@
           "note": "The addresses in use. These came automatically. **DHCP** is how a network gives a machine its address, gateway and DNS servers. For IPv6, messages from the router can do it."
         }
       ],
-      "exercise": {"task": "List the network devices and their addresses.", "command": "nmcli device status\nip -br addr", "output": "DEVICE  TYPE      STATE                   CONNECTION \nenp1s0  ethernet  connected               enp1s0\nenp2s0  ethernet  disconnected            --\nlo      loopback  connected (externally)  lo\nlo               UNKNOWN        127.0.0.1/8 ::1/128\nenp1s0           UP             172.25.250.10/24\nenp2s0           UP"}
+      "exercise": {"task": "Save the addresses of all cards to `net.txt`, then show only the line for `enp1s0`.", "command": "ip -br addr > net.txt\ngrep enp1s0 net.txt", "output": "enp1s0           UP             172.25.250.10/24"}
     },
     {
       "title": "Set static addresses",

@@ -117,7 +117,7 @@
           "note": "It will start at boot."
         }
       ],
-      "exercise": {"task": "Check the SSH server's settings for mistakes, then find which port is in force.", "command": "sudo sshd -t\nsudo sshd -T | grep \"^port\"", "output": "port 22", "note": "`sshd -t` prints nothing when all is well."}
+      "exercise": {"task": "Keep root from signing in over SSH at all, with a file of your own. Check the settings and prove what is in force.", "command": "echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/01-noroot.conf\nsudo sshd -t\nsudo sshd -T | grep -i permitrootlogin\nsudo systemctl reload sshd", "output": "PermitRootLogin no\npermitrootlogin no", "note": "The name starts with `01` because the first value read wins."}
     }
   ],
   "pitfalls": [

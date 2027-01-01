@@ -83,7 +83,7 @@
         },
         {"command": "getent hosts ntp1.example.com\ngetent hosts ntp9.example.com", "output": "172.25.250.254  ntp1.example.com", "note": "The first name resolves to an address. The second, mistyped, prints nothing: `chrony` could never reach it."}
       ],
-      "exercise": {"task": "Find out which time server is in use.", "command": "chronyc sources", "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.2.rocky.pool.ntp.org     2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.2.rocky.pool.ntp.org     2   6   377    24  +157us[ +191us] +/-   13ms\n^+ ntp3.2.rocky.pool.ntp.org     2   6   377    27  +194us[ +232us] +/-   14ms\n^+ ntp4.2.rocky.pool.ntp.org     2   6   377    30  +231us[ +273us] +/-   15ms", "note": "The line that starts with `^*`."}
+      "exercise": {"task": "Switch time synchronising off, prove that it is off, switch it on again and find the time server in use.", "command": "sudo timedatectl set-ntp false\nsystemctl is-active chronyd\nsudo timedatectl set-ntp true\nchronyc sources", "output": "inactive\nMS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.2.rocky.pool.ntp.org     2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.2.rocky.pool.ntp.org     2   6   377    24  +157us[ +191us] +/-   13ms\n^+ ntp3.2.rocky.pool.ntp.org     2   6   377    27  +194us[ +232us] +/-   14ms\n^+ ntp4.2.rocky.pool.ntp.org     2   6   377    30  +231us[ +273us] +/-   15ms"}
     },
     {
       "title": "When there is no answer",

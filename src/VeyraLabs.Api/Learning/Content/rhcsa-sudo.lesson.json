@@ -28,7 +28,7 @@
         "`sudo <command>` runs one command as root. It asks for **your own** password, checks a list of rules, and writes a record of what you ran. Nobody needs to share the root password. The password is remembered for a few minutes.",
         "`sudo -i` opens a root login shell. `sudo -u <name> <command>` runs as another user. `sudo -l` lists what you may run, and `sudo -l -U <name>` (as root) lists it for someone else."
       ],
-      "exercise": {"task": "Find out what you may run with `sudo`.", "command": "sudo -l", "output": "User student may run the following commands on servera:\n    (ALL) ALL"}
+      "exercise": {"task": "Make a user `rex`, let them run any command with `sudo` through the group for that, and prove it.", "command": "sudo useradd rex\nsudo usermod -aG wheel rex\nsudo -l -U rex", "output": "User rex may run the following commands on servera:\n    (ALL) ALL"}
     },
     {
       "title": "The wheel group",

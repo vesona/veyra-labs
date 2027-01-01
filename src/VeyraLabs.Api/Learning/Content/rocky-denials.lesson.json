@@ -96,7 +96,7 @@
           "note": "Back on at once."
         }
       ],
-      "exercise": {"task": "Without changing any file, find out which mode SELinux is in before you test anything.", "command": "getenforce", "output": "Enforcing", "note": "After a test with `setenforce 0`, this must say `Enforcing` again."}
+      "exercise": {"task": "Test in permissive mode without editing any file, then put SELinux back and prove which mode it is in.", "command": "sudo setenforce 0\ngetenforce\nsudo setenforce 1\ngetenforce", "output": "Permissive\nEnforcing"}
     },
     {
       "title": "Putting the label right",

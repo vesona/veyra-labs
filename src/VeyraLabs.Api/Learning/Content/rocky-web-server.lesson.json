@@ -57,7 +57,7 @@
           "note": "A warning, then Syntax OK. Safe to restart."
         }
       ],
-      "exercise": {"task": "Test the web server's settings for mistakes.", "command": "sudo httpd -t", "output": "Syntax OK"}
+      "exercise": {"task": "Put a wrong line in a file `/etc/httpd/conf.d/oops.conf`, let the test find it, remove the file and test again.", "command": "echo 'Listn 80' | sudo tee /etc/httpd/conf.d/oops.conf\nsudo httpd -t\nsudo rm /etc/httpd/conf.d/oops.conf\nsudo httpd -t", "output": "Listn 80\nAH00526: Syntax error on line 1 of /etc/httpd/conf.d/oops.conf:\nInvalid command 'Listn', perhaps misspelled or defined by a module not included in the server configuration\nSyntax OK"}
     },
     {
       "title": "Running, enabled and listening",
@@ -119,7 +119,7 @@
           "note": "A new install without a page of its own."
         }
       ],
-      "exercise": {"task": "Ask your own web server for its page and print only the status code.", "command": "sudo systemctl start httpd\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/", "output": "403", "note": "`403` means the server answered and refused: it has no page to show yet."}
+      "exercise": {"task": "Make a page `hello.html` with the word `hello` in `/srv/pages`, the folder this server sends files from, and fetch it. If it is refused, find out why and repair it for good.", "command": "echo hello | sudo tee /srv/pages/hello.html\nsudo systemctl start httpd\ncurl -s http://localhost/hello.html\nls -Z /srv/pages/hello.html\nsudo semanage fcontext -a -t httpd_sys_content_t '/srv/pages(/.*)?'\nsudo restorecon -R /srv/pages\ncurl -s http://localhost/hello.html", "output": "<h1>Forbidden</h1>\nhello", "note": "The label was wrong, not the file rights."}
     }
   ],
   "checks": [

@@ -27,7 +27,7 @@
           "note": "No partitions and nothing mounted. Still check that it is the disk you were told to use."
         }
       ],
-      "exercise": {"task": "Look at the disk `/dev/vdc` before touching it: what is on it?", "command": "lsblk /dev/vdc\nsudo parted /dev/vdc print", "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk\nError: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags:", "note": "A disk with no table has nothing listed under it."}
+      "exercise": {"task": "Before touching the disk `/dev/vdc`, save what is on it to `vdc-before.txt`.", "command": "sudo parted /dev/vdc print > vdc-before.txt\nlsblk /dev/vdc >> vdc-before.txt\ncat vdc-before.txt", "output": "Error: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: \nNAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk"}
     },
     {
       "title": "fdisk, step by step",

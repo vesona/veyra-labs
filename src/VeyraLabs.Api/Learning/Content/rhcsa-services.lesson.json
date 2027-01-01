@@ -35,7 +35,7 @@
           "note": "A made-up service, trimmed. To type along, use `chronyd` in place of `ticker`. `enabled` is about boot, `active` is about now."
         }
       ],
-      "exercise": {"task": "Ask in one word each whether `chronyd` runs now and whether it starts at boot.", "command": "systemctl is-active chronyd\nsystemctl is-enabled chronyd", "output": "active\nenabled"}
+      "exercise": {"task": "Find the state of `ticker` with one command that shows everything, then save its one word answer for \"runs now\" to `state.txt`.", "command": "systemctl status ticker\nsystemctl is-active ticker > state.txt\ncat state.txt", "output": "active"}
     },
     {
       "title": "Now and at boot are separate", "demo": "service",

@@ -104,7 +104,7 @@
           "note": "`UMASK` is 027 here, but the home mode follows `HOME_MODE`. The last line restores the default."
         }
       ],
-      "exercise": {"task": "Find the umask and the mode for new home folders that the system is set to.", "command": "grep -E '^(UMASK|HOME_MODE)' /etc/login.defs", "output": "UMASK\t\t022\nHOME_MODE\t0700"}
+      "exercise": {"task": "Find which mode new home folders are set to get. Then make a user `uma` and prove that the home folder got it.", "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma", "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 00:26 /home/uma"}
     },
     {
       "title": "Verify and watch out",

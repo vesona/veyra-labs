@@ -34,7 +34,7 @@
         {"command": "cd /etc\npwd", "output": "/etc", "note": "`cd` moves you to another folder and prints nothing. `pwd` prints where you are now. The prompt follows too and reads `[student@servera etc]$`: its third part is the folder you are in."},
         {"command": "cd", "output": "", "note": "`cd` alone takes you home again."}
       ],
-      "exercise": {"task": "Go to `/var` and check that you are there. Then go back home with the shortest command you know.", "command": "cd /var\npwd\ncd", "output": "/var", "note": "The third part of the prompt changes to `var`, then back to `~`, which stands for your home folder."}
+      "exercise": {"task": "Go to `/var`, check where you are, jump home with the shortest command, then get back to `/var` without naming it.", "command": "cd /var\npwd\ncd\ncd -", "output": "/var\n/var"}
     },
     {
       "title": "How a command is built",
@@ -73,7 +73,7 @@
           "note": "`whoami` with two capitals is another name, and no program has it."
         }
       ],
-      "exercise": {"task": "The folder `/etc/skel` holds what every new account starts with. List everything in it, hidden names included.", "command": "ls -a /etc/skel", "output": ".  ..  .bash_logout  .bash_profile  .bashrc", "note": "Every file in it is hidden, so a plain `ls /etc/skel` shows nothing."}
+      "exercise": {"task": "List what is in `/etc/skel` in the long form, hidden names included, with one command.", "command": "ls -la /etc/skel", "output": "total 16\ndrwxr-xr-x.  2 root root   62 Jan  1 00:26 .\ndrwxr-xr-x. 25 root root 4096 Jan  1 00:26 ..\n-rw-r--r--.  1 root root   17 Jan  1 00:26 .bash_logout\n-rw-r--r--.  1 root root  144 Jan  1 00:26 .bash_profile\n-rw-r--r--.  1 root root  415 Jan  1 00:26 .bashrc", "note": "Two options can share one `-`."}
     },
     {
       "title": "Paths and moving around",

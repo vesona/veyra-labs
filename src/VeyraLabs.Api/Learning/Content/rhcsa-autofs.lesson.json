@@ -58,7 +58,7 @@
           "note": "The first ls printed nothing. Naming the key mounted it, and then it was listed."
         }
       ],
-      "exercise": {"task": "Open the folder `/srv/demo-remote/projects` and then look for the mount.", "command": "ls /srv/demo-remote/projects\nfindmnt -t nfs4 -o TARGET,SOURCE,FSTYPE", "output": "plan.txt\nTARGET                    SOURCE                         FSTYPE\n/srv/demo-remote/projects serverb:/srv/nfs-demo/projects nfs4", "note": "The mount appears because you used the path."}
+      "exercise": {"task": "Make your own map so that `/srv/mine/data` mounts `serverb:/srv/nfs-demo/projects` when opened. Prove it.", "command": "echo '/srv/mine /etc/auto.mine' | sudo tee /etc/auto.master.d/mine.autofs\necho 'data -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.mine\nsudo systemctl restart autofs\nls /srv/mine/data\nfindmnt -t nfs4 -o TARGET,SOURCE,FSTYPE", "output": "/srv/mine /etc/auto.mine\ndata -rw serverb:/srv/nfs-demo/projects\nplan.txt\nTARGET         SOURCE                         FSTYPE\n/srv/mine/data serverb:/srv/nfs-demo/projects nfs4"}
     },
     {
       "title": "A direct map",
@@ -94,7 +94,7 @@
         "For example, you change the server name in a direct map and the folder still shows the old server's files. `automount -m` prints the new line. After `sudo systemctl restart autofs` the folder shows the new server's files.",
         "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
       ],
-      "exercise": {"task": "Think of `/srv/demo-remote/projects` as not mounting. Check the service, then read the two files that describe it.", "command": "systemctl is-active autofs\ncat /etc/auto.master.d/lessondemo.autofs\ncat /etc/auto.lessondemo", "output": "active\n/srv/demo-remote /etc/auto.lessondemo --timeout=60 nobind\nprojects -rw serverb:/srv/nfs-demo/projects"}
+      "exercise": {"task": "Break and fix: map `/srv/fix/docs` to the wrong path `serverb:/srv/nfs-demo/nothing`, see it fail, then correct it.", "command": "echo '/srv/fix /etc/auto.fix' | sudo tee /etc/auto.master.d/fix.autofs\necho 'docs -rw serverb:/srv/nfs-demo/nothing' | sudo tee /etc/auto.fix\nsudo systemctl restart autofs\nls /srv/fix/docs\necho 'docs -rw serverb:/srv/nfs-demo/projects' | sudo tee /etc/auto.fix\nsudo systemctl restart autofs\nls /srv/fix/docs", "output": "/srv/fix /etc/auto.fix\ndocs -rw serverb:/srv/nfs-demo/nothing\nls: cannot access '/srv/fix/docs': No such file or directory\ndocs -rw serverb:/srv/nfs-demo/projects\nplan.txt"}
     }
   ],
   "pitfalls": [

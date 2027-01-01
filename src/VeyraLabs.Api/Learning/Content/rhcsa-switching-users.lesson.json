@@ -43,7 +43,7 @@
           "note": "Without it you stay where you were."
         }
       ],
-      "exercise": {"task": "Run `whoami` and `pwd` as a login shell of `omar`, with one command that comes straight back.", "command": "sudo su - omar -c 'whoami; pwd'", "output": "omar\n/home/omar", "note": "You see their name and their home folder, and your prompt stays yours."}
+      "exercise": {"task": "Without staying logged in as `omar`, make a file `note` in that home folder as `omar`, and prove who owns it.", "command": "sudo su - omar -c 'touch note; ls -l note'", "output": "-rw-r--r--. 1 omar omar 0 Jan  1 00:26 note"}
     },
     {
       "title": "When switching fails",
@@ -66,7 +66,7 @@
           "note": "The password given did not match."
         }
       ],
-      "exercise": {"task": "The account `backupbot` refuses logins. Run `id` as that user all the same.", "command": "sudo -u backupbot id", "output": "uid=997(backupbot) gid=997(backupbot) groups=997(backupbot) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"}
+      "exercise": {"task": "The account `backupbot` refuses logins. Make it create the file `/tmp/from-bot` all the same, and check the owner.", "command": "sudo -u backupbot touch /tmp/from-bot\nls -l /tmp/from-bot", "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 00:26 /tmp/from-bot"}
     },
     {
       "title": "Checking a user's access",

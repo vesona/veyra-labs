@@ -37,7 +37,7 @@
           "note": "The third field is the type. `httpd_sys_content_t` is web content the web server may read."
         }
       ],
-      "exercise": {"task": "Find the type of the folder the web server sends files from.", "command": "ls -dZ /var/www/html", "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html"}
+      "exercise": {"task": "Put a copy of `/etc/hosts` into the web server's folder as `hosts.txt`, and check which type it got.", "command": "sudo cp /etc/hosts /var/www/html/hosts.txt\nls -Z /var/www/html/hosts.txt", "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/hosts.txt"}
     },
     {
       "title": "Where a label comes from",
@@ -59,7 +59,7 @@
           "note": "Two files with a temporary-file label."
         }
       ],
-      "exercise": {"task": "Ask what label the policy expects for `/var/log` and for `/home`.", "command": "matchpathcon /var/log /home", "output": "/var/log\tsystem_u:object_r:var_log_t:s0\n/home\tsystem_u:object_r:home_root_t:s0"}
+      "exercise": {"task": "Make a page in `/tmp`, move it into `/var/www/html`, and compare its type with the one the policy expects there.", "command": "echo hi > /tmp/moved.html\nsudo mv /tmp/moved.html /var/www/html/\nls -Z /var/www/html/moved.html\nmatchpathcon /var/www/html/moved.html", "output": "unconfined_u:object_r:user_tmp_t:s0 /var/www/html/moved.html\n/var/www/html/moved.html\tsystem_u:object_r:httpd_sys_content_t:s0", "note": "A moved file keeps its old type. The next part shows how to repair it."}
     },
     {
       "title": "A lasting rule: semanage fcontext",

@@ -104,7 +104,7 @@
           "note": "One letter wrong: Appstream instead of AppStream."
         }
       ],
-      "exercise": {"task": "Find every repository this server knows, also the ones switched off.", "command": "dnf repolist --all", "output": "repo id                         repo name                      status\nappstream                       Rocky Linux 10 - AppStream     enabled\nbaseos                          Rocky Linux 10 - BaseOS        enabled\ncrb                             Rocky Linux 10 - CRB           disabled\ndisc-appstream                  Disc AppStream                 enabled\ndisc-baseos                     Disc BaseOS                    enabled\nextras                          Rocky Linux 10 - Extras        enabled"}
+      "exercise": {"task": "Switch off the repository `extras` for good, prove it among all repositories, and switch it back on.", "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all | grep extras\nsudo dnf config-manager --set-enabled extras\ndnf repolist | grep extras", "output": "extras                          Rocky Linux 10 - Extras        disabled\nextras                          Rocky Linux 10 - Extras"}
     },
     {
       "title": "Red Hat's CDN",

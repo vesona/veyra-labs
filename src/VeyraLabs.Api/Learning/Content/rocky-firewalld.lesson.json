@@ -30,7 +30,7 @@
           "note": "What the name stands for."
         }
       ],
-      "exercise": {"task": "Find which port the service `https` stands for.", "command": "sudo firewall-cmd --info-service=https", "output": "https\n  ports: 443/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers:", "note": "Read the `ports` line."}
+      "exercise": {"task": "Find which port the service `https` stands for, then let that service in, now and after a reboot.", "command": "sudo firewall-cmd --info-service=https\nsudo firewall-cmd --permanent --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-services", "output": "https\n  ports: 443/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers:\nsuccess\nsuccess\ncockpit dhcpv6-client https ssh"}
     },
     {
       "title": "Zones",

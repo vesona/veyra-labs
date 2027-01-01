@@ -123,7 +123,7 @@
           "note": "Your own login is not confined."
         }
       ],
-      "exercise": {"task": "Find the label of the folder `/tmp` itself and of your own shell.", "command": "ls -dZ /tmp\nid -Z", "output": "system_u:object_r:tmp_t:s0 /tmp\nunconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023", "note": "The third part of each is the type."}
+      "exercise": {"task": "Make a file in `/tmp` and one in your home folder, and compare their labels.", "command": "touch /tmp/one ~/two\nls -Z /tmp/one ~/two", "output": "unconfined_u:object_r:user_home_t:s0 /home/student/two\n unconfined_u:object_r:user_tmp_t:s0 /tmp/one"}
     }
   ],
   "pitfalls": [

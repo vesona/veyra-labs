@@ -43,7 +43,7 @@
           "note": "This machine is a virtual machine."
         }
       ],
-      "exercise": {"task": "Find out which profile is in use and which one TuneD suggests.", "command": "tuned-adm active\nsudo tuned-adm recommend", "output": "Current active profile: virtual-guest\nvirtual-guest"}
+      "exercise": {"task": "Before changing anything, save the profile in use and the suggested one to `tuned.txt`.", "command": "tuned-adm active > tuned.txt\nsudo tuned-adm recommend >> tuned.txt\ncat tuned.txt", "output": "Current active profile: virtual-guest\nvirtual-guest"}
     },
     {
       "title": "Switching and checking",

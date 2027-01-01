@@ -67,7 +67,7 @@
           "note": "Text can be edited. A program file should not be."
         }
       ],
-      "exercise": {"task": "Print only the first three lines of `/etc/passwd`, the list of accounts.", "command": "head -n 3 /etc/passwd", "output": "root:x:0:0:Super User:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin\ndaemon:x:2:2:daemon:/sbin:/usr/sbin/nologin"}
+      "exercise": {"task": "Copy `/etc/hosts` to `myhosts` in your home folder, add a line of your own at the end with nano, and print only that line.", "command": "cp /etc/hosts myhosts\nnano myhosts\ntail -n 1 myhosts", "output": "# my own line", "note": "Go to the end of the last line with the arrow keys and `End`, press Enter and type your line. Then `Ctrl+O`, Enter and `Ctrl+X`."}
     },
     {
       "title": "vim: it has modes",
@@ -142,7 +142,7 @@
           "note": "With the cursor on line 5, `dd` deletes it and `u` brings it back."
         }
       ],
-      "exercise": {"task": "Open `app.conf` in vim, delete its first line, bring it back, then leave without saving.", "command": "vim app.conf\nhead -n 1 app.conf", "output": "host=alpha", "note": "In vim type `dd`, then `u`, then `:q!`. The first line is still there."}
+      "exercise": {"task": "Copy `app.conf` to `app.new`. In vim, change `9000` to `9100` in the copy, save, and check its first two lines.", "command": "cp app.conf app.new\nvim app.new\nhead -n 2 app.new", "output": "host=alpha\nport=9100", "note": "In vim type `:%s/9000/9100/g`, Enter, then `:wq`."}
     },
     {
       "title": "System files and warnings",

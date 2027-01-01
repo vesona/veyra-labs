@@ -55,7 +55,7 @@
           "note": "The last lines. The two libraries were in the same folder."
         }
       ],
-      "exercise": {"task": "Find out which package brings the command `semanage`.", "command": "dnf provides '*/semanage'", "output": "policycoreutils-python-utils-3.11-1.el10.noarch : SELinux policy core python utilities"}
+      "exercise": {"task": "Find which package brings the command `semanage`, and prove that it is installed here.", "command": "dnf provides '*/semanage'\nrpm -q policycoreutils-python-utils", "output": "policycoreutils-python-utils-3.11-1.el10.noarch : SELinux policy core python utilities\npolicycoreutils-python-utils-3.11-1.el10.noarch"}
     },
     {
       "title": "Repositories",
@@ -71,7 +71,7 @@
           "note": "A repository can be a folder on the disk, with the index createrepo_c makes. This lab signs its packages with Rocky's key. A repository of your own would name your own key."
         }
       ],
-      "exercise": {"task": "List the repositories that are switched on.", "command": "dnf repolist", "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\nextras                          Rocky Linux 10 - Extras\nveyra-internal                  Internal packages"}
+      "exercise": {"task": "Switch the repository `extras` off, prove that it is off, then switch it on again.", "command": "sudo dnf config-manager --set-disabled extras\ndnf repolist --all | grep extras\nsudo dnf config-manager --set-enabled extras", "output": "extras                          Rocky Linux 10 - Extras        disabled"}
     },
     {
       "title": "Groups",
@@ -99,7 +99,7 @@
           "note": "Here the last change had installed nmap-ncat and two packages it needs. Undo removed all three."
         }
       ],
-      "exercise": {"task": "Look at the list of past changes.", "command": "dnf history", "output": "ID     | Command line             | Date and time    | Action(s)      | Altered\n-------------------------------------------------------------------------------\n     2 | install -y createrepo_c  | 2026-12-31 23:46 | Install        |    2\n     1 | --config anaconda.conf i | 2026-11-21 23:46 | Install        |  285"}
+      "exercise": {"task": "Install the package `tree`, find the change in the history, and undo it.", "command": "sudo dnf install -y tree\ndnf history\nsudo dnf history undo last -y\nrpm -q tree", "output": "Removing:\npackage tree is not installed"}
     },
     {
       "title": "When a package is missing",

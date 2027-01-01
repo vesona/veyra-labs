@@ -41,7 +41,7 @@
           "note": "Documentation that came with the package."
         }
       ],
-      "exercise": {"task": "Find where the package `openssh-server` keeps its settings.", "command": "rpm -qc openssh-server", "output": "/etc/pam.d/sshd\n/etc/ssh/sshd_config\n/etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf\n/etc/ssh/sshd_config.d/50-redhat.conf\n/etc/sysconfig/sshd"}
+      "exercise": {"task": "Save the list of settings files of `openssh-server` to `sshd-files.txt`.", "command": "rpm -qc openssh-server > sshd-files.txt\ncat sshd-files.txt", "output": "/etc/pam.d/sshd\n/etc/ssh/sshd_config\n/etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf\n/etc/ssh/sshd_config.d/50-redhat.conf\n/etc/sysconfig/sshd"}
     },
     {
       "title": "Who owns this file?",
@@ -55,7 +55,7 @@
           "note": "The program is in httpd-core, not in the package named httpd."
         }
       ],
-      "exercise": {"task": "Find which package the file `/etc/passwd` came from.", "command": "rpm -qf /etc/passwd", "output": "setup-2.14.5-7.el10.noarch"}
+      "exercise": {"task": "Find which package the command `ls` comes from, starting from where the command is.", "command": "which ls\nrpm -qf /usr/bin/ls", "output": "alias ls='ls --color=auto'\n\t/usr/bin/ls\ncoreutils-single-9.5-14.el10_3.x86_64"}
     },
     {
       "title": "Package files",

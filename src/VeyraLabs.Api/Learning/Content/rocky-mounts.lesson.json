@@ -60,7 +60,7 @@
         {"command": "sudo mkfs.ext4 -q -F /dev/vdc2\nsudo blkid -s LABEL /dev/vdc2", "output": "", "note": "A new filesystem, so `blkid` has no label to print."},
         {"command": "sudo e2label /dev/vdc2 archive\nsudo blkid -s LABEL /dev/vdc2", "output": "/dev/vdc2: LABEL=\"archive\"", "note": "`e2label` gives it the label again, the one fstab looks for."}
       ],
-      "exercise": {"task": "Find the UUID and the label of `/dev/vdc1`.", "command": "sudo blkid /dev/vdc1", "output": "/dev/vdc1: LABEL=\"reports\" UUID=\"fec50738-aa75-4e2c-a649-e35886a978c8\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"reports\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\"", "note": "Your UUID differs."}
+      "exercise": {"task": "Make an XFS filesystem labelled `docs` on `/dev/vdc1`, then read back its UUID and label.", "command": "sudo mkfs.xfs -f -L docs /dev/vdc1\nsudo blkid /dev/vdc1", "output": "/dev/vdc1: LABEL=\"docs\" TYPE=\"xfs\""}
     },
     {
       "title": "Writing the line",

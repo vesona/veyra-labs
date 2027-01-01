@@ -142,7 +142,7 @@
         },
         {"command": "n=7\n[ \"$n\" -lt 10 ] && echo small\n[ \"$n\" -gt 10 ] || echo not-big", "output": "small\nnot-big", "note": "`-lt` and `-gt` compare numbers. `&&` ran its command because the test was true, `||` because it was false."}
       ],
-      "exercise": {"task": "Test whether `/etc/ssh` is a folder, and print `folder` if it is.", "command": "[ -d /etc/ssh ] && echo folder", "output": "folder", "note": "Mind the spaces inside the brackets."}
+      "exercise": {"task": "Make a script `isdir.sh` that prints `folder` when its first argument is a folder. Try it on `/etc/ssh`.", "command": "printf '#!/bin/bash\\n[ -d \"$1\" ] && echo folder\\n' > isdir.sh\nbash isdir.sh /etc/ssh", "output": "folder"}
     },
     {
       "title": "Asking for input, and finding mistakes",

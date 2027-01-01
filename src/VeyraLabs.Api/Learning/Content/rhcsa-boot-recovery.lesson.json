@@ -108,7 +108,7 @@
           "note": "After the relabel and restart, the label is back."
         }
       ],
-      "exercise": {"task": "Look at the SELinux label of the password file, so you know what a right one looks like.", "command": "ls -Z /etc/shadow", "output": "system_u:object_r:shadow_t:s0 /etc/shadow", "note": "After a password reset without `/.autorelabel`, this label is what goes missing."}
+      "exercise": {"task": "Make a file `/tmp/labelled`, look at its label, then put an empty file `/.autorelabel` in place and prove it is there.", "command": "touch /tmp/labelled\nls -Z /tmp/labelled\nsudo touch /.autorelabel\nls /.autorelabel\nsudo rm /.autorelabel", "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/labelled\n/.autorelabel", "note": "Removed at the end, so this server does not relabel at its next start."}
     },
     {
       "title": "A bad line in /etc/fstab",
@@ -126,7 +126,7 @@
           "note": "Run this before rebooting and the problem never reaches the boot. Here the UUID does not exist."
         }
       ],
-      "exercise": {"task": "Check the lines of `/etc/fstab` for mistakes without mounting anything.", "command": "sudo findmnt --verify", "output": "Success, no errors or warnings detected"}
+      "exercise": {"task": "Keep a copy of `/etc/fstab` as `/etc/fstab.bak`, then check the real file for mistakes without mounting anything.", "command": "sudo cp /etc/fstab /etc/fstab.bak\nsudo findmnt --verify", "output": "Success, no errors or warnings detected"}
     }
   ],
   "pitfalls": [

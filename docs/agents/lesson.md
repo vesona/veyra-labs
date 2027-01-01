@@ -68,6 +68,12 @@ A test runs every step, question and goal, in order, on the practice server.
 - No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit: split it or show it. A test
   holds this for lessons with `steps` or `goals` and lists the rest (`--filter FullyQualifiedName~No_paragraph --logger
   "console;verbosity=detailed"`).
+- Each command says what it does, where it stands. Never "make the files first" without saying how and why.
+- A terminal, a shell, a prompt and a command line are four things. Check definitions against an official or
+  well-known source.
+- A part may leave the learner in any folder. If an example needs the home folder, start with `cd`.
+- The task after a lesson practices that lesson on things already known, and its ticket says in one sentence what it
+  practices.
 
 ## The questions
 

@@ -17,7 +17,9 @@ async function type(page: Page, line: string) {
   await page.locator('.xterm-helper-textarea').pressSequentially(line + '\n')
 }
 
-test('first start: Today offers a first problem', async ({ page }) => {
+test('first start: Today offers a first problem', async ({ page, request }) => {
+  // A lesson opened by another test leaves its own system chosen.
+  await request.patch('/api/preferences', { data: { system: 'linux' } })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Getting started/ })).toBeVisible()
   await page.getByRole('link', { name: /Read “Your first commands”/ }).click()

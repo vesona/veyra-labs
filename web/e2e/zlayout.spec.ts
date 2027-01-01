@@ -99,7 +99,8 @@ test('the top bar is one row in an ordinary window', async ({ page }) => {
   await page.setViewportSize(sizes[1])
   await page.goto('/bench')
   await expect(page.locator('h1')).toBeVisible()
-  await page.evaluate(() => { document.querySelector('#masthead .truncate')!.textContent = 'qwen3-coder-30b-instruct-q4' })
+  // The model's name comes later than the page, so this waits for it.
+  await page.locator('#masthead .truncate').evaluate((name) => { name.textContent = 'qwen3-coder-30b-instruct-q4' })
   for (const size of [sizes[0], sizes[1]]) {
     await page.setViewportSize(size)
     await expect(page.locator('#masthead [data-crowded]'), size.name).toHaveCount(0)

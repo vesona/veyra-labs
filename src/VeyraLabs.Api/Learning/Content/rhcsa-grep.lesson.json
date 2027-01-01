@@ -131,8 +131,7 @@
     {
       "title": "Sets of characters",
       "text": [
-        "`[ao]` is one character from the list, `[0-9]` one digit, `[^a]` one character that is **not** `a`. Named classes work inside brackets: `[[:digit:]]`, `[[:alpha:]]`, `[[:upper:]]`, `[[:space:]]`.",
-        "Many logs are written in **columns**: the parts of a line, split by spaces. A plain `grep` finds a word in any column. To test one column, describe those before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space. Write it once for each column you skip."
+        "`[ao]` is one character from the list, `[0-9]` one digit, `[^a]` one character that is **not** `a`. Named classes work inside brackets: `[[:digit:]]`, `[[:alpha:]]`, `[[:upper:]]`, `[[:space:]]`."
       ],
       "walk": [
         {
@@ -157,7 +156,7 @@
       "text": [
         "`grep -E` turns on **extended** regex: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
         "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read.",
-        "Logs are often written in columns, and a plain `grep` finds the word in any of them. To test one column, describe the ones before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space."
+        "Many logs are written in **columns**: the parts of a line, split by spaces. A plain `grep` finds a word in any column. To test one column, describe those before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space. Write it once for each column you skip."
       ],
       "walk": [
         {

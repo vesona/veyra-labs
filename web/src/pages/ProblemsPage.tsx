@@ -61,9 +61,9 @@ export default function ProblemsPage() {
   }, [navigate]) // eslint-disable-line react-hooks/exhaustive-deps
   // Create links here with ?start=id to open the new exercise straight away.
   const [search, setSearch] = useSearchParams()
-  const wanted = search.get('start')
   const asking = search.get('view') === 'questions'
-  useSystemAsked(asking ? search.get('id') : wanted ?? search.get('open'))
+  const settled = useSystemAsked(asking ? search.get('id') : search.get('start') ?? search.get('open'))
+  const wanted = settled ? search.get('start') : null
   // What belongs to no system moved to Operations, so old links to it follow.
   const { hash } = useLocation()
   const moved = search.get('view') === 'networking' ? '/operations/drills' : ({ '#investigations': '/soc?view=investigations', '#cloud': '/operations/cloud', '#networks': '/operations/routers', '#security': '/operations/security' } as Record<string, string | undefined>)[hash]
@@ -92,7 +92,7 @@ export default function ProblemsPage() {
   const boxed = boxes?.labId === labId ? boxes.on : undefined
   // A link can ask for one problem to be opened, as a case in the office does.
   const [query, setQuery] = useSearchParams()
-  const asked = query.get('open')
+  const asked = settled ? query.get('open') : null
   useEffect(() => {
     const exercise = data?.find((e) => e.id === asked)
     if (!exercise) return

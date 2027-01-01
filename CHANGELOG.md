@@ -60,6 +60,7 @@
   rules, and the result says how much of the time you used.
 - Each task you pass in a mock exam now counts on Progress for the skill it uses. Before, a whole exam counted only for storage
   and LVM, and only when every task passed. Exams you took before count this way too.
+- An address that starts a problem or a project opens it every time, also in a browser that is new to the app.
 - You decide how much the lab partner holds back. **Give full answers** beside its badge ends "try first" and the steps.
 - Hints take no points off any more. Your record still says which help you used.
 - Making writing optional now frees problems that are already open, and the choice is on the problem's page.

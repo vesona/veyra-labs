@@ -2,7 +2,7 @@
  * The two halves of the app: the chosen operating system, and Operations, which holds the work that belongs to none
  * (security and network operations, networks between sites, the cloud). Each has its own tabs (menus.ts).
  */
-import { startTransition, useCallback, useEffect, useSyncExternalStore } from 'react'
+import { startTransition, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { request } from './api'
 import { usePrefs } from './prefs'
@@ -90,17 +90,26 @@ export function useSystemOf(system: string) {
   useEffect(() => { if (prefs.system !== system) set({ system }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** For a list that an address asks one thing of: goes to the system that thing belongs to, where the same list has it. */
+/**
+ * For a list that an address asks one thing of: goes to the system that thing belongs to, where the same list has it.
+ * True once that system is on screen. Open the thing only then, because changing the system draws the page afresh.
+ */
 export function useSystemAsked(id: string | null | undefined) {
   const { system } = usePrefs().prefs
   const change = useSystemChange()
+  const [settled, setSettled] = useState<string>()
   useEffect(() => {
     if (!id) return
     let here = true
     request<{ os: string | null }>(`/api/practice/system?id=${encodeURIComponent(id)}`)
-      .then(({ os }) => { if (here && os && os !== system) void change(os) }, () => {})
+      .then(({ os }) => {
+        if (!here) return
+        if (os && os !== system) void change(os)
+        else setSettled(id)
+      }, () => here && setSettled(id))
     return () => { here = false }
   }, [id, system, change])
+  return !!id && settled === id
 }
 
 /** Pages that every system has. On any other, changing the system leads to Today. */

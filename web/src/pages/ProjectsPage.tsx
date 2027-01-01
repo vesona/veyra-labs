@@ -54,7 +54,9 @@ export default function ProjectsPage() {
   const boxed = boxes?.labId === labId ? boxes.on : undefined
   // A link with ?start=id (from Ctrl+K) opens that project straight away.
   const [search, setSearch] = useSearchParams()
-  const wanted = search.get('start')
+  const { hash } = useLocation()
+  const settled = useSystemAsked(search.get('start') ?? hash.slice(1))
+  const wanted = settled ? search.get('start') : null
   useEffect(() => {
     const project = data?.find((p) => p.id === wanted)
     if (!project) return
@@ -67,8 +69,6 @@ export default function ProjectsPage() {
   const [making, setMaking] = useState(false)
   const [picks, setPicks] = useRemembered<string | undefined>('projects.sheet', undefined)
   const beside = useWide()
-  const { hash } = useLocation()
-  useSystemAsked(wanted ?? hash.slice(1))
   if (!data) return <Loading error={error} />
 
   const shown = filters.shown

@@ -49,7 +49,7 @@
       ],
       "goals": [
         {
-          "task": "Find your own username in an ordinary command, and then in the same command run as root.",
+          "task": "Run the command that prints your username. Then run the same command as root.",
           "command": "whoami\nsudo whoami",
           "output": "student\nroot"
         }
@@ -155,7 +155,7 @@
       ],
       "goals": [
         {
-          "task": "Write the rule `student ALL=(ALL) ALL` into a new file `/tmp/try`, and check its syntax without putting it in force.",
+          "task": "Write the rule `student ALL=(ALL) ALL` into a new file `/tmp/try`, and check its syntax with `sudo`, without putting it in force.",
           "command": "echo 'student ALL=(ALL) ALL' > /tmp/try\nsudo visudo -cf /tmp/try",
           "output": "/tmp/try: parsed OK"
         }

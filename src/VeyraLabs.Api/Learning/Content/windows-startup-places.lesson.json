@@ -45,7 +45,7 @@
       "steps": [
         {
           "type": "Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' | Format-List ProductName, CurrentBuild",
-          "see": "The name and build of Windows, read from the registry."
+          "see": "The name and build of Windows, read from the registry. On a Windows 11 PC the name can still say Windows 10. Go by the build: 22000 or higher is Windows 11."
         }
       ],
       "goals": [

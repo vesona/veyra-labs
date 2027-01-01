@@ -148,16 +148,19 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
   )
 }
 
-function useSecondsLeft(endsAt: string) {
+/** Seconds until then, counting down. Nothing when there is no end. */
+export function useSecondsLeft(endsAt: string): number
+export function useSecondsLeft(endsAt: string | null): number | null
+export function useSecondsLeft(endsAt: string | null) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
-  return Math.max(0, Math.round((Date.parse(endsAt) - now) / 1000))
+  return endsAt === null ? null : Math.max(0, Math.round((Date.parse(endsAt) - now) / 1000))
 }
 
-function clock(seconds: number) {
+export function clock(seconds: number) {
   const two = (n: number) => String(n).padStart(2, '0')
   return `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`
 }

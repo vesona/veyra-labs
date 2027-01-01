@@ -17,6 +17,7 @@ public sealed partial class AttemptService
         var text = (explanation ?? "").Trim();
         if (text.Length > 8000 || (text.Length < MinimumExplanation && !Walked(id) && !Find(id).WritingOptional && !store.WritingOptional()))
             throw new LabException($"Explain the cause and your fix in at least {MinimumExplanation} characters.");
+        if (PlaceInTest(id) is not null) throw new LabException("This one is checked when you hand in the mixed test.", 409);
         var gate = GateOf(id);
         await gate.WaitAsync();
         try

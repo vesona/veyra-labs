@@ -22,15 +22,20 @@ public sealed partial class AttemptService
     public DateTimeOffset? ExamEnds(string id) => store.FindAttempt(id) is { } attempt ? ExamEnds(attempt) : null;
 
     private DateTimeOffset? ExamEnds(AttemptRecord attempt) =>
-        library.Find(attempt.ExerciseId)?.Exam is { } exam ? attempt.StartedAt.AddMinutes(exam.Minutes) : null;
+        library.Find(attempt.ExerciseId)?.Exam is { } exam ? attempt.StartedAt.AddMinutes(exam.Minutes)
+        : RunningTest() is { } test && test.Attempts.Contains(attempt.Id) ? EndOf(test) : null;
 
     /// <summary>Whether any mock exam is running, so that nothing else in the app gives help meanwhile.</summary>
-    public bool ExamRunning() => store.OpenAttempts().Any(a => a.Status == "active" && DateTimeOffset.UtcNow < ExamEnds(a));
+    public bool ExamRunning() => store.OpenAttempts().Any(a => a.Status == "active" && library.Find(a.ExerciseId)?.Exam is not null
+        && DateTimeOffset.UtcNow < ExamEnds(a));
+
+    /// <summary>Why no help of any kind may be given just now: a mock exam, or a mixed test without help. Null otherwise.</summary>
+    private string? NoHelpNow() => ExamRunning() ? NoHelp : TestHidesHelp() ? NoTestHelp : null;
 
     /// <summary>Refuses help while a mock exam runs.</summary>
     public void RefuseDuringExam()
     {
-        if (ExamRunning()) throw new LabException(NoHelp, 409);
+        if (NoHelpNow() is { } why) throw new LabException(why, 409);
     }
 
     private static ExamView? ExamOf(AttemptRecord attempt, ExerciseDefinition? exercise, Debrief? debrief)

@@ -42,6 +42,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import { usePrefs } from '../lib/prefs'
 import { isRhcsa } from '../lib/rhcsa'
 import ExamSheet from '../components/ExamSheet'
+import TestClock from '../components/TestClock'
 import InvestigationPage from './InvestigationPage'
 import ShiftPage from './ShiftPage'
 
@@ -127,7 +128,12 @@ export default function AttemptPage() {
   const submit = () => act('submit', 'submit', { text: explanation, askCause: true })
   const active = attempt.status === 'active'
   const from = openedFrom(attempt.id)
-  const back = from ?? (attempt.project ? { path: '/projects', name: 'projects' } : attempt.exerciseId.startsWith('rhcsa-') ? { path: '/', name: 'the study plan' } : { path: '/problems', name: 'problems' })
+  const test = active ? attempt.test : undefined
+  const handInTest = async () => {
+    await post('/api/test/hand-in')
+    navigate('/test')
+  }
+  const back = from ?? (test ? { path: '/test', name: 'the test' } : attempt.project ? { path: '/projects', name: 'projects' } : attempt.exerciseId.startsWith('rhcsa-') ? { path: '/', name: 'the study plan' } : { path: '/problems', name: 'problems' })
   const host = from?.server ?? [...jobs, ...rockyJobs].find((j) => j.id === attempt.exerciseId)?.server
   // Simulated servers can be rebuilt at once; a real VM goes through restore and approval first.
   const replay = async (seed: number | null) => {
@@ -206,7 +212,14 @@ export default function AttemptPage() {
     <ExamSheet attempt={attempt} busy={!!busy} failure={failure} handIn={() => act('submit', 'submit', { text: '' })} again={() => replay(null)} />
   ) : (
     <>
-        {from && <Link to={from.path} className="link mb-3 inline-block text-sm">Back to {from.name}</Link>}
+        {from && !test && <Link to={from.path} className="link mb-3 inline-block text-sm">Back to {from.name}</Link>}
+        {test && (
+          <div className="mb-3">
+            <TestClock endsAt={test.endsAt} help={test.help} timeUp={handInTest}>
+              Problem {test.number} of {test.count} · <Link to="/test" className="link">Back to the test</Link>
+            </TestClock>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Difficulty level={attempt.difficulty} />
           <span className="inline-flex items-center">
@@ -226,7 +239,7 @@ export default function AttemptPage() {
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
         {/* A practice task for the exam has nobody behind it to ask. */}
         <div className="mt-3 empty:hidden">{active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}</div>
-        {active && !walking && !project && !attempt.labId && !attempt.withoutHelp && (
+        {active && !walking && !project && !attempt.labId && !attempt.withoutHelp && !test && (
           <p className="mt-3 text-sm">
             {walkOpened ? <><TextButton onClick={() => takeOver(false)}>Back to the walkthrough</TextButton>{walked && <span className="text-muted"> · this attempt counts as practice</span>}</>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
@@ -290,8 +303,8 @@ export default function AttemptPage() {
 
         {active && !walking && (
           <ol className="mt-6">
-            {!project && !attempt.labId && <NewHere />}
-            <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
+            {!project && !attempt.labId && !attempt.withoutHelp && <NewHere />}
+            {!test && <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
               help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : guessNeeded ? ' Required before the first hint.' : ' Optional for a hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
                 <textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} placeholder={project || attempt.job ? 'First I will … then … and check it by …' : 'I think the problem is … because …'} />
@@ -301,9 +314,9 @@ export default function AttemptPage() {
                   {attempt.hypothesis && hypothesis === attempt.hypothesis ? 'Saved' : project || attempt.job ? 'Save plan' : 'Save hypothesis'}
                 </Button>
               </Saved>
-            </Step>
+            </Step>}
 
-            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={!terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.withoutHelp ? 'Man pages and --help are there, as in the exam.' : 'A hint is there if you stall.'}`}>
+            <Step number={test ? 1 : 2} last={!!test} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={test ? 'Work in the terminal. It is checked when you hand in the test.' : !terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.withoutHelp ? 'Man pages and --help are there, as in the exam.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
                   <Note key={h.level} tone="accent" className="unroll mb-2 reading-face whitespace-pre-line">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
@@ -325,7 +338,7 @@ export default function AttemptPage() {
               )}
             </Step>
 
-            <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
+            {!test && <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : rhcsa ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
               <div className="mt-3">
@@ -343,7 +356,7 @@ export default function AttemptPage() {
                   </div>
                 </Modal>
               </div>
-            </Step>
+            </Step>}
           </ol>
         )}
 

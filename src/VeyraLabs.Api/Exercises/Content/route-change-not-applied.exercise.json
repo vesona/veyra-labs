@@ -1,5 +1,6 @@
 {
   "id": "route-change-not-applied",
+  "lessons": ["routes"],
   "version": 1,
   "title": "The new route is written down but does nothing",
   "category": "Networking",

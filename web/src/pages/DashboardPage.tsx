@@ -74,11 +74,14 @@ export default function DashboardPage() {
 
   const mine = attempts?.filter((a) => attemptOf(a, os)) ?? []
   const open = openOf(attempts, os)
-  const active = open.find((a) => a.status === 'active') ?? open[0]
+  // A running mixed test is one thing to go back to, not several.
+  const testing = open.some((a) => a.test)
+  const active = testing ? undefined : open.find((a) => a.status === 'active') ?? open[0]
   const path = leading(data.path, data.completed > 0)
   const reviewing = plan?.reviewing ?? false
   const { instead, both } = planned || reviewing ? { instead: undefined, both: false } : path
-  const next = active ? { id: active.exerciseId, title: active.title, to: `/attempts/${active.id}`, go: 'Resume your work' }
+  const next = testing ? { id: '', title: 'Your mixed test', to: '/test', go: 'Back to the test' }
+    : active ? { id: active.exerciseId, title: active.title, to: `/attempts/${active.id}`, go: 'Resume your work' }
     : planned ? { ...planned, go: planned.kind === 'Read' ? 'Read the lesson' : planned.kind === 'Take' ? 'See the mock exams' : studying ? 'Take this task' : 'Take this ticket' }
       : reviewing ? { id: '', title: 'Nothing to review today', to: '#mock-exams', go: 'See the mock exams' }
       : path.step ? { id: path.step.id, title: path.step.title, to: stepLink(path.step), go: stepAction(path.step) }
@@ -89,7 +92,8 @@ export default function DashboardPage() {
   // A solved problem that is due comes first, so that a long list of other things does not hide it.
   const returned = prefs.todayReview && back ? [back] : []
   const review = plan ? [...returned, ...plan.again] : prefs.todayReview ? [...returned, ...triedNotSolved(mine).map(lookAgain)] : []
-  const why = active ? `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`
+  const why = testing ? 'It is still running.'
+    : active ? `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`
     : reviewing ? `Review day ${plan!.pace.reviewDay} of ${plan!.pace.review} before your exam. Nothing new is planned.`
     : plan?.next ? `Day ${plan.number} of ${plan.of} in your RHCSA study plan: ${plan.day?.title}.`
     : fromZero ? `Step ${fromZero.number} of ${fromZero.of} in the Linux plan from zero: ${fromZero.step.title}.` : path.step?.why ?? 'Run any problem again to keep it fresh.'
@@ -155,7 +159,7 @@ export default function DashboardPage() {
       {plan ? <Exams list={plan.exams} sat={plan.sat} open={plan.openAttempt} />
         : prefs.todayChoices && (data.daysPracticed > 0 || open.length > 0) && <ShortOrLong choices={[data.time?.short, data.time?.long].map((c) => c && { ...c, to: stepLink(c) })} />}
 
-      <OpenWork attempts={attempts ?? []} jobs={jobs} os={os} after={active?.id} />
+      <OpenWork attempts={attempts?.filter((a) => !a.test) ?? []} jobs={jobs} os={os} after={active?.id} />
       <AnotherLook items={review.filter((r) => !shown.has(r.id))} all="/history" />
       <GettingStarted solved={mine.some((a) => a.debrief?.card.resolved)} jobs={jobs} lessons={lessons} />
 

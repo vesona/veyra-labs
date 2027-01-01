@@ -17,6 +17,10 @@
 - On Linux, Today now follows 13 steps from your first command to finding where a request stops: lessons, then problems
   that use only what you have read. No dates, and you can leave it whenever you like.
 
+**A mixed test**
+- On Linux, Problems can set you a few problems you have never opened, from areas you have practiced. You choose the time
+  limit and whether help is allowed. The result links the lessons to read again.
+
 **What you solved comes back**
 - Now and then Today offers one solved ticket again, with new values. At most one a day, and "Not now" puts it away.
 - The list of problems says whether you solved each one with help, alone, or alone again on a later day.

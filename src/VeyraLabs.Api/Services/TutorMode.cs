@@ -76,6 +76,7 @@ public sealed partial class AttemptService
     public AiMode ModeOf(string? attemptId)
     {
         if (ExamRunning()) return new("AI: Locked (Exam Mode)", 0, true, NoHelp);
+        if (TestHidesHelp()) return new("AI: Off (mixed test)", 0, true, NoTestHelp);
         if (string.IsNullOrEmpty(attemptId) || store.FindAttempt(attemptId) is not { } attempt
             || library.Find(attempt.ExerciseId) is not { } exercise || !IsRhcsaTask(exercise))
             return new("AI: Concept", 0, false, "");
@@ -94,8 +95,8 @@ public sealed partial class AttemptService
         return new($"AI: Hints (Tier {tier} of 3)", tier, false, "");
     }
 
-    /// <summary>Why no model may be asked anything at all: a mock exam is running. Null otherwise.</summary>
-    public string? AiClosedBecause() => ExamRunning() ? NoHelp : null;
+    /// <summary>Why no model may be asked anything at all: a mock exam is running, or a mixed test without help. Null otherwise.</summary>
+    public string? AiClosedBecause() => NoHelpNow();
 
     /// <summary>Refuses the AI where the rules say so.</summary>
     public void RefuseAi(string? attemptId)
@@ -107,6 +108,7 @@ public sealed partial class AttemptService
     private void RefuseWithoutHelp(AttemptRecord attempt)
     {
         if (ChoseNoHelp(attempt)) throw new LabException(WithoutHelpWhy, 409);
+        if (PlaceInTest(attempt.Id) is { Help: false }) throw new LabException(NoTestHelp, 409);
     }
 
     public void RefuseWithoutHelp(string id) => RefuseWithoutHelp(Find(id));

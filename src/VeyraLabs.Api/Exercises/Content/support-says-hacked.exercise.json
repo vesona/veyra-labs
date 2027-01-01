@@ -1,5 +1,6 @@
 {
   "id": "support-says-hacked",
+  "lessons": ["support-sign-in", "sign-in-gates"],
   "extends": "account",
   "version": 1,
   "title": "\"We've been hacked\"",

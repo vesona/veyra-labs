@@ -169,7 +169,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
     }
 
     // Everything in settings apart from the AI server, which is its own part, and the summary made from history.
-    private HashSet<string> PreferenceKeys() => store.Keys("settings", "key").Where(k => k is not ("ai" or "skill-summary")).ToHashSet();
+    private HashSet<string> PreferenceKeys() => store.Keys("settings", "key").Where(k => k is not ("ai" or "skill-summary" or "mixed-test")).ToHashSet();
 
     private string Blocker(List<AttemptRecord> all)
     {
@@ -244,6 +244,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         if (chosen.Contains("labs")) foreach (var table in LabTables) store.DeleteRows(table);
         if (chosen.Contains("activity")) foreach (var table in ActivityTables) store.DeleteRows(table);
         if (chosen.Contains("places")) foreach (var table in PlaceTables) store.DeleteRows(table);
+        if (chosen.Overlaps(["problems", "projects"])) store.DeleteRows("settings", "key", ["mixed-test"]);
         // It describes the history, so it goes whenever any of the history does.
         if (chosen.Overlaps(["problems", "projects", "investigations", "places", "questions", "lessons"]))
             store.DeleteRows("settings", "key", ["skill-summary"]);

@@ -13,7 +13,7 @@ namespace VeyraLabs.Api.Services;
 // Starting a problem: break a server and confirm that it is broken.
 public sealed partial class AttemptService
 {
-    public async Task<AttemptView> StartAsync(string exerciseId, string? labId, int? seed, bool confirmed)
+    public async Task<AttemptView> StartAsync(string exerciseId, string? labId, int? seed, bool confirmed, bool inTest = false)
     {
         var definition = library.Find(exerciseId) ?? throw new LabException("Unknown problem.", 404);
         // A first try gets the details the problem list showed (seed 0). Later tries get new ones.
@@ -23,9 +23,9 @@ public sealed partial class AttemptService
         var attempt = new AttemptRecord
         {
             Id = Guid.NewGuid().ToString("n"), ExerciseId = definition.Id, ExerciseVersion = definition.Version, Seed = chosen,
-            LabId = labId, Status = "preparing", StartedAt = DateTimeOffset.UtcNow, WritingOptional = definition.WritingOptional || store.WritingOptional(),
-            // A mock exam is timed whatever was chosen.
-            Untimed = definition.Exam is null && store.TimingOff(),
+            LabId = labId, Status = "preparing", StartedAt = DateTimeOffset.UtcNow, WritingOptional = inTest || definition.WritingOptional || store.WritingOptional(),
+            // A mock exam is timed whatever was chosen. A mixed test has one clock for all its problems.
+            Untimed = inTest || definition.Exam is null && store.TimingOff(),
         };
 
         var gate = Gate(labId);

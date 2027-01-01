@@ -28,6 +28,10 @@ public static class GeneralApi
         api.MapGet("/exercises", (string? system, AttemptService attempts) => attempts.Exercises(system));
         api.MapGet("/projects", (AttemptService attempts) => attempts.Projects());
         api.MapGet("/returns", (AttemptService attempts) => attempts.Returns(DateTimeOffset.Now));
+        api.MapGet("/test", (AttemptService attempts) => attempts.MixedTest());
+        api.MapPost("/test", (MixedTestStart start, AttemptService attempts) => attempts.StartTestAsync(start));
+        api.MapPost("/test/help", (AttemptService attempts) => attempts.AllowTestHelp());
+        api.MapPost("/test/hand-in", (AttemptService attempts) => attempts.HandInTestAsync());
         api.MapPost("/projects/write", (ProjectRequest r, ProjectWriter writer, CancellationToken cancel) => writer.WriteAsync(r, cancel));
         api.MapPost("/ask", async (AskRequest r, LabDesk desk, HttpContext context) =>
         {

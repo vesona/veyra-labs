@@ -1,5 +1,6 @@
 {
   "id": "support-broke-the-shop",
+  "lessons": ["support-troubleshooting", "disk-space"],
   "version": 1,
   "title": "\"I think I broke the shop\"",
   "category": "Support",

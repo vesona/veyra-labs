@@ -68,6 +68,12 @@ public sealed partial class Store
             ? value.GetString() : null;
     }
 
+    /// <summary>The latest mixed test, or nothing.</summary>
+    public string? MixedTest() => Query("SELECT value FROM settings WHERE key='mixed-test'", r => r.GetString(0)).FirstOrDefault();
+
+    public void SaveMixedTest(string json) => Execute(
+        "INSERT INTO settings VALUES('mixed-test',$v) ON CONFLICT(key) DO UPDATE SET value=$v", ("$v", json));
+
     /// <summary>Questions the lab partner has helped with and that are still to be answered.</summary>
     public string[] HelpedQuestions() => Query("SELECT value FROM settings WHERE key='helped-questions'",
         r => r.GetString(0).Split('\n', StringSplitOptions.RemoveEmptyEntries)).FirstOrDefault() ?? [];

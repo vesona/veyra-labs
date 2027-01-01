@@ -149,6 +149,7 @@ export default function ProblemsPage() {
     <Page wide title="Problems" subtitle={system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
       actions={<ListActions make={<MakeButton to="/problems?make">New problem</MakeButton>} />}>
       <SectionTabs set="Problems" />
+      {system === 'linux' && <p className="mb-4 text-sm text-muted"><Link to="/test" className="link">Mixed test</Link>: unseen problems from the areas you have practiced.</p>}
       <Filtered filters={filters.active && found ? { ...filters, clear: () => { filters.clear(); setFound(undefined) } } : filters} what="problems"
         search={(sort) => <ProblemSearch query={filters.typed} setQuery={filters.setTyped} searched={!!found} found={setFound}>{sort}</ProblemSearch>}>
       <TicketList all={data} count={countOf(filters, 'problems')} narrowed={filters.active}

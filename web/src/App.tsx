@@ -56,6 +56,7 @@ const NightPage = lazy(() => import('./pages/NightPage'))
 const BuildingPage = lazy(() => import('./pages/BuildingPage'))
 const CasePage = lazy(() => import('./pages/CasePage'))
 const PlacesPage = lazy(() => import('./pages/PlacesPage'))
+const TestPage = preloaded(() => import('./pages/TestPage'))
 const WarehousePage = lazy(() => import('./pages/WarehousePage'))
 const SecOpsPage = lazy(() => import('./pages/SecOpsPage'))
 const DataCenterPage = lazy(() => import('./pages/DataCenterPage'))
@@ -169,6 +170,7 @@ export default function App() {
           <Route path="/rooms" element={<Navigate to="/learn" replace />} />
           <Route path="/rooms/:id" element={<RoomsPage />} />
           <Route path="/problems" element={<ProblemsPage />} />
+          <Route path="/test" element={<TestPage />} />
           <Route path="/winserver/:id" element={<WinServerPage />} />
           <Route path="/cloud/:id" element={<CloudPage />} />
           <Route path="/security/:id" element={<SecurityPage />} />

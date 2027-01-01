@@ -81,6 +81,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public bool Untouched { get; init; }
     /// <summary>The learner chose to do this try with no hints, walkthrough or AI.</summary>
     public bool WithoutHelp { get; init; }
+    /// <summary>Set while it is a problem of the running mixed test.</summary>
+    public TestPlace? Test { get; init; }
     /// <summary>Time its page was out of sight, left out of its clock.</summary>
     public int AwaySeconds { get; init; }
     /// <summary>It has no clock.</summary>

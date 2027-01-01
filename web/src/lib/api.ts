@@ -12,6 +12,8 @@ export const kindName = (a: Attempt) => a.investigation ? 'investigation' : a.pr
 
 export type ExamTask = { id: string; area: string; text: string; passed: boolean | null; failed: string[]; solution: string[]; answerNote: string; lessons: { id: string; title: string }[] }
 export type Attempt = {
+  /** Set while it is a problem of the running mixed test. */
+  test?: { number: number; count: number; endsAt: string | null; help: boolean } | null
   /** A timed mock exam: its clock and tasks. */
   exam?: { minutes: number; endsAt: string; tasks: ExamTask[] } | null
   /** The learner chose to do this try with no hints, walkthrough or AI. */

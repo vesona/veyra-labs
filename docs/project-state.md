@@ -1,6 +1,6 @@
 # Project state
 
-As of 2026-12-31. Update this when something here changes.
+As of 2027-01-01. Update this when something here changes.
 
 ## Released
 
@@ -16,6 +16,17 @@ listed under unfinished work.
 
 Progress from 0.6.6 was opened in 0.6.7 and again in 0.6.6 on Linux (12-31): work, XP, answers, lessons, settings and an open
 task with its files stayed.
+
+## Coming in 0.6.8 (not pushed)
+
+What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever works on it next:
+
+- All 162 lessons follow [agents/lesson.md](agents/lesson.md): what it is, commands and options, a few examples, goals to work out
+  alone, and "Mixed practice" last. Tests keep the shape, and every command of a Linux lesson prints on the practice server what the
+  lesson shows. "Before you start" is on the 53 RHCSA lessons only.
+- The 22 Windows lessons have no practice terminal. Their goals are read-only commands on the learner's own PC, or records to judge.
+- No task of the RHCSA plan comes before its lesson (`RhcsaTaughtFirstTests`).
+- A saved problem keeps only what changed on its server. 0.6.7 can't read an open problem that 0.6.8 has saved.
 
 ## NOC incidents
 

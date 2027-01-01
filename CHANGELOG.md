@@ -14,11 +14,11 @@
 - The box for allowing an online AI service now says what it allows.
 
 **Lessons that teach before they ask**
-- Every lesson is written again. Each part says what something is and when you use it, lists the commands and options, and
+- All 162 lessons are written again. Each part says what something is and when you use it, lists the commands and options, and
   shows two or three real examples that open and close.
 - Then it is your turn: small goals to work out alone in the practice terminal. The expected result and one way to get there
   stay shut until you ask. Nothing is graded, and the last part mixes everything.
-- **Before you start** names what a lesson builds on, with a link.
+- **Before you start**, on every RHCSA lesson, names what it builds on, with a link.
 - The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
 - Windows lessons use PowerShell on your own PC, with commands that change no settings. Support and security lessons give you
   real records to read.
@@ -56,6 +56,8 @@
   when a pattern was not quoted.
 - The boot menu of the Rocky practice server takes the real keys: the arrows, `e`, Ctrl+e, and Ctrl+x to start.
 - The simulated `nano` finds, cuts and pastes, and Enter after Ctrl+O saves the file and no longer adds an empty line.
+- On the practice servers, starting a service starts what it needs, and its log has what it printed. On Rocky, `sshd` also logs every
+  sign-in, allowed or refused.
 - Title bars and chosen lines in the terminal are easier to read.
 - The Ubuntu practice server has `/etc/crontab`, `/etc/cron.d`, `timedatectl` and `iptables`.
 - `iptables` adds and removes rules in the same firewall as `nft`, and `reject` refuses at once.

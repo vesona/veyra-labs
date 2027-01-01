@@ -19,7 +19,7 @@ public sealed record HelperTurn(string Role, string Content);
 public sealed record HelperRequest(string Mode, string Question, HelperTurn[]? History = null, string? AttemptId = null,
     string? Page = null, bool Ticket = true, bool Hypothesis = true, string? Terminal = null,
     bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null, int Keep = 8,
-    string? Screen = null, string? Picture = null, string[]? Questions = null, bool Added = false, StudyRequest? Study = null);
+    string? Screen = null, string? Picture = null, string[]? Questions = null, bool Added = false, StudyRequest? Study = null, string[]? Versions = null);
 
 /// <summary>A question ready to send, with the names of what was looked up for it.</summary>
 public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] Messages, string[] Used, bool Think = true)
@@ -191,10 +191,14 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             }
             if (task is null && request.Hypothesis && !(open && attempt.Debrief is not null)) Append(content, "learner_hypothesis", attempt.Hypothesis);
         }
+        // The search knows only a goal's first wording. Where the page shows another, this lesson's records would argue
+        // with the lesson sent below, which holds all they say.
+        var moved = request.Versions ?? [];
+        if (lesson is not null && moved.Length > 0) records = records.Where(r => !r.Label.StartsWith($"Lesson: {lesson.Title}, ", StringComparison.Ordinal)).ToArray();
         var used = records.Select(r => r.Label).ToList();
         if (lesson is not null)
         {
-            Append(content, "lesson", LessonService.Text(lesson));
+            Append(content, "lesson", LessonService.Text(lesson, moved));
             used.Insert(0, "This lesson");
         }
         Append(content, "app_records", string.Join("\n\n", records.Select(r => $"[{r.Label}]\n{r.Text}")));

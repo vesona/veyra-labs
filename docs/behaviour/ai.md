@@ -19,7 +19,8 @@ once more without it, and if it still does, it is held back and the question is 
 A lesson check counts only when you ask about it: by its words, or for an answer to the questions. Practice and
 explanations of the lesson are not checked. A careful rewording can get through. Such help counts as a hint on that question.
 
-**Lessons.** It reads the lesson on screen.
+**Lessons.** It reads the lesson on screen. It gets each goal as the page shows it, after "Try another" too, with its
+expected result and without the way there.
 
 **Explain, sum up and recap** buttons send their question at once ([questions.md](questions.md)).
 

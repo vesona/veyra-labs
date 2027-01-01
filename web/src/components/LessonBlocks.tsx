@@ -142,7 +142,7 @@ function Goal({ id, goal: first, prompt }: { id: string; goal: Exercise; prompt:
   const next = () => { setTurn(turn + 1); setResult(false); setWay(false) }
   const judged = !!goal.answer
   return (
-    <li>
+    <li data-goal-version={turn % versions.length ? `${id}=${turn % versions.length}` : undefined}>
       {/* A task may end in a list, such as steps to put in order. */}
       <div className="reading" aria-live="polite">{goal.task.includes('\n- ') ? <Article text={[goal.task]} /> : formatted(goal.task)}</div>
       {goal.record && <Code name="Record" actions={<CopyButton label what="record" text={goal.record} />}><pre tabIndex={0} className="code-body goal-record">{goal.record}</pre></Code>}

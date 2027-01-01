@@ -144,3 +144,21 @@ test('a picture is added, sent with the question and the ones after it, and gone
   await expect(page.getByText('Answer 3.')).toBeVisible()
   expect(sent[2].picture).toBeUndefined()
 })
+
+test('the lab partner is told which version of a goal "Try another" has put on the screen', async ({ page }) => {
+  await page.route('**/api/ai/models', (route) => route.fulfill({ json: { managed: false, local: true, models: [], problem: '', selected: '', current: 'test', ready: true, reason: '', loading: '' } }))
+  const sent: { versions?: string[] }[] = []
+  await page.route('**/api/helper/chat', (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ contentType: 'text/plain', body: `Answer ${sent.length}.` }) })
+  await page.goto('/learn/rhcsa-addresses')
+  await page.getByRole('button', { name: 'Lab partner', exact: true }).click()
+  const box = page.getByRole('textbox', { name: 'Ask your lab partner' })
+  await box.fill('Help me with the first goal.')
+  await box.press('Enter')
+  await expect(page.getByText('Answer 1.')).toBeVisible()
+  await page.getByRole('button', { name: 'Try another' }).first().click()
+  await box.fill('And now?')
+  await box.press('Enter')
+  await expect(page.getByText('Answer 2.')).toBeVisible()
+  expect(sent[0].versions).toEqual([])
+  expect(sent[1].versions).toEqual([expect.stringMatching(/^rhcsa-addresses\.\d+\.\d+=1$/)])
+})

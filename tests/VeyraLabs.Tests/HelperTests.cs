@@ -198,6 +198,34 @@ public sealed class HelperTests : IDisposable
         Assert.Contains("This%20lesson", response.Headers.GetValues("X-Partner-Used").Single());
     }
 
+    [Fact]
+    public async Task A_goal_that_was_moved_on_is_sent_as_the_page_shows_it()
+    {
+        // A part the search quotes far enough to reach its first goal, so the search would repeat the first wording.
+        var lesson = VeyraLabs.Api.Learning.LessonLibrary.Find("rhcsa-addresses")!;
+        const int part = 4, goal = 0;
+        var first = lesson.Parts[part].Goals![goal];
+        var other = first.Others![0];
+        Assert.NotEqual(first.Output, other.Output);
+        string Plain(string text) => VeyraLabs.Api.Learning.LessonService.Plain(text);
+        // Worded so that the search finds this part of the lesson.
+        var question = $"I am stuck on a goal here: {lesson.Title}, {lesson.Parts[part].Title}";
+
+        async Task<string> Sent(params string[] versions)
+        {
+            var response = await Ask(new { mode = "ask", question, page = "learn", lessonId = lesson.Id, versions });
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return string.Join("\n", JsonDocument.Parse(SentToModel).RootElement.GetProperty("messages").EnumerateArray()
+                .Select(m => m.GetProperty("content").GetString()));
+        }
+
+        Assert.Contains($"Goal for the learner: {Plain(first.Task)}", await Sent());
+        var moved = await Sent($"{lesson.Id}.{part}.{goal}=1");
+        Assert.Contains($"Goal for the learner: {Plain(other.Task)}", moved);
+        Assert.Contains($"Expected result:\n{Plain(other.Output!)}", moved);
+        Assert.DoesNotContain(Plain(first.Task), moved);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

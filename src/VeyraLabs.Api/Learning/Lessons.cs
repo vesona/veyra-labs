@@ -27,6 +27,8 @@ public sealed record Exercise(string Task, string? Command = null, string? Outpu
     public Exercise[]? Others { get; init; }
     /// <summary>The goal as first shown, then the others.</summary>
     public Exercise[] Versions() => [this, .. Others ?? []];
+    /// <summary>The version a page shows. It names each goal that has moved on from the first one, as "id=2".</summary>
+    public Exercise OnScreen(string id, string[] moved) => Versions().Where((_, n) => moved.Contains($"{id}={n}")).FirstOrDefault() ?? this;
 }
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null,
@@ -39,13 +41,14 @@ public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = 
         .Concat(Then ?? [])
         .Concat((Goals ?? []).SelectMany(g => g.Versions()).SelectMany(g => new[] { g.Task, g.Answer }.OfType<string>().Concat(g.Working ?? [])))
         .Concat(More ?? []);
-    /// <summary>The steps and the words as plain text, for the search and the lab partner.</summary>
-    public string Read() => string.Join('\n', Text
+    /// <summary>The steps and the words as plain text, for the search and the lab partner. <c>results</c> adds what each
+    /// goal should give.</summary>
+    public string Read(bool results = false) => string.Join('\n', Text
         .Concat(List ?? [])
         .Concat((Steps ?? []).SelectMany(s => new[] { s.Type is null ? s.Do ?? s.Name : $"$ {s.Type}", s.See, s.Output }.OfType<string>().Concat(s.Then ?? [])))
         .Concat(Then ?? [])
         // The one way to reach a goal, or its answer, is left out: the learner is to work it out.
-        .Concat((Goals ?? []).SelectMany(g => new[] { $"Goal for the learner: {g.Task}", g.Record }.OfType<string>()))
+        .Concat((Goals ?? []).SelectMany(g => new[] { $"Goal for the learner: {g.Task}", g.Record, results && g.Output is { } o ? $"Expected result:\n{o}" : null }.OfType<string>()))
         .Concat(More ?? []));
 }
 /// <summary>One thing the learner does while following along. <c>Type</c> is a line typed at the prompt, <c>Do</c> anything
@@ -281,9 +284,11 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
     [GeneratedRegex(@"\[([^\]]+)\]\(/learn/([\w-]+)\)")]
     public static partial Regex LessonLink();
 
-    /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out.</summary>
-    public static string Text(Lesson lesson) => Plain(string.Join("\n\n", lesson.Parts.Select(p =>
-        $"{p.Title}\n{p.Read()}" +
+    /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out. Goals read
+    /// as the page shows them: <c>moved</c> names the ones "Try another" has moved on.</summary>
+    public static string Text(Lesson lesson, string[] moved) => Plain(string.Join("\n\n", lesson.Parts
+        .Select((p, i) => p with { Goals = p.Goals?.Select((g, j) => g.OnScreen($"{lesson.Id}.{i}.{j}", moved)).ToArray() })
+        .Select(p => $"{p.Title}\n{p.Read(results: true)}" +
         string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}")) +
         (p.Exercise is { } own ? $"\nExercise for the learner: {own.Task}" : "")).Prepend($"{lesson.Title}: {lesson.Summary}")
         .Concat(lesson.Pitfalls.Select(p => $"Pitfall: {p.Wrong}. {p.Notice} {p.Avoid}"))));

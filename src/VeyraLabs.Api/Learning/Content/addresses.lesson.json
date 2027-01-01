@@ -4,44 +4,141 @@
   "title": "Which address is it listening on?",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 20,
   "summary": "One port, several addresses: who can reach a service depends on which one it chose.",
   "after": [
     "ports"
   ],
   "parts": [
     {
-      "title": "Address and port together",
+      "title": "A computer has more than one address",
       "text": [
-        "An **IP address** gets a request to the machine, and a **port** picks the program on it. A program that listens claims a pair of the two, and a request is answered only if it arrives at a claimed pair.",
-        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is usually refused at once. `::1` is the loopback address of IPv6, the newer kind of IP address, so a request to `127.0.0.1` does not reach a program listening only on `::1`.",
-        "For example, a program on `[::1]:9000` answers `curl http://[::1]:9000` and refuses `curl http://127.0.0.1:9000`."
-      ]
-    },
-    {
-      "title": "A machine has more than one address",
-      "text": [
-        "`127.0.0.1` is the **loopback** address: only programs on this machine can use it. A network card has its own address, such as `192.168.1.20`, which other computers use.",
-        "A program chooses which address it listens on. `0.0.0.0` means all of its IPv4 addresses.",
-        "For example, a `connection refused` arrives at once, while a packet that a firewall drops leaves you waiting."
+        "You already know that a program listens on a **port**. It also listens on an address, and a computer usually has several.",
+        "The **loopback** address, `127.0.0.1`, can only be used by programs on the same computer. A network card has its own address, such as `10.0.2.15`, which other computers use.",
+        "Each network connection, including loopback, is called an **interface**."
+      ],
+      "list": [
+        "- `ip -br address`: every interface and its addresses\n- `lo`: the loopback interface\n- `::1`: the loopback address of IPv6, a different address from `127.0.0.1`"
+      ],
+      "steps": [
+        {
+          "type": "ip -br address",
+          "see": "Two interfaces: loopback, and the network card `enp0s3`. The long `fe80::` address is an IPv6 address for the local network only.",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64"
+        }
       ],
       "walk": [
         {
-          "command": "ip -br address",
-          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nens33            UP             192.168.69.129/24",
-          "note": "Two interfaces: the loopback one and the network card. Link-local addresses left out."
+          "command": "ip -4 -br address",
+          "output": "lo               UNKNOWN        127.0.0.1/8\nenp0s3           UP             10.0.2.15/24",
+          "note": "`-4` shows only IPv4, so `::1` and `fe80::` are left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the IPv4 address that other computers would use to reach this one.",
+          "command": "ip -4 -br address",
+          "output": "lo               UNKNOWN        127.0.0.1/8\nenp0s3           UP             10.0.2.15/24",
+          "note": "The one on the network card, not the one on `lo`."
+        }
+      ]
+    },
+    {
+      "title": "Address and port together",
+      "text": [
+        "A listening program claims a pair: an address and a port. A request is answered only if it arrives at a claimed pair.",
+        "So the same port can be open to one caller and closed to another."
+      ],
+      "list": [
+        "- `127.0.0.1:8080`: only callers on this computer\n- `10.0.2.15:9100`: only requests to the card's address\n- `0.0.0.0:9000`: every IPv4 address of the computer, loopback too\n- `nc -zv <address> <port>`: test whether that pair accepts a connection\n- `sudo ss -ltnp`: which address and port each program is listening on, with its name"
+      ],
+      "steps": [
+        {
+          "type": "ss -ltn",
+          "see": "Compare the addresses in `Local Address:Port` for ports 8080, 9000 and 9100.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*\nLISTEN 0      4096       10.0.2.15:9100       0.0.0.0:*"
         },
         {
-          "command": "sudo ss -ltnp",
-          "output": "State  Recv-Q Send-Q Local Address:Port Process\nLISTEN 0      4096   127.0.0.53%lo:53   users:((\"systemd-resolve\",pid=733,fd=17))\nLISTEN 0      4096         0.0.0.0:22   users:((\"sshd\",pid=1460,fd=3),(\"systemd\",pid=1,fd=111))",
-          "note": "The name resolver answers only this machine. SSH answers on every IPv4 address. Some lines and the Peer Address column are left out."
+          "type": "nc -zv 127.0.0.1 8080",
+          "see": "Port 8080 is claimed on loopback, and this asks loopback: accepted.",
+          "output": "Connection to 127.0.0.1 8080 port [tcp/http-alt] succeeded!"
+        },
+        {
+          "type": "nc -zv 10.0.2.15 8080",
+          "see": "The same port on the card's address is not claimed, so the computer refuses.",
+          "output": "nc: connect to 10.0.2.15 port 8080 (tcp) failed: Connection refused"
+        }
+      ],
+      "walk": [
+        {
+          "command": "nc -zv 127.0.0.1 9100",
+          "output": "nc: connect to 127.0.0.1 port 9100 (tcp) failed: Connection refused",
+          "note": "Port 9100 is claimed only on `10.0.2.15`. Loopback is another address, so it refuses."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find a port that accepts connections on both the loopback address and the card's address, and show that it does on the card's.",
+          "command": "ss -ltn\nnc -zv 10.0.2.15 9000",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*\nLISTEN 0      4096       10.0.2.15:9100       0.0.0.0:*\nConnection to 10.0.2.15 9000 port [tcp/*] succeeded!",
+          "note": "Look for `0.0.0.0`. Port 22 works too."
+        },
+        {
+          "task": "Show that the program on port 9100 accepts a connection at the address it claimed.",
+          "command": "nc -zv 10.0.2.15 9100",
+          "output": "Connection to 10.0.2.15 9100 port [tcp/*] succeeded!"
         }
       ]
     },
     {
       "title": "Choosing on purpose",
       "text": [
-        "Listen on `127.0.0.1` when only this machine should connect, for example behind a web server. Listen on `0.0.0.0` or a card's address when others must, and then a firewall can limit who gets through."
+        "The address in a program's settings decides who can reach it.",
+        "Use loopback when only this computer should connect, for example a database used by a web server beside it. Use `0.0.0.0` or the card's address when others must, and then a **firewall**, a filter for traffic, can limit who gets through.",
+        "`connection refused` arrives at once. A request that a firewall silently drops leaves you waiting instead."
+      ],
+      "walk": [
+        {
+          "command": "sudo ss -ltnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))\nLISTEN 0      4096       10.0.2.15:9100       0.0.0.0:*     users:((\"python3\",pid=1725,fd=3))",
+          "note": "With `sudo` and `-p`, the last column names the program. That tells you whose settings to change."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which program is limited to loopback on port 8080? Find its name and process number.",
+          "command": "sudo ss -ltnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))\nLISTEN 0      4096       10.0.2.15:9100       0.0.0.0:*     users:((\"python3\",pid=1725,fd=3))"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "A colleague on another computer cannot reach port 8080 of this one. Find the address the program listens on.",
+          "command": "ss -ltn",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*\nLISTEN 0      4096       10.0.2.15:9100       0.0.0.0:*",
+          "note": "`127.0.0.1`, so only this computer can reach it."
+        },
+        {
+          "task": "Would a connection to port 9000 at the card's address be accepted? Test it.",
+          "command": "nc -zv 10.0.2.15 9000",
+          "output": "Connection to 10.0.2.15 9000 port [tcp/*] succeeded!"
+        },
+        {
+          "task": "Would a connection to port 22 through loopback be accepted? Test it.",
+          "command": "nc -zv 127.0.0.1 22",
+          "output": "Connection to 127.0.0.1 22 port [tcp/ssh] succeeded!"
+        },
+        {
+          "task": "Show the names of the programs behind every listening TCP port.",
+          "command": "sudo ss -ltnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))\nLISTEN 0      4096       10.0.2.15:9100       0.0.0.0:*     users:((\"python3\",pid=1725,fd=3))"
+        }
       ]
     }
   ],
@@ -50,7 +147,11 @@
       "id": "all",
       "prompt": "`ss -ltn` shows `LISTEN 0.0.0.0:5432`. The firewall accepts everything. Who can reach this database?",
       "answer": "Any machine that can reach any of its IPv4 addresses",
-      "wrong": ["Only programs running on that machine itself, through its loopback address", "Only machines on the first network card", "Nobody until DNS has a record"],
+      "wrong": [
+        "Only programs running on that machine itself, through its loopback address",
+        "Only machines on the first network card",
+        "Nobody until DNS has a record"
+      ],
       "why": "`0.0.0.0` means every IPv4 address of the machine.",
       "hint": "What does that address stand for? Part 2."
     },
@@ -58,7 +159,11 @@
       "id": "loop",
       "prompt": "`ss -ltn` shows `127.0.0.1:5432`. A web server on another machine must use this database. What must change?",
       "answer": "The address the database listens on",
-      "wrong": ["The port number", "Only the client's DNS", "Only the firewall on the client"],
+      "wrong": [
+        "The port number",
+        "Only the client's DNS",
+        "Only the firewall on the client"
+      ],
       "why": "Loopback accepts only programs on the same machine.",
       "hint": "From where is that address reachable? Parts 2 and 3."
     },
@@ -66,7 +171,11 @@
       "id": "cmd",
       "prompt": "A colleague is refused at once. You want to see whether the service claimed `127.0.0.1` or every address. What do you run?",
       "answer": "`sudo ss -ltnp`",
-      "wrong": ["`ping 127.0.0.1`", "`getent hosts localhost`", "`ip route`"],
+      "wrong": [
+        "`ping 127.0.0.1`",
+        "`getent hosts localhost`",
+        "`ip route`"
+      ],
       "why": "`ss` lists each listening address and program.",
       "hint": "Which tool shows what programs claim? Part 1."
     },
@@ -74,7 +183,11 @@
       "id": "both",
       "prompt": "A service listens on `0.0.0.0` and `curl` on the server works. A PC times out, not refused. What is likely?",
       "answer": "A firewall drops its packets",
-      "wrong": ["It listens on loopback only", "The service is stopped", "The PC uses the wrong port"],
+      "wrong": [
+        "It listens on loopback only",
+        "The service is stopped",
+        "The PC uses the wrong port"
+      ],
       "why": "The program is reachable, so silence points elsewhere. A wrong port or loopback would refuse.",
       "hint": "What would a loopback address answer? Parts 1 and 3."
     },
@@ -82,7 +195,11 @@
       "id": "how4",
       "prompt": "A database listens on `127.0.0.1` only. A program on the same server connects to `::1`. What happens?",
       "answer": "It is refused",
-      "wrong": ["It reaches the database", "It waits and times out", "It is sent to the network card"],
+      "wrong": [
+        "It reaches the database",
+        "It waits and times out",
+        "It is sent to the network card"
+      ],
       "why": "`::1` is the IPv6 loopback, a different address from `127.0.0.1`.",
       "hint": "Are the two the same address? Part 1."
     }
@@ -90,5 +207,14 @@
   "practice": [
     "web-wrong-address",
     "project-status-page"
-  ]
+  ],
+  "machine": {
+    "setup": [
+      "mkdir -p /srv/demo && echo ok > /srv/demo/health",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/demo 8080\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-web.service",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 0.0.0.0 --directory /srv/demo 9000\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-files.service",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 10.0.2.15 --directory /srv/demo 9100\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-card.service",
+      "systemctl daemon-reload && systemctl enable --now demo-web demo-files demo-card"
+    ]
+  }
 }

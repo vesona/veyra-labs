@@ -4,8 +4,8 @@
   "title": "What is an IP address?",
   "skill": "networking",
   "difficulty": 1,
-  "minutes": 8,
-  "summary": "How one computer finds another. If you know this already, go straight to the check.",
+  "minutes": 20,
+  "summary": "How one computer finds another on a network, what can go wrong on the way, and how to look.",
   "after": [
     "first-commands"
   ],
@@ -13,48 +13,183 @@
     {
       "title": "An address for each computer",
       "text": [
-        "Computers talk over a **network**. So that a message reaches the right one, each has an **IP address**. The common kind, IPv4, is four numbers from 0 to 255 with dots between, such as `192.168.1.20`. A newer, longer kind is called IPv6.",
-        "Addresses starting `10.`, `192.168.` or `172.16.` to `172.31.` are **private**: they are used inside a home or office. `127.0.0.1` is **loopback**, and always means this same computer. A **firewall** is a filter that lets some network traffic in and stops the rest.",
-        "For example, `ping 127.0.0.1` on a laptop is answered by the laptop, and the same command on a server is answered by the server."
+        "Computers that can send messages to each other, by cable or radio, form a **network**.",
+        "So that a message reaches the right one, each has an **IP address**: a number that says where to deliver it. IP stands for Internet Protocol, the rules for moving data between networks.",
+        "The common kind, **IPv4**, is written as four numbers from 0 to 255 with dots between, such as `192.168.1.20`. A newer, longer kind, **IPv6**, is written with colons."
+      ],
+      "list": [
+        "- `10.…`, `172.16.…` to `172.31.…`, `192.168.…`: **private** addresses, used inside a home or an office\n- `127.0.0.1`: **loopback**, which always means this same computer\n- `ip -br address`: show this computer's addresses, briefly (`-br` is `-brief`)\n- `-4`: IPv4 only\n- `ping <address>`: send a small message and wait for the reply\n- `-c <number>` (count): send that many, then stop"
+      ],
+      "steps": [
+        {
+          "type": "ip -br address",
+          "see": "One line for each **interface**, which is a network connection of the computer. Then whether it is up, and its addresses.",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64",
+          "then": [
+            "- `lo`: the loopback interface\n- `enp0s3`: the network card, with a private address\n- `/24` after an address: how much of it names the network. You do not need this yet"
+          ]
+        },
+        {
+          "type": "ping -c 1 127.0.0.1",
+          "see": "The computer asks itself and answers. `1 received` and `0% packet loss` mean that the reply came back. The time is how long it took.",
+          "output": "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.037 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.030/0.036/0.042/0.004 ms"
+        }
       ],
       "walk": [
         {
-          "command": "ip -br address",
-          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64",
-          "note": "`lo` is loopback. `enp0s3` is the network card, with a private address. The number after `/` says how much of the address names the network. The parts with `:` are IPv6 addresses."
+          "command": "ip -4 -br address",
+          "output": "lo               UNKNOWN        127.0.0.1/8\nenp0s3           UP             10.0.2.15/24",
+          "note": "`-4` leaves out the IPv6 addresses. The two interfaces stay."
         }
+      ],
+      "goals": [
+        {
+          "task": "Check that this computer answers at its loopback address, with exactly three messages.",
+          "command": "ping -c 3 127.0.0.1",
+          "output": "PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.037 ms\n64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.031 ms\n64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.038 ms\n\n--- 127.0.0.1 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2048ms\nrtt min/avg/max/mdev = 0.030/0.036/0.042/0.004 ms",
+          "note": "Three numbered replies. Your times will differ."
+        }
+      ],
+      "more": [
+        "On a real computer, `ping` with no `-c` goes on until you press Ctrl+C.",
+        "Some computers and firewalls ignore `ping` on purpose, so no reply does not prove that a computer is off. A **firewall** is a filter that lets some traffic in and stops the rest."
       ]
     },
     {
       "title": "Names instead of numbers",
       "text": [
-        "People remember names better than numbers. **DNS** is the service that turns a name such as `example.com` into an address.",
-        "A computer usually gets its address by itself when it joins a network, from a service called **DHCP**.",
-        "For example, you join a new Wi-Fi, type nothing, and `ip -br address` shows `192.168.4.23/24`. DHCP gave it that."
+        "People remember names better than numbers. Before a computer can send anything to a name, it has to turn the name into an address.",
+        "On the internet that is the job of **DNS**, the Domain Name System: servers that you ask for the address of a name.",
+        "A computer can also keep a few names of its own, in the file `/etc/hosts`. It is usually read before DNS is asked.",
+        "A computer usually gets its address by itself when it joins a network. A service called **DHCP** hands it out, together with other settings."
+      ],
+      "list": [
+        "- `getent hosts <name>`: the address that a name stands for, looked up the way programs do it\n- `/etc/hosts`: names kept on this computer, one address and its names per line"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/hosts",
+          "see": "Each line is an address, then the names for it. `localhost` is the usual name for loopback.",
+          "output": "127.0.0.1 localhost\n127.0.1.1 veyra-sim\n192.168.1.30 nas.home"
+        },
+        {
+          "type": "getent hosts nas.home",
+          "see": "The address that the name stands for. Nothing has been sent to that address yet.",
+          "output": "192.168.1.30    nas.home"
+        },
+        {
+          "type": "ping -c 1 nsa.home",
+          "see": "A typing mistake in the name. No address was found, so nothing could be sent.",
+          "output": "ping: nsa.home: Name or service not known"
+        }
       ],
       "walk": [
         {
-          "command": "getent hosts localhost",
-          "output": "127.0.0.1       localhost",
-          "note": "The name `localhost` stands for loopback. Some systems print `::1` here, the loopback address of IPv6."
+          "command": "ping -c 1 localhost",
+          "output": "PING localhost (127.0.0.1) 56(84) bytes of data.\n64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 time=0.037 ms\n\n--- localhost ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.030/0.036/0.042/0.004 ms",
+          "note": "The name became `127.0.0.1` first, shown in brackets, and then the computer answered itself."
         }
+      ],
+      "goals": [
+        {
+          "task": "`veyra-sim` is the name of this computer. Find the address that the name stands for here, without sending anything to it.",
+          "command": "getent hosts veyra-sim",
+          "output": "127.0.1.1       veyra-sim",
+          "note": "Every address that starts with `127.` is loopback."
+        }
+      ],
+      "more": [
+        "On some systems `getent hosts localhost` prints `::1`, the loopback address of IPv6."
       ]
     },
     {
       "title": "Leaving the network, and ports",
       "text": [
-        "To reach something outside its own network, a computer sends the message to the **gateway**, usually the router.",
-        "One computer can run many services. A **port** is the number that says which one you want: a website usually uses 80 or 443.",
-        "For example, a machine lets you sign in on port 22 and refuses a connection to port 80: the same address, and two different doors."
+        "A computer can send straight to others in its own network. For everything else it hands the message to the **gateway**: usually the router, the device that joins the network to others.",
+        "One computer can run many services, such as a web server and a way to sign in. A **port** is a number that says which one you mean. A program that waits for callers on a port is **listening** on it."
+      ],
+      "list": [
+        "- `22`: usually **SSH**, signing in from another computer\n- `53`: usually DNS\n- `80` and `443`: usually web pages, plain and encrypted\n- `ip route`: where messages are sent. The line that starts with `default` names the gateway\n- `ss -ltn`: the ports that programs listen on (`-l` listening, `-t` TCP, `-n` numbers instead of names)\n- `curl <web-address>`: fetch a web page and print it"
+      ],
+      "steps": [
+        {
+          "type": "ip route",
+          "see": "The first line says: anything not listed below goes to `10.0.2.2`. The second is this computer's own network, reached directly.",
+          "output": "default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100\n10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100"
+        },
+        {
+          "type": "ss -ltn",
+          "see": "One line for each port that a program waits on. Read `Local Address:Port`: port 8080 is claimed on `127.0.0.1`, and port 22 on `0.0.0.0`, which means every IPv4 address.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*",
+          "then": [
+            "**TCP** is the most common way for two programs to talk: it sets up a connection first."
+          ]
+        },
+        {
+          "type": "curl http://127.0.0.1:8080/health",
+          "see": "A small web server here listens on 8080. The port follows the address after a colon. It answers `ok`.",
+          "output": "ok"
+        }
+      ],
+      "walk": [
+        {
+          "command": "curl http://127.0.0.1:80/",
+          "output": "curl: (7) Failed to connect to 127.0.0.1 port 80: Connection refused",
+          "note": "The same computer, another port. Nothing listens on 80, so the connection is refused at once."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the address of this computer's gateway, and nothing about other routes.",
+          "command": "ip route show default",
+          "output": "default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100",
+          "note": "`ip route` also shows it, as the `default` line. The gateway is the address after `via`."
+        }
+      ],
+      "more": [
+        "On a real computer, `ss` may print extra lines and other numbers in the `Recv-Q` and `Send-Q` columns. You do not need those columns here."
       ]
     },
     {
       "title": "The whole journey",
       "text": [
-        "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right. When you troubleshoot, check them in this order.",
-        "**1. Name:** the name becomes an address. **2. Way:** your computer knows where to send it, straight there or through the gateway. **3. Listening:** a program on the other machine waits on that port. **4. Let through:** no firewall stops it. **5. Answer:** the program does its job and replies.",
-        "When something fails, you find the first of the five that goes wrong. The later lessons take them one at a time.",
-        "For example, `ping nas.home` answers `Name or service not known`. Step 1 failed, and steps 2 to 5 have not been tried."
+        "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right.",
+        "When something fails, check them in this order and stop at the first one that is wrong."
+      ],
+      "list": [
+        "- **1. Name**: the name becomes an address\n- **2. Way**: your computer knows where to send it, straight there or through the gateway\n- **3. Listening**: a program on the other computer waits on that port\n- **4. Let through**: no firewall stops it\n- **5. Answer**: the program does its job and replies"
+      ],
+      "then": [
+        "For example, `ping nsa.home` said `Name or service not known`. Step 1 failed, and steps 2 to 5 were never tried."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "What address does the name `localhost` stand for on this computer?",
+          "command": "getent hosts localhost",
+          "output": "127.0.0.1       localhost"
+        },
+        {
+          "task": "Which interfaces does this computer have, and what are their IPv4 addresses? Leave the IPv6 ones out.",
+          "command": "ip -4 -br address",
+          "output": "lo               UNKNOWN        127.0.0.1/8\nenp0s3           UP             10.0.2.15/24"
+        },
+        {
+          "task": "Is a program waiting on port 8080 of this computer? Find out which address it claimed, without sending it a request.",
+          "command": "ss -ltn",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*",
+          "note": "Read the line that ends in `:8080` under `Local Address:Port`."
+        },
+        {
+          "task": "Ask the web server on port 8080 for its page `/health`, using the name `localhost`.",
+          "command": "curl http://localhost:8080/health",
+          "output": "ok"
+        }
       ]
     }
   ],
@@ -63,7 +198,11 @@
       "id": "which",
       "prompt": "A web server listens only on `127.0.0.1`. A colleague on another computer asks for the server's `192.168.1.42` address. What happens?",
       "answer": "It is refused: nothing listens there",
-      "wrong": ["The page opens, it is the same machine", "Their own computer answers instead", "The request goes to the gateway"],
+      "wrong": [
+        "The page opens, it is the same machine",
+        "Their own computer answers instead",
+        "The request goes to the gateway"
+      ],
       "why": "`127.0.0.1` can only be reached from the server itself. A program listening there does not answer on the other address.",
       "hint": "Who can reach loopback? Parts 1 and 3."
     },
@@ -71,7 +210,11 @@
       "id": "dns",
       "prompt": "`ping nas.home` prints the address it found, `192.168.1.30`, and then gets no answer. Which step is already proven to work?",
       "answer": "Name",
-      "wrong": ["Way", "Listening", "Answer"],
+      "wrong": [
+        "Way",
+        "Listening",
+        "Answer"
+      ],
       "why": "The name became an address. Whether the machine can be reached is still unknown.",
       "hint": "Which step had to succeed for an address to be printed? Part 4."
     },
@@ -79,7 +222,11 @@
       "id": "loop",
       "prompt": "A page opens from a laptop in the office. From the same laptop, the sign-in service on that server on port 22 waits and gets nothing. Which step do you suspect?",
       "answer": "Let through",
-      "wrong": ["Name", "Way", "Answer"],
+      "wrong": [
+        "Name",
+        "Way",
+        "Answer"
+      ],
       "why": "The laptop finds and reaches the server, as the page shows. Silence on one port points to a filter for that port.",
       "hint": "Which steps has the page already proven? Part 4."
     },
@@ -87,7 +234,11 @@
       "id": "port",
       "prompt": "A site opens at `http://10.0.0.5`, but the admin page on port 8080 of the same address does not. What has the first test proved?",
       "answer": "Your computer can reach that server",
-      "wrong": ["A program listens on port 8080", "No firewall blocks port 8080", "DNS turns the name into the address"],
+      "wrong": [
+        "A program listens on port 8080",
+        "No firewall blocks port 8080",
+        "DNS turns the name into the address"
+      ],
       "why": "The address is the same, so the way there works. The port is a separate matter.",
       "hint": "Which parts of the two requests are the same? Parts 3 and 4."
     },
@@ -95,11 +246,23 @@
       "id": "dhcp",
       "prompt": "A laptop has no IP address, so no page opens. Which service do you look at first?",
       "answer": "DHCP",
-      "wrong": ["DNS", "The gateway", "The firewall of the website"],
+      "wrong": [
+        "DNS",
+        "The gateway",
+        "The firewall of the website"
+      ],
       "why": "Without an address it cannot send anything, so nothing later can work.",
       "hint": "What must a computer have before it can ask anyone? Part 2."
     }
   ],
   "practice": [],
-  "drills": true
+  "drills": true,
+  "machine": {
+    "setup": [
+      "mkdir -p /srv/demo && echo ok > /srv/demo/health",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/demo 8080\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-web.service",
+      "systemctl daemon-reload && systemctl enable --now demo-web",
+      "echo '192.168.1.30 nas.home' >> /etc/hosts"
+    ]
+  }
 }

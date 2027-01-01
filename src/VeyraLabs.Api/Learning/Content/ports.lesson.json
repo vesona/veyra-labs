@@ -4,40 +4,122 @@
   "title": "Ports and who is listening",
   "skill": "networking",
   "difficulty": 1,
-  "minutes": 11,
-  "summary": "A running service is reachable only at the address and port it is listening on.",
+  "minutes": 20,
+  "summary": "A program can only be reached at the address and port it is listening on. Learn to see which, and to read the failure.",
   "after": [
     "services"
   ],
   "parts": [
     {
-      "title": "TCP, UDP and one owner per port",
+      "title": "Who is listening",
       "text": [
-        "**TCP** sets up a connection first and resends what gets lost, so it suits pages, files and sign-ins. **UDP** just sends packets, with no connection and no resending of its own, which suits quick questions such as DNS. The same number can be in use for both, as they are counted separately.",
-        "For example, a name server listens on UDP 53 and on TCP 53 at once, and `ss -lun` and `ss -ltn` list them apart.",
-        "Normally only one program can listen on a given address and port. A second one fails to start with \"address already in use\", and `sudo ss -ltnp` shows who holds a TCP port (for UDP, use `sudo ss -lunp`). A **health check** is a test of whether a service is working. Often it is a web address the service offers for this."
-      ]
-    },
-    {
-      "title": "Address and port",
-      "text": [
-        "A server program waits for connections (it **listens**) on an address and a port. **TCP** is the usual way two programs connect, and web browsers and web servers usually speak **HTTP** over it. (The newest version, HTTP/3, uses UDP instead.) `0.0.0.0` means every IPv4 address of the machine. `127.0.0.1` means only programs on the same machine."
+        "One computer has one address and many programs that talk over the network. A **port** is the number that picks one of them.",
+        "A server program that waits for callers is **listening** on a port. A caller names the address and the port, such as `192.168.1.5:80`.",
+        "`ss` shows which ports are claimed and, with `sudo` (run it as the administrator), by which program."
+      ],
+      "list": [
+        "- `ss -ltn`: the TCP ports that programs listen on (`-l` listening, `-t` TCP, `-n` numbers instead of names)\n- `-u`: UDP in place of TCP\n- `-p` (processes): name the program that holds each port. Without `sudo` you only see your own programs\n- `PID`: the process number of a program"
+      ],
+      "steps": [
+        {
+          "type": "ss -ltn",
+          "see": "One line for each listening TCP port. `LISTEN` is its state. Read the column `Local Address:Port`: the port is the number after the last colon.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*"
+        },
+        {
+          "type": "sudo ss -ltnp",
+          "see": "The same lines, now with the program. `users:` gives its name and process number. Port 8080 belongs to a `python3` program.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))"
+        }
       ],
       "walk": [
         {
+          "command": "ss -lun",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nUNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*\nUNCONN 0      0         127.0.0.54:53         0.0.0.0:*",
+          "note": "`-u` asks about UDP. Only port 53 answers on UDP here, and the state is `UNCONN`, as UDP makes no connections."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out which program holds TCP port 22 on this computer.",
           "command": "sudo ss -ltnp",
-          "output": "State  Local Address:Port   Process\nLISTEN 127.0.0.1:8080       users:((\"demo-web\",pid=812,fd=3))\nLISTEN 0.0.0.0:22           users:((\"sshd\",pid=640,fd=3))",
-          "note": "Listening TCP sockets. The web server answers only on this machine, and only on 8080. Output is shortened."
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))",
+          "note": "`sshd` is the program that lets people sign in from other computers."
+        }
+      ]
+    },
+    {
+      "title": "TCP, UDP and one owner per port",
+      "text": [
+        "Two programs can talk in two main ways, and each has its own set of port numbers.",
+        "**TCP** sets up a connection first and resends what gets lost, so it suits pages, files and sign-ins. **UDP** just sends, with no connection and no resending of its own, which suits quick questions such as a name lookup.",
+        "The same number can be in use for both, as they are counted separately. A name server, for one, listens on UDP 53 and on TCP 53."
+      ],
+      "list": [
+        "- `address already in use`: a program could not start because another already holds that address and port\n- `health check`: a request that tests whether a service works, often a page it offers for this"
+      ],
+      "then": [
+        "Normally only one program can listen on a given address and port. So when a service will not start with that error, ask `ss` who holds the port: with `-t` for TCP, with `-u` for UDP."
+      ],
+      "walk": [
+        {
+          "command": "sudo ss -lunp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nUNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nUNCONN 0      0         127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))",
+          "note": "The owner of UDP port 53 is `systemd-resolve`, which looks up names on this computer. It holds TCP 53 too."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A new program refuses to start and says that TCP port 9000 is already in use. Find the program that holds it.",
+          "command": "sudo ss -ltnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))",
+          "note": "The line with `:9000` names the program and its process number."
+        }
+      ]
+    },
+    {
+      "title": "Ask the service",
+      "text": [
+        "Seeing a port claimed is not the same as seeing it work. The surest test is to ask the service for something.",
+        "Web servers speak **HTTP**, the request and answer rules of the web, usually over TCP. Each answer starts with a **status code**, a number that says how it went."
+      ],
+      "list": [
+        "- `curl <web-address>`: fetch a page and print it\n- `-i` (`--include`): also print the status line and headers that come before the page\n- `200`: it worked\n- `404`: the server works, but has no such page\n- `nc -zv <address> <port>`: only test whether the port accepts a connection (`-z` send nothing, `-v` say what happened)"
+      ],
+      "steps": [
+        {
+          "type": "curl -i http://127.0.0.1:8080/health",
+          "see": "`200 OK`, then the page itself, which is just `ok`.",
+          "output": "HTTP/1.0 200 OK\n\nok"
         },
         {
-          "command": "curl -i http://127.0.0.1:8080/",
-          "output": "HTTP/1.1 200 OK",
-          "note": "`curl` asks for a web page from the terminal. `200` means it worked, and the server answers locally."
+          "type": "curl -i http://127.0.0.1:8080/report",
+          "see": "The server answered, so it is listening and reachable. It only has no page of that name.",
+          "output": "HTTP/1.0 404 File not found\n\nFile not found"
         },
+        {
+          "type": "nc -zv 127.0.0.1 8080",
+          "see": "No request is sent. This only proves that something accepts connections there.",
+          "output": "Connection to 127.0.0.1 8080 port [tcp/http-alt] succeeded!"
+        }
+      ],
+      "walk": [
         {
           "command": "curl -i http://127.0.0.1:80/",
-          "output": "curl: (7) Failed to connect to 127.0.0.1 port 80 after 0 ms: Could not connect to server",
-          "note": "Nothing listens on 80, so the connection is refused at once."
+          "output": "curl: (7) Failed to connect to 127.0.0.1 port 80: Connection refused",
+          "note": "Nothing listens on port 80, so the computer refuses at once. There is no status code, as no web server answered."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Test whether port 9000 on this computer accepts a connection, without asking for a page.",
+          "command": "nc -zv 127.0.0.1 9000",
+          "output": "Connection to 127.0.0.1 9000 port [tcp/*] succeeded!"
+        },
+        {
+          "task": "Ask the web server on port 9000 for `/health`, and show the status line with the answer.",
+          "command": "curl -i http://127.0.0.1:9000/health",
+          "output": "HTTP/1.0 200 OK\n\nok"
         }
       ]
     },
@@ -51,8 +133,47 @@
     {
       "title": "Reading the failure",
       "text": [
-        "Refused at once usually means nothing is listening there. A long wait and a timeout usually means a firewall is dropping the packets or the machine cannot be reached. An HTTP error means a web server answered. A code from 500 up, such as 503, means the trouble is in that server or behind it. A code from 400 to 499, such as 404 (page not found), points to the request.",
-        "For example, a `502` or `504` comes from a server that answered but could not get what it needed. A `401` or `403` is about who is asking."
+        "The way a request fails already says where to look."
+      ],
+      "list": [
+        "- `Connection refused`, at once: usually nothing listens on that address and port\n- A long wait, then `timed out`: usually a **firewall** (a filter for traffic) drops the request, or the computer cannot be reached\n- `400` to `499`: the server says the request is wrong. `401` and `403` are about who is asking, `404` about a missing page\n- `500` or higher: the trouble is in the server or behind it\n- `502` and `504`: a server answered, but the one it had to ask did not"
+      ],
+      "walk": [
+        {
+          "command": "curl -i http://127.0.0.1:8080/reprot",
+          "output": "HTTP/1.0 404 File not found\n\nFile not found",
+          "note": "`404`: look at what was asked for. The service itself is fine."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "Which TCP port below 100 does a program listen on so that it can be reached from other computers too?",
+          "command": "ss -ltn",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*",
+          "note": "Port 22: its address is `0.0.0.0`, which means every IPv4 address. Port 53 is claimed on `127.` addresses, which only this computer can use."
+        },
+        {
+          "task": "Which program holds port 8080, and what is its process number?",
+          "command": "sudo ss -ltnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096       127.0.0.1:8080       0.0.0.0:*     users:((\"python3\",pid=1693,fd=3))\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*     users:((\"python3\",pid=1616,fd=3))"
+        },
+        {
+          "task": "Does the service on port 8080 have a page called `/status`? Find out the status code.",
+          "command": "curl -i http://127.0.0.1:8080/status",
+          "output": "HTTP/1.0 404 File not found\n\nFile not found",
+          "note": "`404` means there is no such page."
+        },
+        {
+          "task": "Is anything accepting connections on port 443 of this computer?",
+          "command": "nc -zv 127.0.0.1 443",
+          "output": "nc: connect to 127.0.0.1 port 443 (tcp) failed: Connection refused"
+        }
       ]
     }
   ],
@@ -61,7 +182,11 @@
       "id": "local",
       "prompt": "A service listens on `127.0.0.1:8080`. `curl` on the server works. A colleague gets \"refused\". What must change?",
       "answer": "The address the service listens on",
-      "wrong": ["The port number", "The firewall rule only", "The DNS name that the colleague uses for the server"],
+      "wrong": [
+        "The port number",
+        "The firewall rule only",
+        "The DNS name that the colleague uses for the server"
+      ],
       "why": "It only accepts connections from its own machine.",
       "hint": "Who may reach that address? Part 2."
     },
@@ -69,7 +194,11 @@
       "id": "ss",
       "prompt": "A web server will not start: \"address already in use\" on port 80. What do you run to find the culprit?",
       "answer": "`sudo ss -ltnp`",
-      "wrong": ["`sudo ss -lunp`", "`curl http://localhost/`", "`sudo lsof /etc`"],
+      "wrong": [
+        "`sudo ss -lunp`",
+        "`curl http://localhost/`",
+        "`sudo lsof /etc`"
+      ],
       "why": "Web servers use TCP, and `-p` names the program.",
       "hint": "Which protocol does a web server use? Part 1."
     },
@@ -77,7 +206,11 @@
       "id": "refused",
       "prompt": "`ss -ltn` shows one line for port 80: `LISTEN 127.0.0.1:80`. A PC asks for `http://192.168.1.10/` of that server. What does it see?",
       "answer": "Refused at once",
-      "wrong": ["A long wait, then a timeout", "An HTTP 404 page", "The page"],
+      "wrong": [
+        "A long wait, then a timeout",
+        "An HTTP 404 page",
+        "The page"
+      ],
       "why": "Nothing listens on the card's address, so the machine answers no.",
       "hint": "Which address is claimed, and which one is asked? Parts 2 and 4."
     },
@@ -85,7 +218,11 @@
       "id": "503",
       "prompt": "Two pages fail: `/report` returns 503 and `/reprot` returns 404. Where do you look for each?",
       "answer": "503 in the server or behind it, 404 in the request",
-      "wrong": ["503 in the request that was sent, and 404 in the server or behind it", "Both in the firewall", "Both in DNS"],
+      "wrong": [
+        "503 in the request that was sent, and 404 in the server or behind it",
+        "Both in the firewall",
+        "Both in DNS"
+      ],
       "why": "Codes from 500 up are the server's trouble. 4xx points to the request.",
       "hint": "Compare the first digits. Part 4."
     },
@@ -93,7 +230,11 @@
       "id": "how4",
       "prompt": "A program already holds UDP port 514. You start another that wants TCP port 514 on the same address. What happens?",
       "answer": "It starts, the two are separate",
-      "wrong": ["It fails, the port is in use", "It replaces the first one", "It moves to port 515"],
+      "wrong": [
+        "It fails, the port is in use",
+        "It replaces the first one",
+        "It moves to port 515"
+      ],
       "why": "TCP and UDP ports are counted apart.",
       "hint": "Are the two numbers shared? Part 1."
     }
@@ -103,5 +244,13 @@
     "project-status-page",
     "inventory-port-taken",
     "inventory-rival-boot"
-  ]
+  ],
+  "machine": {
+    "setup": [
+      "mkdir -p /srv/demo && echo ok > /srv/demo/health",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/demo 8080\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-web.service",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 0.0.0.0 --directory /srv/demo 9000\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-files.service",
+      "systemctl daemon-reload && systemctl enable --now demo-web demo-files"
+    ]
+  }
 }

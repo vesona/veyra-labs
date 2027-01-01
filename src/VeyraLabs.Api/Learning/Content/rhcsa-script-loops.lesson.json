@@ -141,7 +141,7 @@
         "`$(<command>)` is **command substitution**: the shell runs the command and puts what it prints in its place. With it a script can work with live facts."
       ],
       "list": [
-        "- `n=$(<command>)`: keep the result\n- `\"text $(<command>) text\"`: put it in a sentence\n- `wc -l < <file>`: only the number of lines\n- `cut -d: -f1`: the first field, split at `:`\n- `{ <commands>; } > <file>`: write all their output to one file\n- `stat -c %s <file>`: size in bytes"
+        "- `n=$(<command>)`: keep the result\n- `\"text $(<command>) text\"`: put it in a sentence\n- `wc -l < <file>`: only the number of lines\n- `cut -d: -f1`: the first field, split at `:`\n- `{ <commands>; } > <file>`: write all their output to one file\n- `stat -c %s <file>`: size in bytes; for a link, the size of the link itself\n- `-L` (`--dereference`): measure the file a link points to, as in `stat -Lc %s <file>`"
       ],
       "steps": [
         {

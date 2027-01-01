@@ -31,7 +31,8 @@
       "figure": "boot",
       "text": [
         "When nobody knows the root password, or the system does not start, you get in through the boot menu. It needs the machine's own screen and keyboard.",
-        "**GRUB** is the boot loader: the small program that loads the **kernel**, the core of the system. Before it does, you can change how this one start goes."
+        "**GRUB** is the boot loader: the small program that loads the **kernel**, the core of the system. Before it does, you can change how this one start goes.",
+        "On this app's practice server you type what you want to add, then `boot`, in place of the two key presses."
       ],
       "list": [
         "- a menu entry is one way to start the machine\n- the line starting with `linux` holds the words given to the kernel\n- `e`: edit the highlighted entry\n- `Ctrl+e`: jump to the end of a line\n- `Ctrl+x`: start with your change\n- the change is used once and not saved\n- at the machine's own screen you may restart without `sudo`\n- if the `linux` line has `console=ttyS0` and you watch a screen, add `console=tty0` at its very end, or no prompt shows"

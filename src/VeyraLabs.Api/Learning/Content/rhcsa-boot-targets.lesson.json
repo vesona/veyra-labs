@@ -34,12 +34,12 @@
         {
           "type": "sudo shutdown -h +15 'Disk change'",
           "see": "Plans to switch off in 15 minutes and warns users.",
-          "output": "Shutdown scheduled for Fri 2027-01-01 04:10:17 UTC, use 'shutdown -c' to cancel."
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:16:24 UTC, use 'shutdown -c' to cancel."
         },
         {
           "type": "shutdown --show",
           "see": "Shows the plan. It prints to standard error, so catch it with `2>`, not `>`.",
-          "output": "Shutdown scheduled for Fri 2027-01-01 04:10:17 UTC, use 'shutdown -c' to cancel."
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:16:24 UTC, use 'shutdown -c' to cancel."
         },
         {
           "type": "sudo shutdown -c",
@@ -49,7 +49,7 @@
       "walk": [
         {
           "command": "sudo shutdown -h +45; sudo shutdown -h +90; shutdown --show; sudo shutdown -c",
-          "output": "Shutdown scheduled for Fri 2027-01-01 04:40:17 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 05:25:17 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 05:25:17 UTC, use 'shutdown -c' to cancel.",
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:46:24 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 05:31:24 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 05:31:24 UTC, use 'shutdown -c' to cancel.",
           "note": "Each plan is printed. `--show` gives only the later time, and `-c` cancels it."
         }
       ],
@@ -57,12 +57,12 @@
         {
           "task": "Plan a restart in 30 minutes, look at the plan, then cancel it.",
           "command": "sudo shutdown -r +30\nshutdown --show\nsudo shutdown -c",
-          "output": "Reboot scheduled for Fri 2027-01-01 04:25:17 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 04:25:17 UTC, use 'shutdown -c' to cancel."
+          "output": "Reboot scheduled for Fri 2027-01-01 04:31:24 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 04:31:24 UTC, use 'shutdown -c' to cancel."
         },
         {
           "task": "Plan to switch off in 20 minutes with a message of your own. Save the line about the plan to `off.txt`, then cancel.",
           "command": "sudo shutdown -h +20 'Back soon'\nshutdown --show 2> off.txt\ncat off.txt\nsudo shutdown -c",
-          "output": "Shutdown scheduled for Fri 2027-01-01 04:15:17 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 04:15:17 UTC, use 'shutdown -c' to cancel."
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:21:24 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 04:21:24 UTC, use 'shutdown -c' to cancel."
         }
       ],
       "more": [
@@ -157,7 +157,7 @@
         "Neither is saved. After the next restart the default target counts again."
       ],
       "list": [
-        "- `sudo systemctl isolate <target>`: switch now; what the target does not need is stopped\n- `sudo systemctl default`: back to the default target\n- `systemctl show -p AllowIsolate <target>`: may it be isolated?\n- `isolate rescue.target` cuts off `ssh`, and running work is stopped\n- **GRUB**: the menu shown while the machine starts; it loads the **kernel**, the core of the system\n- `systemd.unit=<target>`: added to the kernel line there, for this one start\n- if that line has `console=ttyS0` and you watch a screen, add `console=tty0` at its end\n- rescue and emergency ask for the root password"
+        "- `sudo systemctl isolate <target>`: switch now; what the target does not need is stopped\n- `sudo systemctl default`: back to the default target\n- `systemctl show -p AllowIsolate <target>`: may it be isolated?\n- `isolate rescue.target` cuts off `ssh`, and running work is stopped\n- **GRUB**: the menu shown while the machine starts; it loads the **kernel**, the core of the system\n- `systemd.unit=<target>`: added to the kernel line there, for this one start\n- if that line has `console=ttyS0` and you watch a screen, add `console=tty0` at its end\n- rescue and emergency ask for the root password\n- if the root account is locked, they open no shell"
       ],
       "steps": [
         {
@@ -195,7 +195,7 @@
       ],
       "more": [
         "Do `isolate rescue.target` at the machine's own screen, because nobody can sign in again from another machine.",
-        "If the root account is locked, rescue mode opens no shell. The [recovery lesson](/learn/rhcsa-boot-recovery) shows another way in."
+        "The [recovery lesson](/learn/rhcsa-boot-recovery) shows a way in when root is locked."
       ]
     },
     {
@@ -207,7 +207,7 @@
         {
           "task": "First make this server boot to a graphical screen. Then make it boot without one, prove it, and plan a restart in one hour.",
           "command": "sudo systemctl set-default graphical.target\nsudo systemctl set-default multi-user.target\nsystemctl get-default\nsudo shutdown -r +60\nshutdown --show\nsudo shutdown -c",
-          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.\nRemoved '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.\nmulti-user.target\nReboot scheduled for Fri 2027-01-01 04:55:17 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 04:55:17 UTC, use 'shutdown -c' to cancel."
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.\nRemoved '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.\nmulti-user.target\nReboot scheduled for Fri 2027-01-01 05:01:25 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 05:01:25 UTC, use 'shutdown -c' to cancel."
         }
       ]
     }

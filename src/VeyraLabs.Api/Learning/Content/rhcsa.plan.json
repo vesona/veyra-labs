@@ -201,7 +201,6 @@
     "rhcsa-deploy-first-timer",
     "rhcsa-deploy-timer",
     "rhcsa-storage-add-partition",
-    "rhcsa-storage-relabel",
     "rhcsa-deploy-cron-patterns",
     "rhcsa-deploy-at-queue",
     "rhcsa-deploy-timer-calendar",
@@ -214,7 +213,6 @@
     "rhcsa-deploy-cron-access",
     "rhcsa-systems-stubborn",
     "rhcsa-storage-add-partition",
-    "rhcsa-storage-relabel",
     "rhcsa-deploy-cron-patterns",
     "rhcsa-deploy-at-queue",
     "rhcsa-deploy-timer-calendar",
@@ -239,6 +237,7 @@
     "rhcsa-storage-lvm",
     "rhcsa-files-ext4",
     "rhcsa-storage-extend",
+    "rhcsa-storage-relabel",
     "rhcsa-files-grow-ext4",
     "rhcsa-storage-swap",
     "rhcsa-storage-swap-file",
@@ -252,6 +251,7 @@
     "rhcsa-storage-rescue"
    ],
    "extra": [
+    "rhcsa-storage-relabel",
     "rhcsa-files-grow-ext4",
     "rhcsa-docs-time-source",
     "rhcsa-storage-swap-volume",

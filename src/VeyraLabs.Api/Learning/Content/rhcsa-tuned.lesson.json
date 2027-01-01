@@ -255,6 +255,7 @@
     }
   ],
   "practice": [
-    "rhcsa-systems-tuned"
+    "rhcsa-systems-tuned",
+    "rhcsa-systems-tuned-choose"
   ]
 }

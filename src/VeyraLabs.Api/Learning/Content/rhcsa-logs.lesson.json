@@ -305,6 +305,8 @@
     "rhcsa-systems-journal-window",
     "rhcsa-systems-journal-keep",
     "rhcsa-systems-journal-errors",
-    "rhcsa-docs-journal-size"
+    "rhcsa-docs-journal-size",
+    "rhcsa-systems-log-files",
+    "rhcsa-systems-earlier-start"
   ]
 }

@@ -44,6 +44,9 @@ public class RhcsaTaughtFirstTests
         ("atq", ["rhcsa-scheduling"]),
         ("atrm", ["rhcsa-scheduling"]),
         (".timer", ["rhcsa-timers"]),
+        // The name of a volume that a task finds already made is LVM too.
+        ("/dev/vg", ["rhcsa-volumes"]),
+        ("/dev/mapper/", ["rhcsa-volumes"]),
         ("vgcreate", ["rhcsa-volumes"]),
         ("vgextend", ["rhcsa-volumes"]),
         ("lvremove", ["rhcsa-volumes"]),

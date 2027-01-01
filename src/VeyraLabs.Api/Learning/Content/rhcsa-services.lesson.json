@@ -417,7 +417,6 @@
   ],
   "practice": [
     "rhcsa-deploy-first-service",
-    "rhcsa-systems-cpu-hog",
-    "rhcsa-systems-journal-errors"
+    "rhcsa-deploy-service-states"
   ]
 }

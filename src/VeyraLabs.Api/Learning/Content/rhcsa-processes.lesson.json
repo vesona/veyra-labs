@@ -349,11 +349,5 @@
       "hint": "Which of the two figures tells what a new program can get? Part 2."
     }
   ],
-  "practice": [
-    "rhcsa-systems-cpu-hog",
-    "rhcsa-systems-renice",
-    "rhcsa-systems-signal",
-    "rhcsa-systems-stubborn",
-    "rhcsa-systems-priority"
-  ]
+  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-renice", "rhcsa-systems-signal", "rhcsa-systems-priority", "rhcsa-systems-memory-hog"]
 }

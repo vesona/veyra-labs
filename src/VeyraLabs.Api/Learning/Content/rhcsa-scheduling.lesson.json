@@ -328,6 +328,7 @@
     "rhcsa-deploy-first-cron",
     "rhcsa-deploy-at",
     "rhcsa-deploy-cron",
-    "rhcsa-deploy-cron-access"
+    "rhcsa-deploy-cron-access",
+    "rhcsa-systems-stubborn"
   ]
 }

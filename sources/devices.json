@@ -2,6 +2,8 @@
   "checked": "2027-01-01",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/macs", "claim": "macOS Tahoe shows the FileVault recovery key in the Passwords app", "how": "read", "source": "https://support.apple.com/guide/passwords/mchl307c4fa9/mac"},
+    {"for": "lesson/phones", "claim": "An iPhone you no longer have can be removed at icloud.com/find, which releases Activation Lock", "how": "read", "source": "https://support.apple.com/en-us/108934"},
     {"for": "lesson/macs", "claim": "About This Mac shows the chip or processor; Apple silicon and Intel Macs start in safe mode and Recovery in different ways", "how": "read", "source": "https://support.apple.com/guide/mac-help/intro-to-macos-recovery-mchl46d531d6/mac"},
     {"for": "lesson/macs", "claim": "Storage is under System Settings, General, Storage", "how": "read", "source": "https://support.apple.com/guide/mac-help/storage-space-mac-syspf9b375b9/mac"},
     {"for": "lesson/macs", "claim": "Memory pressure is green, yellow or red", "how": "read", "source": "https://support.apple.com/guide/activity-monitor/check-if-your-mac-needs-more-ram-actmntr34865/mac"},

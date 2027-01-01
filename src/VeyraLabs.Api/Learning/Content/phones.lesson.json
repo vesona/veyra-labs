@@ -60,8 +60,8 @@
       ],
       "steps": [
         {
-          "name": "Adverts over the home screen",
-          "output": "Normal start:  adverts every few minutes\nSafe mode:     none for an hour\nInstalled last week: a torch app, a phone cleaner",
+          "name": "Ads over the home screen",
+          "output": "Normal start:  ads every few minutes\nSafe mode:     none for an hour\nInstalled last week: a flashlight app, a phone cleaner",
           "see": "An app is likely the cause. Restart normally and remove the newest ones one at a time."
         }
       ],
@@ -103,9 +103,9 @@
         {
           "task": "What do you suspect?",
           "record": "Office Wi-Fi:  no app can connect\nHome Wi-Fi:    no app can connect\nMobile data:   no app can connect",
-          "answer": "The phone itself or its settings, since two separate networks fail. Restart it, then check whether a VPN or an update explains it before resetting anything.",
+          "answer": "The phone itself or its settings, since three separate networks fail. Restart it, then check whether a VPN or an update explains it before resetting anything.",
           "working": [
-            "One network cannot break the other."
+            "Separate networks are unlikely to break at once."
           ]
         },
         {
@@ -124,19 +124,19 @@
         "An iPhone is tied to its owner's Apple Account by **Activation Lock**, which stops a stranger from setting it up as their own."
       ],
       "list": [
-        "- iPhone: **Find My**, or **icloud.com/find**. **Mark As Lost** locks it. **Erase** is the last step. Do not remove it from Find My afterwards, or Activation Lock goes too\n- Android: **Find Hub**. **Mark as lost** locks it. **Factory reset** erases it, and it then no longer shows on the map\n- Then the accounts: **end the sessions** still signed in, change passwords, and tell the mobile company"
+        "- iPhone: **Find My**, or **icloud.com/find**. **Mark As Lost** locks it. **Erase** is the last step. Do not remove it from Find My afterwards, or Activation Lock goes too\n- Android: **Find Hub**. **Mark as lost** locks it. **Factory reset** erases it, and it then no longer shows on the map\n- Then the accounts: **end the sessions** still signed in, change passwords, and tell the carrier"
       ],
       "steps": [
         {
           "name": "A phone left in a taxi",
-          "output": "1. Find it and play a sound\n2. Mark it as lost, with a number to call\n3. Still not back: erase it\n4. End its sign-ins and tell the mobile company",
+          "output": "1. Find it and play a sound\n2. Mark it as lost, with a number to call\n3. Still not back: erase it\n4. End its sign-ins and tell the carrier",
           "see": "Each step is stronger than the one before. Erasing an Android phone ends the search."
         }
       ],
       "goals": [
         {
           "task": "The user wants it erased now. What do you say first?",
-          "record": "Phone:     Android, lost ten minutes ago\nLocation:  the office car park\nBackup:    off",
+          "record": "Phone:     Android, lost ten minutes ago\nLocation:  the office parking lot\nBackup:    off",
           "answer": "It is still nearby and can be found. Lock it as lost and play a sound. Erasing cannot be undone, and photos not backed up would go.",
           "working": [
             "Start with what can be taken back."
@@ -151,7 +151,7 @@
         "Then the old phone must lose both the data and the tie to its owner."
       ],
       "list": [
-        "- **Backup**: iCloud on iPhone, Google's backup on Android. Check that it finished, and that there is room\n- **Google Authenticator**: codes saved to a Google Account appear after signing in. Otherwise use **Transfer codes** on the old phone\n- iPhone, before passing on: sign out of the Apple Account and choose **Erase All Content and Settings**\n- Android, before passing on: remove the Google Account, then factory reset. Reset with the account still on it, and the next person is asked to sign in to it"
+        "- **Backup**: iCloud on iPhone, Google's backup on Android. Check that it finished, and that there is room\n- **Google Authenticator**: codes saved to a Google Account appear after signing in. Otherwise use **Transfer codes** on the old phone\n- iPhone, before passing on: sign out of the Apple Account and choose **Erase All Content and Settings**\n- Android, before passing on: remove the Google Account, then factory reset. A reset that leaves the account on can make the next person prove they own the phone\n- An iPhone you no longer have can be released by its owner: sign in at **icloud.com/find**, select it, then **Remove This Device**"
       ],
       "steps": [
         {
@@ -197,10 +197,11 @@
           ]
         },
         {
-          "task": "A leaver's phone had company mail in a work profile, and one company file saved to the ordinary Downloads folder. You remove the profile. What is left?",
-          "answer": "The saved file. Ask them to delete it, record it, and end their sign-ins.",
+          "task": "What do you tell them to do before Friday, and why?",
+          "record": "Phone:  bought and managed by the company\nUser:   \"My family photos are on it. I leave on Friday.\"",
+          "answer": "Move the photos to a computer or an account of their own now. The company controls the whole of a phone it owns and may erase it.",
           "working": [
-            "Control stops at the edge of the work profile."
+            "The work profile's edge protects a personal phone. This one is not theirs."
           ]
         }
       ]
@@ -220,10 +221,11 @@
           ]
         },
         {
-          "task": "Since yesterday one banking app will not load on the office Wi-Fi, and works at home. Where do you look?",
-          "answer": "At the office network, for example what it blocks, and any VPN that is on only at work.",
+          "task": "Where do you look first?",
+          "record": "Camera app:  takes photos\nCall app:    others hear the user but see black\nPhone:       Android",
+          "answer": "At the call app's permissions: the camera works in another app, so see whether this one is allowed to use it.",
           "working": [
-            "The app, phone and account work elsewhere."
+            "The camera and the network work. Something stands between this app and the camera."
           ]
         }
       ]

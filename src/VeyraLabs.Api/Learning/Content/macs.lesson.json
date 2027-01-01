@@ -57,11 +57,11 @@
       "goals": [
         {
           "task": "Should you allow it? Say what you do.",
-          "record": "User:     \"A website said my player was out of date, so I downloaded this\"\nMessage:  Apple cannot check it for malicious software",
+          "record": "User:     \"A website said my player was out of date, so I downloaded this\"\nMessage:  Apple could not verify it is free of malware",
           "answer": "Not yet. Ask where the file came from and what it is for, and get the app from the developer or the App Store. Allow it only if the source is one you trust.",
           "working": [
             "The warning means Apple has not checked the app.",
-            "A message that asks the user to hurry is a reason to stop."
+            "A website has no good way to know that a player on this Mac is out of date, so be wary when one says so."
           ]
         },
         {
@@ -119,7 +119,7 @@
         "**FileVault** encrypts the Mac's drive: without the password or another way to unlock it, the files cannot be read. That protects a stolen Mac, and it can also lock out the owner."
       ],
       "list": [
-        "- **Time Machine settings**: choose the backup drive with **Add Backup Disk**, and see when it last ran\n- **System Settings > Privacy & Security > FileVault**: turn encryption on or off\n- **Recovery key**: a long code that unlocks the disk if the password is forgotten. Keep it away from the Mac. Some people use their Apple Account for this instead"
+        "- **Time Machine settings**: choose the backup drive with **Add Backup Disk**, and see when it last ran\n- **System Settings > Privacy & Security > FileVault**: turn encryption on or off\n- **Recovery key**: a long code that unlocks the disk if the password is forgotten. Keep it away from the Mac. macOS Tahoe also shows it in the Passwords app. Other ways back in differ between versions, so check while you can still sign in"
       ],
       "steps": [
         {
@@ -150,7 +150,8 @@
       "title": "A Mac that is lost",
       "text": [
         "**Find My** is Apple's service for locating a device that is signed in to an Apple Account with the feature turned on. It must be set up before the Mac goes missing.",
-        "A lock or an erase reaches the Mac only when it is on and connected to the internet."
+        "A lock or an erase reaches the Mac only when it is on and connected to the internet.",
+        "It does not cover the accounts. A **session** is a sign-in that is still open, and it may go on after a password change until you end it."
       ],
       "list": [
         "- **Find My**, or **icloud.com/find**: see where the Mac was, and play a sound if it is near\n- **Lost Mode**, shown as **Lost Mac** on the website: locks it\n- **Erase**: removes the data. Use it when you will not get the Mac back\n- Company Macs: the company's management service may lock or erase them too. Tell them at once"
@@ -158,7 +159,7 @@
       "steps": [
         {
           "name": "A Mac left on a train an hour ago",
-          "output": "1. Find it on icloud.com/find\n2. Turn on Lost Mac\n3. Report it, with the serial number\n4. Change passwords if someone could be signed in",
+          "output": "1. Find it on icloud.com/find\n2. Turn on Lost Mac\n3. Report it, with the serial number\n4. End open sessions and change passwords",
           "see": "Locking comes before erasing, because an erase cannot be undone."
         }
       ],
@@ -188,10 +189,11 @@
           ]
         },
         {
-          "task": "A leaver hands in a Mac with FileVault on, and you need a file from it. What do you need, and what do you do if nobody has it?",
-          "answer": "The password of an account that can unlock it, or the recovery key, or the company's stored key. Without any of them the disk cannot be read, so look for a backup or a synced copy.",
+          "task": "What do you do, and what can you not promise?",
+          "record": "Ticket:       \"I saved over half of my report at 11:00\"\nFile made:    Monday\nLast backup:  today 09:00",
+          "answer": "Copy the file as it is now to somewhere else, then restore the 09:00 version from Time Machine. Work done between 09:00 and the mistake is not in that version.",
           "working": [
-            "Moving the disk or reinstalling does not decrypt it."
+            "A restore gives back what the backup held at the time it ran."
           ]
         }
       ]

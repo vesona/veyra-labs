@@ -54,11 +54,11 @@
       ],
       "goals": [
         {
-          "task": "What is probably broken, and what can you rule out?",
-          "record": "Built-in screen:  black\nExternal screen:  desktop, works normally",
-          "answer": "The laptop's own panel or its cable. The system, graphics and power work, since a second screen shows the desktop.",
+          "task": "What do you check first, and what do you leave alone for now?",
+          "record": "Computer:  lights on, fans spinning\nMonitor:   power light off, buttons do nothing",
+          "answer": "The monitor's own power: its cable, the socket and its switch, or another power cable. Leave the computer closed, since nothing points to it yet.",
           "working": [
-            "Something that shows a picture has already done most of the start."
+            "A screen with no light has the same fault to look for as a computer with no light."
           ]
         },
         {
@@ -96,10 +96,10 @@
           ]
         },
         {
-          "task": "A PC gives three short beeps. A colleague says that means memory. What do you do before ordering any?",
-          "answer": "Look the code up in the manual for this model, then reseat the memory and test one module at a time.",
+          "task": "A PC was carried to another desk and now beeps at every start. Nothing was added. What do you suspect, and what do you do?",
+          "answer": "Memory that came loose in the move. Check the pattern in the manual for this model, then shut down, unplug and reseat the memory.",
           "working": [
-            "The same pattern can mean different things on different machines."
+            "What changed was the move, and a module can shift when a computer is carried."
           ]
         }
       ]
@@ -156,18 +156,18 @@
       ],
       "goals": [
         {
-          "task": "What do you tell the user to do today?",
-          "record": "Ticket:  \"The trackpad is hard to click and the laptop rocks on the desk\"\nAge:     four years",
-          "answer": "Stop using the laptop and unplug the charger. Do not press the case flat. Send it in to have the battery replaced.",
+          "task": "The user wants a new charger ordered. Do you order one?",
+          "record": "On charger:            works all day\nCharger pulled:        off at once\nSame charger, other laptop:  charges",
+          "answer": "No. The charger powers this laptop and charges another. Suspect the main battery: the laptop cannot run without the charger.",
           "working": [
-            "A swollen battery is damaged."
+            "The fault stays with the laptop when the charger is tested elsewhere."
           ]
         },
         {
           "task": "A server's clock is wrong after every power cut, and correct while it stays on. What do you replace?",
           "answer": "The coin battery on the mainboard.",
           "working": [
-            "Only the time without mains power is lost."
+            "The clock is lost only while the server has no power."
           ]
         }
       ]
@@ -181,9 +181,9 @@
         {
           "task": "Write your first three tests, in order.",
           "record": "Ticket:  \"Black screen since I added memory yesterday\"\nLights:  on\nSound:   beeping",
-          "answer": "- Unplug everything that is not needed and try again\n- Listen and watch for a beep or blink pattern, and look it up\n- Reseat the memory, then try one module at a time",
+          "answer": "- Shut down, unplug, take out the new module and start again\n- If it starts, try the new module in another slot\n- If it still beeps, look the pattern up in the manual and reseat the memory",
           "working": [
-            "It changed with the memory upgrade, but begin with what costs nothing."
+            "The new module is what changed, so it is the first suspect."
           ]
         },
         {

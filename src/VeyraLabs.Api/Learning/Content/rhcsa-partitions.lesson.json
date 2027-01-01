@@ -117,7 +117,7 @@
       ],
       "more": [
         "If the start and end you give overlap another partition, `parted` refuses, and says which space it could use. Without `-s` it offers that space and waits for Yes or No.",
-        "`mkpart` can also take a filesystem type, as in `mkpart data xfs 1MiB 1025MiB`. That only records a label for the type. It does not prepare the partition to hold files. The next lesson does that."
+        "`mkpart` can also take a filesystem type, as in `mkpart data xfs 1MiB 1025MiB`. That only records a label for the type. It does not prepare the partition to hold files. The [filesystems lesson](/learn/rhcsa-filesystems) does that."
       ]
     },
     {

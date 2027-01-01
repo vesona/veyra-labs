@@ -97,7 +97,8 @@
         }
       ],
       "more": [
-        "Other options: `ro` mounts read-only, `noexec` blocks running programs from it, and `nofail` lets the start go on if the disk is missing. `man fstab` explains every field."
+        "Other options: `ro` mounts read-only, and `noexec` blocks running programs from the filesystem.",
+        "`nofail` lets the start go on if the disk is missing. `man fstab` explains every field."
       ]
     },
     {

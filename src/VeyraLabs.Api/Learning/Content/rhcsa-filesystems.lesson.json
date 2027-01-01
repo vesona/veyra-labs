@@ -131,6 +131,9 @@
         {
           "type": "findmnt /mnt/reports",
           "see": "The folder, the partition behind it, the type and the mount options.",
+          "then": [
+            "`df -hT /mnt/reports` would add its size and how much is used."
+          ],
           "output": "TARGET       SOURCE    FSTYPE OPTIONS\n/mnt/reports /dev/vdb1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
         },
         {
@@ -142,11 +145,6 @@
           "type": "sudo chown student:student /mnt/reports; touch /mnt/reports/a",
           "see": "Now the owner is you, and `touch` works. The change is stored on the filesystem.",
           "output": ""
-        },
-        {
-          "type": "df -hT /mnt/reports",
-          "see": "Type and size. A new filesystem already uses a little space for itself.",
-          "output": "Filesystem     Type  Size  Used Avail Use% Mounted on\n/dev/vdb1      xfs   960M   51M  910M   6% /mnt/reports"
         }
       ],
       "walk": [
@@ -165,7 +163,7 @@
         {
           "task": "Create a file `note` in `/mnt/data` that you own.",
           "command": "sudo chown student:student /mnt/data\ntouch /mnt/data/note\nls -l /mnt/data",
-          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:19 note"
+          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:23 note"
         },
         {
           "task": "Detach that filesystem, then attach it again so that nobody can change anything on it.",

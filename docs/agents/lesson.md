@@ -90,8 +90,10 @@ copy it from the system or a documented format, never invent fields. Put the rea
 
 **Windows commands, on the reader's own PC.** There is no Windows practice server. A Windows lesson with `"ownPc": true`
 shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC, and is left out of the practice
-server test. **Every command in such a lesson must only read and never change a system**: examples, predictions and
-goals alike. No test can check this, so check each one, and check what it prints on a real Windows system.
+server test. **No command in such a lesson may change a system's settings**: examples, predictions and goals alike.
+It may make or remove files only in a practice folder of the lesson's own, and the lesson then says how to delete that
+folder, by its exact name and nothing wider. No test can check this, so check each command, and check what it prints on
+a real Windows system.
 
 A goal must work for someone who typed none of the examples or the prediction: it makes what it needs, or the server
 already has it (`cat` rows and `machine.setup`).

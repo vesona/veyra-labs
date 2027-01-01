@@ -73,7 +73,7 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     public bool Drills { get; init; }
     /// <summary>The network builder practices it.</summary>
     public bool Builder { get; init; }
-    /// <summary>A Windows lesson whose commands only read, typed on the learner's own PC as there is no practice server.</summary>
+    /// <summary>A Windows lesson whose commands change no settings, typed on the learner's own PC as there is no practice server.</summary>
     public bool OwnPc { get; init; }
     /// <summary>Jobs with a terminal in the browser that use what the lesson teaches, by their id in PlaceJobs.</summary>
     public string[] Jobs { get; init; } = [];

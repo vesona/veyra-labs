@@ -171,7 +171,7 @@ export function Goals({ id, goals, prompt, open, ownPc }: { id: string; goals: E
 
 /** In place of a practice terminal, where a lesson's commands only read. */
 function OwnPc() {
-  return <p className="text-sm text-muted">Use PowerShell on your own Windows PC. These commands only read and change nothing.</p>
+  return <p className="text-sm text-muted">Use PowerShell on your own Windows PC. These commands change no settings. Any files they make stay in the lesson’s own practice folder.</p>
 }
 
 function OneWay({ command, prompt }: { command: string; prompt: string }) {

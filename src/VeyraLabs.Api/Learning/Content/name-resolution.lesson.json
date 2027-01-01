@@ -197,7 +197,7 @@
         "`cat /etc/nsswitch.conf`"
       ],
       "why": "The address is a local resolver. It can tell you which servers it passes queries to.",
-      "hint": "Who does the local resolver ask? Part 4."
+      "hint": "Who does the local resolver ask? Part 2."
     },
     {
       "id": "how4",
@@ -209,7 +209,7 @@
         "The server copies the change at midnight"
       ],
       "why": "A resolver may keep an answer up to the TTL. One that had not asked before gets the new one.",
-      "hint": "What does each resolver know from earlier? Parts 1 and 3."
+      "hint": "What does each resolver know from earlier? Part 1."
     }
   ],
   "practice": [

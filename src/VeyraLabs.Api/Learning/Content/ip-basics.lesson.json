@@ -140,10 +140,10 @@
       ],
       "goals": [
         {
-          "task": "Find the address of this computer's gateway, and nothing about other routes.",
-          "command": "ip route show default",
+          "task": "Which address is this computer's gateway? Find it.",
+          "command": "ip route",
           "output": "default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100",
-          "note": "`ip route` also shows it, as the `default` line. The gateway is the address after `via`."
+          "note": "It is the address after `via` on the `default` line."
         }
       ],
       "more": [

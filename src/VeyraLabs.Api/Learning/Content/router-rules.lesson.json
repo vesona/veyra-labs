@@ -5,7 +5,7 @@
   "title": "A router that says no",
   "skill": "networking",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 35,
   "summary": "Decide on a router what may pass, and share one public address among many computers, without stopping the work that depends on both.",
   "after": [
     "routes",
@@ -15,38 +15,156 @@
     {
       "title": "An access list is read from the top",
       "text": [
-        "An **access list** is a numbered list of lines that begin with `permit` or `deny`. The router compares a packet with the first line, then the next, and stops at the first one that fits. After the last line stands an unwritten one that denies everything.",
-        "So the place of a line matters as much as its words. A permit below a deny that also fits is never reached. Give a new line a number, such as `15 permit tcp host 10.8.1.9 host 10.8.2.4 eq 443`, and it goes between lines 10 and 20.",
-        "For example, `10 permit ip any any` above `20 deny tcp any any eq 23` leaves Telnet open, because line 10 fits first.",
-        "A line names a protocol, a source and a destination. The mask after an address is a **wildcard mask**: a 0 means this part must be the same, and 255 means that anything fits. `10.8.1.0 0.0.0.255` is all of 10.8.1. `10.8.1.64 0.0.0.15` is the sixteen addresses from .64 to .79. Such a block starts at a multiple of its size."
+        "An **access list** on a router is a numbered list of lines that each begin with `permit` or `deny`. The router compares a packet with the first line, then the next, and stops at the first one that fits.",
+        "After the last line stands an unwritten one that denies everything. So the place of a line matters as much as its words."
+      ],
+      "list": [
+        "- `permit tcp <source> <destination> eq <port>`: let matching TCP traffic to that port through\n- `host <address>`: exactly that one address\n- `any`: every address\n- `show access-lists`: the lists, with their line numbers\n- A number in front of a new line, such as `15`, puts it between lines 10 and 20. Without one it goes to the end"
+      ],
+      "steps": [
+        {
+          "name": "show access-lists",
+          "see": "One list with three lines. `eq telnet` and `eq domain` are ports by name: 23 and 53.",
+          "output": "Extended IP access list OFFICE-IN\n    10 permit tcp 10.8.1.0 0.0.0.255 host 10.8.2.4 eq 443\n    20 deny tcp any any eq telnet\n    30 permit udp 10.8.1.0 0.0.0.255 host 10.8.2.53 eq domain"
+        }
+      ],
+      "goals": [
+        {
+          "task": "With this list, can a PC at `10.8.1.20` open a web page by HTTPS on `10.8.2.4`, which is port 443?",
+          "record": "Extended IP access list OFFICE-IN\n    10 permit tcp 10.8.1.0 0.0.0.255 host 10.8.2.4 eq 443\n    20 deny tcp any any eq telnet\n    30 permit udp 10.8.1.0 0.0.0.255 host 10.8.2.53 eq domain",
+          "answer": "Yes.",
+          "working": [
+            "Line 10 fits first, and it permits."
+          ]
+        },
+        {
+          "task": "With this list, can the same PC reach SSH, port 22, on `10.8.2.4`?",
+          "record": "Extended IP access list OFFICE-IN\n    10 permit tcp 10.8.1.0 0.0.0.255 host 10.8.2.4 eq 443\n    20 deny tcp any any eq telnet\n    30 permit udp 10.8.1.0 0.0.0.255 host 10.8.2.53 eq domain",
+          "answer": "No.",
+          "working": [
+            "No line fits, so the unwritten deny at the end applies."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wildcard masks",
+      "text": [
+        "The mask after an address in a list is a **wildcard mask**: it says which parts must be the same. It reads the other way round from a subnet mask.",
+        "A block of addresses starts at a multiple of its size."
+      ],
+      "list": [
+        "- `0`: this part must be the same\n- `255`: this part may be anything\n- `10.8.1.0 0.0.0.255`: every address that starts `10.8.1.`\n- `10.8.1.64 0.0.0.15`: the sixteen addresses from `.64` to `.79`"
+      ],
+      "goals": [
+        {
+          "task": "Which addresses does `192.168.5.32 0.0.0.31` fit?",
+          "answer": "`192.168.5.32` to `192.168.5.63`.",
+          "working": [
+            "31 in the last part lets 32 addresses match, starting at a multiple of 32."
+          ]
+        }
       ]
     },
     {
       "title": "Which door, and which way",
       "text": [
-        "A list does nothing until an interface uses it: `ip access-group <name> in` for what enters the router there, `out` for what leaves. Say it from the router’s side. What an office sends comes in at the office’s interface.",
-        "Most access lists **remember nothing**. When you allow a question, its answer is a new packet that comes in at the other side, and the list there has to allow it too. For TCP, `established` fits every packet that belongs to a conversation already begun. UDP has no such mark, so you name the server and the port that the answer comes from.",
-        "For example, a rule that admits any packet whose source port is 53 admits a stranger who simply sends from port 53.",
-        "For example, you permit a PC to reach a web server, and the page still does not load until the list that sees the answers permits them too.",
-        "Be careful with that. The sender chooses the source port. A line that lets in everything from port 53 lets in anybody who sets their source port to 53. Name the server as well.",
-        "Signing in to the router itself is a separate matter. The router has one address on each interface, and all of them answer. `access-class` on the lines for signing in (`line vty 0 4`) covers all of them at once."
+        "A list does nothing until an interface uses it. `in` means traffic that enters the router there, `out` traffic that leaves. Say it from the router's side: what an office sends comes in at the office's interface.",
+        "Most access lists **remember nothing**. The answer to a question is a new packet coming from the other side, and the list there has to allow it too."
+      ],
+      "list": [
+        "- `ip access-group <name> in`: use a list on the traffic entering an interface\n- `established`: fits TCP packets of a conversation that has already begun. UDP has no such mark, so you name the server and the port the answer comes from\n- `access-class`, on the lines for signing in (`line vty 0 4`): who may sign in to the router itself, whichever of its addresses they use"
+      ],
+      "then": [
+        "Be careful with answers. The sender chooses the source port, so a line that lets in everything from port 53 lets in anybody who sets it. Name the server as well."
+      ],
+      "goals": [
+        {
+          "task": "A camera's time request passes the list on its side, but the camera hears nothing back. Where do you look?",
+          "answer": "At the list where the reply arrives.",
+          "working": [
+            "Lists remember nothing, and UDP has no `established`."
+          ]
+        },
+        {
+          "task": "A list lets in any packet with source port 443, as answers to web requests. Why is that weak?",
+          "answer": "Anyone can send from port 443.",
+          "working": [
+            "The sender chooses the source port."
+          ]
+        }
       ]
     },
     {
       "title": "Many computers, one address",
       "text": [
-        "Addresses such as 10.x and 192.168.x mean nothing on the internet. **NAT** (network address translation) puts a public address in their place on the way out and turns the answer back on the way in.",
-        "The router needs three things: `ip nat inside` or `ip nat outside` on each interface, an access list of who may take part, and one rule that joins them. With `overload`, everybody shares one address. The router tells the conversations apart by their port numbers.",
-        "To be reached from outside, a server needs a **static** rule. For one port of one address it looks like `ip nat inside source static tcp 10.8.2.4 8080 203.0.113.30 80`: whoever asks for port 80 outside gets port 8080 inside. Publish single ports. A static rule for the whole address publishes every service that the server runs.",
-        "The order matters when both are in use. On the way in, the access list of the outside interface sees the packet before NAT, so it has to name the public address. On the way out, the list of the inside interface sees the private one."
+        "Addresses such as 10.x mean nothing on the internet. **NAT** puts a public address in their place on the way out and turns the answer back on the way in.",
+        "With **overload**, many computers share one address, and the router tells their talks apart by port numbers. A **static** rule opens a fixed way in to one inside server."
+      ],
+      "list": [
+        "- `ip nat inside` and `ip nat outside`: which side each interface is on\n- An access list: who may take part\n- One rule that joins them, such as the overload rule\n- `ip nat inside source static tcp 10.8.2.4 8080 203.0.113.30 80`: outside port 80 leads to inside port 8080\n- `show ip nat translations`: what is translated now"
+      ],
+      "then": [
+        "Publish single ports. A static rule for a whole address publishes every service the server runs.",
+        "On the way in, the outside list sees the public address, before NAT. On the way out, the inside list sees the private one."
+      ],
+      "goals": [
+        {
+          "task": "A web server listens on 8080 inside. Customers must reach it on port 80 of `203.0.113.30`, and SSH must stay private. Which kind of rule?",
+          "answer": "A static rule for one TCP port: outside 80 to inside 8080.",
+          "working": [
+            "A rule for the whole address would publish SSH too."
+          ]
+        }
       ]
     },
     {
       "title": "Changing it without an outage",
       "text": [
-        "Write down first what works today, and try it again after each change. The counters in `show access-lists` say which line your test really met. `show ip nat translations` says what was translated.",
-        "Think about how you are connected yourself. If a new list shuts you out, the change you need next is on the other side of it. Many people set a restart for ten minutes later with `reload in 10` and cancel it when all is well, because a restart brings back what was saved.",
-        "What you type counts at once, and is gone after a restart until you save it with `write memory`. Test first, then save."
+        "Write down first what works today, and try it again after each change. The counters in `show access-lists` say which line your test really met.",
+        "Think about how you are connected yourself. If a new list shuts you out, the change you need next is on the other side of it."
+      ],
+      "list": [
+        "- `reload in 10`: restart in ten minutes, which brings back what was saved. Cancel it when all is well\n- `write memory`: save what you have typed. It counts at once, but is lost at a restart until saved"
+      ],
+      "goals": [
+        {
+          "task": "You are about to change a list on a router you reach over the network. What do you set up first, and why?",
+          "answer": "A delayed restart, so that a mistake that shuts you out is undone by itself.",
+          "working": [
+            "The unsaved change is lost at the restart."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A list has these lines. You add a permit for the one host `10.8.1.9` without a number. Why does nothing change for that host?",
+          "record": "20 deny ip 10.8.1.0 0.0.0.255 any\n30 permit ip any any",
+          "answer": "The new line goes to the end, and line 20 already fits the host.",
+          "working": [
+            "The first line that fits decides."
+          ]
+        },
+        {
+          "task": "Write the wildcard mask for the block `10.8.1.128` with 64 addresses.",
+          "answer": "`0.0.0.63`.",
+          "working": [
+            "One less than the size, in the last part."
+          ]
+        },
+        {
+          "task": "A web page on an inside server opens from inside but not from the internet. The address is translated by a static rule. Which address must the outside list permit?",
+          "answer": "The public one.",
+          "working": [
+            "On the way in, the list sees the packet before NAT."
+          ]
+        }
       ]
     }
   ],
@@ -55,7 +173,11 @@
       "id": "order",
       "prompt": "A list has `20 deny ip 10.8.1.0 0.0.0.255 any`, `30 permit ip any any`. You add a permit for host `10.8.1.9` with no number, so it goes to the end. What happens?",
       "answer": "Nothing changes, line 20 wins",
-      "wrong": ["The host gets through", "The router reorders the lines", "Line 20 is removed"],
+      "wrong": [
+        "The host gets through",
+        "The router reorders the lines",
+        "Line 20 is removed"
+      ],
       "why": "The first line that fits decides, and the new line lands at the end.",
       "hint": "Where does a line with no number go? Part 1."
     },
@@ -63,25 +185,37 @@
       "id": "answers",
       "prompt": "A camera's NTP request passes the inbound list on its side, yet the camera hears nothing. Where do you look?",
       "answer": "The list where the reply arrives",
-      "wrong": ["The camera's own list again", "The route on the camera", "The time server's clock"],
+      "wrong": [
+        "The camera's own list again",
+        "The route on the camera",
+        "The time server's clock"
+      ],
       "why": "Lists remember nothing, and UDP has no `established`.",
-      "hint": "Is the reply the same packet as the question? Part 2."
+      "hint": "Is the reply the same packet as the question? Part 3."
     },
     {
       "id": "source",
       "prompt": "A list admits any packet with source port 443 as an answer to web requests. Why is that weak?",
       "answer": "Anyone can send from port 443",
-      "wrong": ["Port 443 is never used to reply", "The router cannot read ports", "It blocks every web page"],
+      "wrong": [
+        "Port 443 is never used to reply",
+        "The router cannot read ports",
+        "It blocks every web page"
+      ],
       "why": "The sender chooses the source port, so it proves nothing about what the packet answers.",
-      "hint": "Who chooses a source port? Part 2."
+      "hint": "Who chooses a source port? Part 3."
     },
     {
       "id": "static",
       "prompt": "A web server listens on 8080 inside. Customers must reach it on 80; SSH must stay private. Which rule?",
       "answer": "Static TCP: outside 80 to inside 8080",
-      "wrong": ["Static for the whole server address", "Overload with the server in the list", "Static TCP: outside 8080 to inside 80"],
+      "wrong": [
+        "Static for the whole server address",
+        "Overload with the server in the list",
+        "Static TCP: outside 8080 to inside 80"
+      ],
       "why": "Publish one port; a whole-address rule publishes SSH too.",
-      "hint": "Which port is asked, and which answers? Part 3."
+      "hint": "Which port is asked, and which answers? Part 4."
     }
   ],
   "practice": [],

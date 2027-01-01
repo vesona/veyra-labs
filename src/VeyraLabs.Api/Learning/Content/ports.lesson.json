@@ -18,7 +18,7 @@
         "`ss` shows which ports are claimed and, with `sudo` (run it as the administrator), by which program."
       ],
       "list": [
-        "- `ss -ltn`: the TCP ports that programs listen on (`-l` listening, `-t` TCP, `-n` numbers instead of names)\n- `-u`: UDP in place of TCP\n- `-p` (processes): name the program that holds each port. Without `sudo` you only see your own programs\n- `PID`: the process number of a program"
+        "- `ss -ltn`: the TCP ports that programs listen on (`-l` listening, `-t` TCP, `-n` numbers instead of names)\n- `-u`: UDP in place of TCP\n- `-p` (processes): name the program that holds each port. Without `sudo` you only see your own programs\n- `PID`: the process number of a program\n- `127.0.0.1` in the address column: only callers on this computer can reach it\n- `0.0.0.0`: every IPv4 address of the computer"
       ],
       "steps": [
         {
@@ -188,7 +188,7 @@
         "The DNS name that the colleague uses for the server"
       ],
       "why": "It only accepts connections from its own machine.",
-      "hint": "Who may reach that address? Part 2."
+      "hint": "Who may reach that address? Part 1."
     },
     {
       "id": "ss",
@@ -200,7 +200,7 @@
         "`sudo lsof /etc`"
       ],
       "why": "Web servers use TCP, and `-p` names the program.",
-      "hint": "Which protocol does a web server use? Part 1."
+      "hint": "Which protocol does a web server use? Parts 2 and 3."
     },
     {
       "id": "refused",
@@ -212,7 +212,7 @@
         "The page"
       ],
       "why": "Nothing listens on the card's address, so the machine answers no.",
-      "hint": "Which address is claimed, and which one is asked? Parts 2 and 4."
+      "hint": "Which address is claimed, and which one is asked? Parts 1 and 5."
     },
     {
       "id": "503",
@@ -224,7 +224,7 @@
         "Both in DNS"
       ],
       "why": "Codes from 500 up are the server's trouble. 4xx points to the request.",
-      "hint": "Compare the first digits. Part 4."
+      "hint": "Compare the first digits. Part 5."
     },
     {
       "id": "how4",
@@ -236,7 +236,7 @@
         "It moves to port 515"
       ],
       "why": "TCP and UDP ports are counted apart.",
-      "hint": "Are the two numbers shared? Part 1."
+      "hint": "Are the two numbers shared? Part 2."
     }
   ],
   "practice": [

@@ -5,7 +5,7 @@
   "title": "A private line through the internet",
   "skill": "vpn",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Two offices can use the internet between them as if it were their own cable. See what both ends must agree on, and how to tell where it stops.",
   "after": [
     "router-rules",
@@ -15,37 +15,113 @@
     {
       "title": "A packet inside a packet",
       "text": [
-        "A **tunnel** takes a whole packet, wraps it in a new one, and sends that to the other router. On the way, everybody sees only the two routers’ outside addresses. At the far end the wrapping comes off, and the first packet goes on as if nothing had happened.",
-        "**IPsec** encrypts what is inside and notices if somebody changed it. The sealed packets are called **ESP**. ESP is a protocol beside TCP and UDP, so it has no port number, and a filter has to allow it by name.",
-        "For example, a firewall rule for this traffic names the protocol `esp`, with no port after it.",
-        "On the router, the tunnel looks like one more interface with an address of its own. Routes point to it like to any other. That makes this kind, a route-based tunnel, easy to read."
+        "A **tunnel** takes a whole packet, wraps it in a new one, and sends that to the other router. On the way, everybody sees only the two routers' outside addresses. At the far end the wrapping comes off.",
+        "**IPsec** encrypts what is inside and notices if somebody changed it. The sealed packets are called **ESP**."
+      ],
+      "list": [
+        "- ESP is a protocol beside TCP and UDP, so it has no port number. A filter has to allow it by name\n- A route-based tunnel looks like one more interface with an address, and routes point to it like to any other"
+      ],
+      "goals": [
+        {
+          "task": "A filter between two offices must let the sealed traffic through. A colleague asks which port to open. What do you answer?",
+          "answer": "None: ESP has no port. Allow the protocol `esp`.",
+          "working": [
+            "ESP stands beside TCP and UDP."
+          ]
+        }
       ]
     },
     {
       "title": "Two agreements",
       "text": [
-        "Before anything is encrypted, the routers talk to each other over UDP port 500. This talk is called **IKE**, and version 2 is the current one. It has two results.",
-        "First they agree how to protect the talk itself: the encryption, the integrity check and the **group**, which says how they work out a shared secret. Each side sends a **proposal**, and they need at least one choice in common for each part. Then each proves who it is, with a key that both know or with certificates.",
-        "Second they agree how to protect the traffic: the **transform set**, and whether later keys are worked out anew. That last one is called perfect forward secrecy. An attacker who gets one key then cannot open what older or later keys have sealed.",
-        "Both ends have to say the same thing, seen from their own side. The address that one calls its own is the address the other must expect. Most mistakes are here: a digit in an address, a letter in the key, one of three choices that differs."
+        "Before anything is encrypted, the routers talk over UDP port 500. This talk is **IKE**, and version 2 is the current one. It ends in two agreements.",
+        "Each side sends a **proposal**, and they need at least one choice in common for each part. Each also proves who it is, with a shared key or with certificates."
+      ],
+      "list": [
+        "- First agreement, how to protect the talk itself: encryption, integrity check and **group**, which says how a shared secret is worked out\n- Second, how to protect the traffic: the **transform set**\n- **Perfect forward secrecy**: later keys are worked out anew, so one stolen key does not open what older or later keys sealed"
+      ],
+      "then": [
+        "Both ends have to say the same, seen from their own side: the address one calls its own is the address the other must expect."
+      ],
+      "goals": [
+        {
+          "task": "One digit of the far router's outside address is wrong. What do you see in the log?",
+          "answer": "Nothing but silence: no answer arrives.",
+          "working": [
+            "The request goes to the wrong place, so nobody refuses it either."
+          ]
+        }
       ]
     },
     {
       "title": "Where does it stop?",
       "text": [
-        "Ask in the order in which it happens. **Can they hear each other?** No answer at all points to an address, a route or a filter on UDP 500. **Do they agree?** An error about a proposal, an identity or authentication means that they talk, and that the settings differ. Then compare both sides, line by line.",
-        "For example, one wrong digit in the far router's outside address gives nothing but silence in the log.",
-        "**Is the traffic sent into it?** A tunnel can be up and empty. Each side needs a route that says the other network is behind the tunnel. **Does the answer come back?** The routers count what they sealed and what they opened. If one counter grows and the other does not, look at the far end: its route, or a filter that stops ESP.",
-        "For example, with a route on each side, `ping` from one office to the other raises both counters.",
-        "The wrapping makes packets longer. If small tests work and large files hang, the packets no longer fit. That is why tunnels are often given a smaller packet size, such as 1400 bytes."
+        "Ask in the order in which it happens."
+      ],
+      "list": [
+        "- **Can they hear each other?** No answer at all points to an address, a route or a filter on UDP 500\n- **Do they agree?** An error about a proposal, an identity or authentication means they talk and the settings differ. Compare both sides line by line\n- **Is traffic sent into it?** Each side needs a route that says the other network is behind the tunnel\n- **Does the answer come back?** The routers count what they sealed and opened. If only one counter grows, look at the far end: its route, or a filter that stops ESP\n- Small tests work but large files hang: the packets no longer fit. Tunnels are often given a smaller packet size, such as 1400 bytes"
+      ],
+      "goals": [
+        {
+          "task": "Office B adds the network `10.3.0.0/24`. Office A reaches B's old network through the tunnel but not the new one. What is missing at A?",
+          "answer": "A route to `10.3.0.0/24` through the tunnel.",
+          "working": [
+            "The tunnel itself is fine, as the old network shows."
+          ]
+        },
+        {
+          "task": "IKE succeeds, then nothing crosses. A filter in between logs drops of packets that have no port number. What are they?",
+          "answer": "The ESP packets.",
+          "working": [
+            "Only ESP in this chain has no port."
+          ]
+        }
       ]
     },
     {
       "title": "Do not weaken it to make it work",
       "text": [
-        "It is tempting to offer every method until something fits. Then the two ends may settle on an old one, and nobody notices, because it works. Old methods such as DES, MD5 and group 2 are no longer safe enough. Write down what was agreed, offer only that, and correct the side that differs.",
-        "For example, one end still offers MD5. You change that end to SHA-256 rather than add MD5 to the other.",
-        "A tunnel also joins two networks. Whoever is inside one office can now reach the other. Decide what they should reach, and filter the rest as you would anywhere else."
+        "It is tempting to offer every method until something fits. Then the two ends may settle on an old one, and nobody notices, because it works.",
+        "Methods such as DES, MD5 and group 2 are no longer safe enough. Offer only what was agreed, and correct the side that differs.",
+        "A tunnel also joins two networks, so filter what may cross it, as you would anywhere else."
+      ],
+      "goals": [
+        {
+          "task": "A colleague added every method to both ends and the tunnel came up. What do you check now?",
+          "answer": "Which method was actually agreed.",
+          "working": [
+            "With a long list, the two may have chosen a weak one."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A tunnel log repeats that nobody answered. What do you check first?",
+          "answer": "That UDP port 500 reaches the far router's outside address.",
+          "working": [
+            "No answer means address, route or filter, not settings."
+          ]
+        },
+        {
+          "task": "One end offers only MD5 for the integrity check, the other only SHA-256. What do you change?",
+          "answer": "Change the weak end to SHA-256.",
+          "working": [
+            "Adding MD5 to the other would let an old method be chosen."
+          ]
+        },
+        {
+          "task": "A ping crosses the tunnel, but copying a large file hangs. What is the likely cause?",
+          "answer": "The wrapped packets are too large for the way.",
+          "working": [
+            "A smaller packet size on the tunnel fixes it."
+          ]
+        }
       ]
     }
   ],
@@ -54,7 +130,11 @@
       "id": "silent",
       "prompt": "A tunnel log repeats that nobody answered. Which should you check first?",
       "answer": "UDP 500 to the far outside address",
-      "wrong": ["The transform sets on both ends", "The route to the other office", "Perfect forward secrecy settings"],
+      "wrong": [
+        "The transform sets on both ends",
+        "The route to the other office",
+        "Perfect forward secrecy settings"
+      ],
       "why": "No answer at all points to address, route or filter.",
       "hint": "Have the two sides spoken at all? Part 3."
     },
@@ -62,7 +142,11 @@
       "id": "empty",
       "prompt": "Office B adds the network `10.3.0.0/24`. A reaches `10.2.0.0/24` through the tunnel but not the new one. What is missing at A?",
       "answer": "A route to it through the tunnel",
-      "wrong": ["A second tunnel to office B", "A new shared key for the IKE", "A rule that allows UDP 500"],
+      "wrong": [
+        "A second tunnel to office B",
+        "A new shared key for the IKE",
+        "A rule that allows UDP 500"
+      ],
       "why": "The tunnel is fine. A has no route saying that the new network is behind it.",
       "hint": "How does a router know what goes into a tunnel? Part 3."
     },
@@ -70,7 +154,11 @@
       "id": "weak",
       "prompt": "A colleague added every method to both ends and the tunnel came up. What do you check now?",
       "answer": "Which method was agreed",
-      "wrong": ["How many methods are listed", "Which router started it", "That the tunnel stays up"],
+      "wrong": [
+        "How many methods are listed",
+        "Which router started it",
+        "That the tunnel stays up"
+      ],
       "why": "The two may have settled on an old, weak method, and it works, so nobody notices.",
       "hint": "What can a long list hide? Part 4."
     },
@@ -78,7 +166,11 @@
       "id": "esp",
       "prompt": "IKE succeeds, then nothing crosses. A filter in between logs drops of packets that have no port number. What are they?",
       "answer": "The sealed ESP packets",
-      "wrong": ["The IKE messages", "DNS replies", "The routers' pings"],
+      "wrong": [
+        "The IKE messages",
+        "DNS replies",
+        "The routers' pings"
+      ],
       "why": "ESP is its own protocol, with no ports, so a rule made of ports does not let it in.",
       "hint": "Which traffic here has no port? Part 1."
     }

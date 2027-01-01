@@ -128,9 +128,9 @@
       ],
       "goals": [
         {
-          "task": "Make a folder `/srv/reports` where members of `editors` may do anything and others nothing, and where new files get the group `editors`. Then show its permissions.",
-          "command": "sudo mkdir /srv/reports\nsudo chgrp editors /srv/reports\nsudo chmod 2770 /srv/reports\nls -ld /srv/reports",
-          "output": "drwxrws--- 2 root editors 4096 Jan  1 03:28 /srv/reports"
+          "task": "Make a folder `/srv/club` where members of `editors` may do anything and others nothing, and where new files get the group `editors`. Then show its permissions.",
+          "command": "sudo mkdir /srv/club\nsudo chgrp editors /srv/club\nsudo chmod 2770 /srv/club\nls -ld /srv/club",
+          "output": "drwxrws--- 2 root editors 4096 Jan  1 03:28 /srv/club"
         }
       ],
       "more": [

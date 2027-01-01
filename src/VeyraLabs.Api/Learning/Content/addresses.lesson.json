@@ -177,7 +177,7 @@
         "`ip route`"
       ],
       "why": "`ss` lists each listening address and program.",
-      "hint": "Which tool shows what programs claim? Part 1."
+      "hint": "Which tool shows what programs claim? Parts 2 and 3."
     },
     {
       "id": "both",

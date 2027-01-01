@@ -4,7 +4,7 @@
   "title": "Switches and VLANs",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "A switch joins the machines in one network. VLANs split one switch into several, and trunks carry them between switches.",
   "after": [
     "network-services"
@@ -13,44 +13,145 @@
     {
       "title": "How a switch delivers",
       "text": [
-        "A network card gets a **MAC address** from its maker. A switch reads the sender's MAC address on each frame it receives and notes which port it came in on. That list is the **MAC address table**.",
-        "A frame for a known address goes out of that one port. A **broadcast**, or a frame for an address not in the table yet, is **flooded**: sent out of every other port in the same VLAN. Entries that are not heard from again expire.",
-        "For example, once a switch has heard from a printer, frames for it go to the printer's port only, and other PCs on the switch see none of them.",
-        "On your own machine, `ip neigh` shows the MAC address it has found for each neighbour on the same network. Ping the neighbour first. If its entry then says `FAILED` or `INCOMPLETE` (no answer), check that it is on and the address is right, then the cable, the port and the VLAN."
+        "A **switch** is a box with many sockets, called **ports**, that joins the devices of one network by cable. A piece of data it passes on is called a **frame**.",
+        "Each network card has a **MAC address**, a hardware address set by its maker. For each frame, the switch notes the sender's MAC address and the port it came in on. That list is the **MAC address table**."
+      ],
+      "list": [
+        "- A frame for a known address goes out of that one port\n- A **broadcast**, a frame for everyone, or a frame for an address not in the table, is **flooded**: sent out of every other port of the same network\n- An entry that is not heard from again expires after a while\n- `ip neigh`: on a Linux computer, the MAC address found for each neighbour. `FAILED` means no answer"
+      ],
+      "steps": [
+        {
+          "name": "show mac address-table",
+          "see": "On a Cisco switch. Each line is one address the switch has learned, and on which port.",
+          "output": "          Mac Address Table\n-------------------------------------------\n\nVlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    0011.2233.4455    DYNAMIC     Gi0/3\n  10    0011.2233.4466    DYNAMIC     Gi0/7\n  20    0011.2233.4477    DYNAMIC     Gi0/11",
+          "then": [
+            "`Gi0/3` is a port name: the third gigabit port."
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which port would a frame for the MAC address `0011.2233.4466` leave on?",
+          "record": "          Mac Address Table\n-------------------------------------------\n\nVlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    0011.2233.4455    DYNAMIC     Gi0/3\n  10    0011.2233.4466    DYNAMIC     Gi0/7\n  20    0011.2233.4477    DYNAMIC     Gi0/11",
+          "answer": "`Gi0/7`.",
+          "working": [
+            "The table lists that address on that port."
+          ]
+        },
+        {
+          "task": "A switch has just restarted, so its table is empty. PC A sends a frame to PC B. Which ports send it on?",
+          "answer": "Every port of that network except the one A is on.",
+          "working": [
+            "The switch does not know where B is, so it floods the frame.",
+            "When B answers, the switch learns B's port."
+          ]
+        }
       ]
     },
     {
-      "title": "Access ports",
+      "title": "VLANs and access ports",
       "text": [
-        "A **VLAN** is a separate network inside a switch. Broadcasts stay inside it, and traffic from one VLAN to another has to be routed, by a router or a switch that can route.",
-        "A port for a PC, printer or server is normally an **access port**: it belongs to one VLAN, and the device does not need to know about VLANs at all.",
-        "A device in the wrong VLAN has a working link light and still cannot reach its neighbours. It may get an address from the wrong network, or none.",
-        "For example, a phone plugged into a port left in the guest VLAN gets a guest address and cannot reach the phone system."
+        "A **VLAN** (virtual LAN) is a separate network inside a switch. Broadcasts stay inside it. Traffic from one VLAN to another has to be routed, by a router or by a switch that can route.",
+        "A port for a computer, a printer or a server is normally an **access port**. It belongs to one VLAN, and the device does not need to know about VLANs at all."
+      ],
+      "list": [
+        "- `show vlan brief`: on a Cisco switch, each VLAN and its access ports\n- A device in the wrong VLAN has a working link light and still cannot reach its neighbours"
+      ],
+      "steps": [
+        {
+          "name": "show vlan brief",
+          "see": "Three VLANs with their names and ports. A port stands in exactly one of them.",
+          "output": "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Gi0/13, Gi0/14\n10   office                           active    Gi0/1, Gi0/2, Gi0/3, Gi0/7\n20   phones                           active    Gi0/11, Gi0/12"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A new PC on `Gi0/12` gets an address from the phones' network, while the other office PCs get one from the office network. What is wrong?",
+          "record": "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Gi0/13, Gi0/14\n10   office                           active    Gi0/1, Gi0/2, Gi0/3, Gi0/7\n20   phones                           active    Gi0/11, Gi0/12",
+          "answer": "Its port is in VLAN 20, the phones' VLAN, instead of 10.",
+          "working": [
+            "The link works, so the cable is fine.",
+            "The port's VLAN decides which network the PC is in."
+          ]
+        }
       ]
     },
     {
       "title": "Trunks",
       "text": [
-        "A **trunk** carries several VLANs over one link, usually between two switches or to a router. With **802.1Q**, each frame is **tagged** with its VLAN number.",
-        "One VLAN on a trunk, the **native VLAN**, crosses without a tag. It must be the same at both ends.",
-        "A trunk has a list of **allowed VLANs**. On Cisco switches all of them are allowed unless someone narrows the list. If one VLAN works on each switch but not between them, check the trunk at both ends.",
-        "For example, after VLAN 40 is added on both switches, its PCs still cannot reach each other across the link until 40 is added to the trunk's allowed list."
+        "A **trunk** is one link that carries several VLANs, usually between two switches or to a router.",
+        "With **802.1Q**, the usual standard, each frame on a trunk is **tagged**: marked with its VLAN number. One VLAN, the **native VLAN**, crosses without a tag. It must be the same at both ends."
+      ],
+      "list": [
+        "- **Allowed VLANs**: the list of VLANs the trunk carries. On Cisco switches all are allowed until someone narrows the list\n- `show interfaces trunk`: each trunk and what it allows\n- If a VLAN works on each switch but not between them, check the trunk at both ends"
+      ],
+      "steps": [
+        {
+          "name": "show interfaces trunk",
+          "see": "Port `Gi0/24` is a trunk. It carries VLANs 10 and 20 and no others.",
+          "output": "Port        Mode             Encapsulation  Status        Native vlan\nGi0/24      on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/24      10,20"
+        }
+      ],
+      "goals": [
+        {
+          "task": "VLAN 40 is added on both switches. PCs in it reach their neighbours on the same switch, but not those on the other. The trunk is this one. What is missing?",
+          "record": "Port        Mode             Encapsulation  Status        Native vlan\nGi0/24      on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/24      10,20",
+          "answer": "VLAN 40 is not in the allowed list of the trunk.",
+          "working": [
+            "The trunk carries only 10 and 20.",
+            "Add 40 at both ends."
+          ]
+        }
       ]
     },
     {
       "title": "Loops and spanning tree",
       "text": [
-        "A second cable between two switches gives a spare path, and also a **loop**. Ethernet frames carry no hop limit, so a broadcast in a loop circles and multiplies until the network stops working. This is a **broadcast storm**.",
-        "For example, a small switch with a patch lead looped back into itself can stop a whole floor in seconds, with every port light blinking.",
-        "**Spanning tree** (STP) prevents this by blocking enough links that only one path is active. If the active one fails, a blocked one takes over.",
-        "A port waits before it forwards, about 30 seconds with classic STP's default timers. Cisco's **PortFast** skips the wait. It is meant for ports that connect to end devices, not for links to other switches."
+        "A second cable between two switches gives a spare path, and also a **loop**. A frame carries no count of how far it may go, so a broadcast in a loop circles and multiplies until the network stops working. That is a **broadcast storm**.",
+        "**Spanning tree** (STP) prevents this by blocking enough links that only one path is active. If the active one fails, a blocked one takes over."
+      ],
+      "list": [
+        "- With classic STP's default timers, a port waits about 30 seconds before it passes traffic\n- **PortFast** (Cisco) skips the wait. It is for ports that lead to end devices, not to other switches"
+      ],
+      "goals": [
+        {
+          "task": "A small switch has a cable with both ends plugged into it, and spanning tree is off. Why can the whole floor stop?",
+          "answer": "Broadcasts go round the loop and multiply.",
+          "working": [
+            "A frame has no limit on how far it may travel, so the copies never die out."
+          ]
+        }
       ]
     },
     {
-      "title": "Looking at a switch",
+      "title": "Mixed practice",
       "text": [
-        "Commands differ between makers. On a Cisco switch, `show vlan brief` lists VLANs and the ports in each, `show interfaces trunk` shows each trunk and what it allows, and `show mac address-table` shows where each address was learned.",
-        "Work from the device outwards: link light, port VLAN, the trunk at each end, then the router. Change one thing, then test again."
+        "These use everything from the parts above. Work from the device outwards: link light, the port's VLAN, the trunk at each end, then the router."
+      ],
+      "goals": [
+        {
+          "task": "Which VLAN is the device with MAC address `0011.2233.4477` in, and on which port?",
+          "record": "          Mac Address Table\n-------------------------------------------\n\nVlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    0011.2233.4455    DYNAMIC     Gi0/3\n  10    0011.2233.4466    DYNAMIC     Gi0/7\n  20    0011.2233.4477    DYNAMIC     Gi0/11",
+          "answer": "VLAN 20, on `Gi0/11`.",
+          "working": [
+            "Read its line from left to right."
+          ]
+        },
+        {
+          "task": "Two switches are joined by an access port in VLAN 10. PCs in VLAN 20 on each side must reach each other, and VLAN 10 must keep working. What is needed?",
+          "answer": "Make the link a trunk that carries both 10 and 20.",
+          "working": [
+            "An access port carries one VLAN only.",
+            "Moving it to VLAN 20 would cut off VLAN 10."
+          ]
+        },
+        {
+          "task": "A phone in the guest VLAN cannot reach the phone system. Which two things do you check, in this order?",
+          "answer": "- which VLAN the phone's port is in\n- whether the trunks on the way carry the phones' VLAN",
+          "working": [
+            "Start at the device and work outwards."
+          ]
+        }
       ]
     }
   ],
@@ -59,7 +160,11 @@
       "id": "unknown",
       "prompt": "A switch has just restarted, so its table is empty. PC A sends a frame to PC B. Who receives it?",
       "answer": "Every port in that VLAN but A's",
-      "wrong": ["Only PC B's port", "Every port on the switch", "No one, until B speaks first"],
+      "wrong": [
+        "Only PC B's port",
+        "Every port on the switch",
+        "No one, until B speaks first"
+      ],
       "why": "An unknown address is flooded within the VLAN.",
       "hint": "What does the switch not know yet? Part 1."
     },
@@ -67,7 +172,11 @@
       "id": "access",
       "prompt": "A new PC has a link light and gets a `192.168.50.` address; its neighbours have `192.168.10.`. What is wrong?",
       "answer": "Its port is in the wrong VLAN",
-      "wrong": ["Its cable is too long", "Its DNS server is wrong", "Its network card has no MAC address"],
+      "wrong": [
+        "Its cable is too long",
+        "Its DNS server is wrong",
+        "Its network card has no MAC address"
+      ],
       "why": "The link works, but it sits in another network.",
       "hint": "Which setting decides the network of a port? Part 2."
     },
@@ -75,7 +184,11 @@
       "id": "trunk",
       "prompt": "Two switches are joined by an access port in VLAN 10. PCs in VLAN 20 on each side must reach each other. What is needed?",
       "answer": "Make the link a trunk carrying 20",
-      "wrong": ["Move the link's port to VLAN 20", "Turn on PortFast on the link", "Add a second cable between them"],
+      "wrong": [
+        "Move the link's port to VLAN 20",
+        "Turn on PortFast on the link",
+        "Add a second cable between them"
+      ],
       "why": "An access port carries one VLAN. A trunk carries several, so 10 keeps working too.",
       "hint": "How many VLANs does an access port carry? Parts 2 and 3."
     },
@@ -83,7 +196,11 @@
       "id": "loop",
       "prompt": "Both ends of one cable are plugged into a switch, and spanning tree is off. Why does the whole network slow?",
       "answer": "Broadcasts circle and multiply",
-      "wrong": ["The switch halves its speed", "The two ports shut themselves", "Every PC gets a new address"],
+      "wrong": [
+        "The switch halves its speed",
+        "The two ports shut themselves",
+        "Every PC gets a new address"
+      ],
       "why": "Frames have no hop limit, so a loop never drains.",
       "hint": "What stops a frame that goes round? Part 4."
     }

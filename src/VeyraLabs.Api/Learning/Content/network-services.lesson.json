@@ -4,7 +4,7 @@
   "title": "The services a network runs on",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 16,
+  "minutes": 35,
   "summary": "A few services hand out addresses, share them, split networks and spread requests across servers. Know them, and a network stops being a black box.",
   "after": [
     "ip-basics",
@@ -14,50 +14,155 @@
     {
       "title": "Handing out addresses",
       "text": [
-        "**DHCP** gives a device its address, mask, gateway and DNS servers, for a set time called the **lease**. The device asks everyone nearby, a server **offers**, the device **requests** it and the server **acknowledges**.",
-        "The question is a broadcast, which routers do not pass on. So a network with no DHCP server of its own needs a **relay** that forwards it to one.",
-        "For example, one DHCP server can serve three floors on three networks if each floor's router relays the requests to it."
+        "**DHCP** gives a device its address, mask, gateway and DNS servers for a set time, called the **lease**.",
+        "The device asks everyone nearby, as a **broadcast**. A router does not pass a broadcast on, so a network with no DHCP server of its own needs a **relay** that forwards the question to one."
+      ],
+      "list": [
+        "- **Discover**: the device asks whether there is a server\n- **Offer**: a server proposes an address\n- **Request**: the device asks for it\n- **Acknowledge**: the server confirms\n- An address starting `169.254.`: the device got no answer and made one up for itself"
+      ],
+      "goals": [
+        {
+          "task": "PCs in a new network get `169.254.` addresses. PCs in the DHCP server's own network are fine. What is missing?",
+          "answer": "A relay that forwards their question to the server.",
+          "working": [
+            "The question is a broadcast, and the router stops it."
+          ]
+        }
       ]
     },
     {
       "title": "Sharing one public address",
       "text": [
-        "Addresses such as `10.x`, `172.16` to `172.31` and `192.168.x` are **private**: they are not used on the public internet. **NAT** on the router swaps them for its public address on the way out and remembers who asked.",
-        "A request starting outside matches nothing it remembers, so it needs a **port forward**. NAT is not a firewall rule you chose; do not rely on it as one.",
-        "For example, to reach a home web server from outside, the router is told to pass port 443 to `192.168.1.10`."
+        "Addresses such as `10.x` and `192.168.x` are **private**: they are not used on the internet.",
+        "**NAT** (network address translation) on the router swaps them for its public address on the way out, and remembers who asked, so that the answer finds its way back."
+      ],
+      "list": [
+        "- A request that starts outside matches nothing the router remembers\n- A **port forward** is a rule that sends such a request on to one inside device\n- NAT is not a firewall rule you chose, so do not rely on it as one"
+      ],
+      "goals": [
+        {
+          "task": "A camera behind NAT reaches its cloud service, but your phone on mobile data cannot reach the camera. Why?",
+          "answer": "No port forward sends the request from outside on to the camera.",
+          "working": [
+            "The camera starts the talk with the cloud, so NAT remembers it.",
+            "Your phone starts from outside, and the router has nothing to match."
+          ]
+        }
       ]
     },
     {
       "title": "One switch, several networks",
       "text": [
-        "A **switch** learns which hardware (MAC) address is on which port and sends frames for it only there. Broadcasts, and frames for addresses it has not learned yet, go to every other port in that network. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
-        "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to be routed, by a router or a switch that can also route.",
-        "For example, a phone in the voice VLAN cannot reach a file server in the office VLAN until a router passes traffic between the two."
+        "A **switch** joins devices and sends each one's data only to its port.",
+        "A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other. A **trunk** link carries several VLANs between switches.",
+        "Traffic from one VLAN to another has to be routed. [Switches and VLANs](/learn/switching) looks at all this closely."
+      ],
+      "goals": [
+        {
+          "task": "A phone in the voice VLAN cannot reach a file server in the office VLAN, although both are on the same switch. Why?",
+          "answer": "Nothing routes between the two VLANs.",
+          "working": [
+            "Each VLAN is a network of its own."
+          ]
+        }
       ]
     },
     {
       "title": "IPv6 in short",
       "text": [
-        "**IPv6** addresses are 128 bits, written in hexadecimal, such as `2001:db8::10`. There are enough for every device to have its own, so NAT is not needed, and the firewall does the guarding.",
-        "Every interface also has a **link-local** address starting `fe80:`, used on that network only. A name can have both kinds of record, `A` for IPv4 and `AAAA` for IPv6, so test the one that is really being used.",
-        "For example, `curl -4` and `curl -6` to the same name try the two addresses separately, so you see which one fails."
+        "**IPv6** addresses are 128 bits, written with colons, such as `2001:db8::10`. There are enough for every device to have its own, so NAT is not needed, and the firewall does the guarding.",
+        "A name can have both kinds of record, `A` for IPv4 and `AAAA` for IPv6."
+      ],
+      "list": [
+        "- `fe80:`: the start of a **link-local** address, used only on one local network\n- `curl -4` and `curl -6`: try a name over IPv4 only, or IPv6 only"
+      ],
+      "goals": [
+        {
+          "task": "A site has both records. PCs that use IPv6 fail and those that use IPv4 work. What do you test?",
+          "answer": "The IPv6 address, on its own, for example with `curl -6`.",
+          "working": [
+            "Test the record that is really being used."
+          ]
+        }
       ]
     },
     {
       "title": "Standing in front of servers",
       "text": [
-        "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers: it receives the request and passes it on, and can also handle the certificate.",
-        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front such as 502 (a bad answer from behind) or 504 (no answer in time) usually points to the servers behind it. A 503 means the request cannot be handled right now, because of overload or maintenance, either at the front or behind it.",
-        "For example, a shop's proxy shows 502 the moment its program behind it crashes. Starting that program again clears the error.",
-        "For example, with three web servers behind it, one that stops answering its health check gets no more visitors until it passes again."
+        "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers, takes the request and passes it on.",
+        "A **load balancer** shares requests among several servers, and stops using one that fails its **health check**, a regular test request."
+      ],
+      "list": [
+        "- `502`: the front got a bad answer from the server behind it\n- `504`: the server behind did not answer in time\n- `503`: the request cannot be handled now, because of overload or maintenance"
+      ],
+      "goals": [
+        {
+          "task": "A shop's proxy shows `502` from the moment the program behind it crashed. Which part do you restart?",
+          "answer": "The program behind the proxy.",
+          "working": [
+            "`502` says the proxy is up and could not get a good answer from behind."
+          ]
+        }
       ]
     },
     {
       "title": "Looking at the traffic",
       "text": [
-        "When both ends disagree about what happened, a **packet capture** shows what was really sent, with `tcpdump` or Wireshark. A request that never arrives, a request that is refused, and a reply that gets lost on the way back are three different faults.",
-        "For example, your capture shows the request leaving and a reply coming back. The network did its part, and you look at the program.",
+        "When two sides disagree about what happened, a **packet capture** shows what was really sent. `tcpdump` and Wireshark are common tools for it.",
         "Captures can hold passwords and private data. Capture only what you need, with permission, and delete it when you no longer need it."
+      ],
+      "list": [
+        "- `10.0.5.23.50112 > 203.0.113.9.443`: from this address and port to that one\n- `Flags [S]`: a request to open a TCP connection. An answer to it carries `[S.]`"
+      ],
+      "steps": [
+        {
+          "name": "tcpdump output",
+          "see": "Shortened. The same request is sent three times, each time after a longer wait, and no line comes back.",
+          "output": "14:02:11.301 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:12.330 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:14.346 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0",
+          "then": [
+            "The three lines share one `seq` number, so they are repeats."
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "task": "A vendor says your requests never arrived. Your capture on your own computer shows these lines. What can you say for certain?",
+          "record": "14:02:11.301 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:12.330 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:14.346 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0",
+          "answer": "The requests left your computer, and no answer came back to it.",
+          "working": [
+            "The capture shows only your end.",
+            "It cannot say where on the way they were lost."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A web server at home must be reachable from the internet on port 443. The router does NAT. What has to be set, and on what?",
+          "answer": "A port forward on the router, from port 443 to the web server's inside address.",
+          "working": [
+            "A request from outside matches nothing on its own."
+          ]
+        },
+        {
+          "task": "One visit in three to a site ends in `502`. Three web servers stand behind a load balancer. What do you suspect?",
+          "answer": "One of the three servers is failing.",
+          "working": [
+            "Requests are shared, so one bad server shows up in a share of them."
+          ]
+        },
+        {
+          "task": "A laptop joins a network and has the address `169.254.20.7`. What did not happen?",
+          "answer": "It got no address from DHCP.",
+          "working": [
+            "That range is what a device gives itself when nobody answers."
+          ]
+        }
       ]
     }
   ],
@@ -66,7 +171,11 @@
       "id": "relay",
       "prompt": "PCs in a new VLAN get `169.254.` addresses. PCs in the server's own VLAN are fine. What is missing?",
       "answer": "A relay to the DHCP server",
-      "wrong": ["A second public address from the provider", "A longer lease on the server", "A port forward on the outer router"],
+      "wrong": [
+        "A second public address from the provider",
+        "A longer lease on the server",
+        "A port forward on the outer router"
+      ],
       "why": "The DHCP question is a broadcast, which routers do not pass on.",
       "hint": "Where does a broadcast stop? Part 1."
     },
@@ -74,7 +183,11 @@
       "id": "forward",
       "prompt": "A camera behind NAT can reach its cloud service, but your phone on mobile data cannot reach the camera. Why?",
       "answer": "Nothing forwards the request in",
-      "wrong": ["The camera cannot send anything out", "The lease of the camera ran out", "Mobile networks block home cameras"],
+      "wrong": [
+        "The camera cannot send anything out",
+        "The lease of the camera ran out",
+        "Mobile networks block home cameras"
+      ],
       "why": "A request from outside matches nothing the router remembers.",
       "hint": "Which side started each connection? Part 2."
     },
@@ -82,7 +195,11 @@
       "id": "vlan",
       "prompt": "Two PCs on different switches are both in VLAN 10. The link between the switches carries only VLAN 20. What happens when one calls the other?",
       "answer": "It fails until the link carries VLAN 10",
-      "wrong": ["It works, the numbers match", "It works through any router", "It fails until both use VLAN 20"],
+      "wrong": [
+        "It works, the numbers match",
+        "It works through any router",
+        "It fails until both use VLAN 20"
+      ],
       "why": "Frames cross between switches only for the VLANs the link carries.",
       "hint": "What does a trunk carry? Part 3."
     },
@@ -90,7 +207,11 @@
       "id": "aaaa",
       "prompt": "A name has an `A` and an `AAAA` record. PCs using IPv6 fail and IPv4 ones work. What do you test?",
       "answer": "The IPv6 address itself",
-      "wrong": ["The NAT table for the IPv4 address", "The memory of the failing PCs", "The lease time on the DHCP server"],
+      "wrong": [
+        "The NAT table for the IPv4 address",
+        "The memory of the failing PCs",
+        "The lease time on the DHCP server"
+      ],
       "why": "Test the record that is really being used.",
       "hint": "Which record do the failing PCs use? Part 4."
     },
@@ -98,7 +219,11 @@
       "id": "502",
       "prompt": "A load balancer has three web servers behind it. About one visit in three ends in a 502. What do you suspect?",
       "answer": "One of the three servers is failing",
-      "wrong": ["The visitors' own DNS is wrong", "The balancer has no public address", "The certificate has run out"],
+      "wrong": [
+        "The visitors' own DNS is wrong",
+        "The balancer has no public address",
+        "The certificate has run out"
+      ],
       "why": "Requests are shared among the servers, so one bad server shows up in a share of them.",
       "hint": "How are requests shared out? Part 5."
     },
@@ -106,7 +231,11 @@
       "id": "capture",
       "prompt": "A vendor says your requests never arrived. Your capture shows them leaving, with no reply. What can you say?",
       "answer": "They left, but no answer came back",
-      "wrong": ["The vendor's server dropped them", "They were refused by your firewall", "Your program never sent them"],
+      "wrong": [
+        "The vendor's server dropped them",
+        "They were refused by your firewall",
+        "Your program never sent them"
+      ],
       "why": "Lost, refused and unsent are different faults. The capture shows only your end.",
       "hint": "What does a capture at your end not see? Part 6."
     }

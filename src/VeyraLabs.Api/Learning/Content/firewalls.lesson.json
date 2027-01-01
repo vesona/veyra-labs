@@ -101,8 +101,9 @@
         },
         {
           "task": "Add a rule that silently drops TCP traffic to port 23, and show that rule among those in force.",
-          "command": "sudo nft add rule inet filter input tcp dport 23 drop\nsudo nft list ruleset | grep 23",
-          "output": "tcp dport 23 drop"
+          "command": "sudo nft add rule inet filter input tcp dport 23 drop\nsudo nft list ruleset",
+          "output": "\t\ttcp dport 23 drop",
+          "note": "Your list may hold other rules too. This is the line to find."
         }
       ]
     },
@@ -157,8 +158,8 @@
       "goals": [
         {
           "task": "What does the firewall do with a packet that no rule decides? Find out on this computer.",
-          "command": "sudo nft list ruleset | grep policy",
-          "output": "type filter hook input priority filter; policy accept;",
+          "command": "sudo nft list ruleset",
+          "output": "\t\ttype filter hook input priority filter; policy accept;",
           "note": "`policy accept`: it is let in."
         },
         {

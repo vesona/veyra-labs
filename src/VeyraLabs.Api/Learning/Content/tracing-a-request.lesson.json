@@ -196,7 +196,7 @@
         "The service answers, but with an error page"
       ],
       "why": "A refusal is an answer from the machine, so a second fault is at the listening step.",
-      "hint": "Which question does a refusal answer with no? Parts 1 and 2."
+      "hint": "Which question does a refusal answer with no? Parts 1 and 3."
     },
     {
       "id": "guess",

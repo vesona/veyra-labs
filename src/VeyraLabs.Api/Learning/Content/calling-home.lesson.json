@@ -4,7 +4,7 @@
   "title": "Spotting a program that calls home",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "Software left behind often asks for the same name at a steady pace. So does ordinary software, so look further.",
   "after": [
     "linux-signins",
@@ -14,23 +14,102 @@
     {
       "title": "Why the names matter",
       "text": [
-        "Before a program can reach a server it usually asks DNS for its address. A network monitor such as **Zeek** records the DNS questions it can see: the time, the address that sent the question, and the name in the `query` field. It can miss questions, for example when DNS is encrypted.",
-        "Even when the connection itself is encrypted, the name that was asked for is often still visible.",
-        "For example, a connection to `203.0.113.40` cannot be read, but a minute earlier the same PC asked for `files.example`, and the answer was that address."
+        "Before a program can reach a server, it usually asks **DNS**, the service that turns names into addresses.",
+        "A network monitor such as **Zeek** records the DNS questions it can see: the time, who asked and the name. It can miss some, for example when DNS is encrypted.",
+        "Even when the connection itself is encrypted, the name that was asked for is often still visible."
+      ],
+      "list": [
+        "- `ts`: the time\n- `id.orig_h`: the address that sent the question\n- `query`: the name asked for"
+      ],
+      "steps": [
+        {
+          "name": "DNS log (Zeek fields, shortened)",
+          "see": "Three questions from one computer for one name. Only three of the many columns are shown, with the time written as a clock time.",
+          "output": "ts       id.orig_h  query\n09:02:11  10.0.5.40  news.example.org\n09:41:50  10.0.5.40  news.example.org\n13:05:27  10.0.5.40  news.example.org"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A connection to `203.0.113.40` cannot be read. A minute earlier the same PC asked for `files.example`, and the answer was that address. What do you learn?",
+          "answer": "The PC most likely connected to `files.example`.",
+          "working": [
+            "The name was visible although the connection was not."
+          ]
+        },
+        {
+          "task": "A PC sends its DNS questions encrypted. What does that do to your monitor's record of them?",
+          "answer": "The record can miss them.",
+          "working": [
+            "It records only what it can see."
+          ]
+        }
       ]
     },
     {
       "title": "Timing",
       "text": [
-        "People are irregular. A program on a timer is not: the same name every ten minutes, at night, with nobody signed in. Sort one machine's queries for one name by time and look at the gaps. A computer can remember an answer for a while, so the gaps in the log can be longer than the program's real timer.",
-        "Many attack tools add a random delay, called jitter. It can be small or large, so the gaps may be close or quite uneven. Uneven gaps do not prove a program is harmless."
+        "People are irregular. A program on a timer is not. Sort one computer's questions for one name by time and look at the gaps.",
+        "A computer can remember an answer for a while, so gaps in the log can be longer than the program's real timer. Many attack tools add a random delay, called **jitter**, so uneven gaps do not prove that a program is harmless."
+      ],
+      "goals": [
+        {
+          "task": "Nobody is signed in to this computer. What do the gaps suggest?",
+          "record": "ts       id.orig_h  query\n01:00:04  10.0.5.23  updates.example.net\n01:10:03  10.0.5.23  updates.example.net\n01:20:05  10.0.5.23  updates.example.net\n01:50:02  10.0.5.23  updates.example.net\n02:00:04  10.0.5.23  updates.example.net",
+          "answer": "A program on a ten-minute timer, with some lookups answered from memory.",
+          "working": [
+            "The gaps are about 10, 10, 30 and 10 minutes.",
+            "All are multiples of ten, and a remembered answer leaves no question."
+          ]
+        }
       ]
     },
     {
       "title": "The harmless look-alike",
       "text": [
-        "Update checkers, monitoring agents and time clients also keep a steady pace. A steady pattern only tells you a program is asking. Then ask which program, who installed it, when the first query appeared, and whether the name belongs to a vendor the organization uses.",
-        "For example, a name asked every hour since the day the antivirus was installed, and owned by its maker, is most likely its update check."
+        "Update checkers, monitoring agents and time clients also keep a steady pace. A steady pattern only tells you that a program is asking."
+      ],
+      "list": [
+        "- Which program is asking?\n- Who installed it?\n- When did the first question appear?\n- Does the name belong to a maker the organization uses?"
+      ],
+      "goals": [
+        {
+          "task": "A program asks for one name exactly every ten minutes. Does the regular pace show that it is harmful?",
+          "answer": "No. Honest tools keep time too.",
+          "working": [
+            "Find out which program it is."
+          ]
+        },
+        {
+          "task": "A maker's software was removed on Monday. On Friday its update name is still asked every hour. What follows?",
+          "answer": "Something on the computer still asks for it.",
+          "working": [
+            "A question in the log was sent by that computer.",
+            "Find the leftover part or the other program that sends it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Do these questions look like a timer? What would you check next?",
+          "record": "ts       id.orig_h  query\n09:02:11  10.0.5.40  news.example.org\n09:41:50  10.0.5.40  news.example.org\n13:05:27  10.0.5.40  news.example.org",
+          "answer": "No: the gaps are very uneven. That alone does not prove it harmless, so find out which program asks and whether the name is expected.",
+          "working": [
+            "The gaps are about 40 minutes and over 3 hours."
+          ]
+        },
+        {
+          "task": "What would you collect about a name that is asked every hour on one computer?",
+          "answer": "- which program asks\n- who installed it\n- when the first question appeared\n- whether the name belongs to a known maker",
+          "working": [
+            "The pace alone decides nothing."
+          ]
+        }
       ]
     }
   ],
@@ -39,7 +118,11 @@
       "id": "where",
       "prompt": "A PC sends its DNS questions encrypted. What does that do to your monitor's record of the names it asks for?",
       "answer": "The record can miss them",
-      "wrong": ["The record shows them twice", "The record shows them later", "The record is not changed"],
+      "wrong": [
+        "The record shows them twice",
+        "The record shows them later",
+        "The record is not changed"
+      ],
       "why": "The monitor records only the questions it can see.",
       "hint": "Can it read an encrypted question? Part 1."
     },
@@ -47,7 +130,11 @@
       "id": "rhythm",
       "prompt": "A PC asks for `cdn.example` at 01:00, 01:10, 01:20, 01:50, 02:00. Nobody is signed in. What fits best?",
       "answer": "A timer, with one lookup answered from memory",
-      "wrong": ["A person browsing at night", "Two programs taking turns, each with its own steady timer", "A program that stopped for good at 01:20 and started again"],
+      "wrong": [
+        "A person browsing at night",
+        "Two programs taking turns, each with its own steady timer",
+        "A program that stopped for good at 01:20 and started again"
+      ],
       "why": "The gaps are multiples of ten. A remembered answer leaves no new query.",
       "hint": "Compare the gaps, then recall caching. Part 2."
     },
@@ -55,7 +142,11 @@
       "id": "benign",
       "prompt": "A program asks for one name exactly every ten minutes. Does the regular pace show that it is harmful?",
       "answer": "No, honest tools keep time too",
-      "wrong": ["Yes, only malware uses timers", "Yes, if it runs at night", "No, malware always adds delays"],
+      "wrong": [
+        "Yes, only malware uses timers",
+        "Yes, if it runs at night",
+        "No, malware always adds delays"
+      ],
       "why": "Update checkers and time clients are regular as well. Find out which program it is.",
       "hint": "What else keeps a steady pace? Part 3."
     },
@@ -63,7 +154,11 @@
       "id": "next",
       "prompt": "A vendor's software was removed on Monday. On Friday its update name is still asked every hour. What follows?",
       "answer": "Something on the PC still asks",
-      "wrong": ["The monitor's log is out of date", "The DNS server repeats old asks", "The vendor is calling the PC"],
+      "wrong": [
+        "The monitor's log is out of date",
+        "The DNS server repeats old asks",
+        "The vendor is calling the PC"
+      ],
       "why": "A question in the log was sent by the PC. A leftover part or another program is sending it.",
       "hint": "Who sends a DNS question? Parts 1 and 3."
     }

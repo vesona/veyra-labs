@@ -4,7 +4,7 @@
   "title": "Encryption and certificates",
   "skill": "networking",
   "difficulty": 3,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "Encrypting a connection is only half of it. A certificate is how you know who is at the other end.",
   "after": [
     "ports"
@@ -13,59 +13,140 @@
     {
       "title": "Two kinds of keys",
       "text": [
-        "**Symmetric** encryption uses one key to lock and unlock. It is fast, but both sides have to share the key. **Public-key** cryptography uses a pair: the private half stays with its owner, the public half can be given to anyone.",
-        "When TLS, the protocol under HTTPS, first connects, it uses public-key methods to prove who the server is and to agree on fresh shared keys. Then it uses symmetric encryption for the data."
+        "**Encryption** turns data into something that only the holder of a **key** can read. With **symmetric** encryption, one key locks and unlocks. It is fast, but both sides need the same key.",
+        "**Public-key** cryptography uses a pair: the private half stays with its owner, and the public half can be given to anyone.",
+        "**TLS**, the protocol under HTTPS, first uses public-key methods to prove who the server is and to agree on fresh shared keys. Then it uses symmetric encryption for the data."
+      ],
+      "goals": [
+        {
+          "task": "Why does TLS not use public-key methods for all the data?",
+          "answer": "Symmetric encryption is much faster.",
+          "working": [
+            "Public-key methods are used for the start, to agree on a shared key."
+          ]
+        }
       ]
     },
     {
       "title": "What a certificate says",
       "text": [
-        "A **certificate** binds a public key to names, for a limited time, and is signed by a certificate authority (CA). The names a client checks are in the **subject alternative name**."
+        "A **certificate** ties a public key to names, for a limited time, and is signed by a **certificate authority** (CA), which vouches for it.",
+        "The names that a client checks are in the part called **subject alternative name**."
       ],
-      "walk": [
+      "list": [
+        "- `openssl x509 -in <file> -noout -subject -issuer -dates`: who it is for, who signed it and when it is valid\n- `-ext subjectAltName`: the names it is good for\n- `-noout`: do not print the certificate itself"
+      ],
+      "steps": [
         {
-          "command": "openssl x509 -in server.crt -noout -subject -issuer -dates",
-          "output": "subject=CN=inventory.lab\nissuer=CN=Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT",
-          "note": "Who it is for, who signed it, and when it is valid."
+          "name": "openssl x509 -in server.crt -noout -subject -issuer -dates",
+          "see": "Issued to `inventory.lab`, signed by a CA called `Lab Root`, valid for three months.",
+          "output": "subject=CN=inventory.lab\nissuer=CN=Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT"
         },
         {
-          "command": "openssl x509 -in server.crt -noout -ext subjectAltName",
-          "output": "X509v3 Subject Alternative Name: \n    DNS:inventory.lab",
-          "note": "The names this certificate is good for."
+          "name": "openssl x509 -in server.crt -noout -ext subjectAltName",
+          "see": "The one name it is good for.",
+          "output": "X509v3 Subject Alternative Name: \n    DNS:inventory.lab"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A browser asks for `shop.lab` and the server shows this certificate. Is the name on it?",
+          "record": "X509v3 Subject Alternative Name: \n    DNS:inventory.lab",
+          "answer": "No: it is only good for `inventory.lab`.",
+          "working": [
+            "Read the names under subject alternative name."
+          ]
         }
       ]
     },
     {
       "title": "What the client checks",
       "text": [
-        "Three main questions about the certificate: does a chain of signatures lead to a CA I already trust, is today inside the validity dates, and is the name I asked for on it? One `no` is enough to refuse. The server must also prove it has the matching private key, because anyone can copy a certificate.",
-        "For example, a server shows a copy of another site's certificate and then cannot sign with its key. The connection is dropped."
+        "A client asks three questions about the certificate. One `no` is enough to refuse.",
+        "The server must also prove it has the matching private key, because anyone can copy a certificate."
       ],
-      "walk": [
+      "list": [
+        "- Does a chain of signatures lead to a CA I already trust?\n- Is today inside the validity dates?\n- Is the name I asked for on it?\n- `openssl verify -CAfile <ca> <certificate>`: check the chain against a CA you name\n- `-verify_hostname <name>`: also check the name"
+      ],
+      "steps": [
         {
-          "command": "openssl verify server.crt",
-          "output": "CN=inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed",
-          "note": "This machine does not know the lab's CA."
+          "name": "openssl verify server.crt",
+          "see": "This computer does not know the CA that signed it.",
+          "output": "CN=inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed"
         },
         {
-          "command": "openssl verify -CAfile ca.crt server.crt",
-          "output": "server.crt: OK",
-          "note": "Told which CA to trust, the chain is complete."
+          "name": "openssl verify -CAfile ca.crt server.crt",
+          "see": "Told which CA to trust, the chain is complete.",
+          "output": "server.crt: OK"
         },
         {
-          "command": "openssl verify -CAfile ca.crt -verify_hostname shop.lab server.crt",
-          "output": "CN=inventory.lab\nerror 62 at 0 depth lookup: hostname mismatch\nerror server.crt: verification failed",
-          "note": "A genuine certificate, for another name."
+          "name": "openssl verify -CAfile ca.crt -verify_hostname shop.lab server.crt",
+          "see": "A genuine certificate, for another name.",
+          "output": "CN=inventory.lab\nerror 62 at 0 depth lookup: hostname mismatch\nerror server.crt: verification failed"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which of the three questions does this output answer with `no`?",
+          "record": "CN=inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed",
+          "answer": "Is the issuer trusted: no CA is known that signed it.",
+          "working": [
+            "`unable to get local issuer certificate` means the chain does not reach a trusted CA."
+          ]
+        },
+        {
+          "task": "A server's certificate is renewed, but the key file beside it belongs to another certificate. What happens when a web server such as nginx loads them?",
+          "answer": "It refuses the pair.",
+          "working": [
+            "The server has to prove it holds the key that matches the certificate."
+          ]
         }
       ]
     },
     {
       "title": "Fix the cause, keep the check",
       "text": [
-        "Switching verification off (`curl -k`) keeps the encryption but removes the proof of who you are talking to, so someone in the middle can answer instead. Renew the certificate, issue it for the right name, or install the CA that should be trusted.",
-        "For example, with `-k` a machine on the café network can answer as your bank's test site, and `curl` shows the page without a word.",
-        "Encryption also says nothing about whether the service itself is honest or safe.",
-        "For example, if a mail server's private key is stolen in March, you revoke that certificate and make a new key, rather than wait for it to expire in December."
+        "Switching checking off, as `curl -k` does, keeps the encryption but removes the proof of who you talk to. Someone in the middle can then answer instead.",
+        "Renew the certificate, issue it for the right name, or install the CA that should be trusted. Encryption also says nothing about whether the service itself is honest."
+      ],
+      "goals": [
+        {
+          "task": "A script uses `curl -k` because of a certificate error. The traffic is still encrypted. What is the problem?",
+          "answer": "It may be encrypted to an attacker.",
+          "working": [
+            "Checking is what proves who is at the other end."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "`https://db.office.lan` shows a valid, trusted certificate for `files.office.lan`. What do you do?",
+          "answer": "Get a certificate that names `db.office.lan`.",
+          "working": [
+            "The name asked for must be on it."
+          ]
+        },
+        {
+          "task": "A server's private key has leaked, and the certificate is valid for a year. What can the thief do, and what do you do?",
+          "answer": "- pose as the server until the certificate is replaced\n- revoke the certificate and make a new key and certificate",
+          "working": [
+            "Holding the key is the proof of being that server."
+          ]
+        },
+        {
+          "task": "Read this certificate. Who is it for, and who vouches for it?",
+          "record": "subject=CN=inventory.lab\nissuer=CN=Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT",
+          "answer": "It is for `inventory.lab`, and `Lab Root` signed it.",
+          "working": [
+            "`subject` is who it is for, `issuer` who signed."
+          ]
+        }
       ]
     }
   ],
@@ -74,7 +155,11 @@
       "id": "signed",
       "prompt": "A server's certificate is renewed, but the key file beside it belongs to another certificate. What happens when the web server loads them?",
       "answer": "It refuses the pair",
-      "wrong": ["It serves them, the CA signed it", "It checks only the dates", "It makes a new key to match"],
+      "wrong": [
+        "It serves them, the CA signed it",
+        "It checks only the dates",
+        "It makes a new key to match"
+      ],
       "why": "The server has to prove it holds the key that matches the certificate, so a web server such as nginx will not load a mismatched pair.",
       "hint": "What must the key match? Part 3."
     },
@@ -82,7 +167,11 @@
       "id": "checks",
       "prompt": "`https://db.office.lan` shows a valid, trusted certificate for `files.office.lan`. What should you do?",
       "answer": "Fix the certificate to name `db.office.lan`",
-      "wrong": ["Accept it, since a trusted CA has signed that certificate", "Use `curl -k` from now on", "Change the date on the client"],
+      "wrong": [
+        "Accept it, since a trusted CA has signed that certificate",
+        "Use `curl -k` from now on",
+        "Change the date on the client"
+      ],
       "why": "The name asked for must be on the certificate.",
       "hint": "Which of the three questions failed? Parts 2 and 3."
     },
@@ -90,7 +179,11 @@
       "id": "k",
       "prompt": "A script uses `curl -k` because of a certificate error. Traffic is still encrypted. What is the problem?",
       "answer": "It may be encrypted to an attacker",
-      "wrong": ["The data is sent in plain text", "The server cannot decrypt it", "It only works on port 80"],
+      "wrong": [
+        "The data is sent in plain text",
+        "The server cannot decrypt it",
+        "It only works on port 80"
+      ],
       "why": "Verification gives the proof of who you talk to.",
       "hint": "Encrypted to whom? Part 4."
     },
@@ -98,7 +191,11 @@
       "id": "private",
       "prompt": "A server's private key leaks, but the certificate is valid for a year. What can the thief do?",
       "answer": "Pose as that server until it is replaced",
-      "wrong": ["Nothing, as the CA signed it", "Only read old logs", "Sign certificates for other names"],
+      "wrong": [
+        "Nothing, as the CA signed it",
+        "Only read old logs",
+        "Sign certificates for other names"
+      ],
       "why": "The key is what proves the server is who the certificate says.",
       "hint": "Who holds the proof now? Parts 2 and 3."
     }

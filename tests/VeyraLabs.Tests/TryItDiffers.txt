@@ -1,7 +1,6 @@
 # Commands whose practice output still differs from the lesson. See LessonTryItTests.
 rhcsa-addresses: ip -6 route
 rhcsa-addresses: nmcli device status
-rhcsa-archives: tar -czf bad.tar.gz /etc/shadow
 rhcsa-autofs: ls /srv/demo-remote ; ls /srv/demo-remote/projects ; ls /srv/demo-remote ; findmnt -t nfs4 -o TARGET,SOURCE,FSTYPE
 rhcsa-boot-recovery: ls -Z /etc/shadow
 rhcsa-bootloader: cat /proc/cmdline
@@ -27,7 +26,6 @@ rhcsa-nfs: sudo mkdir -p /mnt/projects ; sudo mount -t nfs localhost:/srv/nfs-de
 rhcsa-partitions: sudo fdisk /dev/vdb
 rhcsa-processes: ps aux --sort=-%mem | head -3
 rhcsa-processes: uptime ; nproc ; free -h
-rhcsa-redirection: sudo echo hi > /etc/demo-note
 rhcsa-script-basics: chmod +x hello.sh ; ./hello.sh
 rhcsa-services: systemctl cat ticker
 rhcsa-services: systemctl status ticker

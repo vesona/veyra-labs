@@ -19,205 +19,337 @@
     {
       "title": "Three streams",
       "text": [
-        "Some words you meet in this lesson and in today's tasks:\n- account: a name you sign in with, such as `student` or `root`\n- owner: the account a file belongs to, shown by `ls -l`\n- permissions, also called mode: which accounts may read, change or run a file\n- log: a file a program keeps adding lines to, to say what happened\n- configuration file: a text file with the settings of a program, often in `/etc`\n- `/srv`: the folder for files that a server hands out to others\n- `/root`: root's home folder, where only root may read or write\n- KiB: 1024 bytes. `find` writes it `k`",
-        "A command reads from one place and prints to two. These three are called **streams**, and each has a number:\n- **standard input** (0): what the command reads, normally your keyboard\n- **standard output** (1): its results\n- **standard error** (2): its error messages, and usually its warnings",
-        "When you type a command's name, the shell looks for the program in a fixed list of folders. A program somewhere else is run by typing its full path. Programs that someone added to a machine by hand are often in `/usr/local/bin`.",
-        "Results and errors both show on your screen, so they look like one thing. **Redirection** sends one of them somewhere else, usually into a file."
+        "When you run a command, its words appear on your screen. Often you want to keep them instead: a list to hand to someone, or the errors to read later. **Redirection** means sending what a command prints into a file.",
+        "First you need to know that a command prints two different kinds of thing, even though they look alike."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "ls -l /etc/hosts",
-          "output": "-rw-r--r--. 1 root root 174 Dec 29 17:32 /etc/hosts",
-          "note": "The two names after the number are the owner and the group. This file belongs to `root`."
+          "do": "Press **Open the practice terminal**.",
+          "see": "A terminal opens. It is a practice server, so nothing you do here can break your own computer."
         },
         {
-          "command": "ls /etc/hosts /nothing",
+          "type": "ls /etc/hosts",
+          "see": "`ls` lists files. Given one file, it prints the name back, which means the file is there.",
+          "output": "/etc/hosts"
+        },
+        {
+          "type": "ls /nothing",
+          "see": "There is no such thing, so you get an error message instead.",
+          "output": "ls: cannot access '/nothing': No such file or directory"
+        },
+        {
+          "type": "ls /etc/hosts /nothing",
+          "see": "One `ls` asked about both. You see one error and one normal answer, one under the other.",
           "output": "ls: cannot access '/nothing': No such file or directory\n/etc/hosts",
-          "note": "One error (stream 2) and one result (stream 1)."
+          "then": ["The two lines look the same, but they travel separately. In the next parts you send one of them into a file and leave the other on the screen."]
         }
-      ]
+      ],
+      "then": ["These two roads out of a command are called **streams**. A third stream goes in. Each has a number, which you will type soon:", "- **standard output** (1): the normal results\n- **standard error** (2): the error messages\n- **standard input** (0): what a command reads, normally your keyboard", "The commands from this part:", "- `ls <path>`: list a file or folder"],
+      "exercise": {
+        "task": "Run one command that prints both an error and a normal answer, using `/etc/passwd` and `/missing`.",
+        "command": "ls /etc/passwd /missing",
+        "output": "ls: cannot access '/missing': No such file or directory\n/etc/passwd",
+        "note": "The first line is standard error, the second standard output."
+      }
     },
     {
       "title": "Send output to a file",
       "text": [
-        "`ls /etc > names.txt` shows nothing on the screen: the list of names went into the file `names.txt`. The signs that do this:\n- `> <file>`: write the results into the file, **emptying it first**\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors into the file\n- `2>> <file>`: add the errors to the end",
-        "One `>` too few destroys a file. To add a line to a file that matters, use `>>`, then read the file.",
-        "Never write into the file the command is reading: `sort list > list` leaves `list` empty. Write to a new file, then copy it back with `cp new list`.",
-        "`set -o noclobber` makes the shell refuse to overwrite with `>`. `>|` forces it."
+        "The sign `>` catches the normal results and puts them in a file. The screen stays quiet, and you can read the file whenever you like."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "ls /etc/hosts /nothing > out.txt",
-          "output": "ls: cannot access '/nothing': No such file or directory",
-          "note": "The result went into the file. The error still shows."
+          "type": "echo one",
+          "see": "`echo` prints back the words you give it.",
+          "output": "one"
         },
         {
-          "command": "cat out.txt", "builds": true,
-          "output": "/etc/hosts",
-          "note": "Only standard output is in it."
+          "type": "echo one > log.txt",
+          "see": "Nothing appears. The word went into a new file called `log.txt`."
         },
         {
-          "command": "ls /etc/hosts /nothing 2> err.txt",
-          "output": "/etc/hosts",
-          "note": "The other way round."
+          "type": "cat log.txt",
+          "see": "`cat` prints the file, and there is your word.",
+          "output": "one"
         },
         {
-          "command": "echo one > log.txt; echo two >> log.txt; cat log.txt",
-          "output": "one\ntwo",
-          "note": "`;` runs commands one after another. `>>` kept the first line."
+          "type": "echo two >> log.txt",
+          "see": "Nothing appears again. Look at the sign: this time there are two `>`."
         },
         {
-          "command": "echo three > log.txt; cat log.txt",
+          "type": "cat log.txt",
+          "see": "Both words are there. `>>` added to the end.",
+          "output": "one\ntwo"
+        },
+        {
+          "type": "echo three > log.txt",
+          "see": "One `>` this time."
+        },
+        {
+          "type": "cat log.txt",
+          "see": "Only `three` is left.",
           "output": "three",
-          "note": "`>` replaced it all."
-        },
-        {"command": "printf 'beta\\nalpha\\n' > hosts.list; sort hosts.list > hosts.list; wc -c hosts.list", "output": "0 hosts.list", "note": "The shell emptied `hosts.list` to take the output, and only then did `sort` read it. `wc -c` counts bytes: none are left."}
+          "then": ["One `>` empties the file first and then writes. Two `>>` add to the end. When a file matters, use `>>`, and read it afterwards."]
+        }
       ],
-      "exercise": {"task": "Write the line `milk` into a new file `buy.txt`, add the line `bread` below it without losing the first, then print the file.", "command": "echo milk > buy.txt\necho bread >> buy.txt\ncat buy.txt", "output": "milk\nbread", "note": "Both lines are there. With `>` the second time, only `bread` would be left."}
+      "then": ["Now the errors. Put the stream's number, 2, in front of the sign: `2>` writes errors into a file, and `2>>` adds them to the end.", "- `> <file>`: write the results, emptying the file first\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors\n- `2>> <file>`: add the errors to the end", "`<file>` stands for a file name that you choose. Do not type the `<` and `>` around it.", "The commands from this part:", "- `echo <words>`: print the words\n- `cat <file>`: print a file"],
+      "exercise": {
+        "task": "Write the line `milk` into a new file `buy.txt`, add the line `bread` below it without losing the first, then print the file.",
+        "command": "echo milk > buy.txt\necho bread >> buy.txt\ncat buy.txt",
+        "output": "milk\nbread",
+        "note": "Running the second line with a single `>` would have left only `bread`."
+      }
     },
     {
       "title": "Both outputs together",
       "text": [
-        "In `ls /etc/hosts /nothing > all.txt 2>&1`, both the result and the error land in `all.txt`. The end of that line, `> <file> 2>&1`, is what does it. Read `2>&1` as: send stream 2 where stream 1 goes **now**. Without the `&`, `2>1` just writes the errors into a file named `1`.",
-        "`&> <file>` is the short form, and `&>> <file>` adds to the end.",
-        "Order matters, because the shell reads the line from left to right. In `2>&1 > <file>` the errors go to the screen, where stream 1 pointed at that moment."
+        "Sometimes you want results and errors in one file, for example to send someone everything a command said."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "ls /etc/hosts /nothing > all.txt 2>&1; cat all.txt",
+          "type": "ls /etc/hosts /nothing > out.txt",
+          "see": "The error still shows. Only the normal result went into the file."
+        },
+        {
+          "type": "cat out.txt",
+          "see": "Just the result.",
+          "output": "/etc/hosts"
+        },
+        {
+          "type": "ls /etc/hosts /nothing > all.txt 2>&1",
+          "see": "Now nothing shows at all. The `2>&1` at the end sends the errors to the same file."
+        },
+        {
+          "type": "cat all.txt",
+          "see": "Both lines are in the file.",
           "output": "ls: cannot access '/nothing': No such file or directory\n/etc/hosts",
-          "note": "Both lines are in the file."
+          "then": ["Read the end of that line from the left:", "- `> all.txt`: send the results to `all.txt`\n- `2>&1`: then send stream 2, the errors, to the same place as stream 1\n- `&`: says that the `1` after it is a stream. Without it, `2>1` writes the errors into a file named `1`"]
         },
         {
-          "command": "ls /etc/hosts /nothing 2>&1 > wrong.txt",
+          "type": "ls /etc/hosts /nothing 2>&1 > wrong.txt",
+          "see": "The same two pieces in the other order, and the error is back on your screen.",
           "output": "ls: cannot access '/nothing': No such file or directory",
-          "note": "Wrong order: the error still reaches the screen."
+          "then": ["The shell reads from left to right. At the moment it read `2>&1`, stream 1 still went to the screen, so errors were pointed at the screen. Write the file first, then `2>&1`."]
         },
         {
-          "command": "ls /etc/hosts /nothing &> both.txt; wc -l both.txt",
-          "output": "2 both.txt",
-          "note": "The short form caught both."
+          "type": "ls /etc/hosts /nothing &> both.txt",
+          "see": "Nothing shows. `&>` is a shorter way to write both into one file."
+        },
+        {
+          "type": "cat both.txt",
+          "see": "Both lines again.",
+          "output": "ls: cannot access '/nothing': No such file or directory\n/etc/hosts"
         }
       ],
-      "exercise": {"task": "List `/etc/passwd` and `/missing` with one `ls`, putting the results and the error together in `seen.txt`. Print the file.", "command": "ls /etc/passwd /missing > seen.txt 2>&1\ncat seen.txt", "output": "ls: cannot access '/missing': No such file or directory\n/etc/passwd", "note": "Nothing reaches the screen until `cat`."}
+      "then": ["`&>> <file>` is the same, adding to the end.", "The signs from this part:", "- `> <file> 2>&1`: results and errors into one file\n- `&> <file>`: the short way"],
+      "exercise": {
+        "task": "List `/etc/passwd` and `/missing` with one `ls`, putting the results and the error together in `seen.txt`. Print the file.",
+        "command": "ls /etc/passwd /missing > seen.txt 2>&1\ncat seen.txt",
+        "output": "ls: cannot access '/missing': No such file or directory\n/etc/passwd",
+        "note": "Nothing shows until `cat`, because both streams went into the file."
+      }
     },
     {
       "title": "Throw away, and read from a file",
       "text": [
-        "`/dev/null` is a file that throws away everything written to it. `2>/dev/null` hides errors. Use it to keep a search tidy, not to hide a problem you are trying to solve.",
-        "`< <file>` makes a command read a file instead of your keyboard.",
-        "`<<EOF` lets you type the input yourself. Every line goes to the command until a line that is just `EOF`. It is a quick way to write a short file.",
-        "Inside those lines the shell still replaces a `$name` with what is stored under that name. To keep the text exactly as typed, quote the word: `<<'EOF'`.",
-        "Two commands in the examples: `printf` prints text and turns each `\\n` into a new line, and `date +%F` prints today's date as year-month-day."
+        "Some commands print many errors that you do not care about, which hide the answer. You can throw them away.",
+        "The other direction works too: a command can read a file, or lines you type, in place of the keyboard."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "find /etc -name \"*.conf\" 2>/dev/null | wc -l",
-          "output": "105",
-          "note": "Count of matches, without the `Permission denied` noise."
-        },
-        {"command": "find /etc -name \"*.conf\" > found.txt", "output": "find: ‘/etc/firewalld’: Permission denied\nfind: ‘/etc/ssh/sshd_config.d’: Permission denied\nfind: ‘/etc/sudoers.d’: Permission denied", "note": "Only root may look into these three folders, so `find` complains. Only stream 1 went into the file. The errors are on stream 2, so they still reach the screen."},
-        {
-          "command": "tr a-z A-Z < log.txt", "builds": true,
-          "output": "THREE",
-          "note": "`tr a-z A-Z` turns small letters into capitals. It reads only standard input, so the file is redirected into it."
+          "type": "find /etc -name \"*.conf\"",
+          "see": "`find` lists the files under `/etc` with names ending in `.conf`. Some folders refuse you, and it says so."
         },
         {
-          "command": "cat > hosts.list <<EOF\nalpha\nbeta\nEOF\ncat hosts.list",
-          "output": "alpha\nbeta",
-          "note": "The shell showed `>` while waiting for more lines."
+          "type": "find /etc -name \"*.conf\" 2>/dev/null",
+          "see": "The same list, without those lines.",
+          "then": ["`/dev/null` is a file that throws away everything written to it. Use `2>/dev/null` to keep a search tidy, never to hide a problem you are trying to solve."]
         },
-        {"command": "name=web\ncat > a.txt <<EOF\nhost is $name\nEOF\ncat > b.txt <<'EOF'\nhost is $name\nEOF\ncat a.txt b.txt", "output": "host is web\nhost is $name", "note": "`name=web` stores a word under a name. The same line was typed twice. Only the quoted word kept `$name` as typed."}
+        {
+          "type": "cat > pets.txt <<EOF",
+          "see": "This writes a file from what you type next. `<<EOF` means: stop at a line that says `EOF`. The prompt changes while the shell waits."
+        },
+        {
+          "type": "cat",
+          "see": "This is the first line of the file. Nothing happens yet."
+        },
+        {
+          "type": "dog",
+          "see": "This is the second line. The shell is still waiting."
+        },
+        {
+          "type": "EOF",
+          "see": "This ends the file. The normal prompt is back, and `pets.txt` is written."
+        },
+        {
+          "type": "cat pets.txt",
+          "see": "Your two lines, without `EOF`.",
+          "output": "cat\ndog",
+          "then": ["`<<EOF` means: take what I type next, until a line that is only `EOF`. It is a quick way to write a short file without an editor."]
+        },
+        {
+          "type": "wc -l < pets.txt",
+          "see": "`wc -l` counts lines. The `<` hands it the file to read.",
+          "output": "2"
+        }
       ],
+      "then": ["In the lines you type, the shell still swaps a `$` and a name for a stored word. To keep them as typed, write `<<'EOF'`, with quotes.", "The commands from this part:", "- `find <folder> -name <pattern>`: search for files by name\n- `cat > <file> <<EOF`: type lines into a file, up to EOF\n- `wc -l < <file>`: count the lines of a file"],
       "exercise": {
-        "task": "Use `<<EOF` to make a file `pets.txt` holding the lines `cat` and `dog`. Then count its lines, reading the file with `<`.",
-        "command": "cat > pets.txt <<EOF\ncat\ndog\nEOF\nwc -l < pets.txt",
-        "output": "2",
-        "note": "`wc` got the lines on standard input, so it prints the number without a file name."
+        "task": "Use `<<EOF` to make a file `colors.txt` holding the lines `red`, `green` and `blue`. Then count its lines, reading the file with `<`.",
+        "command": "cat > colors.txt <<EOF\nred\ngreen\nblue\nEOF\nwc -l < colors.txt",
+        "output": "3",
+        "note": "The closing `EOF` is not part of the file."
       }
     },
     {
       "title": "Pipes",
       "text": [
-        "`ls /etc | wc -l` prints one number: how many names `ls` found. The `|` is a **pipe**. What the command before it prints becomes what the command after it reads. Errors do not go through, unless you write `2>&1` before the `|`.",
-        "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps the first piece of each line, cutting at every `:`. From `root:x:0:0` it keeps `root`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
+        "Often one command's output is what another command needs. A **pipe**, written `|`, hands it over, with no file in between. It is how you answer questions like \"how many are there?\"."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn",
-          "output": "     15 /usr/sbin/nologin\n      6 /sbin/nologin\n      2 /bin/bash\n      1 /sbin/shutdown\n      1 /sbin/halt\n      1 /bin/sync",
-          "note": "`/etc/passwd` has one line for each account, and its 7th piece is the program that starts when the account signs in. This counts how many accounts use each. `sort -rn` sorts by number, largest first."
+          "type": "ls /etc",
+          "see": "A long list of names."
         },
-        {"command": "printf 'on\\noff\\non\\n' > state.txt; uniq -c state.txt", "output": "      1 on\n      1 off\n      1 on", "note": "Two lines say `on`, but they are not next to each other, so `uniq` counts them apart."},
-        {"command": "sort state.txt | uniq -c", "builds": true, "output": "      1 off\n      2 on", "note": "Sorted first, equal lines meet and are counted together."},
         {
-          "command": "ls /nothing | wc -l",
+          "type": "ls /etc | wc -l",
+          "see": "Just a number: how many names there were.",
+          "output": "50",
+          "then": ["The `|` in the middle is the pipe:\n- `ls` printed the names\n- `wc -l` read them and counted them"]
+        },
+        {
+          "type": "cut -d: -f1 /etc/passwd",
+          "see": "`cut` prints one piece of each line. `/etc/passwd` is the list of accounts, one line each, and this prints the account names.",
+          "then": ["- `-d:`: the pieces in a line are separated by `:`\n- `-f1`: print piece number 1"]
+        },
+        {
+          "type": "cut -d: -f1 /etc/passwd | sort",
+          "see": "`sort` puts the names in alphabetical order."
+        },
+        {
+          "type": "cut -d: -f1 /etc/passwd | sort | head -n 3",
+          "see": "`head -n 3` keeps only the first 3 lines.",
+          "output": "adm\nbin\nchrony",
+          "then": ["You can chain as many pipes as you need. Build them like this, one piece at a time, looking after each step."]
+        },
+        {
+          "type": "ls /nothing | wc -l",
+          "see": "The error appears on the screen, and the count is 0.",
           "output": "ls: cannot access '/nothing': No such file or directory\n0",
-          "note": "The error skipped the pipe, so `wc` counted nothing."
+          "then": ["A pipe carries only standard output. To send errors through it too, write `2>&1` before the `|`."]
         },
         {
-          "command": "ls /nothing 2>&1 | wc -l",
-          "output": "1",
-          "note": "Now the error line went through."
+          "type": "ls /nothing 2>&1 | wc -l",
+          "see": "This time the error goes through the pipe, and is counted.",
+          "output": "1"
+        },
+        {
+          "type": "cut -d: -f7 /etc/passwd",
+          "see": "The 7th piece of each account line: the program that starts when the account signs in."
+        },
+        {
+          "type": "cut -d: -f7 /etc/passwd | sort | uniq -c",
+          "see": "Each program once, with a count in front.",
+          "output": "      2 /bin/bash\n      1 /bin/sync\n      1 /sbin/halt\n      3 /sbin/nologin\n      1 /sbin/shutdown\n     12 /usr/sbin/nologin",
+          "then": ["`uniq -c` counts equal lines that are next to each other. That is why `sort` comes first."]
+        },
+        {
+          "type": "cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn",
+          "see": "The same counts, largest first.",
+          "output": "     12 /usr/sbin/nologin\n      3 /sbin/nologin\n      2 /bin/bash\n      1 /sbin/shutdown\n      1 /sbin/halt\n      1 /bin/sync",
+          "then": ["`sort -rn` sorts by number, largest first."]
         }
       ],
+      "then": ["Never write into the file a command is reading. `sort list > list` leaves `list` empty.", "Small commands you will join often:", "- `sort`: puts lines in order\n- `sort -u`: in order, each line once\n- `uniq -c`: counts equal lines that are next to each other\n- `sort -rn`: by number, largest first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps one piece of each line\n- `tee <file>`: writes into a file and also shows it"],
       "exercise": {
-        "task": "Put the account names in `/etc/passwd` in alphabetical order, and print the first three.",
-        "command": "cut -d: -f1 /etc/passwd | sort | head -n 3",
-        "output": "adm\nbin\nchrony",
-        "note": "`cut` keeps the names, `sort` orders them and `head` keeps the first three."
+        "task": "Print the last two account names in `/etc/passwd`, in alphabetical order.",
+        "command": "cut -d: -f1 /etc/passwd | sort | tail -n 2",
+        "output": "systemd-oom\ntss",
+        "note": "The same pipe as above, ending in `tail`. The names depend on the server."
       }
     },
     {
       "title": "A command's output inside a line",
       "text": [
-        "`$(command)` is not a pipe. The shell runs the command first and puts what it printed into your line, in that place. Then it runs the line. Scripts use this a lot."
+        "Sometimes you want a command's answer in the middle of a line, such as today's date in a file name or a message."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "echo \"Today is $(date +%F)\"",
-          "output": "Today is 2026-12-29",
-          "note": "The shell ran `date` first and put its answer into the line."
+          "type": "date +%F",
+          "see": "`date` prints today's date. `+%F` asks for year, month and day."
+        },
+        {
+          "type": "echo \"Today is $(date +%F)\"",
+          "see": "Your own words, with the date in the middle.",
+          "then": ["The shell runs what is inside `$( )` first, puts the answer in that place, and then runs the whole line. This is not a pipe: nothing is handed to `echo` to read."]
+        },
+        {
+          "type": "touch report-$(date +%F).txt",
+          "see": "Nothing appears. `touch` made an empty file."
+        },
+        {
+          "type": "ls report-*",
+          "see": "Its name holds today's date."
         }
       ],
       "exercise": {
         "task": "Print one line that says `I am`, then your account name, without typing the name yourself.",
         "command": "echo \"I am $(whoami)\"",
         "output": "I am student",
-        "note": "The shell ran `whoami` first and put its answer into the line."
-      }
+        "note": "`whoami` runs first, and its answer lands in the line."
+      },
+      "then": ["The commands from this part:", "- `date +%F`: today's date\n- `touch <file>`: make an empty file\n- `$(command)`: put what a command prints into the line"]
     },
     {
       "title": "Redirection and sudo",
       "text": [
-        "Your own shell opens the file for `>`, **before** `sudo` starts anything. So `sudo echo x > /etc/file` is refused: `sudo` covers `echo`, never the `>`.",
-        "Let `tee` write the file, because `sudo` can run `tee` as root: `echo x | sudo tee <file>`. Use `sudo tee -a <file>` to add to it.",
-        "When root must write results and errors into two files, give a root shell the whole line: `sudo bash -c '...'`. Everything inside the quotes runs as root, the redirections too."
+        "Many files may be changed only by `root`. You run a single command as root with `sudo`, but with `>` that does not work the way you would expect."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "sudo echo hi > /etc/demo-note",
-          "output": "-bash: /etc/demo-note: Permission denied",
-          "note": "The message comes from bash, not from `sudo`."
+          "type": "echo hi > /etc/demo-note",
+          "see": "Refused: you are not allowed to write in `/etc`.",
+          "output": "bash: /etc/demo-note: Permission denied"
         },
         {
-          "command": "echo hi | sudo tee /etc/demo-note",
+          "type": "sudo echo hi > /etc/demo-note",
+          "see": "Still refused, even with `sudo`.",
+          "output": "bash: /etc/demo-note: Permission denied",
+          "then": ["The order of events explains it:\n- your own shell opens the file for `>`, before anything runs\n- only then does `sudo` start `echo`, as root\n- so `sudo` never covers the `>`"]
+        },
+        {
+          "type": "echo hi | sudo tee /etc/demo-note",
+          "see": "This works, and `hi` is also shown.",
           "output": "hi",
-          "note": "`tee` ran as root and wrote the file."
+          "then": ["`tee` writes what it reads into a file. Here `tee` is the program that runs as root, so it may write the file."]
         },
         {
-          "command": "echo more | sudo tee -a /etc/demo-note\ncat /etc/demo-note",
-          "output": "more\nhi\nmore",
-          "note": "`-a` added a line and kept the first."
+          "type": "echo more | sudo tee -a /etc/demo-note",
+          "see": "`-a` adds to the end in place of replacing."
         },
         {
-          "command": "sudo bash -c 'ls /etc/hosts /nothing > /root/found.txt 2> /root/errors.txt'\nsudo cat /root/found.txt\nsudo cat /root/errors.txt",
-          "output": "/etc/hosts\nls: cannot access '/nothing': No such file or directory",
-          "note": "One line for the result file, one for the error file. An ordinary user could not have written either."
+          "type": "cat /etc/demo-note",
+          "see": "Both lines.",
+          "output": "hi\nmore"
         },
-        {"command": "sudo ls /etc > etc.txt; ls -l etc.txt", "output": "-rw-r--r--. 1 student student 461 Dec 31 07:55 etc.txt", "note": "The other side of the same rule. `ls` ran as root, but your own shell made the file, so `student` owns it."}
+        {
+          "type": "sudo bash -c 'ls /etc/hosts /nothing > /root/found.txt 2> /root/errors.txt'",
+          "see": "`bash -c` starts a second shell and gives it the line in quotes. `sudo` makes that shell root's, so both files are written by root."
+        },
+        {
+          "type": "sudo cat /root/errors.txt",
+          "see": "The error is in the root folder's file.",
+          "output": "ls: cannot access '/nothing': No such file or directory",
+          "then": ["`/root` is root's home folder, where an ordinary account may not write. `sudo bash -c '...'` is the way when root must write both results and errors."]
+        }
       ],
-      "exercise": {"task": "`/etc` is a folder that only root can write to. Add the line `# checked` to a file there, `/etc/demo-list`, then print it.", "command": "echo '# checked' | sudo tee -a /etc/demo-list\ncat /etc/demo-list", "output": "# checked\n# checked", "note": "`tee` shows the line as it writes it, so you see it twice."}
+      "exercise": {
+        "task": "`/etc` is a folder that only root can write to. Add the line `# checked` to a file there, `/etc/demo-list`, then print it.",
+        "command": "echo '# checked' | sudo tee -a /etc/demo-list\ncat /etc/demo-list",
+        "output": "# checked\n# checked",
+        "note": "The first line is `tee` showing what it wrote, the second is `cat`."
+      },
+      "then": ["Words today's tasks use:", "- account: a name you sign in with, such as `student` or `root`\n- owner: the account a file belongs to\n- mode, or permissions: who may read, change or run a file\n- log: a file that a program keeps adding lines to, to say what happened\n- configuration file: a settings file, often in `/etc`\n- `/srv`: the folder for files that a server hands out\n- KiB: 1024 bytes, which `find` writes `k`\n- `/usr/local/bin`: where programs added by hand are often kept. You run one by typing its full path", "The commands from this part:", "- `sudo <command>`: run one command as root\n- `tee <file>`: write what comes in to a file, and show it\n- `tee -a <file>`: the same, adding to the end\n- `sudo bash -c '<line>'`: run a whole line as root"]
     }
   ],
   "pitfalls": [

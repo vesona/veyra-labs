@@ -37,8 +37,9 @@ public partial class LessonTryItTests
         SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
         var broken = new List<string>();
         foreach (var lesson in LessonLibrary.All)
-            foreach (var exercise in lesson.Parts.Select(p => p.Exercise).OfType<Exercise>())
+            foreach (var (part, index) in lesson.Parts.Select((p, i) => (p, i)).Where(p => p.p.Exercise is not null))
             {
+                var exercise = part.Exercise!;
                 var command = exercise.Command;
                 var lines = Longer().IsMatch(command) ? [command] : command.Split('\n');
                 if (lines.Any(l => l.StartsWith("nano ", StringComparison.Ordinal) || l.StartsWith("vim ", StringComparison.Ordinal))) continue;
@@ -49,6 +50,8 @@ public partial class LessonTryItTests
                 LessonMachines.Forget(lesson.Id);
                 var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
                 if (view.Root) shell.Run("sudo -i");
+                // The learner has followed the steps up to here, and may use what they made.
+                foreach (var (_, line) in Typed(lesson.Parts.Take(index + 1))) shell.Run(line);
                 // A real server's ls puts a name with a space in quotes; the practice server does not.
                 var there = Words(string.Concat(lines.Select(l => shell.Run(l)).Select(r => r.Output + r.Error)).Replace("'", "")).ToHashSet();
                 var missing = Words(exercise.Output.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
@@ -71,19 +74,8 @@ public partial class LessonTryItTests
             LessonMachines.Forget(lesson.Id);
             var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
             if (view.Root) shell.Run("sudo -i");
-            var document = new List<string>();
-            foreach (var step in lesson.Parts.SelectMany(p => p.Steps ?? []).Where(s => s.Type is not null))
+            foreach (var (step, line) in Typed(lesson.Parts))
             {
-                var line = step.Type!;
-                // The lines of a here document are typed one by one and run together.
-                if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal))
-                {
-                    document.Add(line);
-                    if (document.Count == 1 || line != document[0].Split("<<")[1].Trim(' ', '\'', '-')) continue;
-                    line = string.Join('\n', document);
-                    document.Clear();
-                }
-                if (line.StartsWith("nano ", StringComparison.Ordinal) || line.StartsWith("vim ", StringComparison.Ordinal) || line.Contains("visudo -f", StringComparison.Ordinal)) continue;
                 var result = shell.Run(line);
                 var said = result.Output + result.Error;
                 var there = Words(said.Replace("'", "")).ToHashSet();
@@ -94,6 +86,26 @@ public partial class LessonTryItTests
             LessonMachines.Forget(lesson.Id);
         }
         Assert.True(broken.Count == 0, string.Join('\n', broken));
+    }
+
+    /// <summary>The steps of these parts that are typed at the prompt, each with the line the shell gets. The lines of a
+    /// here document are typed one by one and run together. An editor is left out.</summary>
+    private static IEnumerable<(DoStep Step, string Line)> Typed(IEnumerable<LessonPart> parts)
+    {
+        var document = new List<string>();
+        foreach (var step in parts.SelectMany(p => p.Steps ?? []).Where(s => s.Type is not null))
+        {
+            var line = step.Type!;
+            if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal))
+            {
+                document.Add(line);
+                if (document.Count == 1 || line != document[0].Split("<<")[1].Trim(' ', '\'', '-')) continue;
+                line = string.Join('\n', document);
+                document.Clear();
+            }
+            if (line.StartsWith("nano ", StringComparison.Ordinal) || line.StartsWith("vim ", StringComparison.Ordinal) || line.Contains("visudo -f", StringComparison.Ordinal)) continue;
+            yield return (step, line);
+        }
     }
 
     private static IEnumerable<string> Differences(Lesson lesson)

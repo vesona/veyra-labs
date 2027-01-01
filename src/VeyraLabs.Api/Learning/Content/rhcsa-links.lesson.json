@@ -17,145 +17,241 @@
   ],
   "parts": [
     {
-      "title": "Names and inodes", "figure": "links",
+      "title": "Names and inodes",
       "text": [
-        "A **filesystem** is how a disk keeps its files. For each file it keeps a numbered record, the **inode**: the owner, the permissions, the times and where the content is.",
-        "A file name is only an entry in a folder that points at that number. `ls -i` shows the number.",
-        "A **link** is a second way to reach a file. There are two kinds:\n- **hard link**: a second name for the same inode\n- **soft link** (symbolic link): a tiny file that holds the path of another file"
+        "Sometimes one file should be reachable in two places: a program looks for its settings in one folder, and you keep them in another. Copying would give you two files that drift apart. A **link** gives the same file a second name."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "mkdir ~/links\ncd ~/links",
-          "output": "",
-          "note": "A folder of its own for the examples."
+          "do": "Press **Open the practice terminal**.",
+          "see": "A terminal opens. It is a practice server, so nothing you do here can break your own computer."
         },
         {
-          "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
-          "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
-          "note": "`ln <target> <linkname>` makes a hard link, `ln -s` a soft one. Now read the lines. The first number is the inode: `hard.txt` and `report.txt` share one. The `2` after `-rw-r--r--.` says that inode has two names. The line of `soft.txt` has its own number, starts with `l` for link, and `->` shows where it points."
+          "type": "mkdir ~/links",
+          "see": "`mkdir` makes a folder. This one, in your home folder, is for these examples."
+        },
+        {
+          "type": "cd ~/links",
+          "see": "`cd` moves you into that folder. Do the rest of this lesson from here."
+        },
+        {
+          "type": "echo \"version 1\" > report.txt",
+          "see": "This makes a file `report.txt` holding the words `version 1`."
+        },
+        {
+          "type": "ln report.txt hard.txt",
+          "see": "Nothing is printed. `ln` made `hard.txt` a second name for the same file. This is a **hard link**."
+        },
+        {
+          "type": "ln -s report.txt soft.txt",
+          "see": "Nothing again. With `-s`, `ln` made a **soft link**: a small file that only holds the path `report.txt`."
+        },
+        {
+          "type": "ls -li",
+          "see": "`ls -l` lists the files with details, and `-i` adds a number in front. Look at that first number.",
+          "output": "total 8\n131001 -rw-r--r--. 2 student student 10 Jan  1 02:21 hard.txt\n131001 -rw-r--r--. 2 student student 10 Jan  1 02:21 report.txt\n131002 lrwxrwxrwx. 1 student student 10 Jan  1 02:21 soft.txt -> report.txt",
+          "then": ["The first number is the **inode** number. A disk keeps one numbered record for each file, the inode, with its owner, permissions, times and where the content is. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the **same** number: one file with two names. The `2` near the start of their lines counts those names.", "`soft.txt` has its own number, its line starts with `l` for link, and `->` shows where it points."]
         }
       ],
+      "then": ["So there are two kinds:", "- **hard link**: another name for the same inode. Made with `ln <what exists> <new name>`\n- **soft link**, or symbolic link: a tiny file that holds the path of another file. Made with `ln -s <what exists> <new name>`", "The order is always: what exists first, then the new name. The drawing shows the difference.", "The commands from this part:", "- `mkdir <folder>`: make a folder\n- `cd <folder>`: move into it\n- `ls -li`: list files with their inode numbers"],
       "exercise": {
         "task": "Make a file `a.txt` and a hard link `b.txt` to it, then show the inode numbers of both.",
         "command": "touch a.txt\nln a.txt b.txt\nls -i a.txt b.txt",
-        "output": "131001 a.txt  131001 b.txt",
-        "note": "Your number will differ, but both are the same: one file with two names."
-      }
+        "output": "131003 a.txt\n131003 b.txt",
+        "note": "Both numbers are the same."
+      },
+      "figure": "links"
     },
     {
       "title": "Hard links",
       "text": [
-        "A hard link is another name for the same content. Neither name is the original. In the listing above, the `2` after the permissions counted those names.",
-        "The content is removed only when the last name is removed and no program has the file open. `find <folder> -samefile <name>` lists all names of one file.",
-        "Limits:\n- a folder cannot have a hard link\n- a hard link cannot point to another filesystem\n- an ordinary account may be refused one to somebody else's file (`Operation not permitted`): use `sudo` or a soft link",
-        "`sed -i` saves by writing a new file under the old name. Afterwards the two names are two separate files. Check with `ls -li`."
+        "A hard link matters when the data must stay even if one name is deleted. Try it."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "echo \"version 2\" >> report.txt; cat hard.txt", "builds": true,
+          "type": "echo \"version 2\" >> report.txt",
+          "see": "You add a line through one name."
+        },
+        {
+          "type": "cat hard.txt",
+          "see": "The other name shows it too, since it is the same file.",
+          "output": "version 1\nversion 2"
+        },
+        {
+          "type": "rm report.txt",
+          "see": "You delete the first name."
+        },
+        {
+          "type": "cat hard.txt",
+          "see": "Everything is still there.",
           "output": "version 1\nversion 2",
-          "note": "A change through one name is seen through the other."
+          "then": ["Neither name was the original. The content is removed only when the last name is gone and no program has it open."]
         },
         {
-          "command": "rm report.txt\ncat hard.txt", "builds": true,
-          "output": "version 1\nversion 2",
-          "note": "The data survives under the remaining name."
+          "type": "mkdir data",
+          "see": "This makes a folder."
         },
         {
-          "command": "mkdir data\nln data hard-data",
-          "output": "ln: data: hard link not allowed for directory",
-          "note": "Folders cannot be hard linked."
-        },
-        {
-          "command": "ln hard.txt /dev/shm/x",
-          "noTry": "The practice server is not set up for this",
-          "output": "ln: failed to create hard link '/dev/shm/x' => 'hard.txt': Invalid cross-device link",
-          "note": "`/dev/shm` is a small filesystem kept in memory, so it is another one. `df <path>` shows which filesystem a path is on."
+          "type": "ln data hard-data",
+          "see": "Refused: a folder cannot have a hard link.",
+          "output": "ln: data: hard link not allowed for directory"
         }
       ],
-      "exercise": {"task": "Make a file `plan.txt` holding the word `draft`, give it a second name `keep.txt` as a hard link, delete `plan.txt` and print `keep.txt`.", "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt", "output": "draft", "note": "The data stays while one name is left."}
+      "then": ["A hard link has two limits:\n- a folder cannot have one\n- it cannot point to another **filesystem**, a separate area of storage with its own inode numbers. `df <path>` shows which one a path is on", "Also:\n- `find <folder> -samefile <name>`: list all the names of one file\n- an ordinary account may be refused a hard link to another account's file (`Operation not permitted`): use `sudo` or a soft link\n- `sed -i` saves by writing a new file under the old name, so two names become two separate files. Check with `ls -li`", "The commands from this part:", "- `rm <name>`: delete a name\n- `df <path>`: which filesystem a path is on"],
+      "exercise": {
+        "task": "Make a file `plan.txt` holding the word `draft`, give it a second name `keep.txt` as a hard link, delete `plan.txt` and print `keep.txt`.",
+        "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt",
+        "output": "draft",
+        "note": "The word survives the delete."
+      }
     },
     {
       "title": "Soft links",
       "text": [
-        "A soft link is a tiny file that stores a **path**. Opening it follows the path. It may point at a folder or at another filesystem, and it may point at nothing.",
-        "If the target is deleted or renamed, the link is left **broken** (dangling). If a new file appears at that path, the link works again and shows the new content."
+        "A soft link stores a **path**, not the data. It can point at a folder or at another filesystem, which is why it is the usual choice. See what that means when the target goes away."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "cat soft.txt",
+          "type": "cat soft.txt",
+          "see": "An error, although `soft.txt` is there.",
           "output": "cat: soft.txt: No such file or directory",
-          "note": "`report.txt` is gone, so the link leads nowhere."
+          "then": ["`soft.txt` points at the name `report.txt`, and you deleted that. The link is **broken**."]
         },
         {
-          "command": "echo new > report.txt; cat soft.txt", "builds": true,
-          "output": "new",
-          "note": "A new file at the same path, and the link finds it."
+          "type": "echo new > report.txt",
+          "see": "This makes a new file at the same path."
         },
         {
-          "command": "ln -s app.log app.log.link\nfile soft.txt app.log.link", "builds": true,
-          "output": "soft.txt:     symbolic link to report.txt\napp.log.link: broken symbolic link to app.log",
-          "note": "A second link was made to a file that does not exist. `file` tells you when a link is broken. `find . -xtype l` lists the broken ones."
+          "type": "cat soft.txt",
+          "see": "The link works again and shows the new content.",
+          "output": "new"
+        },
+        {
+          "type": "ln -s app.log app.log.link",
+          "see": "No complaint, although there is no `app.log`."
+        },
+        {
+          "type": "file soft.txt app.log.link",
+          "see": "`file` says which link is broken.",
+          "output": "soft.txt:     symbolic link to report.txt\napp.log.link: broken symbolic link to app.log"
         }
       ],
-      "exercise": {"task": "Make a soft link `etc-hosts` in your home folder that leads to `/etc/hosts`, then show where it points.", "command": "ln -s /etc/hosts etc-hosts\nls -l etc-hosts", "output": "lrwxrwxrwx. 1 student student 10 Dec 31 23:35 etc-hosts -> /etc/hosts", "note": "The arrow shows the stored path."}
+      "then": ["`find . -xtype l` lists the broken links in a folder and below it. `-xtype l` means a link that leads nowhere.", "The commands from this part:", "- `ln -s <target> <linkname>`: make a soft link\n- `file <name>`: says if a link is broken"],
+      "exercise": {
+        "task": "Make a soft link `etc-hosts` in the folder you are in that leads to `/etc/hosts`, then show where it points.",
+        "command": "ln -s /etc/hosts etc-hosts\nls -l etc-hosts",
+        "output": "lrwxrwxrwx. 1 student student 10 Jan  1 02:23 etc-hosts -> /etc/hosts",
+        "note": "The arrow shows the target."
+      }
     },
     {
       "title": "Relative paths are the trap",
       "text": [
-        "A relative target is read from the **folder that holds the link**, not from where you stood when you made it. An absolute target (starting with `/`) works from anywhere but breaks if the whole tree is moved.",
-        "Check a new link with `ls -l`, then open something through it. `readlink -f` prints the final real path."
+        "A target without a leading `/` is read from the **folder that holds the link**, not from where you stood when you made it. This catches almost everyone once, so make the mistake on purpose."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "mkdir app; ln -s data/ app/current\nls app/current/",
+          "type": "mkdir app",
+          "see": "A folder beside `data`."
+        },
+        {
+          "type": "ln -s data app/current",
+          "see": "No error. You want `app/current` to lead to `data`."
+        },
+        {
+          "type": "ls app/current/",
+          "see": "It fails. The `/` at the end asks for what is inside the folder the link leads to.",
           "output": "ls: cannot access 'app/current/': No such file or directory",
-          "note": "The link means `app/data`, which does not exist. The command raised no error when it was made."
+          "then": ["Seen from inside `app`, the target `data` means `app/data`, and there is none."]
         },
         {
-          "command": "rm app/current; ln -s ../data app/current; ls -ld app/current", "builds": true,
-          "output": "lrwxrwxrwx. 1 student student 7 Dec 29 17:43 app/current -> ../data",
-          "note": "From inside `app`, `../data` is right."
+          "type": "rm app/current",
+          "see": "This removes the link only, never what it points at."
         },
         {
-          "command": "readlink -f app/current", "builds": true,
+          "type": "ln -s ../data app/current",
+          "see": "`..` means one folder up."
+        },
+        {
+          "type": "ls -ld app/current",
+          "see": "The arrow shows `../data`.",
+          "output": "lrwxrwxrwx. 1 student student 7 Jan  1 02:21 app/current -> ../data"
+        },
+        {
+          "type": "readlink -f app/current",
+          "see": "The real place it leads to.",
           "output": "/home/student/links/data",
-          "note": "Where it really leads."
+          "then": ["`readlink -f` follows a link to the end. Use it, or open something through the link, to check every new one."]
         }
       ],
+      "then": ["A target that starts with `/` works from anywhere. It breaks only if the whole folder tree is moved.", "The commands from this part:", "- `ln -s <target> <linkname>`: make a soft link\n- `..`: one folder up\n- `rm <linkname>`: remove a link, not what it points at\n- `readlink -f <linkname>`: where a link really leads"],
       "exercise": {
         "task": "Make a folder `box`, and in it a link `hosts` that leads to `/etc/hosts` by its full path. Print where it really leads.",
         "command": "mkdir box\nln -s /etc/hosts box/hosts\nreadlink -f box/hosts",
         "output": "/etc/hosts",
-        "note": "An absolute target works from any folder."
+        "note": "A full path works from any folder."
       }
     },
     {
       "title": "Change, remove and copy links",
       "text": [
-        "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. `-f` replaces a link that is already there. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it. If the name is already a **real** folder, the link always lands inside it, without an error. Check with `ls -ld linkname`.",
-        "Plain `cp` of a soft link to a file copies the content. `cp -r` and `cp -a` copy a link as a link.",
-        "The system uses soft links everywhere, and `/etc` has several."
+        "A common job is to switch a link such as `current` to a newer folder. One option is needed, and without it things go wrong silently."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "ln -s /home/student/links/data abs-data\nln -sfn data abs-data; ls -l abs-data",
-          "output": "lrwxrwxrwx. 1 student student 4 Dec 29 17:43 abs-data -> data",
-          "note": "The first command made a link with an absolute target. The second repointed it to the relative `data`."
-        },
-        {"command": "mkdir docs\nln -sfn data docs\nls -l docs", "output": "lrwxrwxrwx. 1 student student 4 Dec 31 07:56 data -> data", "note": "Here `docs` is a real folder, not a link. It went inside, under the name `data`, and there was no error."},
-        {
-          "command": "ls -l /etc/system-release",
-          "output": "lrwxrwxrwx. 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
-          "note": "`/etc/system-release` says which system this is. It is a second name for another file."
+          "type": "mkdir v1 v2",
+          "see": "This makes two folders, standing for two versions."
         },
         {
-          "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file", "builds": true,
-          "output": "lrwxrwxrwx. 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r--. 1 student student 4 Dec 29 17:44 copy-file",
-          "note": "The first is a link, the second a plain file."
+          "type": "ln -s v1 live",
+          "see": "`live` leads to `v1`."
+        },
+        {
+          "type": "ln -sfn v2 live",
+          "see": "Nothing is printed."
+        },
+        {
+          "type": "ls -l live",
+          "see": "`live` now leads to `v2`.",
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 02:21 live -> v2",
+          "then": ["- `-s`: a soft link\n- `-f`: replace a link that is already there\n- `-n`: change `live` itself", "Without `-n`, `ln` goes into the folder that `live` leads to and puts the new link in there."]
+        },
+        {
+          "type": "mkdir docs",
+          "see": "This is a real folder, not a link."
+        },
+        {
+          "type": "ln -sfn v2 docs",
+          "see": "The same command on a real folder. No error."
+        },
+        {
+          "type": "ls -l docs",
+          "see": "The link went **inside** `docs`.",
+          "output": "total 0\nlrwxrwxrwx. 1 student student 2 Jan  1 02:21 v2 -> v2",
+          "then": ["The new link went **inside** `docs`, and is called `v2`. It is not what you wanted.", "`-n` only helps when the name is a link. Check first with `ls -ld <linkname>`."]
+        },
+        {
+          "type": "cp -a soft.txt copy-link",
+          "see": "`cp -a` copies `soft.txt`, as a link."
+        },
+        {
+          "type": "cp soft.txt copy-file",
+          "see": "Plain `cp` copies what the link leads to."
+        },
+        {
+          "type": "ls -l copy-link copy-file",
+          "see": "One is a link, the other a plain file.",
+          "output": "-rw-r--r--. 1 student student  4 Jan  1 02:21 copy-file\nlrwxrwxrwx. 1 student student 10 Jan  1 02:21 copy-link -> report.txt",
+          "then": ["`cp -a` and `cp -r` copy a link as a link. Plain `cp` of a link to a file copies the content."]
         }
       ],
-      "exercise": {"task": "Make folders `v1` and `v2` and a link `live` to `v1`. Then point `live` at `v2`.", "command": "mkdir v1 v2\nln -s v1 live\nln -sfn v2 live\nls -l live", "output": "lrwxrwxrwx. 1 student student 2 Dec 31 23:35 live -> v2", "note": "`live` must point to `v2`, and `v1` stays empty."}
+      "then": ["Remove a link with `rm <linkname>`, with no `/` at the end. The target stays. The system uses soft links everywhere: `ls -l /etc/system-release` shows one.", "The commands from this part:", "- `ln -sfn <target> <linkname>`: point a link somewhere else\n- `cp -a <link> <copy>`: copy a link as a link\n- `ls -ld <name>`: is it a link or a folder"],
+      "exercise": {
+        "task": "Make folders `old` and `new` and a link `site` to `old`. Then point `site` at `new`.",
+        "command": "mkdir old new\nln -s old site\nln -sfn new site\nls -l site",
+        "output": "lrwxrwxrwx. 1 student student 3 Jan  1 02:23 site -> new",
+        "note": "The arrow now shows `new`."
+      }
     }
   ],
   "pitfalls": [

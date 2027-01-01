@@ -71,11 +71,13 @@ public static partial class LessonMachines
     private static IEnumerable<(string Path, string Text)> Shown(Lesson lesson)
     {
         var said = "";
-        foreach (var step in Steps(lesson))
+        var typed = lesson.Parts.SelectMany(p => (p.Walk ?? []).Select(w => (w.Command, w.Output))
+            .Concat((p.Steps ?? []).Where(d => d.Type is not null).Select(d => (Command: d.Type!, Output: d.Output ?? ""))));
+        foreach (var (command, output) in typed)
         {
-            if (Cat().Match(step.Command) is { Success: true } cat && !said.Contains(cat.Groups[1].Value, StringComparison.Ordinal))
-                yield return (cat.Groups[1].Value, step.Output);
-            said += step.Command + "\n";
+            if (Cat().Match(command) is { Success: true } cat && !said.Contains(cat.Groups[1].Value, StringComparison.Ordinal))
+                yield return (cat.Groups[1].Value, output);
+            said += command + "\n";
         }
     }
 

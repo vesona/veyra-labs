@@ -6,6 +6,7 @@
 import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
 import { cmdlet as named, positions } from './cmdlets'
 import { HOME, type Server } from './model'
+import { MY_HOME } from './pc'
 
 /**
  * One object in a pipe: what kind it is, what it stands for, and what it shows. A view names the columns of the usual
@@ -102,10 +103,11 @@ function valueOf(session: Session, word: string): Value {
   if (/^\$null$/i.test(word)) return undefined
   // The two variables of Windows itself that lessons use.
   const env = /^\$env:(temp|username)((?:\\.*)?)$/i.exec(word)
-  if (env) return (env[1].toLowerCase() === 'temp' ? `${HOME}\\AppData\\Local\\Temp` : 'Administrator') + env[2]
+  const me = session.server.pc ? MY_HOME : HOME
+  if (env) return (env[1].toLowerCase() === 'temp' ? `${me}\\AppData\\Local\\Temp` : me.slice(me.lastIndexOf('\\') + 1)) + env[2]
   // Kept by PowerShell itself, and not to be set.
   const home = /^\$home((?:\\.*)?)$/i.exec(word)
-  if (home) return HOME + home[1]
+  if (home) return me + home[1]
   const variable = /^\$(\w+|_)(\[(\d+)\])?((?:\.\w+)*)$/.exec(word)
   if (variable) {
     let found = session.vars[variable[1].toLowerCase()]
@@ -206,6 +208,8 @@ const piped = ['identity', 'name', 'policy', 'target', 'scopeid', 'string']
 function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
   const [name, ...rest] = stage
   const cmdlet = named(name)
+  // The practice PC has none of the server's own commands, as a real PC without the management tools has none.
+  if (session.server.pc && /-(AD|GP|DnsServer|DhcpServer|WB)/i.test(name)) throw new Failed(`${name} : The term '${name}' is not recognized as the name of a cmdlet, function, script file, or operable program.`)
   if (!cmdlet) throw new Failed(unknownCommand(stage).join('\n'))
   const fail = (message: string): never => { throw new Failed(`${cmdlet.name} : ${message}`) }
   const given = args(rest, cmdlet.params.map((p) => p.toLowerCase()), (cmdlet.switches ?? []).map((s) => s.toLowerCase()))

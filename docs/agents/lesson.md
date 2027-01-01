@@ -100,6 +100,7 @@ record above the goal. It can't see the same case told in other words, so read t
 practice server test. With `"practiceServer": true` as well, it also has the simulated Windows Server (`web/src/winserver`)
 beside it. Then every example and goal with a command says in `"output"` what that server prints, and
 `web/world-tests/winlessons.spec.ts` types them all. After changing one, run it with `WRITE=1` and read the new outputs.
+With `"practicePc": true` the machine is a Windows 11 PC in no domain (`pc.ts`).
 A command the server lacks is added there, with output as Windows prints it. Without `practiceServer` the lesson shows no
 terminal and no "Try it". Either way the page says where to type, so no goal says it again.
 **No command in such a lesson may change a system's settings**: examples, predictions and goals alike.

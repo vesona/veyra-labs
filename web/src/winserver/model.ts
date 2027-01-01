@@ -71,6 +71,8 @@ export type Server = {
   rules?: FirewallRule[]
   /** Files deleted or moved away, and scheduled tasks switched or started. */
   removed?: string[]
+  /** Set on the practice PC, which is in no domain. See pc.ts. */
+  pc?: import('./pc').Pc
   taskStates?: Record<string, 'Ready' | 'Disabled' | 'Running'>
   policy?: BackupPolicy
   backups: Backup[]

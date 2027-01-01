@@ -2,6 +2,7 @@
  * Commands that look at the computer itself: its services, connections, name settings, tickets and the few files and
  * folders Windows makes. Output follows Windows Server 2025. The values are this practice server's.
  */
+import { PC } from './pc'
 import { DOMAIN, type Server } from './model'
 import { operatingSystem, scripts, startupCommands } from './machine'
 import { ADDRESS, listening } from './reach'
@@ -59,9 +60,10 @@ export const computerCmdlets: Cmdlet[] = [
       if (wanted.toLowerCase() === 'win32_startupcommand') return startupCommands()
       if (wanted.toLowerCase() === 'win32_operatingsystem') return [operatingSystem()]
       only(call, wanted, 'Win32_ComputerSystem', 'Only the classes Win32_ComputerSystem, Win32_OperatingSystem, Win32_Service and Win32_StartupCommand are simulated on this server.')
+      const name = call.server.pc ? PC : 'DC01'
       return [{
-        kind: 'Computer', ref: 'DC01', view: ['Name', 'PrimaryOwnerName', 'Domain', 'TotalPhysicalMemory', 'Model', 'Manufacturer'],
-        props: { Name: 'DC01', PrimaryOwnerName: 'Windows User', Domain: DOMAIN, TotalPhysicalMemory: 4294496256, Model: 'Virtual Machine', Manufacturer: 'Microsoft Corporation', PartOfDomain: true },
+        kind: 'Computer', ref: name, view: ['Name', 'PrimaryOwnerName', 'Domain', 'TotalPhysicalMemory', 'Model', 'Manufacturer'],
+        props: { Name: name, PrimaryOwnerName: 'Windows User', Domain: call.server.pc ? 'WORKGROUP' : DOMAIN, TotalPhysicalMemory: 4294496256, Model: 'Virtual Machine', Manufacturer: 'Microsoft Corporation', PartOfDomain: !call.server.pc },
       }]
     },
   },
@@ -70,7 +72,7 @@ export const computerCmdlets: Cmdlet[] = [
     run(call): Obj[] {
       if ('state' in call.named) only(call, text(call.named.state), 'Listen', 'Only listening connections are simulated: -State Listen.')
       const port = 'localport' in call.named ? Number(text(call.named.localport)) : undefined
-      const found = listening.filter(([p]) => port === undefined || p === port)
+      const found = listening.filter(([p]) => (port === undefined || p === port) && (!call.server.pc || [135, 445, 5985].includes(p)))
       const state = 'state' in call.named ? ' AND ((State = 2))' : ''
       if (!found.length) call.fail(`No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = ${port}))${state}. Verify query parameters and retry.`)
       return found.map(([p, process]): Obj => ({

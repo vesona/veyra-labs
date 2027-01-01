@@ -1,4 +1,5 @@
 /** Every command the practice server answers. A new one goes in one of these files, or in a new one added here. */
+import { ME, myGroups, PC, pcCmdlets } from './pc'
 import { adCmdlets } from './ad'
 import { computerCmdlets, groupTable } from './computer'
 import { eventCmdlets } from './events'
@@ -14,14 +15,14 @@ import { many, text, type Call, type Cmdlet, type Obj } from './shell'
 const hidden = (secure: string): Obj => ({ kind: 'Secure', ref: 'System.Security.SecureString', props: { Length: secure.length }, secure })
 
 const small: Cmdlet[] = [
-  { name: 'hostname', params: [], use: 'hostname', does: 'Shows the server’s name.', run: ({ print }) => print('DC01') },
+  { name: 'hostname', params: [], use: 'hostname', does: 'Shows the server’s name.', run: ({ server, print }) => print(server.pc ? PC : 'DC01') },
   { name: 'Import-Module', params: ['name'], use: 'Import-Module <name>', does: 'Loads a set of commands. The ones here are loaded already.', run: () => {} },
   {
     name: 'whoami', params: [], use: 'whoami', does: 'Shows who you are signed in as. /groups lists your groups.',
-    run({ loose, print, fail }) {
+    run({ server, loose, print, fail }) {
       const asked = loose.flatMap(many).map(text).join(' ').toLowerCase()
       if (asked && asked !== '/groups') fail('Only whoami and whoami /groups are simulated.')
-      print(...(asked ? groupTable() : ['corp\\administrator']))
+      print(...(asked ? (server.pc ? myGroups() : groupTable()) : [server.pc ? `${PC.toLowerCase()}\\${ME}` : 'corp\\administrator']))
     },
   },
   { name: 'Write-Output', params: ['inputobject'], use: 'Write-Output <text>', does: 'Prints a value.', run: ({ loose, print }) => print(...loose.flatMap(many).map(text)) },
@@ -94,6 +95,8 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['filespec', 'New-WBFileSpec'],
     ['volumepath', 'New-WBBackupTarget'],
     ['prompt', 'Read-Host'],
+    ['name', 'Get-LocalUser Get-LocalGroup'],
+    ['group', 'Get-LocalGroupMember'],
     ['classname', 'Get-CimInstance'],
     ['name', 'Get-Service Set-Service Start-Service Stop-Service Restart-Service'],
     ['logname', 'Get-WinEvent'],
@@ -109,5 +112,5 @@ export const positions: Record<string, string[]> = Object.fromEntries(
 
 /** Built when first asked for: these files and the shell import each other. */
 let byName: Map<string, Cmdlet> | undefined
-export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...machineCmdlets, ...policyCmdlets, ...small]
+export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...machineCmdlets, ...pcCmdlets, ...policyCmdlets, ...small]
 export const cmdlet = (name: string) => (byName ??= new Map(all().map((c) => [c.name.toLowerCase(), c]))).get(name)

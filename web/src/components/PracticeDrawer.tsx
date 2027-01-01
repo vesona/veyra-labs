@@ -51,8 +51,8 @@ export function TryIt({ line, type }: { line: string; type: (line: string) => vo
  * the browser. The port in its edge takes the cable from the lesson when it is pulled
  * open, and only then is the machine started. The look is in practice.css, with where it goes when there is no room beside.
  */
-export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
-  { id: string; machine?: PracticeMachine; open: boolean; setOpen: (open: boolean) => void; typed?: Typed }) {
+export default function PracticeDrawer({ id, machine, pc, open, setOpen, typed }:
+  { id: string; machine?: PracticeMachine; /** The simulated machine is a Windows PC and not the server. */ pc?: boolean; open: boolean; setOpen: (open: boolean) => void; typed?: Typed }) {
   // Closed again, the terminal stays as it is behind the front.
   const [started, setStarted] = useState(open)
   if (open && !started) setStarted(true)
@@ -72,9 +72,9 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
       <span className="drawer-port" data-joined={joined || undefined} aria-hidden><i /><Port state={joined ? 'on' : 'off'} size={22} /></span>
       <div className="drawer-front">
         {open ? (
-          <h2 className="drawer-title"><b>Practice</b><span className="drawer-about">A server for this lesson</span></h2>
+          <h2 className="drawer-title"><b>Practice</b><span className="drawer-about">{pc ? 'A PC' : 'A server'} for this lesson</span></h2>
         ) : (
-          <button type="button" className="drawer-title drawer-pull" aria-expanded={false} onClick={pull} title="Open a terminal on a server for this lesson">
+          <button type="button" className="drawer-title drawer-pull" aria-expanded={false} onClick={pull} title={`Open a terminal on a ${pc ? 'PC' : 'server'} for this lesson`}>
             <ChevronUp size={18} aria-hidden />
             <b>Practice</b>
             <span className="drawer-about">Open the practice terminal</span>
@@ -114,13 +114,13 @@ export default function PracticeDrawer({ id, machine, open, setOpen, typed }:
           ) : (
             <>
               <ul className="drawer-notes">
-                <li>A simulated Windows Server named DC01. Where the lesson says your computer, here it is this one.</li>
+                <li>{pc ? 'A simulated Windows 11 PC named PRACTICE-PC, where you are signed in as alex' : 'A simulated Windows Server named DC01'}. Where the lesson says your computer, here it is this one.</li>
                 <li>Names, addresses and dates on it are made up. Your own PC shows its own.</li>
                 <li>The questions that ask you to guess what a command prints show another computer.</li>
               </ul>
               <div className="min-h-0 flex-1">
                 <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>
-                  <LessonServer key={session} id={id} typed={typed} />
+                  <LessonServer key={session} id={id} pc={pc} typed={typed} />
                 </Suspense>
               </div>
             </>

@@ -2,6 +2,8 @@
   "id": "windows-remoting",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
+  "practicePc": true,
   "order": 120,
   "title": "Managing a server from elsewhere",
   "skill": "windows-remoting",
@@ -55,7 +57,7 @@
       ],
       "steps": [
         {
-          "type": "Get-Service WinRM | Format-List Name, Status, StartType",
+          "type": "Get-Service WinRM | Format-List Name, Status, StartType", "output": "Name      : WinRM\nStatus    : Running\nStartType : Automatic",
           "see": "Whether the service runs and how it starts."
         }
       ],
@@ -63,7 +65,7 @@
         {
           "task": "Find whether WinRM is running on your computer.",
           "command": "Get-Service WinRM | Format-List Status, StartType",
-          "output": ""
+          "output": "Status    : Running\nStartType : Automatic"
         },
         {
           "task": "What is missing?",
@@ -84,7 +86,7 @@
       ],
       "steps": [
         {
-          "type": "Get-LocalGroupMember 'Remote Management Users'",
+          "type": "Get-LocalGroupMember 'Remote Management Users'", "output": "",
           "see": "On many computers the group is empty, so nothing is printed."
         }
       ],
@@ -147,13 +149,13 @@
         {
           "task": "Is your own computer listening for remoting?",
           "command": "Get-NetTCPConnection -State Listen -LocalPort 5985",
-          "output": "",
+          "output": "LocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting\n------------                        --------- -------------                       ---------- -----       --------------\n::                                  5985      ::                                  0          Listen",
           "note": "An error that nothing was found means it is not."
         },
         {
           "task": "Find who is allowed to connect by remoting, in both groups.",
           "command": "Get-LocalGroupMember Administrators\nGet-LocalGroupMember 'Remote Management Users'",
-          "output": ""
+          "output": "ObjectClass Name                      PrincipalSource\n----------- ----                      ---------------\nUser        PRACTICE-PC\\Administrator Local\nUser        PRACTICE-PC\\alex          Local"
         },
         {
           "task": "What do you do instead?",

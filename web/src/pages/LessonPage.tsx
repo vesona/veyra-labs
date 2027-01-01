@@ -389,7 +389,7 @@ function Lesson({ id }: { id: string }) {
         </Part>
       )}
       </article>
-      {practice && <PracticeDrawer id={lesson.id} machine={machine ?? undefined} open={open} setOpen={setOpen} typed={typed} />}
+      {practice && <PracticeDrawer id={lesson.id} machine={machine ?? undefined} pc={lesson.practicePc} open={open} setOpen={setOpen} typed={typed} />}
       </div>
     </main>
   )

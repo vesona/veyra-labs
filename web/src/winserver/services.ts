@@ -70,6 +70,8 @@ function stop(call: Call, s: Service) {
   set(call, s, false)
 }
 
+/** The services only a domain controller has. The practice PC lists the others. */
+const onlyServer = ['DHCPServer', 'DNS', 'Kdc', 'NTDS']
 const serviceObj = (call: Call) => (s: Service): Obj => {
   return { kind: 'Service', ref: s.name, view: ['Status', 'Name', 'DisplayName'], widths: [8, 18, 38], cut: { Name: 18, DisplayName: 38 }, props: { Status: isRunning(call, s) ? 'Running' : 'Stopped', Name: s.name, DisplayName: s.display, StartType: startOf(call, s) } }
 }
@@ -108,7 +110,7 @@ export const serviceCmdlets: Cmdlet[] = [
     does: 'Lists services. -DisplayName finds one by the name people see; -RequiredServices and -DependentServices show what it leans on and what leans on it.',
     run(call): Obj[] {
       // A driver is a service to Windows too, but it is not in the list: only its name or what needs it leads there.
-      const listed = services.filter((s) => s.account)
+      const listed = services.filter((s) => s.account && !(call.server.pc && onlyServer.includes(s.name)))
       let found = listed
       if ('displayname' in call.named) {
         const pattern = text(call.named.displayname), fits = wildcard(pattern)

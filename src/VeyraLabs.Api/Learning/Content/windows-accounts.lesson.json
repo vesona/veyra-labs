@@ -2,6 +2,8 @@
   "id": "windows-accounts",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
+  "practicePc": true,
   "order": 104,
   "title": "Local accounts and groups",
   "skill": "windows-accounts",
@@ -20,7 +22,7 @@
       "list": [
         "- Authentication: proving who you are\n- Authorization: what you are allowed to do\n- `whoami`: the account you are signed in with"
       ],
-      "steps": [{"type": "whoami", "see": "Your account name, with the computer or domain it belongs to in front."}],
+      "steps": [{"type": "whoami", "output": "practice-pc\\alex", "see": "Your account name, with the computer or domain it belongs to in front."}],
       "goals": [
         {
           "task": "Decide without typing. For which of the two do you look at groups and rights?",
@@ -40,9 +42,9 @@
         "- `Get-LocalUser`: list the local accounts\n- `Get-LocalUser <name> | Format-List *`: most settings of one account\n- `net user <name>`: also says whether the account is locked\n- `Rename-LocalUser <name> -NewName <new-name>`: rename, keeping the SID"
       ],
       "steps": [
-        {"type": "Get-LocalUser", "see": "The local accounts, with whether each one is enabled."},
+        {"type": "Get-LocalUser", "output": "Name               Enabled Description\n----               ------- -----------\nAdministrator      False   Built-in account for administering the computer/domain\nalex               True\nDefaultAccount     False   A user account managed by the system.\nGuest              False   Built-in account for guest access to the computer/domain\nWDAGUtilityAccount False   A user account managed and used by the system for Windows Defender Application Guard sc...", "see": "The local accounts, with whether each one is enabled."},
         {
-          "type": "Get-LocalUser $env:USERNAME | Format-List Name, Enabled, SID",
+          "type": "Get-LocalUser $env:USERNAME | Format-List Name, Enabled, SID", "output": "Name    : alex\nEnabled : True\nSID     : S-1-5-21-2718281828-3141592653-1618033988-1001",
           "see": "Your own account, if it is a local one. `$env:USERNAME` holds your user name."
         }
       ],
@@ -57,7 +59,7 @@
         {
           "task": "Find whether the built-in account `Guest` is switched on.",
           "command": "Get-LocalUser Guest | Format-List Name, Enabled",
-          "output": ""
+          "output": "Name    : Guest\nEnabled : False"
         }
       ]
     },
@@ -73,7 +75,7 @@
       ],
       "steps": [
         {
-          "type": "net user $env:USERNAME",
+          "type": "net user $env:USERNAME", "output": "User name                    alex\nFull Name                    Alex Reed\nComment                      \nUser's comment               \nCountry/region code          000 (System Default)\nAccount active               Yes\nAccount expires              Never\n\nPassword last set            11/3/2026 9:12:40 AM\nPassword expires             Never\nPassword changeable          11/3/2026 9:12:40 AM\nPassword required            Yes\nUser may change password     Yes\n\nWorkstations allowed         All\nLogon script                 \nUser profile                 \nHome directory               \nLast logon                   12/29/2026 8:15:22 AM\n\nLogon hours allowed          All\n\nLocal Group Memberships      *Administrators       *Users               \nGlobal Group memberships     *None\nThe command completed successfully.",
           "see": "Your account's settings, among them `Account active`, `Account expires` and `Password expires`."
         }
       ],
@@ -81,7 +83,7 @@
         {
           "task": "Find out when your password expires.",
           "command": "net user $env:USERNAME",
-          "output": "",
+          "output": "User name                    alex\nFull Name                    Alex Reed\nComment                      \nUser's comment               \nCountry/region code          000 (System Default)\nAccount active               Yes\nAccount expires              Never\n\nPassword last set            11/3/2026 9:12:40 AM\nPassword expires             Never\nPassword changeable          11/3/2026 9:12:40 AM\nPassword required            Yes\nUser may change password     Yes\n\nWorkstations allowed         All\nLogon script                 \nUser profile                 \nHome directory               \nLast logon                   12/29/2026 8:15:22 AM\n\nLogon hours allowed          All\n\nLocal Group Memberships      *Administrators       *Users               \nGlobal Group memberships     *None\nThe command completed successfully.",
           "note": "Look at the line `Password expires`."
         },
         {
@@ -106,8 +108,8 @@
         "- `Get-LocalGroup`: list the groups\n- `Get-LocalGroupMember <group>`: who is in one\n- `Add-LocalGroupMember -Group <group> -Member <name>`: add someone\n- `Remove-LocalGroupMember -Group <group> -Member <name>`: take them out\n- `whoami /groups`: the groups in your own token"
       ],
       "steps": [
-        {"type": "Get-LocalGroup", "see": "The groups on this computer, each with a short description."},
-        {"type": "whoami /groups", "see": "The groups your current sign-in carries."}
+        {"type": "Get-LocalGroup", "output": "Name                    Description\n----                    -----------\nAdministrators          Administrators have complete and unrestricted access to the computer/domain\nBackup Operators        Backup Operators can override security restrictions for the sole purpose of backing up ...\nEvent Log Readers       Members of this group can read event logs from local machine\nGuests                  Guests have the same access as members of the Users group by default, except for the Gu...\nPerformance Log Users   Members of this group may schedule logging of performance counters, enable trace provid...\nPower Users             Power Users are included for backwards compatibility and possess limited administrative...\nRemote Desktop Users    Members in this group are granted the right to logon remotely\nRemote Management Users Members of this group can access WMI resources over management protocols (such as WS-Ma...\nUsers                   Users are prevented from making accidental or intentional system-wide changes and can r...", "see": "The groups on this computer, each with a short description."},
+        {"type": "whoami /groups", "output": "GROUP INFORMATION\n-----------------\n\nGroup Name                                                    Type             SID          Attributes\n============================================================= ================ ============ ==================================================\nEveryone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Local account and member of Administrators group Well-known group S-1-5-114    Group used for deny only\nBUILTIN\\Administrators                                        Alias            S-1-5-32-544 Group used for deny only\nBUILTIN\\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group\nMandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192", "see": "The groups your current sign-in carries."}
       ],
       "walk": [
         {
@@ -120,7 +122,7 @@
         {
           "task": "Find who can administer this computer.",
           "command": "Get-LocalGroupMember Administrators",
-          "output": ""
+          "output": "ObjectClass Name                      PrincipalSource\n----------- ----                      ---------------\nUser        PRACTICE-PC\\Administrator Local\nUser        PRACTICE-PC\\alex          Local"
         },
         {
           "task": "Decide without typing. Why does the file still open, and what ends that?",
@@ -155,18 +157,18 @@
         {
           "task": "Is the built-in account called `Administrator` switched on?",
           "command": "Get-LocalUser Administrator | Format-List Name, Enabled",
-          "output": ""
+          "output": "Name    : Administrator\nEnabled : False"
         },
         {
           "task": "Find whether you are in the group of administrators, as your current sign-in sees it.",
           "command": "whoami /groups",
-          "output": "",
+          "output": "GROUP INFORMATION\n-----------------\n\nGroup Name                                                    Type             SID          Attributes\n============================================================= ================ ============ ==================================================\nEveryone                                                      Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Local account and member of Administrators group Well-known group S-1-5-114    Group used for deny only\nBUILTIN\\Administrators                                        Alias            S-1-5-32-544 Group used for deny only\nBUILTIN\\Users                                                 Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\INTERACTIVE                                      Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Authenticated Users                              Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group\nNT AUTHORITY\\Local account                                    Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group\nMandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192",
           "note": "Look for `BUILTIN\\Administrators`."
         },
         {
           "task": "Show the name and the SID of every local account.",
           "command": "Get-LocalUser | Format-Table Name, SID",
-          "output": ""
+          "output": "Name               SID\n----               ---\nAdministrator      S-1-5-21-2718281828-3141592653-1618033988-500\nalex               S-1-5-21-2718281828-3141592653-1618033988-1001\nDefaultAccount     S-1-5-21-2718281828-3141592653-1618033988-503\nGuest              S-1-5-21-2718281828-3141592653-1618033988-501\nWDAGUtilityAccount S-1-5-21-2718281828-3141592653-1618033988-504"
         }
       ]
     }

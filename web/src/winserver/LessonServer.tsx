@@ -7,23 +7,25 @@ import type { Typed } from '../components/Terminal'
 import Computer from '../places/Computer'
 import { all } from './cmdlets'
 import { company, type Server } from './model'
+import { ownComputer } from './pc'
 import { prompt, run, type Shell } from './shell'
 import { lessonKey } from './lessonKey'
 
-const opening = ['Windows PowerShell', 'You are signed in on DC01 as CORP\\Administrator. Type man for the commands.', '']
+const opening = (pc?: boolean) => ['Windows PowerShell', `You are signed in on ${pc ? 'PRACTICE-PC as alex' : 'DC01 as CORP\\Administrator'}. Type man for the commands.`, '']
 
-function load(id: string): Server {
+function load(id: string, pc?: boolean): Server {
+  const fresh = pc ? ownComputer() : company()
   try {
     const found = JSON.parse(localStorage.getItem(lessonKey(id)) ?? '') as Server
     // A server saved by an older version may lack parts; then it starts again.
-    if (Object.keys(company()).every((part) => part in found)) return found
+    if (Object.keys(fresh).every((part) => part in found)) return found
   } catch { /* Nothing saved yet. */ }
-  return company()
+  return fresh
 }
 
-export default function LessonServer({ id, typed }: { id: string; typed?: Typed }) {
-  const [server, setServer] = useState(() => load(id))
-  const [terminal, setTerminal] = useState<{ lines: string[]; pending?: Shell['pending']; vars: Shell['vars'] }>({ lines: opening, vars: {} })
+export default function LessonServer({ id, pc, typed }: { id: string; pc?: boolean; typed?: Typed }) {
+  const [server, setServer] = useState(() => load(id, pc))
+  const [terminal, setTerminal] = useState<{ lines: string[]; pending?: Shell['pending']; vars: Shell['vars'] }>({ lines: opening(pc), vars: {} })
   const shown = terminal.pending ? 'Password:' : prompt
 
   const send = (line: string) => {

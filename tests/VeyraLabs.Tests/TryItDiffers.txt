@@ -1,4 +1,1 @@
 # Commands whose practice output still differs from the lesson. See LessonTryItTests.
-rhcsa-swap: tail -2 /etc/fstab
-rhcsa-time: chronyc sources
-rhcsa-time: chronyc tracking

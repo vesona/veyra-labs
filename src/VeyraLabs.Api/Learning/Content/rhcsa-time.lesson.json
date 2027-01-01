@@ -10,85 +10,216 @@
   "after": [
     "rhcsa-services"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl` starts a service, and `enable` makes it start at boot."
+    },
+    {
+      "lesson": "rhcsa-editing",
+      "need": "`vim` edits a file: `i` to type, Esc, then `:wq` to save and leave."
+    }
+  ],
+  "machine": {
+    "setup": [
+      "sed -i 's/^pool .*/server ntp1.example.com iburst/' /etc/chrony.conf",
+      "systemctl restart chronyd"
+    ]
+  },
   "parts": [
     {
       "title": "Why the clock matters",
       "text": [
-        "Logs from several machines can only be compared if their clocks agree, and certificates and sign-ins can fail when a clock is far off. **NTP** (Network Time Protocol) lets a machine ask a time server. On Rocky 10 the client is **chrony**: the service is `chronyd`, and `chronyc` asks it questions.",
-        "The **time zone** is separate. It changes how time is shown, not the moment itself. Synchronising does not set it."
+        "Logs from several machines can only be compared if their clocks agree. Certificates and sign-ins can fail when a clock is far off.",
+        "**NTP** (Network Time Protocol) lets a machine ask another one, a **time server**, for the right time. On Rocky the program that does this is **chrony**. Its service is `chronyd`, and `chronyc` asks it questions.",
+        "The **time zone** is a separate setting. It changes how the time is shown, not the moment itself. Synchronising does not set it."
+      ],
+      "list": [
+        "- `timedatectl`: the local time, the zone and whether the clock is synchronised"
+      ],
+      "steps": [
+        {
+          "type": "timedatectl",
+          "see": "The clock, the zone and the state of synchronising.",
+          "then": [
+            "`Time zone` is how the time is shown.",
+            "`System clock synchronized: yes` means a time server has set the clock.",
+            "`NTP service: active` means that `chronyd` runs."
+          ],
+          "output": "               Local time: Fri 2027-01-01 04:12:27 UTC\n           Universal time: Fri 2027-01-01 04:12:27 UTC\n                 RTC time: Fri 2027-01-01 04:12:27\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out whether `chronyd` runs now and will start at every boot.",
+          "command": "systemctl is-active chronyd\nsystemctl is-enabled chronyd",
+          "output": "active\nenabled"
+        }
       ]
     },
     {
-      "title": "Read the clock and set the zone",
+      "title": "Time zone, and switching synchronising",
       "text": [
-        "`timedatectl` shows the local time, the zone and whether the clock is synchronised. `timedatectl list-timezones` lists names, and `timedatectl set-timezone Region/City` sets one, for good.",
-        "`timedatectl set-ntp true` enables and starts `chronyd`. `false` stops and disables it. You can set the time by hand with `set-time` only while NTP is off."
+        "A zone is named after an area and a city, such as `Europe/Berlin`. The setting stays after a restart.",
+        "The clock can be set by hand only while synchronising is off, because `chronyd` would change it back."
+      ],
+      "list": [
+        "- `timedatectl list-timezones`: every zone name\n- `sudo timedatectl set-timezone <Area/City>`: set the zone\n- `sudo timedatectl set-ntp true`: start `chronyd`, now and at boot\n- `sudo timedatectl set-ntp false`: stop it, and do not start it at boot\n- `sudo timedatectl set-time \"<year-month-day hour:minute:second>\"`: set the clock by hand"
+      ],
+      "steps": [
+        {
+          "type": "timedatectl list-timezones | grep Europe/B",
+          "see": "Names are long, so filter the list with a part of one.",
+          "output": "Europe/Belgrade\nEurope/Berlin\nEurope/Brussels"
+        },
+        {
+          "type": "sudo timedatectl set-timezone Europe/Berlin; timedatectl",
+          "see": "The zone changed. `Universal time` is the same moment without any zone.",
+          "output": "               Local time: Fri 2027-01-01 05:12:27 CET\n           Universal time: Fri 2027-01-01 04:12:27 UTC\n                 RTC time: Fri 2027-01-01 04:12:27\n                Time zone: Europe/Berlin (CET, +0100)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"
+        }
       ],
       "walk": [
         {
-          "command": "sudo timedatectl set-timezone Europe/Berlin",
-          "output": "",
-          "note": "No output means success."
-        },
-        {
-          "command": "timedatectl",
-          "output": "               Local time: Tue 2026-12-29 19:41:45 CET\n           Universal time: Tue 2026-12-29 18:41:45 UTC\n                 RTC time: Tue 2026-12-29 18:41:45\n                Time zone: Europe/Berlin (CET, +0100)\nSystem clock synchronized: no\n              NTP service: active\n          RTC in local TZ: no",
-          "note": "The zone changed. `synchronized: no` means no time server has answered."
-        },
-        {
-          "command": "sudo timedatectl set-time \"2026-01-01 00:00:00\"",
-          "output": "Failed to set time: Automatic time synchronization is enabled",
-          "note": "Hand setting is refused while NTP is on."
-        },
-        {"command": "sudo timedatectl set-ntp false\nsystemctl is-enabled chronyd\nsudo timedatectl set-time \"2026-01-01 00:00:00\"\nsudo timedatectl set-ntp true", "output": "disabled", "note": "With NTP off, `chronyd` is stopped and disabled, and the hand setting is accepted without a word. The last line turns it on again."}
+          "command": "sudo timedatectl set-time \"2027-01-01 00:00:00\"",
+          "note": "Refused: synchronising is on.",
+          "output": "Failed to set time: Automatic time synchronization is enabled"
+        }
       ],
-      "exercise": {"task": "Set the time zone to Tokyo, look, and set it back to UTC.", "command": "sudo timedatectl set-timezone Asia/Tokyo\ntimedatectl\nsudo timedatectl set-timezone UTC", "output": "               Local time: Fri 2027-01-01 08:41:08 JST\n           Universal time: Thu 2026-12-31 23:41:08 UTC\n                 RTC time: Thu 2026-12-31 23:41:08\n                Time zone: Asia/Tokyo (JST, +0900)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+      "goals": [
+        {
+          "task": "Set the time zone of this server to Tokyo, and show it.",
+          "command": "sudo timedatectl set-timezone Asia/Tokyo\ntimedatectl",
+          "note": "Search the list for `Tokyo`.",
+          "output": "               Local time: Fri 2027-01-01 13:12:34 JST\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Asia/Tokyo (JST, +0900)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"
+        },
+        {
+          "task": "Switch synchronising off, show that `chronyd` stopped, and switch it on again.",
+          "command": "sudo timedatectl set-ntp false\nsystemctl is-active chronyd\nsudo timedatectl set-ntp true\nsystemctl is-active chronyd",
+          "output": "inactive\nactive"
+        }
+      ]
     },
     {
       "title": "Choose a time server",
       "text": [
-        "The configuration is `/etc/chrony.conf`. A `server` line names one server. A `pool` line names a group behind one name. `iburst` sends several requests at the start, so the first answer comes quickly.",
-        "A task usually names the server. Add a `server <name> iburst` line and comment out the `pool` line with `#`. **DHCP** is how a network gives a machine its address, gateway and DNS servers automatically. Time servers from DHCP arrive through the `sourcedir /run/chrony-dhcp` line: if a task allows no other source, comment out that line too. The file is read when the service starts, so run `sudo systemctl restart chronyd`. Make sure it is enabled: `systemctl enable --now chronyd`."
+        "The settings of chrony are in `/etc/chrony.conf`. A `server` line names one server. A `pool` line names a group of servers behind one name.",
+        "`iburst` on such a line sends several requests at the start, so the first answer comes sooner.",
+        "`chronyd` reads the file when it starts. After a change, restart it."
+      ],
+      "list": [
+        "- `server <name> iburst`: ask this server\n- `pool <name> iburst`: ask several servers of this pool\n- `#` at the start of a line: the line is ignored\n- `sudo vim /etc/chrony.conf`: edit the file\n- `sudo systemctl restart chronyd`: read it again\n- `sudo systemctl enable --now chronyd`: start it now and at boot"
+      ],
+      "steps": [
+        {
+          "type": "grep -E '^(server|pool|sourcedir)' /etc/chrony.conf",
+          "see": "Only the lines that name time sources.",
+          "then": [
+            "**DHCP** is how a network hands a machine its address and other settings. It can name time servers too.",
+            "They reach chrony through the `sourcedir /run/chrony-dhcp` line. If no other source is allowed, put `#` before it."
+          ],
+          "output": "server ntp1.example.com iburst\nsourcedir /run/chrony-dhcp"
+        }
       ],
       "walk": [
         {
-          "command": "grep -E \"^(server|pool)\" /etc/chrony.conf",
-          "noTry": "The practice server answers differently",
-          "output": "server ntp1.example.com iburst",
-          "note": "A made-up server, set in the file."
-        },
+          "command": "grep -c '^pool' /etc/chrony.conf",
+          "note": "No line starts with `pool`: this file names one server.",
+          "output": "0"
+        }
+      ],
+      "goals": [
         {
-          "command": "systemctl is-enabled chronyd",
-          "output": "enabled",
-          "note": "It starts at boot."
+          "task": "Give this server a second time server, `ntp2.example.com`, and make `chronyd` use the new file.",
+          "command": "echo 'server ntp2.example.com iburst' | sudo tee -a /etc/chrony.conf\nsudo systemctl restart chronyd\ngrep -E '^(server|pool)' /etc/chrony.conf",
+          "note": "The example adds the line with `tee -a`. Doing it in `sudo vim` is just as good.",
+          "output": "server ntp2.example.com iburst\nserver ntp1.example.com iburst\nserver ntp2.example.com iburst"
         }
       ]
     },
     {
       "title": "Is it synchronised?",
       "text": [
-        "`chronyc sources` lists the servers. The mark `^*` is the one in use. `^?` means it cannot be used, often because no answer comes. **Reach** is a record of recent answers, and `0` means none. **Stratum** counts the steps from a reference clock.",
-        "`chronyc tracking` shows the server in use and how far off the clock is. After a restart, give it a little time."
+        "After a restart, give it a little time. Then ask `chronyc`.",
+        "**Reach** is a record of the last answers from a server, and `0` means none came. **Stratum** counts the steps from a reference clock, such as an atomic clock."
       ],
-      "walk": [
+      "list": [
+        "- `chronyc sources`: the servers, one line each\n- `^*` before a line: the server in use\n- `^?`: the server cannot be used, often because no answer comes\n- `chronyc tracking`: the server in use, and how far off the clock is"
+      ],
+      "steps": [
         {
+          "type": "chronyc sources",
+          "see": "`^*` and a `Reach` above zero: it works.",
+          "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.example.com              2   6   377    21  +120us[ +150us] +/-   12ms"
+        },
+        {
+          "type": "chronyc tracking",
+          "see": "`Reference ID` names the server. `Leap status: Normal` means synchronised.",
+          "output": "Reference ID    : C0000201 (ntp1.example.com)\nStratum         : 3\nRef time (UTC)  : Fri Jan 01 04:12:27 2027\nSystem time     : 0.000010303 seconds fast of NTP time\nLast offset     : +0.000001436 seconds\nRMS offset      : 0.000001436 seconds\nFrequency       : 0.149 ppm slow\nResidual freq   : +0.000 ppm\nSkew            : 13.145 ppm\nRoot delay      : 0.012027182 seconds\nRoot dispersion : 0.000064820 seconds\nUpdate interval : 64.2 seconds\nLeap status     : Normal"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out which server this machine takes its time from now.",
           "command": "chronyc sources",
-          "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample               \n===============================================================================\n^* ntp1.example.com              8   6    17    34   +241us[ +349us] +/-  371us",
-          "note": "`^*` and a Reach above zero: working."
-        },
-        {
-          "command": "chronyc tracking",
-          "output": "Reference ID    : C000020A (ntp1.example.com)\nStratum         : 9\nRef time (UTC)  : Tue Dec 29 18:45:47 2026\nSystem time     : 0.000000132 seconds slow of NTP time\nLast offset     : +0.000108553 seconds\nRMS offset      : 0.000108553 seconds\nFrequency       : 0.000 ppm slow\nResidual freq   : +29.773 ppm\nSkew            : 1000000.000 ppm\nRoot delay      : 0.000734486 seconds\nRoot dispersion : 34.546428680 seconds\nUpdate interval : 2.0 seconds\nLeap status     : Normal",
-          "note": "`Leap status: Normal` means synchronised. One stratum below the server."
-        },
-        {"command": "getent hosts ntp1.example.com\ngetent hosts ntp9.example.com", "output": "172.25.250.254  ntp1.example.com", "note": "The first name resolves to an address. The second, mistyped, prints nothing: `chrony` could never reach it."}
-      ],
-      "exercise": {"task": "Switch time synchronising off, prove that it is off, switch it on again and find the time server in use.", "command": "sudo timedatectl set-ntp false\nsystemctl is-active chronyd\nsudo timedatectl set-ntp true\nchronyc sources", "output": "inactive\nMS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.2.rocky.pool.ntp.org     2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.2.rocky.pool.ntp.org     2   6   377    24  +157us[ +191us] +/-   13ms\n^+ ntp3.2.rocky.pool.ntp.org     2   6   377    27  +194us[ +232us] +/-   14ms\n^+ ntp4.2.rocky.pool.ntp.org     2   6   377    30  +231us[ +273us] +/-   15ms"}
+          "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.example.com              2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.example.com              2   6   377    24  +157us[ +191us] +/-   13ms"
+        }
+      ]
     },
     {
       "title": "When there is no answer",
       "text": [
-        "Check the name resolves (`getent hosts`), the server can be reached, and the line in `chrony.conf` is spelled right. `journalctl -u chronyd` shows what the service tried. NTP uses UDP port 123. A client needs no open port. A machine that serves time to others needs an `allow` line and the `ntp` firewall service. `man chrony.conf` lists every option."
+        "Check three things: the name, the path and the file. Does the name lead to an address? Does anything block the way there? Is the line spelled right?",
+        "NTP uses UDP port 123. A machine that only asks needs no open port of its own."
+      ],
+      "list": [
+        "- `getent hosts <name>`: the address behind a name, or nothing\n- `journalctl -u chronyd`: what the service reported\n- `man chrony.conf`: every line the file can hold"
+      ],
+      "steps": [
+        {
+          "type": "getent hosts ntp1.example.com",
+          "see": "The name leads to an address.",
+          "output": "172.25.250.254  ntp1.example.com"
+        },
+        {
+          "type": "journalctl -u chronyd -n 3 -o cat",
+          "see": "The last three messages of the service.",
+          "output": "Starting chronyd.service - NTP client/server...\nStarted chronyd.service - NTP client/server.\nSelected source ntp1.example.com"
+        }
+      ],
+      "walk": [
+        {
+          "command": "getent hosts ntp9.example.com",
+          "note": "Nothing is printed: no such name, so chrony could never reach it.",
+          "output": ""
+        }
+      ],
+      "goals": [
+        {
+          "task": "A colleague says the time server is `ntp7.example.com`. Find out whether that name leads anywhere.",
+          "command": "getent hosts ntp7.example.com",
+          "output": ""
+        }
+      ],
+      "more": [
+        "A machine that serves the time to others needs an `allow` line in the file, and the `ntp` service opened in the firewall."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "Move this server to London time, and make sure that it keeps synchronising after every restart.",
+          "command": "sudo timedatectl set-timezone Europe/London\nsudo systemctl enable --now chronyd\ntimedatectl",
+          "output": "               Local time: Fri 2027-01-01 04:12:34 GMT\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Europe/London (GMT, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"
+        },
+        {
+          "task": "The only time source must now be `ntp2.example.com`. Offers from the network must be ignored too. Make it so, and show which server is in use.",
+          "command": "sudo sed -i -E '/ntp2/!s/^(server|pool|sourcedir) /#\\1 /' /etc/chrony.conf\ngrep -q '^server ntp2' /etc/chrony.conf || echo 'server ntp2.example.com iburst' | sudo tee -a /etc/chrony.conf\nsudo systemctl restart chronyd\nchronyc sources",
+          "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp2.example.com              2   6   377    21  +120us[ +150us] +/-   12ms"
+        }
       ]
     }
   ],
@@ -97,7 +228,11 @@
       "id": "restart",
       "prompt": "You comment out the `pool` line and add your `server` line, and restart nothing. Which servers is the running `chronyd` using?",
       "answer": "Still the ones from the pool",
-      "wrong": ["Only your new server line", "None until the next reboot", "Both, until the pool times out"],
+      "wrong": [
+        "Only your new server line",
+        "None until the next reboot",
+        "Both, until the pool times out"
+      ],
       "why": "The running service read the file when it started. It reads it again only when restarted.",
       "hint": "When was the file last read? Part 3."
     },
@@ -105,7 +240,11 @@
       "id": "mark",
       "prompt": "`getent hosts ntp.corp.lan` prints an address, but `chronyc sources` shows it as `^?` with Reach `0`. What do you check next?",
       "answer": "That UDP port 123 gets through",
-      "wrong": ["The spelling of the server's name", "The time zone set on this machine", "The `allow` line on this client"],
+      "wrong": [
+        "The spelling of the server's name",
+        "The time zone set on this machine",
+        "The `allow` line on this client"
+      ],
       "why": "The name resolves, so no answer points at the path to the server, such as a firewall in between.",
       "hint": "Which cause has already been ruled out? Part 5."
     },
@@ -113,7 +252,11 @@
       "id": "zone",
       "prompt": "`timedatectl` says the clock is synchronised, but the shown time is one hour behind local time. What do you do?",
       "answer": "Set the zone with `timedatectl set-timezone`",
-      "wrong": ["Restart `chronyd` to fetch the time again", "Turn NTP off and use `set-time`", "Add a second `server` line"],
+      "wrong": [
+        "Restart `chronyd` to fetch the time again",
+        "Turn NTP off and use `set-time`",
+        "Add a second `server` line"
+      ],
       "why": "Synchronising fixes the moment. The zone decides how it is shown.",
       "hint": "Is the moment wrong, or how it is shown? Part 1."
     },
@@ -121,7 +264,11 @@
       "id": "persist",
       "prompt": "You add the server line, restart `chronyd`, and `^*` shows it. After a reboot the clock is not synchronised. What was skipped?",
       "answer": "`systemctl enable chronyd`",
-      "wrong": ["`timedatectl set-timezone` again", "An `allow` line in `chrony.conf`", "A firewall rule for UDP 123"],
+      "wrong": [
+        "`timedatectl set-timezone` again",
+        "An `allow` line in `chrony.conf`",
+        "A firewall rule for UDP 123"
+      ],
       "why": "A restart starts it now. Only enabling starts it at boot.",
       "hint": "What did the restart not do? Part 3."
     },
@@ -129,10 +276,17 @@
       "id": "manual",
       "prompt": "A task needs the clock set by hand, and `timedatectl set-time` is refused. What do you run first?",
       "answer": "`timedatectl set-ntp false`",
-      "wrong": ["`timedatectl set-ntp true`", "`systemctl restart chronyd`", "`timedatectl set-timezone UTC`"],
+      "wrong": [
+        "`timedatectl set-ntp true`",
+        "`systemctl restart chronyd`",
+        "`timedatectl set-timezone UTC`"
+      ],
       "why": "Time can be set by hand only while NTP is off.",
       "hint": "Who owns the clock now? Part 2."
     }
   ],
-  "practice": ["rhcsa-deploy-time", "rhcsa-docs-time-source"]
+  "practice": [
+    "rhcsa-deploy-time",
+    "rhcsa-docs-time-source"
+  ]
 }

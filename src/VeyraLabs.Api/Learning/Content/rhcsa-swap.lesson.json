@@ -11,97 +11,276 @@
     "rhcsa-partitions",
     "rocky-mounts"
   ],
-  "machine": {"setup": ["parted -s /dev/vdb mklabel gpt", "parted -s /dev/vdb mkpart swap1 linux-swap 1MiB 513MiB", "parted -s /dev/vdb mkpart swap2 linux-swap 513MiB 1025MiB"]},
+  "before": [
+    {
+      "lesson": "rhcsa-partitions",
+      "need": "A disk is cut into partitions, and `parted` makes them and sets their type."
+    },
+    {
+      "lesson": "rocky-mounts",
+      "need": "`/etc/fstab` lists what is set up at every start, in six fields."
+    },
+    {
+      "lesson": "rhcsa-volumes",
+      "need": "`lvcreate` cuts a logical volume from a volume group."
+    }
+  ],
+  "machine": {
+    "setup": [
+      "parted -s /dev/vdb mklabel gpt mkpart swap1 linux-swap 1MiB 513MiB mkpart swap2 linux-swap 513MiB 1025MiB mkpart pool 1025MiB 5100MiB",
+      "pvcreate /dev/vdb3",
+      "vgcreate lessonvg /dev/vdb3"
+    ]
+  },
   "parts": [
     {
       "title": "What swap is",
       "text": [
-        "**Swap** is disk space the kernel uses when memory runs short. It moves rarely used memory there. It is much slower than memory, so it is a safety margin, not a replacement. `free -h` shows memory and swap, and `swapon --show` lists each swap area.",
-        "You can add swap without touching what is already there, on a new partition, a new logical volume or a file. The exam wants it done **non-destructively** and still active after a reboot."
+        "**Swap** is disk space that the kernel, the core of the system, uses when memory runs short. It moves rarely used memory there. It is much slower than memory, so it is a safety margin and not a replacement.",
+        "You can add swap on a new partition, on a logical volume or in a file, without touching what is already there. The exam calls this adding swap **non-destructively**."
       ],
-      "walk": [
+      "list": [
+        "- `free -h`: memory and swap, how much there is and how much is used\n- `swapon --show`: each swap area in use"
+      ],
+      "steps": [
         {
+          "type": "swapon --show",
+          "see": "One line for each swap area.",
+          "then": [
+            "`TYPE` is `partition` or `file`.",
+            "`PRIO` is its priority, explained in the last part."
+          ],
+          "output": "NAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2"
+        },
+        {
+          "type": "free -h",
+          "see": "The line `Swap:` adds all the areas together.",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       528Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out how much swap this server has in total, and how much of it is used.",
           "command": "free -h",
-          "output": "               total        used        free      shared  buff/cache   available\nMem:           5.5Gi       651Mi       3.7Gi       5.3Mi       1.5Gi       4.9Gi\nSwap:             0B          0B          0B",
-          "note": "This machine starts with no swap."
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       528Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi"
         }
       ]
     },
     {
       "title": "Swap on a partition",
       "text": [
-        "Make a partition (see [Partitions on a GPT disk](/learn/rhcsa-partitions)), set its type to swap, then run `mkswap` on it and `swapon` to start using it. `mkswap` writes a signature and prints a UUID. It destroys what was on that device, so check the name twice."
+        "A partition becomes swap in two steps. `mkswap` writes a swap mark and a new UUID on it. `swapon` starts using it.",
+        "`mkswap` destroys what was on the device, so check the name twice. Give the partition the swap type too, as in [Partitions on a GPT disk](/learn/rhcsa-partitions).",
+        "Here `/dev/vdb` already has two partitions of the swap type. `/dev/vdc` is empty, for your goals."
+      ],
+      "list": [
+        "- `sudo mkswap <device>`: prepare it as swap\n- `-L <label>` (`--label`, with `mkswap`): give it a name\n- `sudo swapon <device>`: start using it now"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkswap /dev/vdb1",
+          "see": "It prints the size and the new UUID. Nothing uses the space yet.",
+          "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794"
+        },
+        {
+          "type": "sudo swapon /dev/vdb1; swapon --show",
+          "see": "The partition is in use now. It will not be after a restart: part 4 does that.",
+          "output": "NAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdb1 partition 512M   0B   -3"
+        }
       ],
       "walk": [
         {
-          "command": "sudo mkswap -L swap2 /dev/vdb2",
-          "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=swap2, UUID=71adf908-912d-41b7-94e6-c737c78e58c0",
-          "note": "-L gives it a label. Without it you get a UUID only."
-        },
-        {
-          "command": "sudo swapon /dev/vdb2\nswapon --show",
-          "output": "NAME      TYPE      SIZE USED PRIO\n/dev/vdb2 partition 512M   0B   -2",
-          "note": "Active now, but not after a reboot."
+          "command": "sudo blkid /dev/vdb1",
+          "note": "`blkid` reads the mark that `mkswap` wrote: the type is `swap`, and it has a UUID like a filesystem.",
+          "output": "/dev/vdb1: UUID=\"66f504ae-9b75-41f5-a2d5-c1b47d9be794\" TYPE=\"swap\" PARTLABEL=\"swap1\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-620000000001\""
         }
       ],
-      "exercise": {"task": "Turn the partition `/dev/vdb1` into swap, start using it and check.", "command": "sudo mkswap /dev/vdb1\nsudo swapon /dev/vdb1\nswapon --show", "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nno label, UUID=fec50738-aa75-4e2c-a649-e35886a978c8\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdb1 partition 512M   0B   -3"}
+      "goals": [
+        {
+          "task": "Make a partition of 512 MiB with the swap type on `/dev/vdc`. The disk has no table yet.",
+          "command": "sudo parted -s /dev/vdc mklabel gpt mkpart myswap linux-swap 1MiB 513MiB\nsudo parted /dev/vdc print",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End    Size   File system  Name    Flags\n 1      1049kB  538MB  537MB               myswap  swap"
+        },
+        {
+          "task": "Put swap on that partition, with the label `extra`, and start using it.",
+          "command": "sudo mkswap -L extra /dev/vdc1\nsudo swapon /dev/vdc1\nswapon --show",
+          "output": "Setting up swapspace version 1, size = 512 MiB (536866816 bytes)\nLABEL=extra, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794\nNAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdc1 partition 512M   0B   -3"
+        }
+      ]
     },
     {
       "title": "Swap in a file or a logical volume",
       "text": [
-        "A swap file needs no free partition. Either fill it with `dd`, then `chmod 600`, `mkswap` and `swapon`. Or run `mkswap --file --size 1G /swapfile`, which makes and formats the file, then `swapon`. A file readable by others is a risk, and mkswap warns about it. `man swapon` warns against files made with `fallocate` on some filesystems, and names `dd` as the portable way.",
-        "For a logical volume, make it with `lvcreate`, then `mkswap` and `swapon`. To make swap on it larger: `swapoff`, `lvextend`, `mkswap` again, `swapon`. The new mkswap makes a **new UUID**, so update fstab if it uses the UUID. Look in `cat /proc/cmdline` too: `resume=` names the swap area the machine wakes up from after hibernation. If it holds the old UUID, change it with `grubby`. Or keep the old UUID with `mkswap --uuid`."
+        "A swap file needs no free partition. You make a file of the size you want, let only `root` read it, then use `mkswap` and `swapon` on it. Pieces of memory are written into swap, so others must not read it.",
+        "`dd` can make the file. It copies blocks from one place to another.",
+        "A logical volume works like a partition: make it, then `mkswap` and `swapon`.",
+        "The [volumes lesson](/learn/rhcsa-volumes) teaches `lvcreate`. Here the group `lessonvg` is ready.",
+        "`swapon --show` lists a volume by its short device name, such as `/dev/dm-0`."
       ],
-      "walk": [
+      "list": [
+        "- `sudo dd if=/dev/zero of=<file> bs=1M count=<number>`: make a file of that many MiB. `if=` is what to read, `/dev/zero` gives endless zeros, and `of=` is the file to write\n- `sudo chmod 600 <file>`: only `root` may read and write it\n- `sudo mkswap --file --size <size> <file>`: make the file and prepare it in one step\n- `sudo swapoff <file or device>`: stop using it"
+      ],
+      "steps": [
         {
-          "command": "sudo dd if=/dev/zero of=/swapfile.demo bs=1M count=256 status=none\nsudo mkswap /swapfile.demo",
-          "output": "mkswap: /swapfile.demo: insecure permissions 0644, fix with: chmod 0600 /swapfile.demo\nSetting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=ca32b5c4-2c9d-46d1-b6a9-b822d4b985e8",
-          "note": "`if=` is where `dd` reads from, and `/dev/zero` gives endless zeros. `of=` is the file to write. count times bs is the size: 256 blocks of 1 MiB. Fix the mode before swapon."
+          "type": "sudo dd if=/dev/zero of=/swapfile.demo bs=1M count=256 status=none; sudo mkswap /swapfile.demo",
+          "see": "`status=none` keeps `dd` quiet. `mkswap` warns that others can read the file.",
+          "output": "Setting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nmkswap: /swapfile.demo: insecure permissions 0644, fix with: chmod 0600 /swapfile.demo"
         },
         {
-          "command": "sudo chmod 0600 /swapfile.demo\nsudo swapon /swapfile.demo", "builds": true,
-          "output": "",
-          "note": "Now only root can read the file, and the kernel uses it. No output means both worked."
-        },
-        {"command": "sudo swapoff /swapfile.demo\nsudo mkswap /swapfile.demo\nsudo swapon /swapfile.demo", "builds": true, "output": "Setting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794", "note": "The same file, formatted again. Compare the UUID with the one the first `mkswap` printed: it is a new one."}
-      ],
-      "exercise": {"task": "Make a swap file `/swapfile.try` of 128 MiB that only root can read, and switch it on.", "command": "sudo dd if=/dev/zero of=/swapfile.try bs=1M count=128 status=none\nsudo chmod 0600 /swapfile.try\nsudo mkswap /swapfile.try\nsudo swapon /swapfile.try\nswapon --show", "output": "Setting up swapspace version 1, size = 128 MiB (134213632 bytes)\nno label, UUID=fec50738-aa75-4e2c-a649-e35886a978c8\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/swapfile.try file      128M   0B   -3"}
-    },
-    {
-      "title": "Surviving a reboot",
-      "text": [
-        "Add a line to `/etc/fstab`. The mount point is `none` and the type is `swap`. Use `UUID=` for a partition, the path for a file, and `/dev/vgname/lvname` or the UUID for a logical volume. Run `sudo systemctl daemon-reload`, so that systemd knows the new line. Then test: `sudo swapoff -a` turns all swap off and `sudo swapon -a` turns on everything in fstab. What `swapon --show` lists afterwards is what you will get after a reboot."
-      ],
-      "walk": [
-        {
-          "command": "tail -2 /etc/fstab",
-          "output": "UUID=71adf908-912d-41b7-94e6-c737c78e58c0 none swap defaults 0 0\n/swapfile.demo none swap defaults 0 0",
-          "note": "One partition by UUID and one file by path."
+          "type": "sudo chmod 600 /swapfile.demo; sudo swapon /swapfile.demo",
+          "see": "No output means both worked.",
+          "output": ""
         },
         {
-          "command": "sudo swapon -a\nswapon --show",
-          "output": "NAME           TYPE      SIZE USED PRIO\n/dev/vdb2      partition 512M   0B   -2\n/swapfile.demo file      256M   0B   -3",
-          "note": "Both lines work."
+          "type": "sudo lvcreate -n swapvol -L 256M lessonvg; sudo mkswap /dev/lessonvg/swapvol",
+          "see": "A logical volume prepared as swap.",
+          "output": "  Logical volume \"swapvol\" created.\nSetting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b"
         }
+      ],
+      "walk": [
+        {
+          "command": "sudo swapoff /swapfile.demo; sudo mkswap /swapfile.demo",
+          "note": "Formatting again writes a **new UUID**. Compare it with the one from the first time.",
+          "output": "Setting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=56bb0b39-2ac1-4355-af0c-b5fc94fe0754"
+        }
+      ],
+      "then": [
+        "To make swap on a volume larger, turn it off first. Then `lvextend` it, run `mkswap` again and turn it on.",
+        "The new `mkswap` changes the UUID, so a line that names the old one must change. `mkswap --uuid <UUID>` keeps the old one."
+      ],
+      "goals": [
+        {
+          "task": "Add 128 MiB of swap in the file `/swapfile.try`, safe from other users, and start using it.",
+          "command": "sudo dd if=/dev/zero of=/swapfile.try bs=1M count=128 status=none\nsudo chmod 600 /swapfile.try\nsudo mkswap /swapfile.try\nsudo swapon /swapfile.try\nswapon --show",
+          "output": "Setting up swapspace version 1, size = 128 MiB (134213632 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/dev/vdc1     partition 512M   0B   -3\n/swapfile.try file      128M   0B   -4"
+        },
+        {
+          "task": "Add 300 MiB of swap on a logical volume called `myswapvol` in `lessonvg`.",
+          "command": "sudo lvcreate -n myswapvol -L 300M lessonvg\nsudo mkswap /dev/lessonvg/myswapvol\nsudo swapon /dev/lessonvg/myswapvol\nswapon --show",
+          "output": "  Logical volume \"myswapvol\" created.\nSetting up swapspace version 1, size = 300 MiB (314568704 bytes)\nno label, UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\nNAME          TYPE      SIZE USED PRIO\n/dev/vda3     partition   2G   0B   -2\n/dev/vdc1     partition 512M   0B   -3\n/swapfile.try file      128M   0B   -4\n/dev/dm-0     partition 300M   0B   -5"
+        }
+      ],
+      "more": [
+        "`man swapon` warns that a file made with `fallocate` may not work as swap on some filesystems, and names `dd` as the portable way.",
+        "`/proc/cmdline` shows the options the system started with. `resume=` there names the swap area used to wake from hibernation. If it holds an old UUID, change it with `grubby`."
       ]
     },
     {
-      "title": "Priority and removal",
+      "title": "Keep it after a restart",
       "text": [
-        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab.",
-        "To remove swap, run `swapoff`, delete its fstab line and run `sudo systemctl daemon-reload`. Then look in `cat /proc/cmdline`: `resume=` may name this swap, and for a volume `rd.lvm.lv=` may too. Take those options out, or the next start waits for a device that is gone. For the volume swap in the group rl: `sudo grubby --update-kernel=ALL --remove-args=\"resume rd.lvm.lv=rl/swap\"`. Last, delete the partition, volume or file."
+        "`swapon` lasts only until the restart. A line in `/etc/fstab` turns the swap on at every start.",
+        "Swap holds no files, so it is not mounted on a folder: the second field is `none`. The third field is `swap`.",
+        "For a partition use `UUID=`. For a file use its path. For a logical volume use its path or its UUID."
+      ],
+      "list": [
+        "- `UUID=<uuid> none swap defaults 0 0`: the line for a partition\n- `<file> none swap defaults 0 0`: the line for a file\n- `sudo swapon -a` (`--all`): turn on everything that `/etc/fstab` lists\n- `sudo swapoff -a`: turn off all swap"
+      ],
+      "steps": [
+        {
+          "type": "echo '/swapfile.demo none swap defaults 0 0' | sudo tee -a /etc/fstab; sudo systemctl daemon-reload",
+          "see": "The line is added, and systemd reads the file again.",
+          "output": "/swapfile.demo none swap defaults 0 0"
+        },
+        {
+          "type": "sudo swapon -a; swapon --show",
+          "see": "The file is on. To test a line for swap that is already on, run `swapoff -a` first. What `swapon --show` lists after `swapon -a` is what a restart gives.",
+          "output": "NAME           TYPE      SIZE USED PRIO\n/dev/vda3      partition   2G   0B   -2\n/dev/vdb1      partition 512M   0B   -3\n/swapfile.demo file      256M   0B   -4"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo swapoff -a; sudo swapon -a; swapon --show",
+          "note": "`/dev/vdb1` was on, but it has no line in `/etc/fstab`, so it did not come back. The same would happen after a restart.",
+          "output": "NAME           TYPE      SIZE USED PRIO\n/dev/vda3      partition   2G   0B   -2\n/swapfile.demo file      256M   0B   -3"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make your swap partition on `/dev/vdc` come back after every restart, by UUID.",
+          "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload",
+          "output": "UUID=66f504ae-9b75-41f5-a2d5-c1b47d9be794 none swap defaults 0 0"
+        },
+        {
+          "task": "Test that the line works, without restarting.",
+          "command": "sudo swapoff -a\nsudo swapon -a\nswapon --show",
+          "output": "NAME      TYPE      SIZE USED PRIO\n/dev/vda3 partition   2G   0B   -2\n/dev/vdc1 partition 512M   0B   -3"
+        }
+      ],
+      "more": [
+        "`mount -a` does not turn swap on, so it does not test these lines."
+      ]
+    },
+    {
+      "title": "Priority, and taking swap away",
+      "text": [
+        "With more than one swap area, the **priority** decides which is used first. A higher number wins.",
+        "To remove swap, turn it off, delete its line from `/etc/fstab`, and then delete the file, volume or partition."
+      ],
+      "list": [
+        "- `sudo swapon -p <number> <device>` (`--priority`): use it with this priority\n- `pri=<number>`: the same, as the option field in `/etc/fstab`"
+      ],
+      "steps": [
+        {
+          "type": "sudo swapon -p 5 /dev/vdb1; swapon --show",
+          "see": "The area is on with priority 5, above the others. For one that is already on, `swapoff` it first.",
+          "output": "NAME           TYPE      SIZE USED PRIO\n/dev/vda3      partition   2G   0B   -2\n/swapfile.demo file      256M   0B   -3\n/dev/vdb1      partition 512M   0B    5"
+        },
+        {
+          "type": "sudo swapoff /dev/vdb1; swapon --show",
+          "see": "It is off. The partition and its mark are still there.",
+          "output": "NAME           TYPE      SIZE USED PRIO\n/dev/vda3      partition   2G   0B   -2\n/swapfile.demo file      256M   0B   -3"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Take your swap partition on `/dev/vdc` out of use and out of `/etc/fstab`.",
+          "command": "sudo swapoff /dev/vdc1\nsudo sed -i '/none swap/{/^UUID/d}' /etc/fstab\nsudo systemctl daemon-reload\ncat /etc/fstab",
+          "note": "Delete only your own line. Editing the file in `vim` is the simplest way.",
+          "output": "\n#\n# /etc/fstab\n#\n# Accessible filesystems, by reference, are maintained under '/dev/disk/'.\n# See man pages fstab(5), findfs(8), mount(8) and/or blkid(8) for more info.\n#\nUUID=726bc781-b6f1-49ed-b938-17929071430d /                       xfs     defaults        0 0\nUUID=07AF-A9AC          /boot/efi               vfat    defaults,umask=0077,shortname=winnt 0 2\nUUID=5b9e1c3a-6f0e-4d0a-9a51-2f4f7a1d8c22 none                    swap    defaults        0 0"
+        }
+      ],
+      "more": [
+        "`/proc/cmdline` may also name a swap area that you remove, with `resume=` or `rd.lvm.lv=`.",
+        "Take those options out with `grubby`, or the next start waits for a device that is gone."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "This server needs 200 MiB more swap, and you may not change any partition or volume. Add it so that it is on now and after every restart.",
+          "command": "sudo mkswap --file --size 200M /swapfile.more\nsudo swapon /swapfile.more\necho '/swapfile.more none swap defaults 0 0' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nswapon --show",
+          "output": "Setting up swapspace version 1, size = 200 MiB (209711104 bytes)\nno label, UUID=56bb0b39-2ac1-4355-af0c-b5fc94fe0754\n/swapfile.more none swap defaults 0 0\nNAME           TYPE      SIZE USED PRIO\n/dev/vda3      partition   2G   0B   -2\n/swapfile.more file      200M   0B   -3"
+        },
+        {
+          "task": "Show that every swap line in `/etc/fstab` works, without restarting.",
+          "command": "sudo swapoff -a\nsudo swapon -a\nswapon --show",
+          "output": "NAME           TYPE      SIZE USED PRIO\n/dev/vda3      partition   2G   0B   -2\n/swapfile.more file      200M   0B   -3"
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "Swap is on now and gone after a restart", "notice": "`swapon --show` lists it today only.", "avoid": "Add the line to `/etc/fstab`, then test with `swapoff -a` and `swapon -a`. `mount -a` does not test swap.", "task": "rhcsa-storage-swap"}
+    {
+      "wrong": "Swap is on now and gone after a restart",
+      "notice": "`swapon --show` lists it today only.",
+      "avoid": "Add the line to `/etc/fstab`, then test with `swapoff -a` and `swapon -a`. `mount -a` does not test swap.",
+      "task": "rhcsa-storage-swap"
+    }
   ],
   "checks": [
     {
       "id": "reboot",
       "prompt": "`swapon --show` lists your new swap. You add no other step, reboot, and it is gone. The partition still has its signature. What is missing?",
       "answer": "A line in `/etc/fstab`",
-      "wrong": ["A new `mkswap` on the partition", "A filesystem on the partition", "A mount point folder for it"],
+      "wrong": [
+        "A new `mkswap` on the partition",
+        "A filesystem on the partition",
+        "A mount point folder for it"
+      ],
       "why": "`swapon` lasts until the reboot. fstab turns it on again.",
       "hint": "What turns things on at boot? Part 4."
     },
@@ -109,7 +288,11 @@
       "id": "point",
       "prompt": "Which fstab line turns on the swap file `/swapfile` at boot?",
       "answer": "`/swapfile none swap defaults 0 0`",
-      "wrong": ["`/swapfile swap none defaults 0 0`", "`/swapfile /swap xfs defaults 0 0`", "`none /swapfile swap defaults 0 0`"],
+      "wrong": [
+        "`/swapfile swap none defaults 0 0`",
+        "`/swapfile /swap xfs defaults 0 0`",
+        "`none /swapfile swap defaults 0 0`"
+      ],
       "why": "The fields are what, where, type and options. Swap has no mount point, so the second field is `none`.",
       "hint": "The line says what kind of thing this is. Part 4."
     },
@@ -117,7 +300,11 @@
       "id": "test",
       "prompt": "You added a swap line to fstab for a partition that is already on. Which check shows that the line itself works?",
       "answer": "`swapoff -a`, `swapon -a`, then `swapon --show`",
-      "wrong": ["`swapon --show` alone, right after you have saved the file", "`mount -a`, then `findmnt`", "`free -h` right after saving the file"],
+      "wrong": [
+        "`swapon --show` alone, right after you have saved the file",
+        "`mount -a`, then `findmnt`",
+        "`free -h` right after saving the file"
+      ],
       "why": "Swap that is already on proves nothing about the line.",
       "hint": "Is the swap on because of the line or because of you? Part 4."
     },
@@ -125,7 +312,11 @@
       "id": "grow",
       "prompt": "A swap volume is named in fstab by UUID. You run `swapoff`, `lvextend`, `mkswap` and `swapon`. All works, until the next boot. Why not then?",
       "answer": "`mkswap` made a new UUID, and fstab has the old one",
-      "wrong": ["`lvextend` does not last over a reboot by itself", "Swap volumes need a filesystem to be mounted", "`swapon` has to be listed in a unit file too"],
+      "wrong": [
+        "`lvextend` does not last over a reboot by itself",
+        "Swap volumes need a filesystem to be mounted",
+        "`swapon` has to be listed in a unit file too"
+      ],
       "why": "Put the new UUID in the line, or keep the old one with `mkswap --uuid`.",
       "hint": "`mkswap` writes something new each time. Part 3."
     },
@@ -133,7 +324,11 @@
       "id": "file",
       "prompt": "`sudo swapon /swapfile` warns about its mode, `0644`. What is the risk, and the fix?",
       "answer": "Others can read memory contents; `chmod 600`",
-      "wrong": ["The file may grow without limit; set it to `chmod 444`", "Swap will not start; `chown` it to you", "Nothing real; add `-f` to `swapon`"],
+      "wrong": [
+        "The file may grow without limit; set it to `chmod 444`",
+        "Swap will not start; `chown` it to you",
+        "Nothing real; add `-f` to `swapon`"
+      ],
       "why": "Swap holds pieces of memory, so only root should read the file.",
       "hint": "What is written into swap? Part 3."
     }

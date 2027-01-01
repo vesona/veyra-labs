@@ -176,7 +176,9 @@ export default function ProblemsPage() {
 
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description="Choose where to work.">
         <div className="space-y-4">
-          {chosen && <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>}
+          {chosen && (isExam(chosen.id)
+            ? <p className="text-sm">You have {chosen.estimatedMinutes} minutes. The clock starts at once and does not stop. There are no hints and no AI until it ends.</p>
+            : <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>)}
           <Field>
             Where to practice
             <select value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
@@ -220,9 +222,9 @@ export default function ProblemsPage() {
           <Alert>{failure}</Alert>
           {lab && boxed === false && !approved && <p className="text-sm text-muted">Tick the approval box above to start.</p>}
           <Button size="lg" className="w-full" onClick={() => start()} disabled={busy || (!lab && !simulation) || (!!lab && !boxed && !approved)}>
-            {busy ? <><Loader2 size={18} className="animate-spin" /> Preparing the environment…</> : 'Start problem'}
+            {busy ? <><Loader2 size={18} className="animate-spin" /> Preparing the environment…</> : isExam(chosen?.id ?? '') ? 'Start the exam' : 'Start problem'}
           </Button>
-          {!lab && simulation && (
+          {!lab && simulation && !isExam(chosen?.id ?? '') && (
             <p className="text-center text-sm">
               <TextButton disabled={busy} onClick={() => start(true)}>Walk me through it</TextButton>
               <span className="text-muted"> · the app plays the solution and explains it. Counts as practice.</span>

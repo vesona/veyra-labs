@@ -10,84 +10,240 @@
   "after": [
     "rhcsa-partitions"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-partitions",
+      "need": "A disk is cut into partitions, which appear as files such as `/dev/vdb1`."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "Every file and folder has an owner, and `chown` changes it."
+    }
+  ],
   "machine": {
     "setup": [
-      "parted -s /dev/vdc mklabel gpt",
-      "parted -s /dev/vdc mkpart reports xfs 1MiB 1025MiB",
-      "parted -s /dev/vdc mkpart archive ext4 1025MiB 2049MiB",
-      "parted -s /dev/vdc mkpart transfer fat32 2049MiB 2561MiB"
+      "parted -s /dev/vdb mklabel gpt mkpart reports 1MiB 1025MiB mkpart archive 1025MiB 2049MiB mkpart usb 2049MiB 2561MiB",
+      "parted -s /dev/vdc mklabel gpt mkpart a 1MiB 1025MiB mkpart b 1025MiB 2049MiB mkpart c 2049MiB 2561MiB"
     ]
   },
   "parts": [
     {
       "title": "Three filesystems",
       "text": [
-        "A **filesystem** is the structure that lets a partition or volume hold files and folders. The exam names three. **XFS** is the Rocky default: it can grow but not shrink. **ext4** is the older Linux standard and can grow and shrink. **VFAT** (the FAT family, FAT32 on larger volumes) is read by nearly every system, so it is used for USB sticks and the EFI boot partition. It has no Linux owners or permissions.",
-        "Making a filesystem erases what was there. Check the device with `lsblk -f` first. `blkid` also shows the type, label and UUID."
+        "A new partition is only raw space. A **filesystem** is the structure written on it that keeps track of files and folders: their names, owners and places on the disk. Writing one is called **formatting**, and it erases what was there.",
+        "The exam names three. **XFS** is the default on Rocky. **ext4** is an older Linux filesystem that can also be made smaller. **VFAT** is read by almost every system, so USB sticks use it, and so does the small partition the computer starts from.",
+        "In the examples, `/dev/vdb` has three empty partitions. Yours for the goals are on `/dev/vdc`."
+      ],
+      "list": [
+        "- `XFS`: the usual choice on Rocky. It can grow but never shrink\n- `ext4`: can grow, and can shrink while it is not in use\n- `VFAT`: for sharing with other systems. It stores no Linux owners or permissions\n- `lsblk -f`: show what filesystem each partition holds"
+      ],
+      "steps": [
+        {
+          "type": "lsblk -f /dev/vdb",
+          "see": "Three partitions with an empty `FSTYPE` column, so none holds a filesystem yet.",
+          "then": [
+            "Run this before you format anything. A name in `FSTYPE` means there may be files on it."
+          ],
+          "output": "NAME   FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS\nvdb\n├─vdb1\n├─vdb2\n└─vdb3"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Check whether any partition on `/dev/vdc` holds a filesystem.",
+          "command": "lsblk -f /dev/vdc",
+          "output": "NAME   FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS\nvdc\n├─vdc1\n├─vdc2\n└─vdc3"
+        }
       ]
     },
     {
-      "title": "Making and labelling",
+      "title": "Make a filesystem and name it",
       "text": [
-        "`mkfs.xfs`, `mkfs.ext4` and `mkfs.vfat` do the work. A **label** is a short name you choose. A **UUID** is a long identifier made for you. The label option is `-L` for XFS and ext4, but `-n` for VFAT. XFS labels hold 12 characters, ext4 16, and VFAT 11.",
-        "`mkfs.xfs` refuses to overwrite an existing filesystem unless you add `-f`, and `mkfs.ext4` asks first in a terminal. `mkfs.vfat` overwrote an ext4 filesystem on our test disk without asking. To rename later, unmount first and use `xfs_admin -L <name> <device>`, `e2label <device> <name>` or `fatlabel <device> <name>`."
+        "One command per type formats a partition. Each starts with `mkfs`, short for make filesystem.",
+        "A **label** is a short name you choose for a filesystem. A **UUID** is a long identifier that the system makes up for it. Both are stored in the filesystem itself, so you can tell filesystems apart even when disk names change."
       ],
-      "walk": [
+      "list": [
+        "- `mkfs.xfs <device>`: make XFS. `-L <label>` names it, up to 12 characters\n- `mkfs.ext4 <device>`: make ext4. `-L <label>` names it, up to 16 characters\n- `mkfs.vfat <device>`: make VFAT. `-n <label>` names it, up to 11 characters\n- `-f` (with `mkfs.xfs`): format even if a filesystem is already there\n- `sudo blkid <device>`: show a filesystem's type, label and UUID\n- `xfs_admin -L <label> <device>`: rename an XFS filesystem that is not in use\n- `e2label <device> <label>`: rename an ext4 filesystem\n- `fatlabel <device> <label>`: rename a VFAT filesystem"
+      ],
+      "steps": [
         {
-          "command": "sudo mkfs.xfs -L reports /dev/vdc1\nsudo mkfs.ext4 -L archive /dev/vdc2\nsudo mkfs.vfat -n TRANSFER /dev/vdc3\nlsblk -f /dev/vdc",
-          "output": "NAME   FSTYPE FSVER LABEL    UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc                                                                              \n├─vdc1 xfs          reports  37d43a4a-8874-47f2-93fd-9d91633590d0                \n├─vdc2 ext4   1.0   archive  a7889485-b2f8-4763-9bb5-4ce5111e6fc4                \n└─vdc3 vfat   FAT32 TRANSFER 0756-D11B                                           ",
-          "note": "Output of lsblk only; the mkfs lines print their own details. Here `/dev/vdc` had three partitions made first. A VFAT UUID is short."
+          "type": "sudo mkfs.xfs -L reports /dev/vdb1",
+          "see": "It prints the details of the new filesystem. The first two lines are shown here. You do not need to read them: no error means it worked.",
+          "output": "meta-data=/dev/vdb1              isize=512    agcount=4, agsize=65536 blks\n         =                       sectsz=512   attr=2, projid32bit=1"
         },
         {
-          "command": "sudo mkfs.xfs /dev/vdc1",
-          "output": "mkfs.xfs: /dev/vdc1 appears to contain an existing filesystem (xfs).\nmkfs.xfs: Use the -f option to force overwrite.",
-          "note": "A safety net. Stop and check the device before reaching for -f."
+          "type": "sudo blkid /dev/vdb1",
+          "see": "The label, the UUID and the type. `PARTLABEL` and `PARTUUID` belong to the partition, not to the filesystem.",
+          "output": "/dev/vdb1: LABEL=\"reports\" UUID=\"fec50738-aa75-4e2c-a649-e35886a978c8\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"reports\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-620000000001\""
         },
-        {"command": "sudo mkfs.vfat -n USB /dev/vdc3\nsudo blkid -s LABEL /dev/vdc3", "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL=\"USB\"", "note": "No question was asked, and the old label TRANSFER is gone with everything else on it."},
-        {"command": "sudo e2fsck -f /dev/vdc2\nsudo resize2fs /dev/vdc2 800M", "builds": true, "output": "e2fsck 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdc2 to 204800 (4k) blocks.\nThe filesystem on /dev/vdc2 is now 204800 (4k) blocks long.", "note": "ext4 gets smaller, unmounted and checked first. There is no command that does this to XFS."}
-      ],
-      "exercise": {"task": "Make an ext4 filesystem labelled `backup` on `/dev/vdc2`, and check it.", "command": "sudo mkfs.ext4 -F -L backup /dev/vdc2\nlsblk -f /dev/vdc2", "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fec50738-aa75-4e2c-a649-e35886a978c8", "note": "It erases what was there."}
-    },
-    {
-      "title": "Mounting and using",
-      "text": [
-        "`mount <device> <folder>` attaches a filesystem, and the folder must exist. Check with `findmnt <folder>` and `df -hT`. `umount <folder>` (one n) detaches it. `-o ro` mounts read-only, and `mount -o remount,rw <folder>` changes options in place. A hand mount is gone after a reboot; the lesson [Disks that are there after a reboot](/learn/rocky-mounts) covers `/etc/fstab`.",
-        "A new filesystem's top folder belongs to root. For XFS and ext4, give people access with `chown` or `chmod` after mounting, so the change is stored on the filesystem. VFAT cannot store owners, so set them as mount options, such as `-o uid=1000,gid=1000`."
-      ],
-      "walk": [
         {
-          "command": "sudo mkdir -p /mnt/transfer\nsudo mount /dev/vdc3 /mnt/transfer\nfindmnt /mnt/transfer\ntouch /mnt/transfer/a",
-          "output": "TARGET        SOURCE    FSTYPE OPTIONS\n/mnt/transfer /dev/vdc3 vfat   rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro\ntouch: cannot touch '/mnt/transfer/a': Permission denied",
-          "note": "`fmask` and `dmask` are a umask for files and for folders. With both at 0022 and no uid option, only root can write."
+          "type": "sudo mkfs.xfs /dev/vdb1",
+          "see": "`mkfs.xfs` refuses, because a filesystem is already there. Stop and check the device before you reach for `-f`.",
+          "then": [
+            "Not every tool protects you. `mkfs.vfat` writes over an old filesystem without asking."
+          ],
+          "output": "mkfs.xfs: /dev/vdb1 appears to contain an existing filesystem (xfs).\nmkfs.xfs: Use the -f option to force overwrite."
         }
       ],
-      "exercise": {"task": "Mount the filesystem of `/dev/vdc1` on a new folder `/mnt/try`, check, and unmount it.", "command": "sudo mkfs.xfs -f /dev/vdc1\nsudo mkdir -p /mnt/try\nsudo mount /dev/vdc1 /mnt/try\nfindmnt /mnt/try\nsudo umount /mnt/try", "output": "TARGET   SOURCE    FSTYPE OPTIONS\n/mnt/try /dev/vdc1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"}
+      "walk": [
+        {
+          "command": "sudo mkfs.vfat -n USB /dev/vdb3; lsblk -f /dev/vdb",
+          "note": "The third partition now shows `vfat` and `USB`. A VFAT UUID is short. The second partition is still empty.",
+          "output": "mkfs.fat 4.2 (2021-01-31)\nNAME   FSTYPE FSVER LABEL   UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdb\n├─vdb1 xfs          reports fec50738-aa75-4e2c-a649-e35886a978c8\n├─vdb2\n└─vdb3 vfat   FAT32 USB     66F5-04AE"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make an ext4 filesystem labelled `backup` on `/dev/vdc2`, and check the result.",
+          "command": "sudo mkfs.ext4 -q -L backup /dev/vdc2\nlsblk -f /dev/vdc2",
+          "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fad4c3be-36ed-4dbc-abdd-0ee1bfea524b"
+        },
+        {
+          "task": "Format `/dev/vdc3` so that a Windows computer can read it, with the label `MUSIC`.",
+          "command": "sudo mkfs.vfat -n MUSIC /dev/vdc3\nsudo blkid /dev/vdc3",
+          "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL_FATBOOT=\"MUSIC\" LABEL=\"MUSIC\" UUID=\"56BB-0B39\" BLOCK_SIZE=\"512\" TYPE=\"vfat\" PARTLABEL=\"c\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\""
+        },
+        {
+          "task": "Make an XFS filesystem on `/dev/vdc1`, and read its UUID.",
+          "command": "sudo mkfs.xfs -q /dev/vdc1\nsudo blkid /dev/vdc1",
+          "output": "/dev/vdc1: UUID=\"59bc7a90-f8b9-48a0-a59d-e4dca0011174\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"a\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\""
+        }
+      ],
+      "more": [
+        "`-q` makes `mkfs.xfs` and `mkfs.ext4` quiet."
+      ]
     },
     {
-      "title": "When umount says busy",
+      "title": "Mount it and use it",
       "text": [
-        "A filesystem cannot be detached while something uses it: an open file, or a shell whose current folder is inside it. `cd` out, then try again. `sudo fuser -vm <folder>` or `sudo lsof <folder>` names the programs holding it (`sudo dnf install lsof` if it is missing).",
-        "For a damaged filesystem, check it unmounted: `xfs_repair` for XFS and `fsck.ext4` for ext4. `xfs_repair -n` only looks and changes nothing."
+        "A filesystem on a partition cannot be used until it is **mounted**: attached to a folder, so that its files appear there. That folder is the **mount point**. `/mnt` is the usual folder for a mount you make by hand.",
+        "`df` shows how full each mounted filesystem is. A mount made by hand lasts until the computer restarts. The [lesson on mounts after a reboot](/learn/rocky-mounts) shows how to keep it.",
+        "The top folder of a new XFS or ext4 filesystem belongs to `root`. To let others write there, change its owner or permissions after mounting."
+      ],
+      "list": [
+        "- `mount <device> <folder>`: attach the filesystem to the folder, which must exist\n- `umount <folder>`: detach it. Note the spelling: one `n`\n- `findmnt <folder>`: show what is mounted there\n- `df -hT <folder>`: show its type, size and used space\n- `-o ro` (with `mount`): mount read-only, so nothing can be changed\n- `-o remount,rw`: change the options of a mount, here back to read-write"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir /mnt/reports; sudo mount /dev/vdb1 /mnt/reports",
+          "see": "Neither command prints anything, which means both worked.",
+          "output": ""
+        },
+        {
+          "type": "findmnt /mnt/reports",
+          "see": "The folder, the partition behind it, the type and the mount options.",
+          "output": "TARGET       SOURCE    FSTYPE OPTIONS\n/mnt/reports /dev/vdb1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+        },
+        {
+          "type": "touch /mnt/reports/a",
+          "see": "You cannot write there yet: the top folder belongs to `root`.",
+          "output": "touch: cannot touch '/mnt/reports/a': Permission denied"
+        },
+        {
+          "type": "sudo chown student:student /mnt/reports; touch /mnt/reports/a",
+          "see": "Now the owner is you, and `touch` works. The change is stored on the filesystem.",
+          "output": ""
+        },
+        {
+          "type": "df -hT /mnt/reports",
+          "see": "Type and size. A new filesystem already uses a little space for itself.",
+          "output": "Filesystem     Type  Size  Used Avail Use% Mounted on\n/dev/vdb1      xfs   960M   51M  910M   6% /mnt/reports"
+        }
       ],
       "walk": [
         {
-          "command": "cd /mnt/reports\nsudo umount /mnt/reports",
-          "noTry": "The practice server lacks these files",
-          "output": "umount: /mnt/reports: target is busy.",
-          "note": "The shell you are typing in is the user of the filesystem."
+          "command": "sudo umount /mnt/reports; ls /mnt/reports",
+          "note": "Nothing is listed. The file is on the filesystem, which is no longer attached. The folder itself is empty.",
+          "output": ""
+        }
+      ],
+      "goals": [
+        {
+          "task": "Mount the filesystem on `/dev/vdc1` on a new folder `/mnt/data`, and show that it is there.",
+          "command": "sudo mkdir /mnt/data\nsudo mount /dev/vdc1 /mnt/data\nfindmnt /mnt/data",
+          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/data /dev/vdc1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+        },
+        {
+          "task": "Create a file `note` in `/mnt/data` that you own.",
+          "command": "sudo chown student:student /mnt/data\ntouch /mnt/data/note\nls -l /mnt/data",
+          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:19 note"
+        },
+        {
+          "task": "Detach that filesystem, then attach it again so that nobody can change anything on it.",
+          "command": "sudo umount /mnt/data\nsudo mount -o ro /dev/vdc1 /mnt/data\nfindmnt /mnt/data",
+          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/mnt/data /dev/vdc1 xfs    ro,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+        }
+      ]
+    },
+    {
+      "title": "Busy, repairs and resizing",
+      "text": [
+        "`umount` refuses while something uses the filesystem: an open file, or a shell whose current folder is inside it. Move out of the folder with `cd` and try again.",
+        "A damaged filesystem is repaired while it is not mounted. Each type has its own tool."
+      ],
+      "list": [
+        "- `sudo fuser -vm <folder>`: list the programs that use it\n- `sudo xfs_repair <device>`: repair XFS. With `-n` it only looks\n- `sudo e2fsck -f <device>`: check and repair ext4\n- `sudo resize2fs <device> <size>`: change the size of an ext4 filesystem, to a size such as `500M`"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkfs.ext4 -q -L archive /dev/vdb2; sudo mount /dev/vdb2 /mnt/reports; cd /mnt/reports; sudo umount /mnt/reports",
+          "see": "The shell you are typing in stands inside the folder, so the filesystem is in use.",
+          "output": "umount: /mnt/reports: target is busy."
+        },
+        {
+          "type": "cd; sudo umount /mnt/reports",
+          "see": "`cd` alone goes to your home folder. Now it detaches, and nothing is printed.",
+          "output": ""
+        }
+      ],
+      "goals": [
+        {
+          "task": "Check the ext4 filesystem on `/dev/vdc2` for errors, then shrink it to 800 MiB.",
+          "command": "sudo e2fsck -f /dev/vdc2\nsudo resize2fs /dev/vdc2 800M",
+          "note": "Check first: `resize2fs` asks for it before it shrinks.",
+          "output": "Pass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nbackup: 12/65536 files (0.0% non-contiguous), 12950/262144 blocks\ne2fsck 1.47.1 (20-May-2024)\nresize2fs 1.47.1 (20-May-2024)\nResizing the filesystem on /dev/vdc2 to 204800 (4k) blocks.\nThe filesystem on /dev/vdc2 is now 204800 (4k) blocks long."
+        }
+      ],
+      "more": [
+        "XFS has no way to shrink. To get a smaller one you copy the files away, make a new filesystem and copy them back.",
+        "`fuser` comes in the package `psmisc`."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "Make the files on the VFAT filesystem of `/dev/vdc3` appear in a new folder `/mnt/usb`, and show how full it is.",
+          "command": "sudo mkdir /mnt/usb\nsudo mount /dev/vdc3 /mnt/usb\ndf -hT /mnt/usb",
+          "output": "Filesystem     Type  Size  Used Avail Use% Mounted on\n/dev/vdc3      vfat  511M  4.0K  511M   1% /mnt/usb"
+        },
+        {
+          "task": "Take that filesystem out of use, and give it the label `PHOTOS` without losing what is on it.",
+          "command": "sudo umount /mnt/usb\nsudo fatlabel /dev/vdc3 PHOTOS\nsudo blkid /dev/vdc3",
+          "output": "/dev/vdc3: LABEL_FATBOOT=\"PHOTOS\" LABEL=\"PHOTOS\" UUID=\"56BB-0B39\" BLOCK_SIZE=\"512\" TYPE=\"vfat\" PARTLABEL=\"c\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\""
         }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "`mkfs` is run on the wrong device", "notice": "Data is gone. `mkfs.vfat` may not even ask.", "avoid": "Look at `lsblk -f` first, and check the device name twice."}
+    {
+      "wrong": "`mkfs` is run on the wrong device",
+      "notice": "Data is gone. `mkfs.vfat` may not even ask.",
+      "avoid": "Look at `lsblk -f` first, and check the device name twice."
+    }
   ],
   "checks": [
     {
       "id": "shrink",
       "prompt": "A volume may need to be made smaller next year, and must keep Linux permissions. Which filesystem do you choose?",
       "answer": "ext4",
-      "wrong": ["XFS", "VFAT", "Swap"],
+      "wrong": [
+        "XFS",
+        "VFAT",
+        "Swap"
+      ],
       "why": "XFS cannot shrink, and VFAT stores no owners.",
       "hint": "Apply both needs to each type. Part 1."
     },
@@ -95,7 +251,11 @@
       "id": "vfatlabel",
       "prompt": "`mkfs.vfat -L USB /dev/sdc1` fails. You want that label. What do you change?",
       "answer": "Use `-n` instead of `-L`",
-      "wrong": ["Use `-f` as well", "Use a label over 11 characters", "Mount the partition first"],
+      "wrong": [
+        "Use `-f` as well",
+        "Use a label over 11 characters",
+        "Mount the partition first"
+      ],
       "why": "VFAT takes its label with `-n`. XFS and ext4 use `-L`.",
       "hint": "The three tools do not share every letter. Part 2."
     },
@@ -103,7 +263,11 @@
       "id": "busy",
       "prompt": "`umount /srv/data` says the target is busy. No program has a file open there, as far as you know. What is a likely cause?",
       "answer": "A shell whose current folder is inside it",
-      "wrong": ["A label longer than 12 characters", "A mount made with `-o ro`", "An fstab line for the folder"],
+      "wrong": [
+        "A label longer than 12 characters",
+        "A mount made with `-o ro`",
+        "An fstab line for the folder"
+      ],
       "why": "A shell standing inside counts as using it. `fuser -vm` or `lsof` shows who.",
       "hint": "What besides open files counts as using a folder? Part 4."
     },
@@ -111,7 +275,11 @@
       "id": "owner",
       "prompt": "`/srv/share` is `root:team` with mode `2770`, and the team saves files there. You mount a new ext4 filesystem on it. What must you do so they can again?",
       "answer": "Run `chgrp` and `chmod` on it again",
-      "wrong": ["Remount it with the option `rw`", "Add the team's users to a new group", "Unmount and mount it a second time"],
+      "wrong": [
+        "Remount it with the option `rw`",
+        "Add the team's users to a new group",
+        "Unmount and mount it a second time"
+      ],
       "why": "The folder now shows the new filesystem's top folder, which is root's. Set its group and mode while it is mounted.",
       "hint": "Whose owner and mode do you see while a filesystem is mounted there? Part 3."
     },
@@ -119,7 +287,11 @@
       "id": "force",
       "prompt": "A script runs `mkfs.xfs` on `vdc1` and then `mkfs.vfat` on `vdc2`. Both hold old filesystems, and nothing is typed. What is on them afterwards?",
       "answer": "Old data on `vdc1`, new FAT on `vdc2`",
-      "wrong": ["New filesystems on both of them", "Old data still on both of them", "New XFS on `vdc1`, old data on `vdc2`"],
+      "wrong": [
+        "New filesystems on both of them",
+        "Old data still on both of them",
+        "New XFS on `vdc1`, old data on `vdc2`"
+      ],
       "why": "`mkfs.xfs` refuses without `-f`. `mkfs.vfat` writes over the old filesystem without asking.",
       "hint": "Which of the two tools has a safety net? Part 2."
     }

@@ -8,126 +8,301 @@
   "minutes": 18,
   "summary": "List, create and delete partitions with parted and fdisk, without harming data.",
   "after": [],
+  "before": [
+    {
+      "lesson": "rhcsa-files",
+      "need": "Devices, settings and your own files all live in one tree of folders that starts at `/`."
+    },
+    {
+      "lesson": "rhcsa-sudo",
+      "need": "`sudo` in front of a command runs it as `root`, which may change the system."
+    }
+  ],
   "parts": [
     {
       "title": "Disks, partitions and GPT",
       "text": [
-        "A **partition** is a slice of a disk that is used on its own. The **partition table** at the start of the disk records where each slice begins and ends. **GPT** (GUID Partition Table) is the modern format, and the exam objective names it. The older format is called **MBR**, and tools show it as `dos` or `msdos`.",
-        "Disks are files in `/dev`, such as `/dev/vdb`, `/dev/sdb` or `/dev/nvme0n1`. Partitions add a number: `/dev/vdb1`. On NVMe disks a `p` comes first: `/dev/nvme0n1p1`. Look before you change anything. `lsblk` shows disks, partitions and where they are mounted, and `sudo parted /dev/vdb print` shows one table."
+        "A **disk** is the hardware that keeps files when the machine is off. A **partition** is one part of a disk, used on its own. Cutting a disk into partitions lets one disk do several jobs, such as holding files and holding swap (extra space for when memory runs short).",
+        "The **partition table** is a small list at the start of the disk. It records where each partition begins and ends. **GPT** (GUID Partition Table) is the modern format, and the one the exam asks for. The older format is **MBR**, which the tools call `dos` or `msdos`.",
+        "Linux shows each disk as a file in `/dev`, the folder that holds one file for each device. This machine has two spare disks, `/dev/vdb` and `/dev/vdc`.",
+        "A partition adds a number to the name of its disk. So `/dev/vdb1` is the first partition on `/dev/vdb`.",
+        "On other machines the disk names differ, such as `/dev/sda` or `/dev/nvme0n1`.",
+        "A name that ends in a digit gets a `p` before the partition number, as in `/dev/nvme0n1p1`. Always look before you change anything."
       ],
-      "walk": [
+      "list": [
+        "- `lsblk <disk>`: list a disk and its partitions, with their sizes and where they are in use\n- `sudo parted <disk> print`: show the partition table of one disk"
+      ],
+      "steps": [
         {
-          "command": "sudo parted /dev/vdb print",
-          "output": "Error: /dev/vdb: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: ",
-          "note": "An empty disk has no table yet. This is not a fault."
+          "type": "lsblk",
+          "see": "Every disk and its partitions. `vda` holds the running system: do not touch it. `vdb` and `vdc` have no partitions.",
+          "then": [
+            "The columns that matter:",
+            "- `NAME`: the file in `/dev`\n- `SIZE`: how big it is\n- `TYPE`: `disk` for a whole disk, `part` for a partition\n- `MOUNTPOINTS`: the folder where its files appear, if it is in use"
+          ],
+          "output": "NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nvda    252:0    0   20G  0 disk\n├─vda1 252:1    0    2M  0 part\n├─vda2 252:2    0  200M  0 part /boot/efi\n├─vda3 252:3    0    2G  0 part [SWAP]\n└─vda4 252:4    0 17.8G  0 part /\nvdb    252:16   0    5G  0 disk\nvdc    252:32   0    5G  0 disk"
         },
         {
-          "command": "lsblk /dev/vdb",
-          "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb  252:16   0   5G  0 disk ",
-          "note": "No partitions and nothing mounted. Still check that it is the disk you were told to use."
+          "type": "sudo parted /dev/vdb print",
+          "see": "The word `Error` looks alarming, but nothing is wrong. An empty disk has no partition table yet, so `Partition Table: unknown`.",
+          "output": "Error: /dev/vdb: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: "
         }
       ],
-      "exercise": {"task": "Before touching the disk `/dev/vdc`, save what is on it to `vdc-before.txt`.", "command": "sudo parted /dev/vdc print > vdc-before.txt\nlsblk /dev/vdc >> vdc-before.txt\ncat vdc-before.txt", "output": "Error: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: \nNAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk"}
-    },
-    {
-      "title": "fdisk, step by step",
-      "text": [
-        "`sudo fdisk /dev/vdb` opens a menu. Nothing is written until you press `w`, and `q` leaves without saving. `m` prints the help, so you do not need to memorise the letters. The main ones are `g` (new GPT table), `n` (new partition), `t` (change type), `d` (delete), `p` (print) and `w` (write).",
-        "A trap: on an empty disk `fdisk` starts an MBR table by itself. Press `g` first. At the `n` prompts, press Enter to accept the number and the first sector. For the last sector type a size with a plus sign, such as `+1G` or `+500M`. Never press `g` on a disk that already holds partitions, because it throws the table away.",
-        "`fdisk` calls the partition table a **disklabel**. A **sector** is the smallest piece of a disk with its own number, here 512 bytes. In sizes, `G` means GiB and `M` means MiB in `fdisk`."
-      ],
       "walk": [
         {
-          "command": "sudo fdisk /dev/vdb",
-          "output": "Welcome to fdisk (util-linux 2.40.2).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier 0xdf181e38.\n\nCommand (m for help): g\nCreated a new GPT disklabel (GUID: 9F9BA449-94DF-424F-854A-CC4069D16763).\n\nCommand (m for help): n\nPartition number (1-128, default 1): \nFirst sector (2048-10485726, default 2048): \nLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485726, default 10483711): +1G\n\nCreated a new partition 1 of type 'Linux filesystem' and of size 1 GiB.",
-          "note": "Note the warning about MBR at the top, and how g replaces it."
-        },
+          "command": "lsblk /dev/vdc",
+          "note": "One line, of type `disk`, with no lines under it: no partitions.",
+          "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk"
+        }
+      ],
+      "goals": [
         {
-          "where": "In fdisk",
-          "command": "t",
-          "output": "Command (m for help): t\nPartition number (1,2, default 2): 2\nPartition type or alias (type L to list all): swap\n\nChanged type of partition 'Linux filesystem' to 'Linux swap'.\n\nCommand (m for help): p\nDisk /dev/vdb: 5 GiB, 5368709120 bytes, 10485760 sectors\nUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: 9F9BA449-94DF-424F-854A-CC4069D16763\n\nDevice       Start     End Sectors  Size Type\n/dev/vdb1     2048 2099199 2097152    1G Linux filesystem\n/dev/vdb2  2099200 3123199 1024000  500M Linux swap\n\nCommand (m for help): w\nThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.",
-          "note": "Before this, `n` was used once more to make partition 2 of `+500M`. Read the p listing before w. The type is a label for people and tools, such as swap or lvm. It does not format anything."
+          "task": "Find out whether `/dev/vdc` already has a partition table.",
+          "command": "sudo parted /dev/vdc print",
+          "output": "Error: /dev/vdc: unrecognised disk label\nModel: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: unknown\nDisk Flags: "
         }
       ]
     },
     {
-      "title": "parted, one command at a time",
+      "title": "parted: one command for each change",
       "text": [
-        "`parted` can do each change in one command, and it **writes at once**. There is no `w` and no undo. `mklabel gpt` makes a new empty table and destroys the old one. On a disk that already has a table, `parted` asks Yes/No first, but not with `-s`. `mkpart` on GPT takes a name, an optional filesystem type, a start and an end. The type only sets the partition's type code; it does not make a filesystem.",
-        "`MiB` and `GiB` count in steps of 1024, while `MB` and `GB` count in 1000s, so `GB` is a smaller unit. Start the first partition at `1MiB` so it is **aligned**: it starts where the disk's own blocks start, which keeps it fast. `set 3 lvm on` or `set 1 swap on` sets a type. If parted says the closest location it can manage is different, your range covers space that is not free, often another partition.",
-        "For example, `sudo parted -s /dev/vdc rm 2` prints nothing, and partition 2 is gone the moment you press Enter. `print` no longer lists it, and there was never anything to save."
+        "`parted` is a tool that changes partition tables. You give it the disk and then what to do. It **writes to the disk at once**: there is no save step and no undo. Check the disk name twice before you press Enter.",
+        "A new partition needs a start and an end, which are two places on the disk, not a size. A 1 GiB partition that starts at `1MiB` ends at `1025MiB`.",
+        "`MiB` and `GiB` count in steps of 1024.",
+        "`MB` and `GB` count in steps of 1000, so each is a little smaller.",
+        "Use the unit the task uses. Start the first partition at `1MiB`, which keeps the disk fast."
+      ],
+      "list": [
+        "- `mklabel gpt`: write a new, empty GPT table. Everything listed in the old table is lost\n- `mkpart <name> <start> <end>`: make a partition. On GPT the first word is a name you choose\n- `rm <number>`: delete the partition with that number\n- `print`: show the table\n- `print free`: show the table and the unused space\n- `-s` (`--script`): ask no questions"
+      ],
+      "steps": [
+        {
+          "type": "sudo parted -s /dev/vdb mklabel gpt",
+          "see": "Nothing is printed, which means it worked. The disk now has an empty GPT table.",
+          "output": ""
+        },
+        {
+          "type": "sudo parted -s /dev/vdb mkpart data 1MiB 1025MiB",
+          "see": "A partition called `data`, 1 GiB long. Again nothing is printed, so look with `print` afterwards.",
+          "output": ""
+        },
+        {
+          "type": "sudo parted /dev/vdb print free",
+          "see": "Partition 1 and the free space after it. `parted` shows `1075MB` because it prints in units of 1000.",
+          "then": [
+            "Use the free space to choose the next start. The small gap before partition 1 is normal."
+          ],
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n        17.4kB  1049kB  1031kB  Free Space\n 1      1049kB  1075MB  1074MB               data\n        1075MB  5369MB  4294MB  Free Space"
+        }
       ],
       "walk": [
         {
-          "command": "sudo parted -s /dev/vdc mklabel gpt mkpart swap1 linux-swap 1MiB 513MiB\nsudo parted -s /dev/vdc mkpart data xfs 513MiB 1537MiB\nsudo parted /dev/vdc print",
-          "noTry": "The practice server has no such command",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  538MB   537MB                swap1  swap\n 2      538MB   1612MB  1074MB               data",
-          "note": "-s means script mode: no questions. File system stays empty until you run mkfs or mkswap."
-        },
-        {
-          "command": "sudo parted -s /dev/vdc mkpart big 1GiB 3GiB",
-          "noTry": "The practice server has no such command",
-          "output": "Error: You requested a partition from 1074MB to 3221MB (sectors 2097152..6291455).\nThe closest location we can manage is 1612MB to 3221MB (sectors 3147776..6291455).",
-          "note": "The start lies inside partition 2. Use print free to see the gaps."
+          "command": "sudo parted -s /dev/vdb mkpart logs 1025MiB 2049MiB; lsblk /dev/vdb",
+          "note": "The second partition is `vdb2`. It starts where the first ends, and `lsblk` counts in GiB, so both show `1G`.",
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb    252:16   0   5G  0 disk\n├─vdb1 252:17   0   1G  0 part\n└─vdb2 252:18   0   1G  0 part"
         }
       ],
-      "exercise": {"task": "Give `/dev/vdc` a new GPT table with one partition of 512 MiB called `test`.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart test 1MiB 513MiB\nlsblk /dev/vdc", "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n└─vdc1 252:33   0 512M  0 part", "note": "Only do this on a disk that holds nothing you need."}
+      "goals": [
+        {
+          "task": "Give `/dev/vdc` a GPT table with one partition of 512 MiB called `test`.",
+          "command": "sudo parted -s /dev/vdc mklabel gpt\nsudo parted -s /dev/vdc mkpart test 1MiB 513MiB\nlsblk /dev/vdc",
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n└─vdc1 252:33   0 512M  0 part"
+        },
+        {
+          "task": "Add a partition of 1 GiB on `/dev/vdc`, directly after the first one. Call it `more`.",
+          "command": "sudo parted -s /dev/vdc mkpart more 513MiB 1537MiB\nlsblk /dev/vdc",
+          "note": "The end of the first partition is the start of the second.",
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n├─vdc1 252:33   0 512M  0 part\n└─vdc2 252:34   0   1G  0 part"
+        }
+      ],
+      "more": [
+        "If the start and end you give overlap another partition, `parted` refuses, and says which space it could use. Without `-s` it offers that space and waits for Yes or No.",
+        "`mkpart` can also take a filesystem type, as in `mkpart data xfs 1MiB 1025MiB`. That only records a label for the type. It does not prepare the partition to hold files. The next lesson does that."
+      ]
     },
     {
-      "title": "Deleting, safely",
+      "title": "fdisk: a menu that saves at the end",
       "text": [
-        "Before you delete a partition, stop using it. Unmount it (`umount`), turn off swap on it (`swapoff`), and remove its line from `/etc/fstab`. A line left behind for a missing disk can stop the next boot.",
-        "Then delete with `d` in fdisk, or `sudo parted /dev/vdb rm 2`. Adding a partition in free space does not touch the others. That is what the exam means by adding storage **non-destructively**. If the kernel does not show a change, run `sudo partprobe /dev/vdb` and then `sudo udevadm settle`.",
-        "For example, a disk has partition 1 from 1 MiB to 1 GiB, holding files. `sudo parted /dev/vdb mkpart logs 1GiB 2GiB` adds partition 2 in the free space, and `print` shows partition 1 with the same start and end as before. After `swapoff /dev/vdb3` and `rm 3`, `grep vdb3 /etc/fstab` still prints the old swap line until you delete it yourself.",
-        "The `gdisk` and `sgdisk` tools that some guides use are not in the Rocky Linux 10 repositories, so practise with `parted` and `fdisk`."
+        "`fdisk` does the same job as `parted`, through a menu of one-letter commands. Its changes stay in memory until you press `w`. That makes it a good tool when you want to check before writing.",
+        "On an empty disk `fdisk` starts an old MBR table by itself. Press `g` first to make a GPT table. Never press `g` on a disk that holds partitions you want, because it replaces the table."
       ],
-      "exercise": {"task": "Make a partition on an empty `/dev/vdc`, then remove it again.", "command": "sudo parted -s /dev/vdc mklabel gpt mkpart old 1MiB 257MiB\nsudo parted -s /dev/vdc rm 1\nlsblk /dev/vdc", "output": "NAME MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc  252:32   0   5G  0 disk"}
+      "list": [
+        "- `m`: show the help, so you need not memorise the letters\n- `g`: new, empty GPT table\n- `n`: new partition\n- `p`: show the table as it would be written\n- `t`: change the type of a partition\n- `d`: delete a partition\n- `w`: write the changes and leave\n- `q`: leave without writing anything"
+      ],
+      "steps": [
+        {
+          "do": "Type `sudo fdisk /dev/vdc` and press Enter.",
+          "see": "The menu opens and shows `Command (m for help):`. Nothing changes on the disk yet. If the disk had no table, you would press `g` next."
+        },
+        {
+          "do": "Press `p`, then Enter.",
+          "see": "The table as it is now. Read it before you change it."
+        },
+        {
+          "do": "Press `n`, then Enter for the partition number, and Enter again for the first sector.",
+          "see": "A **sector** is a very small numbered piece of the disk. Enter accepts the number that `fdisk` offers."
+        },
+        {
+          "do": "At the last sector, type `+256M`, then Enter.",
+          "see": "The plus sign gives a size instead of a place. Here `M` means MiB and `G` means GiB."
+        },
+        {
+          "do": "Press `p` to check, then `q`.",
+          "see": "`q` throws the change away. Use `w` only when `p` shows what you want."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Using `fdisk`, add a partition of 256 MiB to `/dev/vdc`, next to those already there.",
+          "command": "printf 'n\\n\\n\\n+256M\\nw\\n' | sudo fdisk /dev/vdc\nlsblk /dev/vdc",
+          "note": "In the menu you type `n`, Enter, Enter, `+256M`, `w`. The line shown here feeds those same keys to `fdisk`.",
+          "output": "\nWelcome to fdisk (util-linux 2.40.2).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nCommand (m for help): Partition number (3-128, default 3): First sector (3147776-10485726, default 3147776): Last sector, +/-sectors or +/-size{K,M,G,T,P} (3147776-10485726, default 10483711): \nCreated a new partition 3 of type 'Linux filesystem' and of size 256 MiB.\n\nCommand (m for help): The partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.\n\nNAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdc    252:32   0   5G  0 disk\n├─vdc1 252:33   0 512M  0 part\n├─vdc2 252:34   0   1G  0 part\n└─vdc3 252:35   0 256M  0 part"
+        }
+      ],
+      "more": [
+        "`sudo fdisk -l <disk>` prints the table without opening the menu. `fdisk` calls the partition table a **disklabel**."
+      ]
+    },
+    {
+      "title": "Types, and deleting safely",
+      "text": [
+        "A partition has a **type**: a mark that says what it is meant for. It is a note for people and tools. It does not change what is on the partition.",
+        "Before you delete a partition, make sure nothing uses it: `MOUNTPOINTS` in `lsblk` must be empty. The [filesystems lesson](/learn/rhcsa-filesystems) shows how to take one out of use.",
+        "Also remove its line from `/etc/fstab`, the list of what is used at every start. A line left behind can stop the next start. The [mounts lesson](/learn/rocky-mounts) teaches that file.",
+        "Adding a partition in free space leaves the others alone. The exam calls this adding storage **non-destructively**. Use `mkpart` for it, and never `mklabel` on a disk that is already in use."
+      ],
+      "list": [
+        "- `set <number> swap on`: mark a partition as swap (in `parted`)\n- `set <number> lvm on`: mark it for LVM, which pools disks: see the [LVM lesson](/learn/rhcsa-volumes)\n- `sudo partprobe <disk>`: ask the system to read the table again\n- `sudo udevadm settle`: wait until the new files in `/dev` are ready"
+      ],
+      "steps": [
+        {
+          "type": "sudo parted -s /dev/vdb set 2 swap on",
+          "see": "No output. The type of partition 2 is now swap.",
+          "output": ""
+        },
+        {
+          "type": "sudo parted /dev/vdb print",
+          "see": "The `Flags` column shows the type of partition 2.",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  1075MB  1074MB               data\n 2      1075MB  2149MB  1074MB               logs  swap"
+        },
+        {
+          "type": "sudo parted -s /dev/vdb rm 2",
+          "see": "Partition 2 is gone the moment you press Enter. `rm` asks nothing with `-s`.",
+          "then": [
+            "You rarely need `partprobe`. Run it if `lsblk` does not show a change you made."
+          ],
+          "output": ""
+        }
+      ],
+      "walk": [
+        {
+          "command": "lsblk /dev/vdb",
+          "note": "Only `vdb1` is left. Deleting one partition does not move or renumber the others.",
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nvdb    252:16   0   5G  0 disk\n└─vdb1 252:17   0   1G  0 part"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Mark the partition `more` on `/dev/vdc` for LVM.",
+          "command": "sudo parted -s /dev/vdc set 2 lvm on\nsudo parted /dev/vdc print",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 1      1049kB  538MB   537MB                test\n 2      538MB   1612MB  1074MB               more  lvm\n 3      1612MB  1880MB  268MB"
+        },
+        {
+          "task": "Delete the partition called `test` from `/dev/vdc`, and check that the others are still there.",
+          "command": "sudo parted -s /dev/vdc rm 1\nsudo parted /dev/vdc print",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name  Flags\n 2      538MB   1612MB  1074MB               more  lvm\n 3      1612MB  1880MB  268MB"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "On `/dev/vdb`, there is free space after partition 1. Add a partition of 300 MiB there, marked as swap, without harming partition 1.",
+          "command": "sudo parted -s /dev/vdb mkpart extra 1025MiB 1325MiB\nsudo parted -s /dev/vdb set 2 swap on\nsudo parted /dev/vdb print",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdb: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  1075MB  1074MB               data\n 2      1075MB  1389MB  315MB                extra  swap"
+        },
+        {
+          "task": "`/dev/vda` holds the running system. Save the list of its partitions, with their sizes, in the file `system.txt`, then print that file.",
+          "command": "lsblk /dev/vda > system.txt\ncat system.txt",
+          "output": "NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nvda    252:0    0   20G  0 disk\n├─vda1 252:1    0    2M  0 part\n├─vda2 252:2    0  200M  0 part /boot/efi\n├─vda3 252:3    0    2G  0 part [SWAP]\n└─vda4 252:4    0 17.8G  0 part /"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "A size in MB is used where the task says MiB", "notice": "`lsblk` shows a partition a little smaller than asked.", "avoid": "Copy the unit from the task. MiB counts in 1024s."}
+    {
+      "wrong": "A size in MB is used where the task says MiB",
+      "notice": "`lsblk` shows a partition a little smaller than asked.",
+      "avoid": "Copy the unit from the task. MiB counts in 1024s."
+    }
   ],
   "checks": [
     {
       "id": "mbr",
       "prompt": "`sudo parted /dev/vdb print` shows `msdos` after you added a partition to an empty disk with `fdisk`. The task asked for GPT. What did you skip?",
       "answer": "`g`, before adding the partition",
-      "wrong": ["`w`, after adding the partition", "`t`, to set the partition type", "`mkfs`, on the new partition"],
+      "wrong": [
+        "`w`, after adding the partition",
+        "`t`, to set the partition type",
+        "`mkfs`, on the new partition"
+      ],
       "why": "`fdisk` starts an MBR table on an empty disk unless you make a GPT table with `g`. `msdos` is MBR.",
-      "hint": "What does `fdisk` do on an empty disk if you say nothing? Part 2."
+      "hint": "What does `fdisk` do on an empty disk if you say nothing? Part 3."
     },
     {
       "id": "parted-now",
       "prompt": "You type `mklabel gpt` with `parted -s` on a disk that holds data, then realise it is the wrong disk and quit. What is the state of the disk?",
       "answer": "The old partition table is already gone",
-      "wrong": ["Untouched, as you never wrote it", "Untouched until the next reboot, when the kernel reads it again", "Safe, as `-s` always asks you before it writes anything"],
+      "wrong": [
+        "Untouched, as you never wrote it",
+        "Untouched until the next reboot, when the kernel reads it again",
+        "Safe, as `-s` always asks you before it writes anything"
+      ],
       "why": "`parted` writes at once, and `-s` skips the question.",
-      "hint": "Which tool waits for `w`, and which does not? Part 3."
+      "hint": "Which tool waits for `w`, and which does not? Part 2."
     },
     {
       "id": "plus",
       "prompt": "A new partition must be 2 GiB, after one that ends at 1 GiB. With `parted mkpart`, which start and end do it?",
       "answer": "`1GiB 3GiB`",
-      "wrong": ["`1GiB 2GiB`", "`0GiB 2GiB`", "`1GB 3GB`"],
+      "wrong": [
+        "`1GiB 2GiB`",
+        "`0GiB 2GiB`",
+        "`1GB 3GB`"
+      ],
       "why": "`mkpart` takes a start and an end, so the size is the difference. `GB` counts in 1000s.",
-      "hint": "`parted` wants two places on the disk, not a size. Part 3."
+      "hint": "`parted` wants two places on the disk, not a size. Part 2."
     },
     {
       "id": "add",
       "prompt": "A disk has `vdb1` with files on it and free space after it. Someone proposes `parted mklabel gpt`, then two new partitions. What happens to the files?",
       "answer": "`vdb1` is no longer listed in the table",
-      "wrong": ["They stay, as only free space is used", "They stay, but `vdb1` gets a new number", "They move to the first new partition"],
+      "wrong": [
+        "They stay, as only free space is used",
+        "They stay, but `vdb1` gets a new number",
+        "They move to the first new partition"
+      ],
       "why": "`mklabel` writes a new, empty table, and `parted` writes at once. Adding storage safely uses `mkpart` alone.",
-      "hint": "What does `mklabel` do to a table that already has entries? Parts 3 and 4."
+      "hint": "What does `mklabel` do to a table that already has entries? Parts 2 and 4."
     },
     {
       "id": "stale",
       "prompt": "You ran `umount /data` and `parted /dev/vdb rm 1`, all without errors. Why might the next boot still stop?",
       "answer": "`/etc/fstab` still has a line for it",
-      "wrong": ["The disk now has no partition table", "`rm` needs `w` in `parted` to be saved", "The kernel was not told with `mkfs`"],
+      "wrong": [
+        "The disk now has no partition table",
+        "`rm` needs `w` in `parted` to be saved",
+        "The kernel was not told with `mkfs`"
+      ],
       "why": "A line for a partition that is gone can stop the boot.",
       "hint": "What still expects the partition at boot? Part 4."
     }
   ],
-  "practice": ["rhcsa-storage-partitions"]
+  "practice": [
+    "rhcsa-storage-partitions"
+  ]
 }

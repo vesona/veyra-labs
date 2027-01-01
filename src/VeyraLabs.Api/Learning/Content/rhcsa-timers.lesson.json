@@ -11,88 +11,200 @@
     "rhcsa-scheduling",
     "rhcsa-services"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-scheduling",
+      "need": "`cron` runs jobs on a timetable; a timer does the same through systemd."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "systemd runs services, and `systemctl enable --now` starts one now and at boot."
+    }
+  ],
+  "machine": {
+    "setup": [
+      "printf '[Unit]\\nDescription=Write a heartbeat line\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/bash -c \"echo beat >> /var/tmp/beat.log\"\\n' > /etc/systemd/system/heartbeat.service",
+      "printf '[Unit]\\nDescription=Run heartbeat every two minutes\\n\\n[Timer]\\nOnCalendar=*:0/2\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/heartbeat.timer",
+      "systemctl daemon-reload"
+    ]
+  },
   "parts": [
     {
-      "title": "Two units, one job",
+      "title": "Two files, one job",
       "text": [
-        "A **timer** is a systemd unit that starts another unit at a time. You write two files with the same name in `/etc/systemd/system`: `name.service` says what to run, and `name.timer` says when. A different unit can be named with `Unit=`.",
-        "For a job that runs and finishes, the service uses `Type=oneshot`. Give `ExecStart=` the full path of a program (a bare name is found in the standard folders alone). It is not a shell, so for `>>` or pipes call `/bin/bash -c \"...\"`."
+        "A **timer** is systemd's way to run something on a timetable, and another choice besides `cron`. A **unit** is a thing that systemd looks after, described in a small text file. A service is one kind of unit, and a timer is another.",
+        "You write two files with the same name in `/etc/systemd/system`, the folder for your own units. `name.service` says **what** to run. `name.timer` says **when**.",
+        "For a job that runs and then ends, the service uses `Type=oneshot`. `ExecStart=` is the program to run, with its full path."
       ],
-      "walk": [
+      "list": [
+        "- `[Unit]`: holds `Description=`, a short text about the unit\n- `[Service]`: holds `Type=` and `ExecStart=`\n- `User=` (in `[Service]`): the account that runs the program. Without it, `root`\n- `[Timer]`: holds the time, such as `OnCalendar=`\n- `[Install]`: holds `WantedBy=timers.target`, so the timer can start at boot"
+      ],
+      "steps": [
         {
-          "command": "cat /etc/systemd/system/heartbeat.service",
-          "output": "[Unit]\nDescription=Write a heartbeat line\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"echo beat >> /var/tmp/beat.log\"",
-          "note": "What to run. It has no `[Install]` part, because the timer starts it."
+          "type": "cat /etc/systemd/system/heartbeat.service",
+          "see": "The service: what to run. It has no `[Install]` part, because the timer starts it.",
+          "then": [
+            "`ExecStart=` is not a shell. For `>>` or a pipe, run the shell yourself, as this file does with `/bin/bash -c`."
+          ],
+          "output": "[Unit]\nDescription=Write a heartbeat line\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"echo beat >> /var/tmp/beat.log\""
         },
         {
-          "command": "cat /etc/systemd/system/heartbeat.timer",
-          "output": "[Unit]\nDescription=Run heartbeat every two minutes\n\n[Timer]\nOnCalendar=*:0/2\nPersistent=true\n\n[Install]\nWantedBy=timers.target",
-          "note": "When to run it."
+          "type": "cat /etc/systemd/system/heartbeat.timer",
+          "see": "The timer: when to run it. This one runs every two minutes.",
+          "output": "[Unit]\nDescription=Run heartbeat every two minutes\n\n[Timer]\nOnCalendar=*:0/2\nPersistent=true\n\n[Install]\nWantedBy=timers.target"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out what `heartbeat` runs, and print only that line.",
+          "command": "grep ExecStart /etc/systemd/system/heartbeat.service",
+          "output": "ExecStart=/bin/bash -c \"echo beat >> /var/tmp/beat.log\""
         }
       ]
     },
     {
       "title": "Saying when",
       "text": [
-        "`OnCalendar=` is a clock time. The full form is `weekday year-month-day hour:minute:second`, and you may leave out the parts you do not need: `Mon..Fri 02:30`, or just `daily`.",
-        "`*` means every. `0/15` means start at 0 and repeat every 15, so `*:0/15` is every hour, at minutes 0, 15, 30 and 45. The `*:0/2` in the example is every two minutes.",
-        "`OnBootSec=10min` counts from boot, and `OnUnitActiveSec=1h` counts from the last run. Use them together: without a first run, the second has nothing to count from.",
-        "`Persistent=true` runs a calendar job soon after boot if its time passed while the machine was off. Timers may fire up to a minute late unless `AccuracySec=` is smaller. Test an expression with `systemd-analyze calendar`. See `man systemd.time` and `man systemd.timer`.",
-        "For example, a job set for Sundays at 03:00 with `Persistent=true`, on a machine that is off all of Sunday, runs soon after it is switched on again."
+        "`OnCalendar=` is a time on the clock. The full form is weekday, date and time, such as `Mon *-*-* 02:30:00`. You may leave parts out.",
+        "`systemd-analyze calendar` shows how systemd reads a time, and when it happens next. Use it to check before you trust your own text."
       ],
-      "walk": [
+      "list": [
+        "- `*`: every\n- `daily`, `weekly`: short words for the start of each day or week\n- `Mon..Fri 02:30`: Monday to Friday at 02:30\n- `*:0/15`: every hour, at minutes 0, 15, 30 and 45. `0/15` means: start at 0, then every 15\n- `OnBootSec=10min`: 10 minutes after the start of the computer\n- `OnUnitActiveSec=1h`: one hour after the last run\n- `Persistent=true`: run soon after boot if the time passed while the computer was off"
+      ],
+      "steps": [
         {
-          "command": "systemd-analyze calendar \"Mon..Fri 02:30\"",
-          "output": "  Original form: Mon..Fri 02:30\nNormalized form: Mon..Fri *-*-* 02:30:00\n    Next elapse: Wed 2026-12-30 02:30:00 UTC\n       From now: 7h left",
-          "note": "It shows how the text is understood and when it fires next."
+          "type": "systemd-analyze calendar \"Mon..Fri 02:30\"",
+          "see": "The `Normalized form` is how systemd reads your text. `Next elapse` is the next run.",
+          "output": "  Original form: Mon..Fri 02:30\nNormalized form: Mon..Fri *-*-* 02:30:00\n    Next elapse: Mon 2027-01-04 02:30:00 UTC\n       From now: 2 days left"
+        },
+        {
+          "type": "systemd-analyze calendar \"*:0/15\"",
+          "see": "Every quarter of an hour, all day.",
+          "then": [
+            "A timer may fire up to a minute late, unless you set `AccuracySec=`.",
+            "`OnUnitActiveSec=` needs a first run to count from, so use it with `OnBootSec=`."
+          ],
+          "output": "  Original form: *:0/15\nNormalized form: *-*-* *:00/15:00\n    Next elapse: Fri 2027-01-01 03:30:00 UTC\n       From now: 9min left"
         }
       ],
-      "exercise": {"task": "Write the time for a timer that runs every weekday at 18:30, and let systemd confirm that you wrote what you meant.", "command": "systemd-analyze calendar \"Mon..Fri 18:30\"", "output": "  Original form: Mon..Fri 18:30\nNormalized form: Mon..Fri *-*-* 18:30:00\n    Next elapse: Fri 2027-01-01 18:30:00 UTC\n       From now: 18h left"}
-    },
-    {
-      "title": "Enable the timer",
-      "text": [
-        "After writing or changing unit files run `sudo systemctl daemon-reload`. Then enable the **timer**, not the service: `systemctl enable --now <name>.timer`. `enable` makes it start at boot, `--now` starts it now."
-      ],
       "walk": [
         {
-          "command": "sudo systemctl enable --now heartbeat.timer",
-          "output": "Created symlink '/etc/systemd/system/timers.target.wants/heartbeat.timer' → '/etc/systemd/system/heartbeat.timer'.",
-          "note": "Enabled for every boot."
+          "command": "systemd-analyze calendar weekly",
+          "note": "`weekly` is Monday at midnight.",
+          "output": "  Original form: weekly\nNormalized form: Mon *-*-* 00:00:00\n    Next elapse: Mon 2027-01-04 00:00:00 UTC\n       From now: 2 days left"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Check the text for a job that runs on Sundays at 03:00.",
+          "command": "systemd-analyze calendar \"Sun 03:00\"",
+          "output": "  Original form: Sun 03:00\nNormalized form: Sun *-*-* 03:00:00\n    Next elapse: Sun 2027-01-03 03:00:00 UTC\n       From now: 1 days left"
         },
         {
-          "command": "systemctl list-timers heartbeat.timer",
-          "output": "NEXT                            LEFT LAST                         PASSED UNIT            ACTIVATES\nTue 2026-12-29 18:42:00 UTC 1min 41s Tue 2026-12-29 18:40:06 UTC 11s ago heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too.",
-          "note": "Next run, last run and what it starts."
-        },
-        {"command": "sudo mkdir -p /etc/systemd/system/heartbeat.service.d\nprintf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/heartbeat.service.d/nice.conf\nsudo systemctl stop heartbeat.service", "output": "[Service]\nNice=10\nWarning: The unit file, source configuration file or drop-ins of heartbeat.service changed on disk. Run 'systemctl daemon-reload' to reload units.", "note": "A file on disk changed, and systemd still works from what it read before. `daemon-reload` makes it read again."}
+          "task": "Check the text for a job that runs at 04:00 on the first day of every month.",
+          "command": "systemd-analyze calendar \"*-*-01 04:00\"",
+          "note": "A date is written year-month-day.",
+          "output": "  Original form: *-*-01 04:00\nNormalized form: *-*-01 04:00:00\n    Next elapse: Fri 2027-01-01 04:00:00 UTC\n       From now: 39min left"
+        }
       ],
-      "exercise": {"task": "Make sure the timer `heartbeat` starts now and at boot, then find its next run.", "command": "sudo systemctl enable --now heartbeat.timer\nsystemctl list-timers heartbeat.timer", "output": "Created symlink '/etc/systemd/system/timers.target.wants/heartbeat.timer' → '/etc/systemd/system/heartbeat.timer'.\nNEXT                        LEFT LAST PASSED UNIT            ACTIVATES\nThu 2026-12-31 23:42:00 UTC  54s -         - heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too."}
+      "more": [
+        "`man systemd.time` describes every way to write a time, and `man systemd.timer` every timer setting."
+      ]
     },
     {
-      "title": "Check the run",
+      "title": "Turn the timer on",
       "text": [
-        "`systemctl start <name>.service` runs the job at once, which tests it without waiting. `journalctl -u <name>.service` shows its output and errors. `systemctl status <name>.timer` shows whether the timer is waiting."
+        "systemd reads unit files only when it is told to. After you write or change one, reload. Then switch on the **timer**, not the service."
       ],
-      "walk": [
+      "list": [
+        "- `sudo systemctl daemon-reload`: read new and changed unit files\n- `sudo systemctl enable --now <name>.timer`: start it now and at every boot\n- `systemctl list-timers <name>.timer`: show the next and last run"
+      ],
+      "steps": [
         {
-          "command": "sudo journalctl -u heartbeat.service -n 3",
-          "noTry": "The practice server answers differently",
-          "output": "Dec 29 18:40:06 web1.example.com systemd[1]: Starting heartbeat.service - Write a heartbeat line...\nDec 29 18:40:06 web1.example.com systemd[1]: heartbeat.service: Deactivated successfully.\nDec 29 18:40:06 web1.example.com systemd[1]: Finished heartbeat.service - Write a heartbeat line.",
-          "note": "A oneshot service that succeeded ends as inactive. That is normal."
+          "type": "sudo systemctl enable --now heartbeat.timer",
+          "see": "A link is made in a folder that systemd reads at boot.",
+          "output": "Created symlink '/etc/systemd/system/timers.target.wants/heartbeat.timer' → '/etc/systemd/system/heartbeat.timer'."
+        },
+        {
+          "type": "systemctl list-timers heartbeat.timer",
+          "see": "`NEXT` is the next run, `LAST` the previous one, and `ACTIVATES` what it starts.",
+          "output": "NEXT                            LEFT LAST PASSED UNIT            ACTIVATES\nFri 2027-01-01 03:22:00 UTC 1min 51s -         - heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write a service and a timer called `note` that add the date to `/var/tmp/note.log` every five minutes. Start the timer now and at boot.",
+          "command": "printf '[Unit]\\nDescription=Note\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/bash -c \"date >> /var/tmp/note.log\"\\n' | sudo tee /etc/systemd/system/note.service\nprintf '[Unit]\\nDescription=Timer for note\\n\\n[Timer]\\nOnCalendar=*:0/5\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/note.timer\nsudo systemctl daemon-reload\nsudo systemctl enable --now note.timer\nsystemctl list-timers note.timer",
+          "note": "You can write both files in `sudo vim` instead. `printf` writes a new line at each `\\n`.",
+          "output": "[Unit]\nDescription=Note\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"date >> /var/tmp/note.log\"\n[Unit]\nDescription=Timer for note\n\n[Timer]\nOnCalendar=*:0/5\n\n[Install]\nWantedBy=timers.target\nCreated symlink '/etc/systemd/system/timers.target.wants/note.timer' → '/etc/systemd/system/note.timer'.\nNEXT                            LEFT LAST PASSED UNIT       ACTIVATES\nFri 2027-01-01 03:25:00 UTC 4min 51s -         - note.timer note.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too."
+        }
+      ]
+    },
+    {
+      "title": "Check that it works",
+      "text": [
+        "You need not wait for the time to come. Start the service yourself, then read what happened."
+      ],
+      "list": [
+        "- `sudo systemctl start <name>.service`: run the job now\n- `journalctl -u <name>.service`: its messages and errors\n- `systemctl status <name>.timer`: is the timer waiting?"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl start heartbeat.service; cat /var/tmp/beat.log",
+          "see": "The job ran at once and added its line.",
+          "output": "beat"
+        },
+        {
+          "type": "journalctl -u heartbeat.service -n 3",
+          "see": "The last three lines about it. A `oneshot` job that worked ends as not running, which is normal.",
+          "output": "Jan 01 03:20:08 servera systemd[1]: Starting heartbeat.service - Write a heartbeat line...\nJan 01 03:20:08 servera systemd[1]: heartbeat.service: Deactivated successfully.\nJan 01 03:20:08 servera systemd[1]: Finished heartbeat.service - Write a heartbeat line."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Run your `note` job now, and show that it did its work.",
+          "command": "sudo systemctl start note.service\ncat /var/tmp/note.log",
+          "output": "Fri Jan  1 03:20:08 UTC 2027"
+        },
+        {
+          "task": "Show whether the `note` timer is on, and stop it for good.",
+          "command": "systemctl is-enabled note.timer\nsudo systemctl disable --now note.timer",
+          "output": "enabled\nRemoved '/etc/systemd/system/timers.target.wants/note.timer'."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "`heartbeat` should now run only once a day, at 01:00, and make up a missed run. Change it, and show when it will run next.",
+          "command": "sudo sed -i 's|OnCalendar=.*|OnCalendar=*-*-* 01:00|' /etc/systemd/system/heartbeat.timer\nsudo systemctl daemon-reload\nsudo systemctl restart heartbeat.timer\nsystemctl list-timers heartbeat.timer",
+          "output": "NEXT                        LEFT LAST PASSED UNIT            ACTIVATES\nSat 2027-01-02 01:00:00 UTC  21h -         - heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too."
         }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "The service is enabled instead of the timer", "notice": "The job never runs on time. `systemctl list-timers` does not list it.", "avoid": "Enable the `.timer`, and test the job by starting the `.service`.", "task": "rhcsa-deploy-timer"}
+    {
+      "wrong": "The service is enabled instead of the timer",
+      "notice": "The job never runs on time. `systemctl list-timers` does not list it.",
+      "avoid": "Enable the `.timer`, and test the job by starting the `.service`.",
+      "task": "rhcsa-deploy-timer"
+    }
   ],
   "checks": [
     {
       "id": "enable",
       "prompt": "You wrote `sync.service` and `sync.timer`, and ran `systemctl enable --now sync.service`. What happens over the next hours?",
       "answer": "It runs once now, and the schedule is not active",
-      "wrong": ["It runs on the schedule of the timer", "It runs on schedule until the next reboot", "Nothing runs, as a service cannot be enabled"],
+      "wrong": [
+        "It runs on the schedule of the timer",
+        "It runs on schedule until the next reboot",
+        "Nothing runs, as a service cannot be enabled"
+      ],
       "why": "The timer is what waits for the time. Enable and start `sync.timer`.",
       "hint": "Which of the two units holds the time? Parts 1 and 3."
     },
@@ -100,7 +212,11 @@
       "id": "reload",
       "prompt": "You edited `OnCalendar=` in a timer, ran `systemctl restart` on it, and the old time is still shown. What did you skip?",
       "answer": "`systemctl daemon-reload`",
-      "wrong": ["`systemctl enable` on the service", "`systemd-analyze calendar`", "`systemctl start` on the service"],
+      "wrong": [
+        "`systemctl enable` on the service",
+        "`systemd-analyze calendar`",
+        "`systemctl start` on the service"
+      ],
       "why": "systemd reads changed unit files only after a reload.",
       "hint": "Has systemd read your new file? Part 3."
     },
@@ -108,7 +224,11 @@
       "id": "inactive",
       "prompt": "`systemctl status report.service` shows `inactive (dead)` and `status=0/SUCCESS`, and the unit is `Type=oneshot`. What does it mean?",
       "answer": "It ran, finished and worked",
-      "wrong": ["It failed and was then stopped", "It has not run since the boot", "It waits for its timer to be enabled"],
+      "wrong": [
+        "It failed and was then stopped",
+        "It has not run since the boot",
+        "It waits for its timer to be enabled"
+      ],
       "why": "A oneshot job ends when it is done. `0` means success.",
       "hint": "What does this kind of service do when the work is over? Part 1."
     },
@@ -116,7 +236,11 @@
       "id": "persistent",
       "prompt": "A timer has `OnCalendar=*-*-* 01:00` and no `Persistent=` line. The server is off from 00:00 to 08:00. When does the job run next?",
       "answer": "At 01:00 the following night",
-      "wrong": ["Soon after the boot at 08:00", "At 08:00, and again at 01:00", "Only once you restart the timer"],
+      "wrong": [
+        "Soon after the boot at 08:00",
+        "At 08:00, and again at 01:00",
+        "Only once you restart the timer"
+      ],
       "why": "Without `Persistent=true` a time that passed while the machine was off is not made up.",
       "hint": "What does the missing line change about a missed time? Part 2."
     },
@@ -124,7 +248,11 @@
       "id": "when",
       "prompt": "A timer has `OnCalendar=Mon *-*-* *:0/30`. How often does it run?",
       "answer": "Twice an hour, all Monday",
-      "wrong": ["Once on Monday, at 00:30", "Every 30 seconds on Mondays", "Twice an hour, every day"],
+      "wrong": [
+        "Once on Monday, at 00:30",
+        "Every 30 seconds on Mondays",
+        "Twice an hour, every day"
+      ],
       "why": "`*` for the hour means every hour, and `0/30` starts at 0 and repeats every 30 minutes.",
       "hint": "Read it part by part: day, date, hour, minute. Part 2."
     }

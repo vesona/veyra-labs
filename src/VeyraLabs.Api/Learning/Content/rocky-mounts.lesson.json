@@ -6,119 +6,250 @@
   "skill": "lvm",
   "difficulty": 2,
   "minutes": 16,
-  "summary": "What mount does now and what /etc/fstab does at the next boot, by UUID or label.",
+  "summary": "What mount does now and what /etc/fstab does at every start, by UUID or label.",
   "after": [
     "rhcsa-filesystems"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-filesystems",
+      "need": "`mkfs` formats a partition, and `mount` attaches its filesystem to a folder."
+    },
+    {
+      "lesson": "rhcsa-editing",
+      "need": "`vim` edits a file: `i` to type, Esc, then `:wq` to save and leave."
+    }
+  ],
   "machine": {
     "setup": [
-      "parted -s /dev/vdc mklabel gpt",
-      "parted -s /dev/vdc mkpart reports xfs 1MiB 1025MiB",
-      "parted -s /dev/vdc mkpart archive ext4 1025MiB 2049MiB",
+      "parted -s /dev/vdc mklabel gpt mkpart reports 1MiB 1025MiB mkpart archive 1025MiB 2049MiB mkpart extra 2049MiB 3073MiB",
       "mkfs.xfs -L reports /dev/vdc1",
       "mkfs.ext4 -L archive /dev/vdc2",
-      "mkdir -p /srv/reports /srv/archive",
+      "mkfs.ext4 -L extra /dev/vdc3",
+      "mkdir -p /srv/reports /srv/archive /srv/extra",
       "echo \"UUID=$(blkid -s UUID -o value /dev/vdc1) /srv/reports xfs defaults 0 0\" >> /etc/fstab",
-      "echo \"LABEL=archive /srv/archive ext4 defaults 0 0\" >> /etc/fstab",
-      "printf 'UUID=1111-2222 /srv/archive ext4 defaults 0 0\\n' > /tmp/fstab.bad"
+      "printf 'UUID=1111-2222 /srv/extra ext4 defaults 0 0\\n' > /tmp/fstab.bad"
     ]
   },
   "parts": [
     {
       "title": "One tree, many disks",
       "text": [
-        "Linux has a single folder tree starting at `/`. A **filesystem** on a disk or volume is attached at a folder, its **mount point**, and its files appear there. Whatever was in that folder before is hidden until it is unmounted, not deleted."
-      ]
-    },
-    {
-      "title": "Now and next time",
-      "text": [
-        "`mount` attaches a filesystem until the next reboot. `/etc/fstab` lists what is attached at every boot. A volume mounted only by hand is gone after a restart, and the data seems to have vanished although it is still on the volume."
+        "Linux has a single tree of folders that starts at `/`. A disk does not get a letter of its own. Its filesystem is mounted on a folder, the mount point, and its files appear there.",
+        "Whatever was in that folder before is hidden while the filesystem is mounted. It is not deleted. `/srv` is the usual folder for the data that a server offers to others."
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir /srv/hand; echo before | sudo tee /srv/hand/before.txt",
+          "see": "A new folder with one file in it. `tee` writes what it receives into a file.",
+          "output": "before"
+        },
+        {
+          "type": "sudo mount /dev/vdc2 /srv/hand; ls /srv/hand",
+          "see": "The file is not listed. You now see the filesystem of `/dev/vdc2`. `lost+found` is a folder that ext4 makes for itself.",
+          "output": "lost+found"
+        }
       ],
       "walk": [
         {
-          "command": "lsblk",
-          "output": "NAME                    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nnvme0n1                 259:0    0   20G  0 disk \n├─nvme0n1p1             259:1    0  600M  0 part /boot/efi\n├─nvme0n1p2             259:2    0    2G  0 part /boot\n└─nvme0n1p3             259:3    0 17.4G  0 part \n  ├─rlm_rocky--lab-root 253:0    0 15.4G  0 lvm  /\n  └─rlm_rocky--lab-swap 253:1    0    2G  0 lvm  [SWAP]",
-          "note": "A disk, its partitions and the logical volumes inside the third one."
+          "command": "sudo umount /srv/hand; ls /srv/hand",
+          "note": "The old file is back. It was hidden the whole time, and took space on the disk under `/`.",
+          "output": "before.txt"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Mount `/dev/vdc3` on `/srv/hand`, and show what is mounted there.",
+          "command": "sudo mount /dev/vdc3 /srv/hand\nfindmnt /srv/hand",
+          "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/srv/hand /dev/vdc3 ext4   rw,relatime,seclabel"
         },
-        {"command": "sudo mkdir -p /srv/hand\necho before | sudo tee /srv/hand/before.txt\nsudo mount /dev/vdc2 /srv/hand\nls /srv/hand", "output": "before\nlost+found", "note": "`before.txt` is hidden under the mounted volume, not deleted."},
-        {"command": "grep -c hand /etc/fstab\nsudo umount /srv/hand\nls /srv/hand", "builds": true, "output": "0\nbefore.txt", "note": "No line in fstab, so a restart would not mount it again. Unmounted, the folder shows its own file."}
+        {
+          "task": "Detach it again and show that your file is still there.",
+          "command": "sudo umount /srv/hand\ncat /srv/hand/before.txt",
+          "output": "before"
+        }
+      ]
+    },
+    {
+      "title": "Now, and at every start",
+      "text": [
+        "`mount` lasts only until the computer restarts. After that the folder is empty again, although the files are still on the disk.",
+        "`/etc` is the folder that holds the system's settings. The file `/etc/fstab` there lists what is mounted at every start. Each line describes one mount."
+      ],
+      "list": [
+        "- 1st field: what to mount, such as `UUID=...` or `LABEL=...`\n- 2nd field: the mount point\n- 3rd field: the filesystem type, such as `xfs`\n- 4th field: the options. `defaults` is the usual set\n- 5th field: used by an old backup tool. Write `0`\n- 6th field: when to check the disk at start: `0` never, `1` for `/`, `2` for others. XFS uses `0`"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/fstab",
+          "see": "Lines that start with `#` are notes, and the computer skips them. The last line mounts the disk of `/srv/reports`.",
+          "then": [
+            "The first line of settings mounts `/`, the top of the tree. Do not change lines you did not write."
+          ],
+          "output": "\n#\n# /etc/fstab\n#\n# Accessible filesystems, by reference, are maintained under '/dev/disk/'.\n# See man pages fstab(5), findfs(8), mount(8) and/or blkid(8) for more info.\n#\nUUID=726bc781-b6f1-49ed-b938-17929071430d /                       xfs     defaults        0 0\nUUID=07AF-A9AC          /boot/efi               vfat    defaults,umask=0077,shortname=winnt 0 2\nUUID=5b9e1c3a-6f0e-4d0a-9a51-2f4f7a1d8c22 none                    swap    defaults        0 0\nUUID=fec50738-aa75-4e2c-a649-e35886a978c8 /srv/reports xfs defaults 0 0"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show only the line of `/etc/fstab` that belongs to `/srv/reports`.",
+          "command": "grep reports /etc/fstab",
+          "output": "UUID=fec50738-aa75-4e2c-a649-e35886a978c8 /srv/reports xfs defaults 0 0"
+        }
+      ],
+      "more": [
+        "Other options: `ro` mounts read-only, `noexec` blocks running programs from it, and `nofail` lets the start go on if the disk is missing. `man fstab` explains every field."
       ]
     },
     {
       "title": "UUID and label",
       "text": [
-        "Names like `/dev/vdb1` depend on the order in which disks are found, so they can change when a disk is added or removed. A **UUID** (a long unique identifier) and a **label** (a short name you give) are stored in the filesystem itself, so they stay. The exam objective asks for one of these two.",
-        "`sudo blkid` and `lsblk -f` show both. Set a label with `xfs_admin -L <name> <device>` (XFS, unmounted), `e2label <device> <name>` (ext4) or `fatlabel <device> <name>` (VFAT). A UUID changes if you make the filesystem again, so copy it after `mkfs`."
+        "Names such as `/dev/vdc1` depend on the order in which disks are found. They can change when a disk is added or removed, and then a line in `/etc/fstab` would point at the wrong disk.",
+        "The UUID and the label are stored in the filesystem, so they move with it. The exam asks you to mount by one of these two."
+      ],
+      "list": [
+        "- `sudo blkid <device>`: show the label, UUID and type\n- `lsblk -f`: show the same for every disk\n- `-s UUID -o value` (with `blkid`): print the UUID alone"
+      ],
+      "steps": [
+        {
+          "type": "sudo blkid /dev/vdc1",
+          "see": "Copy `UUID`, not `PARTUUID`. The second one names the partition, not the filesystem.",
+          "output": "/dev/vdc1: LABEL=\"reports\" UUID=\"fec50738-aa75-4e2c-a649-e35886a978c8\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"reports\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\""
+        },
+        {
+          "type": "sudo blkid -s UUID -o value /dev/vdc1",
+          "see": "Only the UUID, ready to paste into a line.",
+          "output": "fec50738-aa75-4e2c-a649-e35886a978c8"
+        }
       ],
       "walk": [
         {
-          "command": "sudo blkid /dev/vdc1",
-          "output": "/dev/vdc1: LABEL=\"reports\" UUID=\"37d43a4a-8874-47f2-93fd-9d91633590d0\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"data\" PARTUUID=\"0b6c8bac-a64f-4505-8ae6-30e67c523ca5\"",
-          "note": "Use UUID, not PARTUUID. PARTLABEL belongs to the partition, not to the filesystem."
-        },
-        {"command": "sudo mkfs.ext4 -q -F /dev/vdc2\nsudo blkid -s LABEL /dev/vdc2", "output": "", "note": "A new filesystem, so `blkid` has no label to print."},
-        {"command": "sudo e2label /dev/vdc2 archive\nsudo blkid -s LABEL /dev/vdc2", "output": "/dev/vdc2: LABEL=\"archive\"", "note": "`e2label` gives it the label again, the one fstab looks for."}
+          "command": "sudo blkid -s LABEL /dev/vdc2",
+          "note": "The label of the ext4 filesystem. A UUID or a label changes if you format again.",
+          "output": "/dev/vdc2: LABEL=\"archive\""
+        }
       ],
-      "exercise": {"task": "Make an XFS filesystem labelled `docs` on `/dev/vdc1`, then read back its UUID and label.", "command": "sudo mkfs.xfs -f -L docs /dev/vdc1\nsudo blkid /dev/vdc1", "output": "/dev/vdc1: LABEL=\"docs\" TYPE=\"xfs\""}
+      "goals": [
+        {
+          "task": "Find the label and the type of the filesystem on `/dev/vdc3`.",
+          "command": "sudo blkid /dev/vdc3",
+          "output": "/dev/vdc3: LABEL=\"extra\" UUID=\"fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\" PARTLABEL=\"extra\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\""
+        }
+      ]
     },
     {
       "title": "Writing the line",
       "text": [
-        "An fstab line has six fields: what to mount, the mount point, the filesystem type, the options, and two numbers. Write what to mount as `UUID=...` or `LABEL=...`, without quotes. The first number is for an old backup tool and is 0. The second sets the order of boot checks: 0 for none, 1 for `/`, 2 for others; XFS uses 0.",
-        "`defaults` is the usual option. `ro` mounts read-only, `noexec` blocks running programs, and `nofail` lets the boot go on if the device is missing.",
-        "To write a line without typing the UUID by hand:",
-        "1. Make the mount point: `sudo mkdir -p /srv/reports`.",
-        "2. Add the UUID to the end of the file: `sudo blkid -s UUID -o value /dev/vdc1 | sudo tee -a /etc/fstab`.",
-        "3. Open the file with `sudo vim /etc/fstab`. Type `UUID=` before the value and the other fields after it.",
-        "**Append, never overwrite.** Without `-a`, `tee` wipes the file, and so does `>`. A plain `>>` after `sudo blkid` fails, because your own shell opens the file."
+        "You add a line at the end of `/etc/fstab`. Only `root` may write there.",
+        "`tee -a` adds to the end of a file. Without `-a` it replaces the whole file, and the system may not start again.",
+        "A UUID is long. Print it into the file first, then complete the line in an editor, so you never type it by hand."
+      ],
+      "list": [
+        "- `sudo tee -a <file>`: add what you send it to the end of the file\n- `sudo vim <file>`: edit the file"
+      ],
+      "steps": [
+        {
+          "type": "echo 'LABEL=archive /srv/archive ext4 defaults 0 2' | sudo tee -a /etc/fstab",
+          "see": "`tee` shows the line and adds it. Read it before you go on.",
+          "then": [
+            "With a UUID: `sudo blkid -s UUID -o value <device> | sudo tee -a /etc/fstab`. Then open the file in `vim`, type `UUID=` before the value and the other five fields after it."
+          ],
+          "output": "LABEL=archive /srv/archive ext4 defaults 0 2"
+        }
       ],
       "walk": [
         {
-          "command": "tail -2 /etc/fstab",
-          "output": "UUID=37d43a4a-8874-47f2-93fd-9d91633590d0 /srv/reports xfs defaults 0 0\nLABEL=archive /srv/archive ext4 defaults 0 2",
-          "note": "One line by UUID, one by label. `man fstab` explains every field."
-        },
-        {"command": "cp /etc/fstab /tmp/fstab.copy\necho '# test' | tee /tmp/fstab.copy\ncat /tmp/fstab.copy", "output": "# test\n# test", "note": "Without `-a`, `tee` threw away every line the copy had."}
+          "command": "cp /etc/fstab fstab.copy; echo '# test' | tee fstab.copy; cat fstab.copy",
+          "note": "Without `-a`, every line of the copy is gone. This is what would happen to the real file.",
+          "output": "# test\n# test"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make `/dev/vdc3` mount on `/srv/extra` at every start, by its UUID.",
+          "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc3) /srv/extra ext4 defaults 0 2\" | sudo tee -a /etc/fstab",
+          "note": "`$(...)` puts what a command prints into the line. You can also add the UUID with `tee -a` and finish the line in `vim`.",
+          "output": "UUID=fad4c3be-36ed-4dbc-abdd-0ee1bfea524b /srv/extra ext4 defaults 0 2"
+        }
       ]
     },
     {
-      "title": "Test before you reboot",
+      "title": "Test before you restart",
       "text": [
-        "Run `sudo systemctl daemon-reload` so systemd reads the new file. Then `sudo findmnt --verify` checks the lines, `sudo mount -a` mounts what is listed and not yet mounted, and `findmnt /srv/reports` shows the result. A mistake found at boot can stop the server in an emergency shell.",
-        "If that happens, log in there with the root password, fix `/etc/fstab`, and reboot. The [lesson on boot recovery](/learn/rhcsa-boot-recovery) covers this."
+        "A wrong line can stop the next start. The computer then waits in **emergency mode**, a minimal state for repairs. Test every change before you restart.",
+        "The [boot recovery lesson](/learn/rhcsa-boot-recovery) shows how to get out of emergency mode."
+      ],
+      "list": [
+        "- `sudo systemctl daemon-reload`: make the system read the new file\n- `sudo findmnt --verify`: check the lines for mistakes, mounting nothing\n- `sudo mount -a`: mount everything listed that is not yet mounted\n- `--tab-file <file>` (with `findmnt`): check another file instead"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl daemon-reload; sudo findmnt --verify",
+          "see": "No errors. Now it is safe to mount.",
+          "output": "Success, no errors or warnings detected"
+        },
+        {
+          "type": "sudo mount -a; findmnt /srv/archive",
+          "see": "No message from `mount -a` means it worked, and `findmnt` proves it.",
+          "output": "TARGET       SOURCE    FSTYPE OPTIONS\n/srv/archive /dev/vdc2 ext4   rw,relatime,seclabel"
+        },
+        {
+          "type": "sudo findmnt --verify --tab-file /tmp/fstab.bad",
+          "see": "A test file with a wrong UUID. The error names the line's folder and what it could not find.",
+          "output": "/srv/extra\n   [E] unreachable on boot required source: UUID=1111-2222\n\n0 parse errors, 1 error, 0 warnings"
+        }
       ],
       "walk": [
         {
-          "command": "sudo findmnt --verify",
-          "noTry": "The practice server answers differently",
-          "output": "Success, no errors or warnings detected",
-          "note": "Run it with sudo so that it can read the devices."
-        },
-        {
-          "command": "sudo findmnt --verify --tab-file /tmp/fstab.bad",
-          "output": "/srv/archive\n   [E] unreachable on boot required source: UUID=1111-2222\n0 parse errors, 1 error, 0 warnings",
-          "note": "A test copy with a wrong UUID. --tab-file checks any file, so you can try a line safely."
-        },
-        {
           "command": "sudo mount -a -T /tmp/fstab.bad",
-          "output": "mount: /srv/archive: can't find UUID=1111-2222.",
-          "note": "mount -a reports the same mistake. -T names another fstab file."
+          "note": "`mount -a` reports the same mistake. `-T` names the file to read.",
+          "output": "mount: /srv/extra: can't find UUID=1111-2222."
         }
       ],
-      "exercise": {"task": "Check the file system table, then mount everything in it and confirm that `/srv/reports` is mounted.", "command": "sudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/reports", "output": "Success, no errors or warnings detected\nTARGET       SOURCE    FSTYPE OPTIONS\n/srv/reports /dev/vdc1 xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"}
+      "goals": [
+        {
+          "task": "Check your line for `/srv/extra`, mount it, and show that it is mounted.",
+          "command": "sudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/extra",
+          "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   rw,relatime,seclabel"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "`/srv/extra` must be available after every restart, but nobody may change the files there. Change the setup, make it take effect now, and prove it.",
+          "command": "sudo sed -i 's|/srv/extra ext4 defaults|/srv/extra ext4 ro|' /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo umount /srv/extra\nsudo mount -a\nfindmnt /srv/extra",
+          "note": "`sudo vim /etc/fstab` does the same change by hand.",
+          "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   ro,relatime,seclabel"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "A bad line in `/etc/fstab` stops the boot", "notice": "The machine stops in emergency mode and asks for the root password.", "avoid": "Before any restart, run `systemctl daemon-reload`, `findmnt --verify` and `mount -a`."},
-    {"wrong": "A disk is mounted by hand only", "notice": "The folder is empty after a restart. The data is still on the disk.", "avoid": "Add a line with `UUID=` or `LABEL=` to `/etc/fstab`, then run `findmnt --verify` and `mount -a`."}
+    {
+      "wrong": "A bad line in `/etc/fstab` stops the boot",
+      "notice": "The machine stops in emergency mode and asks for the root password.",
+      "avoid": "Before any restart, run `systemctl daemon-reload`, `findmnt --verify` and `mount -a`."
+    },
+    {
+      "wrong": "A disk is mounted by hand only",
+      "notice": "The folder is empty after a restart. The data is still on the disk.",
+      "avoid": "Add a line with `UUID=` or `LABEL=` to `/etc/fstab`, then run `findmnt --verify` and `mount -a`."
+    }
   ],
   "checks": [
     {
       "id": "gone",
       "prompt": "You `mount /dev/vdc1 /srv/reports` and save files. After a reboot the folder is empty. Why?",
       "answer": "Nothing mounted the volume again",
-      "wrong": ["The files were only in memory", "`mount` deletes on shutdown", "The volume was reformatted"],
+      "wrong": [
+        "The files were only in memory",
+        "`mount` deletes on shutdown",
+        "The volume was reformatted"
+      ],
       "why": "A mount by hand ends at reboot; add it to fstab.",
       "hint": "What decides what mounts at boot? Part 2."
     },
@@ -126,7 +257,11 @@
       "id": "test",
       "prompt": "You have a new fstab line. Which command finds mistakes without mounting anything?",
       "answer": "`sudo findmnt --verify`",
-      "wrong": ["`sudo mount -a`", "`sudo blkid`", "`sudo lsblk -f`"],
+      "wrong": [
+        "`sudo mount -a`",
+        "`sudo blkid`",
+        "`sudo lsblk -f`"
+      ],
       "why": "`--verify` only checks the file.",
       "hint": "Which one only reads? Part 5."
     },
@@ -134,7 +269,11 @@
       "id": "boot2",
       "prompt": "`blkid ... /dev/vdc1 | sudo tee /etc/fstab` was run. What is in the file?",
       "answer": "Only that UUID",
-      "wrong": ["The old lines and the UUID", "The UUID twice", "Nothing changed"],
+      "wrong": [
+        "The old lines and the UUID",
+        "The UUID twice",
+        "Nothing changed"
+      ],
       "why": "Without `-a`, `tee` overwrites.",
       "hint": "What does `tee` do without `-a`? Part 4."
     },
@@ -142,7 +281,11 @@
       "id": "uuid2",
       "prompt": "Your `/dev/vdb1` line mounts wrong data after a new disk. What should the line use?",
       "answer": "`UUID=` of the filesystem",
-      "wrong": ["`nofail` in the options", "`2` as the last field", "`ro` in the options"],
+      "wrong": [
+        "`nofail` in the options",
+        "`2` as the last field",
+        "`ro` in the options"
+      ],
       "why": "Device names depend on discovery order.",
       "hint": "What stays with a filesystem? Part 3."
     },
@@ -150,7 +293,11 @@
       "id": "how4",
       "prompt": "`df` shows `/` filling up. A program wrote to `/srv/data` for a week while the disk meant for it was not mounted. You mount the disk. What is true now?",
       "answer": "The week's files still take space on `/`",
-      "wrong": ["The week's files moved onto the disk", "The week's files were deleted by `mount`", "The disk now shows the files and `/` is free"],
+      "wrong": [
+        "The week's files moved onto the disk",
+        "The week's files were deleted by `mount`",
+        "The disk now shows the files and `/` is free"
+      ],
       "why": "Mounting hides what is in the folder. The files stay where they were written, on `/`.",
       "hint": "Where were the files written, and what does mounting do to them? Part 1."
     },
@@ -158,10 +305,18 @@
       "id": "label",
       "prompt": "`/etc/fstab` uses `LABEL=archive`. You run `mkfs.ext4 -F` on that volume and restore the files, but skip `e2label`. What does `mount -a` report?",
       "answer": "It cannot find `LABEL=archive`",
-      "wrong": ["Nothing, as the files are back", "A wrong filesystem type", "It mounts it under the UUID"],
+      "wrong": [
+        "Nothing, as the files are back",
+        "A wrong filesystem type",
+        "It mounts it under the UUID"
+      ],
       "why": "A new filesystem has no label until you give it one, so nothing matches the line.",
       "hint": "What did `blkid` print right after `mkfs`? Part 3."
     }
   ],
-  "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rhcsa-storage-first-partition"]
+  "practice": [
+    "rhcsa-files-vfat-label",
+    "rocky-volume-boot",
+    "rhcsa-storage-first-partition"
+  ]
 }

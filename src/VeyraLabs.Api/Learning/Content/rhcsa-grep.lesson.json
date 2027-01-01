@@ -323,7 +323,7 @@
         "Finding a setting is half the job. `sed`, the stream editor, changes text by rules you give on the command line. It uses the same patterns, and is handy in scripts.",
         "No practice task needs `sed`. The [links lesson](/learn/rhcsa-links) uses `sed -i` once."
       ],
-      "list": ["- `s/old/new/`: replace the first match on each line\n- `s/old/new/g`: replace every match\n- `/pattern/d`: delete the matching lines\n- `;`: join two changes, as in `s/a/b/; /x/d`\n- `-i` (`--in-place`): change the file itself. `-i.bak` also keeps the old file, as a copy ending in `.bak`\\n- `s|old|new|`: the sign after `s` is the separator, so `|` helps where the text holds `/`\\n- `s/old//`: with nothing as the new text, the old text is removed"],
+      "list": ["- `s/old/new/`: replace the first match on each line\n- `s/old/new/g`: replace every match\n- `/pattern/d`: delete the matching lines\n- `;`: join two changes, as in `s/a/b/; /x/d`\n- `-i` (`--in-place`): change the file itself. `-i.bak` also keeps the old file, as a copy ending in `.bak`\n- `s|old|new|`: the sign after `s` is the separator, so `|` helps where the text holds `/`\n- `s/old//`: with nothing as the new text, the old text is removed"],
       "steps": [
         {
           "type": "echo banana | sed 's/a/o/g'",

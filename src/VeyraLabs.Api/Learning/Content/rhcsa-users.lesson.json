@@ -64,7 +64,7 @@
         "`useradd` creates an account. It also makes a group with the same name, and a home folder. `usermod` changes an account that exists.",
         "Both need the rights of root, so put `sudo` in front. `sudo` has [its own lesson](/learn/rhcsa-sudo)."
       ],
-      "list": ["- `useradd <name>`: create an account\n- `-c \"<comment>\"` (`--comment`): the comment, such as the full name\n- `-u <number>` (`--uid`): choose the UID\n- `-s <shell>` (`--shell`): the login shell, also with `usermod`\n- `-M` (`--no-create-home`): no home folder\n- `-r` (`--system`): a system account for a service\n- `usermod -l <new-name>` (`--login`): rename the account\n- `usermod -d <folder> -m` (`--home`, `--move-home`): a new home folder, with the files moved there\\n- `sudo find / -nouser`: list files whose owner number has no account"],
+      "list": ["- `useradd <name>`: create an account\n- `-c \"<comment>\"` (`--comment`): the comment, such as the full name\n- `-u <number>` (`--uid`): choose the UID\n- `-s <shell>` (`--shell`): the login shell, also with `usermod`\n- `-M` (`--no-create-home`): no home folder\n- `-r` (`--system`): a system account for a service\n- `usermod -l <new-name>` (`--login`): rename the account\n- `usermod -d <folder> -m` (`--home`, `--move-home`): a new home folder, with the files moved there\n- `sudo find / -nouser`: list files whose owner number has no account"],
       "steps": [
         {
           "type": "sudo useradd -c \"Maria Lopez\" maria",
@@ -205,7 +205,7 @@
       "title": "Defaults for new users",
       "text": [
         "What a new account gets is set in files. Change the file, and every account made afterwards gets the new value.",
-        "These files are read when an account is **made**. Changing them does nothing to accounts that already exist: for those, use `chage`."
+        "These files are read when an account is made. Changing them does nothing to accounts that already exist: for those, use `chage`."
       ],
       "list": ["- `/etc/login.defs`: the aging rules for new accounts\n- `PASS_MAX_DAYS`, `PASS_MIN_DAYS`, `PASS_WARN_AGE`: the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: the starter files, copied into each new home folder\n- `useradd -D` (`--defaults`): other defaults, such as the shell"],
       "steps": [

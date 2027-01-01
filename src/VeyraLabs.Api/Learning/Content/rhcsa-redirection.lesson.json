@@ -159,7 +159,7 @@
         "Some commands print many errors that you do not care about, which hide the answer. You can throw them away.",
         "The other direction works too: a command can read a file, or lines you type, in place of the keyboard."
       ],
-      "list": ["- `2>/dev/null`: throw the errors away\n- `< <file>`: read the file in place of the keyboard\n- `<<EOF`: read the lines you type, up to a line that says only `EOF`\\n- `<<'EOF'`: keep the lines as typed. Without the quotes the shell swaps a `$` and a name for a stored value"],
+      "list": ["- `2>/dev/null`: throw the errors away\n- `< <file>`: read the file in place of the keyboard\n- `<<EOF`: read the lines you type, up to a line that says only `EOF`\n- `<<'EOF'`: keep the lines as typed. Without the quotes the shell swaps a `$` and a name for a stored value"],
       "steps": [
         {
           "type": "find /etc -name \"*.conf\" 2>/dev/null",
@@ -351,7 +351,7 @@
         "`find` can choose files by more than their name: by size, by when they last changed and by owner. Then it can act on each file it found.",
         "The practice server has a folder `depot` for this. Some of its files belong to the account `jo`."
       ],
-      "list": ["- `-size +20k`: bigger than 20 KiB, and `-size -20k` smaller. The `k` is small, and `M` means MiB\n- `-user <name>`: owned by that account\n- `-mtime +30`: last changed **more** than 30 days ago\n- `-mtime -7`: changed **less** than 7 days ago\n- `-exec <command> {} \\;`: run the command once for each file, with `{}` replaced by its name\n- `-delete`: remove what was found"],
+      "list": ["- `-size +20k`: bigger than 20 KiB, and `-size -20k` smaller. The `k` is small, and `M` means MiB\n- `-user <name>`: owned by that account\n- `-mtime +30`: last changed more than 30 days ago\n- `-mtime -7`: changed less than 7 days ago\n- `-exec <command> {} \\;`: run the command once for each file, with `{}` replaced by its name\n- `-delete`: remove what was found"],
       "steps": [
         {
           "type": "find depot -type f -size +20k",

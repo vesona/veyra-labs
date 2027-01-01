@@ -93,7 +93,7 @@
       "text": [
         "To give an account the rights of a group, you add it as a member. Take care: one missing letter removes all its other groups."
       ],
-      "list": ["- `usermod -aG <group> <user>` (`--append --groups`): **add** the account to an extra group\n- `usermod -G <group> <user>`: **replace** all its extra groups with what you typed\n- `gpasswd -a <user> <group>` (`--add`): add one member\n- `gpasswd -d <user> <group>` (`--delete`): remove one member"],
+      "list": ["- `usermod -aG <group> <user>` (`--append --groups`): add the account to an extra group\n- `usermod -G <group> <user>`: replace all its extra groups with what you typed\n- `gpasswd -a <user> <group>` (`--add`): add one member\n- `gpasswd -d <user> <group>` (`--delete`): remove one member"],
       "steps": [
         {
           "type": "sudo groupadd crew",
@@ -129,10 +129,10 @@
       "title": "Primary group and when it takes effect",
       "text": [
         "You can also choose an account's primary group, and give extra groups while creating it.",
-        "Groups are read at **login**. Someone who is already logged in keeps the old list until they log out and in again.",
+        "Groups are read at login. Someone who is already logged in keeps the old list until they log out and in again.",
         "`id <name>` shows what the files say. Plain `id` shows what your own login has."
       ],
-      "list": ["- `usermod -g <group> <user>` (`--gid`): change the **primary** group\n- `useradd -g <group> <user>`: set it when creating\n- `useradd -G a,b <user>`: extra groups, with commas and no spaces\n- `newgrp <group>`: start a new shell with that group as primary"],
+      "list": ["- `usermod -g <group> <user>` (`--gid`): change the primary group\n- `useradd -g <group> <user>`: set it when creating\n- `useradd -G a,b <user>`: extra groups, with commas and no spaces\n- `newgrp <group>`: start a new shell with that group as primary"],
       "steps": [
         {
           "type": "sudo groupadd design",

@@ -24,8 +24,8 @@
     {
       "title": "What sudo does",
       "text": [
-        "Only root may change the system. `sudo` lets an ordinary account run **one** command as root, if a rule allows it.",
-        "It asks for **your own** password, not root's. It checks the rules and writes down what you ran. The password is remembered for a few minutes."
+        "Only root may change the system. `sudo` lets an ordinary account run one command as root, if a rule allows it.",
+        "It asks for your own password, not root's. It checks the rules and writes down what you ran. The password is remembered for a few minutes."
       ],
       "list": ["- `sudo <command>`: run one command as root\n- `sudo -i` (`--login`): a shell as root\n- `sudo -u <name> <command>` (`--user`): run as another account\n- `sudo -l` (`--list`): what you may run\n- `sudo -l -U <name>` (`--other-user`): what someone else may run"],
       "steps": [
@@ -65,7 +65,7 @@
       "steps": [
         {
           "type": "sudo grep '^%wheel' /etc/sudoers",
-          "see": "The rule for the group. Read it from the left: **who**, on which computers, **as whom**, **which commands**.",
+          "see": "The rule for the group. Read it from the left: who, on which computers, as whom, which commands.",
           "output": "%wheel\tALL=(ALL)\tALL"
         }
       ],
@@ -89,11 +89,11 @@
       "title": "Your own rules",
       "text": [
         "To allow less than everything, write your own rule in a new file in the folder `/etc/sudoers.d/`.",
-        "Edit it with `visudo`, which checks the **syntax**, how the rule is written, before it saves. **Never edit these files with a plain editor.** One typo can stop `sudo` working.",
-        "`sudo` **skips** a file whose name has a dot or ends in `~`, so a file called `helpdesk.conf` does nothing.",
+        "Edit it with `visudo`, which checks the **syntax**, how the rule is written, before it saves. Never edit these files with a plain editor. One typo can stop `sudo` working.",
+        "`sudo` skips a file whose name has a dot or ends in `~`, so a file called `helpdesk.conf` does nothing.",
         "The rules here name two things you do not need to learn yet: `chronyd` keeps the clock right, and `systemctl restart` restarts a service."
       ],
-      "list": ["- `visudo -f <file>` (`--file`): edit a rules file, and check it\n- `visudo -cf <file>` (`--check`): check it only\n- `<name> ALL=(root) <command>`: one account may run that command as root\n- `%<group>`: the same for a group\n- commands need their full path, which `command -v <name>` shows\n- several commands are separated with commas\n- `NOPASSWD:` before the commands: no password question\n- `chmod 0440 <file>`: the **mode** a rules file should have\\n- when two rules match the same thing, the later one wins\\n- a command listed without arguments allows every argument"],
+      "list": ["- `visudo -f <file>` (`--file`): edit a rules file, and check it\n- `visudo -cf <file>` (`--check`): check it only\n- `<name> ALL=(root) <command>`: one account may run that command as root\n- `%<group>`: the same for a group\n- commands need their full path, which `command -v <name>` shows\n- several commands are separated with commas\n- `NOPASSWD:` before the commands: no password question\n- `chmod 0440 <file>`: the **mode** a rules file should have\n- when two rules match the same thing, the later one wins\n- a command listed without arguments allows every argument"],
       "steps": [
         {
           "type": "sudo cat /etc/sudoers.d/omar",

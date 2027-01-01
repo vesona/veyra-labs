@@ -48,7 +48,7 @@
     {
       "title": "su and the difference a dash makes",
       "text": [
-        "`su` starts a shell as another account, without logging out. It asks for **that account's** password. With no name it means root.",
+        "`su` starts a shell as another account, without logging out. It asks for that account's password. With no name it means root.",
         "Root may switch to anyone without a password. That is why `sudo su - <name>` asks only for your own."
       ],
       "list": ["- `su - <name>`: a fresh **login shell**, as if they had just logged in, in their home folder and with their settings\n- `su <name>`: you stay in your folder and keep many of your own settings\n- `-c '<command>'` (`--command`): run one command and come back"],

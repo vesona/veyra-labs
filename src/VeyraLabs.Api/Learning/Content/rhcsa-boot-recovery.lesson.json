@@ -11,136 +11,223 @@
     "rhcsa-boot-targets"
   ],
   "machine": {
+    "setup": [
+      "echo 'UUID=0000-missing /data9 xfs defaults 0 0' >> /etc/fstab"
+    ]
   },
+  "before": [
+    {
+      "lesson": "rhcsa-users",
+      "need": "`passwd` sets a password, and root is the administrator."
+    },
+    {
+      "lesson": "rhcsa-boot-targets",
+      "need": "GRUB is the menu shown while the machine starts."
+    }
+  ],
   "parts": [
     {
-      "title": "Stop at GRUB and edit one boot", "figure": "boot",
+      "title": "Stop at GRUB and edit one boot",
+      "figure": "boot",
       "text": [
-        "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
-        "Restart the machine. At its own screen you may type `systemctl reboot` without `sudo`, and `Ctrl+Alt+Del` works even when nobody can sign in. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",
-        "Find the line that starts with `linux`. It is long and may wrap over two screen lines. Move to it and press `Ctrl+e` to jump to its end. Type a space and what you want to add, then press `Ctrl+x` to boot. The edit is used once and not saved.",
-        "If the line has `console=ttyS0` and you are watching a screen, also add `console=tty0` at the very end, or the screen stays without a prompt."
+        "When nobody knows the root password, or the system does not start, you get in through the boot menu. It needs the machine's own screen and keyboard.",
+        "**GRUB** is the boot loader: the small program that loads the **kernel**, the core of the system. Before it does, you can change how this one start goes."
       ],
-      "walk": [
+      "list": [
+        "- a menu entry is one way to start the machine\n- the line starting with `linux` holds the words given to the kernel\n- `e`: edit the highlighted entry\n- `Ctrl+e`: jump to the end of a line\n- `Ctrl+x`: start with your change\n- the change is used once and not saved\n- at the machine's own screen you may restart without `sudo`\n- if the `linux` line has `console=ttyS0` and you watch a screen, add `console=tty0` at its very end, or no prompt shows"
+      ],
+      "steps": [
         {
-          "where": "On the screen",
-          "command": "GRUB menu",
-          "output": "*Rocky Linux (6.12.0-264.16.1.el10_3.x86_64) 10.3 (Red Quartz)\n Rocky Linux (0-rescue-2b0900a9f58d432492c00280c610a441) 10.3 (Red Quartz)",
-          "note": "What the menu shows, not a command. `e` edits the highlighted entry."
+          "do": "Restart. When the menu appears, press an arrow key to stop the countdown.",
+          "see": "The menu waits for you."
+        },
+        {
+          "do": "Highlight the normal entry and press `e`.",
+          "see": "The settings of that entry open. Find the line that starts with `linux`."
+        },
+        {
+          "do": "Move to that line, press `Ctrl+e`, type a space and your addition, then press `Ctrl+x`.",
+          "see": "The machine starts with your addition."
         }
       ]
     },
     {
       "title": "The method that works on any entry: init=/bin/bash",
       "text": [
-        "`init=` names the first program the kernel starts. Add `init=/bin/bash` to the end of the `linux` line and press `Ctrl+x`. The kernel then starts a shell in place of systemd. No password is asked, even when root is locked.",
-        "Type these four lines, in this order:",
-        "1. `mount -o remount,rw /` makes the disk writable. It is read-only at first: `remount` attaches it again, `rw` means read and write.",
-        "2. `passwd root` sets the new password.",
-        "3. `touch /.autorelabel` makes an empty file that asks for a repair at the next boot. Without it the new password is refused. The part on SELinux below says why.",
-        "4. `exec /usr/sbin/init` carries on the boot, by putting the normal first program in place of your shell. Do not type `reboot` in this shell: there is no systemd to answer."
+        "The surest way in works even when root is locked. `init=` names the first program that the kernel starts.",
+        "With `init=/bin/bash` you get a shell without a password. The disk is **read-only** there: you can look, but not change. So the first step changes that."
       ],
-      "walk": [
+      "list": [
+        "- `mount -o remount,rw /`: attach the disk again, for reading and writing\n- `passwd root`: set the new password\n- `touch /.autorelabel`: ask for a label repair at the next boot (explained below)\n- `exec /usr/sbin/init`: carry on the boot\n- `exec` puts a program in the place of your shell\n- do not type `reboot` here: nothing is there to answer it"
+      ],
+      "steps": [
         {
-          "command": "mount -o remount,rw /\npasswd root\ntouch /.autorelabel\nexec /usr/sbin/init",
-          "noTry": "Only at the boot rescue prompt",
-          "output": "New password: \nRetype new password: \npasswd: password updated successfully",
-          "note": "Enter each line on its own: `passwd` throws away lines pasted behind it. Nothing shows while you type the password. The boot messages that follow are left out."
+          "do": "Add `init=/bin/bash` to the end of the `linux` line and press `Ctrl+x`.",
+          "see": "A prompt appears. No password was asked."
+        },
+        {
+          "do": "Type `mount -o remount,rw /`, then `passwd root` and the new password twice.",
+          "see": "Nothing shows while you type the password."
+        },
+        {
+          "do": "Type `touch /.autorelabel`, then `exec /usr/sbin/init`.",
+          "see": "The machine carries on, repairs the labels and restarts."
         }
+      ],
+      "more": [
+        "Type each line on its own. `passwd` throws away lines pasted behind it."
       ]
     },
     {
       "title": "The other method: rd.break from the rescue entry",
       "text": [
-        "This is a second way to do the same job. Skip it on a first read if the one above is clear. The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over.",
-        "Choose the entry with `0-rescue` in its name, press `e`, add `rd.break` to the `linux` line and boot. Press Enter at `Press Enter for maintenance`. No password is asked, whether root is locked or not.",
-        "A trap: on the normal entry of an installed system, `rd.break` asks `Give root password for maintenance`. If root was locked during the installation, it says that the root account is locked. Neither helps you. Use the rescue entry, or `init=/bin/bash`.",
-        "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it, then use `chroot` to treat it as `/` so that `passwd` changes your real system. Then type `touch /.autorelabel`, as in the first method, and `exit` twice."
+        "There is a second way for the same job. Skip it on a first read if the one above is clear.",
+        "The **initramfs** is a small temporary system in memory that finds your real disk. `rd.break` stops the start right there."
       ],
-      "walk": [
+      "list": [
+        "- use the menu entry with `0-rescue` in its name\n- add `rd.break` to its `linux` line\n- `/sysroot`: your real system, attached read-only\n- `mount -o remount,rw /sysroot`: make it writable\n- `chroot /sysroot`: treat that folder as `/`\n- then `passwd root`, `touch /.autorelabel`, and `exit` twice\n- on the normal entry, `rd.break` asks for the root password, so it does not help"
+      ],
+      "steps": [
         {
-          "command": "mount | grep sysroot",
-          "noTry": "Only at the boot rescue prompt",
-          "output": "/dev/mapper/rocky-lvroot on /sysroot type xfs (ro,relatime,attr2,inode64,logbufs=8,logbsize=32k,noquota)",
-          "note": "The real system, read-only."
+          "do": "Edit the `0-rescue` entry, add `rd.break`, boot, and press Enter at `Press Enter for maintenance`.",
+          "see": "You get a shell of the temporary system."
         },
         {
-          "command": "mount -o remount,rw /sysroot",
-          "output": "",
-          "note": "No output means it worked."
+          "do": "Make `/sysroot` writable and use `chroot` on it.",
+          "see": "From now on your commands change the installed system."
         },
         {
-          "command": "chroot /sysroot",
-          "noTry": "Only at the boot rescue prompt",
-          "output": "",
-          "note": "From here `/` is your installed system."
-        },
-        {
-          "command": "passwd root",
-          "noTry": "Only at the boot rescue prompt",
-          "output": "New password: \nRetype new password: \npasswd: password updated successfully",
-          "note": "Nothing shows while you type."
+          "do": "Set the password, make the file for the labels, and leave both shells.",
+          "see": "The boot goes on."
         }
       ]
     },
     {
       "title": "Do not forget SELinux",
       "text": [
-        "**SELinux** is a second lock on top of the permissions: it checks a label on each file. `getenforce` prints `Enforcing` when it is on and refuses what the labels do not allow. In both of these shells SELinux is not loaded, so the new `/etc/shadow` (the password file) is written without its label. After a normal boot, programs are then not allowed to read it, and sign-in fails with `Login incorrect` although the password is right.",
-        "The fix is `touch /.autorelabel`, typed before you leave the shell. In a normal system, writing in `/` needs `sudo`. At the next boot the system sees that file, gives every file its proper label, removes the file and restarts by itself. This takes minutes. Do not interrupt it.",
-        "Then sign in as root at the console to prove it. Over SSH, root's password is refused by default."
+        "Why the file `/.autorelabel`? **SELinux** is a second lock besides the permissions. It checks a **label** on each file.",
+        "In both repair shells SELinux is not loaded, so the new password file `/etc/shadow` is written without its label. Sign-in then fails although the password is right."
+      ],
+      "list": [
+        "- `ls -Z <file>`: show a file's label\n- `touch /.autorelabel`: give every file its proper label at the next boot\n- the system removes that file and restarts by itself\n- this takes minutes; do not interrupt it\n- in a running system, writing in `/` needs `sudo`\n- `getenforce`: prints `Enforcing` when SELinux is on"
+      ],
+      "steps": [
+        {
+          "type": "ls -Z /etc/shadow",
+          "see": "The part `shadow_t` is what lets the sign-in programs read it.",
+          "output": "system_u:object_r:shadow_t:s0 /etc/shadow"
+        },
+        {
+          "type": "sudo touch /.autorelabel; ls /.autorelabel",
+          "see": "The request is in place.",
+          "output": "/.autorelabel"
+        },
+        {
+          "type": "sudo rm /.autorelabel",
+          "see": "Taken away again, as nothing needs repair here."
+        }
       ],
       "walk": [
         {
-          "command": "ls -Z /etc/shadow",
-          "output": "? /etc/shadow",
-          "note": "Just after `passwd` in the recovery shell: the label is gone."
-        },
-        {
-          "command": "touch /.autorelabel",
-          "noTry": "Only at the boot rescue prompt",
-          "output": "",
-          "note": "Ask for a relabel. Then carry on the boot."
-        },
-        {
-          "command": "ls -Z /etc/shadow",
-          "output": "system_u:object_r:shadow_t:s0 /etc/shadow",
-          "note": "After the relabel and restart, the label is back."
+          "command": "touch /tmp/labelled; ls -Z /tmp/labelled",
+          "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/labelled",
+          "note": "The system picks the label of a new file from the folder and from the program that makes it."
         }
       ],
-      "exercise": {"task": "Make a file `/tmp/labelled`, look at its label, then put an empty file `/.autorelabel` in place and prove it is there.", "command": "touch /tmp/labelled\nls -Z /tmp/labelled\nsudo touch /.autorelabel\nls /.autorelabel\nsudo rm /.autorelabel", "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/labelled\n/.autorelabel", "note": "Removed at the end, so this server does not relabel at its next start."}
+      "goals": [
+        {
+          "task": "Put the request for a label repair in place, prove it is there, then remove it.",
+          "command": "sudo touch /.autorelabel\nls /.autorelabel\nsudo rm /.autorelabel",
+          "output": "/.autorelabel"
+        }
+      ],
+      "more": [
+        "The [SELinux lesson](/learn/rhcsa-selinux-modes) explains labels. Over SSH, root's password is refused by default, so test at the screen."
+      ]
     },
     {
       "title": "A bad line in /etc/fstab",
       "text": [
-        "`/etc/fstab` is the list of disks to attach at every boot. Each line names a disk, often by its **UUID** (a long identifier stored on it), and the folder where its files appear. The lesson [Disks that are there after a reboot](/learn/rocky-mounts) explains the lines. One line of it looks like this:",
-        "`UUID=0000-missing /data9 xfs defaults 0 0`",
-        "In order: which disk, the folder, the type of filesystem, options, and two numbers. You don't need to learn these yet; know that one bad line can stop the boot, and how to get back in.",
-        "To **mount** a disk is to attach it to a folder. If a filesystem (the files on one disk or part of a disk) in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, or root is locked, boot with `init=/bin/bash` as above and correct the line in that shell, before step 4.)",
-        "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed.",
-        "Before you remove a line, find out which part of it is wrong. `lsblk -f` shows the filesystems that exist, with their type and UUID. If the disk is there and the line has the wrong UUID or type, correct the line. If the disk is really gone, take the line out or put `#` in front of it."
+        "`/etc/fstab` lists the disks to attach at every boot, one per line. One wrong line can stop the start, so you check it before you restart.",
+        "To **mount** a disk is to attach it to a folder. A line names the disk, often by its **UUID** (a long identifier stored on it), and then the folder. This server has a bad line."
+      ],
+      "list": [
+        "- `findmnt --verify`: check the file, change nothing\n- `lsblk -f`: the disks that exist, with type and UUID\n- a `#` at the start switches a line off\n- `sed -i '/<word>/s/^/#/' <file>`: put `#` in front of lines holding that word\n- `sudo systemctl daemon-reload`: after changing the file\n- `sudo mount -a`: mount everything listed\n- `journalctl -xb`: which mount failed at this start\n- `findmnt /`: shows `ro` if the disk is read-only\n- a bad line stops the start in **emergency mode**, which asks for the root password"
+      ],
+      "steps": [
+        {
+          "type": "grep -v '^#' /etc/fstab",
+          "see": "The lines without comments. The last one asks for a UUID that no disk has.",
+          "output": "\nUUID=726bc781-b6f1-49ed-b938-17929071430d /                       xfs     defaults        0 0\nUUID=07AF-A9AC          /boot/efi               vfat    defaults,umask=0077,shortname=winnt 0 2\nUUID=5b9e1c3a-6f0e-4d0a-9a51-2f4f7a1d8c22 none                    swap    defaults        0 0\nUUID=0000-missing /data9 xfs defaults 0 0"
+        },
+        {
+          "type": "sudo findmnt --verify",
+          "see": "`[E]` marks an error, and it names the folder.",
+          "output": "/data9\n   [E] unreachable on boot required target: No such file or directory\n   [E] unreachable on boot required source: UUID=0000-missing\n   [W] your fstab has been modified, but systemd still uses the old version;\n       use 'systemctl daemon-reload' to reload\n\n0 parse errors, 2 errors, 1 warning"
+        },
+        {
+          "type": "lsblk -f",
+          "see": "The disks that really exist. None has that UUID.",
+          "output": "NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvda\n├─vda1\n├─vda2 vfat   FAT16 EFI   07AF-A9AC                               191M     5% /boot/efi\n├─vda3 swap   1           5b9e1c3a-6f0e-4d0a-9a51-2f4f7a1d8c22                [SWAP]\n└─vda4 xfs          rocky 726bc781-b6f1-49ed-b938-17929071430d     16G    10% /\nvdb\nvdc"
+        }
       ],
       "walk": [
         {
-          "command": "sudo findmnt --verify",
-          "noTry": "The practice server answers differently",
-          "output": "/data9\n   [E] unreachable on boot required source: UUID=0000-missing\n   [W] your fstab has been modified, but systemd still uses the old version;\n       use 'systemctl daemon-reload' to reload\n\n0 parse errors, 1 error, 1 warning",
-          "note": "Run this before rebooting and the problem never reaches the boot. Here the UUID does not exist."
+          "command": "sudo cp /etc/fstab /etc/fstab.bak; ls /etc/fstab.bak",
+          "output": "/etc/fstab.bak",
+          "note": "Keep a copy before you edit."
         }
       ],
-      "exercise": {"task": "Keep a copy of `/etc/fstab` as `/etc/fstab.bak`, then check the real file for mistakes without mounting anything.", "command": "sudo cp /etc/fstab /etc/fstab.bak\nsudo findmnt --verify", "output": "Success, no errors or warnings detected"}
+      "goals": [
+        {
+          "task": "Switch off the bad line without deleting it, and prove that the check is happy.",
+          "command": "sudo sed -i '/data9/s/^/#/' /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify",
+          "output": "Success, no errors or warnings detected"
+        }
+      ],
+      "more": [
+        "If the disk is there and only the UUID or type is wrong, correct the line instead.",
+        "If `/` is read-only there, remount it as above.",
+        "The [mounts lesson](/learn/rocky-mounts) explains each field of a line."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught."
+      ],
+      "goals": [
+        {
+          "task": "Keep a copy of `/etc/fstab` as `/root/fstab.old`, then check the real file for mistakes without mounting anything. Prove that the copy exists.",
+          "command": "sudo cp /etc/fstab /root/fstab.old\nsudo findmnt --verify\nsudo ls /root/fstab.old",
+          "output": "/root/fstab.old"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "`rd.break` asks for the password you do not have", "notice": "`Give root password for maintenance` on the normal boot entry of an installed system.", "avoid": "Use `init=/bin/bash`, or `rd.break` on the rescue entry."},
-    {"wrong": "The new password is refused after the reset", "notice": "`Login incorrect`, although you typed it right.", "avoid": "Run `touch /.autorelabel` before you leave the recovery shell.", "task": "rhcsa-systems-root-password"}
+    {
+      "wrong": "`rd.break` asks for the password you do not have",
+      "notice": "`Give root password for maintenance` on the normal boot entry of an installed system.",
+      "avoid": "Use `init=/bin/bash`, or `rd.break` on the rescue entry."
+    },
+    {
+      "wrong": "The new password is refused after the reset",
+      "notice": "`Login incorrect`, although you typed it right.",
+      "avoid": "Run `touch /.autorelabel` before you leave the recovery shell.",
+      "task": "rhcsa-systems-root-password"
+    }
   ],
   "checks": [
     {
       "id": "relabel",
       "prompt": "You reset root's password from an `init=/bin/bash` shell, and sign-in says `Login incorrect`. You boot that shell again. What do you run before leaving it?",
       "answer": "`touch /.autorelabel`",
-      "wrong": ["`passwd root` twice in a row", "`mount -o remount,ro /`", "`systemctl restart sshd`"],
+      "wrong": [
+        "`passwd root` twice in a row",
+        "`mount -o remount,ro /`",
+        "`systemctl restart sshd`"
+      ],
       "why": "The password was right, but `/etc/shadow` lost its SELinux label, so sign-in cannot read it.",
       "hint": "A right password can still be refused if something cannot read the file. Part 4."
     },
@@ -148,7 +235,11 @@
       "id": "rw",
       "prompt": "In a `rd.break` shell you remount `/sysroot` and run `passwd` right away. It succeeds, but after boot the old password still works. What did you skip?",
       "answer": "`chroot /sysroot` before `passwd`",
-      "wrong": ["`touch /.autorelabel` before `passwd`", "`mount -o remount,ro /sysroot` after it", "`systemctl daemon-reload` after it"],
+      "wrong": [
+        "`touch /.autorelabel` before `passwd`",
+        "`mount -o remount,ro /sysroot` after it",
+        "`systemctl daemon-reload` after it"
+      ],
       "why": "Without `chroot`, `passwd` changes the temporary system in memory, not your real one.",
       "hint": "Which system did `passwd` write to? Part 3."
     },
@@ -156,7 +247,11 @@
       "id": "once",
       "prompt": "You added `init=/bin/bash` in the GRUB editor, then reset the machine without changing anything else. What does the next boot do?",
       "answer": "Boots normally, as the edit is not saved",
-      "wrong": ["Starts the bash shell again", "Stops at GRUB until the line is removed", "Boots the rescue entry instead"],
+      "wrong": [
+        "Starts the bash shell again",
+        "Stops at GRUB until the line is removed",
+        "Boots the rescue entry instead"
+      ],
       "why": "An edit made with `e` is used for one boot only.",
       "hint": "Where does that edit live after the boot? Part 1."
     },
@@ -164,7 +259,11 @@
       "id": "fstab",
       "prompt": "After a new line in `/etc/fstab`, a server stops in emergency mode. You sign in and `findmnt /` says `ro`. What do you do first?",
       "answer": "`mount -o remount,rw /`, then correct the line",
-      "wrong": ["Reboot, so that `/` is mounted for writing again", "Run `systemctl daemon-reload`, then edit the file", "`touch /.autorelabel` and let the system restart"],
+      "wrong": [
+        "Reboot, so that `/` is mounted for writing again",
+        "Run `systemctl daemon-reload`, then edit the file",
+        "`touch /.autorelabel` and let the system restart"
+      ],
       "why": "A read-only `/` cannot be edited. Remount it, correct the line, reload systemd and test with `mount -a`.",
       "hint": "Can the file be saved while the disk is in this state? Part 5."
     },
@@ -172,7 +271,11 @@
       "id": "console",
       "prompt": "The kernel line ends `console=tty0 console=ttyS0`. You add `init=/bin/bash` and watch the screen. What happens?",
       "answer": "Messages show, but the shell prompt does not",
-      "wrong": ["The prompt shows on the screen, just as it does with the order reversed", "Nothing shows at all, not even the kernel messages", "The boot stops and asks for a password"],
+      "wrong": [
+        "The prompt shows on the screen, just as it does with the order reversed",
+        "Nothing shows at all, not even the kernel messages",
+        "The boot stops and asks for a password"
+      ],
       "why": "Messages go to every console, the shell only to the last one, here the serial port.",
       "hint": "Messages and the shell do not follow the same rule. Part 2."
     },
@@ -180,10 +283,16 @@
       "id": "asks",
       "prompt": "Root is locked. You add `rd.break` to the normal entry and it says the root account is locked. Which change avoids that, without a password?",
       "answer": "Use the rescue entry, or `init=/bin/bash`",
-      "wrong": ["Add `rd.break` twice to the same line", "Press Enter at the prompt to skip it", "Set `SELINUX=disabled` on the line first"],
+      "wrong": [
+        "Add `rd.break` twice to the same line",
+        "Press Enter at the prompt to skip it",
+        "Set `SELINUX=disabled` on the line first"
+      ],
       "why": "The normal entry asks for root's password at `rd.break`. The rescue entry does not.",
       "hint": "One method does not ask at all, whatever the entry. Parts 2 and 3."
     }
   ],
-  "practice": ["rhcsa-systems-root-password"]
+  "practice": [
+    "rhcsa-systems-root-password"
+  ]
 }

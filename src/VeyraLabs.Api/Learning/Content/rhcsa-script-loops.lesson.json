@@ -10,211 +10,294 @@
   "after": [
     "rhcsa-script-basics"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-script-basics",
+      "need": "A script is a file of commands, and `$1` is its first argument."
+    }
+  ],
   "parts": [
     {
       "title": "for: once for each item",
       "text": [
-        "A **loop** runs the same commands several times. `for <name> in <list>; do ... done` sets `name` to each word of the list in turn. The list can be typed out, built by `{1..3}`, or matched by a pattern such as `*.log`.",
-        "`{1..$n}` does not work, because braces are expanded before variables. Use `$(seq 1 \"$n\")` for that."
+        "A **loop** runs the same commands several times. You use one when the same job has to happen for many names or files.",
+        "`for` takes a list and runs its commands once for each item. In each round a variable holds the current item."
+      ],
+      "list": [
+        "- `for <name> in <list>; do <commands>; done`: the shape\n- `$<name>`: the current item\n- the list can be typed words\n- `{1..3}`: the numbers 1 to 3\n- `*.log`: the files that match\n- `$(seq 1 \"$n\")`: numbers up to a variable; `{1..$n}` does not work"
+      ],
+      "steps": [
+        {
+          "type": "printf '#!/bin/bash\\nfor name in alpha bravo; do\\n  echo \"checking $name\"\\ndone\\n' > hosts.sh",
+          "see": "Writes a script with a loop over two words."
+        },
+        {
+          "type": "bash hosts.sh",
+          "see": "Two items, two rounds.",
+          "output": "checking alpha\nchecking bravo"
+        },
+        {
+          "type": "for n in {1..3}; do echo \"web$n\"; done",
+          "see": "A loop on one line. Note the `;` before `do` and `done`.",
+          "output": "web1\nweb2\nweb3"
+        }
       ],
       "walk": [
         {
-          "command": "cat hosts.sh",
-          "output": "#!/bin/bash\nfor name in alpha bravo charlie; do\n    echo \"checking $name\"\ndone",
-          "note": "Three items, three rounds."
-        },
-        {
-          "command": "bash hosts.sh",
-          "output": "checking alpha\nchecking bravo\nchecking charlie",
-          "note": "The variable changes each time."
-        },
-        {
-          "command": "for n in {1..3}; do echo \"web$n\"; done",
-          "output": "web1\nweb2\nweb3",
-          "note": "A loop can also be typed on one line. Note the `;` before `do` and `done`."
+          "command": "for c in red blue; do echo \"$c sky\"; done",
+          "output": "red sky\nblue sky",
+          "note": "The variable changes in each round."
         }
       ],
-      "exercise": {"task": "Make the files `day1.txt`, `day2.txt` and `day3.txt` with one `for` loop.", "command": "for n in 1 2 3; do touch day$n.txt; done\nls day*", "output": "day1.txt\nday2.txt\nday3.txt"}
+      "goals": [
+        {
+          "task": "Make the files `day1.txt`, `day2.txt` and `day3.txt` with one loop.",
+          "command": "for n in 1 2 3; do touch day$n.txt; done\nls day*",
+          "output": "day1.txt\nday2.txt\nday3.txt"
+        }
+      ]
     },
     {
       "title": "Command line input",
       "text": [
-        "An **argument** is a word typed after the script's name. To handle every argument a script was given, loop over `\"$@\"`. Keep the quotes, or an argument with a space is split in two. `for item; do` without `in` means the same thing."
+        "A script often has to handle whatever words it was given, however many. Those words are its arguments."
+      ],
+      "list": [
+        "- `\"$@\"`: all arguments, each kept whole\n- keep the quotes, or an argument with a space splits in two\n- `for <name>; do`: without `in`, loops over the arguments"
+      ],
+      "steps": [
+        {
+          "type": "printf '#!/bin/bash\\nfor item in \"$@\"; do\\n  echo \"item: $item\"\\ndone\\n' > each.sh",
+          "see": "The loop goes over what the script is given."
+        },
+        {
+          "type": "bash each.sh one 'two words'",
+          "see": "The quoted pair stays together.",
+          "output": "item: one\nitem: two words"
+        }
       ],
       "walk": [
         {
-          "command": "cat each.sh",
-          "output": "#!/bin/bash\nfor item in \"$@\"; do\n    echo \"item: $item\"\ndone",
-          "note": "Works for one argument or a hundred."
-        },
-        {
-          "command": "bash each.sh one 'two words' three",
-          "output": "item: one\nitem: two words\nitem: three",
-          "note": "The quoted pair stays together."
+          "command": "bash each.sh a b c",
+          "output": "item: a\nitem: b\nitem: c",
+          "note": "Three arguments, three rounds."
         }
       ],
-      "exercise": {
-        "task": "Make a script `all.sh` that prints each word you give it on its own line. Try it with three words.",
-        "command": "printf '#!/bin/bash\\nfor w in \"$@\"; do echo \"$w\"; done\\n' > all.sh\nbash all.sh one two three",
-        "output": "one\ntwo\nthree"
-      }
+      "goals": [
+        {
+          "task": "Make a script `shout.sh` that prints hi and then the word, for each word you give it. Try it with three.",
+          "command": "printf '#!/bin/bash\\nfor w in \"$@\"; do echo \"hi $w\"; done\\n' > shout.sh\nbash shout.sh ann bo cy",
+          "output": "hi ann\nhi bo\nhi cy"
+        }
+      ]
     },
     {
       "title": "Processing files",
       "text": [
-        "Loop over files with a pattern, `for f in logs/*.log`. Do not loop over `$(ls)`: names with spaces break apart. If nothing matches, the loop runs once with the pattern itself, so test with `[ -f \"$f\" ]` when that matters.",
-        "`continue` skips to the next item and `break` leaves the loop. `$((total + 3))` does sums with whole numbers.",
-        "Inside the loop `$f` holds the whole path. `basename \"$f\"` prints only the last part of it, and `basename \"$f\" .log` drops the ending too."
+        "Loops are often used on files. Let the shell find them with a pattern."
+      ],
+      "list": [
+        "- `for f in <folder>/*.log`: every file that matches\n- do not loop over `$(ls)`: names with spaces break apart\n- if nothing matches, the loop runs once with the pattern itself\n- `continue`: skip to the next item; `break`: leave the loop\n- `$((total + 3))`: a sum of whole numbers\n- `basename <path>`: only the file name\n- `basename <path> .log`: the name without that ending"
+      ],
+      "steps": [
+        {
+          "type": "mkdir logs; touch logs/app.log 'logs/old report.log'",
+          "see": "Two files to loop over. One name has a space."
+        },
+        {
+          "type": "for f in logs/*.log; do echo \"found: $f\"; done",
+          "see": "One round per file, and `$f` holds the whole path.",
+          "output": "found: logs/app.log\nfound: logs/old report.log"
+        },
+        {
+          "type": "for f in $(ls logs); do echo \"found: $f\"; done",
+          "see": "The wrong way: one file became two items.",
+          "output": "found: app.log\nfound: old\nfound: report.log"
+        }
       ],
       "walk": [
         {
-          "command": "mkdir logs\ntouch logs/app.log logs/db.log \"logs/old report.log\"",
-          "output": "",
-          "note": "Three files to loop over. One name has a space."
-        },
-        {
-          "command": "for f in logs/*.log; do echo \"found: $f\"; done",
-          "output": "found: logs/app.log\nfound: logs/db.log\nfound: logs/old report.log",
-          "note": "One round per file."
-        },
-        {
-          "command": "for f in $(ls logs); do echo \"found: $f\"; done", "builds": true,
-          "output": "found: app.log\nfound: db.log\nfound: old\nfound: report.log",
-          "note": "The wrong way: `old report.log` became two items."
-        },
-        {
-          "command": "cat sizes.sh",
-          "output": "#!/bin/bash\ntotal=0\nfor f in \"$@\"; do\n    if [ ! -f \"$f\" ]; then\n        echo \"skipping $f\" >&2\n        continue\n    fi\n    lines=$(wc -l < \"$f\")\n    echo \"$f: $lines\"\n    total=$((total + lines))\ndone\necho \"total: $total\"",
-          "note": "`$(( ))` does arithmetic with whole numbers."
-        },
-        {
-          "command": "printf 'maria:ops\\nli:dev\\nsam:ops\\n' > staff.txt",
-          "output": "",
-          "note": "A small file to try it on. Each line holds a name and a team."
-        },
-        {
-          "command": "bash sizes.sh staff.txt /nothing hosts.sh",
-          "output": "staff.txt: 3\nskipping /nothing\nhosts.sh: 4\ntotal: 7",
-          "note": "A missing file is reported and passed over."
+          "command": "basename logs/app.log .log",
+          "output": "app",
+          "note": "Both the folder and the ending are gone."
         }
       ],
-      "exercise": {"task": "Make two files ending in `.note`, then print each name without its ending.", "command": "touch a.note b.note\nfor f in *.note; do basename \"$f\" .note; done", "output": "a\nb"}
+      "goals": [
+        {
+          "task": "Make two files ending in `.note`, then print each name without its ending.",
+          "command": "touch a.note b.note\nfor f in *.note; do basename \"$f\" .note; done",
+          "output": "a\nb"
+        },
+        {
+          "task": "With a loop and a sum, count the folders in `/etc` whose name ends in `.d`.",
+          "command": "n=0; for f in /etc/*.d; do [ -d \"$f\" ] && n=$((n + 1)); done; echo \"$n\"",
+          "output": "6"
+        }
+      ]
     },
     {
       "title": "Using what a command prints",
       "text": [
-        "`$(command)` is **command substitution**: the shell runs the command and puts its output in its place. Store it in a variable, put it inside a string, or loop over it.",
-        "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < <file>` prints just the number, without the file name.",
-        "`printf 'a\\nb\\n'` prints text, and `\\n` starts a new line. A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. On one line, leave a space after `{` and put a `;` before `}`. `stat -c %s <file>` prints a file's size in bytes, handy in a test."
+        "`$(<command>)` is **command substitution**: the shell runs the command and puts what it prints in its place. With it a script can work with live facts."
+      ],
+      "list": [
+        "- `n=$(<command>)`: keep the result\n- `\"text $(<command>) text\"`: put it in a sentence\n- `wc -l < <file>`: only the number of lines\n- `cut -d: -f1`: the first field, split at `:`\n- `{ <commands>; } > <file>`: write all their output to one file\n- `stat -c %s <file>`: size in bytes"
+      ],
+      "steps": [
+        {
+          "type": "today=$(date +%F); echo \"backup-$today.tar.gz\"",
+          "see": "A date inside a file name.",
+          "output": "backup-2027-01-01.tar.gz"
+        },
+        {
+          "type": "for u in $(grep 'nologin$' /etc/passwd | cut -d: -f1 | head -n 2); do echo \"$u cannot sign in\"; done",
+          "see": "A loop over what a command prints. Use it for single words.",
+          "output": "bin cannot sign in\ndaemon cannot sign in"
+        },
+        {
+          "type": "{ echo \"taken: $(date +%F)\"; echo \"host: $(hostname)\"; } > status.txt; cat status.txt",
+          "see": "Both lines go into one file. The next run replaces them.",
+          "output": "taken: 2027-01-01\nhost: servera.lab.example"
+        }
       ],
       "walk": [
         {
-          "command": "today=$(date +%F); echo \"backup-$today.tar.gz\"",
-          "output": "backup-2026-12-29.tar.gz",
-          "note": "A date inside a file name."
-        },
-        {
           "command": "users=$(wc -l < /etc/passwd); echo \"$users accounts\"",
-          "output": "26 accounts",
-          "note": "The count is kept for later."
-        },
-        {
-          "command": "for u in $(grep 'bash$' /etc/passwd | cut -d: -f1); do echo \"$u has a bash shell\"; done",
-          "output": "root has a bash shell\nstudent has a bash shell",
-          "note": "Accounts whose line ends in `bash`."
-        },
-        {
-          "command": "cat status.sh",
-          "output": "#!/bin/bash\n{\n    echo \"taken: $(date +%F)\"\n    echo \"logged in: $(who | wc -l)\"\n} > /tmp/status.txt",
-          "note": "Both lines go into the file, and the next run replaces them."
-        },
-        {
-          "command": "bash status.sh; bash status.sh; cat /tmp/status.txt",
-          "output": "taken: 2026-12-29\nlogged in: 1",
-          "note": "Run twice, still two lines."
+          "output": "20 accounts",
+          "note": "The number is kept and used later."
         }
       ],
-      "exercise": {
-        "task": "Save the number of lines of `/etc/passwd` in a variable `n`, then print it in a sentence.",
-        "command": "n=$(wc -l < /etc/passwd)\necho \"$n accounts\"",
-        "output": "20 accounts"
-      }
+      "goals": [
+        {
+          "task": "Save the number of files in `/etc` that end in `.conf` in a variable, then print it in a sentence.",
+          "command": "n=$(ls -d /etc/*.conf | wc -l)\necho \"$n settings files\"",
+          "output": "4 settings files"
+        },
+        {
+          "task": "Write a file `me.txt` with two lines, your user name and today's date, with one redirect.",
+          "command": "{ whoami; date +%F; } > me.txt\ncat me.txt",
+          "output": "student\n2027-01-01"
+        }
+      ],
+      "more": [
+        "On one line, leave a space after `{` and put `;` before `}`.",
+        "A `for` loop splits output at spaces and line ends, so cut it down to single words first."
+      ]
     },
     {
       "title": "while: line by line",
       "text": [
-        "`while <command>; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < <file>` handles a file one line at a time. A last line without a line end is skipped. `-r` leaves backslashes alone. `IFS` is the list of characters that separate words: `IFS=:` before `read` splits each line at `:`, and `read <name> <team>` puts the first piece in `name` and the rest in `team`.",
-        "`until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
-        "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them."
+        "`for` takes a list of words. To go through a file line by line, use `while`: it repeats as long as a command succeeds."
+      ],
+      "list": [
+        "- `while <command>; do <commands>; done`: the shape\n- `read -r <name>`: read one line; it fails at the end\n- `done < <file>`: feed the file to the loop\n- `IFS=:` before `read`: split each line at `:`\n- `read -r <a> <b>`: first piece into `a`, the rest into `b`\n- `until`: repeats until the command succeeds\n- a condition that never changes loops forever; Ctrl+C stops it\n- `[ -z \"$line\" ] && continue`: skip an empty line inside the loop\n- `while read -r line || [ -n \"$line\" ]`: also takes a last line that has no line end"
+      ],
+      "steps": [
+        {
+          "type": "printf 'maria:ops\\nli:dev\\n' > staff.txt",
+          "see": "A small file: a name and a team on each line."
+        },
+        {
+          "type": "while IFS=: read -r name team; do echo \"$name works in $team\"; done < staff.txt",
+          "see": "Each line is split at `:`.",
+          "output": "maria works in ops\nli works in dev"
+        },
+        {
+          "type": "count=1; while [ $count -le 3 ]; do echo \"try $count\"; count=$((count + 1)); done",
+          "see": "The counter must change inside the loop.",
+          "output": "try 1\ntry 2\ntry 3"
+        }
       ],
       "walk": [
         {
-          "command": "cat readfile.sh",
-          "output": "#!/bin/bash\nwhile IFS=: read -r name team; do\n    echo \"$name works in $team\"\ndone < \"$1\"",
-          "note": "The file named by the first argument feeds the loop."
-        },
-        {
-          "command": "bash readfile.sh staff.txt", "builds": true,
-          "output": "maria works in ops\nli works in dev\nsam works in ops",
-          "note": "`staff.txt` is the file made above, with lines such as `maria:ops`."
-        },
-        {
-          "command": "count=1; while [ $count -le 3 ]; do echo \"try $count\"; count=$((count + 1)); done",
-          "output": "try 1\ntry 2\ntry 3",
-          "note": "The counter must change inside the loop."
+          "command": "while read -r line; do echo \"- $line\"; done < staff.txt",
+          "output": "- maria:ops\n- li:dev",
+          "note": "Without `IFS`, the whole line lands in `line`."
         }
       ],
-      "exercise": {"task": "Put three words on three lines in `words.txt`, then print each one with `-` in front, reading line by line.", "command": "printf 'red\\ngreen\\nblue\\n' > words.txt\nwhile read -r w; do echo \"- $w\"; done < words.txt", "output": "- red\n- green\n- blue"}
+      "goals": [
+        {
+          "task": "Put three words on three lines in `words.txt`, then print each with `>` in front, reading line by line.",
+          "command": "printf 'red\\ngreen\\nblue\\n' > words.txt\nwhile read -r w; do echo \"> $w\"; done < words.txt",
+          "output": "> red\n> green\n> blue"
+        }
+      ],
+      "more": [
+        "`-r` leaves backslashes alone.",
+        "To skip comment lines, test the line with `grep -q '^#'` and use `continue`."
+      ]
     },
     {
       "title": "Two surprises: lost values and lost failures",
       "text": [
-        "With `<command> | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. Feed the loop from a file with `<` when you need the values later.",
-        "A loop ends with the status of its last round, so an early failure is forgotten. Set a variable before the loop, change it when something is wrong, and end the script with `exit` and that variable."
+        "Two things surprise people: a value that is lost after a loop, and a failure that goes unnoticed."
+      ],
+      "list": [
+        "- `<command> | while ...`: the loop runs in a copy of the shell\n- what it sets there is lost afterwards\n- `done < <file>` keeps the values\n- a loop ends with the status of its last round\n- set a variable when something is wrong, and `exit` with it at the end"
+      ],
+      "steps": [
+        {
+          "type": "n=0; printf 'a\\nb\\n' | while read -r x; do n=$((n+1)); done; echo $n",
+          "see": "The pipe's loop counted in its own copy.",
+          "output": "0"
+        },
+        {
+          "type": "printf 'a\\nb\\n' > two.txt; n=0; while read -r x; do n=$((n+1)); done < two.txt; echo $n",
+          "see": "Feeding the file keeps the count.",
+          "output": "2"
+        },
+        {
+          "type": "bad=0; for d in /srv/none /etc; do [ -d \"$d\" ] || bad=1; done; echo $bad",
+          "see": "The last round was fine, and the failure is still remembered.",
+          "output": "1"
+        }
       ],
       "walk": [
         {
-          "command": "n=0; printf 'a\\nb\\n' | while read -r x; do n=$((n+1)); done; echo $n",
+          "command": "false; for x in 1; do true; done; echo $?",
           "output": "0",
-          "note": "The pipe's loop counted in its own copy."
-        },
-        {
-          "command": "n=0; while read -r x; do n=$((n+1)); done < staff.txt; echo $n", "builds": true,
-          "output": "3",
-          "note": "Redirecting the file keeps the count."
-        },
-        {
-          "command": "cat folders.sh",
-          "output": "#!/bin/bash\n[ -r \"$1\" ] || exit 2\nbad=0\nfor folder in $(grep -Ev '^\\s*(#|$)' \"$1\"); do\n    if [ ! -d \"$folder\" ]; then\n        echo \"no folder $folder\"\n        bad=1\n    fi\ndone\nexit $bad",
-          "note": "It checks each folder named in a list. The names must not hold spaces."
-        },
-        {
-          "command": "printf '# folders to check\\n\\n/srv/none\\n/etc\\n' > folders.txt",
-          "output": "",
-          "note": "The list: a comment, a blank line, a folder that is missing and one that exists."
-        },
-        {
-          "command": "bash folders.sh folders.txt; echo $?",
-          "output": "no folder /srv/none\n1",
-          "note": "The last folder in the list exists, and the script still reports the failure."
+          "note": "`false` fails and `true` succeeds. The loop reports its last command."
         }
       ],
-      "exercise": {
-        "task": "Make a file `three.txt` of three lines, count them with a `while` loop and print the count.",
-        "command": "printf 'a\\nb\\nc\\n' > three.txt\nn=0; while read -r x; do n=$((n+1)); done < three.txt; echo $n",
-        "output": "3"
-      }
+      "goals": [
+        {
+          "task": "Make a file `three.txt` of three lines, count them with a `while` loop and print the count.",
+          "command": "printf 'a\\nb\\nc\\n' > three.txt\nn=0; while read -r x; do n=$((n+1)); done < three.txt; echo $n",
+          "output": "3"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson and [the script lesson](/learn/rhcsa-script-basics) taught."
+      ],
+      "goals": [
+        {
+          "task": "Write a script `sizes.sh` that prints each file name given to it with its size in bytes. Try it on two files.",
+          "command": "echo 'for f in \"$@\"; do echo \"$(basename \"$f\") $(stat -c %s \"$f\")\"; done' > sizes.sh\nbash sizes.sh /etc/hostname /etc/hosts",
+          "output": "hostname 20\nhosts 180"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "Changes made in a piped loop are lost", "notice": "A count or flag is empty after `done`.", "avoid": "Feed the loop with `done < <file>` instead of a pipe."}
+    {
+      "wrong": "Changes made in a piped loop are lost",
+      "notice": "A count or flag is empty after `done`.",
+      "avoid": "Feed the loop with `done < <file>` instead of a pipe."
+    }
   ],
   "checks": [
     {
       "id": "quoted",
       "prompt": "A loop says `for f in $@`, and the script gets the one argument `\"May report\"`. What happens?",
       "answer": "The loop runs twice, for `May` and `report`",
-      "wrong": ["The loop runs once, with `May report` as one word", "The loop runs once, for `May`", "The script stops with a syntax error"],
+      "wrong": [
+        "The loop runs once, with `May report` as one word",
+        "The loop runs once, for `May`",
+        "The script stops with a syntax error"
+      ],
       "why": "Without quotes the value is split at spaces. Write `\"$@\"`.",
       "hint": "What do the quotes around `$@` protect? Part 2."
     },
@@ -222,15 +305,23 @@
       "id": "lines",
       "prompt": "A file holds `Ana Li` and `Ben Fox` on two lines. How many rounds does `for n in $(cat names.txt)` make?",
       "answer": "Four",
-      "wrong": ["Two", "One", "Three"],
+      "wrong": [
+        "Two",
+        "One",
+        "Three"
+      ],
       "why": "A `for` loop splits at spaces and line ends. `while read -r` takes a line at a time.",
       "hint": "Where does a `for` list split? Part 4."
     },
     {
       "id": "subst",
-      "prompt": "A script has `msg=\"Host: $(hostname)\"` on `servera`. What does `msg` hold?",
-      "answer": "`Host: servera`",
-      "wrong": ["`Host: $(hostname)`", "`Host: hostname`", "`servera`"],
+      "prompt": "A script has `msg=\"Host: $(hostname)\"` on `servera.lab.example`. What does `msg` hold?",
+      "answer": "`Host: servera.lab.example`",
+      "wrong": [
+        "`Host: $(hostname)`",
+        "`Host: hostname`",
+        "`servera.lab.example`"
+      ],
       "why": "Inside double quotes the command still runs and its output takes its place.",
       "hint": "Double and single quotes treat `$` differently. Part 4."
     },
@@ -238,7 +329,11 @@
       "id": "lost",
       "prompt": "`total=0; cat prices | while read p; do total=$((total + p)); done; echo $total` prints `0`. What fixes it?",
       "answer": "Feed the loop with `done < prices`",
-      "wrong": ["Write `\"$total\"` inside the loop", "Use `for p in prices` instead", "Add `export total` after the loop"],
+      "wrong": [
+        "Write `\"$total\"` inside the loop",
+        "Use `for p in prices` instead",
+        "Add `export total` after the loop"
+      ],
       "why": "A piped loop runs in a separate copy of the shell, and its variables are lost.",
       "hint": "Where does a loop after a pipe run? Part 6."
     },
@@ -246,7 +341,11 @@
       "id": "empty",
       "prompt": "`/data` holds no csv file. A script runs `for f in /data/*.csv; do rm \"$f\"; done`. What happens?",
       "answer": "`rm` fails on the name `/data/*.csv`",
-      "wrong": ["The loop runs no times", "Every file in `/data` is removed", "The loop waits for a csv file"],
+      "wrong": [
+        "The loop runs no times",
+        "Every file in `/data` is removed",
+        "The loop waits for a csv file"
+      ],
       "why": "With no match the pattern stays as it is and the loop runs once. Test with `[ -f \"$f\" ]`.",
       "hint": "What is `$f` when nothing matches? Part 3."
     },
@@ -254,10 +353,18 @@
       "id": "math",
       "prompt": "A loop must give `$code` the value `1` if any round fails. Why set `code=0` before the loop and use `exit $code`?",
       "answer": "A loop only returns its last round's status",
-      "wrong": ["`exit` is not allowed inside a loop, only after it", "A loop always returns the status `1`", "`$?` does not exist after a `for` loop"],
+      "wrong": [
+        "`exit` is not allowed inside a loop, only after it",
+        "A loop always returns the status `1`",
+        "`$?` does not exist after a `for` loop"
+      ],
       "why": "An early failure is forgotten, so keep it in a variable.",
       "hint": "What status does a loop end with? Part 6."
     }
   ],
-  "practice": ["rhcsa-scripts-first-loop", "rhcsa-scripts-check-users", "rhcsa-scripts-sysreport"]
+  "practice": [
+    "rhcsa-scripts-first-loop",
+    "rhcsa-scripts-check-users",
+    "rhcsa-scripts-sysreport"
+  ]
 }

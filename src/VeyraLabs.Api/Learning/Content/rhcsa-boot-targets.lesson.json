@@ -10,114 +10,226 @@
   "after": [
     "rhcsa-services"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-services",
+      "need": "systemd starts and stops units, and `systemctl` controls it."
+    },
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`2>` saves error messages into a file."
+    }
+  ],
   "parts": [
     {
       "title": "Shut down and reboot",
       "text": [
-        "Restart a server properly: it then stops its services and finishes writing to the disks. Do not pull the power, and do not reset a virtual machine (a computer that runs as a program inside another) as a habit.",
-        "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. Over SSH use `sudo`: without it, `systemctl` asks for an administrator's password. Someone signed in at the machine's own screen may restart it without either.",
-        "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute. A new plan replaces the old one."
+        "Restart or switch off a server properly, with a command. It then stops its services and finishes writing to the disks.",
+        "Never just pull the power. You can act at once, or plan it for later so that people have time to finish."
+      ],
+      "list": [
+        "- `sudo systemctl reboot`: restart now\n- `sudo systemctl poweroff`: switch off now\n- `sudo systemctl halt`: stop the system, may leave the power on\n- `shutdown`: can wait until a time\n- `shutdown -r`: restart; `-h`: switch off\n- the time: `+10` (minutes), `22:30` (a clock time) or `now`\n- a message in quotes after the time warns signed-in users\n- `shutdown --show`: is something planned?\n- `shutdown -c`: cancel it\n- `shutdown --show 2>&1 | sudo tee <file>`: save the plan where only root may write\n- after `poweroff` or `halt`, you cannot switch a remote server on again from your side"
+      ],
+      "steps": [
+        {
+          "type": "sudo shutdown -h +15 'Disk change'",
+          "see": "Plans to switch off in 15 minutes and warns users.",
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:10:17 UTC, use 'shutdown -c' to cancel."
+        },
+        {
+          "type": "shutdown --show",
+          "see": "Shows the plan. It prints to standard error, so catch it with `2>`, not `>`.",
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:10:17 UTC, use 'shutdown -c' to cancel."
+        },
+        {
+          "type": "sudo shutdown -c",
+          "see": "Cancels the plan."
+        }
       ],
       "walk": [
         {
-          "command": "sudo shutdown +15 Maintenance",
-          "output": "Shutdown scheduled for Tue 2026-12-29 18:28:28 UTC, use 'shutdown -c' to cancel.",
-          "note": "Signed-in users are warned. In the last five minutes only root can still sign in."
-        },
-        {"command": "sudo shutdown +45\nshutdown --show", "output": "Shutdown scheduled for Tue 2026-12-29 18:58:28 UTC, use 'shutdown -c' to cancel.", "note": "A second `shutdown` does not queue behind the first. Only the new time is left."},
-        {
-          "command": "sudo shutdown -c",
-          "output": "",
-          "note": "The plan is cancelled."
-        },
-        {
-          "command": "shutdown --show",
-          "output": "No scheduled shutdown.",
-          "note": "Ask whether one is still waiting. The answer goes to standard error, so `> <file>` alone does not catch it. Use `2> <file>`."
+          "command": "sudo shutdown -h +45; sudo shutdown -h +90; shutdown --show; sudo shutdown -c",
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:40:17 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 05:25:17 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 05:25:17 UTC, use 'shutdown -c' to cancel.",
+          "note": "Each plan is printed. `--show` gives only the later time, and `-c` cancels it."
         }
       ],
-      "exercise": {"task": "Plan a restart in 30 minutes, look at the plan, then cancel it.", "command": "sudo shutdown -r +30\nshutdown --show\nsudo shutdown -c", "output": "Reboot scheduled for Fri 2027-01-01 00:11:01 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 00:11:01 UTC, use 'shutdown -c' to cancel."}
+      "goals": [
+        {
+          "task": "Plan a restart in 30 minutes, look at the plan, then cancel it.",
+          "command": "sudo shutdown -r +30\nshutdown --show\nsudo shutdown -c",
+          "output": "Reboot scheduled for Fri 2027-01-01 04:25:17 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 04:25:17 UTC, use 'shutdown -c' to cancel."
+        },
+        {
+          "task": "Plan to switch off in 20 minutes with a message of your own. Save the line about the plan to `off.txt`, then cancel.",
+          "command": "sudo shutdown -h +20 'Back soon'\nshutdown --show 2> off.txt\ncat off.txt\nsudo shutdown -c",
+          "output": "Shutdown scheduled for Fri 2027-01-01 04:15:17 UTC, use 'shutdown -c' to cancel.\nShutdown scheduled for Fri 2027-01-01 04:15:17 UTC, use 'shutdown -c' to cancel."
+        }
+      ],
+      "more": [
+        "With no time at all, `shutdown` waits one minute. In the last five minutes only root can still sign in.",
+        "To send the plan through a pipe, join the two outputs first with `2>&1`."
+      ]
     },
     {
       "title": "What a target is",
       "text": [
-        "**systemd** is the first program that runs, and it starts everything else. A **unit** is one thing it manages, such as a service. A **target** is a unit that groups other units, so it describes a state the machine can be in.",
-        "`multi-user.target` is a normal server: network and services, sign-in on a text screen. `graphical.target` is that plus a graphical sign-in screen. `rescue.target` is a single-user repair state: basic setup and local filesystems, without the usual network services. `emergency.target` is smaller still: little more than a shell, for when rescue cannot start.",
-        "`systemctl list-dependencies multi-user.target` shows what a target pulls in. `man systemd.special` describes the built-in targets."
+        "A server can start into different states: with a graphical screen, without one, or only for repairs. Each state is a **target**.",
+        "A target is a unit that groups other units. A **unit** is one thing that systemd manages, such as a service."
+      ],
+      "list": [
+        "- `multi-user.target`: a normal server, sign-in on a text screen\n- `graphical.target`: that plus a graphical sign-in screen\n- `rescue.target`: one user, for repairs, without the usual network services\n- `emergency.target`: little more than a shell\n- `systemctl list-units --type=target`: the ones active now\n- `systemctl list-dependencies <target>`: what it pulls in"
+      ],
+      "steps": [
+        {
+          "type": "systemctl list-units --type=target",
+          "see": "Several are active at once, because targets build on each other. These are the first lines; `q` leaves the list.",
+          "output": "  UNIT                     LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target             loaded active active Basic System\n  cryptsetup.target        loaded active active Local Encrypted Volumes\n  getty.target             loaded active active Login Prompts\n  integritysetup.target    loaded active active Local Integrity Protected Volumes\n  local-fs-pre.target      loaded active active Preparation for Local File Systems\n  local-fs.target          loaded active active Local File Systems\n  multi-user.target        loaded active active Multi-User System\n  network-online.target    loaded active active Network is Online\n  network-pre.target       loaded active active Preparation for Network\n  network.target           loaded active active Network\n  nss-user-lookup.target   loaded active active User and Group Name Lookups\n  paths.target             loaded active active Path Units\n  remote-cryptsetup.target loaded active active Remote Encrypted Volumes"
+        },
+        {
+          "type": "systemctl list-dependencies multi-user.target | head -n 8",
+          "see": "The first lines of what a normal server starts.",
+          "output": "multi-user.target\n● ├─atd.service\n● ├─chronyd.service\n● ├─crond.service\n● ├─firewalld.service\n● ├─NetworkManager.service\n● ├─rsyslog.service\n● ├─sshd.service"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl list-units --type=target",
-          "output": "  UNIT                     LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target             loaded active active Basic System\n  getty.target             loaded active active Login Prompts\n  local-fs.target          loaded active active Local File Systems\n  multi-user.target        loaded active active Multi-User System\n  network.target           loaded active active Network\n  swap.target              loaded active active Swaps\n  sysinit.target           loaded active active System Initialization",
-          "note": "Several targets are active at once, because targets build on each other. This list is shortened."
+          "command": "systemctl list-units --type=target | grep -c multi-user",
+          "output": "1",
+          "note": "`grep -c` counts matching lines: this one is active once."
         }
       ],
-      "exercise": {
-        "task": "List the targets that are active now, and find `multi-user.target`.",
-        "command": "systemctl list-units --type=target",
-        "output": "  UNIT                     LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target             loaded active active Basic System\n  multi-user.target        loaded active active Multi-User System"
-      }
+      "goals": [
+        {
+          "task": "Save the list of active targets to `targets.txt`, and find the multi-user one in it.",
+          "command": "systemctl list-units --type=target > targets.txt\ngrep multi-user targets.txt",
+          "output": "  multi-user.target        loaded active active Multi-User System"
+        }
+      ]
     },
     {
       "title": "The default target",
       "text": [
-        "The **default target** is the one reached at boot. `systemctl get-default` shows it. `systemctl set-default` changes it by pointing a link called `default.target` at another target.",
-        "`set-default` changes the next boot and leaves the running system as it is. This is the persistent setting that an exam task about \"boot into\" a target asks for."
+        "The target that boot reaches is the **default target**. You change it when a task says what a machine must boot into.",
+        "Changing it does not change what runs now."
+      ],
+      "list": [
+        "- `systemctl get-default`: which one boot reaches\n- `sudo systemctl set-default <target>`: change it, from the next boot"
+      ],
+      "steps": [
+        {
+          "type": "systemctl get-default",
+          "see": "This machine boots to a text sign-in.",
+          "output": "multi-user.target"
+        },
+        {
+          "type": "sudo systemctl set-default graphical.target",
+          "see": "It points a link called `default.target` at the other target.",
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'."
+        }
       ],
       "walk": [
         {
           "command": "systemctl get-default",
-          "output": "multi-user.target",
-          "note": "This machine boots to a text sign-in."
-        },
-        {
-          "command": "sudo systemctl set-default graphical.target",
-          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.",
-          "note": "The link now points at the other target. A graphical screen also needs the desktop packages installed."
-        },
-        {
-          "command": "sudo systemctl set-default multi-user.target",
-          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.",
-          "note": "Back again."
-        },
-        {
-          "command": "systemctl get-default",
-          "output": "multi-user.target",
-          "note": "Always read it back."
+          "output": "graphical.target",
+          "note": "The setting changed at once. The running system stays as it is until a restart."
         }
       ],
-      "exercise": {"task": "Make the server boot to a graphical screen, check, then put it back to the text one.", "command": "sudo systemctl set-default graphical.target\nsystemctl get-default\nsudo systemctl set-default multi-user.target\nsystemctl get-default", "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.\ngraphical.target\nRemoved '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.\nmulti-user.target", "note": "Nothing on the running system changes."}
+      "goals": [
+        {
+          "task": "Make the server boot to a text screen again, and prove it.",
+          "command": "sudo systemctl set-default multi-user.target\nsystemctl get-default",
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.\nmulti-user.target"
+        },
+        {
+          "task": "Save the name of the target that boot reaches to `target.txt`.",
+          "command": "systemctl get-default > target.txt\ncat target.txt",
+          "output": "multi-user.target"
+        }
+      ],
+      "more": [
+        "A graphical screen also needs the desktop packages."
+      ]
     },
     {
       "title": "Switch now, or for one boot",
       "text": [
-        "`systemctl isolate rescue.target` switches the running system now: it starts what the target needs and stops the rest. The change is gone at the next boot. Isolating rescue stops the SSH service: your open session may stay, but nobody can sign in again. So do it from the console (the machine's own screen and keyboard). `systemctl default` goes back to the default target, and in the rescue shell `exit` does the same.",
-        "Only targets that allow it can be isolated. Others are refused.",
-        "You can also pick a target for one boot only. **GRUB** is the menu shown while the machine starts; there you add `systemd.unit=rescue.target` to the end of the line that starts with `linux`. The lesson [Recover a system that will not let you in](/learn/rhcsa-boot-recovery) shows how to edit that line. Rescue and emergency mode ask for the root password. If the root account is locked, you get `Cannot open access to console, the root account is locked.` and no shell."
+        "Sometimes you want another target just once: switch the running system now, or pick it for one start.",
+        "Neither is saved. After the next restart the default target counts again."
+      ],
+      "list": [
+        "- `sudo systemctl isolate <target>`: switch now; what the target does not need is stopped\n- `sudo systemctl default`: back to the default target\n- `systemctl show -p AllowIsolate <target>`: may it be isolated?\n- `isolate rescue.target` cuts off `ssh`, and running work is stopped\n- **GRUB**: the menu shown while the machine starts; it loads the **kernel**, the core of the system\n- `systemd.unit=<target>`: added to the kernel line there, for this one start\n- if that line has `console=ttyS0` and you watch a screen, add `console=tty0` at its end\n- rescue and emergency ask for the root password"
+      ],
+      "steps": [
+        {
+          "type": "systemctl show -p AllowIsolate rescue.target",
+          "see": "This one can be switched to.",
+          "output": "AllowIsolate=yes"
+        },
+        {
+          "type": "systemctl show -p AllowIsolate network.target",
+          "see": "This one only marks a step on the way, so it cannot.",
+          "output": "AllowIsolate=no"
+        },
+        {
+          "do": "At the machine's screen, restart. When the menu appears, press an arrow key, then `e`.",
+          "see": "You see the settings of that entry."
+        },
+        {
+          "do": "Go to the line that starts with `linux` and press `Ctrl+e`. Add a space and `systemd.unit=rescue.target`, then start with Ctrl+x.",
+          "see": "It starts in rescue mode. Type the root password. `exit` carries on to the normal target."
+        }
       ],
       "walk": [
         {
           "command": "sudo systemctl isolate network.target",
           "output": "Failed to start network.target: Operation refused, unit network.target may be requested by dependency only (it is configured to refuse manual start/stop).\nSee system logs and 'systemctl status network.target' for details.",
-          "note": "A target that is only a milestone cannot be isolated."
-        },
+          "note": "It is refused, as the setting above said."
+        }
+      ],
+      "goals": [
         {
-          "command": "systemctl show -p AllowIsolate rescue.target",
-          "output": "AllowIsolate=yes",
-          "note": "This one can."
+          "task": "Find out whether `multi-user.target` may be isolated.",
+          "command": "systemctl show -p AllowIsolate multi-user.target",
+          "output": "AllowIsolate=yes"
+        }
+      ],
+      "more": [
+        "Do `isolate rescue.target` at the machine's own screen, because nobody can sign in again from another machine.",
+        "If the root account is locked, rescue mode opens no shell. The [recovery lesson](/learn/rhcsa-boot-recovery) shows another way in."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught. You pick the commands."
+      ],
+      "goals": [
+        {
+          "task": "First make this server boot to a graphical screen. Then make it boot without one, prove it, and plan a restart in one hour.",
+          "command": "sudo systemctl set-default graphical.target\nsudo systemctl set-default multi-user.target\nsystemctl get-default\nsudo shutdown -r +60\nshutdown --show\nsudo shutdown -c",
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.\nRemoved '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.\nmulti-user.target\nReboot scheduled for Fri 2027-01-01 04:55:17 UTC, use 'shutdown -c' to cancel.\nReboot scheduled for Fri 2027-01-01 04:55:17 UTC, use 'shutdown -c' to cancel."
         }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "The target is switched, not set", "notice": "The machine starts in the old target after a restart.", "avoid": "`isolate` changes now. `set-default` changes the next boot. Check with `systemctl get-default`.", "task": "rhcsa-systems-boot-target"}
+    {
+      "wrong": "The target is switched, not set",
+      "notice": "The machine starts in the old target after a restart.",
+      "avoid": "`isolate` changes now. `set-default` changes the next boot. Check with `systemctl get-default`.",
+      "task": "rhcsa-systems-boot-target"
+    }
   ],
   "checks": [
     {
       "id": "persist",
       "prompt": "`get-default` says `graphical.target`. You run `systemctl isolate multi-user.target` and report that the task is done. What will the marker see after a reboot?",
       "answer": "The graphical screen again",
-      "wrong": ["The text sign-in, as you asked", "A rescue shell", "No sign-in screen at all"],
+      "wrong": [
+        "The text sign-in, as you asked",
+        "A rescue shell",
+        "No sign-in screen at all"
+      ],
       "why": "`isolate` changes the running system only. `set-default` changes the next boot.",
       "hint": "Does `isolate` last over a restart? Parts 3 and 4."
     },
@@ -125,7 +237,11 @@
       "id": "isolate",
       "prompt": "Over SSH you run `sudo systemctl isolate rescue.target` on a remote server. What is the main risk?",
       "answer": "SSH stops, so you cannot sign in again",
-      "wrong": ["The default target becomes rescue", "The disks are unmounted at once", "The server powers off after a minute"],
+      "wrong": [
+        "The default target becomes rescue",
+        "The disks are unmounted at once",
+        "The server powers off after a minute"
+      ],
       "why": "Rescue starts only basic services. Isolate it from the console.",
       "hint": "What does `isolate` do to services that the target does not need? Part 4."
     },
@@ -133,7 +249,11 @@
       "id": "cancel",
       "prompt": "At 10:00 you run `shutdown -r +30`, at 10:10 `shutdown -r +60`. When does the server restart?",
       "answer": "At 11:10",
-      "wrong": ["At 10:30", "At 10:30, and again at 11:10", "At 11:00"],
+      "wrong": [
+        "At 10:30",
+        "At 10:30, and again at 11:10",
+        "At 11:00"
+      ],
       "why": "A new plan replaces the old one, and `+60` counts from when it is typed.",
       "hint": "Part 1 says what a second plan does."
     },
@@ -141,7 +261,11 @@
       "id": "once",
       "prompt": "A server must start in rescue mode once, for a repair, and boot normally afterwards. What is the clean way?",
       "answer": "Add systemd.unit=rescue.target to the kernel line in GRUB",
-      "wrong": ["Run systemctl set-default rescue.target now and change it back after the repair", "Delete the default.target link and then restart it", "Run systemctl mask multi-user.target and then restart the server at once"],
+      "wrong": [
+        "Run systemctl set-default rescue.target now and change it back after the repair",
+        "Delete the default.target link and then restart it",
+        "Run systemctl mask multi-user.target and then restart the server at once"
+      ],
       "why": "An edit in the GRUB editor lasts for that one boot.",
       "hint": "A change for one start is typed where the start happens. Part 4."
     },
@@ -149,10 +273,18 @@
       "id": "locked",
       "prompt": "Root is locked. You add `systemd.unit=rescue.target` for one boot to repair a server. What should you expect?",
       "answer": "No shell, as rescue asks for root's password",
-      "wrong": ["A root shell at once, with no password asked, as the disk is in rescue", "A normal boot, as that option is ignored on a locked root", "A shell for your own account instead"],
+      "wrong": [
+        "A root shell at once, with no password asked, as the disk is in rescue",
+        "A normal boot, as that option is ignored on a locked root",
+        "A shell for your own account instead"
+      ],
       "why": "Rescue and emergency ask for the root password. A locked account has none that works.",
       "hint": "What does rescue ask for, and what does a locked account lack? Part 4."
     }
   ],
-  "practice": ["rhcsa-systems-boot-target", "rhcsa-systems-planned-restart", "rhcsa-systems-rescue-once"]
+  "practice": [
+    "rhcsa-systems-boot-target",
+    "rhcsa-systems-planned-restart",
+    "rhcsa-systems-rescue-once"
+  ]
 }

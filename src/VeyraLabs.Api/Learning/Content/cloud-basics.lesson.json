@@ -16,7 +16,7 @@
         "Buying a server takes weeks and money up front. In the **cloud** you rent computing from a provider over a network: you get it yourself in minutes, grow or shrink it, and pay for what you use. That definition comes from the US standards body NIST."
       ],
       "list": [
-        "- **public** cloud: shared by many customers, who are kept apart from each other\n- **private** cloud: serves one organisation\n- **hybrid**: uses both"
+        "- **public** cloud: shared by many customers, who are kept apart from each other\n- **private** cloud: serves one organization\n- **hybrid**: uses both"
       ],
       "goals": [
         {
@@ -59,7 +59,7 @@
     {
       "title": "Regions, storage and networks",
       "text": [
-        "A **region** is a part of the world with data centres of the provider. An **availability zone** is a separate site inside a region, so that one power cut does not stop both.",
+        "A **region** is a part of the world with data centers of the provider. An **availability zone** is a separate site inside a region, so that one power cut does not stop both.",
         "A **virtual network** has subnets and rules that say which traffic is allowed, the same ideas as on your own network."
       ],
       "list": [

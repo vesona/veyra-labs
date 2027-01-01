@@ -157,7 +157,7 @@
         "Something that is safe to repeat is called **idempotent**. Setting a value can be repeated safely. Adding one more cannot."
       ],
       "list": [
-        "- look first: ask whether the thing is there before adding it\n- an **idempotency key**: a value you choose and send along, which some APIs use to recognise a repeated request"
+        "- look first: ask whether the thing is there before adding it\n- an **idempotency key**: a value you choose and send along, which some APIs use to recognize a repeated request"
       ],
       "steps": [
         {

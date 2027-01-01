@@ -161,7 +161,7 @@
         "Note the mail; nothing else is due",
         "Note the test; keep it for later"
       ],
-      "why": "A password never goes in a ticket, and one that travelled by mail should be replaced.",
+      "why": "A password never goes in a ticket, and one that traveled by mail should be replaced.",
       "hint": "Where else does that password still exist? Part 3."
     },
     {

@@ -54,7 +54,7 @@
   ],
   "rootCause": "The rule in /etc/sudoers.d/labops named the group labop instead of labops. It is valid syntax, so nothing reported it: it simply applied to nobody.",
   "takeaways": [
-    "In a sudo rule a % name is a group. A misspelt one is silently ignored.",
+    "In a sudo rule a % name is a group. A misspelled one is silently ignored.",
     "sudo -l -U NAME shows what the rules really give someone.",
     "Adding the person to the sudo group would work, and would also hand them all of root."
   ],

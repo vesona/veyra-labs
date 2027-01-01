@@ -1,7 +1,7 @@
 {
   "id": "subnets",
   "order": 11,
-  "title": "Subnets: which computers are neighbours",
+  "title": "Subnets: which computers are neighbors",
   "skill": "networking",
   "difficulty": 2,
   "minutes": 35,
@@ -65,7 +65,7 @@
         {
           "command": "ip route get 10.0.2.200",
           "output": "10.0.2.200 dev enp0s3 src 10.0.2.15 uid 1000\n    cache",
-          "note": "`ip route get` shows the way one address would take. No `via`: `10.0.2.200` is a neighbour."
+          "note": "`ip route get` shows the way one address would take. No `via`: `10.0.2.200` is a neighbor."
         }
       ],
       "goals": [
@@ -143,13 +143,13 @@
       "title": "When the mask is wrong",
       "text": [
         "A wrong prefix often breaks only part of the network.",
-        "If it is too long, the computer thinks a neighbour is far away and sends the traffic to the router, where it may fail. If it is too short, it treats a far address as a neighbour and usually gets no answer.",
-        "So when a computer reaches some things and not others, compare its address, prefix and gateway with a neighbour that works."
+        "If it is too long, the computer thinks a neighbor is far away and sends the traffic to the router, where it may fail. If it is too short, it treats a far address as a neighbor and usually gets no answer.",
+        "So when a computer reaches some things and not others, compare its address, prefix and gateway with a neighbor that works."
       ],
       "goals": [
         {
-          "task": "A PC is `192.168.4.50/16` by mistake. The network is really a `/24`. It reaches its neighbours but not `192.168.9.10` in another office. Why?",
-          "answer": "It believes `.9.10` is a neighbour and tries to reach it directly, instead of using the router.",
+          "task": "A PC is `192.168.4.50/16` by mistake. The network is really a `/24`. It reaches its neighbors but not `192.168.9.10` in another office. Why?",
+          "answer": "It believes `.9.10` is a neighbor and tries to reach it directly, instead of using the router.",
           "working": [
             "With `/16`, everything starting `192.168.` looks local."
           ]

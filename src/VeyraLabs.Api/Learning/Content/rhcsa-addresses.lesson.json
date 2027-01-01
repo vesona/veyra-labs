@@ -561,7 +561,7 @@
     },
     {
       "id": "gateway",
-      "prompt": "A machine can `ping` a neighbour by address but not a server on another network by address. Which command shows the likely gap?",
+      "prompt": "A machine can `ping` a neighbor by address but not a server on another network by address. Which command shows the likely gap?",
       "answer": "`ip route`",
       "wrong": [
         "`nmcli device status`",

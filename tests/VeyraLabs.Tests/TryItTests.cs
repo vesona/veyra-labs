@@ -50,7 +50,7 @@ public sealed class TryItTests : IDisposable
     public async Task A_shop_with_room_for_one_more_order_is_not_working_yet()
     {
         var id = (await _attempts.StartAsync("support-broke-the-shop", null, 1, false)).Id;
-        Assert.Contains("Same grey words", await Try(id));
+        Assert.Contains("Same gray words", await Try(id));
         await Type(id, "sudo rm /var/lib/shop/sessions/sess_1");
         Assert.Contains("Then the next one stopped", await Try(id));
         await Type(id, "sudo find /var/lib/shop/sessions -name 'sess_*' -delete");

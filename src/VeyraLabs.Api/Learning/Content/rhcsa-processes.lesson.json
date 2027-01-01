@@ -2,7 +2,7 @@
   "id": "rhcsa-processes",
   "os": "rocky",
   "order": 217,
-  "title": "Processes: find, stop and prioritise",
+  "title": "Processes: find, stop and prioritize",
   "skill": "processes",
   "difficulty": 2,
   "minutes": 19,

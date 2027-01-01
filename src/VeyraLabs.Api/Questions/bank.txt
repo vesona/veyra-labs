@@ -392,7 +392,7 @@ e tail prints the end of a file.
 - `uniq -c f | sort -rn | head -3`
 - `sort -u f | uniq -c | head -3`
 - `sort f | uniq -c | head -3`
-h `uniq` only counts neighbouring lines, and the result still needs ordering.
+h `uniq` only counts neighboring lines, and the result still needs ordering.
 e `sort` brings equal lines together, `uniq -c` counts them, `sort -rn` puts the largest first and `head` keeps three.
 = var-log 1
 ? `journalctl -u nginx` shows that the service started, but none of the page requests. Where do you look for those?

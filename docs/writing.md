@@ -10,5 +10,7 @@ Every text a player reads: calls, dialogue, notes, goals, prompts, notices, hint
 6. People may sound different, but what they mean is clear on the first read.
 7. A clue may need thought about what it means for the case, never about what the sentence says.
 8. An error message says what went wrong and what to try.
+9. American spelling: color, neighbor, organize, practice (also the verb), labeled, license. Output copied from a real
+   program stays as it is.
 
 Test: could someone who last did this work years ago read it once and say what happened and what to do next?

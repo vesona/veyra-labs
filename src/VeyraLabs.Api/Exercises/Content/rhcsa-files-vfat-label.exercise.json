@@ -59,7 +59,7 @@
     {
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
-      "label": "VFAT labelled {label} is mounted on /mnt/{folder} by label after a restart",
+      "label": "VFAT labeled {label} is mounted on /mnt/{folder} by label after a restart",
       "args": {
         "folder": "/mnt/{folder}",
         "fs": "vfat",

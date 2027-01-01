@@ -8,7 +8,7 @@ export default function ThinkingSelect({ id, model, value, onChange }: { id: str
   const { data, error } = useCapabilities(model)
   const choices = data?.choices ?? []
   const note = error ? 'The AI server did not answer, so it is not known what the model offers.'
-    : data?.note || (choices.length > 0 && choices.length < THINKING.length ? 'This model does not offer the greyed out choices.' : '')
+    : data?.note || (choices.length > 0 && choices.length < THINKING.length ? 'This model does not offer the grayed out choices.' : '')
   const kept = !!data && value !== 'default' && !choices.includes(value)
   return (
     <div>

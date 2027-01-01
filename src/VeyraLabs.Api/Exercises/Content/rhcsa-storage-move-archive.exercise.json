@@ -84,7 +84,7 @@
     {
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
-      "label": "XFS labelled ARCHIVE is on /srv/archive, by label",
+      "label": "XFS labeled ARCHIVE is on /srv/archive, by label",
       "args": {
         "folder": "/srv/archive",
         "fs": "xfs",

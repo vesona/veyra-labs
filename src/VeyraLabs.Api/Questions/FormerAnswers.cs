@@ -492,5 +492,6 @@ public static class FormerAnswers
         ("bank.win-c-absence", "Process creation auditing was not on"),
         ("bank.win-new-service", "Services are a common persistence method"),
         ("bank.win-hidden-share", "It is only hidden, and permissions still decide"),
+        ("bank.rocky-ex-shutdown-plan", "Nothing restarts, as the plan was cancelled"),
     ];
 }

@@ -78,7 +78,7 @@
     {
       "title": "One PC or all of them",
       "text": [
-        "Ask a neighbour before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it."
+        "Ask a neighbor before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it."
       ],
       "list": ["- One PC fails: look at that PC\n- Several in one place fail: look at what they share"],
       "goals": [

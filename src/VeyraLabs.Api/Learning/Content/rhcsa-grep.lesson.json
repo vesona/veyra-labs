@@ -72,12 +72,12 @@
           ]
         },
         {
-          "task": "Save every line that contains `login`, however it is capitalised, with its line number, in the file `logins.txt`. Then print that file.",
+          "task": "Save every line that contains `login`, however it is capitalized, with its line number, in the file `logins.txt`. Then print that file.",
           "command": "grep -in login access.log > logins.txt\ncat logins.txt",
           "output": "1:2026-12-01 09:14 anna login ok from 192.168.50.7\n2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n3:2026-12-02 11:05 carla login ok from 192.168.50.9\n4:2026-12-02 11:06 ben login failed from 10.0.0.12",
           "note": "The options can be written together, as `-in`.",
           "others": [
-            {"task": "Save every line that contains `failed`, however it is capitalised, with its line number, in the file `bad.txt`. Then print that file.", "command": "grep -in failed access.log > bad.txt\ncat bad.txt", "output": "2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n4:2026-12-02 11:06 ben login failed from 10.0.0.12"}
+            {"task": "Save every line that contains `failed`, however it is capitalized, with its line number, in the file `bad.txt`. Then print that file.", "command": "grep -in failed access.log > bad.txt\ncat bad.txt", "output": "2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n4:2026-12-02 11:06 ben login failed from 10.0.0.12"}
           ]
         }
       ],
@@ -258,7 +258,7 @@
           ]
         },
         {
-          "task": "In `mail.log`, find `mail` in either capitalisation by using a set, not an option.",
+          "task": "In `mail.log`, find `mail` in either capitalization by using a set, not an option.",
           "command": "grep '[Mm]ail' mail.log",
           "output": "2026-12-03 08:00 mail sent to dora\n2026-12-03 08:05 Mail refused for emil\n2026-12-03 08:09 mail sent to emil",
           "others": [
@@ -404,9 +404,9 @@
       ],
       "goals": [
         {
-          "task": "Make a file `color.conf` with the line `colour=green`. Then, in the file itself, change green to amber, and keep a copy of the old file.",
-          "command": "echo 'colour=green' > color.conf\nsed -i.bak 's/green/amber/' color.conf\ncat color.conf color.conf.bak",
-          "output": "colour=amber\ncolour=green",
+          "task": "Make a file `color.conf` with the line `color=green`. Then, in the file itself, change green to amber, and keep a copy of the old file.",
+          "command": "echo 'color=green' > color.conf\nsed -i.bak 's/green/amber/' color.conf\ncat color.conf color.conf.bak",
+          "output": "color=amber\ncolor=green",
           "others": [
             {"task": "Make a file `size.conf` with the line `size=small`. Then, in the file itself, change small to large, and keep a copy of the old file.", "command": "echo 'size=small' > size.conf\nsed -i.bak 's/small/large/' size.conf\ncat size.conf size.conf.bak", "output": "size=large\nsize=small"}
           ]
@@ -424,7 +424,7 @@
           "command": "echo 'user=dora' | sed 's/.*=//'",
           "output": "dora",
           "others": [
-            {"task": "From the line `colour:teal`, cut away everything up to and including `:`.", "command": "echo 'colour:teal' | sed 's/.*://'", "output": "teal"}
+            {"task": "From the line `color:teal`, cut away everything up to and including `:`.", "command": "echo 'color:teal' | sed 's/.*://'", "output": "teal"}
           ]
         }
       ]
@@ -452,11 +452,11 @@
           ]
         },
         {
-          "task": "Save every line of `mail.log` that mentions mail, however it is capitalised, with its line number, in `mail-lines.txt`. Then print that file.",
+          "task": "Save every line of `mail.log` that mentions mail, however it is capitalized, with its line number, in `mail-lines.txt`. Then print that file.",
           "command": "grep -in mail mail.log > mail-lines.txt\ncat mail-lines.txt",
           "output": "1:2026-12-03 08:00 mail sent to dora\n2:2026-12-03 08:05 Mail refused for emil\n3:2026-12-03 08:09 mail sent to emil",
           "others": [
-            {"task": "Save every line of `events.log` that mentions web, however it is capitalised, with its line number, in `web-lines.txt`. Then print that file.", "command": "grep -in web events.log > web-lines.txt\ncat web-lines.txt", "output": "2:09:14 backup started by web\n3:09:15 web started\n4:09:16 db slow answer to web\n5:09:20 web stopped"}
+            {"task": "Save every line of `events.log` that mentions web, however it is capitalized, with its line number, in `web-lines.txt`. Then print that file.", "command": "grep -in web events.log > web-lines.txt\ncat web-lines.txt", "output": "2:09:14 backup started by web\n3:09:15 web started\n4:09:16 db slow answer to web\n5:09:20 web stopped"}
           ]
         },
         {

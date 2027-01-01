@@ -61,7 +61,7 @@
           "output": "2:- Book a time for the next updates"
         },
         {
-          "task": "Find every line in `server.log` that contains `info`, however it is capitalised.",
+          "task": "Find every line in `server.log` that contains `info`, however it is capitalized.",
           "command": "grep -i info server.log",
           "output": "09:00 INFO service started\n09:06 info retrying\n09:12 INFO recovered"
         }

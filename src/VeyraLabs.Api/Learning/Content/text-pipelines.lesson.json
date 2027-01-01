@@ -84,7 +84,7 @@
         },
         {
           "type": "printf 'b\\na\\nb\\n' | sort | uniq -c",
-          "see": "Sorted first, the two are neighbours and are counted as one.",
+          "see": "Sorted first, the two are neighbors and are counted as one.",
           "output": "      1 a\n      2 b"
         }
       ],

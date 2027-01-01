@@ -15,7 +15,7 @@
     "documentation",
     "man"
   ],
-  "ticket": "A new program, veyra-backup, was copied to servera by hand, with its documentation under /usr/share/doc. It is not a package, so rpm does not know it. Put its sample configuration in place as /etc/veyra-backup.conf, set the way its own documentation says the company needs it. Also write to /root/answer.txt the name of the command whose manual description is \"follow a pathname until a terminal point is found\". This practises looking things up on the server; the copying and editing you already know.",
+  "ticket": "A new program, veyra-backup, was copied to servera by hand, with its documentation under /usr/share/doc. It is not a package, so rpm does not know it. Put its sample configuration in place as /etc/veyra-backup.conf, set the way its own documentation says the company needs it. Also write to /root/answer.txt the name of the command whose manual description is \"follow a pathname until a terminal point is found\". This practices looking things up on the server; the copying and editing you already know.",
   "operations": [
     {
       "op": "rhcsa_tools_docs"

@@ -307,7 +307,7 @@
     {
       "id": "vfat-1",
       "type": "rhcsa_storage_mounted",
-      "label": "A VFAT file system labelled {label} is mounted on /mnt/{where}, by label",
+      "label": "A VFAT file system labeled {label} is mounted on /mnt/{where}, by label",
       "args": {
         "folder": "/mnt/{where}",
         "fs": "vfat",

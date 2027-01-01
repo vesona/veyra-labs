@@ -276,7 +276,7 @@
           "command": "chmod g+w ~\nls -ld ~\nchmod 700 ~",
           "output": "drwx-w----. 4 student student 107 Jan  1 04:16 /home/student",
           "others": [
-            {"task": "Make your own home folder readable and writable by its group, look at it, and put it back to `700`.", "command": "chmod g+rwx ~\nls -ld ~\nchmod 700 ~", "output": "drwxrwx---. 3 student student 95 Jan  1 05:39 /home/student"}
+            {"task": "Give the group of your own home folder every right on it, look at it, and put it back to `700`.", "command": "chmod g+rwx ~\nls -ld ~\nchmod 700 ~", "output": "drwxrwx---. 3 student student 95 Jan  1 05:39 /home/student"}
           ]
         },
         {

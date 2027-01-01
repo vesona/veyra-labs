@@ -239,7 +239,7 @@
           "output": "1",
           "note": "`findmnt` prints nothing and ends with status 1.",
           "others": [
-            {"task": "Mount the projects share on a new folder `/mnt/brief`. Then unmount it, and show that nothing is mounted there.", "command": "sudo mkdir -p /mnt/brief\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/brief\nsudo umount /mnt/brief\nfindmnt /mnt/brief\necho $?", "output": "1"}
+            {"task": "Mount the projects share of `serverb` on a new folder `/mnt/brief`. Then unmount it, and show that nothing is mounted there.", "command": "sudo mkdir -p /mnt/brief\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/brief\nsudo umount /mnt/brief\nfindmnt /mnt/brief\necho $?", "output": "1"}
           ]
         }
       ]
@@ -260,7 +260,7 @@
           "command": "findmnt -o TARGET,SOURCE,FSTYPE /mnt/plans\nsudo umount /mnt/plans",
           "output": "TARGET     SOURCE                         FSTYPE\n/mnt/plans serverb:/srv/nfs-demo/projects nfs4",
           "others": [
-            {"task": "Mount the projects share on a new folder `/mnt/kind`. Check which type of filesystem is there, then detach it.", "command": "sudo mkdir -p /mnt/kind\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/kind\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/kind\nsudo umount /mnt/kind", "output": "TARGET    SOURCE                         FSTYPE\n/mnt/kind serverb:/srv/nfs-demo/projects nfs4"}
+            {"task": "Mount the projects share of `serverb` on a new folder `/mnt/kind`. Check which type of filesystem is there, then detach it.", "command": "sudo mkdir -p /mnt/kind\nsudo mount -t nfs serverb:/srv/nfs-demo/projects /mnt/kind\nfindmnt -o TARGET,SOURCE,FSTYPE /mnt/kind\nsudo umount /mnt/kind", "output": "TARGET    SOURCE                         FSTYPE\n/mnt/kind serverb:/srv/nfs-demo/projects nfs4"}
           ]
         }
       ]

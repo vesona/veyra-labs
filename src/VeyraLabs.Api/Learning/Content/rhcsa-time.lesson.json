@@ -6,7 +6,7 @@
   "skill": "systemd",
   "difficulty": 2,
   "minutes": 15,
-  "summary": "Set the time zone, point chrony at a time server and confirm it is synchronised.",
+  "summary": "Set the time zone, point chrony at a time server and confirm it is synchronized.",
   "after": [
     "rhcsa-services"
   ],
@@ -32,15 +32,15 @@
       "text": [
         "Logs from several machines can only be compared if their clocks agree. Certificates and sign-ins can fail when a clock is far off.",
         "**NTP** (Network Time Protocol) lets a machine ask another one, a **time server**, for the right time. On Rocky the program that does this is **chrony**. Its service is `chronyd`, and `chronyc` asks it questions.",
-        "The **time zone** is a separate setting. It changes how the time is shown, not the moment itself. Synchronising does not set it."
+        "The **time zone** is a separate setting. It changes how the time is shown, not the moment itself. Synchronizing does not set it."
       ],
       "list": [
-        "- `timedatectl`: the local time, the zone and whether the clock is synchronised"
+        "- `timedatectl`: the local time, the zone and whether the clock is synchronized"
       ],
       "steps": [
         {
           "type": "timedatectl",
-          "see": "The clock, the zone and the state of synchronising.",
+          "see": "The clock, the zone and the state of synchronizing.",
           "then": [
             "`Time zone` is how the time is shown.",
             "`System clock synchronized: yes` means a time server has set the clock.",
@@ -61,10 +61,10 @@
       ]
     },
     {
-      "title": "Time zone, and switching synchronising",
+      "title": "Time zone, and switching synchronizing",
       "text": [
         "A zone is named after an area and a city, such as `Europe/Berlin`. The setting stays after a restart.",
-        "The clock can be set by hand only while synchronising is off, because `chronyd` would change it back."
+        "The clock can be set by hand only while synchronizing is off, because `chronyd` would change it back."
       ],
       "list": [
         "- `timedatectl list-timezones`: every zone name\n- `sudo timedatectl set-timezone <area>/<city>`: set the zone\n- `sudo timedatectl set-ntp true`: start `chronyd`, now and at boot\n- `sudo timedatectl set-ntp false`: stop it, and do not start it at boot\n- `sudo timedatectl set-time \"<date> <time>\"`: set the clock by hand, with a date such as `2027-01-31` and a time such as `09:30:00`"
@@ -84,7 +84,7 @@
       "walk": [
         {
           "command": "sudo timedatectl set-time \"2027-01-01 00:00:00\"",
-          "note": "Refused: synchronising is on.",
+          "note": "Refused: synchronizing is on.",
           "output": "Failed to set time: Automatic time synchronization is enabled"
         }
       ],
@@ -99,11 +99,11 @@
           ]
         },
         {
-          "task": "Switch synchronising off, show that `chronyd` stopped, and switch it on again.",
+          "task": "Switch synchronizing off, show that `chronyd` stopped, and switch it on again.",
           "command": "sudo timedatectl set-ntp false\nsystemctl is-active chronyd\nsudo timedatectl set-ntp true\nsystemctl is-active chronyd",
           "output": "inactive\nactive",
           "others": [
-            {"task": "Switch synchronising off, check what `timedatectl` says, and switch it on again.", "command": "sudo timedatectl set-ntp false\ntimedatectl\nsudo timedatectl set-ntp true\ntimedatectl", "output": "               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: no\n              NTP service: inactive\n          RTC in local TZ: no\n               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+            {"task": "Switch synchronizing off, check what `timedatectl` says, and switch it on again.", "command": "sudo timedatectl set-ntp false\ntimedatectl\nsudo timedatectl set-ntp true\ntimedatectl", "output": "               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: no\n              NTP service: inactive\n          RTC in local TZ: no\n               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
           ]
         }
       ]
@@ -149,7 +149,7 @@
       ]
     },
     {
-      "title": "Is it synchronised?",
+      "title": "Is it synchronized?",
       "text": [
         "After a restart, give it a little time. Then ask `chronyc`.",
         "**Reach** is a record of the last answers from a server, and `0` means none came. **Stratum** counts the steps from a reference clock, such as an atomic clock."
@@ -165,7 +165,7 @@
         },
         {
           "type": "chronyc tracking",
-          "see": "`Reference ID` names the server. `Leap status: Normal` means synchronised.",
+          "see": "`Reference ID` names the server. `Leap status: Normal` means synchronized.",
           "output": "Reference ID    : C0000201 (ntp1.example.com)\nStratum         : 3\nRef time (UTC)  : Fri Jan 01 04:12:27 2027\nSystem time     : 0.000010303 seconds fast of NTP time\nLast offset     : +0.000001436 seconds\nRMS offset      : 0.000001436 seconds\nFrequency       : 0.149 ppm slow\nResidual freq   : +0.000 ppm\nSkew            : 13.145 ppm\nRoot delay      : 0.012027182 seconds\nRoot dispersion : 0.000064820 seconds\nUpdate interval : 64.2 seconds\nLeap status     : Normal"
         }
       ],
@@ -229,11 +229,11 @@
       ],
       "goals": [
         {
-          "task": "Move this server to London time, and make sure that it keeps synchronising after every restart.",
+          "task": "Move this server to London time, and make sure that it keeps synchronizing after every restart.",
           "command": "sudo timedatectl set-timezone Europe/London\nsudo systemctl enable --now chronyd\ntimedatectl",
           "output": "               Local time: Fri 2027-01-01 04:12:34 GMT\n           Universal time: Fri 2027-01-01 04:12:34 UTC\n                 RTC time: Fri 2027-01-01 04:12:34\n                Time zone: Europe/London (GMT, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no",
           "others": [
-            {"task": "Move this server to New York time, and make sure that it keeps synchronising after every restart.", "command": "sudo timedatectl set-timezone America/New_York\nsudo systemctl enable --now chronyd\ntimedatectl", "output": "               Local time: Fri 2027-01-01 00:27:16 EST\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: America/New_York (EST, -0500)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+            {"task": "Move this server to New York time, and make sure that it keeps synchronizing after every restart.", "command": "sudo timedatectl set-timezone America/New_York\nsudo systemctl enable --now chronyd\ntimedatectl", "output": "               Local time: Fri 2027-01-01 00:27:16 EST\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: America/New_York (EST, -0500)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
           ]
         },
         {
@@ -271,19 +271,19 @@
     },
     {
       "id": "zone",
-      "prompt": "`timedatectl` says the clock is synchronised, but the shown time is one hour behind local time. What do you do?",
+      "prompt": "`timedatectl` says the clock is synchronized, but the shown time is one hour behind local time. What do you do?",
       "answer": "Set the zone with `timedatectl set-timezone`",
       "wrong": [
         "Restart `chronyd` to fetch the time again",
         "Turn NTP off and use `set-time`",
         "Add a second `server` line"
       ],
-      "why": "Synchronising fixes the moment. The zone decides how it is shown.",
+      "why": "Synchronizing fixes the moment. The zone decides how it is shown.",
       "hint": "Is the moment wrong, or how it is shown? Part 1."
     },
     {
       "id": "persist",
-      "prompt": "You add the server line, restart `chronyd`, and `^*` shows it. After a reboot the clock is not synchronised. What was skipped?",
+      "prompt": "You add the server line, restart `chronyd`, and `^*` shows it. After a reboot the clock is not synchronized. What was skipped?",
       "answer": "`systemctl enable chronyd`",
       "wrong": [
         "`timedatectl set-timezone` again",

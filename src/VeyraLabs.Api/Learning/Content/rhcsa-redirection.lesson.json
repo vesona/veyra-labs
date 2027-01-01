@@ -110,7 +110,7 @@
           "command": "ls /etc/ssh > ssh-list.txt\ncat ssh-list.txt",
           "output": "ssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub",
           "others": [
-            {"task": "Save the list of what is in `/etc/skel` in a file `skel-list.txt`, then print the file.", "command": "ls -A /etc/skel > skel-list.txt\ncat skel-list.txt", "output": ".bash_logout\n.bash_profile\n.bashrc"}
+            {"task": "Save the list of everything in `/etc/skel`, hidden names included, in a file `skel-list.txt`, then print the file.", "command": "ls -A /etc/skel > skel-list.txt\ncat skel-list.txt", "output": ".bash_logout\n.bash_profile\n.bashrc"}
           ]
         },
         {
@@ -388,7 +388,7 @@
           "command": "ls /etc/ssh | sudo tee /root/ssh-names.txt\nsudo cat /root/ssh-names.txt",
           "output": "ssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub\nssh_config\nssh_config.d\nsshd_config\nsshd_config.d\nssh_host_ed25519_key\nssh_host_ed25519_key.pub",
           "others": [
-            {"task": "Save the list of what is in `/etc/skel` in a new file `/root/skel-names.txt`, then print that file.", "command": "ls -A /etc/skel | sudo tee /root/skel-names.txt\nsudo cat /root/skel-names.txt", "output": ".bash_logout\n.bash_profile\n.bashrc\n.bash_logout\n.bash_profile\n.bashrc"}
+            {"task": "Save the list of everything in `/etc/skel`, hidden names included, in a new file `/root/skel-names.txt`, then print that file.", "command": "ls -A /etc/skel | sudo tee /root/skel-names.txt\nsudo cat /root/skel-names.txt", "output": ".bash_logout\n.bash_profile\n.bashrc\n.bash_logout\n.bash_profile\n.bashrc"}
           ]
         }
       ]

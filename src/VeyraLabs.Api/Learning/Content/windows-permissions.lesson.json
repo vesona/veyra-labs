@@ -188,7 +188,7 @@
     },
     {
       "id": "icacls",
-      "prompt": "A file moved within one drive is unreadable among readable neighbours. What fixes it?",
+      "prompt": "A file moved within one drive is unreadable among readable neighbors. What fixes it?",
       "answer": "Give it the folder's permissions",
       "wrong": ["Restart the computer", "Make it smaller", "Rename it"],
       "why": "A move keeps old entries. A new file takes the folder's.",

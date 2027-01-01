@@ -17,7 +17,7 @@
       "printf 'trap \"echo cleaning up\" EXIT\\nset -e\\necho working\\nfalse\\necho never\\n' > /home/student/t.sh",
       "printf 'name=web\\necho \"check $name\"\\n' > /home/student/ok.sh",
       "printf '#!/bin/bash\\nif [ $# -ne 1 ]; then echo \"give one name\"; exit 2; fi\\nfor i in 1 2; do echo \"hello $1\"; done\\n' > /home/student/greet.sh",
-      "printf 'red\\ngreen\\n' > /home/student/colours.txt",
+      "printf 'red\\ngreen\\n' > /home/student/colors.txt",
       "chown -R student:student /home/student"
     ]
   },
@@ -209,9 +209,9 @@
           "output": "folder"
         },
         {
-          "task": "`colours.txt` holds one colour on each line. Print each one with the word `colour` in front, using a loop over the lines.",
-          "command": "while read -r line; do echo \"colour $line\"; done < colours.txt",
-          "output": "colour red\ncolour green"
+          "task": "`colors.txt` holds one color on each line. Print each one with the word `color` in front, using a loop over the lines.",
+          "command": "while read -r line; do echo \"color $line\"; done < colors.txt",
+          "output": "color red\ncolor green"
         }
       ],
       "more": ["A script may be started with no argument at all, so check `$#` first.", "Without the check, `\"$1/tmp\"` quietly means `/tmp`."]

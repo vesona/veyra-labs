@@ -1,7 +1,7 @@
 {
   "fix": [
     {
-      "name": "labelled like the usual web folder, a rich rule",
+      "name": "labeled like the usual web folder, a rich rule",
       "run": [
         "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
         "sudo setenforce 1",

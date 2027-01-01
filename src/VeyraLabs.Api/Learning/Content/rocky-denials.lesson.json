@@ -248,7 +248,7 @@
     {
       "id": "which2",
       "prompt": "AVC: `comm=\"httpd\"`, `tcontext` ends `user_home_t`, `permissive=0`. What happened?",
-      "answer": "`httpd` was refused a home-labelled file",
+      "answer": "`httpd` was refused a home-labeled file",
       "wrong": ["A user was refused when opening the web folder", "It was logged but allowed", "`httpd` was refused a port"],
       "why": "`comm` is who, `tcontext` is the thing's label.",
       "hint": "Read who, what and whether it was allowed. Part 2."

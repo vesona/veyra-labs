@@ -461,7 +461,7 @@
     {
       "id": "appvol-4",
       "type": "rhcsa_storage_mounted",
-      "label": "XFS labelled {label} is on /srv/{dir}, by label",
+      "label": "XFS labeled {label} is on /srv/{dir}, by label",
       "args": {
         "folder": "/srv/{dir}",
         "fs": "xfs",
@@ -1282,7 +1282,7 @@
       {
         "id": "appvol",
         "area": "storage",
-        "text": "After removing /{where}, create a partition of type LVM and of 1450 to 1600 MiB on /dev/{diska} and on it a volume group {vg} with {pe} MiB extents, in it a volume {lv} of {count} extents with XFS, labelled {label} and mounted on /srv/{dir} by that label at every start, by a line in /etc/fstab.",
+        "text": "After removing /{where}, create a partition of type LVM and of 1450 to 1600 MiB on /dev/{diska} and on it a volume group {vg} with {pe} MiB extents, in it a volume {lv} of {count} extents with XFS, labeled {label} and mounted on /srv/{dir} by that label at every start, by a line in /etc/fstab.",
         "lessons": ["rhcsa-volumes", "rhcsa-filesystems"],
         "checks": [
           "appvol-1",

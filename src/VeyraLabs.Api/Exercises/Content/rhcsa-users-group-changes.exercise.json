@@ -2,7 +2,7 @@
   "id": "rhcsa-users-group-changes",
   "os": "rocky",
   "version": 1,
-  "title": "Reorganise the groups",
+  "title": "Reorganize the groups",
   "category": "RHCSA",
   "difficulty": 3,
   "estimatedMinutes": 12,

@@ -92,15 +92,15 @@ const looks: F[] = [
   cmd('show ip nat translations', 'Which inside address is seen as which outside address', (s) => show.translations(s.r)),
   cmd('show ip nat statistics', 'Which interfaces are inside and outside, and the rules', (s) => show.natStatistics(s.r)),
   cmd('show ip protocols', 'Which routing protocols run, and where', needs('ospf', (s) => show.ospfSummary(s.at))),
-  cmd('show ip ospf neighbor', 'The OSPF neighbours and their state', needs('ospf', (s) => show.ospfNeighbours(s.at))),
+  cmd('show ip ospf neighbor', 'The OSPF neighbors and their state', needs('ospf', (s) => show.ospfNeighbours(s.at))),
   cmd('show ip ospf interface', 'Area, cost and timers of each interface', needs('ospf', (s) => show.ospfInterfaces(s.at, false))),
   cmd('show ip ospf interface brief', 'The same in one line each', needs('ospf', (s) => show.ospfInterfaces(s.at, true))),
   cmd('show ip ospf interface IFACE', 'One interface', needs('ospf', (s, [i]) => show.ospfInterfaces(s.at, false, ifaceName(i)))),
   cmd('show ip bgp', 'Every path BGP knows, the best marked >', needs('bgp', (s) => show.bgpTable(s.at))),
-  cmd('show ip bgp summary', 'The BGP neighbours and how many networks each sent', needs('bgp', (s) => show.bgpSummary(s.at))),
+  cmd('show ip bgp summary', 'The BGP neighbors and how many networks each sent', needs('bgp', (s) => show.bgpSummary(s.at))),
   cmd('show ip bgp A.B.C.D', 'Every path to one network, in detail', needs('bgp', (s, [a]) => show.bgpFor(s.at, ip(a)))),
   cmd('show ip bgp PREFIX', 'Every path to one network, in detail', needs('bgp', (s, [a]) => show.bgpFor(s.at, ip(a.split('/')[0]), Number(a.split('/')[1])))),
-  cmd('show ip bgp neighbors A.B.C.D advertised-routes|routes', 'What a neighbour is told, or what it told us', needs('bgp', (s, [a, what]) => show.bgpNeighbour(s.at, ip(a), what as 'routes'))),
+  cmd('show ip bgp neighbors A.B.C.D advertised-routes|routes', 'What a neighbor is told, or what it told us', needs('bgp', (s, [a, what]) => show.bgpNeighbour(s.at, ip(a), what as 'routes'))),
   cmd('ping A.B.C.D', 'Asks an address for an answer', (s, [a]) => ping(s, a)),
   cmd('traceroute A.B.C.D', 'Lists the routers on the way', (s, [a]) => traceroute(s, a)),
 ]
@@ -129,8 +129,8 @@ const exec: F[] = [
   cmd('clear ip nat translation *', 'Forgets the translations', (s) => { s.r.translations = [] }),
   cmd('clear access-list counters', 'Counts from zero again', (s) => { s.r.hits = Object.fromEntries(Object.entries(s.r.hits).filter(([k]) => k.startsWith('Tunnel'))) }),
   cmd('clear ip ospf process', 'Starts OSPF again, for example with a new router id', (s) => { if (s.c.ospf) s.r.ospfId = chooseId(s.c) }),
-  cmd('clear ip bgp *', 'Ends every BGP session and starts it again', applyPolicies), cmd('clear ip bgp A.B.C.D', 'The same for one neighbour', applyPolicies),
-  cmd('clear ip bgp * soft', 'Puts new policies to work without ending a session', applyPolicies), cmd('clear ip bgp A.B.C.D soft', 'The same for one neighbour', applyPolicies),
+  cmd('clear ip bgp *', 'Ends every BGP session and starts it again', applyPolicies), cmd('clear ip bgp A.B.C.D', 'The same for one neighbor', applyPolicies),
+  cmd('clear ip bgp * soft', 'Puts new policies to work without ending a session', applyPolicies), cmd('clear ip bgp A.B.C.D soft', 'The same for one neighbor', applyPolicies),
   cmd('clear ip bgp * soft in|out', '', applyPolicies), cmd('clear ip bgp A.B.C.D soft in|out', '', applyPolicies), cmd('clear ip bgp * in|out', '', applyPolicies), cmd('clear ip bgp A.B.C.D in|out', '', applyPolicies),
   cmd('clear crypto session', 'Ends the tunnels, so that they are agreed again', () => []), cmd('clear crypto ikev2 sa', '', () => []), cmd('clear crypto sa', '', () => []),
 ]
@@ -168,7 +168,7 @@ const ifaceForms: F[] = [
   }, (i) => { delete i.ospf }),
   setIface('ip ospf cost <1-65535>', 'What the way through this interface costs', (i, [n]) => { i.cost = Number(n) }, (i) => { delete i.cost }),
   setIface('ip ospf hello-interval <1-65535>', 'Seconds between hellos', (i, [n]) => { i.hello = Number(n) === 10 ? undefined : Number(n) }, (i) => { delete i.hello }),
-  setIface('ip ospf dead-interval <1-65535>', 'Seconds until a silent neighbour is given up', (i, [n]) => { i.dead = Number(n) }, (i) => { delete i.dead }),
+  setIface('ip ospf dead-interval <1-65535>', 'Seconds until a silent neighbor is given up', (i, [n]) => { i.dead = Number(n) }, (i) => { delete i.dead }),
   setIface('ip ospf network point-to-point|broadcast', 'The kind of link', (i, [k]) => { i.point = k === 'point-to-point' || undefined }, (i) => { delete i.point }),
   setIface('tunnel source IFACE', 'Where the tunnel starts', onTunnel((t, [n], s) => { if (!s.c.ifaces[ifaceName(n)!]) return ['% Invalid interface']; t.source = ifaceName(n) }), onTunnel((t) => { delete t.source })),
   setIface('tunnel source A.B.C.D', 'Where the tunnel starts', onTunnel((t, [a], s) => { const n = Object.keys(s.c.ifaces).find((x) => s.c.ifaces[x].ip === ip(a)); if (!n) return ['% That address is on none of this router’s interfaces.']; t.source = n })),
@@ -190,7 +190,7 @@ const ospfForms: F[] = [
     o.networks = [...o.networks.filter((n) => n.range.net !== range.net || n.range.wild !== range.wild), { range, area: Number(area) }]
   }, (s, [a, x]) => { const range = rangeOf(ip(a), ip(x ?? '0.0.0.0')), o = s.c.ospf!, left = o.networks.filter((n) => n.range.net !== range.net || n.range.wild !== range.wild); if (left.length === o.networks.length) return ['% There is no such network statement.']; o.networks = left }),
   cmd('passive-interface default', 'Sends hellos nowhere, unless an interface is named with "no"', (s) => { Object.assign(s.c.ospf!, { quiet: true, passive: [] }) }, (s) => { Object.assign(s.c.ospf!, { quiet: false, passive: [] }) }),
-  cmd('passive-interface IFACE', 'Announces the network of an interface without looking for neighbours there', (s, [i]) => passive(s, i, true), (s, [i]) => passive(s, i, false)),
+  cmd('passive-interface IFACE', 'Announces the network of an interface without looking for neighbors there', (s, [i]) => passive(s, i, true), (s, [i]) => passive(s, i, false)),
   cmd('default-information originate', 'Tells the others about this router’s default route', (s) => { s.c.ospf!.originate = { always: false } }, (s) => { delete s.c.ospf!.originate }),
   cmd('default-information originate always', 'The same, even without a default route of its own', (s) => { s.c.ospf!.originate = { always: true } }),
   cmd('auto-cost reference-bandwidth <1-4294967>', 'The speed in Mbit/s that costs 1', (s, [n]) => { s.c.ospf!.reference = Number(n); return ['% OSPF: Reference bandwidth is changed.', '        Please ensure reference bandwidth is consistent across all routers.'] }, (s) => { s.c.ospf!.reference = 100 }),
@@ -216,14 +216,14 @@ const bgpForms: F[] = [
     s.c.bgp!.neighbours[ip(a)] = { ...s.c.bgp!.neighbours[ip(a)] ?? { maps: {}, prefixes: {}, paths: {} }, as: Number(as) }
   }, (s, [a]) => { delete s.c.bgp!.neighbours[ip(a)] }),
   { form: 'neighbor A.B.C.D', does: () => ['% Incomplete command.'], undo: (s, [a]) => { delete s.c.bgp!.neighbours[ip(a)] } },
-  setNeighbour('description LINE', 'Who the neighbour is', (n, [t]) => { n.about = t }, (n) => { delete n.about }),
+  setNeighbour('description LINE', 'Who the neighbor is', (n, [t]) => { n.about = t }, (n) => { delete n.about }),
   setNeighbour('shutdown', 'Ends the session and keeps its settings', (n) => { n.off = true }, (n) => { delete n.off }),
   setNeighbour('activate', '', () => [], () => {}),
   policy('route-map', 'A route map for what is learned (in) or told (out)', 'maps'), policy('prefix-list', 'Only the networks a prefix list permits', 'prefixes'), policy('filter-list', 'Only the paths an AS path list permits', 'paths'),
   setNeighbour('next-hop-self', 'Names this router as the way to what it learned outside', (n) => { n.self = true }, (n) => { delete n.self }),
   setNeighbour('update-source IFACE', 'Speaks from the address of an interface', (n, [i]) => { n.source = ifaceName(i) }, (n) => { delete n.source }),
-  setNeighbour('ebgp-multihop <1-255>', 'Lets the neighbour be further than one router away', (n) => { n.multihop = true }, (n) => { delete n.multihop }), setNeighbour('ebgp-multihop', '', (n) => { n.multihop = true }, (n) => { delete n.multihop }),
-  setNeighbour('weight <0-65535>', 'Prefers paths from this neighbour, on this router only', (n, [x]) => { n.weight = Number(x) }, (n) => { delete n.weight }),
+  setNeighbour('ebgp-multihop <1-255>', 'Lets the neighbor be further than one router away', (n) => { n.multihop = true }, (n) => { delete n.multihop }), setNeighbour('ebgp-multihop', '', (n) => { n.multihop = true }, (n) => { delete n.multihop }),
+  setNeighbour('weight <0-65535>', 'Prefers paths from this neighbor, on this router only', (n, [x]) => { n.weight = Number(x) }, (n) => { delete n.weight }),
   cmd('network A.B.C.D mask MASK', 'Announces a network that is in the routing table exactly like this', (s, [a, m]) => {
     const length = mask(m), base = baseOf(ip(a), length), b = s.c.bgp!
     if (!b.networks.some((n) => n.base === base && n.length === length)) b.networks.push({ base, length })
@@ -242,7 +242,7 @@ const mapForms: F[] = [
   setMap('match as-path <1-500>', 'Only for the paths an AS path list permits', (e, [n]) => { e.paths.push(n) }, (e) => { e.paths = [] }),
   setMap('set local-preference <0-4294967295>', 'How much this AS prefers the path. Higher wins, 100 is usual', (e, [n]) => { e.preference = Number(n) }, (e) => { delete e.preference }),
   setMap('set as-path prepend LINE', 'Makes the path longer by naming an AS again', (e, [t]) => { const all = t.split(/\s+/).map(Number); if (all.every((n) => n > 0)) e.prepend = all }, (e) => { delete e.prepend }),
-  setMap('set metric <0-4294967295>', 'A hint for the neighbour. Lower wins', (e, [n]) => { e.metric = Number(n) }, (e) => { delete e.metric }),
+  setMap('set metric <0-4294967295>', 'A hint for the neighbor. Lower wins', (e, [n]) => { e.metric = Number(n) }, (e) => { delete e.metric }),
   setMap('set weight <0-65535>', 'Prefers the path on this router only', (e, [n]) => { e.weight = Number(n) }, (e) => { delete e.weight }),
 ]
 

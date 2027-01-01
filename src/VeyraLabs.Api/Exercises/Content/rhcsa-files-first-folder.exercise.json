@@ -30,7 +30,7 @@
       "office"
     ]
   },
-  "ticket": "First practice with files. Everything is in /srv/practice, which belongs to root, so put `sudo` in front of each command that changes something. The file `{file}.txt` is already there. 1: go to /srv/practice. 2: make the folder `{folder}`, and inside it a folder called `old`. 3: copy `{file}.txt` into `{folder}`. 4: move the original, /srv/practice/{file}.txt, into `{folder}/old`. 5: rename the copy in `{folder}` to `today.txt`. 6: delete `scratch.tmp`. 7: check your work with `ls -R`, which lists a folder and everything inside it. This practises making, copying, renaming and deleting.",
+  "ticket": "First practice with files. Everything is in /srv/practice, which belongs to root, so put `sudo` in front of each command that changes something. The file `{file}.txt` is already there. 1: go to /srv/practice. 2: make the folder `{folder}`, and inside it a folder called `old`. 3: copy `{file}.txt` into `{folder}`. 4: move the original, /srv/practice/{file}.txt, into `{folder}/old`. 5: rename the copy in `{folder}` to `today.txt`. 6: delete `scratch.tmp`. 7: check your work with `ls -R`, which lists a folder and everything inside it. This practices making, copying, renaming and deleting.",
   "operations": [
     {
       "op": "rhcsa_depth_file",

@@ -229,7 +229,7 @@
           "command": "sudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/extra",
           "output": "Success, no errors or warnings detected\nTARGET     SOURCE    FSTYPE OPTIONS\n/srv/extra /dev/vdc3 ext4   rw,relatime,seclabel",
           "others": [
-            {"task": "Write a line that mounts the filesystem labelled `archive` on `/srv/archive`, check it, mount it, and show it.", "command": "echo 'LABEL=archive /srv/archive ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/archive", "output": "LABEL=archive /srv/archive ext4 defaults 0 2\nSuccess, no errors or warnings detected\nTARGET       SOURCE    FSTYPE OPTIONS\n/srv/archive /dev/vdc2 ext4   rw,relatime,seclabel"}
+            {"task": "Write a line that mounts the filesystem labeled `archive` on `/srv/archive`, check it, mount it, and show it.", "command": "echo 'LABEL=archive /srv/archive ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /srv/archive", "output": "LABEL=archive /srv/archive ext4 defaults 0 2\nSuccess, no errors or warnings detected\nTARGET       SOURCE    FSTYPE OPTIONS\n/srv/archive /dev/vdc2 ext4   rw,relatime,seclabel"}
           ]
         }
       ]

@@ -288,7 +288,7 @@ export function makeRoom(bay: boolean, paintedWall?: (g: CanvasRenderingContext2
     g.fillText('KESTREL FREIGHT  ·  sw-bay', 24, 52, w / 3 - 48)
     g.fillStyle = '#8fa3b5'
     g.font = `600 24px ${SANS}`
-    g.fillText('green: in use   amber: up, empty   grey: shut', (w * 2) / 3 + 24, 52, w / 3 - 48)
+    g.fillText('green: in use   amber: up, empty   gray: shut', (w * 2) / 3 + 24, 52, w / 3 - 48)
     const sw = site?.switch
     if (!sw) return
     sw.running.ports.forEach((p, i) => {

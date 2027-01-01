@@ -36,7 +36,7 @@ e Defense in depth means separate controls, so that one failure does not open ev
 = sec-obscurity 2
 ? A service is moved to an unusual port and nothing else changes. What has that achieved?
 + Less noise from simple scans, but no real access control
-- Only people who are authorised can now connect to it
+- Only people who are authorized can now connect to it
 - The traffic is now encrypted
 - The service can no longer be found
 h Ask what a full port scan would see.

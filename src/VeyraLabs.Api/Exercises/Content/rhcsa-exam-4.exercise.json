@@ -141,7 +141,7 @@
     { "id": "firewall-9", "type": "rhcsa_network_firewall_running", "label": "The firewall stays on" },
     { "id": "partition-1", "type": "rhcsa_exam4_no_label", "label": "{old} and its partition are gone", "args": { "disk": "vdc", "label": "{old}", "mib": "800" } },
     { "id": "partition-2", "type": "rhcsa_storage_partition", "label": "The new partition has the size asked for", "args": { "disk": "vdc", "type": "linux", "min": "{size}00", "max": "{size}50" } },
-    { "id": "partition-3", "type": "rhcsa_storage_mounted", "label": "VFAT labelled {label} is on /srv/maps/new, by label", "args": { "folder": "/srv/maps/new", "fs": "vfat", "on": "vdc", "by": "label", "label": "{label}" } },
+    { "id": "partition-3", "type": "rhcsa_storage_mounted", "label": "VFAT labeled {label} is on /srv/maps/new, by label", "args": { "folder": "/srv/maps/new", "fs": "vfat", "on": "vdc", "by": "label", "label": "{label}" } },
     { "id": "partition-6", "type": "rhcsa_storage_fs_size", "label": "The file system has the size asked for", "args": { "folder": "/srv/maps/new", "min": "{size}00", "max": "{size}50" } },
     { "id": "partition-4", "type": "rhcsa_storage_file", "label": "The first partition is untouched", "args": { "folder": "/srv/maps/north", "file": "north.txt" } },
     { "id": "partition-5", "type": "rhcsa_storage_file", "label": "The last partition is untouched", "args": { "folder": "/srv/maps/south", "file": "south.txt" } },

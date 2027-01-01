@@ -267,7 +267,7 @@
           "command": "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"need a name\" >&2; exit 3; fi\\necho \"hello $1\"\\n' > need.sh\nbash need.sh\necho $?\nbash need.sh Sam",
           "output": "need a name\n3\nhello Sam",
           "others": [
-            {"task": "Make a script `pick.sh`. Run without a word, it prints pick a colour to standard error and ends with status 4. With a word, it prints you picked and the word.", "command": "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"pick a colour\" >&2; exit 4; fi\\necho \"you picked $1\"\\n' > pick.sh\nbash pick.sh\necho $?\nbash pick.sh blue", "output": "pick a colour\n4\nyou picked blue"}
+            {"task": "Make a script `pick.sh`. Run without a word, it prints pick a color to standard error and ends with status 4. With a word, it prints you picked and the word.", "command": "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"pick a color\" >&2; exit 4; fi\\necho \"you picked $1\"\\n' > pick.sh\nbash pick.sh\necho $?\nbash pick.sh blue", "output": "pick a color\n4\nyou picked blue"}
           ]
         },
         {

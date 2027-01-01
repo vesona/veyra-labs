@@ -31,26 +31,26 @@
     {
       "title": "OSPF: a map of the inside",
       "text": [
-        "With **OSPF**, each router tells the others which networks and neighbours it has. Everybody ends up with the same map and works out the shortest way on it.",
+        "With **OSPF**, each router tells the others which networks and neighbors it has. Everybody ends up with the same map and works out the shortest way on it.",
         "The length of a way is the sum of the **costs** of the interfaces a packet leaves through. A fast interface costs less."
       ],
       "list": [
-        "- Routers first become **neighbours**. They must agree on the network's address and mask, the **area** (the part of the network they belong to) and how often they greet\n- Each router needs an id of its own\n- **Full**: the two have exchanged their maps\n- **Init**: one side does not hear the other\n- **ExStart** that stays: compare the **MTU**, the largest packet size\n- An empty list: no greeting was accepted"
+        "- Routers first become **neighbors**. They must agree on the network's address and mask, the **area** (the part of the network they belong to) and how often they greet\n- Each router needs an id of its own\n- **Full**: the two have exchanged their maps\n- **Init**: one side does not hear the other\n- **ExStart** that stays: compare the **MTU**, the largest packet size\n- An empty list: no greeting was accepted"
       ],
       "then": [
         "A cost counts only for what that router sends, so to keep a line as a spare, raise its cost at both ends.",
-        "For example, two fibre hops of cost 10 make 20, so a spare line gets 25 at both ends."
+        "For example, two fiber hops of cost 10 make 20, so a spare line gets 25 at both ends."
       ],
       "steps": [
         {
           "name": "show ip ospf neighbor",
-          "see": "On a Linux router with FRR, a free router program. A Cisco router prints nearly the same. One neighbour, in the state `Full`.",
+          "see": "On a Linux router with FRR, a free router program. A Cisco router prints nearly the same. One neighbor, in the state `Full`.",
           "output": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.9.9.2          1 Full/DR         7.438s            32.562s 10.9.0.2        eth0:10.9.0.1                        1     0     0"
         }
       ],
       "goals": [
         {
-          "task": "A neighbour stays in the state `ExStart` and never reaches `Full`. What do you compare on the two routers?",
+          "task": "A neighbor stays in the state `ExStart` and never reaches `Full`. What do you compare on the two routers?",
           "answer": "The MTU of the two interfaces.",
           "working": [
             "They already greet each other, so the mask, the area and the greeting times match.",
@@ -88,7 +88,7 @@
       "title": "BGP: between companies",
       "text": [
         "The internet is made of networks of different owners. Each has an **AS number**. **BGP** is how they tell each other which addresses they reach, and through whom.",
-        "Nobody has a map. Each router hears a list of paths and decides which it likes. A neighbour is written down on both sides, with its address and AS number."
+        "Nobody has a map. Each router hears a list of paths and decides which it likes. A neighbor is written down on both sides, with its address and AS number."
       ],
       "list": [
         "- A network is announced only if the routing table holds it with exactly that size. If yours is split into parts, add a route for the whole that leads nowhere\n- **Local preference**: higher wins. It steers what you send\n- **AS path**: the AS numbers on the way. Shorter wins. Naming your own AS several times makes a path look longer to others"
@@ -99,7 +99,7 @@
           "see": "Two ways to one network. The line with `>` is used.",
           "output": "BGP table version is 1, local router ID is 10.9.9.1, vrf id 0\nDefault local pref 100, local AS 64496\nStatus codes:  s suppressed, d damped, h history, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n   Network          Next Hop            Metric LocPrf Weight Path\n*  198.51.100.0/24  203.0.113.17                           0 64505 64506 i\n*>                  203.0.113.21             0             0 64506 i\n\nDisplayed  1 routes and 2 total paths",
           "then": [
-            "Read a path from the left: the first number is the neighbour, the last is the owner."
+            "Read a path from the left: the first number is the neighbor, the last is the owner."
           ]
         }
       ],
@@ -126,11 +126,11 @@
     {
       "title": "A filter is part of the job",
       "text": [
-        "Without a filter, a router tells each neighbour everything it has learned from the others. A company with two providers would then offer itself as a road between them. Such **route leaks** have disturbed large parts of the internet.",
+        "Without a filter, a router tells each neighbor everything it has learned from the others. A company with two providers would then offer itself as a road between them. Such **route leaks** have disturbed large parts of the internet.",
         "Announce your own addresses, and nothing else. A policy counts only for what is said after it."
       ],
       "list": [
-        "- `clear ip bgp * soft`: ask for everything to be said again, without dropping the neighbours"
+        "- `clear ip bgp * soft`: ask for everything to be said again, without dropping the neighbors"
       ],
       "goals": [
         {
@@ -138,7 +138,7 @@
           "answer": "The company offers itself as a road between the providers. It should announce only its own addresses.",
           "working": [
             "This is a route leak.",
-            "Filter outward on both neighbours, then ask for all to be said again."
+            "Filter outward on both neighbors, then ask for all to be said again."
           ]
         }
       ]
@@ -157,7 +157,7 @@
           ]
         },
         {
-          "task": "A neighbour stays in the state `Init`. What does that tell you?",
+          "task": "A neighbor stays in the state `Init`. What does that tell you?",
           "answer": "One side does not hear the other.",
           "working": [
             "Check what blocks the greetings in one direction."
@@ -180,7 +180,7 @@
       "answer": "The other end still sends over it",
       "wrong": [
         "Both ends now avoid the line",
-        "The routers stop being neighbours",
+        "The routers stop being neighbors",
         "The line is shut down"
       ],
       "why": "A cost counts for what that router sends. The other one decides for its own direction.",
@@ -188,15 +188,15 @@
     },
     {
       "id": "neighbour",
-      "prompt": "Two routers ping each other, both run OSPF, but list no neighbour. What could cause it?",
+      "prompt": "Two routers ping each other, both run OSPF, but list no neighbor. What could cause it?",
       "answer": "Different hello intervals",
       "wrong": [
         "A higher cost on the link",
         "No default route on one",
         "No BGP on either router"
       ],
-      "why": "Neighbours must agree on address, mask, area and greeting times.",
-      "hint": "What must match before two routers become neighbours? Part 2."
+      "why": "Neighbors must agree on address, mask, area and greeting times.",
+      "hint": "What must match before two routers become neighbors? Part 2."
     },
     {
       "id": "leak",

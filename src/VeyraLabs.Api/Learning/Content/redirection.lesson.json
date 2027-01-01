@@ -87,7 +87,7 @@
         },
         {
           "type": "sort fruit.txt | uniq -c",
-          "see": "The sorted lines go on to `uniq`, which counts them. Sort first, because `uniq` only compares neighbouring lines.",
+          "see": "The sorted lines go on to `uniq`, which counts them. Sort first, because `uniq` only compares neighboring lines.",
           "output": "      3 apple\n      2 pear\n      1 plum"
         }
       ],

@@ -118,7 +118,7 @@ export function taskOf(ticket: string): Task {
   const numbered = ticket.split(/(?:^|\s)(?:Step )?\d: (?=\S)/)
   if (numbered.length > 2) {
     // What the work is good for closes the request. It is not a part of the last step.
-    const [last, good] = numbered.pop()!.split(/\s(?=This practises )/)
+    const [last, good] = numbered.pop()!.split(/\s(?=This practices )/)
     return { intro: short(numbered[0]), steps: [...numbered.slice(1), last].map((s) => s[0].toUpperCase() + s.slice(1)), numbered: true, after: good ? [good] : [] }
   }
   // "Make sure that: this; that; and that. What follows."

@@ -44,7 +44,7 @@
     {
       "id": "page",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost/{page} shows the page, also after a relabel", "ifNotMet": "Ask for the page with `curl`, then look at `sudo ausearch -m avc -ts recent`. `ls -Z` shows this file beside its neighbours, and `matchpathcon` shows the label the path should have.",
+      "label": "http://localhost/{page} shows the page, also after a relabel", "ifNotMet": "Ask for the page with `curl`, then look at `sudo ausearch -m avc -ts recent`. `ls -Z` shows this file beside its neighbors, and `matchpathcon` shows the label the path should have.",
       "args": {
         "root": "/var/www/html",
         "port": "80",

@@ -71,7 +71,7 @@
   },
   "hints": [
     "Keep the failed lines first. The address is the word after from, and it is not always in the same column.",
-    "sort | uniq -c counts neighbouring lines. An awk array such as count[address]++ counts them anywhere.",
+    "sort | uniq -c counts neighboring lines. An awk array such as count[address]++ counts them anywhere.",
     "sort -k1,1nr -k2,2 puts the biggest count first and breaks ties by address. head -n 3 keeps three.",
     "awk can do the finding and counting: loop over the words, and when one is from, add one to the count of the next."
   ],

@@ -129,8 +129,8 @@
       ],
       "walk": [
         {
-          "command": "touch /tmp/labelled; ls -Z /tmp/labelled",
-          "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/labelled",
+          "command": "touch /tmp/labeled; ls -Z /tmp/labeled",
+          "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/labeled",
           "note": "The system picks the label of a new file from the folder and from the program that makes it."
         }
       ],

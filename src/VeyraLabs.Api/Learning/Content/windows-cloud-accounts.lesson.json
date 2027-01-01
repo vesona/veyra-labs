@@ -7,7 +7,7 @@
   "skill": "windows-accounts",
   "difficulty": 2,
   "minutes": 30,
-  "summary": "Accounts that live in the cloud: signing in, licences, roles and several sign-in factors.",
+  "summary": "Accounts that live in the cloud: signing in, licenses, roles and several sign-in factors.",
   "after": ["windows-active-directory"],
   "parts": [
     {
@@ -42,9 +42,9 @@
       ]
     },
     {
-      "title": "Licences and roles",
+      "title": "Licenses and roles",
       "text": [
-        "An account can sign in and still have no mailbox or app. A **licence** is what switches a service on for a person, and it is often given through a group.",
+        "An account can sign in and still have no mailbox or app. A **license** is what switches a service on for a person, and it is often given through a group.",
         "**Roles** give rights to administer. Give the narrowest one that does the job."
       ],
       "list": [
@@ -54,8 +54,8 @@
         {
           "task": "What is still to be done?",
           "record": "Someone left. Sign-in is blocked and their\nmail and files are dealt with. The company\nstill pays for their mailbox.",
-          "answer": "Remove their licence.",
-          "working": ["The licence is what switches the service on for a person."]
+          "answer": "Remove their license.",
+          "working": ["The license is what switches the service on for a person."]
         },
         {
           "task": "Which role fits?",
@@ -86,7 +86,7 @@
     {
       "title": "When someone cannot get in",
       "text": [
-        "Find where it stops. Is the account allowed to sign in? Is it the password or the second factor? Does the person have the licence? Is one app failing, or all?",
+        "Find where it stops. Is the account allowed to sign in? Is it the password or the second factor? Does the person have the license? Is one app failing, or all?",
         "Microsoft publishes the health of its services, so check for an outage before you change anything."
       ],
       "list": ["- Sign-in logs in the Entra admin center: each attempt and why it failed\n- Service health: outages"],
@@ -105,7 +105,7 @@
         "When someone leaves, block sign-in and end their open sessions first. Changing only the password can leave sessions working for a while. Some apps may keep access for about an hour.",
         "For a synchronized account, start in Active Directory: disable it and reset its password there."
       ],
-      "list": ["- Block sign-in\n- End sessions\n- Then deal with mail, files and licence"],
+      "list": ["- Block sign-in\n- End sessions\n- Then deal with mail, files and license"],
       "goals": [
         {
           "task": "What was missed?",
@@ -120,9 +120,9 @@
       "text": ["These use what the parts above taught. Decide each one from what you are shown."],
       "goals": [
         {
-          "task": "Put these in order for a leaver with a cloud only account:\n- remove the licence\n- block sign-in\n- end sessions",
+          "task": "Put these in order for a leaver with a cloud only account:\n- remove the license\n- block sign-in\n- end sessions",
           "record": "Contract ends Friday.",
-          "answer": "- Block sign-in\n- End sessions\n- Remove the licence"
+          "answer": "- Block sign-in\n- End sessions\n- Remove the license"
         },
         {
           "task": "What explains it?",
@@ -136,9 +136,9 @@
     {
       "id": "licence",
       "prompt": "A new starter signs in to Microsoft 365 but Mail is missing. What do you check first?",
-      "answer": "Their licences",
+      "answer": "Their licenses",
       "wrong": ["Their laptop's OU", "Their home internet", "Their DNS cache"],
-      "why": "A licence switches a service on for a person.",
+      "why": "A license switches a service on for a person.",
       "hint": "Signing in works, so what is a service tied to? Part 3."
     },
     {
@@ -169,7 +169,7 @@
       "id": "leaver",
       "prompt": "A dismissed employee's account is synchronized. Where do you start?",
       "answer": "Disable it in Active Directory",
-      "wrong": ["Remove the licence at month end", "Change their job title first", "Delete their mailbox first"],
+      "wrong": ["Remove the license at month end", "Change their job title first", "Delete their mailbox first"],
       "why": "Then block it and end sessions in the cloud.",
       "hint": "Which directory owns the account? Part 6."
     }

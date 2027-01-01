@@ -30,7 +30,7 @@
       "title": "Read the message",
       "text": [
         "When a program cannot write because there is no room, it usually says exactly that: `No space left on device`.",
-        "A **filesystem** is the way a disk, or part of one, is organised to hold files, with its own size. A server often has several, and only one of them may be full."
+        "A **filesystem** is the way a disk, or part of one, is organized to hold files, with its own size. A server often has several, and only one of them may be full."
       ],
       "list": [
         "- `df` (disk free): how full each filesystem is\n- `-h` (`--human-readable`): sizes in K, M and G\n- `df -h <folder>`: only the filesystem that the folder is on\n- `Use%`: the share in use. `Mounted on`: the folder where that filesystem appears"

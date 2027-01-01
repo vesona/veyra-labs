@@ -91,7 +91,7 @@ export const baySpots: Spot[] = (() => {
   const keep = (id: string, change: Partial<Spot> = {}): Spot => ({ ...spots.find((s) => s.id === id)!, ...change })
   return [
     keep('wall', { name: 'Switch ports on the video wall', title: 'sw-bay', clue: 'The wall shows every port of the warehouse switch.',
-      text: ['Each light is a port on the warehouse’s switch: green has something plugged in, amber is up with nothing in it, grey is shut.', 'The firm knows its own equipment: hardware addresses beginning 001a.4b are theirs.'] }),
+      text: ['Each light is a port on the warehouse’s switch: green has something plugged in, amber is up with nothing in it, gray is shut.', 'The firm knows its own equipment: hardware addresses beginning 001a.4b are theirs.'] }),
     keep('console'), keep('fw'), keep('dc'), keep('rds', { name: 'Stock server console' }), keep('rule'),
     { id: 'sw', name: 'Switch console', tool: 'sw', at: [6.02, 1.86, -2.0], box: [0.14, 0.14, 0.5], sheet: unseen([6.02, 1.86, -2.0], -Math.PI / 2), lines: [], title: 'Switch', text: [], clue: '' },
     keep('ticket', { name: 'Call-out slip', title: 'Call-out slip', lines: ['KESTREL FREIGHT', 'Cleaner: a small box', 'blinking behind the', 'bay cartons, Tue.'],

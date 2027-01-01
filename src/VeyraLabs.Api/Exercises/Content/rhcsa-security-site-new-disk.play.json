@@ -1,7 +1,7 @@
 {
   "fix": [
     {
-      "name": "labelled like the usual web folder, a rich rule",
+      "name": "labeled like the usual web folder, a rich rule",
       "run": [
         "sudo vgcreate vgweb /dev/vdb",
         "sudo lvcreate -n web -L 500M vgweb",

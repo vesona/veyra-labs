@@ -5,7 +5,7 @@
   "skill": "incident-response",
   "difficulty": 2,
   "minutes": 22,
-  "summary": "Many break-ins start with a stolen password, a tricked person or a missing update. Each has a plain defence.",
+  "summary": "Many break-ins start with a stolen password, a tricked person or a missing update. Each has a plain defense.",
   "after": [
     "support-sign-in"
   ],
@@ -226,7 +226,7 @@
     },
     {
       "id": "which",
-      "prompt": "Someone changes prices in your catalogue. The site stays up and no private data is read. Which of the three was broken?",
+      "prompt": "Someone changes prices in your catalog. The site stays up and no private data is read. Which of the three was broken?",
       "answer": "Integrity",
       "wrong": [
         "Confidentiality",

@@ -30,13 +30,13 @@
       "white"
     ]
   },
-  "ticket": "A settings file is a text file that tells a program how to behave. 1: open /srv/practice/{name}.conf in nano or vim. The file belongs to root, so put `sudo` in front. 2: change the colour from green to {colour}. 3: switch off the line `sound = on`, by putting `#` at its start. A line that starts with `#` is a comment, and the program skips it. 4: add the line `owner = student` at the end. 5: save, leave the editor and print the file to check it. This practises changing a file in an editor.",
+  "ticket": "A settings file is a text file that tells a program how to behave. 1: open /srv/practice/{name}.conf in nano or vim. The file belongs to root, so put `sudo` in front. 2: change the color from green to {colour}. 3: switch off the line `sound = on`, by putting `#` at its start. A line that starts with `#` is a comment, and the program skips it. 4: add the line `owner = student` at the end. 5: save, leave the editor and print the file to check it. This practices changing a file in an editor.",
   "operations": [
     {
       "op": "rhcsa_depth_lines",
       "args": {
         "path": "/srv/practice/{name}.conf",
-        "lines": "colour+=+green,size+=+10,sound+=+on"
+        "lines": "color+=+green,size+=+10,sound+=+on"
       }
     }
   ],
@@ -44,11 +44,11 @@
     {
       "id": "colour",
       "type": "rhcsa_depth_setting",
-      "label": "colour is {colour}",
+      "label": "color is {colour}",
       "ifNotMet": "`cat` the file and read it line by line. Each setting should be there once, written as `name = value`.",
       "args": {
         "path": "/srv/practice/{name}.conf",
-        "key": "colour",
+        "key": "color",
         "value": "{colour}"
       }
     },
@@ -103,7 +103,7 @@
   "cause": "Your first change to a file",
   "answerNote": "The commands above make the changes in one go, with tools from day 2. In nano or vim you make the same changes by hand.",
   "solution": [
-    "sudo sed -i 's/^colour = .*/colour = {colour}/; s/^sound/# sound/' /srv/practice/{name}.conf",
+    "sudo sed -i 's/^color = .*/color = {colour}/; s/^sound/# sound/' /srv/practice/{name}.conf",
     "echo 'owner = student' | sudo tee -a /srv/practice/{name}.conf"
   ]
 }

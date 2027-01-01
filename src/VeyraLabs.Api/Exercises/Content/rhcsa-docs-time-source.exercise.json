@@ -2,7 +2,7 @@
   "id": "rhcsa-docs-time-source",
   "os": "rocky",
   "version": 1,
-  "title": "Look it up: one time server, synchronised quickly",
+  "title": "Look it up: one time server, synchronized quickly",
   "category": "RHCSA",
   "difficulty": 3,
   "estimatedMinutes": 12,
@@ -16,7 +16,7 @@
     "documentation",
     "systems"
   ],
-  "ticket": "servera must take its time from {server}. Its configuration must name no other server or pool; the line that accepts servers offered by DHCP may stay. After the service starts, the first synchronisation should take seconds, not minutes. Keep it that way after a restart. Use only the documentation on the server. The lab may not reach that time server, so only the settings are graded.",
+  "ticket": "servera must take its time from {server}. Its configuration must name no other server or pool; the line that accepts servers offered by DHCP may stay. After the service starts, the first synchronization should take seconds, not minutes. Keep it that way after a restart. Use only the documentation on the server. The lab may not reach that time server, so only the settings are graded.",
   "variables": {
     "server": ["ntp.lab.example.com", "time.lab.example.com", "clock.lab.example.com"]
   },
@@ -29,7 +29,7 @@
     {
       "id": "source",
       "type": "rhcsa_docs_time_source",
-      "label": "{server} is the only time server configured, with a quick first synchronisation", "ifNotMet": "`grep -v '^#' /etc/chrony.conf` shows the active lines. In `man chrony.conf`, compare server with pool and read what iburst does. Restart chronyd after a change.",
+      "label": "{server} is the only time server configured, with a quick first synchronization", "ifNotMet": "`grep -v '^#' /etc/chrony.conf` shows the active lines. In `man chrony.conf`, compare server with pool and read what iburst does. Restart chronyd after a change.",
       "args": {
         "server": "{server}"
       }
@@ -50,7 +50,7 @@
     "Read what an option does, not only its name: several look alike.",
     "Prove it: how do you know which source is used? `chronyc sources`, and `systemctl is-enabled chronyd`."
   ],
-  "cause": "Look it up: one time server, synchronised quickly",
+  "cause": "Look it up: one time server, synchronized quickly",
   "solution": [
     "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
     "sudo systemctl restart chronyd"

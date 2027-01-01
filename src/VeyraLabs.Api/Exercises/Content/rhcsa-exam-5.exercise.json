@@ -58,7 +58,7 @@
   ],
   "auto|key|wrong": [
    "forms|permits|permit",
-   "papers|licences|licence",
+   "papers|licenses|license",
    "sheets|rosters|roster"
   ],
   "old|id|newid|team|user|userpw": [
@@ -1143,7 +1143,7 @@
    {
     "id": "volume",
     "area": "storage",
-    "text": "Make another new partition on /dev/vdc, of {pv} MiB and marked for LVM. From {pvmin} to {pvmax} MiB is close enough. It becomes the only member of a volume group named {vg} with physical extents of {pe} MiB. In that group, make a logical volume named {lv} of exactly {extents} extents, with an XFS file system labelled {fslabel}. A line in /etc/fstab must mount it by that label on /srv/{lv} at every start, in such a way that no program on it can be run.",
+    "text": "Make another new partition on /dev/vdc, of {pv} MiB and marked for LVM. From {pvmin} to {pvmax} MiB is close enough. It becomes the only member of a volume group named {vg} with physical extents of {pe} MiB. In that group, make a logical volume named {lv} of exactly {extents} extents, with an XFS file system labeled {fslabel}. A line in /etc/fstab must mount it by that label on /srv/{lv} at every start, in such a way that no program on it can be run.",
     "checks": [
      "volume-1",
      "volume-2",

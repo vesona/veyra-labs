@@ -24,7 +24,7 @@
     ]
   },
   "lessons": ["rhcsa-files"],
-  "ticket": "Tidy /srv/inbox on servera. Make the folders /srv/reports/{year}/csv and /srv/reports/{year}/notes. Move every .csv file from /srv/inbox into the csv folder. Copy /srv/inbox/readme.txt into the notes folder and keep the original. Delete the .tmp files and the folder /srv/inbox/old. This practises making folders and moving, copying and deleting many files.",
+  "ticket": "Tidy /srv/inbox on servera. Make the folders /srv/reports/{year}/csv and /srv/reports/{year}/notes. Move every .csv file from /srv/inbox into the csv folder. Copy /srv/inbox/readme.txt into the notes folder and keep the original. Delete the .tmp files and the folder /srv/inbox/old. This practices making folders and moving, copying and deleting many files.",
   "operations": [
     {
       "op": "rhcsa_depth_file",

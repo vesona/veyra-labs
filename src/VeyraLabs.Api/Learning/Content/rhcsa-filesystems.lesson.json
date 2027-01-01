@@ -98,11 +98,11 @@
       ],
       "goals": [
         {
-          "task": "Make an ext4 filesystem labelled `backup` on `/dev/vdc2`, and check the result.",
+          "task": "Make an ext4 filesystem labeled `backup` on `/dev/vdc2`, and check the result.",
           "command": "sudo mkfs.ext4 -q -L backup /dev/vdc2\nlsblk -f /dev/vdc2",
           "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fec50738-aa75-4e2c-a649-e35886a978c8",
           "others": [
-            {"task": "Make an ext4 filesystem labelled `records` on `/dev/vdb2`, and check the result.", "command": "sudo mkfs.ext4 -q -L records /dev/vdb2\nlsblk -f /dev/vdb2", "output": "NAME FSTYPE FSVER LABEL   UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdb2 ext4   1.0   records fec50738-aa75-4e2c-a649-e35886a978c8"}
+            {"task": "Make an ext4 filesystem labeled `records` on `/dev/vdb2`, and check the result.", "command": "sudo mkfs.ext4 -q -L records /dev/vdb2\nlsblk -f /dev/vdb2", "output": "NAME FSTYPE FSVER LABEL   UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdb2 ext4   1.0   records fec50738-aa75-4e2c-a649-e35886a978c8"}
           ]
         },
         {

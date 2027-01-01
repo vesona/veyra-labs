@@ -532,7 +532,7 @@ e The ticket is solved when the person who reported it can do what failed before
 ? A caller says they are the manager and wants their password reset now. What do you do?
 + Confirm who they are by the agreed method
 - Reset it at once, since a manager is senior to you and is waiting
-- Read them their old password, and ask whether they recognise it
+- Read them their old password, and ask whether they recognize it
 - Email the new password to whatever address the caller asks you to use
 h Ask yourself how you would know if it were someone else.
 e Pretending to be someone important and in a hurry is a common way to steal an account.
@@ -620,7 +620,7 @@ e Green means memory is being used well. Red means the Mac needs more memory tha
 h The system on the disk may not be able to check itself.
 e macOS Recovery is a separate startup area with Disk Utility, whose First Aid can check the disk.
 = phone-safe-mode 2 @phones-and-macs
-? An Android phone keeps showing adverts on its home screen. In safe mode they stop. What does that point to?
+? An Android phone keeps showing ads on its home screen. In safe mode they stop. What does that point to?
 + An app that was downloaded
 - A damaged touch screen
 - A fault in the mobile network
@@ -668,8 +668,8 @@ e A backup needs enough free iCloud storage. A profile from a company can also r
 h Which address does the network actually see?
 e Phones can present a private MAC address to each network, which is not the hardware address on the list.
 = phone-app-permission 1 @phones-and-macs
-? A torch app asks for access to your contacts. What is the sensible answer?
-+ Refuse, as a torch does not need them
+? A flashlight app asks for access to your contacts. What is the sensible answer?
++ Refuse, as a flashlight does not need them
 - Allow, or the light cannot be turned on
 - Allow, since store apps are always safe
 - Refuse, then erase the whole phone
@@ -766,7 +766,7 @@ e RAM is working space. Drives of all kinds keep their files without power.
 h Where does the firmware look first?
 e The firmware tries devices in the boot order. A stick ahead of the drive can stop the start.
 = hw-dust-heat 2 @computer-hardware
-? A PC shuts down by itself during heavy work, and its vents are grey with dust. What is the likely cause?
+? A PC shuts down by itself during heavy work, and its vents are gray with dust. What is the likely cause?
 + Overheating
 - A full drive
 - Too little memory

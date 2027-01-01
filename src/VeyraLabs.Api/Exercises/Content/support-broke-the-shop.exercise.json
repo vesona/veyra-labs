@@ -95,7 +95,7 @@
         {
           "id": "screen",
           "text": "What did it say on the screen?",
-          "answer": "\"Sorry, your order could not be completed.\" And in small grey letters under that, \"No space left on device\".",
+          "answer": "\"Sorry, your order could not be completed.\" And in small gray letters under that, \"No space left on device\".",
           "words": [
             "screen",
             "say",
@@ -169,7 +169,7 @@
           "notYet": [
             {
               "check": "checkout",
-              "answer": "I just tried. Same grey words."
+              "answer": "I just tried. Same gray words."
             },
             {
               "check": "inodes",

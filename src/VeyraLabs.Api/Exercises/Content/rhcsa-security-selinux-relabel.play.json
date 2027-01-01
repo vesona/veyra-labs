@@ -1,7 +1,7 @@
 {
   "fix": [
     {
-      "name": "labelled like the usual web folder",
+      "name": "labeled like the usual web folder",
       "run": [
         "sudo semanage fcontext -a -e /var/www/html /srv/{site}",
         "sudo restorecon -Rv /srv/{site}"
@@ -10,7 +10,7 @@
   ],
   "unsafe": [
     {
-      "name": "labelled by hand once more",
+      "name": "labeled by hand once more",
       "fails": [
         "page"
       ],
@@ -19,7 +19,7 @@
       ]
     },
     {
-      "name": "relabelled without a rule",
+      "name": "relabeled without a rule",
       "fails": [
         "page"
       ],

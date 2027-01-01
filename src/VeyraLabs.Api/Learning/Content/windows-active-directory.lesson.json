@@ -157,7 +157,7 @@
       "prompt": "You move a user into the Finance OU; they still cannot open the Finance share. What must change?",
       "answer": "Their security group membership",
       "wrong": ["The name of the OU that they were moved into", "Their password", "The share's hidden flag"],
-      "why": "An OU organises; groups grant access.",
+      "why": "An OU organizes; groups grant access.",
       "hint": "What do permissions name? Part 4."
     },
     {

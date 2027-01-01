@@ -992,7 +992,7 @@ e A journal line shows time, host, `program[PID]` and the message.
 - One
 - Two
 - Four
-h A level given alone brings its neighbours on one side with it.
+h A level given alone brings its neighbors on one side with it.
 e `-p warning` shows `warning` and everything more serious, so `crit`, `err` and `warning`. The `info` message is left out.
 = rocky-ex-journal-prev-boot 2 @rhcsa-logs
 ? The journal is kept on disk. The server crashed and restarted. Which option of `journalctl` shows the messages from before the crash?
@@ -1127,7 +1127,7 @@ h An edit made at the menu is not written anywhere.
 e The added option holds for that one start. To change what every boot does, use `systemctl set-default`.
 = rocky-ex-shutdown-plan 2 @rhcsa-boot-targets
 ? You run `shutdown -r +10` and two minutes later `shutdown -c`. What happens?
-+ Nothing restarts, as the plan was cancelled
++ Nothing restarts, as the plan was canceled
 - The server restarts at once
 - The server restarts eight minutes later
 - The server powers off instead of restarting
@@ -1767,7 +1767,7 @@ e `^?` means the source cannot be used, often because it is not reachable. `^*` 
 - `offline`
 - `noselect`
 h It sends several requests close together at the start.
-e `iburst` speeds up the first synchronisation. `prefer` only favours a source, `offline` and `noselect` stop it being used.
+e `iburst` speeds up the first synchronization. `prefer` only favors a source, `offline` and `noselect` stop it being used.
 = rocky-ex-chrony-restart 2 @rhcsa-time
 ? You changed the server line in `/etc/chrony.conf`. When does it count?
 + After `chronyd` is restarted
@@ -1850,7 +1850,7 @@ e `semanage port -l` lists each port type with its ports. The firewall list says
 - The user who is signed in
 - The label the file should have
 h One context is the source and the other the target.
-e `scontext` is the source (the `httpd` process) and `tcontext` the target (`index.html`), here still labelled as a home file.
+e `scontext` is the source (the `httpd` process) and `tcontext` the target (`index.html`), here still labeled as a home file.
 = rocky-ex-se-fcontext-then 2 @rocky-selinux
 ? `semanage fcontext` added a rule for `/srv/site`, yet `ls -Z` shows the old labels. What has to be run?
 + `restorecon -Rv /srv/site`
@@ -2063,7 +2063,7 @@ e `+` adds to a list and `-` takes one away. Without a sign the whole value is r
 h Its name says that it connects by itself.
 e With `no`, the profile waits until somebody starts it. Set it to `yes`. `autoconnect-priority` decides when several profiles fit.
 = rocky-ex-no-gateway 3 @rhcsa-addresses
-? A server can ping its neighbour 192.0.2.10 but not 198.51.100.7, and `ip route` has no `default` line. What is missing?
+? A server can ping its neighbor 192.0.2.10 but not 198.51.100.7, and `ip route` has no `default` line. What is missing?
 + A gateway in the connection profile
 - A DNS server in the profile
 - A second address on the interface

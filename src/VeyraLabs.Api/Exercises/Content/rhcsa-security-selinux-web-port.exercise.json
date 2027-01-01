@@ -75,7 +75,7 @@
   ],
   "hints": [
     "Start with why the service failed. Its status and the journal say what it could not do.",
-    "SELinux labels ports. The web server may only listen on ports labelled for it.",
+    "SELinux labels ports. The web server may only listen on ports labeled for it.",
     "`semanage port -l` shows which ports are for http. `firewall-cmd --permanent` keeps a rule.",
     "sudo semanage port -a -t http_port_t -p tcp {port}, start httpd, then add {port}/tcp to the firewall permanently and reload."
   ],

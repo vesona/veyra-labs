@@ -20,7 +20,7 @@
       "title": "One tree, several filesystems",
       "text": [
         "Linux shows every file in one tree of folders that starts at `/`. The files can still be spread over several disks, each with its own space.",
-        "A **filesystem** is the way a disk, or part of one, is organised to hold files. It is attached at a folder, its **mount point**, and the files under that folder live on it. So one filesystem can be full while another is empty.",
+        "A **filesystem** is the way a disk, or part of one, is organized to hold files. It is attached at a folder, its **mount point**, and the files under that folder live on it. So one filesystem can be full while another is empty.",
         "Mounting over a folder that already holds files hides them until it is unmounted. It does not delete them."
       ],
       "list": [

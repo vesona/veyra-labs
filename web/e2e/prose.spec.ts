@@ -40,7 +40,7 @@ test('every word of every ticket is still there, in order', () => {
 
 test('numbered requests become steps', () => {
   expect(taskOf('servera needs two things. 1: create the file /etc/a. 2: start it.')).toMatchObject({ intro: ['servera needs two things.'], steps: ['Create the file /etc/a.', 'Start it.'], numbered: true })
-  expect(taskOf('1: make the folder. 2: look. This practises folders.')).toMatchObject({ steps: ['Make the folder.', 'Look.'], after: ['This practises folders.'] })
+  expect(taskOf('1: make the folder. 2: look. This practices folders.')).toMatchObject({ steps: ['Make the folder.', 'Look.'], after: ['This practices folders.'] })
 })
 
 test('a hint in a lesson links to the part it names, and the answers chosen so far stay', async ({ page }) => {

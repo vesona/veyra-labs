@@ -30,7 +30,7 @@
       ]
     },
     {
-      "name": "labelled like the usual web folder",
+      "name": "labeled like the usual web folder",
       "run": [
         "sudo semanage fcontext -d '/srv/{site}(/.*)?'",
         "sudo semanage fcontext -a -e /var/www/html /srv/{site}",

@@ -244,7 +244,7 @@
     },
     {
       "id": "ask",
-      "prompt": "One address fails and its neighbours work. Several routes could fit it. Which command tells you the route it really takes?",
+      "prompt": "One address fails and its neighbors work. Several routes could fit it. Which command tells you the route it really takes?",
       "answer": "`ip route get <address>`",
       "wrong": [
         "`ip route add <address>`",

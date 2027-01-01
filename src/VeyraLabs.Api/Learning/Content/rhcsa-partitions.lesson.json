@@ -136,7 +136,7 @@
         "On an empty disk `fdisk` starts an old MBR table by itself. Press `g` first to make a GPT table. Never press `g` on a disk that holds partitions you want, because it replaces the table."
       ],
       "list": [
-        "- `m`: show the help, so you need not memorise the letters\n- `g`: new, empty GPT table\n- `n`: new partition\n- `p`: show the table as it would be written\n- `t`: change the type of a partition\n- `d`: delete a partition\n- `w`: write the changes and leave\n- `q`: leave without writing anything"
+        "- `m`: show the help, so you need not memorize the letters\n- `g`: new, empty GPT table\n- `n`: new partition\n- `p`: show the table as it would be written\n- `t`: change the type of a partition\n- `d`: delete a partition\n- `w`: write the changes and leave\n- `q`: leave without writing anything"
       ],
       "steps": [
         {
@@ -281,7 +281,7 @@
     },
     {
       "id": "parted-now",
-      "prompt": "You type `mklabel gpt` with `parted -s` on a disk that holds data, then realise it is the wrong disk and quit. What is the state of the disk?",
+      "prompt": "You type `mklabel gpt` with `parted -s` on a disk that holds data, then realize it is the wrong disk and quit. What is the state of the disk?",
       "answer": "The old partition table is already gone",
       "wrong": [
         "Untouched, as you never wrote it",

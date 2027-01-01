@@ -17,7 +17,7 @@
         "Each network card has a **MAC address**, a hardware address set by its maker. For each frame, the switch notes the sender's MAC address and the port it came in on. That list is the **MAC address table**."
       ],
       "list": [
-        "- A frame for a known address goes out of that one port\n- A **broadcast**, a frame for everyone, or a frame for an address not in the table, is **flooded**: sent out of every other port of the same network\n- An entry that is not heard from again expires after a while\n- `ip neigh`: on a Linux computer, the MAC address found for each neighbour. `FAILED` means no answer"
+        "- A frame for a known address goes out of that one port\n- A **broadcast**, a frame for everyone, or a frame for an address not in the table, is **flooded**: sent out of every other port of the same network\n- An entry that is not heard from again expires after a while\n- `ip neigh`: on a Linux computer, the MAC address found for each neighbor. `FAILED` means no answer"
       ],
       "steps": [
         {
@@ -56,7 +56,7 @@
         "A port for a computer, a printer or a server is normally an **access port**. It belongs to one VLAN, and the device does not need to know about VLANs at all."
       ],
       "list": [
-        "- `show vlan brief`: on a Cisco switch, each VLAN and its access ports\n- A device in the wrong VLAN has a working link light and still cannot reach its neighbours"
+        "- `show vlan brief`: on a Cisco switch, each VLAN and its access ports\n- A device in the wrong VLAN has a working link light and still cannot reach its neighbors"
       ],
       "steps": [
         {
@@ -101,7 +101,7 @@
       ],
       "goals": [
         {
-          "task": "VLAN 40 is added on both switches. PCs in it reach their neighbours on the same switch, but not those on the other. The trunk is this one. What is missing?",
+          "task": "VLAN 40 is added on both switches. PCs in it reach their neighbors on the same switch, but not those on the other. The trunk is this one. What is missing?",
           "record": "Port        Mode             Encapsulation  Status        Native vlan\nGi0/24      on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/24      10,20",
           "answer": "VLAN 40 is not in the allowed list of the trunk.",
           "working": [
@@ -178,7 +178,7 @@
     },
     {
       "id": "access",
-      "prompt": "A new PC has a link light and gets a `192.168.50.` address; its neighbours have `192.168.10.`. What is wrong?",
+      "prompt": "A new PC has a link light and gets a `192.168.50.` address; its neighbors have `192.168.10.`. What is wrong?",
       "answer": "Its port is in the wrong VLAN",
       "wrong": [
         "Its cable is too long",

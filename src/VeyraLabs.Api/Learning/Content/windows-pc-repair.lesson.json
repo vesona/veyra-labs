@@ -37,19 +37,19 @@
           "note": "Yours will differ, and may include virtual adapters that software added."
         },
         {
-          "task": "What do you do, and what do you not need to do?",
-          "record": "Device:  HD Webcam\nStatus:  This device is disabled. (Code 22)",
-          "answer": "Enable the device in Device Manager. There is no need to download or reinstall a driver.",
+          "task": "Since moving desks a user cannot be seen or heard in calls. Put the two right, and say what needs no download.",
+          "record": "Webcam on the dock:  Code 45\nHeadset microphone:  Code 22",
+          "answer": "- Webcam: check that the dock and its cable are connected\n- Microphone: enable it in Device Manager\n- Neither needs a driver",
           "working": [
-            "The code says someone or something switched it off."
+            "One device is not there and the other is switched off."
           ]
         },
         {
-          "task": "A user's webcam worked yesterday. What is the first thing to check?",
-          "record": "Status:  Currently, this hardware device is not connected to the computer. (Code 45)",
-          "answer": "That it is plugged in properly, or that the dock it hangs on is. Code 45 clears when it is connected again.",
+          "task": "Would you reinstall the driver again, or do something else?",
+          "record": "USB network adapter, laptop A:  Code 43, after reinstalling\nSame adapter, laptop B:         Code 43",
+          "answer": "Do something else: the adapter shows the same code on a second PC, so suspect the adapter and try a replacement.",
           "working": [
-            "Windows remembers the device but cannot see it now."
+            "The fault went with the device, not with the PC or its driver."
           ]
         }
       ]
@@ -79,10 +79,11 @@
           ]
         },
         {
-          "task": "A colleague found a driver on a download site that promises to fix every device. What do you say?",
-          "answer": "Do not install it. Use Windows Update, or the maker's own page for that model.",
+          "task": "Where do you get the driver, and what do you need to know first?",
+          "record": "Fingerprint reader:  Code 28, since Windows was reinstalled\nWindows Update:      finds no driver",
+          "answer": "From the PC maker's support page. Find the exact model of the PC and the Windows version first, so that you pick the right file.",
           "working": [
-            "A driver runs deep inside Windows, so where it comes from matters."
+            "Windows Update has nothing, so the maker is the next trusted source."
           ]
         }
       ]
@@ -133,9 +134,9 @@
         {
           "task": "A colleague wants to reset the PC. What do you propose, and in what order?",
           "record": "Since:      Wednesday's update\nStarts:     yes, and signs in\nBackup:     none",
-          "answer": "Uninstall the recent update first. If that does not help, fix the installation through Windows Update. Reset only after both, with the files copied off.",
+          "answer": "Copy the files off first, since there is no backup. Then uninstall the recent update. If that does not help, fix the installation through Windows Update, and reset only after both.",
           "working": [
-            "Each step in the order loses less than the next."
+            "The copy comes before any change, and each step after it loses less than the next."
           ]
         }
       ]
@@ -167,26 +168,26 @@
   "checks": [
     {
       "id": "c28",
-      "prompt": "Device Manager shows Code 28 for a new card reader. What is missing?",
-      "answer": "A driver for it",
+      "prompt": "After Windows is reinstalled, a card reader shows Code 28. Where do you start?",
+      "answer": "Get a driver for it",
       "wrong": [
-        "A cable to it",
-        "Room on the drive",
-        "A newer Windows version"
+        "Enable it again",
+        "Plug it in again",
+        "Replace the reader"
       ],
       "why": "Code 28 says no driver is installed.",
       "hint": "Which code means what? Part 1."
     },
     {
       "id": "roll",
-      "prompt": "A printer stopped the day its driver was updated. Which action goes back to what worked?",
+      "prompt": "After a driver update, a colleague uninstalls the device and restarts. Windows installs the same new driver again. What returns the old one?",
       "answer": "Roll back the driver",
       "wrong": [
-        "Update the driver again",
-        "Disable the device",
-        "Reset the PC"
+        "Uninstall it once more",
+        "Disable and enable it",
+        "Update the driver again"
       ],
-      "why": "Rolling back returns the previous driver.",
+      "why": "Reinstalling takes what Windows has now. Rolling back returns the previous driver.",
       "hint": "Which action looks backward? Part 2."
     },
     {
@@ -203,12 +204,12 @@
     },
     {
       "id": "reset",
-      "prompt": "A user agrees to Reset this PC and to keep their files. What must they still expect to do?",
-      "answer": "Install their apps again",
+      "prompt": "A PC was reset with files kept. Next morning the user says the accounting program is gone. What happened?",
+      "answer": "A reset removes installed apps",
       "wrong": [
-        "Write their documents again",
-        "Buy Windows again",
-        "Replace the drive"
+        "The files were not kept after all",
+        "The drive has started to fail",
+        "The program is hidden by an update"
       ],
       "why": "Keeping files does not keep apps or settings.",
       "hint": "What does a reset remove? Part 4."

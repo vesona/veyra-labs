@@ -16,10 +16,10 @@
       "title": "What is busy right now",
       "text": [
         "A **process** is a program that is running. **Task Manager** shows the processes and how much processor and memory each one uses. Open it with `Ctrl + Shift + Esc`.",
-        "PowerShell lists the same processes with `Get-Process`, which only reads. A process's **working set** is the memory it holds in the computer's memory chips at that moment, shown in bytes."
+        "PowerShell lists the same processes with `Get-Process`, which only reads. The `|` sign passes what one command found to the next. A process's **working set** is the memory it holds in the computer's memory chips at that moment, shown in bytes."
       ],
       "list": [
-        "- Task Manager, **Processes**: select a column heading such as **Memory** or **CPU** to sort by it\n- `Sort-Object <property> -Descending`: largest first\n- `Select-Object -First <number> <properties>`: keep that many rows, and those columns\n- `WorkingSet64`: memory in use, in bytes. About 1,048,576 bytes make one MB\n- `CPU`: seconds of processor time since the process started, not how busy it is now. Without administrator rights, some rows may show none"
+        "- Task Manager, **Processes**: select a column heading such as **Memory** or **CPU** to sort by it\n- `Sort-Object <property> -Descending`: largest first\n- `Select-Object -First <number> <properties>`: keep that many rows, and those columns\n- `WorkingSet64`: memory in use, in bytes. 1,048,576 bytes make one MB\n- `CPU`: seconds of processor time since the process started, not how busy it is now. Without administrator rights, some rows may show none"
       ],
       "steps": [
         {
@@ -31,7 +31,7 @@
       "walk": [
         {
           "command": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU",
-          "output": "Name            Id        CPU\n----            --        ---\nMsMpEng       3104 812.640625\nchrome        9120 344.171875\nexplorer      6012   96.40625\nms-teams      7344     71.125\nSearchIndexer 4980    40.0625",
+          "output": "Name        Id        CPU\n----        --        ---\nchrome    9120 812.640625\nchrome   10488 344.171875\nexplorer  6012   96.40625\nms-teams  7344     71.125\nOneDrive  5608    40.0625",
           "note": "These have used the most processor time since they started. An old process can lead the list and be idle now, so check Task Manager too."
         }
       ],
@@ -75,17 +75,17 @@
       ],
       "goals": [
         {
-          "task": "Find out when your PC last started afresh.",
-          "command": "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime",
-          "output": "\nSaturday, December 19, 2026 8:04:12 AM\n\n",
-          "note": "Your date will differ."
+          "task": "Show only the names of what starts by itself on your PC.",
+          "command": "Get-CimInstance Win32_StartupCommand | Select-Object Name",
+          "output": "Name\n----\nOneDrive\nSteam\nSecurityHealth",
+          "note": "Yours will differ."
         },
         {
-          "task": "The user is sure this cannot be an old session, since they shut the PC down every night. What do you tell them and ask them to do?",
-          "record": "Today:            January 12\nLastBootUpTime:   December 29\nComplaint:        printing and sound stopped this week",
-          "answer": "Shutting down can keep Windows' core from one day to the next. Ask them to save their work, choose Restart, and see whether the fault is still there.",
+          "task": "A restart did not settle it. What do you look at next, and when?",
+          "record": "LastBootUpTime:  today 07:55\nUser:            \"Fine after the restart, slow again by 11\"",
+          "answer": "Task Manager at the time it is slow, sorted by memory and then processor, to see which process has grown. A restart only cleared it for a while.",
           "working": [
-            "The start time is older than last night, so there has been no fresh start since then."
+            "Something builds up again after a fresh start, so look once it has."
           ]
         },
         {
@@ -116,7 +116,7 @@
         {
           "name": "Room after an upgrade",
           "output": "Temporary files:     31 GB\n  Previous Windows installation(s)   27 GB\nUpgraded:            4 days ago",
-          "see": "Removing the previous installation frees room, and also removes the way back to that version."
+          "see": "Removing the previous installation frees room, and also removes the way back to that version. Windows removes it by itself ten days after the upgrade."
         }
       ],
       "goals": [
@@ -129,10 +129,11 @@
           ]
         },
         {
-          "task": "A user deleted 20 GB of old videos and says the drive is just as full. What happened?",
-          "answer": "The files are in the Recycle Bin and still take room. Check with the user, then empty it.",
+          "task": "What do you clear today, and what do you keep for now?",
+          "record": "Free:                              2 GB\nTemporary files:                   3 GB\nPrevious Windows installation(s):  24 GB\nUpgraded:                          3 days ago\nUser:  \"One program stopped working since the upgrade\"",
+          "answer": "Clear the temporary files. Keep the previous installation until the program is sorted out, because it is the way back. If going back is wanted, decide soon: Windows removes it after ten days.",
           "working": [
-            "Deleting in File Explorer moves a file there first."
+            "The largest item is also the only way to undo the upgrade."
           ]
         }
       ]
@@ -176,38 +177,38 @@
     },
     {
       "id": "cputime",
-      "prompt": "A process has the highest CPU value in `Get-Process`, but Task Manager shows it at 0% now. Why?",
-      "answer": "It counts time since it started",
+      "prompt": "`Get-Process` shows a CPU of 900 for one process and 30 for another. The user says the PC is slow right now. What does this tell you about now?",
+      "answer": "Nothing yet, so look in Task Manager",
       "wrong": [
-        "It counts memory, not time",
-        "Task Manager is out of date",
-        "It is shown in bytes"
+        "The first one is the busy one",
+        "The second one is the busy one",
+        "Both processes are idle now"
       ],
-      "why": "The CPU property is the total processor time used so far.",
+      "why": "The CPU property adds up processor time since each process started.",
       "hint": "What has the number been adding up? Part 1."
     },
     {
       "id": "off",
-      "prompt": "You turn a chat app off under Startup apps. What happens to the app?",
-      "answer": "It stays and no longer starts itself",
+      "prompt": "A user turned Teams off under Startup apps. Now they miss calls early in the morning. Why?",
+      "answer": "Teams no longer starts until opened",
       "wrong": [
-        "It is removed from the PC",
-        "Its files are deleted",
-        "It is blocked from running"
+        "Teams was removed from the PC",
+        "Its notifications are gone for good",
+        "Its network driver is now too old"
       ],
-      "why": "The setting only controls the automatic start.",
+      "why": "The setting controls only the automatic start.",
       "hint": "What does the switch control? Part 2."
     },
     {
       "id": "prev",
-      "prompt": "A PC was upgraded last week and is short of room. A colleague removes the previous Windows installation. What is lost?",
-      "answer": "The way back to the older version",
+      "prompt": "Four days after an upgrade a scanner stops working. A colleague wants room and starts by removing the previous Windows installation. Why wait?",
+      "answer": "Going back would no longer be possible",
       "wrong": [
-        "The user's documents",
-        "The installed apps",
-        "The newest updates"
+        "The user documents would be deleted",
+        "The installed apps would be removed",
+        "The newest updates would be undone"
       ],
-      "why": "Those files are what going back uses.",
+      "why": "Those files are what going back uses, and the scanner may need it.",
       "hint": "What are the old files for? Part 3."
     }
   ],

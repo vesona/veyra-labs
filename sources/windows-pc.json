@@ -2,6 +2,7 @@
   "checked": "2027-01-01",
   "spoilers": true,
   "claims": [
+    {"for": "lesson/windows-pc-slow", "claim": "Windows deletes the previous version by itself ten days after an upgrade", "how": "read", "source": "https://support.microsoft.com/en-us/windows/deployment/install-upgrade/delete-your-previous-version-of-windows"},
     {"for": "lesson/windows-pc-slow", "claim": "Task Manager and Settings turn startup apps on or off, and Task Manager shows startup impact", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows"},
     {"for": "lesson/windows-pc-slow", "claim": "Restart does a full shutdown; Shut down uses fast startup and keeps the kernel on the drive", "how": "read", "source": "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states"},
     {"for": "lesson/windows-pc-slow", "claim": "Cleanup recommendations, Storage Sense, Downloads, Recycle Bin and the previous Windows installation", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows"},

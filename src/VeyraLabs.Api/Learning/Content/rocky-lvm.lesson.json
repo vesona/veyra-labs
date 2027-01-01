@@ -131,7 +131,7 @@
         "XFS can grow but never shrink. To make XFS smaller, copy the files away, make a new, smaller volume and filesystem, and copy them back."
       ],
       "list": [
-        "- `sudo xfs_growfs <folder>`: grow XFS to fill its volume. It must be mounted\n- `sudo resize2fs <device>`: grow ext4 to fill its volume\n- `sudo e2fsck -f <device>`: check ext4. `resize2fs` asks for it first when the filesystem is not mounted\n- `lsblk -f <device>`: show which type a filesystem is"
+        "- `sudo xfs_growfs <folder>`: grow XFS to fill its volume. It must be mounted\n- `sudo resize2fs <device>`: grow ext4 to fill its volume\n- `sudo e2fsck -f <device>`: check ext4. `resize2fs` asks for this first if the filesystem is not mounted and was used since its last check\n- `lsblk -f <device>`: show which type a filesystem is"
       ],
       "steps": [
         {
@@ -153,7 +153,7 @@
       "walk": [
         {
           "command": "sudo umount /srv/logs; sudo lvextend -L +100M lessonvg/logs; sudo resize2fs /dev/lessonvg/logs",
-          "note": "An ext4 filesystem that is not mounted must be checked before it is resized. The volume has already grown.",
+          "note": "This ext4 filesystem is not mounted and was used since its last check, so it must be checked first. The volume has already grown.",
           "output": "  Size of logical volume lessonvg/logs changed from 1.25 GiB (320 extents) to <1.35 GiB (345 extents).\n  Logical volume lessonvg/logs successfully resized.\nresize2fs 1.47.1 (20-May-2024)\nPlease run 'e2fsck -f /dev/lessonvg/logs' first."
         }
       ],

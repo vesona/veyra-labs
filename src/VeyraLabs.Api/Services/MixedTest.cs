@@ -10,8 +10,13 @@ namespace VeyraLabs.Api.Services;
 /// <summary>What is saved of a test. Minutes 0 is no limit. Help says it was turned on, which cannot be taken back.</summary>
 public sealed record MixedTestRecord(string[] Attempts, int Minutes, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, bool Help);
 
-/// <summary>One problem of a test. Passed is null until the test is handed in.</summary>
-public sealed record MixedTask(string AttemptId, string Title, string Area, string Ticket, bool? Passed, bool Helped, ExamLesson[] Lessons);
+/// <summary>A lesson for an area that was missed. New says its check was never taken.</summary>
+public sealed record MixedLesson(string Id, string Title, bool New);
+
+/// <summary>
+/// One problem of a test. Passed is null until the test is handed in, and stays null for one put away unchecked.
+/// </summary>
+public sealed record MixedTask(string AttemptId, string Title, string Area, string Ticket, bool? Passed, bool Helped, MixedLesson[] Lessons);
 
 /// <summary>Areas a new test would draw from, and the latest test if there is one.</summary>
 public sealed record MixedTestView(int Ready, int Needed, string[] Areas, bool Running, int Minutes, DateTimeOffset? EndsAt, bool Help, MixedTask[] Tasks);
@@ -71,22 +76,28 @@ public sealed partial class AttemptService
         if (test is null || records.Length != test.Attempts.Length)
             return new(areas.Length, FewestTestAreas, areas, false, 0, null, false, []);
         var running = test.EndedAt is null;
+        var taken = store.LessonRuns().Select(r => r.LessonId).ToHashSet();
         var tasks = records.Select(a =>
         {
             var definition = library.Find(a.ExerciseId);
             var exercise = definition is null ? null : ExerciseLibrary.Instantiate(definition, a.Seed);
             var helped = a.Hints > 0 || store.TutorMessages(a.Id).Length > 0 || Walked(a.Id);
             return new MixedTask(a.Id, exercise?.Title ?? a.ExerciseId, exercise?.Category ?? "", exercise?.Ticket ?? "",
-                running ? null : a.Status == "completed" && a.Resolved, helped,
-                running || exercise is null ? [] : LessonsFor(exercise));
+                running || a.Status == "abandoned" ? null : a.Status == "completed" && a.Resolved, helped,
+                running || exercise is null ? [] : LessonsFor(exercise, taken));
         }).ToArray();
         return new(areas.Length, FewestTestAreas, areas, running, test.Minutes, EndOf(test), test.Help, tasks);
     }
 
-    private static ExamLesson[] LessonsFor(ExerciseDefinition exercise) =>
-        [.. exercise.Lessons.Select(LessonLibrary.Find).OfType<Lesson>()
+    // The Linux plan's lessons come first, as they are the ones most likely known.
+    private static MixedLesson[] LessonsFor(ExerciseDefinition exercise, HashSet<string> taken)
+    {
+        var planned = LinuxStudy.Plan.Days.SelectMany(d => d.Lessons ?? []).ToHashSet();
+        return [.. exercise.Lessons.Select(LessonLibrary.Find).OfType<Lesson>()
             .Concat(LessonLibrary.All.Where(l => l.Practice.Contains(exercise.Id)))
-            .DistinctBy(l => l.Id).Select(l => new ExamLesson(l.Id, l.Title))];
+            .DistinctBy(l => l.Id).OrderBy(l => planned.Contains(l.Id) ? 0 : 1)
+            .Select(l => new MixedLesson(l.Id, l.Title, !taken.Contains(l.Id)))];
+    }
 
     public async Task<MixedTestView> StartTestAsync(MixedTestStart start)
     {

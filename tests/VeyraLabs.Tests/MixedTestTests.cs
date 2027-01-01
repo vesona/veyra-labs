@@ -75,7 +75,7 @@ public sealed class MixedTestTests : IDisposable
         var done = await _attempts.HandInTestAsync();
 
         Assert.False(done.Running);
-        Assert.Equal([true, false, false, false], done.Tasks.Select(t => t.Passed!.Value));
+        Assert.Equal([true, false, null, null], done.Tasks.Select(t => t.Passed));
         Assert.Equal(["completed", "completed", "abandoned", "abandoned"], records.Select(a => _store.FindAttempt(a.Id)!.Status));
         Assert.All(done.Tasks, t => Assert.False(t.Helped));
         Assert.All(done.Tasks, t => Assert.NotEmpty(t.Lessons));

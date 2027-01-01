@@ -1,4 +1,4 @@
-import { Check, Loader2, X } from 'lucide-react'
+import { Check, Loader2, Minus, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
@@ -97,12 +97,19 @@ function Running({ test, busy, handIn, allowHelp }: { test: MixedTest; busy: str
 }
 
 function Results({ test, again }: { test: MixedTest; again: () => void }) {
-  const passed = test.tasks.filter((t) => t.passed).length
-  const missed = test.tasks.filter((t) => !t.passed)
+  // A problem left untouched was never checked, so it is neither passed nor missed.
+  const checked = test.tasks.filter((t) => t.passed !== null)
+  const passed = checked.filter((t) => t.passed).length
+  const missed = checked.filter((t) => !t.passed)
+  const left = test.tasks.length - checked.length
   return (
     <div className="fade-in">
-      <h2 className={cn('font-serif text-xl font-semibold', missed.length ? 'text-warn' : 'text-good')}>{passed} of {test.tasks.length} passed</h2>
-      <p className="text-muted">{test.help ? 'Help was on for this test.' : 'Done without help.'}</p>
+      <h2 className={cn('font-serif text-xl font-semibold', passed < test.tasks.length ? 'text-warn' : 'text-good')}>
+        {checked.length ? `${passed} of ${checked.length} passed` : 'Nothing was checked'}
+      </h2>
+      <p className="text-muted">
+        {test.help ? 'Help was on for this test.' : 'Done without help.'}{left > 0 && ` ${left} not checked.`}{checked.length > 0 && ' Open a problem to see what was checked.'}
+      </p>
 
       {missed.length > 0 && <>
         <RuledLabel as="h3" className="mt-6">Practice these again</RuledLabel>
@@ -110,7 +117,7 @@ function Results({ test, again }: { test: MixedTest; again: () => void }) {
           {missed.map((task) => (
             <li key={task.attemptId} className="border-b border-line py-2">
               <span className="font-semibold">{task.area}</span>
-              {task.lessons.map((l, n) => <span key={l.id}>{n ? ', ' : ': '}<Link to={`/learn/${l.id}`} className="link">{l.title}</Link></span>)}
+              {task.lessons.map((l, n) => <span key={l.id}>{n ? ', ' : ': '}<Link to={`/learn/${l.id}`} className="link">{l.title}</Link>{l.new && <span className="text-muted"> (new)</span>}</span>)}
             </li>
           ))}
         </ul>
@@ -128,9 +135,10 @@ function Results({ test, again }: { test: MixedTest; again: () => void }) {
 
 const Result = ({ task }: { task: MixedTask }) => (
   <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-line py-3">
-    {task.passed ? <Check size={18} strokeWidth={3} aria-label="Passed" className="mt-0.5 text-good" /> : <X size={18} strokeWidth={3} aria-label="Not passed" className="mt-0.5 text-bad" />}
+    {task.passed === null ? <Minus size={18} strokeWidth={3} aria-label="Not checked" className="mt-0.5 text-muted" />
+      : task.passed ? <Check size={18} strokeWidth={3} aria-label="Passed" className="mt-0.5 text-good" /> : <X size={18} strokeWidth={3} aria-label="Not passed" className="mt-0.5 text-bad" />}
     <div className="min-w-0">
-      <p className="label">{task.area}{task.helped && ' · used help'}</p>
+      <p className="label">{task.area}{task.passed === null && ' · not checked'}{task.helped && ' · used help'}</p>
       <p><Link to={`/attempts/${task.attemptId}`} className="link">{task.title}</Link></p>
     </div>
   </li>

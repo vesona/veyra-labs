@@ -5,25 +5,130 @@
   "title": "Tuning a detection rule",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 14,
   "summary": "A rule that tries to catch every attack often flags normal work too. Learn what a threshold, a window and a condition change.",
   "after": [],
   "parts": [
     {
       "title": "Two ways to be wrong",
       "text": [
-        "A detection rule raises an **alert** when records match it. It can be wrong by staying quiet during an attack (a **miss**), or by firing on ordinary work (a **false alarm**).",
-        "Loosening a rule usually means fewer misses and more false alarms. Tightening it does the opposite. Too many false alarms and people stop reading them, which turns into misses again."
+        "A **detection rule** is a test that a security system runs over log records. When records match, it raises an **alert**, a message for a person to look at.",
+        "A rule can stay quiet during an attack, which is a **miss**. It can also fire on ordinary work, which is a **false alarm**."
+      ],
+      "list": [
+        "- Loosening a rule: fewer misses, more false alarms\n- Tightening it: fewer false alarms, more misses\n- Too many false alarms, and people stop reading: that is a miss again"
+      ],
+      "steps": [
+        {
+          "name": "One rule, two results",
+          "output": "Rule: 5 failed sign-ins for one account within 10 minutes\n09:00  kim mistypes a new password 5 times   -> alert (false alarm)\n23:00  a stranger tries kim 4 times           -> no alert (miss)",
+          "see": "The same number is too low for one and too high for the other."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The rule is raised from 5 failures to 50. What is gained, and what is lost?",
+          "answer": "Fewer false alarms from mistyped passwords. Any attack with fewer than 50 tries is now missed.",
+          "working": [
+            "A higher bar is harder to reach for everyone, attackers included."
+          ]
+        }
       ]
     },
     {
-      "title": "Threshold, window, conditions",
+      "title": "Threshold and window",
       "text": [
-        "A **threshold** is how much it takes: 10 failed logons. A **window** is how close together they must be: within 5 minutes. An attacker who goes slowly stays under a short window.",
-        "For example, with 5 failures in 10 minutes, an attacker trying once every three minutes reaches 4 and is never reported.",
-        "What you **count** matters too. Many different account names from one address points to a password spray. Many failures for one account may be a phone with an old password.",
-        "For example, one address failing on 25 names, once each, is a spray. A tablet failing 25 times on `kim` is probably an old password.",
-        "A **condition** or exception removes noise, and also hides anything that fits it. An attacker who steals an administrator's password benefits from every rule that ignores administrators."
+        "A **threshold** is how many it takes. A **window** is how close together they must be. An attacker who goes slowly can stay under both."
+      ],
+      "list": [
+        "- `threshold 10`: ten matching records\n- `window 5 minutes`: all of them inside five minutes\n- A longer window catches slow attacks, and also adds up more ordinary mistakes"
+      ],
+      "steps": [
+        {
+          "name": "A slow attacker",
+          "output": "Rule: 5 failures in 10 minutes\nFailures at 02:00, 02:03, 02:06, 02:09, 02:12, 02:15, ...",
+          "see": "Any ten minutes hold at most 4, so this goes on all night and is never reported."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The rule is 10 failures in 5 minutes. An attacker tries one password every 4 minutes. What happens?",
+          "answer": "It never fires.",
+          "working": [
+            "- No 5 minutes hold more than 2 tries\n- 2 is far below 10"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What you count",
+      "text": [
+        "The same records tell different stories, depending on what is counted. Many account names from one address point to **password spraying**, a few passwords tried on many accounts. Many failures on one account may be a phone with an old password."
+      ],
+      "list": [
+        "- Count by account: finds guessing one account\n- Count by source address: finds one place trying many\n- Count different names from an address: finds spraying"
+      ],
+      "steps": [
+        {
+          "name": "The same hour, counted two ways",
+          "output": "From 203.0.113.80: amy, ben, cleo, dan, ... 25 names, one failure each\nCounted by account:  1 failure each    -> nothing\nCounted by address:  25 names          -> clearly a spray"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A rule alerts at 5 failures for each account. An attacker tries 2 passwords on each of 40 accounts. What happens, and what would catch it?",
+          "answer": "No alert. Count the different accounts tried from one address.",
+          "working": [
+            "No account gets past 2."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Conditions and exceptions",
+      "text": [
+        "A **condition** narrows what a rule looks at, and an **exception** takes something out. Both remove noise, and both hide whatever fits them."
+      ],
+      "list": [
+        "- Make an exception as narrow as the noise it removes\n- Name the one account and the one source, not a whole group\n- Review exceptions, as they outlive their reason"
+      ],
+      "steps": [
+        {
+          "name": "A wide and a narrow exception",
+          "output": "Wide:    ignore all administrator accounts\nNarrow:  ignore svc-scan when it comes from 10.4.7.5",
+          "see": "The wide one hides any stolen administrator password. The narrow one hides only the scanner on its own machine."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A rule ignores all administrator accounts to stop noise. Which attack now slips through?",
+          "answer": "Anyone using a stolen administrator password.",
+          "working": [
+            "It fits the exception, just like the real administrators."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A monitoring server signs in wrongly every minute with one account, and fills the alerts. Write the exception you would make.",
+          "answer": "Ignore that one account, only when it comes from the monitoring server's address. Then fix its password.",
+          "working": [
+            "Both the account and the source must match, so the same account from elsewhere still alerts."
+          ]
+        },
+        {
+          "task": "A rule is 20 failures in 1 hour for each account. Name one attack it catches and one it misses.",
+          "answer": "- Catches: 30 guesses at one account in ten minutes\n- Misses: 3 passwords tried on 200 accounts",
+          "working": [
+            "The count is per account, so spreading out hides the attack."
+          ]
+        }
       ]
     }
   ],
@@ -32,7 +137,11 @@
       "id": "lower",
       "prompt": "To stop alerts about mistyped passwords, a rule is raised from 5 failures to 50. What is the cost?",
       "answer": "An attack with 30 tries is missed",
-      "wrong": ["Each alert now takes longer", "More users are locked out", "The log keeps fewer records"],
+      "wrong": [
+        "Each alert now takes longer",
+        "More users are locked out",
+        "The log keeps fewer records"
+      ],
       "why": "Fewer false alarms are bought with more misses.",
       "hint": "What no longer reaches the threshold? Part 1."
     },
@@ -40,7 +149,11 @@
       "id": "slow",
       "prompt": "An attacker tries one password every four minutes on a new account. The rule is 10 failures within 5 minutes. What happens?",
       "answer": "It never fires",
-      "wrong": ["It fires after 40 minutes", "It fires at the first failure", "It fires once per account"],
+      "wrong": [
+        "It fires after 40 minutes",
+        "It fires at the first failure",
+        "It fires once per account"
+      ],
       "why": "No 5 minute window ever holds ten.",
       "hint": "How many failures fit in one window? Part 2."
     },
@@ -48,17 +161,25 @@
       "id": "spray",
       "prompt": "A rule counts failures for each account and alerts at 5. An attacker tries 2 passwords on each of 40 accounts. What happens?",
       "answer": "No account reaches 5, no alert",
-      "wrong": ["One alert, for the first account", "Forty alerts, one per account", "One alert after 80 failures"],
+      "wrong": [
+        "One alert, for the first account",
+        "Forty alerts, one per account",
+        "One alert after 80 failures"
+      ],
       "why": "Counting by account hides a spray. Count the accounts tried from one address.",
-      "hint": "What is the rule counting? Part 2."
+      "hint": "What is the rule counting? Part 3."
     },
     {
       "id": "except",
       "prompt": "A rule ignores all administrator accounts to stop noise. Which attack now slips through?",
       "answer": "Use of a stolen administrator password",
-      "wrong": ["A spray against ordinary users", "A slow guess of a user account", "Any failed logon at all"],
+      "wrong": [
+        "A spray against ordinary users",
+        "A slow guess of a user account",
+        "Any failed logon at all"
+      ],
       "why": "A condition hides everything that fits it.",
-      "hint": "What fits the exception besides the real admins? Part 2."
+      "hint": "What fits the exception besides the real admins? Part 4."
     }
   ],
   "practice": [],

@@ -5,7 +5,7 @@
   "title": "Mail that proves who sent it",
   "skill": "email-security",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 26,
   "summary": "SPF, DKIM and DMARC: how a receiver finds out whether mail is really yours, and how to be strict without losing your own.",
   "after": [
     "support-email",
@@ -15,58 +15,191 @@
     {
       "title": "Anybody can write your name",
       "text": [
-        "A message carries two sender addresses. The **envelope address** is where a server sends a returned message, and the reader hardly ever sees it. The **From** address is the one shown. Mail itself checks neither. Three records in DNS let a receiver check."
+        "A mail message carries two sender addresses, and mail itself checks neither. Anyone can write your domain in either one.",
+        "A **domain** is the name after the `@`, and **DNS** is the system that publishes facts about domains as **records**. Three records let a receiving server check a sender. A **TXT record** is a record that holds free text."
+      ],
+      "list": [
+        "- **Envelope address**: where a returned message is sent. The reader hardly ever sees it\n- **From address**: the one shown to the reader\n- SPF: which servers may send\n- DKIM: a signature on the message\n- DMARC: ties both to the From address"
+      ],
+      "steps": [
+        {
+          "name": "The two addresses of one message",
+          "output": "MAIL FROM:<bounce-881@mailer.example.net>      envelope\nFrom: Accounts <accounts@harbour.example>      shown",
+          "see": "The reader sees `harbour.example`. The server that delivers it speaks of `mailer.example.net`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which address does the reader see, and where would an error report go?",
+          "record": "MAIL FROM:<r-55@post.example.org>\nFrom: Events <events@club.example>",
+          "answer": "The reader sees `events@club.example`. A returned message goes to `r-55@post.example.org`.",
+          "working": [
+            "The first is `From`, the second the envelope address."
+          ]
+        }
       ]
     },
     {
       "title": "SPF: which servers may send",
       "text": [
-        "**SPF** is a TXT record on the domain of the envelope address. It lists the servers that may use it, and ends with what to think of all others: `-all` means they are wrong, `~all` probably wrong, `?all` says nothing.",
-        "There may be only one such record. A second one makes both an error, called permerror. The parts `include`, `a` and `mx` each cost the receiver a lookup, also inside the records you include. Above ten, that is an error too.",
-        "For example, a record with `mx` and one `include` that holds two more `include` parts costs four lookups.",
-        "For example, a survey tool is added by putting its `include` into the record you already have, not by publishing a second one.",
+        "**SPF** is a TXT record on the domain of the envelope address. It lists the servers that may use that domain, and ends with what to think of all others.",
+        "There may be only one SPF record. A second one makes both an error. Each lookup the receiver must make is counted, also inside what you include, and above ten is an error too."
+      ],
+      "list": [
+        "- `-all`: all others are wrong\n- `~all`: all others are probably wrong\n- `?all`: says nothing about others\n- `ip4:`: an address that may send. It costs no lookup\n- `include:`, `a`, `mx`: each costs one lookup\n- `dig <domain> TXT +short`: show a domain's TXT records"
+      ],
+      "steps": [
+        {
+          "name": "A record that names two senders",
+          "output": "\"v=spf1 ip4:192.0.2.10 include:_spf.mailer.example.net -all\"",
+          "see": "One fixed address, and everything that the mailer's own record lists. All others are wrong."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A record has `mx` and one `include`. That included record holds two more `include` parts. How many lookups is that?",
+          "answer": "4.",
+          "working": [
+            "`mx` is 1, the include 1, and the two inside it 2."
+          ]
+        },
+        {
+          "task": "You start using a survey tool. Its guide says to publish `v=spf1 include:survey.example -all`. You already have an SPF record. What do you do?",
+          "answer": "Put `include:survey.example` into the record you have. Do not publish a second one.",
+          "working": [
+            "Two SPF records are an error, and then neither counts."
+          ]
+        }
+      ],
+      "more": [
         "SPF looks at the server that delivers. When somebody forwards your mail, it arrives from their server, and SPF fails through no fault of yours."
       ],
       "walk": [
         {
           "command": "dig example.com TXT +short",
           "output": "\"v=spf1 -all\"\n\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"",
-          "note": "This domain sends no mail at all: the list is empty, and everybody else is wrong. The other line is a TXT record for something else, which does no harm."
+          "note": "This domain sends no mail at all: the list is empty, and everybody else is wrong. The other line is a TXT record for something else."
         }
       ]
     },
     {
       "title": "DKIM: a signature",
       "text": [
-        "With **DKIM** the sending server signs each message with a private key. The public half is in DNS, under a name made of a **selector** and the domain: `selector._domainkey.example.com`. A selector is only a label. With several, each service and each new key can have its own.",
-        "The signature travels with the message, so it survives forwarding. It names the domain that signed, and that need not be the one the reader sees. Use 2048 bits, and let nobody but the mail server read the private key.",
-        "For example, a message sent on by an old alumni address fails SPF and still passes DKIM.",
-        "A key of that length is too long for one string in a zone file. Write it as several strings in quotes, in one pair of brackets. They are joined without a space."
+        "With **DKIM** the sending server signs each message with a **private key**, a secret only it holds. The matching **public key** is published in DNS, and anyone can use it to check the signature.",
+        "The signature travels inside the message, so it survives forwarding. It names the domain that signed, which need not be the one the reader sees."
+      ],
+      "list": [
+        "- `d=`: the domain that signed\n- `s=`: the **selector**, a label that picks one key\n- The key is found at `<selector>._domainkey.<domain>`\n- Use keys of 2048 bits\n- Only the mail server may read the private key"
+      ],
+      "steps": [
+        {
+          "name": "The signature header",
+          "output": "DKIM-Signature: v=1; a=rsa-sha256; d=harbour.example; s=mail1; h=from:subject:date; bh=<hash>; b=<signature>",
+          "see": "The receiver looks up `mail1._domainkey.harbour.example` for the public key. `<hash>` and `<signature>` stand for long values."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Under which name does the receiver look for the key, and who signed?",
+          "record": "DKIM-Signature: v=1; a=rsa-sha256; d=post.example.org; s=k7; h=from:to; bh=<hash>; b=<signature>",
+          "answer": "At `k7._domainkey.post.example.org`. The signer is `post.example.org`.",
+          "working": [
+            "The selector comes first, then `_domainkey`, then the `d=` domain."
+          ]
+        }
+      ],
+      "more": [
+        "A 2048-bit key is too long for one string in a zone file, the file that holds a domain's records. Write it as several quoted strings inside one pair of brackets. They are joined without a space."
       ]
     },
     {
       "title": "DMARC: the name the reader sees",
       "text": [
-        "SPF and DKIM can both pass for somebody else's domain. **DMARC** ties them to the From address: at least one of them has to pass **for that domain**. This is called alignment. Relaxed alignment, the usual one, also takes a name below it, such as news.example.com for example.com. Strict takes only the very same name.",
-        "For example, a payroll service signs with a selector on your own domain. DKIM aligns, and DMARC passes.",
-        "The record is on `_dmarc` in front of the domain. `p` says what to do with mail that fails: `none`, `quarantine`, which mostly means junk, or `reject`. It counts for names below the domain as well, unless `sp` says otherwise. `rua` names an address for daily reports about who sends in your name."
+        "SPF and DKIM can both pass for somebody else's domain. **DMARC** ties them to the From address: at least one of the two has to pass **for that domain**. This is called **alignment**.",
+        "Relaxed alignment, the usual one, also accepts a name below the domain, such as `news.harbour.example` for `harbour.example`. Strict accepts only the very same name."
+      ],
+      "list": [
+        "- The record is at `_dmarc.<domain>`\n- `p=none`: only watch\n- `p=quarantine`: treat failing mail as suspect, mostly as junk\n- `p=reject`: refuse it\n- `sp=`: the rule for names below the domain, which otherwise follow `p`\n- `rua=`: where daily reports are sent"
+      ],
+      "steps": [
+        {
+          "name": "A pass through DKIM alone",
+          "output": "From: pay@harbour.example\nspf=pass    smtp.mailfrom=bounce.payroll.example\ndkim=pass   header.d=harbour.example\ndmarc=pass",
+          "see": "SPF passed for the payroll company's own domain, which does not align. DKIM passed for your domain, and one is enough."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What does DMARC say here, and why?",
+          "record": "From: news@club.example\nspf=pass   smtp.mailfrom=b.sender.example\ndkim=pass  header.d=sender.example",
+          "answer": "Fail. Both checks passed, but neither passed for `club.example`.",
+          "working": [
+            "- The From domain is `club.example`\n- Neither domain is it, or below it"
+          ]
+        }
       ],
       "walk": [
         {
           "command": "dig _dmarc.example.com TXT +short",
           "output": "\"v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s\"",
-          "note": "The strictest rule there is, on a domain that never sends. adkim and aspf ask for strict alignment. There is no rua, so nobody reports."
+          "note": "The strictest rule there is, on a domain that never sends. `adkim` and `aspf` ask for strict alignment. There is no `rua`, so nobody reports."
         }
       ]
     },
     {
       "title": "Strict without losing your own mail",
       "text": [
-        "Start with `p=none` and an address for reports. Nothing changes for your mail, but you learn who uses your name. There is nearly always a service that nobody remembered: payroll, a survey, a printer.",
-        "For each address in a report, find out whose it is. For your own services, set up a signature in your name, or an envelope address below your domain. Do not simply add every address to SPF. If a service uses its own envelope address, SPF is never asked about yours.",
-        "For example, after two weeks of reports you find that the office printer sends scans in your name, and you set it up properly.",
-        "When only strangers fail, ask for more. The standard advises at least a month of `none`, then `quarantine`, and only then `reject`. If your people write to mailing lists, think twice about `reject`: many lists change messages, and then the signature no longer fits.",
-        "A change of a zone counts once its serial number has gone up. Otherwise the second name server keeps the old copy, and part of the world with it."
+        "Start with `p=none` and an address for reports. Nothing changes for your mail, and you learn who uses your name. There is nearly always a service that nobody remembered: payroll, a survey, a printer.",
+        "For each address in a report, find out whose it is. For your own services, set up a signature in your name, or an envelope address below your domain."
+      ],
+      "list": [
+        "- Do not add every address in a report to SPF\n- A service with its own envelope address is never checked against your SPF\n- Ask for more when only strangers fail\n- At least a month of `none`, then `quarantine`, then `reject`\n- Mailing lists often change messages, which breaks signatures\n- A zone change counts once its serial number has gone up"
+      ],
+      "steps": [
+        {
+          "name": "Two lines of a report, made readable",
+          "output": "source 192.0.2.44      312 messages   spf=fail  dkim=fail\nsource 198.51.100.90   120 messages   spf=pass (own domain of a payroll firm)  dkim=none",
+          "see": "The first is unknown until you find out whose it is. The second is a real service that is not set up in your name."
+        }
+      ],
+      "goals": [
+        {
+          "task": "After two weeks of reports you find that the office printer sends scans in your name, and they fail. What do you do before asking for more than `none`?",
+          "answer": "Set it up properly: let it send through your mail server, so that its mail is signed in your name.",
+          "working": [
+            "Acting on failed mail now would lose the scans."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Write what should happen to each message under `p=reject`.",
+          "record": "From domain: harbour.example\nA  forwarded by an old address:  spf=fail                            dkim=pass d=harbour.example\nB  from a stranger:              spf=pass smtp.mailfrom=other.example  dkim=none",
+          "answer": "- A: delivered, as DKIM aligns\n- B: rejected, as nothing aligns",
+          "working": [
+            "Forwarding breaks SPF but leaves the signature. A stranger has neither."
+          ]
+        },
+        {
+          "task": "A domain is used for a website only and never sends mail. Which two records tell the world to refuse mail from it?",
+          "answer": "- An SPF record `v=spf1 -all`\n- A DMARC record at `_dmarc` with `p=reject`",
+          "working": [
+            "The first lists no senders. The second says what to do with mail that fails."
+          ]
+        },
+        {
+          "task": "Put these in order:\n- Change to `p=reject`\n- Publish `p=none` with a report address\n- Change to `p=quarantine`\n- Set up each of your services that fails",
+          "answer": "- Publish `p=none` with a report address\n- Set up each of your services that fails\n- Change to `p=quarantine`\n- Change to `p=reject`",
+          "working": [
+            "You cannot fix what you have not seen, and you do not act on failures before your own mail passes."
+          ]
+        }
       ]
     }
   ],
@@ -75,7 +208,11 @@
       "id": "aligned",
       "prompt": "A newsletter uses your From address. SPF passes for `bounce.service.example`, DKIM for `service.example`. What does DMARC say?",
       "answer": "Fail, as neither is your domain",
-      "wrong": ["Pass, as one check passed", "Pass, as both checks passed", "Fail, as both must pass"],
+      "wrong": [
+        "Pass, as one check passed",
+        "Pass, as both checks passed",
+        "Fail, as both must pass"
+      ],
       "why": "DMARC needs a pass that lines up with the From domain.",
       "hint": "Whose domain did each check pass for? Part 4."
     },
@@ -83,7 +220,11 @@
       "id": "two",
       "prompt": "Your SPF record has `a`, `mx` and three `include` parts. Each of those includes holds two more. What does a receiver find?",
       "answer": "11 lookups: an error",
-      "wrong": ["5 lookups: it is fine", "9 lookups: it is fine", "2 lookups: it is fine"],
+      "wrong": [
+        "5 lookups: it is fine",
+        "9 lookups: it is fine",
+        "2 lookups: it is fine"
+      ],
       "why": "`a` and `mx` are 2, the includes 3, and the ones inside them 6. That is above ten.",
       "hint": "Count the inner includes too. Part 2."
     },
@@ -91,7 +232,11 @@
       "id": "forward",
       "prompt": "A forwarded message fails SPF, yet DMARC passes it. How can that be?",
       "answer": "DKIM passed for the From domain",
-      "wrong": ["DMARC ignores forwarded mail", "The second server is in SPF", "The envelope address was blank"],
+      "wrong": [
+        "DMARC ignores forwarded mail",
+        "The second server is in SPF",
+        "The envelope address was blank"
+      ],
       "why": "DMARC needs one of the two to pass for the From domain. The signature travels with the message.",
       "hint": "How many of the two must pass? Parts 3 and 4."
     },
@@ -99,7 +244,11 @@
       "id": "first",
       "prompt": "Your reports show the payroll service failing, sending from its own address. You want to move to `quarantine`. What comes first?",
       "answer": "Have it sign in your name",
-      "wrong": ["Add every address to SPF", "Change `p` to `reject` first", "Remove the `rua` address"],
+      "wrong": [
+        "Add every address to SPF",
+        "Change `p` to `reject` first",
+        "Remove the `rua` address"
+      ],
       "why": "Your own services need a signature in your name, or an envelope address below your domain, before failing mail is acted on.",
       "hint": "Whose mail would be hit? Part 5."
     }

@@ -25,6 +25,7 @@
 - **Try another** on a goal in the RHCSA lessons gives you the same skill again with other names and numbers.
 - **Before you start**, on every RHCSA lesson, names what it builds on, with a link.
 - The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
+- The two RHCSA boot lessons let you practice at the boot menu itself, in the lesson's own terminal.
 - Windows lessons use PowerShell on your own PC, with commands that change no settings. Ten of them, such as
   those on DNS, permissions, services and the firewall, also have a simulated Windows Server beside them. Support and
   security lessons give you real records to read.

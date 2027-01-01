@@ -49,7 +49,7 @@
           "then": [
             "Why those modes:\n- programs ask for `666` for a file and `777` for a folder\n- the umask `022` takes the `w` of the group and of others away\n- that leaves `644` and `755`"
           ],
-          "output": "-rw-r--r--. 1 ana ana 0 Jan  1 02:32 a\ndrwxr-xr-x. 2 ana ana 6 Jan  1 02:32 d"
+          "output": "-rw-r--r--. 1 ana ana 0 Jan  1 02:58 a\ndrwxr-xr-x. 2 ana ana 6 Jan  1 02:58 d"
         },
         {
           "type": "rm -r a d",
@@ -73,7 +73,7 @@
           "then": [
             "Work it digit by digit. Mask `027` on a file: the owner loses nothing, the group loses `w`, others lose everything. The result is `640`, not 666 minus 27."
           ],
-          "output": "-rw-r-----. 1 ana ana 0 Jan  1 02:32 a\ndrwxr-x---. 2 ana ana 6 Jan  1 02:32 d"
+          "output": "-rw-r-----. 1 ana ana 0 Jan  1 02:58 a\ndrwxr-x---. 2 ana ana 6 Jan  1 02:58 d"
         },
         {
           "type": "umask -S",
@@ -86,16 +86,29 @@
           "output": "logout"
         }
       ],
-      "then": [
-        "Common settings:\n- `022`: files `644`, folders `755`\n- `027`: files `640`, folders `750`\n- `077`: files `600`, folders `700`",
-        "The umask only takes away and never adds, so a new plain file can never be run. To find a mask, take the folder mode you want from `777`: `750` needs `027`."
+      "walk": [
+        {
+          "command": "su - ana -c 'umask 007; touch c; ls -l c'",
+          "output": "-rw-rw----. 1 ana ana 0 Jan  1 02:58 c",
+          "note": "`007` takes everything from others and nothing from the group: `666` becomes `660`."
+        }
       ],
-      "exercise": {
-        "task": "Set your umask to `077`, make a file `private.txt` and a folder `private`, and check the modes.",
-        "command": "umask 077\ntouch private.txt\nmkdir private\nls -ld private.txt private",
-        "output": "drwx------. 2 root root 6 Jan  1 02:32 private\n-rw-------. 1 root root 0 Jan  1 02:32 private.txt",
-        "note": "The file gets `600` and the folder `700`. Type `umask 022` afterwards to put the usual one back."
-      }
+      "then": [
+        "Common values:\n- `022`: files `644`, folders `755`\n- `027`: files `640`, folders `750`\n- `077`: files `600`, folders `700`",
+        "The umask only takes away, never adds, so a new plain file is never executable. To find a mask, subtract the folder mode you want from `777`: for `750` it is `027`."
+      ],
+      "goals": [
+        {
+          "task": "Set your umask to `077`, make a file `private.txt` and a folder `private`, and check their modes.",
+          "command": "umask 077\ntouch private.txt\nmkdir private\nls -ld private.txt private",
+          "output": "drwx------. 2 root root 6 Jan  1 02:58 private\n-rw-------. 1 root root 0 Jan  1 02:58 private.txt"
+        },
+        {
+          "task": "Choose a umask so that a new folder gets `770`. Set it, make a folder `team` and check.",
+          "command": "umask 007\nmkdir team\nls -ld team",
+          "output": "drwxrwx---. 2 root root 6 Jan  1 02:58 team"
+        }
+      ]
     },
     {
       "title": "Making it last",
@@ -141,18 +154,29 @@
         {
           "type": "rm -f /etc/profile.d/zz-umask.sh",
           "see": "Takes the setting for everyone away again."
+        },
+        {
+          "type": "echo 'umask 077' >> /home/ben/.bashrc",
+          "see": "Gives `ben` a line of their own."
+        }
+      ],
+      "walk": [
+        {
+          "command": "su - ben -c umask",
+          "output": "0077",
+          "note": "A fresh sign-in reads the new line."
         }
       ],
       "then": [
-        "Where the line goes:\n- `~/.bashrc`: one user\n- a file ending in `.sh` in `/etc/profile.d`: every user, root too",
-        "A file for everyone must be readable by everyone (`644`)."
+        "Where the line goes:\n- `~/.bashrc`: one user\n- `/etc/profile.d/<name>.sh`: every user, root too\n- the file for everyone must be readable by everyone (mode `644`)"
       ],
-      "exercise": {
-        "task": "Make your own umask `027` for every new shell: add the line to your `~/.bashrc`, then read the end of the file.",
-        "command": "echo 'umask 027' >> ~/.bashrc\ntail -n 1 ~/.bashrc",
-        "output": "umask 027",
-        "note": "`>>` adds to the end. A single `>` would replace the whole file."
-      }
+      "goals": [
+        {
+          "task": "Make your own umask `027` for every new shell, and show the last line of the file you changed.",
+          "command": "echo 'umask 027' >> ~/.bashrc\ntail -n 1 ~/.bashrc",
+          "output": "umask 027"
+        }
+      ]
     },
     {
       "title": "The system-wide default in login.defs",
@@ -178,7 +202,7 @@
         {
           "type": "su - ben -c umask",
           "see": "`ben` gets it at sign-in.",
-          "output": "0027"
+          "output": "0077"
         },
         {
           "type": "useradd dina",
@@ -187,28 +211,40 @@
         {
           "type": "ls -ld /home/dina",
           "see": "Their home folder is still private.",
-          "output": "drwx------. 2 dina dina 62 Jan  1 02:32 /home/dina"
+          "output": "drwx------. 2 dina dina 62 Jan  1 02:58 /home/dina"
         },
         {
           "type": "sed -i 's/^UMASK.*/UMASK 022/' /etc/login.defs",
           "see": "Puts the old value back."
+        },
+        {
+          "type": "useradd eve",
+          "see": "Makes a new account."
+        }
+      ],
+      "walk": [
+        {
+          "command": "stat -c '%a' /home/eve",
+          "output": "700",
+          "note": "The mode of a new home folder comes from `HOME_MODE`."
         }
       ],
       "then": [
-        "`UMASK` sets the starting umask at sign-in, unless a shell file sets one later. If a task also names files uploaded over `ssh`, change this line too, because an upload starts no shell.",
-        "New home folders are different: their mode comes from `HOME_MODE`.",
-        "Rocky sets it to `0700`, so they stay private. Only without it does `useradd` use `UMASK`."
+        "In this file:\n- `UMASK`: the umask at sign-in, unless a shell file sets one later\n- `HOME_MODE`: the mode of new home folders (Rocky: `0700`)",
+        "If a task also names files uploaded over `ssh`, change `UMASK` here too, because an upload starts no shell."
       ],
-      "exercise": {
-        "task": "Find which mode new home folders are set to get. Then make a user `uma` and prove that the home folder got it.",
-        "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma",
-        "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 02:32 /home/uma"
-      }
+      "goals": [
+        {
+          "task": "Find which mode new home folders are set to get. Then make a user `uma` and prove that the home folder got it.",
+          "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma",
+          "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 02:58 /home/uma"
+        }
+      ]
     },
     {
       "title": "Verify and watch out",
       "text": [
-        "A umask only affects files made **after** it is set. See what it does to a copy."
+        "A umask only affects files made after it is set. See what it does to a copy."
       ],
       "steps": [
         {
@@ -237,18 +273,34 @@
           "then": [
             "`cp` starts from the mode of the original and the umask still takes away. `cp -p` keeps the mode."
           ],
-          "output": "-rw-rw-r--. 1 root root 0 Jan  1 02:32 kept.txt\n-rw-r--r--. 1 root root 0 Jan  1 02:32 new.txt\n-rw-rw-r--. 1 root root 0 Jan  1 02:32 old.txt"
+          "output": "-rw-rw-r--. 1 root root 0 Jan  1 02:58 kept.txt\n-rw-r--r--. 1 root root 0 Jan  1 02:58 new.txt\n-rw-rw-r--. 1 root root 0 Jan  1 02:58 old.txt"
+        },
+        {
+          "type": "umask 027",
+          "see": "A stricter mask for this shell."
+        },
+        {
+          "type": "cp old.txt q.txt",
+          "see": "Copies the file that has mode `664`."
+        }
+      ],
+      "walk": [
+        {
+          "command": "stat -c '%a' q.txt",
+          "output": "640",
+          "note": "The mask takes `w` from the group and everything from others."
         }
       ],
       "then": [
-        "To check a setting, sign in fresh with `su - <name>`, run `umask`, make a file and look at it. Files that already exist keep their mode; use `chmod` for those. Background services do not read shell files."
+        "Remember:\n- existing files keep their mode: use `chmod` for those\n- `su - <name>` starts a fresh sign-in, the place to check a setting\n- background services do not read shell files"
       ],
-      "exercise": {
-        "task": "With umask `022`, make `a.txt`. Then set umask `027` and make `b.txt`. Compare the two.",
-        "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt",
-        "output": "-rw-r--r--. 1 root root 0 Jan  1 02:32 a.txt\n-rw-r-----. 1 root root 0 Jan  1 02:32 b.txt",
-        "note": "`a.txt` keeps the mode it was made with."
-      }
+      "goals": [
+        {
+          "task": "With umask `022`, make a file a.txt. Then set `027` and make b.txt. Compare the two.",
+          "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt",
+          "output": "-rw-r--r--. 1 root root 0 Jan  1 02:58 a.txt\n-rw-r-----. 1 root root 0 Jan  1 02:58 b.txt"
+        }
+      ]
     }
   ],
   "checks": [

@@ -62,17 +62,30 @@
           "type": "./hello.sh",
           "see": "It runs.",
           "output": "hello student"
+        },
+        {
+          "type": "echo 'echo done' >> hello.sh",
+          "see": "Adds a line at the end of the script."
+        }
+      ],
+      "walk": [
+        {
+          "command": "./hello.sh",
+          "output": "hello student\ndone",
+          "note": "The new line runs after the one above it."
         }
       ],
       "then": [
-        "Typing only `hello.sh` does not work: the shell does not look in the current folder. That is why you type `./` in front."
+        "A script:\n- `#!/bin/bash`: first line, which program runs it\n- other lines starting with `#`: comments, for people\n- `bash <script>`: run it (needs read)\n- `./<script>`: run it directly (needs `chmod +x`)",
+        "You may write the file with nano or with `echo`, as you like."
       ],
-      "exercise": {
-        "task": "Make a script `today.sh` that prints your user name, make it executable and run it.",
-        "command": "printf '#!/bin/bash\\nwhoami\\n' > today.sh\nchmod +x today.sh\n./today.sh",
-        "output": "student",
-        "note": "You may write the two lines with an editor instead."
-      }
+      "goals": [
+        {
+          "task": "Make a script `today.sh` that prints your user name, make it executable and run it.",
+          "command": "printf '#!/bin/bash\\nwhoami\\n' > today.sh\nchmod +x today.sh\n./today.sh",
+          "output": "student"
+        }
+      ]
     },
     {
       "title": "Where to keep it, and variables",
@@ -114,21 +127,36 @@
         {
           "type": "ls -l ~/bin",
           "see": "It kept its right to run.",
-          "output": "total 4\n-rwxr-xr-x. 1 student student 31 Jan  1 02:32 hello"
+          "output": "total 4\n-rwxr-xr-x. 1 student student 41 Jan  1 02:58 hello"
+        },
+        {
+          "type": "fruit=apple",
+          "see": "Stores a value."
+        }
+      ],
+      "walk": [
+        {
+          "command": "echo \"$fruit pie\"",
+          "output": "apple pie",
+          "note": "Double quotes put the value in."
+        },
+        {
+          "command": "echo '$fruit pie'",
+          "output": "$fruit pie",
+          "note": "Single quotes keep the text as written."
         }
       ],
       "then": [
-        "Where to keep a script:\n- `~/bin`: for you\n- `/usr/local/bin`: for every user",
-        "When you sign in, the shell searches both folders, so the name alone is enough. That list of folders is called `$PATH`.",
-        "With `sudo`, or after `sudo -i`, type the full path: `/usr/local/bin` is not searched there. In an exam task, use exactly the path it asks for.",
-        "Put a variable in double quotes, `\"$name\"`, so that a value with spaces stays one word."
+        "Where a script goes:\n- `~/bin`: for you\n- `/usr/local/bin`: for every user\n- both are in `$PATH`, the folders the shell searches when you sign in\n- with `sudo`, type the full path",
+        "In an exam task, save the script at exactly the path it asks for."
       ],
-      "exercise": {
-        "task": "Save your name in a variable `who`, then print `I am` and the name, once in double and once in single quotes.",
-        "command": "who=Sam\necho \"I am $who\"\necho 'I am $who'",
-        "output": "I am Sam\nI am $who",
-        "note": "Only double quotes put the value in."
-      }
+      "goals": [
+        {
+          "task": "Save your name in a variable `who`. Print `I am` and the name, once with double and once with single quotes.",
+          "command": "who=Sam\necho \"I am $who\"\necho 'I am $who'",
+          "output": "I am Sam\nI am $who"
+        }
+      ]
     },
     {
       "title": "Inputs: $1, $2, $# and $@",
@@ -168,14 +196,28 @@
           "output": "first: \ncount: 0\nall: "
         }
       ],
-      "then": [
-        "Inside a script:\n- `$1`, `$2`: the first, the second argument\n- `${10}`: the tenth\n- `$0`: the script's own name\n- `$#`: how many there are\n- `\"$@\"`: all of them, each kept separate"
+      "walk": [
+        {
+          "command": "bash args.sh one 'two three'",
+          "output": "first: one\ncount: 2\nall: one two three",
+          "note": "The quoted words count as one argument."
+        }
       ],
-      "exercise": {
-        "task": "Make a script `greet.sh` that prints `hello` and then its first argument. Run it for `Sam`.",
-        "command": "printf '#!/bin/bash\\necho \"hello $1\"\\n' > greet.sh\nbash greet.sh Sam",
-        "output": "hello Sam"
-      }
+      "then": [
+        "Inside a script:\n- `$1`, `$2`: first and second argument\n- `${10}`: the tenth\n- `$0`: the script's own name\n- `$#`: how many there are\n- `\"$@\"`: all of them, each kept separate"
+      ],
+      "goals": [
+        {
+          "task": "Make a script `greet.sh` that prints `hello` and its first argument. Run it for `Sam`.",
+          "command": "printf '#!/bin/bash\\necho \"hello $1\"\\n' > greet.sh\nbash greet.sh Sam",
+          "output": "hello Sam"
+        },
+        {
+          "task": "Make a script `swap.sh` that prints its two arguments in the opposite order.",
+          "command": "printf '#!/bin/bash\\necho \"$2 $1\"\\n' > swap.sh\nbash swap.sh one two",
+          "output": "two one"
+        }
+      ]
     },
     {
       "title": "Exit status",
@@ -210,7 +252,7 @@
           "type": "echo $?",
           "see": "Some other number.",
           "then": [
-            "`$?` is the **exit status** of the last command, from 0 to 255. **0 means success**, anything else failure. Read it at once: the next command replaces it."
+            "`$?` is the **exit status** of the last command, from 0 to 255. 0 means success, anything else failure. Read it at once: the next command replaces it."
           ],
           "output": "2"
         },
@@ -241,16 +283,30 @@
           "type": "echo $?",
           "see": "`0`, because the last command worked.",
           "output": "0"
+        },
+        {
+          "type": "grep -q localhost /etc/hosts",
+          "see": "Searches the file of machine names and prints nothing."
+        }
+      ],
+      "walk": [
+        {
+          "command": "echo $?",
+          "output": "0",
+          "note": "A match was found, so the status is success."
         }
       ],
       "then": [
-        "In a script, `exit 0` or `exit 1` ends it with that status. Without `exit`, a script returns the status of its last command."
+        "Exit status:\n- `0`: success\n- `1` to `255`: failure\n- `$?`: the last command's status, replaced by the next command\n- `exit 1`: end a script with that status",
+        "Without `exit`, a script returns the status of its last command."
       ],
-      "exercise": {
-        "task": "Print `found` only if `/etc/hosts` mentions `localhost`, in one line and without `if`.",
-        "command": "grep -q localhost /etc/hosts && echo found",
-        "output": "found"
-      }
+      "goals": [
+        {
+          "task": "In one line and without `if`, print the word found only if `/etc/hosts` mentions `localhost`.",
+          "command": "grep -q localhost /etc/hosts && echo found",
+          "output": "found"
+        }
+      ]
     },
     {
       "title": "Deciding with if and test",
@@ -324,21 +380,35 @@
           "type": "[ \"$n\" -lt 10 ] && echo small",
           "see": "`-lt` means less than.",
           "output": "small"
+        },
+        {
+          "type": "n=12",
+          "see": "A number to test."
+        }
+      ],
+      "walk": [
+        {
+          "command": "if [ \"$n\" -lt 10 ]; then echo small; else echo big; fi",
+          "output": "big",
+          "note": "12 is not less than 10, so the `else` part runs."
         }
       ],
       "then": [
-        "`[ ... ]` is itself a command, also called `test`.",
-        "So it needs a space after `[`, before `]` and on both sides of `=`.",
-        "`[ \"$a\"=yes ]` is always true: without spaces it is one word, and a word that is not empty counts as true.",
-        "The tests you will use most:\n- `[ -f \"$f\" ]`: it is an ordinary file\n- `[ -d \"$f\" ]`: it is a folder\n- `[ \"$a\" = yes ]`: the text is the same\n- `[ -z \"$a\" ]`: the text is empty\n- `[ \"$n\" -eq 3 ]`: the number is equal\n- `[ ! -d \"$f\" ]`: not, with spaces around `!`",
-        "Others, to look up when you need them:\n- `-e`: exists\n- `!=`: differs\n- `-ne`, `-gt`: compare numbers\n- `help test`: lists them all",
-        "You will also meet `[[ ... ]]`, a bash form that is more forgiving about quotes."
+        "The tests you will use most:\n- `-f`: is a regular file\n- `-d`: is a directory\n- `-e`: exists\n- `-z`: the text is empty\n- `=`, `!=`: text equal, not equal\n- `-eq`, `-lt`, `-gt`: numbers equal, less, greater\n- `!`: not",
+        "`elif` asks another question when the first answer was no. In a script file, each part usually has its own line. `help test` lists all tests; `[[ ... ]]` is a bash form that is more forgiving about quotes."
       ],
-      "exercise": {
-        "task": "Make a script `isdir.sh` that prints `folder` when its first argument is a folder. Try it on `/etc/ssh`.",
-        "command": "printf '#!/bin/bash\\n[ -d \"$1\" ] && echo folder\\n' > isdir.sh\nbash isdir.sh /etc/ssh",
-        "output": "folder"
-      }
+      "goals": [
+        {
+          "task": "Make a script `isdir.sh` that prints `folder` when its first argument is a folder. Try it on `/etc/ssh`.",
+          "command": "printf '#!/bin/bash\\nif [ -d \"$1\" ]; then echo folder; fi\\n' > isdir.sh\nbash isdir.sh /etc/ssh",
+          "output": "folder"
+        },
+        {
+          "task": "Make a script `kind.sh` that prints folder, file or missing for its argument. Try all three.",
+          "command": "printf '#!/bin/bash\\nif [ -d \"$1\" ]; then echo folder; elif [ -e \"$1\" ]; then echo file; else echo missing; fi\\n' > kind.sh\nbash kind.sh /etc\nbash kind.sh /etc/hosts\nbash kind.sh /nothing",
+          "output": "folder\nfile\nmissing"
+        }
+      ]
     },
     {
       "title": "Asking for input, and finding mistakes",
@@ -386,20 +456,24 @@
           "output": "+ read -p 'Service: ' name\n+ echo 'You asked about sshd'\nYou asked about sshd"
         }
       ],
-      "then": [
-        "When a script misbehaves:\n- `bash -n <script>`: check the syntax, run nothing\n- `bash -x <script>`: show each command as it runs\n- `help read`: the options of `read`, such as `-s` to hide typing",
-        "One error looks strange: `cannot execute: required file not found`.",
-        "Files written on Windows end their lines differently, which Linux does not expect. You only need to spot it.",
-        "It means the program named in the first line does not exist. Look for a typing mistake there, or for Windows line endings.",
-        "Windows line endings:\n- `cat -A <script>`: shows them as `^M`\n- `sed -i 's/\\r$//' <script>`: removes them",
-        "Test a script with good input, bad input and no input, and check `echo $?`."
+      "walk": [
+        {
+          "command": "echo nano | bash ask.sh",
+          "output": "You asked about nano",
+          "note": "The pipe gives the answer to `read`."
+        }
       ],
-      "exercise": {
-        "task": "Write a script `ok.sh` that prints `hi`, check it without running it, then watch it run line by line.",
-        "command": "printf '#!/bin/bash\\necho hi\\n' > ok.sh\nbash -n ok.sh\nbash -x ok.sh",
-        "output": "hi\n+ echo hi",
-        "note": "`bash -n` says nothing when the syntax is fine. A `+` marks each command that `-x` runs."
-      }
+      "then": [
+        "When a script misbehaves:\n- `bash -n <script>`: check the syntax\n- `bash -x <script>`: trace what runs\n- `echo $?`: how it ended\n- `help read`: the options of `read`, such as `-s` to hide typing",
+        "`cannot execute: required file not found` means the program named in the shebang does not exist. Look for a typing mistake there, or for Windows line endings, which `cat -A <script>` shows as `^M`."
+      ],
+      "goals": [
+        {
+          "task": "Write a script `ok.sh` that prints `hi`. Check it without running it, then trace it.",
+          "command": "printf '#!/bin/bash\\necho hi\\n' > ok.sh\nbash -n ok.sh\nbash -x ok.sh",
+          "output": "+ echo hi\nhi"
+        }
+      ]
     }
   ],
   "pitfalls": [

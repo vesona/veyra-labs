@@ -266,7 +266,7 @@
         "Do you work over SSH? Then check that the zone your own address lands in allows `ssh` before you reload, or you lock yourself out."
       ],
       "list": [
-        "- `--zone=<name> --add-source=<network>`: sort that network into the zone\n- `--remove-source=<network>`: stop doing that\n- `--add-rich-rule='<rule>'`: add a detailed rule\n- `--list-rich-rules` and `--remove-rich-rule='<rule>'`: show and remove them\n- A rule reads: `rule family=\"ipv4\" source address=\"<address>\" port port=\"<port>\" protocol=\"tcp\" accept`"
+        "- `--zone=<name> --add-source=<network>`: sort that network into the zone\n- `--remove-source=<network>`: stop doing that\n- `--add-rich-rule='<rule>'`: add a detailed rule\n- `--list-rich-rules` and `--remove-rich-rule='<rule>'`: show and remove them\n- `rule family=\"ipv4\"`: how a rich rule begins\n- `source address=\"<net>\"`: who it is for\n- `port port=\"<port>\"`: which port\n- `protocol=\"tcp\" accept`: over TCP, let it in"
       ],
       "steps": [
         {

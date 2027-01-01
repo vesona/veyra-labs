@@ -3,7 +3,10 @@
 
 namespace VeyraLabs.Api
 {
-    public sealed record OperatingSystemSupport(ILabCatalog Catalog);
+    public sealed record OperatingSystemSupport(ILabCatalog Catalog)
+    {
+        public bool Simulated => true;
+    }
 
     public static class OperatingSystems
     {

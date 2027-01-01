@@ -625,8 +625,8 @@ e macOS Recovery is a separate startup area with Disk Utility, whose First Aid c
 - A damaged touch screen
 - A fault in the mobile network
 - A battery that is worn out
-h What does safe mode switch off?
-e Safe mode turns off downloaded apps. If the problem goes away, remove recent downloads one at a time.
+h The fault stops when less is running.
+e If the problem stops in safe mode, an app is the likely cause. Remove recent downloads one at a time.
 = phone-reset-network 2 @phones-and-macs
 ? You are about to use `Reset Network Settings` on a user's iPhone. What do you warn them they will lose?
 + Saved Wi-Fi networks and their passwords
@@ -734,13 +734,13 @@ e A module that is not fully seated, or is the wrong type, stops the firmware's 
 h Not every module fits every computer.
 e Memory types are not interchangeable, and each board has a limit. Some laptops have it soldered in.
 = hw-smart 2 @computer-hardware
-? A drive's health report shows a rising count of bad sectors. The files still open. What do you do?
-+ Back up now and plan to replace the drive
+? A drive's health report shows a critical warning. The files still open. What do you do first?
++ Back up the files that matter
 - Defragment the drive to close up the gaps
 - Wait until a file fails before acting
 - Add memory so the drive is used less
-h What is the trend telling you about next month?
-e A growing count means the drive is wearing or damaged. Copy the data while it still reads.
+h What would be lost if it stopped tomorrow?
+e A warning means the drive may fail. Copy the data while it still reads, then see about a new drive.
 = hw-ssd-gain 2 @computer-hardware
 ? An old PC has a hard disk, enough memory and a mostly idle processor, yet starts slowly. Which upgrade helps most?
 + An SSD in place of the hard disk
@@ -780,7 +780,7 @@ e Blocked vents stop heat leaving. The machine slows itself and then switches of
 - Charge it fully to settle the cells inside
 - Put it somewhere warm to shrink back
 h Something inside is taking more room than it should.
-e A swelling battery can catch fire. Do not press or puncture it, and follow the maker's guidance.
+e A swollen battery should not be used. Do not press or puncture it, and follow the maker's guidance.
 = hw-one-port 1 @computer-hardware
 ? A USB mouse does not work in one port, but works in the port beside it. What is the likely fault?
 + The first port itself

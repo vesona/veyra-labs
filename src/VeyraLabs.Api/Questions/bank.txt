@@ -1861,7 +1861,7 @@ e A step with `if: always()` runs even after an earlier step failed.
 = pipe-canary 1 @deployment-pipelines
 ? You want a few visitors in a hundred to use the new version before everyone does. What is that way of deploying called?
 + Canary
-- Blue-green
+- Recreate
 - Rolling
 - Rollback
 h It is named after an early warning.
@@ -2261,7 +2261,7 @@ e `sp` sets the policy for subdomains that have no record of their own. `p` cove
 - `uname` reads an old log file
 - Services were not restarted since
 h Which program is in memory right now?
-e The running kernel changes only when the machine boots again.
+e A new kernel is loaded only when the machine boots again.
 = vuln-epss 2 @vulnerability-work
 ? What does an EPSS score estimate?
 + How likely the flaw is to be used soon
@@ -2277,7 +2277,7 @@ e EPSS estimates the chance of exploitation in the next 30 days. It knows nothin
 - As the database maker's fault to repair
 - As a false alarm from the scanner
 h Do all weaknesses come from a mistake in a program?
-e CVE numbers are for flaws in products. A missing password is your own configuration, and just as open.
+e CVE numbers name known flaws in products. A missing password is your own setting, and it is a weakness without a number.
 = vuln-after-shield 2 @vulnerability-work
 ? A firewall rule now keeps strangers from a flawed service. No fix exists yet. What remains to be done?
 + Install the fix when it comes

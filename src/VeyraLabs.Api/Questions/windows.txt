@@ -676,14 +676,6 @@ e `Get-Member` lists the properties and methods of the objects that reach it.
 - `-Recurse`
 h `catch` only runs for an error that stops.
 e Many errors are reported and then passed over. `-ErrorAction Stop` turns this one into a stopping error.
-= win-ps-no-bin 1 @windows-powershell-basics
-? You delete a file with `Remove-Item`. Where can you get it back from in the Recycle Bin?
-+ Nowhere, it never goes there
-- From the top of the Recycle Bin
-- From a folder named after today
-- From the Recycle Bin after a restart
-h Deleting by command is not the same as deleting in File Explorer.
-e `Remove-Item` removes the file at once. Check with `-WhatIf` first.
 = win-ps-kb 1 @windows-powershell-basics
 ? In PowerShell, how many bytes does `2KB` stand for?
 + `2048`

@@ -66,7 +66,7 @@ const HELP: [task: RegExp, lessons: string[], pages: string[]][] = [
   [/^tools-(nightly|archives|compress|restore|first-archive)/, ['archives'], ['tar(1)', 'gzip(1)']],
   [/^tools-(both|redirect)/, ['redirection'], ['bash(1)']],
   [/^tools-(failed|grep)/, ['grep'], ['grep(1)', 'regex(7)']],
-  [/^tools-.*find/, ['files'], ['find(1)']],
+  [/^tools-.*find/, ['files', 'redirection'], ['find(1)']],
   [/^tools-edit-config/, ['editing'], ['vim(1)']],
   [/^tools-/, ['files'], ['cp(1)', 'mv(1)', 'mkdir(1)']],
   [/^users-sudo/, ['sudo', 'groups'], ['sudoers(5)', 'visudo(8)']],

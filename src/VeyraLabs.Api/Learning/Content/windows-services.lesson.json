@@ -32,7 +32,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. You know a service only as `Windows Time`. Find its short name.",
+          "task": "You know a service only as `Windows Time`. Find its short name.",
           "command": "Get-Service -DisplayName 'Windows Time'",
           "output": "",
           "note": "The `Name` column shows `W32Time`."
@@ -68,7 +68,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Show the state and the start type of the `Windows Update` service, whose short name is `wuauserv`.",
+          "task": "Show the state and the start type of the `Windows Update` service, whose short name is `wuauserv`.",
           "command": "Get-Service wuauserv | Format-List Name, Status, StartType",
           "output": "",
           "note": "Your values may differ from another computer's."
@@ -108,7 +108,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Before anyone stops the print spooler, find out what it needs.",
+          "task": "Before anyone stops the print spooler, find out what it needs.",
           "command": "Get-Service Spooler -RequiredServices",
           "output": ""
         }
@@ -132,7 +132,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find which account the `Windows Time` service runs as.",
+          "task": "Find which account the `Windows Time` service runs as.",
           "command": "Get-CimInstance Win32_Service -Filter \"Name='W32Time'\" | Format-List Name, StartName",
           "output": ""
         }
@@ -163,7 +163,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Show the three newest entries of the System log with their whole messages.",
+          "task": "Show the three newest entries of the System log with their whole messages.",
           "command": "Get-WinEvent -LogName System -MaxEvents 3 | Format-List TimeCreated, ProviderName, Message",
           "output": ""
         }

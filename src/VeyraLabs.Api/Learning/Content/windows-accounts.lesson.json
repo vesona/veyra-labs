@@ -55,7 +55,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find whether the built-in account `Guest` is switched on.",
+          "task": "Find whether the built-in account `Guest` is switched on.",
           "command": "Get-LocalUser Guest | Format-List Name, Enabled",
           "output": ""
         }
@@ -79,7 +79,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find out when your password expires.",
+          "task": "Find out when your password expires.",
           "command": "net user $env:USERNAME",
           "output": "",
           "note": "Look at the line `Password expires`."
@@ -121,7 +121,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find who can administer this computer.",
+          "task": "Find who can administer this computer.",
           "command": "Get-LocalGroupMember Administrators",
           "output": ""
         },

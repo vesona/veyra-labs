@@ -31,7 +31,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find which partition layout your disk uses.",
+          "task": "Find which partition layout your disk uses.",
           "command": "Get-Disk | Format-Table Number, PartitionStyle, Size",
           "output": ""
         }
@@ -56,7 +56,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Show only the room left on your system volume.",
+          "task": "Show only the room left on your system volume.",
           "command": "(Get-Volume -DriveLetter C).SizeRemaining",
           "output": ""
         }
@@ -79,7 +79,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the three largest files in your Downloads folder.",
+          "task": "Find the three largest files in your Downloads folder.",
           "command": "Get-ChildItem $HOME\\Downloads -Recurse -File | Sort-Object Length -Descending | Select-Object -First 3 Length, Name",
           "output": ""
         }

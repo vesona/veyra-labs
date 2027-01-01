@@ -107,7 +107,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. See which policies apply to you.",
+          "task": "See which policies apply to you.",
           "command": "gpresult /r /scope user",
           "output": ""
         }

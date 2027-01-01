@@ -23,7 +23,7 @@
       "steps": [{"type": "ipconfig /all", "see": "One block for each network adapter."}],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find your gateway and your DNS server.",
+          "task": "Find your gateway and your DNS server.",
           "command": "ipconfig /all",
           "output": ""
         },
@@ -46,7 +46,7 @@
       "steps": [{"type": "Test-NetConnection 1.1.1.1", "see": "Asks a public address to answer, and says whether it did. A warning that the ping timed out means no reply to the ping. Some networks block ping, so that alone proves little."}],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Test that your PC reaches port 443 of `www.microsoft.com`.",
+          "task": "Test that your PC reaches port 443 of `www.microsoft.com`.",
           "command": "Test-NetConnection -ComputerName www.microsoft.com -Port 443",
           "output": "",
           "note": "A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."

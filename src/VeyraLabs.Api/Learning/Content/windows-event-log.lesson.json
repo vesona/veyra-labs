@@ -22,7 +22,7 @@
       "steps": [{"type": "Get-WinEvent -LogName System -MaxEvents 5", "see": "The five newest events in the System log."}],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Show the five newest events from programs.",
+          "task": "Show the five newest events from programs.",
           "command": "Get-WinEvent -LogName Application -MaxEvents 5",
           "output": ""
         }
@@ -47,7 +47,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. For the three newest Application events, show only the time, the source and the number.",
+          "task": "For the three newest Application events, show only the time, the source and the number.",
           "command": "Get-WinEvent -LogName Application -MaxEvents 3 | Format-Table TimeCreated, ProviderName, Id",
           "output": ""
         }
@@ -77,7 +77,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Show the warnings in the Application log from the last day.",
+          "task": "Show the warnings in the Application log from the last day.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='Application'; Level=3; StartTime=(Get-Date).AddDays(-1)}",
           "output": "",
           "note": "An error that no events were found means there are none."
@@ -99,7 +99,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Has a new service been installed lately? Look for the event.",
+          "task": "Has a new service been installed lately? Look for the event.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} -MaxEvents 5",
           "output": "",
           "note": "An error that no events were found means there are none."

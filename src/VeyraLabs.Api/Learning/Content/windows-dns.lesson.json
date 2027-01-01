@@ -28,7 +28,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the addresses of `www.microsoft.com`.",
+          "task": "Find the addresses of `www.microsoft.com`.",
           "command": "Resolve-DnsName www.microsoft.com",
           "output": "",
           "note": "The answer differs by place and time."
@@ -52,7 +52,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find which DNS server your computer asks.",
+          "task": "Find which DNS server your computer asks.",
           "command": "Get-DnsClientServerAddress -AddressFamily IPv4",
           "output": ""
         }
@@ -96,7 +96,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Ask for the mail records of `gmail.com`.",
+          "task": "Ask for the mail records of `gmail.com`.",
           "command": "Resolve-DnsName gmail.com -Type MX",
           "output": ""
         }
@@ -119,7 +119,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Look up `www.microsoft.com`, then find it among the remembered answers.",
+          "task": "Look up `www.microsoft.com`, then find it among the remembered answers.",
           "command": "Resolve-DnsName www.microsoft.com\nGet-DnsClientCache www.microsoft.com",
           "output": "",
           "note": "The list can be empty, or PowerShell can say it found no such objects. Then there is no remembered answer to show."
@@ -141,7 +141,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find whether your `hosts` file has any line of its own.",
+          "task": "Find whether your `hosts` file has any line of its own.",
           "command": "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Where-Object { $_ -and $_ -notlike '#*' }",
           "output": "",
           "note": "An empty result means there is none."

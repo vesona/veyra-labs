@@ -22,7 +22,7 @@
       "steps": [{"type": "auditpol /get /category:*", "see": "Every subcategory with its setting."}],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find what is recorded about sign-ins.",
+          "task": "Find what is recorded about sign-ins.",
           "command": "auditpol /get /subcategory:Logon",
           "output": "",
           "note": "Run PowerShell as administrator."
@@ -82,7 +82,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the maximum size of your Security log.",
+          "task": "Find the maximum size of your Security log.",
           "command": "wevtutil gl Security",
           "output": "",
           "note": "Run PowerShell as administrator. Look for `maxSize`."

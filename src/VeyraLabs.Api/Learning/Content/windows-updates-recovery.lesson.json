@@ -44,7 +44,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the newest installed update that this command knows of.",
+          "task": "Find the newest installed update that this command knows of.",
           "command": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1",
           "output": ""
         },

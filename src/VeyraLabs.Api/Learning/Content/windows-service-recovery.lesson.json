@@ -47,7 +47,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find what Windows does if the `Windows Time` service fails.",
+          "task": "Find what Windows does if the `Windows Time` service fails.",
           "command": "sc.exe qfailure W32Time",
           "output": ""
         }

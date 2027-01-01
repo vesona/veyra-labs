@@ -21,7 +21,7 @@
       "steps": [{"type": "Get-SmbShare", "see": "The shares of this computer. Windows makes some by itself, ending in `$`."}],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find which folder the share `C$` leads to.",
+          "task": "Find which folder the share `C$` leads to.",
           "command": "Get-SmbShare -Name C$ | Format-List Name, Path",
           "output": "",
           "note": "It needs PowerShell run as administrator."
@@ -46,7 +46,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. See who the share `C$` allows.",
+          "task": "See who the share `C$` allows.",
           "command": "Get-SmbShareAccess -Name C$",
           "output": "",
           "note": "It needs PowerShell run as administrator."

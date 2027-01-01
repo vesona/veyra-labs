@@ -27,7 +27,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the status code that `https://learn.microsoft.com` answers with.",
+          "task": "Find the status code that `https://learn.microsoft.com` answers with.",
           "command": "(Invoke-WebRequest https://learn.microsoft.com -UseBasicParsing).StatusCode",
           "output": ""
         }
@@ -104,7 +104,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. List the certificates of your computer with their end dates. There may be none.",
+          "task": "List the certificates of your computer with their end dates. There may be none.",
           "command": "Get-ChildItem Cert:\\LocalMachine\\My | Format-List Subject, NotAfter",
           "output": ""
         }

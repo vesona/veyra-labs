@@ -88,9 +88,12 @@ A goal has `command` with `output`, or `answer`. The practice server runs only w
 examples are all records and whose goals are all judgments (Windows, support work) needs no server. A record is real:
 copy it from the system or a documented format, never invent fields. Put the reader in a new case, not the example's.
 
+**A goal is never a question of "Check yourself" again**, in the same or nearly the same words: the check would then only
+ask what was just shown. The two may test the same idea in different situations.
+
 **Windows commands, on the reader's own PC.** There is no Windows practice server. A Windows lesson with `"ownPc": true`
-shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC, and is left out of the practice
-server test. **No command in such a lesson may change a system's settings**: examples, predictions and goals alike.
+shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC (so no goal says it again), and is
+left out of the practice server test. **No command in such a lesson may change a system's settings**: examples, predictions and goals alike.
 It may make or remove files only in a practice folder of the lesson's own, and the lesson then says how to delete that
 folder, by its exact name and nothing wider. No test can check this, so check each command, and check what it prints on
 a real Windows system.

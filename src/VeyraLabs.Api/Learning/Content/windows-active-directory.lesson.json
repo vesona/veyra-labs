@@ -27,7 +27,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find whether your computer is in a domain.",
+          "task": "Find whether your computer is in a domain.",
           "command": "Get-CimInstance Win32_ComputerSystem | Format-List Name, PartOfDomain, Domain",
           "output": ""
         },

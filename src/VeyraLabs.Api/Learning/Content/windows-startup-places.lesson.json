@@ -50,7 +50,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Read the start setting of the `Spooler` service from the registry.",
+          "task": "Read the start setting of the `Spooler` service from the registry.",
           "command": "Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler | Format-List Start",
           "output": "",
           "note": "2 is automatic, 3 manual and 4 disabled."
@@ -75,7 +75,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. List what starts at sign-in for you alone.",
+          "task": "List what starts at sign-in for you alone.",
           "command": "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
           "output": ""
         }

@@ -28,7 +28,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Check that the firewall is on.",
+          "task": "Check that the firewall is on.",
           "command": "Get-NetFirewallProfile | Format-Table Name, Enabled",
           "output": ""
         }
@@ -56,7 +56,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the rules whose names mention `File and Printer Sharing`, and whether they are on.",
+          "task": "Find the rules whose names mention `File and Printer Sharing`, and whether they are on.",
           "command": "Get-NetFirewallRule -DisplayName '*File and Printer Sharing*' | Format-Table DisplayName, Enabled, Action",
           "output": ""
         }
@@ -85,7 +85,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find which profile your network is in.",
+          "task": "Find which profile your network is in.",
           "command": "Get-NetConnectionProfile | Format-List InterfaceAlias, NetworkCategory",
           "output": ""
         }
@@ -111,7 +111,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. List the allow rules for inbound connections that are switched on.",
+          "task": "List the allow rules for inbound connections that are switched on.",
           "command": "Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Format-Table DisplayName, Profile",
           "output": ""
         }
@@ -139,7 +139,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Is anything listening on port 3389, which Remote Desktop uses?",
+          "task": "Is anything listening on port 3389, which Remote Desktop uses?",
           "command": "Get-NetTCPConnection -State Listen -LocalPort 3389",
           "output": "",
           "note": "An error that nothing was found means nothing is listening there."

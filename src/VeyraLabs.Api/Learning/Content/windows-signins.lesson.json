@@ -27,7 +27,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the newest failed sign-in, if there is one.",
+          "task": "Find the newest failed sign-in, if there is one.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 1 | Format-List",
           "output": "",
           "note": "Run PowerShell as administrator. An error that no events were found means there is none."

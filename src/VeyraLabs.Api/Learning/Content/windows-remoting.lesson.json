@@ -61,7 +61,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find whether WinRM is running on your computer.",
+          "task": "Find whether WinRM is running on your computer.",
           "command": "Get-Service WinRM | Format-List Status, StartType",
           "output": ""
         },

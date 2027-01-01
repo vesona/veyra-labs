@@ -25,7 +25,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find the account of the `Spooler` service.",
+          "task": "Find the account of the `Spooler` service.",
           "command": "Get-CimInstance Win32_Service -Filter \"Name='Spooler'\" | Select-Object Name, StartName",
           "output": ""
         }

@@ -29,7 +29,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find who owns the folder `C:\\Users`.",
+          "task": "Find who owns the folder `C:\\Users`.",
           "command": "Get-Acl C:\\Users | Format-List Owner",
           "output": ""
         }
@@ -59,7 +59,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Find what the group `Users` may do in `C:\\Program Files`.",
+          "task": "Find what the group `Users` may do in `C:\\Program Files`.",
           "command": "icacls 'C:\\Program Files'",
           "output": "",
           "note": "A path with a space needs quotes."
@@ -105,7 +105,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. Which of your groups are named in the list of `C:\\Users\\Public`? Find the two lists you need to compare.",
+          "task": "Which of your groups are named in the list of `C:\\Users\\Public`? Find the two lists you need to compare.",
           "command": "whoami /groups\nicacls C:\\Users\\Public",
           "output": ""
         },

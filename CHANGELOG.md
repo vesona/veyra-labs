@@ -13,9 +13,15 @@
 - The lab partner trusts what the terminal printed over what it remembers.
 - The box for allowing an online AI service now says what it allows.
 
-**Your turn**
-- The lessons of the RHCSA plan now have small goals to type yourself in the practice terminal, with one way
-  to do each shown when you ask. Nothing is graded.
+**Lessons that teach before they ask**
+- Every lesson is written again. Each part says what something is and when you use it, lists the commands and options, and
+  shows two or three real examples that open and close.
+- Then it is your turn: small goals to work out alone in the practice terminal. The expected result and one way to get there
+  stay shut until you ask. Nothing is graded, and the last part mixes everything.
+- **Before you start** names what a lesson builds on, with a link.
+- The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
+- Windows lessons use PowerShell on your own PC, with commands that change no settings. Support and security lessons give you
+  real records to read.
 
 **Common pitfalls**
 - Most lessons of the RHCSA plan now have the mistakes that are easy to make: what goes wrong, how you notice it and how to
@@ -48,7 +54,9 @@
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says
   when a pattern was not quoted.
-- In the simulated `nano`, Enter after Ctrl+O saves the file and no longer adds an empty line.
+- The boot menu of the Rocky practice server takes the real keys: the arrows, `e`, Ctrl+e, and Ctrl+x to start.
+- The simulated `nano` finds, cuts and pastes, and Enter after Ctrl+O saves the file and no longer adds an empty line.
+- Title bars and chosen lines in the terminal are easier to read.
 - The Ubuntu practice server has `/etc/crontab`, `/etc/cron.d`, `timedatectl` and `iptables`.
 - `iptables` adds and removes rules in the same firewall as `nft`, and `reject` refuses at once.
 - A port that a Docker container publishes goes around the firewall's input rules, as on a real server.

@@ -31,7 +31,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. See which account the task `ScheduledDefrag` runs as.",
+          "task": "See which account the task `ScheduledDefrag` runs as.",
           "command": "(Get-ScheduledTask 'ScheduledDefrag').Principal",
           "output": ""
         }
@@ -152,7 +152,7 @@
       ],
       "goals": [
         {
-          "task": "On your own Windows computer, open PowerShell. List the tasks that are disabled.",
+          "task": "List the tasks that are disabled.",
           "command": "Get-ScheduledTask | Where-Object State -eq 'Disabled' | Format-Table TaskName, TaskPath",
           "output": ""
         }

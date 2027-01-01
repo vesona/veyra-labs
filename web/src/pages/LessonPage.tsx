@@ -268,6 +268,8 @@ function Lesson({ id }: { id: string }) {
   // A task on a simulated server has a terminal that anybody can open while reading.
   const prompt = promptOf(lesson)
   const machine = lesson.machine
+  // The first box with something to type says where to type it in full.
+  const firstTyped = lesson.parts.findIndex((p) => p.exercise || p.goals?.some((goal) => goal.command))
   const beside = !!machine && open
   const type = (line: string) => {
     setOpen(true)
@@ -328,9 +330,9 @@ function Lesson({ id }: { id: string }) {
           {/* The short list to look back at comes after the examples and the questions on them. */}
           {part.then && <div className="mt-6"><Article text={part.then} /></div>}
           {part.demo && <Demo name={part.demo} />}
-          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt} ownPc={lesson.ownPc}
+          {part.goals && <Goals id={`${lesson.id}.${i}`} goals={part.goals} prompt={prompt} ownPc={lesson.ownPc ? (i === firstTyped ? 'whole' : 'short') : undefined}
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
-          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt} ownPc={lesson.ownPc}
+          {part.exercise && <YourTurn id={`${lesson.id}.${i}`} exercise={part.exercise} prompt={prompt} ownPc={lesson.ownPc ? (i === firstTyped ? 'whole' : 'short') : undefined}
             open={machine && !open ? () => { cue('plug'); setOpen(true) } : undefined} />}
           {part.more && <details className="part-more"><summary>More about this</summary><Article text={part.more} /></details>}
         </Part>

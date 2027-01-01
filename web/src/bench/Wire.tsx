@@ -28,7 +28,7 @@ export default function Wire({ view, lines, asking, ask }: {
       <div className="min-h-20 flex-1 overflow-auto">
         {shown.length === 0 ? <p className="px-4 py-3 text-sm text-muted">Nothing yet. Try <code>ping</code> or <code>curl</code> from one machine to another.</p> : (
           <table className="w-full font-mono text-[0.8125rem]">
-            <thead><tr className="text-left">{['Time', 'From', 'To', 'What', 'Result'].map((h) => <th key={h} scope="col" className="label px-3 py-1.5">{h}</th>)}</tr></thead>
+            <thead><tr className="text-left">{['Time (UTC)', 'From', 'To', 'What', 'Result'].map((h) => <th key={h} scope="col" className="label px-3 py-1.5">{h}</th>)}</tr></thead>
             <tbody>{shown.map((l) => (
               <tr key={l.number} className="border-t border-line align-top">
                 <td className="px-3 py-1">{clockTime(l.at)}</td><td className="px-3 py-1">{l.from}</td><td className="px-3 py-1">{l.to}</td>

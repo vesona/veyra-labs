@@ -150,9 +150,10 @@ VM.
 computer), a switch and a router, and press two ports to cable them. Each machine has a full terminal, and what you change on one
 is what the others meet: a closed port, a stopped service, a wrong address or a pulled cable.
 
-**On the wire** lists who asked whom and what came back. **Look inside** shows a machine's services, ports, disks and the files changed since the
-last mark. **Mark this moment** keeps how everything is now, and a mark takes you back to it. **Save setup** keeps the whole
-rack under a name. What is simulated, and what is not, is at the bottom of the page.
+**On the wire** lists who asked whom and what came back, in UTC like the machines' own logs. **Look inside** shows a
+machine's services, ports, disks and the files changed since the last mark. **Mark this moment** keeps how everything is now,
+and a mark takes you back to it. **Save setup** keeps the whole rack under a name. What is simulated, and what is not, is at
+the bottom of the page.
 
 ## Jobs in a terminal
 

@@ -53,9 +53,9 @@
           "output": "Jan 01 03:45:52 servera sshd-session[2101]: Accepted publickey for student from 192.0.2.10 port 51022 ssh2"
         },
         {
-          "type": "sudo tail -n 1 /var/log/secure",
-          "see": "Here the newest line is the record of this very command. A real server also writes a line as the sudo session opens, so ask for a few more lines there.",
-          "output": "Jan 01 03:45:52 servera sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure"
+          "type": "sudo tail -n 2 /var/log/secure",
+          "see": "The newest lines are the record of this very command, then the session `sudo` opens for it.",
+          "output": "Jan 01 03:45:52 servera sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 2 /var/log/secure\nJan 01 03:45:52 servera sudo[704]: pam_unix(sudo:session): session opened for user root(uid=0) by student(uid=1000)"
         }
       ],
       "walk": [
@@ -101,8 +101,8 @@
       ],
       "walk": [
         {
-          "command": "cd /tmp\nsudo tail -n 1 /var/log/secure",
-          "output": "Jan 01 03:45:52 servera sudo[739]: student : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure",
+          "command": "cd /tmp\nsudo tail -n 2 /var/log/secure",
+          "output": "Jan 01 03:45:52 servera sudo[739]: student : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/tail -n 2 /var/log/secure\nJan 01 03:45:52 servera sudo[739]: pam_unix(sudo:session): session opened for user root(uid=0) by student(uid=1000)",
           "note": "`PWD` follows you. It is now `/tmp`."
         }
       ],

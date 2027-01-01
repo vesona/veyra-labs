@@ -49,16 +49,16 @@
       ],
       "walk": [
         {
-          "command": "sudo tail -n 1 /var/log/secure",
-          "output": "Jan 01 03:51:24 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure",
-          "note": "Your own `sudo` is recorded there, so it is the newest line."
+          "command": "sudo tail -n 2 /var/log/secure",
+          "output": "Jan 01 03:51:24 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 2 /var/log/secure\nJan 01 03:51:24 servera sudo[718]: pam_unix(sudo:session): session opened for user root(uid=0) by student(uid=1000)",
+          "note": "Your own `sudo` is recorded there: the command, then the session it opens. These are the newest lines."
         }
       ],
       "goals": [
         {
           "task": "Save the last three lines of the file that records sign-ins to `signins.txt`, and show it.",
           "command": "sudo tail -n 3 /var/log/secure > signins.txt\ncat signins.txt",
-          "output": "Jan 01 03:51:24 servera sudo[711]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/messages\nJan 01 03:51:24 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure\nJan 01 03:51:24 servera sudo[725]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure"
+          "output": "Jan 01 03:51:24 servera sudo[718]: pam_unix(sudo:session): session closed for user root\nJan 01 03:51:24 servera sudo[725]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure\nJan 01 03:51:24 servera sudo[725]: pam_unix(sudo:session): session opened for user root(uid=0) by student(uid=1000)"
         },
         {
           "task": "Find out which file mail messages go to, from the settings.",

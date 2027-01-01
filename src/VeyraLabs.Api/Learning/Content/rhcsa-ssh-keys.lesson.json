@@ -5,135 +5,346 @@
   "title": "Sign in with SSH keys",
   "skill": "authentication",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 35,
   "summary": "Make a key pair, install the public half, and find out why a key is refused.",
   "after": [
     "rhcsa-ssh"
   ],
-  "machine": {
-    "setup": [
-      "useradd maria",
-      "mkdir -p /home/maria/.ssh",
-      "touch /home/maria/.ssh/authorized_keys",
-      "chown -R maria:maria /home/maria/.ssh",
-      "chcon -R -t admin_home_t /home/maria/.ssh"
-    ]
-  },
+  "before": [
+    {
+      "lesson": "rhcsa-ssh",
+      "need": "`ssh <user>@<host>` signs in to another machine, and `scp` copies files there."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "Numbers such as `700` and `600` say who may read, write and run."
+    },
+    {
+      "lesson": "rocky-selinux",
+      "need": "Every file has an SELinux label, and `restorecon` puts the right one back."
+    },
+    {
+      "lesson": "rhcsa-users",
+      "need": "`useradd` makes a user account."
+    }
+  ],
   "parts": [
     {
       "title": "A pair of keys",
       "text": [
-        "A **key pair** is two files. The **private key** stays on your machine and is never copied or shared. The **public key** ends in `.pub` and goes on each server, in the account you want to sign in to, in `~/.ssh/authorized_keys`. The server asks you to prove you hold the private half.",
-        "For example, `sudo ssh-keygen` runs as root, so it writes the pair into `/root/.ssh/`, where your own `ssh` and `ssh-copy-id` never look.",
-        "A **passphrase** encrypts the private key file. It protects a stolen file. An empty one suits an unattended job, or a task that asks to sign in without any prompt."
+        "A password can be guessed or watched. A **key pair** is safer: two files that belong together.",
+        "The **private key** stays on your machine and is never copied or shared. The **public key**, whose name ends in `.pub`, may be given out. You put it on a server, and the server then asks you to prove that you hold the private half.",
+        "A **passphrase** locks the private key file with a password of its own, in case the file is stolen. An empty one suits a job that runs alone, or a task that asks for sign-in without any prompt.",
+        "Run `ssh-keygen` as the user who will sign in. With `sudo` the key lands in root's folder, where your own `ssh` never looks."
       ],
-      "walk": [
+      "list": [
+        "- `ssh-keygen`: make a pair\n- `-t ed25519` (type): the kind of key, a modern one\n- `-f <file>`: the file name. The default is `~/.ssh/id_ed25519`\n- `-N ''` (new passphrase): set it on the command line, here empty"
+      ],
+      "steps": [
         {
-          "command": "ssh-keygen -t ed25519",
-          "output": "Generating public/private ed25519 key pair.\nEnter file in which to save the key (/home/student/.ssh/id_ed25519): \nEnter passphrase for \"/home/student/.ssh/id_ed25519\" (empty for no passphrase): \nEnter same passphrase again: \nYour identification has been saved in /home/student/.ssh/id_ed25519\nYour public key has been saved in /home/student/.ssh/id_ed25519.pub",
-          "note": "Enter three times accepts the default name and no passphrase. A fingerprint and a small picture of the key follow. Run it as the user who will sign in, not with sudo."
-        }
-      ],
-      "exercise": {"task": "Make a key pair of the type `ed25519` in a file called `try_key`, with an empty passphrase, and list both files.", "command": "ssh-keygen -t ed25519 -f try_key -N ''\nls try_key*", "output": "try_key\ntry_key.pub", "note": "The `.pub` file is the one you may give out."}
-    },
-    {
-      "title": "Install the public key",
-      "text": [
-        "`ssh-copy-id <user>@<host>` appends your public key to that account's `authorized_keys`, and makes the file and its folder with safe permissions if they are missing. It needs password sign-in to work at that moment. `-i <file>.pub` picks a key.",
-        "Then test. It should not ask for the account's password.",
-        "An account without a password cannot be reached that way, but an administrator of the server can place the key by hand. Bring the `.pub` file over with `scp`, make `.ssh` in the account's home folder, and add the line to `authorized_keys`. Give both to that account, not to root. `sudo install -d -m 700 -o <name> -g <name> <folder>` makes a folder with its owner and mode in one step, and `sudo install -m 600 -o <name> -g <name> <file> <new-file>` does the same for a new file. It replaces a file that is already there, and every key in it, so add to that one with `sudo tee -a` instead. Finish with `sudo restorecon -R` on the folder."
-      ],
-      "walk": [
-        {
-          "command": "ssh-copy-id student@serverb",
-          "output": "/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\nstudent@serverb's password: \n\nNumber of key(s) added: 1\n\nNow try logging into the machine, with: \"ssh 'student@serverb'\"\nand check to make sure that only the key(s) you wanted were added.",
-          "note": "The password is asked this one time."
+          "type": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519",
+          "see": "The first three lines of the answer are shown. A fingerprint and a small picture of the key follow.",
+          "output": "Generating public/private ed25519 key pair.\nCreated directory '/home/student/.ssh'.\nYour identification has been saved in /home/student/.ssh/id_ed25519"
         },
         {
-          "command": "ssh student@serverb hostname",
+          "type": "ls ~/.ssh",
+          "see": "The private key and the `.pub` file.",
+          "output": "id_ed25519\nid_ed25519.pub"
+        },
+        {
+          "type": "head -n 1 ~/.ssh/id_ed25519.pub",
+          "see": "One long line. This is what goes on a server. Yours differs.",
+          "output": ""
+        }
+      ],
+      "walk": [
+        {
+          "command": "ls -l ~/.ssh/id_ed25519",
+          "output": "-rw-------. 1 student student 225 Jan  1 04:04 /home/student/.ssh/id_ed25519",
+          "note": "Only you may read the private key. `ssh` refuses to use one that others can read."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a second pair in the file `~/.ssh/try_key`, with an empty passphrase, and list the folder.",
+          "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/try_key\nls ~/.ssh",
+          "output": "",
+          "note": "Fingerprint and picture differ on your machine. Your list may hold more files."
+        },
+        {
+          "task": "Print the public half of `try_key`.",
+          "command": "cat ~/.ssh/try_key.pub",
+          "output": "",
+          "note": "Your key differs."
+        }
+      ],
+      "more": [
+        "Without `-f` and `-N`, `ssh-keygen` asks for the file name and the passphrase. Pressing Enter three times takes the default name and no passphrase."
+      ]
+    },
+    {
+      "title": "Put the public key on the server",
+      "text": [
+        "The server keeps the public keys that may sign in to an account in that account's `~/.ssh/authorized_keys`, one key on each line.",
+        "`ssh-copy-id` adds your public key there, and makes the folder and the file with safe permissions. It signs in with the password to do it, so passwords must still work at that moment.",
+        "Then test: signing in must not ask for the account's password any more."
+      ],
+      "list": [
+        "- `ssh-copy-id <user>@<host>`: install your default key\n- `-i <file>.pub` (identity): install that key instead\n- `ssh -i <private file> <user>@<host>`: sign in with that key"
+      ],
+      "steps": [
+        {
+          "do": "Type `ssh-copy-id student@serverb` and give the password `student`.",
+          "see": "The password is asked this one time. The practice server shows these lines.",
+          "output": "Number of key(s) added: 1"
+        },
+        {
+          "do": "Type `ssh student@serverb hostname`.",
+          "see": "No password this time: the key did it.",
+          "output": "serverb"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a key `~/.ssh/work_key` without passphrase, and install it for `student` on `serverb`.",
+          "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/work_key\nssh-copy-id -i ~/.ssh/work_key.pub student@serverb",
+          "output": "",
+          "note": "Give the password `student`."
+        },
+        {
+          "task": "Sign in with that key and print the host name, without a password.",
+          "command": "ssh -i ~/.ssh/work_key student@serverb hostname",
+          "output": "",
+          "note": "It prints `serverb`."
+        }
+      ]
+    },
+    {
+      "title": "Short names and the agent",
+      "text": [
+        "Typing user, host and key file every time is tiring. The file `~/.ssh/config` lets you give a connection a short name.",
+        "Each block starts with `Host` and the short name. Under it, HostName is the real machine, User the account and IdentityFile the private key. The file must be writable by you only.",
+        "If a key has a passphrase, an **agent** can hold the unlocked key in memory. You type the passphrase once, with `ssh-add`, and the file stays locked."
+      ],
+      "list": [
+        "- `Host <short name>`: starts a block\n- `HostName <machine>`, `User <account>`, `IdentityFile <private key>`\n- `chmod 600 ~/.ssh/config`: only you may change it\n- `eval $(ssh-agent)`, then `ssh-add <key>`: unlock a key once"
+      ],
+      "steps": [
+        {
+          "do": "Open the file with `vim ~/.ssh/config`, write the four lines shown below and save.",
+          "see": "These four lines make `b` a short name.",
+          "output": "Host b\n  HostName serverb\n  User student\n  IdentityFile ~/.ssh/id_ed25519"
+        },
+        {
+          "type": "chmod 600 ~/.ssh/config",
+          "see": "Nobody else may write to it.",
+          "output": "chmod: cannot access '/home/student/.ssh/config': No such file or directory"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ssh b hostname",
           "output": "serverb",
-          "note": "No prompt."
+          "note": "The short name stands for the machine, the user and the key.",
+          "noTry": "It needs the key installed on serverb"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give the connection to student on `serverb` with `work_key` the short name `lab`, and use it to print the host name.",
+          "command": "ssh lab hostname",
+          "output": "",
+          "note": "Add a second block to `~/.ssh/config` with `vim`. The command then prints `serverb`."
         }
       ]
     },
     {
-      "title": "Other key names and the agent",
+      "title": "A key for another account",
       "text": [
-        "`ssh` tries default names such as `id_ed25519`. For another name use `ssh -i ~/.ssh/work_key <user>@<host>`, or add `IdentityFile` to `~/.ssh/config`. An **agent** holds unlocked keys in memory, so you type a passphrase once per session."
+        "`ssh-copy-id` needs the account's password. An account without one gets the key from an administrator of that machine.",
+        "The account needs the folder `.ssh` in its home, with mode 700, and in it `authorized_keys`, with mode 600. Both belong to that account, not to root.",
+        "`install` makes a folder or copies a file and sets owner and mode in one step. Careful: it replaces a file that exists, and every key in it. To add to one, use `tee -a`.",
+        "When the account is on `serverb`, first bring your `.pub` file there with `scp`, sign in there, and run these commands."
+      ],
+      "list": [
+        "- `sudo install -d -m 700 -o <user> -g <user> <folder>`: make a folder (`-d`), with mode, owner and group\n- `sudo install -m 600 -o <user> -g <user> <file> <new file>`: copy a file with mode and owner\n- `sudo tee -a <file>`: add a line to a file\n- `sudo restorecon -R <folder>`: give it the right SELinux labels"
+      ],
+      "steps": [
+        {
+          "type": "sudo useradd carol",
+          "see": "An account on this machine, without a password.",
+          "output": ""
+        },
+        {
+          "type": "sudo install -d -m 700 -o carol -g carol /home/carol/.ssh",
+          "see": "Her `.ssh` folder.",
+          "output": ""
+        },
+        {
+          "type": "sudo install -m 600 -o carol -g carol /home/student/.ssh/id_ed25519.pub /home/carol/.ssh/authorized_keys",
+          "see": "Your public key becomes her list of allowed keys.",
+          "output": ""
+        },
+        {
+          "type": "sudo restorecon -R /home/carol/.ssh",
+          "see": "Make sure the labels are right.",
+          "output": ""
+        }
       ],
       "walk": [
         {
-          "command": "eval $(ssh-agent)",
-          "noTry": "The practice server has no such command",
-          "output": "Agent pid 634",
-          "note": "Start an agent for this shell."
+          "command": "sudo ls -lZ /home/carol/.ssh",
+          "output": "total 4\n-rw-------. 1 carol carol unconfined_u:object_r:ssh_home_t:s0 97 Jan  1 04:04 authorized_keys",
+          "note": "Owner `carol`, mode `600` and the type `ssh_home_t`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Create the account `dana` and let your key sign in to it.",
+          "command": "sudo useradd dana\nsudo install -d -m 700 -o dana -g dana /home/dana/.ssh\nsudo install -m 600 -o dana -g dana /home/student/.ssh/id_ed25519.pub /home/dana/.ssh/authorized_keys\nsudo restorecon -R /home/dana/.ssh",
+          "output": "",
+          "note": "You need the key from part 1."
         },
         {
-          "command": "ssh-add ~/.ssh/work_key",
-          "noTry": "The practice server has no such command",
-          "output": "Enter passphrase for /home/student/.ssh/work_key: \nIdentity added: /home/student/.ssh/work_key (student@servera)",
-          "note": "Unlock the key once."
-        },
-        {
-          "command": "ssh-add -l",
-          "noTry": "The practice server has no such command",
-          "output": "256 SHA256:S0FfdXR27EziolJyFhgEZ+D3hIuSFESX1GLex+WitvI student@servera (ED25519)",
-          "note": "What the agent holds."
+          "task": "Prove it: run a command as `dana` over SSH on this machine.",
+          "command": "ssh dana@localhost whoami",
+          "output": "",
+          "note": "Answer `yes` if asked. It prints `dana`."
         }
       ]
     },
     {
-      "title": "When the key is refused",
+      "title": "When a key is refused",
       "text": [
-        "`sshd` ignores a key if others could tamper with it. The home folder must not be writable by group or others. `~/.ssh` should be `700` and `authorized_keys` `600`, owned by that user. **SELinux** also needs the label `ssh_home_t`: check with `ls -Z` and fix with `restorecon -R -v ~/.ssh`.",
-        "`ssh -v` shows on your side which keys are offered. The server's reason is in its journal."
+        "`sshd` ignores a key that others could tamper with. The home folder must not be writable by group or others. `.ssh` should be 700 and `authorized_keys` 600, both owned by the account.",
+        "SELinux also needs the type `ssh_home_t`. A folder that was built elsewhere and moved in keeps its old label.",
+        "The client only says `Permission denied`, or asks for a password. The server's log gives the reason."
+      ],
+      "list": [
+        "- `ls -ld <folder>` and `ls -l <file>`: owner and mode\n- `ls -Z`: the SELinux label\n- `sudo journalctl -u sshd -n 20`: what the server says\n- `ssh -v <host>`: which keys your side offers"
+      ],
+      "steps": [
+        {
+          "type": "sudo chmod 666 /home/carol/.ssh/authorized_keys",
+          "see": "Break it on purpose: now everyone may change her key list.",
+          "output": ""
+        },
+        {
+          "type": "sudo ls -l /home/carol/.ssh",
+          "see": "The mode shows the fault.",
+          "output": "total 4\n-rw-rw-rw-. 1 carol carol 97 Jan  1 04:04 authorized_keys"
+        },
+        {
+          "do": "On a real server, look at the log after a failed try.",
+          "see": "It names the path that is too open. The practice server does not write this line.",
+          "output": "Authentication refused: bad ownership or modes for file /home/carol/.ssh/authorized_keys"
+        },
+        {
+          "type": "sudo chmod 600 /home/carol/.ssh/authorized_keys",
+          "see": "Repaired.",
+          "output": ""
+        }
       ],
       "walk": [
         {
-          "command": "sudo journalctl -n 20 --no-pager | grep -i refused",
-          "noTry": "The practice server is not set up for this",
-          "output": "Dec 29 18:33:07 web1.example.com sshd-session[2139]: Authentication refused: bad ownership or modes for file /home/maria/.ssh/authorized_keys\nDec 29 18:33:09 web1.example.com sshd-session[2153]: Authentication refused: bad ownership or modes for directory /home/maria",
-          "note": "The server says which path is too open."
+          "command": "sudo chcon -t tmp_t /home/carol/.ssh/authorized_keys\nsudo restorecon -v /home/carol/.ssh/authorized_keys",
+          "output": "Relabeled /home/carol/.ssh/authorized_keys from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:ssh_home_t:s0",
+          "note": "A wrong label blocks a key too, and `restorecon` puts the right one back."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make your own home folder writable by its group, look at it, and put it back to `700`.",
+          "command": "chmod g+w ~\nls -ld ~\nchmod 700 ~",
+          "output": "drwx-w----. 4 student student 107 Jan  1 04:04 /home/student"
         },
         {
-          "command": "sudo restorecon -Rv /home/maria/.ssh",
-          "output": "Relabeled /home/maria/.ssh from unconfined_u:object_r:admin_home_t:s0 to unconfined_u:object_r:ssh_home_t:s0\nRelabeled /home/maria/.ssh/authorized_keys from unconfined_u:object_r:admin_home_t:s0 to unconfined_u:object_r:ssh_home_t:s0",
-          "note": "A wrong label also blocks a key, even with correct permissions."
+          "task": "Show owner, mode and SELinux label of your home folder in one line.",
+          "command": "ls -ldZ ~",
+          "output": "drwx------. 4 student student unconfined_u:object_r:user_home_dir_t:s0 107 Jan  1 04:04 /home/student"
         }
       ]
     },
     {
       "title": "Turning passwords off",
       "text": [
-        "Once keys work, a server can set `PasswordAuthentication no` in a drop-in file under `/etc/ssh/sshd_config.d`, then `sshd -t` and reload. Test a second connection with the key before you close the first one. Otherwise a mistake locks you out. The lesson [Remote shells and secure file transfer](/learn/rhcsa-ssh) covers the server settings."
+        "Once every user who needs access has a key, a server can refuse passwords with `PasswordAuthentication no`, in a file of your own under `/etc/ssh/sshd_config.d`.",
+        "Then test with `sshd -t`, reload, and sign in with the key in a second terminal before you close the first. The [SSH lesson](/learn/rhcsa-ssh) shows the server settings."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal names a command."
+      ],
+      "goals": [
+        {
+          "task": "You need a separate key for backups, in `~/.ssh/backup_key`, that works without any prompt. Make it.",
+          "command": "ssh-keygen -t ed25519 -N '' -f ~/.ssh/backup_key",
+          "output": "",
+          "note": "Fingerprint and picture differ on your machine."
+        },
+        {
+          "task": "Let `student` on `serverb` accept that key.",
+          "command": "ssh-copy-id -i ~/.ssh/backup_key.pub student@serverb",
+          "output": "",
+          "note": "Give the password `student`."
+        },
+        {
+          "task": "Prove that the key alone signs you in.",
+          "command": "ssh -i ~/.ssh/backup_key student@serverb whoami",
+          "output": "",
+          "note": "It prints `student`."
+        },
+        {
+          "task": "Create the account `erin` on this machine, and let the backup key sign in to it.",
+          "command": "sudo useradd erin\nsudo install -d -m 700 -o erin -g erin /home/erin/.ssh\nsudo install -m 600 -o erin -g erin /home/student/.ssh/backup_key.pub /home/erin/.ssh/authorized_keys\nsudo restorecon -R /home/erin/.ssh",
+          "output": ""
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "The key is ignored and you are asked for a password", "notice": "`ssh -v` shows the key being offered, then the password prompt.", "avoid": "Check owner and mode of `~/.ssh` and `authorized_keys`, then run `restorecon -R ~/.ssh`."}
+    {
+      "wrong": "The key is ignored and you are asked for a password",
+      "notice": "`ssh -v` shows the key being offered, then the password prompt.",
+      "avoid": "Check owner and mode of `~/.ssh` and `authorized_keys`, then run `restorecon -R ~/.ssh`."
+    }
   ],
   "checks": [
     {
       "id": "which",
       "prompt": "You want to sign in from `alpha` to `beta` with a key made on `alpha`. Which file has to reach `beta`, and where?",
       "answer": "The `.pub` file, into `authorized_keys`",
-      "wrong": ["The private key, into `~/.ssh`", "The `.pub` file, into `known_hosts`", "Both files, into `~/.ssh`"],
+      "wrong": [
+        "The private key, into `~/.ssh`",
+        "The `.pub` file, into `known_hosts`",
+        "Both files, into `~/.ssh`"
+      ],
       "why": "The private key never leaves your machine.",
-      "hint": "Which half is secret? Part 1 and part 2."
+      "hint": "Which half is secret? Parts 1 and 2."
     },
     {
       "id": "perm",
       "prompt": "A key sign-in for `lee` asks for a password. `.ssh` is `700`, the key file `600`, and `/home/lee` is `drwxrwxr-x`. What do you change?",
       "answer": "Remove group write from `/home/lee`",
-      "wrong": ["Set `/home/lee/.ssh` to `755` so it can be read", "Set `authorized_keys` to `644` so others can read", "Add others `x` to the key file"],
+      "wrong": [
+        "Set `/home/lee/.ssh` to `755` so it can be read",
+        "Set `authorized_keys` to `644` so others can read",
+        "Add others `x` to the key file"
+      ],
       "why": "`sshd` ignores a key if others could tamper with it, and that includes the home folder.",
-      "hint": "Check each of the three against who may write. Part 4."
+      "hint": "Check each of the three against who may write. Part 5."
     },
     {
       "id": "sudo",
       "prompt": "You ran `sudo ssh-keygen`, then `sudo ssh-copy-id ben@beta`. It worked. What happens when you run plain `ssh ben@beta` as `student`?",
       "answer": "It asks for `ben`'s password",
-      "wrong": ["It signs in with no prompt", "It asks for the key's passphrase", "It fails with no route to host"],
+      "wrong": [
+        "It signs in with no prompt",
+        "It asks for the key's passphrase",
+        "It fails with no route to host"
+      ],
       "why": "The key is in `/root/.ssh`. Your own `ssh` looks in your home and finds no key to offer.",
       "hint": "Whose home holds the private key? Part 1."
     },
@@ -141,18 +352,32 @@
       "id": "label",
       "prompt": "You built `.ssh` in `/tmp`, moved it into the home of `lee` and set owners and modes correctly. Keys are still refused. Why?",
       "answer": "The files kept the SELinux label from `/tmp`",
-      "wrong": ["`mv` reset the owner to `root`", "`sshd` only reads folders made with `mkdir`", "The key must be copied again with `scp`"],
+      "wrong": [
+        "`mv` reset the owner to `root`",
+        "`sshd` only reads folders made with `mkdir`",
+        "The key must be copied again with `scp`"
+      ],
       "why": "A moved file keeps its label. `restorecon -R` gives the right one.",
-      "hint": "What travels with a moved file besides owner and mode? Part 4."
+      "hint": "What travels with a moved file besides owner and mode? Part 5."
     },
     {
       "id": "agent",
       "prompt": "Your key has a passphrase and you connect many times in one session. How do you type it once and keep the key protected?",
       "answer": "Load the key into an agent with `ssh-add`",
-      "wrong": ["Remove the passphrase from the key", "Run `ssh-copy-id` before each connection", "Set `PasswordAuthentication no`"],
+      "wrong": [
+        "Remove the passphrase from the key",
+        "Run `ssh-copy-id` before each connection",
+        "Set `PasswordAuthentication no`"
+      ],
       "why": "An agent holds the unlocked key in memory, and the file stays encrypted.",
       "hint": "One option protects less. Which keeps the file locked? Part 3."
     }
   ],
-  "practice": ["rhcsa-security-ssh-first-key", "rhcsa-security-ssh-keys", "rhcsa-security-ssh-copy", "rhcsa-security-ssh-no-password", "rhcsa-security-ssh-keys-only"]
+  "practice": [
+    "rhcsa-security-ssh-first-key",
+    "rhcsa-security-ssh-keys",
+    "rhcsa-security-ssh-copy",
+    "rhcsa-security-ssh-no-password",
+    "rhcsa-security-ssh-keys-only"
+  ]
 }

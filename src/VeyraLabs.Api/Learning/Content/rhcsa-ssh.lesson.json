@@ -5,10 +5,28 @@
   "title": "Remote shells and secure file transfer",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 18,
+  "minutes": 35,
   "summary": "Sign in to another machine with ssh and move files with scp, sftp and rsync.",
   "after": [
     "rhcsa-services"
+  ],
+  "before": [
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl` shows and changes whether a service runs now and starts at boot."
+    },
+    {
+      "lesson": "rocky-firewalld",
+      "need": "The firewall lets in only the services and ports that are allowed."
+    },
+    {
+      "lesson": "rhcsa-editing",
+      "need": "You can change a file with `vim` or `nano`, using `sudo`."
+    },
+    {
+      "lesson": "rhcsa-grep",
+      "need": "`grep -r` searches a whole folder, and `-i` ignores the difference between capital and small letters."
+    }
   ],
   "machine": {
     "setup": [
@@ -23,120 +41,310 @@
     {
       "title": "A shell on another machine",
       "text": [
-        "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh <user>@<host>` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session. In the examples `serverb` is that other machine, server B.",
-        "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R <host>`.",
-        "For example, after `serverb` is installed again, `ssh student@serverb` prints `REMOTE HOST IDENTIFICATION HAS CHANGED` and refuses. `ssh-keygen -R serverb` removes the old line, and the next `ssh` asks you to trust the new key."
+        "**SSH** (secure shell) is a protected connection to another machine. What travels over it is **encrypted**: scrambled, so that nobody on the way can read it.",
+        "The service `sshd` waits on the other machine, on port 22. The command `ssh` on your side connects to it. In this practice setup the other machine is `serverb`.",
+        "After you sign in, every command runs over there, until you type `exit`. The prompt names the machine you are on. Look at it before you change anything.",
+        "The first time, `ssh` shows the server's **host key**, a code that identifies that machine, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`.",
+        "If the key later differs, `ssh` warns loudly and refuses. The machine may have been installed again, or something sits in between. Find out which before you remove the old entry."
       ],
-      "walk": [
+      "list": [
+        "- `ssh <user>@<host>`: sign in. Without `user@`, your own user name is used\n- `ssh <user>@<host> <command>`: run one command there and come straight back\n- `ssh -p <port> ...`: a server on another port\n- `exit`: leave the session\n- `ssh-keygen -R <host>`: forget the saved key of a host"
+      ],
+      "steps": [
         {
-          "command": "ssh student@serverb",
-          "output": "The authenticity of host 'serverb (172.18.0.3)' can't be established.\nED25519 key fingerprint is SHA256:5iaO1NS1E62mOAoHFePVK/3IkoK5WwsD3OczZHQ0NlY.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'serverb' (ED25519) to the list of known hosts.\nstudent@serverb's password: \n[student@serverb ~]$ hostname\nserverb\n[student@serverb ~]$ exit\nlogout\nConnection to serverb closed.",
-          "note": "The prompt names the machine you are on. Look at it before you change anything."
+          "do": "Type `ssh student@serverb`. Answer `yes`, then give the password `student`. The password does not show while you type.",
+          "see": "This is what a real system prints. The practice server shows less of the question. The long code differs on your machine.",
+          "output": "The authenticity of host 'serverb (172.25.250.11)' can't be established.\nED25519 key fingerprint is SHA256:5iaO1NS1E62mOAoHFePVK/3IkoK5WwsD3OczZHQ0NlY.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'serverb' (ED25519) to the list of known hosts.\nstudent@serverb's password:"
+        },
+        {
+          "do": "Type `hostname`.",
+          "see": "You are on the other machine.",
+          "output": "serverb"
+        },
+        {
+          "do": "Type `exit`.",
+          "see": "Back on your own machine.",
+          "output": "logout\nConnection to serverb closed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Without opening a session, show which user you are on `serverb`.",
+          "command": "ssh student@serverb whoami",
+          "output": "",
+          "note": "Give the password `student`. It prints `student`."
+        },
+        {
+          "task": "Sign in to `serverb`, make an empty file `hello` in your home folder there, and leave.",
+          "command": "ssh student@serverb touch hello",
+          "output": "",
+          "note": "Signing in, typing the command and `exit` does the same."
+        },
+        {
+          "task": "Make your machine forget the host key of `serverb`, then connect again and accept it.",
+          "command": "ssh-keygen -R serverb",
+          "output": "",
+          "note": "After this, `ssh student@serverb` asks you to trust the key again."
         }
       ]
     },
     {
-      "title": "Copy with scp",
+      "title": "Copy files with scp",
       "text": [
-        "`scp <source> <destination>` copies over SSH. A side with `host:` in front of the path is remote. `host:` with nothing after it means your home folder there. `-r` copies a folder, `-p` keeps times and permissions, and `-P` sets the port (capital, while `ssh` uses `-p`). Without the colon, `scp` makes a local copy with an odd name.",
-        "For example, `scp report.txt serverb` asks for no password and leaves a new file named `serverb` beside `report.txt`. For a server on port 2022 you write `ssh -p 2022 student@serverb` and `scp -P 2022 report.txt student@serverb:`."
+        "`scp` (secure copy) copies files over SSH. It works like `cp`: first the source, then the destination.",
+        "A side that begins with a host name and a colon is on the other machine. `student@serverb:` with nothing after the colon means that user's home folder there.",
+        "Without the colon, nothing is remote: `scp` then just makes a local copy."
       ],
-      "walk": [
+      "list": [
+        "- `scp <file> <user>@<host>:<path>`: send a file\n- `scp <user>@<host>:<path> <folder>`: fetch a file\n- `-r` (recursive): a folder and everything in it\n- `-p` (preserve): keep the times and permissions\n- `-P <port>`: another port. Capital here, small for `ssh`"
+      ],
+      "steps": [
         {
-          "command": "scp report.txt student@serverb:",
-          "output": "student@serverb's password: \nreport.txt                                                                                                                                                            100%    6    13.9KB/s   00:00    ",
-          "note": "Sent to the remote home folder."
+          "do": "Type `scp report.txt student@serverb:` and give the password.",
+          "see": "The file is now in the home folder on `serverb`. The speed differs each time.",
+          "output": "report.txt                               100%     14     1.2MB/s   00:00"
         },
         {
-          "command": "scp -r docs student@serverb:/tmp/",
-          "output": "student@serverb's password: \na.txt                                                                                                                                                                 100%    2     9.6KB/s   00:00    ",
-          "note": "A whole folder, into `/tmp`."
+          "do": "Type `scp -rp docs student@serverb:/tmp/` and give the password.",
+          "see": "The whole folder `docs` is copied into `/tmp` over there.",
+          "output": "a.txt                                    100%      4     1.2MB/s   00:00\nb.txt                                    100%      4     1.2MB/s   00:00"
         },
         {
-          "command": "ssh student@serverb ls -l report.txt /tmp/docs",
-          "output": "student@serverb's password: \n-rw-r--r--. 1 student student    6 Dec 29 18:30 report.txt\n\n/tmp/docs:\ntotal 4\n-rw-r--r--. 1 student student 2 Dec 29 18:30 a.txt",
-          "note": "With a command at the end, ssh runs it there and comes back."
+          "do": "Type `scp student@serverb:report.txt back.txt` and give the password.",
+          "see": "The same command the other way round fetches a file.",
+          "output": "back.txt                                 100%     14     1.2MB/s   00:00"
         }
-      ]
-    },
-    {
-      "title": "Browse with sftp",
-      "text": [
-        "`sftp` is an interactive session for files. `put` uploads and `get` downloads. `ls`, `cd` and `pwd` act on the remote side. `lls`, `lcd` and `lpwd` act on your side. `help` lists the commands, `bye` leaves."
       ],
       "walk": [
         {
-          "command": "sftp student@serverb",
-          "output": "student@serverb's password: \nConnected to serverb.\nsftp> put report.txt copy.txt\nUploading report.txt to /home/student/copy.txt\nsftp> get copy.txt back.txt\nFetching /home/student/copy.txt to back.txt\nsftp> bye",
-          "note": "Progress lines are left out here."
+          "command": "scp report.txt serverb\nls",
+          "output": "docs\nDocuments\nreport.txt\nserverb\ntodo.txt",
+          "note": "There is no colon, so `serverb` is just the name of a new local file."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Send `docs/a.txt` to the folder `/tmp` on `serverb`.",
+          "command": "scp docs/a.txt student@serverb:/tmp/",
+          "output": "",
+          "note": "Give the password `student`."
+        },
+        {
+          "task": "Send the folder `docs` to your home folder on `serverb`, keeping the file times.",
+          "command": "scp -rp docs student@serverb:",
+          "output": "",
+          "note": "Give the password `student`."
+        },
+        {
+          "task": "Fetch `/etc/hostname` from `serverb` into a file `their-name.txt` here, and print it.",
+          "command": "scp student@serverb:/etc/hostname their-name.txt",
+          "output": "",
+          "note": "Give the password `student`. `cat their-name.txt` then shows the name of the other machine."
         }
       ]
     },
     {
       "title": "Sync with rsync",
       "text": [
-        "`rsync` copies what differs. `-a` keeps permissions, times and links and goes into folders, `-v` lists files, and `-n` is a **dry run** that changes nothing. It uses SSH for remote copies and must be installed on both machines.",
-        "A slash at the end of the source matters. `docs/` copies what is inside. `docs` copies the folder itself."
+        "`rsync` also copies, but sends only what differs. Run it a second time after a small change, and only that change travels.",
+        "It works between folders on one machine, and over SSH with the same `host:` form as `scp`. For a remote copy it must be installed on both machines.",
+        "A slash at the end of the source matters. `docs/` means what is inside the folder. `docs` means the folder itself."
+      ],
+      "list": [
+        "- `-a` (`--archive`): into folders, keeping permissions, times and links\n- `-v` (`--verbose`): list what is copied\n- `-n` (`--dry-run`): change nothing, only show what would happen\n- `rsync -av <source> <user>@<host>:<path>`: to another machine"
+      ],
+      "steps": [
+        {
+          "type": "rsync -av docs/ mirror/",
+          "see": "With the slash, the files land straight in `mirror`.",
+          "output": "sending incremental file list\na.txt\nb.txt\n\ntotal size is 8"
+        },
+        {
+          "type": "ls mirror",
+          "see": "The two files, without a `docs` folder around them.",
+          "output": "a.txt\nb.txt"
+        },
+        {
+          "type": "rsync -av docs whole/",
+          "see": "Without the slash, the folder itself is copied.",
+          "output": "sending incremental file list\ndocs/\ndocs/a.txt\ndocs/b.txt\n\ntotal size is 8"
+        },
+        {
+          "type": "ls whole",
+          "see": "`whole` holds a folder `docs`.",
+          "output": "docs"
+        }
       ],
       "walk": [
         {
-          "command": "rsync -av docs/ student@serverb:mirror/",
-          "output": "student@serverb's password: \nsending incremental file list\ncreated directory mirror\n./\na.txt\n\nsent 131 bytes  received 67 bytes  36.00 bytes/sec\ntotal size is 2  speedup is 0.01",
-          "note": "The contents land straight in `mirror`."
+          "command": "echo three > docs/c.txt\nrsync -avn docs/ mirror/",
+          "output": "sending incremental file list\nc.txt\n\ntotal size is 14 (DRY RUN)",
+          "note": "A new file was made. The dry run lists only that one, and copies nothing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Copy the contents of `docs` into a folder `backup`, and list it.",
+          "command": "rsync -av docs/ backup/\nls backup",
+          "output": "sending incremental file list\na.txt\nb.txt\nc.txt\n\ntotal size is 14\na.txt\nb.txt\nc.txt",
+          "note": "If you did the prediction, `c.txt` is there too."
         },
         {
-          "command": "rsync -av docs student@serverb:mirror2/",
-          "output": "student@serverb's password: \nsending incremental file list\ncreated directory mirror2\ndocs/\ndocs/a.txt\n\nsent 145 bytes  received 69 bytes  38.91 bytes/sec\ntotal size is 2  speedup is 0.01",
-          "note": "Without the slash you get `mirror2/docs`."
-        },
+          "task": "Send the folder `docs` itself, not only its contents, to your home folder on `serverb`.",
+          "command": "rsync -av docs student@serverb:",
+          "output": "",
+          "note": "Give the password `student`."
+        }
+      ]
+    },
+    {
+      "title": "Browse with sftp",
+      "text": [
+        "`sftp` opens a session for files only. Its prompt is `sftp>`, and you type short commands there. It is handy when you do not know the exact path."
+      ],
+      "list": [
+        "- `sftp <user>@<host>`: start a session\n- `ls`, `cd`, `pwd`: act on the other machine\n- `lls`, `lcd`, `lpwd`: act on yours\n- `put <file>`: send, `get <file>`: fetch\n- `help`: the list of commands, `bye`: leave"
+      ],
+      "steps": [
         {
-          "command": "rsync -avn docs/ student@serverb:mirror/",
-          "output": "student@serverb's password: \nsending incremental file list\n./\nb.txt\n\nsent 103 bytes  received 22 bytes  22.73 bytes/sec\ntotal size is 4  speedup is 0.03 (DRY RUN)",
-          "note": "After adding `b.txt`: only the new file would go."
+          "do": "Type `sftp student@serverb`, give the password, then type `put report.txt copy.txt`, get copy.txt again.txt and bye.",
+          "see": "One session sends a file and fetches it back.",
+          "output": "Connected to serverb.\nsftp> put report.txt copy.txt\nUploading /home/student/report.txt to /home/student/copy.txt\nsftp> get copy.txt again.txt\nFetching /home/student/copy.txt to again.txt\nsftp> bye"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In an sftp session on `serverb`, look at its `/tmp`, fetch the file /etc/hosts and leave.",
+          "command": "sftp student@serverb",
+          "output": "",
+          "note": "Inside: `ls /tmp`, `get /etc/hosts`, `bye`."
         }
       ]
     },
     {
       "title": "The server side",
       "text": [
-        "For others to reach a machine, `sshd` must run now and at boot (`sudo systemctl enable --now sshd`) and the firewall must allow the `ssh` service. `PermitRootLogin` decides about root: the default, `prohibit-password`, lets root in with a key but not with a password, and `no` keeps root out in every way.",
-        "Settings are in `/etc/ssh/sshd_config` and files in `/etc/ssh/sshd_config.d`. **The first value read wins**, the opposite of what most people expect, and those files are read in name order near the top. So put your own in a low-numbered file such as `10-local.conf`. Test with `sudo sshd -t`, then `sudo systemctl reload sshd`. Keep your session open and try a new sign-in before you close it. `sudo sshd -T` prints what is really in force. A different port also needs a firewall rule and an SELinux port label.",
-        "For example, if `10-a.conf` sets `MaxAuthTries 3` and `50-b.conf` sets `MaxAuthTries 6`, then `sudo sshd -T | grep maxauthtries` prints `maxauthtries 3`.",
-        "`Port` sets where `sshd` listens. Port 22 is only the default, so a lone `Port 2200` line moves the service away from 22. To listen on both, write a `Port` line for each. `sudo sshd -T | grep ^port` shows the result before you reload."
+        "For others to reach a machine, `sshd` must run now and at boot, and the firewall must allow the `ssh` service. Both are so from the start on Rocky.",
+        "The settings are in `/etc/ssh/sshd_config`, and in files in the folder `/etc/ssh/sshd_config.d`. Put your own changes in a file of your own there.",
+        "**The first value read wins.** The files in that folder are read in name order, before the rest of the main file. So give your file a low number, such as `10-local.conf`.",
+        "`PermitRootLogin` decides about root. The default, prohibit-password, lets root in with a key but not with a password, and no keeps root out. `PasswordAuthentication no` turns password sign-in off for everyone.",
+        "Check with `sudo sshd -t`, then reload. Keep your session open and try a new sign-in before you close it, or a mistake can lock you out."
+      ],
+      "list": [
+        "- `sudo sshd -t`: test the settings, silent when fine\n- `sudo sshd -T`: print every setting that is in force\n- `sudo systemctl reload sshd`: read the settings again\n- `sudo grep -ri <setting> /etc/ssh/`: find where it is written\n- `Port <number>`: where `sshd` listens. For two ports write two lines"
+      ],
+      "steps": [
+        {
+          "type": "sudo sshd -T | grep -i maxauthtries",
+          "see": "How many tries a sign-in gets. The name is printed in small letters.",
+          "output": "maxauthtries 6"
+        },
+        {
+          "type": "echo 'MaxAuthTries 3' | sudo tee /etc/ssh/sshd_config.d/10-local.conf",
+          "see": "A setting of your own, in a file of your own.",
+          "output": "MaxAuthTries 3"
+        },
+        {
+          "type": "sudo sshd -t",
+          "see": "Silence means that the settings can be read.",
+          "output": ""
+        },
+        {
+          "type": "sudo systemctl reload sshd",
+          "see": "The service reads them. Open sessions stay.",
+          "output": ""
+        }
       ],
       "walk": [
         {
-          "command": "sudo sshd -t",
-          "noTry": "The practice server is not set up for this",
-          "output": "/etc/ssh/sshd_config.d/10-typo.conf: line 1: Bad configuration option: PasswordAuthentcation\n/etc/ssh/sshd_config.d/10-typo.conf: terminating, 1 bad configuration options",
-          "note": "A misspelled setting, found before it can break the service."
-        },
-        {
-          "command": "systemctl is-enabled sshd",
-          "output": "enabled",
-          "note": "It will start at boot."
+          "command": "sudo sshd -T | grep -i maxauthtries",
+          "output": "maxauthtries 3",
+          "note": "Your value is in force."
         }
       ],
-      "exercise": {"task": "Keep root from signing in over SSH at all, with a file of your own. Check the settings and prove what is in force.", "command": "echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/01-noroot.conf\nsudo sshd -t\nsudo sshd -T | grep -i permitrootlogin\nsudo systemctl reload sshd", "output": "PermitRootLogin no\npermitrootlogin no", "note": "The name starts with `01` because the first value read wins."}
+      "goals": [
+        {
+          "task": "Keep root from signing in over SSH at all, with a file of your own. Show what is in force.",
+          "command": "echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/01-noroot.conf\nsudo sshd -t\nsudo systemctl reload sshd\nsudo sshd -T | grep -i permitrootlogin",
+          "output": "PermitRootLogin no\npermitrootlogin no"
+        },
+        {
+          "task": "Find every line under `/etc/ssh/` that mentions password sign-in.",
+          "command": "sudo grep -ri passwordauthentication /etc/ssh/",
+          "output": "/etc/ssh/sshd_config:#PasswordAuthentication yes",
+          "note": "If you changed nothing, there is only a commented line."
+        },
+        {
+          "task": "Remove your root setting again, and show that the default is back.",
+          "command": "sudo rm /etc/ssh/sshd_config.d/01-noroot.conf\nsudo systemctl reload sshd\nsudo sshd -T | grep -i permitrootlogin",
+          "output": "permitrootlogin without-password",
+          "note": "`without-password` is an older name for `prohibit-password`."
+        }
+      ],
+      "more": [
+        "A different port also needs a firewall rule and an SELinux port type, as in the [lesson about SELinux ports](/learn/rocky-selinux-ports). Port 22 is only the default: a lone `Port 2200` line moves the service away from 22."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal names a command."
+      ],
+      "goals": [
+        {
+          "task": "Find out how long `serverb` has been running, without staying signed in there.",
+          "command": "ssh student@serverb uptime",
+          "output": "",
+          "note": "Give the password `student`."
+        },
+        {
+          "task": "Put a copy of the folder `docs` into `/tmp` on `serverb`, keeping times.",
+          "command": "scp -rp docs student@serverb:/tmp/",
+          "output": "",
+          "note": "Give the password `student`."
+        },
+        {
+          "task": "Check that the SSH service on this machine will start after a restart.",
+          "command": "systemctl is-enabled sshd",
+          "output": "enabled"
+        },
+        {
+          "task": "Show whether this machine accepts passwords over SSH.",
+          "command": "sudo sshd -T | grep -i passwordauthentication",
+          "output": "passwordauthentication yes"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "Your `sshd` setting is ignored", "notice": "`sudo sshd -T` shows another value.", "avoid": "The first value read wins. Use a low-numbered file such as `10-local.conf`."}
+    {
+      "wrong": "Your `sshd` setting is ignored",
+      "notice": "`sudo sshd -T` shows another value.",
+      "avoid": "The first value read wins. Use a low-numbered file such as `10-local.conf`."
+    }
   ],
   "checks": [
     {
       "id": "slash",
       "prompt": "`logs/` holds `a.log`. You run `rsync -av logs/ host:backup/`. Where is the file on the other machine?",
       "answer": "`backup/a.log`",
-      "wrong": ["`backup/logs/a.log`", "`logs/backup/a.log`", "`backup`, as one file"],
+      "wrong": [
+        "`backup/logs/a.log`",
+        "`logs/backup/a.log`",
+        "`backup`, as one file"
+      ],
       "why": "A slash after the source means its contents, not the folder itself.",
-      "hint": "Look for the slash after the source."
+      "hint": "Look for the slash after the source. Part 3."
     },
     {
       "id": "colon",
       "prompt": "`report.txt` and a folder `serverb` are in your home. You run `scp report.txt serverb`. Where does the copy end up?",
       "answer": "In your local folder `serverb`",
-      "wrong": ["In your home on `serverb`", "In `/tmp` on `serverb`", "Nowhere: it asks for a host"],
+      "wrong": [
+        "In your home on `serverb`",
+        "In `/tmp` on `serverb`",
+        "Nowhere: it asks for a host"
+      ],
       "why": "Without a colon nothing is remote, so it is an ordinary local copy into that folder.",
       "hint": "What marks a side as remote? Part 2."
     },
@@ -144,15 +352,23 @@
       "id": "port",
       "prompt": "`sshd` on `host` listens on port 2200. Which command copies `file` to your home folder there?",
       "answer": "`scp -P 2200 file user@host:`",
-      "wrong": ["`scp -p 2200 file user@host:`", "`ssh -p 2200 file user@host:`", "`scp -P 2200 file user@host`"],
+      "wrong": [
+        "`scp -p 2200 file user@host:`",
+        "`ssh -p 2200 file user@host:`",
+        "`scp -P 2200 file user@host`"
+      ],
       "why": "`scp` takes the port with a capital `-P`, and the colon makes the target remote.",
-      "hint": "Two details: the letter for the port, and what marks the far side. Part 2."
+      "hint": "Two details: the letter for the port, and what marks the far side. Parts 1 and 2."
     },
     {
       "id": "hostkey",
       "prompt": "`ssh` warns that the host key of `db1` has changed. Nobody you know of has reinstalled or changed `db1`. What do you do?",
       "answer": "Find out why before connecting",
-      "wrong": ["Run `ssh-keygen -R db1` and retry", "Delete the whole `known_hosts` file", "Connect with password sign-in off"],
+      "wrong": [
+        "Run `ssh-keygen -R db1` and retry",
+        "Delete the whole `known_hosts` file",
+        "Connect with password sign-in off"
+      ],
       "why": "A changed key with no known reason may mean something sits in between. Remove the old entry only once you know why.",
       "hint": "What two things can a changed key mean? Part 1."
     },
@@ -160,7 +376,11 @@
       "id": "conf",
       "prompt": "`10-base.conf` says `PasswordAuthentication no` and your `90-mine.conf` says `yes`. You reload. Which is in force?",
       "answer": "`no`, as the first value read wins",
-      "wrong": ["`yes`, as the later file overrides", "`yes`, as your own file outranks", "Neither, as the two cancel out"],
+      "wrong": [
+        "`yes`, as the later file overrides",
+        "`yes`, as your own file outranks",
+        "Neither, as the two cancel out"
+      ],
       "why": "Files are read in name order and the first value counts, unlike in many other settings.",
       "hint": "Which file is read first, and does a later one replace it? Part 5."
     }

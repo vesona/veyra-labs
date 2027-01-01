@@ -1,15 +1,4 @@
 # Commands whose practice output still differs from the lesson. See LessonTryItTests.
-rhcsa-ssh-keys: ssh student@serverb hostname
-rhcsa-ssh-keys: ssh-copy-id student@serverb
-rhcsa-ssh-keys: ssh-keygen -t ed25519
-rhcsa-ssh: rsync -av docs student@serverb:mirror2/
-rhcsa-ssh: rsync -av docs/ student@serverb:mirror/
-rhcsa-ssh: rsync -avn docs/ student@serverb:mirror/
-rhcsa-ssh: scp -r docs student@serverb:/tmp/
-rhcsa-ssh: scp report.txt student@serverb:
-rhcsa-ssh: sftp student@serverb
-rhcsa-ssh: ssh student@serverb
-rhcsa-ssh: ssh student@serverb ls -l report.txt /tmp/docs
 rhcsa-swap: tail -2 /etc/fstab
 rhcsa-time: chronyc sources
 rhcsa-time: chronyc tracking

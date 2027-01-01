@@ -8,9 +8,10 @@ namespace VeyraLabs.Api.Learning;
 /// State: "" for the plan as written, "shorter" when extra tasks are left out or days are joined, "short" when even that
 /// does not fit, "late" when the plan starts on or after the exam date, "review" on a review day, "today" on the exam
 /// day and "passed" after it.
+/// Joined is how many days of the full plan were joined to others, which makes the plan's total that much smaller.
 /// Review is the calendar days kept free of new work before the exam, 0 for none. ReviewDay counts from 1 on those days.
 /// </summary>
-public sealed record Pace(int Left, int? Available, string State, string? Starts, int? Needs, int DayHours, int Review = 0, int ReviewDay = 0);
+public sealed record Pace(int Left, int? Available, string State, string? Starts, int? Needs, int DayHours, int Review = 0, int ReviewDay = 0, int Joined = 0);
 
 /// <summary>
 /// Fits the study plan to a start date, an exam date, hours a day, days a week and review days. All may be left unset.
@@ -49,7 +50,7 @@ public static class RhcsaSchedule
         var shown = plan.Days.Select(d => d with { Tasks = [.. (d.Tasks ?? []).Except(d.Extra ?? [])], Extra = null }).ToList();
         Join(shown, done, available);
         var left = shown.Count(d => !done(d));
-        return ([.. shown], Says(left, available, left <= available ? "shorter" : "short"));
+        return ([.. shown], Says(left, available, left <= available ? "shorter" : "short") with { Joined = full.Length - shown.Count });
     }
 
     // Joins open days that allow it to the open day before, the latest first, until the rest fits.

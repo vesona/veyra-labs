@@ -14,7 +14,7 @@ import { Note, Block, Button, Section } from './ui'
 export type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = {
   left: number; available: number | null; state: '' | 'shorter' | 'short' | 'late' | 'review' | 'today' | 'passed'
-  starts: string | null; needs: number | null; dayHours: number; review: number; reviewDay: number
+  starts: string | null; needs: number | null; dayHours: number; review: number; reviewDay: number; joined: number
 }
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: TaskMark[]; weak: string[]; pace: Pace }
 /** What the difficulty of an RHCSA task means: its step within the topic. */
@@ -27,7 +27,7 @@ const taskLink = (id: string) => `/problems?start=${id}`
 const dayName = (date: string) => new Date(`${date}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
 /** What the learner's dates and time mean for the plan, said plainly. Nothing when there is nothing to say. */
-function paceText({ left, available, state, starts, needs, dayHours, review }: Pace) {
+function paceText({ left, available, state, starts, needs, dayHours, review, joined }: Pace) {
   const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
   if (state === 'passed') return 'Your exam date has passed. Change it to fit the plan to a new one.'
   if (state === 'today') return 'Your exam is today. Good luck.'
@@ -46,7 +46,9 @@ function paceText({ left, available, state, starts, needs, dayHours, review }: P
   const end = review === 0 ? 'your exam' : review === 1 ? 'your review day' : `your ${review} review days`
   const fewer = review === 0 ? 'Move' : 'Use fewer review days, move'
   if (state === 'short') return `${begin}${size}This does not fit. Even shortened, ${days(left)} of the plan are left, and before ${end} you have time for ${room}. ${fewer} the exam or add study time, or you will miss topics. A mock exam now shows what to work on first.`
-  if (state === 'shorter') return `${begin}${size}To fit before ${end}, the plan leaves out extra tasks where needed. Every exam objective stays in. Plan days left: ${left}.`
+  // Joined days change the total in "Day 1 of 15", so the reason is said.
+  const fit = joined ? `the plan joins some days, so its total is ${joined} lower than the full plan's, and leaves out extra tasks` : 'the plan leaves out extra tasks'
+  if (state === 'shorter') return `${begin}${size}To fit before ${end}, ${fit} where needed. Every exam objective stays in. Plan days left: ${left}.`
   return `${begin}${size}${days(left)} of the plan left. Before ${end} you have time for ${room}.`
 }
 

@@ -4,36 +4,135 @@
   "title": "When logs are emptied or missing",
   "skill": "incident-response",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 16,
   "summary": "Linux does not write a single built-in \"log cleared\" event like Windows. Learn what tampering looks like, what survives, and how normal rotation differs.",
   "after": [
     "linux-signins"
   ],
   "parts": [
     {
-      "title": "Signs of tampering",
+      "title": "Emptied and missing files",
       "text": [
-        "In plain text logs such as `/var/log/auth.log` (Ubuntu) or `/var/log/secure` (Rocky Linux), an emptied file is blank, or starts much later than it should, with no rotation to explain it. Rotated copies stay unless the intruder removes them too. A deleted file is missing until the logging service creates it again.",
-        "For example, `auth.log` is 0 bytes at noon, and no `auth.log.1` was made today.",
-        "In the journal, watch for sudden time gaps or missing boots. The oldest entries go first when it reaches its size limit, so missing old boots can be normal. Forward Secure Sealing (FSS) seals the journal so that later changes show. Where it was set up beforehand with `journalctl --setup-keys`, `journalctl --verify --verify-key=<key>` can check whether a journal file was altered. Rocky Linux 10 is built without it. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine.",
-        "For example, `journalctl --verify` can pass after whole files were removed, since it reads only the files that are left."
+        "An intruder may try to remove the record of what they did. Removing leaves marks of its own, if you know what a normal log looks like.",
+        "The text logs are files, mostly in `/var/log`. An emptied one is blank, or starts much later than it should."
+      ],
+      "list": [
+        "- `ls -l <folder>`: the size and last change of each file\n- `0` in the size column: the file is empty\n- The first line of a log: when it starts\n- `/var/log/auth.log` on Ubuntu, `/var/log/secure` on Rocky Linux"
+      ],
+      "steps": [
+        {
+          "name": "An empty log and nothing before it",
+          "output": "$ ls -l /var/log/auth.log*\n-rw-r----- 1 syslog adm 0 Nov 14 12:00 /var/log/auth.log",
+          "see": "The file is empty, and there is no older copy beside it. On a server in use, that needs an explanation."
+        }
       ]
     },
     {
-      "title": "How normal rotation looks different",
+      "title": "Normal rotation",
       "text": [
-        "`logrotate` routinely rotates logs on a schedule or by size. You will see numbered or dated files alongside the current log, such as `auth.log.1` and `auth.log.2.gz` on Ubuntu, or `secure-YYYYMMDD` on Rocky Linux.",
-        "A normal active log starts right after the last timestamp of the previous rotated file. The oldest files are deleted on purpose. A recent rotated file that is gone, a log emptied when no rotation was due, or a gap nobody can explain suggests tampering.",
-        "For example, `auth.log.1` ends Sunday 00:00:01 and `auth.log` starts Sunday 00:00:03. That is rotation."
+        "Logs grow, so a program called `logrotate` regularly renames the current file and starts a new one. This is **rotation**. The oldest copies are deleted on purpose.",
+        "So a short log is often normal. What matters is whether the files join up."
+      ],
+      "list": [
+        "- `auth.log.1`, `auth.log.2.gz`: older copies on Ubuntu\n- `secure-20261108`: older copies on Rocky Linux, named by date\n- Normal: the new file starts just after the old one ends\n- Suspect: a gap, a missing recent copy, or an empty file when no rotation was due"
+      ],
+      "steps": [
+        {
+          "name": "Two files that join",
+          "output": "Last line of auth.log.1:   Nov 08 00:00:01\nFirst line of auth.log:    Nov 08 00:00:03",
+          "see": "Two seconds apart, at midnight on the day rotation runs. Nothing is missing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A busy server. What does this suggest?",
+          "record": "Last line of auth.log.1:   Mon Nov 09 00:00:01\nFirst line of auth.log:    Wed Nov 11 14:00:09",
+          "answer": "Entries were probably removed.",
+          "working": [
+            "- The old file ends Monday 00:00, the new one starts Wednesday 14:00\n- A busy server does not stay silent for two and a half days"
+          ]
+        }
       ]
     },
     {
-      "title": "What survives",
+      "title": "The journal",
       "text": [
-        "Clearing a server's logs does not touch the copies it already forwarded to a remote **log collector**. Compare what the server still holds with what the collector received before the gap.",
-        "For example, the collector holds a `sudo` line from 02:50 that the server itself no longer has.",
-        "Check the login history too. Sign-in history is kept apart from the text logs, so it may survive if only they were cleared. On Ubuntu 26.04, `last` (from the `wtmpdb` package) reads `/var/log/wtmp.db`, and there is no `lastb`. On Rocky Linux, `last` reads `/var/log/wtmp` and `lastb` reads `/var/log/btmp`.",
-        "For example, after someone empties only the text logs, `last` on Rocky still shows who signed in that night."
+        "The **journal** is the system's own log, kept in a binary form and read with `journalctl`. When it reaches its size limit, its oldest entries are dropped, so old days can be missing for a normal reason. A sudden hole in the middle is different.",
+        "`journalctl --verify` checks the journal files. Without sealing, it only checks that each file is consistent, not that the entries are genuine."
+      ],
+      "list": [
+        "- `journalctl --list-boots`: each start of the computer that the journal still holds\n- `journalctl --verify`: check the files\n- **Sealing** (FSS): a protection set up in advance that makes later changes show\n- Rocky Linux 10 is built without sealing"
+      ],
+      "steps": [
+        {
+          "name": "A check that passes",
+          "output": "$ sudo journalctl --verify\nPASS: /var/log/journal/<id>/system.journal",
+          "see": "The file that is there is consistent. It says nothing about files that were removed. `<id>` stands for the computer's ID."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On a server without sealing, `journalctl --verify` passes. An administrator says the logs are therefore genuine. What do you answer?",
+          "answer": "No. It shows only that the files that are left are consistent.",
+          "working": [
+            "- Whole files could have been removed\n- Without sealing, a carefully rewritten file can pass"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What survives elsewhere",
+      "text": [
+        "Emptying a server's logs does not reach copies that were already sent to another computer, a **log collector**. The sign-in history is also kept in separate files."
+      ],
+      "list": [
+        "- The collector: every line sent before sending stopped\n- `last`: sign-ins, from `wtmp` on Rocky or `wtmp.db` on Ubuntu 26.04\n- `lastb`: failed tries, from `/var/log/btmp`, on Rocky Linux"
+      ],
+      "steps": [
+        {
+          "name": "The server and the collector",
+          "output": "On the server, auth.log:   empty since 03:00\nOn the collector:          02:50:14 db01 sudo: lee : ... COMMAND=/usr/bin/systemctl stop rsyslog\n                           (no lines after 02:50)",
+          "see": "The collector still has the command that stopped the logging. Its last line tells you where to start."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A server stopped forwarding at 02:55, and its `auth.log` was emptied at 03:00. What does the collector hold?",
+          "answer": "The lines up to 02:55. The five minutes after that were never sent.",
+          "working": [
+            "A collector only has what reached it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "On Rocky, someone empties `/var/log/secure` and `/var/log/wtmp`. Name two places that may still show tries to get in.",
+          "answer": "- `/var/log/btmp`, read with `lastb`\n- The journal, or a log collector",
+          "working": [
+            "Each is stored apart from the two files that were emptied."
+          ]
+        },
+        {
+          "task": "Which of these needs explaining, and which is normal?",
+          "record": "A: secure-20261101 ends Nov 01 00:00, secure-20261108 starts Nov 01 00:00, secure starts Nov 08 00:00\nB: secure-20261101 ends Nov 01 00:00, secure starts Nov 09 16:30, no other files",
+          "answer": "A is normal rotation. B needs explaining.",
+          "working": [
+            "- In A the files join\n- In B the newest older copy is missing, so 02 November to 09 November has no record"
+          ]
+        },
+        {
+          "task": "Write one sentence for a report about an empty `auth.log` with no older copies, when you know nothing else.",
+          "answer": "The log is empty and no older copy is present, so the server cannot show what happened; who or what emptied it is not known.",
+          "working": [
+            "It says what is seen, what that costs, and what is unknown."
+          ]
+        }
       ]
     }
   ],
@@ -42,33 +141,49 @@
       "id": "rotation",
       "prompt": "`auth.log.1` ends on Monday at 00:00. `auth.log` starts on Wednesday at 14:00, on a busy server. What does this suggest?",
       "answer": "Entries were probably removed",
-      "wrong": ["Normal log rotation at each midnight", "The server was never used on Monday", "`auth.log.1` is the newer file"],
+      "wrong": [
+        "Normal log rotation at each midnight",
+        "The server was never used on Monday",
+        "`auth.log.1` is the newer file"
+      ],
       "why": "A current log normally starts right after the last line of the rotated one.",
-      "hint": "Where should the newer file begin? Part 2."
+      "hint": "Do the two files join? Part 2."
     },
     {
       "id": "verify",
       "prompt": "`journalctl --verify` passes on a server without sealing. An admin says the logs are therefore genuine. Are they?",
       "answer": "No, it only checks the file is consistent",
-      "wrong": ["Yes, since a journal that passes has not been touched by anyone", "Yes, unless the server was restarted", "No, it only checks the text logs"],
+      "wrong": [
+        "Yes, since a journal that passes has not been touched by anyone",
+        "Yes, unless the server was restarted",
+        "No, it only checks the text logs"
+      ],
       "why": "Without Forward Secure Sealing it cannot show that entries are genuine.",
-      "hint": "What would have had to be set up beforehand? Part 1."
+      "hint": "What does the check look at? Part 3."
     },
     {
       "id": "collector",
       "prompt": "A server stopped forwarding at 02:55, and its `auth.log` was emptied at 03:00. What does the collector hold?",
       "answer": "Lines up to 02:55",
-      "wrong": ["Lines up to 03:00", "Nothing at all", "Lines after 03:00"],
+      "wrong": [
+        "Lines up to 03:00",
+        "Nothing at all",
+        "Lines after 03:00"
+      ],
       "why": "The collector has only what was sent to it before forwarding stopped.",
-      "hint": "When did the last line leave the server? Part 3."
+      "hint": "What reached the collector? Part 4."
     },
     {
       "id": "separate",
       "prompt": "On Rocky, someone empties `/var/log/secure` and `/var/log/wtmp`. Which of these may still show tries to get in?",
       "answer": "`/var/log/btmp`",
-      "wrong": ["`last`", "`/var/log/auth.log`", "`/var/log/secure`"],
+      "wrong": [
+        "`last`",
+        "`/var/log/auth.log`",
+        "`/var/log/secure`"
+      ],
       "why": "Failed tries are kept in `btmp`, a file of its own.",
-      "hint": "Which file records failures? Part 3."
+      "hint": "Which records are kept apart from the text logs? Part 4."
     }
   ],
   "practice": [],

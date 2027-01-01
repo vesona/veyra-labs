@@ -4,7 +4,7 @@
   "title": "Who made this account?",
   "skill": "incident-response",
   "difficulty": 3,
-  "minutes": 10,
+  "minutes": 18,
   "summary": "Linux records new accounts, group changes, and sudo commands. Read them together to trace who made a change and from where.",
   "after": [
     "linux-signins"
@@ -13,25 +13,126 @@
     {
       "title": "Account and group records",
       "text": [
-        "`useradd` logs new accounts, and `usermod` logs changes such as adding a user to a group. On **Ubuntu**, administrative rights usually come from the `sudo` group. On **Rocky Linux**, they usually come from the `wheel` group.",
-        "For example, `usermod: add 'kim' to group 'sudo'` on Ubuntu means Kim can now run commands as root.",
-        "These messages go to the journal and to `/var/log/auth.log` (Ubuntu) or `/var/log/secure` (Rocky Linux). Both `useradd` and `usermod` are run as root, often through `sudo`."
+        "An intruder often makes an account, or gives one more rights, so as to get back in later. Linux writes a line when it happens.",
+        "Two programs do this work. `useradd` creates an account, and `usermod` changes one. Both need **root**, the administrator account, and their lines go to the journal and the sign-in log."
+      ],
+      "list": [
+        "- `new user: name=...`: an account was created\n- `add '<name>' to group '<group>'`: an account gained a group\n- `sudo` group on Ubuntu, `wheel` group on Rocky Linux: members may run commands as root\n- The log file: `/var/log/auth.log` on Ubuntu, `/var/log/secure` on Rocky"
+      ],
+      "steps": [
+        {
+          "name": "A new account that may act as root",
+          "output": "Nov 10 14:05:12 db01 useradd[3122]: new user: name=ops2, UID=1004, GID=1004, home=/home/ops2, shell=/bin/bash, from=/dev/pts/1\nNov 10 14:05:40 db01 usermod[3130]: add 'ops2' to group 'wheel'",
+          "see": "`ops2` was created, and half a minute later put in `wheel`. From then on it can use `sudo`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What changed, and why does it matter?",
+          "record": "Nov 12 10:20:03 app02 usermod[914]: add 'temp' to group 'wheel'",
+          "answer": "`temp` was added to `wheel`, so it can now run commands as root.",
+          "working": [
+            "`wheel` is the administrator group on Rocky Linux."
+          ]
+        }
       ]
     },
     {
-      "title": "Tracing back to a session",
+      "title": "Who did it",
       "text": [
-        "The `useradd` line does not name the person behind it. Look right before it in the same log for the `sudo` line showing which user ran the command, from which terminal (`TTY=`), and what command was run. If they first opened a root shell with `sudo -i`, that line shows only the shell and may be much earlier. If they signed in as root there is none, so go to the SSH line.",
-        "Then find the SSH `Accepted` line for that user from before that time. It shows the source address.",
-        "For example, `sudo` shows `lee` removing a file at 14:05, and `Accepted publickey for lee from 198.51.100.7` at 14:01 shows where that session came from."
+        "The `useradd` line does not say which person ran it. Look just before it for the line from `sudo`, the program that runs one command with more rights and records who asked.",
+        "Then find that user's `Accepted` line from earlier, which shows where their session came from."
+      ],
+      "list": [
+        "- The name after `sudo`: who asked\n- `TTY=pts/1`: which terminal\n- `USER=root`: whose rights were used\n- `COMMAND=`: what was run"
+      ],
+      "steps": [
+        {
+          "name": "The three lines, in order",
+          "output": "Nov 10 14:01:08 db01 sshd-session[3001]: Accepted publickey for lee from 198.51.100.7 port 50400 ssh2\nNov 10 14:05:11 db01 sudo[3120]:      lee : TTY=pts/1 ; PWD=/home/lee ; USER=root ; COMMAND=/sbin/useradd ops2\nNov 10 14:05:12 db01 useradd[3122]: new user: name=ops2, UID=1004, GID=1004, home=/home/ops2, shell=/bin/bash, from=/dev/pts/1",
+          "see": "`lee` signed in from `198.51.100.7` and ran the command through `sudo`. The account appeared a second later."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Where did the person behind the account `ops9` connect from?",
+          "record": "02:00 sshd: Failed password for bo from 198.51.100.4\n02:01 sshd: Accepted password for ana from 203.0.113.9\n02:04 sudo:  ana : TTY=pts/0 ; USER=root ; COMMAND=/sbin/useradd ops9\n02:04 useradd: new user: name=ops9",
+          "answer": "`203.0.113.9`, using the account `ana`.",
+          "working": [
+            "- The `sudo` line just before names `ana`\n- `ana`'s `Accepted` line shows the address\n- The failed line for `bo` is a different person and a different session"
+          ],
+          "note": "Each line is shortened."
+        }
+      ],
+      "more": [
+        "If the person first opened a root shell with `sudo -i`, only that line is there, and it may be much earlier. If someone signed in as root, there is no `sudo` line at all, and you go straight to the SSH line."
       ]
     },
     {
-      "title": "SSH keys left behind",
+      "title": "Keys left behind",
       "text": [
-        "An intruder does not always make a new account. Adding a public key to an existing user's `~/.ssh/authorized_keys` usually gives lasting SSH access without a password.",
-        "For example, `ls -l ~kim/.ssh/authorized_keys` shows it was changed at 03:10, and it now holds two key lines where Kim has one laptop.",
-        "Linux does not log edits to `authorized_keys` by default. Check file modification times, unexpected lines inside the file, and whether anyone ran an editor or redirection around that time. A dull username or key comment proves nothing on its own."
+        "An intruder does not have to make an account. Adding their own **public key** to a user's list of allowed keys lets them sign in as that user without the password.",
+        "The list is the file `~/.ssh/authorized_keys`. `~` stands for that user's home folder. Linux does not log edits to it by default."
+      ],
+      "list": [
+        "- One line in the file: one key that opens the account\n- The end of a line is a comment, which anyone can write\n- `ls -l <file>`: when the file last changed\n- Check every account's list, not only one"
+      ],
+      "steps": [
+        {
+          "name": "A list with one line too many",
+          "output": "$ sudo ls -l /home/kim/.ssh/authorized_keys\n-rw------- 1 kim kim 196 Nov 11 03:10 /home/kim/.ssh/authorized_keys\n$ sudo cat /home/kim/.ssh/authorized_keys\nssh-ed25519 <key> kim@laptop\nssh-ed25519 <key> kim@laptop",
+          "see": "Kim has one laptop, the file has two lines, and it changed at 03:10. The comments are the same, which proves nothing. `<key>` stands for the long value."
+        }
+      ],
+      "goals": [
+        {
+          "task": "You have removed a stranger's key from the account `deploy`. What else do you look at before you say the way in is closed?",
+          "answer": "- The key lists of every other account, `root` included\n- New accounts and new group members\n- How the key was added in the first place",
+          "working": [
+            "One way in was found, which does not show it was the only one."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ordinary work looks the same",
+      "text": [
+        "Administrators create accounts every week, with the same commands and the same lines. The log shows what was done. Whether it was expected comes from somewhere else."
+      ],
+      "list": [
+        "- Is there a request that names this account?\n- Is the address one that person uses?\n- Is the hour one they work?\n- A dull name proves nothing either way"
+      ],
+      "goals": [
+        {
+          "task": "A ticket asks `it-admin` to create `maria`, and the log shows just that. But `it-admin` signed in from an address never seen before. What now?",
+          "answer": "Ask the real `it-admin`, by a route you already trust.",
+          "working": [
+            "- The ticket explains the account\n- It does not explain the address, so the sign-in is still open"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Tell the story of these lines, and say what you cannot tell from them.",
+          "record": "16:00 sshd: Accepted password for sam from 198.51.100.33\n16:02 sudo:  sam : TTY=pts/2 ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo svc1\n16:02 usermod: add 'svc1' to group 'sudo'",
+          "answer": "- `sam` signed in from `198.51.100.33` and used `sudo` to add `svc1` to `sudo`\n- Not shown: who created `svc1`, and whether anyone asked for this",
+          "working": [
+            "- The `sudo` line ties the change to `sam`'s account\n- This is Ubuntu, so the group `sudo` means root rights"
+          ]
+        },
+        {
+          "task": "Put these in order:\n- Find that user's sign-in and its address\n- Notice the new account line\n- Look for a request that expects it\n- Find the `sudo` line just before it",
+          "answer": "- Notice the new account line\n- Find the `sudo` line just before it\n- Find that user's sign-in and its address\n- Look for a request that expects it",
+          "working": [
+            "Each step uses what the one before it found."
+          ]
+        }
       ]
     }
   ],
@@ -40,33 +141,49 @@
       "id": "group",
       "prompt": "A log shows `usermod` adding `temp` to `wheel` on Rocky Linux. Why does this matter?",
       "answer": "`temp` can now act as administrator",
-      "wrong": ["`temp` can now read all mail", "`temp` cannot sign in any more", "`temp` became a service account"],
+      "wrong": [
+        "`temp` can now read all mail",
+        "`temp` cannot sign in any more",
+        "`temp` became a service account"
+      ],
       "why": "`wheel` usually gives administrator rights through `sudo` on Rocky.",
-      "hint": "What does that group allow? Part 1."
+      "hint": "What may members of that group do? Part 1."
     },
     {
       "id": "trace",
       "prompt": "Log: `02:01 sshd: Accepted password for ana from 203.0.113.9`, `02:04 sudo: ana : COMMAND=/usr/sbin/useradd ops2`, `02:04 useradd: new user: name=ops2`. Where did the person behind `ops2` connect from?",
       "answer": "`203.0.113.9`, using `ana`'s account",
-      "wrong": ["From the server itself, as `root` made it", "From `ops2`'s own computer", "It cannot be traced from these lines"],
+      "wrong": [
+        "From the server itself, as `root` made it",
+        "From `ops2`'s own computer",
+        "It cannot be traced from these lines"
+      ],
       "why": "The `sudo` line names `ana`, and `ana`'s sign-in line gives the address.",
-      "hint": "Start at `useradd` and walk back one line at a time. Part 2."
+      "hint": "Which line ties the account to a person, and which shows the address? Part 2."
     },
     {
       "id": "keys",
       "prompt": "You remove a stranger's key from `deploy`'s `authorized_keys`. What else do you check before calling the way in closed?",
       "answer": "The other accounts' key files",
-      "wrong": ["The size of the journal", "The server's host name", "The time of the next reboot"],
+      "wrong": [
+        "The size of the journal",
+        "The server's host name",
+        "The time of the next reboot"
+      ],
       "why": "Whoever added one key may have added others, under any account.",
-      "hint": "Where else can a key be left? Part 3."
+      "hint": "Is there only one list of keys on a server? Part 3."
     },
     {
       "id": "judge",
       "prompt": "A ticket asks `it-admin` to create `maria`, and the log shows just that. But `it-admin` signed in from an address never seen before. What now?",
       "answer": "Ask the real `it-admin`",
-      "wrong": ["Nothing, the ticket matches", "Delete `maria` straight away", "Clear the odd sign-in line"],
+      "wrong": [
+        "Nothing, the ticket matches",
+        "Delete `maria` straight away",
+        "Clear the odd sign-in line"
+      ],
       "why": "The change fits the ticket, yet someone else may hold the account that made it.",
-      "hint": "Who was really signed in? Part 2."
+      "hint": "Does the ticket explain everything? Part 4."
     }
   ],
   "practice": [],

@@ -4,35 +4,143 @@
   "title": "Who signed in over SSH?",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 18,
   "summary": "Read SSH sign-ins across the journal, auth logs, and login history to see who got in, from where, and how.",
   "after": [
     "logs"
   ],
   "parts": [
     {
-      "title": "Where SSH logs live",
+      "title": "Where SSH sign-ins are written",
       "text": [
-        "OpenSSH records sign-ins in the systemd journal. On **Ubuntu**, the service is `ssh` (`journalctl -u ssh`) and `rsyslog` writes text copies to `/var/log/auth.log`. On **Rocky Linux**, the service is `sshd` (`journalctl -u sshd`) and `rsyslog` writes text copies to `/var/log/secure`.",
-        "On minimal systems without `rsyslog`, those text files may not exist, but the journal still has the messages."
+        "**SSH** is the usual way to sign in to a Linux server over a network. The program that answers on the server, the SSH server, writes a line about each attempt.",
+        "Those lines go to the **journal**, the log that the system itself keeps. Many servers also copy them into a text file. Where to look depends on the system."
+      ],
+      "list": [
+        "- Ubuntu: `journalctl -u ssh`, or the file `/var/log/auth.log`\n- Rocky Linux: `journalctl -u sshd`, or the file `/var/log/secure`\n- `journalctl -u <service>` (`--unit`): the lines of one service\n- `--since yesterday` (`-S`): only from yesterday on\n- `sudo` in front: needed to read other users' lines and these files"
+      ],
+      "steps": [
+        {
+          "name": "A sign-in in the journal",
+          "output": "$ sudo journalctl -u ssh --since yesterday\nNov 03 08:12:44 db01 sshd-session[2211]: Accepted publickey for farah from 198.51.100.24 port 50122 ssh2: ED25519 SHA256:<fingerprint>",
+          "see": "Read it from the left: when, on which server, which program, then what happened.",
+          "then": [
+            "`farah` is the account, `198.51.100.24` the address it came from, and `50122` the port on that side."
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "task": "A small Rocky Linux server has no text log files at all. How do you read yesterday's SSH lines?",
+          "answer": "`sudo journalctl -u sshd --since yesterday`",
+          "working": [
+            "On Rocky the service is `sshd`, and the journal is there without the text files."
+          ]
+        }
+      ],
+      "more": [
+        "The text copies are written by a program called `rsyslog`. A minimal system may not have it."
       ]
     },
     {
-      "title": "Accepted, failed, and spraying",
+      "title": "Accepted and failed",
       "text": [
-        "Look for `Accepted password` or `Accepted publickey` for successful sign-ins, and `Failed password` or `Invalid user` for failed ones. Each line names the account, the source address, and the port.",
-        "A key is far harder to guess than a password. If a key sign-in (`Accepted publickey`) is unexpected, check which key was used: someone holds its private half, or added their own. Many failed attempts from one address across many account names often means **password spraying**: few tries per account can avoid lockouts and alerts.",
-        "For example, one address tries `amy`, then `ben`, then `cat`, thirty names in a minute, once each. None of them locks, and the log shows thirty `Failed password` lines from one source.",
-        "For example, `Accepted publickey for deploy` from an address nobody recognises means a key in that account's list was used, so you read the list."
+        "Two words carry most of the meaning. **Accepted** means the sign-in worked. **Failed** means it was refused.",
+        "The line also says how the person proved who they are: with a password, or with a **key**, a file on their computer that only they should have."
+      ],
+      "list": [
+        "- `Accepted password`: a password was right\n- `Accepted publickey`: a key was used, and its fingerprint follows\n- `Failed password`: a wrong password\n- `Invalid user`: the name does not exist on this server"
+      ],
+      "steps": [
+        {
+          "name": "A guess at a name that does not exist",
+          "output": "Nov 03 02:10:03 db01 sshd-session[3104]: Invalid user oracle from 203.0.113.50 port 41822\nNov 03 02:10:05 db01 sshd-session[3104]: Failed password for invalid user oracle from 203.0.113.50 port 41822 ssh2",
+          "see": "Nobody here is called `oracle`, so someone is trying common names."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What happened, and how was the second attempt proved?",
+          "record": "Nov 05 09:01:11 db01 sshd-session[881]: Failed password for piotr from 198.51.100.9 port 40010 ssh2\nNov 05 09:01:30 db01 sshd-session[885]: Accepted publickey for piotr from 198.51.100.9 port 40014 ssh2: ED25519 SHA256:<fingerprint>",
+          "answer": "`piotr` failed with a password once, then signed in with a key from the same address.",
+          "working": [
+            "- Line one says `Failed password`\n- Line two says `Accepted publickey`"
+          ]
+        },
+        {
+          "task": "`ana` only ever types a password. This line appears at 03:00. What does it suggest?",
+          "record": "Nov 06 03:00:12 db01 sshd-session[902]: Accepted publickey for ana from 203.0.113.77 port 52200 ssh2: RSA SHA256:<fingerprint>",
+          "answer": "Someone holds a key that opens the account: either a stolen one or one that was added.",
+          "working": [
+            "- `publickey` means no password was asked\n- So the account's list of allowed keys is the next thing to read"
+          ]
+        }
       ]
     },
     {
-      "title": "Using last and lastb",
+      "title": "Many names, few tries",
       "text": [
-        "On Rocky Linux, `last` reads `/var/log/wtmp` and shows successful logins, logouts, and reboots, newest first. It misses SSH connections that opened no terminal, such as a file copy. `lastb` reads `/var/log/btmp` and lists failed login attempts. Reading `/var/log/btmp` usually needs `sudo` or root.",
-        "For example, a `scp` copy at 23:00 leaves an `Accepted` line in the journal and may leave none in `last`.",
-        "Ubuntu 26.04 no longer includes `lastb`, and has `last` only once the `wtmpdb` package is installed, which keeps its own database. There, read sign-ins with `journalctl -u ssh`.",
-        "`last` and `lastb` give a quick summary, but the journal and auth log carry more detail, such as the authentication method."
+        "A server may lock an account after a few wrong passwords. An attacker gets round this by trying one or two common passwords on many accounts. This is called **password spraying**.",
+        "You see it in the shape of the lines: one address, many names, a short time. Trying many passwords on one name is **guessing** that account."
+      ],
+      "list": [
+        "- One address, many names, few tries each: spraying\n- One address, one name, many tries: guessing\n- A `Failed` run followed by `Accepted` from the same address: a guess may have worked"
+      ],
+      "steps": [
+        {
+          "name": "One address, one try for each name",
+          "output": "03:15:01 Failed password for amy from 203.0.113.80\n03:15:03 Failed password for ben from 203.0.113.80\n03:15:05 Failed password for cleo from 203.0.113.80\n03:15:07 Failed password for dan from 203.0.113.80",
+          "see": "Shortened to the parts that matter. No account has two tries, so none of them locks."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Is this spraying or guessing, and what would you check first?",
+          "record": "11:40:01 Failed password for lee from 198.51.100.200\n11:40:03 Failed password for lee from 198.51.100.200\n11:40:05 Failed password for lee from 198.51.100.200\n(40 more lines like these)\n11:41:30 Accepted password for lee from 198.51.100.200",
+          "answer": "Guessing one account, and it worked. Check what that session did.",
+          "working": [
+            "- One name, many tries\n- The last line is `Accepted` from the same address"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The sign-in history",
+      "text": [
+        "Besides the logs, Linux keeps a history of sign-ins in files of its own, read with `last` and `lastb`. It is a quick summary with less detail.",
+        "It does not see everything. A connection that opens no terminal, such as copying a file, may be missing from it."
+      ],
+      "list": [
+        "- `last`: successful sign-ins and restarts, newest first\n- `lastb`: failed tries, on Rocky Linux, and it needs `sudo`\n- Ubuntu 26.04 has no `lastb`, and has `last` only with the `wtmpdb` package\n- The journal has everything `last` shows, and more"
+      ],
+      "goals": [
+        {
+          "task": "You must list every SSH sign-in to a Rocky server last night, file copies included. What do you read?",
+          "answer": "The journal: `sudo journalctl -u sshd`, limited to last night.",
+          "working": [
+            "`last` can miss a connection that opened no terminal."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Write a short account of these lines: who, from where, how, and what is still unknown.",
+          "record": "22:01:02 Failed password for invalid user admin from 203.0.113.61\n22:01:05 Failed password for root from 203.0.113.61\n22:01:09 Failed password for backup from 203.0.113.61\n22:01:20 Accepted password for backup from 203.0.113.61",
+          "answer": "- `203.0.113.61` failed on several names, then signed in as `backup` with a password\n- Unknown: who was at that address, and what was done in the session",
+          "working": [
+            "The accepted line proves the password was right. It does not prove who typed it."
+          ]
+        },
+        {
+          "task": "A server running Ubuntu has no `/var/log/secure`. A colleague says its sign-ins are lost. Are they right?",
+          "answer": "No. That file is the Rocky Linux name. Ubuntu has `/var/log/auth.log`, and the journal has the lines too."
+        }
       ]
     }
   ],
@@ -41,33 +149,49 @@
       "id": "rocky-log",
       "prompt": "A small Ubuntu server has no `/var/log/secure` and no `/var/log/auth.log`. Which command lists yesterday's failed SSH passwords?",
       "answer": "`journalctl -u ssh --since yesterday`",
-      "wrong": ["`journalctl -u sshd --since yesterday`", "`cat /var/log/secure`", "`last --since yesterday`"],
+      "wrong": [
+        "`journalctl -u sshd --since yesterday`",
+        "`cat /var/log/secure`",
+        "`last --since yesterday`"
+      ],
       "why": "On Ubuntu the service is `ssh`. The journal has the messages even without text files.",
-      "hint": "What is the service called on Ubuntu? Part 1."
+      "hint": "Which systems have which files, and what is there on both? Part 1."
     },
     {
       "id": "lastb",
       "prompt": "You must list every SSH sign-in to a Rocky server last night, file copies included. What do you read?",
       "answer": "`journalctl -u sshd`",
-      "wrong": ["`last` on its own", "`lastb` on its own", "`journalctl -u ssh`"],
+      "wrong": [
+        "`last` on its own",
+        "`lastb` on its own",
+        "`journalctl -u ssh`"
+      ],
       "why": "`last` can miss connections with no terminal. The journal of `sshd` has an `Accepted` line for each.",
-      "hint": "Which record misses copies? Part 3."
+      "hint": "What can the sign-in history miss? Part 4."
     },
     {
       "id": "spray",
       "prompt": "Why can password spraying get past a lockout after five wrong tries?",
       "answer": "Each account gets only a try or two",
-      "wrong": ["It signs in with keys instead", "It comes from the server itself", "It waits for accounts to unlock"],
+      "wrong": [
+        "It signs in with keys instead",
+        "It comes from the server itself",
+        "It waits for accounts to unlock"
+      ],
       "why": "The count is kept per account, and no single account reaches it.",
-      "hint": "What does the lockout count? Part 2."
+      "hint": "How many tries does each account get? Part 3."
     },
     {
       "id": "method",
       "prompt": "`Accepted publickey for ana` appears at 03:00. Ana only ever types a password. What does the line suggest?",
       "answer": "Someone has a key that opens the account",
-      "wrong": ["Ana's password was guessed after many tries during the night", "Ana's password was locked", "The server rejected the sign-in"],
+      "wrong": [
+        "Ana's password was guessed after many tries during the night",
+        "Ana's password was locked",
+        "The server rejected the sign-in"
+      ],
       "why": "The method was a key, so someone holds a private half or added their own.",
-      "hint": "What did the server accept as proof? Part 2."
+      "hint": "What does the word after `Accepted` say? Part 2."
     }
   ],
   "practice": [],

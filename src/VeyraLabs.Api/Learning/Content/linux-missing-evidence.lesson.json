@@ -4,34 +4,145 @@
   "title": "What Linux does not record by default",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 10,
+  "minutes": 16,
   "summary": "Linux records sign-ins and services by default, not every program or file read. Know what is missing so you do not guess.",
   "after": [
     "linux-signins"
   ],
   "parts": [
     {
-      "title": "Default gaps",
+      "title": "What is recorded by default",
       "text": [
-        "By default, Linux logs SSH sign-ins, `sudo` commands, and systemd service events. It does **not** log every program a user runs or every file a user reads.",
-        "If nothing was recording those actions, finding no entry in the log proves nothing about whether a program ran or a file was read.",
-        "For example, a watch on `/etc/shadow` says who opened that file. It says nothing about who opened `/etc/hosts`."
+        "By default Linux records sign-ins, commands run through `sudo`, and services starting and stopping. It does not record every program that runs or every file that is read.",
+        "So a missing line can mean two very different things: it did not happen, or nothing was watching."
+      ],
+      "list": [
+        "- Recorded: SSH sign-ins, `sudo` commands, service events\n- Not recorded: ordinary programs, reading files, editing files\n- Before you say \"it did not happen\", ask what would have written it down"
+      ],
+      "steps": [
+        {
+          "name": "All that the log has for one session",
+          "output": "10:00 sshd: Accepted password for kim from 198.51.100.7\n10:20 sshd: Disconnected from user kim 198.51.100.7",
+          "see": "Kim was connected for twenty minutes. The log says nothing about what Kim did without `sudo`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Someone asks whether `kim` opened `/etc/hosts` in that session. What do you say?",
+          "answer": "These logs cannot determine it.",
+          "working": [
+            "Reading a file is not recorded by default, so the silence proves nothing."
+          ]
+        }
       ]
     },
     {
-      "title": "What auditd adds",
+      "title": "What the audit system adds",
       "text": [
-        "The Linux Audit framework (`auditd`) can record system calls (requests programs make to the kernel), such as `execve`, which starts a program, and watches on specific files. Do not assume it is there. `systemctl status auditd` shows whether it is running. On Ubuntu, `sudo apt install auditd` installs it.",
-        "With no rules, `auditd` still records some events, such as sign-ins and services starting. It records each program start or file read only if a rule asks for it. You query its logs with `ausearch`, for example by syscall (`-sc execve`) or key (`-k`), with `-i` to decode IDs and text.",
-        "For example, on a fresh install `ausearch -m USER_LOGIN` lists sign-ins, while `ausearch -sc execve` finds no programs."
+        "The **Linux Audit** system, run by a program called `auditd`, can record what is not recorded otherwise. It writes what its **rules** ask for, such as every use of one file or every program start.",
+        "It may not be installed. Check before you count on it."
+      ],
+      "list": [
+        "- `systemctl status auditd`: is it running?\n- `auditctl -l` (`--list`): which rules are set\n- `ausearch -k <key>` (`--key`): the records of the rule with that label\n- `-i` (`--interpret`): show names instead of numbers\n- `auid`: the account that first signed in. It stays the same through `sudo`"
+      ],
+      "steps": [
+        {
+          "name": "A watch on one file",
+          "output": "$ sudo auditctl -l\n-w /etc/app/secret.conf -p rwa -k appsecret",
+          "see": "This rule watches one file. `-p rwa` means reading, writing and changing its attributes, and `appsecret` is the label."
+        },
+        {
+          "name": "One of its records",
+          "output": "$ sudo ausearch -k appsecret -i\ntype=SYSCALL msg=audit(11/16/2026 13:02:10.120:512) : syscall=openat success=yes auid=kim uid=root comm=cat exe=/usr/bin/cat key=appsecret",
+          "see": "The file was opened with `cat`, by a process running as `root` that `kim` started. Only some of the fields are shown."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A server has one rule, the watch above. Which question can its audit records answer?",
+          "answer": "Who used `/etc/app/secret.conf`, from the time the rule was set.",
+          "working": [
+            "Nothing is recorded about other files or about which programs ran."
+          ]
+        },
+        {
+          "task": "Who did this, and with which rights?",
+          "record": "type=SYSCALL ... success=yes auid=lee uid=root comm=vim exe=/usr/bin/vim key=appsecret",
+          "answer": "`lee`, acting as `root`.",
+          "working": [
+            "- `auid` is who signed in: `lee`\n- `uid` is the rights the program had: `root`"
+          ]
+        }
+      ],
+      "more": [
+        "With no rules, `auditd` still records some events, such as sign-ins and services starting. On Ubuntu it is installed with `sudo apt install auditd`."
       ]
     },
     {
       "title": "Why shell history is not proof",
       "text": [
-        "Files such as `~/.bash_history` belong to the user and are easy to edit, truncate, or skip entirely. A user can turn off history in a session or run commands through a script or program that never writes to it.",
-        "Treat shell history as a helpful clue, never as complete proof. Say **\"these logs cannot determine it\"** when no reliable record exists. Enabling `auditd` rules helps from that day on and recovers nothing from before.",
-        "For example, a watch added at noon on Friday records an edit made at one o'clock. An edit made that morning is not in its records."
+        "The **shell** keeps a list of typed commands, for example in `~/.bash_history`. It is there for the user's comfort, and the user controls it."
+      ],
+      "list": [
+        "- It can be edited or emptied\n- It can be switched off for a session\n- Commands run from a script or a program may never appear\n- Use it as a clue, never as proof of what did not happen"
+      ],
+      "steps": [
+        {
+          "name": "A history that leaves much out",
+          "output": "$ sudo cat /home/kim/.bash_history\ncd /srv/data\nls\nexit",
+          "see": "This proves at most that these lines were saved. It does not show that nothing else was typed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A user's history shows no copy command. A network log shows a large copy from that account. Which do you rely on?",
+          "answer": "The network log.",
+          "working": [
+            "A history can simply lack the line."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Only from now on",
+      "text": [
+        "A new rule records from the moment it is set. It recovers nothing from before.",
+        "**\"These logs cannot determine it\"** is a real finding. Say what is shown, what is not, and what would have shown it."
+      ],
+      "list": [
+        "- State what the records prove\n- State what they cannot show\n- Name the setting that would have shown it"
+      ],
+      "goals": [
+        {
+          "task": "A watch was added on Tuesday at 09:00. The file was changed that day at 08:30 and at 10:00. What do the audit records show?",
+          "answer": "Only the 10:00 change.",
+          "working": [
+            "The rule did not exist at 08:30."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A manager asks: \"Did anyone read the salary file last night?\" The server has `auditd` running with no rules. Answer in two sentences.",
+          "answer": "The logs cannot tell, because nothing recorded reading that file. A watch on the file would record it from now on.",
+          "working": [
+            "`auditd` running is not enough: it needs a rule."
+          ]
+        },
+        {
+          "task": "What is proved here, and what is not?",
+          "record": "type=SYSCALL msg=audit(11/17/2026 22:14:03.551:901) : syscall=openat success=yes auid=omar uid=root comm=less key=salaries",
+          "answer": "- Proved: a process of `omar`, running as `root`, opened the file at 22:14\n- Not proved: what was done with its contents, or that Omar was the person typing",
+          "working": [
+            "The record names an account and a program, not a person or a purpose."
+          ]
+        }
       ]
     }
   ],
@@ -40,33 +151,49 @@
       "id": "default",
       "prompt": "A server has one `auditd` rule: a watch on `/etc/app/secret.conf`. Which question can its logs answer?",
       "answer": "Who opened `secret.conf`",
-      "wrong": ["Which programs ran overnight", "Who has read `/etc/passwd`", "What `ana` typed in the shell"],
+      "wrong": [
+        "Which programs ran overnight",
+        "Who has read `/etc/passwd`",
+        "What `ana` typed in the shell"
+      ],
       "why": "Only what a rule asks for is recorded.",
-      "hint": "What was being watched? Parts 1 and 2."
+      "hint": "What was the one rule watching? Part 2."
     },
     {
       "id": "distro",
       "prompt": "`auditd` runs with no rules. You ask it who read `/etc/app.conf` this morning. What do you get?",
       "answer": "No record of that read",
-      "wrong": ["The name of each reader", "Only the reads by root", "The last reader's address"],
+      "wrong": [
+        "The name of each reader",
+        "Only the reads by root",
+        "The last reader's address"
+      ],
       "why": "A file read is recorded only if a rule asks for it.",
-      "hint": "What does it record by default? Part 2."
+      "hint": "What makes `auditd` record a read? Part 2."
     },
     {
       "id": "history",
       "prompt": "A user's `~/.bash_history` shows no copy command. A network log shows a large copy from that account. Which is more trustworthy?",
       "answer": "The network log, as history is easy to skip",
-      "wrong": ["The history file, as the shell writes down every command run", "Neither, so nothing happened", "Both, and they must then agree"],
+      "wrong": [
+        "The history file, as the shell writes down every command run",
+        "Neither, so nothing happened",
+        "Both, and they must then agree"
+      ],
       "why": "History can be edited, switched off or bypassed.",
-      "hint": "Who controls the history file? Part 3."
+      "hint": "Who can change the history? Part 3."
     },
     {
       "id": "later",
       "prompt": "A watch on a file was added on Tuesday at 09:00. The file was changed that day at 08:30 and at 10:00. What do the audit records show?",
       "answer": "Only the 10:00 change",
-      "wrong": ["Both of the changes", "Only the 08:30 change", "Neither of the changes"],
+      "wrong": [
+        "Both of the changes",
+        "Only the 08:30 change",
+        "Neither of the changes"
+      ],
       "why": "A rule records from the moment it is added, never before.",
-      "hint": "When did recording start? Part 3."
+      "hint": "From when does a rule record? Part 4."
     }
   ],
   "practice": [],

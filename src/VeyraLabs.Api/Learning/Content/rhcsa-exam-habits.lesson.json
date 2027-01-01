@@ -243,7 +243,7 @@
           "command": "sudo firewall-cmd --permanent --list-services\nsudo firewall-cmd --list-services",
           "output": "cockpit dhcpv6-client ssh\ncockpit dhcpv6-client ssh",
           "others": [
-            {"task": "Show that both the saved and the running firewall rules leave out the service `ftp`.", "command": "sudo firewall-cmd --permanent --list-services\nsudo firewall-cmd --list-services", "output": "cockpit dhcpv6-client ssh\ncockpit dhcpv6-client ssh"}
+            {"task": "Show that neither the saved nor the running firewall rules open any port of their own.", "command": "sudo firewall-cmd --permanent --list-ports\nsudo firewall-cmd --list-ports", "output": "", "note": "Both print an empty line: no port is open."}
           ]
         },
         {

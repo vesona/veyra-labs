@@ -324,7 +324,7 @@
           "output": "",
           "note": "The time differs on your machine.",
           "others": [
-            {"task": "Check by name, with two questions, that `servera` answers.", "command": "ping -c 2 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms"}
+            {"task": "Check by name, with two questions, that `servera` answers.", "command": "ping -c 2 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms", "note": "The time differs on your machine."}
           ]
         },
         {

@@ -446,7 +446,7 @@
           "command": "mkdir big-copies\nfind depot -type f -size +50k -exec cp -a {} big-copies/ \\;\nls big-copies",
           "output": "video.bin",
           "others": [
-            {"task": "Copy every file in `depot` whose name ends in `.txt` into a new folder `text-copies`, keeping its times. Show what arrived.", "command": "mkdir text-copies\nfind depot -type f -name \"*.txt\" -exec cp -a {} text-copies/ \\;\nls text-copies", "output": "note.txt\nplan.txt"}
+            {"task": "Copy every file in `depot` whose name ends in `.txt` into a new folder `text-copies`, keeping its times. Show what arrived.", "command": "mkdir text-copies\nfind depot -type f -name \"*.txt\" -exec cp -a {} text-copies/ \\;\nls text-copies", "output": "note.txt  plan.txt"}
           ]
         },
         {
@@ -454,7 +454,7 @@
           "command": "find depot -name \"*.bak\" -mtime +10 -delete\nfind depot -name \"*.bak\"",
           "output": "depot/new.bak",
           "others": [
-            {"task": "In a new folder `scratch`, make two files ending in .tmp dated 30 days ago, and a new one. Delete those more than 10 days old, and list what is left.", "command": "mkdir scratch\ntouch -d \"30 days ago\" scratch/old1.tmp scratch/old2.tmp\ntouch scratch/now.tmp\nfind scratch -name \"*.tmp\" -mtime +10 -delete\nls scratch", "output": "now.tmp"}
+            {"task": "Delete the `.txt` files in `depot` that are more than 100 days old, and no others. Then list the `.txt` files that are left.", "command": "find depot -name \"*.txt\" -mtime +100 -delete\nfind depot -name \"*.txt\"", "output": "depot/note.txt"}
           ]
         }
       ],

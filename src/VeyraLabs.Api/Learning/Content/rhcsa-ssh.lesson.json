@@ -204,7 +204,7 @@
           "output": "sending incremental file list\na.txt\nb.txt\nc.txt\n\ntotal size is 14\na.txt\nb.txt\nc.txt",
           "note": "If you did the prediction, `c.txt` is there too.",
           "others": [
-            {"task": "Copy the contents of `docs` into a folder `second`, and list it.", "command": "rsync -av docs/ second/\nls second", "output": "sending incremental file list\na.txt\nb.txt\n\ntotal size is 8\na.txt\nb.txt"}
+            {"task": "Copy the contents of `docs` into a folder `second`, and list it.", "command": "rsync -av docs/ second/\nls second", "output": "sending incremental file list\na.txt\nb.txt\n\ntotal size is 8\na.txt  b.txt"}
           ]
         },
         {
@@ -342,7 +342,7 @@
           "command": "systemctl is-enabled sshd",
           "output": "enabled",
           "others": [
-            {"task": "Check that the SSH service on this machine runs now.", "command": "systemctl is-active sshd", "output": "active"}
+            {"task": "Check that the time service `chronyd` on this machine will start after a restart.", "command": "systemctl is-enabled chronyd", "output": "enabled"}
           ]
         },
         {

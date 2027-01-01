@@ -57,7 +57,7 @@
           "command": "touch a.txt\nln a.txt b.txt\nls -i a.txt b.txt",
           "output": "131005 a.txt\n131005 b.txt",
           "others": [
-            {"task": "Make an empty file `one.txt` and a hard link `two.txt` to it. Show that the two have one inode number.", "command": "touch one.txt\nln one.txt two.txt\nls -i one.txt two.txt", "output": "131001 one.txt\n131001 two.txt"}
+            {"task": "Make an empty file `one.txt` and a hard link `two.txt` to it. Show that the two have one inode number.", "command": "touch one.txt\nln one.txt two.txt\nls -i one.txt two.txt", "output": "131001 one.txt  131001 two.txt"}
           ]
         },
         {
@@ -277,7 +277,7 @@
           "command": "ln report.txt report-copy\nls -i report.txt report-copy",
           "output": "131006 report-copy\n131006 report.txt",
           "others": [
-            {"task": "Make a file `bill.txt`, give it a second name `bill-copy` that keeps working if `bill.txt` is deleted, and show that both have one number.", "command": "touch bill.txt\nln bill.txt bill-copy\nls -i bill.txt bill-copy", "output": "131001 bill-copy\n131001 bill.txt"}
+            {"task": "Make a file `bill.txt`, give it a second name `bill-copy` that keeps working if `bill.txt` is deleted, and show that both have one number.", "command": "touch bill.txt\nln bill.txt bill-copy\nls -i bill.txt bill-copy", "output": "131001 bill-copy  131001 bill.txt"}
           ]
         },
         {

@@ -103,7 +103,7 @@
           "command": "sudo timedatectl set-ntp false\nsystemctl is-active chronyd\nsudo timedatectl set-ntp true\nsystemctl is-active chronyd",
           "output": "inactive\nactive",
           "others": [
-            {"task": "Switch synchronizing off, check what `timedatectl` says, and switch it on again.", "command": "sudo timedatectl set-ntp false\ntimedatectl\nsudo timedatectl set-ntp true\ntimedatectl", "output": "               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: no\n              NTP service: inactive\n          RTC in local TZ: no\n               Local time: Fri 2027-01-01 05:27:16 UTC\n           Universal time: Fri 2027-01-01 05:27:16 UTC\n                 RTC time: Fri 2027-01-01 05:27:16\n                Time zone: Etc/UTC (UTC, +0000)\nSystem clock synchronized: yes\n              NTP service: active\n          RTC in local TZ: no"}
+            {"task": "Switch synchronizing off, check what `timedatectl` says, and switch it on again.", "command": "sudo timedatectl set-ntp false\ntimedatectl\nsudo timedatectl set-ntp true\ntimedatectl", "output": "System clock synchronized: no\n              NTP service: inactive\nSystem clock synchronized: yes\n              NTP service: active", "note": "Only the two lines about synchronizing are shown, first with it off and then with it on."}
           ]
         }
       ]
@@ -175,7 +175,7 @@
           "command": "chronyc sources",
           "output": "MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* ntp1.example.com              2   6   377    21  +120us[ +150us] +/-   12ms\n^+ ntp2.example.com              2   6   377    24  +157us[ +191us] +/-   13ms",
           "others": [
-            {"task": "Find out which time servers this machine is set to use in its settings file.", "command": "grep -E '^(server|pool)' /etc/chrony.conf", "output": "server ntp1.example.com iburst"}
+            {"task": "Ask `chronyd` how the clock is doing, and find the name of the server it follows.", "command": "chronyc tracking", "output": "Reference ID    : C0000201 (ntp1.example.com)\nStratum         : 3\nLeap status     : Normal", "note": "There are more lines. Your numbers differ."}
           ]
         }
       ]

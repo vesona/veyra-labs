@@ -74,7 +74,7 @@
           "command": "systemctl is-enabled firewalld",
           "output": "enabled",
           "others": [
-            {"task": "Check that the firewall runs right now.", "command": "sudo firewall-cmd --state", "output": "running"}
+            {"task": "Check that the time service `chronyd` will start again after a restart.", "command": "systemctl is-enabled chronyd", "output": "enabled"}
           ]
         },
         {
@@ -353,7 +353,7 @@
           "command": "sudo firewall-cmd --permanent --zone=work --add-source=203.0.113.0/24\nsudo firewall-cmd --permanent --zone=work --add-service=http\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=work --list-all",
           "output": "success\nsuccess\nsuccess\nwork (active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: 203.0.113.0/24\n  services: cockpit dhcpv6-client http ssh\n  ports: 6100/tcp\n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: ",
           "others": [
-            {"task": "Sort the network `198.51.100.0/24` into the zone `home`, allow web traffic (https) there, and show the zone. Check that SSH is allowed in it.", "command": "sudo firewall-cmd --permanent --zone=home --add-source=198.51.100.0/24\nsudo firewall-cmd --permanent --zone=home --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=home --list-all", "output": "success\nsuccess\nsuccess\nhome (active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: 198.51.100.0/24\n  services: cockpit dhcpv6-client https mdns samba-client ssh\n  ports: \n  protocols: \n  forward: yes", "note": "There are more lines; these are the first."}
+            {"task": "Sort the network `198.51.100.0/24` into the zone `home`, allow web traffic (https) there, and show the zone. Check that SSH is allowed in it.", "command": "sudo firewall-cmd --permanent --zone=home --add-source=198.51.100.0/24\nsudo firewall-cmd --permanent --zone=home --add-service=https\nsudo firewall-cmd --reload\nsudo firewall-cmd --zone=home --list-all", "output": "success\nsuccess\nsuccess\nhome (active)\n  sources: 198.51.100.0/24\n  services: cockpit dhcpv6-client https mdns samba-client ssh", "note": "Some lines of the list are left out."}
           ]
         }
       ],
@@ -395,7 +395,7 @@
           "output": "public (default, active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: enp1s0\n  sources: \n  services: cockpit dhcpv6-client http ssh\n  ports: 7090/tcp\n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: \n\trule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept",
           "note": "What you opened and saved earlier is listed too.",
           "others": [
-            {"task": "Show everything the zone `dmz` allows.", "command": "sudo firewall-cmd --zone=dmz --list-all", "output": "dmz\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: \n  sources: \n  services: ssh\n  ports: \n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: ", "note": "There are more lines; these are the first."}
+            {"task": "Show everything the zone `dmz` allows.", "command": "sudo firewall-cmd --zone=dmz --list-all", "output": "dmz\n  services: ssh\n  ports: ", "note": "Only some lines are shown."}
           ]
         }
       ]

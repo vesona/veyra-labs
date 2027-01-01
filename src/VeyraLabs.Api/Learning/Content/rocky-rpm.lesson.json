@@ -87,7 +87,7 @@
           "output": "Name        : sudo\nSummary     : Allows restricted root access for specified users",
           "note": "There is more in the output.",
           "others": [
-            {"task": "Read what the package `bash` is for.", "command": "rpm -qi bash", "output": "Name        : bash\nVersion     : 5.2.26\nRelease     : 6.el10\nArchitecture: x86_64\nInstall Date: Sun Nov 22 05:38:19 2026\nGroup       : Unspecified\nSize        : 8542584\nLicense     : GPL-3.0-or-later\nSignature   : RSA/SHA256, Key ID 5b106c736fedfc85\nSource RPM  : bash-5.2.26-6.el10.src.rpm\nPackager    : Rocky Linux Build System (Peridot) <releng@rockylinux.org>\nVendor      : Rocky Enterprise Software Foundation\nURL         : https://www.gnu.org/software/bash\nSummary     : The GNU Bourne Again shell", "note": "There are more lines; these are the first."}
+            {"task": "Read what the package `bash` is for.", "command": "rpm -qi bash", "output": "Name        : bash\nSummary     : The GNU Bourne Again shell", "note": "There is more in the output."}
           ]
         },
         {
@@ -204,7 +204,7 @@
           "command": "rpm -qpl tree-2.1.0-8.el10.x86_64.rpm",
           "output": "/usr/bin/tree\n/usr/share/doc/tree\n/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
           "others": [
-            {"task": "Show what the package file of `tree` in your folder is for.", "command": "rpm -qpi tree-2.1.0-8.el10.x86_64.rpm", "output": "Name        : tree\nVersion     : 2.1.0\nRelease     : 8.el10\nArchitecture: x86_64\nInstall Date: (not installed)\nGroup       : Unspecified\nSize        : 110278\nLicense     : GPL-2.0-or-later AND LGPL-2.1-or-later\nSignature   : RSA/SHA256, Key ID 5b106c736fedfc85\nSource RPM  : tree-2.1.0-8.el10.src.rpm\nPackager    : Rocky Linux Build System (Peridot) <releng@rockylinux.org>\nVendor      : Rocky Enterprise Software Foundation\nURL         : https://mama.indstate.edu/users/ice/tree/\nSummary     : File system tree viewer", "note": "There are more lines; these are the first."}
+            {"task": "Show what the package file of `tree` in your folder is for.", "command": "rpm -qpi tree-2.1.0-8.el10.x86_64.rpm", "output": "Name        : tree\nVersion     : 2.1.0\nSummary     : File system tree viewer", "note": "There is more in the output."}
           ]
         },
         {
@@ -299,7 +299,7 @@
           "output": "S.5....T.  c /etc/httpd/conf/httpd.conf",
           "note": "Only the line about that file is shown.",
           "others": [
-            {"task": "Add the line `# seen` to the end of `/etc/sudoers`. Then find the package the file belongs to, and see how that package now sees it.", "command": "echo '# seen' | sudo tee -a /etc/sudoers\nrpm -qf /etc/sudoers\nsudo rpm -V sudo", "output": "# seen\nsudo-1.9.17-10.p2.el10_3.13.x86_64"}
+            {"task": "Add the line `# seen` to the end of `/etc/httpd/conf.d/welcome.conf`. Then find the package the file belongs to, and see how that package now sees it.", "command": "echo '# seen' | sudo tee -a /etc/httpd/conf.d/welcome.conf\nrpm -qf /etc/httpd/conf.d/welcome.conf\nsudo rpm -V httpd-core", "output": "# seen\nhttpd-core-2.4.63-20.el10_3.1.x86_64\nS.5....T.  c /etc/httpd/conf.d/welcome.conf"}
           ]
         },
         {

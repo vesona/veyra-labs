@@ -244,7 +244,7 @@
           "command": "seq 5000 > big.txt\nxz -k big.txt\nls big.txt*",
           "output": "big.txt\nbig.txt.xz",
           "others": [
-            {"task": "Make a file `wide.txt` with the numbers 1 to 4000. Compress it with `xz` and keep the original.", "command": "seq 4000 > wide.txt\nxz -k wide.txt\nls wide.txt*", "output": "wide.txt\nwide.txt.xz"}
+            {"task": "Make a file `wide.txt` with the numbers 1 to 4000. Compress it with `xz` and keep the original.", "command": "seq 4000 > wide.txt\nxz -k wide.txt\nls wide.txt*", "output": "wide.txt  wide.txt.xz"}
           ]
         },
         {

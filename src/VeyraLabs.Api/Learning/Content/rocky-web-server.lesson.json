@@ -90,7 +90,7 @@
           "command": "ls /etc/httpd/conf.d",
           "output": "autoindex.conf\nREADME\nuserdir.conf\nwelcome.conf",
           "others": [
-            {"task": "List the settings files of the web server that load its modules.", "command": "ls /etc/httpd/conf.modules.d", "output": "00-base.conf\n00-brotli.conf\n00-dav.conf\n00-lua.conf\n00-mpm.conf\n00-optional.conf\n00-proxy.conf\n00-systemd.conf\n01-cgi.conf\n10-h2.conf\n10-proxy_h2.conf\nREADME"}
+            {"task": "List the settings files of the web server that load its modules.", "command": "ls /etc/httpd/conf.modules.d", "output": "00-base.conf  00-brotli.conf  00-dav.conf  00-lua.conf  00-mpm.conf  00-optional.conf  00-proxy.conf  00-systemd.conf  01-cgi.conf  10-h2.conf  10-proxy_h2.conf  README"}
           ]
         },
         {
@@ -98,7 +98,7 @@
           "command": "systemctl is-enabled httpd",
           "output": "disabled",
           "others": [
-            {"task": "Find out whether the web server runs right now, without changing it.", "command": "systemctl is-active httpd", "output": "inactive"}
+            {"task": "Find out whether the firewall, `firewalld`, will start at the next boot, without changing it.", "command": "systemctl is-enabled firewalld", "output": "enabled"}
           ]
         }
       ]

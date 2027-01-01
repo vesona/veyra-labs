@@ -141,7 +141,7 @@
           "output": "<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n</body></html>",
           "note": "**403** is the web's code for \"refused\". The permissions are fine here: SELinux said no. The first lines of the answer are left out.",
           "others": [
-            {"task": "Move the page `/tmp/about.html` into the web folder, then ask the web server for it. Read what comes back.", "command": "sudo mv /tmp/about.html /var/www/html/\ncurl http://localhost/about.html", "output": "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head>\n<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n</body></html>"}
+            {"task": "Move the page `/tmp/about.html` into the web folder, then ask the web server for it. Read what comes back.", "command": "sudo mv /tmp/about.html /var/www/html/\ncurl http://localhost/about.html", "output": "<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n</body></html>", "note": "**403** is the web's code for \"refused\". The permissions are fine here: SELinux said no. The first lines of the answer are left out."}
           ]
         },
         {

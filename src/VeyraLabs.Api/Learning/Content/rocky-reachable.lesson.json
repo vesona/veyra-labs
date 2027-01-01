@@ -118,7 +118,7 @@
           "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))",
           "note": "The process number differs on your machine.",
           "others": [
-            {"task": "Show only the line of the program that listens on port 22.", "command": "sudo ss -tlnp | grep ':22 '", "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))"}
+            {"task": "Save the web server's line from the list of listening programs in `listen.txt`, and print the file.", "command": "sudo ss -tlnp | grep httpd > listen.txt\ncat listen.txt", "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))"}
           ]
         },
         {
@@ -126,7 +126,7 @@
           "command": "systemctl is-active httpd > web-state.txt\ncat web-state.txt",
           "output": "active",
           "others": [
-            {"task": "Save the one word that says whether the web service starts at boot in `web-boot.txt`, and print the file.", "command": "systemctl is-enabled httpd > web-boot.txt\ncat web-boot.txt", "output": "disabled"}
+            {"task": "Save the state of the SSH service, one word, in `ssh-state.txt`, and print the file.", "command": "systemctl is-active sshd > ssh-state.txt\ncat ssh-state.txt", "output": "active"}
           ]
         }
       ]

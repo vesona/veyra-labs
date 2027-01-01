@@ -206,7 +206,7 @@
           "note": "Only the top line of the last command is shown here.",
           "output": "NEXT                        LEFT LAST PASSED UNIT            ACTIVATES",
           "others": [
-            {"task": "`heartbeat` should now run only on Sundays, at 04:00. Change it, and show when it will run next.", "command": "sudo sed -i 's|OnCalendar=.*|OnCalendar=Sun 04:00|' /etc/systemd/system/heartbeat.timer\nsudo systemctl daemon-reload\nsudo systemctl restart heartbeat.timer\nsystemctl list-timers heartbeat.timer", "output": "NEXT                             LEFT LAST PASSED UNIT            ACTIVATES\nSun 2027-01-03 04:00:00 UTC 1 day 22h -         - heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too."}
+            {"task": "`heartbeat` should now run only on Sundays, at 04:00. Change it, and show when it will run next.", "command": "sudo sed -i 's|OnCalendar=.*|OnCalendar=Sun 04:00|' /etc/systemd/system/heartbeat.timer\nsudo systemctl daemon-reload\nsudo systemctl restart heartbeat.timer\nsystemctl list-timers heartbeat.timer", "output": "NEXT                             LEFT LAST PASSED UNIT            ACTIVATES\nSun 2027-01-03 04:00:00 UTC 1 day 22h -         - heartbeat.timer heartbeat.service", "note": "Only the top of the last command's list is shown."}
           ]
         }
       ]

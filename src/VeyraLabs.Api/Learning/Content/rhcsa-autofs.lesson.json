@@ -270,7 +270,7 @@
           "command": "systemctl is-enabled autofs",
           "output": "enabled",
           "others": [
-            {"task": "Show that autofs is running now.", "command": "systemctl is-active autofs", "output": "active"}
+            {"task": "Show that the SSH service `sshd` will still be running after a restart.", "command": "systemctl is-enabled sshd", "output": "enabled"}
           ]
         }
       ]

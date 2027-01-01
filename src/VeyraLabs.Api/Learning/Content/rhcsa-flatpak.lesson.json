@@ -129,7 +129,7 @@
           "output": "demo\tLab Apps\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify",
           "note": "Only the line about `demo` is shown. The name `Lab Apps` came from the file.",
           "others": [
-            {"task": "Add a system remote named `extra` from the description file `http://repo.lab.example.com/flatpak/lab.flatpakrepo`, without a signature check. Then show the addresses of the remotes.", "command": "sudo flatpak remote-add --no-gpg-verify extra http://repo.lab.example.com/flatpak/lab.flatpakrepo\nflatpak remotes -d", "output": "lesson\t-\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify\nextra\tLab Apps\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify"}
+            {"task": "Add a system remote named `extra` from the description file `http://repo.lab.example.com/flatpak/lab.flatpakrepo`, without a signature check. Then show the addresses of the remotes.", "command": "sudo flatpak remote-add --no-gpg-verify extra http://repo.lab.example.com/flatpak/lab.flatpakrepo\nflatpak remotes -d", "output": "extra\tLab Apps\thttp://repo.lab.example.com/flatpak\t-\t-\t-\t1\tsystem,no-gpg-verify", "note": "Only the line about `extra` is shown."}
           ]
         },
         {
@@ -197,7 +197,7 @@
           "output": "ID: org.example.Calculator\nOrigin: lesson\nInstallation: system",
           "note": "There is more in the output.",
           "others": [
-            {"task": "Install the timer from `lesson` for everyone, and show where it came from.", "command": "sudo flatpak install -y lesson org.example.Timer\nflatpak info org.example.Timer", "output": "Looking for matches…\nRequired runtime for org.example.Timer/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote lesson\n\n        ID                         Branch    Op     Remote     Download\n 1.     org.example.Platform       1         i      lesson     < 1.2 kB\n 2.     org.example.Timer          stable    i      lesson     < 1.2 kB\n\nInstalling 2/2…\nInstallation complete.\n\nTimer\n\n          ID: org.example.Timer\n         Ref: app/org.example.Timer/x86_64/stable", "note": "There are more lines; these are the first."}
+            {"task": "Install the timer from `lesson` for everyone, and show where it came from.", "command": "sudo flatpak install -y lesson org.example.Timer\nflatpak info org.example.Timer", "output": "Installation complete.\nTimer\n\n          ID: org.example.Timer\n         Ref: app/org.example.Timer/x86_64/stable\n        Arch: x86_64\n      Branch: stable\n      Origin: lesson\nInstallation: system", "note": "The end of the installation and the first lines of the details are shown."}
           ]
         },
         {
@@ -206,7 +206,7 @@
           "output": "Nothing to update.",
           "note": "It is already the newest.",
           "others": [
-            {"task": "Install the timer from `lesson` for everyone, then ask Flatpak to bring it up to date, and no other application.", "command": "sudo flatpak install -y lesson org.example.Timer\nsudo flatpak update -y org.example.Timer", "output": "Looking for matches…\nRequired runtime for org.example.Timer/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote lesson\n\n        ID                         Branch    Op     Remote     Download\n 1.     org.example.Platform       1         i      lesson     < 1.2 kB\n 2.     org.example.Timer          stable    i      lesson     < 1.2 kB\n\nInstalling 2/2…\nInstallation complete.\nLooking for updates…\n\nNothing to update."}
+            {"task": "Install the timer from `lesson` for everyone, then ask Flatpak to bring it up to date, and no other application.", "command": "sudo flatpak install -y lesson org.example.Timer\nsudo flatpak update -y org.example.Timer", "output": "Installation complete.\nLooking for updates…\n\nNothing to update.", "note": "Only the end of the output is shown."}
           ]
         },
         {
@@ -215,7 +215,7 @@
           "output": "Uninstall complete.",
           "note": "The last command prints an empty list.",
           "others": [
-            {"task": "Install the timer from `lesson` for everyone. Then remove it, and whatever runtime is left without a user.", "command": "sudo flatpak install -y lesson org.example.Timer\nsudo flatpak uninstall -y org.example.Timer\nsudo flatpak uninstall -y --unused\nflatpak list", "output": "Looking for matches…\nRequired runtime for org.example.Timer/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote lesson\n\n        ID                         Branch    Op     Remote     Download\n 1.     org.example.Platform       1         i      lesson     < 1.2 kB\n 2.     org.example.Timer          stable    i      lesson     < 1.2 kB\n\nInstalling 2/2…\nInstallation complete.\n\n        ID                         Branch    Op    \n 1.     org.example.Timer          stable    r     \n\nUninstalling…", "note": "There are more lines; these are the first."}
+            {"task": "Install the timer from `lesson` for everyone. Then remove it, and whatever runtime is left without a user.", "command": "sudo flatpak install -y lesson org.example.Timer\nsudo flatpak uninstall -y org.example.Timer\nsudo flatpak uninstall -y --unused\nflatpak list", "output": "Uninstall complete.\nUninstall complete.", "note": "Only the last lines are shown: both removals finish this way. The list at the end is empty."}
           ]
         }
       ]
@@ -231,7 +231,7 @@
           "command": "flatpak remote-add --user --no-gpg-verify home http://repo.lab.example.com/flatpak\nflatpak remote-ls home\nflatpak install -y --user home org.example.Timer",
           "output": "Installation complete.",
           "others": [
-            {"task": "Give your account a remote named `mine` for `http://repo.lab.example.com/flatpak`, which is unsigned. Find the calculator there, and install it for yourself only.", "command": "flatpak remote-add --user --no-gpg-verify mine http://repo.lab.example.com/flatpak\nflatpak remote-ls --user mine\nflatpak install -y --user mine org.example.Calculator", "output": "Calculator\torg.example.Calculator\t\tstable\nNotes\torg.example.Notes\t\tstable\nTimer\torg.example.Timer\t\tstable\nPlatform\torg.example.Platform\t\t1\nLooking for matches…\nRequired runtime for org.example.Calculator/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote mine\n\n        ID                         Branch    Op     Remote     Download\n 1.     org.example.Platform       1         i      mine       < 1.2 kB\n 2.     org.example.Calculator     stable    i      mine       < 1.2 kB\n\nInstalling 2/2…\nInstallation complete."}
+            {"task": "Give your account a remote named `mine` for `http://repo.lab.example.com/flatpak`, which is unsigned. Find the calculator there, and install it for yourself only.", "command": "flatpak remote-add --user --no-gpg-verify mine http://repo.lab.example.com/flatpak\nflatpak remote-ls --user mine\nflatpak install -y --user mine org.example.Calculator", "output": "Calculator\torg.example.Calculator\t\tstable\nNotes\torg.example.Notes\t\tstable\nTimer\torg.example.Timer\t\tstable\nPlatform\torg.example.Platform\t\t1\nInstallation complete.", "note": "The list of the remote, and the last line of the installation."}
           ]
         },
         {
@@ -239,7 +239,7 @@
           "command": "flatpak list --user --app\nflatpak list --system --app",
           "output": "Timer\torg.example.Timer\t\tstable",
           "others": [
-            {"task": "Install the calculator for your account only, from a remote of your own named `mine`. Show that it is yours alone.", "command": "flatpak remote-add --user --no-gpg-verify mine http://repo.lab.example.com/flatpak\nflatpak install -y --user mine org.example.Calculator\nflatpak list --user --app\nflatpak list --system --app", "output": "Looking for matches…\nRequired runtime for org.example.Calculator/x86_64/stable (runtime/org.example.Platform/x86_64/1) found in remote mine\n\n        ID                         Branch    Op     Remote     Download\n 1.     org.example.Platform       1         i      mine       < 1.2 kB\n 2.     org.example.Calculator     stable    i      mine       < 1.2 kB\n\nInstalling 2/2…\nInstallation complete.\nCalculator\torg.example.Calculator\t\tstable"}
+            {"task": "Install the calculator for your account only, from a remote of your own named `mine`. Show that it is yours alone.", "command": "flatpak remote-add --user --no-gpg-verify mine http://repo.lab.example.com/flatpak\nflatpak install -y --user mine org.example.Calculator\nflatpak list --user --app\nflatpak list --system --app", "output": "Installation complete.\nCalculator\torg.example.Calculator\t\tstable", "note": "The end of the installation, then the list."}
           ]
         },
         {

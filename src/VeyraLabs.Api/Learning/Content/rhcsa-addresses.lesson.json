@@ -87,7 +87,7 @@
           "command": "ip -br addr show enp1s0",
           "output": "enp1s0           UP             172.25.250.10/24",
           "others": [
-            {"task": "Show only the card `lo` with its address.", "command": "ip -br addr show lo", "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp1s0           UP             172.25.250.10/24\nenp2s0           UP             "}
+            {"task": "Show only the card `lo` with its address.", "command": "ip -br addr show lo", "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128"}
           ]
         },
         {
@@ -149,7 +149,7 @@
           "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms",
           "note": "Times differ on your machine.",
           "others": [
-            {"task": "Check with exactly three questions that the machine `serverb` answers.", "command": "ping -c 3 serverb", "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms"}
+            {"task": "Check with exactly three questions that the machine `serverb` answers.", "command": "ping -c 3 serverb", "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms", "note": "Times differ on your machine."}
           ]
         },
         {
@@ -277,7 +277,7 @@
           "output": "Connection 'work' (d73ee100-55af-76b2-22f1-d6eab5bec014) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)",
           "note": "The number in brackets differs on your machine.",
           "others": [
-            {"task": "Make a profile `desk` for `enp2s0` with the address `198.51.100.30/24`, set by hand, and use it.", "command": "sudo nmcli con add type ethernet con-name desk ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.30/24\nsudo nmcli con up desk\nip -br -4 addr show enp2s0", "output": "Connection 'desk' (7a41be49-40d7-a080-031b-636b44cfc26f) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.30/24"}
+            {"task": "Make a profile `desk` for `enp2s0` with the address `198.51.100.30/24`, set by hand, and use it.", "command": "sudo nmcli con add type ethernet con-name desk ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.30/24\nsudo nmcli con up desk\nip -br -4 addr show enp2s0", "output": "Connection 'desk' (7a41be49-40d7-a080-031b-636b44cfc26f) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.30/24", "note": "The number in brackets differs on your machine."}
           ]
         },
         {
@@ -357,7 +357,7 @@
           "command": "systemctl is-enabled NetworkManager",
           "output": "enabled",
           "others": [
-            {"task": "Show whether NetworkManager runs now.", "command": "systemctl is-active NetworkManager", "output": "active"}
+            {"task": "Show whether the SSH service `sshd` starts at boot.", "command": "systemctl is-enabled sshd", "output": "enabled"}
           ]
         },
         {
@@ -463,7 +463,7 @@
           "output": "Connection 'office' (28f8c35c-ba38-6072-203e-4590ce03d00e) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)",
           "note": "The number in brackets differs on your machine.",
           "others": [
-            {"task": "The card `enp2s0` needs a lasting profile called `branch` with the address `203.0.113.80/24`. Its gateway is 203.0.113.1 and its DNS server 203.0.113.54. Put it into use.", "command": "sudo nmcli con add type ethernet con-name branch ifname enp2s0 ipv4.method manual ipv4.addresses 203.0.113.80/24 ipv4.gateway 203.0.113.1 ipv4.dns 203.0.113.54\nsudo nmcli con up branch\nip -br -4 addr show enp2s0", "output": "Connection 'branch' (4c768cf3-a08a-650b-78f4-254a4dc6d9b5) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             203.0.113.80/24"}
+            {"task": "The card `enp2s0` needs a lasting profile called `branch` with the address `203.0.113.80/24`. Its gateway is 203.0.113.1 and its DNS server 203.0.113.54. Put it into use.", "command": "sudo nmcli con add type ethernet con-name branch ifname enp2s0 ipv4.method manual ipv4.addresses 203.0.113.80/24 ipv4.gateway 203.0.113.1 ipv4.dns 203.0.113.54\nsudo nmcli con up branch\nip -br -4 addr show enp2s0", "output": "Connection 'branch' (4c768cf3-a08a-650b-78f4-254a4dc6d9b5) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             203.0.113.80/24", "note": "The number in brackets differs on your machine."}
           ]
         },
         {
@@ -490,7 +490,7 @@
           "output": "",
           "note": "The time differs on your machine.",
           "others": [
-            {"task": "Check that `servera` still answers.", "command": "ping -c 1 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- servera ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms"}
+            {"task": "Check that `servera` still answers.", "command": "ping -c 1 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- servera ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms", "note": "The time differs on your machine."}
           ]
         },
         {

@@ -188,6 +188,8 @@ public sealed partial class LessonTests : IDisposable
         HashSet<string> commands = [.. LessonLibrary.All.SelectMany(l => l.Parts).SelectMany(p => p.Walk ?? []).Where(s => s.Where is null)
             .Select(s => s.Command.Split(' ', '\n')[0])
             .Concat(LessonLibrary.All.SelectMany(l => l.Parts).SelectMany(p => p.Steps ?? []).Select(s => s.Type?.Split(' ')[0]).OfType<string>()).Where(c => Regex.IsMatch(c, "^[a-z][a-z0-9_-]+$")), "rm", "mv", "cp"];
+        // In a question it is the value of a setting.
+        commands.Remove("yes");
         List<string> wrong = [];
         foreach (var lesson in LessonLibrary.All)
         {

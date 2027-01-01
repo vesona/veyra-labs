@@ -19,15 +19,31 @@
     {
       "title": "Why groups exist",
       "text": [
-        "A **group** is a named set of users with its own number, the **GID**. You give a file or a right to the group once, and membership decides who gets it.",
-        "Each user has one **primary group**, stored in `/etc/passwd`. New files they make belong to it, except in a folder with the set-GID bit, where they get the folder's group (the [special permissions lesson](/learn/rhcsa-special-permissions) covers that). Rocky gives every new user a private primary group of the same name. A user can also have **supplementary** (extra) groups, listed in `/etc/group` as `name:x:GID:members`."
-      ]
+        "A **group** is a named set of accounts. It has a number, the **GID**. Give a folder or a right to the group once, and every member gets it.",
+        "An account is in two kinds of group:\n- **primary group**: exactly one. New files the account makes belong to it. It is the number in `/etc/passwd`\n- **supplementary** groups: any number of extra ones, listed in `/etc/group`",
+        "Rocky gives each new account a primary group of its own, with the same name.",
+        "A line of `/etc/group` reads `name:x:GID:members`. `getent group <name>` prints it."
+      ],
+      "walk": [
+        {
+          "command": "id maria",
+          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria)",
+          "note": "`gid` is the primary group. `groups` lists all of them, and `maria` has only her own so far."
+        }
+      ],
+      "exercise": {
+        "task": "Print the line of the group `wheel`, whose members may use `sudo`. Who is in it?",
+        "command": "getent group wheel",
+        "output": "wheel:x:10:student",
+        "note": "The last field lists the members."
+      }
     },
     {
       "title": "Creating, renaming and deleting",
       "text": [
-        "`sudo groupadd <name>` creates a group, and `-g` picks the GID. `groupmod -n <new-name> <old-name>` renames it, and `groupmod -g` changes its number. `groupdel <name>` deletes it. `getent group <name>` shows the line. Files keep the old number after a change of number or a delete: `sudo find / -nogroup` lists them, and `chgrp` gives them a group again.",
-        "You cannot delete a group while it is somebody's primary group. Change or remove that user first."
+        "- `sudo groupadd <name>`: create a group. `-g <number>` chooses the GID\n- `sudo groupmod -n <new-name> <old-name>`: rename it\n- `sudo groupmod -g <number> <name>`: change its number\n- `sudo groupdel <name>`: delete it",
+        "Files remember the number, not the name. After a new number or a deletion, `sudo find / -nogroup` lists the files left without a group, and `chgrp <group> <file>` gives them one again.",
+        "A group that is some account's primary group cannot be deleted. Move or remove that account first."
       ],
       "walk": [
         {
@@ -51,8 +67,9 @@
     {
       "title": "Adding and removing members",
       "text": [
-        "`sudo usermod -aG <group> <user>` **adds** an extra group. `-G` means extra groups and `-a` means append. `gpasswd -a <user> <group>` adds one member too, and `gpasswd -d <user> <group>` removes one.",
-        "**The classic trap:** `usermod -G <group> <user>` without `-a` replaces the whole list of extra groups with what you typed. If the user was in `wheel` (the administrators group on Rocky), they lose it."
+        "`sudo usermod -aG <group> <user>` **adds** the account to an extra group. `-G` means extra groups, and `-a` means add to them.",
+        "`sudo gpasswd -a <user> <group>` adds one member too, and `sudo gpasswd -d <user> <group>` removes one.",
+        "**The classic trap:** without `-a`, `usermod -G` replaces the whole list with what you typed. An account in `wheel` then loses `sudo`."
       ],
       "walk": [
         {
@@ -76,15 +93,15 @@
     {
       "title": "Primary group and when it takes effect",
       "text": [
-        "`usermod -g <group> <user>` (small g) changes the **primary** group. `useradd -g` sets it at creation, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
-        "Membership is read at login. A user who is already logged in keeps the old list until they log out and in again. `id <user>` shows what the files say; plain `id` shows what your current session really has. `newgrp <group>` starts a new shell with that group as primary, and only for that shell.",
-        "So after `usermod -aG lab sam`, the terminal that `sam` already has open still cannot enter a `lab` folder, while a new `ssh` login can.",
-        "What `usermod`, `useradd`, `groupadd` and `gpasswd` change is written to files, so it survives a reboot. The member field in `/etc/group` lists only extra members, not users who have the group as primary: check those with `id <user>`."
+        "`usermod -g <group> <user>`, with a small `g`, changes the **primary** group. `useradd -g` sets it when the account is made, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
+        "Groups are read at **login**. Someone already logged in keeps the old list until they log out and in again.",
+        "`id <user>` shows what the files say. Plain `id` shows what your own login has. `newgrp <group>` starts a new shell with that group as primary.",
+        "`/etc/group` lists only extra members. To see an account's primary group, use `id <user>`. All these changes survive a restart."
       ],
       "walk": [
         {
           "command": "sudo useradd -g sales lee\nid lee", "builds": true,
-          "output": "uid=1002(lee) gid=3100(sales) groups=3100(sales)",
+          "output": "uid=1003(lee) gid=3100(sales) groups=3100(sales)",
           "note": "No private group: `sales` is the primary one."
         },
         {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "builds": true, "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go."}

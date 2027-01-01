@@ -20,16 +20,26 @@
     {
       "title": "Getting a shell",
       "text": [
-        "A server usually runs the **multi-user target**: text mode with networking and many users, without a desktop. You log in with a name and a password at the console, or from another machine with `ssh <user>@<host>`. SSH has [its own lesson](/learn/rhcsa-ssh).",
-        "A machine's console offers several **virtual terminals**. On a physical keyboard Ctrl+Alt+F1 to F6 move between them, so a second user can log in. `exit` or Ctrl+D ends the shell you are in.",
-        "The prompt ends in `$` for an ordinary user and `#` for root. `whoami` prints your name, `id` adds your groups, and `who` lists who is logged in."
-      ]
+        "You log in with a name and a password, either at the machine's own screen, called the **console**, or from another computer with `ssh <user>@<host>`. SSH has [its own lesson](/learn/rhcsa-ssh).",
+        "A server usually runs in text mode, with no desktop. Red Hat calls this the **multi-user target**.",
+        "A console offers several screens to log in on, the **virtual terminals**. Ctrl+Alt+F1 to F6 move between them.",
+        "Your prompt ends in `$`, and `#` for root. `whoami` prints your name, `id` adds your groups and `who` lists who is logged in. `exit` or Ctrl+D leaves the shell you are in."
+      ],
+      "exercise": {
+        "task": "Print your own username, then your groups.",
+        "command": "whoami\nid",
+        "output": "student\nuid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
+        "note": "`wheel` is why you may use `sudo`."
+      }
     },
     {
       "title": "su and the difference a dash makes",
       "text": [
-        "`su <name>` starts a shell as another user and asks for **that user's** password. With no name it means root. If root has no password, `su -` always fails: use `sudo -i` instead. Root can switch to anyone without a password, which is what `sudo su - <name>` makes use of.",
-        "`su - <name>` (the same as `su -l`) gives a **login shell**: the user's own home folder and **environment** (settings the shell carries, such as `PATH`, the list of folders it searches for programs), as if they had just logged in. Plain `su <name>` keeps much of your environment and leaves you in the same folder. Use the dash unless you have a reason not to. `su - <name> -c '<command>'` runs one command and comes back."
+        "`su <name>` starts a shell as another account, without logging out. It asks for **that account's** password. With no name it means root.",
+        "Root may switch to anyone without a password. That is why `sudo su - <name>` asks only for your own.",
+        "The dash matters:\n- `su - <name>`: a fresh **login shell**, as if they had just logged in: their home folder and their settings\n- `su <name>`: you stay in your folder and keep many of your own settings",
+        "Those settings are called the **environment**. One of them, `PATH`, lists the folders the shell searches for programs.",
+        "`su - <name> -c '<command>'` runs one command and comes back. If root has no password, `su -` to root always fails: use `sudo -i`."
       ],
       "walk": [
         {
@@ -48,8 +58,9 @@
     {
       "title": "When switching fails",
       "text": [
-        "An account whose shell is `/sbin/nologin` refuses logins: `su - <name>` fails, even for root (root can still force another shell with `su -s /bin/bash <name>`). That is intended for service accounts. To run one command as such a user, use `sudo -u <name> <command>`.",
-        "A wrong password, or an account with no password set, gives `Authentication failure`. So does a locked password. An expired account says so. An administrator-forced change makes you pick a new password before the shell opens. **Root skips all of these checks**, so `sudo su - <name>` can open a shell for an account that cannot log in."
+        "An account with the shell `/sbin/nologin` refuses `su - <name>`, even from root. Services use such accounts. To run one command as it, use `sudo -u <name> <command>`.",
+        "`Authentication failure` means the password was wrong, was never set or is locked. An expired account says so, and a forced change asks for a new password first.",
+        "**Root skips the password and expiry checks**, but not a `nologin` shell. So `sudo su - <name>` can open a shell for an account that cannot log in itself."
       ],
       "walk": [
         {
@@ -71,9 +82,16 @@
     {
       "title": "Checking a user's access",
       "text": [
-        "Switching is the best way to test your work. After you set up a user, a group or a folder, become that user and try the thing: `su - <name>`, then `id`, then the command. To prove that somebody can really log in, run `su - <name>` from an ordinary account, or `ssh <name>@localhost`, and type the password. Testing as root proves little, because root passes most permission checks.",
-        "Each `su` opens a new shell inside the last one. Type `exit` to go back instead of running `su` again."
-      ]
+        "After you set up an account, a group or a folder, become that account and try it: `su - <name>`, then `id`, then the command.",
+        "To prove that someone can really log in, run `su - <name>` from an ordinary account, or `ssh <name>@localhost`, and type the password. A test as root proves little.",
+        "Each `su` opens a new shell inside the last one. Type `exit` to go back, not another `su`."
+      ],
+      "exercise": {
+        "task": "Make a user `ivo`. Run `id` as `ivo` without staying logged in as them.",
+        "command": "sudo useradd ivo\nsudo su - ivo -c id",
+        "output": "uid=1002(ivo) gid=1002(ivo) groups=1002(ivo)",
+        "note": "You are still `student` afterwards. `whoami` shows it."
+      }
     }
   ],
   "checks": [

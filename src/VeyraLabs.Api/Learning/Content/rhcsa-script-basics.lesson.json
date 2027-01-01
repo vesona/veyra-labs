@@ -125,7 +125,7 @@
         "Words you type after a script's name are its **arguments**. They let one script work on different things."
       ],
       "list": [
-        "- `$1`, `$2`: the first and second argument\n- `${10}`: the tenth\n- `$0`: the script's own name\n- `$#`: how many arguments there are\n- `\"$@\"`: all of them, each kept separate"
+        "- `$1`, `$2`: the first and second argument\n- `${10}`: the tenth\n- `$0`: the name the script was started with\n- `$#`: how many arguments there are\n- `\"$@\"`: all of them, each kept separate"
       ],
       "steps": [
         {
@@ -219,7 +219,7 @@
       "title": "Deciding with if and test",
       "text": [
         "With `if`, a script does one thing or another. It has the shape: if a test is true, then do something, and `fi` ends it.",
-        "The test goes between `[` and `]`, with a space on each side. It is a command of its own, also called `test`."
+        "The test goes between `[` and `]`, with a space on each side. It is a command of its own, also called `test`.", "`if` works with any command: exit status 0 counts as true."
       ],
       "list": [
         "- `[ -f <path> ]`: is a regular file\n- `[ -d <path> ]`: is a directory\n- `[ -e <path> ]`: exists\n- `[ -z \"$a\" ]`: the text is empty\n- `=`, `!=`: text equal, not equal\n- `-eq`, `-lt`, `-gt`: numbers equal, less, greater\n- `!`: not\n- `[ $# -eq 0 ]`: no arguments were given\n- `echo '<message>' >&2`: print to standard error, the stream that `2>` catches\n- `exit 2`: stop the script with status 2\n- `else`: what to do otherwise\n- `elif <test>; then`: ask another question when the first answer was no"

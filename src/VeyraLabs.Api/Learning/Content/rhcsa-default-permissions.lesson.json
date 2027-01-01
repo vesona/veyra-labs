@@ -34,7 +34,7 @@
       "figure": "umask",
       "text": [
         "Who chooses the mode of a new file? The **umask** (user file-creation mask): the rights that are switched off in every new file and folder. You change it so that new files are not readable by everyone.",
-        "Programs ask for `666` for a file and `777` for a folder. The umask only takes away, so a new plain file is never executable.",
+        "Most programs ask for `666` for a file and `777` for a folder.", "The umask only takes away, so a file made by `touch` or the shell's `>` is never executable.",
         "On this practice server, type `sudo -i` first to be root. Then no `sudo` is needed."
       ],
       "list": [
@@ -174,7 +174,7 @@
         "A umask only affects files made after it is set. Copies are where this surprises people."
       ],
       "list": [
-        "- existing files keep their mode: use `chmod` for those\n- `cp` starts from the mode of the original, and the umask takes from it\n- `-p` (`--preserve`): keep the mode, owner and dates"
+        "- existing files keep their mode: use `chmod` for those\n- `cp` starts from the mode of the original, and the umask takes from it\n- `-p` (`--preserve`): keep the mode and dates; root keeps the owner too"
       ],
       "steps": [
         {
@@ -276,7 +276,7 @@
         "A script needs `umask 022` to run",
         "`touch` leaves a file without an owner"
       ],
-      "why": "A mask only takes away. A plain file is never created executable.",
+      "why": "A mask only takes away, and `touch` never asks for `x`.",
       "hint": "What mode does a program ask for when it makes a file? Part 1."
     }
   ],

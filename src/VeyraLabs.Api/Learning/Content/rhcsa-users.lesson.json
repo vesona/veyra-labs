@@ -124,7 +124,7 @@
           ]
         }
       ],
-      "more": ["Changing the UID with `usermod -u` moves the files in the home folder along, but files elsewhere keep the old number.", "`usermod` refuses to change the name or UID while the account still has a program running."]
+      "more": ["When you change the UID with `usermod -u`, the files in the home folder get the new number. Files elsewhere keep the old one.", "`usermod` refuses to change the name or UID while the account still has a program running."]
     },
     {
       "title": "Passwords and deleting",

@@ -1,6 +1,4 @@
 # Commands whose practice output still differs from the lesson. See LessonTryItTests.
-rhcsa-addresses: ip -6 route
-rhcsa-addresses: nmcli device status
 rhcsa-hostnames: cat /etc/resolv.conf
 rhcsa-ssh-keys: ssh student@serverb hostname
 rhcsa-ssh-keys: ssh-copy-id student@serverb

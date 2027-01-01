@@ -5,157 +5,481 @@
   "title": "IPv4 and IPv6 addresses with nmcli",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 20,
+  "minutes": 35,
   "summary": "Read addresses, set static IPv4 and IPv6 with NetworkManager, and make them last.",
   "after": [
     "rhcsa-services"
   ],
-  "machine": {
-    "names": {"enp0s2": "enp1s0", "enp0s3": "enp2s0"}
-  },
+  "before": [
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`>` saves what a command prints into a file, and `|` sends it into another command."
+    },
+    {
+      "lesson": "rhcsa-grep",
+      "need": "`grep <word>` keeps only the lines that contain the word."
+    },
+    {
+      "lesson": "rhcsa-sudo",
+      "need": "`sudo` runs one command as the administrator."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "A service is a program that runs in the background, and `systemctl` says whether it starts at boot."
+    }
+  ],
   "parts": [
     {
-      "title": "IPv4 in short",
+      "title": "What an address is",
       "text": [
-        "An **IPv4 address** is four numbers from 0 to 255, such as `192.0.2.10`. The **prefix length** after the slash says how many bits name the network. Each of the four numbers is 8 bits. So `/24` covers the first three numbers, and `/16` the first two. In `192.0.2.10/24` the first three numbers are the network, which is the same as the mask `255.255.255.0`.",
-        "Machines on the same network talk directly. Traffic for anywhere else goes to the **gateway** (the router), which must itself be inside your network. A **DNS server** turns names into addresses. `127.0.0.1` is this machine itself.",
-        "For example, a card at `192.0.2.10/24` with gateway `192.0.2.1` reaches everything. Change only its address to `198.51.100.10/24`, and `192.0.2.1` is no longer in its network, so it cannot hand the router anything."
+        "Machines on a network find each other by number. An **IPv4 address** is four numbers from 0 to 255 with dots between them, such as `192.0.2.10`. One network card can hold one address or several.",
+        "The **prefix length**, written after a slash, says how much of the address names the network. Each of the four numbers is 8 **bits**, the smallest pieces of data. So `/24` covers the first three numbers, and `/16` the first two.",
+        "In `192.0.2.10/24`, every machine whose address begins with 192.0.2 is on the same network, and they talk to each other directly.",
+        "An older way to write `/24` is the **netmask** `255.255.255.0`.",
+        "Traffic for any other network is handed to the **gateway**, also called the router. The gateway's address must be inside your own network. A **DNS server** is a machine that turns names into addresses.",
+        "The address `127.0.0.1` always means this machine itself."
+      ],
+      "more": [
+        "Addresses that begin `192.0.2.`, `198.51.100.` or `203.0.113.` are set aside for examples and books, which is why this lesson uses them."
       ]
     },
     {
-      "title": "IPv6 in short",
+      "title": "See what the machine has",
       "text": [
-        "An **IPv6 address** is eight groups of hexadecimal digits separated by colons. Leading zeros in a group may be left out, and one run of all-zero groups may be written `::`. So `2001:0db8:0010:0000:0000:0000:0000:0010` is `2001:db8:10::10`. The usual prefix length is `/64`.",
-        "An address starting `fe80:` is **link-local**: each interface makes one, and it works only on that one cable or segment. `::1` is this machine itself. A machine can hold several IPv4 and IPv6 addresses at once."
-      ]
-    },
-    {
-      "title": "Read what you have",
-      "text": [
-        "An **interface** is a network card as the system sees it, such as `enp0s3`. **NetworkManager** is the service that configures it. It keeps settings in **connection profiles**. A device is the hardware. A connection is a saved set of settings that can be applied to it.",
-        "Look first: `nmcli device status`, `nmcli connection show`, `ip -br addr`, `ip route` and `ip -6 route`. `nmcli connection show` with a name opens a long list in a viewer: press `q` to leave it."
+        "A network card is called an **interface** or **device**, such as `enp1s0`. **NetworkManager** is the service that sets up interfaces on Rocky, and `nmcli` is the command that talks to it.",
+        "NetworkManager keeps each set of settings in a **connection profile**, or connection. The device is the hardware. The profile is what gets applied to it. Both may have the same name, but they are two things."
       ],
-      "walk": [
+      "list": [
+        "- `ip -br addr` (`-brief`): every interface with its state and addresses\n- `ip -br addr show <device>`: one interface only\n- `ip route`: where traffic goes. The line `default via` names the gateway\n- `nmcli device status`: every device and the profile it uses now\n- `nmcli connection show`: every profile\n- `nmcli connection show <name>`: all settings of one profile, `q` leaves the list\n- `-f <setting>` (`--fields`), written as `nmcli -f ... connection show`: only the settings you name"
+      ],
+      "steps": [
         {
-          "command": "nmcli device status",
-          "output": "DEVICE  TYPE      STATE                   CONNECTION         \nenp0s2  ethernet  connected               cloud-init enp0s2  \nenp0s3  ethernet  connected               Wired connection 1 \nlo      loopback  connected (externally)  lo                 ",
-          "note": "Which profile each device uses now."
+          "type": "ip -br addr",
+          "see": "`lo` is the machine talking to itself. `enp1s0` has an address. `enp2s0` is switched on but has none.",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp1s0           UP             172.25.250.10/24\nenp2s0           UP             "
         },
         {
-          "command": "ip -br addr",
-          "noTry": "The practice server answers differently",
-          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \nenp0s2           UP             10.0.2.15/24 fec0::5054:ff:feaa:1/64 fe80::5054:ff:feaa:1/64 \nenp0s3           UP             10.0.3.15/24 fd00:3::5054:ff:feaa:2/64 fe80::5054:ff:feaa:2/64 ",
-          "note": "The addresses in use. These came automatically. **DHCP** is how a network gives a machine its address, gateway and DNS servers. For IPv6, messages from the router can do it."
+          "type": "nmcli device status",
+          "see": "Each device and its profile. `--` means no profile is in use.",
+          "output": "DEVICE  TYPE      STATE                   CONNECTION \nenp1s0  ethernet  connected               enp1s0\nenp2s0  ethernet  disconnected            --\nlo      loopback  connected (externally)  lo"
+        },
+        {
+          "type": "ip route",
+          "see": "The second line is the local network. The first, `default via`, is the gateway for everything else.",
+          "output": "default via 172.25.250.254 dev enp1s0 proto static metric 100 \n172.25.250.0/24 dev enp1s0 proto kernel scope link src 172.25.250.10 metric 100 "
+        },
+        {
+          "type": "nmcli -f ipv4.method,ipv4.addresses connection show enp1s0",
+          "see": "Two saved settings of one profile. `ipv4.method manual` means the address was set by hand.",
+          "output": "ipv4.method:                            manual\nipv4.addresses:                         172.25.250.10/24"
         }
       ],
-      "exercise": {"task": "Save the addresses of all cards to `net.txt`, then show only the line for `enp1s0`.", "command": "ip -br addr > net.txt\ngrep enp1s0 net.txt", "output": "enp1s0           UP             172.25.250.10/24"}
-    },
-    {
-      "title": "Set static addresses",
-      "text": [
-        "`nmcli connection add` makes a new profile and `nmcli connection modify` changes one. `method manual` means you supply the address. `method auto` means it is learned from the network. The same settings exist under `ipv4.` and `ipv6.`.",
-        "`con-name` is the name you give the profile. `ifname` is the network card. `ipv4.addresses` is the address with its prefix. `ipv4.gateway` is the way out. `ipv4.dns` is the server that answers names. The settings under `ipv6.` mean the same.",
-        "Changing a profile does not change the running interface. Apply it with `nmcli connection up <name>`. Be careful over SSH: activating a profile with a new address on the card you came in through drops your session.",
-        "If a device already has a profile, you can modify that one instead of adding another. Set `ipv4.method manual` together with the address, or DHCP stays on. With two profiles for one card, only one can be active. At boot the one with the higher `connection.autoconnect-priority` wins, and if they are equal, the one used most recently. To be certain, stop the old one from starting: `sudo nmcli connection modify \"<old-name>\" connection.autoconnect no`."
-      ],
       "walk": [
         {
-          "command": "sudo nmcli connection add type ethernet con-name small-net ifname enp0s3 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53",
-          "output": "Connection 'small-net' (c4f72f59-de94-4794-be07-35ff67776998) successfully added.",
-          "note": "IPv4 only. Read it in pairs: the name of a setting, then its value."
-        },
-        {
-          "command": "sudo nmcli connection delete small-net", "builds": true,
-          "output": "Connection 'small-net' (c4f72f59-de94-4794-be07-35ff67776998) successfully deleted.",
-          "note": "Removed again, so the card has one profile. The next one sets IPv4 and IPv6 together."
-        },
-        {
-          "command": "sudo nmcli connection add type ethernet con-name lab-net ifname enp0s3 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53 ipv6.method manual ipv6.addresses 2001:db8:10::10/64 ipv6.gateway 2001:db8:10::1 ipv6.dns 2001:db8:10::53",
-          "output": "Connection 'lab-net' (4ce410f9-13e6-4c83-964c-078e7962184c) successfully added.",
-          "note": "Saved. The addresses here are made-up examples."
-        },
-        {
-          "command": "sudo nmcli connection up lab-net", "builds": true,
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/5)",
-          "note": "Now in use."
-        },
-        {
-          "command": "ip -br addr show enp0s3",
-          "noTry": "The practice server answers differently",
-          "output": "enp0s3           UP             192.0.2.10/24 2001:db8:10::10/64 fe80::5054:ff:feaa:2/64 ",
-          "note": "Both families are set. The link-local address is added by itself."
-        },
-        {
-          "command": "ip -6 route",
-          "output": "2001:db8:10::/64 dev enp0s3 proto kernel metric 101 pref medium\nfe80::/64 dev enp0s2 proto kernel metric 1024 pref medium\nfe80::/64 dev enp0s3 proto kernel metric 1024 pref medium\nfec0::/64 dev enp0s2 proto ra metric 100 pref medium\ndefault via fe80::2 dev enp0s2 proto ra metric 100 pref medium\ndefault via 2001:db8:10::1 dev enp0s3 proto static metric 101 pref medium",
-          "note": "`default via` shows the gateway. Use `ip route` for IPv4."
+          "command": "nmcli connection show",
+          "output": "NAME    UUID                                  TYPE      DEVICE \nenp1s0  89c1dc81-dae7-58f3-b99b-b5c14eb0295f  ethernet  enp1s0\nlo      3abf28e5-6a75-4d3a-9281-a1eb213c9f72  loopback  lo",
+          "note": "`enp2s0` has no profile yet, so it is not in this list."
         }
       ],
-      "exercise": {"task": "Make a profile `try-net` for `enp2s0` with the address `192.0.2.50/24`, without switching to it, then delete it.", "command": "sudo nmcli connection add type ethernet con-name try-net ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.50/24\nnmcli -f ipv4.addresses connection show try-net\nsudo nmcli connection delete try-net", "output": "Connection 'try-net' (5759662b-2a16-7172-315c-3df71fb5a83b) successfully added.\nipv4.addresses:                         192.0.2.50/24\nConnection 'try-net' (5759662b-2a16-7172-315c-3df71fb5a83b) successfully deleted."}
-    },
-    {
-      "title": "Change, add, remove",
-      "text": [
-        "`con mod` is short for `connection modify`: nmcli accepts shortened words. Put quotes around a profile name with spaces.",
-        "A plain value replaces the list. `+ipv4.addresses` adds one item and `-ipv4.addresses` removes one. An empty value `\"\"` clears a setting. Tab completion and `man nm-settings-nmcli` give the property names. `nmtui` is a text menu that does the same job."
-      ],
-      "walk": [
+      "goals": [
         {
-          "command": "sudo nmcli con mod lab-net +ipv4.addresses 192.0.2.11/24", "builds": true,
-          "output": "",
-          "note": "A second address is saved."
+          "task": "Show only the card `enp1s0` with its address.",
+          "command": "ip -br addr show enp1s0",
+          "output": "enp1s0           UP             172.25.250.10/24"
         },
         {
-          "command": "ip -br -4 addr show enp0s3",
-          "output": "enp0s3           UP             192.0.2.10/24 ",
-          "note": "Not there yet: the profile was not activated again."
+          "task": "Save the gateway line of the routing table in `gateway.txt` and print the file.",
+          "command": "ip route | grep default > gateway.txt\ncat gateway.txt",
+          "output": "default via 172.25.250.254 dev enp1s0 proto static metric 100 "
         },
         {
-          "command": "sudo nmcli con up lab-net", "builds": true,
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/6)",
-          "note": ""
-        },
-        {
-          "command": "ip -br -4 addr show enp0s3",
-          "output": "enp0s3           UP             192.0.2.10/24 192.0.2.11/24 ",
-          "note": "Now both are present."
+          "task": "Show the saved gateway of the profile `enp1s0`, and nothing else of that profile.",
+          "command": "nmcli -f ipv4.gateway connection show enp1s0",
+          "output": "ipv4.gateway:                           172.25.250.254"
         }
       ]
     },
     {
-      "title": "Will it survive a reboot?",
+      "title": "Is the other machine there? ping",
       "text": [
-        "`nmcli` writes each profile to a **keyfile** in `/etc/NetworkManager/system-connections`, readable by root. The old `ifcfg-` files under `/etc/sysconfig/network-scripts` are gone on Rocky 10. If you edit a keyfile by hand, run `nmcli connection reload` and then `nmcli connection up <name>`.",
-        "An address added with `ip addr add` lasts until a reboot, so it does not count. Check that `connection.autoconnect` is `yes` and that `NetworkManager` is enabled. Then reboot and look again."
+        "`ping` sends a small question to another machine and waits for the answer. It is the first test when something on the network does not work. Give it an address or a name.",
+        "On Rocky, `ping` keeps asking until you press `Ctrl+C`, unless you say how many times with `-c`.",
+        "Read the last lines. `0% packet loss` means every question was answered, and `100% packet loss` means none was. Some machines and firewalls ignore `ping`, so silence does not always mean that the machine is off."
+      ],
+      "list": [
+        "- `ping <address or name>`: ask until you press `Ctrl+C`\n- `-c 3` (count): ask three times, then stop\n- `-W 2`: wait at most 2 seconds for an answer"
+      ],
+      "steps": [
+        {
+          "type": "ping -c 3 serverb",
+          "see": "`serverb` is a second machine in this practice setup. Each `64 bytes from` line is one answer, and `time` says how long it took.",
+          "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms"
+        },
+        {
+          "type": "ping -c 2 172.25.250.254",
+          "see": "The gateway of this network, by its address. No name has to be looked up, so only the network is tested.",
+          "output": "PING 172.25.250.254 (172.25.250.254) 56(84) bytes of data.\n64 bytes from 172.25.250.254 (172.25.250.254): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from 172.25.250.254 (172.25.250.254): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- 172.25.250.254 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms"
+        },
+        {
+          "type": "ping -c 1 nowhere.example.com",
+          "see": "A name that nobody knows. `ping` stops before it sends anything: the trouble is the name, not the network.",
+          "output": "ping: nowhere.example.com: Name or service not known"
+        }
       ],
       "walk": [
         {
-          "command": "nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,ipv6.method,ipv6.addresses,connection.autoconnect connection show lab-net", "builds": true,
-          "output": "ipv4.method:                            manual\nipv4.addresses:                         192.0.2.10/24, 192.0.2.11/24\nipv4.gateway:                           192.0.2.1\nipv4.dns:                               192.0.2.53\nipv6.method:                            manual\nipv6.addresses:                         2001:db8:10::10/64\nconnection.autoconnect:                 yes",
+          "command": "ping -c 1 -W 1 192.0.2.99",
+          "output": "ping: connect: Network is unreachable",
+          "note": "This machine has no route to that network, so nothing could be sent at all."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Check with exactly two questions that the machine `servera` answers.",
+          "command": "ping -c 2 servera",
+          "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms",
+          "note": "Times differ on your machine."
+        },
+        {
+          "task": "Ping `serverb` once, and save only the line about packet loss in `ping.txt`. Print the file.",
+          "command": "ping -c 1 serverb | grep loss > ping.txt\ncat ping.txt",
+          "output": "1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "note": "The time differs on your machine."
+        }
+      ]
+    },
+    {
+      "title": "Make a profile with a fixed address",
+      "text": [
+        "An address can arrive in two ways. With **DHCP**, the network hands the machine its address, gateway and DNS servers. With a **static** address you set them yourself, and a server usually has one.",
+        "`nmcli connection add` makes a new profile. After the words that describe the profile come pairs: the name of a setting, then its value.",
+        "`ipv4.method manual` says that you supply the address. Without it the method stays `auto`, and the machine also keeps asking DHCP for one.",
+        "Saving a profile and using it are two steps. Over SSH, a way of working on a machine through the network, be careful: changing the address of the card you came in through ends your session."
+      ],
+      "list": [
+        "- `type ethernet`: a wired network card\n- `con-name <name>`: the name of the new profile\n- `ifname <device>`: the card it is for\n- `ipv4.method manual` or `auto`: set by you, or by DHCP\n- `ipv4.addresses <address>/<prefix>`: the address. Never leave out the prefix\n- `ipv4.gateway <address>`: the way to other networks\n- `ipv4.dns <address>`: the DNS server\n- `nmcli connection up <name>` (`con up`): use the profile now\n- `nmcli connection delete <name>`: remove the profile\n- `man nmcli-examples`: whole commands to copy from, also in the exam"
+      ],
+      "steps": [
+        {
+          "type": "sudo nmcli connection add type ethernet con-name lab-net ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53",
+          "see": "One long command that saves a new profile. Read it in pairs. The long code in brackets is the profile's own number, which differs every time.",
+          "output": "Connection 'lab-net' (34f50876-6569-d77c-6845-c3378b3e9361) successfully added."
+        },
+        {
+          "type": "sudo nmcli connection up lab-net",
+          "see": "The profile is now applied to the card.",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        },
+        {
+          "type": "ip -br -4 addr show enp2s0",
+          "see": "`-4` shows IPv4 addresses only. The card has the new one.",
+          "output": "enp2s0           UP             192.0.2.10/24"
+        },
+        {
+          "type": "ip route",
+          "see": "A second `default via` line: the gateway you gave. When there are two, the one with the lower `metric` number is used.",
+          "output": "default via 172.25.250.254 dev enp1s0 proto static metric 100 \ndefault via 192.0.2.1 dev enp2s0 proto static metric 101 \n172.25.250.0/24 dev enp1s0 proto kernel scope link src 172.25.250.10 metric 100 \n192.0.2.0/24 dev enp2s0 proto kernel scope link src 192.0.2.10 metric 101 "
+        }
+      ],
+      "walk": [
+        {
+          "command": "nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns connection show lab-net",
+          "output": "ipv4.method:                            manual\nipv4.addresses:                         192.0.2.10/24\nipv4.gateway:                           192.0.2.1\nipv4.dns:                               192.0.2.53",
           "note": "The saved settings, read back."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a profile `spare` for `enp2s0` with the address `192.0.2.50/24`, set by hand, without switching to it. Show its saved address.",
+          "command": "sudo nmcli connection add type ethernet con-name spare ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.50/24\nnmcli -f ipv4.addresses connection show spare",
+          "output": "Connection 'spare' (06972dcf-6973-fb82-2616-56d2e712344c) successfully added.\nipv4.addresses:                         192.0.2.50/24"
+        },
+        {
+          "task": "Now use `spare`, and prove that the card has the address.",
+          "command": "sudo nmcli connection up spare\nip -br -4 addr show enp2s0",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             192.0.2.50/24"
+        },
+        {
+          "task": "Delete the profile `spare`, and list the profiles that are left.",
+          "command": "sudo nmcli connection delete spare\nnmcli connection show",
+          "output": "Connection 'spare' (06972dcf-6973-fb82-2616-56d2e712344c) successfully deleted.\nNAME     UUID                                  TYPE      DEVICE \nenp1s0   89c1dc81-dae7-58f3-b99b-b5c14eb0295f  ethernet  enp1s0\nlo       3abf28e5-6a75-4d3a-9281-a1eb213c9f72  loopback  lo\nlab-net  34f50876-6569-d77c-6845-c3378b3e9361  ethernet  --",
+          "note": "If you made `lab-net` above, it is listed too."
+        }
+      ]
+    },
+    {
+      "title": "Change a profile: replace, add, remove",
+      "text": [
+        "`nmcli connection modify` changes a saved profile. `con mod` is the short form. Put quotes around a profile name that has spaces.",
+        "A setting that can hold several values, such as the addresses, is a list. Writing the setting alone replaces the whole list. A `+` in front adds one value, and a `-` removes one.",
+        "Nothing changes on the card until you bring the profile up again."
+      ],
+      "list": [
+        "- `con mod <name> <setting> <value>`: replace the value\n- `con mod <name> +<setting> <value>`: add one more\n- `con mod <name> -<setting> <value>`: remove one\n- `con mod <name> <setting> ''`: clear the setting"
+      ],
+      "steps": [
+        {
+          "type": "sudo nmcli con up lab-net",
+          "see": "Start with `lab-net` in use, in case you switched to another profile.",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        },
+        {
+          "type": "sudo nmcli con mod lab-net +ipv4.addresses 192.0.2.11/24",
+          "see": "A second address is saved. Nothing is printed.",
+          "output": ""
+        },
+        {
+          "type": "ip -br -4 addr show enp2s0",
+          "see": "Still only the old address: the change is saved, not applied.",
+          "output": "enp2s0           UP             192.0.2.10/24"
+        },
+        {
+          "type": "sudo nmcli con up lab-net",
+          "see": "Apply the saved profile again.",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ip -br -4 addr show enp2s0",
+          "output": "enp2s0           UP             192.0.2.10/24 192.0.2.11/24",
+          "note": "Now the card holds both addresses."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a profile `work` for `enp2s0` with the address `198.51.100.10/24`, set by hand, and use it.",
+          "command": "sudo nmcli con add type ethernet con-name work ifname enp2s0 ipv4.method manual ipv4.addresses 198.51.100.10/24\nsudo nmcli con up work",
+          "output": "Connection 'work' (d73ee100-55af-76b2-22f1-d6eab5bec014) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)",
+          "note": "The number in brackets differs on your machine."
+        },
+        {
+          "task": "Add a second address, `198.51.100.11/24`, and make the card use both. Show them.",
+          "command": "sudo nmcli con mod work +ipv4.addresses 198.51.100.11/24\nsudo nmcli con up work\nip -br -4 addr show enp2s0",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.10/24 198.51.100.11/24"
+        },
+        {
+          "task": "Take `198.51.100.11/24` off again, and apply that.",
+          "command": "sudo nmcli con mod work -ipv4.addresses 198.51.100.11/24\nsudo nmcli con up work\nip -br -4 addr show enp2s0",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.10/24"
+        },
+        {
+          "task": "Replace the address with `198.51.100.20/24`, apply it and show it.",
+          "command": "sudo nmcli con mod work ipv4.addresses 198.51.100.20/24\nsudo nmcli con up work\nip -br -4 addr show enp2s0",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             198.51.100.20/24"
+        },
+        {
+          "task": "Delete the profile `work`.",
+          "command": "sudo nmcli con delete work",
+          "output": "Connection 'work' (d73ee100-55af-76b2-22f1-d6eab5bec014) successfully deleted."
+        }
+      ]
+    },
+    {
+      "title": "After a restart, and back to DHCP",
+      "text": [
+        "A profile is stored in a file, so it is still there after a restart. The files are in `/etc/NetworkManager/system-connections`, and only the administrator can read them.",
+        "At start-up NetworkManager uses a profile whose `connection.autoconnect` is `yes`, the normal value. If two profiles fit one card, only one can be active, and a higher `connection.autoconnect-priority` wins.",
+        "The `ip addr add` command can also put an address on a card. That address is gone at the next restart, so it never counts for a task that must last.",
+        "To go back to DHCP, set the method to `auto` and clear the fixed address and gateway. Otherwise they stay beside the new ones."
+      ],
+      "list": [
+        "- `connection.autoconnect yes` or `no`: start by itself, or not\n- `ipv4.method auto`: get the address from DHCP\n- `ipv4.addresses ''` and `ipv4.gateway ''`: clear the fixed values\n- `systemctl is-enabled NetworkManager`: does the service start at boot?"
+      ],
+      "steps": [
+        {
+          "type": "sudo ls /etc/NetworkManager/system-connections",
+          "see": "One file for each saved profile.",
+          "output": "enp1s0.nmconnection\nlab-net.nmconnection"
+        },
+        {
+          "type": "nmcli -f connection.autoconnect connection show enp1s0",
+          "see": "This profile starts by itself.",
+          "output": "connection.autoconnect:                 yes"
+        },
+        {
+          "type": "sudo nmcli con add type ethernet con-name home-net ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.30/24",
+          "see": "A profile with a fixed address, to change back.",
+          "output": "Connection 'home-net' (7949dd04-07c8-c982-5f38-bcce8137db05) successfully added."
+        },
+        {
+          "type": "sudo nmcli con mod home-net ipv4.method auto ipv4.addresses ''",
+          "see": "Back to DHCP: the method changes and the fixed address is cleared. Nothing is printed.",
+          "output": ""
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo nmcli con up home-net\nip -br -4 addr show enp2s0",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             192.168.50.100/24",
+          "note": "The address now comes from the DHCP server of this practice network."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show whether NetworkManager starts at boot.",
+          "command": "systemctl is-enabled NetworkManager",
+          "output": "enabled"
+        },
+        {
+          "task": "Make a profile `later` for `enp2s0` that uses DHCP and does not start by itself. Show that it does not.",
+          "command": "sudo nmcli con add type ethernet con-name later ifname enp2s0 connection.autoconnect no\nnmcli -f connection.autoconnect connection show later",
+          "output": "Connection 'later' (d883921d-ea48-1a94-ce1f-e0d2378ef8b7) successfully added.\nconnection.autoconnect:                 no",
+          "note": "The number in brackets differs on your machine."
+        },
+        {
+          "task": "Make it start by itself after all, show the setting, then delete the profile.",
+          "command": "sudo nmcli con mod later connection.autoconnect yes\nnmcli -f connection.autoconnect connection show later\nsudo nmcli con delete later",
+          "output": "connection.autoconnect:                 yes\nConnection 'later' (d883921d-ea48-1a94-ce1f-e0d2378ef8b7) successfully deleted.",
+          "note": "The number in brackets differs on your machine."
+        }
+      ],
+      "more": [
+        "`nmtui` is a menu on the text screen that changes the same profiles.",
+        "If you edit a profile's file by hand, `nmcli connection reload` makes NetworkManager read it again.",
+        "`man nm-settings-nmcli` lists every setting with its meaning. Pressing Tab in an `nmcli` command also shows what can come next."
+      ]
+    },
+    {
+      "title": "IPv6",
+      "text": [
+        "IPv4 has too few addresses for the world, so there is a newer kind. An **IPv6 address** is eight groups of **hexadecimal** digits, 0 to 9 and a to f, with colons between them. The usual prefix length is `/64`.",
+        "Two rules shorten it. Zeros at the start of a group may be dropped. One run of groups that are all zero may be written `::`, once in an address. So `2001:0db8:0010:0000:0000:0000:0000:0010` is `2001:db8:10::10`.",
+        "An address that begins `fe80:` is **link-local**. Each interface makes one for itself, and it works only on its own piece of network. `::1` is this machine.",
+        "In `nmcli` the settings are the same, with `ipv6.` in place of `ipv4.`. A card can have both kinds of address at once, which is called **dual stack**."
+      ],
+      "list": [
+        "- `ipv6.method manual`: you supply the address\n- `ipv6.addresses <address>/64`: the address\n- `ipv6.gateway <address>` and `ipv6.dns <address>`: as for IPv4\n- `ip -br -6 addr show <device>`: the IPv6 addresses of one card\n- `ip -6 route`: where IPv6 traffic goes"
+      ],
+      "steps": [
+        {
+          "type": "sudo nmcli con add type ethernet con-name v6-net ifname enp2s0 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv6.method manual ipv6.addresses 2001:db8:10::10/64 ipv6.gateway 2001:db8:10::1 ipv6.dns 2001:db8:10::53",
+          "see": "One profile with both kinds of address.",
+          "output": "Connection 'v6-net' (3062d500-890a-42fc-d9f7-fb5c9f4344f0) successfully added."
+        },
+        {
+          "type": "sudo nmcli con up v6-net",
+          "see": "Put it into use.",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        },
+        {
+          "type": "ip -br addr show enp2s0",
+          "see": "Both addresses are there. A real machine also lists a `fe80:` address that the card made itself.",
+          "output": "enp2s0           UP             192.0.2.10/24 2001:db8:10::10/64"
+        },
+        {
+          "type": "ip -6 route",
+          "see": "`default via` names the IPv6 gateway.",
+          "output": "default via 2001:db8:10::1 dev enp2s0 proto static metric 101 \n2001:db8:10::/64 dev enp2s0 proto kernel metric 101 "
+        }
+      ],
+      "walk": [
+        {
+          "command": "ping -c 1 ::1",
+          "output": "PING ::1 (::1) 56(84) bytes of data.\n64 bytes from ::1 (::1): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- ::1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "note": "`ping` takes IPv6 addresses too, and `::1` is this machine."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write `2001:0db8:0020:0000:0000:0000:0000:0020` in its shortest form into `short.txt`, and print the file.",
+          "command": "echo 2001:db8:20::20 > short.txt\ncat short.txt",
+          "output": "2001:db8:20::20"
+        },
+        {
+          "task": "Make a profile `six` for `enp2s0` with that address, set by hand, and the gateway `2001:db8:20::1`. Use it and show the card's IPv6 addresses.",
+          "command": "sudo nmcli con add type ethernet con-name six ifname enp2s0 ipv6.method manual ipv6.addresses 2001:db8:20::20/64 ipv6.gateway 2001:db8:20::1\nsudo nmcli con up six\nip -br -6 addr show enp2s0",
+          "output": "Connection 'six' (828d7744-5e36-f64a-81c4-0d5f0eef5cf6) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nenp2s0           UP             2001:db8:20::20/64",
+          "note": "The number in brackets differs on your machine."
+        },
+        {
+          "task": "Show only the line of the IPv6 routes that names the gateway of `enp2s0`.",
+          "command": "ip -6 route | grep 2001:db8:20::1",
+          "output": "default via 2001:db8:20::1 dev enp2s0 proto static metric 101 "
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal names a command. Do them in order."
+      ],
+      "goals": [
+        {
+          "task": "The card `enp2s0` needs a lasting profile called `office` with the address `203.0.113.10/24`. Its gateway is 203.0.113.1 and its DNS server 203.0.113.53. Put it into use.",
+          "command": "sudo nmcli con add type ethernet con-name office ifname enp2s0 ipv4.method manual ipv4.addresses 203.0.113.10/24 ipv4.gateway 203.0.113.1 ipv4.dns 203.0.113.53\nsudo nmcli con up office",
+          "output": "Connection 'office' (28f8c35c-ba38-6072-203e-4590ce03d00e) successfully added.\nConnection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)",
+          "note": "The number in brackets differs on your machine."
+        },
+        {
+          "task": "Give `office` the IPv6 address `2001:db8:30::10/64` as well, without losing anything, and apply it.",
+          "command": "sudo nmcli con mod office ipv6.method manual ipv6.addresses 2001:db8:30::10/64\nsudo nmcli con up office",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        },
+        {
+          "task": "A second IPv4 address, `203.0.113.11/24`, is needed beside the first, also after a restart. Add it and apply it.",
+          "command": "sudo nmcli con mod office +ipv4.addresses 203.0.113.11/24\nsudo nmcli con up office",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        },
+        {
+          "task": "Prove which addresses the card holds now, of both kinds.",
+          "command": "ip -br addr show enp2s0",
+          "output": "enp2s0           UP             203.0.113.10/24 203.0.113.11/24 2001:db8:30::10/64"
+        },
+        {
+          "task": "Check that `serverb` still answers.",
+          "command": "ping -c 1 serverb",
+          "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- serverb ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "note": "The time differs on your machine."
+        },
+        {
+          "task": "Remove the profile `office`.",
+          "command": "sudo nmcli con delete office",
+          "output": "Connection 'office' (28f8c35c-ba38-6072-203e-4590ce03d00e) successfully deleted."
         }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "The `/24` is left off the address", "notice": "`ip -br addr` shows `/32`, not `/24`. `nmcli` accepts it without a word.", "avoid": "Always give the prefix, such as `192.0.2.10/24`."},
-    {"wrong": "An address is set, but DHCP stays on", "notice": "`ip -br addr` shows an extra address from the network.", "avoid": "Set `ipv4.method manual` together with the address.", "task": "rhcsa-network-static-address"},
-    {"wrong": "The wrong profile is edited", "notice": "You change a profile and the card does not change.", "avoid": "`nmcli device status` names the profile in use. Change that one, apply it with `nmcli connection up` and check `connection.autoconnect`."}
+    {
+      "wrong": "The `/24` is left off the address",
+      "notice": "`ip -br addr` shows `/32`, not `/24`. `nmcli` accepts it without a word.",
+      "avoid": "Always give the prefix, such as `192.0.2.10/24`."
+    },
+    {
+      "wrong": "An address is set, but DHCP stays on",
+      "notice": "`ip -br addr` shows an extra address from the network.",
+      "avoid": "Set `ipv4.method manual` together with the address.",
+      "task": "rhcsa-network-static-address"
+    },
+    {
+      "wrong": "The wrong profile is edited",
+      "notice": "You change a profile and the card does not change.",
+      "avoid": "`nmcli device status` names the profile in use. Change that one, apply it with `nmcli connection up` and check `connection.autoconnect`."
+    }
   ],
   "checks": [
     {
       "id": "up",
       "prompt": "You ran `nmcli con mod` with a new `ipv4.addresses`. `nmcli con show` has the new one, `ip -br addr` the old one. Why?",
       "answer": "The profile has not been applied with `con up`",
-      "wrong": ["`NetworkManager` needs `daemon-reload`", "`ip` reads the address from `/etc/resolv.conf`, not the profile", "The change needs `ip addr add` too"],
+      "wrong": [
+        "`NetworkManager` needs `daemon-reload`",
+        "`ip` reads the address from `/etc/resolv.conf`, not the profile",
+        "The change needs `ip addr add` too"
+      ],
       "why": "A profile is a saved set. `nmcli connection up` applies it to the card.",
-      "hint": "Saved and applied are two things. Part 4."
+      "hint": "Saved and applied are two things. Part 5."
     },
     {
       "id": "persist",
       "prompt": "A card has `192.0.2.20/24`. A task wants `192.0.2.21/24` as well, after reboots too. Which meets it?",
       "answer": "`nmcli con mod web +ipv4.addresses 192.0.2.21/24`, then `con up`",
-      "wrong": ["`ip addr add 192.0.2.21/24 dev enp0s3`, then `ping` it", "`nmcli con mod web ipv4.addresses 192.0.2.21/24`, then `con up`", "`nmcli con add con-name web ipv4.addresses 192.0.2.21/24`"],
+      "wrong": [
+        "`ip addr add 192.0.2.21/24 dev enp0s3`, then `ping` it",
+        "`nmcli con mod web ipv4.addresses 192.0.2.21/24`, then `con up`",
+        "`nmcli con add con-name web ipv4.addresses 192.0.2.21/24`"
+      ],
       "why": "`+` adds one item. A plain value replaces the list, and `ip addr add` is lost at a reboot.",
       "hint": "Add, not replace, and saved. Parts 5 and 6."
     },
@@ -163,26 +487,43 @@
       "id": "plus",
       "prompt": "A card at `10.0.5.20/16` has gateway `10.0.9.1` and works. You change the prefix to `/24` and nothing else. What breaks?",
       "answer": "Traffic to other networks",
-      "wrong": ["Only names, not addresses", "Nothing, the gateway is near", "The address is refused"],
+      "wrong": [
+        "Only names, not addresses",
+        "Nothing, the gateway is near",
+        "The address is refused"
+      ],
       "why": "With `/24` the network is `10.0.5`, so `10.0.9.1` is outside it and cannot be used as the way out.",
-      "hint": "Which numbers name the network at `/24`? Parts 1 and 4."
+      "hint": "Which numbers name the network at `/24`? Part 1."
     },
     {
       "id": "gateway",
       "prompt": "A machine can `ping` a neighbour by address but not a server on another network by address. Which command shows the likely gap?",
       "answer": "`ip route`",
-      "wrong": ["`nmcli device status`", "`cat /etc/resolv.conf`", "`hostnamectl`"],
+      "wrong": [
+        "`nmcli device status`",
+        "`cat /etc/resolv.conf`",
+        "`nmcli connection show`"
+      ],
       "why": "Other networks are reached through the default route. Names are not involved, as an address was used.",
-      "hint": "Is this about names, the card or the way out? Parts 1 and 3."
+      "hint": "Is this about names, the card or the way out? Parts 1 and 2."
     },
     {
       "id": "v6",
       "prompt": "Which of these is the same address as `2001:0db8:0000:0050:0000:0000:0000:0005`?",
       "answer": "`2001:db8:0:50::5`",
-      "wrong": ["`2001:db8::50::5`", "`2001:db8::5:0:5`", "`2001:db8:0:5::5`"],
+      "wrong": [
+        "`2001:db8::50::5`",
+        "`2001:db8::5:0:5`",
+        "`2001:db8:0:5::5`"
+      ],
       "why": "Leading zeros go, and one run of all-zero groups becomes `::`. Zeros at the end of a group stay.",
-      "hint": "Write out each choice as eight groups. Part 2."
+      "hint": "Write out each choice as eight groups. Part 7."
     }
   ],
-  "practice": ["rhcsa-network-static-address", "rhcsa-network-first-ipv6", "rhcsa-network-ipv6-gateway", "rhcsa-network-dual-stack"]
+  "practice": [
+    "rhcsa-network-static-address",
+    "rhcsa-network-first-ipv6",
+    "rhcsa-network-ipv6-gateway",
+    "rhcsa-network-dual-stack"
+  ]
 }

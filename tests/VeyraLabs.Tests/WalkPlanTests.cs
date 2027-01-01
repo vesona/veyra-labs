@@ -81,5 +81,7 @@ public sealed class WalkPlanTests
     public void Lines_of_shell_are_split_into_one_command_each()
     {
         Assert.Equal(["a one", "b 'x; y && z'", "c | d", "e"], WalkPlan.Split("a one && b 'x; y && z' ; c | d && e"));
+        Assert.Equal(["(a; b) | c", "{ d; e; } | f", "g"], WalkPlan.Split("(a; b) | c; { d; e; } | f && g"));
+        Assert.Equal(["find . -exec a {} \\;", "b"], WalkPlan.Split("find . -exec a {} \\; && b"));
     }
 }

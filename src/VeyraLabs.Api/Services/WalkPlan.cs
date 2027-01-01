@@ -55,11 +55,12 @@ public static class WalkPlan
         return [.. steps];
     }
 
-    /// <summary>A line of shell at each top-level "&amp;&amp;" and ";", leaving quoted text and pipelines whole.</summary>
+    /// <summary>A line of shell at each top-level "&amp;&amp;" and ";", leaving quoted text, brackets and pipelines whole.</summary>
     public static IEnumerable<string> Split(string line)
     {
         var part = new StringBuilder();
         var quote = '\0';
+        var depth = 0;
         for (var i = 0; i < line.Length; i++)
         {
             var c = line[i];
@@ -68,6 +69,15 @@ public static class WalkPlan
                 if (c == quote) quote = '\0';
             }
             else if (c is '\'' or '"') quote = c;
+            // find ends the command after -exec with "\;", which is no end of the line.
+            else if (c == '\\' && i + 1 < line.Length)
+            {
+                part.Append(c);
+                c = line[++i];
+            }
+            else if (c == '(' || (c == '{' && i + 1 < line.Length && line[i + 1] == ' ')) depth++;
+            else if (depth > 0 && (c == ')' || (c == '}' && line[i - 1] == ' '))) depth--;
+            else if (depth > 0) { }
             else if (c == ';' || (c == '&' && i + 1 < line.Length && line[i + 1] == '&'))
             {
                 if (part.ToString().Trim() is { Length: > 0 } done) yield return done;

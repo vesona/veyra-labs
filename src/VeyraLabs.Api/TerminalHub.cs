@@ -88,7 +88,7 @@ public sealed class TerminalRegistry(IHubContext<TerminalHub> hub)
         finally { found.Screen.Capture = null; }
         var text = printed.ToString();
         // What follows the output is the next prompt.
-        if (text.LastIndexOf("\x1b[1;32m", StringComparison.Ordinal) is var prompt and >= 0) text = text[..prompt];
+        if (terminal.ShellPrompt is { Length: > 0 } prompt && text.LastIndexOf(prompt, StringComparison.Ordinal) is >= 0 and var end) text = text[..end];
         return Regex.Replace(text, "\x1b\\[[0-9;?]*[A-Za-z]", "").Replace("\r", "").Trim('\n');
     }
 

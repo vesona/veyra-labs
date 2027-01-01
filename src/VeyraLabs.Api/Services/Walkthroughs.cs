@@ -90,7 +90,7 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
     public async Task<WalkSay> SayAsync(string id, int step, bool after, CancellationToken cancel)
     {
         var (attempt, exercise) = Find(id);
-        var plan = WalkPlan.For(exercise);
+        var plan = Plan(id, exercise);
         var ran = Commands(store.Events(id));
         if (step < 0 || step >= plan.Length || step > ran.Length || (after && step >= ran.Length))
             throw new LabException("There is nothing to explain for that step yet.", 409);
@@ -122,7 +122,7 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
         var text = (question ?? "").Trim();
         if (text.Length is 0 or > MaximumQuestion) throw new LabException($"Ask in up to {MaximumQuestion} characters.");
         var (_, exercise) = Find(id);
-        var plan = WalkPlan.For(exercise);
+        var plan = Plan(id, exercise);
         var ran = Commands(store.Events(id));
         if (step < 0 || step >= plan.Length || step > ran.Length) throw new LabException("That step has not been reached.", 409);
         var settings = store.AiSettings();
@@ -221,9 +221,21 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
         return plan;
     }
 
-    private static string Unavailable(AttemptRecord attempt, ExerciseDefinition exercise, out WalkStep[] plan)
+    // Working out a plan plays the whole solution, and every step asks for it, so the last one is kept.
+    private sealed record KeptPlan(string Id, string[] Solution, WalkStep[] Steps);
+    private volatile KeptPlan? _kept;
+
+    private WalkStep[] Plan(string id, ExerciseDefinition exercise)
     {
-        plan = WalkPlan.For(exercise);
+        if (_kept is { } kept && kept.Id == id && kept.Solution.SequenceEqual(exercise.Solution)) return kept.Steps;
+        var steps = WalkPlan.For(exercise);
+        _kept = new(id, exercise.Solution, steps);
+        return steps;
+    }
+
+    private string Unavailable(AttemptRecord attempt, ExerciseDefinition exercise, out WalkStep[] plan)
+    {
+        plan = Plan(attempt.Id, exercise);
         return attempt.Status != "active" ? "This attempt is no longer active."
             : attempt.LabId is not null ? "Walkthroughs run on the simulated server only, for now."
             : exercise.Exam is not null ? "A mock exam has no walkthrough."

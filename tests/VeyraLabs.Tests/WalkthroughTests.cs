@@ -31,9 +31,9 @@ public sealed class WalkthroughTests : IDisposable
         return (await response.Content.ReadFromJsonAsync<T>(new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))!;
     }
 
-    private async Task<string> Start()
+    private async Task<string> Start(string? problem = null)
     {
-        var id = new ExerciseLibrary().BuiltIn.First(p => p.Os == "linux").Id;
+        var id = problem ?? new ExerciseLibrary().BuiltIn.First(p => p.Os == "linux").Id;
         return (await Read<AttemptView>(await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = id, seed = 5 }))).Id;
     }
 
@@ -72,6 +72,20 @@ public sealed class WalkthroughTests : IDisposable
         Assert.Equal(0, finished.Debrief.Card.Xp);
         var listed = await Read<ExerciseSummary[]>(await _http.GetAsync("/api/exercises"));
         Assert.DoesNotContain(listed, e => e.Solved);
+    }
+
+    [Fact]
+    public async Task What_a_step_printed_leaves_out_the_next_prompt_on_rocky_too()
+    {
+        var id = await Start("rhcsa-files-first-folder");
+        var walk = await Read<WalkView>(await _http.PostAsync($"/api/attempts/{id}/walk", null));
+        await OpenTerminal(id);
+        for (var step = 0; step < walk.Total; step++)
+            walk = await Read<WalkView>(await _http.PostAsJsonAsync($"/api/attempts/{id}/walk/run", new { step }));
+        Assert.All(walk.Steps, s => Assert.DoesNotContain("[student@", s.Output));
+        Assert.Equal("", walk.Steps[0].Output);
+        var said = await Read<WalkSay>(await _http.PostAsJsonAsync($"/api/attempts/{id}/walk/say", new { step = 0, after = true }));
+        Assert.Contains("It printed nothing", said.Text);
     }
 
     [Fact]

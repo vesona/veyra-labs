@@ -5,124 +5,340 @@
   "title": "Hostnames and name resolution",
   "skill": "name-resolution",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 25,
   "summary": "Name the machine, map names in /etc/hosts, point it at DNS and test the answer.",
   "after": [
     "rhcsa-addresses"
   ],
-  "machine": {
-    "setup": [
-      "echo \"192.0.2.50   files1.example.com files1\" >> /etc/hosts"
-    ],
-    "names": {"cloud-init enp0s2": "enp1s0"}
-  },
+  "before": [
+    {
+      "lesson": "rhcsa-addresses",
+      "need": "A connection profile holds a card's settings. `nmcli con mod` changes it and `nmcli con up` puts it into use, and `ping` asks a machine for an answer."
+    },
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`|` sends what a command prints into another command, and `tee -a` adds it to the end of a file."
+    },
+    {
+      "lesson": "rhcsa-sudo",
+      "need": "`sudo` runs one command as the administrator."
+    }
+  ],
   "parts": [
     {
       "title": "The machine's own name",
       "text": [
-        "The **hostname** is the name of this machine. A **fully qualified domain name** (FQDN) includes the domain, such as `web1.example.com`, where `web1` is the short name.",
-        "`hostnamectl set-hostname <name>` sets it now and writes it to `/etc/hostname`, so it survives a reboot. The older `hostname <name>` changes only the running system. Open a new shell to see the new name in the prompt."
+        "The **hostname** is the name of this machine. It shows in the prompt and in logs, and other machines can use it to find this one.",
+        "A **fully qualified domain name** (FQDN) is the whole name with its domain, such as `web1.example.com`. The part before the first dot, `web1`, is the short name.",
+        "`hostnamectl set-hostname` sets the name now and saves it in `/etc/hostname`, so it stays after a restart. The older command `hostname <name>` changes only the running system. A new shell shows the new name in its prompt."
+      ],
+      "list": [
+        "- `hostnamectl`: the name and some facts about the system\n- `hostnamectl set-hostname <name>`: set and save the name\n- `hostname`: print the name in use\n- `hostname -s` (`--short`): only the short name\n- `cat /etc/hostname`: the saved name"
+      ],
+      "steps": [
+        {
+          "type": "hostnamectl",
+          "see": "`Static hostname` is the saved name.",
+          "output": " Static hostname: servera.lab.example\n       Icon name: computer-vm\n         Chassis: vm\n  Virtualization: kvm\nOperating System: Rocky Linux 10.3 (Red Quartz)\n          Kernel: Linux 6.12.0-124.el10.x86_64\n    Architecture: x86-64"
+        },
+        {
+          "type": "sudo hostnamectl set-hostname web1.example.com",
+          "see": "No output means that it worked.",
+          "output": ""
+        },
+        {
+          "type": "cat /etc/hostname",
+          "see": "The saved name.",
+          "output": "web1.example.com"
+        },
+        {
+          "type": "hostname -s",
+          "see": "The short part.",
+          "output": "web1"
+        }
       ],
       "walk": [
         {
-          "command": "sudo hostnamectl set-hostname web1.example.com",
-          "output": "",
-          "note": "No output means success."
-        },
-        {
-          "command": "cat /etc/hostname",
-          "output": "web1.example.com",
-          "note": "The saved name."
-        },
-        {
-          "command": "hostname -s",
-          "output": "web1",
-          "note": "The short part."
-        },
-        {"command": "sudo hostname spare\nhostname\ncat /etc/hostname\nsudo hostname web1.example.com", "output": "spare\nweb1.example.com", "note": "`hostname` changes the name in memory only. The file still holds the saved name, and the next boot reads the file. The last line puts it back."}
+          "command": "sudo hostname spare\nhostname\ncat /etc/hostname\nsudo hostname web1.example.com",
+          "output": "spare\nweb1.example.com",
+          "note": "`hostname` changed only the name in memory. The file still held the saved name. The last line puts it back."
+        }
       ],
-      "exercise": {"task": "Name the server `db1.example.com` and check both the name and the file that keeps it.", "command": "sudo hostnamectl set-hostname db1.example.com\nhostname\ncat /etc/hostname", "output": "db1.example.com\ndb1.example.com"}
+      "goals": [
+        {
+          "task": "Name the machine `db1.example.com` so that the name stays after a restart, and show the file that keeps it.",
+          "command": "sudo hostnamectl set-hostname db1.example.com\ncat /etc/hostname",
+          "output": "db1.example.com"
+        },
+        {
+          "task": "Show only the short name.",
+          "command": "hostname -s",
+          "output": "db1",
+          "note": "If you skipped the goal above, yours is the short form of your own name."
+        },
+        {
+          "task": "Give the machine its first name, `servera.lab.example`, back, and show the name in use.",
+          "command": "sudo hostnamectl set-hostname servera.lab.example\nhostname",
+          "output": "servera.lab.example"
+        }
+      ]
     },
     {
-      "title": "How a name is looked up",
+      "title": "How a name becomes an address",
       "text": [
-        "**Name resolution** turns a name into an address. `/etc/nsswitch.conf` sets the order. On this system `/etc/hosts` is asked first, then DNS. The last source, `myhostname`, answers for the machine's own name."
+        "Programs need addresses, and people prefer names. Finding the address for a name is called **name resolution**.",
+        "The machine can look in two places. The file `/etc/hosts` is a short list kept on this machine. **DNS** is the network's phone book: a DNS server that answers for many machines.",
+        "The line `hosts:` in `/etc/nsswitch.conf` sets the order. There, files means `/etc/hosts`, which is asked first. DNS comes next, and myhostname answers for the machine's own name.",
+        "Two kinds of command test this. `getent hosts` looks a name up the way programs do. `host` asks the DNS server only, and never reads `/etc/hosts`."
+      ],
+      "list": [
+        "- `grep ^hosts /etc/nsswitch.conf`: the order of the sources\n- `getent hosts <name>`: the answer that programs get\n- `host <name>`: the answer from DNS"
+      ],
+      "steps": [
+        {
+          "type": "grep ^hosts /etc/nsswitch.conf",
+          "see": "`^` means at the start of the line.",
+          "output": "hosts:      files dns myhostname"
+        },
+        {
+          "type": "cat /etc/hosts",
+          "see": "Each line is an address followed by its names.",
+          "output": "127.0.0.1   localhost localhost.localdomain\n::1         localhost localhost.localdomain\n172.25.250.10 servera.lab.example.com servera\n172.25.250.11 serverb.lab.example.com serverb"
+        },
+        {
+          "type": "getent hosts serverb",
+          "see": "The system's answer for a short name.",
+          "output": "172.25.250.11   serverb.lab.example.com serverb"
+        },
+        {
+          "type": "host serverb",
+          "see": "DNS knows it too.",
+          "output": "serverb has address 172.25.250.11"
+        }
       ],
       "walk": [
         {
-          "command": "grep ^hosts /etc/nsswitch.conf",
-          "output": "hosts:      files  dns myhostname",
-          "note": "`files` means `/etc/hosts`."
+          "command": "getent hosts nowhere.example.com\necho $?",
+          "output": "2",
+          "note": "Nothing is printed for an unknown name. The exit status `2` says that it was not found."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show what the system finds for the name `servera`.",
+          "command": "getent hosts servera",
+          "output": "172.25.250.10   servera.lab.example.com servera"
+        },
+        {
+          "task": "Ask the DNS server alone about `servera.lab.example.com`.",
+          "command": "host servera.lab.example.com",
+          "output": "servera.lab.example.com has address 172.25.250.10"
         }
       ]
     },
     {
       "title": "Fixed names in /etc/hosts",
       "text": [
-        "Each line holds an address, then the full name, then any short aliases. It works without any DNS server, and only on this machine. Edit the file with sudo. IPv6 addresses go on their own lines.",
-        "`getent hosts <name>` looks a name up the way programs do. `dig` and `host` ask DNS servers directly and ignore `/etc/hosts`."
+        "Add a line to `/etc/hosts` when this machine must know a name that DNS does not, or must not depend on DNS. It changes only this machine.",
+        "A line holds the address, then the full name, then any short names, with spaces between. IPv6 addresses go on lines of their own.",
+        "The file belongs to the administrator. You can edit it with `sudo vim /etc/hosts`, or add a line with `tee -a`. Without the -a, the whole file would be replaced.",
+        "If a name has an old address, change that line or remove it. With two lines for one name, programs get the first one."
       ],
-      "walk": [
+      "list": [
+        "- `echo '<address> <full name> <short name>' | sudo tee -a /etc/hosts`: add a line\n- `sudo vim /etc/hosts`: change or remove lines by hand\n- `sudo sed -i 's/<old>/<new>/' /etc/hosts`: replace text in the file\n- `sudo sed -i '/<text>/d' /etc/hosts`: delete every line that contains the text"
+      ],
+      "steps": [
         {
-          "command": "grep files1 /etc/hosts",
-          "output": "192.0.2.50   files1.example.com files1",
-          "note": "A made-up entry that was added."
+          "type": "echo '192.0.2.50 files1.example.com files1' | sudo tee -a /etc/hosts",
+          "see": "`tee` writes the line and also prints it.",
+          "output": "192.0.2.50 files1.example.com files1"
         },
         {
-          "command": "getent hosts files1",
-          "output": "192.0.2.50      files1.example.com files1",
-          "note": "The system finds it."
+          "type": "getent hosts files1",
+          "see": "The system finds it by the short name.",
+          "output": "192.0.2.50      files1.example.com files1"
         },
         {
-          "command": "host files1.example.com",
-          "noTry": "The practice server answers differently",
-          "output": "Host files1.example.com not found: 3(NXDOMAIN)",
-          "note": "DNS has never heard of it. Both answers are correct."
+          "type": "grep files1 /etc/hosts",
+          "see": "The line itself. A DNS server knows nothing about it, because this file stays on this machine.",
+          "output": "192.0.2.50 files1.example.com files1"
         }
       ],
-      "exercise": {"task": "Add the address `192.0.2.77` for the name `printer` to `/etc/hosts`, and look the name up.", "command": "echo '192.0.2.77 printer' | sudo tee -a /etc/hosts\ngetent hosts printer", "output": "192.0.2.77 printer\n192.0.2.77      printer", "note": "`tee -a` adds. Without `-a` the file would be replaced."}
-    },
-    {
-      "title": "Pointing at DNS servers",
-      "text": [
-        "`/etc/resolv.conf` lists the DNS servers and the **search domains** (endings tried after a short name). NetworkManager generates it, so a hand edit is overwritten. Set the values on the connection: `ipv4.dns`, `ipv4.dns-search` and `ipv6.dns`, then `nmcli connection up <name>`.",
-        "For example, you add `nameserver 192.0.2.99` to the file by hand and then run `nmcli connection up` on a profile. The file is written again, and your line is gone.",
-        "With DHCP, servers from the network are added to yours. `ipv4.ignore-auto-dns yes` leaves out those that came over IPv4, and `ipv6.ignore-auto-dns yes` those that came over IPv6."
-      ],
       "walk": [
         {
-          "command": "sudo nmcli con mod \"cloud-init enp0s2\" ipv4.dns-search example.com",
-          "output": "",
-          "note": "Saved on the profile."
+          "command": "sudo sed -i 's/192.0.2.50/192.0.2.51/' /etc/hosts\ngetent hosts files1",
+          "output": "192.0.2.51      files1.example.com files1",
+          "note": "The line now holds the new address, and the system answers with it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make this machine know the name `printer.example.com`, short name `printer`, at 192.0.2.77. Look the short name up.",
+          "command": "echo '192.0.2.77 printer.example.com printer' | sudo tee -a /etc/hosts\ngetent hosts printer",
+          "output": "192.0.2.77 printer.example.com printer\n192.0.2.77      printer.example.com printer"
         },
         {
-          "command": "sudo nmcli con up \"cloud-init enp0s2\"",
-          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/7)",
-          "note": "Apply it."
+          "task": "The printer moved to 192.0.2.78. Correct the entry and look it up again.",
+          "command": "sudo sed -i 's/192.0.2.77/192.0.2.78/' /etc/hosts\ngetent hosts printer",
+          "output": "192.0.2.78      printer.example.com printer",
+          "note": "An editor works too."
         },
         {
-          "command": "cat /etc/resolv.conf",
-          "output": "# Generated by NetworkManager\nsearch example.com\nnameserver 192.0.2.53\nnameserver 2001:db8:10::53\nnameserver 10.0.2.3",
-          "note": "The search domain and servers from all active profiles."
+          "task": "The printer is gone. Remove its line, then show that the file no longer mentions it.",
+          "command": "sudo sed -i '/printer/d' /etc/hosts\ngrep -c printer /etc/hosts",
+          "output": "0"
         }
       ]
     },
     {
-      "title": "Check it in order",
+      "title": "Which DNS server is asked",
       "text": [
-        "Can you reach the address? `ping` an IP. Is a server listed? `cat /etc/resolv.conf`. Does the system resolve the name? `getent hosts`. Does DNS itself answer? `host` or `dig`, from the `bind-utils` package. Then reboot and check the hostname and the lookup again."
+        "The file `/etc/resolv.conf` lists the DNS servers, on lines that begin `nameserver`. NetworkManager writes this file itself, so a change by hand is lost.",
+        "Set the servers on the connection profile instead, with `ipv4.dns` or `ipv6.dns`, and bring the profile up.",
+        "A **search domain** is an ending that is tried after a short name. With the search domain example.com, the name web is also looked up as web.example.com. The setting is `ipv4.dns-search`.",
+        "With DHCP, the network's own servers are added to yours. `ipv4.ignore-auto-dns yes` leaves those out."
+      ],
+      "list": [
+        "- `ipv4.dns <address>`: the DNS server. `+ipv4.dns` adds one more, `-ipv4.dns` removes one\n- `ipv4.dns-search <domain>`: the endings for short names\n- `ipv4.ignore-auto-dns yes`: use only your own servers\n- `cat /etc/resolv.conf`: what is in force now"
+      ],
+      "steps": [
+        {
+          "type": "sudo nmcli con mod enp1s0 +ipv4.dns 192.0.2.53",
+          "see": "Add a second server to the profile that is in use. The `+` keeps the one that works.",
+          "output": ""
+        },
+        {
+          "type": "sudo nmcli con mod enp1s0 +ipv4.dns-search example.com",
+          "see": "Add a search domain.",
+          "output": ""
+        },
+        {
+          "type": "sudo nmcli con up enp1s0",
+          "see": "Saved settings take effect when the profile is brought up.",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)"
+        },
+        {
+          "type": "cat /etc/resolv.conf",
+          "see": "Both servers and both search domains are listed, and the first line says who wrote the file.",
+          "output": "# Generated by NetworkManager\nsearch lab.example example.com\nnameserver 172.25.250.254\nnameserver 192.0.2.53"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo nmcli con mod enp1s0 -ipv4.dns 192.0.2.53\nsudo nmcli con up enp1s0\ngrep nameserver /etc/resolv.conf",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nnameserver 172.25.250.254",
+          "note": "The added server is gone again. Only the first one is left."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Add the DNS server 192.0.2.54 to the profile `enp1s0` without losing the present one. Apply it and show the server lines.",
+          "command": "sudo nmcli con mod enp1s0 +ipv4.dns 192.0.2.54\nsudo nmcli con up enp1s0\ngrep nameserver /etc/resolv.conf",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nnameserver 172.25.250.254\nnameserver 192.0.2.54"
+        },
+        {
+          "task": "Add the search domain `test.example.com` as well, and show the line of search domains.",
+          "command": "sudo nmcli con mod enp1s0 +ipv4.dns-search test.example.com\nsudo nmcli con up enp1s0\ngrep search /etc/resolv.conf",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\nsearch lab.example example.com test.example.com",
+          "note": "If you skipped the examples, your line is shorter."
+        },
+        {
+          "task": "Take the server 192.0.2.54 and the domain `test.example.com` out again.",
+          "command": "sudo nmcli con mod enp1s0 -ipv4.dns 192.0.2.54 -ipv4.dns-search test.example.com\nsudo nmcli con up enp1s0\ncat /etc/resolv.conf",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)\n# Generated by NetworkManager\nsearch lab.example example.com\nnameserver 172.25.250.254",
+          "note": "If you skipped the examples, there is no `example.com` in your search line."
+        }
+      ]
+    },
+    {
+      "title": "When a name does not work",
+      "text": [
+        "Test in order, from the network up, and the first step that fails shows where to look.",
+        "First, does the machine answer by address? If not, it is not a name problem. Second, which DNS server is set? Third, what do programs get for the name? Fourth, what does DNS itself say?",
+        "`dig` is a second command that asks DNS. Its full report is long, and `+short` prints only the answer. It comes from the package `bind-utils`."
+      ],
+      "list": [
+        "- `ping -c 1 <address>`: is the machine there?\n- `cat /etc/resolv.conf`: which DNS server?\n- `getent hosts <name>`: what do programs get?\n- `dig +short <name>` or `host <name>`: what does DNS say?"
+      ],
+      "steps": [
+        {
+          "type": "ping -c 1 172.25.250.11",
+          "see": "By address, so no name is needed. The machine answers.",
+          "output": "PING 172.25.250.11 (172.25.250.11) 56(84) bytes of data.\n64 bytes from 172.25.250.11 (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- 172.25.250.11 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms"
+        },
+        {
+          "type": "getent hosts serverb",
+          "see": "Programs find the name.",
+          "output": "172.25.250.11   serverb.lab.example.com serverb"
+        },
+        {
+          "type": "dig +short serverb.lab.example.com",
+          "see": "DNS gives the same address.",
+          "output": "172.25.250.11"
+        }
+      ],
+      "walk": [
+        {
+          "command": "dig +short nowhere.example.com",
+          "output": "",
+          "note": "DNS has no such name, so `+short` prints nothing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Check by name, with one question, that `serverb` answers.",
+          "command": "ping -c 1 serverb",
+          "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- serverb ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "note": "The time differs on your machine."
+        },
+        {
+          "task": "Save the address that DNS holds for `servera.lab.example.com` in `dns.txt`, as the address alone, and print the file.",
+          "command": "dig +short servera.lab.example.com > dns.txt\ncat dns.txt",
+          "output": "172.25.250.10"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal names a command. Do them in order."
+      ],
+      "goals": [
+        {
+          "task": "Name this machine `app.example.com`, for after restarts too, and prove it.",
+          "command": "sudo hostnamectl set-hostname app.example.com\nhostname",
+          "output": "app.example.com"
+        },
+        {
+          "task": "Make the names `store.example.com` and `store` point to 192.0.2.90 on this machine, and prove that programs get that answer.",
+          "command": "echo '192.0.2.90 store.example.com store' | sudo tee -a /etc/hosts\ngetent hosts store",
+          "output": "192.0.2.90 store.example.com store\n192.0.2.90      store.example.com store"
+        },
+        {
+          "task": "Undo both: remove the line, and name the machine `servera.lab.example` again.",
+          "command": "sudo sed -i '/store/d' /etc/hosts\nsudo hostnamectl set-hostname servera.lab.example\nhostname",
+          "output": "servera.lab.example"
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "A hand edit of `/etc/resolv.conf` is overwritten", "notice": "Your DNS server disappears from the file.", "avoid": "Set DNS on the connection with `nmcli`, then `nmcli connection up`."}
+    {
+      "wrong": "A hand edit of `/etc/resolv.conf` is overwritten",
+      "notice": "Your DNS server disappears from the file.",
+      "avoid": "Set DNS on the connection with `nmcli`, then `nmcli connection up`."
+    }
   ],
   "checks": [
     {
       "id": "persist",
       "prompt": "A colleague set the name with `hostname db2`. It shows now. What will the name be after a reboot?",
       "answer": "The old one again",
-      "wrong": ["`db2`", "`localhost`", "Whatever `/etc/hosts` says first"],
+      "wrong": [
+        "`db2`",
+        "`localhost`",
+        "Whatever `/etc/hosts` says first"
+      ],
       "why": "`hostname` changes the running system only. `hostnamectl set-hostname` writes it down.",
       "hint": "Which of the two commands writes a file? Part 1."
     },
@@ -130,7 +346,11 @@
       "id": "resolv",
       "prompt": "A task wants `192.0.2.53` to be the DNS server after a reboot. You typed it into `/etc/resolv.conf` and lookups work. What should you do?",
       "answer": "Set `ipv4.dns` on the connection",
-      "wrong": ["Leave it, as lookups already work", "Add it to `/etc/hosts` as well", "Make the file read-only with `chmod`"],
+      "wrong": [
+        "Leave it, as lookups already work",
+        "Add it to `/etc/hosts` as well",
+        "Make the file read-only with `chmod`"
+      ],
       "why": "NetworkManager writes that file again from the profiles, so only the profile's setting lasts.",
       "hint": "Who writes `resolv.conf`? Part 4."
     },
@@ -138,7 +358,11 @@
       "id": "dig",
       "prompt": "`/etc/hosts` maps `app1` to `192.0.2.60`. `ping app1` works, `dig app1` finds nothing. Is something broken?",
       "answer": "No, `dig` asks DNS and skips the hosts file",
-      "wrong": ["Yes, the hosts line has the wrong order", "Yes, `nsswitch.conf` is missing `files`", "No, `dig` only takes addresses"],
+      "wrong": [
+        "Yes, the hosts line has the wrong order",
+        "Yes, `nsswitch.conf` is missing `files`",
+        "No, `dig` only takes addresses"
+      ],
       "why": "`getent hosts` looks names up the way programs do.",
       "hint": "Which sources does each tool ask? Part 2."
     },
@@ -146,7 +370,11 @@
       "id": "format",
       "prompt": "A line reads `192.0.2.60 app1 app1.example.com`. A task wants the full name to be the main one. What do you change?",
       "answer": "Put `app1.example.com` before `app1`",
-      "wrong": ["Put the address at the end", "Add a colon after the address", "Split it into two lines with one name each"],
+      "wrong": [
+        "Put the address at the end",
+        "Add a colon after the address",
+        "Split it into two lines with one name each"
+      ],
       "why": "A line is the address, then the full name, then short aliases.",
       "hint": "What is the order in a line? Part 3."
     },
@@ -154,10 +382,16 @@
       "id": "order",
       "prompt": "`/etc/hosts` has an old address for `web1`, and DNS has the new one. `host web1` shows the new one. Which address does `ping web1` use?",
       "answer": "The old address from `/etc/hosts`",
-      "wrong": ["The new address from DNS, since it is always asked first", "Both, one after the other", "Neither, as they disagree"],
+      "wrong": [
+        "The new address from DNS, since it is always asked first",
+        "Both, one after the other",
+        "Neither, as they disagree"
+      ],
       "why": "Programs ask `/etc/hosts` first. `host` asks DNS only.",
       "hint": "Does `host` look things up the way programs do? Part 2."
     }
   ],
-  "practice": ["rhcsa-network-hostname"]
+  "practice": [
+    "rhcsa-network-hostname"
+  ]
 }

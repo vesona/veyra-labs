@@ -1,5 +1,4 @@
 # Commands whose practice output still differs from the lesson. See LessonTryItTests.
-rhcsa-hostnames: cat /etc/resolv.conf
 rhcsa-ssh-keys: ssh student@serverb hostname
 rhcsa-ssh-keys: ssh-copy-id student@serverb
 rhcsa-ssh-keys: ssh-keygen -t ed25519

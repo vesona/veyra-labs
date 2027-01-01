@@ -12,7 +12,6 @@
 - Each lesson has a Recap: its parts, key words and commands on one sheet.
 - The lab partner trusts what the terminal printed over what it remembers.
 - The box for allowing an online AI service now says what it allows.
-
 - Mark a lesson as done when you already know it, and take the mark back if you like. It gives no points.
 
 **A plan from zero**

@@ -34,7 +34,7 @@ export default function AtHand({ exercise, skills, during, className }: {
             <Menu name="Lessons" label={`${lessons.length} lessons`} className="link flex w-max items-center gap-1 font-semibold" panelClass="max-w-[22rem] py-1">
               {(close) => lessons.map((l) => (
                 <Link key={l.id} to={`/learn/${l.id}`} className={cn(menuRow, 'border-transparent hover:border-accent')} target="_blank" rel="noreferrer" onClick={close}>
-                  {l.title}{l.completed && <span className="text-good"> · passed</span>}
+                  {l.title}{l.completed && <span className="text-good"> · {l.marked ? 'marked done' : 'passed'}</span>}
                 </Link>
               ))}
             </Menu>
@@ -44,7 +44,7 @@ export default function AtHand({ exercise, skills, during, className }: {
             {lessons.map((l) => (
               <li key={l.id}>
                 <Link to={`/learn/${l.id}`} className="link font-semibold" {...during && { target: '_blank', rel: 'noreferrer' }}>{l.title}</Link>
-                {l.completed && <span className="text-good"> · passed</span>}
+                {l.completed && <span className="text-good"> · {l.marked ? 'marked done' : 'passed'}</span>}
                 {!during && <span className="block text-muted">{l.summary.replaceAll('`', '')}</span>}
               </li>
             ))}

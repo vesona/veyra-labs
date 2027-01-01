@@ -199,7 +199,6 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         return pool.Where(c => c.Memory is not null || c.FromHistory || passed.Contains(c.Question.Lesson));
     }
 
-
     /// <summary>A lesson's own questions, or those of its skill where none is marked with it.</summary>
     private static IEnumerable<Candidate> OfLesson(IEnumerable<Candidate> pool, string lesson)
     {

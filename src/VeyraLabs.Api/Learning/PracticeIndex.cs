@@ -48,6 +48,7 @@ public static class PracticeIndex
     {
         var attempts = store.Attempts().ToLookup(a => a.ExerciseId);
         var runs = store.LessonRuns().ToLookup(r => r.LessonId);
+        var read = store.DoneLessons();
         var removed = store.RemovedExercises().ToHashSet();
 
         string Attempted(string id) => attempts[id].Any(a => a.Status == "completed" && a.Resolved) ? "done" : attempts[id].Any() ? "begun" : "new";
@@ -75,7 +76,7 @@ public static class PracticeIndex
             $"{(g.First().Skill == "networking" ? "/operations/drills" : "/learn/drills")}?drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
 
         var lessons = LessonLibrary.All.OrderBy(l => l.Difficulty).ThenBy(l => l.Order).Select(l => new PracticeItem(l.Id, "read", "lesson", l.Title,
-            SkillAreas.Of([l.Skill]), l.Difficulty, runs[l.Id].Any(r => r.Passed) ? "done" : runs[l.Id].Any() ? "begun" : "new",
+            SkillAreas.Of([l.Skill]), l.Difficulty, read.Contains(l.Id) ? "done" : runs[l.Id].Any() ? "begun" : "new",
             $"/learn/{Uri.EscapeDataString(l.Id)}", l.Operations ? null : l.Os, About: l.Summary));
 
         var machines = RealExercise.All.Select(e => new PracticeItem(e.Id, "build", "machines", e.Title, SkillAreas.Of(e.Skills), e.Difficulty,

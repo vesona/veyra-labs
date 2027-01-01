@@ -42,9 +42,9 @@ public static class Building
             Open(d.Id, $"/{page}?start={Uri.EscapeDataString(d.Id)}"), d.Os);
 
         var runs = store.LessonRuns().ToLookup(r => r.LessonId);
-        var marked = store.MarkedLessons();
+        var read = store.DoneLessons();
         var lessons = LessonLibrary.All.OrderBy(l => Order(l.Os)).Select(l => new BuildingItem(l.Title, Name(l.Os), l.Difficulty,
-            runs[l.Id].Any(r => r.Passed) || marked.Contains(l.Id) ? BuildingState.Done : runs[l.Id].Any() ? BuildingState.Begun : BuildingState.New,
+            read.Contains(l.Id) ? BuildingState.Done : runs[l.Id].Any() ? BuildingState.Begun : BuildingState.New,
             $"/learn/{Uri.EscapeDataString(l.Id)}", l.Os));
 
         var answers = store.QuestionAnswers().GroupBy(a => a.QuestionId).ToDictionary(g => g.Key, g => g.Last().Correct);

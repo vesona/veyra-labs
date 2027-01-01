@@ -40,6 +40,8 @@ public sealed class LessonMarkTests : IDisposable
         var view = JsonNode.Parse(await http.GetStringAsync("/api/lessons/first-commands"))!;
         Assert.True((bool)view["completed"]! && (bool)view["marked"]!);
         Assert.Equal(before, await skills());
+        var everything = JsonNode.Parse(await http.GetStringAsync("/api/practice"))!["items"]!.AsArray();
+        Assert.Equal("done", (string)everything.Single(i => (string)i!["id"]! == "first-commands")!["state"]!);
 
         await Mark(http, "first-commands", false);
         Assert.Equal((false, false), await Listed(http, "first-commands"));

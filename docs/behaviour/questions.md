@@ -55,7 +55,8 @@ A question that would give away a problem or investigation that is still open is
 ## Marking a lesson as done
 
 **Mark as done** is on the lesson page and on the lesson's sheet in Learn. It needs no check. The lesson then reads
-**Marked done** and counts as done in the list, Today, the study plans, practice sets and the choice of questions.
+**Marked done** and counts as done in the list, in **Find practice of every kind**, on Today, in the study plans and
+practice sets, and when questions are chosen.
 It gives no points, XP or skill progress, and the check is still worth full points on the first go.
 **Mark as not done** takes it back. Passing the check turns it into **Completed**, and the button goes.
 

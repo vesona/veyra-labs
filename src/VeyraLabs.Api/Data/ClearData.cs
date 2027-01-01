@@ -148,7 +148,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             new("bench", Work, "Bench", BenchFiles.Any() ? "The rack and saved setups" : "Nothing kept", "What is in the rack, its marks and every saved setup.",
                 Size(BenchFiles), !BenchFiles.Any()),
             Tabled("questions", Work, "Questions", Count(answers, "answer"), "Answers, the review schedule and questions your model wrote.", answers, QuestionTables),
-            Tabled("lessons", Work, "Lessons", 
+            Tabled("lessons", Work, "Lessons",
                 Count(checks, "knowledge check") + (marks > 0 ? $", {Count(marks, "lesson")} marked done" : ""),
                 "Your results on lesson checks, lessons you marked as done, and the place jobs you solved by hand.", checks + marks, LessonTables),
             Tabled("create", Work, "Problem chats", Count(chats, "chat"), "The chats and attached pictures. Problems you added from them stay.", chats, ChatTables),

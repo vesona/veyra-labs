@@ -97,7 +97,7 @@
         "This kind is an **indirect map**. autofs creates the parent folder itself, and a key does not show in it until somebody uses it."
       ],
       "list": [
-        "- `<parent> <map file>`: a line of the master map\n- `<key> -<options> <server>:<path>`: a line of the map\n- `-rw`, `-ro`: read and write, or read-only\n- `--timeout=60`: in the master line, unmount after 60 quiet seconds; without it, `/etc/autofs.conf` decides (300)\n- `sudo systemctl restart autofs`: needed after you change the maps"
+        "- `<parent> <map file>`: a line of the master map\n- `<key> -<options> <server>:<path>`: a line of the map\n- `-rw`, `-ro`: read and write, or read-only\n- `--timeout=60`: in the master line, unmount after 60 quiet seconds; without it, `/etc/autofs.conf` decides (300)\n- `sudo systemctl restart autofs`: needed after you change the master map, and safe after any change"
       ],
       "steps": [
         {

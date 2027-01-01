@@ -27,6 +27,8 @@ function addressOf(server: Server, host: string): string | undefined {
   if (isIp(name) || name === '::1') return name
   return resolve(server, name).filter((r) => r.type === 'A').at(-1)?.data
 }
+/** How long an answer takes. The server answers itself in less than a millisecond. */
+const millis = (ip: string) => (itself(ip) ? 0 : ip.startsWith('192.168.') ? 1 : 14)
 const answers = (ip: string) => itself(ip) || ip in others
 const opens = (ip: string, port: number) => (itself(ip) ? listening.map(([p]) => p) : others[ip] ?? []).includes(port)
 
@@ -58,8 +60,8 @@ function ping(call: Call) {
   if (!host || rest.length) return call.fail('Only ping <name or address> is simulated here.')
   const ip = addressOf(call.server, host)
   if (!ip) return call.print(`Ping request could not find host ${host}. Please check the name and try again.`)
-  const back = answers(ip), time = itself(ip) || ip.startsWith('192.168.') ? 1 : 14
-  const reply = !back ? 'Request timed out.' : ip === '::1' ? 'Reply from ::1: time<1ms' : `Reply from ${ip}: bytes=32 time=${time}ms TTL=${time > 1 ? 117 : 128}`
+  const back = answers(ip), time = millis(ip)
+  const reply = !back ? 'Request timed out.' : ip === '::1' ? 'Reply from ::1: time<1ms' : `Reply from ${ip}: bytes=32 time${time ? '=' : '<'}${time || 1}ms TTL=${time > 1 ? 117 : 128}`
   const asked = isIp(host) ? host : `${resolve(call.server, host).filter((r) => r.type === 'A').at(-1)?.name ?? host} [${ip}]`
   call.print('', `Pinging ${asked} with 32 bytes of data:`, reply, reply, reply, reply, '', `Ping statistics for ${ip}:`,
     `    Packets: Sent = 4, Received = ${back ? 4 : 0}, Lost = ${back ? 0 : 4} (${back ? 0 : 100}% loss),`,
@@ -99,7 +101,7 @@ function testConnection(call: Call): Obj[] {
   // Windows pings as well when the port does not answer, and says so when that gets nothing either.
   if (port !== undefined && !open) call.print(`WARNING: TCP connect to (${ip} : ${port}) failed`)
   if (!open && !pinged) call.print(`WARNING: Ping to ${ip} failed with status: TimedOut`)
-  const time = itself(ip) || ip.startsWith('192.168.') ? 1 : 14
+  const time = millis(ip)
   return [reached(port !== undefined
     ? { ComputerName: host, RemoteAddress: ip, RemotePort: port, ...from, ...(open ? {} : { PingSucceeded: pinged, 'PingReplyDetails (RTT)': `${pinged ? time : 0} ms` }), TcpTestSucceeded: open }
     : { ComputerName: host, RemoteAddress: ip, ...from, PingSucceeded: pinged, 'PingReplyDetails (RTT)': `${pinged ? time : 0} ms` })]

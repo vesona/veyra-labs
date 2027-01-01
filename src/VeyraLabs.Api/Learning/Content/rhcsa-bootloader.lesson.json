@@ -14,7 +14,7 @@
     {
       "title": "Where the settings live",
       "text": [
-        "**GRUB** shows the boot menu and passes options to the kernel. On Rocky 10 each menu entry is a small file in `/boot/loader/entries`. Its `options` line is the kernel command line.",
+        "**GRUB** shows the boot menu and passes options to the kernel. On Rocky 10 each menu entry is a small file in `/boot/loader/entries`; `/boot` is the folder with what the machine needs to start. Its `options` line is the kernel command line.",
         "The menu's own behaviour, such as how long it waits, comes from `/etc/default/grub`. The file GRUB reads, `/boot/grub2/grub.cfg`, is generated from it. Do not edit `grub.cfg` by hand."
       ],
       "walk": [
@@ -24,12 +24,19 @@
           "output": "4cb6369e985e46e9888ee931c8ebb552-0-rescue.conf\n4cb6369e985e46e9888ee931c8ebb552-6.12.0-264.16.1.el10_3.x86_64.conf",
           "note": "One normal entry and one rescue entry."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "List the boot menu entries of this server.",
+        "command": "sudo ls /boot/loader/entries",
+        "output": "veyra-0-rescue.conf\nveyra-6.12.0-124.el10.x86_64.conf",
+        "note": "The one with `rescue` in its name is the rescue entry."
+      }
     },
     {
       "title": "Look before you change",
       "text": [
-        "`grubby` reads and edits the entries. `--info=DEFAULT` shows the entry that boots by default, `--info=ALL` shows each one. `cat /proc/cmdline` shows the options of the kernel that is running now; `/proc` holds live facts about the system, as files."
+        "`grubby` reads and edits the entries. It prints an entry as lines such as `args=\"console=ttyS0,115200n8 no_timer_check\"`: the words between the quotes are what is handed to the kernel at start. You don't need to know what each one does.",
+        "`--info=DEFAULT` shows the entry that boots by default, `--info=ALL` shows each one. `cat /proc/cmdline` shows the options of the kernel that is running now; `/proc` holds live facts about the system, as files."
       ],
       "walk": [
         {
@@ -81,7 +88,7 @@
       "title": "Menu settings and grub2-mkconfig",
       "text": [
         "Settings such as `GRUB_TIMEOUT=5` (seconds the menu waits) go in `/etc/default/grub`. They do nothing until you rebuild the file with `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`. On Rocky 10 that path is right for BIOS and UEFI machines alike. Do not write over `/boot/efi/EFI/rocky/grub.cfg`, a short file that points to it.",
-        "Change kernel options with `grubby`, not in this file: a plain `grub2-mkconfig` does not copy its `GRUB_CMDLINE_LINUX` line into the entries. With `--update-bls-cmdline` it does, and that option replaces the options in the entries with the ones in the file, so anything missing from the file is dropped. `info grub2` and `grub2-mkconfig --help` are the references."
+        "Change kernel options with `grubby`, not in this file: a plain `grub2-mkconfig` does not copy its `GRUB_CMDLINE_LINUX` line into the entries. With `--update-bls-cmdline` it does, and that option replaces the options in the entries with the ones in the file, so anything missing from the file is dropped. To look things up, use `info grub2` (a longer manual) and `grub2-mkconfig --help`."
       ],
       "walk": [
         {
@@ -99,7 +106,13 @@
           "output": "  set timeout=5",
           "note": "The new value arrived."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Find how many seconds the boot menu waits, then rebuild the menu file.",
+        "command": "grep GRUB_TIMEOUT /etc/default/grub\nsudo grub2-mkconfig -o /boot/grub2/grub.cfg",
+        "output": "GRUB_TIMEOUT=5\nGenerating grub configuration file ...\ndone",
+        "note": "You changed nothing, so the new file says the same."
+      }
     }
   ],
   "checks": [

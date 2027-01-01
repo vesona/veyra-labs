@@ -61,7 +61,8 @@
       "title": "Making it last",
       "text": [
         "`umask 027` typed at a prompt lasts until that shell ends. To keep it, put the line in a file the shell reads.",
-        "Two kinds of file are read when a shell starts. `~/.bashrc` is a file in each home folder, for that user. Files ending in `.sh` in `/etc/profile.d` are for everyone.\nFor **one user**, add the line at the end of their `~/.bashrc`. For **every user**, root too, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. The name must end in `.sh`, and everyone must be able to read it (`644`). A line in the user's own `.bashrc` is read later and wins over the system file."
+        "Two kinds of file are read when a shell starts. `~/.bashrc` is a file in each home folder, for that user. Files ending in `.sh` in `/etc/profile.d` are for everyone.",
+        "For **one user**, add the line at the end of their `~/.bashrc`. For **every user**, root too, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. The name must end in `.sh`, and everyone must be able to read it (`644`). A line in the user's own `.bashrc` is read later and wins over the system file."
       ],
       "walk": [
         {
@@ -79,7 +80,13 @@
           "output": "0022",
           "note": "Clean up. The system file changes root too: files that root makes with `007` are closed to services and other users."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Make your own umask `027` for every new shell: add the line to your `~/.bashrc`, then read the end of the file.",
+        "command": "echo 'umask 027' >> ~/.bashrc\ntail -n 1 ~/.bashrc",
+        "output": "umask 027",
+        "note": "`>>` adds to the end. A single `>` would replace the whole file."
+      }
     },
     {
       "title": "The system-wide default in login.defs",

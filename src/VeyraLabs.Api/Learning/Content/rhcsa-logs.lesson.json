@@ -14,7 +14,7 @@
     {
       "title": "Two places to look",
       "text": [
-        "The **kernel** is the core of the system: it runs the programs and talks to the hardware. **journald** collects messages from the kernel, services and programs into the **journal**, a binary store that you read with `journalctl`. On Rocky, **rsyslog** also writes text files under `/var/log`, as set in `/etc/rsyslog.conf`.",
+        "The **kernel** is the core of the system: it runs the programs and talks to the hardware. **journald** collects messages from the kernel, services and programs into the **journal**, a binary store that you read with `journalctl`. A **log** is such a record of what happened. On Rocky, **rsyslog** also writes text files under `/var/log`, the folder for logs, as set in `/etc/rsyslog.conf`.",
         "`/var/log/messages` holds general messages, `/var/log/secure` logins and sudo, `/var/log/cron` scheduled jobs, `/var/log/maillog` mail. Some services keep their own files, such as `/var/log/httpd/`. Read them with `sudo less` or `sudo tail -F` (follow new lines). `logrotate` renames and discards old ones so disks do not fill."
       ],
       "walk": [
@@ -23,7 +23,12 @@
           "output": "*.info;mail.none;authpriv.none;cron.none action(type=\"omfile\" file=\"/var/log/messages\")\nauthpriv.* action(type=\"omfile\" file=\"/var/log/secure\")\nmail.* action(type=\"omfile\" file=\"/var/log/maillog\" sync=\"on\")\ncron.* action(type=\"omfile\" file=\"/var/log/cron\")\nuucp,news.crit action(type=\"omfile\" file=\"/var/log/spooler\")\nlocal7.* action(type=\"omfile\" file=\"/var/log/boot.log\")",
           "note": "The left part is what kind of message, the right part is the file. Left of the dot is who sent it, right of the dot how serious it is at least, and `*` means all. So `authpriv.*` is every message about sign-ins. `none` leaves a sender out."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Show the last three lines of the file that records sign-ins and `sudo`.",
+        "command": "sudo tail -n 3 /var/log/secure",
+        "output": "sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure"
+      }
     },
     {
       "title": "Asking the journal",
@@ -70,7 +75,13 @@
           "output": "Specifying boot ID or boot offset has no effect, no persistent journal was found.",
           "note": "Nothing from an earlier boot is available."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Find out whether this server keeps its journal on disk.",
+        "command": "ls -d /var/log/journal",
+        "output": "/var/log/journal",
+        "note": "If the folder is there and no setting says otherwise, the logs are kept."
+      }
     },
     {
       "title": "Make it persistent",

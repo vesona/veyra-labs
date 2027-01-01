@@ -14,7 +14,9 @@
     {
       "title": "Reading ls -l",
       "text": [
-        "Who may read or change a file? Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). `ls -l` shows them as ten characters. The first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
+        "Who may read or change a file? Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). The set of rights is called the file's **mode**. `ls -l` lists files with their mode. One line of it looks like this:",
+        "`-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt`",
+        "Read it from the left: the ten characters, a count of links, the owner `root`, the group `root`, the size, the date and the name. Of the ten characters, the first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
         "On a file, `r` reads it, `w` changes it, `x` runs it (a script needs `r` too). On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
         "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld <folder>` shows the folder itself."
       ],
@@ -40,7 +42,8 @@
     {
       "title": "chmod with letters and numbers", "demo": "permissions",
       "text": [
-        "You change the rights with `chmod`, in one of two ways. Each single right, such as the group's `w`, is also called a **bit**.\n**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r <file>` changes only what you name.",
+        "You change the rights with `chmod`, in one of two ways. Each single right, such as the group's `w`, is also called a **bit**.",
+        "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r <file>` changes only what you name.",
         "**Number** form (also called **octal**) gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' <file>` shows both: `%a` is the number, `%A` the letters.",
         "Work out `640` one digit at a time. 6 is 4+2, so `rw-`. 4 is `r--`. 0 is `---`. Together that is `rw-r-----`.",
         "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
@@ -147,12 +150,18 @@
           "output": "total",
           "note": "One bit on one folder."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Do this as `student`. Make a file `/srv/memo` that only root can read. Try to read it as yourself, then see the rights of every step on the way to it.",
+        "command": "echo hi | sudo tee /srv/memo\nsudo chmod 600 /srv/memo\ncat /srv/memo\nnamei -l /srv/memo",
+        "output": "hi\ncat: /srv/memo: Permission denied\nf: /srv/memo\ndrwxr-xr-x root root /\ndrwxr-xr-x root root srv\n-rw------- root root memo",
+        "note": "The last line of `namei -l` shows why: only the owner, root, may read it."
+      }
     },
     {
       "title": "When the bits look right",
       "text": [
-        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` or `.` after the mode points to further rules that can also refuse, covered in the [SELinux lesson](/learn/rhcsa-selinux-modes)."
+        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**, extra switches beside the mode: `i` (immutable, cannot be changed) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` or `.` after the mode points to further rules that can also refuse, covered in the [SELinux lesson](/learn/rhcsa-selinux-modes). You don't need to know those yet."
       ],
       "walk": [
         {

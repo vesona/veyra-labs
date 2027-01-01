@@ -16,7 +16,12 @@
       "title": "Seeing what runs",
       "text": [
         "When a server is slow, you look for the program that is taking the CPU or memory. A **process** is a running program with a number, the **PID**. To have one to look at, type `sleep 500 &`: `sleep` only waits that many seconds, and `&` runs it **in the background**, so you get your prompt back. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
-        "`head -3` is short for `head -n 3`. In the lists, `%CPU` and `%MEM` are the share of the processor and of memory in use.\n`top` is live: its `%CPU` is the use right now, while `ps` gives the average since the process started. Inside `top`, `P` sorts by CPU, `M` by memory, `k` kills, `r` changes the priority (the nice value, explained below) and `q` quits. `pgrep -u <name> -l` or `pgrep -l <pattern>` finds PIDs by user or name.",
+        "The list starts like this:",
+        "`PID PPID USER NI PRI %CPU %MEM COMMAND`",
+        "`2392 1 nina 0 19 97.2 0.0 sha1sum`",
+        "So process 2392, started by process 1 (its `PPID`), belongs to `nina` and runs the program `sha1sum`. `NI` and `PRI` are about priority, explained further down.",
+        "`head -3` is short for `head -n 3`. In the lists, `%CPU` and `%MEM` are the share of the processor and of memory in use.",
+        "`top` is live: its `%CPU` is the use right now, while `ps` gives the average since the process started. Inside `top`, `P` sorts by CPU, `M` by memory, `k` kills, `r` changes the priority (the nice value, explained below) and `q` quits. `pgrep -u <name> -l` or `pgrep -l <pattern>` finds PIDs by user or name.",
         "`pgrep` looks at the short process name only, and that name holds 15 characters. A script may run under the name of the program that reads it, such as `bash` or `python3`. `-f` searches the whole command line instead, and `-a` prints it. `pkill` accepts `-f` and `-u <name>` too."
       ],
       "walk": [
@@ -47,7 +52,7 @@
     {
       "title": "Load and memory",
       "text": [
-        "`uptime` ends with the **load average**: how many processes wanted to run or were waiting on disk, averaged over 1, 5 and 15 minutes. Compare it with the number of CPUs from `nproc`. A load of 4 on 4 CPUs is busy; on 1 CPU it is a queue.",
+        "`uptime` prints a line like this: `17:34:28 up 20 min, 4 users, load average: 2.53, 2.08, 1.47`. The three numbers at the end are the **load average**: how many processes wanted to run or were waiting on disk, averaged over 1, 5 and 15 minutes. Compare it with the number of CPUs from `nproc`. A load of 4 on 4 CPUs is busy; on 1 CPU it is a queue.",
         "`free -h` shows memory. Look at `available`, not `free`: Linux uses spare memory as cache and gives it back when needed."
       ],
       "walk": [
@@ -66,7 +71,7 @@
         "A paused process keeps a `TERM` waiting until it runs again.",
         "Other signals: `HUP` often means reread your settings, `STOP` pauses, `CONT` resumes, and `USR1` means what the program's manual or first lines say. `kill -l` lists them.",
         "`pkill <name>` and `killall <name>` signal by name; another signal goes in front, as in `pkill -HUP <name>`. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
-        "If a process is back after a restart, something starts it. Look in three places: a service (`systemctl status <pid>` names the unit), a user's scheduled jobs (`sudo crontab -u <name> -l`, where `@reboot` means at every start) and those of the system (`/etc/crontab` and `/etc/cron.d`). `sudo crontab -u <name> -e` edits the jobs of a user; remove only the line in question. Scheduling has [its own lesson](/learn/rhcsa-scheduling) later."
+        "If a process is back after a restart, something starts it. A **crontab** is a list of commands that run by themselves at set times. Look in three places: a service (`systemctl status <pid>` names the unit), a user's scheduled jobs (`sudo crontab -u <name> -l`, where `@reboot` means at every start) and those of the system, kept in the file `/etc/crontab` and the folder `/etc/cron.d`. `sudo crontab -u <name> -e` edits the jobs of a user; remove only the line in question. Scheduling has [its own lesson](/learn/rhcsa-scheduling) later; you don't need to know more than this yet."
       ],
       "walk": [
         {

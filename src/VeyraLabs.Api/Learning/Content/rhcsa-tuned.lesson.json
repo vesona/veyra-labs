@@ -24,7 +24,12 @@
           "note": "Install it first with `sudo dnf install tuned` if it is missing."
         },
         {"command": "sudo systemctl disable tuned\nsystemctl is-active tuned\nsystemctl is-enabled tuned\nsudo systemctl enable tuned", "output": "Removed '/etc/systemd/system/multi-user.target.wants/tuned.service'.\nactive\ndisabled\nCreated symlink '/etc/systemd/system/multi-user.target.wants/tuned.service' → '/usr/lib/systemd/system/tuned.service'.", "note": "Tuning works at this moment, yet after a boot nothing would apply it. `active` and `enabled` are separate answers. The last line puts it right."}
-      ]
+      ],
+      "exercise": {
+        "task": "Make sure TuneD runs now and at boot, then check both.",
+        "command": "sudo systemctl enable --now tuned\nsystemctl is-active tuned\nsystemctl is-enabled tuned",
+        "output": "active\nenabled"
+      }
     },
     {
       "title": "Looking before choosing",

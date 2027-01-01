@@ -51,7 +51,12 @@
           "output": "  UNIT                     LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target             loaded active active Basic System\n  getty.target             loaded active active Login Prompts\n  local-fs.target          loaded active active Local File Systems\n  multi-user.target        loaded active active Multi-User System\n  network.target           loaded active active Network\n  swap.target              loaded active active Swaps\n  sysinit.target           loaded active active System Initialization",
           "note": "Several targets are active at once, because targets build on each other. This list is shortened."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "List the targets that are active now, and find `multi-user.target`.",
+        "command": "systemctl list-units --type=target",
+        "output": "  UNIT                     LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target             loaded active active Basic System\n  multi-user.target        loaded active active Multi-User System"
+      }
     },
     {
       "title": "The default target",

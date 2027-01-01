@@ -52,7 +52,12 @@
           "output": "item: one\nitem: two words\nitem: three",
           "note": "The quoted pair stays together."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Make a script `all.sh` that prints each word you give it on its own line. Try it with three words.",
+        "command": "printf '#!/bin/bash\\nfor w in \"$@\"; do echo \"$w\"; done\\n' > all.sh\nbash all.sh one two three",
+        "output": "one\ntwo\nthree"
+      }
     },
     {
       "title": "Processing files",
@@ -128,7 +133,12 @@
           "output": "taken: 2026-12-29\nlogged in: 1",
           "note": "Run twice, still two lines."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Save the number of lines of `/etc/passwd` in a variable `n`, then print it in a sentence.",
+        "command": "n=$(wc -l < /etc/passwd)\necho \"$n accounts\"",
+        "output": "20 accounts"
+      }
     },
     {
       "title": "while: line by line",
@@ -188,7 +198,12 @@
           "output": "no folder /srv/none\n1",
           "note": "The last folder in the list exists, and the script still reports the failure."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Make a file `three.txt` of three lines, count them with a `while` loop and print the count.",
+        "command": "printf 'a\\nb\\nc\\n' > three.txt\nn=0; while read -r x; do n=$((n+1)); done < three.txt; echo $n",
+        "output": "3"
+      }
     }
   ],
   "pitfalls": [

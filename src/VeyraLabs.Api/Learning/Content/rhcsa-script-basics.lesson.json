@@ -46,9 +46,15 @@
     {
       "title": "Where to keep it, and variables",
       "text": [
-        "A script for one user can go in `~/bin`; make that folder first with `mkdir ~/bin`. One for every user goes in `/usr/local/bin`. Both are in `$PATH` when you log in, so the name alone is enough. With `sudo`, or after `sudo -i`, type the full path: `/usr/local/bin` is not searched there. Read an exam task closely for the exact path it asks for.",
+        "A script for one user can go in `~/bin`; make that folder first with `mkdir ~/bin`. One for every user goes in `/usr/local/bin`. Both are in `$PATH`, the list of folders the shell searches for programs, when you log in, so the name alone is enough. With `sudo`, or after `sudo -i`, type the full path: `/usr/local/bin` is not searched there. Read an exam task closely for the exact path it asks for.",
         "Set a variable with `name=value`, with **no spaces** around `=`. Read it with `$name` or `${name}`. Put it in double quotes, `\"$name\"`, so that a value with spaces stays one word. Single quotes keep text exactly as written, so `'$name'` prints a dollar sign and the name."
-      ]
+      ],
+      "exercise": {
+        "task": "Save your name in a variable `who`, then print `I am` and the name, once in double and once in single quotes.",
+        "command": "who=Sam\necho \"I am $who\"\necho 'I am $who'",
+        "output": "I am Sam\nI am $who",
+        "note": "Only double quotes put the value in."
+      }
     },
     {
       "title": "Inputs: $1, $2, $# and $@",
@@ -78,7 +84,7 @@
     {
       "title": "Exit status",
       "text": [
-        "Every command ends with a number from 0 to 255, its **exit status**. **0 means success** and anything else means failure. `$?` holds the status of the last command, so read it at once: the next command replaces it.",
+        "Every command ends with a number from 0 to 255, its **exit status**. **0 means success** and anything else means failure. `$?` holds the status of the last command, so read it at once: the next command replaces it. The examples search `/etc/passwd`, the list of accounts.",
         "`a && b` runs `b` only if `a` succeeded. `a || b` runs `b` only if `a` failed. In a script, `exit 0` or `exit 1` ends it with that status. Without `exit`, a script returns the status of its last command."
       ],
       "walk": [
@@ -105,8 +111,9 @@
       "title": "Deciding with if and test",
       "text": [
         "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[`, before `]` and on both sides of `=`**. `[ \"$a\"=yes ]` is always true: without spaces it is one word, and a word that is not empty counts as true. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
-        "Five tests cover most scripts. `[ -f \"$f\" ]`: it is a regular file. `[ -d \"$f\" ]`: it is a folder. `[ \"$a\" = yes ]`: the text is the same. `[ -z \"$a\" ]`: the text is empty. `[ \"$n\" -eq 3 ]`: the number is equal. `[ ! -d \"$f\" ]`, with spaces around `!`, reverses a test.",
-        "The shape, one line each: `if [ -d \"$1\" ]; then`, `echo folder`, `elif [ -e \"$1\" ]; then`, `echo file`, `else`, `echo missing`, `fi`.\nOther tests, to look up when you need them: `-e` exists, `!=` differs, `-ne`, `-lt`, `-gt` compare numbers. `help test` lists them all.",
+        "Five tests cover most scripts. `[ -f \"$f\" ]`: it is an ordinary file. `[ -d \"$f\" ]`: it is a folder. `[ \"$a\" = yes ]`: the text is the same. `[ -z \"$a\" ]`: the text is empty. `[ \"$n\" -eq 3 ]`: the number is equal. `[ ! -d \"$f\" ]`, with spaces around `!`, reverses a test.",
+        "The shape, one line each: `if [ -d \"$1\" ]; then`, `echo folder`, `elif [ -e \"$1\" ]; then`, `echo file`, `else`, `echo missing`, `fi`.",
+        "Other tests, to look up when you need them: `-e` exists, `!=` differs, `-ne`, `-lt`, `-gt` compare numbers. `help test` lists them all.",
         "You will also meet `[[ ... ]]`, a bash form that is more forgiving about quotes."
       ],
       "walk": [
@@ -172,7 +179,13 @@
           "output": "+ '[' 1 -ne 1 ']'\n+ '[' -d /etc/hosts ']'\n+ '[' -f /etc/hosts ']'\n+ echo '/etc/hosts is a regular file'\n/etc/hosts is a regular file",
           "note": "Lines starting with `+` are what actually ran."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Write a script `ok.sh` that prints `hi`, check it without running it, then watch it run line by line.",
+        "command": "printf '#!/bin/bash\\necho hi\\n' > ok.sh\nbash -n ok.sh\nbash -x ok.sh",
+        "output": "+ echo hi\nhi",
+        "note": "`bash -n` says nothing when the syntax is fine. A `+` marks each command that `-x` runs."
+      }
     }
   ],
   "pitfalls": [

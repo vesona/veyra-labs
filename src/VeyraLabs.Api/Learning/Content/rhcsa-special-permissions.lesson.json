@@ -15,8 +15,8 @@
     {
       "title": "setuid: run as the owner",
       "text": [
-        "A program normally runs with the rights of the person who starts it. With **setuid** set, it runs with the rights of the file's **owner**. `passwd` needs this to write `/etc/shadow` for an ordinary user.",
-        "In `ls -l` it shows as `s` in the owner's execute place. It is added with `u+s`, or with a fourth digit `4` in front of the number, as in `4755`. Linux ignores setuid on shell scripts. A root-owned setuid program is powerful, so do not add it casually. `find /usr/bin -perm -4000` lists those in `/usr/bin`. The `-` before the number means: has at least this bit."
+        "A program normally runs with the rights of the person who starts it. With **setuid** set, it runs with the rights of the file's **owner**. `passwd` needs this to write `/etc/shadow`, the file that holds passwords, for an ordinary user.",
+        "In `ls -l` it shows as `s` in the owner's execute place. It is added with `u+s`, or with a fourth digit `4` in front of the number, as in `4755`. Linux ignores setuid on shell scripts. A root-owned setuid program is powerful, so do not add it casually. `find /usr/bin -perm -4000` lists those in `/usr/bin`, the folder with most programs. The `-` before the number means: has at least this bit."
       ],
       "walk": [
         {
@@ -30,7 +30,7 @@
     {
       "title": "setgid: the group, and shared folders",
       "text": [
-        "**setgid** (`g+s`, leading `2`) on a program runs it with the file's group. On a **folder** it does something more useful: new files inside get the folder's group instead of the creator's primary group, and new subfolders inherit the bit. A file moved in with `mv` keeps its old group.",
+        "**setgid** (`g+s`, leading `2`) on a program runs it with the file's group. On a **folder** it does something more useful: new files inside get the folder's group instead of the creator's own group, and new subfolders inherit the bit. A file moved in with `mv` keeps its old group.",
         "This is how a team shares a folder: give it the group, mode `2770`. The `2` is setgid and `770` is the normal mode. The umask still matters. With `022` or `027` other members can read a new file but not change it; `007` or `002` lets them write."
       ],
       "walk": [
@@ -85,7 +85,7 @@
       "title": "Capital letters, numbers and removing", "figure": "special-bits",
       "text": [
         "A capital `S` or `T` means the special bit is set but the execute bit under it is **not**. `S` is usually a mistake. `T` is normal on a team folder with mode `3770`.",
-        "In four-digit octal the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, `chmod 0770` clears sticky but not setgid. Use `g-s`. Search with `find <path> -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot. On a program `chown` and `chgrp` clear them, so run those first.",
+        "In a four-digit number the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, `chmod 0770` clears sticky but not setgid. Use `g-s`. Search with `find <path> -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot. On a program `chown` and `chgrp` clear them, so run those first.",
         "So the order matters. After `chmod 4755 tool`, running `chown ana tool` leaves plain `755`. Run `chown` first and `chmod` second, and the `s` stays."
       ],
       "walk": [
@@ -104,7 +104,13 @@
           "output": "drwxrws---. 3 root garden 43 Dec 29 17:33 /srv/team\ndrwxrwx---. 3 root garden 43 Dec 29 17:33 /srv/team",
           "note": "The number removed sticky but left setgid in place. `g-s` removed that."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Make a file `tool`, set the setuid bit with a number, look, then remove only that bit.",
+        "command": "touch tool\nchmod 4755 tool\nls -l tool\nchmod u-s tool\nls -l tool",
+        "output": "-rwsr-xr-x. 1 root root 0 Jan  1 02:01 tool\n-rwxr-xr-x. 1 root root 0 Jan  1 02:01 tool",
+        "note": "The `s` became a plain `x` again."
+      }
     }
   ],
   "pitfalls": [

@@ -11,9 +11,7 @@
     "rhcsa-users"
   ],
   "machine": {
-    "setup": [
-      "useradd maria"
-    ]
+    "setup": ["useradd maria"]
   },
   "before": [
     {"lesson": "rhcsa-users", "need": "An account has a name and a number, the UID. `useradd` makes one and `usermod` changes it."}
@@ -22,104 +20,171 @@
     {
       "title": "Why groups exist",
       "text": [
-        "A **group** is a named set of accounts. It has a number, the **GID**. Give a folder or a right to the group once, and every member gets it.",
-        "An account is in two kinds of group:\n- **primary group**: exactly one. New files the account makes belong to it. It is the number in `/etc/passwd`\n- **supplementary** groups: any number of extra ones, listed in `/etc/group`",
-        "Rocky gives each new account a primary group of its own, with the same name.",
-        "`getent group wheel` prints a line of `/etc/group`: `wheel:x:10:student`. From the left: the name of the group, `x`, its GID and its members. `getent group <name>` does this for any group."
+        "A **group** is a named set of accounts. It has a number, the **GID**. Give a folder or a right to the group once, and every member gets it."
+      ],
+      "list": ["- **primary group**: exactly one for each account. New files it makes belong to this group\n- **supplementary group**: any number of extra ones\n- `/etc/group`: one line for each group, with its extra members\n- `getent group <name>`: print one group's line\n- `id <name>`: every group of an account\n- `wheel`: the group of administrators"],
+      "steps": [
+        {
+          "type": "getent group wheel",
+          "see": "From the left: the name, `x`, the GID and the extra members.",
+          "output": "wheel:x:10:student"
+        },
+        {
+          "type": "id maria",
+          "see": "`gid` is the primary group. `maria` has only a group of her own so far, made together with the account.",
+          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria)"
+        }
       ],
       "walk": [
         {
-          "command": "id maria",
-          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria)",
-          "note": "`gid` is the primary group. `groups` lists all of them, and `maria` has only her own so far."
+          "command": "groups maria",
+          "output": "maria : maria",
+          "note": "`groups` lists the names of all the groups, without the numbers."
         }
       ],
-      "exercise": {
-        "task": "Print the line of your own group, `student`. Why is the last field empty, although you belong to it?",
-        "command": "getent group student",
-        "output": "student:x:1000:",
-        "note": "The last field lists only extra members. For you it is the primary group, which is stored in `/etc/passwd`."
-      }
+      "goals": [
+        {
+          "task": "Print the line of your own group, `student`.",
+          "command": "getent group student",
+          "output": "student:x:1000:",
+          "note": "The last field is empty although you belong to it, because it is your primary group."
+        }
+      ]
     },
     {
       "title": "Creating, renaming and deleting",
       "text": [
-        "- `sudo groupadd <name>`: create a group. `-g <number>` chooses the GID\n- `sudo groupmod -n <new-name> <old-name>`: rename it\n- `sudo groupmod -g <number> <name>`: change its number\n- `sudo groupdel <name>`: delete it",
-        "Files remember the number, not the name. After a new number or a deletion, `sudo find / -nogroup` lists the files left without a group, and `chgrp <group> <file>` gives them one again.",
-        "A group that is some account's primary group cannot be deleted. Move or remove that account first."
+        "Groups are made, renamed and deleted with three commands. Files remember a group's number, not its name."
+      ],
+      "list": ["- `groupadd <name>`: create a group\n- `-g <number>` (`--gid`): choose the GID\n- `groupmod -n <new-name> <old-name>` (`--new-name`): rename it\n- `groupmod -g <number> <name>`: change its number\n- `groupdel <name>`: delete it"],
+      "steps": [
+        {
+          "type": "sudo groupadd -g 3100 sales",
+          "see": "A group with a chosen number."
+        },
+        {
+          "type": "sudo groupmod -n market sales",
+          "see": "Renamed."
+        },
+        {
+          "type": "getent group market",
+          "see": "The number is the same, and there are no members yet.",
+          "output": "market:x:3100:"
+        }
       ],
       "walk": [
         {
-          "command": "sudo groupadd -g 3100 sales\nsudo groupadd design\ngetent group sales design",
-          "output": "sales:x:3100:\ndesign:x:3101:",
-          "note": "No members yet, so the last field is empty."
-        },
-        {
-          "command": "sudo useradd omar",
-          "output": "",
-          "note": "A user, and with it a private group named `omar`."
-        },
-        {
-          "command": "sudo groupdel omar",
+          "command": "sudo useradd omar\nsudo groupdel omar",
           "output": "groupdel: cannot remove the primary group of user 'omar'",
-          "note": "The group is protected while a user depends on it."
+          "note": "A group that is some account's primary group cannot be deleted."
         }
       ],
-      "exercise": {
-        "task": "Create a group `press` with the number 3200, rename it to `media` and check. Then delete it.",
-        "command": "sudo groupadd -g 3200 press\nsudo groupmod -n media press\ngetent group media\nsudo groupdel media",
-        "output": "media:x:3200:",
-        "note": "The name changed and the number stayed."
-      }
+      "goals": [
+        {
+          "task": "Create a group `press` with the number 3200, rename it to `media` and show its line. Then delete it.",
+          "command": "sudo groupadd -g 3200 press\nsudo groupmod -n media press\ngetent group media\nsudo groupdel media",
+          "output": "media:x:3200:"
+        }
+      ],
+      "more": ["After a new number or a deletion, `sudo find / -nogroup` lists the files left without a group. `chgrp <group> <file>` gives them one again."]
     },
     {
       "title": "Adding and removing members",
       "text": [
-        "`sudo usermod -aG <group> <user>` **adds** the account to an extra group. `-G` means extra groups, and `-a` means add to them.",
-        "`sudo gpasswd -a <user> <group>` adds one member too, and `sudo gpasswd -d <user> <group>` removes one.",
-        "**The classic trap:** without `-a`, `usermod -G` replaces the whole list with what you typed. An account in `wheel` then loses `sudo`."
+        "To give an account the rights of a group, you add it as a member. Take care: one missing letter removes all its other groups."
+      ],
+      "list": ["- `usermod -aG <group> <user>` (`--append --groups`): **add** the account to an extra group\n- `usermod -G <group> <user>`: **replace** all its extra groups with what you typed\n- `gpasswd -a <user> <group>` (`--add`): add one member\n- `gpasswd -d <user> <group>` (`--delete`): remove one member"],
+      "steps": [
+        {
+          "type": "sudo groupadd crew",
+          "see": "A group to add to."
+        },
+        {
+          "type": "sudo usermod -aG crew maria",
+          "see": "`maria` is added."
+        },
+        {
+          "type": "id maria",
+          "see": "The primary group comes first, then the extra one.",
+          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria),3101(crew)"
+        }
       ],
       "walk": [
         {
-          "command": "sudo usermod -aG sales maria\nid maria",
-          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria),3100(sales)",
-          "note": "Primary group first, then the extra one."
-        },
-        {
-          "command": "sudo usermod -G design maria\nid maria",
-          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria),3101(design)",
-          "note": "Without `-a`, `sales` is gone."
-        },
-        {
-          "command": "sudo usermod -aG sales maria\nsudo gpasswd -d maria design\ngetent group sales", "builds": true,
-          "output": "Removing user maria from group design\nsales:x:3100:maria",
-          "note": "Put back, then one membership removed cleanly."
+          "command": "sudo groupadd art\nsudo usermod -G art maria\nid maria",
+          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria),3102(art)",
+          "note": "Without `-a` the list is replaced, so `crew` is gone."
         }
       ],
-      "exercise": {
-        "task": "Create a group `audit` and a user `rosa`, and add `rosa` to the group without touching any other membership. Check, then take `rosa` out again.",
-        "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa\nsudo gpasswd -d rosa audit\nid rosa",
-        "output": "uid=1002(rosa) gid=1003(rosa) groups=1003(rosa),1002(audit)\nRemoving user rosa from group audit\nuid=1002(rosa) gid=1003(rosa) groups=1003(rosa)",
-        "note": "The first `id` lists `audit` after their own group, the second does not."
-      }
+      "goals": [
+        {
+          "task": "Create a group `audit` and a user `rosa`, and add `rosa` to it without touching any other membership. Show the result, then take rosa out again.",
+          "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa\nsudo gpasswd -d rosa audit\nid rosa",
+          "output": "uid=1003(rosa) gid=1003(rosa) groups=1003(rosa),3103(audit)\nRemoving user rosa from group audit\nuid=1003(rosa) gid=1003(rosa) groups=1003(rosa)"
+        }
+      ],
+      "more": ["This is the classic mistake: an administrator who loses `wheel` this way can no longer use `sudo`."]
     },
     {
       "title": "Primary group and when it takes effect",
       "text": [
-        "`usermod -g <group> <user>`, with a small `g`, changes the **primary** group. `useradd -g` sets it when the account is made, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
-        "Groups are read at **login**. Someone already logged in keeps the old list until they log out and in again.",
-        "`id <user>` shows what the files say. Plain `id` shows what your own login has. `newgrp <group>` starts a new shell with that group as primary.",
-        "`/etc/group` lists only extra members. To see an account's primary group, use `id <user>`. All these changes survive a restart."
+        "You can also choose an account's primary group, and give extra groups while creating it.",
+        "Groups are read at **login**. Someone who is already logged in keeps the old list until they log out and in again."
+      ],
+      "list": ["- `usermod -g <group> <user>` (`--gid`): change the **primary** group\n- `useradd -g <group> <user>`: set it when creating\n- `useradd -G a,b <user>`: extra groups, with commas and no spaces\n- `newgrp <group>`: start a new shell with that group as primary"],
+      "steps": [
+        {
+          "type": "sudo groupadd design",
+          "see": "A group."
+        },
+        {
+          "type": "sudo useradd -g design lee",
+          "see": "The new account's primary group is `design`."
+        },
+        {
+          "type": "id lee",
+          "see": "No group of its own was made.",
+          "output": "uid=1004(lee) gid=3104(design) groups=3104(design)"
+        }
       ],
       "walk": [
         {
-          "command": "sudo useradd -g sales lee\nid lee", "builds": true,
-          "output": "uid=1003(lee) gid=3100(sales) groups=3100(sales)",
-          "note": "No private group: `sales` is the primary one."
-        },
-        {"command": "sudo usermod -g sales omar\nsudo groupdel omar\nid omar", "builds": true, "output": "uid=1002(omar) gid=3100(sales) groups=3100(sales)", "note": "Earlier `groupdel omar` was refused. `-g` moved the primary group of `omar` to `sales`, so nothing depends on the group `omar` and it can go."}
+          "command": "sudo groupadd qa\nsudo useradd -G qa kai\nid kai",
+          "output": "uid=1005(kai) gid=1005(kai) groups=1005(kai),3105(qa)",
+          "note": "A capital `G` gives an extra group, so `kai` still gets a primary group of its own."
+        }
       ],
-      "exercise": {"task": "Create a group `ops`, then a user `sven` whose primary group is `ops`.", "command": "sudo groupadd ops\nsudo useradd -g ops sven\nid sven", "output": "uid=1002(sven) gid=1002(ops) groups=1002(ops)", "note": "`gid=` must name `ops`."}
+      "goals": [
+        {
+          "task": "Create a group `ops`, then a user `sven` whose primary group is `ops`. Show the result.",
+          "command": "sudo groupadd ops\nsudo useradd -g ops sven\nid sven",
+          "output": "uid=1006(sven) gid=3106(ops) groups=3106(ops)"
+        },
+        {
+          "task": "Create the groups `red` and `blue`, then a user `ada` who is in both as extra groups. Show the result.",
+          "command": "sudo groupadd red\nsudo groupadd blue\nsudo useradd -G red,blue ada\nid ada",
+          "output": "uid=1007(ada) gid=1007(ada) groups=1007(ada),3107(red),3108(blue)"
+        }
+      ],
+      "more": ["`id <name>` shows what the files say. Plain `id` shows what your own login has.", "`/etc/group` lists only extra members. To see an account's primary group, use `id`."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Make a group `lab` with the number 3300, and an account `zed` that is an extra member of it. Show the group's line.",
+          "command": "sudo groupadd -g 3300 lab\nsudo useradd -G lab zed\ngetent group lab",
+          "output": "lab:x:3300:zed"
+        },
+        {
+          "task": "Make an account `ola` that is in the extra groups one and two. Then take it out of one only, and show what is left.",
+          "command": "sudo groupadd one\nsudo groupadd two\nsudo useradd -G one,two ola\nsudo gpasswd -d ola one\nid ola",
+          "output": "Removing user ola from group one\nuid=1009(ola) gid=1009(ola) groups=1009(ola),3302(two)"
+        }
+      ]
     }
   ],
   "pitfalls": [

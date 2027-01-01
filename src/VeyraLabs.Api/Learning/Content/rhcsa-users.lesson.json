@@ -20,158 +20,256 @@
       "title": "What an account is",
       "text": [
         "An **account** is what lets a person or a program use the system. It has a **username**, such as `student`, and usually a password. To **log in** means to prove who you are, and start working.",
-        "For each account the system keeps:\n- **UID**: its number. The system checks the number, not the name\n- **home folder**: its own folder, such as `/home/student`\n- **login shell**: the program that starts at login, normally `/bin/bash`\n- **group**: a named set of accounts, used to give several of them the same rights. See [the groups lesson](/learn/rhcsa-groups)",
-        "UID 0 is `root`, the administrator. People get 1000 and up. Numbers below 1000 are **system accounts**, which **services** use: programs that run in the background, such as a web server.",
-        "Two files hold the accounts:\n- `/etc/passwd`: one line per account, readable by everyone\n- `/etc/shadow`: the passwords, readable only by `root`, and stored as a **hash**: a scrambled form that can be checked but not read back",
-        "Here is the line of `student` in `/etc/passwd`: `student:x:1000:1000:Student:/home/student:/bin/bash`. It has seven fields, split by `:`. From the left they are the name, `x`, the UID, the number of the **primary group** (the group of the new files it makes), a comment such as the full name, the home folder and the login shell."
+        "Each account has a number, the **UID**, and the system checks the number, not the name. UID 0 is `root`, the administrator. People get 1000 and up.",
+        "Numbers below 1000 are **system accounts**, which **services** use: programs that run in the background, such as a web server.",
+        "`/etc/passwd` holds one line for each account, which everyone may read. Its seven fields are split by `:`. The passwords are in `/etc/shadow`, which only root may read."
+      ],
+      "list": ["- The first field: the username\n- The second: `x`, which means the password is in `/etc/shadow`\n- The third: the UID\n- The fourth: the number of the **primary group**, the group of the files it makes\n- The fifth: a comment, such as the full name\n- The sixth: the **home folder**, the account's own folder\n- The seventh: the **login shell**, the program that starts at login\n- `getent passwd <name>`: print one account's line\n- `id <name>`: the UID, the primary group and every group the account is in"],
+      "steps": [
+        {
+          "type": "getent passwd student",
+          "see": "The seven fields of the account `student`.",
+          "output": "student:x:1000:1000:Student:/home/student:/bin/bash"
+        },
+        {
+          "type": "id student",
+          "see": "The same numbers, with the group names. `uid` is the account, `gid` its primary group.",
+          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel)"
+        }
       ],
       "walk": [
         {
           "command": "id root",
           "output": "uid=0(root) gid=0(root) groups=0(root)",
           "note": "The administrator is UID 0."
-        },
-        {
-          "command": "getent passwd student",
-          "output": "student:x:1000:1000:Student:/home/student:/bin/bash",
-          "note": "`getent passwd <name>` prints one account's line. Find the seven fields."
-        },
-        {
-          "command": "id student",
-          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
-          "note": "`id <name>` shows the numbers: the UID, the primary group (`gid`) and every group the account is in."
         }
       ],
-      "exercise": {
-        "task": "Show the line of the account `root`. Which UID and which login shell does it have?",
-        "command": "getent passwd root",
-        "output": "root:x:0:0:Super User:/root:/bin/bash",
-        "note": "The third field is the UID and the last is the shell."
-      }
+      "goals": [
+        {
+          "task": "Show the line of the account `root`. Which UID and which login shell does it have?",
+          "command": "getent passwd root",
+          "output": "root:x:0:0:Super User:/root:/bin/bash"
+        },
+        {
+          "task": "Find the home folder and the login shell of the account `bin`.",
+          "command": "getent passwd bin",
+          "output": "bin:x:1:1:bin:/bin:/usr/sbin/nologin"
+        }
+      ],
+      "more": ["A **group** is a named set of accounts, used to give several of them the same rights. It has [its own lesson](/learn/rhcsa-groups).", "A password in `/etc/shadow` is stored as a **hash**: a scrambled form that can be checked but not read back."]
     },
     {
       "title": "Creating and changing users",
       "text": [
-        "`sudo useradd <name>` creates an account. It also makes a group with the same name and a home folder. `sudo` runs it as root, which has [its own lesson](/learn/rhcsa-sudo).",
-        "Options of `useradd`:\n- `-c \"<comment>\"`: the comment, such as the full name\n- `-u <number>`: choose the UID\n- `-s <shell>`: the login shell\n- `-g <group>`: the primary group\n- `-G <group>`: extra groups\n- `-M`: no home folder\n- `-r`: a system account for a service, with a UID below 1000 and no home folder",
-        "The shell `/sbin/nologin` is for an account that nobody may log in to. It is a small program that only turns the login away. Logging in to get a shell of your own is called an **interactive** login.",
-        "`usermod` changes an account that exists, mostly with the same letters. It also has:\n- `-l <new-name>`: rename the account\n- `-d <folder> -m`: give it a new home folder and move the files there\n- `-aG <group>`: add a group. `-G` alone **replaces** all extra groups",
-        "`usermod -u` changes the UID. Files in the home folder follow, but files elsewhere keep the old number. `sudo find / -nouser` lists files whose number has no account.",
-        "`usermod` refuses to change the name or UID while the account still has a program running, so log that account out first. `useradd --help` and `man usermod` list every option."
+        "`useradd` creates an account. It also makes a group with the same name, and a home folder. `usermod` changes an account that exists.",
+        "Both need the rights of root, so put `sudo` in front. `sudo` has [its own lesson](/learn/rhcsa-sudo)."
+      ],
+      "list": ["- `useradd <name>`: create an account\n- `-c \"<comment>\"` (`--comment`): the comment, such as the full name\n- `-u <number>` (`--uid`): choose the UID\n- `-s <shell>` (`--shell`): the login shell, also with `usermod`\n- `-M` (`--no-create-home`): no home folder\n- `-r` (`--system`): a system account for a service\n- `usermod -l <new-name>` (`--login`): rename the account\n- `usermod -d <folder> -m` (`--home`, `--move-home`): a new home folder, with the files moved there"],
+      "steps": [
+        {
+          "type": "sudo useradd -c \"Maria Lopez\" maria",
+          "see": "A new account. It prints nothing."
+        },
+        {
+          "type": "sudo grep maria /etc/passwd /etc/shadow",
+          "see": "The `!` in the shadow line means there is no usable password yet.",
+          "output": "/etc/passwd:maria:x:1002:1002:Maria Lopez:/home/maria:/bin/bash\n/etc/shadow:maria:!:20819:0:99999:7:::"
+        },
+        {
+          "type": "sudo usermod -s /sbin/nologin maria",
+          "see": "The login shell is changed."
+        },
+        {
+          "type": "getent passwd maria",
+          "see": "The last field is now `/sbin/nologin`, a small program that only turns a login away.",
+          "output": "maria:x:1002:1002:Maria Lopez:/home/maria:/sbin/nologin"
+        }
       ],
       "walk": [
         {
-          "command": "sudo useradd -c \"Maria Lopez\" maria\nsudo grep maria /etc/passwd /etc/shadow",
-          "output": "/etc/passwd:maria:x:1001:1001:Maria Lopez:/home/maria:/bin/bash\n/etc/shadow:maria:!:20816:0:99999:7:::",
-          "note": "The `!` in shadow means there is no usable password yet. A new account cannot log in with a password until you set one."
-        },
-        {
           "command": "sudo useradd -u 2350 -s /sbin/nologin -M backupbot\ngetent passwd backupbot",
           "output": "backupbot:x:2350:2350::/home/backupbot:/sbin/nologin",
-          "note": "A chosen UID, no login shell, and `-M` so no home folder is made."
-        },
-        {
-          "command": "sudo useradd -u 1500 pat\nsudo usermod -l patricia -d /home/patricia -m pat\ngetent passwd patricia\nid patricia",
-          "output": "patricia:x:1500:1500::/home/patricia:/bin/bash\nuid=1500(patricia) gid=1500(pat) groups=1500(pat)",
-          "note": "The name and the home folder changed, the UID did not. The group made with the account is still called `pat`."
+          "note": "A chosen UID, a shell that refuses logins, and `-M`, so no home folder is made."
         }
       ],
-      "exercise": {
-        "task": "Create a user `nina` with the comment `Nina Berg` and the shell `/sbin/nologin`. Then change the comment to `Nina Holm`, and check the line.",
-        "command": "sudo useradd -c \"Nina Berg\" -s /sbin/nologin nina\nsudo usermod -c \"Nina Holm\" nina\ngetent passwd nina",
-        "output": "nina:x:1001:1001:Nina Holm:/home/nina:/sbin/nologin",
-        "note": "The comment is the fifth field and the shell the last. The numbers may differ."
-      }
+      "goals": [
+        {
+          "task": "Create a user `nina` with the comment `Nina Berg`. Then change the comment to `Nina Holm`, and show the account's line.",
+          "command": "sudo useradd -c \"Nina Berg\" nina\nsudo usermod -c \"Nina Holm\" nina\ngetent passwd nina",
+          "output": "nina:x:2351:2351:Nina Holm:/home/nina:/bin/bash"
+        },
+        {
+          "task": "Create a user `lena` who may not get a shell. Then let the account have `/bin/bash` after all. Show the line before and after.",
+          "command": "sudo useradd -s /sbin/nologin lena\ngetent passwd lena\nsudo usermod -s /bin/bash lena\ngetent passwd lena",
+          "output": "lena:x:2352:2352::/home/lena:/sbin/nologin\nlena:x:2352:2352::/home/lena:/bin/bash"
+        },
+        {
+          "task": "Create a user `pat`. Then rename it to `patricia`, with the home folder `/home/patricia`, and show the result.",
+          "command": "sudo useradd pat\nsudo usermod -l patricia -d /home/patricia -m pat\ngetent passwd patricia",
+          "output": "patricia:x:2353:2353::/home/patricia:/bin/bash"
+        }
+      ],
+      "more": ["Changing the UID with `usermod -u` moves the files in the home folder along, but files elsewhere keep the old number. `sudo find / -nouser` lists files whose number has no account.", "`usermod` refuses to change the name or UID while the account still has a program running."]
     },
     {
       "title": "Passwords and deleting",
       "text": [
-        "`sudo passwd <name>` sets a password and asks for it twice. Plain `passwd` changes your own.",
-        "To set one without being asked, send it into the command: `echo '<name>:<password>' | sudo chpasswd`, or `echo '<password>' | sudo passwd --stdin <name>`. The password then stays in your shell history.",
-        "`sudo passwd -S nina` prints a line such as `nina P 2026-12-29 0 99999 7 -1`. The second word is the state of the password:\n- `P`: it has a password\n- `L`: locked, as on a new account\n- `NP`: the password is empty",
-        "There are two ways to stop a login:\n- `sudo usermod -L <name>`: locks the **password** only, and `-U` unlocks it. An **SSH key**, a file that lets someone sign in from another computer, still works\n- `sudo usermod -L -e 1 <name>`: also ends the whole **account**. `-e` sets the date it ends, and `1` is a day long ago",
-        "`sudo userdel <name>` removes the account but **keeps the home folder**. `-r` also removes the home folder and the mail spool, the file that holds the account's mail.",
-        "A folder left behind shows only a number as owner, and a later account can get that number and own the files."
+        "An account can log in with a password once it has one. You can also stop it from logging in, and remove it when it is no longer needed."
+      ],
+      "list": ["- `passwd <name>`: set a password, asked for twice\n- `echo '<name>:<password>' | sudo chpasswd`: set it without being asked\n- `passwd -S <name>` (`--status`): the state of the password\n- `usermod -L <name>` (`--lock`): lock the password\n- `usermod -U <name>` (`--unlock`): unlock it again\n- `usermod -L -e 1 <name>`: lock the password and end the whole account\n- `userdel <name>`: remove the account, and keep its home folder\n- `userdel -r <name>` (`--remove`): remove the home folder too"],
+      "steps": [
+        {
+          "type": "sudo useradd sami",
+          "see": "An account without a password yet."
+        },
+        {
+          "type": "echo 'sami:Maple-Tree-91' | sudo chpasswd",
+          "see": "The password is set."
+        },
+        {
+          "type": "sudo usermod -L sami",
+          "see": "The password is locked."
+        },
+        {
+          "type": "sudo passwd -S sami",
+          "see": "The second word is the state: `L` for locked. `P` means it has a working password, `NP` that it is empty.",
+          "output": "sami L 2027-01-01 0 99999 7 -1"
+        }
       ],
       "walk": [
         {
-          "command": "sudo useradd -u 1600 sami\nsudo passwd -S sami\necho 'sami:Maple-Tree-91' | sudo chpasswd\nsudo passwd -S sami",
-          "output": "sami L 2026-12-29 0 99999 7 -1\nsami P 2026-12-29 0 99999 7 -1",
-          "note": "Locked before it has a password, `P` afterwards. The date is when the password was last changed."
-        },
-        {
-          "command": "sudo useradd temp1\nsudo userdel temp1\nls -ld /home/temp1",
-          "output": "drwx------. 2 2351 2351 62 Dec 29 17:32 /home/temp1",
-          "note": "The account is gone. The folder stayed, owned by a bare number."
-        },
-        {
-          "command": "sudo useradd -u 2351 temp2\nls -ld /home/temp1",
-          "builds": true,
-          "output": "drwx------. 2 temp2 2351 62 Dec 29 17:32 /home/temp1",
-          "note": "The folder stores the number 2351, not a name, so whoever holds that number owns it."
+          "command": "sudo useradd dana\necho 'dana:River-Stone-27' | sudo chpasswd\nsudo usermod -L dana\nsudo usermod -U dana\nsudo passwd -S dana",
+          "output": "dana P 2027-01-01 0 99999 7 -1",
+          "note": "`-U` undoes `-L`, so the state is `P` again."
         }
       ],
-      "exercise": {
-        "task": "Create a user `otto` with a password of your choice. Lock the password, check the state, then remove the account and the home folder.",
-        "command": "sudo useradd otto\necho 'otto:Plum-Door-55' | sudo chpasswd\nsudo usermod -L otto\nsudo passwd -S otto\nsudo userdel -r otto\nid otto",
-        "output": "otto L 2026-12-31 0 99999 7 -1\nid: ‘otto’: no such user",
-        "note": "The state is `L` or `LK`, both mean locked. At the end there is no such user."
-      }
+      "goals": [
+        {
+          "task": "Create a user `finn` with a password of your choice, and lock it. Then let `finn` log in with the password again, and show the state.",
+          "command": "sudo useradd finn\necho 'finn:Green-Lamp-63' | sudo chpasswd\nsudo usermod -L finn\nsudo usermod -U finn\nsudo passwd -S finn",
+          "output": "finn P 2027-01-01 0 99999 7 -1",
+          "note": "Your dates will be today's."
+        },
+        {
+          "task": "Create a user `otto`, then remove the account together with its home folder. Show that both are gone.",
+          "command": "sudo useradd otto\nsudo userdel -r otto\nid otto\nls -d /home/otto",
+          "output": "id: ‘otto’: no such user\nls: cannot access '/home/otto': No such file or directory"
+        }
+      ],
+      "more": ["`-L` locks the password only. An **SSH key**, a file that lets someone sign in from another computer, still works. `-e` sets the date the account ends, and 1 is a day long ago.", "A password typed in a command stays in your shell history.", "A home folder left behind shows only a number as its owner. A later account can get that number, and then owns the files."]
     },
     {
       "title": "Password aging with chage",
       "text": [
-        "**Password aging** means rules for when a password must be changed. `sudo chage -l <name>` shows them, one to a line, such as `Maximum number of days between password change : 99999`, which in practice means never. These options change the lines:",
-        "- `-M 60`: change it at least every 60 days\n- `-m 2`: it cannot be changed again for 2 days\n- `-W 10`: warn the user 10 days before\n- `-I 5`: if the password ran out and stays unchanged for 5 days, it no longer works. This is the inactive period\n- `-d 0`: change it at the next login\n- `-E 2027-06-30`: the whole account ends on that date. `-E -1` removes the date",
-        "An expired **password** asks for a new one at login. An expired **account** refuses the login. `date -d '+90 days' +%F` works out a date for `-E`.",
-        "Test by logging in from an ordinary account, because root skips these checks. See [switching users](/learn/rhcsa-switching-users)."
+        "**Password aging** means rules for when a password must be changed. `chage` shows and changes these rules for one account."
+      ],
+      "list": ["- `chage -l <name>` (`--list`): show the rules\n- `-M <days>` (`--maxdays`): change it at least this often\n- `-m <days>` (`--mindays`): it cannot be changed again for this long\n- `-W <days>` (`--warndays`): warn the user this long before\n- `-I <days>` (`--inactive`): how long after running out it still works\n- `-d 0` (`--lastday`): it must be changed at the next login\n- `-E <date>` (`--expiredate`): the account ends on that date, and `-E -1` removes it"],
+      "steps": [
+        {
+          "type": "sudo chage -M 60 -m 2 -W 10 ravi",
+          "see": "The account `ravi` is already on the practice server. Three rules are set at once."
+        },
+        {
+          "type": "sudo chage -E 2027-06-30 ravi",
+          "see": "An end date for the whole account."
+        },
+        {
+          "type": "sudo chage -l ravi",
+          "see": "One rule to a line. A date is written as year, month and day when you set it.",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2027\nPassword expires\t\t\t\t\t: Mar 02, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Jun 30, 2027\nMinimum number of days between password change\t\t: 2\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 10"
+        }
       ],
       "walk": [
         {
-          "command": "sudo chage -M 60 -m 2 -W 10 maria\nsudo chage -l maria", "builds": true,
-          "output": "Last password change\t\t\t\t\t: Dec 29, 2026\nPassword expires\t\t\t\t\t: Feb 27, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 2\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 10",
-          "note": "These values are stored in the account's `/etc/shadow` line."
+          "command": "sudo chage -E 0 ravi\nsudo chage -l ravi | grep expires",
+          "output": "Password expires\t\t\t\t\t: Mar 02, 2027\nAccount expires\t\t\t\t\t\t: Jan 01, 1970\nNumber of days of warning before password expires\t: 10",
+          "note": "The account ended on day 0, long ago, so the login is refused. An expired password only has to be changed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Create a user `pia` whose account ends on 31 December 2028, and show the line of the rules that says so.",
+          "command": "sudo useradd pia\nsudo chage -E 2028-12-31 pia\nsudo chage -l pia | grep Account",
+          "output": "Account expires\t\t\t\t\t\t: Dec 31, 2028"
         },
         {
-          "command": "sudo chage -E 2027-06-30 maria\nsudo chage -d 0 maria\nsudo chage -l maria", "builds": true,
-          "output": "Last password change\t\t\t\t\t: password must be changed\nPassword expires\t\t\t\t\t: password must be changed\nPassword inactive\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jun 30, 2027",
-          "note": "Trimmed. The account has an end date and the password must change at the next login."
-        },
-        {"command": "sudo chage -E 0 maria\nsudo chage -l maria | grep expires", "builds": true, "output": "Password expires\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jan 01, 1970\nNumber of days of warning before password expires\t: 10", "note": "Read the first two lines. The password only has to be changed, but the account itself ended long ago, so the login is refused. The last line is just the warning period."}
+          "task": "Create a user `noor` who must choose a new password at the first login, and at least every 90 days after that. Show the two lines of the rules that say so.",
+          "command": "sudo useradd noor\nsudo chage -d 0 -M 90 noor\nsudo chage -l noor | grep -E '^(Last|Maximum)'",
+          "output": "Last password change\t\t\t\t\t: password must be changed\nMaximum number of days between password change\t\t: 90"
+        }
       ],
-      "exercise": {"task": "Create a user `pia` whose account ends on 31 December 2028, and check the date.", "command": "sudo useradd pia\nsudo chage -E 2028-12-31 pia\nsudo chage -l pia", "output": "Account expires : Dec 31, 2028", "note": "Read the line `Account expires`."}
+      "more": ["`date -d '+90 days' +%F` works out the date 90 days from today, ready for `-E`.", "Test a login from an ordinary account, because root skips these checks. See [switching users](/learn/rhcsa-switching-users)."]
     },
     {
       "title": "Defaults for new users",
       "text": [
-        "What a new account gets is set in files. One of them has lines such as `PASS_MAX_DAYS 99999`: the name of a rule, then its value.\n- `/etc/login.defs`: `PASS_MAX_DAYS`, `PASS_MIN_DAYS` and `PASS_WARN_AGE` are the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: the starter files, short for skeleton. Every file here is copied into each new home folder\n- `/etc/default/useradd`: other defaults, such as the shell, shown by `useradd -D`",
-        "**The trap:** these files are read when an account is **made**. Changing them does nothing to accounts that already exist. For those, use `chage`.",
-        "\"New users\" in a task means change the file. A named user means run `chage` on that user. Both are still there after a restart (`sudo reboot`).",
-        "The `UMASK` line of `/etc/login.defs`, which decides the permissions of new files, is different: it is read at every login. You do not need it yet. See the [lesson on default permissions](/learn/rhcsa-default-permissions)."
+        "What a new account gets is set in files. Change the file, and every account made afterwards gets the new value.",
+        "These files are read when an account is **made**. Changing them does nothing to accounts that already exist: for those, use `chage`."
+      ],
+      "list": ["- `/etc/login.defs`: the aging rules for new accounts\n- `PASS_MAX_DAYS`, `PASS_MIN_DAYS`, `PASS_WARN_AGE`: the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: the starter files, copied into each new home folder\n- `useradd -D` (`--defaults`): other defaults, such as the shell"],
+      "steps": [
+        {
+          "type": "grep '^PASS_MAX' /etc/login.defs",
+          "see": "The name of a rule, then its value. 99999 days means never.",
+          "output": "PASS_MAX_DAYS\t99999"
+        },
+        {
+          "type": "sudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t45/' /etc/login.defs",
+          "see": "`sed -i` replaces the line in the file, as in the [grep lesson](/learn/rhcsa-grep). `\\t` is a Tab."
+        },
+        {
+          "type": "sudo useradd rita",
+          "see": "An account made after the change."
+        },
+        {
+          "type": "sudo chage -l rita | grep Maximum",
+          "see": "`rita` got the new value.",
+          "output": "Maximum number of days between password change\t\t: 45"
+        }
       ],
       "walk": [
         {
-          "command": "sudo useradd ben\nsudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t45/' /etc/login.defs",
-          "output": "",
-          "note": "Make one user, then change the default. `sed -i` replaces the line in the file, as the [grep lesson](/learn/rhcsa-grep) showed. `\\t` is a Tab."
-        },
-        {
-          "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum", "builds": true,
-          "output": "PASS_MAX_DAYS\t45\nMaximum number of days between password change\t\t: 45\nMaximum number of days between password change\t\t: 99999",
-          "note": "The file was edited to 45 after `ben` was made. `rita`, made afterwards, got the new value. `ben` did not."
-        },
-        {
-          "command": "sudo touch /etc/skel/welcome.txt\nsudo useradd tom\nsudo ls -a /home/tom",
-          "output": ".  ..  .bash_logout  .bash_profile  .bashrc  welcome.txt",
-          "note": "The file put into `/etc/skel` arrived in the new home folder."
+          "command": "sudo touch /etc/skel/welcome.txt\nsudo useradd tom\nsudo ls -A /home/tom",
+          "output": ".bash_logout\n.bash_profile\n.bashrc\nwelcome.txt",
+          "note": "The file put into `/etc/skel` arrived in the new home folder, with the other starter files."
         }
       ],
-      "exercise": {
-        "task": "From now on, a new account should be warned 10 days before its password runs out. Set that default, make a user `vera`, and check.",
-        "command": "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE\\t10/' /etc/login.defs\nsudo useradd vera\nsudo chage -l vera",
-        "output": "Number of days of warning before password expires : 10",
-        "note": "You can also change the line with `sudo vim /etc/login.defs`."
-      }
+      "goals": [
+        {
+          "task": "From now on, a new account should be warned 10 days before its password runs out. Set that default, make a user `vera`, and show that rule for the account.",
+          "command": "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE\\t10/' /etc/login.defs\nsudo useradd vera\nsudo chage -l vera | grep warning",
+          "output": "Number of days of warning before password expires\t: 10"
+        },
+        {
+          "task": "Make every new account start with an empty file `rules.txt` in its home folder. Create a user `nils`, and show that it is there.",
+          "command": "sudo touch /etc/skel/rules.txt\nsudo useradd nils\nsudo ls /home/nils/rules.txt",
+          "output": "/home/nils/rules.txt"
+        }
+      ],
+      "more": ["In a task, \"new users\" means change the file. A named user means run `chage` on that user.", "The `UMASK` line of the same file, which decides the permissions of new files, is read at every login. You do not need it yet."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Create `mira` with the comment `Mira Sand` and the UID 2400. Give it a password that must be changed at the first login. Show the line of the rules that says so.",
+          "command": "sudo useradd -c \"Mira Sand\" -u 2400 mira\necho 'mira:Blue-Kite-48' | sudo chpasswd\nsudo chage -d 0 mira\nsudo chage -l mira | grep Last",
+          "output": "Last password change\t\t\t\t\t: password must be changed"
+        },
+        {
+          "task": "A helper, `temp9`, has left. Make the account so that it can no longer be used at all, but keep its files. Create it first, then show its state.",
+          "command": "sudo useradd temp9\nsudo usermod -L -e 1 temp9\nsudo chage -l temp9 | grep Account\nls -d /home/temp9",
+          "output": "Account expires\t\t\t\t\t\t: Jan 02, 1970\n/home/temp9"
+        },
+        {
+          "task": "Create an account `svc7` for a service, with no way to get a shell. Show its line.",
+          "command": "sudo useradd -r -s /sbin/nologin svc7\ngetent passwd svc7",
+          "output": "svc7:x:997:997::/home/svc7:/sbin/nologin"
+        }
+      ]
     }
   ],
   "pitfalls": [
@@ -219,5 +317,8 @@
       "hint": "What does `useradd` set up, and what does it leave out? Part 2 and part 3."
     }
   ],
-  "practice": ["rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults", "rhcsa-docs-password-policy", "rhcsa-users-contractor"]
+  "practice": ["rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults", "rhcsa-docs-password-policy", "rhcsa-users-contractor"],
+  "machine": {
+    "setup": ["useradd ravi"]
+  }
 }

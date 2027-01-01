@@ -12,14 +12,7 @@
     "rhcsa-editing"
   ],
   "machine": {
-    "setup": [
-      "useradd omar",
-      "groupadd sales",
-      "printf 'omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages\\n' > /etc/sudoers.d/omar",
-      "printf '%%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\\n' > /etc/sudoers.d/sales",
-      "chmod 440 /etc/sudoers.d/omar /etc/sudoers.d/sales",
-      "printf 'omar ALL=(ALL NOPASSWD: ALL\\n' > /tmp/bad"
-    ]
+    "setup": ["useradd omar", "groupadd sales", "printf 'omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages\\n' > /etc/sudoers.d/omar", "printf '%%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\\n' > /etc/sudoers.d/sales", "chmod 440 /etc/sudoers.d/omar /etc/sudoers.d/sales", "printf 'omar ALL=(ALL NOPASSWD: ALL\\n' > /tmp/bad"]
   },
   "before": [
     {"lesson": "rhcsa-editing", "need": "In `vim`, `i` starts typing, Esc stops, and `:wq` saves and leaves."},
@@ -31,105 +24,162 @@
     {
       "title": "What sudo does",
       "text": [
-        "Only `root` may change the system. `sudo <command>` lets an ordinary account run **one** command as root, if a rule allows it.",
-        "It asks for **your own** password, not root's, checks the rules and writes down what you ran. The password is remembered for a few minutes.",
-        "- `sudo -i`: a shell as root\n- `sudo -u <name> <command>`: run as another account\n- `sudo -l`: list what you may run\n- `sudo -l -U <name>`: list it for someone else"
+        "Only root may change the system. `sudo` lets an ordinary account run **one** command as root, if a rule allows it.",
+        "It asks for **your own** password, not root's. It checks the rules and writes down what you ran. The password is remembered for a few minutes."
       ],
-      "exercise": {
-        "task": "See what you yourself may run with `sudo`.",
-        "command": "sudo -l",
-        "output": "User student may run the following commands on servera:\n    (ALL) ALL",
-        "note": "First come the settings of `sudo` itself, which you can skip. `(ALL) ALL` means any command, as any account. On this practice server a second line lets you do it without your password."
-      }
+      "list": ["- `sudo <command>`: run one command as root\n- `sudo -i` (`--login`): a shell as root\n- `sudo -u <name> <command>` (`--user`): run as another account\n- `sudo -l` (`--list`): what you may run\n- `sudo -l -U <name>` (`--other-user`): what someone else may run"],
+      "steps": [
+        {
+          "type": "sudo -l",
+          "see": "What your own account may run. The list starts with some settings. These are its last lines.",
+          "output": "User student may run the following commands on servera:\n    (ALL) ALL\n    (ALL) NOPASSWD: ALL"
+        },
+        {
+          "type": "sudo -l -U omar",
+          "see": "What `omar` may run. The account is already on the practice server, with a rule of its own. The list starts with some settings. These are its last lines.",
+          "output": "User omar may run the following commands on servera:\n    (root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo -u omar whoami",
+          "output": "omar",
+          "note": "The command runs as `omar`, not as root."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find your own username in an ordinary command, and then in the same command run as root.",
+          "command": "whoami\nsudo whoami",
+          "output": "student\nroot"
+        }
+      ]
     },
     {
       "title": "The wheel group",
       "text": [
-        "The rules start in the file `/etc/sudoers`. One of its lines lets every member of the group `wheel` run any command. So the simplest way to make an administrator is `sudo usermod -aG wheel <name>`. They must log in again before it counts.",
-        "That line is `%wheel ALL=(ALL) ALL`. Read it from the left: **who**, on which computers, **as whom**, **which commands**. `%` means a group, and `ALL` means any: members of `wheel`, on any computer, as any account, any command."
+        "The rules start in the file `/etc/sudoers`. One of its lines lets every member of the group `wheel` run any command. So the simplest way to make an administrator is to add them to `wheel`.",
+        "They must log in again before it counts."
+      ],
+      "list": ["- `usermod -aG wheel <name>`: make an account an administrator\n- `%wheel`: the `%` means a group, here `wheel`\n- `ALL=(ALL) ALL`: on any computer, as any account, any command"],
+      "steps": [
+        {
+          "type": "sudo grep '^%wheel' /etc/sudoers",
+          "see": "The rule for the group. Read it from the left: **who**, on which computers, **as whom**, **which commands**.",
+          "output": "%wheel\tALL=(ALL)\tALL"
+        }
       ],
       "walk": [
         {
-          "command": "sudo grep -E '^(root|%wheel|# %wheel|@includedir)' /etc/sudoers",
-          "output": "root\tALL=(ALL) \tALL\n%wheel\tALL=(ALL)\tALL\n# %wheel\tALL=(ALL)\tNOPASSWD: ALL\n@includedir /etc/sudoers.d",
-          "note": "The pattern only picks out the lines worth reading. The line starting with `#` is a comment, not in force. The last line reads more rules from a folder."
+          "command": "sudo -l -U student",
+          "output": "User student may run the following commands on servera:\n    (ALL) ALL\n    (ALL) NOPASSWD: ALL",
+          "note": "You are in `wheel`, so your list allows everything. The list starts with some settings. These are its last lines."
         }
       ],
-      "exercise": {
-        "task": "Make a user `rex`, let them run any command with `sudo` through the group `wheel`, and prove it.",
-        "command": "sudo useradd rex\nsudo usermod -aG wheel rex\nsudo -l -U rex",
-        "output": "User rex may run the following commands on servera:\n    (ALL) ALL"
-      }
+      "goals": [
+        {
+          "task": "Make a user `rex`, let them run any command with `sudo` through the group `wheel`, and show their rules.",
+          "command": "sudo useradd rex\nsudo usermod -aG wheel rex\nsudo -l -U rex",
+          "output": "User rex may run the following commands on servera:\n    (ALL) ALL",
+          "note": "The list starts with some settings. These are its last lines."
+        }
+      ]
     },
     {
       "title": "Your own rules",
       "text": [
-        "The practice server of this lesson already has an account `omar` and a group `sales`, each with a rules file of its own.",
-        "The folder `/etc/sudoers.d/` holds files that add more rules. Put your own in a new file there, and edit it with `sudo visudo -f /etc/sudoers.d/<name>`. `visudo` checks the **syntax**, how the rule is written, before it saves.",
-        "`visudo` opens the file in `vi`: press `i`, type the rule, press Esc and type `:wq`. Writing the line with `sudo tee` also works, but nothing checks it, so run `sudo visudo -c` straight after.",
-        "**Never edit these files with a plain editor such as `nano` or `vim`.** One typo can stop `sudo` working.",
-        "A rule for one account looks like `omar ALL=(root) /usr/bin/systemctl restart chronyd`: `omar`, on any computer, may run as `root` that one command. When you write your own:\n- commands need their full path, which `command -v <name>` shows\n- separate several commands with commas\n- `NOPASSWD:` before the commands stops the password question\n- when two rules match the same thing, the later one wins",
-        "`sudo` **skips** a file whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing.",
-        "The file should have **mode** `0440`: root and its group may read it, nobody else may do anything. `sudo chmod 0440 <file>` sets that, and you do not need to understand the number yet: the [permissions lesson](/learn/rhcsa-permissions) explains it.",
-        "On Rocky 10 a new file from `visudo -f` can come out as `0640`, and one from `tee` as `0644`. `sudo visudo -c` checks the mode and syntax of every rules file.",
-        "The examples use two things you do not need to learn yet: `chronyd`, the service that keeps the clock right, and `systemctl restart`, which restarts a service."
+        "To allow less than everything, write your own rule in a new file in the folder `/etc/sudoers.d/`.",
+        "Edit it with `visudo`, which checks the **syntax**, how the rule is written, before it saves. **Never edit these files with a plain editor.** One typo can stop `sudo` working.",
+        "`sudo` **skips** a file whose name has a dot or ends in `~`, so a file called `helpdesk.conf` does nothing."
+      ],
+      "list": ["- `visudo -f <file>` (`--file`): edit a rules file, and check it\n- `visudo -cf <file>` (`--check`): check it only\n- `<name> ALL=(root) <command>`: one account may run that command as root\n- `%<group>`: the same for a group\n- commands need their full path, which `command -v <name>` shows\n- several commands are separated with commas\n- `NOPASSWD:` before the commands: no password question\n- `chmod 0440 <file>`: the **mode** a rules file should have"],
+      "steps": [
+        {
+          "type": "sudo cat /etc/sudoers.d/omar",
+          "see": "The rule for `omar`: two exact commands, as root.",
+          "output": "omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages"
+        },
+        {
+          "type": "sudo cat /etc/sudoers.d/sales",
+          "see": "A rule for the group `sales`, without a password.",
+          "output": "%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf"
+        },
+        {
+          "type": "sudo visudo -cf /etc/sudoers.d/sales",
+          "see": "The file is written correctly.",
+          "output": "/etc/sudoers.d/sales: parsed OK"
+        }
       ],
       "walk": [
         {
-          "command": "sudo cat /etc/sudoers.d/omar",
-          "output": "omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages",
-          "note": "Two exact commands, as root. Listing arguments limits the command to those arguments. A command listed without any allows every argument."
-        },
-        {
-          "command": "sudo cat /etc/sudoers.d/sales\nsudo visudo -cf /etc/sudoers.d/sales",
-          "output": "%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\n/etc/sudoers.d/sales: parsed OK",
-          "note": "A group rule without a password. `-c` checks, `-f` names the file. `dnf` is the program that installs software. Whoever may install anything with it is as good as root, so give such a rule only to administrators."
-        },
-        {
-          "command": "echo '%support ALL=(root) /usr/bin/systemctl restart chronyd' | sudo tee /etc/sudoers.d/support",
-          "output": "%support ALL=(root) /usr/bin/systemctl restart chronyd",
-          "note": "A rule written with `tee`, to see what goes wrong. `tee` prints the line it wrote."
-        },
-        {
-          "command": "sudo visudo -c",
-          "output": "/etc/sudoers.d/support: bad permissions, should be mode 0440\n/etc/sudoers: parsed OK\n/etc/sudoers.d/student: parsed OK",
-          "note": "This new file was made with `tee`."
-        },
-        {
-          "command": "sudo chmod 0440 /etc/sudoers.d/support\nsudo visudo -c", "builds": true,
-          "output": "/etc/sudoers: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/support: parsed OK",
-          "note": "The rule itself did not change."
-        },
-        {"command": "echo 'omar ALL=(root) /usr/bin/dnf' | sudo tee /etc/sudoers.d/omar.conf\nsudo chmod 0440 /etc/sudoers.d/omar.conf\nsudo -l -U omar | tail -n 1", "output": "    (root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages", "note": "The new rule is correct and has the right mode, yet `dnf` is not in the list. The file name has a dot, so `sudo` never reads it."}
+          "command": "echo 'omar ALL=(root) /usr/bin/dnf' | sudo tee /etc/sudoers.d/omar.conf\nsudo chmod 0440 /etc/sudoers.d/omar.conf\nsudo -l -U omar | tail -n 1",
+          "output": "omar ALL=(root) /usr/bin/dnf\n    (root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages",
+          "note": "The new rule is correct, yet it is not in the list. The file name has a dot, so `sudo` never reads it."
+        }
       ],
-      "exercise": {"task": "Make a user `tess`, then let them run `/usr/bin/whoami` as root without a password, in a file of their own. Check the syntax and list their rules.", "command": "sudo useradd tess\necho 'tess ALL=(root) NOPASSWD: /usr/bin/whoami' | sudo tee /etc/sudoers.d/tess\nsudo chmod 0440 /etc/sudoers.d/tess\nsudo visudo -c\nsudo -l -U tess", "output": "tess ALL=(root) NOPASSWD: /usr/bin/whoami\n/etc/sudoers.d/tess: parsed OK\n    (root) NOPASSWD: /usr/bin/whoami", "note": "You may use `sudo visudo -f /etc/sudoers.d/tess` in place of `tee`."}
+      "goals": [
+        {
+          "task": "Make a user `tess`, then let them run `/usr/bin/whoami` as root without a password, in a file of their own. Check the syntax and show their rules.",
+          "command": "sudo useradd tess\necho 'tess ALL=(root) NOPASSWD: /usr/bin/whoami' | sudo tee /etc/sudoers.d/tess\nsudo chmod 0440 /etc/sudoers.d/tess\nsudo visudo -c\nsudo -l -U tess",
+          "output": "User tess may run the following commands on servera:\n    (root) NOPASSWD: /usr/bin/whoami",
+          "note": "`sudo visudo -f /etc/sudoers.d/tess` does the writing in an editor. The list starts with some settings. These are its last lines."
+        },
+        {
+          "task": "Let every member of a new group `helpers` run `/usr/bin/tail` and `/usr/bin/head` as root. Check the syntax.",
+          "command": "sudo groupadd helpers\necho '%helpers ALL=(root) /usr/bin/tail, /usr/bin/head' | sudo tee /etc/sudoers.d/helpers\nsudo chmod 0440 /etc/sudoers.d/helpers\nsudo visudo -cf /etc/sudoers.d/helpers",
+          "output": "%helpers ALL=(root) /usr/bin/tail, /usr/bin/head\n/etc/sudoers.d/helpers: parsed OK"
+        }
+      ],
+      "more": ["`visudo` opens the file in `vi`: press i, type the rule, press Esc and type `:wq`.", "When two rules match the same thing, the later one wins. A command listed without arguments allows every argument.", "On Rocky 10 a new file from `visudo -f` can come out as mode 0640, and one from `tee` as 0644. `sudo visudo -c` checks the mode of every rules file.", "The mode is explained in the [permissions lesson](/learn/rhcsa-permissions). `chronyd` keeps the clock right, and `systemctl restart` restarts a service. You do not need them yet."]
     },
     {
       "title": "Verify and troubleshoot",
       "text": [
-        "Check your work in this order:\n- `sudo visudo -c`: the files are correct\n- `sudo -l -U <name>`: the account has the rights you meant\n- log in as that account and try one allowed and one forbidden command",
-        "A refusal says why. It is also written to the system's logs: `sudo tail /var/log/secure` shows the latest. That file is the log of sign-ins and `sudo`.",
-        "Think before allowing a program that can start a shell or edit files, such as an editor, or one that can change passwords, root's included. As root it gives away far more than the task needs."
+        "A rule is not finished until you have checked it: the file is correct, the account has the rights you meant, and nothing more."
+      ],
+      "list": ["- `visudo -c`: check every rules file\n- `sudo -l -U <name>`: the account's rights\n- `tail /var/log/secure`: the latest sign-ins and uses of `sudo`"],
+      "steps": [
+        {
+          "type": "sudo visudo -c",
+          "see": "Every file is listed with its result.",
+          "output": "/etc/sudoers: parsed OK\n/etc/sudoers.d/helpers: parsed OK\n/etc/sudoers.d/omar: parsed OK\n/etc/sudoers.d/sales: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/tess: parsed OK"
+        }
       ],
       "walk": [
         {
           "command": "sudo visudo -cf /tmp/bad",
           "output": "/tmp/bad:1:15: syntax error\nomar ALL=(ALL NOPASSWD: ALL\n              ^~~~~~~~~",
-          "note": "A missing bracket, caught before it could do harm."
-        },
-        {
-          "command": "sudo cat /etc/shadow",
-          "noTry": "The practice server answers differently",
-          "output": "[sudo] password for omar: \nSorry, user omar is not allowed to execute '/bin/cat /etc/shadow' as root on servera.",
-          "note": "Run by omar, whose rule does not include `cat`."
+          "note": "The rule has a missing bracket, caught before it could do harm."
         }
       ],
-      "exercise": {
-        "task": "Write the rule `student ALL=(ALL) ALL` into a new file `/tmp/try`, and check its syntax without putting it in force.",
-        "command": "echo 'student ALL=(ALL) ALL' > /tmp/try\nsudo visudo -cf /tmp/try",
-        "output": "/tmp/try: parsed OK",
-        "note": "Nothing changed on the system: `sudo` does not read `/tmp`."
-      }
+      "goals": [
+        {
+          "task": "Write the rule `student ALL=(ALL) ALL` into a new file `/tmp/try`, and check its syntax without putting it in force.",
+          "command": "echo 'student ALL=(ALL) ALL' > /tmp/try\nsudo visudo -cf /tmp/try",
+          "output": "/tmp/try: parsed OK"
+        }
+      ],
+      "more": ["Also log in as the account, and try one command it may run and one it may not. A refusal says why.", "Think before allowing a program that can start a shell, edit files or change passwords. As root it gives away far more than the task needs."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Make a user `uma` who may run `/usr/bin/dnf` as root and nothing else. Check the file and show the rules.",
+          "command": "sudo useradd uma\necho 'uma ALL=(root) /usr/bin/dnf' | sudo tee /etc/sudoers.d/uma\nsudo chmod 0440 /etc/sudoers.d/uma\nsudo visudo -cf /etc/sudoers.d/uma\nsudo -l -U uma",
+          "output": "User uma may run the following commands on servera:\n    (root) /usr/bin/dnf",
+          "note": "The list starts with some settings. These are its last lines."
+        },
+        {
+          "task": "Make an administrator `bo` without writing any rules file, and show their rights.",
+          "command": "sudo useradd bo\nsudo usermod -aG wheel bo\nsudo -l -U bo",
+          "output": "User bo may run the following commands on servera:\n    (ALL) ALL",
+          "note": "The list starts with some settings. These are its last lines."
+        }
+      ]
     }
   ],
   "pitfalls": [

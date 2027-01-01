@@ -11,10 +11,7 @@
     "rhcsa-groups"
   ],
   "machine": {
-    "setup": [
-      "useradd omar",
-      "useradd -r -s /sbin/nologin backupbot"
-    ]
+    "setup": ["useradd omar", "useradd -r -s /sbin/nologin backupbot"]
   },
   "before": [
     {"lesson": "rhcsa-users", "need": "An account has a password, a home folder and a login shell."},
@@ -24,78 +21,142 @@
     {
       "title": "Getting a shell",
       "text": [
-        "You log in with a name and a password, either at the machine's own screen, called the **console**, or from another computer with `ssh <user>@<host>`. SSH, a safe way to sign in over a network, has [its own lesson](/learn/rhcsa-ssh) later.",
-        "A server usually runs in text mode, with no desktop. Red Hat calls this the **multi-user target**, and [the lesson on boot targets](/learn/rhcsa-boot-targets) shows how to choose it. You do not need it yet.",
-        "A console offers several screens to log in on, the **virtual terminals**. Ctrl+Alt+F1 to F6 move between them.",
-        "Your prompt ends in `$`, and `#` for root. `whoami` prints your name, `id` adds your groups and `who` lists who is logged in. `exit` or Ctrl+D leaves the shell you are in."
+        "You log in with a name and a password, either at the machine's own screen, called the **console**, or from another computer. The shell you then get is yours until you leave it."
       ],
-      "exercise": {
-        "task": "Print your own username, then your groups.",
-        "command": "whoami\nid",
-        "output": "student\nuid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
-        "note": "`wheel` is why you may use `sudo`. Your line also ends with `context=`, which belongs to SELinux, an extra security system taught later. You do not need it yet."
-      }
+      "list": ["- `whoami`: print your username\n- `id`: your numbers and groups\n- `who`: who is logged in\n- `exit`, or Ctrl+D: leave the shell you are in\n- `$` at the end of the prompt: an ordinary account\n- `#` at the end of the prompt: root"],
+      "steps": [
+        {
+          "type": "whoami",
+          "see": "Your username.",
+          "output": "student"
+        },
+        {
+          "type": "id",
+          "see": "Your UID, your primary group and your other groups.",
+          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print your own username, then the names of all your groups.",
+          "command": "whoami\ngroups",
+          "output": "student\nstudent wheel"
+        }
+      ],
+      "more": ["From another computer you sign in with `ssh <user>@<host>`. SSH, a safe way to sign in over a network, has [its own lesson](/learn/rhcsa-ssh).", "A server usually runs in text mode, with no desktop. Red Hat calls this the **multi-user target**. You do not need it yet.", "A console offers several screens to log in on, the **virtual terminals**. Ctrl+Alt+F1 to F6 move between them."]
     },
     {
       "title": "su and the difference a dash makes",
       "text": [
-        "`su <name>` starts a shell as another account, without logging out. It asks for **that account's** password. With no name it means root.",
-        "Root may switch to anyone without a password. That is why `sudo su - <name>` asks only for your own.",
-        "The dash matters:\n- `su - <name>`: a fresh **login shell**, as if they had just logged in: their home folder and their settings\n- `su <name>`: you stay in your folder and keep many of your own settings",
-        "Those settings are called the **environment**. One of them, `PATH`, lists the folders the shell searches for programs.",
-        "`su - <name> -c '<command>'` runs one command and comes back. If root has no password, `su -` to root always fails: use `sudo -i`."
+        "`su` starts a shell as another account, without logging out. It asks for **that account's** password. With no name it means root.",
+        "Root may switch to anyone without a password. That is why `sudo su - <name>` asks only for your own."
+      ],
+      "list": ["- `su - <name>`: a fresh **login shell**, as if they had just logged in, in their home folder and with their settings\n- `su <name>`: you stay in your folder and keep many of your own settings\n- `-c '<command>'` (`--command`): run one command and come back"],
+      "steps": [
+        {
+          "type": "sudo su - omar -c 'whoami; pwd'",
+          "see": "With the dash you start in `omar`'s home folder. The account `omar` is already on the practice server.",
+          "output": "omar\n/home/omar"
+        },
+        {
+          "type": "cd /tmp",
+          "see": "Go somewhere else."
+        },
+        {
+          "type": "sudo su omar -c 'whoami; pwd'",
+          "see": "Without the dash you stay where you were.",
+          "output": "omar\n/tmp"
+        }
       ],
       "walk": [
         {
-          "command": "sudo su - omar -c 'whoami; pwd'",
-          "output": "omar\n/home/omar",
-          "note": "With the dash you start in the user's home."
-        },
-        {
-          "command": "cd /tmp\nsudo su omar -c 'whoami; pwd'",
-          "output": "omar\n/tmp",
-          "note": "Without it you stay where you were."
+          "command": "sudo su - omar -c 'echo $HOME'",
+          "output": "/home/omar",
+          "note": "With the dash, `HOME` is `omar`'s own."
         }
       ],
-      "exercise": {"task": "Without staying logged in as `omar`, make a file `note` in that home folder as `omar`, and prove who owns it.", "command": "sudo su - omar -c 'touch note; ls -l note'", "output": "-rw-r--r--. 1 omar omar 0 Jan  1 00:26 note"}
+      "goals": [
+        {
+          "task": "Without staying logged in as `omar`, make a file `note` in that home folder as `omar`, and show who owns it.",
+          "command": "sudo su - omar -c 'touch note; ls -l note'",
+          "output": "-rw-r--r--. 1 omar omar 0 Jan  1 03:39 note"
+        }
+      ],
+      "more": ["The settings a shell carries are its **environment**. One of them, `PATH`, lists the folders the shell searches for programs.", "If root has no password, `su -` to root always fails. Use `sudo -i` instead."]
     },
     {
       "title": "When switching fails",
       "text": [
-        "An account with the shell `/sbin/nologin` refuses `su - <name>`, even from root. Services use such accounts. To run one command as it, use `sudo -u <name> <command>`.",
-        "`Authentication failure` means the password was wrong, was never set or is locked. An expired account says so, and a forced change asks for a new password first.",
-        "**Root skips the password and expiry checks**, but not a `nologin` shell. So `sudo su - <name>` can open a shell for an account that cannot log in itself."
+        "Switching can be refused. An account with the shell `/sbin/nologin` refuses `su - <name>`, even from root. Services use such accounts."
+      ],
+      "list": ["- `sudo -u <name> <command>` (`--user`): run one command as that account, with no shell and no login\n- `Authentication failure`: the password was wrong, was never set, or is locked"],
+      "steps": [
+        {
+          "type": "sudo su - backupbot",
+          "see": "Refused. The account `backupbot` is already on the practice server.",
+          "output": "This account is currently not available."
+        },
+        {
+          "type": "sudo -u backupbot whoami",
+          "see": "The same account can still run one command.",
+          "output": "backupbot"
+        }
       ],
       "walk": [
         {
-          "command": "sudo su - backupbot",
-          "noTry": "The practice server answers differently",
-          "output": "su: warning: cannot change directory to /home/backupbot: No such file or directory\nThis account is currently not available.",
-          "note": "The shell is `/sbin/nologin`, and there is no home folder."
-        },
-        {"command": "sudo -u backupbot whoami", "output": "backupbot", "note": "The same account that refused a shell can still run one command. `-u` starts the command itself, with no shell and no login."},
-        {
-          "command": "su - omar -c id",
-          "noTry": "The practice server is not set up for this",
-          "output": "Password: \nsu: Authentication failure",
-          "note": "The password given did not match."
+          "command": "sudo su - backupbot -c whoami",
+          "output": "This account is currently not available.",
+          "note": "`-c` does not help. It still goes through the shell of the account, which refuses."
         }
       ],
-      "exercise": {"task": "The account `backupbot` refuses logins. Make it create the file `/tmp/from-bot` all the same, and check the owner.", "command": "sudo -u backupbot touch /tmp/from-bot\nls -l /tmp/from-bot", "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 00:26 /tmp/from-bot"}
+      "goals": [
+        {
+          "task": "The account `backupbot` refuses logins. Make it create the file `/tmp/from-bot` all the same, and show the owner.",
+          "command": "sudo -u backupbot touch /tmp/from-bot\nls -l /tmp/from-bot",
+          "output": "-rw-r--r--. 1 backupbot backupbot 0 Jan  1 03:39 /tmp/from-bot"
+        }
+      ],
+      "more": ["An expired account says so, and a forced change asks for a new password first.", "Root skips the password and expiry checks, but not a `nologin` shell."]
     },
     {
       "title": "Checking a user's access",
       "text": [
-        "After you set up an account, a group or a folder, become that account and try it: `su - <name>`, then `id`, then the command.",
-        "To prove that someone can really log in, run `su - <name>` from an ordinary account, or `ssh <name>@localhost`, and type the password. A test as root proves little.",
-        "Each `su` opens a new shell inside the last one. Type `exit` to go back, not another `su`."
+        "After you set up an account, a group or a folder, try it as that account. Switch to it, look at its groups, and run the command it should be able to run."
       ],
-      "exercise": {
-        "task": "Make a user `ivo`. Run `id` as `ivo` without staying logged in as them.",
-        "command": "sudo useradd ivo\nsudo su - ivo -c id",
-        "output": "uid=1002(ivo) gid=1002(ivo) groups=1002(ivo)",
-        "note": "You are still `student` afterwards. `whoami` shows it."
-      }
+      "list": ["- `su - <name> -c id`: the groups the account gets at login\n- `ssh <name>@localhost`: a real login, with the password\n- `exit`: go back, not another `su`"],
+      "steps": [
+        {
+          "type": "sudo su - omar -c id",
+          "see": "The account as a login sees it.",
+          "output": "uid=1001(omar) gid=1001(omar) groups=1001(omar) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a user `ivo`. Show `ivo`'s `id` from a login shell of that account, without staying logged in.",
+          "command": "sudo useradd ivo\nsudo su - ivo -c id",
+          "output": "uid=1002(ivo) gid=1002(ivo) groups=1002(ivo) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023"
+        }
+      ],
+      "more": ["To prove that someone can really log in, switch from an ordinary account and type the password. A test as root proves little.", "Each `su` opens a new shell inside the last one."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Make an account `rui`. As `rui`, and without staying logged in, write the word `hello` into a file in that home folder, and print it.",
+          "command": "sudo useradd rui\nsudo su - rui -c 'echo hello > hi.txt; cat hi.txt'",
+          "output": "hello"
+        },
+        {
+          "task": "Make an account `bot5` that can get no shell. Then show the name it runs commands under.",
+          "command": "sudo useradd -s /sbin/nologin bot5\nsudo -u bot5 whoami",
+          "output": "bot5"
+        }
+      ]
     }
   ],
   "checks": [

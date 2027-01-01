@@ -20,7 +20,7 @@
     {
       "title": "nano, the simple one",
       "text": [
-        "`nano <file>` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it.",
+        "`nano <file>` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it. Move with the arrow keys and delete with Backspace. A file that belongs to root opens with `sudo nano <file>`.",
         "Make the practice file for this lesson first. Type `nano app.conf`, type the five lines of the example, save and leave. If `nano` is not found, `sudo dnf install nano` adds it.",
         "Use whichever editor you are quick with, but be able to edit, save and leave in `vi` too, which comes next. Other tools may open it, and a small installation may not have `nano`. Adding `nano` needs a working repository."
       ],
@@ -73,7 +73,7 @@
       "title": "vim: it has modes",
       "text": [
         "`vim` is the editor to know. `vi` is always there, even on a minimal install, as a smaller version of it. If `vim` is not found, use `vi`, or add it with `sudo dnf install vim-enhanced`. Start it with `vim filename`.",
-        "vim opens in **normal mode**, where keys are commands, not text. Press `i` to enter **insert mode** and type. The bottom line shows `-- INSERT --`. Press **Esc** to go back to normal mode. Then `:` starts a command at the bottom line.",
+        "vim opens in **normal mode**, where keys are commands, not text. Press `i` to enter **insert mode** and type. The bottom line shows `-- INSERT --`. Press **Esc** to go back to normal mode. Then `:` starts a command at the bottom line: `:wq` and Enter saves and leaves.",
         "Lost? Press **Esc**, then type `:q!` and Enter to leave without saving. `vimtutor` is a half hour practice course that comes with `vim`: do it more than once.",
         "Text typed in normal mode is read as keys. `xp` deletes a character and pastes it back one place later, so two letters swap. `ohello` opens a new line with `o` and then types `hello` into it."
       ],

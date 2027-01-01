@@ -35,7 +35,7 @@
           "note": "An **alias** is a short name that stands for a longer command."
         }
       ],
-      "exercise": {"task": "You need the folders `reports/2027/may`, and none of them exists yet. Find the option of `mkdir` that makes them all, then make them.", "command": "mkdir --help | head -n 12\nmkdir -p reports/2027/may\nls reports/2027", "output": "  -p, --parents     no error if existing, make parent directories as needed,\nmay", "note": "`| head -n 12` keeps the first 12 lines."}
+      "exercise": {"task": "You need the folders `reports/2027/may`, and none of them exists yet. Find the option of `mkdir` that makes them all, then make them.", "command": "mkdir --help\nmkdir -p reports/2027/may\nls reports/2027", "output": "  -p, --parents     no error if existing, make parent directories as needed,\nmay", "note": "The option is `-p`."}
     },
     {
       "title": "Manual pages",
@@ -51,7 +51,7 @@
           "note": "The first screen. The `(1)` after the name is the section number. Press `q` to leave."
         }
       ],
-      "exercise": {"task": "List the files of `/etc` with the biggest first. Search the manual of `ls` for `largest`, then use the option you find.", "command": "man ls\nls -lS /etc | head -n 5", "output": "       -S     sort by file size, largest first", "note": "In the manual type `/largest`, press Enter, then `q`. The option is `-S`."}
+      "exercise": {"task": "List the files of `/etc` with the biggest first. Search the manual of `ls` for `largest`, then use the option you find.", "command": "man ls\nls -lS /etc", "output": "       -S     sort by file size, largest first", "note": "In the manual type `/largest`, press Enter, then `q`. The option is `-S`."}
     },
     {
       "title": "Sections: one name, several pages",
@@ -93,7 +93,7 @@
           "note": "The same search spelled the other way."
         }
       ],
-      "exercise": {"task": "Make a file `gift` and give it to `root`. You do not know the command for that yet: search the manual for it.", "command": "touch gift\nman -k owner\nsudo chown root gift\nls -l gift", "output": "chown (1)            - change file owner and group\n-rw-r--r--. 1 root student 0 Jan  1 00:35 gift", "note": "The third word of the last line is the owner."}
+      "exercise": {"task": "Which folder under `/var` takes the most room? You do not know the command for that yet: search the manual for `space usage`, then try what you find.", "command": "man -k 'space usage'\nsudo du -sh /var/log /var/tmp", "output": "du (1)               - estimate file space usage\n20K\t/var/log", "note": "`df` reports whole disks, `du` reports folders. `-s` gives one total per folder, `-h` sizes people can read."}
     },
     {
       "title": "info pages",
@@ -111,7 +111,7 @@
     {
       "title": "Files under /usr/share/doc",
       "text": [
-        "The manual is thin and you want the other documents a program came with. Many are in `/usr/share/doc/<package>`.",
+        "The manual is thin and you want the other documents a program came with. Many are in `/usr/share/doc/<package>`. Such a folder may hold a `README`, a text file that says how to set the program up, and example settings files. List the folder with `ls`, read a file with `less`, and copy an example with `cp`.",
         "`rpm -qf /<path>` names the package that owns a file. `rpm -qd <package>` lists its documents and `rpm -qc <package>` its settings files. More in the [RPM lesson](/learn/rocky-rpm)."
       ],
       "walk": [
@@ -185,5 +185,5 @@
       "hint": "A `/` search goes in one direction. Where do you have to start? Part 2."
     }
   ],
-  "practice": ["rhcsa-docs-account", "rhcsa-docs-info-page"]
+  "practice": ["rhcsa-tools-docs"]
 }

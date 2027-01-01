@@ -15,6 +15,7 @@
   "skills": [
     "documentation"
   ],
+  "lessons": ["rhcsa-documentation"],
   "ticket": "A colleague works on a server without info and needs the info page of {program}. Save the info page of {program}, not its man page, in the file /home/student/{program}-info.txt. Then read it and find the option that {does}. Save only that option, written as you would type it, in /home/student/option.txt.",
   "variables": {
     "program|does|options|first|long|has|word": [

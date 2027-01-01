@@ -1,0 +1,108 @@
+{
+  "id": "rhcsa-files-first-edit",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first change to a file",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 8,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "files",
+    "shell"
+  ],
+  "lessons": [
+    "rhcsa-editing"
+  ],
+  "variables": {
+    "name": [
+      "screen",
+      "kiosk",
+      "panel"
+    ],
+    "colour": [
+      "blue",
+      "amber",
+      "white"
+    ]
+  },
+  "ticket": "A settings file is a text file that tells a program how to behave. 1: open /srv/practice/{name}.conf in nano or vim. The file belongs to root, so put sudo in front. 2: change the colour from green to {colour}. 3: switch off the line sound = on, by putting # at its start. A line that starts with # is a comment, and the program skips it. 4: add the line owner = student at the end. 5: save, leave the editor and print the file to check it.",
+  "operations": [
+    {
+      "op": "rhcsa_depth_lines",
+      "args": {
+        "path": "/srv/practice/{name}.conf",
+        "lines": "colour+=+green,size+=+10,sound+=+on"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "colour",
+      "type": "rhcsa_depth_setting",
+      "label": "colour is {colour}",
+      "ifNotMet": "`cat` the file and read it line by line. Each setting should be there once, written as `name = value`.",
+      "args": {
+        "path": "/srv/practice/{name}.conf",
+        "key": "colour",
+        "value": "{colour}"
+      }
+    },
+    {
+      "id": "sound",
+      "type": "rhcsa_depth_no_setting",
+      "label": "The sound setting is switched off",
+      "ifNotMet": "`cat` the file and read it line by line. Each setting should be there once, written as `name = value`.",
+      "args": {
+        "path": "/srv/practice/{name}.conf",
+        "key": "sound"
+      }
+    },
+    {
+      "id": "owner",
+      "type": "rhcsa_depth_setting",
+      "label": "owner is student",
+      "ifNotMet": "`cat` the file and read it line by line. Each setting should be there once, written as `name = value`.",
+      "args": {
+        "path": "/srv/practice/{name}.conf",
+        "key": "owner",
+        "value": "student"
+      }
+    },
+    {
+      "id": "size",
+      "type": "rhcsa_depth_setting",
+      "label": "size is still 10",
+      "ifNotMet": "`cat` the file and read it line by line. Each setting should be there once, written as `name = value`.",
+      "args": {
+        "path": "/srv/practice/{name}.conf",
+        "key": "size",
+        "value": "10"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Open, change and save a text file"
+  ],
+  "hints": [
+    "`sudo nano /srv/practice/{name}.conf` or `sudo vim /srv/practice/{name}.conf` opens the file. The editing lesson shows how to save and leave.",
+    "In nano you just type. In vim, press i before you type and Esc when you are done.",
+    "Save and leave: in nano, Ctrl+O, Enter, then Ctrl+X. In vim, Esc, then :wq and Enter.",
+    "sudo nano /srv/practice/{name}.conf, change green to {colour}, put # before sound = on, add owner = student on a new last line, save, leave, then cat /srv/practice/{name}.conf"
+  ],
+  "rootCause": "Nothing was broken: the file needed new settings.",
+  "takeaways": [
+    "A # at the start of a line switches the line off without losing it.",
+    "Prove it: how do you know the file was saved? `cat` reads what is on the disk."
+  ],
+  "cause": "Your first change to a file",
+  "solution": [
+    "sudo sed -i 's/^colour = .*/colour = {colour}/; s/^sound/# sound/' /srv/practice/{name}.conf",
+    "echo 'owner = student' | sudo tee -a /srv/practice/{name}.conf"
+  ]
+}

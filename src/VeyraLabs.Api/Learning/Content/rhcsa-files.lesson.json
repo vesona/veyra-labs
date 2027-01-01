@@ -8,7 +8,7 @@
   "minutes": 20,
   "summary": "The directory tree, mkdir, cp, mv, rm, wildcards and find, with the mistakes that lose data.",
   "after": [
-    "rhcsa-documentation"
+    "rhcsa-first-commands"
   ],
   "machine": {"setup": ["dnf install -y tree", "printf 'multi on\\n' > /etc/host.conf"]},
   "parts": [

@@ -1,0 +1,127 @@
+{
+  "id": "rhcsa-files-first-folder",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first folders and files",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 8,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "files",
+    "shell"
+  ],
+  "lessons": [
+    "rhcsa-files"
+  ],
+  "variables": {
+    "file": [
+      "calls",
+      "orders",
+      "visits"
+    ],
+    "folder": [
+      "work",
+      "desk",
+      "office"
+    ]
+  },
+  "ticket": "First practice with files. Everything is in /srv/practice, which belongs to root, so put sudo in front of each command that changes something. The file {file}.txt is already there. 1: go to /srv/practice. 2: make the folder {folder}, and inside it a folder called old. 3: copy {file}.txt into {folder}. 4: move the original, /srv/practice/{file}.txt, into {folder}/old. 5: rename the copy in {folder} to today.txt. 6: delete scratch.tmp. 7: check your work with ls -R, which lists a folder and everything inside it.",
+  "operations": [
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/practice/{file}.txt",
+        "text": "ring-the-supplier",
+        "owner": "root",
+        "mode": "644"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/practice/scratch.tmp",
+        "text": "left-over",
+        "owner": "root",
+        "mode": "644"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "copy",
+      "type": "rhcsa_depth_content",
+      "label": "{folder} holds today.txt, a copy of the file",
+      "ifNotMet": "`ls -R /srv/practice` shows every file there and where it is. Compare it with the ticket, step by step.",
+      "args": {
+        "path": "/srv/practice/{folder}/today.txt",
+        "text": "ring-the-supplier"
+      }
+    },
+    {
+      "id": "moved",
+      "type": "rhcsa_depth_content",
+      "label": "{folder}/old holds {file}.txt",
+      "ifNotMet": "`ls -R /srv/practice` shows every file there and where it is. Compare it with the ticket, step by step.",
+      "args": {
+        "path": "/srv/practice/{folder}/old/{file}.txt",
+        "text": "ring-the-supplier"
+      }
+    },
+    {
+      "id": "left",
+      "type": "rhcsa_depth_gone",
+      "label": "{file}.txt is no longer directly in /srv/practice",
+      "ifNotMet": "`ls -R /srv/practice` shows every file there and where it is. Compare it with the ticket, step by step.",
+      "args": {
+        "path": "/srv/practice/{file}.txt"
+      }
+    },
+    {
+      "id": "renamed",
+      "type": "rhcsa_depth_gone",
+      "label": "The copy in {folder} has only its new name",
+      "ifNotMet": "`ls -R /srv/practice` shows every file there and where it is. Compare it with the ticket, step by step.",
+      "args": {
+        "path": "/srv/practice/{folder}/{file}.txt"
+      }
+    },
+    {
+      "id": "tmp",
+      "type": "rhcsa_depth_gone",
+      "label": "scratch.tmp is deleted",
+      "ifNotMet": "`ls -R /srv/practice` shows every file there and where it is. Compare it with the ticket, step by step.",
+      "args": {
+        "path": "/srv/practice/scratch.tmp"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Make, copy, move, rename and delete files"
+  ],
+  "hints": [
+    "Each step is one command from the files lesson. `ls` after each step shows what changed. Changes here need sudo.",
+    "The commands are `mkdir`, `cp`, `mv` and `rm`. Moving and renaming are the same command.",
+    "`mkdir -p` makes a folder and the one inside it together. `cp FILE FOLDER/` copies, `mv OLD NEW` renames.",
+    "cd /srv/practice ; sudo mkdir -p {folder}/old ; sudo cp {file}.txt {folder}/ ; sudo mv {file}.txt {folder}/old/ ; sudo mv {folder}/{file}.txt {folder}/today.txt ; sudo rm scratch.tmp ; ls -R"
+  ],
+  "rootCause": "Nothing was broken: the job was to arrange the files.",
+  "takeaways": [
+    "`cp` keeps the original. `mv` does not.",
+    "Prove it: how do you know each file is where you meant? `ls -R` lists them all."
+  ],
+  "cause": "Your first folders and files",
+  "solution": [
+    "cd /srv/practice",
+    "sudo mkdir -p {folder}/old",
+    "sudo cp {file}.txt {folder}/",
+    "sudo mv {file}.txt {folder}/old/",
+    "sudo mv {folder}/{file}.txt {folder}/today.txt",
+    "sudo rm scratch.tmp",
+    "ls -R"
+  ]
+}

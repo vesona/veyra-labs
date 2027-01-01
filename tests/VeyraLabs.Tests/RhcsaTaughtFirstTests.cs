@@ -13,7 +13,7 @@ public class RhcsaTaughtFirstTests
     [
         ("tar -", ["rhcsa-archives"]),
         ("gunzip", ["rhcsa-archives"]),
-        ("useradd ", ["rhcsa-users", "rhcsa-documentation"]),
+        ("useradd ", ["rhcsa-users"]),
         ("usermod -aG", ["rhcsa-groups"]),
         ("groupmod", ["rhcsa-groups"]),
         ("gpasswd", ["rhcsa-groups"]),

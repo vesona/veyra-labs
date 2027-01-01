@@ -3,23 +3,19 @@
  "days": [
   {
    "title": "The shell, help and files",
-   "note": "Type every command yourself. Look up one thing with man before you ask anyone.",
+   "note": "Type every command yourself. Start each new skill with the short task that has numbered steps.",
    "lessons": [
     "rhcsa-first-commands",
-    "rhcsa-documentation",
     "rhcsa-files",
-    "rhcsa-editing"
+    "rhcsa-editing",
+    "rhcsa-documentation"
    ],
    "tasks": [
-    "rhcsa-docs-account",
-    "rhcsa-docs-info-page",
-    "rhcsa-tools-docs",
+    "rhcsa-files-first-folder",
+    "rhcsa-tools-file-tree",
+    "rhcsa-files-first-edit",
     "rhcsa-tools-edit-config",
-    "rhcsa-tools-file-tree"
-   ],
-   "extra": [
-    "rhcsa-tools-edit-config",
-    "rhcsa-tools-file-tree"
+    "rhcsa-tools-docs"
    ]
   },
   {
@@ -34,6 +30,7 @@
    "tasks": [
     "rhcsa-tools-redirect",
     "rhcsa-tools-grep-logs",
+    "rhcsa-docs-info-page",
     "rhcsa-files-first-link",
     "rhcsa-files-links",
     "rhcsa-tools-first-archive",
@@ -64,6 +61,7 @@
     "rhcsa-users-new-colleague",
     "rhcsa-users-sudo-group",
     "rhcsa-users-password-aging",
+    "rhcsa-docs-account",
     "rhcsa-users-project-team",
     "rhcsa-users-leavers",
     "rhcsa-users-sudo-commands",
@@ -275,7 +273,6 @@
     "rhcsa-security-selinux-contexts",
     "rhcsa-security-selinux-restore",
     "rhcsa-security-selinux-boolean",
-    "rhcsa-security-selinux-ssh-port",
     "rhcsa-security-selinux-tidy",
     "rhcsa-security-selinux-wrong-rule",
     "rhcsa-security-selinux-relabel"
@@ -305,6 +302,7 @@
     "rhcsa-network-dual-stack",
     "rhcsa-network-firewall-first",
     "rhcsa-network-firewall-ports",
+    "rhcsa-security-selinux-ssh-port",
     "rhcsa-network-firewall-source",
     "rhcsa-security-ssh-first-key",
     "rhcsa-security-ssh-keys",

@@ -4,67 +4,205 @@
   "title": "What is making the server slow?",
   "skill": "systemd",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "Find the busy process, then find what starts it.",
   "after": [
     "services"
   ],
+  "machine": {
+    "setup": [
+      "printf '[Unit]\\nDescription=Demo greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/greeter.service",
+      "printf '[Unit]\\nDescription=Demo ticker\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/ticker.service",
+      "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",
+      "systemctl daemon-reload",
+      "systemctl start greeter",
+      "systemctl start ticker",
+      "systemctl start web"
+    ]
+  },
   "parts": [
     {
       "title": "Busy, waiting or short of memory",
       "text": [
-        "The kernel shares the processors among all processes, a slice of time at a time. A **load average**, shown by `uptime`, counts how many want to run or are waiting on the disk: compare it with the number of processors from `nproc`.",
-        "A high load with idle processors usually means waiting on a slow or failing **disk**, or memory being moved to it. Then the busiest process by CPU is not the culprit, and `free -h` and the logs are the next look.",
-        "For example, a load of 8 on a machine with 2 processors where `top` shows the processors doing almost nothing goes with disk errors in `journalctl -k`."
+        "\"The server is slow\" can mean that the processors have too much work, that programs are waiting for the disk, or that memory has run short. Each has a different cure, so find out which before you change anything.",
+        "A **process** is a program that is running. The **kernel**, the core of the system, shares the processors among all processes, a slice of time at a time."
+      ],
+      "list": [
+        "- `uptime`: how long the server has been up, and the **load average**\n- The load average: how many processes want to run or are waiting on the disk, over the last 1, 5 and 15 minutes\n- Judge it against the number of processors, which `nproc` prints. The practice server does not have it\n- `free -h` (`--human`): memory, in units that are easy to read"
+      ],
+      "steps": [
+        {
+          "type": "uptime",
+          "see": "Three load averages at the end. Here all are near zero, so the server is idle.",
+          "output": " 03:35:29 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+        },
+        {
+          "type": "free -h",
+          "see": "Memory. The column to judge is `available`, which is what new programs could still get.",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        }
+      ],
+      "walk": [
+        {
+          "command": "uptime; free -h",
+          "output": " 03:35:29 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00\n               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi",
+          "note": "Nothing to do here: almost no load, and most of the memory available. Knowing what healthy looks like is how you notice what is not."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Is this server short of memory? Print the memory figures in readable units.",
+          "command": "free -h",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        },
+        {
+          "task": "How long has this server been running since its last start?",
+          "command": "uptime",
+          "output": " 03:35:29 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+        }
+      ],
+      "more": [
+        "A high load while the processors are idle usually means waiting for a slow or failing disk. For example, a load of 8 on 2 processors, with `top` showing them doing nothing, goes with disk errors in `journalctl -k`."
       ]
     },
     {
       "title": "Find the busy one",
       "text": [
-        "`ps aux --sort=-%cpu` lists processes by processor use, averaged since each one started, so an old process that has only now become busy can rank low. `top` shows what is busy this moment. `%CPU` near 100 means one whole processor.",
-        "For example, a backup that worked hard for its first hour and now sleeps can still sit near the top of that list."
+        "Two tools list processes with the share of processor time that each takes. One gives a snapshot you can sort, the other a live screen.",
+        "`%CPU` near 100 means one whole processor. A server with four can show four processes at 100."
+      ],
+      "list": [
+        "- `ps aux`: every process, one line each\n- `--sort=-%cpu`: busiest first. The `-` means largest first\n- `| head -n 4`: only the first 4 lines: the headings and three processes\n- `top`: a live screen, refreshed every few seconds. Leave with `q`\n- `top -b -n 1`: print one screen and stop. `-b` is batch mode, `-n` the number of screens\n- `PID`: the number that names a process\n- `| grep <word>`: only the lines with that word"
+      ],
+      "steps": [
+        {
+          "type": "ps aux --sort=-%cpu | head -n 4",
+          "see": "The headings and the three busiest processes. Nothing here uses the processor now.",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved\nroot       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+        },
+        {
+          "type": "top -b -n 1",
+          "see": "The top lines sum up the machine. In `%Cpu(s)`, `id` is idle time. Below them, one line for each process.",
+          "output": "top - 03:35:29 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00\nTasks:   4 total,   1 running,   3 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  0.0 us,  0.3 sy,  0.0 ni, 99.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st\nMiB Mem :   1967.0 total,   1000.0 free,    403.0 used,    564.0 buff/cache\nMiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   1564.0 avail Mem\n\n    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n      1 root      20   0   51200  12800   6400 S   0.0   0.6   0:00.12 systemd\n    600 systemd+  20   0   51600  12900   6450 S   0.0   0.6   0:00.12 systemd-resolve\n    812 root      20   0   36800   9200   4600 S   0.0   0.5   0:00.12 sshd\n   2001 student   20   0   20800   5200   2600 S   0.0   0.3   0:00.12 bash"
+        }
       ],
       "walk": [
         {
-          "command": "ps aux --sort=-%cpu | head -3",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nnobody       210 99.8  0.0   2888  1880 ?        Rs   19:17   0:24 /bin/sh -c while :; do :; done\nroot           1  1.2  0.0  23684 15256 ?        Ss   19:16   0:00 /sbin/init",
-          "note": "The first is an endless loop that does nothing. The process number differs on every machine."
+          "command": "ps aux --sort=-%cpu | head -n 2",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init",
+          "note": "Only the headings and one process. `ps` averages a process’s use since it started, so this says who has been busiest over its whole life."
         }
+      ],
+      "goals": [
+        {
+          "task": "List the processes with the largest share of memory first. Show only the first 3 lines.",
+          "command": "ps aux --sort=-%mem | head -n 3",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init",
+          "note": "The column is `%mem`."
+        },
+        {
+          "task": "What is the number of the SSH server’s process? Find its line.",
+          "command": "ps aux | grep sshd",
+          "output": "root       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "note": "`grep <word>` keeps the lines with that word. `sshd` is the program that lets people sign in over the network."
+        }
+      ],
+      "more": [
+        "Because `ps` averages over a lifetime, an old process that became busy a minute ago can rank low. `top` shows this moment.",
+        "For example, a program stuck in an endless loop is first in that list, with `%CPU` near 100. `top` shows its state as `R`, for running."
       ]
     },
     {
-      "title": "Act on the service, not just the process",
+      "title": "Act on the service, not only the process",
       "text": [
-        "A process often belongs to a service. `systemctl status <pid>` names it. If you only kill the process, the service can be started again at the next boot, or restarted at once.",
-        "For example, `sudo systemctl disable --now search-indexer` stops the indexer and keeps it off after a restart, which `kill` does not do.",
-        "When the work matters, you can limit it instead: `sudo systemctl set-property <name> CPUQuota=20%` caps the service at a fifth of one processor and keeps the limit after a restart. Adding `--runtime` makes it temporary: it is forgotten at the next restart.",
-        "For example, a limit set with `--runtime` for this afternoon is gone after tonight's restart."
+        "A process often belongs to a service. If you only **kill** it, which means end it, the service may start it again at once, or at the next boot.",
+        "So ask who started it before you touch it. Then decide: stop the service, or limit how much it may use."
+      ],
+      "list": [
+        "- `systemctl status <pid>`: the service that a process number belongs to\n- `sudo systemctl disable --now <name>`: stop it, and keep it off after a restart\n- `sudo systemctl set-property <name> CPUQuota=20%`: let it use at most a fifth of one processor. Kept after a restart\n- `--runtime`: added to `set-property`, the limit is forgotten at the next restart\n- `systemctl cat <name>`: shows the unit, and the limit that was added to it\n- `sudo kill <pid>`: ask one process to end"
+      ],
+      "steps": [
+        {
+          "type": "systemctl status 812",
+          "see": "`812` is the process number of the SSH server, and this is its service.",
+          "output": "● ssh.service - OpenBSD Secure Shell server\n     Active: active (running)\n   Main PID: 812 (sshd)"
+        },
+        {
+          "type": "sudo systemctl set-property greeter CPUQuota=20%",
+          "see": "No output. A **demo** service is limited here, one made for practice."
+        },
+        {
+          "type": "systemctl cat greeter",
+          "see": "The limit is a small file under `/etc`, so it lasts. With `--runtime` it would be under `/run`, which is emptied at every restart.",
+          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Demo greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system.control/greeter.service.d/50-CPUQuota.conf\n[Service]\nCPUQuota=20%"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl status 210",
-          "output": "● search-indexer.service - Search indexer\n     Loaded: loaded (/etc/systemd/system/search-indexer.service; enabled; preset: enabled)\n     Active: active (running)",
-          "note": "\"enabled\" means it starts at every boot."
+          "command": "sudo systemctl set-property --runtime ticker CPUQuota=50%; systemctl cat ticker",
+          "output": "# /etc/systemd/system/ticker.service\n[Unit]\nDescription=Demo ticker\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /run/systemd/system.control/ticker.service.d/50-CPUQuota.conf\n[Service]\nCPUQuota=50%",
+          "note": "With `--runtime` the limit is written under `/run` instead. It works now, and is gone after a restart."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which service does process number 812 belong to?",
+          "command": "systemctl status 812",
+          "output": "● ssh.service - OpenBSD Secure Shell server\n     Active: active (running)\n   Main PID: 812 (sshd)"
+        },
+        {
+          "task": "Limit the service `greeter` to half of one processor, so that the limit survives a restart, and check it.",
+          "command": "sudo systemctl set-property greeter CPUQuota=50%\nsystemctl cat greeter",
+          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Demo greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system.control/greeter.service.d/50-CPUQuota.conf\n[Service]\nCPUQuota=20%\n\n# /etc/systemd/system.control/greeter.service.d/50-CPUQuota.conf\n[Service]\nCPUQuota=50%"
+        },
+        {
+          "task": "Stop `greeter` and keep it from starting at boot.",
+          "command": "sudo systemctl disable --now greeter\nsystemctl is-active greeter",
+          "output": "Removed \"/etc/systemd/system/multi-user.target.wants/greeter.service\".\ninactive"
         }
       ]
     },
     {
       "title": "Who goes first",
       "text": [
-        "When the processor is full, **niceness** says which programs give way. It runs from -20 to 19: the higher the number, the less of the processor a program takes while others want it. It changes nothing on an idle machine. It compares programs in the same group, and Linux often groups them by service or sign-in session first, so test that it helps.",
-        "For example, a video conversion started with `nice -n 10` still runs at full speed at night, when nothing else wants the processor.",
-        "`nice -n 10 command` starts a program that way, and `renice -n 15 -p <pid>` changes a running one. Ordinary users may only make their own programs nicer. These two are not on the simulated server."
+        "When the processors are full, **niceness** says which programs give way. It runs from -20 to 19. The higher the number, the less of the processor a program takes while others want it.",
+        "It changes nothing on an idle machine. The practice server does not have these commands, so read these and try them on a Linux machine of your own."
+      ],
+      "list": [
+        "- `nice -n 10 <command>`: start a program with niceness 10\n- `renice -n 15 -p <pid>`: change a running one\n- `ps -o pid,ni,comm -p <pid>`: show a process and its niceness, in the column `NI`\n- Ordinary users may only make their own programs nicer, not less nice"
       ],
       "walk": [
         {
-          "command": "ps -o pid,ni,comm -p 24282",
-          "output": "  PID  NI COMMAND\n24282  10 sleep",
-          "note": "NI is the niceness. This one was started with nice -n 10."
-        },
-        {
           "command": "renice -n 15 -p 24282",
           "output": "24282 (process ID) old priority 10, new priority 15",
-          "note": "It now gives way even more."
+          "note": "The program now gives way even more. It still runs at full speed when nothing else wants the processor.",
+          "noTry": "The practice server does not have renice"
+        }
+      ],
+      "more": [
+        "Linux often groups programs by service or by sign-in session, and shares the processor between the groups first. Niceness only compares programs inside one group, so test that it helps."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Is there any load on this server right now? Print the three averages.",
+          "command": "uptime",
+          "output": " 03:35:29 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+        },
+        {
+          "task": "Show one screen of the live process view, without staying in it.",
+          "command": "top -b -n 1",
+          "output": "top - 03:35:29 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00\nTasks:   4 total,   1 running,   3 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  0.0 us,  0.3 sy,  0.0 ni, 99.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st\nMiB Mem :   1967.0 total,   1000.0 free,    403.0 used,    564.0 buff/cache\nMiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   1564.0 avail Mem\n\n    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n      1 root      20   0   51200  12800   6400 S   0.0   0.6   0:00.12 systemd\n    600 systemd+  20   0   51600  12900   6450 S   0.0   0.6   0:00.12 systemd-resolve\n    812 root      20   0   36800   9200   4600 S   0.0   0.5   0:00.12 sshd\n   2001 student   20   0   20800   5200   2600 S   0.0   0.3   0:00.12 bash"
+        },
+        {
+          "task": "Let the service `web` use at most a quarter of one processor, only until the next restart, and check it.",
+          "command": "sudo systemctl set-property --runtime web CPUQuota=25%\nsystemctl cat web",
+          "output": "# /etc/systemd/system/web.service\n[Unit]\nDescription=Demo web server\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /run/systemd/system.control/web.service.d/50-CPUQuota.conf\n[Service]\nCPUQuota=25%"
         }
       ]
     }
@@ -74,7 +212,11 @@
       "id": "sort",
       "prompt": "An old process became busy a minute ago. Why can `ps aux --sort=-%cpu` miss it?",
       "answer": "It averages use since the process started",
-      "wrong": ["It lists only your own processes", "It leaves out processes that use more than one processor at once", "It sorts by memory"],
+      "wrong": [
+        "It lists only your own processes",
+        "It leaves out processes that use more than one processor at once",
+        "It sorts by memory"
+      ],
       "why": "A long quiet past pulls the average down. `top` shows this moment.",
       "hint": "Over what time is `ps` measuring? Part 2."
     },
@@ -82,7 +224,11 @@
       "id": "unit",
       "prompt": "`top` shows a busy process, number 812. You want to stop it for good, not just this once. What do you run first?",
       "answer": "`systemctl status 812`",
-      "wrong": ["`kill 812`", "`renice 19 -p 812`", "`nproc 812`"],
+      "wrong": [
+        "`kill 812`",
+        "`renice 19 -p 812`",
+        "`nproc 812`"
+      ],
       "why": "It may belong to a service that would start it again.",
       "hint": "Find out who starts it. Part 3."
     },
@@ -90,7 +236,11 @@
       "id": "kill",
       "prompt": "`systemctl status 812` shows a unit that is `disabled`, started by hand this morning. You stop it and restart the server. What do you expect?",
       "answer": "It does not start by itself",
-      "wrong": ["It starts again at boot", "It starts when you sign in", "It is removed from the disk"],
+      "wrong": [
+        "It starts again at boot",
+        "It starts when you sign in",
+        "It is removed from the disk"
+      ],
       "why": "Only an enabled service is started at boot.",
       "hint": "What does enabled mean? Part 3."
     },
@@ -98,7 +248,11 @@
       "id": "cap",
       "prompt": "A service must keep running but use less processor, including after a restart. Which command does that?",
       "answer": "`sudo systemctl set-property name CPUQuota=20%`",
-      "wrong": ["`sudo systemctl set-property --runtime name CPUQuota=20%`", "`sudo systemctl disable --now name`", "`sudo kill name`"],
+      "wrong": [
+        "`sudo systemctl set-property --runtime name CPUQuota=20%`",
+        "`sudo systemctl disable --now name`",
+        "`sudo kill name`"
+      ],
       "why": "Without `--runtime` the limit is kept.",
       "hint": "What does `--runtime` change? Part 3."
     },
@@ -106,7 +260,11 @@
       "id": "how4",
       "prompt": "A server has 4 processors. The load is 12 and `top` shows all four busy all the time. What is the soundest reading?",
       "answer": "More work than processors",
-      "wrong": ["A failing disk is slowing it", "The memory has run out", "The load figure is wrong"],
+      "wrong": [
+        "A failing disk is slowing it",
+        "The memory has run out",
+        "The load figure is wrong"
+      ],
       "why": "With every processor busy, the extra in the load is work waiting for its turn.",
       "hint": "Are the processors idle here? Part 1."
     },
@@ -114,7 +272,11 @@
       "id": "nice",
       "prompt": "A report may take longer but must not slow the web server. Which start is better?",
       "answer": "`nice -n 10` on the report",
-      "wrong": ["`nice -n -10` on the report", "`nice -n 10` on the web server", "`renice -n -20` on the report"],
+      "wrong": [
+        "`nice -n -10` on the report",
+        "`nice -n 10` on the web server",
+        "`renice -n -20` on the report"
+      ],
       "why": "A higher number gives way. It matters only when the processor is busy.",
       "hint": "Which way does the scale go? Part 4."
     }

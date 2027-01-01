@@ -4,66 +4,191 @@
   "title": "Changing a running system safely",
   "skill": "systemd",
   "difficulty": 2,
-  "minutes": 17,
+  "minutes": 22,
   "summary": "Plan the change, keep a way back, get the yes, check what users see, and write it down.",
   "after": [
     "keeping-systems-running"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /etc/demo /home/student",
+      "printf '# demo application\\nport=8080\\nname=demo\\nlog=info\\n' > /etc/demo/app.conf",
+      "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",
+      "systemctl daemon-reload",
+      "systemctl start web"
+    ]
+  },
   "parts": [
     {
       "title": "Why changes get a process",
       "text": [
-        "Many outages start with a change someone made. A short, shared way of changing things catches mistakes before they happen and makes the rest quick to undo.",
-        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more carefully someone else should check it."
+        "Many outages start with a change that someone made. A short, shared way of changing things catches mistakes before they happen, and makes the rest quick to undo.",
+        "A **change record** is a written plan for one change. The bigger the risk, the more carefully someone else should check it."
+      ],
+      "list": [
+        "- What will change, and why\n- On which systems, who is affected and when\n- How it will be tested\n- How to go back"
+      ],
+      "more": [
+        "For example, a record can be five lines in a ticket. What matters is that it is written before the work starts."
       ]
     },
     {
       "title": "Risk, and who says yes",
       "text": [
-        "Weigh two things: how likely it is to go wrong, and how much it would hurt. A **standard change** is low-risk, well known and approved in advance. A **normal change** is reviewed and approved first. An **emergency change** is made at once to stop harm, with approval from whoever can give it then, and written up afterwards.",
-        "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window** when few people depend on the system, and tell them beforehand.",
-        "For example, you are approved to restart the print server. You find it also needs a driver update, so you ask before installing it."
+        "Weigh two things: how likely the change is to go wrong, and how much it would hurt.",
+        "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window**, a time when few people depend on the system, and tell them beforehand."
+      ],
+      "list": [
+        "- **Standard change**: low risk, well known, approved in advance\n- **Normal change**: reviewed and approved first\n- **Emergency change**: made at once to stop harm, approved by whoever can do that then, and written up afterwards"
+      ],
+      "more": [
+        "For example, you are approved to restart the print server. You find that it also needs a driver update, so you ask before installing it."
       ]
     },
     {
       "title": "The way back",
       "text": [
-        "Decide before you start what makes you undo the change, and how: a saved copy of a file, a snapshot, the previous package version, the old address kept alive. Some changes cannot be undone, such as deleting data, so take a backup and test that it restores.",
-        "Keep the copy where the change cannot damage it. Note when you start, and set the latest time to go back.",
-        "For example, a configuration backup on the laptop you work from survives if the server's disk is wiped. One you have restored to a test machine is known to work."
+        "Decide before you start what would make you undo the change, and how. Some changes cannot be undone, such as deleting data, so take a backup and test that it restores.",
+        "Keep the copy where the change cannot damage it."
+      ],
+      "list": [
+        "- `sudo cp -a <file> <copy>` (`--archive`): keep the old file, with owner and permissions\n- `diff <old> <new>`: the lines that differ. `<` marks the old line, `>` the new one\n- `sudo sed -i 's/old/new/' <file>`: replace text in a file. `-i` (`--in-place`) changes the file itself\n- `sudo nano <file>`: edit a file by hand\n- A saved copy, a virtual machine **snapshot** or the previous package version can each be the way back"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/demo/app.conf",
+          "see": "A small settings file, made for practice.",
+          "output": "# demo application\nport=8080\nname=demo\nlog=info"
+        },
+        {
+          "type": "sudo cp -a /etc/demo/app.conf /root/app.conf.before",
+          "see": "Keep the old file before touching it. No output means that it worked."
+        },
+        {
+          "type": "sudo sed -i 's/log=info/log=debug/' /etc/demo/app.conf",
+          "see": "One change: more detail in the log."
+        },
+        {
+          "type": "sudo diff /root/app.conf.before /etc/demo/app.conf",
+          "see": "Exactly what changed, ready to paste into the record.",
+          "output": "4c4\n< log=info\n---\n> log=debug"
+        }
       ],
       "walk": [
         {
-          "command": "sudo cp -a /etc/ssh/sshd_config /root/sshd_config.before",
-          "output": "",
-          "note": "Keeps owner and permissions with the copy."
+          "command": "sudo cp -a /root/app.conf.before /etc/demo/app.conf; grep log /etc/demo/app.conf",
+          "output": "log=info",
+          "note": "Putting the copy back restores the old setting."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Change the port of the demo application to 9090, keeping a copy of the old file first. Then show the difference.",
+          "command": "sudo cp -a /etc/demo/app.conf /root/app.conf.port\nsudo sed -i 's/port=8080/port=9090/' /etc/demo/app.conf\nsudo diff /root/app.conf.port /etc/demo/app.conf",
+          "output": "2c2\n< port=8080\n---\n> port=9090"
         },
         {
-          "command": "sudo sshd -t",
-          "output": "",
-          "note": "Many programs can check their own settings. No output means the file reads correctly. It does not prove that you can still sign in."
-        },
-        {
-          "command": "sudo diff /root/sshd_config.before /etc/ssh/sshd_config",
-          "output": "42c42\n< #PermitRootLogin prohibit-password\n---\n> PermitRootLogin no",
-          "note": "Exactly what changed, ready to paste into the record."
+          "task": "Roll that change back, and prove that the old port is set again.",
+          "command": "sudo cp -a /root/app.conf.port /etc/demo/app.conf\ngrep port /etc/demo/app.conf",
+          "output": "port=8080",
+          "note": "If you kept no copy, change the setting back by hand."
         }
       ]
     },
     {
       "title": "Check what users see",
       "text": [
-        "One change at a time, then test from where the users are: load the page, sign in, save a file. A process that is running can still be listening on the wrong port or serving the wrong folder.",
-        "For example, after moving a mail server, you send a message out and reply to it from outside, rather than only checking that the program runs.",
-        "When you change the way you are connected, such as SSH or a firewall, keep the session open, apply the change, and test a **new** one before closing it.",
+        "Make one change at a time, then test from where the users are: load the page, sign in, save a file. A process that is running can still listen on the wrong port or serve the wrong folder.",
+        "When you change the way you are connected, such as SSH or a firewall, keep your session open. Apply the change, and test a **new** connection before you close the old one."
+      ],
+      "list": [
+        "- `sudo systemctl restart <name>`: start the service again, so that it reads its settings\n- `systemctl is-active <name>`: whether it runs. This alone does not show that it works\n- `sudo ss -tlnp`: which ports are really listened on\n- `curl <address>`: fetch a page as a visitor would"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl restart web",
+          "see": "No output means that the restart worked."
+        },
+        {
+          "type": "systemctl is-active web",
+          "see": "It runs. It has not yet been shown to answer anyone.",
+          "output": "active"
+        },
+        {
+          "type": "sudo ss -tlnp",
+          "see": "No line for `web`: this demo service listens on no port. A check of \"is it running\" would never notice that.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))"
+        }
+      ],
+      "walk": [
+        {
+          "command": "systemctl is-active web; curl -sS http://localhost/",
+          "output": "active\ncurl: (7) Failed to connect to localhost port 80: Connection refused",
+          "note": "Running, and yet no page: nothing answers on port 80."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Restart `web` and check that it came back.",
+          "command": "sudo systemctl restart web\nsystemctl is-active web",
+          "output": "active"
+        }
+      ],
+      "more": [
         "For example, you change a firewall rule over SSH. You stay signed in, open a second terminal and sign in there before you log out of the first."
       ]
     },
     {
       "title": "Write it down",
       "text": [
-        "Afterwards record what was done, when, by whom, what the test showed and anything that differed from the plan. Update the inventory and the instructions that are now wrong.",
-        "Good notes are for the person who is called at night. Write what was seen, what was changed, from what to what, and how it was proved."
+        "Afterwards record what was done, when and by whom, what the test showed and anything that differed from the plan. Update the inventory and the instructions that are now wrong.",
+        "Good notes are for the person who is called at night: what was seen, what changed, from what to what, and how it was proved."
+      ],
+      "list": [
+        "- `date`: the time now\n- `echo '<text>' >> <file>`: add a line to a file\n- `cat <file>`: read it back"
+      ],
+      "steps": [
+        {
+          "type": "echo 'web1: log level info to debug, tested, rolled back' >> changes.txt",
+          "see": "One line per change, added at the end."
+        }
+      ],
+      "walk": [
+        {
+          "command": "cat changes.txt",
+          "output": "web1: log level info to debug, tested, rolled back",
+          "note": "The note is there for the next person."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write a note in a new file, `restart.txt`, saying what you restarted and how you tested it. Then read it.",
+          "command": "echo 'web: restarted, is-active shows active' > restart.txt\ncat restart.txt",
+          "output": "web: restarted, is-active shows active"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Before changing anything, keep a copy of the demo settings as `app.conf.orig` in your folder, and show that it matches the original.",
+          "command": "sudo cp -a /etc/demo/app.conf app.conf.orig\ndiff app.conf.orig /etc/demo/app.conf",
+          "output": ""
+        },
+        {
+          "task": "Change the application’s name to `shop`, keeping the old file, and show the line that changed, old and new.",
+          "command": "sudo cp -a /etc/demo/app.conf /root/app.conf.name\nsudo sed -i 's/name=demo/name=shop/' /etc/demo/app.conf\nsudo diff /root/app.conf.name /etc/demo/app.conf",
+          "output": "3c3\n< name=demo\n---\n> name=shop"
+        },
+        {
+          "task": "Does anything on this server listen for web visitors on port 80? Find out.",
+          "command": "sudo ss -tlnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))"
+        }
       ]
     }
   ],
@@ -72,7 +197,11 @@
       "id": "record",
       "prompt": "A record says: new SSH port on `web1`, tonight 22:00, asked by Sam, users unaffected, test by signing in. What would a reviewer ask for first?",
       "answer": "How you go back if sign-in fails",
-      "wrong": ["Which editor you will use for the file", "Why Sam did not do the work alone", "How long the old port was in use"],
+      "wrong": [
+        "Which editor you will use for the file",
+        "Why Sam did not do the work alone",
+        "How long the old port was in use"
+      ],
       "why": "The record names the test but not the way back, and this change can lock you out.",
       "hint": "Compare the record with the list of what it should say. Part 1."
     },
@@ -80,7 +209,11 @@
       "id": "approval",
       "prompt": "You are approved to add a disk to `files1`. Once inside, you see that its memory is faulty too, and a spare is on the shelf. What do you do?",
       "answer": "Add the disk, ask before the memory",
-      "wrong": ["Fit both, the machine is open", "Fit only the memory, it matters more", "Fit both and note it afterwards"],
+      "wrong": [
+        "Fit both, the machine is open",
+        "Fit only the memory, it matters more",
+        "Fit both and note it afterwards"
+      ],
       "why": "Approval covers what was described. More work needs a new yes.",
       "hint": "What was approved? Part 2."
     },
@@ -88,7 +221,11 @@
       "id": "emergency",
       "prompt": "A flaw in your web server is being used against you right now. The next change window is Saturday. A manager can be phoned. What fits?",
       "answer": "Phone, fix now, write it up after",
-      "wrong": ["Fix now and tell nobody until Saturday", "Wait, as unreviewed changes add risk", "Book a normal change for tomorrow"],
+      "wrong": [
+        "Fix now and tell nobody until Saturday",
+        "Wait, as unreviewed changes add risk",
+        "Book a normal change for tomorrow"
+      ],
       "why": "An emergency change is made at once to stop harm, with approval from whoever can give it, and written up afterwards.",
       "hint": "Which of the three kinds of change is this, and what does it still need? Part 2."
     },
@@ -96,7 +233,11 @@
       "id": "irreversible",
       "prompt": "Before deleting old orders you made a dump. It sits on the same disk as the database, and you have never loaded it. How many weaknesses has this way back?",
       "answer": "Two: untested, and on the same disk",
-      "wrong": ["None: a dump was made before the change", "One: only that it was never loaded", "One: only that it shares the disk"],
+      "wrong": [
+        "None: a dump was made before the change",
+        "One: only that it was never loaded",
+        "One: only that it shares the disk"
+      ],
       "why": "A backup must restore, and it must be where the change or its failure cannot damage it.",
       "hint": "Ask two things about the copy: does it work, and where is it? Part 3."
     },
@@ -104,7 +245,11 @@
       "id": "ssh",
       "prompt": "Over SSH you apply a new firewall rule. Your open session still works, but a second sign-in times out. What do you do?",
       "answer": "Undo the rule in the open session",
-      "wrong": ["Close the session and try again", "Restart the server to be sure", "Keep the rule, the session works"],
+      "wrong": [
+        "Close the session and try again",
+        "Restart the server to be sure",
+        "Keep the rule, the session works"
+      ],
       "why": "The open session is your way back. New sign-ins are what users will make.",
       "hint": "What does the failed new session tell you? Part 4."
     },
@@ -112,7 +257,11 @@
       "id": "check",
       "prompt": "After moving a site, `systemctl` shows the web service active and port 80 listening, yet visitors see last year's pages. Which test was missing?",
       "answer": "Loading a page and reading it",
-      "wrong": ["Checking the service is enabled", "Running the syntax check again", "Restarting the service once more"],
+      "wrong": [
+        "Checking the service is enabled",
+        "Running the syntax check again",
+        "Restarting the service once more"
+      ],
       "why": "A running, listening service can serve the wrong folder. Only the page shows what users get.",
       "hint": "Both checks passed. What did neither of them look at? Part 4."
     }

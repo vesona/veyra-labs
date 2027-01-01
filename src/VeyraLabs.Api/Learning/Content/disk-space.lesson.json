@@ -4,18 +4,20 @@
   "title": "No space left on device",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 11,
+  "minutes": 20,
   "summary": "A full filesystem breaks programs that did nothing wrong. Find which one is full, then what filled it.",
   "after": [
     "logs"
   ],
   "machine": {
     "setup": [
-      "mkdir -p /home/student/reports /srv/shop/cache",
+      "mkdir -p /home/student/reports /srv/shop/cache /srv/shop/logs",
       "echo \"first quarter\" > /home/student/reports/q1.txt",
       "echo \"second quarter\" > /home/student/reports/q2.txt",
       "echo \"order 1\" > /tmp/orders.txt",
-      "echo thumbnails > /srv/shop/cache/thumbnails.bin",
+      "truncate -s 300M /srv/shop/logs/debug.log",
+      "truncate -s 40M /srv/shop/cache/images.bin",
+      "truncate -s 2M /srv/shop/cache/thumbnails.bin",
       "chown student:student /srv/shop/cache /tmp/orders.txt",
       "chown -R student:student /home/student"
     ]
@@ -24,67 +26,180 @@
     {
       "title": "Read the message",
       "text": [
-        "When a program cannot write because its filesystem has no room, it usually says exactly that. A **filesystem** is the way a disk, or part of one, is organised to hold files, with its own size."
+        "When a program cannot write because there is no room, it usually says exactly that: `No space left on device`.",
+        "A **filesystem** is the way a disk, or part of one, is organised to hold files, with its own size. A server often has several, and only one of them may be full."
+      ],
+      "list": [
+        "- `df` (disk free): how full each filesystem is\n- `-h` (`--human-readable`): sizes in K, M and G\n- `df -h <folder>`: only the filesystem that the folder is on\n- `Use%`: the share in use. `Mounted on`: the folder where that filesystem appears"
+      ],
+      "steps": [
+        {
+          "type": "df -h",
+          "see": "This server has one filesystem, mounted on `/`, and it has plenty of room.",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /"
+        }
       ],
       "walk": [
         {
           "command": "cp /tmp/orders.txt /srv/shop/cache/orders.txt",
-          "noTry": "The practice server is not set up for this",
           "output": "cp: error writing '/srv/shop/cache/orders.txt': No space left on device",
-          "note": "Copying a tiny file fails. The place it writes to is the trouble."
+          "note": "This is what a full filesystem looks like, shown from another server: copying even a tiny file fails. The place it writes to is the trouble, not the program.",
+          "noTry": "The practice server is not full"
+        }
+      ],
+      "goals": [
+        {
+          "task": "How full is the filesystem that holds `/srv/shop`? Print only that filesystem.",
+          "command": "df -h /srv/shop",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /"
         }
       ]
     },
     {
-      "title": "Which filesystem, and what is in it",
+      "title": "Find what is using the room",
       "text": [
-        "A server often has several filesystems, and only one may be full. `df` shows each one. `du` shows how much room each file or folder takes.",
-        "Look before deleting: a large file in a backup folder may be the only copy of something. Moving it elsewhere is the careful choice when you are not sure.",
-        "For example, you move `db-old.sql` to another disk, ask the database team, and delete it only after their yes."
+        "`df` says which filesystem is full. `du` says which files and folders fill it. Look before you delete: a large file in a backup folder may be the only copy of something.",
+        "If you are not sure, move it to another disk and ask."
+      ],
+      "list": [
+        "- `du` (disk usage): how much room files take\n- `-s` (`--summarize`): one total for each name you give\n- `-a` (`--all`): every file, not only folders\n- `-h`: sizes in K, M and G\n- `| sort -h` (`--human-numeric-sort`): smallest first, understanding K, M and G\n- `| tail -n 3`: only the last 3 lines, here the largest\n- `*`: every name in a folder\n- `find <folder> -type f -size +100M`: search a folder for files, not folders, larger than 100 MiB"
+      ],
+      "steps": [
+        {
+          "type": "du -sh /srv/shop/*",
+          "see": "One total for each folder inside `/srv/shop`. Start at the top and go down into the largest.",
+          "output": "43M\t/srv/shop/cache\n301M\t/srv/shop/logs"
+        },
+        {
+          "type": "du -ah /srv/shop/cache",
+          "see": "Every file in one folder. The last line is the folder itself.",
+          "output": "40M\t/srv/shop/cache/images.bin\n2.0M\t/srv/shop/cache/thumbnails.bin\n43M\t/srv/shop/cache"
+        }
       ],
       "walk": [
         {
-          "command": "df -h /srv/shop/cache",
-          "output": "Filesystem      Size  Used Avail Use% Mounted on\ntmpfs           2.0M  2.0M     0 100% /srv/shop/cache",
-          "note": "This folder is its own small filesystem, and it is full."
+          "command": "du -ah /srv/shop | sort -h | tail -n 3",
+          "output": "300M\t/srv/shop/logs/debug.log\n301M\t/srv/shop/logs\n343M\t/srv/shop",
+          "note": "The largest entries last: one file, the folder that holds it, and the whole tree."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which is the largest file in `/srv/shop/cache`? List that folder from smallest to largest.",
+          "command": "du -ah /srv/shop/cache | sort -h",
+          "output": "2.0M\t/srv/shop/cache/thumbnails.bin\n40M\t/srv/shop/cache/images.bin\n43M\t/srv/shop/cache"
         },
         {
-          "command": "du -h /srv/shop/cache/*",
-          "output": "0\t/srv/shop/cache/orders.txt\n2.0M\t/srv/shop/cache/thumbnails.bin",
-          "note": "The copy is empty: there was no room for its contents."
+          "task": "Find every file under `/srv/shop` that is larger than 100 MiB.",
+          "command": "find /srv/shop -type f -size +100M",
+          "output": "/srv/shop/logs/debug.log",
+          "note": "`find` searches a folder. `-type f` means files only, `-size +100M` larger than 100 MiB."
         }
+      ],
+      "more": [
+        "`ls -lhS <folder>` also lists a folder with the largest files first."
       ]
     },
     {
       "title": "Why a full disk breaks so much",
       "text": [
-        "Programs write more than you expect: logs, temporary files, databases, lock files. When the **filesystem** is full, each of those writes fails, and the programs report it in their own words, or not at all.",
-        "A filesystem can also run out of **inodes**, the records it keeps one of per file, while plenty of bytes are free: `df -i` shows that. And a deleted file that a program still holds open keeps its room until the program closes it, so `df` and `du` can disagree.",
-        "For example, a log is removed and `df` does not move. Restarting the service that was writing it gives the room back. A mail folder with millions of tiny files can show room in `df -h` and `IUse%` at 100% in `df -i`."
+        "Programs write more than you expect: logs, temporary files, databases. When the filesystem is full, each of those writes fails, and each program reports it in its own words, or not at all.",
+        "Two things can mislead you. A filesystem can run out of **inodes**, the records it keeps one of for each file, while bytes are free.",
+        "And a deleted file that a program still holds open keeps its room until the program closes it."
+      ],
+      "list": [
+        "- `df -i` (`--inodes`): inodes in use, instead of bytes\n- `IUse%` at 100: no new file can be made, however small\n- `df` and `du` disagreeing: think of a deleted file that is still open\n- `sudo lsof +L1`: list open files that have been deleted"
+      ],
+      "steps": [
+        {
+          "type": "df -i /",
+          "see": "Inodes, not bytes. Only 7% are in use here.",
+          "output": "Filesystem      Inodes  IUsed   IFree IUse% Mounted on\n/dev/sda2      1638400 100000 1538400    7% /"
+        }
+      ],
+      "walk": [
+        {
+          "command": "du -sh /srv/shop; df -h /srv/shop",
+          "output": "343M\t/srv/shop\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /",
+          "note": "The two count different things. `du` adds up one folder, and `df` reports the whole filesystem that the folder is on."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Could this filesystem still take many more small files? Check the right figure for `/srv/shop`.",
+          "command": "df -i /srv/shop",
+          "output": "Filesystem      Inodes  IUsed   IFree IUse% Mounted on\n/dev/sda2      1638400 100000 1538400    7% /"
+        }
+      ],
+      "more": [
+        "For example, a log is removed and `df` does not move. Restarting the service that was writing it gives the room back.",
+        "A mail folder with millions of tiny files can show room in `df -h` and 100% in `df -i`."
       ]
     },
     {
       "title": "Archives: many files in one",
       "text": [
-        "`tar` packs folders into a single file, an **archive**, keeping their names and recording their owners and permissions. Only root gets the owners back when extracting. With `-z` it is also compressed. `-c` creates, `-t` lists, `-x` extracts, and `-f` names the file.",
-        "Making one needs free space, so on a full disk write it to another disk. An archive on the same disk frees no space until the originals go. Before removing them, list the archive and try a restore.",
-        "For example, `tar -czf /mnt/backup/shop.tar.gz shop` writes the archive to a second disk, and the first disk loses nothing until `shop` is removed."
+        "`tar` packs folders into a single file, an **archive**, keeping their names and recording their owners and permissions. Only root gets the owners back when it extracts.",
+        "Making one needs free room, so on a full disk write it to another disk. An archive on the same disk frees nothing until the originals go."
+      ],
+      "list": [
+        "- `-c` (`--create`): make an archive\n- `-t` (`--list`): show what is inside\n- `-x` (`--extract`): unpack\n- `-z` (`--gzip`): compress, which makes it smaller\n- `-f <file>` (`--file`): the name of the archive. Put it last among the letters\n- `-C <folder>` (`--directory`): unpack into that folder"
+      ],
+      "steps": [
+        {
+          "type": "tar -czf reports.tar.gz reports",
+          "see": "Pack the folder. No output means that it worked."
+        },
+        {
+          "type": "tar -tzf reports.tar.gz",
+          "see": "List what is inside without unpacking. Do this before you remove any original.",
+          "output": "reports/\nreports/q1.txt\nreports/q2.txt"
+        },
+        {
+          "type": "mkdir restore; tar -xzf reports.tar.gz -C restore; ls restore/reports",
+          "see": "Unpack into an empty folder, so that nothing is overwritten.",
+          "output": "q1.txt\nq2.txt"
+        }
       ],
       "walk": [
         {
-          "command": "tar -czf reports.tar.gz reports",
-          "output": "",
-          "note": "Pack the folder. No output means it worked."
+          "command": "ls -lh reports.tar.gz",
+          "output": "-rw-r--r-- 1 student student 209 Jan  1 03:35 reports.tar.gz",
+          "note": "The archive exists and is small. That alone does not show that the files inside can be read."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Pack the folder `/srv/shop/cache` into `cache.tar.gz` in your home folder. Then show its list of contents.",
+          "command": "tar -czf cache.tar.gz /srv/shop/cache\ntar -tzf cache.tar.gz",
+          "output": "tar: Removing leading `/' from member names\nsrv/shop/cache/\nsrv/shop/cache/images.bin\nsrv/shop/cache/thumbnails.bin",
+          "note": "`tar` may say that it removes the leading `/` from the names. That is normal."
+        }
+      ],
+      "more": [
+        "Before you delete originals, restore the archive into an empty folder and open a file or two."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Which folder directly inside `/srv` takes the most room? Print one total for each.",
+          "command": "du -sh /srv/*",
+          "output": "343M\t/srv/shop"
         },
         {
-          "command": "tar -tzf reports.tar.gz", "builds": true,
-          "output": "reports/\nreports/q1.txt\nreports/q2.txt",
-          "note": "List what is inside, without extracting."
+          "task": "Name the file that takes the most room in `/srv/shop/logs`, with its size.",
+          "command": "du -ah /srv/shop/logs",
+          "output": "300M\t/srv/shop/logs/debug.log\n301M\t/srv/shop/logs"
         },
         {
-          "command": "mkdir restore; tar -xzf reports.tar.gz -C restore; ls restore/reports", "builds": true,
-          "output": "q1.txt\nq2.txt",
-          "note": "-C extracts into another folder, so nothing is overwritten."
+          "task": "Make a compressed archive `q.tar.gz` of your `reports` folder and prove what is in it.",
+          "command": "tar -czf q.tar.gz reports\ntar -tzf q.tar.gz",
+          "output": "reports/\nreports/q1.txt\nreports/q2.txt"
         }
       ]
     }
@@ -94,15 +209,23 @@
       "id": "df",
       "prompt": "A program says `No space left` when writing under `/var`. `df -h` shows `/` at 40% and `/var` at 100%. Why is `/` fine?",
       "answer": "They are separate filesystems",
-      "wrong": ["`df` is wrong about `/var`", "`/var` is inside memory", "`du` must be run first"],
+      "wrong": [
+        "`df` is wrong about `/var`",
+        "`/var` is inside memory",
+        "`du` must be run first"
+      ],
       "why": "Only one filesystem may be full.",
-      "hint": "What does each line of `df` describe? Parts 1 and 2."
+      "hint": "What does each line of `df` describe? Parts 1 and 3."
     },
     {
       "id": "du",
       "prompt": "`df -h /srv` shows 100%. `df -i /srv` shows 3%. `du -sh /srv` totals a tenth of the size. What is the most likely cause?",
       "answer": "A deleted file that is still open",
-      "wrong": ["Too many small files, each taking a whole block on the disk", "A wrong mount option", "The inodes are full"],
+      "wrong": [
+        "Too many small files, each taking a whole block on the disk",
+        "A wrong mount option",
+        "The inodes are full"
+      ],
       "why": "Space used that no file shows points at a deleted file held open.",
       "hint": "What does `df` count that `du` cannot see? Part 3."
     },
@@ -110,23 +233,35 @@
       "id": "empty",
       "prompt": "Your backup job ran while `df` showed 100%. It exists, is 0 bytes, and the job logged `No space left`. What should you trust?",
       "answer": "Only the older backups",
-      "wrong": ["This backup, as it exists", "The job, as it created the file", "The newest file, being most recent"],
+      "wrong": [
+        "This backup, as it exists",
+        "The job, as it created the file",
+        "The newest file, being most recent"
+      ],
       "why": "The name was made but the data did not fit.",
-      "hint": "What does a file's existence prove? Part 3."
+      "hint": "What does a file's existence prove? Part 4."
     },
     {
       "id": "careful",
       "prompt": "You want to keep an unknown large file safe while you free a full filesystem. Why does moving it to another folder on the same filesystem not help?",
       "answer": "The filesystem stays just as full",
-      "wrong": ["Moving a file deletes its copy", "The file loses its owner", "The new folder cannot be read"],
+      "wrong": [
+        "Moving a file deletes its copy",
+        "The file loses its owner",
+        "The new folder cannot be read"
+      ],
       "why": "A move inside one filesystem frees nothing. It has to go to another disk.",
-      "hint": "Where is the room measured? Part 2."
+      "hint": "Where is the room measured? Part 1."
     },
     {
       "id": "how4",
       "prompt": "`df -i` shows 100% used on a filesystem that has plenty of bytes free. What makes room for new files?",
       "answer": "Removing many unneeded files",
-      "wrong": ["Deleting the one largest file", "Compressing the largest logs", "Restarting every service"],
+      "wrong": [
+        "Deleting the one largest file",
+        "Compressing the largest logs",
+        "Restarting every service"
+      ],
       "why": "Each file takes one inode, however small. Fewer files means free inodes.",
       "hint": "What does each file use up? Part 3."
     },
@@ -134,7 +269,11 @@
       "id": "how5",
       "prompt": "You restart the service that held a deleted log open. Which figure should now change?",
       "answer": "Used space in `df`",
-      "wrong": ["The total size in `df`", "The size of `/var/log` in `du`", "The number of filesystems"],
+      "wrong": [
+        "The total size in `df`",
+        "The size of `/var/log` in `du`",
+        "The number of filesystems"
+      ],
       "why": "`du` had already stopped counting the file. `df` counts its room until it is closed.",
       "hint": "Which of the two still counted it? Part 3."
     },
@@ -142,7 +281,11 @@
       "id": "archive",
       "prompt": "You have made an archive on a second disk and want to remove the originals. What shows that this is safe?",
       "answer": "A trial restore that opens",
-      "wrong": ["The archive's name and date", "`tar` having printed nothing", "The second disk having room"],
+      "wrong": [
+        "The archive's name and date",
+        "`tar` having printed nothing",
+        "The second disk having room"
+      ],
       "why": "Restore it into an empty folder and open the files before removing anything.",
       "hint": "What proves the files are inside and readable? Part 4."
     }

@@ -4,7 +4,7 @@
   "title": "Services: running and enabled",
   "skill": "systemd",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 20,
   "summary": "What systemd does with a service, and why one that works today may be gone after a restart.",
   "after": [
     "file-permissions"
@@ -12,60 +12,270 @@
   "machine": {
     "setup": [
       "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",
-      "systemctl daemon-reload"
+      "printf '[Unit]\\nDescription=Demo greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/greeter.service",
+      "printf '[Unit]\\nDescription=Demo ticker\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/ticker.service",
+      "printf '[Unit]\\nDescription=Demo report maker\\n\\n[Service]\\nExecStart=/usr/local/bin/make-report\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/report.service",
+      "mkdir -p /etc/systemd/system/ticker.service.d",
+      "printf '[Service]\\nExecStart=\\nExecStart=/usr/bin/sleep 3600\\n' > /etc/systemd/system/ticker.service.d/override.conf",
+      "systemctl daemon-reload",
+      "systemctl enable greeter",
+      "systemctl start ticker",
+      "systemctl start report || true"
     ]
   },
   "parts": [
     {
-      "title": "Two separate switches",
+      "title": "Services and their two switches",
       "text": [
-        "A **service** is a program that runs in the background with nobody sitting at it, such as a web server. On Ubuntu and most other Linux systems, **systemd** starts services and watches them. Each is described by a unit file, such as `web.service`. Its `ExecStart=` line holds the command that the service runs.",
-        "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other. `sudo systemctl disable --now <name>` stops a service and also keeps it from starting at boot.",
-        "For example, after `sudo systemctl disable --now cups`, `is-active` says `inactive` and `is-enabled` says `disabled`."
+        "A web server has to answer at three in the morning, when nobody is signed in. A program like that, which runs in the background with nobody sitting at it, is called a **service**.",
+        "On most Linux systems, Ubuntu among them, **systemd** starts services and watches them. Each service is described by a small text file, its **unit file**, such as `web.service`. A **unit** is anything systemd looks after. Services are one kind.",
+        "Ask two separate questions about a service. Is it **active**, which means running now? Is it **enabled**, which means it will be started at every **boot**, when the computer starts up? Either can be true without the other."
+      ],
+      "list": [
+        "- `systemctl`: the command you use to ask systemd about units and to control them\n- `systemctl status <name>`: the whole picture of one service, and its last few messages\n- `systemctl is-active <name>`: one word, `active`, `inactive` or `failed`\n- `systemctl is-enabled <name>`: one word, `enabled` or `disabled`\n- `.service`: the end of the unit's name, which you may leave out"
+      ],
+      "steps": [
+        {
+          "type": "systemctl status web",
+          "see": "Read two lines of the answer.",
+          "output": "○ web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; disabled)\n     Active: inactive (dead)",
+          "then": [
+            "- `Loaded`: names the unit file. `disabled` at its end means that boot will not start it\n- `Active`: `inactive (dead)` means that it is not running. Nothing is broken"
+          ]
+        },
+        {
+          "type": "systemctl is-active ticker",
+          "see": "This one is running.",
+          "output": "active"
+        },
+        {
+          "type": "systemctl is-enabled ticker",
+          "see": "Running, yet `disabled`. After a restart of the server it would stay stopped.",
+          "output": "disabled"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl status web.service",
-          "output": "○ web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; disabled; preset: enabled)\n     Active: inactive (dead)",
-          "note": "Both answers in one place. `disabled` on the Loaded line, `inactive` on the Active line."
+          "command": "systemctl is-active greeter; systemctl is-enabled greeter",
+          "output": "inactive\nenabled",
+          "note": "The other way round: nothing is running now, but the next boot will start it. The `;` runs one command after the other."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out whether the service `web` will be started at the next boot. Print only one word.",
+          "command": "systemctl is-enabled web",
+          "output": "disabled"
         },
         {
-          "command": "sudo systemctl start web.service",
-          "output": "",
-          "note": "Runs it now. Nothing about boot changes."
-        },
-        {
-          "command": "systemctl is-active web.service; systemctl is-enabled web.service",
-          "output": "active\ndisabled",
-          "note": "It works, and it will not come back after a reboot."
-        },
-        {
-          "command": "sudo systemctl enable web.service",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/web.service' → '/etc/systemd/system/web.service'.",
-          "note": "Enabling adds a link that boot follows. `enable --now` does both at once."
+          "task": "Which unit file describes `greeter`, and is it running? Find both in one answer from systemd.",
+          "command": "systemctl status greeter",
+          "output": "○ greeter.service - Demo greeter\n     Loaded: loaded (/etc/systemd/system/greeter.service; enabled)\n     Active: inactive (dead)"
         }
       ]
     },
     {
-      "title": "Try it",
+      "title": "Start, stop, enable and disable",
       "text": [
-        "Start and enable the service, then reboot and see what survives."
+        "Two pairs of commands change the two answers. One pair acts on what runs now. The other decides what the next boot does.",
+        "Changing the system needs the rights of **root**, the administrator account. Put `sudo` in front of a command to run it with those rights. Asking questions works without it."
       ],
-      "demo": "service"
-    },
-    {
-      "title": "When it does not start",
-      "text": [
-        "`systemctl status` shows the last few log lines, and `journalctl -u web.service` shows them all. After editing a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart the service.",
-        "For example, `journalctl -u ssh` goes back days, while `systemctl status ssh` ends with only about ten lines."
+      "demo": "service",
+      "list": [
+        "- `sudo systemctl start <name>`: run it now\n- `sudo systemctl stop <name>`: stop it now\n- `sudo systemctl enable <name>`: start it at every boot from now on\n- `sudo systemctl disable <name>`: do not start it at boot\n- `--now`: added to `enable` or `disable`, also start or stop it at once\n- `sudo systemctl restart <name>`: stop it and start it again"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl start web",
+          "see": "No output means that it worked. Most commands that change something stay silent."
+        },
+        {
+          "type": "sudo systemctl enable web",
+          "see": "Enabling makes a **link**, a second name that points at the unit file, in a folder that boot reads. Nothing starts or stops.",
+          "output": "Created symlink /etc/systemd/system/multi-user.target.wants/web.service → /etc/systemd/system/web.service."
+        },
+        {
+          "type": "systemctl status web",
+          "see": "Both lines have changed: `enabled` and `active (running)`.",
+          "output": "● web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; enabled)\n     Active: active (running)\n\nJan 01 03:35:27 veyra-sim systemd[1]: Started web.service."
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo systemctl stop web; systemctl is-active web; systemctl is-enabled web",
+          "output": "inactive\nenabled",
+          "note": "`stop` only changes what runs now. The service is still enabled, so the next boot starts it again."
+        }
+      ],
+      "goals": [
+        {
+          "task": "`ticker` is running. Make sure that it will also start at every boot, and check it.",
+          "command": "sudo systemctl enable ticker\nsystemctl is-enabled ticker",
+          "output": "Created symlink /etc/systemd/system/multi-user.target.wants/ticker.service → /etc/systemd/system/ticker.service.\nenabled"
+        },
+        {
+          "task": "With one command, stop `ticker` and keep it from starting at boot. Then show that both answers changed.",
+          "command": "sudo systemctl disable --now ticker\nsystemctl is-active ticker; systemctl is-enabled ticker",
+          "output": "Removed \"/etc/systemd/system/multi-user.target.wants/ticker.service\".\ninactive\ndisabled"
+        },
+        {
+          "task": "`greeter` is enabled. Get it running now, without restarting the server, and check.",
+          "command": "sudo systemctl start greeter\nsystemctl is-active greeter",
+          "output": "active"
+        }
+      ],
+      "more": [
+        "A service can also be **masked** with `sudo systemctl mask <name>`, so that nothing at all can start it. `unmask` undoes it. You do not need this yet."
       ]
     },
     {
-      "title": "What systemd actually runs",
+      "title": "See all the services",
       "text": [
-        "A unit can be changed by **drop-in** files in a folder named after it, such as `web.service.d/`. The unit file alone may not be the whole story; `systemctl cat` prints it together with every drop-in.",
-        "For a setting with one value, the later one wins. Settings that hold a list add up. To replace `ExecStart=`, first set it to nothing and then give the new command. Dependencies such as `After=` can only be added to. After changing any of these files, run `sudo systemctl daemon-reload` before restarting.",
-        "For example, a drop-in with `[Service]`, an empty `ExecStart=` line and then `ExecStart=/usr/bin/sleep 60` replaces the command of the unit."
+        "When you do not know the name, ask for a list. One list shows what systemd has loaded right now. Another shows every unit file that is installed, running or not."
+      ],
+      "list": [
+        "- `systemctl list-units --type=service`: the services that are loaded, with their state\n- `systemctl list-unit-files --type=service`: every installed service, and whether it is `enabled`\n- `systemctl --failed`: only the units that tried to run and failed\n- `| grep <word>`: send a list into `grep`, which keeps only the lines with that word\n- `--no-pager`: print straight out. Without it, long output opens in a viewer that you leave with `q`"
+      ],
+      "steps": [
+        {
+          "type": "systemctl list-units --type=service",
+          "see": "`ACTIVE` is the state and `SUB` says more exactly. A `failed` unit is marked with a dot.",
+          "output": "  UNIT            LOAD   ACTIVE SUB     DESCRIPTION\n  greeter.service loaded active running Demo greeter\n● report.service  loaded failed failed  Demo report maker\n  ssh.service     loaded active running OpenBSD Secure Shell server\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n3 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'."
+        },
+        {
+          "type": "systemctl list-unit-files --type=service",
+          "see": "`STATE` is the boot switch. `PRESET` is what the system would choose by default, which you can skip.",
+          "output": "UNIT FILE       STATE    PRESET\ngreeter.service enabled  enabled\nreport.service  disabled enabled\nssh.service     enabled  enabled\nticker.service  disabled enabled\nweb.service     enabled  enabled\n\n5 unit files listed."
+        }
+      ],
+      "walk": [
+        {
+          "command": "systemctl --failed",
+          "output": "  UNIT           LOAD   ACTIVE SUB     DESCRIPTION\n● report.service loaded failed failed  Demo report maker\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'.",
+          "note": "One service tried to run and could not. This is the first thing to look at on a server that misbehaves."
+        }
+      ],
+      "goals": [
+        {
+          "task": "From the list of loaded services, show only the line of the SSH service.",
+          "command": "systemctl list-units --type=service | grep ssh",
+          "output": "  ssh.service     loaded active running OpenBSD Secure Shell server"
+        },
+        {
+          "task": "From the list of installed services, show only the lines of services that are disabled.",
+          "command": "systemctl list-unit-files --type=service | grep disabled",
+          "output": "report.service  disabled enabled\nticker.service  disabled enabled"
+        }
+      ]
+    },
+    {
+      "title": "When a service does not start",
+      "text": [
+        "A **failed** service is one that could not be started, or that ended with an error. systemd writes down what happened in the **journal**, the system's record of messages.",
+        "Read before you change anything. The message that names a file, a program or a permission is usually the useful one. The lines after it only say that the start failed."
+      ],
+      "list": [
+        "- `systemctl status <name>`: the state and the last few messages\n- `journalctl -u <name>` (`--unit`): every message about one unit, oldest first\n- `-n <number>` (`--lines`): only that many lines from the end\n- `sudo systemctl daemon-reload`: make systemd read its unit files again, after you changed one"
+      ],
+      "steps": [
+        {
+          "type": "systemctl status report",
+          "see": "`failed`, and the first message gives the reason: the program that the service should run is not there.",
+          "output": "× report.service - Demo report maker\n     Loaded: loaded (/etc/systemd/system/report.service; disabled)\n     Active: failed (Result: exit-code)\n\nJan 01 03:35:27 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+        },
+        {
+          "type": "journalctl -u report --no-pager",
+          "see": "The same story from the journal. Here it is short. On a real server it can go back for days, while `status` shows only the last ten lines.",
+          "output": "Jan 01 03:35:27 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+        }
+      ],
+      "walk": [
+        {
+          "command": "journalctl -u report -n 1 --no-pager",
+          "output": "Jan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker.",
+          "note": "The last line alone says that the start failed, not why. Look a little further up."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the last 2 journal lines about `report`.",
+          "command": "journalctl -u report -n 2 --no-pager",
+          "output": "Jan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+        },
+        {
+          "task": "Which program was `report` meant to run? Find the line of its unit file that says so.",
+          "command": "grep ExecStart /etc/systemd/system/report.service",
+          "output": "ExecStart=/usr/local/bin/make-report",
+          "note": "`ExecStart=` holds the command that a service runs."
+        }
+      ]
+    },
+    {
+      "title": "Unit files and drop-ins",
+      "text": [
+        "A unit file is plain text, in sections with a name in square brackets. Two lines matter most here.",
+        "- `ExecStart=`, under `[Service]`: the command that the service runs\n- `WantedBy=`, under `[Install]`: which part of boot `enable` links it to",
+        "You can change a unit without touching its file. A **drop-in** is a file ending in `.conf` in a folder named after the unit, such as `web.service.d/`. systemd reads the unit file first and the drop-ins after it.",
+        "So the unit file alone may not be the whole story."
+      ],
+      "list": [
+        "- `systemctl cat <name>`: the unit file together with every drop-in, each under its own path\n- `ExecStart=` with nothing after it: clears the command, so that a drop-in can set a new one\n- `printf '<text>' | sudo tee <file>`: write text to a file as root. `\\n` starts a new line. You can also type the file in `sudo nano <file>`\n- `sudo mkdir <folder>`: make the drop-in folder, if it is not there"
+      ],
+      "steps": [
+        {
+          "type": "systemctl cat ticker",
+          "see": "Two files. The drop-in first empties `ExecStart=` and then gives a new command. The later value wins, so this service runs `sleep 3600`.",
+          "output": "# /etc/systemd/system/ticker.service\n[Unit]\nDescription=Demo ticker\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/ticker.service.d/override.conf\n[Service]\nExecStart=\nExecStart=/usr/bin/sleep 3600",
+          "then": [
+            "`sleep` is a command that only waits. It stands in for a real program here."
+          ]
+        }
+      ],
+      "walk": [
+        {
+          "command": "grep ExecStart /etc/systemd/system/ticker.service",
+          "output": "ExecStart=/usr/bin/sleep infinity",
+          "note": "The unit file still says `infinity`. What really runs is set by the drop-in, so use `systemctl cat` to see the truth."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Without editing `web.service` itself, make it run `/usr/bin/sleep 60`. Use a drop-in, make systemd read it, and check with the command that shows both files.",
+          "command": "sudo mkdir /etc/systemd/system/web.service.d\nprintf '[Service]\\nExecStart=\\nExecStart=/usr/bin/sleep 60\\n' | sudo tee /etc/systemd/system/web.service.d/override.conf\nsudo systemctl daemon-reload\nsystemctl cat web",
+          "output": "[Service]\nExecStart=\nExecStart=/usr/bin/sleep 60\n# /etc/systemd/system/web.service\n[Unit]\nDescription=Demo web server\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/web.service.d/override.conf\n[Service]\nExecStart=\nExecStart=/usr/bin/sleep 60",
+          "note": "After the reload, restart a service that is already running, so that it uses the new command."
+        }
+      ],
+      "more": [
+        "A few settings hold a list, and their values add up instead of replacing each other. Dependencies such as `After=`, which says what a unit must start after, can only be added to."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "One service on this server has failed. Find its name.",
+          "command": "systemctl --failed",
+          "output": "  UNIT           LOAD   ACTIVE SUB     DESCRIPTION\n● report.service loaded failed failed  Demo report maker\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'."
+        },
+        {
+          "task": "Find out why it failed, from everything the journal holds about it.",
+          "command": "journalctl -u report --no-pager",
+          "output": "Jan 01 03:35:27 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+        },
+        {
+          "task": "Leave `greeter` neither running nor starting at boot, and prove both.",
+          "command": "sudo systemctl disable --now greeter\nsystemctl is-active greeter; systemctl is-enabled greeter",
+          "output": "Removed \"/etc/systemd/system/multi-user.target.wants/greeter.service\".\ninactive\ndisabled"
+        },
+        {
+          "task": "Restart `ticker` and look at the whole picture afterwards.",
+          "command": "sudo systemctl restart ticker\nsystemctl status ticker",
+          "output": "● ticker.service - Demo ticker\n     Loaded: loaded (/etc/systemd/system/ticker.service; disabled)\n     Active: active (running)\n\nJan 01 03:35:27 veyra-sim systemd[1]: Started ticker.service.\nJan 01 03:35:28 veyra-sim systemd[1]: Started ticker.service."
+        }
       ]
     }
   ],
@@ -74,7 +284,11 @@
       "id": "enabled",
       "prompt": "A service is `active` and `disabled`. You plan a restart of the server tonight. What happens to it?",
       "answer": "It stays stopped after the restart",
-      "wrong": ["It comes back, as it runs now", "It becomes enabled by the restart", "It is removed from the server"],
+      "wrong": [
+        "It comes back, as it runs now",
+        "It becomes enabled by the restart",
+        "It is removed from the server"
+      ],
       "why": "Active is about now, enabled about boot.",
       "hint": "Which of the two words is about boot? Part 1."
     },
@@ -82,25 +296,37 @@
       "id": "reboot",
       "prompt": "`systemctl status web.service` shows only the last few lines, and the first error was an hour ago. What do you run?",
       "answer": "`journalctl -u web.service`",
-      "wrong": ["`systemctl cat web.service`", "`systemctl daemon-reload`", "`systemctl restart web.service`"],
+      "wrong": [
+        "`systemctl cat web.service`",
+        "`systemctl daemon-reload`",
+        "`systemctl restart web.service`"
+      ],
       "why": "`journalctl -u` shows all the lines of the unit.",
-      "hint": "Where are the older lines kept? Part 3."
+      "hint": "Where are the older lines kept? Part 4."
     },
     {
       "id": "now",
       "prompt": "A unit is enabled and running. You run `sudo systemctl stop web.service` only. The server restarts tonight. What do you find tomorrow?",
       "answer": "It is running again",
-      "wrong": ["It is still stopped", "It is now disabled", "It has been removed"],
+      "wrong": [
+        "It is still stopped",
+        "It is now disabled",
+        "It has been removed"
+      ],
       "why": "`stop` changes only what runs now. It is still enabled, so it starts at boot.",
-      "hint": "Which of the two switches did you change? Part 1."
+      "hint": "Which of the two switches did you change? Part 2."
     },
     {
       "id": "reload",
       "prompt": "A drop-in holds an empty `ExecStart=` line and nothing under it. After `daemon-reload`, what happens when you start the service?",
       "answer": "It fails, as it has no command",
-      "wrong": ["It runs the command in the unit", "It runs the last command again", "It runs both commands in turn"],
+      "wrong": [
+        "It runs the command in the unit",
+        "It runs the last command again",
+        "It runs both commands in turn"
+      ],
       "why": "The empty line clears the list of commands, and nothing was added after it.",
-      "hint": "What does the empty line do to the list? Part 4."
+      "hint": "What does the empty line do to the list? Part 5."
     }
   ],
   "practice": [

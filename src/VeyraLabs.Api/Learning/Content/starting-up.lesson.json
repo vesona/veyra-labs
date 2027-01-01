@@ -4,93 +4,220 @@
   "title": "How a server starts, and where it can stop",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 18,
+  "minutes": 25,
   "summary": "Each stage hands over to the next. Where a start stops tells you what to repair, and which console you need.",
   "after": [
     "mounts"
   ],
+  "machine": {
+    "setup": [
+      "printf '# device mount-point type options dump pass\\nUUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642 / ext4 defaults 0 1\\nUUID=1111-2222 /backup ext4 defaults 0 2\\n' > /etc/fstab",
+      "mkdir -p /backup",
+      "printf '[Unit]\\nDescription=Demo file sync\\n\\n[Service]\\nExecStart=/usr/local/bin/sync-files\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/sync.service",
+      "systemctl daemon-reload",
+      "systemctl start sync || true"
+    ]
+  },
   "parts": [
     {
       "title": "Four hand-overs",
       "text": [
-        "Power on, and the **firmware** on the mainboard (UEFI, or BIOS on older machines) checks the hardware and picks a disk to start from. It runs a **boot loader** from it, on Linux usually **GRUB**.",
-        "GRUB loads the **kernel** and a small temporary filesystem called the **initramfs**, which holds just enough drivers to find the real root filesystem. The kernel then starts the first program, **systemd**, which brings up everything else.",
-        "Each stage needs the one before it. So the last thing that worked points at what to repair.",
-        "For example, a kernel loaded with the wrong `root=` line starts and then cannot find the filesystem it was told to use, so no service starts."
+        "A server that will not start gives you very little to go on. It helps to know that a start is a relay: each stage hands over to the next one, and the last stage that worked points at what to repair.",
+        "First the **firmware** on the mainboard (UEFI, or BIOS on older machines) checks the hardware and picks a disk. It runs a **boot loader** from that disk. Then come the kernel and systemd."
+      ],
+      "list": [
+        "- **GRUB**: the usual boot loader on Linux. It shows the boot menu and loads the kernel\n- **kernel**: the core of the system, which talks to the hardware and runs programs\n- **initramfs**: a small temporary filesystem, loaded with the kernel, with just enough drivers to reach the real root filesystem, `/`\n- **systemd**: the first program the kernel starts. It brings up everything else\n- `uname -r`: the version of the kernel that is running now\n- `ps aux`: every running program. `| head -n 2` keeps only the first 2 lines"
+      ],
+      "steps": [
+        {
+          "type": "uname -r",
+          "see": "The kernel that GRUB loaded at this start. When a new kernel fails, this number tells you which one worked.",
+          "output": "6.8.0-45-generic"
+        },
+        {
+          "type": "ps aux | head -n 2",
+          "see": "The column `PID` numbers the running programs. Number 1 is the first one the kernel started, here under its old name `init`, which is systemd.",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which version of the kernel is this server running? Print only that.",
+          "command": "uname -r",
+          "output": "6.8.0-45-generic"
+        }
+      ],
+      "more": [
+        "A kernel loaded with a wrong `root=` setting starts and then cannot find the filesystem it was told to use, so no service starts."
       ]
     },
     {
       "title": "Where did it stop?",
       "text": [
-        "No picture, or beeps: the hardware or firmware. A message that there is no boot device, or a `grub>` prompt: the boot loader or the disk it looks for. A **kernel panic** about the root filesystem: the kernel could not get to it.",
-        "Messages from systemd and then an **emergency** prompt: a filesystem that is needed could not be mounted. A console that asks for the maintenance password, or a login prompt with nothing answering: the system started into fewer services than you expect, or a service failed."
-      ]
-    },
-    {
-      "title": "A console that does not need the network",
-      "text": [
-        "Before the network is up there is no SSH. You need the machine's **console**: a screen and keyboard, the VM's console in the hypervisor, a server's remote management card, or the provider's serial console in a cloud. Know how to reach it before the day you need it.",
-        "For example, a cloud server stuck in emergency mode does not answer SSH, and you open its serial console from the provider's web page.",
-        "Passwords may be asked for. Emergency and rescue modes usually give a repair shell only, and ask for the root password first. Where root has no password, you may be refused and need rescue media instead."
+        "Look at the last thing on the screen. It tells you which stage to repair."
+      ],
+      "list": [
+        "- No picture, or beeps: the hardware or the firmware\n- A message that there is no boot device, or a `grub>` prompt: the boot loader, or the disk it looks for\n- A **kernel panic** about the root filesystem, which is the kernel giving up: it could not reach `/`\n- Messages from systemd and then an **emergency** prompt: a filesystem that is needed could not be mounted\n- A login prompt with nothing answering: fewer services were started than you expect, or one failed"
+      ],
+      "more": [
+        "Before the network is up there is no SSH. You need the **console**: a screen and keyboard, the console window of a virtual machine, a server's remote management card, or the serial console a cloud provider offers on its web page.",
+        "Emergency and rescue modes usually give a repair shell only after you type the root password. Where root has no password, you may need rescue media instead. Find out how to reach the console before the day you need it."
       ]
     },
     {
       "title": "Targets",
       "text": [
-        "A **target** is a named set of units to reach. `multi-user.target` is a normal server, `graphical.target` adds a desktop, `rescue.target` mounts the filesystems but starts few services, and `emergency.target` starts almost nothing, with only the root filesystem, which may be read only.",
-        "A service that is enabled says which target wants it. In another target it is not started, even though nothing is wrong with it.",
-        "For example, after a start into `rescue.target`, `nginx` is `enabled` and still `inactive`.",
-        "To start one time into another target, edit the kernel line in GRUB (press `e`) and add `systemd.unit=rescue.target`."
+        "A **target** is a named set of units that a start tries to reach. The server boots into one of them, its default target.",
+        "A service that is enabled says which target wants it. In another target it is not started, even though nothing is wrong with it."
+      ],
+      "list": [
+        "- `multi-user.target`: a normal server\n- `graphical.target`: the same with a desktop. Ubuntu Server is often set to it, desktop or not\n- `rescue.target`: filesystems mounted, few services. For repairs\n- `emergency.target`: almost nothing, and `/` may be read only\n- `systemctl get-default`: which target the next start will use\n- `sudo systemctl set-default <target>`: change it"
+      ],
+      "steps": [
+        {
+          "type": "systemctl get-default",
+          "see": "This server starts into the usual server target.",
+          "output": "multi-user.target"
+        },
+        {
+          "type": "sudo systemctl set-default rescue.target",
+          "see": "The default is only a link named `default.target`. The command removes it and makes a new one.",
+          "output": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/rescue.target."
+        },
+        {
+          "type": "sudo systemctl set-default multi-user.target",
+          "see": "Put it back at once. A server left like this would start without most of its services.",
+          "output": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/multi-user.target."
+        }
       ],
       "walk": [
         {
-          "command": "systemctl get-default",
-          "output": "multi-user.target",
-          "note": "What this server starts into. Ubuntu Server is normally set to `graphical.target`, even with no desktop installed."
+          "command": "systemctl get-default; systemctl is-enabled ssh",
+          "output": "multi-user.target\nenabled",
+          "note": "Both answers matter after a restart: the service must be enabled, and the target that wants it must be the one started."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Set this server to start with a desktop target, and prove it. Then put the usual server target back.",
+          "command": "sudo systemctl set-default graphical.target\nsystemctl get-default\nsudo systemctl set-default multi-user.target",
+          "output": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/graphical.target.\ngraphical.target\nRemoved \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/multi-user.target."
+        }
+      ],
+      "more": [
+        "To start one time into another target, press `e` on the entry in the GRUB menu and add `systemd.unit=rescue.target` to the line that starts with `linux`. This needs a real machine or virtual machine."
+      ]
+    },
+    {
+      "title": "Read what the start said",
+      "text": [
+        "When the system does come up, read what went wrong on the way. Look for the **first** thing that failed. Later lines often only follow from it.",
+        "A line such as `Dependency failed for /data` means that something it needed did not arrive. The reason stands above it."
+      ],
+      "list": [
+        "- `systemctl --failed`: units that tried to run and failed\n- `journalctl -b` (`--boot`): the messages since this start\n- `journalctl -b -1`: the start before, where the journal is kept on disk\n- `-p err` (`--priority`): only errors and worse"
+      ],
+      "steps": [
+        {
+          "type": "systemctl --failed",
+          "see": "One unit failed on this start. Something that only waited for a missing disk may not be listed here.",
+          "output": "  UNIT         LOAD   ACTIVE SUB     DESCRIPTION\n● sync.service loaded failed failed  Demo file sync\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'."
         },
         {
-          "command": "sudo systemctl set-default multi-user.target",
-          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.",
-          "note": "Changes what the next start does. `sudo systemctl default` goes there now."
+          "type": "journalctl -b --no-pager",
+          "see": "Read from the top. The first message gives the reason, and the two after it report the result.",
+          "output": "Jan 01 03:35:28 veyra-sim sync: Failed at step EXEC spawning /usr/local/bin/sync-files: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: sync.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start sync.service - Demo file sync."
+        }
+      ],
+      "walk": [
+        {
+          "command": "journalctl -b -p err --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Failed to start sync.service - Demo file sync.",
+          "note": "Only the line that reports the failure is marked as an error. The reason is not in this list."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show everything the journal holds about `sync` since this start.",
+          "command": "journalctl -b -u sync --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim sync: Failed at step EXEC spawning /usr/local/bin/sync-files: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: sync.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start sync.service - Demo file sync.",
+          "note": "`-u <name>` keeps one unit."
         }
       ]
     },
     {
-      "title": "Read what the failed start said",
+      "title": "The file that stops many starts",
       "text": [
-        "`journalctl -b` shows this start, and `journalctl -b -1` the one before, where the journal is kept on disk. `systemctl --failed` lists units that failed, though something that only waited for a missing disk may not be among them. Look for the **first** thing that failed: later lines often only follow from it.",
-        "A line such as `Dependency failed for /data` means something it needed did not arrive. The reason is above it.",
-        "For example, `dev-sdb1.device: timed out` comes first, then the mount of `/backup` fails, then the backup service. The missing disk is the thing to fix."
-      ]
-    },
-    {
-      "title": "The file that stops most starts",
-      "text": [
-        "A local disk in `/etc/fstab` that cannot be mounted sends the start into emergency mode. `nofail` lets the start go on without it, which suits a removable disk and hides the loss of a needed one.",
-        "For example, a line for a USB backup drive has `nofail`, so the server starts when the drive is unplugged.",
-        "Test after every change, while you can still undo it. `findmnt --verify` reads the file and reports what would fail, and `sudo mount -a` mounts what is listed."
+        "`/etc/fstab` lists what to mount at every start. A local disk in it that cannot be mounted sends the start into emergency mode.",
+        "Each line names a disk, most safely by its **UUID**, a long identifier stored on the filesystem. Then come the folder to mount it at, its type and options."
+      ],
+      "list": [
+        "- `cat /etc/fstab`: the lines that boot will follow. A line starting with `#` is ignored\n- `sudo blkid`: the disks that are really there, with their UUIDs\n- `sudo findmnt --verify`: check every line, without mounting anything\n- `nofail`: an option that lets the start go on when this disk is missing\n- `sudo nano /etc/fstab`: edit the file"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/fstab",
+          "see": "Two disks are listed: `/`, and one for backups.",
+          "output": "# device mount-point type options dump pass\nUUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642 / ext4 defaults 0 1\nUUID=1111-2222 /backup ext4 defaults 0 2"
+        },
+        {
+          "type": "sudo blkid",
+          "see": "Only one filesystem is really there. Compare its UUID with the two lines above.",
+          "output": "/dev/sda2: UUID=\"c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\""
+        }
       ],
       "walk": [
         {
           "command": "sudo findmnt --verify",
-          "noTry": "The practice server answers differently",
-          "output": "/srv\n   [E] unreachable on boot required source: UUID=1a9f4c6e-88b1-4d2f-b0a3-5e7c2d9f6a11\n\n0 parse errors, 1 error, 0 warnings",
-          "note": "A line naming a disk that is not there. It would stop the next start."
-        },
-        {
-          "command": "sudo blkid",
-          "output": "/dev/sda2: UUID=\"c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\"\n/dev/sdb1: LABEL=\"backup\" UUID=\"0f4a2b7c-9d31-4e65-a8c0-3b7e5d1f2a94\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\"",
-          "note": "The disks that are there, with their real identifiers."
+          "output": "/backup\n   [E] unreachable on boot required source: UUID=1111-2222\n\n0 parse errors, 1 error, 0 warnings",
+          "note": "The check finds the line that names a disk that is not there. Found now, it costs a minute. Found at the next start, it costs a trip to the console."
         }
+      ],
+      "goals": [
+        {
+          "task": "Make the next start safe: switch the bad line off by putting `#` in front of it. Then run the check again.",
+          "command": "sudo sed -i 's/^UUID=1111/#UUID=1111/' /etc/fstab\nsudo findmnt --verify",
+          "output": "Success, no errors or warnings detected",
+          "note": "An editor such as `nano` does this. The one way shown uses `sed`, which changes text in a file."
+        }
+      ],
+      "more": [
+        "`nofail` suits a removable disk. On a disk that is needed, such as the one holding a database, it hides the loss: the server starts, and the program finds an empty folder.",
+        "After a change to this file, `sudo mount -a` mounts what is listed, so that a mistake shows while you can still undo it. The practice server does not have it."
       ]
     },
     {
       "title": "When the loader or kernel is the problem",
       "text": [
-        "If the system never reaches systemd, repair from outside it: start from installation or rescue media, mount the server's root filesystem and fix it there, often after entering it with `chroot`. A new kernel that will not start is left aside by choosing the older one in the GRUB menu.",
-        "For example, a server updated on Friday stops early on Monday's restart. In the GRUB menu you pick the entry with Friday's earlier kernel version, and it starts.",
-        "For example, after an update a machine shows a `grub>` prompt and you start it from a USB stick to repair the loader.",
-        "These steps need a real machine or VM. The practice server does not simulate them, so try them on a VM you can throw away, with a snapshot."
+        "If a start never reaches systemd, repair the system from outside: start from installation or **rescue media**, such as a USB stick, then mount the server's root filesystem and fix it there.",
+        "A new kernel that will not start is left aside by choosing the older one in the GRUB menu. That is why the previous kernel is kept installed."
+      ],
+      "more": [
+        "For example, a server updated on Friday stops early on Monday's restart. In the GRUB menu you pick the entry with Friday's earlier version, and it starts.",
+        "These steps need a real machine or virtual machine. Try them on one you can throw away, after taking a **snapshot**, a saved state you can return to."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use what is above, and no goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "Find which unit failed on this start, and then the first message about it.",
+          "command": "systemctl --failed\njournalctl -u sync --no-pager",
+          "output": "  UNIT         LOAD   ACTIVE SUB     DESCRIPTION\n● sync.service loaded failed failed  Demo file sync\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'.\nJan 01 03:35:28 veyra-sim sync: Failed at step EXEC spawning /usr/local/bin/sync-files: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: sync.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start sync.service - Demo file sync."
+        },
+        {
+          "task": "Which target will the next start use, and is the SSH service set to start there?",
+          "command": "systemctl get-default\nsystemctl is-enabled ssh",
+          "output": "multi-user.target\nenabled"
+        },
+        {
+          "task": "Show the UUID of every filesystem that is really on this server.",
+          "command": "sudo blkid",
+          "output": "/dev/sda2: UUID=\"c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\""
+        }
       ]
     }
   ],
@@ -99,7 +226,11 @@
       "id": "order",
       "prompt": "A machine with a new disk layout panics: it cannot mount the root filesystem. The GRUB menu showed normally. Which stage already worked?",
       "answer": "The boot loader read its disk",
-      "wrong": ["systemd started the services", "The root filesystem was mounted", "The login prompt was reached"],
+      "wrong": [
+        "systemd started the services",
+        "The root filesystem was mounted",
+        "The login prompt was reached"
+      ],
       "why": "GRUB showed its menu and loaded the kernel. The kernel then could not reach the root filesystem.",
       "hint": "Which stage comes before the kernel? Part 1."
     },
@@ -107,41 +238,61 @@
       "id": "console",
       "prompt": "A server stops at an emergency prompt after a reboot. Why can you not fix it over SSH?",
       "answer": "The network and SSH are not started",
-      "wrong": ["SSH is blocked by the firmware", "Emergency mode deletes the keys", "The disk is formatted"],
+      "wrong": [
+        "SSH is blocked by the firmware",
+        "Emergency mode deletes the keys",
+        "The disk is formatted"
+      ],
       "why": "Emergency mode starts almost nothing, so use the console.",
-      "hint": "What has to be running for SSH? Parts 3 and 4."
+      "hint": "What has to be running for SSH? Parts 2 and 3."
     },
     {
       "id": "target",
       "prompt": "A server came up with no web or database service running, and `systemctl --failed` is empty. What do you check?",
       "answer": "Which target it started into",
-      "wrong": ["The `UUID=` of the root disk", "The DNS server", "The GRUB password"],
+      "wrong": [
+        "The `UUID=` of the root disk",
+        "The DNS server",
+        "The GRUB password"
+      ],
       "why": "A service in another target is not started, though nothing is wrong with it.",
-      "hint": "Who asks for a service to start? Part 4."
+      "hint": "Who asks for a service to start? Part 3."
     },
     {
       "id": "first",
       "prompt": "The log shows: `data.mount` failed, then `Dependency failed for /srv/app`, then `app.service` failed. What do you fix?",
       "answer": "The mount of the data disk",
-      "wrong": ["The `app` service", "The order in which the units start", "Nothing until all three are read twice"],
+      "wrong": [
+        "The `app` service",
+        "The order in which the units start",
+        "Nothing until all three are read twice"
+      ],
       "why": "Later lines often only follow from the first.",
-      "hint": "Which line has no line above it to blame? Part 5."
+      "hint": "Which line has no line above it to blame? Part 4."
     },
     {
       "id": "nofail",
       "prompt": "A database keeps its data on a second disk. Should that fstab line have `nofail`?",
       "answer": "No, a missing disk should be noticed",
-      "wrong": ["Yes, so that the server can always finish its boot", "Yes, databases cannot fail", "No, `nofail` formats the disk"],
+      "wrong": [
+        "Yes, so that the server can always finish its boot",
+        "Yes, databases cannot fail",
+        "No, `nofail` formats the disk"
+      ],
       "why": "`nofail` hides the loss of a needed disk.",
-      "hint": "What would the database do if boot went on without it? Part 6."
+      "hint": "What would the database do if boot went on without it? Part 5."
     },
     {
       "id": "kernel",
       "prompt": "A kernel update is planned for a server. What must still be there afterwards, so that you can get back if the new one fails?",
       "answer": "The previous kernel",
-      "wrong": ["An open SSH session", "A copy of `/etc/passwd`", "The `nofail` option"],
+      "wrong": [
+        "An open SSH session",
+        "A copy of `/etc/passwd`",
+        "The `nofail` option"
+      ],
       "why": "GRUB can only start a kernel that is still installed, so the earlier one is the way back.",
-      "hint": "What would you choose in the GRUB menu? Part 7."
+      "hint": "What would you choose in the GRUB menu? Part 6."
     }
   ],
   "practice": [

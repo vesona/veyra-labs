@@ -4,60 +4,176 @@
   "title": "Memory and the page cache",
   "skill": "processes",
   "difficulty": 3,
-  "minutes": 11,
+  "minutes": 18,
   "summary": "Linux uses spare memory to cache files, so \"free\" is not the number that matters.",
   "after": [
     "busy-processes"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /home/student"
+    ]
+  },
   "parts": [
     {
-      "title": "The page cache",
+      "title": "Reading free",
       "text": [
-        "Data read from files is kept in memory, in the **page cache**, so the next read need not go to disk. The kernel can take much of it back when programs need the memory.",
-        "For example, after `cat big.iso > /dev/null`, `free` shows more under `buff/cache` and less under `free`."
+        "Linux shows very little free memory on a busy, healthy server. People see that, think the memory is used up, and go looking for a fault that is not there.",
+        "Memory holds what programs are using, and also copies of files that were read lately. Those copies are called the **page cache**."
+      ],
+      "list": [
+        "- `free -h` (`--human`): memory and swap, in easy units\n- `total`: all the memory. `used`: what programs and the system hold\n- `free`: memory holding nothing at all\n- `buff/cache`: mostly the page cache\n- `available`: the kernel's estimate of what new programs could get, counting cache it can drop. Judge by this one\n- `-m` (`--mebi`): every number in mebibytes, about a million bytes"
+      ],
+      "steps": [
+        {
+          "type": "free -h",
+          "see": "`Mem` is the memory chips. `free` is lower than `available`, because part of the cache can be given back.",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        },
+        {
+          "type": "free -m",
+          "see": "The same in mebibytes, which is easier to add up.",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:            1967         403        1000           1         564        1564\nSwap:           2047           0        2047"
+        }
       ],
       "walk": [
         {
           "command": "free -h",
-          "output": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       9.1Gi       310Mi        16Mi       6.4Gi       6.0Gi\nSwap:             0B          0B          0B",
-          "note": "Little is free, but about 6 GiB is available to new programs. This is healthy."
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi",
+          "note": "`available` is larger than `free`. The difference is mostly cache, which the kernel can drop when a program needs the room."
+        }
+      ],
+      "goals": [
+        {
+          "task": "How much memory could a new program still get? Print the figures in easy units and read the right column.",
+          "command": "free -h",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        },
+        {
+          "task": "Print the memory figures with every number in the same unit, mebibytes.",
+          "command": "free -m",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:            1967         403        1000           1         564        1564\nSwap:           2047           0        2047"
+        }
+      ],
+      "more": [
+        "For example, a server shows `310Mi` free and `6.0Gi` available. That is healthy: about 6 GiB can be used.",
+        "For example, after `cat big.iso > /dev/null`, which reads a large file and throws the text away, `buff/cache` grows and `free` shrinks."
+      ]
+    },
+    {
+      "title": "Who is using it",
+      "text": [
+        "When `available` really is low, find the programs that hold the most. A **process** is a running program, and each has its share of memory."
+      ],
+      "list": [
+        "- `ps aux --sort=-%mem`: processes, the largest share of memory first\n- `%MEM`: the share of all memory\n- `RSS`: the memory it holds right now, in kibibytes, about a thousand bytes each\n- `| head -n 4`: only the headings and three processes\n- `| grep <word>`: only the lines with that word\n- `top -b -n 1`: one screen of the live view, with memory figures at the top"
+      ],
+      "steps": [
+        {
+          "type": "ps aux --sort=-%mem | head -n 4",
+          "see": "The three processes that hold the most. All are small here.",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init\nroot       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ps aux --sort=-%mem | head -n 2",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved",
+          "note": "Only the headings and the largest process."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the SSH server, `sshd`, and read how much memory it holds.",
+          "command": "ps aux | grep sshd",
+          "output": "root       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "note": "The column is `RSS`. `grep <word>` keeps only the lines with that word."
         }
       ]
     },
     {
-      "title": "Free and available",
+      "title": "Writes wait in memory too",
       "text": [
-        "`free` counts memory holding nothing at all. `available` is the kernel's estimate of how much could be given to new applications without swapping, counting cache it can drop. Judge memory pressure by `available`."
-      ]
-    },
-    {
-      "title": "Writes are cached too",
-      "text": [
-        "A write normally lands in memory first and reaches the disk later. Memory waiting to be written is **dirty**. `sync` asks for it to be written out, and programs that must not lose data call `fsync`. Losing power before then can lose data that a program appeared to have saved.",
-        "For example, a shop's database calls `fsync` before it tells the customer that the order is saved."
+        "A write normally lands in memory first and reaches the disk a little later. Memory that still has to be written is called **dirty**.",
+        "This makes programs fast. It also means that losing power can lose data that a program appeared to have saved."
+      ],
+      "list": [
+        "- `sync`: ask for everything dirty to be written now\n- `fsync`: what a careful program calls, so that one file is safely on disk before it goes on\n- `grep -E 'Dirty|Writeback:' /proc/meminfo`: how much waits to be written. `/proc/meminfo` is a file that the kernel fills with memory figures"
       ],
       "walk": [
         {
           "command": "grep -E 'Dirty|Writeback:' /proc/meminfo",
-          "noTry": "The practice server lacks these files",
           "output": "Dirty:               184 kB\nWriteback:             0 kB",
-          "note": "A little data is waiting to be written."
+          "note": "A little data is waiting. `-E` lets `|` in the pattern mean \"or\".",
+          "noTry": "The practice server lacks these files"
         }
+      ],
+      "more": [
+        "For example, a shop's database calls `fsync` before it tells the customer that the order is saved.",
+        "Before pulling out a USB stick, eject it, or run `sync`. The prompt can return while data is still only in memory."
       ]
     },
     {
       "title": "When memory runs out",
       "text": [
-        "**Swap** is disk space the kernel can move rarely used memory to. It is far slower than memory. A little use is normal, while constant movement in and out makes a machine crawl. `swapon --show` lists it, and prints nothing when there is none.",
-        "For example, a healthy server shows 40 MiB of its swap in use for weeks, and nothing is slow.",
-        "When memory cannot be freed, the kernel's **out of memory killer** ends a process, choosing mainly by how much it uses. The victim gets `SIGKILL`, so it writes no farewell of its own. Look in `journalctl -k` for the kernel's record.",
-        "For example, `journalctl -k` shows `Out of memory: Killed process 812 (java)` minutes after the program vanished."
+        "**Swap** is space on a disk where the kernel can put memory that is rarely used. It is far slower than memory.",
+        "A little use is normal. Constant movement in and out makes a machine crawl, and means that the programs want more memory than there is."
+      ],
+      "list": [
+        "- `Swap:` in `free -h`: how much there is, and how much is used\n- `swapon --show`: the swap areas. It prints nothing when there is none. The practice server does not have it\n- **Out of memory killer**: when nothing can be freed, the kernel ends a process, mostly choosing by how much it uses\n- `SIGKILL`: the signal that ends it. The program cannot react, so it writes no goodbye of its own\n- `sudo dmesg`: the kernel's own messages. `journalctl -k` (`--dmesg`) shows them too\n- `| grep <word>`: only the lines with the word. With `-c` (`--count`), how many there are"
+      ],
+      "steps": [
+        {
+          "type": "free -h",
+          "see": "The `Swap` line: there is 2 GiB of it, and none is used.",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        },
+        {
+          "type": "sudo dmesg",
+          "see": "The kernel’s messages since the start. A memory kill would be written here.",
+          "output": "[    0.000000] Linux version 6.8.0-45-generic (buildd@lcy02-amd64-075) #45-Ubuntu SMP PREEMPT_DYNAMIC\n[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.8.0-45-generic root=/dev/sda2 ro\n[    0.184223] Memory: 1998212K/2096624K available\n[    1.402118] sd 0:0:0:0: [sda] 52428800 512-byte logical blocks: (26.8 GB/25.0 GiB)\n[    1.911870] EXT4-fs (sda2): mounted filesystem with ordered data mode. Quota mode: none.\n[    2.530901] systemd[1]: Detected virtualization kvm.\n[    2.633004] systemd[1]: Hostname set to <veyra-sim>."
+        }
       ],
       "walk": [
         {
+          "command": "sudo dmesg | grep Memory",
+          "output": "[    0.184223] Memory: 1998212K/2096624K available",
+          "note": "Only the line from the start, which says how much memory the kernel found. No process has been killed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Has the kernel killed any process for lack of memory? Search its messages for the words `Out of memory`.",
+          "command": "sudo dmesg | grep -c \"Out of memory\"",
+          "output": "0",
+          "note": "A count of `0` means that it has not."
+        }
+      ],
+      "more": [
+        "For example, `journalctl -k` shows `Out of memory: Killed process 812 (java)` minutes after a program vanished.",
+        "A healthy server can keep 40 MiB of its swap in use for weeks, with nothing slow."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Does this server have swap, and is any of it in use?",
           "command": "free -h",
-          "output": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.1Gi        13Gi       189Mi       1.3Gi        14Gi\nSwap:             0B          0B          0B",
-          "note": "This machine has no swap."
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           1.9Gi       403Mi      1000Mi       1.3Mi       564Mi       1.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        },
+        {
+          "task": "Which two programs hold the most memory? Show them with the headings.",
+          "command": "ps aux --sort=-%mem | head -n 3",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init"
+        },
+        {
+          "task": "Read what the kernel found when it started: how much memory is there?",
+          "command": "sudo dmesg | grep Memory",
+          "output": "[    0.184223] Memory: 1998212K/2096624K available"
         }
       ]
     }
@@ -67,15 +183,23 @@
       "id": "available",
       "prompt": "`free` shows 200 MiB free, 9 GiB available. Someone says the server is out of memory. What do you say?",
       "answer": "It is fine; most can be taken back",
-      "wrong": ["They are right; add memory now", "Only 200 MiB can ever be used", "The 9 GiB is on the swap disk"],
+      "wrong": [
+        "They are right; add memory now",
+        "Only 200 MiB can ever be used",
+        "The 9 GiB is on the swap disk"
+      ],
       "why": "`available` counts cache that can be dropped.",
-      "hint": "Which of the two columns should judge pressure? Part 2."
+      "hint": "Which of the two columns should judge pressure? Part 1."
     },
     {
       "id": "second-read",
       "prompt": "A report takes 40 seconds, then 3 seconds when run again. No one changed it. What explains this?",
       "answer": "The files came from memory the second time",
-      "wrong": ["The report was skipped the second time", "The disk repaired itself", "Swap was cleared in between"],
+      "wrong": [
+        "The report was skipped the second time",
+        "The disk repaired itself",
+        "Swap was cleared in between"
+      ],
       "why": "The page cache keeps data that was read.",
       "hint": "Where did the data go after the first read? Part 1."
     },
@@ -83,7 +207,11 @@
       "id": "powerloss",
       "prompt": "You copy files to a USB stick and pull it out the moment the prompt returns. What can go wrong?",
       "answer": "Data still in memory is lost",
-      "wrong": ["The stick's cache fills up", "The originals are deleted", "The files are copied twice"],
+      "wrong": [
+        "The stick's cache fills up",
+        "The originals are deleted",
+        "The files are copied twice"
+      ],
       "why": "A write lands in memory first. `sync`, or ejecting the stick, writes it out.",
       "hint": "Where does a write go first? Part 3."
     },
@@ -91,7 +219,11 @@
       "id": "swap",
       "prompt": "A server crawls and swap moves in and out all the time. What does this point to?",
       "answer": "Too little memory for the programs",
-      "wrong": ["A full disk", "A slow network card that keeps the programs waiting", "Too much free memory"],
+      "wrong": [
+        "A full disk",
+        "A slow network card that keeps the programs waiting",
+        "Too much free memory"
+      ],
       "why": "Constant movement means pages are wanted again soon after being moved out.",
       "hint": "Why would the kernel keep moving the same pages? Part 4."
     },
@@ -99,7 +231,11 @@
       "id": "oom",
       "prompt": "A program logs `stopping` whenever it gets `SIGTERM`. Today it vanished with no such line. Which fits that?",
       "answer": "The kernel killed it for memory",
-      "wrong": ["An admin ran plain `kill` on it", "Its service was stopped cleanly", "It was moved into swap"],
+      "wrong": [
+        "An admin ran plain `kill` on it",
+        "Its service was stopped cleanly",
+        "It was moved into swap"
+      ],
       "why": "A plain kill and a clean stop send `SIGTERM`, which would be logged. The out of memory killer sends `SIGKILL`.",
       "hint": "Which signal leaves no chance to write? Part 4."
     }

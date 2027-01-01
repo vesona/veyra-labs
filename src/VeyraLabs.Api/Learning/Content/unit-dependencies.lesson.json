@@ -4,49 +4,184 @@
   "title": "What a service needs first",
   "skill": "systemd",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "The difference between needing another unit and starting after it.",
   "after": [
     "services"
   ],
+  "machine": {
+    "setup": [
+      "printf '[Unit]\\nDescription=Demo database\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/db.service",
+      "printf '[Unit]\\nDescription=Demo app\\nRequires=db.service\\nAfter=db.service\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/app.service",
+      "printf '[Unit]\\nDescription=Demo mail relay\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/mail.service",
+      "printf '[Unit]\\nDescription=Demo site\\nWants=mail.service\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/site.service",
+      "printf '[Unit]\\nDescription=Demo cache\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/cache.service",
+      "printf '[Unit]\\nDescription=Demo worker\\nAfter=cache.service\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/worker.service",
+      "printf '[Unit]\\nDescription=Demo cleanup\\n\\n[Service]\\nExecStart=/usr/bin/true\\n' > /etc/systemd/system/cleanup.service",
+      "systemctl daemon-reload"
+    ]
+  },
   "parts": [
     {
-      "title": "Need and order are separate",
+      "title": "Needing another unit",
       "text": [
-        "`Wants=other.service` asks for the other unit to be started too, and carries on if it fails. `Requires=` is stricter: stopping or restarting the other unit with `systemctl` stops or restarts this one too. If the other unit only exits or crashes by itself, this one can keep running.",
-        "For example, a site that wants a mail relay still comes up on the day the relay fails to start.",
-        "Neither says which goes first. `After=other.service` does, and only that: it does not cause the other unit to start. A service that needs a database usually has both `Requires=` (or `Wants=`) and `After=`. With `Requires=` and `After=` together, a database that fails to start keeps the service from starting. A **database**, used in the example, is a program that stores records and answers questions about them.",
-        "For example, two units with `After=` between them and no `Wants=` start in that order only when something else starts both."
+        "An online shop is useless without its **database**, the program that stores records and answers questions about them. Both run as services, and the server has to be told that one needs the other.",
+        "Such a link is a **dependency**. You write it in the `[Unit]` section of the unit that has the need.",
+        "For example, a site that wants a mail relay still comes up on the day the relay fails to start. A site that requires it does not, once the order is set too."
+      ],
+      "list": [
+        "- `Wants=<unit>`: start that unit along with this one, and carry on if it fails\n- `Requires=<unit>`: start it too, and treat it as needed. Stopping or restarting it with `systemctl` stops or restarts this one\n- `systemctl cat <name>`: the unit file with its drop-ins, where these lines are read\n- `grep <word> <file>`: only the lines of a file that contain the word"
+      ],
+      "steps": [
+        {
+          "type": "systemctl cat app",
+          "see": "Under `[Unit]`, this app requires the database. The second line, `After=`, is explained in the next part.",
+          "output": "# /etc/systemd/system/app.service\n[Unit]\nDescription=Demo app\nRequires=db.service\nAfter=db.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target"
+        },
+        {
+          "type": "systemctl cat site",
+          "see": "This site only wants its mail relay.",
+          "output": "# /etc/systemd/system/site.service\n[Unit]\nDescription=Demo site\nWants=mail.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl cat app.service",
-          "output": "# /etc/systemd/system/app.service\n[Unit]\nDescription=Demo application\nRequires=db.service\n\n[Service]\nExecStart=/usr/local/bin/demo-app\n\n[Install]\nWantedBy=multi-user.target",
-          "note": "It needs the database, but nothing says to wait for it. The two are started at the same moment."
+          "command": "grep Wants /etc/systemd/system/app.service; grep Requires /etc/systemd/system/app.service",
+          "output": "Requires=db.service",
+          "note": "Only one of the two words is in this file, so only one line is printed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which unit does `site` ask for, and how strongly? Print only the line that says it.",
+          "command": "grep Wants /etc/systemd/system/site.service",
+          "output": "Wants=mail.service"
         },
         {
-          "command": "journalctl -u app.service -b -n 2 --no-pager",
-          "output": "Mar 03 09:00:04 demo demo-app[501]: database refused the connection\nMar 03 09:00:04 demo systemd[1]: app.service: Failed with result 'exit-code'.",
-          "note": "It reached for the database too early. Started by hand a minute later it works, which makes this kind of fault confusing."
+          "task": "Which unit files in `/etc/systemd/system` require something? Print each such line with its file name.",
+          "command": "grep -r Requires= /etc/systemd/system",
+          "output": "/etc/systemd/system/app.service:Requires=db.service",
+          "note": "`-r` searches every file in a folder."
+        }
+      ],
+      "more": [
+        "`Requires=` does not watch the other unit all the time. If the database only crashes or exits by itself, the app can keep running. `BindsTo=` is stricter. You do not need it yet."
+      ]
+    },
+    {
+      "title": "Order is a separate setting",
+      "text": [
+        "Needing a unit says nothing about which goes first. Without an order, systemd starts both at the same moment.",
+        "That gives a confusing fault. The app reaches for a database that is not ready, and fails at boot. Started by hand a minute later, it works."
+      ],
+      "list": [
+        "- `After=<unit>`: when both are being started, start this one after that one. It does not cause the other to start\n- `Before=<unit>`: the same, the other way round\n- Need and order together: `Requires=` (or `Wants=`) and `After=`, both under `[Unit]`\n- `sudo nano <file>`, or `printf '<text>' | sudo tee <file>`: write a drop-in, a `.conf` file in the folder `<name>.service.d`\n- `sudo mkdir <folder>`: make that folder first\n- `sudo systemctl daemon-reload`: make systemd read the change"
+      ],
+      "steps": [
+        {
+          "type": "systemctl cat worker",
+          "see": "Order without need. If both are started, the cache goes first. Nothing here makes the cache start.",
+          "output": "# /etc/systemd/system/worker.service\n[Unit]\nDescription=Demo worker\nAfter=cache.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target"
         },
         {
-          "command": "sudo systemctl edit app.service",
-          "output": "[Unit]\nAfter=db.service",
-          "note": "An editor opens. Type these two lines and save. They are what you write, not what the command prints."
+          "type": "systemctl is-enabled cache",
+          "see": "So after a restart of the server, this cache stays off, whatever `worker` does.",
+          "output": "disabled"
+        }
+      ],
+      "walk": [
+        {
+          "command": "grep -r After=cache /etc/systemd/system",
+          "output": "/etc/systemd/system/worker.service:After=cache.service",
+          "note": "Only `worker` is ordered after the cache. `-r` prints the file that each line came from."
+        }
+      ],
+      "goals": [
+        {
+          "task": "`site` wants `mail`, but may start before it. Add the order with a drop-in, reload, and show the unit with its drop-in.",
+          "command": "sudo mkdir /etc/systemd/system/site.service.d\nprintf '[Unit]\\nAfter=mail.service\\n' | sudo tee /etc/systemd/system/site.service.d/order.conf\nsudo systemctl daemon-reload\nsystemctl cat site",
+          "output": "[Unit]\nAfter=mail.service\n# /etc/systemd/system/site.service\n[Unit]\nDescription=Demo site\nWants=mail.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/site.service.d/order.conf\n[Unit]\nAfter=mail.service"
         },
         {
-          "command": "systemctl list-dependencies app.service",
-          "output": "app.service\n● ├─db.service\n● └─system.slice",
-          "note": "What the unit pulls in. Some entries are added by systemd itself; more are listed in real output."
+          "task": "`worker` must now have the cache, and not only come after it. Carry on if the cache fails. Add one line by drop-in and check it.",
+          "command": "sudo mkdir /etc/systemd/system/worker.service.d\nprintf '[Unit]\\nWants=cache.service\\n' | sudo tee /etc/systemd/system/worker.service.d/need.conf\nsudo systemctl daemon-reload\nsystemctl cat worker",
+          "output": "[Unit]\nWants=cache.service\n# /etc/systemd/system/worker.service\n[Unit]\nDescription=Demo worker\nAfter=cache.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/worker.service.d/need.conf\n[Unit]\nWants=cache.service"
         }
       ]
     },
     {
       "title": "Targets and boot",
       "text": [
-        "A target is a named group of units. `WantedBy=multi-user.target` in `[Install]` tells `enable` which group to add the service to, and boot starts that group. A unit with no `[Install]` section cannot be enabled.",
-        "For example, `systemctl enable` on a unit without `[Install]` answers that it has no installation config, and adds no link for boot.",
-        "After a reboot, check each link in the chain: is the service enabled, is what it needs enabled or wanted, and is the order right?"
+        "A **target** is a named group of units. Boot works by reaching one target, and starts everything that the target asks for. A usual server goes for `multi-user.target`.",
+        "`WantedBy=`, under `[Install]`, names the target that should ask for a service. `enable` reads that line and makes the link.",
+        "A unit without an `[Install]` section cannot be enabled.",
+        "After a restart, check each link of the chain. Is the service enabled? Is what it needs enabled or wanted? Is the order right?"
+      ],
+      "list": [
+        "- `WantedBy=multi-user.target`: which target asks for this service once it is enabled\n- `sudo systemctl enable <name>`: make that link\n- `printf '<text>' | sudo tee -a <file>`: add lines to the end of a file. Without `-a` (`--append`) the file is replaced\n- `systemctl get-default`: the target that this server boots into\n- `systemctl list-dependencies <name>`: everything a unit pulls in. The practice server does not have this one"
+      ],
+      "steps": [
+        {
+          "type": "systemctl get-default",
+          "see": "This server boots into the usual target.",
+          "output": "multi-user.target"
+        },
+        {
+          "type": "sudo systemctl enable app",
+          "see": "The folder named `multi-user.target.wants` is the target’s list. The link puts `app` on it.",
+          "output": "Created symlink /etc/systemd/system/multi-user.target.wants/app.service → /etc/systemd/system/app.service."
+        },
+        {
+          "type": "systemctl cat cleanup",
+          "see": "No `[Install]` section, so `enable` has nowhere to link this one.",
+          "output": "# /etc/systemd/system/cleanup.service\n[Unit]\nDescription=Demo cleanup\n\n[Service]\nExecStart=/usr/bin/true"
+        }
+      ],
+      "walk": [
+        {
+          "command": "systemctl is-enabled app; systemctl is-enabled db",
+          "output": "enabled\ndisabled",
+          "note": "Enabling the app made no link for the database. The app’s `Requires=` line is what brings the database up with it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find which target would ask for `site` once it is enabled. Then enable it and check.",
+          "command": "grep WantedBy /etc/systemd/system/site.service\nsudo systemctl enable site\nsystemctl is-enabled site",
+          "output": "WantedBy=multi-user.target\nCreated symlink /etc/systemd/system/multi-user.target.wants/site.service → /etc/systemd/system/site.service.\nenabled"
+        },
+        {
+          "task": "Give `cleanup` an `[Install]` section for the usual server target, then enable it. Check that it worked.",
+          "command": "printf '\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee -a /etc/systemd/system/cleanup.service\nsudo systemctl daemon-reload\nsudo systemctl enable cleanup\nsystemctl is-enabled cleanup",
+          "output": "\n[Install]\nWantedBy=multi-user.target\nCreated symlink /etc/systemd/system/multi-user.target.wants/cleanup.service → /etc/systemd/system/cleanup.service.\nenabled",
+          "note": "`tee -a` adds to the end of a file. Without `-a` it replaces the file."
+        }
+      ],
+      "more": [
+        "A unit with no `[Install]` section can still start, when another unit wants it or a person starts it."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or setting to use."
+      ],
+      "goals": [
+        {
+          "task": "Which unit does `worker` start after? Show only the line that says it.",
+          "command": "grep After /etc/systemd/system/worker.service",
+          "output": "After=cache.service"
+        },
+        {
+          "task": "`mail` needs the network to be up before it starts, here the unit `network-online.target`. Give it both the need and the order, without editing its file.",
+          "command": "sudo mkdir /etc/systemd/system/mail.service.d\nprintf '[Unit]\\nWants=network-online.target\\nAfter=network-online.target\\n' | sudo tee /etc/systemd/system/mail.service.d/net.conf\nsudo systemctl daemon-reload\nsystemctl cat mail",
+          "output": "[Unit]\nWants=network-online.target\nAfter=network-online.target\n# /etc/systemd/system/mail.service\n[Unit]\nDescription=Demo mail relay\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/mail.service.d/net.conf\n[Unit]\nWants=network-online.target\nAfter=network-online.target"
+        },
+        {
+          "task": "Make sure that the cache is started at every boot on its own, and prove it.",
+          "command": "sudo systemctl enable cache\nsystemctl is-enabled cache",
+          "output": "Created symlink /etc/systemd/system/multi-user.target.wants/cache.service → /etc/systemd/system/cache.service.\nenabled"
+        }
       ]
     }
   ],
@@ -55,23 +190,35 @@
       "id": "after",
       "prompt": "`app.service` has `After=cache.service`. Nothing wants `cache`, and it is disabled. After a reboot, what is running?",
       "answer": "`app` only, if it is enabled",
-      "wrong": ["Both, `app` waits for `cache`", "Neither of the two", "`cache` only"],
+      "wrong": [
+        "Both, `app` waits for `cache`",
+        "Neither of the two",
+        "`cache` only"
+      ],
       "why": "`After=` orders two units that are both starting. It starts neither.",
-      "hint": "Does `After=` pull a unit in? Part 1."
+      "hint": "Does `After=` pull a unit in? Part 2."
     },
     {
       "id": "requires",
       "prompt": "A service needs its database to be ready first. It has `Requires=db.service`. What is still missing?",
       "answer": "`After=db.service`",
-      "wrong": ["`Wants=db.service`", "`WantedBy=db.service`", "`Before=db.service`"],
+      "wrong": [
+        "`Wants=db.service`",
+        "`WantedBy=db.service`",
+        "`Before=db.service`"
+      ],
       "why": "`Requires=` pulls the unit in but says nothing about order.",
-      "hint": "Need and order are two settings. Part 1."
+      "hint": "Need and order are two settings. Part 2."
     },
     {
       "id": "wants",
       "prompt": "A service uses a cache that only makes it faster. The service must start even if the cache fails. Which line?",
       "answer": "`Wants=cache.service`",
-      "wrong": ["`Requires=cache.service`", "`After=cache.service` alone", "`WantedBy=cache.service`"],
+      "wrong": [
+        "`Requires=cache.service`",
+        "`After=cache.service` alone",
+        "`WantedBy=cache.service`"
+      ],
       "why": "`Wants=` carries on if the other unit fails. `After=` alone does not start it.",
       "hint": "How badly does the service need the other one? Part 1."
     },
@@ -79,9 +226,13 @@
       "id": "install",
       "prompt": "You add `[Install]` with `WantedBy=multi-user.target` to a unit. What else is needed before boot starts it?",
       "answer": "`systemctl enable` on it",
-      "wrong": ["Nothing, the section is enough", "`systemctl start` once", "A second `After=` line"],
+      "wrong": [
+        "Nothing, the section is enough",
+        "`systemctl start` once",
+        "A second `After=` line"
+      ],
       "why": "The section tells `enable` where to link it. Without `enable` there is no link.",
-      "hint": "Which command reads that section? Part 2."
+      "hint": "Which command reads that section? Part 3."
     }
   ],
   "practice": [

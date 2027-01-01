@@ -4,56 +4,198 @@
   "title": "Patching, watching and changing safely",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 22,
   "summary": "Many outages start with a change, or with trouble nobody saw. Change with care, and keep watch.",
   "after": [
     "backups"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /etc/demo /srv/site /home/student",
+      "printf 'port=8080\\nname=demo\\n' > /etc/demo/app.conf",
+      "printf '[Unit]\\nDescription=Demo web shop\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",
+      "printf '[Unit]\\nDescription=Demo mail sender\\n\\n[Service]\\nExecStart=/usr/local/bin/send-mail\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/mailer.service",
+      "systemctl daemon-reload",
+      "systemctl start web",
+      "systemctl enable web",
+      "systemctl start mailer || true"
+    ]
+  },
   "parts": [
     {
       "title": "Know what you have",
       "text": [
-        "An **inventory** lists each machine and service, who owns it, what it does and how important it is. Without it you cannot patch what you forgot, or know who to tell when it stops."
+        "An **inventory** lists each machine and service, who owns it, what it does and how important it is. Without it you cannot patch what you forgot, or know who to tell when it stops.",
+        "Start by asking the machine itself. Then write down what it cannot know, such as the owner."
+      ],
+      "list": [
+        "- `hostname`: the machine's name\n- `cat /etc/os-release`: which system and version it runs\n- `uname -r`: the version of the kernel\n- `ip -brief address`: each network connection and its address\n- `systemctl list-units --type=service`: the services that are loaded\n- `sudo ss -tlnp`: which programs wait for connections, and on which port\n- `echo '<text>' > <file>`: write a line to a new file. `>>` adds another"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/os-release; uname -r",
+          "see": "Which system this is, and the version of its kernel.",
+          "output": "PRETTY_NAME=\"Ubuntu Server (simulated)\"\nID=ubuntu\n6.8.0-45-generic"
+        },
+        {
+          "type": "sudo ss -tlnp",
+          "see": "Each line is a program waiting for connections. The number after the last `:` in `Local Address` is its **port**.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))"
+        },
+        {
+          "type": "ip -brief address",
+          "see": "`lo` is the machine talking to itself. The other line is its real connection.",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64"
+        }
+      ],
+      "walk": [
+        {
+          "command": "systemctl list-units --type=service",
+          "output": "  UNIT           LOAD   ACTIVE SUB     DESCRIPTION\n● mailer.service loaded failed failed  Demo mail sender\n  ssh.service    loaded active running OpenBSD Secure Shell server\n  web.service    loaded active running Demo web shop\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n3 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'.",
+          "note": "The list shows what is there now, failed services included. It does not say who owns them."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Start an inventory in `inventory.txt`: one line with this machine’s name, what it is for (a web shop) and an owner, then print the file.",
+          "command": "hostname\necho 'veyra-sim | web shop | owner: Sam' > inventory.txt\ncat inventory.txt",
+          "output": "veyra-sim\nveyra-sim | web shop | owner: Sam",
+          "note": "`hostname` prints only the name."
+        }
       ]
     },
     {
       "title": "Patching",
       "text": [
-        "Security updates close holes that attackers may already know about. Apply **security updates** quickly, the most exposed systems first.",
-        "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then.",
-        "For example, an update goes to IT's own five laptops on Monday, one department on Wednesday and everyone the week after."
+        "A **patch**, or update, fixes a fault in software. **Security updates** close holes that attackers may already know about, so apply them quickly, the most exposed systems first.",
+        "Try an update on a test machine or a few users, then on the rest in **rings**, one group after another. Have a way back, and check afterwards that the service works."
+      ],
+      "list": [
+        "- `sudo apt update`: fetch the list of newest versions, on Ubuntu\n- `apt list --upgradable`: what has a newer version\n- `sudo apt upgrade`: install the newer versions\n- The practice server has no package lists, so try these on a Linux machine of your own"
+      ],
+      "more": [
+        "For example, an update goes to IT's own five laptops on Monday, one department on Wednesday and everyone the week after.",
+        "Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then."
       ]
     },
     {
       "title": "Watching",
       "text": [
-        "**Monitoring** measures things over time: is it up, how full, how slow, how many errors. **Logs** say what happened. An **alert** should mean a person has to act now, and say what. Work that can wait a few days belongs in a ticket.",
+        "**Monitoring** measures things over time: is it up, how full, how slow, how many errors. **Logs** say what happened.",
+        "An **alert** should mean that a person has to act now, and say what to do. Work that can wait a few days belongs in a **ticket**, a written item of work.",
+        "Check what the user does, such as loading the page, and not only whether the machine answers."
+      ],
+      "list": [
+        "- `df -h`: how full the disks are\n- `uptime`: load, and how long since the last restart\n- `systemctl --failed`: services that ran and failed\n- `journalctl -u <name>`: what one service said\n- `ping -c 1 <address>`: whether a machine answers at all. `-c` (`--count`) sends one message. A machine can answer it while its services are broken"
+      ],
+      "steps": [
+        {
+          "type": "df -h",
+          "see": "Room on the disks: 26% used.",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /"
+        },
+        {
+          "type": "systemctl --failed",
+          "see": "One service has failed. A check that only pings the machine would call this server healthy.",
+          "output": "  UNIT           LOAD   ACTIVE SUB     DESCRIPTION\n● mailer.service loaded failed failed  Demo mail sender\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'."
+        },
+        {
+          "type": "uptime",
+          "see": "The machine is up and idle, while its mail sender is broken.",
+          "output": " 03:35:30 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+        }
+      ],
+      "walk": [
+        {
+          "command": "systemctl is-active web mailer",
+          "output": "active\nfailed",
+          "note": "One state for each name. The web shop runs and the mail sender does not."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out why the failed service failed, from what it said.",
+          "command": "journalctl -u mailer --no-pager",
+          "output": "Jan 01 03:35:30 veyra-sim mailer: Failed at step EXEC spawning /usr/local/bin/send-mail: No such file or directory\nJan 01 03:35:30 veyra-sim systemd[1]: mailer.service: Failed with result 'exit-code'.\nJan 01 03:35:30 veyra-sim systemd[1]: Failed to start mailer.service - Demo mail sender."
+        },
+        {
+          "task": "How long has this server been running, and is it busy?",
+          "command": "uptime",
+          "output": " 03:35:30 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+        }
+      ],
+      "more": [
         "For example, a certificate that expires in 20 days is a ticket. A certificate that expired this morning is an alert.",
-        "Too many alerts and people stop reading them. Test what the user does, such as loading the page, and not only whether the machine answers a ping.",
-        "For example, a mail server can answer ping while no mail leaves it. A check that sends a message and waits for it to arrive would notice."
+        "Too many alerts, and people stop reading them."
       ]
     },
     {
       "title": "Changing",
       "text": [
-        "Write down before a change: what, why, when, who is affected, how you will test it and how you will **roll back**. Have someone else read it. Choose a quiet time, and tell the people affected.",
-        "Change one thing at a time. An urgent fix still gets written down, afterwards."
+        "Write down before a change: what, why, when, who is affected, how you will test it and how you will **roll back**, which means return to how it was. Have someone else read it.",
+        "Choose a quiet time and tell the people affected. Change one thing at a time. An urgent fix still gets written down, afterwards."
+      ],
+      "list": [
+        "- `sudo cp -a <file> <copy>`: keep the old file, with its owner and permissions\n- `grep <word> <file>`: read one setting\n- `$(date +%F)`: put inside a command, it becomes today's date as year-month-day"
+      ],
+      "steps": [
+        {
+          "type": "grep port /etc/demo/app.conf",
+          "see": "The setting as it is now. Note it before you change anything.",
+          "output": "port=8080"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo cp -a /etc/demo/app.conf app.conf.before; ls",
+          "output": "Documents\napp.conf.before\ninventory.txt\ntodo.txt",
+          "note": "The copy sits in your folder, ready to put back."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Keep a copy of `/etc/demo/app.conf` named with today’s date, then show that the copy is there.",
+          "command": "sudo cp -a /etc/demo/app.conf app.conf.$(date +%F)\nls app.conf.$(date +%F)",
+          "output": "app.conf.2027-01-01",
+          "note": "`$(date +%F)` is replaced by the date, in the form year-month-day."
+        }
       ]
     },
     {
-      "title": "What comes first",
+      "title": "What comes first, and during an outage",
       "text": [
-        "Sort by **impact** (how many, how badly) and **urgency** (how soon it matters). Everyone unable to work beats one person's second screen. A security problem in progress goes to the front.",
+        "Sort work by **impact**, how many people and how badly, and **urgency**, how soon it matters. Everyone unable to work beats one person's second screen. A security problem in progress goes to the front.",
+        "An **SLA**, a service level agreement, is the agreed level of service, often with how fast support must answer and fix. Say when you will next report, and do it, even with nothing new."
+      ],
+      "list": [
+        "- One person leads, one talks to users, others fix\n- Keep a timeline: what was seen and done, and when\n- Restore service first, keeping what evidence you can, then find the cause\n- Afterwards, write what happened and what will change, without blaming a person"
+      ],
+      "more": [
         "For example, ransomware renaming files on one PC is handled before a report that is due for twenty people, because it can spread.",
-        "An **SLA** (service level agreement) is the agreed level of service, often including how fast support must answer and fix. Say when you will next report, and do it, even with nothing new."
+        "Instead of \"Alex unplugged the wrong cable\", a good report says that the two cables had no labels, and both get labels. People who fear blame hide the facts you need."
       ]
     },
     {
-      "title": "During and after an outage",
+      "title": "Mixed practice",
       "text": [
-        "One person leads, one talks to users, others fix. Keep a timeline. Restore service first, keeping what evidence you can, then find the cause.",
-        "Afterwards write what happened and what will change, without blaming a person. People who fear blame hide the facts you need.",
-        "For example, instead of \"Alex unplugged the wrong cable\", the report says the two cables were unlabelled, and both get labels."
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Which programs on this server wait for connections?",
+          "command": "sudo ss -tlnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))"
+        },
+        {
+          "task": "Is anything broken on this server right now? Name it.",
+          "command": "systemctl --failed",
+          "output": "  UNIT           LOAD   ACTIVE SUB     DESCRIPTION\n● mailer.service loaded failed failed  Demo mail sender\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'."
+        },
+        {
+          "task": "Start a timeline in `timeline.txt`: one line with the time now and what you found. Print the file.",
+          "command": "date\necho '09:00 mail sender found failed' > timeline.txt\ncat timeline.txt",
+          "output": "Fri Jan  1 03:35:30 UTC 2027\n09:00 mail sender found failed"
+        }
       ]
     }
   ],
@@ -62,7 +204,11 @@
       "id": "order",
       "prompt": "08:00 on payday: payroll is down for all, one director cannot print, and an admin account is signing in from abroad while its owner sits in the office. What gets the first person?",
       "answer": "The sign-in: it may be spreading now",
-      "wrong": ["Payroll: it stops the most people today", "The director: the request came first", "Payroll: it is an outage, not a risk"],
+      "wrong": [
+        "Payroll: it stops the most people today",
+        "The director: the request came first",
+        "Payroll: it is an outage, not a risk"
+      ],
       "why": "A security problem in progress goes to the front. Payroll is next, and someone should be told so.",
       "hint": "Weigh impact and urgency, then ask which of these gets worse by the minute. Part 5."
     },
@@ -70,7 +216,11 @@
       "id": "rings",
       "prompt": "The exposed servers are patched. On the first 20 laptops the same update breaks printing. What do you do with the other 380?",
       "answer": "Hold them until it is understood",
-      "wrong": ["Patch them all, security comes first", "Patch them and fix printing later", "Cancel patching for the laptops"],
+      "wrong": [
+        "Patch them all, security comes first",
+        "Patch them and fix printing later",
+        "Cancel patching for the laptops"
+      ],
       "why": "Rings exist so that a fault is found while it touches few people.",
       "hint": "What is the first ring for? Part 2."
     },
@@ -78,7 +228,11 @@
       "id": "back",
       "prompt": "A change record says who, what, when and how to test a disk replacement on a live server. Which line is still missing?",
       "answer": "How to roll back",
-      "wrong": ["Who makes the tea", "What the old disk cost", "Which shift saw it last"],
+      "wrong": [
+        "Who makes the tea",
+        "What the old disk cost",
+        "Which shift saw it last"
+      ],
       "why": "A change is written with its way back before it starts.",
       "hint": "Compare it with the list in part 4."
     },
@@ -86,7 +240,11 @@
       "id": "noise",
       "prompt": "Of 300 alerts a day, 280 say a disk is 71% full, growing 1% a month. What do you change?",
       "answer": "Make that a ticket, and alert near full",
-      "wrong": ["Send those alerts to a second person", "Raise every alert limit to 90 percent", "Turn disk monitoring off on those hosts"],
+      "wrong": [
+        "Send those alerts to a second person",
+        "Raise every alert limit to 90 percent",
+        "Turn disk monitoring off on those hosts"
+      ],
       "why": "An alert means act now. A disk with months of room is planned work.",
       "hint": "Does anyone have to act tonight? Part 3."
     },
@@ -94,7 +252,11 @@
       "id": "ping",
       "prompt": "The shop answers ping and its web service shows as running, yet orders failed for an hour unnoticed. Which check would have caught it?",
       "answer": "One that places a test order",
-      "wrong": ["One that loads the shop's front page", "One that checks the database port", "One that warns of a nearly full disk"],
+      "wrong": [
+        "One that loads the shop's front page",
+        "One that checks the database port",
+        "One that warns of a nearly full disk"
+      ],
       "why": "Test what the user does. A page can load and a port can answer while ordering still fails.",
       "hint": "What was the user unable to do? Part 3."
     },
@@ -102,9 +264,13 @@
       "id": "blame",
       "prompt": "An admin ran a delete on the live server, thinking it was the test one. Which follow-up lowers the chance most?",
       "answer": "Make the two prompts look clearly different",
-      "wrong": ["Remind all admins to read the prompt first", "Take the delete rights away from that admin", "Back up the live server every single hour"],
+      "wrong": [
+        "Remind all admins to read the prompt first",
+        "Take the delete rights away from that admin",
+        "Back up the live server every single hour"
+      ],
       "why": "Change what allowed the mistake. The next person can make it too while both servers look the same.",
-      "hint": "What would stop a different, tired person from doing the same? Part 6."
+      "hint": "What would stop a different, tired person from doing the same? Part 5."
     }
   ],
   "practice": []

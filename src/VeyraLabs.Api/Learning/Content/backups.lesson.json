@@ -4,15 +4,17 @@
   "title": "Backups you can restore",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 22,
   "summary": "A backup is only as good as the last restore that worked. Decide what you can afford to lose, then prove you can get it back.",
   "after": [
     "files-and-folders"
   ],
   "machine": {
     "setup": [
-      "mkdir -p /home/student/data /home/student/copy /home/student/out",
+      "mkdir -p /home/student/data /home/student/copy /home/student/out /home/student/mirror /home/student/site",
       "printf 'id,total\\n1,40\\n' > /home/student/data/orders.csv",
+      "printf 'name\\nana\\n' > /home/student/data/users.csv",
+      "echo 'hello' > /home/student/site/index.html",
       "chown -R student:student /home/student"
     ]
   },
@@ -20,67 +22,178 @@
     {
       "title": "What can go wrong",
       "text": [
-        "Data is lost by mistakes, broken hardware, theft, fire and **ransomware**, which encrypts files and asks for money. A second drive in the same machine survives only some of these.",
+        "A backup is a second copy of data, kept so that you can get it back. Data is lost by mistakes, broken hardware, theft, fire and **ransomware**, which encrypts files and asks for money.",
+        "A common rule is **3-2-1**: three copies, on two kinds of storage, with one somewhere else. Against ransomware, one copy should also be **offline**, unplugged, or unchangeable."
+      ],
+      "list": [
+        "- A second disk in the same server survives a disk failing, and nothing else\n- `cp -a <folder> <copy>` (`--archive`): copy a folder, keeping times and permissions\n- `ls -l <folder>`: what is in it, with sizes"
+      ],
+      "steps": [
+        {
+          "type": "ls -l data",
+          "see": "The data to protect: two files.",
+          "output": "total 8\n-rw-r--r-- 1 student student 14 Jan  1 03:35 orders.csv\n-rw-r--r-- 1 student student  9 Jan  1 03:35 users.csv"
+        },
+        {
+          "type": "cp -a data mirror/data-copy",
+          "see": "No output means that it worked."
+        },
+        {
+          "type": "ls -l mirror/data-copy",
+          "see": "The copy has the same files and sizes. It is on the same disk, so it would not survive that disk.",
+          "output": "total 8\n-rw-r--r-- 1 student student 14 Jan  1 03:35 orders.csv\n-rw-r--r-- 1 student student  9 Jan  1 03:35 users.csv"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ls mirror/data-copy",
+          "output": "orders.csv\nusers.csv",
+          "note": "Listing shows that names are there. It says nothing about whether the contents are right."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Copy the folder `site` into the folder `mirror`, keeping times and permissions. Then list the copy.",
+          "command": "cp -a site mirror/site\nls mirror/site",
+          "output": "index.html"
+        }
+      ],
+      "more": [
         "For example, a fire in a server room takes the server and every drive inside it.",
-        "A common rule is **3-2-1**: three copies, on two kinds of storage, with one somewhere else. Against ransomware, one copy should also be **offline** or unchangeable, so that an attacker on your network cannot spoil it.",
-        "For example, a USB drive unplugged after each backup cannot be reached from the network."
-      ]
-    },
-    {
-      "title": "Two numbers to agree",
-      "text": [
-        "**How much can we lose?** An hour of work or a day? This is the **recovery point objective** (RPO), and it sets how often to back up.",
-        "For example, a school that can lose a day of work backs up each night.",
-        "**How long can we be down?** This is the **recovery time objective** (RTO), and it sets how you restore. They are business decisions: ask, and write the answer down."
+        "A USB drive that is unplugged after each backup cannot be reached from the network."
       ]
     },
     {
       "title": "Full, incremental, differential",
       "text": [
-        "A **full** backup copies everything. An **incremental** copies what changed since the last full or incremental backup: small and quick, but a restore needs the full one and every incremental after it. A **differential** copies what changed since the last full: bigger each day, and a restore needs only two.",
-        "For example, to get back Wednesday night's files with incrementals, you load Sunday's full copy, then Monday's, Tuesday's and Wednesday's.",
-        "**Retention** says how long copies are kept. Keep some old ones: damage may not be noticed for weeks.",
+        "A **full** backup copies everything. An **incremental** copies what changed since the last backup of either kind. A **differential** copies what changed since the last full one.",
+        "Incrementals are small and quick, but a restore needs the full one and every incremental after it. A differential grows each day, and a restore needs only two.",
+        "`rsync` copies only what differs, which makes it a common tool for this."
+      ],
+      "list": [
+        "- `rsync -a <folder>/ <copy>/` (`--archive`): make the copy match, sending only what is new\n- The `/` after the folder name means what is inside it, not the folder itself\n- `-v` (`--verbose`): name each file that is sent\n- `echo 'text' >> <file>`: add a line to the end of a file"
+      ],
+      "steps": [
+        {
+          "type": "rsync -av data/ copy/",
+          "see": "The first run sends everything.",
+          "output": "sending incremental file list\norders.csv\nusers.csv\n\ntotal size is 23"
+        },
+        {
+          "type": "echo 'bo' >> data/users.csv",
+          "see": "One file changes."
+        },
+        {
+          "type": "rsync -av data/ copy/",
+          "see": "Only the changed file is sent the second time.",
+          "output": "sending incremental file list\nusers.csv\n\ntotal size is 26"
+        }
+      ],
+      "walk": [
+        {
+          "command": "rsync -av data/ copy/",
+          "output": "sending incremental file list\n\ntotal size is 26",
+          "note": "Nothing changed since the last run, so no file is listed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Bring a folder `spare` up to date with `data`, naming the files that are sent.",
+          "command": "rsync -av data/ spare/",
+          "output": "sending incremental file list\norders.csv\nusers.csv\n\ntotal size is 26"
+        }
+      ],
+      "more": [
+        "**Retention** says how long copies are kept. Keep some old ones, because damage may not be noticed for weeks. A plain copy that is made to match also copies the damage."
+      ]
+    },
+    {
+      "title": "Two numbers to agree",
+      "text": [
+        "How much can be lost, an hour of work or a day? That is the **recovery point objective** (RPO), and it sets how often to back up.",
+        "How long may the service be down? That is the **recovery time objective** (RTO), and it sets how you restore. Both are business decisions: ask, and write the answers down."
+      ],
+      "list": [
+        "- A day of lost work is fine: a backup each night\n- An hour at most: a backup each hour, or more often"
+      ],
+      "more": [
         "For example, monthly copies kept for a year let you open a spreadsheet as it was in March."
       ]
     },
     {
       "title": "Prove it by restoring",
       "text": [
-        "A job that reports success may have copied the wrong folder, or empty files. List what is inside, then restore into an **empty** place and open the result. Never test a restore on top of the live data."
+        "A job that reports success may have copied the wrong folder, or empty files. Look inside, restore into an **empty** place and open the result. Never test a restore on top of the live data."
+      ],
+      "list": [
+        "- `tar -czf <archive> <folder>`: pack a folder. `c` create, `z` compress, `f` the name\n- `tar -tzf <archive>`: list what is inside\n- `tar -xzf <archive> -C <folder>`: unpack into that folder\n- `diff -r <a> <b>` (`--recursive`): compare two folders. No output means they are the same\n- `sha256sum <file>`: a **checksum**, a short fingerprint of the contents\n- `sha256sum -c <list>` (`--check`): read a list of checksums and verify each file"
+      ],
+      "steps": [
+        {
+          "type": "tar -czf data.tar.gz data",
+          "see": "One compressed file that holds the folder."
+        },
+        {
+          "type": "tar -tzf data.tar.gz",
+          "see": "What is inside, without unpacking.",
+          "output": "data/\ndata/orders.csv\ndata/users.csv"
+        },
+        {
+          "type": "tar -xzf data.tar.gz -C out",
+          "see": "Unpacked into the empty folder `out`."
+        },
+        {
+          "type": "diff -r data out/data",
+          "see": "No output: the restored files are the same as the originals."
+        }
       ],
       "walk": [
         {
-          "command": "tar -czf copy/data.tar.gz data",
-          "output": "",
-          "note": "Pack the folder into one compressed file. No output means no error."
-        },
+          "command": "sha256sum data/orders.csv out/data/orders.csv",
+          "output": "e9b946e3666f0df9eb55b8f5a6b6b7aad54cb71ac115381d506b9d840a080c70  data/orders.csv\ne9b946e3666f0df9eb55b8f5a6b6b7aad54cb71ac115381d506b9d840a080c70  out/data/orders.csv",
+          "note": "Equal fingerprints mean equal contents. You can compare them even after the original is gone, if you wrote it down."
+        }
+      ],
+      "goals": [
         {
-          "command": "rm data/orders.csv",
-          "output": "",
-          "note": "The accident."
-        },
-        {
-          "command": "tar -tzf copy/data.tar.gz", "builds": true,
-          "output": "data/\ndata/orders.csv",
-          "note": "`t` lists what is inside without unpacking."
-        },
-        {
-          "command": "tar -xzf copy/data.tar.gz -C out", "builds": true,
-          "output": "",
-          "note": "`x` unpacks, here into `out`, an empty folder made earlier."
-        },
-        {
-          "command": "cat out/data/orders.csv",
-          "output": "id,total\n1,40",
-          "note": "Opened and checked. Now it can be copied back."
+          "task": "Back up the folder `site` as a compressed archive `site.tar.gz`, restore it into a new folder `check`, and prove that the restored files match.",
+          "command": "tar -czf site.tar.gz site\nmkdir check\ntar -xzf site.tar.gz -C check\ndiff -r site check/site\nls check/site",
+          "output": "index.html"
         }
       ]
     },
     {
       "title": "Databases and running programs",
       "text": [
-        "Copying the files of a busy database can catch it halfway through a change. Use the database's own backup tool, or a snapshot method it supports.",
-        "Back up the things needed to rebuild too: configuration, keys and the written steps. Watch that the job runs, and be told when it does not."
+        "Copying the files of a busy **database**, a program that stores records, can catch it halfway through a change. Use the database's own backup tool, or a snapshot method that it supports.",
+        "Back up what is needed to rebuild too: settings, keys and the written steps. Watch that the job runs, and be told when it does not."
+      ],
+      "list": [
+        "- A **snapshot** is the state of a disk or machine at one moment\n- `journalctl -u <name>`: what a backup service said when it ran"
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "Make a checksum file `sums` for the two files in `data`, then have the files checked against it.",
+          "command": "sha256sum data/orders.csv data/users.csv > sums\nsha256sum -c sums",
+          "output": "data/orders.csv: OK\ndata/users.csv: OK",
+          "note": "`-c` (`--check`) reads a list of checksums and verifies each file."
+        },
+        {
+          "task": "Pack `data` again as `today.tar.gz` and show that both files are in it.",
+          "command": "tar -czf today.tar.gz data\ntar -tzf today.tar.gz",
+          "output": "data/\ndata/orders.csv\ndata/users.csv"
+        },
+        {
+          "task": "Print the checksum of the orders file alone.",
+          "command": "sha256sum data/orders.csv",
+          "output": "e9b946e3666f0df9eb55b8f5a6b6b7aad54cb71ac115381d506b9d840a080c70  data/orders.csv"
+        }
       ]
     }
   ],
@@ -89,7 +202,11 @@
       "id": "restore",
       "prompt": "A backup job has reported success for a year. Which fact proves it can be used?",
       "answer": "A recent restore that opened",
-      "wrong": ["The size of the backup folder", "365 green results in a row", "A script that has not changed"],
+      "wrong": [
+        "The size of the backup folder",
+        "365 green results in a row",
+        "A script that has not changed"
+      ],
       "why": "A job can succeed on the wrong folder or empty files.",
       "hint": "What could succeed and still be useless? Part 4."
     },
@@ -97,7 +214,11 @@
       "id": "ransom",
       "prompt": "Backups go to a share that the server can write to. Ransomware takes the server. What happens to the backups?",
       "answer": "They can be encrypted too",
-      "wrong": ["They are safe, being on another disk", "They are safe if older than a day", "They are removed only if the server restarts"],
+      "wrong": [
+        "They are safe, being on another disk",
+        "They are safe if older than a day",
+        "They are removed only if the server restarts"
+      ],
       "why": "Anything the server can change, the malware can change.",
       "hint": "What can the malware reach? Part 1."
     },
@@ -105,31 +226,47 @@
       "id": "rpo",
       "prompt": "Orders may lose at most 1 hour of data, and the site may be down for 8 hours. Which sets how often you back up?",
       "answer": "The 1 hour",
-      "wrong": ["The 8 hours", "Both added together", "Neither of them"],
+      "wrong": [
+        "The 8 hours",
+        "Both added together",
+        "Neither of them"
+      ],
       "why": "The recovery point sets frequency; recovery time sets how you restore.",
-      "hint": "Which number is about lost data? Part 2."
+      "hint": "Which number is about lost data? Part 3."
     },
     {
       "id": "incr",
       "prompt": "Full backup Sunday, incrementals each night. Tuesday's is damaged. What can you restore to?",
       "answer": "Monday night",
-      "wrong": ["Wednesday night, skipping Tuesday", "Only Sunday night", "Tuesday noon, from the full one"],
+      "wrong": [
+        "Wednesday night, skipping Tuesday",
+        "Only Sunday night",
+        "Tuesday noon, from the full one"
+      ],
       "why": "Each incremental holds only what changed since the one before, so the chain breaks at Tuesday.",
-      "hint": "What does Wednesday's incremental assume? Part 3."
+      "hint": "What does Wednesday's incremental assume? Part 2."
     },
     {
       "id": "keep",
       "prompt": "A file was damaged 6 weeks ago and noticed today. You keep 7 daily copies. What can you restore?",
       "answer": "No good copy remains",
-      "wrong": ["The copy from 7 days ago", "The newest copy, fixed", "A copy rebuilt from all seven"],
+      "wrong": [
+        "The copy from 7 days ago",
+        "The newest copy, fixed",
+        "A copy rebuilt from all seven"
+      ],
       "why": "All seven hold the damaged file.",
-      "hint": "When was each kept copy made? Part 3."
+      "hint": "When was each kept copy made? Part 2."
     },
     {
       "id": "where",
       "prompt": "A server's nightly copy goes to a second disk in the same server. Which disaster does it survive?",
       "answer": "One disk failing",
-      "wrong": ["A fire in the room", "Theft of the server", "Ransomware on the server"],
+      "wrong": [
+        "A fire in the room",
+        "Theft of the server",
+        "Ransomware on the server"
+      ],
       "why": "It shares everything else with the original.",
       "hint": "What do the copy and original have in common? Part 1."
     }

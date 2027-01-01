@@ -4,53 +4,203 @@
   "title": "Filesystems and where they are mounted",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 20,
   "summary": "One tree of directories can span several filesystems. Each has its own space, options and ways to fail.",
   "after": [
     "disk-space"
   ],
+  "machine": {
+    "setup": [
+      "printf '# device mount-point type options dump pass\\nUUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642 / ext4 defaults 0 1\\n' > /etc/fstab",
+      "mkdir -p /srv/site /data"
+    ]
+  },
   "parts": [
     {
       "title": "One tree, several filesystems",
       "text": [
-        "A filesystem is attached at a directory, its **mount point**. Files under it live on that filesystem, so one can be full while another is empty.",
-        "Mounting over a directory that has files hides them until it is unmounted.",
-        "For example, a script writes into `/mnt/backup` while the disk is not mounted. Once it is mounted, those files seem to be gone."
+        "Linux shows every file in one tree of folders that starts at `/`. The files can still be spread over several disks, each with its own space.",
+        "A **filesystem** is the way a disk, or part of one, is organised to hold files. It is attached at a folder, its **mount point**, and the files under that folder live on it. So one filesystem can be full while another is empty.",
+        "Mounting over a folder that already holds files hides them until it is unmounted. It does not delete them."
+      ],
+      "list": [
+        "- `findmnt`: what is mounted where. `findmnt /` shows one mount point\n- `SOURCE`: the disk or part of it. `FSTYPE`: the type of filesystem, such as `ext4`\n- `OPTIONS`: how it is mounted. `rw` means writable, `ro` read only\n- `df -h <folder>`: the filesystem a folder is on, and how full it is\n- `df -T` (`--print-type`): all filesystems, with their types"
+      ],
+      "steps": [
+        {
+          "type": "findmnt /",
+          "see": "The filesystem behind `/`: on the part of the disk named `/dev/sda2`, of type `ext4`, writable.",
+          "output": "TARGET SOURCE FSTYPE OPTIONS\n/ /dev/sda2 ext4 rw,relatime"
+        },
+        {
+          "type": "df -T",
+          "see": "The same disk, with its size and how full it is.",
+          "output": "Filesystem     Type 1K-blocks    Used Available Use% Mounted on\n/dev/sda2      ext4  25600000 6350000  18100000  26% /"
+        }
       ],
       "walk": [
         {
-          "command": "findmnt /",
-          "output": "TARGET SOURCE   FSTYPE OPTIONS\n/      /dev/vda ext4   rw,relatime",
-          "note": "The device, filesystem type and options behind a directory. `rw` means writable, `ro` read only."
+          "command": "df -h /srv/site",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /",
+          "note": "`/srv/site` has no filesystem of its own, so the answer is the one mounted on `/`."
         }
-      ]
-    },
-    {
-      "title": "Mounting at boot",
-      "text": [
-        "`/etc/fstab` lists what to mount at boot: device, mount point, type, options and two numbers for dump and fsck order. Name devices by `UUID=`, because names like `/dev/sdb` can change.",
-        "A wrong line can stop the machine booting into normal mode. Run `sudo findmnt --verify` after editing. `nofail` lets boot continue when a device is absent.",
-        "For example, a UUID typed with one wrong character is reported by `findmnt --verify` as a required source that cannot be reached."
-      ]
-    },
-    {
-      "title": "Read only all of a sudden",
-      "text": [
-        "ext4 can be set to remount itself read only (`errors=remount-ro`) when it finds errors, so that damage does not spread. Look in `journalctl -k` for the reason before remounting."
+      ],
+      "goals": [
+        {
+          "task": "With which options is `/` mounted? Find the answer.",
+          "command": "findmnt /",
+          "output": "TARGET SOURCE FSTYPE OPTIONS\n/ /dev/sda2 ext4 rw,relatime"
+        },
+        {
+          "task": "On which filesystem does the folder `/data` live? Show it with its size.",
+          "command": "df -h /data",
+          "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /"
+        }
+      ],
+      "more": [
+        "For example, a script writes into `/mnt/backup` while the backup disk is not mounted. Once the disk is mounted, those files seem to be gone. They still sit on `/`, underneath, and still take room there."
       ]
     },
     {
       "title": "Disks, partitions and names",
       "text": [
-        "`lsblk` lists block devices: disks, the partitions on them and where each is mounted. A new disk is not usable until it has a filesystem, made with a command such as `mkfs.ext4`, and is mounted. `mkfs` erases what was there, so check the device name twice.",
-        "For example, `sudo blkid /dev/sdc1` answering `TYPE=\"ext4\"` shows that the partition already has a filesystem, mounted or not.",
-        "A filesystem can run out of **inodes**, one of which each file needs, while space is still free. `df -i` shows them."
+        "A disk is usually cut into **partitions**, parts that are used separately. Linux calls disks and partitions **block devices**, and gives them names such as `/dev/sda` and `/dev/sda2`.",
+        "A new partition cannot be used until it has a filesystem and is mounted."
+      ],
+      "list": [
+        "- `lsblk` (list block devices): disks, their partitions and where each is mounted\n- `lsblk -f` (`--fs`): also the filesystem type and **UUID**, a long identifier stored on the filesystem\n- `sudo blkid`: type and UUID of every filesystem\n- `mkfs.ext4 <device>`: make a new filesystem. It **erases** what was there. The practice server does not have it"
+      ],
+      "steps": [
+        {
+          "type": "lsblk",
+          "see": "One disk, `sda`, with two partitions. Only the second is mounted.",
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nsda      8:0    0  25G  0 disk\n├─sda1   8:1    0   1M  0 part\n└─sda2   8:2    0  25G  0 part /"
+        },
+        {
+          "type": "lsblk -f",
+          "see": "`sda1` shows no filesystem type. Here it is a small area that the start-up uses.",
+          "output": "NAME   FSTYPE LABEL  UUID                                 MOUNTPOINTS\nsda\n├─sda1\n└─sda2 ext4          c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642 /"
+        },
+        {
+          "type": "sudo blkid",
+          "see": "The same UUID, which you will need for the next part.",
+          "output": "/dev/sda2: UUID=\"c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\""
+        }
       ],
       "walk": [
         {
-          "command": "df -i /",
-          "output": "Filesystem      Inodes  IUsed   IFree IUse% Mounted on\n/dev/vda1      2383360 102213 2281147    5% /",
-          "note": "Inodes, not bytes. Here 5% are in use."
+          "command": "sudo blkid /dev/sda1",
+          "output": "",
+          "note": "Nothing: no filesystem was found on it. That does not prove it is empty or unused, so never format a partition on that alone."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which partition holds the mounted root filesystem, and how large is it?",
+          "command": "lsblk",
+          "output": "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nsda      8:0    0  25G  0 disk\n├─sda1   8:1    0   1M  0 part\n└─sda2   8:2    0  25G  0 part /"
+        },
+        {
+          "task": "Print the UUID of the root filesystem, with its type.",
+          "command": "sudo blkid",
+          "output": "/dev/sda2: UUID=\"c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\""
+        }
+      ],
+      "more": [
+        "A filesystem can run out of **inodes**, one of which each file needs, while bytes are still free. `df -i` shows them."
+      ]
+    },
+    {
+      "title": "Mounting at boot",
+      "text": [
+        "`/etc/fstab` lists what to mount at every start. Without a line there, a filesystem that you mounted by hand is gone after a restart.",
+        "Name a disk by `UUID=`, because names such as `/dev/sdb` can change when disks are added."
+      ],
+      "list": [
+        "- Six fields on a line: the disk, the mount point, the type, the options, and two numbers\n- The first number is for an old backup tool and is 0. The second orders the check at boot: 1 for `/`, 2 for others, 0 for none\n- `nofail`: an option that lets the start go on when the disk is missing\n- `sudo findmnt --verify`: check the file without mounting anything\n- `echo '<line>' | sudo tee -a <file>`: add a line at the end. Without `-a` (`--append`) the file is replaced"
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/fstab",
+          "see": "One comment line, and one line for `/`.",
+          "output": "# device mount-point type options dump pass\nUUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642 / ext4 defaults 0 1"
+        },
+        {
+          "type": "sudo findmnt --verify",
+          "see": "Every line points at something that is there.",
+          "output": "Success, no errors or warnings detected"
+        }
+      ],
+      "walk": [
+        {
+          "command": "echo 'UUID=aaaa-bbbb /data ext4 defaults 0 2' | tee fstab.test; cat fstab.test",
+          "output": "UUID=aaaa-bbbb /data ext4 defaults 0 2\nUUID=aaaa-bbbb /data ext4 defaults 0 2",
+          "note": "A copy to try a line on, in your own folder. Nothing at boot reads it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Add a line to the real `/etc/fstab` for a disk with `UUID=aaaa-bbbb` at `/data`, of type ext4. Then run the check and read what it says.",
+          "command": "echo 'UUID=aaaa-bbbb /data ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo findmnt --verify",
+          "output": "UUID=aaaa-bbbb /data ext4 defaults 0 2\n/data\n   [E] unreachable on boot required source: UUID=aaaa-bbbb\n\n0 parse errors, 1 error, 0 warnings",
+          "note": "Never restart a server while the check reports an error. Put `#` in front of the line, with `sudo nano /etc/fstab`, to switch it off."
+        }
+      ],
+      "more": [
+        "After a change, `sudo mount -a` mounts what is listed and not yet mounted, so that a mistake shows at once. The practice server does not have it."
+      ]
+    },
+    {
+      "title": "Read only all of a sudden",
+      "text": [
+        "`ext4` can be set to remount itself read only when it finds errors, so that damage does not spread. Programs then fail to write, although there is room.",
+        "Read the kernel's messages for the reason before you try to make it writable again."
+      ],
+      "list": [
+        "- `errors=remount-ro`: the mount option that does this\n- `findmnt /`: `ro` in `OPTIONS` shows that it happened\n- `sudo dmesg`: the kernel's messages\n- `| grep <word>`: only the lines with the word"
+      ],
+      "steps": [
+        {
+          "type": "sudo dmesg | grep EXT4",
+          "see": "The kernel mounted the filesystem normally here. An error would be reported in the same place.",
+          "output": "[    1.911870] EXT4-fs (sda2): mounted filesystem with ordered data mode. Quota mode: none."
+        }
+      ],
+      "walk": [
+        {
+          "command": "findmnt /",
+          "output": "TARGET SOURCE FSTYPE OPTIONS\n/ /dev/sda2 ext4 rw,relatime",
+          "note": "`rw` is at the start of the options, so nothing has turned read only."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Search the kernel messages for lines about the disk named `sda`.",
+          "command": "sudo dmesg | grep sda",
+          "output": "[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.8.0-45-generic root=/dev/sda2 ro\n[    1.402118] sd 0:0:0:0: [sda] 52428800 512-byte logical blocks: (26.8 GB/25.0 GiB)\n[    1.911870] EXT4-fs (sda2): mounted filesystem with ordered data mode. Quota mode: none."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command or option to use."
+      ],
+      "goals": [
+        {
+          "task": "List every filesystem with its type and how full it is.",
+          "command": "df -T",
+          "output": "Filesystem     Type 1K-blocks    Used Available Use% Mounted on\n/dev/sda2      ext4  25600000 6350000  18100000  26% /"
+        },
+        {
+          "task": "Which disks and partitions are there, and what is on each of them?",
+          "command": "lsblk -f",
+          "output": "NAME   FSTYPE LABEL  UUID                                 MOUNTPOINTS\nsda\n├─sda1\n└─sda2 ext4          c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642 /"
+        },
+        {
+          "task": "Is the root filesystem writable right now?",
+          "command": "findmnt /",
+          "output": "TARGET SOURCE FSTYPE OPTIONS\n/ /dev/sda2 ext4 rw,relatime"
         }
       ]
     }
@@ -60,7 +210,11 @@
       "id": "separate",
       "prompt": "`/var` is its own filesystem and is full. You delete large files in `/home` on `/`. What changes for a service writing to `/var`?",
       "answer": "Nothing, it still cannot write",
-      "wrong": ["It can write again at once", "It writes into `/home` instead", "It can write after a restart"],
+      "wrong": [
+        "It can write again at once",
+        "It writes into `/home` instead",
+        "It can write after a restart"
+      ],
       "why": "The room you freed is on another filesystem.",
       "hint": "Which filesystem does `/var` use? Part 1."
     },
@@ -68,7 +222,11 @@
       "id": "hidden",
       "prompt": "A script wrote into `/mnt/backup` while the disk was not mounted. The disk is mounted now. How do you reach those files?",
       "answer": "Unmount the disk, then look",
-      "wrong": ["Look on the backup disk", "Restart the server, then look", "Run `sudo mount -a`, then look"],
+      "wrong": [
+        "Look on the backup disk",
+        "Restart the server, then look",
+        "Run `sudo mount -a`, then look"
+      ],
       "why": "The files are on the filesystem underneath, hidden while something is mounted over the folder.",
       "hint": "What hides them? Part 1."
     },
@@ -76,25 +234,37 @@
       "id": "uuid",
       "prompt": "A server boots and `/dev/sdb` is now another disk. An fstab line names `/dev/sdb1`. What goes wrong?",
       "answer": "The wrong disk may be mounted",
-      "wrong": ["Nothing, names are fixed", "The line is ignored as a comment", "Both disks are mounted together"],
+      "wrong": [
+        "Nothing, names are fixed",
+        "The line is ignored as a comment",
+        "Both disks are mounted together"
+      ],
       "why": "Device names can change; a `UUID=` follows the filesystem.",
-      "hint": "What identifies a disk that does not move? Part 2."
+      "hint": "What identifies a disk that does not move? Part 3."
     },
     {
       "id": "verify",
       "prompt": "A server does not answer after a restart. Yesterday someone added a line to `/etc/fstab`. How do you get in to repair it?",
       "answer": "Through its console",
-      "wrong": ["Over SSH, as always", "Through its web page", "By mounting it remotely"],
+      "wrong": [
+        "Over SSH, as always",
+        "Through its web page",
+        "By mounting it remotely"
+      ],
       "why": "A start that stops early has no network services. The console shows the machine as if you sat at it.",
-      "hint": "What runs when the start stops in emergency? Part 2."
+      "hint": "What runs when the start stops in emergency? Part 3."
     },
     {
       "id": "mkfs",
       "prompt": "`lsblk` shows a partition with no mount point. A colleague says that means it is empty and can be formatted. What do you say?",
       "answer": "No: it may still hold files",
-      "wrong": ["Yes, unmounted means empty", "Yes, `mkfs` keeps any files", "No: unmounted disks cannot be"],
+      "wrong": [
+        "Yes, unmounted means empty",
+        "Yes, `mkfs` keeps any files",
+        "No: unmounted disks cannot be"
+      ],
       "why": "Not mounted only means not attached to the tree. `mkfs` erases whatever filesystem is there.",
-      "hint": "What does a missing mount point tell you? Part 4."
+      "hint": "What does a missing mount point tell you? Part 2."
     }
   ],
   "practice": [

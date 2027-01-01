@@ -4,60 +4,230 @@
   "title": "Finding the cause in the logs",
   "skill": "log-analysis",
   "difficulty": 1,
-  "minutes": 14,
+  "minutes": 22,
   "summary": "Narrow the journal to one service and one stretch of time, then read for the first thing that went wrong.",
   "after": [
     "services"
   ],
+  "machine": {
+    "setup": [
+      "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/local/bin/start-web\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",
+      "printf '[Unit]\\nDescription=Demo clock\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/clock.service",
+      "mkdir -p /var/log/demo /etc/logrotate.d",
+      "printf '03:00:01 web starting\\n03:00:01 reading /etc/demo/web.conf\\n03:00:02 could not open /etc/demo/web.conf: Permission denied\\n03:00:02 web giving up\\n03:05:10 check: web is not answering\\n03:10:10 check: web is not answering\\n' > /var/log/demo/web.log",
+      "printf 'old\\n' > /var/log/demo/web.log.1",
+      "printf '/var/log/demo/*.log {\\n    weekly\\n    rotate 4\\n    compress\\n}\\n' > /etc/logrotate.d/demo",
+      "systemctl daemon-reload",
+      "systemctl start clock",
+      "systemctl start web || true"
+    ]
+  },
   "parts": [
     {
       "title": "Ask for less",
       "text": [
-        "The journal holds what services print and what systemd says about them. Read all of it and you learn nothing, so narrow it first.",
-        "`-u <name>` keeps one unit, `-b` this boot, `--since \"15 min ago\"` a stretch of time, `-p err` errors and worse, `-n 20` the last 20 lines and `-f` follows new ones.",
-        "For example, `journalctl -u ssh --since \"2 hours ago\"` shows what the sign-in service wrote in that time and nothing older."
+        "When something breaks, the machine has usually written down why. The trouble is that it wrote down much else too.",
+        "On a server with systemd, the **journal** collects what services print, what the kernel reports and what systemd says about each unit. Read all of it and you learn nothing, so narrow it first: to one unit, one stretch of time, or the last few lines."
+      ],
+      "list": [
+        "- `journalctl`: the whole journal, oldest first\n- `-u <name>` (`--unit`): only one unit\n- `-n <number>` (`--lines`): only that many lines from the end\n- `--since \"15 min ago\"`: only what is newer than that. `--until` sets the other end\n- `-b` (`--boot`): only since this start\n- `-f` (`--follow`): keep showing new lines as they come. Leave with Ctrl+C\n- `--no-pager`: print straight out, not in a viewer that you leave with `q`"
+      ],
+      "steps": [
+        {
+          "type": "journalctl --no-pager",
+          "see": "Everything, here only a few lines. Each starts with the date and time, then the machine, then who wrote it.",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Started clock.service.\nJan 01 03:35:28 veyra-sim web: Failed at step EXEC spawning /usr/local/bin/start-web: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: web.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
+        },
+        {
+          "type": "journalctl -u clock --no-pager",
+          "see": "One unit only. The clock started and has said nothing since.",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Started clock.service."
+        }
       ],
       "walk": [
         {
-          "command": "journalctl -u web.service -n 4 --no-pager",
-          "noTry": "The practice server has no web service",
-          "output": "Mar 03 09:12:01 demo systemd[1]: Started web.service - Demo web server.\nMar 03 09:12:01 demo web[812]: could not open /etc/demo/web.conf: Permission denied\nMar 03 09:12:01 demo systemd[1]: web.service: Main process exited, code=exited, status=1/FAILURE\nMar 03 09:12:01 demo systemd[1]: web.service: Failed with result 'exit-code'.",
-          "note": "The last two lines only say that it failed. The line before them says why."
+          "command": "journalctl -u web -n 1 --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server.",
+          "note": "The last line only says that the start failed. The reason is above it, so take more lines."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the last 2 journal lines about `web`.",
+          "command": "journalctl -u web -n 2 --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: web.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
         },
         {
-          "command": "journalctl -u web.service -p err -b --no-pager",
-          "output": "-- No entries --",
-          "note": "Nothing: no line was marked as an error, although the service failed. Programs often print their reason as ordinary output."
+          "task": "Show what the journal received in the last 10 minutes.",
+          "command": "journalctl --since \"10 min ago\" --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Started clock.service.\nJan 01 03:35:28 veyra-sim web: Failed at step EXEC spawning /usr/local/bin/start-web: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: web.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
+        },
+        {
+          "task": "Show only the journal lines since this start that are about `clock`.",
+          "command": "journalctl -b -u clock --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Started clock.service."
+        }
+      ]
+    },
+    {
+      "title": "Who writes, and how serious",
+      "text": [
+        "Each journal line has a **priority**, from `emerg`, the worst, down to `debug`. You can ask for one level and everything worse.",
+        "The sender chooses the priority. A program may report a fatal problem as `info`, so a filter for errors can hide the very line you need.",
+        "Some programs keep their own files under `/var/log` as well as, or instead of, writing to the journal. A web server, for example, writes each request to a file of its own."
+      ],
+      "list": [
+        "- `-p err` (`--priority`): errors and worse\n- `cat <file>`: print a file\n- `tail -n <number> <file>`: its last lines\n- `grep <word> <file>`: only the lines with the word\n- `sudo`: in front of a command, for files that only root may read"
+      ],
+      "steps": [
+        {
+          "type": "journalctl -u web --no-pager",
+          "see": "The first line is the most useful: the program that the service should run is missing.",
+          "output": "Jan 01 03:35:28 veyra-sim web: Failed at step EXEC spawning /usr/local/bin/start-web: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: web.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
+        },
+        {
+          "type": "ls /var/log/demo",
+          "see": "This demo web server also has a log of its own.",
+          "output": "web.log\nweb.log.1"
+        },
+        {
+          "type": "cat /var/log/demo/web.log",
+          "see": "A longer story, in the program’s own words, from an earlier run.",
+          "output": "03:00:01 web starting\n03:00:01 reading /etc/demo/web.conf\n03:00:02 could not open /etc/demo/web.conf: Permission denied\n03:00:02 web giving up\n03:05:10 check: web is not answering\n03:10:10 check: web is not answering"
+        }
+      ],
+      "walk": [
+        {
+          "command": "journalctl -u web -p err --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server.",
+          "note": "Only the report that the start failed counts as an error here. The line that says why is filtered out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "In the web server’s own log, find the lines about `web.conf`.",
+          "command": "grep web.conf /var/log/demo/web.log",
+          "output": "03:00:01 reading /etc/demo/web.conf\n03:00:02 could not open /etc/demo/web.conf: Permission denied"
+        },
+        {
+          "task": "Print the last 2 lines of that log.",
+          "command": "tail -n 2 /var/log/demo/web.log",
+          "output": "03:05:10 check: web is not answering\n03:10:10 check: web is not answering"
         }
       ]
     },
     {
       "title": "Read it as a timeline",
       "text": [
-        "Find the first line that is unexpected. Later errors are often its consequences. Then note who reported it, `systemd` or the program itself, and check the claim yourself before changing anything: the file it names, the address, the account.",
+        "Find the **first** line that is unexpected. Later errors are often only its results. Then note who reported it, `systemd` or the program itself.",
+        "Check the claim before you change anything: look at the file, the address or the account that the line names.",
         "For example, `disk full` at 03:00 is followed by a hundred `cannot write` lines. Freeing space ends all of them."
-      ]
-    },
-    {
-      "title": "Who writes, and how serious",
-      "text": [
-        "On a systemd server, the **journal** collects what services print, what the kernel reports and messages sent to the system log, each stamped with a time, the sender and a **priority** from emergency to debug. Some programs still keep their own files under `/var/log`.",
-        "For example, a web server writes each request to `/var/log/nginx/access.log`, while `journalctl -u nginx` shows only its starts and stops.",
-        "Priority is whatever the sender chose. A program may call a fatal problem \"info\", so filtering by errors can hide the line you need."
+      ],
+      "list": [
+        "- `head -n <number> <file>`: the first lines of a file\n- `grep -n <word> <file>`: also show the line number of each match\n- `grep -c <word> <file>`: print how many lines match\n- `ls -l <file>`: whether the file is there, and who may read it"
+      ],
+      "steps": [
+        {
+          "type": "grep -n \"web\" /var/log/demo/web.log",
+          "see": "Line numbers show the order. The trouble starts at one line, and the checks that fail later only report it again.",
+          "output": "1:03:00:01 web starting\n2:03:00:01 reading /etc/demo/web.conf\n3:03:00:02 could not open /etc/demo/web.conf: Permission denied\n4:03:00:02 web giving up\n5:03:05:10 check: web is not answering\n6:03:10:10 check: web is not answering"
+        },
+        {
+          "type": "ls -l /etc/demo/web.conf",
+          "see": "Checking the claim. The log complained about this file, and here it is not there at all. The file or this log may have changed since.",
+          "output": "ls: cannot access '/etc/demo/web.conf': No such file or directory"
+        }
+      ],
+      "walk": [
+        {
+          "command": "grep -c \"not answering\" /var/log/demo/web.log",
+          "output": "2",
+          "note": "Many lines can report one fault. Two of these only say that it is still broken."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print the first 3 lines of the web server’s log.",
+          "command": "head -n 3 /var/log/demo/web.log",
+          "output": "03:00:01 web starting\n03:00:01 reading /etc/demo/web.conf\n03:00:02 could not open /etc/demo/web.conf: Permission denied"
+        },
+        {
+          "task": "Find the line that first says something went wrong, together with its number.",
+          "command": "grep -n \"could not\" /var/log/demo/web.log",
+          "output": "3:03:00:02 could not open /etc/demo/web.conf: Permission denied"
+        }
       ]
     },
     {
       "title": "How long logs are kept",
       "text": [
-        "Logs take disk space, so old ones are thrown away. The journal limits its own size. `journalctl --disk-usage` shows what it takes now. On Ubuntu it is normally kept on disk in `/var/log/journal`, across restarts. If its settings say `Storage=volatile`, it lives in memory and is lost at restart.",
-        "For example, on a system set to `Storage=volatile`, `journalctl -b -1` after a restart finds nothing about the earlier start.",
-        "Text files under `/var/log` are handled by **logrotate**, which renames a log, starts a new one, compresses old ones and deletes the oldest. Its rules are in `/etc/logrotate.d/`. How long you keep logs decides how far back you can investigate."
+        "Logs take disk space, so old ones are thrown away. How long they are kept decides how far back you can look.",
+        "The journal limits its own size. On Ubuntu it is normally kept on disk in `/var/log/journal`, across restarts. Where it is set to `Storage=volatile`, it lives in memory and is gone after a restart.",
+        "Text files under `/var/log` are handled by **logrotate**. It renames a log, starts a new one, compresses old ones and deletes the oldest."
+      ],
+      "list": [
+        "- `journalctl --disk-usage`: how much space the journal takes\n- `/etc/logrotate.d/`: one file of rules for each program\n- `weekly`: start a new log every week\n- `rotate 4`: keep 4 old ones\n- `compress`: pack the old ones, so that they take less room"
+      ],
+      "steps": [
+        {
+          "type": "journalctl --disk-usage",
+          "see": "A new system, with little written yet.",
+          "output": "Archived and active journals take up 8.0M in the file system."
+        },
+        {
+          "type": "cat /etc/logrotate.d/demo",
+          "see": "The rules for every file that ends in `.log` in this folder: a new log each week, four old ones kept and packed.",
+          "output": "/var/log/demo/*.log {\n    weekly\n    rotate 4\n    compress\n}"
+        }
       ],
       "walk": [
         {
-          "command": "journalctl --disk-usage",
-          "output": "Archived and active journals take up 8M in the file system.",
-          "note": "A new system, with little written yet."
+          "command": "ls /var/log/demo",
+          "output": "web.log\nweb.log.1",
+          "note": "`web.log.1` is the log before the current one. Logrotate added the number when it renamed it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which rule files for logrotate are on this server?",
+          "command": "ls /etc/logrotate.d",
+          "output": "demo"
+        },
+        {
+          "task": "How many old logs does the demo rule keep? Print only that line.",
+          "command": "grep rotate /etc/logrotate.d/demo",
+          "output": "    rotate 4"
+        }
+      ],
+      "more": [
+        "On a system with `Storage=volatile`, `journalctl -b -1`, which asks for the start before this one, finds nothing."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above, and no goal says which command to use. One service here has failed."
+      ],
+      "goals": [
+        {
+          "task": "Find every journal line since this start that systemd marked as an error.",
+          "command": "journalctl -b -p err --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
+        },
+        {
+          "task": "Read everything the journal holds about the failed service, and find the line that gives the reason.",
+          "command": "journalctl -u web --no-pager",
+          "output": "Jan 01 03:35:28 veyra-sim web: Failed at step EXEC spawning /usr/local/bin/start-web: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: web.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
+        },
+        {
+          "task": "Save the lines of the web server’s own log that mention the check to `checks.txt`, then print that file.",
+          "command": "grep check /var/log/demo/web.log > checks.txt\ncat checks.txt",
+          "output": "03:05:10 check: web is not answering\n03:10:10 check: web is not answering"
+        },
+        {
+          "task": "How many lines does the web server’s own log have?",
+          "command": "wc -l /var/log/demo/web.log",
+          "output": "6 /var/log/demo/web.log"
         }
       ]
     }
@@ -67,31 +237,47 @@
       "id": "unit",
       "prompt": "The journal has: 02:00 `app: cannot open /srv/app/key: Permission denied`, 02:00 `systemd: app.service failed`, 02:05 `web: upstream app not responding`. What do you fix first?",
       "answer": "Access to `/srv/app/key`",
-      "wrong": ["The `web` service", "`app.service`'s entry in systemd", "The network between `web` and `app`"],
+      "wrong": [
+        "The `web` service",
+        "`app.service`'s entry in systemd",
+        "The network between `web` and `app`"
+      ],
       "why": "The first unexpected line is the cause; the others follow from it.",
-      "hint": "Order the lines and ask which could cause which. Part 2."
+      "hint": "Order the lines and ask which could cause which. Part 3."
     },
     {
       "id": "first",
       "prompt": "A log shows at 09:00 \"cannot connect to database\", then fifty \"request failed\" lines. You restart the web service and they come back. Why?",
       "answer": "The database problem that causes them is still there",
-      "wrong": ["The journal must be cleared first", "Restarting the service hides the errors for a short while only", "Fifty lines mean fifty separate faults"],
+      "wrong": [
+        "The journal must be cleared first",
+        "Restarting the service hides the errors for a short while only",
+        "Fifty lines mean fifty separate faults"
+      ],
       "why": "Later errors are often consequences of the first one.",
-      "hint": "Which line came first, and did the restart touch its cause? Part 2."
+      "hint": "Which line came first, and did the restart touch its cause? Part 3."
     },
     {
       "id": "priority",
       "prompt": "A service stops, `journalctl -p err -u app` shows nothing, and the program does log. What do you try?",
       "answer": "Read the unit's lines without `-p`",
-      "wrong": ["Add `-p emerg` so that the most serious lines are shown too", "Restart the journal service", "Delete the old log files"],
+      "wrong": [
+        "Add `-p emerg` so that the most serious lines are shown too",
+        "Restart the journal service",
+        "Delete the old log files"
+      ],
       "why": "The sender chooses the priority. A fatal problem may be marked `info`.",
-      "hint": "Who decides how serious a line is? Part 3."
+      "hint": "Who decides how serious a line is? Part 2."
     },
     {
       "id": "since",
       "prompt": "A fault showed up a quarter of an hour ago and is still going. Which command shows only what happened since then?",
       "answer": "`journalctl --since \"15 min ago\"`",
-      "wrong": ["`journalctl -n 15`", "`journalctl -b`", "`journalctl --disk-usage`"],
+      "wrong": [
+        "`journalctl -n 15`",
+        "`journalctl -b`",
+        "`journalctl --disk-usage`"
+      ],
       "why": "`-n 15` is fifteen lines, not fifteen minutes.",
       "hint": "Is the limit a number of lines or a time? Part 1."
     },
@@ -99,15 +285,23 @@
       "id": "how4",
       "prompt": "Users say the web server gave errors at 14:00. `journalctl -u nginx` has nothing at that time. What does that tell you?",
       "answer": "Little: requests are logged in files",
-      "wrong": ["The server had no errors at 14:00", "The server was stopped at 14:00", "The journal was cleared at 14:00"],
+      "wrong": [
+        "The server had no errors at 14:00",
+        "The server was stopped at 14:00",
+        "The journal was cleared at 14:00"
+      ],
       "why": "The journal holds what the service printed. A program may write its requests to its own files.",
-      "hint": "Who decides where a program writes? Part 3."
+      "hint": "Who decides where a program writes? Part 2."
     },
     {
       "id": "kept",
       "prompt": "A server restarted this morning, but the journal holds nothing from before. Its settings say `Storage=volatile`. Why?",
       "answer": "That journal lives in memory only",
-      "wrong": ["`logrotate` ran at the restart", "Old lines were filtered by `-p err`", "The disk had no free space"],
+      "wrong": [
+        "`logrotate` ran at the restart",
+        "Old lines were filtered by `-p err`",
+        "The disk had no free space"
+      ],
       "why": "With `Storage=volatile` the journal is lost at restart.",
       "hint": "Where is that journal stored? Part 4."
     }

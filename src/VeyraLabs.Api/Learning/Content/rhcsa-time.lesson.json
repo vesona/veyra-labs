@@ -64,7 +64,7 @@
         "The clock can be set by hand only while synchronising is off, because `chronyd` would change it back."
       ],
       "list": [
-        "- `timedatectl list-timezones`: every zone name\n- `sudo timedatectl set-timezone <Area/City>`: set the zone\n- `sudo timedatectl set-ntp true`: start `chronyd`, now and at boot\n- `sudo timedatectl set-ntp false`: stop it, and do not start it at boot\n- `sudo timedatectl set-time \"<year-month-day hour:minute:second>\"`: set the clock by hand"
+        "- `timedatectl list-timezones`: every zone name\n- `sudo timedatectl set-timezone <area>/<city>`: set the zone\n- `sudo timedatectl set-ntp true`: start `chronyd`, now and at boot\n- `sudo timedatectl set-ntp false`: stop it, and do not start it at boot\n- `sudo timedatectl set-time \"<date> <time>\"`: set the clock by hand, with a date such as `2027-01-31` and a time such as `09:30:00`"
       ],
       "steps": [
         {

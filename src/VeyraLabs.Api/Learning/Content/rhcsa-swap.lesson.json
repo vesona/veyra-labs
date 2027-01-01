@@ -146,7 +146,7 @@
       ],
       "then": [
         "To make swap on a volume larger, turn it off first. Then `lvextend` it, run `mkswap` again and turn it on.",
-        "The new `mkswap` changes the UUID, so a line that names the old one must change. `mkswap --uuid <UUID>` keeps the old one."
+        "The new `mkswap` changes the UUID, so a line that names the old one must change. `mkswap --uuid <uuid>` keeps the old one."
       ],
       "goals": [
         {

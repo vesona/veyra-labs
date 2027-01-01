@@ -134,7 +134,7 @@
         "Menu settings such as the waiting time go in `/etc/default/grub`. They do nothing until you build `grub.cfg` again."
       ],
       "list": [
-        "- `GRUB_TIMEOUT=5`: seconds the menu waits\n- `sudo sed -i 's/^<NAME>=.*/<NAME>=<value>/' <file>`: replace a setting; an editor does too\n- `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`: build the file\n- change kernel options with `grubby`, not in this file\n- `--update-bls-cmdline`: `grub2-mkconfig` then replaces the options of the entries with those of this file"
+        "- `GRUB_TIMEOUT=5`: seconds the menu waits\n- `sudo sed -i 's/^<name>=.*/<name>=<value>/' <file>`: replace a setting; an editor does too\n- `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`: build the file\n- change kernel options with `grubby`, not in this file\n- `--update-bls-cmdline`: `grub2-mkconfig` then replaces the options of the entries with those of this file"
       ],
       "steps": [
         {

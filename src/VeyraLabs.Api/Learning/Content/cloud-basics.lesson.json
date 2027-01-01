@@ -29,7 +29,7 @@
       "title": "Three kinds of service",
       "text": [
         "What the provider looks after differs. The less you look after, the less you can change.",
-        "In all three your **data**, your **accounts** and who may access what remain your responsibility. The provider looks after the buildings and the hardware."
+        "In all three your data, your accounts and who may access what remain your responsibility. The provider looks after the buildings and the hardware."
       ],
       "list": [
         "- **IaaS** (infrastructure): virtual machines, disks and networks. You look after the operating system and everything on it\n- **PaaS** (platform): runs your application. The provider looks after the operating system\n- **SaaS** (software): a finished program, such as web mail. You look after your people, settings and data"

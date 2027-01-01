@@ -30,7 +30,7 @@
         "For example, a site that wants a mail relay still comes up on the day the relay fails to start. A site that requires it does not, once the order is set too."
       ],
       "list": [
-        "- `Wants=<unit>`: start that unit along with this one, and carry on if it fails\n- `Requires=<unit>`: start it too, and treat it as needed. Stopping or restarting it with `systemctl` stops or restarts this one\n- `systemctl cat <name>`: the unit file with its drop-ins, where these lines are read\n- `grep <word> <file>`: only the lines of a file that contain the word\n- The practice server reads these lines but does not start the other unit. A real server does"
+        "- `Wants=<unit>`: start that unit along with this one, and carry on if it fails\n- `Requires=<unit>`: start it too, and treat it as needed. Stopping or restarting it with `systemctl` stops or restarts this one\n- `systemctl cat <name>`: the unit file with its drop-ins, where these lines are read\n- `grep <word> <file>`: only the lines of a file that contain the word\n- `sudo systemctl start <name>`, then `systemctl is-active <other>`: start one unit, and ask whether the other now runs"
       ],
       "steps": [
         {
@@ -46,9 +46,9 @@
       ],
       "walk": [
         {
-          "command": "grep Wants /etc/systemd/system/app.service; grep Requires /etc/systemd/system/app.service",
-          "output": "Requires=db.service",
-          "note": "Only one of the two words is in this file, so only one line is printed."
+          "command": "sudo systemctl start app; systemctl is-active db",
+          "output": "active",
+          "note": "Nobody started the database by name. `Requires=` in the app's unit did."
         }
       ],
       "goals": [
@@ -62,6 +62,11 @@
           "command": "grep -r Requires= /etc/systemd/system",
           "output": "/etc/systemd/system/app.service:Requires=db.service",
           "note": "`-r` searches every file in a folder."
+        },
+        {
+          "task": "Start `site`, and prove that its mail relay came up with it.",
+          "command": "sudo systemctl start site\nsystemctl is-active mail",
+          "output": "active"
         }
       ],
       "more": [
@@ -103,9 +108,9 @@
           "output": "[Unit]\nAfter=mail.service\n# /etc/systemd/system/site.service\n[Unit]\nDescription=Demo site\nWants=mail.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/site.service.d/order.conf\n[Unit]\nAfter=mail.service"
         },
         {
-          "task": "`worker` must now have the cache, and not only come after it. Carry on if the cache fails. Add one line by drop-in and check it.",
-          "command": "sudo mkdir /etc/systemd/system/worker.service.d\nprintf '[Unit]\\nWants=cache.service\\n' | sudo tee /etc/systemd/system/worker.service.d/need.conf\nsudo systemctl daemon-reload\nsystemctl cat worker",
-          "output": "[Unit]\nWants=cache.service\n# /etc/systemd/system/worker.service\n[Unit]\nDescription=Demo worker\nAfter=cache.service\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/worker.service.d/need.conf\n[Unit]\nWants=cache.service"
+          "task": "`worker` must now have the cache, and not only come after it. Carry on if the cache fails. Add one line by drop-in, then start `worker` and see whether the cache runs.",
+          "command": "sudo mkdir /etc/systemd/system/worker.service.d\nprintf '[Unit]\\nWants=cache.service\\n' | sudo tee /etc/systemd/system/worker.service.d/need.conf\nsudo systemctl daemon-reload\nsudo systemctl start worker\nsystemctl is-active cache",
+          "output": "[Unit]\nWants=cache.service\nactive"
         }
       ]
     },

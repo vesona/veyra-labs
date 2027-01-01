@@ -116,7 +116,7 @@
       "text": [
         "The **journal** is the system's own record of messages. `journalctl` reads it, and it can pick by service, by program and by time.",
         "A time can be a word, such as `today` or `yesterday`. It can also be `\"1 hour ago\"`, or a date and time in quotes.",
-        "On a real server, the messages of the SSH service, `sshd`, include the sign-ins. This practice server lists those only under the program's name.",
+        "The messages of the SSH service, `sshd`, include the sign-ins. The samples on this server were added by hand, so here only the program's name finds them.",
         "Three other commands answer questions about people. Keeping the journal after a restart is covered in the [logs lesson](/learn/rhcsa-logs)."
       ],
       "list": [

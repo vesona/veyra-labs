@@ -144,6 +144,8 @@ test('the review of a task does not call a step that a later one finishes a mist
   await page.getByRole('button', { name: 'Check my work' }).click()
   await expect(page.getByText(`Not met until a later step: The copy in ${folder} has only its new name`)).toBeVisible()
   await expect(page.getByText(/^No longer passes/)).toHaveCount(0)
+  // The task was on Rocky, and the tests after this one expect Linux.
+  await request.patch('/api/preferences', { data: { system: 'linux' } })
 })
 
 test('a SOC shift: work an alert, build a timeline and hand over', async ({ page }) => {

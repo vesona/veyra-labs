@@ -107,6 +107,11 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: /^Switch/ }).click()
     await expect(page.getByText('VLANs and trunks work as they do')).toBeAttached()
   },
+  'what a check of a terminal job found': async (page) => {
+    await page.goto('/winserver/starters')
+    await page.getByRole('button', { name: 'Check my work' }).click()
+    await expect(page.getByRole('list', { name: 'The job now' })).toBeVisible()
+  },
   'the storage page with long machine names': async (page) => {
     const machine = (name: string, bytes: number, ...tags: string[]) => ({ id: name, group: 'vms', name, folder: `D:\\Virtual Machines\\${name}`, bytes, note: 'A registered lab.', tags, removable: false })
     await page.route('**/api/storage', (route) => route.fulfill({ json: { vmFolder: 'D:\\Virtual Machines', imageFolder: 'D:\\Images', items: [

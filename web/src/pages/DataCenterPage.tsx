@@ -16,6 +16,7 @@ import * as shift from '../site/night'
 import { CALLS } from '../site/night-texts'
 import { Desk, Dial, HINTS as NIGHT_HINTS, Manual, PaperNote, Ringing, ShiftEnd } from '../cases/datacenter/NightSheets'
 import { papers } from '../site/night-notes'
+import { Checks } from '../places/Checks'
 import { Help } from '../places/Help'
 import { Phone as WorkPhone } from '../places/Phone'
 import { PhoneButton } from '../places/PhoneShell'
@@ -468,7 +469,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           people={!night ? undefined : open === 'phone' && night.state.night.ringing
             ? <Ringing call={night.state.night.ringing} say={(which) => { keep((was) => shift.answer(was, which)); setOpen(undefined) }} />
             : <Dial state={night.state} change={dial} />}
-          check={() => <ul aria-label="The job now" className="flex flex-col gap-1">{jobs.map((j) => <li key={j.id} className={stateOf(j).look === 'healthy' ? 'text-good' : 'text-warn'}>{stateOf(j).look === 'healthy' ? '✓' : '✗'} {j.server}: {j.title}</li>)}</ul>} />
+          check={() => <Checks what="jobs done" list={jobs.map((j) => ({ name: `${j.server}: ${j.title}`, ok: stateOf(j).look === 'healthy' }))} />} />
       )}
       {night && (open === 'manual' || open === 'note') && (
         <Panel label="Night shift" close={() => setOpen(undefined)} className={`${sheet} w-[min(40rem,94%)]`}>

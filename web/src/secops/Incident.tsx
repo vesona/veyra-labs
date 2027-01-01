@@ -16,6 +16,7 @@ import { createCaseScene } from '../cases/scene'
 import type { Evidence, Place } from '../cases/types'
 import { Button, NoRoom, TextButton, Title } from '../components/ui'
 import { useFill } from '../lib/useFill'
+import { Checks } from '../places/Checks'
 import Computer from '../places/Computer'
 import { forgetHints } from '../places/hintsAsked'
 import { Notice, Phone } from '../places/Phone'
@@ -414,7 +415,7 @@ export default function Incident() {
             <li><Button size="sm" variant="secondary" onClick={() => change((w) => ring(w, 'elena'))}>Warn Elena you are about to cut it off</Button></li>
             <li><Button size="sm" variant="secondary" onClick={() => change((w) => ring(w, 'ibrahim'))}>Tell Ibrahim it is safe to sign in</Button></li>
             {byPhone.map((who) => <li key={who}><button type="button" onClick={() => talkTo(who)} className="w-full cursor-pointer border border-line px-2 py-1.5 text-left hover:text-accent">{people[who].name}<span className="block text-xs text-muted">{people[who].role}</span></button></li>)}</ul>}
-          check={() => <ul aria-label="The job now" className="flex flex-col gap-1">{now.map((g) => <li key={g.name} className={g.ok ? 'text-good' : 'text-warn'}>{g.ok ? '✓' : '✗'} {g.name}<span className="block text-muted">{g.detail}</span></li>)}</ul>} />
+          check={() => <Checks list={now} />} />
       )}
       {open === 'talk' && talking && !onLine && !over && (
         <Talk world={world} who={talking.who} words={talking.words} replies={talking.replies} close={() => setOpen(undefined)} tell={(fact) => change((w) => tell(w, fact))}

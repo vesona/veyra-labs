@@ -2,7 +2,7 @@
  * The desktop of the clinic's server: the windows an administrator would open. It has nothing of its own. Every window
  * reads the site the room and the terminal read, and changes it through the same functions.
  */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import '../night/hud.css'
 import '../screens/laptop.css'
 import { Inbox, useUnread, type Message } from '../places/Inbox'
@@ -134,6 +134,10 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
 }) {
   const desk = `clinic.${job}`
   const [checked, setChecked] = useState(tried)
+  // A press on "Check my work" brings what it found into the window, which is lower than the ticket and the result.
+  const [asked, setAsked] = useState(0)
+  const found = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (asked) found.current?.scrollIntoView({ block: 'start' }) }, [asked])
   const [left, setLeft] = useState(() => kept.get(desk) ?? start())
   const keep = (to: Left) => { kept.set(desk, to); setLeft(to) }
   const edit = (file: string) => keep({ ...left, file })
@@ -174,12 +178,12 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
             <p>{brief}</p>
             <ul className="list-disc pl-5">{asks.map((a) => <li key={a}>{a}</li>)}</ul>
             <p className="flex flex-wrap gap-2">
-              <button type="button" className="os-btn os-primary" onClick={() => setChecked(true)}>Check my work</button>
+              <button type="button" className="os-btn os-primary" onClick={() => { setChecked(true); setAsked(asked + 1) }}>Check my work</button>
               <button type="button" className="os-btn" onClick={() => { setChecked(false); keep(start()); restart() }}>Start the job again</button>
             </p>
-            {checked && <Graded job={job} site={site} />}
+            {checked && <div ref={found}><Graded job={job} site={site} /></div>}
           </>
-        ), { size: [520, 420] }),
+        ), { size: [520, 460] }),
         app('messages', unread.all ? `Messages (${unread.all})` : 'Messages', 'mail', (
           <div className="os-mail flex min-h-0 grow flex-col gap-3 overflow-y-auto" data-lenis-prevent><Inbox messages={messages} /></div>
         ), { size: [440, 480] }),

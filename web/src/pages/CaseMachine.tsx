@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { passes } from '../site/hostFirewall'
 import { copiesOf, createStarter, groups, jobs, NAME_SERVER, nightly, passwords, principals, shareFault, stockFault, verdict, GUEST, STAFF, type JobId } from '../cases/clinicSite'
 import { cn } from '../components/ui'
+import { Checks } from '../places/Checks'
 import Computer from '../places/Computer'
 import { prompt as promptIn, run, type Shell } from '../cases/powershell'
 import { access, addressOf, expired, reaches, removeAccount, setAccount, setDevice, setShare, type Right, type Site } from '../site/model'
@@ -155,15 +156,12 @@ export function PowerShell({ site, change, terminal, show }: Props & { terminal:
   )
 }
 
-/** How the job stands, check by check. Shown once it has been tried. */
+/** How the job stands, check by check, with why for what is not right yet. Shown once it has been tried. */
 export function Graded({ job, site }: { job: JobId; site: Site }) {
-  const how = verdict(job, site)
+  const list = jobs[job].tasks.map((t) => { const { ok, detail } = t.check(site); return { name: t.name, ok, detail: ok ? undefined : detail } })
   return (
-    <div role="status" className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
-      <p className={cn('font-semibold', how === 'fixed' ? 'text-good' : 'text-warn')}>
-        {how === 'fixed' ? 'Done. It works, and it is safe.' : how === 'unsafe' ? 'It works, but it is not safe yet.' : 'Not done yet.'}
-      </p>
-      <ul>{jobs[job].tasks.map((t) => { const { ok, detail } = t.check(site); return <li key={t.name} className={ok ? 'text-muted' : 'text-warn'}>{ok ? '✓' : '✗'} {t.name}{!ok && <span className="block pl-4 text-muted">{detail}</span>}</li> })}</ul>
+    <div role="status" className="border-t border-line pt-3 text-sm">
+      <Checks list={list} outcome={verdict(job, site)} />
     </div>
   )
 }

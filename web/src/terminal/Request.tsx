@@ -5,9 +5,7 @@ import { Task } from '../components/Prose'
 import Sheet from '../components/Sheet'
 import { Block, Button, cn, KeepOptions } from '../components/ui'
 import type { PortState } from '../components/Ports'
-
-export type Outcome = 'fixed' | 'unsafe' | 'broken'
-const says: Record<Outcome, string> = { fixed: 'Done. It works, and it is safe.', unsafe: 'It works, but it is not safe yet.', broken: 'Not done yet.' }
+import { CheckList, says, type Outcome } from '../places/Checks'
 
 export default function Request({ ticket, hints, lesson, reading, port, how, tasks, after = [], check, again }: {
   ticket: string[]; hints: string[]; /** Its id. */ lesson?: string; /** Commands to look up, where there is no lesson. */ reading?: string[]; port: PortState
@@ -32,14 +30,7 @@ export default function Request({ ticket, hints, lesson, reading, port, how, tas
       {how && (
         <div ref={found} role="status" className="scroll-my-24">
           <Block title={says[how]} label="What the check found" aside={<span className={cn('text-sm font-semibold', how === 'fixed' ? 'text-good' : 'text-warn')}>{tasks.filter((t) => t.done).length} of {tasks.length}</span>} flush>
-            <ul className="divide-y divide-line">
-              {tasks.map((t) => (
-                <li key={t.name} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 px-(--inset) py-2.5 text-sm">
-                  <span aria-hidden className={t.done ? 'text-good' : 'text-warn'}>{t.done ? '✓' : '✗'}</span>
-                  <div><span className="sr-only">{t.done ? 'Done:' : 'Not done:'} </span><span className={t.done ? 'text-muted' : 'font-semibold'}>{t.name}</span>{!t.done && <p className="mt-0.5 text-muted">{t.why}</p>}</div>
-                </li>
-              ))}
-            </ul>
+            <CheckList list={tasks.map((t) => ({ name: t.name, ok: t.done, detail: t.done ? undefined : t.why }))} className="divide-y divide-line" row="px-(--inset) py-2.5 text-sm" />
             {how === 'fixed' && after.length > 0 && <div className="space-y-2 border-t border-line px-(--inset) py-3 text-sm">{after.map((line) => <p key={line}><KeepOptions text={line} /></p>)}</div>}
           </Block>
         </div>

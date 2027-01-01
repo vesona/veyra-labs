@@ -28,6 +28,7 @@ import { Button, CloseX, NoRoom, Title } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import { addressFault, addressOf, cable, inPort, linked, reaches, setAddress, storm, vlanName, vlanOf, type Site, type Static } from '../site/model'
 import { grade } from '../site/scenario'
+import { Checks } from '../places/Checks'
 import Computer from '../places/Computer'
 import { Desktop } from '../screens/Desktop'
 import { reached } from '../places/progress'
@@ -472,7 +473,7 @@ export default function WarehousePage() {
           messages={(morning?.unread ?? []).map((id) => ({ from: PEOPLE[call(id).person].name, text: call(id).text, replies: [{ text: 'Reply', pick: () => setOpen({ sheet: 'call', message: id }) }] }))}
           sound={(next) => scene.current?.sound(next)} close={() => setOpen(undefined)} answer={open.sheet === 'phone' && morning?.ringing ? () => setOpen({ sheet: 'call' }) : undefined}
           people={open.sheet === 'call' && morning ? <CallSheet m={morning} set={setMorning} message={open.message} close={() => setOpen(undefined)} /> : undefined}
-          check={() => <ul aria-label="The job now" className="flex flex-col gap-1">{results.map((r) => <li key={r.name} className={r.ok ? 'text-good' : 'text-warn'}>{r.ok ? '✓' : '✗'} {r.name}</li>)}</ul>} />
+          check={() => <Checks list={results.map((r) => ({ name: r.name, ok: r.ok }))} />} />
       )}
       {morning?.ended && open?.sheet !== 'brief' && <MorningEnd key={morning.variation} m={morning} net={net} again={() => choose('outage', true, morning.variation)} other={() => setOpen({ sheet: 'brief' })} />}
       {open?.sheet === 'end' && <JobEnd job={JOBS[job]} net={net} back={() => setOpen(undefined)} again={() => choose(job, true)} other={() => setOpen({ sheet: 'brief' })} />}

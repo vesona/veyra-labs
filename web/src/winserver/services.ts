@@ -53,10 +53,10 @@ const set = (call: Call, s: Service, running: boolean) => { call.server.serviceS
 const called = (s: Service) => `${s.display} (${s.name})`
 
 /** Starts a service, and before it the ones it needs. */
-function start(call: Call, s: Service) {
+function startService(call: Call, s: Service) {
   if (isRunning(call, s)) return
   if (startOf(call, s) === 'Disabled') call.fail(`Service '${called(s)}' cannot be started due to the following error: Cannot start service ${s.name} on computer '.'.`)
-  for (const needed of s.needs ?? []) start(call, find(needed)!)
+  for (const needed of s.needs ?? []) startService(call, find(needed)!)
   set(call, s, true)
 }
 /** Stops a service. With others running on it, Windows asks for -Force, which stops those first. */
@@ -128,13 +128,18 @@ export const serviceCmdlets: Cmdlet[] = [
     },
   },
   {
-    name: 'Set-Service', params: ['name', 'startuptype'], use: 'Set-Service <name> -StartupType Disabled', does: 'Changes how a service starts.',
+    name: 'Set-Service', params: ['name', 'startuptype', 'status'], use: 'Set-Service <name> -StartupType Disabled', does: 'Changes how a service starts.',
     run(call) {
       const s = one(call)
       const start = (['Automatic', 'Manual', 'Disabled'] as const).find((t) => t.toLowerCase() === text(call.named.startuptype).toLowerCase())
-      if (!start) call.fail('Give -StartupType Automatic, Manual or Disabled.')
+      const status = text(call.named.status).toLowerCase()
+      if (status && status !== 'running' && status !== 'stopped') call.fail('Give -Status Running or Stopped.')
+      // Either may be given alone.
+      if (!start && (!status || 'startuptype' in call.named)) call.fail('Give -StartupType Automatic, Manual or Disabled.')
       call.target = `${s.display} (${s.name})`
-      call.server.serviceStarts = { ...call.server.serviceStarts, [s.name]: start! }
+      if (start) call.server.serviceStarts = { ...call.server.serviceStarts, [s.name]: start }
+      if (status === 'running') startService(call, s)
+      if (status === 'stopped') stop(call, s)
     },
   },
   ...(['Start', 'Stop', 'Restart'] as const).map((verb): Cmdlet => ({
@@ -145,7 +150,7 @@ export const serviceCmdlets: Cmdlet[] = [
       call.target = called(s)
       // -WhatIf works on a copy of the server, so the same steps say what would fail and change nothing.
       if (verb !== 'Start') stop(call, s)
-      if (verb !== 'Stop') start(call, s)
+      if (verb !== 'Stop') startService(call, s)
     },
   })),
   {

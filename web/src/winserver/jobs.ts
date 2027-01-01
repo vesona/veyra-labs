@@ -274,6 +274,7 @@ const signIn: Job = {
     'Ask what the domain knows about the account. More than one thing may be wrong.',
     'Get-ADUser with -Properties * shows whether an account is enabled and whether it is locked out. They are separate settings.',
     'Compare Marek’s groups with those of somebody else in HR.',
+    'Unlock-ADAccount, Enable-ADAccount and Add-ADGroupMember each put one thing right.',
   ],
   start: () => {
     const s = company()
@@ -374,7 +375,7 @@ const firewall: Job = {
     'A stock program on this server will answer on TCP port 8443. app01 (192.168.10.20) has to reach it, and no other machine may.',
     'Somebody made a rule for it earlier and left it switched off. The firewall stays on.',
   ],
-  reading: ['Get-NetFirewallRule', 'Get-NetFirewallPortFilter', 'New-NetFirewallRule', 'Enable-NetFirewallRule'],
+  reading: ['Get-NetFirewallRule', 'Get-NetFirewallPortFilter', 'Get-NetFirewallAddressFilter', 'Set-NetFirewallRule', 'New-NetFirewallRule'],
   hints: [
     'Read the old rule before you switch it on: who does it let in?',
     'A rule can name the addresses it is for with -RemoteAddress.',

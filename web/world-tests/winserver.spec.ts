@@ -412,3 +412,11 @@ test('firewall: switching the old rule on, or blocking everyone, does not pass',
   expect(type('firewall', ['Enable-NetFirewallRule -DisplayName "Stock program (test)"']).how).toBe('unsafe')
   expect(type('firewall', [`${stock} -RemoteAddress 192.168.10.20`, 'New-NetFirewallRule -DisplayName block -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Block']).how).toBe('broken')
 })
+
+test('firewall: the old rule narrowed, then switched on', () => {
+  solves('firewall', ['Set-NetFirewallRule -DisplayName "Stock program (test)" -RemoteAddress 192.168.10.20', 'Enable-NetFirewallRule -DisplayName "Stock program (test)"'])
+  expect(type('firewall', [`${stock} -RemoteAddress 192.168.10.20`, 'Get-NetFirewallRule -DisplayName "Stock for app01" | Get-NetFirewallAddressFilter']).out).toContain('192.168.10.20')
+})
+test('time service: -Status starts it in the same command', () => {
+  solves('time', ['Set-Service W32Time -StartupType Automatic -Status Running'])
+})

@@ -216,6 +216,25 @@ export const reachCmdlets: Cmdlet[] = [
       return [ruleObj(rule)]
     },
   },
+  {
+    name: 'Get-NetFirewallAddressFilter', params: [], use: 'Get-NetFirewallRule … | Get-NetFirewallAddressFilter', does: 'Shows which addresses the rules piped to it are for.',
+    run(call): Obj[] {
+      if (!call.input) call.fail('Pipe the rules into it: Get-NetFirewallRule -DisplayName <name> | Get-NetFirewallAddressFilter.')
+      return named(call).map((r): Obj => ({ kind: 'AddressFilter', ref: r.name, props: { LocalAddress: 'Any', RemoteAddress: r.remote } }))
+    },
+  },
+  {
+    name: 'Set-NetFirewallRule', params: ['name', 'displayname', 'remoteaddress', 'enabled'], use: 'Set-NetFirewallRule -DisplayName <name> -RemoteAddress <address>',
+    does: 'Changes which addresses a rule is for, or switches it with -Enabled True or False.',
+    run(call) {
+      const enabled = oneOf(call, 'enabled', ['True', 'False']), remote = many(call.named.remoteaddress).map(text).join(', ')
+      if (!enabled && !remote) call.fail('Only -RemoteAddress and -Enabled can be changed here.')
+      if (!call.named.displayname && !call.named.name && !call.loose.length && !call.input) call.fail('Name the rule with -DisplayName.')
+      const which = named(call)
+      call.target = which.map((r) => r.display).join(', ')
+      call.server.rules = rules(call.server).map((r) => (which.some((w) => w.name === r.name) ? { ...r, ...(remote && { remote }), ...(enabled && { enabled: enabled === 'True' }) } : r))
+    },
+  },
   ...(['Enable', 'Disable'] as const).map((verb): Cmdlet => ({
     name: `${verb}-NetFirewallRule`, params: ['name', 'displayname'], use: `${verb}-NetFirewallRule -DisplayName <name>`, does: `${verb === 'Enable' ? 'Switches' : 'Turns off'} a firewall rule${verb === 'Enable' ? ' on' : ''}.`,
     run: (call) => change(call, named(call), verb === 'Enable'),

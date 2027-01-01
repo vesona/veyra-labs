@@ -43,7 +43,7 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
   await expect(heading(page, 'Reading file permissions')).toBeVisible()
 
   await page.getByRole('button', { name: 'Show what it prints' }).first().click()
-  await expect(page.getByText('-rw-r----- 1 maria editors')).toBeVisible()
+  await expect(page.locator('#part-1').getByText('Notes for the editors').last()).toBeVisible()
   await page.getByRole('combobox', { name: 'The person asking' }).selectOption('2')
   await expect(page.getByText(/Only the\s+everyone else\s+set counts/)).toBeVisible()
 
@@ -68,15 +68,15 @@ test('a failed lesson check keeps its answers until they are asked for', async (
 })
 
 test('a lesson named in a lesson is a link, and the way back leads to the same part', async ({ page }) => {
-  await page.goto('/learn/rhcsa-first-commands')
+  await page.goto('/learn/rocky-lvm')
   await page.locator('#part-2').getByRole('button', { name: 'Show what it prints' }).first().click()
-  await expect(page.locator('#part-2')).toContainText('Documents  projects')
-  await page.getByRole('link', { name: 'sudo lesson' }).click()
-  await expect(heading(page, 'Running commands as root with sudo')).toBeVisible()
-  await page.getByRole('link', { name: 'Back to Your first commands on Rocky Linux' }).click()
-  await expect(page).toHaveURL(/rhcsa-first-commands#part-6$/)
-  await expect(page.locator('#part-6')).toBeInViewport()
-  await expect(page.locator('#part-2')).toContainText('Documents  projects')
+  await expect(page.locator('#part-2')).toContainText('not larger than existing size')
+  await page.getByRole('link', { name: 'mounts lesson' }).click()
+  await expect(heading(page, 'Disks that are there after a reboot')).toBeVisible()
+  await page.getByRole('link', { name: 'Back to Extending logical volumes' }).click()
+  await expect(page).toHaveURL(/rocky-lvm#part-5$/)
+  await expect(page.locator('#part-5')).toBeInViewport()
+  await expect(page.locator('#part-2')).toContainText('not larger than existing size')
 })
 
 test('the description stands at the middle of a tall window', async ({ page }) => {
@@ -314,10 +314,10 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   await expect(opener).toBeVisible()
   // Reading alone starts no server.
   expect(hubs).toHaveLength(0)
-  await page.getByRole('button', { name: 'Try it: mkdir ~/links' }).click()
-  await expect(screen).toContainText('$ mkdir ~/links')
+  await page.getByRole('button', { name: 'Try it: mkdir app data' }).click()
+  await expect(screen).toContainText('$ mkdir app data')
   // The cable runs from the command just sent over to the plug, level with it and with its X at the top right.
-  const plug = drawer.locator('.drawer-port'), block = page.locator('.code', { has: page.getByRole('button', { name: 'Try it: mkdir ~/links' }) })
+  const plug = drawer.locator('.drawer-port'), block = page.locator('.code', { has: page.getByRole('button', { name: 'Try it: mkdir app data' }) })
   await expect(plug).toHaveAttribute('data-joined', 'true')
   await expect.poll(async () => Math.abs((await plug.boundingBox())!.y - (await block.locator('.code-bar').boundingBox())!.y)).toBeLessThan(12)
   // It ends at the block's edge and is not drawn over the buttons in it.
@@ -325,7 +325,7 @@ test('the practice drawer beside a lesson: a command goes in without being run, 
   const x = await drawer.getByRole('button', { name: 'Close the practice terminal' }).boundingBox(), box = await drawer.boundingBox()
   expect(box!.x + box!.width - (x!.x + x!.width)).toBeLessThan(20)
   // A second one takes the place of the first, which was never run.
-  await page.getByRole('button', { name: 'Try it: cd ~/links' }).click()
+  await page.getByRole('button', { name: 'Try it: ln -s data app/current' }).click()
   await expect(screen).not.toContainText('mkdir')
   await page.keyboard.press('Enter')
   await expect(screen).toContainText('No such file or directory')

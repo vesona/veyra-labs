@@ -10,7 +10,7 @@ sites, server security, SQL and Python tasks, more jobs in the 3D places, and RH
 ([notes](release-notes-0.6.7.md)). Before it, 0.6.6 added the RHCSA track, seven Windows Server jobs and four network
 incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update now", and
 0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 95 tickets, 199 RHCSA tasks (23 of them on real machines) and
-five mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 168 lessons, over 800 questions, 33 investigations and
+six mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 168 lessons, over 800 questions, 33 investigations and
 six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
 listed under unfinished work.
 

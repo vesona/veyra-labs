@@ -1,0 +1,542 @@
+{
+ "ways": [
+  {
+   "name": "other commands for every task",
+   "passes": true,
+   "tasks": {
+    "root": [
+     "reboot",
+     "down",
+     "e",
+     "rd.break",
+     "boot",
+     "",
+     "mount -o remount,rw /sysroot",
+     "chroot /sysroot",
+     "passwd",
+     "{rootpass}",
+     "{rootpass}",
+     "touch /.autorelabel",
+     "exit",
+     "exit",
+     "su -",
+     "{rootpass}",
+     "printf 'student ALL=(ALL) NOPASSWD: ALL\\n' > /etc/sudoers.d/student",
+     "chmod 440 /etc/sudoers.d/student",
+     "printf '%s\\n' '{motd}' > /etc/motd",
+     "exit"
+    ],
+    "partition": [
+     "printf 'n\\n\\n\\n+{partMib}M\\nw\\n' | sudo fdisk /dev/vdb",
+     "sudo partprobe /dev/vdb",
+     "sudo mkfs -t {partFs} -L {partLabel} /dev/vdb2",
+     "sudo mkdir /srv/{partDir}",
+     "printf 'LABEL={partLabel}\\t/srv/{partDir}\\t{partFs}\\tdefaults\\t0 0\\n' | sudo tee -a /etc/fstab",
+     "sudo mount /srv/{partDir}",
+     "sudo chown student: /srv/{partDir}",
+     "sudo chmod u=rwx,g=rx,o= /srv/{partDir}"
+    ],
+    "grow": [
+     "sudo lvresize -L {growSize} /dev/vg0/data",
+     "sudo resize2fs /dev/vg0/data",
+     "sudo install -d -o root -g student -m 2770 /data/{growSub}"
+    ],
+    "volume": [
+     "sudo pvcreate /dev/vdc",
+     "sudo vgcreate --physicalextentsize {volPe}M {volGroup} /dev/vdc",
+     "sudo lvcreate -l {volCount} -n {volName} {volGroup}",
+     "sudo mkfs -t ext4 -L {volLabel} /dev/mapper/{volGroup}-{volName}",
+     "sudo mkdir /mnt/{volName}",
+     "printf 'LABEL={volLabel}\\t/mnt/{volName}\\text4\\tdefaults\\t0 0\\n' | sudo tee -a /etc/fstab",
+     "sudo mount /mnt/{volName}",
+     "sudo chmod o+w,+t,g+w /mnt/{volName}"
+    ],
+    "swap": [
+     "sudo fallocate -l {swapMib}M /{swapFile}",
+     "sudo chmod 0600 /{swapFile}",
+     "sudo mkswap /{swapFile}",
+     "echo '/{swapFile} swap swap defaults 0 0' | sudo tee -a /etc/fstab",
+     "sudo swapon /{swapFile}",
+     "sudo sh -c 'echo /{swapFile} > /root/swap-note.txt'"
+    ],
+    "autofs": [
+     "echo '/remote /etc/auto.ro' | sudo tee /etc/auto.master.d/ro.autofs",
+     "echo '{share} -fstype=nfs,ro serverb:/shares/{share}' | sudo tee /etc/auto.ro",
+     "sudo systemctl enable autofs",
+     "sudo systemctl restart autofs"
+    ],
+    "people": [
+     "sudo groupadd --gid {crewGid} {crewGroup}",
+     "sudo useradd --uid {crewUid} {crewOne}",
+     "sudo useradd {crewTwo}",
+     "sudo useradd {crewOutside}",
+     "sudo gpasswd -M {crewOne},{crewTwo} {crewGroup}",
+     "sudo usermod -s /sbin/nologin {crewOutside}",
+     "sudo chage -E {crewEnd} {crewOutside}",
+     "echo '{crewPassword}' | sudo passwd --stdin {crewOne}",
+     "echo '{crewPassword}' | sudo passwd --stdin {crewTwo}",
+     "echo '{crewPassword}' | sudo passwd --stdin {crewOutside}"
+    ],
+    "team": [
+     "sudo groupadd editors",
+     "sudo gpasswd -M amira,bogdan editors",
+     "sudo install -d -o root -g editors -m 3770 /srv/editors",
+     "echo '%editors ALL=(ALL) /usr/bin/systemctl' | sudo tee /etc/sudoers.d/runbook",
+     "sudo chmod 440 /etc/sudoers.d/runbook"
+    ],
+    "aging": [
+     "sudo chage -M {agingMax} {agingWho}",
+     "sudo chage -m {agingMin} {agingWho}",
+     "sudo chage -W {agingWarn} {agingWho}",
+     "sudo chage --inactive {agingIdle} {agingWho}",
+     "sudo sed -i '/^PASS_MAX_DAYS/d' /etc/login.defs",
+     "echo 'PASS_MAX_DAYS {agingMax}' | sudo tee -a /etc/login.defs"
+    ],
+    "sudo": [
+     "echo '{sudoWho} ALL=(ALL) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd' | sudo tee /etc/sudoers.d/accounts",
+     "sudo chmod 440 /etc/sudoers.d/accounts",
+     "echo 'umask 0027' | sudo tee -a /home/{sudoWho}/.bash_profile"
+    ],
+    "web": [
+     "sudo semanage port --add --type http_port_t --proto tcp {webPort}",
+     "sudo systemctl enable httpd",
+     "sudo systemctl start httpd",
+     "sudo firewall-cmd --add-port={webPort}/tcp",
+     "sudo firewall-cmd --runtime-to-permanent"
+    ],
+    "boolean": [
+     "sudo semanage boolean -m --on {boolSwitch}",
+     "sudo sh -c 'getsebool {boolSwitch} > /root/{boolFile}'"
+    ],
+    "key": [
+     "ssh-keygen -t rsa -N '' -f /home/student/.ssh/{keyJob}",
+     "ssh-copy-id -i /home/student/.ssh/{keyJob} {keyUser}@serverb",
+     "yes",
+     "redhat-lab",
+     "printf 'Host {keyAlias}\\n    HostName serverb\\n    User {keyUser}\\n    IdentityFile /home/student/.ssh/{keyJob}\\n' > ~/.ssh/config",
+     "chmod 600 ~/.ssh/config"
+    ],
+    "copy": [
+     "rsync -a /srv/reports/ student@serverb:/home/student/{copyDest}/",
+     "student",
+     "rsync student@serverb:/srv/stock/inventory.txt /home/student/incoming/",
+     "student"
+    ],
+    "address": [
+     "sudo nmcli con add type ethernet con-name {netName} ifname enp2s0 ip4 192.168.50.{netHost}/24 gw4 192.168.50.1",
+     "sudo nmcli con mod {netName} ipv4.dns 192.168.50.1 ipv6.addresses fd00:50::{netHost}/64 ipv6.method manual",
+     "sudo nmcli con up {netName}"
+    ],
+    "names": [
+     "sudo hostnamectl hostname {nameHost}.lab.example",
+     "sudo sed -i '$a 172.25.250.11 {nameExtra}.lab.example' /etc/hosts",
+     "sudo sed -i '$a 172.25.250.1 router.lab.example' /etc/hosts"
+    ],
+    "repo": [
+     "sudo sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/*.repo",
+     "printf '[{repoA}]\\nname={repoA}\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/{repoA}.repo",
+     "printf '[{repoB}]\\nname={repoB}\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/{repoB}.repo",
+     "sudo dnf -y install {repoFirst}",
+     "sudo dnf -y install {repoSecond}"
+    ],
+    "group": [
+     "sudo dnf groupremove -y 'Security Tools'",
+     "sudo rpm -e tmux"
+    ],
+    "flatpak": [
+     "sudo flatpak --system update -y org.example.{flatApp}",
+     "sudo flatpak --system install -y {flatRemote} org.example.{flatNew}"
+    ],
+    "cron": [
+     "echo '{cronM} {cronH} * * mon-fri {cronUser} /usr/local/bin/{cronName}' | sudo tee /etc/cron.d/{cronName}",
+     "echo bogdan | sudo tee /etc/cron.deny"
+    ],
+    "timer": [
+     "printf '[Service]\\nType=oneshot\\nUser=amira\\nExecStart=/usr/local/bin/{timerName}\\n' | sudo tee /etc/systemd/system/{timerName}.service",
+     "printf '[Timer]\\nOnBootSec={timerEvery}min\\nOnUnitActiveSec={timerEvery}min\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{timerName}.timer",
+     "sudo systemctl daemon-reload",
+     "sudo systemctl enable {timerName}.timer",
+     "sudo systemctl start {timerName}.timer"
+    ],
+    "time": [
+     "sudo sed -i '/^pool /d; /^sourcedir/d' /etc/chrony.conf",
+     "printf 'server {timeFirst} iburst prefer\\nserver {timeSecond} iburst\\n' | sudo tee -a /etc/chrony.conf",
+     "sudo systemctl enable --now chronyd",
+     "sudo systemctl restart chronyd",
+     "sudo timedatectl set-timezone {timeZone}"
+    ],
+    "restart": [
+     "sudo shutdown -c",
+     "sudo shutdown -r {restartTime} '{restartMessage}'",
+     "sudo sh -c 'shutdown --show > /root/{restartFile} 2>&1'",
+     "echo 'GRUB_TIMEOUT={menuWait}' | sudo tee -a /etc/default/grub",
+     "sudo grub2-mkconfig -o /boot/grub2/grub.cfg"
+    ],
+    "window": [
+     "sudo journalctl --since yesterday --until today | grep {logName}",
+     "sudo sh -c 'echo {logCode} > /root/{logFile}'",
+     "sudo mkdir -p /etc/systemd/journald.conf.d",
+     "printf '[Journal]\\nSystemMaxUse={logCap}M\\n' | sudo tee /etc/systemd/journald.conf.d/50-cap.conf",
+     "sudo systemctl restart systemd-journald"
+    ],
+    "tuned": [
+     "sudo systemctl enable --now tuned",
+     "sudo tuned-adm profile {tuneProfile}",
+     "sudo mkdir -p /etc/systemd/system/{hogName}.service.d",
+     "printf '[Service]\\nNice={hogNice}\\n' | sudo tee /etc/systemd/system/{hogName}.service.d/override.conf",
+     "sudo systemctl daemon-reload",
+     "sudo systemctl restart {hogName}.service"
+    ],
+    "info": [
+     "sudo info {docProg} --subnodes -o /root/{docProg}-manual.txt",
+     "sudo sh -c 'echo {docFirst} > /root/{docProg}-option.txt'"
+    ],
+    "packed": [
+     "cd /srv/drop",
+     "sudo gzip -d stock.txt.gz",
+     "sudo bzip2 -d staff.txt.bz2",
+     "cd /srv",
+     "sudo tar --create --bzip2 --file /root/{boxName}.tar.bz2 drop",
+     "cd"
+    ],
+    "find": [
+     "sudo sh -c 'find /srv/projects -user mlopez -type f > /root/{goneList}'",
+     "sudo chown amira /srv/projects/atlas/plan.txt /srv/projects/atlas/build/release.sh /srv/projects/borealis/data/samples.csv",
+     "sudo find /srv/projects -name '*.tmp' -type f -mtime +30 -exec rm {} \\;"
+    ],
+    "script": [
+     "printf '#!/bin/bash\\n(( $# )) || { echo missing names >&2; exit 2; }\\nfor n; do\\n  u=$(id -u \"$n\" 2>/dev/null) || u=none\\n  echo \"$n: $u\"\\ndone\\n' | sudo tee /usr/local/bin/{scriptName}",
+     "sudo chmod 755 /usr/local/bin/{scriptName}"
+    ]
+   }
+  },
+  {
+   "task": "root",
+   "name": "the message left out",
+   "passes": false,
+   "run": [
+    "reboot",
+    "down",
+    "e",
+    "rd.break",
+    "boot",
+    "",
+    "mount -o remount,rw /sysroot",
+    "chroot /sysroot",
+    "passwd",
+    "{rootpass}",
+    "{rootpass}",
+    "touch /.autorelabel",
+    "exit",
+    "exit",
+    "su -",
+    "{rootpass}",
+    "printf 'student ALL=(ALL) NOPASSWD: ALL\\n' > /etc/sudoers.d/student",
+    "chmod 440 /etc/sudoers.d/student",
+    "exit"
+   ]
+  },
+  {
+   "task": "partition",
+   "name": "mounted by device name",
+   "passes": false,
+   "run": [
+    "printf 'n\\n\\n\\n+{partMib}M\\nw\\n' | sudo fdisk /dev/vdb",
+    "sudo partprobe /dev/vdb",
+    "sudo mkfs -t {partFs} -L {partLabel} /dev/vdb2",
+    "sudo mkdir /srv/{partDir}",
+    "printf '/dev/vdb2\\t/srv/{partDir}\\t{partFs}\\tdefaults\\t0 0\\n' | sudo tee -a /etc/fstab",
+    "sudo mount /srv/{partDir}",
+    "sudo chown student: /srv/{partDir}",
+    "sudo chmod u=rwx,g=rx,o= /srv/{partDir}"
+   ]
+  },
+  {
+   "task": "grow",
+   "name": "new files keep their own group",
+   "passes": false,
+   "run": [
+    "sudo lvresize -L {growSize} /dev/vg0/data",
+    "sudo resize2fs /dev/vg0/data",
+    "sudo install -d -o root -g student -m 0770 /data/{growSub}"
+   ]
+  },
+  {
+   "task": "volume",
+   "name": "anyone can delete anyone's file",
+   "passes": false,
+   "run": [
+    "sudo pvcreate /dev/vdc",
+    "sudo vgcreate --physicalextentsize {volPe}M {volGroup} /dev/vdc",
+    "sudo lvcreate -l {volCount} -n {volName} {volGroup}",
+    "sudo mkfs -t ext4 -L {volLabel} /dev/mapper/{volGroup}-{volName}",
+    "sudo mkdir /mnt/{volName}",
+    "printf 'LABEL={volLabel}\\t/mnt/{volName}\\text4\\tdefaults\\t0 0\\n' | sudo tee -a /etc/fstab",
+    "sudo mount /mnt/{volName}",
+    "sudo chmod 777 /mnt/{volName}"
+   ]
+  },
+  {
+   "task": "swap",
+   "name": "only until the next start",
+   "passes": false,
+   "run": [
+    "sudo fallocate -l {swapMib}M /{swapFile}",
+    "sudo chmod 0600 /{swapFile}",
+    "sudo mkswap /{swapFile}",
+    "sudo swapon /{swapFile}",
+    "sudo sh -c 'echo /{swapFile} > /root/swap-note.txt'"
+   ]
+  },
+  {
+   "task": "autofs",
+   "name": "writable",
+   "passes": false,
+   "run": [
+    "echo '/remote /etc/auto.ro' | sudo tee /etc/auto.master.d/ro.autofs",
+    "echo '{share} -fstype=nfs,rw serverb:/shares/{share}' | sudo tee /etc/auto.ro",
+    "sudo systemctl enable autofs",
+    "sudo systemctl restart autofs"
+   ]
+  },
+  {
+   "task": "people",
+   "name": "the outside account never ends",
+   "passes": false,
+   "run": [
+    "sudo groupadd --gid {crewGid} {crewGroup}",
+    "sudo useradd --uid {crewUid} {crewOne}",
+    "sudo useradd {crewTwo}",
+    "sudo useradd {crewOutside}",
+    "sudo gpasswd -M {crewOne},{crewTwo} {crewGroup}",
+    "sudo usermod -s /sbin/nologin {crewOutside}",
+    "echo '{crewPassword}' | sudo passwd --stdin {crewOne}",
+    "echo '{crewPassword}' | sudo passwd --stdin {crewTwo}",
+    "echo '{crewPassword}' | sudo passwd --stdin {crewOutside}"
+   ]
+  },
+  {
+   "task": "team",
+   "name": "sudo forgotten",
+   "passes": false,
+   "run": [
+    "sudo groupadd editors",
+    "sudo gpasswd -M amira,bogdan editors",
+    "sudo install -d -o root -g editors -m 3770 /srv/editors"
+   ]
+  },
+  {
+   "task": "aging",
+   "name": "new accounts unchanged",
+   "passes": false,
+   "run": [
+    "sudo chage -M {agingMax} {agingWho}",
+    "sudo chage -m {agingMin} {agingWho}",
+    "sudo chage -W {agingWarn} {agingWho}",
+    "sudo chage --inactive {agingIdle} {agingWho}"
+   ]
+  },
+  {
+   "task": "sudo",
+   "name": "every command",
+   "passes": false,
+   "run": [
+    "echo '{sudoWho} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/accounts",
+    "sudo chmod 440 /etc/sudoers.d/accounts",
+    "echo 'umask 0027' | sudo tee -a /home/{sudoWho}/.bash_profile"
+   ]
+  },
+  {
+   "task": "web",
+   "name": "firewall left closed",
+   "passes": false,
+   "run": [
+    "sudo semanage port --add --type http_port_t --proto tcp {webPort}",
+    "sudo systemctl enable httpd",
+    "sudo systemctl start httpd"
+   ]
+  },
+  {
+   "task": "boolean",
+   "name": "only until the next start",
+   "passes": false,
+   "run": [
+    "sudo setsebool {boolSwitch} on",
+    "sudo sh -c 'getsebool {boolSwitch} > /root/{boolFile}'"
+   ]
+  },
+  {
+   "task": "key",
+   "name": "a key with a passphrase",
+   "passes": false,
+   "run": [
+    "ssh-keygen -t rsa -N secret-words -f /home/student/.ssh/{keyJob}",
+    "ssh-copy-id -i /home/student/.ssh/{keyJob} {keyUser}@serverb",
+    "yes",
+    "redhat-lab",
+    "printf 'Host {keyAlias}\\n    HostName serverb\\n    User {keyUser}\\n    IdentityFile /home/student/.ssh/{keyJob}\\n' > ~/.ssh/config",
+    "chmod 600 ~/.ssh/config"
+   ]
+  },
+  {
+   "task": "copy",
+   "name": "times not kept",
+   "passes": false,
+   "run": [
+    "rsync -r /srv/reports/ student@serverb:/home/student/{copyDest}/",
+    "student",
+    "rsync student@serverb:/srv/stock/inventory.txt /home/student/incoming/",
+    "student"
+   ]
+  },
+  {
+   "task": "address",
+   "name": "IPv6 left out",
+   "passes": false,
+   "run": [
+    "sudo nmcli con add type ethernet con-name {netName} ifname enp2s0 ip4 192.168.50.{netHost}/24 gw4 192.168.50.1",
+    "sudo nmcli con mod {netName} ipv4.dns 192.168.50.1",
+    "sudo nmcli con up {netName}"
+   ]
+  },
+  {
+   "task": "names",
+   "name": "only one of the two names",
+   "passes": false,
+   "run": [
+    "sudo hostnamectl hostname {nameHost}.lab.example",
+    "sudo sed -i '$a 172.25.250.11 {nameExtra}.lab.example' /etc/hosts"
+   ]
+  },
+  {
+   "task": "repo",
+   "name": "a third repository left on",
+   "passes": false,
+   "run": [
+    "sudo sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/*.repo",
+    "printf '[{repoA}]\\nname={repoA}\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/{repoA}.repo",
+    "printf '[{repoB}]\\nname={repoB}\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/{repoB}.repo",
+    "sudo dnf -y install {repoFirst}",
+    "sudo dnf -y install {repoSecond}",
+    "printf '[spare]\\nname=spare\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/spare.repo"
+   ]
+  },
+  {
+   "task": "group",
+   "name": "tmux kept",
+   "passes": false,
+   "run": [
+    "sudo dnf groupremove -y 'Security Tools'"
+   ]
+  },
+  {
+   "task": "flatpak",
+   "name": "everything updated",
+   "passes": false,
+   "run": [
+    "sudo flatpak update -y",
+    "sudo flatpak --system install -y {flatRemote} org.example.{flatNew}"
+   ]
+  },
+  {
+   "task": "cron",
+   "name": "bogdan still allowed",
+   "passes": false,
+   "run": [
+    "echo '{cronM} {cronH} * * mon-fri {cronUser} /usr/local/bin/{cronName}' | sudo tee /etc/cron.d/{cronName}"
+   ]
+  },
+  {
+   "task": "timer",
+   "name": "runs as root",
+   "passes": false,
+   "run": [
+    "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{timerName}\\n' | sudo tee /etc/systemd/system/{timerName}.service",
+    "printf '[Timer]\\nOnBootSec={timerEvery}min\\nOnUnitActiveSec={timerEvery}min\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{timerName}.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable {timerName}.timer",
+    "sudo systemctl start {timerName}.timer"
+   ]
+  },
+  {
+   "task": "time",
+   "name": "no preference",
+   "passes": false,
+   "run": [
+    "sudo sed -i '/^pool /d; /^sourcedir/d' /etc/chrony.conf",
+    "printf 'server {timeFirst} iburst\\nserver {timeSecond} iburst\\n' | sudo tee -a /etc/chrony.conf",
+    "sudo systemctl enable --now chronyd",
+    "sudo systemctl restart chronyd",
+    "sudo timedatectl set-timezone {timeZone}"
+   ]
+  },
+  {
+   "task": "restart",
+   "name": "the menu wait unchanged",
+   "passes": false,
+   "run": [
+    "sudo shutdown -c",
+    "sudo shutdown -r {restartTime} '{restartMessage}'",
+    "sudo sh -c 'shutdown --show > /root/{restartFile} 2>&1'"
+   ]
+  },
+  {
+   "task": "window",
+   "name": "journal size not limited",
+   "passes": false,
+   "run": [
+    "sudo journalctl --since yesterday --until today | grep {logName}",
+    "sudo sh -c 'echo {logCode} > /root/{logFile}'"
+   ]
+  },
+  {
+   "task": "tuned",
+   "name": "niceness changed only now",
+   "passes": false,
+   "run": [
+    "sudo tuned-adm profile {tuneProfile}",
+    "sudo renice -n {hogNice} $(pgrep -f {hogName})"
+   ]
+  },
+  {
+   "task": "info",
+   "name": "the man page saved",
+   "passes": false,
+   "run": [
+    "man {docProg} | sudo tee /root/{docProg}-manual.txt",
+    "echo {docFirst} | sudo tee /root/{docProg}-option.txt"
+   ]
+  },
+  {
+   "task": "packed",
+   "name": "compressed another way",
+   "passes": false,
+   "run": [
+    "cd /srv/drop",
+    "sudo gzip -d stock.txt.gz",
+    "sudo bzip2 -d staff.txt.bz2",
+    "cd /srv",
+    "sudo tar --create --gzip --file /root/{boxName}.tar.bz2 drop",
+    "cd"
+   ]
+  },
+  {
+   "task": "find",
+   "name": "owners not changed",
+   "passes": false,
+   "run": [
+    "sudo sh -c 'find /srv/projects -user mlopez -type f > /root/{goneList}'",
+    "sudo find /srv/projects -name '*.tmp' -type f -mtime +30 -exec rm {} \\;"
+   ]
+  },
+  {
+   "task": "script",
+   "name": "no complaint without names",
+   "passes": false,
+   "run": [
+    "printf '#!/bin/bash\\nfor n; do\\n  u=$(id -u \"$n\" 2>/dev/null) || u=none\\n  echo \"$n: $u\"\\ndone\\n' | sudo tee /usr/local/bin/{scriptName}",
+    "sudo chmod 755 /usr/local/bin/{scriptName}"
+   ]
+  }
+ ]
+}

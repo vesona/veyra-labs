@@ -21,6 +21,8 @@ public sealed partial class RhcsaVariantTests
         // What people are told is gone with the plan when the server restarts.
         ("rhcsa-systems-planned-restart", "message"),
         ("rhcsa-systems-journal-window", "name"), ("rhcsa-systems-journal-window", "from|to|at"),
+        // The same two in the mock exam that asks for them again in other words.
+        ("rhcsa-exam-6", "restartMessage"), ("rhcsa-exam-6", "logName"), ("rhcsa-exam-6", "logFrom|logTo|logAt"),
     ];
 
     public static TheoryData<string> Varied() => [.. Library.BuiltIn

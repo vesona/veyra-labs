@@ -168,7 +168,7 @@ work** looks at the result.
 
 ## RHCSA practice
 
-Choose **Rocky Linux** at the top. **Today** then shows the study plan, and **Problems** has the tasks and five timed mock exams
+Choose **Rocky Linux** at the top. **Today** then shows the study plan, and **Problems** has the tasks and six timed mock exams
 on a simulated server. **Real machines** there has tasks on two real Rocky Linux servers in VMware: the page shows what
 they need, and Veyra Labs can make them for you.
 

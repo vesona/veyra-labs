@@ -4,7 +4,7 @@
   "title": "Folders a team shares",
   "skill": "users-groups",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "What `r`, `w` and `x` mean on a directory, and how new files end up belonging to the team.",
   "after": [
     "users-and-groups"
@@ -13,70 +13,152 @@
     "setup": [
       "groupadd editors",
       "useradd -G editors sam",
-      "mkdir -p /srv/team",
-      "echo old > /srv/team/old.txt",
-      "echo plan > /srv/team/plan.txt",
-      "chown sam:sam /srv/team/old.txt",
-      "chown sam:editors /srv/team/plan.txt",
-      "chmod 664 /srv/team/old.txt",
-      "chmod 660 /srv/team/plan.txt",
-      "chown root:editors /srv/team",
-      "chmod 770 /srv/team"
+      "usermod -aG editors student",
+      "mkdir -p /srv/team && echo plan > /srv/team/plan.txt && chown sam:editors /srv/team/plan.txt && chmod 660 /srv/team/plan.txt && chown root:editors /srv/team && chmod 770 /srv/team",
+      "mkdir -p /srv/peek /srv/pass && echo milk > /srv/peek/list.txt && echo milk > /srv/pass/list.txt && chmod 704 /srv/peek && chmod 701 /srv/pass"
     ]
   },
   "parts": [
     {
-      "title": "A directory is a list of names",
+      "title": "A folder is a list of names",
       "text": [
-        "On a directory, `r` lets you list the names in it, `w` lets you add, remove and rename entries (together with `x`), and `x` lets you pass through to reach what is inside.",
-        "For example, with `r--` on a folder, `ls` prints the names and `cd` into it is refused.",
-        "So reaching a file needs `x` on every directory above it. Deleting a file needs write and execute on its directory, not write on the file. The exception is a folder with the **sticky bit** (a leading 1, as on `/tmp`): there you can delete only your own files, unless you own the folder or are root.",
-        "For example, a log that you may not write can still be removed if you have `w` and `x` on its folder."
+        "A **directory**, also called a folder, is in effect a list of names, each leading to a file or another directory.",
+        "So its permissions `r`, `w` and `x` mean something other than on a file. As with files, only one of the three sets applies to you: the owner's, the group's or everybody else's."
+      ],
+      "list": [
+        "- `r` on a folder: list the names in it\n- `x` on a folder: pass through it, to reach what is inside\n- `w` together with `x`: add, remove and rename names\n- `ls -ld <folder>`: the permissions of the folder itself (`-l` long, `-d` the folder, not its contents)"
+      ],
+      "then": [
+        "So to reach a file you need `x` on every folder above it.",
+        "Deleting a file changes the folder's list, so it needs `w` and `x` on the folder, not `w` on the file.",
+        "`namei -l <path>` shows the permissions of every step of a path at once. The first step that refuses you is the one to look at."
+      ],
+      "steps": [
+        {
+          "type": "ls -ld /srv/peek /srv/pass",
+          "see": "Both belong to `root`, and you are among everybody else: the last three signs. The first folder gives you only `r`, the second only `x`.",
+          "output": "drwx---r-- 2 root root 4096 Jan  1 03:28 /srv/peek\ndrwx-----x 2 root root 4096 Jan  1 03:28 /srv/pass"
+        },
+        {
+          "type": "cat /srv/peek/list.txt",
+          "see": "With `r` you may see the names in `/srv/peek`, but without `x` you cannot reach the file.",
+          "output": "cat: /srv/peek/list.txt: Permission denied"
+        },
+        {
+          "type": "cat /srv/pass/list.txt",
+          "see": "With `x` you can reach a file in `/srv/pass` whose name you know, if the file itself lets you read it.",
+          "output": "milk"
+        }
       ],
       "walk": [
         {
+          "command": "ls /srv/pass",
+          "output": "ls: cannot open directory '/srv/pass': Permission denied",
+          "note": "Without `r` you cannot list the names, although you can reach a file you know."
+        },
+        {
           "command": "namei -l /srv/team/plan.txt",
-          "noTry": "The practice server has no such command",
           "output": "f: /srv/team/plan.txt\ndrwxr-xr-x root root    /\ndrwxr-xr-x root root    srv\ndrwxrwx--- root editors team\n-rw-rw---- sam  editors plan.txt",
-          "note": "Every step of the path at once. The first one that refuses you is the one to fix."
+          "note": "One line for each step. Others than `root` and `editors` are stopped at `team`.",
+          "noTry": "The practice server has no such command"
         }
+      ],
+      "goals": [
+        {
+          "task": "Show the names in `/srv/peek`.",
+          "command": "ls /srv/peek",
+          "output": "list.txt"
+        },
+        {
+          "task": "Try to delete `/srv/pass/list.txt`, and read why it is refused.",
+          "command": "rm /srv/pass/list.txt",
+          "output": "rm: cannot remove '/srv/pass/list.txt': Permission denied",
+          "note": "Deleting changes the folder's list of names, and you have no `w` on the folder."
+        }
+      ],
+      "more": [
+        "A folder with the **sticky bit**, shown as `t` as on `/tmp`, is an exception: there you can delete only your own files, unless you own the folder or are `root`."
       ]
     },
     {
       "title": "Try it",
       "text": [
-        "Switch to a directory and see what each bit allows."
+        "Switch to a folder and see what each permission allows."
       ],
       "demo": "permissions"
     },
     {
-      "title": "The setgid bit",
+      "title": "The setgid bit: one group for the team",
       "text": [
-        "A new file normally takes its creator’s primary group, so in a shared folder the others may be shut out. Setting setgid on the directory (`chmod g+s`, or a leading 2 as in `2770`) makes new files take the directory’s group.",
-        "It decides only the group. What the group may do with a new file still depends on the permissions it was created with.",
-        "For example, with a umask of `077`, a file made in a setgid folder gets the team's group and `rw-------`, so the team still cannot read it."
+        "A new file normally gets the **primary group** of whoever made it, which is usually a group of their own. In a shared folder, the others may then be shut out.",
+        "The **setgid** bit on a folder changes that: new files get the folder's group."
+      ],
+      "list": [
+        "- `sudo chmod g+s <folder>`: set setgid (`sudo` runs it as the administrator)\n- `sudo chmod 2770 <folder>`: the same with numbers, where the leading `2` is setgid\n- `s` in place of the group's `x`: setgid is set\n- `sudo chgrp <group> <folder>`: give a folder to a group"
+      ],
+      "then": [
+        "Setgid decides only the group. What the group may do still depends on the permissions the file is made with, which the **umask** limits: it takes rights away from new files."
+      ],
+      "steps": [
+        {
+          "type": "ls -ld /srv/team",
+          "see": "The team may do anything here, but there is no `s` in the group's set.",
+          "output": "drwxrwx--- 2 root editors 4096 Jan  1 03:28 /srv/team"
+        },
+        {
+          "type": "sudo chmod g+s /srv/team",
+          "see": "It prints nothing when it works."
+        },
+        {
+          "type": "touch /srv/team/notes.txt",
+          "see": "Make an empty file in the folder."
+        },
+        {
+          "type": "ls -l /srv/team",
+          "see": "The new file's group is `editors`, the folder's. Its group may only read it, as the umask took `w` away.",
+          "output": "total 4\n-rw-r--r-- 1 student editors 0 Jan  1 03:28 notes.txt\n-rw-rw---- 1 sam     editors 5 Jan  1 03:28 plan.txt"
+        }
       ],
       "walk": [
         {
           "command": "ls -ld /srv/team",
-          "output": "drwxrwx--- 2 root editors 4096 Mar  3 10:02 /srv/team",
-          "note": "The team can write here, but there is no `s` in the group set."
+          "output": "drwxrws--- 2 root editors 4096 Jan  1 03:28 /srv/team",
+          "note": "The `s` takes the place of the group's `x`. Files made here from now on belong to `editors`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a folder `/srv/reports` where members of `editors` may do anything and others nothing, and where new files get the group `editors`. Then show its permissions.",
+          "command": "sudo mkdir /srv/reports\nsudo chgrp editors /srv/reports\nsudo chmod 2770 /srv/reports\nls -ld /srv/reports",
+          "output": "drwxrws--- 2 root editors 4096 Jan  1 03:28 /srv/reports"
+        }
+      ],
+      "more": [
+        "Files that were in the folder before keep their old group. Change those with `chgrp`.",
+        "On your own server the umask may also let the group write, so a new file shows `-rw-rw-r--`."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "Who owns `/srv/peek`, and what may everybody else do there?",
+          "command": "ls -ld /srv/peek",
+          "output": "drwx---r-- 2 root root 4096 Jan  1 03:28 /srv/peek",
+          "note": "`root` owns it. The others have `r` only."
         },
         {
-          "command": "sudo chmod g+s /srv/team",
-          "output": "",
-          "note": "Set setgid on the folder."
+          "task": "Read the file in `/srv/pass`, although you cannot list that folder.",
+          "command": "cat /srv/pass/list.txt",
+          "output": "milk"
         },
         {
-          "command": "ls -ld /srv/team",
-          "output": "drwxrws--- 2 root editors 4096 Mar  3 10:02 /srv/team",
-          "note": "The `s` takes the place of the group’s `x`. New files here belong to editors."
-        },
-        {
-          "command": "ls -l /srv/team",
-          "noTry": "The practice server answers differently",
-          "output": "total 8\n-rw-rw-r-- 1 sam sam     4 Dec 27 19:17 old.txt\n-rw-rw---- 1 sam editors 5 Dec 27 19:17 plan.txt",
-          "note": "Files that were there before keep their group. Change those with `chgrp`."
+          "task": "Make a folder `/srv/drafts` for `editors`, so that new files in it belong to that group and outsiders get nothing. Then make an empty file `first.txt` there and show its group.",
+          "command": "sudo mkdir /srv/drafts\nsudo chgrp editors /srv/drafts\nsudo chmod 2770 /srv/drafts\ntouch /srv/drafts/first.txt\nls -l /srv/drafts",
+          "output": "total 0\n-rw-r--r-- 1 student editors 0 Jan  1 03:28 first.txt"
         }
       ]
     }
@@ -86,7 +168,11 @@
       "id": "x",
       "prompt": "A folder is `drwxr--r-x` and its group is `team`. A member of `team` runs `ls` on it and then `cat` on a file inside. What happens?",
       "answer": "Names show, but the file cannot be opened",
-      "wrong": ["Both work, because `others` are allowed to read the folder", "Both are refused", "The file opens, but names are hidden"],
+      "wrong": [
+        "Both work, because `others` are allowed to read the folder",
+        "Both are refused",
+        "The file opens, but names are hidden"
+      ],
       "why": "The member gets the group set, `r--`: names yes, passing through no. The sets do not add up.",
       "hint": "Which single set applies to a member? Part 1."
     },
@@ -94,7 +180,11 @@
       "id": "delete",
       "prompt": "A file is mode `666` in a folder that you may only read and pass through. Can you delete the file?",
       "answer": "No, the folder has no `w` for you",
-      "wrong": ["Yes, the file is writable", "Yes, anyone may delete it", "No, the file must be `777`"],
+      "wrong": [
+        "Yes, the file is writable",
+        "Yes, anyone may delete it",
+        "No, the file must be `777`"
+      ],
       "why": "Deleting changes the folder's list of names, so the folder's rights decide.",
       "hint": "Which list changes when a file goes? Part 1."
     },
@@ -102,7 +192,11 @@
       "id": "setgid",
       "prompt": "A shared folder has setgid and group `team`. ana creates a file with mode `640`. What can another member do with it?",
       "answer": "Read it, not change it",
-      "wrong": ["Read and change it", "Nothing at all", "Change it, not read it"],
+      "wrong": [
+        "Read and change it",
+        "Nothing at all",
+        "Change it, not read it"
+      ],
       "why": "setgid gives the group. The mode still decides what the group may do.",
       "hint": "Two questions: which group, and which rights? Part 3."
     },
@@ -110,7 +204,11 @@
       "id": "mode",
       "prompt": "Files in a team folder keep getting each person's own group. The folder is `0770` with group `team`. What do you run?",
       "answer": "`chmod g+s` on the folder",
-      "wrong": ["`chmod +t` on the folder", "`chmod 777` on the folder", "`chown` the folder to one member"],
+      "wrong": [
+        "`chmod +t` on the folder",
+        "`chmod 777` on the folder",
+        "`chown` the folder to one member"
+      ],
       "why": "setgid makes new files take the folder's group.",
       "hint": "Which bit decides the group of new files? Part 3."
     }

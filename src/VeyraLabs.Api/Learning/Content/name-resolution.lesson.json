@@ -4,46 +4,97 @@
   "title": "How a name becomes an address",
   "skill": "name-resolution",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 20,
   "summary": "The hosts file is usually asked before DNS, so one stale line can send a program to the wrong machine.",
   "after": [],
   "parts": [
     {
       "title": "What a name lookup is",
       "text": [
-        "Machines connect to **addresses**. A name has to be turned into one first, and that is a step of its own which can fail on its own. **DNS** is the shared system for it: your machine asks a **resolver**, which finds the answer and may remember it for up to the record's **TTL** (time to live).",
-        "For example, a record with a TTL of 300 seconds changed at noon may be answered the old way until 12:05.",
-        "So after a change in DNS, some machines keep the old answer until that time has passed."
+        "Computers connect to **addresses**. A name has to be turned into one first. That step is called a **lookup**, and it can fail on its own.",
+        "**DNS** (Domain Name System) is the shared system for it. Your computer asks a **resolver**, a server that finds the answer for you.",
+        "A resolver may remember an answer for a while, up to the record's **TTL** (time to live). So after a change in DNS, some computers still get the old answer for a time."
+      ],
+      "list": [
+        "- `record`: one entry in DNS, such as a name and its address\n- `getent hosts <name>`: look a name up the way programs on this computer do\n- `dig +short <name>`: ask a DNS server and print only the answer"
+      ],
+      "then": [
+        "For example, a record with a TTL of 300 seconds that is changed at noon may be answered the old way until 12:05."
+      ],
+      "steps": [
+        {
+          "type": "getent hosts db.demo.internal",
+          "see": "The address programs get for this name.",
+          "output": "192.0.2.50      db.demo.internal"
+        },
+        {
+          "type": "getent hosts nothere.demo.internal",
+          "see": "No such name: nothing is printed at all. The lookup itself failed."
+        },
+        {
+          "type": "dig +short db.demo.internal",
+          "see": "`dig` asks a DNS server. `+short` prints the address alone.",
+          "output": "192.0.2.50"
+        }
+      ],
+      "walk": [
+        {
+          "command": "getent hosts localhost",
+          "output": "127.0.0.1       localhost",
+          "note": "`localhost` always stands for this computer."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the address for the name `veyra-sim` the way programs would.",
+          "command": "getent hosts veyra-sim",
+          "output": "127.0.1.1       veyra-sim"
+        }
       ]
     },
     {
       "title": "Who is asked, in what order",
       "text": [
-        "When a program looks up a name, the `hosts:` line of `/etc/nsswitch.conf` sets the order. On a server it usually reads `files dns`: first `/etc/hosts`, then DNS. An entry in the file wins, even when it is out of date.",
-        "For example, with `hosts: files dns`, a line for `printer` in `/etc/hosts` is used even after DNS has a newer address."
+        "DNS is not the only source. A computer keeps some names of its own in `/etc/hosts`.",
+        "Which source is asked first is set by the `hosts:` line of `/etc/nsswitch.conf`. On a server it usually reads `files dns`: first the file, then DNS. An entry in the file wins, even when it is out of date."
+      ],
+      "list": [
+        "- `files`: the file `/etc/hosts`\n- `dns`: ask DNS\n- `grep <word> <file>`: show the lines of a file that contain the word\n- `resolvectl status`: which DNS server the local resolver passes questions to\n- `dig +short <name> @<server>`: ask one DNS server that you name\n- `127.0.0.53`: on Ubuntu, the local resolver. It reads `/etc/hosts` too, so `dig` without a server named can show the file's answer"
+      ],
+      "steps": [
+        {
+          "type": "grep hosts /etc/nsswitch.conf",
+          "see": "The order on this computer.",
+          "output": "hosts:          files dns"
+        },
+        {
+          "type": "cat /etc/hosts",
+          "see": "Each line: an address, then its names. The name from before is here.",
+          "output": "127.0.0.1 localhost\n127.0.1.1 veyra-sim\n192.0.2.50 db.demo.internal"
+        },
+        {
+          "type": "resolvectl status",
+          "see": "The last lines name the DNS server that is really asked, `10.0.2.3`.",
+          "output": "Global\n         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n  resolv.conf mode: stub\n\nLink 2 (enp0s3)\n    Current Scopes: DNS\n         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\nCurrent DNS Server: 10.0.2.3\n       DNS Servers: 10.0.2.3"
+        }
       ],
       "walk": [
         {
-          "command": "getent hosts db.example.internal",
-          "noTry": "The practice server is not set up for this",
-          "output": "192.0.2.50      db.example.internal",
-          "note": "`getent` follows the same lookup order as ordinary programs, so here it shows the address they get."
+          "command": "getent hosts db.demo.internal",
+          "output": "192.0.2.50      db.demo.internal",
+          "note": "With `files dns`, the line in `/etc/hosts` answers. Even if DNS now had a newer address, programs would still get this one."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out whether the address of `db.demo.internal` comes from the hosts file.",
+          "command": "grep db.demo.internal /etc/hosts",
+          "output": "192.0.2.50 db.demo.internal"
         },
         {
-          "command": "grep db.example.internal /etc/hosts",
-          "noTry": "The practice server is not set up for this",
-          "output": "192.0.2.50 db.example.internal",
-          "note": "There it comes from the file, not from DNS."
-        },
-        {
-          "command": "dig +short db.example.internal @192.0.2.1",
-          "output": "192.0.2.61",
-          "note": "`dig` asks the DNS server you name with `@`, and here it disagrees with the file. Without `@`, Ubuntu’s local resolver answers, and it reads `/etc/hosts` too."
-        },
-        {
+          "task": "Which DNS server does this computer's resolver ask?",
           "command": "resolvectl status",
-          "output": "Link 2 (ens33)\n    Current DNS Server: 192.0.2.1\n       DNS Servers: 192.0.2.1",
-          "note": "Where to find the DNS server’s address. `/etc/resolv.conf` usually shows only the local resolver, `127.0.0.53`."
+          "output": "Global\n         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n  resolv.conf mode: stub\n\nLink 2 (enp0s3)\n    Current Scopes: DNS\n         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\nCurrent DNS Server: 10.0.2.3\n       DNS Servers: 10.0.2.3"
         }
       ]
     },
@@ -57,8 +108,45 @@
     {
       "title": "Telling the faults apart",
       "text": [
-        "No address at all is a lookup failure. A wrong address often gives a connection that is refused or hangs, and the message may not mention names at all. Compare what `getent` returns with what the address should be.",
-        "For example, on Ubuntu `resolv.conf` often names `127.0.0.53`, and `resolvectl status` shows the real servers that it asks."
+        "Names fail in two ways, and they look different."
+      ],
+      "list": [
+        "- `Name or service not known`: no address at all was found\n- A connection that is refused or hangs: the name may give a wrong address, and the message may not mention names\n- Compare what `getent` returns with the address it should be"
+      ],
+      "walk": [
+        {
+          "command": "ping -c 1 db",
+          "output": "ping: db: Name or service not known",
+          "note": "`ping` sends a small message and waits for a reply. Here no address was found, so nothing was sent."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "A program connects to `db.demo.internal`. Which address does it get?",
+          "command": "getent hosts db.demo.internal",
+          "output": "192.0.2.50      db.demo.internal"
+        },
+        {
+          "task": "Find every line of the hosts file that mentions `demo`.",
+          "command": "grep demo /etc/hosts",
+          "output": "192.0.2.50 db.demo.internal"
+        },
+        {
+          "task": "In what order does this computer consult the file and DNS?",
+          "command": "grep hosts /etc/nsswitch.conf",
+          "output": "hosts:          files dns"
+        },
+        {
+          "task": "Ask DNS for the address of `localhost` and print only the answer.",
+          "command": "dig +short localhost",
+          "output": "127.0.0.1"
+        }
       ]
     }
   ],
@@ -67,7 +155,11 @@
       "id": "order",
       "prompt": "`/etc/hosts` says `10.0.0.5 db`, DNS says `10.0.0.9`, and `hosts:` reads `dns files`. What does a program get?",
       "answer": "`10.0.0.9`",
-      "wrong": ["`10.0.0.5`", "Both, one after the other", "Nothing, as they disagree"],
+      "wrong": [
+        "`10.0.0.5`",
+        "Both, one after the other",
+        "Nothing, as they disagree"
+      ],
       "why": "The line lists `dns` first here, so DNS answers before the file is read.",
       "hint": "Read the order in this `hosts:` line. Part 2."
     },
@@ -75,7 +167,11 @@
       "id": "getent",
       "prompt": "A program reaches the wrong server, yet asking DNS directly gives the right address. Which command shows what the program sees?",
       "answer": "`getent hosts name`",
-      "wrong": ["`ping 127.0.0.53`", "`cat /etc/nsswitch.conf`", "`cat /etc/resolv.conf` alone"],
+      "wrong": [
+        "`ping 127.0.0.53`",
+        "`cat /etc/nsswitch.conf`",
+        "`cat /etc/resolv.conf` alone"
+      ],
       "why": "`getent` follows the same order as programs, including `/etc/hosts`.",
       "hint": "Which lookup includes every source a program uses? Part 2."
     },
@@ -83,7 +179,11 @@
       "id": "stale",
       "prompt": "DNS gives `10.0.0.9` for `db`, but `getent hosts db` prints `10.0.0.5 db`. What is the most likely cause?",
       "answer": "A leftover line in `/etc/hosts`",
-      "wrong": ["The DNS server is still answering with the old record", "A firewall on the database", "A TTL that is too short"],
+      "wrong": [
+        "The DNS server is still answering with the old record",
+        "A firewall on the database",
+        "A TTL that is too short"
+      ],
       "why": "The file is asked first and overrides DNS.",
       "hint": "What can answer before DNS does? Parts 2 and 4."
     },
@@ -91,7 +191,11 @@
       "id": "stub",
       "prompt": "`resolv.conf` shows only `127.0.0.53`, and you must know which company DNS server is asked. What do you run?",
       "answer": "`resolvectl status`",
-      "wrong": ["`cat /etc/hosts`", "`ping 127.0.0.53`", "`cat /etc/nsswitch.conf`"],
+      "wrong": [
+        "`cat /etc/hosts`",
+        "`ping 127.0.0.53`",
+        "`cat /etc/nsswitch.conf`"
+      ],
       "why": "The address is a local resolver. It can tell you which servers it passes queries to.",
       "hint": "Who does the local resolver ask? Part 4."
     },
@@ -99,7 +203,11 @@
       "id": "how4",
       "prompt": "A record was changed at 10:00. Its TTL is one day. At 11:00 one PC still reaches the old server, another the new. Why?",
       "answer": "The first still remembers the old answer",
-      "wrong": ["The record has two addresses at once", "The second PC has no DNS", "The server copies the change at midnight"],
+      "wrong": [
+        "The record has two addresses at once",
+        "The second PC has no DNS",
+        "The server copies the change at midnight"
+      ],
       "why": "A resolver may keep an answer up to the TTL. One that had not asked before gets the new one.",
       "hint": "What does each resolver know from earlier? Parts 1 and 3."
     }
@@ -109,5 +217,11 @@
     "inventory-degraded",
     "inventory-wrong-database",
     "inventory-after-reboot"
-  ]
+  ],
+  "machine": {
+    "setup": [
+      "echo 'hosts:          files dns' > /etc/nsswitch.conf",
+      "echo '192.0.2.50 db.demo.internal' >> /etc/hosts"
+    ]
+  }
 }

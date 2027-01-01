@@ -38,6 +38,11 @@ export type Gpo = { comment?: string; links: string[]; linked?: Record<string, n
 export type BackupPolicy = { systemState: boolean; bareMetal: boolean; files: string[]; target?: string; times: string[] }
 export type Backup = { systemState: boolean; files: string[]; target: string }
 
+export type FirewallRule = {
+  name: string; display: string; set: string; enabled: boolean; profile: string
+  direction: 'Inbound' | 'Outbound'; action: 'Allow' | 'Block'; protocol: string; port: string; remote: string
+}
+
 export type Server = {
   users: User[]
   deleted: { user: User; groups: string[] }[]
@@ -60,6 +65,8 @@ export type Server = {
   serviceStarts?: Record<string, 'Automatic' | 'Manual' | 'Disabled'>
   /** The answers the server has remembered as a DNS client. */
   dnsCache?: { name: string; type: 'A' | 'CNAME' | 'MX'; data: string; ttl: number }[]
+  /** The firewall rules, once one has been added or switched. */
+  rules?: FirewallRule[]
   policy?: BackupPolicy
   backups: Backup[]
   /** The next object number, so that a new object is never taken for one that was deleted. */

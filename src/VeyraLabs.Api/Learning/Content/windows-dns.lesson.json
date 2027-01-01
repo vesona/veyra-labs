@@ -31,7 +31,7 @@
         {
           "task": "Find the addresses of `www.microsoft.com`.",
           "command": "Resolve-DnsName www.microsoft.com",
-          "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80",
+          "output": "Name                                           Type   TTL   Section    IPAddress\n----                                           ----   ---   -------    ---------\nwww.microsoft.com                              A      3600  Answer     203.0.113.80",
           "note": "The answer differs by place and time."
         }
       ]
@@ -90,7 +90,7 @@
       "steps": [
         {"type": "Resolve-DnsName microsoft.com -Type MX", "output": "Name                                     Type   TTL   Section    NameExchange                              Preference\n----                                     ----   ---   -------    ------------                              ----------\nmicrosoft.com                            MX     3600  Answer     microsoft-com.mail.protection.outlook.com 10", "see": "Where mail for the domain goes."},
         {
-          "type": "Resolve-DnsName www.microsoft.com -Server 1.1.1.1", "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80",
+          "type": "Resolve-DnsName www.microsoft.com -Server 1.1.1.1", "output": "Name                                           Type   TTL   Section    IPAddress\n----                                           ----   ---   -------    ---------\nwww.microsoft.com                              A      3600  Answer     203.0.113.80",
           "see": "The same question put to a public DNS server."
         }
       ],
@@ -121,7 +121,7 @@
         {
           "task": "Look up `www.microsoft.com`, then find it among the remembered answers.",
           "command": "Resolve-DnsName www.microsoft.com\nGet-DnsClientCache www.microsoft.com",
-          "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80\n\n\nEntry             RecordName        Record Status  Section TimeTo   Data Data\n                                    Type                     Live Length\n-----             ----------        ------ ------  ------- ------ ------ ----\nwww.microsoft.com www.microsoft.com A      Success Answer    3600      4 203.0.113.80",
+          "output": "Name                                           Type   TTL   Section    IPAddress\n----                                           ----   ---   -------    ---------\nwww.microsoft.com                              A      3600  Answer     203.0.113.80\n\n\nEntry             RecordName        Record Status  Section TimeTo   Data Data\n                                    Type                     Live Length\n-----             ----------        ------ ------  ------- ------ ------ ----\nwww.microsoft.com www.microsoft.com A      Success Answer    3600      4 203.0.113.80",
           "note": "The list can be empty, or PowerShell can say it found no such objects. Then there is no remembered answer to show."
         }
       ]
@@ -172,7 +172,7 @@
         {
           "task": "Do your own DNS server and a public one give an answer for `www.microsoft.com`? Ask both.",
           "command": "Resolve-DnsName www.microsoft.com\nResolve-DnsName www.microsoft.com -Server 1.1.1.1",
-          "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80\n\n\nName              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80"
+          "output": "Name                                           Type   TTL   Section    IPAddress\n----                                           ----   ---   -------    ---------\nwww.microsoft.com                              A      3600  Answer     203.0.113.80\n\n\nName                                           Type   TTL   Section    IPAddress\n----                                           ----   ---   -------    ---------\nwww.microsoft.com                              A      3600  Answer     203.0.113.80"
         },
         {
           "task": "What is a likely reason, and what helps?",

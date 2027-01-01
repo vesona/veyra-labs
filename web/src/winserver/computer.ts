@@ -3,11 +3,11 @@
  * folders Windows makes. Output follows Windows Server 2025. The values are this practice server's.
  */
 import { DOMAIN, type Server } from './model'
+import { ADDRESS, listening } from './reach'
 import { win32Services } from './services'
 import { text, type Call, type Cmdlet, type Obj } from './shell'
 
 export const HOME = 'C:\\Users\\Administrator'
-const ADDRESS = '192.168.10.10'
 
 /** The hosts file as Windows installs it: comments only. */
 const HOSTS = `# Copyright (c) 1993-2009 Microsoft Corp.
@@ -33,9 +33,6 @@ const HOSTS = `# Copyright (c) 1993-2009 Microsoft Corp.
 
 /** What a domain controller has already looked up when a lesson starts. */
 export const clientCache = (): NonNullable<Server['dnsCache']> => ['dc01', 'app01'].map((host, i) => ({ name: `${host}.${DOMAIN}`, type: 'A', data: `192.168.10.${(i + 1) * 10}`, ttl: 1200 }))
-
-/** What listens on TCP, by port, and the process that does. */
-const listening: [port: number, process: number][] = [[53, 2840], [88, 712], [135, 936], [389, 712], [445, 4], [3389, 408]]
 
 const tickets = (server: string, flags: string, n: number) => [
   `#${n}>     Client: Administrator @ ${DOMAIN.toUpperCase()}`,

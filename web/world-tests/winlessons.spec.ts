@@ -56,3 +56,15 @@ for (const { file, lesson } of lessons) {
     if (process.env.WRITE) writeFileSync(`${folder}/${file}`, written)
   })
 }
+
+test('a port that does not answer is reported, and a switched rule stays switched', () => {
+  let shell: Shell = { server: company(), out: [], vars: {} }
+  const said = (line: string) => { shell = run(shell.server, line, undefined, shell.vars); return shell.out.join('\n') }
+  expect(said('Test-NetConnection app01 -Port 80')).toMatch(/TCP connect to \(192\.168\.10\.20 : 80\) failed[\s\S]*TcpTestSucceeded +: False/)
+  expect(said('ping 10.9.9.9')).toContain('Lost = 4 (100% loss)')
+  said("Disable-NetFirewallRule -DisplayName '*Remote Desktop*' -WhatIf")
+  expect(said("Get-NetFirewallRule -DisplayName '*Remote Desktop*' -Enabled True | Format-Table DisplayName")).toContain('User Mode')
+  said("Disable-NetFirewallRule -DisplayName '*Remote Desktop*'")
+  expect(said("Get-NetFirewallRule -DisplayName '*Remote Desktop*' -Enabled True")).not.toContain('User Mode')
+  expect(said("Get-NetFirewallRule -DisplayName 'No Such Rule'")).toContain('No MSFT_NetFirewallRule objects found')
+})

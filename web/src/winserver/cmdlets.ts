@@ -5,6 +5,7 @@ import { eventCmdlets } from './events'
 import { fileCmdlets } from './files'
 import { networkCmdlets } from './network'
 import { policyCmdlets } from './policy'
+import { reachCmdlets } from './reach'
 import { serviceCmdlets } from './services'
 import { many, text, type Call, type Cmdlet, type Obj } from './shell'
 
@@ -90,6 +91,8 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['name', 'Get-Service Set-Service Start-Service Stop-Service Restart-Service'],
     ['logname', 'Get-WinEvent'],
     ['entry', 'Get-DnsClientCache'],
+    ['computername', 'Test-NetConnection'],
+    ['name', 'Get-NetFirewallRule Get-NetFirewallProfile Enable-NetFirewallRule Disable-NetFirewallRule'],
     ['path', 'Get-Content Get-Acl'],
     ['name', 'Import-Module'],
     ['string', 'ConvertTo-SecureString'],
@@ -99,5 +102,5 @@ export const positions: Record<string, string[]> = Object.fromEntries(
 
 /** Built when first asked for: these files and the shell import each other. */
 let byName: Map<string, Cmdlet> | undefined
-export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...policyCmdlets, ...small]
+export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...policyCmdlets, ...small]
 export const cmdlet = (name: string) => (byName ??= new Map(all().map((c) => [c.name.toLowerCase(), c]))).get(name)

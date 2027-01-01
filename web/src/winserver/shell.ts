@@ -19,6 +19,8 @@ export type Obj = { kind: string; ref: string; props: Record<string, unknown>; s
   cut?: Record<string, number>
   /** Numbers that Windows sets to the left, and columns of numbers whose heading alone it sets to the left. */
   left?: string[]; headLeft?: string[]
+  /** Columns that Windows sets to the right under their headings, such as yes-or-no settings of the network commands. */
+  right?: string[]
   /** What a list shows, under which labels, when that is not every property by its own name. */
   listed?: [label: string, property: string][] }
 export type Secure = { secure: string }
@@ -50,6 +52,8 @@ export type Cmdlet = {
   use: string
   does: string
   run: (call: Call) => Obj[] | void
+  /** What -WhatIf prints, where the command words it in its own way. */
+  whatIf?: (target: string) => string
 }
 
 export type Shell = {
@@ -67,7 +71,7 @@ export const prompt = 'PS C:\\>'
 
 /** How each kind of object is shown when the pipe does not choose: a table of these, or a list of everything. */
 const views: Record<string, string[] | 'list'> = {
-  ADGroup: 'list', ADMember: 'list', ADUser: 'list', ADObject: 'list',
+  ADGroup: 'list', ADMember: 'list', ADUser: 'list', ADObject: 'list', TestNet: 'list', PortFilter: 'list',
 }
 
 const isObj = (v: Value): v is Obj => typeof v === 'object' && !!v && 'kind' in v
@@ -226,7 +230,7 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
     },
   }
   const result = cmdlet.run(call) ?? []
-  if (whatIf) { session.out.push(`What if: Performing the operation "${cmdlet.name}"${call.target ? ` on target "${call.target}"` : ''}.`); return [] }
+  if (whatIf) { session.out.push(cmdlet.whatIf?.(call.target ?? '') ?? `What if: Performing the operation "${cmdlet.name}"${call.target ? ` on target "${call.target}"` : ''}.`); return [] }
   return result
 }
 
@@ -262,7 +266,7 @@ function selectObject(rest: string[], input: Obj[]): Obj[] {
   }
   const wanted = list(named.property).concat(loose.flatMap(list)).filter((w) => w !== '*')
   if (!wanted.length) return out
-  return out.map((o) => ({ kind: 'Selected', ref: o.ref, props: Object.fromEntries(wanted.map((w) => [Object.keys(o.props).find((k) => k.toLowerCase() === w.toLowerCase()) ?? w, prop(o, w)])) }))
+  return out.map((o) => ({ kind: 'Selected', ref: o.ref, right: o.right, left: o.left, props: Object.fromEntries(wanted.map((w) => [Object.keys(o.props).find((k) => k.toLowerCase() === w.toLowerCase()) ?? w, prop(o, w)])) }))
 }
 
 /** How wide the console is. */
@@ -317,8 +321,10 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
   const heads = titles.map((t) => (objects[0].titles?.[t] ?? t).split('\n'))
   const widths = titles.map((_, i) => Math.max((only.length ? undefined : objects[0].widths?.[i]) ?? 0, ...heads[i].map((h) => h.length), ...rows.map((r) => r[i].length)) + 1)
   // PowerShell sets a column of numbers to the right.
-  const right = names.map((n) => !objects[0].left?.includes(n) && objects.some((o) => typeof prop(o, n) === 'number') && objects.every((o) => ['number', 'undefined'].includes(typeof prop(o, n))))
-  const headRight = right.map((r, i) => r && !objects[0].headLeft?.includes(names[i]))
+  const named = (some: string[] | undefined, n: string) => !!some?.some((one) => one.toLowerCase() === n.toLowerCase())
+  const numbers = names.map((n) => objects.some((o) => typeof prop(o, n) === 'number') && objects.every((o) => ['number', 'undefined'].includes(typeof prop(o, n))))
+  const right = names.map((n, i) => named(objects[0].right, n) || (numbers[i] && !named(objects[0].left, n)))
+  const headRight = names.map((n, i) => right[i] && numbers[i] && !named(objects[0].headLeft, n))
   const line = (cells: string[], to = right) => cells.map((c, i) => (to[i] ? `${c.padStart(widths[i] - 1)} ` : c.padEnd(widths[i]))).join('').trimEnd()
   const head = heads.some((h) => h.length > 1) ? [0, 1].map((n) => line(heads.map((h) => h[n] ?? ''), headRight)) : [line(heads.map((h) => h[0]), headRight)]
   session.out.push('', ...head, line(heads.map((h) => '-'.repeat(Math.max(...h.map((l) => l.length)))), headRight), ...rows.map((r) => line(r)), '')

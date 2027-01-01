@@ -2,6 +2,7 @@
   "id": "windows-firewall",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 103,
   "title": "Windows Firewall",
   "skill": "windows-firewall",
@@ -22,7 +23,7 @@
       ],
       "steps": [
         {
-          "type": "Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction",
+          "type": "Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction", "output": "Name    Enabled DefaultInboundAction\n----    ------- --------------------\nDomain     True        NotConfigured\nPrivate    True        NotConfigured\nPublic     True        NotConfigured",
           "see": "One line for each of the three profiles, which the part after next explains. `NotConfigured` means the usual default applies."
         }
       ],
@@ -30,7 +31,7 @@
         {
           "task": "Check that the firewall is on.",
           "command": "Get-NetFirewallProfile | Format-Table Name, Enabled",
-          "output": ""
+          "output": "Name    Enabled\n----    -------\nDomain     True\nPrivate    True\nPublic     True"
         }
       ]
     },
@@ -46,11 +47,11 @@
       ],
       "steps": [
         {
-          "type": "Get-NetFirewallRule -DisplayName '*Remote Desktop*' | Format-Table DisplayName, Enabled, Action",
+          "type": "Get-NetFirewallRule -DisplayName '*Remote Desktop*' | Format-Table DisplayName, Enabled, Action", "output": "DisplayName                         Enabled Action\n-----------                         ------- ------\nRemote Desktop - User Mode (TCP-In)    True  Allow\nRemote Desktop - User Mode (UDP-In)    True  Allow\nRemote Desktop - Shadow (TCP-In)       True  Allow",
           "see": "The rules for Remote Desktop, which lets you use a computer's screen from another one."
         },
         {
-          "type": "Get-NetFirewallRule -DisplayName '*Remote Desktop*' | Get-NetFirewallPortFilter",
+          "type": "Get-NetFirewallRule -DisplayName '*Remote Desktop*' | Get-NetFirewallPortFilter", "output": "Protocol      : TCP\nLocalPort     : 3389\nRemotePort    : Any\nIcmpType      : Any\nDynamicTarget : Any\n\nProtocol      : UDP\nLocalPort     : 3389\nRemotePort    : Any\nIcmpType      : Any\nDynamicTarget : Any\n\nProtocol      : TCP\nLocalPort     : Any\nRemotePort    : Any\nIcmpType      : Any\nDynamicTarget : Any",
           "see": "Their protocol and local port. The ports are kept apart from the rule itself."
         }
       ],
@@ -58,7 +59,7 @@
         {
           "task": "Find the rules whose names mention `File and Printer Sharing`, and whether they are on.",
           "command": "Get-NetFirewallRule -DisplayName '*File and Printer Sharing*' | Format-Table DisplayName, Enabled, Action",
-          "output": ""
+          "output": "DisplayName                                         Enabled Action\n-----------                                         ------- ------\nFile and Printer Sharing (SMB-In)                      True  Allow\nFile and Printer Sharing (NB-Session-In)               True  Allow\nFile and Printer Sharing (Echo Request - ICMPv4-In)    True  Allow"
         }
       ]
     },
@@ -87,7 +88,7 @@
         {
           "task": "Find which profile your network is in.",
           "command": "Get-NetConnectionProfile | Format-List InterfaceAlias, NetworkCategory",
-          "output": ""
+          "output": "InterfaceAlias  : Ethernet\nNetworkCategory : DomainAuthenticated"
         }
       ],
       "more": [
@@ -105,7 +106,7 @@
       ],
       "steps": [
         {
-          "type": "Get-NetFirewallRule -PolicyStore ActiveStore -Direction Inbound -Action Block",
+          "type": "Get-NetFirewallRule -PolicyStore ActiveStore -Direction Inbound -Action Block", "output": "",
           "see": "Every inbound block rule in force. An empty answer, or an error that nothing was found, means there are none."
         }
       ],
@@ -113,7 +114,7 @@
         {
           "task": "List the allow rules for inbound connections that are switched on.",
           "command": "Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Format-Table DisplayName, Profile",
-          "output": ""
+          "output": "DisplayName                                         Profile\n-----------                                         -------\nActive Directory Domain Controller - LDAP (TCP-In)              Any\nDNS (TCP, Incoming)                                             Any\nFile and Printer Sharing (SMB-In)                               Any\nFile and Printer Sharing (NB-Session-In)                        Any\nFile and Printer Sharing (Echo Request - ICMPv4-In)             Any\nRemote Desktop - User Mode (TCP-In)                             Any\nRemote Desktop - User Mode (UDP-In)                             Any\nRemote Desktop - Shadow (TCP-In)                                Any\nWindows Remote Management (HTTP-In)                 Domain, Private"
         }
       ]
     },
@@ -129,11 +130,11 @@
       ],
       "steps": [
         {
-          "type": "Get-NetTCPConnection -State Listen | Sort-Object LocalPort",
+          "type": "Get-NetTCPConnection -State Listen | Sort-Object LocalPort", "output": "LocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting\n------------                        --------- -------------                       ---------- -----       --------------\n::                                  53        ::                                  0          Listen\n::                                  88        ::                                  0          Listen\n::                                  135       ::                                  0          Listen\n::                                  389       ::                                  0          Listen\n::                                  445       ::                                  0          Listen\n::                                  3389      ::                                  0          Listen\n::                                  5985      ::                                  0          Listen",
           "see": "Every port that a program is waiting on, with the local address. Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {
-          "type": "Test-NetConnection localhost -Port 445",
+          "type": "Test-NetConnection localhost -Port 445", "output": "ComputerName     : localhost\nRemoteAddress    : ::1\nRemotePort       : 445\nInterfaceAlias   : Loopback Pseudo-Interface 1\nSourceAddress    : ::1\nTcpTestSucceeded : True",
           "see": "`TcpTestSucceeded` says whether the connection was made. Port 445 is file sharing."
         }
       ],
@@ -141,7 +142,7 @@
         {
           "task": "Is anything listening on port 3389, which Remote Desktop uses?",
           "command": "Get-NetTCPConnection -State Listen -LocalPort 3389",
-          "output": "",
+          "output": "LocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting\n------------                        --------- -------------                       ---------- -----       --------------\n::                                  3389      ::                                  0          Listen",
           "note": "An error that nothing was found means nothing is listening there."
         }
       ]
@@ -157,7 +158,7 @@
       ],
       "steps": [
         {
-          "type": "New-NetFirewallRule -DisplayName 'Backup 9000' -Direction Inbound -Protocol TCP -LocalPort 9000 -RemoteAddress 10.0.0.5 -Action Allow -WhatIf",
+          "type": "New-NetFirewallRule -DisplayName 'Backup 9000' -Direction Inbound -Protocol TCP -LocalPort 9000 -RemoteAddress 10.0.0.5 -Action Allow -WhatIf", "output": "What if: New-NetFirewallRule DisplayName:",
           "see": "Only says what would happen. Without `-WhatIf`, the computer at `10.0.0.5` could connect to port 9000."
         }
       ],
@@ -177,12 +178,12 @@
         {
           "task": "Your network is in one profile. Find out which, and whether the firewall is on for it.",
           "command": "Get-NetConnectionProfile | Format-List NetworkCategory\nGet-NetFirewallProfile | Format-Table Name, Enabled",
-          "output": ""
+          "output": "NetworkCategory : DomainAuthenticated\n\n\nName    Enabled\n----    -------\nDomain     True\nPrivate    True\nPublic     True"
         },
         {
           "task": "Is something on your computer listening on port 445, and can you connect to it from the computer itself?",
           "command": "Get-NetTCPConnection -State Listen -LocalPort 445\nTest-NetConnection localhost -Port 445",
-          "output": "",
+          "output": "LocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting\n------------                        --------- -------------                       ---------- -----       --------------\n::                                  445       ::                                  0          Listen\n\n\nComputerName     : localhost\nRemoteAddress    : ::1\nRemotePort       : 445\nInterfaceAlias   : Loopback Pseudo-Interface 1\nSourceAddress    : ::1\nTcpTestSucceeded : True",
           "note": "Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {

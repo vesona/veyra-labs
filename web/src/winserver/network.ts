@@ -53,7 +53,7 @@ export function resolve(server: Server, asked: string, seen = 0): DnsRecord[] {
 const answerView = ['Name', 'Type', 'TTL', 'Section']
 const answer = (r: DnsRecord): Obj => {
   const held = r.type === 'A' ? 'IPAddress' : 'NameHost'
-  return { kind: 'DnsAnswer', ref: r.name, view: [...answerView, held], ...(held === 'NameHost' ? { widths: [30, 6, 5, 10] } : {}), props: { Name: r.name, Type: r.type, TTL: '3600', Section: 'Answer', [held]: r.data.replace(/\.$/, '') } }
+  return { kind: 'DnsAnswer', ref: r.name, view: [...answerView, held], widths: [held === 'NameHost' ? 30 : 46, 6, 5, 10], props: { Name: r.name, Type: r.type, TTL: '3600', Section: 'Answer', [held]: r.data.replace(/\.$/, '') } }
 }
 /** The mail servers of the outside names a lesson asks about, as these domains publish them. */
 const mail: Record<string, [server: string, preference: number][]> = {

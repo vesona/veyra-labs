@@ -2,6 +2,7 @@
   "id": "windows-pc-network",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 100,
   "title": "A PC that cannot connect",
   "skill": "networking",
@@ -20,12 +21,12 @@
       "list": [
         "- `ipconfig /all`: each adapter with its address, subnet mask, gateway and DNS servers\n- `ipconfig /renew`: ask for an address again"
       ],
-      "steps": [{"type": "ipconfig /all", "see": "One block for each network adapter."}],
+      "steps": [{"type": "ipconfig /all", "output": "Windows IP Configuration\n\n   Host Name . . . . . . . . . . . . : DC01\n   Primary Dns Suffix. . . . . . . . : corp.example\n   Node Type . . . . . . . . . . . . : Hybrid\n   IP Routing Enabled. . . . . . . . : No\n   WINS Proxy Enabled. . . . . . . . : No\n   DNS Suffix Search List. . . . . . : corp.example\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix. . :\n   Description . . . . . . . . . . . : Microsoft Hyper-V Network Adapter\n   Physical Address. . . . . . . . . : 00-15-5D-0A-0B-0C\n   DHCP Enabled. . . . . . . . . . . : No\n   Autoconfiguration Enabled . . . . : Yes\n   Link-local IPv6 Address . . . . . : fe80::215:5dff:fe0a:b0c%4(Preferred)\n   IPv4 Address. . . . . . . . . . . : 192.168.10.10(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.10.1\n   DHCPv6 IAID . . . . . . . . . . . : 100668765\n   DHCPv6 Client DUID. . . . . . . . : 00-01-00-01-2F-0A-1B-2C-00-15-5D-0A-0B-0C\n   DNS Servers . . . . . . . . . . . : 192.168.10.10\n   NetBIOS over Tcpip. . . . . . . . : Enabled", "see": "One block for each network adapter."}],
       "goals": [
         {
           "task": "Find your gateway and your DNS server.",
           "command": "ipconfig /all",
-          "output": ""
+          "output": "Windows IP Configuration\n\n   Host Name . . . . . . . . . . . . : DC01\n   Primary Dns Suffix. . . . . . . . : corp.example\n   Node Type . . . . . . . . . . . . : Hybrid\n   IP Routing Enabled. . . . . . . . : No\n   WINS Proxy Enabled. . . . . . . . : No\n   DNS Suffix Search List. . . . . . : corp.example\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix. . :\n   Description . . . . . . . . . . . : Microsoft Hyper-V Network Adapter\n   Physical Address. . . . . . . . . : 00-15-5D-0A-0B-0C\n   DHCP Enabled. . . . . . . . . . . : No\n   Autoconfiguration Enabled . . . . : Yes\n   Link-local IPv6 Address . . . . . : fe80::215:5dff:fe0a:b0c%4(Preferred)\n   IPv4 Address. . . . . . . . . . . : 192.168.10.10(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.10.1\n   DHCPv6 IAID . . . . . . . . . . . : 100668765\n   DHCPv6 Client DUID. . . . . . . . : 00-01-00-01-2F-0A-1B-2C-00-15-5D-0A-0B-0C\n   DNS Servers . . . . . . . . . . . : 192.168.10.10\n   NetBIOS over Tcpip. . . . . . . . : Enabled"
         },
         {
           "task": "What can this PC reach, and what do you check?",
@@ -43,12 +44,12 @@
       "list": [
         "- `ping <address>`: ask for an answer\n- `Test-NetConnection -ComputerName <name> -Port <number>`: try one service"
       ],
-      "steps": [{"type": "Test-NetConnection 1.1.1.1", "see": "Asks a public address to answer, and says whether it did. A warning that the ping timed out means no reply to the ping. Some networks block ping, so that alone proves little."}],
+      "steps": [{"type": "Test-NetConnection 1.1.1.1", "output": "ComputerName           : 1.1.1.1\nRemoteAddress          : 1.1.1.1\nInterfaceAlias         : Ethernet\nSourceAddress          : 192.168.10.10\nPingSucceeded          : True\nPingReplyDetails (RTT) : 14 ms", "see": "Asks a public address to answer, and says whether it did. A warning that the ping timed out means no reply to the ping. Some networks block ping, so that alone proves little."}],
       "goals": [
         {
           "task": "Test that your PC reaches port 443 of `www.microsoft.com`.",
           "command": "Test-NetConnection -ComputerName www.microsoft.com -Port 443",
-          "output": "",
+          "output": "ComputerName     : www.microsoft.com\nRemoteAddress    : 203.0.113.80\nRemotePort       : 443\nInterfaceAlias   : Ethernet\nSourceAddress    : 192.168.10.10\nTcpTestSucceeded : True",
           "note": "A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."
         },
         {
@@ -65,7 +66,7 @@
         "Windows remembers earlier answers. After a record has changed, you can make it forget them."
       ],
       "list": ["- `nslookup <name>`: ask the DNS server for an address\n- `ipconfig /flushdns`: forget remembered answers"],
-      "steps": [{"type": "nslookup www.microsoft.com", "see": "Which server answered, and the addresses it gave."}],
+      "steps": [{"type": "nslookup www.microsoft.com", "output": "Server:  dc01.corp.example\nAddress:  192.168.10.10\n\nNon-authoritative answer:\nName:    www.microsoft.com\nAddress:  203.0.113.80", "see": "Which server answered, and the addresses it gave."}],
       "goals": [
         {
           "task": "What do you do on this PC?",
@@ -95,8 +96,8 @@
       "goals": [
         {
           "task": "Go outward from your own PC: find your gateway, reach it, then reach a name on the internet.",
-          "command": "ipconfig\nping 192.168.1.1\nping www.microsoft.com",
-          "output": "",
+          "command": "ipconfig\nping 192.168.10.1\nping www.microsoft.com",
+          "output": "Windows IP Configuration\n\n\nEthernet adapter Ethernet:\n\n   Connection-specific DNS Suffix. . :\n   Link-local IPv6 Address . . . . . : fe80::215:5dff:fe0a:b0c%4\n   IPv4 Address. . . . . . . . . . . : 192.168.10.10\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.10.1\n\nPinging 192.168.10.1 with 32 bytes of data:\nReply from 192.168.10.1: bytes=32 time=1ms TTL=128\nReply from 192.168.10.1: bytes=32 time=1ms TTL=128\nReply from 192.168.10.1: bytes=32 time=1ms TTL=128\nReply from 192.168.10.1: bytes=32 time=1ms TTL=128\n\nPing statistics for 192.168.10.1:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 1ms, Maximum = 1ms, Average = 1ms\n\nPinging www.microsoft.com [203.0.113.80] with 32 bytes of data:\nReply from 203.0.113.80: bytes=32 time=14ms TTL=117\nReply from 203.0.113.80: bytes=32 time=14ms TTL=117\nReply from 203.0.113.80: bytes=32 time=14ms TTL=117\nReply from 203.0.113.80: bytes=32 time=14ms TTL=117\n\nPing statistics for 203.0.113.80:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 14ms, Maximum = 14ms, Average = 14ms",
           "note": "Use your own gateway's address in place of the one shown."
         },
         {

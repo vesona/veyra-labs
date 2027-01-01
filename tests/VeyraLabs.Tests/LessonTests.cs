@@ -116,6 +116,17 @@ public sealed partial class LessonTests : IDisposable
             Assert.DoesNotMatch("<[a-z][a-z-]*>", step.Type ?? "");
         }));
 
+    /// <summary>The standard in docs/agents/lesson.md, for lessons written to it: those with a "list".</summary>
+    [Fact]
+    public void A_lesson_in_the_standard_shape_has_few_examples_and_ends_with_mixed_practice() => Assert.All(
+        LessonLibrary.All.Where(l => l.Parts.Any(p => p.List is not null)), lesson =>
+        {
+            Assert.All(lesson.Parts, part => Assert.True((part.Steps ?? []).Count(s => s.Type is not null) <= 4, $"{lesson.Id}, {part.Title}: more examples than a file and three"));
+            var last = lesson.Parts[^1];
+            Assert.True(last is { Title: "Mixed practice", Goals.Length: > 0, Steps: null, Walk: null, List: null }, $"{lesson.Id}: ends with \"Mixed practice\", goals only");
+            Assert.All(last.Goals!, goal => Assert.DoesNotMatch($"`(-|{goal.Command.Split(' ')[0]}\\b)", goal.Task));
+        });
+
     /// <summary>The most pieces of code one paragraph may hold, and the most words. Past that it is a wall of text that a
     /// beginner skips: make a list of it ("- `-i`: ignore capitals"), or teach one piece at a time.</summary>
     private const int CodePiecesInParagraph = 3, WordsInParagraph = 60;

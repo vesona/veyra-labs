@@ -21,7 +21,7 @@
         "A file can hold thousands of lines, and you usually want only a few of them. `grep` searches a file and prints only the lines that contain the text you give it.",
         "The shape is `grep <pattern> <file>`. The **pattern** is what you search for. A line that contains it is called a **match**."
       ],
-      "list": ["- `-i` (`--ignore-case`): case-insensitive, so capital and small letters both match\n- `-v` (`--invert-match`): show the lines that are not matches\n- `-c` (`--count`): print how many lines match\n- `-n` (`--line-number`): put the line number in front"],
+      "list": ["- `-i` (`--ignore-case`): case-insensitive, so `login`, `Login` and `LOGIN` all match\n- `-v` (`--invert-match`): show the lines that are not matches\n- `-c` (`--count`): print how many lines match\n- `-n` (`--line-number`): put the line number in front"],
       "steps": [
         {
           "type": "cat access.log",

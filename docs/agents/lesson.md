@@ -1,6 +1,84 @@
-# Add a lesson
+# Lessons: the standard, and how to add one
 
-**Add** `src/VeyraLabs.Api/Learning/Content/<id>.lesson.json`. It is found automatically.
+**Required reading before you write or change any lesson, in every track.** It records what the owner decided, so that
+it is not argued again. Change it only when the owner decides something new.
+
+## The order of a part, and why
+
+**The model is [`rhcsa-grep.lesson.json`](../../src/VeyraLabs.Api/Learning/Content/rhcsa-grep.lesson.json)**, which the
+owner accepted. Match its shape and the quality of its writing.
+
+Practical ability is what Veyra Labs is for, and the learner gets there by working things out, not by copying.
+
+| In this order | Field | Why |
+| --- | --- | --- |
+| 1. What it is: a clear, accurate description, when you would use it, the shape of the command, a tip if there is a real one | `text` | Nobody can use what they cannot picture |
+| 2. Commands and options: what each means and how it is used | `list` | The examples need it, so it comes first |
+| 3. Two or three examples, each a row that opens to its result and explanation, the first open, with a usage tip in `see` where one helps | `steps` | Enough to see how the command works. Not one per option |
+| Then one "What do you think it prints?", close to the examples | `walk` | Guessing before seeing makes the reader think it through |
+| 4. Practice: what to reach, never what to type, easier first; expected result and one way hidden | `goals` | Doing it is what teaches |
+| 5. Extra: additional information, closed until wanted | `more` | Kept out of the way. The page adds "Explain it another way" when a model is loaded, and a lesson is complete without it |
+
+A lesson ends with a part called **Mixed practice**: `text` and `goals` only, using only what was taught so far. No goal
+says which command or option to use, because choosing is part of the skill.
+
+Leave a section out when it has nothing real to say. No filler tips. Keep the page calm: only the examples and "More
+about this" open and close. `then` holds words that only make sense after the examples, and is rarely needed.
+
+## The owner's rules
+
+1. **Nothing untaught without saying so.** A later topic may appear if the text says in a few words what it is and that
+   it is not needed yet. Everything a goal needs is explained before it.
+2. **Definitions are true everywhere**, not framed around this app. A hint about using the app is short and apart.
+3. **The real term first, then what it means.** Options with their long names, where the system has them.
+4. **Clarity and accuracy come before simple words.** Ask of every definition what wrong idea a beginner could take.
+5. **Explain a term before using it**, also inside a list: say what a match is before `-v` shows the lines without one.
+6. **No typing of given commands.** Examples show; goals say what to achieve. Independence first.
+7. **Outputs are real and whole.** Copy what the practice server prints. The test looks only for the words, so read each
+   one. Where it is long, show its first lines and say there is more.
+8. **Few examples, and a calm page.**
+9. **Never a solution, cause or clue to a task** of the app, in an example or a goal. Examples do not give goals away:
+   they use another file or other words.
+10. **No wall of text.** No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit:
+    split it, or show it. A test holds this for lessons with `steps` or `goals` and lists the rest
+    (`--filter FullyQualifiedName~No_paragraph --logger "console;verbosity=detailed"`).
+
+### Rules that were misread
+
+| Rule | Bad | Good |
+| --- | --- | --- |
+| Accurate before simple | "`-i` ignores capitals." | "`-i` (`--ignore-case`): case-insensitive, so `login` and `LOGIN` both match." |
+| Define before use | "`-v` inverts the match." | "A line that contains the pattern is a **match**." and then "`-v`: show the lines that are not matches." |
+| True everywhere | "A terminal is where you type." | "A **terminal** is a program that takes typed commands and shows what they print." |
+| Independence first | "Type `grep ben access.log`. Then type `grep -c ben access.log`." | "Find every line about `ben`." (the command stays hidden) |
+| Say what it is | "Look in section 5: `man 5 fstab`." | "Settings files have their own manual pages, in section 5. You do not need this yet." |
+
+## What it rests on
+
+These support the order. None of them proves it for this app.
+
+- Carnegie Mellon, the "doer effect": doing practice went with about six times more learning than reading or watching
+  ([CMU](https://www.cmu.edu/news/stories/archives/2015/september/moocs-vs-oli.html)). A link found in course data.
+- PRIMM (predict, run, investigate, modify, make): higher scores, a small gain
+  ([Sentance and others, 2019](https://doi.org/10.1080/08993408.2019.1608781)).
+- Khan Academy: students who mastered more skills gained more
+  ([results](https://blog.khanacademy.org/?p=18194)). Their own research, and a link, not proof.
+- Red Hat RH124: a topic, an exercise straight away, and a lab at the end of the chapter
+  ([course](https://www.redhat.com/en/services/training/rh124-red-hat-system-administration-i)).
+- The Odin Project: the shape of a lesson only ([how it works](https://www.theodinproject.com/lessons/foundations-how-this-course-will-work)).
+
+## The shapes
+
+- an example: `{"type": "grep failed access.log", "see": "What it shows.", "output": "real lines", "then": ["..."]}`. A
+  `cat file` example also puts that file on the practice server. A key or a press is `"do"` in place of `"type"`; steps
+  with a `"do"` among them are a numbered procedure with everything shown, such as the first time in `nano` or `vim`.
+- a prediction: `{"command": "grep -c ben access.log", "output": "2", "note": "Why."}`
+- a goal: `{"task": "Find every line about ben.", "command": "grep ben access.log", "output": "what it prints", "note":
+  "optional"}`
+
+Tests run every example, prediction and goal, in order, on the practice server. For a lesson with `list` they also hold
+the Mixed practice at the end, at most four examples in a part, and no command named in a Mixed practice goal. The other
+lessons are still in the older shapes (`exercise`, no `list`) and move to this one when they are rewritten.
 
 ## The templates
 
@@ -15,7 +93,9 @@ of your own. A new kind of block is a new template in the app, used by every les
 | Keys typed inside a program | the same, with `where` | the same |
 | A command that the practice server cannot do | `noTry`, a few words | the same, in the bar |
 | A command that only works after the ones above it | `"builds": true` | a note beside "Try it" |
-| A real example, typed and explained | `steps` | `DoSteps` (`components/LessonBlocks.tsx`) |
+| The commands and options of a part | `list` | `Article` |
+| Examples that open | `steps` | `DoSteps` (`components/LessonBlocks.tsx`) |
+| Additional information, closed | `more` | in `pages/LessonPage.tsx` |
 | Things to work out alone | `goals`, or one `exercise` | `Goals`, `YourTurn` (`components/LessonBlocks.tsx`) |
 | What the lesson relies on | `before` | `BeforeYouStart` (`pages/LessonPage.tsx`) |
 | Code within a sentence | backticks, one command as it is typed | `InlineCode` (`components/ui.tsx`) |
@@ -25,68 +105,12 @@ of your own. A new kind of block is a new template in the app, used by every les
 | A model to try | `demo` | `Frame` (`components/Demos.tsx`) |
 
 The page gathers two things by itself. **The overview** lists the key words, which are the bold terms, and the commands of
-`steps` and `walk`. **The recap** shows each part's key words and its `then` lists, or its commands when it has no list. So
+`steps` and `walk`. **The recap** shows each part's key words and its `list` and `then` lists, or its commands when it has no list. So
 read both after writing: a word in bold only for stress, or a part without its short list, shows there.
 
 A word to replace is lowercase in angle brackets, with hyphens for spaces: `<new-name>`, never `NAME` or "a path". The
 first lesson of a track that uses one says not to type the brackets. A `walk` command never holds one. Text quoted from a
 man page or from real output stays as the system prints it.
-
-## Practice first, independence first
-
-Practical ability is what Veyra Labs is for, and the learner gets there by working things out, not by copying. **Clarity
-comes first; simplicity only supports it.** Each part goes in this order:
-
-1. **What it is** (`text`): a clear, accurate description, when you would use it, the shape of the command, and a tip if
-   there is a real one.
-2. **Commands and options** (`list`): what each means and how it is used, before anything uses it.
-3. **Examples** (`steps`): two or three, each a row that opens to its result and explanation, the first one open, with a
-   usage tip in `see` where one helps. Enough to understand the command, not one for every option.
-   Then one **"What do you think it prints?"** close to the examples, answer hidden (`walk`).
-4. **Practice** (`goals`): what to reach, never what to type, easier first; expected result and one way hidden. Everything
-   a goal needs is explained before it. Examples do not give goals away: they use another file or other words.
-5. **Extra** (`more`): additional information, closed until wanted. The lab partner's "Explain it another way" is already
-   on every part when a model is loaded; a lesson must be complete without it.
-
-A lesson ends with a short part called "Mixed practice": `text` and `goals` only, using only what was taught so far,
-and no goal says which command or option to use. Leave any section out when it has nothing real to say. No filler tips.
-Keep the page calm: only examples and "More about this" open and close. `then` holds words that only make sense after
-the examples, and is rarely needed.
-
-The `output` of an example or a goal is the real, whole output the learner will see, copied from the practice server. The
-test only looks for its words, so a wrong result can pass: read each one. Where it is long, show its first lines and say
-in the `note` or `see` that there is more.
-
-Words that only make sense after the examples go in the part's `then`. Nothing else on a lesson page opens and closes.
-
-The shapes:
-
-- a step: `{"type": "grep failed access.log", "see": "What happens.", "output": "real lines", "then": ["..."]}`. A key or a
-  press is `"do"` in place of `"type"`. Steps with a `"do"` among them are a numbered procedure with everything shown, for
-  what cannot be worked out, such as the first time in `nano` or `vim`.
-- a prediction: `{"command": "grep -c ben access.log", "output": "2", "note": "Why."}`
-- a goal: `{"task": "Find every line about ben.", "command": "grep ben access.log", "output": "what it prints", "note":
-  "optional"}`. The page hides the command and the output until each is asked for.
-
-A test runs every step, question and goal, in order, on the practice server.
-
-### Wording
-
-- Give the real term, then say what it means: "`-i` (`--ignore-case`): case-insensitive, so `login`, `Login` and `LOGIN`
-  all match". Show an option's long name where Rocky has one.
-- **Accuracy comes before simple words.** "Ignores capitals" lets a reader think small letters are not covered. Test every
-  definition: what wrong idea could a beginner take from it?
-- A term in a list is explained before the list. Say what a match is before saying that `-v` shows the lines without one.
-- A definition is true everywhere, not only in this app. A hint about using the app is short and apart from the teaching.
-- No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit: split it or show it. A test
-  holds this for lessons with `steps` or `goals` and lists the rest (`--filter FullyQualifiedName~No_paragraph --logger
-  "console;verbosity=detailed"`).
-- Each command says what it does, where it stands. Never "make the files first" without saying how and why.
-- A terminal, a shell, a prompt and a command line are four things. Check definitions against an official or
-  well-known source.
-- A part may leave the learner in any folder. If an example needs the home folder, start with `cd`.
-- The task after a lesson practices that lesson on things already known, and its ticket says in one sentence what it
-  practices.
 
 ## The questions
 
@@ -149,6 +173,10 @@ what the practice server prints; where that server cannot print the same, the co
 **Traps**
 
 - Command output must be real: run it on a real system, or ask the owner to. Never invent it.
+- A part may leave the learner in any folder. If an example needs the home folder, start with `cd`.
+- A terminal, a shell, a prompt and a command line are four things. Check a definition against an official source.
+- A task after a lesson practices that lesson on things already known. Its ticket says in one sentence what it practices.
+- Keys must work in a browser tab. Ctrl+W, Ctrl+T and Ctrl+N never reach the terminal: Ctrl+W closes the tab.
 - A Windows lesson's id starts `windows-` and sets `"os"`.
 - Say why as well as how.
 - Teach the idea, never one problem's answer. See the rule in [learning.md](../learning.md).

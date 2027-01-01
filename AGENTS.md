@@ -67,6 +67,8 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 
 - **Practice is the point.** Practical ability is what Veyra Labs is for: everything, lessons included, centres on
   practice, and the learner works things out alone. In teaching, accuracy and clarity come first, and simplicity only supports them.
+- **Read [docs/agents/lesson.md](docs/agents/lesson.md) before writing or changing any lesson.** It is the one standard
+  for every lesson in the app: the order of a part, the mixed practice, and the owner's wording rules.
 - **Write down what is looked up often.** Anything a later worker would likely need to read five or more times goes in the docs,
   on the page where it belongs, in the same commit as the work.
 - No reflection. Every type the API sends or reads is in a `JsonSerializerContext`. Warnings are errors.

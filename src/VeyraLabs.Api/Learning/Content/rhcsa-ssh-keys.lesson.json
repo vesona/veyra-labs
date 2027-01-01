@@ -60,7 +60,7 @@
       "walk": [
         {
           "command": "ls -l ~/.ssh/id_ed25519",
-          "output": "-rw-------. 1 student student 225 Jan  1 04:04 /home/student/.ssh/id_ed25519",
+          "output": "-rw-------. 1 student student 225 Jan  1 04:05 /home/student/.ssh/id_ed25519",
           "note": "Only you may read the private key. `ssh` refuses to use one that others can read."
         }
       ],
@@ -138,7 +138,7 @@
         {
           "type": "chmod 600 ~/.ssh/config",
           "see": "Nobody else may write to it.",
-          "output": "chmod: cannot access '/home/student/.ssh/config': No such file or directory"
+          "output": ""
         }
       ],
       "walk": [
@@ -194,7 +194,7 @@
       "walk": [
         {
           "command": "sudo ls -lZ /home/carol/.ssh",
-          "output": "total 4\n-rw-------. 1 carol carol unconfined_u:object_r:ssh_home_t:s0 97 Jan  1 04:04 authorized_keys",
+          "output": "total 4\n-rw-------. 1 carol carol unconfined_u:object_r:ssh_home_t:s0 97 Jan  1 04:05 authorized_keys",
           "note": "Owner `carol`, mode `600` and the type `ssh_home_t`."
         }
       ],
@@ -232,7 +232,7 @@
         {
           "type": "sudo ls -l /home/carol/.ssh",
           "see": "The mode shows the fault.",
-          "output": "total 4\n-rw-rw-rw-. 1 carol carol 97 Jan  1 04:04 authorized_keys"
+          "output": "total 4\n-rw-rw-rw-. 1 carol carol 97 Jan  1 04:05 authorized_keys"
         },
         {
           "do": "On a real server, look at the log after a failed try.",
@@ -256,12 +256,12 @@
         {
           "task": "Make your own home folder writable by its group, look at it, and put it back to `700`.",
           "command": "chmod g+w ~\nls -ld ~\nchmod 700 ~",
-          "output": "drwx-w----. 4 student student 107 Jan  1 04:04 /home/student"
+          "output": "drwx-w----. 4 student student 107 Jan  1 04:05 /home/student"
         },
         {
           "task": "Show owner, mode and SELinux label of your home folder in one line.",
           "command": "ls -ldZ ~",
-          "output": "drwx------. 4 student student unconfined_u:object_r:user_home_dir_t:s0 107 Jan  1 04:04 /home/student"
+          "output": "drwx------. 4 student student unconfined_u:object_r:user_home_dir_t:s0 107 Jan  1 04:05 /home/student"
         }
       ]
     },

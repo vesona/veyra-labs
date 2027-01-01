@@ -93,7 +93,7 @@
         {
           "task": "Save the list of the documentation files of `sudo` in the file `sudo-docs.txt`, and print the file.",
           "command": "rpm -qd sudo > sudo-docs.txt\ncat sudo-docs.txt",
-          "output": "/usr/share/doc/sudo\n/usr/share/doc/sudo/CONTRIBUTING.md\n/usr/share/doc/sudo/CONTRIBUTORS.md\n/usr/share/man/man1/cvtsudoers.1.gz",
+          "output": "/usr/share/doc/sudo/CONTRIBUTING.md\n/usr/share/doc/sudo/CONTRIBUTORS.md\n/usr/share/man/man1/cvtsudoers.1.gz",
           "note": "Only the first lines are shown.",
           "others": [
             {"task": "Save the list of the settings files of `sudo` in the file `sudo-conf.txt`, and print the file.", "command": "rpm -qc sudo > sudo-conf.txt\ncat sudo-conf.txt", "output": "/etc/dnf/protected.d/sudo.conf\n/etc/pam.d/sudo\n/etc/pam.d/sudo-i\n/etc/sudo-ldap.conf\n/etc/sudo.conf\n/etc/sudoers"}

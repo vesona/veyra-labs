@@ -98,7 +98,7 @@
         "An exam is graded after a restart. A service that you only started is stopped again then, so check both words before you move on."
       ],
       "list": [
-        "- `sudo systemctl start <name>`: run it now\n- `sudo systemctl stop <name>`: stop it now\n- `sudo systemctl restart <name>`: stop and start it\n- `sudo systemctl enable <name>`: start it at every boot\n- `sudo systemctl disable <name>`: no longer at boot\n- `--now`: with `enable` or `disable`, also start or stop\n- enabling makes a symlink under `multi-user.target`, the normal running state that boot reaches\n- `reload`: read settings again without stopping, if the service can"
+        "- `sudo systemctl start <name>`: run it now\n- `sudo systemctl stop <name>`: stop it now\n- `sudo systemctl restart <name>`: stop and start it\n- `sudo systemctl enable <name>`: start it at every boot\n- `sudo systemctl disable <name>`: no longer at boot\n- `--now`: with `enable` or `disable`, also start or stop\n- enabling makes a symlink under the target the unit file names, most often `multi-user.target`, the normal running state that boot reaches\n- `reload`: read settings again without stopping, if the service can"
       ],
       "steps": [
         {

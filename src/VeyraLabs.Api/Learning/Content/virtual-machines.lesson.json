@@ -131,8 +131,8 @@
       ],
       "goals": [
         {
-          "task": "All the VMs on one host became slow at the same time, although each shows little load of its own. Where do you look, and why?",
-          "answer": "At the host: its disk, memory and processor. The guests share them, so one busy guest or a full disk slows all of them."
+          "task": "One of two hosts must be switched off for a day of repairs, and its VMs must keep running. What do the two hosts have to form, and what do you check on the other one first?",
+          "answer": "A cluster, so that the VMs can move. First check that the other host has enough free memory and disk for all of them."
         },
         {
           "task": "A web server in a container must be reachable only from the host itself. How do you publish its port?",

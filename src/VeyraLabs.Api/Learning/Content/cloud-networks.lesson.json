@@ -115,12 +115,12 @@
       ],
       "goals": [
         {
-          "task": "An instance has a public address, its program listens, and port 443 is open to all in its security group. From home it times out. What do you check next?",
-          "answer": "The subnet's route table: is there a route to an internet gateway? Then the network ACL, inbound and outbound."
+          "task": "Servers in a private subnet must fetch updates, and nobody on the internet may reach them. What do you add, where does it stand, and which route uses it?",
+          "answer": "A NAT gateway, standing in a public subnet. The private subnet's route table sends `0.0.0.0/0` to it."
         },
         {
-          "task": "A database allows one web server by its address. Tonight that server is replaced and gets another address. What happens, and what rule would have kept working?",
-          "answer": "The new server is refused. A rule that names the web servers' security group would have kept working."
+          "task": "Web servers are added and removed all day, and each one needs the database on port 5432. Give the database's security group one rule that never has to change.",
+          "answer": "Allow port 5432 in, from the web servers' security group. Their addresses change, but the group stays."
         }
       ]
     }

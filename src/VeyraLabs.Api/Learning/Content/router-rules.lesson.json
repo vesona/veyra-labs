@@ -148,11 +148,12 @@
       ],
       "goals": [
         {
-          "task": "A list has these lines. You add a permit for the one host `10.8.1.9` without a number. Why does nothing change for that host?",
-          "record": "20 deny ip 10.8.1.0 0.0.0.255 any\n30 permit ip any any",
-          "answer": "The new line goes to the end, and line 20 already fits the host.",
+          "task": "A list has these lines. To keep `10.8.1.9` out, you add `deny ip host 10.8.1.9 any` without a number. Can that host still open the web page on `10.8.2.5`? What would you do differently?",
+          "record": "10 permit tcp any host 10.8.2.5 eq 443\n20 deny ip any any",
+          "answer": "Yes, it can. Give the new line a number below 10.",
           "working": [
-            "The first line that fits decides."
+            "Without a number the line goes to the end, as line 30.",
+            "Line 10 fits the host first, and the first line that fits decides."
           ]
         },
         {

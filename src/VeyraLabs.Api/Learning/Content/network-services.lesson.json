@@ -151,10 +151,11 @@
           ]
         },
         {
-          "task": "One visit in three to a site ends in `502`. Three web servers stand behind a load balancer. What do you suspect?",
-          "answer": "One of the three servers is failing.",
+          "task": "Two web servers stand behind a load balancer. You switch one of them off for updates, and some visitors see errors for a few seconds. Then the errors stop. What made them stop?",
+          "answer": "The load balancer's health check.",
           "working": [
-            "Requests are shared, so one bad server shows up in a share of them."
+            "At first the balancer still sent visitors to the server that was off.",
+            "The next test requests to it failed, so the balancer stopped using it."
           ]
         },
         {

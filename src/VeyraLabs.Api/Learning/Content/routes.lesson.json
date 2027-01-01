@@ -42,11 +42,12 @@
       ],
       "goals": [
         {
-          "task": "A computer has only the route `192.168.1.0/24 dev ens33`. Which other computers can it reach?",
-          "answer": "Only those whose address starts `192.168.1.`.",
+          "task": "A computer has the address `10.1.0.5` and these two routes. It sends a packet to `10.1.5.8`. Does the packet go there directly, or to a router?",
+          "record": "default via 10.1.0.1 dev eth0\n10.1.0.0/24 dev eth0",
+          "answer": "To the router `10.1.0.1`.",
           "working": [
-            "That is what the one route covers.",
-            "There is no default route, so every other address has no way out. A try fails at once with `Network is unreachable`."
+            "`10.1.0.0/24` covers only addresses that start `10.1.0.`.",
+            "`10.1.5.8` starts `10.1.5.`, so only the default route covers it."
           ]
         }
       ]
@@ -193,12 +194,12 @@
           "note": "The address after `via` on the `default` line."
         },
         {
-          "task": "A computer has this route table. Where does a packet for `172.16.4.9` go?",
-          "record": "default via 10.9.0.1\n172.16.0.0/16 via 10.9.0.2\n172.16.4.0/24 via 10.9.0.3",
-          "answer": "To `10.9.0.3`.",
+          "task": "Router `192.168.7.3` is taken away, and its route is deleted. Who gets the packets for `10.20.8.40` from now on?",
+          "record": "default via 192.168.7.1\n10.20.0.0/16 via 192.168.7.2\n10.20.8.0/24 via 192.168.7.3",
+          "answer": "`192.168.7.2`.",
           "working": [
-            "All three routes cover it.",
-            "The longest prefix, `/24`, wins."
+            "Before, the `/24` won, because it is the longest prefix that covers the address.",
+            "Of the two routes left, both cover it, and `/16` is the longer."
           ]
         }
       ]

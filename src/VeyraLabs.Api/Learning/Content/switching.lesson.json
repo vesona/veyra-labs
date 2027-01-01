@@ -122,10 +122,11 @@
       ],
       "goals": [
         {
-          "task": "A small switch has a cable with both ends plugged into it, and spanning tree is off. Why can the whole floor stop?",
-          "answer": "Broadcasts go round the loop and multiply.",
+          "task": "Someone adds a second cable between two switches. Spanning tree is on. Can the switches now carry twice as much, and what is the second cable good for?",
+          "answer": "No, they carry as much as before. The second cable takes over when the first one fails.",
           "working": [
-            "A frame has no limit on how far it may travel, so the copies never die out."
+            "Two paths at once would be a loop.",
+            "So spanning tree blocks one of them until it is needed."
           ]
         }
       ]

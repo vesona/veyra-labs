@@ -50,17 +50,19 @@
       ],
       "goals": [
         {
-          "task": "Two routers ping each other and both run OSPF, but neither lists a neighbour. Name two things to compare.",
-          "answer": "Any two of: the mask, the area, the greeting times, and that their ids differ.",
+          "task": "A neighbour stays in the state `ExStart` and never reaches `Full`. What do you compare on the two routers?",
+          "answer": "The MTU of the two interfaces.",
           "working": [
-            "These must match, or differ in the case of the id, before a greeting is accepted."
+            "They already greet each other, so the mask, the area and the greeting times match.",
+            "The next step is to exchange the maps. It stalls when the largest packet size differs."
           ]
         },
         {
-          "task": "You raise the cost of a spare line on one router only. What happens to the other end's traffic?",
-          "answer": "It still uses the line.",
+          "task": "Offices A and B have a fast line and a slow spare line. Traffic from A to B takes the fast line, but the answers come back over the slow one. On which router do you look at the costs?",
+          "answer": "On the one in office B.",
           "working": [
-            "Each router decides only about what it sends."
+            "Each router decides only about what it sends.",
+            "The answers are sent by B, so B's costs choose their way."
           ]
         }
       ]

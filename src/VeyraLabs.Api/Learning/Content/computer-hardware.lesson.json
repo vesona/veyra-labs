@@ -4,7 +4,7 @@
   "title": "Inside a computer, and how it starts",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 20,
   "summary": "Know what each part does, and you can tell a slow disk from too little memory, or a dead screen from a dead machine.",
   "after": [
     "first-commands"
@@ -13,31 +13,103 @@
     {
       "title": "The parts and their jobs",
       "text": [
-        "The **processor** (CPU) does the work. **Memory** (RAM) holds what is being worked on now, and forgets it when the power goes. A **drive** keeps files without power: an SSD has no moving parts, a hard disk (HDD) has spinning ones and is much slower at finding small pieces.",
-        "The **mainboard** connects them, the **power supply** feeds them, and fans and heat sinks carry the heat away. A **network card** and a **graphics chip** may be on the mainboard or added to it."
+        "A computer is a few parts with clear jobs. Knowing the job of each tells you which to suspect."
+      ],
+      "list": [
+        "- **Processor** (CPU): does the work\n- **Memory** (RAM): holds what is in use now, and forgets it without power\n- **Drive**: keeps files without power. An SSD has no moving parts, a hard disk (HDD) spins and is slower\n- **Mainboard**: connects everything\n- **Power supply**: feeds it. Fans and heat sinks carry the heat away\n- **Network card** and **graphics chip**: on the mainboard or added"
+      ],
+      "goals": [
+        {
+          "task": "A document was typed and not saved, and the power failed. Where was it, and why is it gone?",
+          "answer": "In memory, which forgets when the power goes.",
+          "working": [
+            "Saving is what writes it to a drive."
+          ]
+        }
       ]
     },
     {
       "title": "How it starts",
       "text": [
-        "Power on, and the **firmware** on the mainboard runs first. It is called UEFI on current machines and BIOS on older ones. It checks the hardware, then looks for something to start from, in a set **boot order**.",
-        "On the drive it finds a **boot loader**, which loads the operating system's **kernel**. The kernel loads drivers and starts the first program, which starts the services. So where a start stops tells you where to look: before any picture, during the firmware's checks, at \"no boot device\", or inside the operating system.",
-        "For example, a PC that beeps and shows no picture stopped during the firmware's checks. One that starts to load Windows and crashes got much further."
+        "At power on, the **firmware** on the mainboard runs first: **UEFI** on current machines, BIOS on older ones. It checks the hardware, then looks for something to start from, in a set **boot order**.",
+        "On the drive it finds a **boot loader**, which loads the system's **kernel**, its core. The kernel loads drivers and starts the services."
+      ],
+      "list": [
+        "- No picture: before or during the firmware's checks\n- \"No boot device\": the firmware found nothing to start from\n- Logo of the system, then a crash: the kernel or later"
+      ],
+      "steps": [
+        {
+          "name": "Two failed starts",
+          "output": "PC 1:  beeps, no picture\nPC 2:  Windows starts to load, then crashes",
+          "see": "PC 1 stopped in the firmware's checks. PC 2 got much further."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A PC shows the maker's logo, then \"no boot device\". Which parts are probably working?",
+          "answer": "Power, processor, memory and firmware.",
+          "working": [
+            "The firmware ran and looked for a drive. The fault is with the drive, its cable or the boot order."
+          ]
+        }
       ]
     },
     {
       "title": "Slow is not one thing",
       "text": [
-        "A program that waits for the **processor** shows the CPU busy. Too little **memory** makes the system move pieces to the drive and back, called **swapping**, so everything stalls. A failing or full **drive** makes opening and saving slow while the CPU sits idle. Heat makes a processor slow itself down to stay safe.",
-        "For example, a server with little free memory and heavy swapping shows a busy drive and a processor that is mostly waiting.",
-        "Look before you buy anything: Task Manager on Windows, or `free -h`, `top` and `df -h` on Linux.",
-        "For example, a laptop that is quick on a desk and crawls on a blanket, with its fan roaring, is getting too hot."
+        "Different shortages feel alike and have different cures. Look before you buy anything: Task Manager on Windows, or the tools on Linux."
+      ],
+      "list": [
+        "- Processor busy: a program waits for it\n- Too little memory: pieces move to the drive and back, called **swapping**, and everything stalls\n- Failing or full drive: slow opening and saving while the processor idles\n- Heat: a processor slows itself to stay safe"
+      ],
+      "steps": [
+        {
+          "name": "A laptop on a blanket",
+          "output": "On the desk:     quick\nOn the blanket:  crawls, fan roaring",
+          "see": "The blanket blocks the air, so it heats up and slows itself."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A laptop stalls with many tabs open. The drive light stays on and the processor is mostly idle. What would help most?",
+          "answer": "More memory, or fewer tabs.",
+          "working": [
+            "The drive is busy with swapping."
+          ]
+        },
+        {
+          "task": "A PC is fast when started and slow after 20 minutes, with loud fans. Why would cleaning help?",
+          "answer": "Dust traps heat, and heat makes the processor slow itself.",
+          "working": [
+            "It takes time to heat up."
+          ]
+        }
       ]
     },
     {
       "title": "A case: is it the processor or the memory?",
       "text": [
-        "Someone says a Linux server is slow. Three commands give a first answer before anyone buys anything. These readings are from a healthy machine, so you know what normal looks like."
+        "Someone says a Linux server is slow. Three commands give a first answer before anyone buys anything. These readings are from a healthy machine, so that you know what normal looks like."
+      ],
+      "list": [
+        "- `nproc`: how many processors\n- `uptime`: the **load**, how many tasks run or wait\n- `free -h` (`--human`): memory, in easy units\n- `df -h`: how full the drives are"
+      ],
+      "goals": [
+        {
+          "task": "A server has 4 processors and a load of 12 that stays there. What does that say?",
+          "answer": "More work is waiting than it can run at once.",
+          "working": [
+            "On Linux the load also counts tasks waiting for a drive, so look at that too."
+          ]
+        },
+        {
+          "task": "Is this machine short of memory?",
+          "record": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       4.0Gi       300Mi        20Mi        11Gi        11Gi",
+          "answer": "No. 11 GiB is available.",
+          "working": [
+            "`free` is small because Linux uses spare memory as a cache and gives it back."
+          ]
+        }
       ],
       "walk": [
         {
@@ -61,19 +133,74 @@
     {
       "title": "More than one drive",
       "text": [
-        "**RAID** joins drives so they act as one. RAID 1 keeps two copies. RAID 5 spreads data and repair information over three or more drives and survives one failure. RAID 0 only spreads data: faster, and one failed drive loses all of it.",
-        "RAID keeps a machine running through a dead drive. It is **not** a backup: a deleted or encrypted file is deleted or encrypted on every copy.",
-        "For example, ransomware that encrypts a mirrored server leaves two encrypted copies. Yesterday's backup on another machine is what brings the files back."
+        "**RAID** joins drives so that they act as one. It keeps a machine running when a drive dies. It is **not** a backup."
+      ],
+      "list": [
+        "- RAID 0: spreads data. Faster, and one dead drive loses all\n- RAID 1: two copies\n- RAID 5: three or more drives, survives one failure\n- A deleted or encrypted file is deleted or encrypted on every copy"
+      ],
+      "steps": [
+        {
+          "name": "Ransomware on a mirrored server",
+          "output": "Drive 1: files encrypted\nDrive 2: files encrypted\nBackup from last night, on another machine: intact",
+          "see": "The mirror copied the damage. The backup brings the files back."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Drives are mirrored. A user deleted a folder yesterday, and a colleague says the second drive has it. Do you agree?",
+          "answer": "No. The delete was copied to both. Restore from a backup.",
+          "working": [
+            "A mirror follows every change."
+          ]
+        }
       ]
     },
     {
       "title": "Changing things safely",
       "text": [
-        "Ask what changed, and check the cables and power before opening anything. Shut down and unplug. A laptop still has its battery, so disconnect that too, as the maker's manual shows. Then touch bare metal or wear a wrist strap so that static does not damage parts. Change one thing at a time, and back up before touching a drive that still reads.",
-        "For example, a laptop switched off and unplugged still has power on its mainboard from the battery, so the maker's manual has you unplug the battery inside first.",
-        "For example, before adding memory to a desktop you shut it down, pull the power cord and touch the bare metal of the case.",
-        "Clicking or grinding from a hard disk is urgent: copy what matters now and stop using it.",
-        "For example, on a clicking drive you copy this week's documents first, not the whole disk in order, in case it stops halfway."
+        "Ask what changed, and check cables and power before you open anything. Shut down and unplug. A laptop still has its battery, so disconnect that too, as the maker's manual shows.",
+        "Touch bare metal or wear a wrist strap, so that static electricity damages nothing."
+      ],
+      "list": [
+        "- One change at a time\n- Back up before you touch a drive that still reads\n- Clicking or grinding: copy what matters now, then stop using it"
+      ],
+      "goals": [
+        {
+          "task": "A hard disk clicks and some files will not open. Which first step is risky?",
+          "answer": "A full repair scan.",
+          "working": [
+            "It makes the failing drive read the most. Copy what matters first."
+          ]
+        },
+        {
+          "task": "You must fit memory in a laptop, and do not know how to disconnect its battery. What do you do?",
+          "answer": "Find the maker's manual first.",
+          "working": [
+            "An unplugged laptop still has power from the battery."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Opening files takes a long time, the processor is idle and there is plenty of memory. Which part do you suspect?",
+          "answer": "The drive: full or failing.",
+          "working": [
+            "The work that is slow is reading and writing."
+          ]
+        },
+        {
+          "task": "Before you add memory to a desktop, what do you do, in order?",
+          "answer": "- Shut it down\n- Pull the power cord\n- Touch bare metal or put on a wrist strap",
+          "working": [
+            "Power off first, then protect the parts from static."
+          ]
+        }
       ]
     }
   ],
@@ -82,7 +209,11 @@
       "id": "ram",
       "prompt": "A laptop stalls with many tabs open. The drive light stays on and the CPU is mostly idle. What would help most?",
       "answer": "More memory",
-      "wrong": ["A faster processor", "A new network card", "A larger screen"],
+      "wrong": [
+        "A faster processor",
+        "A new network card",
+        "A larger screen"
+      ],
       "why": "Too little memory causes swapping: busy drive, idle processor.",
       "hint": "Why is the drive busy when nothing is being saved? Part 3."
     },
@@ -90,7 +221,11 @@
       "id": "boot",
       "prompt": "A PC shows the maker's logo, then \"no boot device\". Which parts are probably working?",
       "answer": "Power, processor and firmware",
-      "wrong": ["The operating system and drivers", "Only the screen", "The boot loader on the drive"],
+      "wrong": [
+        "The operating system and drivers",
+        "Only the screen",
+        "The boot loader on the drive"
+      ],
       "why": "The firmware ran and then found nothing to start from.",
       "hint": "How far did the start get? Part 2."
     },
@@ -98,7 +233,11 @@
       "id": "raid",
       "prompt": "Drives are mirrored. A user deleted a folder yesterday. A colleague says the second drive has it. Do you agree?",
       "answer": "No, the delete was copied to both",
-      "wrong": ["Yes, mirrors keep old copies", "Yes, if you pull the drive now", "No, RAID 1 keeps no copies"],
+      "wrong": [
+        "Yes, mirrors keep old copies",
+        "Yes, if you pull the drive now",
+        "No, RAID 1 keeps no copies"
+      ],
       "why": "RAID keeps a machine running through a dead drive; it is not a backup.",
       "hint": "What happens to the second copy when you delete? Part 5."
     },
@@ -106,7 +245,11 @@
       "id": "heat",
       "prompt": "A PC is fast when started and slow after 20 minutes, with loud fans. Why would cleaning help?",
       "answer": "Heat makes the processor slow itself",
-      "wrong": ["Dust fills the memory", "Dust fills the slots and leaves the system with less memory", "Dust changes the boot order"],
+      "wrong": [
+        "Dust fills the memory",
+        "Dust fills the slots and leaves the system with less memory",
+        "Dust changes the boot order"
+      ],
       "why": "A processor throttles to stay safe.",
       "hint": "What does time and loud fans point to? Part 3."
     },
@@ -114,7 +257,11 @@
       "id": "disk",
       "prompt": "A hard disk clicks and some files will not open. Which first step is risky?",
       "answer": "A full repair scan",
-      "wrong": ["Copying the key files off", "Powering it down at once", "Checking the backups"],
+      "wrong": [
+        "Copying the key files off",
+        "Powering it down at once",
+        "Checking the backups"
+      ],
       "why": "Extra work on a failing drive can finish it. Copy what matters first.",
       "hint": "Which step makes the drive read the most? Part 6."
     },
@@ -122,7 +269,11 @@
       "id": "static",
       "prompt": "A laptop's battery is inside the case and you do not know how to disconnect it. The owner wants new memory fitted now. What do you do?",
       "answer": "Find the maker's manual first",
-      "wrong": ["Fit it, unplugging is enough", "Fit it quickly while it is off", "Run the battery down to empty"],
+      "wrong": [
+        "Fit it, unplugging is enough",
+        "Fit it quickly while it is off",
+        "Run the battery down to empty"
+      ],
       "why": "A laptop keeps power from its battery. The manual shows how to disconnect it safely.",
       "hint": "What still powers an unplugged laptop? Part 6."
     }

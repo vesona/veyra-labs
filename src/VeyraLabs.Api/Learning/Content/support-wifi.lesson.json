@@ -4,7 +4,7 @@
   "title": "The Wi-Fi does not work",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 20,
   "summary": "Joining a network takes several steps. Find the one that fails.",
   "after": [
     "support-email"
@@ -13,45 +13,167 @@
     {
       "title": "Who else, and where",
       "text": [
-        "One device or many? One room or everywhere? One phone failing points to the phone. Every device in one corner points to the signal. Every device everywhere points to the access point or what is behind it.",
-        "For example, when only the desks by the lift complain, you stand there and read the signal before you touch any setting."
+        "**Wi-Fi** is a network over radio. An **access point** is the box that sends and receives it. Who is affected, and where, tells you which end has the fault."
+      ],
+      "list": [
+        "- One device fails: that device\n- One corner of a building: the signal\n- Every device everywhere: the access point or what is behind it"
+      ],
+      "goals": [
+        {
+          "task": "Ten phones work beside a laptop that cannot join. Which is the least likely cause?",
+          "answer": "That the access point is down.",
+          "working": [
+            "The phones are using it."
+          ]
+        }
       ]
     },
     {
       "title": "Four steps to a working page",
       "text": [
-        "The device must **see** the network, **join** it (the password or company sign-in is checked), get an **address** (DHCP), and then **use** it (names and routes).",
-        "Find the last step that worked. An address starting `169.254.` means joining succeeded at most and no address was given. A right address with no web pages points to names or the way out.",
-        "For example, `nslookup example.com` asks the DNS server for that name. An address in the answer means names work, and `timed out` means the server did not answer."
+        "A device must **see** the network, **join** it, get an **address** and then **use** it. Find the last step that worked."
+      ],
+      "list": [
+        "- Join: the password or company sign-in is checked\n- Address: handed out by **DHCP**\n- Use: names and routes\n- `169.254.x.x`: joined at most, and no address was given\n- `nslookup <name>`: asks the DNS server for an address"
+      ],
+      "steps": [
+        {
+          "name": "No address",
+          "output": "PS> ipconfig\nWireless LAN adapter Wi-Fi:\n   Autoconfiguration IPv4 Address. . : 169.254.23.8\n   Default Gateway . . . . . . . . . :",
+          "see": "Windows gave itself this address, and there is no way out. The third step failed. Some lines are left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which of the four steps is the last that worked?",
+          "record": "IPv4 Address . . . . : 10.4.0.31\nPS> nslookup example.com\nDNS request timed out.",
+          "answer": "Getting an address. Using it fails at names.",
+          "working": [
+            "- The address is a normal one\n- `nslookup` gets no answer"
+          ]
+        },
+        {
+          "task": "`nslookup example.com` answers with an address, yet the browser cannot open the site. What does the answer rule out?",
+          "answer": "A failure to look up the name.",
+          "working": [
+            "It says nothing about whether the site can be reached."
+          ]
+        }
       ]
     },
     {
       "title": "What Windows can tell you",
       "text": [
-        "`netsh wlan show interfaces` shows which network the PC is on and the signal strength. `netsh wlan show networks mode=bssid` lists the networks it can see, with channel and signal for each access point.",
-        "`netsh wlan show wlanreport` writes a report of recent connections and disconnections; run it as administrator. Newer Windows may ask you to turn on Location before it will show Wi-Fi details. Use it when the fault comes and goes."
+        "`netsh` is a Windows command for network settings. These forms of it only read."
+      ],
+      "list": [
+        "- `netsh wlan show interfaces`: which network, and how strong\n- `netsh wlan show networks mode=bssid`: networks in range, with channel and signal\n- `netsh wlan show wlanreport`: recent connections and drops, run as administrator\n- Newer Windows may want Location turned on for these"
+      ],
+      "steps": [
+        {
+          "name": "A weak signal",
+          "output": "PS> netsh wlan show interfaces\n    State                  : connected\n    SSID                   : Office\n    Channel                : 6\n    Signal                 : 31%",
+          "see": "Joined, but the signal is weak. Some lines are left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The fault comes and goes and is gone when you arrive. Which of these helps?",
+          "answer": "`netsh wlan show wlanreport`.",
+          "working": [
+            "It lists what happened earlier."
+          ]
+        }
       ]
     },
     {
       "title": "Company sign-in, and a full pool",
       "text": [
-        "Home networks share one password. Company Wi-Fi often signs in each person with their own account or a certificate (802.1X). There, one person failing may be an account fault: a changed or expired password, and a device still trying the old one can lock the account.",
-        "A DHCP server has a limited **pool** of addresses. When it is used up, devices already connected keep working and new arrivals get `169.254.` addresses. A busy day with visitors shows it.",
-        "For example, a pool of 50 addresses serves 50 devices. The next one to arrive gets none, while the first 50 notice nothing."
+        "Home networks share one password. Company Wi-Fi often signs each person in with their own account or a certificate, which is called **802.1X**. A DHCP server has a limited **pool** of addresses."
+      ],
+      "list": [
+        "- 802.1X: one person failing may be an account fault\n- A device trying an old password can lock the account\n- Pool used up: connected devices keep working, new arrivals get `169.254.`"
+      ],
+      "goals": [
+        {
+          "task": "The pool is used up. A colleague who has worked all morning restarts the laptop. It may work, or get `169.254.`. What decides it?",
+          "answer": "Whether its old address is still free.",
+          "working": [
+            "A restarting laptop asks the server for an address again."
+          ]
+        },
+        {
+          "task": "A pool has 50 addresses and 50 devices are connected. A visitor arrives. Who notices?",
+          "answer": "Only the visitor, who gets no address.",
+          "working": [
+            "Those connected keep what they have."
+          ]
+        }
       ]
     },
     {
       "title": "Small fixes, in order",
       "text": [
-        "Turn Wi-Fi off and on. Move closer and try again. Then **forget** the network and join it again, which throws away a stale saved password: `netsh wlan delete profile` with the network's name does the same. Have the password before you forget a network.",
-        "For example, after the home password is changed, a phone that keeps trying the old one connects once you forget the network and type the new one.",
-        "Networks on 2.4 GHz reach further and are more crowded. 5 GHz is usually faster and fades sooner through walls."
+        "Start with what costs least: Wi-Fi off and on, then move closer. Then **forget** the network and join it again, which throws away a saved, stale password."
+      ],
+      "list": [
+        "- `netsh wlan delete profile name=<network>`: forget a network\n- Have the password first\n- 2.4 GHz reaches further and is more crowded\n- 5 GHz is usually faster and fades sooner through walls"
+      ],
+      "goals": [
+        {
+          "task": "After you delete the profile of the office network, the PC no longer joins it by itself. Is something broken?",
+          "answer": "No. The saved sign-in was deleted.",
+          "working": [
+            "Join it again with the password or account."
+          ]
+        }
       ]
     },
     {
       "title": "Change the router last",
       "text": [
         "A restart of the access point cuts off everyone on it. Ask first, and pick the moment."
+      ],
+      "list": [
+        "- Who has the fault?\n- Who would the restart hit?"
+      ],
+      "goals": [
+        {
+          "task": "Only one far desk has poor Wi-Fi. A colleague wants to restart the access point. Why is that a poor first step?",
+          "answer": "It cuts off many to fix one spot, and the signal there would stay weak.",
+          "working": [
+            "The fault is the distance or what is in the way."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "After the home password is changed, one old phone will not connect and everything else does. What do you do?",
+          "answer": "Forget the network on that phone and join it with the new password.",
+          "working": [
+            "It is still trying the old one."
+          ]
+        },
+        {
+          "task": "Only the desks by the lift complain. What do you do before touching a setting?",
+          "answer": "Stand there and read the signal.",
+          "working": [
+            "The place points to the signal."
+          ]
+        },
+        {
+          "task": "A laptop shows `169.254.7.40` on a busy visitor day. Name the likely cause.",
+          "answer": "The address pool is used up.",
+          "working": [
+            "It joined, and no address was left to give."
+          ]
+        }
       ]
     }
   ],
@@ -60,7 +182,11 @@
       "id": "one",
       "prompt": "Ten phones work beside a laptop that cannot join. Which is the least likely cause?",
       "answer": "The access point being down",
-      "wrong": ["A saved old password", "A disabled Wi-Fi adapter", "A wrong profile on the laptop"],
+      "wrong": [
+        "A saved old password",
+        "A disabled Wi-Fi adapter",
+        "A wrong profile on the laptop"
+      ],
       "why": "Other devices use the same access point.",
       "hint": "What do the phones prove? Part 1."
     },
@@ -68,7 +194,11 @@
       "id": "corner",
       "prompt": "Anyone who sits at one far desk has poor Wi-Fi; everyone else is fine. A colleague wants to restart the access point. Why is that a poor first step?",
       "answer": "It cuts off many to fix one spot",
-      "wrong": ["It deletes the saved passwords", "It gives everyone a new name", "It moves them all to 2.4 GHz"],
+      "wrong": [
+        "It deletes the saved passwords",
+        "It gives everyone a new name",
+        "It moves them all to 2.4 GHz"
+      ],
       "why": "The fault follows the place, so look at the signal there. A restart drops every user.",
       "hint": "Who has the fault, and who would the restart hit? Parts 1 and 6."
     },
@@ -76,7 +206,11 @@
       "id": "apipa",
       "prompt": "A laptop has joined the network and shows `169.254.23.8`. Which of the four steps failed?",
       "answer": "Get an address",
-      "wrong": ["See", "Join", "Use"],
+      "wrong": [
+        "See",
+        "Join",
+        "Use"
+      ],
       "why": "The address is one the machine gave itself because DHCP did not answer.",
       "hint": "Which step gives the address? Part 2."
     },
@@ -84,7 +218,11 @@
       "id": "names",
       "prompt": "`nslookup example.com` answers with an address, yet the browser cannot open the site. What does the answer rule out?",
       "answer": "A failure to look up the name",
-      "wrong": ["A fault in the browser", "A blocked port on the way", "A fault in the web server"],
+      "wrong": [
+        "A fault in the browser",
+        "A blocked port on the way",
+        "A fault in the web server"
+      ],
       "why": "The name became an address. What happens after that is still unchecked.",
       "hint": "What did the command do, and no more? Part 2."
     },
@@ -92,7 +230,11 @@
       "id": "forget",
       "prompt": "After `netsh wlan delete profile` for the office network, the PC no longer joins it by itself. Is something broken?",
       "answer": "No, the saved sign-in was deleted",
-      "wrong": ["Yes, the Wi-Fi card has failed", "Yes, the access point blocks it", "No, it joins again after an hour"],
+      "wrong": [
+        "Yes, the Wi-Fi card has failed",
+        "Yes, the access point blocks it",
+        "No, it joins again after an hour"
+      ],
       "why": "Forgetting a network throws away what was saved, so it has to be typed again.",
       "hint": "What does forgetting remove? Part 5."
     },
@@ -100,7 +242,11 @@
       "id": "pool",
       "prompt": "The address pool is used up. A colleague who has worked all morning restarts their laptop, and it may get `169.254.` or work. Which decides it?",
       "answer": "Whether its old address is still free",
-      "wrong": ["Whether the signal is strong enough", "Whether the Wi-Fi was forgotten", "Whether the DNS server answers"],
+      "wrong": [
+        "Whether the signal is strong enough",
+        "Whether the Wi-Fi was forgotten",
+        "Whether the DNS server answers"
+      ],
       "why": "A used-up pool only hurts devices that need an address. One that can get its old one back carries on.",
       "hint": "What does a restarting laptop need from the server? Part 4."
     }

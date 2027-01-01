@@ -4,7 +4,7 @@
   "title": "Someone says it is broken",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 16,
   "summary": "How to get from a vague complaint to a proven fix, without guessing.",
   "after": [
     "logs"
@@ -13,34 +13,124 @@
     {
       "title": "Find out what they mean",
       "text": [
-        "\"The computer is broken\" does not say what failed. Before you touch anything, find out what the person was doing, what they expected, and what happened instead. Ask for the exact words of any message.",
-        "Useful questions: **What were you trying to do?** **When did it last work?** **What changed since then?** **Is anyone else affected?**",
-        "One person or everyone is the fastest clue you have. One person points to their computer or account. Everyone points to something they share, such as a server or the network.",
-        "For example, three people in one office report no internet at once, so you look at their switch before anyone's PC."
+        "\"The computer is broken\" does not say what failed. Before you touch anything, find out what the person was doing, what they expected and what happened instead."
+      ],
+      "list": [
+        "- What were you trying to do?\n- What were the exact words of the message?\n- When did it last work?\n- What changed since then?\n- Is anyone else affected?\n- One person: their computer or account. Everyone: something they share"
+      ],
+      "steps": [
+        {
+          "name": "A call, before and after the questions",
+          "output": "First:  \"The internet is broken.\"\nAfter:  \"The payroll site says 'session expired' since this morning.\n        Other sites open. Lena next to me has the same.\"",
+          "see": "Now you know it is one site, since today, for more than one person."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A caller says the shared drive is broken. You may ask one question before you touch anything. Which one rules out the most?",
+          "answer": "\"Can the others still open it?\"",
+          "working": [
+            "Yes points to this person's computer or account. No points to the server or network."
+          ]
+        },
+        {
+          "task": "Three people in one office report no internet at once. Where do you look first, and why?",
+          "answer": "At what they share, such as their switch or the network, before any one PC.",
+          "working": [
+            "Three computers rarely break at the same moment."
+          ]
+        }
       ]
     },
     {
       "title": "See it yourself",
       "text": [
-        "Try to make the same thing fail while you watch. A fault you can reproduce (make happen again) is one you can test a fix against.",
-        "If you cannot, write down when it happened and look for that time in the logs."
+        "Try to make the same thing fail while you watch. To **reproduce** a fault is to make it happen again, and a fault you can reproduce is one you can test a fix against."
+      ],
+      "list": [
+        "- Watch the person do it, on their computer\n- Note the exact steps and message\n- If it will not happen, write down when it did and look for that time in the logs"
+      ],
+      "goals": [
+        {
+          "task": "A fault happens \"now and then\" and you cannot make it happen. What do you collect?",
+          "answer": "The times it happened, what was being done, and the exact message, so that you can look at the logs for those times.",
+          "working": [
+            "A time is what ties a complaint to a log line."
+          ]
+        }
       ]
     },
     {
       "title": "Guess, then test the guess",
       "text": [
         "Say what you think is wrong in one sentence. Then pick a check that would show you are wrong if you are. A check that could only agree with you tells you nothing.",
-        "For example, you think the cable is bad. Trying that cable with a second PC, where it works, would show you are wrong.",
-        "Change one thing at a time. If it did not help, put it back before you try the next, or you will not know what your changes did.",
-        "For example, you turned off a firewall rule and nothing improved, so you turn it on again before trying a new address."
+        "Change one thing at a time. If it did not help, put it back before you try the next."
+      ],
+      "list": [
+        "- Guess: one sentence\n- Check: something that could prove it false\n- One change at a time\n- No help: undo it"
+      ],
+      "steps": [
+        {
+          "name": "A guess and a fair test",
+          "output": "Guess:  Nadia's network cable is bad.\nCheck:  use the same cable on a second PC.\nResult: the second PC connects with it.",
+          "see": "The guess was wrong. The cable works, so look elsewhere."
+        }
+      ],
+      "goals": [
+        {
+          "task": "You believe the file server is down, as one user cannot open a file. Which check could show that you are wrong?",
+          "answer": "A colleague opens the same file.",
+          "working": [
+            "If it opens for them, the server is not down."
+          ]
+        },
+        {
+          "task": "You changed the DNS setting: no help. You then changed the proxy, and it works. What do you do before you write that the proxy was wrong?",
+          "answer": "Put the DNS setting back and test once more.",
+          "working": [
+            "Two things differ from before, so either or both could be the cure."
+          ]
+        }
       ]
     },
     {
       "title": "Prove it, then close it",
       "text": [
-        "A fix is proven when the thing the person wanted to do works, not when your command ran without an error. Try their task yourself and ask them to try it.",
-        "For example, a mapped drive connects without an error, and you still ask the person to open and save their spreadsheet.",
-        "Look for what else your change touched. Then write down what was wrong and what you did. If you cannot fix it, pass it on with what you have already checked, so that nobody starts again from nothing."
+        "A fix is proven when the thing the person wanted to do works, not when your command ran without an error. Look at what else your change touched."
+      ],
+      "list": [
+        "- Do their task yourself, then have them do it\n- Check what else the change affects\n- Write what was wrong and what you did\n- If you cannot fix it, pass it on with what you checked"
+      ],
+      "goals": [
+        {
+          "task": "You cleared a print queue. The user needs to print a two-sided invoice. When is the ticket done?",
+          "answer": "When their invoice comes out, on both sides.",
+          "working": [
+            "A test page shows the path works, not their job."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Put these in order:\n- Change one thing\n- Ask what they were doing and what changed\n- Have them do their task again\n- Make it fail while you watch\n- Say what you think is wrong",
+          "answer": "- Ask what they were doing and what changed\n- Make it fail while you watch\n- Say what you think is wrong\n- Change one thing\n- Have them do their task again",
+          "working": [
+            "Each step gives the next one something to work with."
+          ]
+        },
+        {
+          "task": "A mapped drive connects without an error after your change. The person needs to edit a spreadsheet on it. What is left to do?",
+          "answer": "Have them open, change and save the spreadsheet.",
+          "working": [
+            "Connecting is not the same as being allowed to save."
+          ]
+        }
       ]
     }
   ],
@@ -49,7 +139,11 @@
       "id": "first",
       "prompt": "A caller says the shared drive is broken. You have one question before you touch anything. Which one rules out the most?",
       "answer": "\"Can the others still open it?\"",
-      "wrong": ["\"When did it last work for you?\"", "\"What exactly does the message say?\"", "\"What has changed on your computer?\""],
+      "wrong": [
+        "\"When did it last work for you?\"",
+        "\"What exactly does the message say?\"",
+        "\"What has changed on your computer?\""
+      ],
       "why": "All are worth asking. This one tells you at once whether to look at one computer or at something shared.",
       "hint": "Which answer splits the possible causes in two? Part 1."
     },
@@ -57,7 +151,11 @@
       "id": "scope",
       "prompt": "You believe the file server is down, as one user cannot open a file. Which check could show that you are wrong?",
       "answer": "A colleague opens the same file",
-      "wrong": ["The user tries the same file again", "You restart the user's computer", "You ask when the fault began"],
+      "wrong": [
+        "The user tries the same file again",
+        "You restart the user's computer",
+        "You ask when the fault began"
+      ],
       "why": "A check that can only agree with you tells nothing. A colleague opening the file would disprove the idea.",
       "hint": "Which result would be impossible if your idea were true? Part 3."
     },
@@ -65,7 +163,11 @@
       "id": "one",
       "prompt": "You changed DNS: no help. You then changed the proxy, and it works. What do you owe the user before you write \"proxy was wrong\"?",
       "answer": "Put DNS back and test once more",
-      "wrong": ["Nothing, as their task works now", "Change the proxy back and forth", "Restart their computer and leave"],
+      "wrong": [
+        "Nothing, as their task works now",
+        "Change the proxy back and forth",
+        "Restart their computer and leave"
+      ],
       "why": "With both changes in place you do not know which mattered, and the DNS change may break something else.",
       "hint": "How many things differ from before? Part 3."
     },
@@ -73,7 +175,11 @@
       "id": "done",
       "prompt": "You cleared a print queue. The user needs to print a two-sided invoice. When is the ticket done?",
       "answer": "When their invoice comes out right",
-      "wrong": ["When a test page prints from their PC", "When their one-page letter prints", "When the queue shows no stuck jobs"],
+      "wrong": [
+        "When a test page prints from their PC",
+        "When their one-page letter prints",
+        "When the queue shows no stuck jobs"
+      ],
       "why": "A fix is proven when what the person wanted to do works.",
       "hint": "Whose task, and which task? Part 4."
     }

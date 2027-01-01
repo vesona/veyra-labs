@@ -4,44 +4,152 @@
   "title": "Macs, phones and tablets",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 16,
   "summary": "The same questions apply on every device. What differs is where the answers are and who controls the settings.",
   "after": [
     "support-troubleshooting"
   ],
   "parts": [
     {
-      "title": "Same method",
+      "title": "The same method",
       "text": [
-        "Ask what changed, who else is affected and what the exact message says. Check storage, battery, updates and the network before anything clever."
+        "Phones and Macs are fixed the same way as any computer: ask, narrow down, test one thing at a time."
+      ],
+      "list": [
+        "- What changed?\n- Who else is affected?\n- What does the message say, exactly?\n- Check storage, battery, updates and network before anything clever"
+      ],
+      "goals": [
+        {
+          "task": "A phone app stopped working today. Name two quick checks.",
+          "answer": "For example: is there free storage, and is an update waiting? Also the network and the battery.",
+          "working": [
+            "These are common and cheap to check."
+          ]
+        }
       ]
     },
     {
       "title": "On a Mac",
       "text": [
-        "**System Settings** holds most controls. **Activity Monitor** shows what uses the processor and memory, **Disk Utility** checks drives, and **Console** shows logs. The Terminal app opens a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux.",
-        "Saved passwords sit in the **keychain**. **Time Machine** makes backups, and **FileVault** encrypts the disk: keep its recovery key somewhere safe."
+        "A Mac is Apple's computer, and its system is **macOS**. Its **Terminal** app gives a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux."
+      ],
+      "list": [
+        "- **System Settings**: most controls\n- **Activity Monitor**: what uses processor and memory\n- **Disk Utility**: checks drives\n- **Console**: logs\n- **Keychain**: saved passwords\n- **Time Machine**: backups\n- **FileVault**: encrypts the disk. Keep its recovery key safe"
+      ],
+      "goals": [
+        {
+          "task": "A Mac is slow. Where do you look first?",
+          "answer": "In Activity Monitor.",
+          "working": [
+            "It shows what uses the processor and memory."
+          ]
+        },
+        {
+          "task": "FileVault is on, the password is forgotten and there is no recovery key. A colleague says to move the disk to another Mac. Why will that fail?",
+          "answer": "The data stays encrypted.",
+          "working": [
+            "Without the password or key, the disk is unreadable anywhere."
+          ]
+        }
       ]
     },
     {
       "title": "On phones",
       "text": [
-        "Android and iOS keep each app in its own box. An app must ask before it uses the camera or your location, and reaches your files only as you allow. When an app misbehaves: update it, restart the phone, then clear or reinstall it, after checking its data is kept elsewhere.",
-        "For network trouble, try mobile data against Wi-Fi: it splits the phone from the network."
+        "**Android** and **iOS**, the system of the iPhone, keep each app in its own box. An app asks before it uses the camera or your location."
+      ],
+      "list": [
+        "- A misbehaving app: update it, restart the phone, then clear or reinstall it\n- Before clearing, check that its data is kept elsewhere\n- Network trouble: compare mobile data with Wi-Fi"
+      ],
+      "steps": [
+        {
+          "name": "Splitting the phone from the network",
+          "output": "On Wi-Fi:       mail app fails\nOn mobile data: mail app works",
+          "see": "The phone and the app work. Look at the Wi-Fi."
+        }
+      ],
+      "goals": [
+        {
+          "task": "One app fails on Wi-Fi and on mobile data, while other apps work on both. What is now unlikely?",
+          "answer": "A fault in one network.",
+          "working": [
+            "The app fails on both."
+          ]
+        }
       ]
     },
     {
       "title": "Company control",
       "text": [
-        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one. On a personal phone, a separate work area keeps company data apart from private things: a **work profile** on Android, managed apps on an iPhone."
+        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one.",
+        "On a personal phone, a separate work area keeps company data apart: a **work profile** on Android, managed apps on an iPhone."
+      ],
+      "list": [
+        "- Company apps and data: inside the work area\n- Private photos and apps: outside it\n- Removing the work area removes only what is in it"
+      ],
+      "goals": [
+        {
+          "task": "An employee saved a company file in their own photo album. They leave, and the company removes the work profile. What happens to the file?",
+          "answer": "It stays on the phone.",
+          "working": [
+            "It was saved outside the work area."
+          ]
+        }
       ]
     },
     {
       "title": "Lost or replaced",
       "text": [
-        "Report a lost device quickly: lock or erase it remotely and end its sign-ins. Before replacing one, move the **second-factor** app or make sure another way to sign in exists, or the person is locked out.",
-        "For example, after a laptop is stolen, IT signs the account out everywhere from the service's own page, and the browser on that laptop stops working.",
-        "For example, a tablet left on a train is locked from the company's management page while someone rings the station. Before a phone is traded in, its owner adds the new one as a way to sign in and tests it."
+        "Report a lost device quickly: lock or erase it from afar and **end its sign-ins**. A signed-in browser or app does not ask for the password again.",
+        "Before replacing a phone, move the **second-factor** app, which proves who you are at sign-in, or set up another way."
+      ],
+      "list": [
+        "- Lost: lock or erase, end sessions, change the password\n- Replaced: add the new phone first, test it, then wipe the old one"
+      ],
+      "steps": [
+        {
+          "name": "A laptop stolen with mail open",
+          "output": "1. Lock or erase it from the management page\n2. Sign the account out everywhere\n3. Change the password",
+          "see": "The second step is what closes the open browser."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A stolen laptop had company mail open in its browser. A colleague changes the password and calls the job done. What may still be true?",
+          "answer": "The thief's open session still works.",
+          "working": [
+            "Sessions need to be ended."
+          ]
+        },
+        {
+          "task": "A person wiped their old phone, then found the sign-in app had not been moved. What happens at the next sign-in?",
+          "answer": "They are locked out until another way to sign in is set up.",
+          "working": [
+            "The codes lived on the wiped phone."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A tablet is left on a train. What do you do first?",
+          "answer": "Lock it from the management page and end its sign-ins.",
+          "working": [
+            "Someone may be holding it now."
+          ]
+        },
+        {
+          "task": "A user gets a new phone tomorrow. Write the order of the steps.",
+          "answer": "- Add the new phone as a way to sign in\n- Test a sign-in with it\n- Move or check app data\n- Then wipe the old one",
+          "working": [
+            "The old phone is the way back in until the new one works."
+          ]
+        }
       ]
     }
   ],
@@ -50,7 +158,11 @@
       "id": "lost",
       "prompt": "A stolen laptop had company mail open in its browser. A colleague changes the password and calls the job done. What may still be true?",
       "answer": "The thief's open session still works",
-      "wrong": ["The new password is on the laptop", "The mail account is now deleted", "The laptop locked itself at once"],
+      "wrong": [
+        "The new password is on the laptop",
+        "The mail account is now deleted",
+        "The laptop locked itself at once"
+      ],
       "why": "A session that is already signed in can go on after a password change until it is ended.",
       "hint": "Does a signed-in browser ask for the password again? Part 5."
     },
@@ -58,7 +170,11 @@
       "id": "split",
       "prompt": "One app fails on Wi-Fi and on mobile data, while other apps work on both. What is now unlikely?",
       "answer": "A fault in one network",
-      "wrong": ["A fault in that app", "Old data kept by the app", "An update the app needs"],
+      "wrong": [
+        "A fault in that app",
+        "Old data kept by the app",
+        "An update the app needs"
+      ],
       "why": "Two separate networks give the same failure, so the cause travels with the phone or the app.",
       "hint": "What did changing the network change? Part 3."
     },
@@ -66,7 +182,11 @@
       "id": "factor",
       "prompt": "A person wiped their old phone, then found the sign-in app was not moved. What happens at the next sign-in?",
       "answer": "They are locked out",
-      "wrong": ["The new phone gets the codes by itself", "The password alone is enough", "The codes move with the SIM card"],
+      "wrong": [
+        "The new phone gets the codes by itself",
+        "The password alone is enough",
+        "The codes move with the SIM card"
+      ],
       "why": "Move the second factor or keep another way in before replacing.",
       "hint": "Where did the codes live? Part 5."
     },
@@ -74,7 +194,11 @@
       "id": "byod",
       "prompt": "An employee saved a company file in their own photo album. They leave, and the company removes the work profile. What happens to the file?",
       "answer": "It stays on the phone",
-      "wrong": ["It is removed with the work area", "It is sent back to the company", "It is locked until they return"],
+      "wrong": [
+        "It is removed with the work area",
+        "It is sent back to the company",
+        "It is locked until they return"
+      ],
       "why": "Removing the work profile touches only what is inside it.",
       "hint": "Where was the file saved? Part 4."
     },
@@ -82,7 +206,11 @@
       "id": "vault",
       "prompt": "FileVault is on, the password is forgotten and there is no recovery key. A colleague suggests moving the disk to another Mac. Why will that fail?",
       "answer": "The data stays encrypted",
-      "wrong": ["The other Mac cannot read any disk", "FileVault erases it on moving", "The disk must be in `Disk Utility` first"],
+      "wrong": [
+        "The other Mac cannot read any disk",
+        "FileVault erases it on moving",
+        "The disk must be in `Disk Utility` first"
+      ],
       "why": "Encryption goes with the disk. The key or a backup is needed.",
       "hint": "What does the disk hold without the key? Part 2."
     }

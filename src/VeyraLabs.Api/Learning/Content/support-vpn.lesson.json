@@ -4,7 +4,7 @@
   "title": "The VPN will not connect",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 20,
   "summary": "A VPN is a tunnel over another network. Test the ground first, then the tunnel, then what is at the far end.",
   "after": [
     "support-wifi"
@@ -13,38 +13,141 @@
     {
       "title": "Without the VPN first",
       "text": [
-        "A VPN rides on the internet connection. Before anything else, check that ordinary websites open with the VPN off. If they do not, this is a network fault and not a VPN fault.",
-        "For example, a café network shows a sign-in page. Until you accept it, nothing works, with the VPN or without."
+        "A **VPN** (virtual private network) is an encrypted tunnel from a computer to the company's network. It rides on the internet connection, so check that connection first, with the VPN off."
+      ],
+      "list": [
+        "- VPN off, websites open: the network is fine\n- VPN off, nothing opens: a network fault, not a VPN fault\n- Public Wi-Fi may want you to accept a page first"
+      ],
+      "goals": [
+        {
+          "task": "\"The VPN is broken.\" With it off, no website opens either. What does this show?",
+          "answer": "The fault is in the network below the VPN.",
+          "working": [
+            "The VPN cannot work without it."
+          ]
+        }
       ]
     },
     {
-      "title": "Cannot connect",
+      "title": "It cannot connect",
       "text": [
-        "Get the exact error number and words. On Windows, error **809** usually means something between the two ends blocks UDP ports 500 and 4500, which IKEv2 and L2TP need. Guest and hotel networks often do. Trying another network, such as a phone hotspot, tells you quickly.",
-        "Error **13801** points to the certificates: expired, not trusted, or a server name that does not match. Error **812** means a policy on the VPN server refused the connection, often because the server and PC are set to sign in differently, or the account is not allowed."
+        "Get the exact error number and words. Then try another network, such as a phone's hotspot, which tells you quickly whether the network in between is the problem."
+      ],
+      "list": [
+        "- 809: something in between blocks UDP 500 and 4500, common on guest networks\n- 13801: certificates: expired, not trusted, or the name does not match\n- 812: a policy on the VPN server refused the connection"
+      ],
+      "steps": [
+        {
+          "name": "A connection that is refused",
+          "output": "Error 13801: IKE authentication credentials are unacceptable.",
+          "see": "This one is about the certificates, which prove who each end is. Changing the Wi-Fi would not help."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A VPN gives error 809 on hotel Wi-Fi, and also on your phone's hotspot. What does the second test tell you?",
+          "answer": "The hotel is not the only cause.",
+          "working": [
+            "The same error on a different network means something else also blocks it, such as the PC or the server."
+          ]
+        }
       ]
     },
     {
       "title": "Connected, and still nothing",
       "text": [
-        "Check the name and the address separately. If the server answers by address and not by name, the PC is usually asking the wrong DNS server while the VPN is on.",
-        "For example, `ping 10.2.0.5` answers while `ping files` says the host could not be found. The tunnel works and the name lookup does not.",
-        "In a **split tunnel**, only company traffic goes through the VPN. In a **full tunnel**, everything does. That explains why a home printer or the web may stop when the VPN is on.",
-        "For example, on a split tunnel you can print at home with the VPN on. On a full tunnel the company may see and filter your web browsing too."
+        "Check the name and the address separately. A **DNS server** turns names into addresses. If a server answers by address and not by name, the PC is often asking the wrong DNS server."
+      ],
+      "list": [
+        "- `ping <address>`: is it reachable?\n- `ping <name>`: is the name found?\n- **Split tunnel**: only company traffic goes through the VPN\n- **Full tunnel**: everything does, which can cut off a home printer"
+      ],
+      "steps": [
+        {
+          "name": "Address yes, name no",
+          "output": "PS> ping 10.2.0.5\nReply from 10.2.0.5: bytes=32 time=24ms TTL=127\nPS> ping files\nPing request could not find host files. Please check the name and try again.",
+          "see": "The tunnel works. The name lookup does not."
+        }
+      ],
+      "goals": [
+        {
+          "task": "With the VPN on, `ping files` finds an address, but the wrong one, and the share does not open. By address it opens. Where do you look?",
+          "answer": "At the DNS server the PC is asking.",
+          "working": [
+            "The connection works, and the name gives a wrong answer."
+          ]
+        },
+        {
+          "task": "A home printer stops when the VPN connects, and works when it disconnects. Why?",
+          "answer": "All traffic goes through the VPN: it is a full tunnel.",
+          "working": [
+            "Traffic for the printer no longer stays in the house."
+          ]
+        }
       ]
     },
     {
       "title": "The same numbers at both ends",
       "text": [
-        "Many home routers hand out addresses such as `192.168.1.x`. If the office uses the same range, the PC may not be able to tell the two apart, and can send the office traffic into the house instead. The VPN connects, and one office server is unreachable from one person's house only.",
-        "Compare the PC's home address with the server's. The lasting cure is for the office to use a range homes rarely do.",
-        "For example, at home the PC is `192.168.0.20` and the office uses `10.2.0.0/24`. The ranges differ, so both can be reached."
+        "Many home routers hand out addresses such as `192.168.1.x`. If the office uses the same range, the PC cannot tell the two apart, and may keep office traffic in the house."
+      ],
+      "list": [
+        "- Compare the PC's home address with the server's\n- Same first three numbers, in a `/24` network: they clash\n- The lasting cure is an office range that homes rarely use"
+      ],
+      "steps": [
+        {
+          "name": "No clash",
+          "output": "PC at home:     192.168.0.20\nOffice server:  10.2.0.5",
+          "see": "Different ranges, so both can be reached."
+        }
+      ],
+      "goals": [
+        {
+          "task": "At home the PC is `192.168.1.57`, the office server is `192.168.1.20`, and the VPN connects. What fails, and why?",
+          "answer": "Reaching the server: the PC looks for `.20` in the house.",
+          "working": [
+            "Both are in the same range."
+          ]
+        }
       ]
     },
     {
       "title": "Before you change it",
       "text": [
-        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working. Pass it to whoever runs the VPN, with the error number, the network they are on and the time."
+        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working."
+      ],
+      "list": [
+        "- Pass it to whoever runs the VPN\n- With the error number, the network and the time"
+      ],
+      "goals": [
+        {
+          "task": "A director has a deadline and a certificate error. A colleague says \"just turn off the check\". What do you do?",
+          "answer": "Pass it to the VPN's owner with the details, and look for another way to meet the deadline.",
+          "working": [
+            "The check stops the PC from trusting an impostor."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A user on café Wi-Fi cannot connect, and no page opens with the VPN off either until they press Accept. What was wrong?",
+          "answer": "The café's sign-in page had not been accepted. It was not the VPN.",
+          "working": [
+            "Without the network there is no tunnel."
+          ]
+        },
+        {
+          "task": "Write the handover for a VPN fault you cannot fix.",
+          "answer": "For example: \"Rosa, error 13801 since 09:00 on home and phone networks. Internet works with the VPN off. Not changed anything.\"",
+          "working": [
+            "The error, the networks tried, the time and what you changed."
+          ]
+        }
       ]
     }
   ],
@@ -53,7 +156,11 @@
       "id": "base",
       "prompt": "\"The VPN is broken.\" With it off, no website opens either. What does this show?",
       "answer": "The fault is in the network below it",
-      "wrong": ["The VPN certificate ran out this morning", "The office server is down", "The VPN policy refuses them"],
+      "wrong": [
+        "The VPN certificate ran out this morning",
+        "The office server is down",
+        "The VPN policy refuses them"
+      ],
       "why": "A VPN rides on the internet connection.",
       "hint": "Does it work without the VPN? Part 1."
     },
@@ -61,7 +168,11 @@
       "id": "hotel",
       "prompt": "A VPN gives error 809 on the hotel Wi-Fi and also on a phone hotspot. What does the second test tell you?",
       "answer": "The hotel is not the only cause",
-      "wrong": ["The hotel blocks both networks", "The certificate has expired", "The account is not allowed"],
+      "wrong": [
+        "The hotel blocks both networks",
+        "The certificate has expired",
+        "The account is not allowed"
+      ],
       "why": "The same error on another network means the hotel cannot be the whole story.",
       "hint": "What did changing the network change? Part 2."
     },
@@ -69,7 +180,11 @@
       "id": "dns",
       "prompt": "With the VPN on, `ping files` finds an address, but it is the wrong one and the share will not open. By address it opens. Where do you look?",
       "answer": "The DNS server the PC is asking",
-      "wrong": ["The certificate of the VPN server", "The home router's password", "The ports 500 and 4500"],
+      "wrong": [
+        "The certificate of the VPN server",
+        "The home router's password",
+        "The ports 500 and 4500"
+      ],
       "why": "The path works, as the address proves. The name is being answered by the wrong source.",
       "hint": "What works and what does not? Part 3."
     },
@@ -77,7 +192,11 @@
       "id": "split",
       "prompt": "A user's home printer stops when the VPN connects, and returns when it disconnects. Why?",
       "answer": "All traffic goes through the VPN",
-      "wrong": ["The printer's paper ran out", "The VPN certificate expired", "The office firewall deletes drivers"],
+      "wrong": [
+        "The printer's paper ran out",
+        "The VPN certificate expired",
+        "The office firewall deletes drivers"
+      ],
       "why": "In a full tunnel everything goes through the VPN.",
       "hint": "Where does traffic for the printer go now? Part 3."
     },
@@ -85,7 +204,11 @@
       "id": "safe",
       "prompt": "A director has a deadline and a certificate error. A colleague says \"just turn off the check\". What do you do?",
       "answer": "Pass it to the VPN owner with the details",
-      "wrong": ["Turn it off for today", "Turn it off only on that one laptop until tonight", "Share your own account"],
+      "wrong": [
+        "Turn it off for today",
+        "Turn it off only on that one laptop until tonight",
+        "Share your own account"
+      ],
       "why": "Do not weaken the check to get one person working.",
       "hint": "What would the check protect against? Part 5."
     },
@@ -93,7 +216,11 @@
       "id": "overlap",
       "prompt": "At home the PC is `192.168.1.57` and the office server is `192.168.1.20`. The VPN connects. What fails?",
       "answer": "Reaching the server",
-      "wrong": ["Signing in to the VPN", "Opening websites", "The certificate check"],
+      "wrong": [
+        "Signing in to the VPN",
+        "Opening websites",
+        "The certificate check"
+      ],
       "why": "The PC thinks the server is on its own home network.",
       "hint": "Where does the PC look for `.20`? Part 4."
     }

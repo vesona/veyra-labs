@@ -4,7 +4,7 @@
   "title": "It will not print",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "A page travels from a program to a queue to a device. Find where it stopped.",
   "after": [
     "support-vpn"
@@ -13,44 +13,142 @@
     {
       "title": "Where did it stop?",
       "text": [
-        "Ask: one person or everyone on that printer? One document or all of them? What does the printer itself show? Paper, toner, a jam and an error on its screen are checked first, because no setting fixes them.",
-        "Then look at the queue on the computer. A job that sits there has usually not reached the printer. A job that leaves the queue with no page points to the printer."
+        "A page goes from a program, into a **queue** on the computer, over the network to the printer, and onto paper. Find the last place it reached."
+      ],
+      "list": [
+        "- One person or everyone? One document or all?\n- What does the printer's own screen show?\n- Check paper, toner and jams first: no setting fixes them\n- A job sits in the queue: it has not reached the printer\n- The job leaves and no page comes: look at the printer"
+      ],
+      "goals": [
+        {
+          "task": "The job disappears from the queue, nothing prints, and the printer's screen says `Load tray 2`. Where is the fault?",
+          "answer": "At the printer: it needs paper in tray 2.",
+          "working": [
+            "The job arrived, and the printer says what it lacks."
+          ]
+        }
       ]
     },
     {
       "title": "One person or everyone",
       "text": [
-        "Only one person: their computer, their queue, or the wrong printer chosen. Everyone: the printer, its network connection, or the server that shares it.",
-        "For a network printer, `Test-NetConnection` with its address and `-Port` shows whether it answers. Many listen on port 9100, though not all.",
-        "For example, `Test-NetConnection 192.168.1.50 -Port 9100` answering `TcpTestSucceeded : True` shows the printer is reachable, so look at the queue and driver."
+        "One person only points to their computer, their queue or a wrong printer chosen. Everyone points to the printer, its network connection or the server that shares it."
+      ],
+      "list": [
+        "- Windows: `Test-NetConnection <address> -Port 9100` asks whether a network printer answers\n- Many printers listen on port 9100, though not all\n- `TcpTestSucceeded : True`: the printer is reachable"
+      ],
+      "steps": [
+        {
+          "name": "A printer that answers",
+          "output": "PS> Test-NetConnection 10.20.0.50 -Port 9100\nComputerName     : 10.20.0.50\nRemotePort       : 9100\nTcpTestSucceeded : True",
+          "see": "The network path is fine, so look at the queue and the driver. Some lines are left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Sam cannot print, and Priya prints to the same printer now. Which is not worth checking first?",
+          "answer": "The printer's toner.",
+          "working": [
+            "Priya's page shows that the printer prints."
+          ]
+        },
+        {
+          "task": "The printer shows Ready. The test to its address fails from every PC. What do you suspect?",
+          "answer": "The printer's network connection or its address.",
+          "working": [
+            "The test asks only whether it can be reached."
+          ]
+        }
       ]
     },
     {
       "title": "A stuck queue",
       "text": [
-        "Windows runs printing through the **Print Spooler** service. When jobs will not move or cannot be removed, restarting it often clears them: `Restart-Service -Name spooler`, run as administrator.",
-        "If a job survives the restart, stop the service, delete the files in `C:\\Windows\\System32\\spool\\PRINTERS` and start it again. This drops every waiting job. On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. Look for it in the event logs.",
-        "For example, at 09:00 on a busy print server you send a short message, wait for large jobs to finish and then restart."
+        "Windows prints through a service called the **Print Spooler**. A service is a program that runs in the background. When jobs will not move, restarting it often clears them."
+      ],
+      "list": [
+        "- `Restart-Service -Name spooler`: run as administrator\n- Still stuck: stop the service, delete the files in `C:\\Windows\\System32\\spool\\PRINTERS`, start it\n- That drops every waiting job\n- On a shared print server, say so first\n- A spooler that stops again has a cause, often a driver: read the event logs"
+      ],
+      "goals": [
+        {
+          "task": "One stuck job survives a restart on a shared server. You delete the files in the queue folder. What must you tell people?",
+          "answer": "To send their waiting jobs again.",
+          "working": [
+            "The folder held everyone's waiting jobs."
+          ]
+        }
       ]
     },
     {
-      "title": "It moved",
+      "title": "It moved, or it speaks another language",
       "text": [
-        "A network printer that gets its address by DHCP can receive a new one after a power cut. Computers still send to the old address. Print the printer's own network page to see where it is now, and have the address **reserved** for it, so it does not move again.",
-        "For example, a reservation in the router ties the printer's hardware address to `192.168.1.50`, so it gets that one after every restart."
-      ]
-    },
-    {
-      "title": "Drivers",
-      "text": [
-        "A driver turns a page into what the printer understands. Pages of strange symbols often mean the wrong driver. Remove the printer and add it again. Many newer printers work with the driver built into Windows (the IPP class driver). Use the maker's own package for an older printer, or if a feature you need is missing.",
-        "For example, a printer replaced by a different model is sent pages built for the old one, and prints rows of boxes and symbols until it is added again."
+        "A network printer that gets its address by **DHCP**, the service that hands out addresses, can get a new one after a power cut. Computers still send to the old one.",
+        "A **driver** turns a page into what the printer understands."
+      ],
+      "list": [
+        "- Print the printer's own network page to see its address\n- A **reservation** ties an address to one device's hardware address\n- Strange symbols: often the wrong driver\n- Remove the printer and add it again. Newer ones work with the built-in IPP class driver"
+      ],
+      "steps": [
+        {
+          "name": "A reservation",
+          "output": "Reservation:  10.20.0.50\nHardware address:  00-1B-A9-3C-7E-10\nName:  printer-2nd-floor",
+          "see": "The router gives `10.20.0.50` to the device with that hardware address, and to no other."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A printer with a reserved address is replaced by a new one of the same model. After a restart nobody can print. Why?",
+          "answer": "The reservation names the old printer's hardware address.",
+          "working": [
+            "The new device is a stranger to the reservation."
+          ]
+        },
+        {
+          "task": "One PC gets pages of strange symbols. Others print fine to the same printer. Where is the fault?",
+          "answer": "In the driver on that PC.",
+          "working": [
+            "The printer and network work for everyone else."
+          ]
+        }
       ]
     },
     {
       "title": "Prove it",
       "text": [
-        "Have the person print the thing they could not print. A test page shows the path works, not that their document does."
+        "Have the person print the thing they could not print. A test page shows that the path works, not that their document does."
+      ],
+      "list": [
+        "- Their document, their settings\n- Then note what was wrong"
+      ],
+      "goals": [
+        {
+          "task": "A test page prints, but the user's PDF does not. Is the ticket done?",
+          "answer": "No. Their own document must print.",
+          "working": [
+            "The test page is not what they needed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Nobody in the office can print since a power cut. The printer's screen looks normal. What do you check, in order?",
+          "answer": "- The printer's address on its network page\n- Whether the computers send to that address\n- A test of the port from one PC",
+          "working": [
+            "A power cut is when an address can change."
+          ]
+        },
+        {
+          "task": "Before you restart the spooler on the office print server at 09:00, what do you do?",
+          "answer": "Tell people, and let large jobs finish if you can.",
+          "working": [
+            "A restart stops everyone's printing for a moment."
+          ]
+        }
       ]
     }
   ],
@@ -59,7 +157,11 @@
       "id": "one",
       "prompt": "Sam cannot print; Priya prints to the same printer now. Which is not worth checking first?",
       "answer": "The printer's toner",
-      "wrong": ["Sam's queue", "Sam's chosen printer", "Sam's own computer settings"],
+      "wrong": [
+        "Sam's queue",
+        "Sam's chosen printer",
+        "Sam's own computer settings"
+      ],
       "why": "The printer works for Priya, so the fault is on Sam's side.",
       "hint": "What does Priya's print prove? Part 2."
     },
@@ -67,15 +169,23 @@
       "id": "symbols",
       "prompt": "One PC gets pages of strange symbols. Other PCs print fine to the same printer. Where is the fault?",
       "answer": "In the driver on that PC",
-      "wrong": ["In the printer's network port", "In the paper or the toner", "In the shared print server"],
+      "wrong": [
+        "In the printer's network port",
+        "In the paper or the toner",
+        "In the shared print server"
+      ],
       "why": "The printer prints others correctly, so the pages from this PC are what is wrong.",
-      "hint": "What turns the page into printer language? Part 5."
+      "hint": "What turns the page into printer language? Part 4."
     },
     {
       "id": "shared",
       "prompt": "One stuck job survives a spooler restart on a shared server. You delete the files in the queue folder. What must you tell people afterwards?",
       "answer": "To send waiting jobs again",
-      "wrong": ["To add the printer again", "To restart their own PCs", "To change their passwords"],
+      "wrong": [
+        "To add the printer again",
+        "To restart their own PCs",
+        "To change their passwords"
+      ],
       "why": "Deleting those files drops every waiting job, not only the stuck one.",
       "hint": "Whose jobs are in that folder? Part 3."
     },
@@ -83,7 +193,11 @@
       "id": "answer",
       "prompt": "The printer shows Ready. `Test-NetConnection` to its address fails from every PC. What do you suspect?",
       "answer": "Its network connection or address",
-      "wrong": ["A wrong driver on each PC", "An empty toner cartridge", "A broken document"],
+      "wrong": [
+        "A wrong driver on each PC",
+        "An empty toner cartridge",
+        "A broken document"
+      ],
       "why": "The test shows the network cannot reach it.",
       "hint": "What does the test check? Part 2."
     },
@@ -91,15 +205,23 @@
       "id": "done",
       "prompt": "A test page prints, but the user's PDF does not. Is the ticket done?",
       "answer": "No, their own document must print",
-      "wrong": ["Yes, the path works", "Yes, the path works and the PDF is their own problem", "No, the spooler must restart first"],
+      "wrong": [
+        "Yes, the path works",
+        "Yes, the path works and the PDF is their own problem",
+        "No, the spooler must restart first"
+      ],
       "why": "A test page shows the path works, not that their job does.",
-      "hint": "What did the person need? Part 6."
+      "hint": "What did the person need? Part 5."
     },
     {
       "id": "moved",
       "prompt": "A printer's address is reserved in DHCP. The printer is then replaced by a new one of the same model. After restart nobody prints. Why?",
       "answer": "The reservation names the old hardware",
-      "wrong": ["The spooler must be reinstalled", "The driver is wrong for the model", "The new printer has no test page"],
+      "wrong": [
+        "The spooler must be reinstalled",
+        "The driver is wrong for the model",
+        "The new printer has no test page"
+      ],
       "why": "A reservation ties an address to one hardware address, and the new device has another.",
       "hint": "How does the router know which device is meant? Part 4."
     }

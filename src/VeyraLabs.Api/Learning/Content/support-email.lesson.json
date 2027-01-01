@@ -4,7 +4,7 @@
   "title": "Mail will not send or arrive",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 22,
   "summary": "Mail passes through several hands. Find out which one dropped it.",
   "after": [
     "support-sign-in"
@@ -13,47 +13,152 @@
     {
       "title": "Narrow it first",
       "text": [
-        "Ask: sending, receiving, or both? One person or everyone? One recipient or all of them? Get the exact error, or the returned message.",
-        "Then try **webmail**, the same mailbox in a browser. If webmail works and the mail program does not, the mailbox is there and the password works on the web. Look first at that computer: its settings, its saved password and the program. If those are right, check that the account may use that kind of mail program.",
-        "For example, a phone stops getting mail after a password change while webmail takes the new password. The phone still holds the old one."
+        "Mail has several parts that fail separately. Find out which before you change anything. Then try **webmail**, which is the same mailbox opened in a browser."
+      ],
+      "list": [
+        "- Sending, receiving or both?\n- One person or everyone?\n- One recipient or all?\n- The exact error, or the message that came back\n- Webmail works and the program does not: look at that computer and its saved password, then whether the account may use that program"
+      ],
+      "goals": [
+        {
+          "task": "Mail fails in Priya's program but works in webmail. What is now unlikely?",
+          "answer": "That the mailbox is gone or the password is wrong on the web.",
+          "working": [
+            "Webmail reached the mailbox with that password."
+          ]
+        }
       ]
     },
     {
-      "title": "Two jobs, different doors",
+      "title": "Sending and reading are different doors",
       "text": [
-        "A mail program **sends** with SMTP submission, usually on port 587 (which starts plain and switches to encryption, called STARTTLS) or port 465 (encrypted from the start).",
-        "It **reads** mail with IMAP, on port 993 when encrypted, or the older POP, on port 995. So sending can fail while reading works. Outlook with Microsoft 365 or Exchange usually does both over HTTPS, port 443, instead. On Windows, `Test-NetConnection` with the server name and `-Port` shows whether a door can be reached.",
-        "For example, `Test-NetConnection mail.example.com -Port 993` can succeed on a network where the same test on port 587 fails. Mail arrives and nothing goes out."
+        "A mail program **sends** with one protocol and **reads** with another. A **protocol** is an agreed way of talking, and each listens on its own **port**, a numbered door on the server."
+      ],
+      "list": [
+        "- Sending (SMTP submission): port 587, or 465\n- Reading (IMAP): port 993\n- Reading (POP, older): port 995\n- Microsoft 365 and Exchange usually use 443 for both\n- Windows: `Test-NetConnection <server> -Port <port>` tries one door"
+      ],
+      "steps": [
+        {
+          "name": "A door that does not answer",
+          "output": "PS> Test-NetConnection mail.example.com -Port 587\nWARNING: TCP connect to (203.0.113.25 : 587) failed\nComputerName     : mail.example.com\nRemotePort       : 587\nTcpTestSucceeded : False",
+          "see": "Port 587 cannot be reached from here. If 993 succeeds, mail arrives and nothing goes out. Some lines are left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A program receives new mail, but everything stays in the outbox. The server uses the usual encrypted ports. Which two do you test?",
+          "answer": "587 and 465.",
+          "working": [
+            "Sending is what fails, and those are the sending ports."
+          ]
+        }
       ]
     },
     {
       "title": "A returned message",
       "text": [
-        "A server that cannot deliver sends a report back. Read it: it usually names the address and a reason code.",
-        "A code starting **4** means a temporary problem. The sending server tries again by itself, often for days. If it has given up, send the message again later. A code starting **5** means it will not work as it is, such as an address that does not exist. Fix the cause before sending again.",
-        "For example, `452 mailbox full` may clear by itself once the person makes room. `550` for a mistyped address will not."
+        "A server that cannot deliver sends a report back. It usually names the address and gives a three-digit **reply code**."
+      ],
+      "list": [
+        "- Starts with 4: temporary. The server keeps trying, often for days\n- Starts with 5: will not work as it is. Fix the cause first\n- Gave up on a 4: send it again later"
+      ],
+      "steps": [
+        {
+          "name": "Two reports",
+          "output": "452 4.2.2 The recipient's mailbox is full\n550 5.1.1 User unknown: ana@exmaple.com",
+          "see": "The first may clear by itself. The second never will: the address is mistyped."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Mail to a partner returned a code starting with 4, and after several days the server gave up. What do you do?",
+          "answer": "Send it again later, and tell the partner by another route if it is urgent.",
+          "working": [
+            "The cause was temporary, but nothing is retrying any more."
+          ]
+        }
       ]
     },
     {
-      "title": "Arriving as spam",
+      "title": "Spam marks and missing mail",
       "text": [
-        "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause. Two more records matter: **DKIM**, a signature showing that your domain stands behind the message and that it was not changed on the way, and **DMARC**, which tells receivers what to do when the checks fail. Set up all three for a new sending service.",
-        "For example, a company adds a newsletter service on Monday, and its messages fail SPF until the service is listed in the record."
-      ]
-    },
-    {
-      "title": "Mail that goes missing",
-      "text": [
-        "No error and no message? Look at the junk folder, then at the mailbox's **rules** and forwarding. A rule can move or send away mail without the person seeing it. A forwarding rule nobody remembers making is a warning that someone else has been in the account. Then the password, open sessions and sign-in factors all need attention, not only the rule.",
-        "For example, a rule named `.` that moves every message with the word invoice to a rarely opened folder was probably not made by its owner.",
-        "For a whole domain, DNS says where mail should go, in its **MX** records. On Windows, `nslookup -type=mx` followed by the domain shows them. After a move to a new mail service, old records send mail to the old place."
+        "Receivers check who sent a message through records in the sender's **DNS**. A new mailing service that is missing from them often lands in spam.",
+        "Mail that vanishes with no message may be in the junk folder, or moved by a **rule**. A rule nobody remembers making is a warning that someone else has been in the account."
+      ],
+      "list": [
+        "- SPF: which servers may send\n- DKIM: a signature, so changes on the way show\n- DMARC: what to do when checks fail\n- MX: where a domain's mail is delivered\n- Windows: `nslookup -type=mx <domain>` shows the MX records"
+      ],
+      "steps": [
+        {
+          "name": "A rule to worry about",
+          "output": "Rule name:  .\nIf subject contains:  invoice\nMove to folder:  RSS Feeds\nMark as read:  yes",
+          "see": "A nameless rule that hides mail about money was probably not made by its owner."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A new system sends your invoices. It is listed in SPF, but receivers cannot tell whether a message was altered on the way. Which record adds that?",
+          "answer": "DKIM.",
+          "working": [
+            "It is the one that signs the message."
+          ]
+        },
+        {
+          "task": "A user finds a rule they did not make, forwarding bank mail outside. You delete it. What else is needed?",
+          "answer": "Change the password, end all sessions, check the second factors, and report it.",
+          "working": [
+            "Someone could create rules, so they had the account."
+          ]
+        }
+      ],
+      "more": [
+        "After a move to a new mail service, old MX records send mail to the old place. For a new sending service, set up SPF, DKIM and DMARC together."
       ]
     },
     {
       "title": "Do not open the trap",
       "text": [
-        "If the message in question asks for a password or payment, or the sender address is slightly wrong, do not click anything in it. Report it the way your company asks, and ask whether the person already entered anything.",
-        "For example, someone says they only clicked the link and closed the page. Ask what they saw and whether they typed anything, then report it either way."
+        "If the message in question asks for a password or payment, or the sender is slightly wrong, click nothing in it. Report it the way your company asks."
+      ],
+      "list": [
+        "- Ask whether they opened the link\n- Ask whether they typed anything\n- Report it either way"
+      ],
+      "goals": [
+        {
+          "task": "A user typed their password into a fake page an hour ago. You delete the message. Is that enough?",
+          "answer": "No. Change the password, end sessions and report it.",
+          "working": [
+            "The attacker holds the password, which deleting the message does not undo."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Since Monday, one person gets no new mail on their phone. Webmail shows it. They changed their password on Friday. What do you check?",
+          "answer": "The password saved on the phone.",
+          "working": [
+            "Webmail took the new password, and the phone may still hold the old one."
+          ]
+        },
+        {
+          "task": "Newsletters from a service you added this week land in spam. Where do you look?",
+          "answer": "In your domain's records: is the service in SPF, and does it sign with DKIM?",
+          "working": [
+            "A service nobody added to the records fails the checks."
+          ]
+        },
+        {
+          "task": "A message to `j.smtih@example.com` came back with `550`. What do you do?",
+          "answer": "Correct the address and send it again.",
+          "working": [
+            "A 5 code will not clear by waiting."
+          ]
+        }
       ]
     }
   ],
@@ -62,7 +167,11 @@
       "id": "webmail",
       "prompt": "Mail fails in Priya's program but webmail works. Which of these is now unlikely?",
       "answer": "The mailbox being gone",
-      "wrong": ["A wrong saved password", "Wrong server settings", "The account not allowed for that program"],
+      "wrong": [
+        "A wrong saved password",
+        "Wrong server settings",
+        "The account not allowed for that program"
+      ],
       "why": "Webmail shows the mailbox is there and the password works on the web.",
       "hint": "What did webmail just prove? Part 1."
     },
@@ -70,7 +179,11 @@
       "id": "sendonly",
       "prompt": "A mail program receives new messages but every message stays in the outbox. The server uses the usual encrypted ports. Which two do you test?",
       "answer": "587 and 465",
-      "wrong": ["993 and 995", "993 and 443", "25 and 995"],
+      "wrong": [
+        "993 and 995",
+        "993 and 443",
+        "25 and 995"
+      ],
       "why": "Sending is submission, on 587 or 465. 993 and 995 are for reading.",
       "hint": "Which job is failing? Part 2."
     },
@@ -78,7 +191,11 @@
       "id": "bounce",
       "prompt": "Mail to a partner returns a code starting `4`, and the server has now given up after several days. What do you do?",
       "answer": "Send it again later",
-      "wrong": ["Wait, it is still retrying", "Change the address first", "Add the sender to SPF"],
+      "wrong": [
+        "Wait, it is still retrying",
+        "Change the address first",
+        "Add the sender to SPF"
+      ],
       "why": "A `4` is temporary, but once the server gives up, nothing more is sent by itself.",
       "hint": "What happens when retrying ends? Part 3."
     },
@@ -86,7 +203,11 @@
       "id": "spf",
       "prompt": "A new system sends your invoices. It is listed in SPF, but receivers cannot tell whether a message was altered on the way. Which record adds that?",
       "answer": "DKIM",
-      "wrong": ["MX", "SPF", "DMARC"],
+      "wrong": [
+        "MX",
+        "SPF",
+        "DMARC"
+      ],
       "why": "DKIM is a signature showing your domain stands behind the message and that it was not changed.",
       "hint": "Which record signs the message? Part 4."
     },
@@ -94,17 +215,25 @@
       "id": "phish",
       "prompt": "A user typed their password into a fake page an hour ago. You delete the message. Is that enough?",
       "answer": "No, change the password and report it",
-      "wrong": ["Yes, because the message that asked is now gone", "Yes, if they have not replied", "No, reinstall the mail program"],
+      "wrong": [
+        "Yes, because the message that asked is now gone",
+        "Yes, if they have not replied",
+        "No, reinstall the mail program"
+      ],
       "why": "The password is already out.",
-      "hint": "What does the attacker hold now? Part 6."
+      "hint": "What does the attacker hold now? Part 5."
     },
     {
       "id": "rule",
       "prompt": "A user finds a rule they did not make, forwarding bank mail outside. You delete it. What else is needed?",
       "answer": "Password, sessions and second factors",
-      "wrong": ["Nothing, the rule is gone", "A new mail program", "A larger mailbox"],
+      "wrong": [
+        "Nothing, the rule is gone",
+        "A new mail program",
+        "A larger mailbox"
+      ],
       "why": "A forwarding rule nobody made means someone has been in the account.",
-      "hint": "How did the rule get there? Part 5."
+      "hint": "How did the rule get there? Part 4."
     }
   ],
   "practice": [

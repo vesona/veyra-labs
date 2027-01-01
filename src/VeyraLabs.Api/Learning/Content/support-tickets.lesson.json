@@ -4,7 +4,7 @@
   "title": "Write a note someone else can use",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 14,
   "summary": "A ticket is the memory of a fault. Write it so that the next person does not have to ask you.",
   "after": [
     "support-troubleshooting"
@@ -13,24 +13,129 @@
     {
       "title": "What a note holds",
       "text": [
-        "A **ticket** is the record of one request or fault. A good note answers five things: **who** is affected, **what** they saw, **what you found**, **what you changed**, and **how you know it works**.",
-        "Write facts apart from guesses. \"The log shows the connection was refused at 09:12\" is a fact. \"I think someone edited the file\" is a guess, so say \"I think\".",
-        "For example, you saw the cable unplugged once. Write that it was unplugged at 09:05, not that someone keeps unplugging it."
+        "A **ticket** is the record of one request or fault. The note in it is read later by a colleague who was not there, perhaps at night, perhaps you in a month.",
+        "A good note answers five questions."
+      ],
+      "list": [
+        "- **Who** is affected\n- **What** they saw\n- **What you found**\n- **What you changed**\n- **How you know it works**"
+      ],
+      "steps": [
+        {
+          "name": "A note that answers all five",
+          "output": "Who:      Rosa Lind, accounts, laptop LT-014\nSaw:      \"Outlook cannot connect to the server\" since 08:10\nFound:    laptop was on the guest Wi-Fi\nChanged:  joined it to the office Wi-Fi\nChecked:  Rosa sent a mail and got a reply at 08:35",
+          "see": "Anyone can follow this, and the last line shows that the fault is gone."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which of the five is missing here?",
+          "record": "Sam cannot print since 08:40. Queue was stuck. Restarted the print service.",
+          "answer": "How you know it works. Nothing shows that Sam can print now.",
+          "working": [
+            "Restarting the service is what was changed, not proof."
+          ]
+        }
       ]
     },
     {
-      "title": "Words that help",
+      "title": "Facts and guesses",
       "text": [
-        "Copy messages, names and addresses exactly. \"It gave an error\" cannot be searched for.",
-        "If you stop before it is fixed, say what you ruled out and what you would try next.",
-        "Never put a password or a key in a ticket. Many people can read it, and it is often kept for years.",
-        "For example, a screenshot with a Wi-Fi key in it is cropped or blanked before it is attached."
+        "A **fact** is what you saw or measured. A **guess** is what you think explains it. Both are useful, as long as the reader can tell them apart.",
+        "Copy messages, names and addresses exactly. \"It gave an error\" cannot be searched for."
+      ],
+      "list": [
+        "- Say when you saw it\n- Mark a guess with \"I think\"\n- Quote error messages word for word\n- If you stop before it is fixed, say what you ruled out and what you would try next"
+      ],
+      "steps": [
+        {
+          "name": "The same event, written two ways",
+          "output": "Guess as fact:  Someone keeps unplugging the cable.\nFact:           09:05, network cable of PC-22 was unplugged. Plugged it in.\nMarked guess:   I think the cleaning trolley catches it.",
+          "see": "The first accuses somebody. The other two say what was seen, and what is only suspected."
+        }
+      ],
+      "goals": [
+        {
+          "task": "You ran `Get-Service Spooler` once and saw `Stopped`. Which line can go in the ticket as a fact?",
+          "answer": "\"Spooler was stopped when checked.\"",
+          "working": [
+            "- You saw it once, at one moment\n- \"Keeps stopping\" or \"crashed\" would be guesses"
+          ]
+        },
+        {
+          "task": "Rewrite this so that a colleague can use it.",
+          "record": "Drive broken again. Checked stuff. Still broken, please look.",
+          "answer": "For example: \"10:15, mapped drive S: gave 'Network path not found'. Cable and IP address checked, both fine. Next: test the server name.\"",
+          "working": [
+            "It needs the time, the exact message, what was ruled out and the next step."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What must stay out",
+      "text": [
+        "Many people can read a ticket, and it is often kept for years. A password or a key in it is exposed to all of them."
+      ],
+      "list": [
+        "- No passwords, even temporary ones\n- No keys, such as a Wi-Fi key\n- Blank them out in screenshots\n- If one did get in, have it changed"
+      ],
+      "steps": [
+        {
+          "name": "A password handled properly",
+          "output": "Tested sign-in with the user's password, given by mail.\nPassword not recorded here. Asked user to change it. Changed 11:20.",
+          "see": "The note says that the test was done, without the secret, and closes the exposure."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A user mails you their password so that you can test, and you use it. What goes in the ticket, and what happens next?",
+          "answer": "Note the test without the password. Have them change it.",
+          "working": [
+            "The password still exists in the mail and has been seen by you."
+          ]
+        }
       ]
     },
     {
       "title": "Telling the person",
       "text": [
-        "The person who asked wants to know whether they can work, what to do if it happens again, and nothing they cannot follow. Say it in their words, without blame."
+        "The person who asked wants three things: can they work, what to do if it happens again, and nothing they cannot follow. Say it in their words, without blame."
+      ],
+      "list": [
+        "- Can you work now?\n- What to do if it comes back\n- No jargon, and no blame"
+      ],
+      "goals": [
+        {
+          "task": "Write two sentences to Rosa for the first note above.",
+          "answer": "For example: \"Your mail works again: your laptop had joined the guest Wi-Fi. If it happens again, check that the Wi-Fi name is the office one.\"",
+          "working": [
+            "It says she can work, why in plain words, and what to look at next time."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Write the note for this case.",
+          "record": "Omar at reception rang at 1 pm, said the screen read \"Printer offline\". The printer was out of paper. You filled it and he printed his visitor list at 13:08.",
+          "answer": "- Who: Omar, reception PC\n- Saw: \"Printer offline\" at 13:00\n- Found: printer had no paper\n- Changed: filled the tray\n- Checked: Omar's visitor list printed at 13:08",
+          "working": [
+            "Each of the five questions has its line."
+          ]
+        },
+        {
+          "task": "What is wrong with this note?",
+          "record": "Reset Wi-Fi on Ana's phone. Key is Harbour2026!. Works now.",
+          "answer": "It records a password.",
+          "working": [
+            "Remove it, and have the password changed."
+          ]
+        }
       ]
     }
   ],
@@ -39,7 +144,11 @@
       "id": "best",
       "prompt": "\"Sam cannot print since 08:40. Queue was stuck. Restarted the print service.\" The next person on shift asks what is missing. What?",
       "answer": "Proof that Sam can print now",
-      "wrong": ["The make and age of the printer", "Sam's password, to test it again", "The name of the print service"],
+      "wrong": [
+        "The make and age of the printer",
+        "Sam's password, to test it again",
+        "The name of the print service"
+      ],
       "why": "Who, what was seen, what was found and what was changed are there. How you know it works is not.",
       "hint": "Check the note against the five questions. Part 1."
     },
@@ -47,23 +156,35 @@
       "id": "secret",
       "prompt": "A user mails you their password so you can test, and you used it. What goes in the ticket, and what happens next?",
       "answer": "Note the test; they change it",
-      "wrong": ["Note the test; delete their mail", "Note the mail; nothing else is due", "Note the test; keep it for later"],
+      "wrong": [
+        "Note the test; delete their mail",
+        "Note the mail; nothing else is due",
+        "Note the test; keep it for later"
+      ],
       "why": "A password never goes in a ticket, and one that travelled by mail should be replaced.",
-      "hint": "Where else does that password still exist? Part 2."
+      "hint": "Where else does that password still exist? Part 3."
     },
     {
       "id": "guess",
       "prompt": "You ran `Get-Service Spooler` once and saw `Stopped`. Which line can go in the ticket as a fact?",
       "answer": "\"Spooler was stopped when checked.\"",
-      "wrong": ["\"Spooler stopped after last night's update.\"", "\"Spooler has been stopped since morning.\"", "\"Spooler crashes when Sam prints.\""],
+      "wrong": [
+        "\"Spooler stopped after last night's update.\"",
+        "\"Spooler has been stopped since morning.\"",
+        "\"Spooler crashes when Sam prints.\""
+      ],
       "why": "One look shows the state at that moment. It says nothing about why, or for how long.",
-      "hint": "What did you see, and what are you adding to it? Part 1."
+      "hint": "What did you see, and what are you adding to it? Part 2."
     },
     {
       "id": "hand",
       "prompt": "You checked the cable and the address and both were fine. Your note says \"Still broken, please look.\" What will the colleague most likely do?",
       "answer": "Check the cable and address again",
-      "wrong": ["Start from the server, as you did", "Close the ticket as already checked", "Ask the user to stop using it"],
+      "wrong": [
+        "Start from the server, as you did",
+        "Close the ticket as already checked",
+        "Ask the user to stop using it"
+      ],
       "why": "Without what you ruled out, the next person starts from nothing.",
       "hint": "What does the note let them skip? Part 2."
     }

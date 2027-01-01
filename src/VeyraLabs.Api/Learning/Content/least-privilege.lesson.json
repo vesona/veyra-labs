@@ -173,7 +173,7 @@
       "goals": [
         {
           "task": "`/srv/billing/mail.key` holds a token that only the `billing` group needs to read, and only `root` may change. Make it so and show the result.",
-          "command": "sudo chgrp billing /srv/billing/mail.key\nsudo chmod 640 /srv/billing/mail.key\nls -l /srv/billing/mail.key",
+          "command": "sudo chown root:billing /srv/billing/mail.key\nsudo chmod 640 /srv/billing/mail.key\nls -l /srv/billing/mail.key",
           "output": "-rw-r----- 1 root billing 18 Jan  1 09:12 /srv/billing/mail.key"
         },
         {

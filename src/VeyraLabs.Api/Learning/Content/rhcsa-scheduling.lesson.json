@@ -222,7 +222,7 @@
         "Two files decide who may use `crontab`. `root` may always use it."
       ],
       "list": [
-        "- `/etc/cron.allow` exists: only the users named in it, one per line\n- Otherwise `/etc/cron.deny` exists: everyone except those named in it\n- Neither file exists: only `root`\n- `/etc/at.allow` and `/etc/at.deny`: the same rules for `at`"
+        "- `/etc/cron.allow` exists: only the users named in it, one per line\n- Otherwise `/etc/cron.deny` exists: everyone except those named in it\n- Neither file exists: only `root`\n- `/etc/at.allow` and `/etc/at.deny`: the same rules for `at`\n- Rocky comes with both `deny` files, naming nobody, so at first everyone may use both tools"
       ],
       "steps": [
         {

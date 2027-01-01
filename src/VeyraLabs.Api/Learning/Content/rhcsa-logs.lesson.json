@@ -137,7 +137,7 @@
       "steps": [
         {
           "type": "ls -d /run/log/journal /var/log/journal",
-          "see": "Which folders there are tells where it is kept.",
+          "see": "The folder that holds the journal tells where it is kept. A real server can also have an empty `/run/log/journal`, so look inside.",
           "output": "ls: cannot access '/run/log/journal': No such file or directory\n/var/log/journal"
         },
         {
@@ -211,6 +211,11 @@
           "task": "With a drop-in of your own, have the journal forget entries older than two weeks, and prove that the setting counts.",
           "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nMaxRetentionSec=2week\\n' | sudo tee /etc/systemd/journald.conf.d/two.conf\nsudo systemctl restart systemd-journald\nsystemd-analyze cat-config systemd/journald.conf | grep MaxRetention",
           "output": "[Journal]\nMaxRetentionSec=2week\n#MaxRetentionSec=0\nMaxRetentionSec=2week"
+        },
+        {
+          "task": "Have journald keep the journal on disk even if someone removes its folder. Use a drop-in of your own, and prove that the setting counts.",
+          "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf\nsudo systemctl restart systemd-journald\nsystemd-analyze cat-config systemd/journald.conf | grep Storage",
+          "output": "[Journal]\nStorage=persistent\n#Storage=auto\nStorage=persistent"
         }
       ],
       "more": [

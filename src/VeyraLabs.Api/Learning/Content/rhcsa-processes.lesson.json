@@ -31,7 +31,7 @@
       "title": "Seeing what runs",
       "text": [
         "When a server is slow, you look for the program that takes the processor or the memory. A **process** is a running program, and each has a number, its **PID** (process ID).",
-        "On this practice server a user `nina` has left a program running that keeps the processor busy."
+        "On this practice server a user `nina` has left a program running that keeps the processor busy. Its PID here is `704`; on another machine, use the number you see."
       ],
       "list": [
         "- `ps aux`: every process once\n- `ps -eo <columns>`: pick columns, such as `pid,user,ni,%cpu,comm`\n- `--sort=-%cpu`, `--sort=-%mem`: biggest first (the minus means that)\n- `PPID`: the process that started it\n- `pgrep -l <name>`: PIDs by name; `-u <user>` by user\n- `pgrep -af <text>`: search the whole command line and show it\n- `top`: a live view; `P` sorts by processor, `M` by memory, `q` quits\n- `<command> &`: run in the background, so you get your prompt back"

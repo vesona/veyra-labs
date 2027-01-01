@@ -342,7 +342,7 @@
       "goals": [
         {
           "task": "A script needs the command `ss`. Which package provides it?",
-          "command": "dnf provides '*/bin/ss'",
+          "command": "dnf provides '*/sbin/ss'",
           "output": "iproute-7.0.0-2.el10.x86_64 : Advanced IP routing and network device configuration tools",
           "note": "The answer may be listed twice.",
           "others": [

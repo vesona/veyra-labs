@@ -212,7 +212,7 @@
         "When you look after the server too, its firewall needs the service `nfs`, which the [firewall lesson](/learn/rocky-firewalld) shows how to add."
       ],
       "list": [
-        "- `reason given by server: No such file or directory`: the path is wrong\n- `access denied by server`: this client may not mount it\n- `device is busy`: something is still using the share, such as a shell standing in it"
+        "- `reason given by server: No such file or directory`: the path is wrong\n- `access denied by server`: this client may not mount it; a real Rocky 10 server can also answer this for a mistyped path\n- `device is busy`: something is still using the share, such as a shell standing in it"
       ],
       "steps": [
         {

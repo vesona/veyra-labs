@@ -83,24 +83,26 @@ public partial class LessonTryItTests
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {line}: not printed: {string.Join(' ', missing)}\n{said}");
                 if (said.Contains("command not found", StringComparison.Ordinal)) broken.Add($"{lesson.Id}: {line}: {said}");
             }
+            // The lines of a question or a goal are typed one after the other, and what is expected may come from any of them.
+            void Together(string name, string command, string expected)
+            {
+                var said = new System.Text.StringBuilder();
+                foreach (var line in LessonMachines.Lines(command.Split('\n')))
+                {
+                    var result = shell.Run(line);
+                    said.Append(result.Output).Append(result.Error).Append('\n');
+                }
+                var there = Words(said.ToString().Replace("'", "")).ToHashSet();
+                var missing = Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
+                if (missing.Length > 0) broken.Add($"{lesson.Id}: {name}: not printed: {string.Join(' ', missing)}\n{said}");
+            }
             foreach (var part in lesson.Parts)
             {
                 foreach (var (step, line) in Typed([part])) Run(line, step.Output ?? "");
                 // A question is checked only where the practice server can answer it, which the page tells the learner.
                 foreach (var (ask, n) in (part.Walk ?? []).Select((w, n) => (w, n)))
-                    if (view.Works[Array.IndexOf(lesson.Parts, part)][n]) Run(ask.Command, ask.Output);
-                foreach (var goal in part.Goals ?? [])
-                {
-                    var said = new System.Text.StringBuilder();
-                    foreach (var line in LessonMachines.Lines(goal.Command.Split('\n')))
-                    {
-                        var result = shell.Run(line);
-                        said.Append(result.Output).Append(result.Error).Append('\n');
-                    }
-                    var there = Words(said.ToString().Replace("'", "")).ToHashSet();
-                    var missing = Words(goal.Output.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
-                    if (missing.Length > 0) broken.Add($"{lesson.Id}: {goal.Task}: not printed: {string.Join(' ', missing)}\n{said}");
-                }
+                    if (view.Works[Array.IndexOf(lesson.Parts, part)][n]) Together(ask.Command, ask.Command, ask.Output);
+                foreach (var goal in part.Goals ?? []) Together(goal.Task, goal.Command, goal.Output);
             }
             LessonMachines.Forget(lesson.Id);
         }

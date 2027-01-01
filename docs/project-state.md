@@ -4,20 +4,22 @@ As of 2027-01-01. Update this when something here changes.
 
 ## Released
 
-0.6.7 is the latest (tag `v0.6.7`, Veyra 469ef38 in the download). It adds a new look with two menus, a practice server beside
-most Linux lessons, containers with Compose and PostgreSQL, a team's Git server with pipelines, a practice AWS account, networks across
+0.6.8 is the latest (tag `v0.6.8`, Veyra 6aad211 in the download). It adds lessons that teach before they ask, a study plan
+from zero, a sixth mock exam, a mixed test, the bench and help that stays on missed tasks ([notes](release-notes-0.6.8.md)).
+Before it, 0.6.7 added a new look with two menus, a practice server beside most Linux lessons, containers with Compose and PostgreSQL, a team's Git server with pipelines, a practice AWS account, networks across
 sites, server security, SQL and Python tasks, more jobs in the 3D places, and RHCSA tasks on real machines
-([notes](release-notes-0.6.7.md)). Before it, 0.6.6 added the RHCSA track, seven Windows Server jobs and four network
+([notes](release-notes-0.6.7.md)), 0.6.6 the RHCSA track, seven Windows Server jobs and four network
 incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update now", and
-0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). With what is coming in 0.6.8, the app has 95 tickets, 201 RHCSA tasks (23 of them on
+0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 95 tickets, 201 RHCSA tasks (23 of them on
 real machines) and six mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 11 jobs on a simulated Windows Server,
 168 lessons, over 900 questions, 33 investigations and six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
 listed under unfinished work.
 
 Progress from 0.6.6 was opened in 0.6.7 and again in 0.6.6 on Linux (12-31): work, XP, answers, lessons, settings and an open
-task with its files stayed.
+task with its files stayed. A 0.6.7 data folder with 170 open problems was opened in 0.6.8 on Linux (01-01): every saved server stayed the
+same. 0.6.7 can't read those open problems afterward.
 
-## Coming in 0.6.8 (not pushed)
+## What 0.6.8 added
 
 What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever works on it next:
 
@@ -27,7 +29,7 @@ What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever work
 - 19 of the 27 Windows lessons have a simulated Windows Server or PC beside them (`web/src/winserver`). Goals elsewhere are
   read-only commands on the learner's own PC, or records to judge.
 - No task of the RHCSA plan comes before its lesson (`RhcsaTaughtFirstTests`).
-- A saved problem keeps only what changed on its server. 0.6.7 can't read an open problem that 0.6.8 has saved.
+- A saved problem keeps only what changed on its server.
 
 ## NOC incidents
 

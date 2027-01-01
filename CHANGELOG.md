@@ -1,6 +1,6 @@
 # What's new
 
-## 0.6.8 (not released)
+## 0.6.8 (2027-01-01, pre-release)
 
 **The bench**
 - A new tab under Operations: a rack you fill with simulated Ubuntu and Rocky servers, a computer, a switch and a router.

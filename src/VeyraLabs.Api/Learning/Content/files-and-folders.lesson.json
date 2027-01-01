@@ -4,111 +4,274 @@
   "title": "Make, copy, move and delete",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "The everyday work with files. A server has no bin to take things back from, so look before you change.",
   "after": [
     "first-commands"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /home/student/shed/old /home/student/boxes",
+      "printf 'Spare keys\\n' > /home/student/boxes/list.txt",
+      "printf 'Milk\\nBread\\n' > /home/student/shopping.txt",
+      "printf 'Call Sam\\n' > /home/student/shed/calls.txt",
+      "printf 'started\\n' > /home/student/shed/boot.log",
+      "printf 'stopped\\n' > /home/student/shed/old/may.log",
+      "printf 'key=1\\n' > /home/student/shed/.secret",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Look first",
       "text": [
-        "Before you change anything, see what is there. `ls -F` lists a folder and puts `/` after the name of every folder, so you can tell folders from files.",
-        "Names are exact. `Notes` and `notes` are two different things on Linux. A name with a space needs quotes around it, so many people use `-` instead. The program in the terminal that reads your command and runs it is the **shell**. On Ubuntu it is `bash`.",
-        "For example, `mkdir Photos` beside `photos` makes a second folder without any complaint."
+        "Before you change anything, see what is there. A change to the wrong file is easy to make and often cannot be taken back.",
+        "Names on Linux are case-sensitive: `Notes` and `notes` are two different things. A name with a space needs quotes around it, so many people write `-` instead."
+      ],
+      "list": ["- `ls <folder>`: list what is in a folder\n- `ls -F` (`--classify`): put `/` after the name of every folder\n- `ls -A` (`--almost-all`): also show hidden names, which start with a dot\n- `ls -l`: one line for each entry, with its owner, size and date"],
+      "steps": [
+        {
+          "type": "ls",
+          "see": "The names only. You cannot tell which of them are folders.",
+          "output": "Documents\nboxes\nshed\nshopping.txt\ntodo.txt"
+        },
+        {
+          "type": "ls -F",
+          "see": "A `/` after a name marks a folder. The others are files.",
+          "output": "Documents/\nboxes/\nshed/\nshopping.txt\ntodo.txt"
+        },
+        {
+          "type": "ls -A shed",
+          "see": "The folder `shed`, with everything in it. A hidden file, `.secret`, shows up only with `-A`.",
+          "output": ".secret\nboot.log\ncalls.txt\nold"
+        }
       ],
       "walk": [
         {
-          "command": "ls -F",
-          "output": "Documents/  todo.txt",
-          "note": "`Documents` is a folder. `todo.txt` is a file."
+          "command": "ls shed",
+          "output": "boot.log\ncalls.txt\nold",
+          "note": "Without `-A` the name that starts with a dot is left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "In your `Documents` folder, find out whether anything is a folder, without moving there.",
+          "command": "ls -F Documents",
+          "output": "handover.txt\non-call.txt"
+        },
+        {
+          "task": "See the owner and size of each file in `shed`.",
+          "command": "ls -l shed",
+          "output": "total 12\n-rw-r--r-- 1 student student    8 Jan  1 03:28 boot.log\n-rw-r--r-- 1 student student    9 Jan  1 03:28 calls.txt\ndrwxr-xr-x 2 student student 4096 Jan  1 03:28 old"
         }
       ]
     },
     {
       "title": "Make and copy",
       "text": [
-        "`mkdir` makes a folder. `cp` copies a file: first what to copy, then where the copy goes. The original stays as it was.",
-        "A command that worked usually prints nothing. Look afterward to be sure it did what you meant."
+        "`mkdir` (make directory) makes a folder. `cp` (copy) copies a file, and the original stays as it was.",
+        "A command that worked usually prints nothing. Look afterwards, to be sure it did what you meant."
+      ],
+      "list": ["- `mkdir <folder>`: make an empty folder\n- `mkdir -p <folder>` (`--parents`): also make the folders on the way there\n- `cp <file> <new-name>`: copy a file under another name\n- `cp <file> <folder>/`: copy a file into a folder, keeping its name\n- `cp -r <folder> <new-name>` (`--recursive`): copy a folder and everything in it"],
+      "steps": [
+        {
+          "type": "mkdir lists",
+          "see": "Makes an empty folder called `lists` in the folder you are in.",
+          "output": ""
+        },
+        {
+          "type": "cp shopping.txt lists/",
+          "see": "Copies the file into `lists`. The `/` says you mean a folder, so a mistyped folder name gives an error instead of a new file.",
+          "output": ""
+        },
+        {
+          "type": "ls lists",
+          "see": "The copy is there, and `shopping.txt` is still where it was.",
+          "output": "shopping.txt"
+        }
       ],
       "walk": [
         {
-          "command": "mkdir notes",
-          "output": "",
-          "note": "Makes an empty folder called `notes` in the folder you are in."
+          "command": "cp shopping.txt spare.txt\nls",
+          "output": "Documents\nboxes\nlists\nshed\nshopping.txt\nspare.txt\ntodo.txt",
+          "note": "The second name is not a folder, so `cp` makes a new file of that name beside the old one."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a folder called `keep` and put a copy of `todo.txt` in it. Then check that it is there.",
+          "command": "mkdir keep\ncp todo.txt keep/\nls keep",
+          "output": "todo.txt"
         },
         {
-          "command": "cp todo.txt notes/",
-          "output": "",
-          "note": "Copies the list into `notes`. The `/` says you mean a folder."
+          "task": "Make a folder `year` with a folder `june` inside it, in one command. Then list `year`.",
+          "command": "mkdir -p year/june\nls -F year",
+          "output": "june/"
         },
         {
-          "command": "ls notes", "builds": true,
-          "output": "todo.txt",
-          "note": "The copy is there."
+          "task": "Make a complete copy of the folder `shed`, called `shed-copy`, and look inside the copy.",
+          "command": "cp -r shed shed-copy\nls -F shed-copy",
+          "output": "boot.log\ncalls.txt\nold/"
         }
       ]
     },
     {
       "title": "Move and rename",
       "text": [
-        "`mv` moves a file. Moving it to a new name in the same folder is how you rename it.",
-        "If a file with the new name is already there, `cp` and `mv` replace it without asking, and its old contents are lost. Check the name first, or add `-i` to be asked.",
-        "For example, `cp new.conf app.conf` leaves `app.conf` holding the new text, and the old text cannot be brought back."
+        "`mv` (move) moves a file or folder to another place. Moving it to a new name in the same folder is how you **rename** it.",
+        "If a file with the new name is already there, `cp` and `mv` replace it without asking, and its old contents are lost. Check the name first."
+      ],
+      "list": ["- `mv <file> <folder>/`: move a file into a folder\n- `mv <old-name> <new-name>`: rename a file or folder\n- `-i` (`--interactive`), for `cp` and `mv`: ask before replacing a file\n- `-n` (`--no-clobber`): never replace a file"],
+      "steps": [
+        {
+          "type": "mv spare.txt lists/",
+          "see": "The file leaves your home folder and appears in `lists`.",
+          "output": ""
+        },
+        {
+          "type": "mv lists/spare.txt lists/monday.txt",
+          "see": "Same folder, new name. The contents are untouched.",
+          "output": ""
+        },
+        {
+          "type": "ls lists",
+          "see": "There is no `spare.txt` any more.",
+          "output": "monday.txt\nshopping.txt"
+        }
       ],
       "walk": [
         {
-          "command": "mv notes/todo.txt notes/monday.txt\nls notes", "builds": true,
-          "output": "monday.txt",
-          "note": "The same file, with a new name."
+          "command": "cp todo.txt lists/monday.txt\ncat lists/monday.txt",
+          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive",
+          "note": "`monday.txt` held the shopping list. It now holds the text of `todo.txt`, and no warning was given."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Rename the folder `boxes` to `saved`, and check the result.",
+          "command": "mv boxes saved\nls -F",
+          "output": "Documents/\nkeep/\nsaved/\nshed/\nshed-copy/\nshopping.txt\ntodo.txt\nyear/"
+        },
+        {
+          "task": "Move `shopping.txt` into the folder `saved`, then show that it arrived.",
+          "command": "mv shopping.txt saved/\nls saved",
+          "output": "list.txt\nshopping.txt"
         }
       ]
     },
     {
       "title": "Delete",
       "text": [
-        "`rm` deletes a file. There is no bin and no undo, so read the command again before you press Enter.",
-        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls -A` on the same path first, to see what would go. `-A` includes hidden names, which start with a dot and which plain `ls` leaves out.",
-        "For example, in a folder holding `a.txt` and `.env`, `echo *` prints only `a.txt`."
+        "`rm` (remove) deletes. A server has no bin and no undo, so read the command again before you press Enter.",
+        "Before you delete a folder, list it with `ls -A` on the same path, to see everything that would go."
+      ],
+      "list": ["- `rm <file>`: delete a file\n- `rmdir <folder>`: delete a folder, only if it is empty\n- `rm -r <folder>` (`--recursive`): delete a folder and everything in it\n- `rm -i` (`--interactive`): ask before each deletion"],
+      "steps": [
+        {
+          "type": "rm lists/monday.txt",
+          "see": "The file is deleted. Nothing is printed, and nothing asks first.",
+          "output": ""
+        },
+        {
+          "type": "rmdir lists",
+          "see": "Refused, because `lists` still holds a file. This makes `rmdir` a safe way to remove folders.",
+          "output": "rmdir: failed to remove 'lists': Directory not empty"
+        },
+        {
+          "type": "rm -r lists",
+          "see": "The folder and what was in it are gone.",
+          "output": ""
+        }
       ],
       "walk": [
         {
-          "command": "rm notes", "builds": true,
-          "output": "rm: cannot remove 'notes': Is a directory",
-          "note": "`rm` will not delete a folder unless you ask it to."
-        },
-        {
-          "command": "ls notes", "builds": true,
-          "output": "monday.txt",
-          "note": "This is what `rm -r notes` would take with it. Use `ls -A` to include hidden files."
-        },
-        {
-          "command": "rm -r notes\nls -F", "builds": true,
-          "output": "Documents/  todo.txt",
-          "note": "The folder and the file in it are gone."
+          "command": "rm shed",
+          "output": "rm: cannot remove 'shed': Is a directory",
+          "note": "`rm` will not delete a folder unless you ask it to, with `-r`."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Make a copy of `todo.txt` called `draft.txt`, delete the copy again, and check that the original is still there.",
+          "command": "cp todo.txt draft.txt\nrm draft.txt\nls",
+          "output": "Documents\nkeep\nsaved\nshed\nshed-copy\ntodo.txt\nyear"
+        },
+        {
+          "task": "Make an empty folder `spare`. Then remove it in the way that cannot delete any file by accident.",
+          "command": "mkdir spare\nrmdir spare\nls -F",
+          "output": "Documents/\nkeep/\nsaved/\nshed/\nshed-copy/\ntodo.txt\nyear/"
+        }
+      ],
+      "more": ["`sudo rm -r` with a wrong path can destroy a server. Read the whole path before you press Enter."]
     },
     {
       "title": "Names, paths and finding things",
       "text": [
-        "A path that starts with `/` is **absolute** and means the same from anywhere. One that does not is **relative** and starts from the folder you are in. `.` is this folder and `..` is the one above it.",
-        "`*` in a name stands for any run of characters, but not for a dot at the start. The shell replaces the pattern with the matching names before the command starts, so run `ls` with a pattern before you give it to `rm`.",
-        "For example, `ls *.conf` shows `web.conf`, and leaves out `.db.conf` and `conf.bak`.",
-        "`ls` looks in one folder. `find` also looks in every folder under the one you name. Put the pattern in quotes so that `find` receives it unchanged."
+        "A path that starts with `/` is **absolute**: it means the same from anywhere. Any other path is **relative**: it starts from the folder you are in.",
+        "In a path, `.` means this folder, `..` the one above it and `~` your home folder.",
+        "In a name, `*` stands for any number of characters, but not for a dot at the start. The shell replaces the pattern with the matching names before the command starts."
+      ],
+      "list": ["- `ls <pattern>`: show which names a pattern matches. Do this before giving the pattern to `rm`\n- `find <folder> -name '<pattern>'`: search a folder and every folder under it. The quotes let `find` receive the pattern unchanged"],
+      "steps": [
+        {
+          "type": "ls shed/*.log",
+          "see": "The shell picked the names in `shed` that end in `.log`.",
+          "output": "shed/boot.log"
+        },
+        {
+          "type": "ls /home/student/shed",
+          "see": "An absolute path. From your home folder, `ls shed` is the relative way to say the same.",
+          "output": "boot.log\ncalls.txt\nold"
+        },
+        {
+          "type": "find shed -name '*.log'",
+          "see": "`find` also looks one folder further down, which `ls` did not.",
+          "output": "shed/boot.log\nshed/old/may.log"
+        }
       ],
       "walk": [
         {
-          "command": "ls notes/*.txt",
-          "noTry": "The practice server lacks these files",
-          "output": "notes/a.txt  notes/b.txt",
-          "note": "The shell picked the names that end in `.txt`."
+          "command": "echo shed/*",
+          "output": "shed/boot.log shed/calls.txt shed/old",
+          "note": "`echo` prints what the shell hands it, so it shows what a pattern stands for. `.secret` is missing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find every file ending in `.txt` anywhere under your home folder.",
+          "command": "find . -name '*.txt'",
+          "output": "./Documents/handover.txt\n./Documents/on-call.txt\n./keep/todo.txt\n./saved/list.txt\n./saved/shopping.txt\n./shed/calls.txt\n./shed-copy/calls.txt\n./todo.txt"
         },
         {
-          "command": "find . -name \"*.log\"",
-          "noTry": "The practice server is not set up for this",
-          "output": "./notes/old.log",
-          "note": "Found one folder down."
+          "task": "Go into `shed`, and from there list your home folder using a relative path.",
+          "command": "cd shed\nls ..",
+          "output": "Documents\nkeep\nsaved\nshed\nshed-copy\ntodo.txt\nyear"
+        },
+        {
+          "task": "Still in `shed`, delete every file there that ends in `.log`, and nothing further down. Then list everything, hidden names too.",
+          "command": "rm *.log\nls -A",
+          "output": ".secret\ncalls.txt\nold"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command or option to use. Start in your home folder."],
+      "goals": [
+        {
+          "task": "Make a folder `backup` and copy the whole folder `Documents` into it.",
+          "command": "cd\nmkdir backup\ncp -r Documents backup/\nls -F backup",
+          "output": "Documents/"
+        },
+        {
+          "task": "Give `calls.txt` in `shed` the name `calls-old.txt`, without making a second copy.",
+          "command": "mv shed/calls.txt shed/calls-old.txt\nls shed",
+          "output": "calls-old.txt\nold"
+        },
+        {
+          "task": "Delete the folder `old` that is inside `shed`, after looking at what is in it.",
+          "command": "ls -A shed/old\nrm -r shed/old\nls -F shed",
+          "output": "may.log\ncalls-old.txt"
         }
       ]
     }

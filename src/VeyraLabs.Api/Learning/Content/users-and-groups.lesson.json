@@ -4,7 +4,7 @@
   "title": "Users and groups",
   "skill": "users-groups",
   "difficulty": 1,
-  "minutes": 13,
+  "minutes": 25,
   "summary": "How a group gives several people the same access, and why a new membership seems not to work.",
   "after": [
     "file-permissions"
@@ -16,66 +16,187 @@
       "groupadd -g 1100 designers",
       "usermod -aG designers omar",
       "usermod -aG designers sam",
-      "useradd nadia"
+      "useradd nadia",
+      "useradd lee",
+      "groupadd -g 1101 writers",
+      "usermod -aG writers lee"
     ]
   },
   "parts": [
     {
       "title": "What the system really checks",
       "text": [
-        "Linux knows accounts and groups by numbers: the **UID** and **GID**. Names are for people, and the files `/etc/passwd` and `/etc/group` translate between them. Every file records an owner number and a group number.",
-        "When a program opens a file, the kernel compares the program's numbers with the file's. It uses the **owner** permissions if the UID matches, otherwise the **group** ones if one of its groups matches, otherwise those for **others**. A program that is running is a **process**, and the **kernel** is the core of the system that controls them all.",
-        "For example, a file that `omar` owns with mode `070` cannot be read by `omar`, even as a member of its group."
-      ]
+        "An **account** is what the system knows a person or a program by. A **group** is a named list of accounts.",
+        "Linux knows both by numbers: the **UID** (user ID) for an account and the **GID** (group ID) for a group. Names are for people. Every file records an owner number and a group number.",
+        "The **kernel**, the core of the system, compares these numbers whenever a running program opens a file."
+      ],
+      "list": ["- `id`: your UID, GID and groups\n- `id <name>`: the same for another account\n- `groups`: only the names of your groups\n- `/etc/passwd`: the file that lists the accounts\n- `/etc/group`: the file that lists the groups"],
+      "steps": [
+        {
+          "type": "id",
+          "see": "Your numbers, with their names. `groups=` lists every group you are in.",
+          "output": "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)"
+        },
+        {
+          "type": "id omar",
+          "see": "`omar` has a group of the same name, and belongs to `designers` as well.",
+          "output": "uid=1010(omar) gid=1010(omar) groups=1010(omar),1013(designers)"
+        },
+        {
+          "type": "groups",
+          "see": "Your group names without the numbers. Being in `sudo` is what lets you use `sudo`.",
+          "output": "student sudo"
+        }
+      ],
+      "walk": [
+        {
+          "command": "id root",
+          "output": "uid=0(root) gid=0(root) groups=0(root)",
+          "note": "`root` is the account with UID 0. The system treats that number specially."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the UID and the groups of the account `sam`.",
+          "command": "id sam",
+          "output": "uid=1002(sam) gid=1002(sam) groups=1002(sam),1013(designers)"
+        }
+      ],
+      "more": ["The permissions that apply are chosen by these numbers: the owner's if the UID matches, else the group's if a group matches, else those for others."]
     },
     {
       "title": "Access by membership",
       "text": [
-        "A group is a named list of accounts. Give the group access to something once, and after that you manage people by adding and removing members, without touching the files.",
-        "Each account has one primary group and any number of others."
+        "Give a group access to something once. After that you manage people by adding and removing members, without touching the files.",
+        "Each account has one **primary group** and any number of other, **supplementary** groups. Changing accounts and groups takes `sudo`."
+      ],
+      "list": ["- `getent group <group>`: a group and its members\n- `sudo groupadd <group>`: make a new group\n- `sudo usermod -aG <group> <name>`: add an account to a group. `-a` (`--append`) keeps the groups it already has, `-G` (`--groups`) names groups\n- `sudo gpasswd -d <name> <group>` (`--delete`): take an account out of a group"],
+      "steps": [
+        {
+          "type": "getent group designers",
+          "see": "The group, its GID and its members. `nadia` is not among them.",
+          "output": "designers:x:1013:omar,sam"
+        },
+        {
+          "type": "sudo usermod -aG designers nadia",
+          "see": "Nothing is printed when it works.",
+          "output": ""
+        },
+        {
+          "type": "id nadia",
+          "see": "`designers` is now one of `nadia`'s groups.",
+          "output": "uid=1011(nadia) gid=1011(nadia) groups=1011(nadia),1013(designers)"
+        }
       ],
       "walk": [
         {
-          "command": "id nadia",
-          "output": "uid=1003(nadia) gid=1003(nadia) groups=1003(nadia)",
-          "note": "nadia belongs only to a group of the same name."
-        },
-        {
-          "command": "getent group designers",
-          "output": "designers:x:1100:omar,sam",
-          "note": "The group and its members. nadia is not among them."
-        },
-        {
-          "command": "sudo usermod -aG designers nadia",
-          "output": "",
-          "note": "`-a` appends. Without it, `-G` replaces every other group the account had, which can take away sudo."
-        },
-        {
-          "command": "id nadia",
-          "output": "uid=1003(nadia) gid=1003(nadia) groups=1003(nadia),1100(designers)",
-          "note": "The account database now says so."
+          "command": "sudo gpasswd -d nadia designers\ngetent group designers",
+          "output": "Removing user nadia from group designers\ndesigners:x:1013:omar,sam",
+          "note": "`nadia` is taken out again. The other members stay."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Make a new group called `testers`, put `sam` in it, and show its members.",
+          "command": "sudo groupadd testers\nsudo usermod -aG testers sam\ngetent group testers",
+          "output": "testers:x:1015:sam"
+        },
+        {
+          "task": "Add `lee` to `designers` without taking away any group that account already has. Check all its groups.",
+          "command": "sudo usermod -aG designers lee\nid lee",
+          "output": "uid=1012(lee) gid=1012(lee) groups=1012(lee),1013(designers),1014(writers)"
+        },
+        {
+          "task": "`lee` no longer writes. Take `lee` out of `writers`, and check.",
+          "command": "sudo gpasswd -d lee writers\nid lee",
+          "output": "Removing user lee from group writers\nuid=1012(lee) gid=1012(lee) groups=1012(lee),1013(designers)"
+        }
+      ],
+      "more": ["Leave out `-a` and `-G` replaces every supplementary group the account had. That can take away its right to use `sudo`."]
     },
     {
       "title": "Sessions remember the old list",
       "text": [
-        "A program inherits its groups from whatever started it, ultimately your sign-in session. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason.",
-        "For example, `id` in a terminal opened before the change lists the old groups, while `id nadia` reads the accounts and lists the new one."
-      ]
+        "A running program is called a **process**. It gets its list of groups when it starts, from whatever started it. For a person that begins when they sign in.",
+        "So a shell that was already open keeps its old list after you change a group. The person signs in again. A **service**, a program that runs in the background, has to be restarted for the same reason."
+      ],
+      "list": ["- `id <name>`: what the account records say now\n- `id` with no name: what this shell itself has\n- `su - <name>`: start a new sign-in as another account, if you know its password\n- `sudo systemctl restart <service>`: restart a service, so that it reads its groups again. Services have their own lesson"],
+      "goals": [
+        {
+          "task": "See what the account records say about your own account, by giving your name.",
+          "command": "id student",
+          "output": "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo)"
+        }
+      ],
+      "more": ["On a real server, `id` in a terminal opened before a change lists the old groups, while `id <name>` already lists the new one. The practice server does not show this difference."]
     },
     {
       "title": "Where accounts are recorded",
       "text": [
-        "`getent passwd` prints one line for an account: name, a placeholder for the password, UID, primary GID, a comment, home folder and login shell. Password hashes are kept in `/etc/shadow`, which ordinary accounts cannot read.",
-        "Many services run under **system accounts** with low numbers. Nobody signs in to these: their shell is usually `/usr/sbin/nologin`. When a person leaves, **lock** the account first. That keeps their files and history. `passwd -l` locks the password only, and SSH keys still work, so also expire the account with `usermod --expiredate 1`. That stops new sign-ins, but not what is already running: check with `who` and `ps -u <name>`, and end it with `sudo pkill -u <name>`.",
-        "For example, `ps -u kim` still shows a long copy running an hour after Kim's account was expired."
+        "`/etc/passwd` holds one line for each account: name, a placeholder for the password, UID, primary GID, a comment, home folder and **login shell**, the program started at sign-in.",
+        "Passwords are stored only in a scrambled form, called a **hash**, in `/etc/shadow`, which ordinary accounts cannot read.",
+        "Many services run under **system accounts** with low numbers. Nobody signs in to them, and their shell is usually `/usr/sbin/nologin`."
+      ],
+      "list": ["- `getent passwd <name>`: the line for one account\n- `sudo useradd -m <name>` (`--create-home`): make an account, with a home folder\n- `sudo passwd -l <name>` (`--lock`): lock the password\n- `sudo usermod --expiredate 1 <name>`: switch the whole account off\n- `sudo chage -l <name>` (`--list`): show when a password and account expire\n- `who`: who is signed in now"],
+      "steps": [
+        {
+          "type": "getent passwd www-data",
+          "see": "The web server's account. Its shell is `nologin`, so signing in to it gives no shell.",
+          "output": "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin"
+        },
+        {
+          "type": "sudo useradd -m kim",
+          "see": "A new account for a person, with a home folder.",
+          "output": ""
+        },
+        {
+          "type": "id kim",
+          "see": "The account exists, with a UID, a GID and a group of its own.",
+          "output": "uid=1013(kim) gid=1013(kim) groups=1013(kim)"
+        }
       ],
       "walk": [
         {
-          "command": "getent passwd www-data",
-          "output": "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin",
-          "note": "The web server's account. Signing in to it gives no shell."
+          "command": "sudo usermod --expiredate 1 kim\nsudo chage -l kim",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Jan 02, 1970\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7",
+          "note": "The date 1 is long past, so the account is expired and new sign-ins are refused."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the home folder and login shell of your own account.",
+          "command": "getent passwd student",
+          "output": "student:x:1000:1000::/home/student:/bin/bash"
+        },
+        {
+          "task": "`sam` is leaving. Stop new sign-ins of every kind, and check. Keep `sam`'s files.",
+          "command": "sudo usermod --expiredate 1 sam\nsudo chage -l sam",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Jan 02, 1970\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7"
+        }
+      ],
+      "more": [
+        "Locking keeps the files and history, which deleting would not. `passwd -l` locks only the password, and SSH keys, another way to sign in, still work. So expire the account too.",
+        "Neither stops what is already running. Look with `who` and `ps -u <name>`, which lists that account's processes, and end them with `sudo pkill -u <name>`."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Which accounts are members of `writers` and of `designers`?",
+          "command": "getent group writers designers",
+          "output": "writers:x:1014:\ndesigners:x:1013:lee,omar,sam"
+        },
+        {
+          "task": "Make an account `jo` with a home folder, and put it in `designers` without disturbing anything else.",
+          "command": "sudo useradd -m jo\nsudo usermod -aG designers jo\nid jo",
+          "output": "uid=1013(jo) gid=1013(jo) groups=1013(jo),1014(designers)"
+        },
+        {
+          "task": "Switch `jo`'s account off again, and check that it worked.",
+          "command": "sudo usermod --expiredate 1 jo\nsudo chage -l jo",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Jan 02, 1970\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7"
         }
       ]
     }

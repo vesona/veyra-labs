@@ -4,7 +4,7 @@
   "title": "Read, search and edit a file",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "Most fixes on a Linux server are a changed line in a text file. Learn to find the line, change it safely and check it.",
   "after": [
     "files-and-folders"
@@ -14,6 +14,11 @@
       "printf '1\\n2\\n3\\n4\\n5\\n6\\n' > /home/student/app.log",
       "printf 'port=80\\nname=demo\\n' > /home/student/settings.bak",
       "printf 'port=8080\\nname=demo\\n' > /home/student/settings.conf",
+      "printf '09:00 INFO service started\\n09:05 ERROR: disk full\\n09:06 info retrying\\n09:09 error: write failed\\n09:12 INFO recovered\\n' > /home/student/server.log",
+      "printf 'listen=80\\nuser=web\\n' > /home/student/web.conf.old",
+      "printf 'listen=80\\nuser=web\\ndebug=yes\\n' > /home/student/web.conf",
+      "printf 'hall\\nkitchen\\noffice\\nstore\\n' > /home/student/rooms.old",
+      "printf 'hall\\nkitchen\\nlab\\nstore\\n' > /home/student/rooms.txt",
       "chown -R student:student /home/student"
     ]
   },
@@ -21,20 +26,44 @@
     {
       "title": "Find the line",
       "text": [
-        "Settings on Linux are mostly plain text files. `cat` shows a whole file. For a long one, `less` shows a screen at a time, and `q` leaves it.",
-        "`grep` shows only the lines that hold a word. Capital letters count, unless you add `-i`. `/etc` is the folder that holds the system's settings, and a **log** is a file where a program writes down what happened.",
-        "For example, `grep error app.log` misses a line that says `ERROR: disk full`, and `grep -i error app.log` finds it."
+        "Settings on Linux are mostly plain text files. A **log** is a file where a program writes down what happened, one line at a time.",
+        "Such files can be long, so you search them. `grep` prints only the lines that contain the text you give it. The shape is `grep <text> <file>`."
+      ],
+      "list": ["- `cat <file>`: show a whole file\n- `less <file>`: show a long file one screen at a time. `q` leaves it\n- `grep <text> <file>`: show the lines that contain the text\n- `grep -i` (`--ignore-case`): capital and small letters count as the same\n- `grep -n` (`--line-number`): put the line number in front of each line"],
+      "steps": [
+        {
+          "type": "cat server.log",
+          "see": "A small log, for these examples.",
+          "output": "09:00 INFO service started\n09:05 ERROR: disk full\n09:06 info retrying\n09:09 error: write failed\n09:12 INFO recovered"
+        },
+        {
+          "type": "grep error server.log",
+          "see": "One line only. The line with `ERROR` is not found, because capitals count.",
+          "output": "09:09 error: write failed"
+        },
+        {
+          "type": "grep -i error server.log",
+          "see": "Both lines. When you look for trouble in a log, `-i` is usually what you want.",
+          "output": "09:05 ERROR: disk full\n09:09 error: write failed"
+        }
       ],
       "walk": [
         {
-          "command": "cat todo.txt",
-          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive",
-          "note": "The whole file."
+          "command": "grep -n retrying server.log",
+          "output": "3:09:06 info retrying",
+          "note": "The number says that it is the third line of the file, which helps when you go to edit it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Your file `todo.txt` is a list of jobs. Find the line about updates, and which line of the file it is.",
+          "command": "grep -n updates todo.txt",
+          "output": "2:- Book a time for the next updates"
         },
         {
-          "command": "grep -n updates todo.txt",
-          "output": "2:- Book a time for the next updates",
-          "note": "Only the line with `updates`. `-n` adds its line number."
+          "task": "Find every line in `server.log` that contains `info`, however it is capitalised.",
+          "command": "grep -i info server.log",
+          "output": "09:00 INFO service started\n09:06 info retrying\n09:12 INFO recovered"
         }
       ]
     },
@@ -42,60 +71,151 @@
       "title": "Keep a copy, then edit",
       "text": [
         "Before you edit a file that matters, copy it. If the change goes wrong, you can put the old one back.",
-        "`nano` is a simple editor. Move with the arrow keys and type. `Ctrl+O` then Enter saves. `Ctrl+X` leaves. The keys are listed at the bottom, where `^` means `Ctrl`.",
-        "System files, such as those in `/etc`, belong to root. You can often read them, but to save a change you need `sudo nano`."
+        "`nano` is a simple **text editor**, a program for changing what a file says. It fills the terminal until you leave it."
+      ],
+      "list": ["- `cp <file> <file>.bak`: keep a copy. `.bak` is a common ending for a backup\n- `nano <file>`: open a file to edit it. Move with the arrow keys\n- `Ctrl+O`, then Enter: save\n- `Ctrl+X`: leave. The keys are listed at the bottom, where `^` means `Ctrl`"],
+      "steps": [
+        {
+          "type": "cp todo.txt todo.bak",
+          "see": "Keep the copy first. Nothing is printed when it works.",
+          "output": ""
+        },
+        {
+          "type": "nano todo.txt",
+          "see": "The file opens in the editor."
+        },
+        {
+          "do": "Move with the arrow keys to the word `Tidy` and change it to `Clean`."
+        },
+        {
+          "do": "Press `Ctrl+O`, then Enter to save, and `Ctrl+X` to leave."
+        }
       ],
       "walk": [
         {
-          "command": "cp todo.txt todo.bak",
-          "output": "",
-          "note": "A copy to fall back on."
-        },
-        {
-          "command": "nano todo.txt",
-          "output": "",
-          "note": "Change `Tidy` to `Clean`, save with `Ctrl+O` and Enter, then leave with `Ctrl+X`."
-        },
-        {
           "command": "ls -l /etc/hosts",
-          "output": "-rw-r--r-- 1 root root 40 Dec 27 09:00 /etc/hosts",
-          "note": "Owned by `root`. Everyone can read it; only root can change it."
+          "output": "-rw-r--r-- 1 root root 40 Jan  1 03:28 /etc/hosts",
+          "note": "The file belongs to `root`. Your account may read it, but saving a change needs `sudo nano`. The [permissions lesson](/learn/file-permissions) explains these letters."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Keep a backup of `settings.conf`, named `settings.conf.old`. Then, in the editor, add a last line that says `debug=no`.",
+          "command": "cp settings.conf settings.conf.old\nnano settings.conf",
+          "output": "",
+          "note": "In `nano`, put the cursor at the end of the last line, press Enter and type the new line. Then save and leave."
         }
       ]
     },
     {
       "title": "Check what changed",
       "text": [
-        "`diff` compares two files and prints only the lines that differ. It is the quickest way to see that you changed what you meant to, and nothing else.",
-        "For example, straight after `cp a.conf a.conf.bak`, `diff a.conf.bak a.conf` prints nothing, because nothing has been changed yet.",
-        "If it is wrong, `cp todo.bak todo.txt` puts the old file back. `man ls` shows the manual page for `ls`, and `q` leaves it. Many commands have one."
+        "`diff` compares two files and prints only the lines that differ. It is a quick way to see that you changed what you meant to, and nothing else.",
+        "Give the old file first and the new one second. If the two are the same, `diff` prints nothing."
+      ],
+      "list": ["- `diff <old> <new>`: show the lines that differ\n- `<` in front of a line: it is in the first file\n- `>` in front of a line: it is in the second file\n- `cp <file>.bak <file>`: put the old version back"],
+      "steps": [
+        {
+          "type": "cp server.log server.log.bak",
+          "see": "A copy to compare with.",
+          "output": ""
+        },
+        {
+          "type": "diff server.log.bak server.log",
+          "see": "Nothing is printed, because nothing has changed yet.",
+          "output": ""
+        },
+        {
+          "type": "diff settings.bak settings.conf",
+          "see": "`c` means changed. The line with `<` is from the first file, and the line with `>` from the second.",
+          "output": "1c1\n< port=80\n---\n> port=8080"
+        }
       ],
       "walk": [
         {
-          "command": "diff todo.bak todo.txt",
-          "noTry": "The practice server is not set up for this",
-          "output": "3c3\n< - Tidy the shared drive\n---\n> - Clean the shared drive",
-          "note": "Line 3 changed. `<` is the first file, `>` the second."
+          "command": "cp settings.bak try.conf\ndiff settings.bak try.conf",
+          "output": "",
+          "note": "A fresh copy is the same as the original, so there is nothing to print."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Someone changed `web.conf`. The version from before is `web.conf.old`. Find exactly what is different.",
+          "command": "diff web.conf.old web.conf",
+          "output": "2a3\n> debug=yes"
+        },
+        {
+          "task": "Put `web.conf` back the way it was, and show that nothing differs from the old version.",
+          "command": "cp web.conf.old web.conf\ndiff web.conf.old web.conf\ncat web.conf",
+          "output": "listen=80\nuser=web"
+        }
+      ],
+      "more": ["`man diff` shows the manual page for `diff`, and `q` leaves it."]
     },
     {
       "title": "Long files and clear differences",
       "text": [
-        "Logs can run to millions of lines. `head` shows the start of a file and `tail` the end, ten lines unless `-n` says otherwise. `tail -f` keeps printing lines as they are added, until you press `Ctrl+C`.",
-        "For example, `tail -f app.log` stays open, and a line written a minute later appears below it. Plain `tail` has gone back to the prompt by then.",
-        "`diff -u` shows each change with the lines around it. A line starting with `-` is only in the first file and a line starting with `+` is only in the second. Version control tools show changes the same way."
+        "A log can run to millions of lines. The newest are at the end, so that is usually where you look first.",
+        "`diff -u` shows each change with the lines around it. Version control tools, which keep the history of files, show changes the same way."
+      ],
+      "list": ["- `head <file>`: the first ten lines\n- `tail <file>`: the last ten lines\n- `-n <number>`: that many lines, for both\n- `tail -f` (`--follow`): keep printing lines as they are added. `Ctrl+C` stops it\n- `diff -u` (`--unified`): `-` marks a line only in the first file, `+` one only in the second"],
+      "steps": [
+        {
+          "type": "cat app.log",
+          "see": "Six lines, numbered so you can see which ones come out.",
+          "output": "1\n2\n3\n4\n5\n6"
+        },
+        {
+          "type": "head -n 2 app.log",
+          "see": "The first two lines.",
+          "output": "1\n2"
+        },
+        {
+          "type": "tail -n 2 app.log",
+          "see": "The last two, which in a log are the newest.",
+          "output": "5\n6"
+        }
       ],
       "walk": [
         {
-          "command": "tail -n 2 app.log",
-          "output": "5\n6",
-          "note": "The newest lines are at the end."
+          "command": "diff -u settings.bak settings.conf",
+          "output": "--- settings.bak\t2027-01-01 03:28:18.000000000 +0000\n+++ settings.conf\t2027-01-01 03:28:18.000000000 +0000\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n name=demo",
+          "note": "The port changed. `name=demo` has no sign and is there for context. The two first lines name the files and when they were changed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show only the last line of `server.log`.",
+          "command": "tail -n 1 server.log",
+          "output": "09:12 INFO recovered"
         },
         {
-          "command": "diff -u settings.bak settings.conf",
-          "output": "--- settings.bak\t2026-12-27 20:14:27.739175086 +0000\n+++ settings.conf\t2026-12-27 20:14:27.739175086 +0000\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n name=demo",
-          "note": "The port changed. `name=demo` is there for context."
+          "task": "Compare `rooms.old` with `rooms.txt`, and show the lines around the change.",
+          "command": "diff -u rooms.old rooms.txt",
+          "output": "--- rooms.old\t2027-01-01 03:28:18.000000000 +0000\n+++ rooms.txt\t2027-01-01 03:28:18.000000000 +0000\n@@ -1,4 +1,4 @@\n hall\n kitchen\n-office\n+lab\n store"
+        }
+      ],
+      "more": ["`tail -f` stays open. A line written a minute later appears below, while a plain `tail` has long gone back to the prompt."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command or option to use."],
+      "goals": [
+        {
+          "task": "Show the last three lines of `server.log`.",
+          "command": "tail -n 3 server.log",
+          "output": "09:06 info retrying\n09:09 error: write failed\n09:12 INFO recovered"
+        },
+        {
+          "task": "How is `settings.bak` different from `settings.conf`? Answer without reading both files through.",
+          "command": "diff settings.bak settings.conf",
+          "output": "1c1\n< port=80\n---\n> port=8080"
+        },
+        {
+          "task": "Find the errors in `server.log`, whatever their capitals, with their line numbers.",
+          "command": "grep -in error server.log",
+          "output": "2:09:05 ERROR: disk full\n4:09:09 error: write failed",
+          "note": "The two options can be written together."
         }
       ]
     }

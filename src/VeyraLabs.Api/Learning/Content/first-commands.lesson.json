@@ -4,79 +4,228 @@
   "title": "Your first commands",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 20,
   "summary": "Start here if you have never typed a command. If you have, go straight to the check.",
   "after": [],
   "parts": [
     {
-      "title": "Servers and terminals",
-      "text": ["A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.", "Two programs make typed work possible:\n- **terminal**: shows text on the screen and passes on what you type\n- **shell**: reads a command, runs it and prints the answer", "A **command** is one line that tells the computer to do one thing. The line you type it on is the **command line**, and you press Enter to run it. A common shell on Linux is **bash**.", "A line such as `student@veyra-sim:~$` is the **prompt**: the shell is ready. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. You type after the `$`.", "For example, after `cd /var/log` the prompt reads `student@veyra-sim:/var/log$`, and `cd` with nothing after it brings back `~`.", "In lessons, a `$` in front of a command is not typed. To try a command, press Try it above it, then Enter."],
-      "walk": [
+      "title": "Servers, terminals and the prompt",
+      "text": [
+        "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen of their own, so people work on them from another computer, by typing.",
+        "Two programs make typed work possible. A **terminal** shows text on the screen and passes on what you type. A **shell** reads what was typed, runs it and prints the answer. A common shell on Linux is **bash**.",
+        "A **command** is one line that tells the computer to do one thing. You type it on the **command line** and press Enter to run it.",
+        "Before you type, the shell prints a **prompt**, which shows that it is ready:",
+        "`student@veyra-sim:~$`"
+      ],
+      "list": ["- `student`: the account you are signed in as\n- `veyra-sim`: the name of the computer\n- `~`: the folder you are in. `~` is short for your own folder, called your **home folder**\n- `$`: the prompt ends here. You type after it"],
+      "steps": [
         {
-          "command": "whoami",
-          "output": "student",
-          "note": "The account you are signed in as."
+          "type": "whoami",
+          "see": "Prints the account you are signed in as. It is the same name as the one in the prompt.",
+          "output": "student"
         },
         {
-          "command": "pwd",
-          "output": "/home/student",
-          "note": "The folder you are in now. A folder is also called a directory."
+          "type": "hostname",
+          "see": "Prints the name of the computer. Check it before you change anything, so that you know which server you are on.",
+          "output": "veyra-sim"
+        },
+        {
+          "type": "pwd",
+          "see": "Prints the folder you are in, written out in full. `pwd` stands for print working directory. A **directory** is another word for a folder.",
+          "output": "/home/student"
         }
-      ]
+      ],
+      "walk": [
+        {
+          "command": "sudo whoami",
+          "output": "root",
+          "note": "`sudo` runs one command as another account, the administrator, which is called **root**. Part 3 says when to use it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out the name of the computer you are working on.",
+          "command": "hostname",
+          "output": "veyra-sim"
+        },
+        {
+          "task": "Find out the full path of your home folder, which the prompt only shows as `~`.",
+          "command": "pwd",
+          "output": "/home/student"
+        }
+      ],
+      "more": ["In these lessons, a `$` shown in front of a command is the end of the prompt. Do not type it."]
     },
     {
       "title": "Looking around",
       "text": [
-        "Folders hold files and more folders. Names are exact: a capital letter makes a different name. A **path** such as `/home/student` is the way to one: start at `/`, then go into each folder in turn.",
-        "For example, `cat Report.txt` answers `No such file or directory` when the file is called `report.txt`. From any folder `ls /var/log` lists the same files, while `ls log` works only inside `/var`."
+        "Files are kept in folders, and a folder can hold more folders. They form one tree, which starts at a folder called `/`, the **root directory**.",
+        "A **path** says where something is. `/home/student` means: start at the top, go into `home`, then into `student`.",
+        "A path that starts with `/` means the same place wherever you are.",
+        "Names are exact. A capital letter makes a different name, so `Report.txt` and `report.txt` are two files."
+      ],
+      "list": ["- `ls <folder>`: list what is in a folder. Without a folder, it lists the one you are in\n- `cat <file>`: show what a file says\n- `cd <folder>`: move into a folder. `cd` stands for change directory\n- `cd ..`: go up to the folder that holds this one\n- `cd`: with nothing after it, go back to your home folder"],
+      "steps": [
+        {
+          "type": "ls",
+          "see": "Your home folder holds a folder and a file.",
+          "output": "Documents\ntodo.txt"
+        },
+        {
+          "type": "cat todo.txt",
+          "see": "The whole file is printed, and the prompt comes back. The file is not opened or changed.",
+          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive"
+        },
+        {
+          "type": "cd Documents",
+          "see": "Nothing is printed. A command that worked often says nothing. The prompt now reads `student@veyra-sim:~/Documents$`."
+        },
+        {
+          "type": "ls",
+          "see": "The same command as before, now listing the folder you moved into.",
+          "output": "handover.txt\non-call.txt"
+        }
       ],
       "walk": [
         {
-          "command": "ls",
-          "output": "Documents  todo.txt",
-          "note": "What is in this folder."
+          "command": "cd ..\npwd",
+          "output": "/home/student",
+          "note": "`..` means the folder above. From `Documents` that is your home folder again."
+        }
+      ],
+      "goals": [
+        {
+          "task": "See what is in the folder `/etc`, where the system keeps its settings, without moving there.",
+          "command": "ls /etc",
+          "output": "cron.d\ncron.daily\ncron.hourly\ncron.monthly\ncron.weekly\ncron.yearly\ncrontab\ngroup\nhostname\nhosts\nos-release\npasswd\nshadow\nsudoers\nsystemd"
         },
         {
-          "command": "cat todo.txt",
-          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive",
-          "note": "Show what a file says."
+          "task": "Move to `/etc` and show what the file `hosts` there says. It lists names of computers and their addresses.",
+          "command": "cd /etc\ncat hosts",
+          "output": "127.0.0.1 localhost\n127.0.1.1 veyra-sim"
         },
         {
-          "command": "cd Documents\npwd",
-          "output": "/home/student/Documents",
-          "note": "Move into a folder, then check where you are. `cd ..` goes back up."
+          "task": "Get back to your home folder, and check that you are there.",
+          "command": "cd\npwd",
+          "output": "/home/student"
         }
       ]
     },
     {
       "title": "When something is wrong",
       "text": [
-        "A command that fails says why. Read the message before trying again.",
-        "`sudo` in front of a command runs it as the administrator, an account called **root**. Your account needs permission to use it. Use it only when a task needs it, because root can break anything.",
-        "For example, `sudo rm /etc/hosts` removes a file the computer needs, and nothing asks whether you meant it."
+        "A command that fails says why. The message usually names the command, then the thing it had trouble with, then the reason. Read it before you try again.",
+        "Some files and folders are closed to ordinary accounts. **root** may open and change anything, and `sudo` in front of a command runs it as root. Your account needs permission to use `sudo`."
+      ],
+      "list": ["- `command not found`: there is no command by that name. Check the spelling\n- `No such file or directory`: there is nothing at that path. Check spelling, capitals and the folder you are in\n- `Permission denied`: your account is not allowed to do this"],
+      "steps": [
+        {
+          "type": "cd /nothing",
+          "see": "The reason comes last. There is no folder with that name.",
+          "output": "bash: cd: /nothing: No such file or directory"
+        },
+        {
+          "type": "ls /root",
+          "see": "`/root` is the home folder of the account `root`. Other accounts may not look inside.",
+          "output": "ls: cannot open directory '/root': Permission denied"
+        },
+        {
+          "type": "mkdir /etc/demo",
+          "see": "`mkdir` makes a folder. Only root may add anything under `/etc`, so this is refused too.",
+          "output": "mkdir: cannot create directory ‘/etc/demo’: Permission denied"
+        }
       ],
       "walk": [
         {
-          "command": "cd /nothing",
-          "output": "bash: cd: /nothing: No such file or directory",
-          "note": "There is no folder with that name. Check the spelling."
+          "command": "ls documents",
+          "output": "ls: cannot access 'documents': No such file or directory",
+          "note": "The folder is `Documents`. With a small `d` it is another name, and nothing has it."
         }
+      ],
+      "goals": [
+        {
+          "task": "The file `/etc/shadow` holds the protected form of the passwords, so only root may read it. Read it.",
+          "command": "sudo cat /etc/shadow",
+          "output": "root:*:20454:0:99999:7:::\nwww-data:*:20454:0:99999:7:::\nveyrasvc:*:20454:0:99999:7:::\nstudent:$y$j9T$simulated$hash:20454:0:99999:7:::\nnobody:*:20454:0:99999:7:::"
+        },
+        {
+          "task": "Your notes in `todo.txt` are safe, but a file called `TODO.TXT` is not there. Make the computer tell you so, and read the reason.",
+          "command": "cat TODO.TXT",
+          "output": "cat: TODO.TXT: No such file or directory"
+        }
+      ],
+      "more": [
+        "Use `sudo` only when a task needs it. Root can remove files that the computer needs, and nothing asks whether you meant it.",
+        "So when you are refused, first check that the command and the path are the ones you meant."
       ]
     },
     {
       "title": "Getting help and typing less",
       "text": [
-        "Most commands have the same shape: the name, then **options** that change how it works, usually starting with `-`, then what to work on, such as a file or folder.",
-        "Nobody remembers every option. `--help` after a command prints a short summary, and `man` followed by the name opens the full manual, where `/word` searches and `q` leaves.",
-        "For example, inside `man cp`, typing `/recursive` and Enter jumps to that word, and `n` jumps to the next one.",
-        "Press Tab to finish a name you have started typing, and the up arrow to bring back an earlier command. `Ctrl+C` stops a command that is still running."
+        "Most commands have the same shape: `<name> <options> <what-to-work-on>`. The words in angle brackets stand for your own words, and the brackets are not typed.",
+        "An **option** changes how a command works and usually starts with `-`. Nobody remembers every option, so you look them up."
+      ],
+      "list": ["- `<command> --help`: a short summary of a command and its options\n- `man <command>`: the full **manual page**. `q` leaves it\n- `/word`, typed inside a manual page: search for a word. `n` goes to the next one\n- Tab: finish a name you have started to type\n- Up arrow: bring back an earlier command\n- `Ctrl+C`: stop a command that is still running"],
+      "steps": [
+        {
+          "type": "ls -A",
+          "see": "`-A` is an option: also show **hidden** files, whose names start with a dot. Your home folder has none here.",
+          "output": "Documents\ntodo.txt"
+        },
+        {
+          "type": "mkdir --help",
+          "see": "The first line shows the shape. Square brackets mean that a piece may be left out, and `...` that there can be several. The practice server prints a short version.",
+          "output": "Usage: mkdir [OPTION]... DIRECTORY...\nMake a folder.\n\nThis simulated server shows a short help. A real server lists every option here."
+        },
+        {
+          "type": "man ls",
+          "see": "The manual page of `ls`. On a real server it is long, and fills the screen until you press `q`.",
+          "output": "LS(1)\n\nNAME\n       ls - list directory contents\n\nSYNOPSIS\n       ls [-l] [-a] [-d] [FILE]...\n\nDESCRIPTION\n       -l shows owner, group, mode and size."
+        }
       ],
       "walk": [
         {
-          "command": "mkdir --help",
-          "noTry": "The practice server answers differently",
-          "output": "Create the given DIRECTORY(ies) if they do not exist\n\nUsage: mkdir [OPTION]... DIRECTORY...",
-          "note": "The first lines. Square brackets mean optional, and `...` means more than one is allowed."
+          "command": "man whoami",
+          "output": "No manual entry for whoami",
+          "note": "Not every command has a manual page on every computer. Then try `--help`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out what the option `-l` of `ls` shows, without leaving the terminal.",
+          "command": "man ls",
+          "output": "LS(1)\n\nNAME\n       ls - list directory contents\n\nSYNOPSIS\n       ls [-l] [-a] [-d] [FILE]...\n\nDESCRIPTION\n       -l shows owner, group, mode and size."
+        },
+        {
+          "task": "Get a short summary of how `cat` is used.",
+          "command": "cat --help",
+          "output": "Usage: cat [OPTION]... [FILE]...\nShow a file.\n\nThis simulated server shows a short help. A real server lists every option here."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Find out which account you are using and which computer you are on.",
+          "command": "whoami\nhostname",
+          "output": "student\nveyra-sim"
+        },
+        {
+          "task": "Your folder `Documents` holds some files. Find their names, then read one of them.",
+          "command": "ls Documents\ncat Documents/on-call.txt",
+          "output": "handover.txt\non-call.txt\nOn call this week\n\nMonday to Wednesday: Sam\nThursday and Friday: Priya"
+        },
+        {
+          "task": "See which accounts have a home folder under `/home`.",
+          "command": "ls /home",
+          "output": "student"
+        },
+        {
+          "task": "The file `/etc/sudoers` says who may act as root, and your account may not read it. Read it anyway.",
+          "command": "sudo cat /etc/sudoers",
+          "output": "Defaults\tenv_reset\nroot\tALL=(ALL:ALL) ALL\n%sudo\tALL=(ALL:ALL) ALL\n@includedir /etc/sudoers.d"
         }
       ]
     }

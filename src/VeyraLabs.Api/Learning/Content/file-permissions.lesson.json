@@ -4,7 +4,7 @@
   "title": "Reading file permissions",
   "skill": "linux-permissions",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "Who may read, change or run a file, and how to tell from one line of `ls -l`.",
   "after": [
     "changing-files"
@@ -17,62 +17,197 @@
       "mkdir -p /srv/demo",
       "echo \"Notes for the editors\" > /srv/demo/notes.txt",
       "chown maria:editors /srv/demo/notes.txt",
-      "chmod 640 /srv/demo/notes.txt"
+      "chmod 640 /srv/demo/notes.txt",
+      "mkdir -p /srv/demo/vault",
+      "echo 'key' > /srv/demo/vault/key.txt",
+      "chmod 700 /srv/demo/vault",
+      "usermod -aG editors student",
+      "printf 'Dentist Friday\\n' > /home/student/diary.txt",
+      "printf 'Order more cables\\n' > /home/student/plan.txt",
+      "printf '#!/bin/bash\\necho hello\\n' > /home/student/hello.sh",
+      "mkdir -p /home/student/club",
+      "echo 'Meet at six' > /home/student/club/news.txt",
+      "chown -R student:student /home/student"
     ]
   },
   "parts": [
     {
       "title": "Three questions, asked three times",
       "text": [
-        "Every file has an owner and a group. Its permissions answer three questions, whether it can be read (`r`), written (`w`) or run (`x`), once for the owner, once for the group and once for everyone else.",
-        "The system picks exactly one of the three sets. If you are the owner, only the owner set applies. Otherwise, if you are in the file’s group, only the group set applies. Otherwise the last set does. The sets are never added together.",
-        "For example, mode `604` lets everyone outside the group read a file, and refuses the members of its group."
+        "Every file has an **owner**, which is one account, and a **group**, which is a named set of accounts. Its **permissions** say who may do what with it.",
+        "There are three permissions, and they are set three times: for the owner, for the group and for **others**, which means everyone else. `ls -l` shows them at the start of each line:",
+        "`-rw-r----- 1 maria editors`"
+      ],
+      "list": ["- `r` (read): see what the file says\n- `w` (write): change the file\n- `x` (execute): run the file as a program\n- `-` in place of a letter: that permission is missing\n- the first sign: the type, `-` for a file and `d` for a folder\n- the next three groups of three: owner, then group, then others"],
+      "steps": [
+        {
+          "type": "ls -l /srv/demo/notes.txt",
+          "see": "`maria` may read and write, members of the group `editors` may only read, and others may do nothing.",
+          "output": "-rw-r----- 1 maria editors 22 Jan  1 03:28 /srv/demo/notes.txt"
+        },
+        {
+          "type": "stat -c '%a %U %G %n' /srv/demo/notes.txt",
+          "see": "The same as a number. Read counts 4, write 2 and execute 1, added up for each of the three sets. `6` is 4 and 2. This is the file's **mode**.",
+          "output": "640 maria editors /srv/demo/notes.txt"
+        },
+        {
+          "type": "sudo -u guest cat /srv/demo/notes.txt",
+          "see": "`sudo -u guest` runs one command as the account `guest`. That account is neither `maria` nor an editor, so the set for others applies, and it is empty.",
+          "output": "cat: /srv/demo/notes.txt: Permission denied"
+        }
       ],
       "walk": [
         {
-          "command": "ls -l /srv/demo/notes.txt",
-          "output": "-rw-r----- 1 maria editors 412 Mar  3 09:14 /srv/demo/notes.txt",
-          "note": "The first character is the type (`-` for a file). Then `rw-` for maria, `r--` for the editors group and `---` for everyone else."
-        },
-        {
-          "command": "stat -c '%a %U %G %n' /srv/demo/notes.txt",
-          "output": "640 maria editors /srv/demo/notes.txt",
-          "note": "The same thing as a number. Read is 4, write is 2 and execute is 1, added up for each set."
-        },
-        {
-          "command": "sudo -u guest cat /srv/demo/notes.txt",
-          "output": "cat: /srv/demo/notes.txt: Permission denied",
-          "note": "`sudo -u guest` runs the command as the account `guest`. guest is neither maria nor an editor, so the last set applies, and it is empty. Running a command as the affected account is the surest test."
+          "command": "sudo -u maria cat /srv/demo/notes.txt",
+          "output": "Notes for the editors",
+          "note": "`maria` owns the file, so the owner's set applies, and it allows reading."
         }
+      ],
+      "goals": [
+        {
+          "task": "Find the mode, as a number, of your file `diary.txt`.",
+          "command": "stat -c '%a' diary.txt",
+          "output": "644"
+        },
+        {
+          "task": "Your account is a member of `editors`. Show that you can read `notes.txt` in `/srv/demo`, and say which of the three sets let you.",
+          "command": "cat /srv/demo/notes.txt",
+          "output": "Notes for the editors",
+          "note": "You are not `maria`, and you are in `editors`, so the group's set applies."
+        }
+      ],
+      "more": [
+        "The system uses exactly one of the three sets, and never adds them together. The owner gets the owner's set. Failing that, a member of the group gets the group's set. Everyone else gets the last.",
+        "So with mode `604`, a member of the file's group is refused while everyone outside it may read."
       ]
     },
     {
       "title": "Try it",
       "text": [
-        "Change the bits and the person asking, and watch which set decides."
+        "Change the permissions and the person asking, and watch which set decides."
       ],
       "demo": "permissions"
     },
     {
       "title": "Changing it",
       "text": [
-        "`chmod 640 <file>` sets all nine bits at once. `chmod g+w <file>` changes one and leaves the rest. `chown <user>:<group> <file>` changes who the sets apply to.",
-        "A word in angle brackets, such as `<file>`, stands for something real. Replace `<file>` with the name of a real file and do not type the brackets: the shell reads `<` and `>` as redirection.",
-        "Give the narrowest access that does the job. `777` makes a problem disappear by letting every account change the file, which is a new problem."
+        "`chmod` (change mode) changes permissions. The owner of a file and `root` may use it.",
+        "Write the new permissions as a number, or with letters: who, then a sign, then what.",
+        "- `u`, `g`, `o`, `a`: the owner, the group, others, all three\n- `+`, `-`, `=`: add, take away, set exactly"
+      ],
+      "list": ["- `chmod 640 <file>`: set all nine permissions at once\n- `chmod g+w <file>`: add write for the group, leave the rest\n- `chmod o-r <file>`: take read away from others\n- `chmod +x <file>`: let the file be run as a program\n- `sudo chown <owner>:<group> <file>`: change who owns the file\n- `chgrp <group> <file>`: change only the group, to one you belong to"],
+      "steps": [
+        {
+          "type": "chmod 600 plan.txt",
+          "see": "Only the owner may now read and write. Nothing is printed when it works.",
+          "output": ""
+        },
+        {
+          "type": "chmod g+r plan.txt",
+          "see": "Adds read for the group and changes nothing else.",
+          "output": ""
+        },
+        {
+          "type": "ls -l plan.txt",
+          "see": "The result of the two commands.",
+          "output": "-rw-r----- 1 student student 18 Jan  1 03:28 plan.txt"
+        }
+      ],
+      "walk": [
+        {
+          "command": "chmod o+r plan.txt\nstat -c %a plan.txt",
+          "output": "644",
+          "note": "Others gain read, which counts 4, so the last digit becomes 4."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make `diary.txt` private: you may read and change it, and nobody else may do anything.",
+          "command": "chmod 600 diary.txt\nls -l diary.txt",
+          "output": "-rw------- 1 student student 15 Jan  1 03:28 diary.txt"
+        },
+        {
+          "task": "The file `hello.sh` is a small program. Make it runnable, then run it. A program in the current folder is run as `./<name>`.",
+          "command": "chmod +x hello.sh\n./hello.sh",
+          "output": "hello"
+        },
+        {
+          "task": "Let the group `editors` change `plan.txt`, without giving others anything.",
+          "command": "chgrp editors plan.txt\nchmod 660 plan.txt\nls -l plan.txt",
+          "output": "-rw-rw---- 1 student editors 18 Jan  1 03:28 plan.txt"
+        }
+      ],
+      "more": [
+        "Give only as much as the job needs. `chmod 777` lets every account change the file, which trades one problem for a worse one."
       ]
     },
     {
       "title": "Folders, and what new files get",
       "text": [
-        "On a folder the letters mean something else. `r` lists the names in it. `w`, together with `x`, adds, removes and renames entries. `x` lets you pass through to what is inside. `ls -ld <folder>` shows the permissions of the folder itself. To open a file you need `x` on every folder on the way to it.",
-        "For example, a file of mode `644` under `/home/kim`, a folder of mode `700`, cannot be opened by anyone else but root.",
-        "New files get their permissions from the program that makes them, less whatever the **umask** takes away. With a umask of `022` a new file is usually `644`. With `027`, others get nothing."
+        "A folder has the same three letters, with other meanings. To open a file you need `x` on every folder on the way to it.",
+        "New files get their permissions from the program that makes them, less what the **umask** takes away. The umask is a number that lists the permissions to leave out."
+      ],
+      "list": ["- `r` on a folder: list the names in it\n- `w` on a folder, together with `x`: add, remove and rename what is in it\n- `x` on a folder: go into it, and reach what is inside\n- `ls -ld <folder>` (`--directory`): show the folder itself, not what is in it\n- `umask`: show the umask\n- `umask <number>`: set it, for what this shell makes from now on"],
+      "steps": [
+        {
+          "type": "ls -ld /srv/demo/vault",
+          "see": "Only the owner, `root`, may do anything in this folder.",
+          "output": "drwx------ 2 root root 4096 Jan  1 03:28 /srv/demo/vault"
+        },
+        {
+          "type": "cat /srv/demo/vault/key.txt",
+          "see": "Refused because of the folder, whatever the permissions of the file inside it.",
+          "output": "cat: /srv/demo/vault/key.txt: Permission denied"
+        },
+        {
+          "type": "umask",
+          "see": "`0022`: new files lose write for the group and for others. A new file then usually gets mode `644`.",
+          "output": "0022"
+        }
       ],
       "walk": [
         {
-          "command": "umask 027; touch k.txt; ls -l k.txt",
-          "output": "-rw-r----- 1 student student 0 Dec 27 19:25 k.txt",
-          "note": "No permissions for others. The umask applies to what is created from now on in this shell."
+          "command": "umask 027\ntouch k.txt\nls -l k.txt",
+          "output": "-rw-r----- 1 student student 0 Jan  1 03:28 k.txt",
+          "note": "`touch` makes an empty file. The `7` takes everything away from others, and the `2` takes write from the group."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out why you cannot list `/srv/demo/vault`, by looking at the folder itself.",
+          "command": "ls -ld /srv/demo/vault",
+          "output": "drwx------ 2 root root 4096 Jan  1 03:28 /srv/demo/vault"
+        },
+        {
+          "task": "Stop others from going into your folder `club`, while you and your group still can.",
+          "command": "chmod o-rx club\nls -ld club",
+          "output": "drwxr-x--- 2 student student 4096 Jan  1 03:28 club"
+        },
+        {
+          "task": "Arrange that files you make from now on give your group and others nothing at all. Make one and check it.",
+          "command": "umask 077\ntouch secret.txt\nls -l secret.txt",
+          "output": "-rw------- 1 student student 0 Jan  1 03:28 secret.txt"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Who owns `/srv/demo/notes.txt`, which group has it, and what is its mode as a number?",
+          "command": "stat -c '%U %G %a' /srv/demo/notes.txt",
+          "output": "maria editors 640"
+        },
+        {
+          "task": "Check, as the account `guest` itself, whether `guest` can read `/srv/demo/notes.txt`.",
+          "command": "sudo -u guest cat /srv/demo/notes.txt",
+          "output": "cat: /srv/demo/notes.txt: Permission denied"
+        },
+        {
+          "task": "Make `news.txt` in `club` readable by everyone and changeable by you alone.",
+          "command": "chmod 644 club/news.txt\nls -l club/news.txt",
+          "output": "-rw-r--r-- 1 student student 12 Jan  1 03:28 club/news.txt"
         }
       ]
     }

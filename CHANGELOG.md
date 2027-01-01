@@ -67,7 +67,7 @@
 - Saved problems take far less disk space, also the ones you already have.
 - Practice servers keep UTC time, whatever time zone your computer is in.
 - On the Rocky practice server, `rpm -V` finds every changed file and `dnf reinstall` puts it right, the log shows each
-  `sudo` session, and `host` and `dig` ask only DNS, as on a real server.
+  `sudo` session, `host` and `dig` ask only DNS, and `systemctl edit` opens where your lines go, as on a real server.
 - Asking the lab partner for practice or an explanation of a lesson is no longer held back as if you asked for an answer.
 - The RHCSA study plan can keep review days free before your exam. Choose how many under your dates on Today, or in
   Settings. It is off until you turn it on.

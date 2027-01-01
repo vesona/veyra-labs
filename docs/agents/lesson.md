@@ -15,11 +15,18 @@ of your own. A new kind of block is a new template in the app, used by every les
 | Keys typed inside a program | the same, with `where` | the same |
 | A command that the practice server cannot do | `noTry`, a few words | the same, in the bar |
 | A command that only works after the ones above it | `"builds": true` | a note beside "Try it" |
+| A real example, typed and explained | `steps` | `DoSteps` (`components/LessonBlocks.tsx`) |
+| Things to work out alone | `goals`, or one `exercise` | `Goals`, `YourTurn` (`components/LessonBlocks.tsx`) |
+| What the lesson relies on | `before` | `BeforeYouStart` (`pages/LessonPage.tsx`) |
 | Code within a sentence | backticks, one command as it is typed | `InlineCode` (`components/ui.tsx`) |
 | The shape of a command, with words to replace | `` `cd <path>` ``, `` `<name> <options>` `` | `InlineCode` |
 | The parts of one line, each named | `figure` (`prompt`, `command`) | `Named` (`components/Figures.tsx`) |
 | A drawing | `figure` | `Drawing` |
 | A model to try | `demo` | `Frame` (`components/Demos.tsx`) |
+
+The page gathers two things by itself. **The overview** lists the key words, which are the bold terms, and the commands of
+`steps` and `walk`. **The recap** shows each part's key words and its `then` lists, or its commands when it has no list. So
+read both after writing: a word in bold only for stress, or a part without its short list, shows there.
 
 A word to replace is lowercase in angle brackets, with hyphens for spaces: `<new-name>`, never `NAME` or "a path". The
 first lesson of a track that uses one says not to type the brackets. A `walk` command never holds one. Text quoted from a
@@ -79,9 +86,8 @@ A lesson must prepare the reader for its own questions.
 **Start** with `.\vl new lesson <id>`: a blank lesson where every `TODO` is yours to write. For Windows add `"os": "windows"`.
 Look at `ports.lesson.json` for a finished one.
 
-- In `text`, `**bold**` marks a new term, which then becomes one of the lesson's key words. Never use it to stress a
-  word. A paragraph with lines that start with `- `
-  is a list; when every line is `thing: what it does`, it becomes two columns.
+- In `text`, `**bold**` marks a new term, and only that: never use it to stress a word. A paragraph with lines that start
+  with `- ` is a list; when every line is `thing: what it does`, it becomes two columns.
 - Name another lesson as a link: `the [SSH lesson](/learn/rhcsa-ssh)`. This works in every text of the app except a mock
   exam, and a test fails when a lesson is named without one or the link leads nowhere.
 - `before`: what the lesson relies on, shown as "Before you start": `{"lesson": "<id>", "need": "one plain sentence"}`.
@@ -111,7 +117,15 @@ Look at `ports.lesson.json` for a finished one.
 - `builder: true` links to the network builder.
 - `drills: true` also links to the networking drills, for skills that need repetition (see `subnets.lesson.json`).
 
-**Test**: `.\vl check` ([testing.md](testing.md)).
+**Test**: `.\vl check` ([testing.md](testing.md)). While writing, these take about a minute. A lesson is built into the app, so
+build again to see a change:
+
+```powershell
+.\vl run dotnet test tests/VeyraLabs.Tests --filter "FullyQualifiedName~Lesson|FullyQualifiedName~RhcsaWording|FullyQualifiedName~RhcsaPlan|FullyQualifiedName~RhcsaTaughtFirst"
+```
+
+`~Rhcsa` alone also plays every RHCSA task and takes more than ten minutes. `LessonTryItTests` compares what a lesson shows with
+what the practice server prints; where that server cannot print the same, the command is listed in `TryItDiffers.txt`.
 
 **Traps**
 

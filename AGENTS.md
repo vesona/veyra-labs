@@ -67,7 +67,8 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 
 - **Practice is the point.** Practical ability is what Veyra Labs is for: everything, lessons included, centres on
   practice, and the learner works things out alone. In teaching, accuracy and clarity come first, and simplicity only supports them.
-
+- **Write down what is looked up often.** Anything a later worker would likely need to read five or more times goes in the docs,
+  on the page where it belongs, in the same commit as the work.
 - No reflection. Every type the API sends or reads is in a `JsonSerializerContext`. Warnings are errors.
 - Grade by the outcome: checks read the machine, never the commands typed. A model never writes an answer key.
 - Do not open a browser on the user's desktop. Do not start, change or snapshot a real VM without being asked.
@@ -99,6 +100,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 | A page, tab or saved preference | [web-page.md](docs/agents/web-page.md) |
 | A desktop app, game or wallpaper | [desktop.md](docs/agents/desktop.md) |
 | An API address | [api.md](docs/agents/api.md) |
+| Several finished branches, into one version | [combine.md](docs/agents/combine.md) |
 | A release (only when asked) | [release.md](docs/agents/release.md) |
 
 `CONTRIBUTING.md` is for people working in Visual Studio; `PROGRESS.md` is history. You rarely need either.

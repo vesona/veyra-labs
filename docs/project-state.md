@@ -279,8 +279,11 @@ Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find 
 - .NET 11: if the SDK site is blocked, take `usr/share/dotnet` and `usr/share/powershell` from the layers of the
   `mcr.microsoft.com/dotnet/sdk:11.0` image, and write the dotnet folder to `/etc/dotnet/install_location`.
   Do not retarget to an older .NET.
-- Playwright: point `executablePath` at the installed Chromium.
+- Playwright: point `executablePath` at the installed Chromium. `walk.spec.ts` sets its own launch options and needs it too, unless
+  `PLAYWRIGHT_BROWSERS_PATH` names the folder of a matching version.
 - These fail only there: the `::1` test in `LoopbackConnectTests` and Veyra's `ScaleTests` memory limit.
+- Without a graphics card the 3D tests are slow. One that times out while other runs share the machine usually passes alone.
+- When a build stops with `MSB4166`, add `-m:1`.
 - After changing the simulated PowerShell or merging, also run
   `npx playwright test -c playwright.world.config.ts` in `web`.
 - New things kept in the browser must be listed in `web/src/lib/kept.json`.

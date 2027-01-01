@@ -72,6 +72,11 @@ unless a file is named.
 | `Alert`, `Done` | Something failed, something was saved |
 | `Waiting`, `Loading` | A part or a whole page that is still loading. Waiting for a model is `AiWaiting` (`Working.tsx`) |
 | `Difficulty`, `Mastery`, `Meter`, `Badge` | Level of a task, a score on its four stages, a plain bar, a small tag |
+| `Menu` (`NavMenu.tsx`) | A button that opens a small list under itself |
+| `Article`, `Task` (`Prose.tsx`) | The text of a lesson part, and a request with what it asks for. Both make lists and columns from plain lines |
+| `Code` (`LessonBlocks.tsx`) | A command or its output, in a block with a named bar |
+| `PartList` (`PartList.tsx`) | The parts of a long page, at its side |
+| `Checks`, `CheckList` (`places/Checks.tsx`) | What a check of a job found: how many passed, then each, what is still wrong first |
 | `TopBar` (`TopBar.tsx`) | The bar at the top, which leaves while one reads on |
 
 ## Layout

@@ -28,6 +28,19 @@ builds once first. A new spec file needs its seconds added to `takes` there.
 `ui` includes an accessibility check (`web/e2e/wcag.spec.ts`, using axe) of every page and the main working screens,
 in both themes and at phone width. Add a new page to its list.
 
+**One group of tests**: `.\vl run dotnet test tests/VeyraLabs.Tests --filter "FullyQualifiedName~Lesson|FullyQualifiedName~Guide"`.
+Add `--no-build` when nothing changed since the last build. After a failure, run only what failed.
+
+**The alignment check on a few screens**: set `LAYOUT_ONLY`, then `.\vl ui zlayout`. It takes the starts of addresses and the full
+names of screens from `web/e2e/layout/pages.ts`, with commas between them, so a screen's name holds none:
+
+```powershell
+$env:LAYOUT_ONLY="/learn/rhcsa-grep,an RHCSA task"; .\vl ui zlayout; $env:LAYOUT_ONLY=""
+```
+
+An address with `:id` is measured with the examples in `pages.ts` only. Add one there when a lesson or task is the first to
+use a new kind of block.
+
 ## Testing one part on its own
 
 Each part has a ground of its own, so most changes need no whole app:

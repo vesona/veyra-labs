@@ -67,5 +67,5 @@ advice: nothing is locked or marked differently.
   what to read again.
 - Without a model: a missed lesson check names the lesson parts to read again, and a finished set names the topics of
   the missed ones (when the set had more than one topic).
-- Each lesson has a **Recap** button by its list of parts: every part with its key words, commands and what they do,
-  from the lesson's own text. With a model, the partner can also sum the lesson up.
+- Each lesson has a **Recap** button by its list of parts: every part with its key words and its short list of commands
+  or signs, from the lesson's own text. A part without a list shows the commands it used. With a model, the partner can also sum the lesson up.

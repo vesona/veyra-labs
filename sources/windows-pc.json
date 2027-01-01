@@ -1,0 +1,20 @@
+{
+  "checked": "2027-01-01",
+  "spoilers": true,
+  "claims": [
+    {"for": "lesson/windows-pc-slow", "claim": "Task Manager and Settings turn startup apps on or off, and Task Manager shows startup impact", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows"},
+    {"for": "lesson/windows-pc-slow", "claim": "Restart does a full shutdown; Shut down uses fast startup and keeps the kernel on the drive", "how": "read", "source": "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states"},
+    {"for": "lesson/windows-pc-slow", "claim": "Cleanup recommendations, Storage Sense, Downloads, Recycle Bin and the previous Windows installation", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows"},
+    {"for": "lesson/windows-pc-repair", "claim": "Device Manager codes 10, 22, 28, 43 and 45", "how": "read", "source": "https://support.microsoft.com/en-us/windows/hardware/drivers/error-codes-in-device-manager-in-windows"},
+    {"for": "lesson/windows-pc-repair", "claim": "Update, reinstall and roll back a driver; use Windows Update or the maker", "how": "read", "source": "https://support.microsoft.com/en-us/windows/hardware/drivers/update-drivers-through-device-manager-in-windows"},
+    {"for": "lesson/windows-pc-repair", "claim": "Get-PnpDevice -PresentOnly, -Class and -Status", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice?view=windowsserver2025-ps"},
+    {"for": "lesson/windows-pc-repair", "claim": "Ways into the recovery environment; BitLocker key; Startup Repair", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/windows-recovery-environment"},
+    {"for": "lesson/windows-pc-repair", "claim": "Startup Settings: 4 is Safe Mode, 5 adds networking", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/startup-boot/windows-startup-settings"},
+    {"for": "lesson/windows-pc-repair", "claim": "What uninstalling an update, System Restore, reinstalling through Windows Update and Reset this PC keep", "how": "read", "source": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows"}
+  ],
+  "changes": [],
+  "unchecked": [
+    {"for": "lesson/windows-pc-slow", "what": "the printed values are made up; columns and widths follow one real PC"},
+    {"for": "lesson/windows-pc-repair", "what": "nothing was broken, updated or restored on a real PC"}
+  ]
+}

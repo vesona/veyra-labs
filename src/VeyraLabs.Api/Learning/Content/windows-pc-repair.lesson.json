@@ -1,0 +1,218 @@
+{
+  "id": "windows-pc-repair",
+  "os": "windows",
+  "ownPc": true,
+  "order": 126,
+  "title": "A device or a PC that stopped working",
+  "skill": "support",
+  "difficulty": 1,
+  "minutes": 30,
+  "summary": "Read what Device Manager says about a device, put a driver right, and choose the recovery step that loses the least.",
+  "after": [
+    "windows-pc-slow",
+    "windows-updates-recovery"
+  ],
+  "parts": [
+    {
+      "title": "What Windows says about a device",
+      "text": [
+        "A **driver** is the software that lets Windows use a device. **Device Manager** lists the devices, and marks one that has a problem. Right-click Start to open it.",
+        "A device's **Properties** show a status message with a code. The code says which kind of problem it is."
+      ],
+      "list": [
+        "- **Code 10**: the device cannot start. Update its driver\n- **Code 22**: disabled. Enable it\n- **Code 28**: no driver installed\n- **Code 43**: Windows stopped the device because it reported problems. Check the maker's advice, then reinstall\n- **Code 45**: not connected now. Connect it again\n- `Get-PnpDevice -PresentOnly`: devices that are attached now. Add `-Class <class>`, such as `Display` or `Net`, or `-Status Error`"
+      ],
+      "steps": [
+        {
+          "type": "Get-PnpDevice -PresentOnly -Class Display",
+          "output": "Status     Class           FriendlyName                                                                     InstanceId\n------     -----           ------------                                                                     ----------\nOK         Display         Intel(R) UHD Graphics 620                                                        PCI\\VEN_8...",
+          "see": "`Status` OK means Windows reports no problem with it. Your device has another name."
+        }
+      ],
+      "goals": [
+        {
+          "task": "List the network devices that are attached to your PC now.",
+          "command": "Get-PnpDevice -PresentOnly -Class Net",
+          "output": "Status     Class           FriendlyName                                                                     InstanceId\n------     -----           ------------                                                                     ----------\nOK         Net             Intel(R) Wi-Fi 6 AX201 160MHz                                                    PCI\\VEN_8...",
+          "note": "Yours will differ, and may include virtual adapters that software added."
+        },
+        {
+          "task": "What do you do, and what do you not need to do?",
+          "record": "Device:  HD Webcam\nStatus:  This device is disabled. (Code 22)",
+          "answer": "Enable the device in Device Manager. There is no need to download or reinstall a driver.",
+          "working": [
+            "The code says someone or something switched it off."
+          ]
+        },
+        {
+          "task": "A user's webcam worked yesterday. What is the first thing to check?",
+          "record": "Status:  Currently, this hardware device is not connected to the computer. (Code 45)",
+          "answer": "That it is plugged in properly, or that the dock it hangs on is. Code 45 clears when it is connected again.",
+          "working": [
+            "Windows remembers the device but cannot see it now."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Putting a driver right",
+      "text": [
+        "Get drivers from Windows Update or from the maker of the device or PC, never from other download sites. Note what changed first: a fault that began after an update points back at that update."
+      ],
+      "list": [
+        "- **Update driver** in Device Manager: search for a newer one\n- **Uninstall device**, then Restart: Windows tries to install it again\n- Properties, **Driver** tab, **Roll Back Driver**: return to the previous one. It needs an administrator\n- `Get-CimInstance Win32_PnPSignedDriver`: each driver with `DeviceName`, `DriverVersion` and `DriverDate`\n- `Where-Object DeviceClass -eq 'DISPLAY'`: keep only one kind"
+      ],
+      "steps": [
+        {
+          "type": "Get-CimInstance Win32_PnPSignedDriver | Where-Object DeviceClass -eq 'DISPLAY' | Select-Object DeviceName, DriverVersion, DriverDate",
+          "output": "DeviceName                DriverVersion DriverDate\n----------                ------------- ----------\nIntel(R) UHD Graphics 620 31.0.101.2115 10/19/2025 7:00:00 PM",
+          "see": "Write the version down before you change a driver, so that you can say what it was."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you do, and why that step?",
+          "record": "Monday:    graphics driver updated\nTuesday:   screen flickers since this morning\nDevice:    status OK, Roll Back Driver available",
+          "answer": "Roll back the display driver. The fault began with the new one, and going back is a small change that can be undone by updating again.",
+          "working": [
+            "The date of the change and the date of the fault match."
+          ]
+        },
+        {
+          "task": "A colleague found a driver on a download site that promises to fix every device. What do you say?",
+          "answer": "Do not install it. Use Windows Update, or the maker's own page for that model.",
+          "working": [
+            "A driver runs deep inside Windows, so where it comes from matters."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When Windows itself is the trouble",
+      "text": [
+        "**Windows Recovery Environment** (WinRE) is the repair system beside Windows, met in [Updates, startup and recovery](/learn/windows-updates-recovery). This is how a help desk gets there on a user's PC.",
+        "If the drive is encrypted with **BitLocker**, some repair tools ask for its recovery key. Find that key before you start."
+      ],
+      "list": [
+        "- **Settings > System > Recovery > Advanced startup > Restart now**: from a working PC\n- Hold `Shift` while choosing **Restart**: also from the sign-in screen\n- After repeated failed starts, Windows opens it by itself\n- **Safe Mode**: **Troubleshoot > Advanced options > Startup Settings > Restart**, then press 4. Press 5 to have networking too\n- **Startup Repair**: finds and fixes common start problems"
+      ],
+      "steps": [
+        {
+          "name": "A driver that crashes Windows at sign-in",
+          "output": "1. Have the BitLocker recovery key at hand\n2. Open the recovery environment\n3. Startup Settings, then Safe Mode\n4. Roll back or uninstall the driver\n5. Restart normally",
+          "see": "Safe Mode starts with a small set of drivers, so the bad one is likely left out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which Safe Mode choice do you pick, and why?",
+          "record": "Fault:  crashes a minute after sign-in\nFix:    a newer driver from the PC maker, not yet downloaded",
+          "answer": "Safe Mode with Networking, option 5, because the fix has to be downloaded.",
+          "working": [
+            "Plain Safe Mode has no network."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Choosing how far to go back",
+      "text": [
+        "Take the step that loses the least first. Before any of them, copy the user's files somewhere else if the PC still allows it."
+      ],
+      "list": [
+        "- **Uninstall an update**: keeps files and apps. For a fault that began with an update\n- **Fix problems using Windows Update**, under Recovery: installs the current version again and keeps files, apps and settings\n- **System Restore**: returns system files and settings to an earlier restore point. Personal files stay, and newer apps or drivers may go\n- **Reset this PC**: installs Windows afresh. It can keep personal files, and it removes apps and settings"
+      ],
+      "steps": [
+        {
+          "name": "A PC that has misbehaved since a new program",
+          "output": "Since:          Thursday, after an install\nRestore point:  Wednesday\nFiles:          backed up",
+          "see": "System Restore to Wednesday undoes the system changes and leaves the documents."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A colleague wants to reset the PC. What do you propose, and in what order?",
+          "record": "Since:      Wednesday's update\nStarts:     yes, and signs in\nBackup:     none",
+          "answer": "Uninstall the recent update first. If that does not help, fix the installation through Windows Update. Reset only after both, with the files copied off.",
+          "working": [
+            "Each step in the order loses less than the next."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Decide for yourself where to look."
+      ],
+      "goals": [
+        {
+          "task": "Write what you do, in order.",
+          "record": "Ticket:  \"No sound since Windows updated last night\"",
+          "answer": "- Check the device is connected and read its status and code\n- Note what changed, and the driver version\n- Roll back or reinstall the driver, as the change suggests\n- Test, and record what you did",
+          "working": [
+            "Read first, then make one small change."
+          ]
+        },
+        {
+          "task": "The PC shows a blue screen at every start, and the user has no backup. What matters first, and what do you not do yet?",
+          "answer": "Their files: see whether they can be copied off, and get the BitLocker key. Do not reset or reinstall before that.",
+          "working": [
+            "A repair can be tried again, but lost files cannot be made again."
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "c28",
+      "prompt": "Device Manager shows Code 28 for a new card reader. What is missing?",
+      "answer": "A driver for it",
+      "wrong": [
+        "A cable to it",
+        "Room on the drive",
+        "A newer Windows version"
+      ],
+      "why": "Code 28 says no driver is installed.",
+      "hint": "Which code means what? Part 1."
+    },
+    {
+      "id": "roll",
+      "prompt": "A printer stopped the day its driver was updated. Which action goes back to what worked?",
+      "answer": "Roll back the driver",
+      "wrong": [
+        "Update the driver again",
+        "Disable the device",
+        "Reset the PC"
+      ],
+      "why": "Rolling back returns the previous driver.",
+      "hint": "Which action looks backward? Part 2."
+    },
+    {
+      "id": "key",
+      "prompt": "You are about to open the repair tools on an encrypted laptop. What do you find before you start?",
+      "answer": "Its BitLocker recovery key",
+      "wrong": [
+        "Its Wi-Fi password",
+        "The Windows license",
+        "The maker's receipt"
+      ],
+      "why": "Some tools will not go on without the key.",
+      "hint": "What guards an encrypted drive? Part 3."
+    },
+    {
+      "id": "reset",
+      "prompt": "A user agrees to Reset this PC and to keep their files. What must they still expect to do?",
+      "answer": "Install their apps again",
+      "wrong": [
+        "Write their documents again",
+        "Buy Windows again",
+        "Replace the drive"
+      ],
+      "why": "Keeping files does not keep apps or settings.",
+      "hint": "What does a reset remove? Part 4."
+    }
+  ],
+  "practice": []
+}

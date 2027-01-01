@@ -1,0 +1,215 @@
+{
+  "id": "windows-pc-slow",
+  "os": "windows",
+  "ownPc": true,
+  "order": 125,
+  "title": "A slow or full Windows 11 PC",
+  "skill": "support",
+  "difficulty": 1,
+  "minutes": 25,
+  "summary": "Find what is using a PC, what starts with it and what fills its drive, before you change anything.",
+  "after": [
+    "windows-powershell-basics"
+  ],
+  "parts": [
+    {
+      "title": "What is busy right now",
+      "text": [
+        "A **process** is a program that is running. **Task Manager** shows the processes and how much processor and memory each one uses. Open it with `Ctrl + Shift + Esc`.",
+        "PowerShell lists the same processes with `Get-Process`, which only reads. A process's **working set** is the memory it holds in the computer's memory chips at that moment, shown in bytes."
+      ],
+      "list": [
+        "- Task Manager, **Processes**: select a column heading such as **Memory** or **CPU** to sort by it\n- `Sort-Object <property> -Descending`: largest first\n- `Select-Object -First <number> <properties>`: keep that many rows, and those columns\n- `WorkingSet64`: memory in use, in bytes. About 1,048,576 bytes make one MB\n- `CPU`: seconds of processor time since the process started, not how busy it is now. Without administrator rights, some rows may show none"
+      ],
+      "steps": [
+        {
+          "type": "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, WorkingSet64",
+          "output": "Name        Id WorkingSet64\n----        -- ------------\nchrome    9120    812646400\nms-teams  7344    524288000\nchrome   10488    409600000\nchrome    3312    262144000\nOneDrive  5608    157286400",
+          "see": "One program may appear several times, as browsers do: each row is one process. Your names and numbers will differ."
+        }
+      ],
+      "walk": [
+        {
+          "command": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU",
+          "output": "Name            Id        CPU\n----            --        ---\nMsMpEng       3104 812.640625\nchrome        9120 344.171875\nexplorer      6012   96.40625\nms-teams      7344     71.125\nSearchIndexer 4980    40.0625",
+          "note": "These have used the most processor time since they started. An old process can lead the list and be idle now, so check Task Manager too."
+        }
+      ],
+      "goals": [
+        {
+          "task": "List the three processes holding the most memory, with their names and working sets only.",
+          "command": "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 3 Name, WorkingSet64",
+          "output": "Name     WorkingSet64\n----     ------------\nchrome      812646400\nms-teams    524288000\nchrome      409600000",
+          "note": "Yours will show other programs and numbers."
+        },
+        {
+          "task": "The user says the browser is what makes the PC slow. Does this settle it? Say what you do next.",
+          "record": "Memory in use:  94%\nchrome:         11 processes, 5,900 MB together\nOther apps:     under 400 MB each",
+          "answer": "Not yet. A large total over many processes is normal for a browser with many tabs. Ask what is open, close what is not needed, and see whether the slowness goes.",
+          "working": [
+            "Add the rows of one program together, then test the idea with one change."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Restarts, and what starts by itself",
+      "text": [
+        "Choosing **Shut down** does not always start Windows afresh. With **Fast startup**, Windows saves its core to the drive and loads it again next time. **Restart** does a full shutdown and start.",
+        "Many apps also start by themselves when you sign in. Each one takes time and memory."
+      ],
+      "list": [
+        "- `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime`: when Windows last started afresh\n- **Settings > Apps > Startup**: turn an app's automatic start on or off\n- Task Manager, **Startup apps**: the same apps, with **Startup impact**, how much an app slows the start\n- `Get-CimInstance Win32_StartupCommand`: lists many of them. [What starts by itself](/learn/windows-startup-places) shows the other places"
+      ],
+      "steps": [
+        {
+          "type": "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime",
+          "output": "\nSaturday, December 19, 2026 8:04:12 AM\n\n",
+          "see": "If this is days old, a user who shuts down every evening has still not had a fresh start. Ask them to choose Restart."
+        },
+        {
+          "type": "Get-CimInstance Win32_StartupCommand | Select-Object Name, Location",
+          "output": "Name           Location\n----           --------\nOneDrive       HKU\\S-1-5-21-1111111111-2222222222-3333333333-1001\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\nSteam          HKU\\S-1-5-21-1111111111-2222222222-3333333333-1001\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\nSecurityHealth HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "see": "The location says where the entry is kept. Turning an app off in Settings stops its automatic start; the app stays installed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out when your PC last started afresh.",
+          "command": "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime",
+          "output": "\nSaturday, December 19, 2026 8:04:12 AM\n\n",
+          "note": "Your date will differ."
+        },
+        {
+          "task": "The user is sure this cannot be an old session, since they shut the PC down every night. What do you tell them and ask them to do?",
+          "record": "Today:            January 12\nLastBootUpTime:   December 29\nComplaint:        printing and sound stopped this week",
+          "answer": "Shutting down can keep Windows' core from one day to the next. Ask them to save their work, choose Restart, and see whether the fault is still there.",
+          "working": [
+            "The start time is older than last night, so there has been no fresh start since then."
+          ]
+        },
+        {
+          "task": "Which of these would you turn off at startup first, and what do you check before?",
+          "record": "Name              Startup impact\nGame launcher     High\nSecurity agent    Medium\nBackup to cloud   Low",
+          "answer": "The game launcher: it has a high impact and the job does not need it. Check with the user that nothing they rely on waits for it. Leave the security app on.",
+          "working": [
+            "Impact says what costs time, and the job says what is needed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A full drive",
+      "text": [
+        "A nearly full system drive causes failed updates, failed saves and slowness. Look at what takes the room before you delete anything, because a deleted file may be the only copy.",
+        "[When a volume fills up](/learn/windows-disk) shows how to measure folders with PowerShell."
+      ],
+      "list": [
+        "- **Settings > System > Storage**: what uses the drive, by kind\n- **Cleanup recommendations**, on that page: temporary files, large or unused files, files also in the cloud, unused apps. Nothing goes until you choose **Clean up**\n- **Storage Sense**: removes things such as temporary files and old Recycle Bin items by itself\n- **Downloads**: often holds the largest files. Sort by size in File Explorer\n- **Recycle Bin**: deleted files still take room until it is emptied"
+      ],
+      "steps": [
+        {
+          "name": "What the Storage page might show",
+          "output": "Local Disk (C:)   231 GB used of 237 GB\nApps              64 GB\nVideos            88 GB\nTemporary files   19 GB\nOther             60 GB",
+          "see": "Temporary files are the safest place to start. The videos may matter most to the user, so ask before touching them."
+        },
+        {
+          "name": "Room after an upgrade",
+          "output": "Temporary files:     31 GB\n  Previous Windows installation(s)   27 GB\nUpgraded:            4 days ago",
+          "see": "Removing the previous installation frees room, and also removes the way back to that version."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The user needs 10 GB today. What do you clear, and what do you leave?",
+          "record": "Free:              1 GB\nTemporary files:   8 GB\nRecycle Bin:       4 GB\nDownloads:         22 GB, holds tax documents and installers",
+          "answer": "Clear the temporary files and, if they agree, empty the Recycle Bin. Leave Downloads until they have looked: installers can go, but their documents must not.",
+          "working": [
+            "Start with what Windows can make again."
+          ]
+        },
+        {
+          "task": "A user deleted 20 GB of old videos and says the drive is just as full. What happened?",
+          "answer": "The files are in the Recycle Bin and still take room. Check with the user, then empty it.",
+          "working": [
+            "Deleting in File Explorer moves a file there first."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Decide for yourself where to look."
+      ],
+      "goals": [
+        {
+          "task": "Write what you look at, in order, before you change anything.",
+          "record": "Ticket:  \"Since this week the laptop takes ten minutes to be usable\"",
+          "answer": "- When Windows last started afresh, and restart if it was long ago\n- How full the system drive is\n- What is using memory and processor\n- What starts by itself",
+          "working": [
+            "Each look is quick and changes nothing, and any of them may explain it."
+          ]
+        },
+        {
+          "task": "An update keeps failing with a message about space. The user asks you to delete their Videos folder. What do you do?",
+          "answer": "Look at Cleanup recommendations first. If videos really have to go, have the user copy them somewhere else and confirm, before anything is deleted.",
+          "working": [
+            "A deleted video may be the only copy, and there are safer things to remove."
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "shut",
+      "prompt": "A user shuts their PC down each evening, yet a fault that began on Monday is still there on Friday. What is the next simple step?",
+      "answer": "Choose Restart once",
+      "wrong": [
+        "Shut down twice",
+        "Unplug the monitor",
+        "Sign out and back in"
+      ],
+      "why": "With Fast startup, Shut down can carry Windows' core over, and Restart does not.",
+      "hint": "Which choice starts everything afresh? Part 2."
+    },
+    {
+      "id": "cputime",
+      "prompt": "A process has the highest CPU value in `Get-Process`, but Task Manager shows it at 0% now. Why?",
+      "answer": "It counts time since it started",
+      "wrong": [
+        "It counts memory, not time",
+        "Task Manager is out of date",
+        "It is shown in bytes"
+      ],
+      "why": "The CPU property is the total processor time used so far.",
+      "hint": "What has the number been adding up? Part 1."
+    },
+    {
+      "id": "off",
+      "prompt": "You turn a chat app off under Startup apps. What happens to the app?",
+      "answer": "It stays and no longer starts itself",
+      "wrong": [
+        "It is removed from the PC",
+        "Its files are deleted",
+        "It is blocked from running"
+      ],
+      "why": "The setting only controls the automatic start.",
+      "hint": "What does the switch control? Part 2."
+    },
+    {
+      "id": "prev",
+      "prompt": "A PC was upgraded last week and is short of room. A colleague removes the previous Windows installation. What is lost?",
+      "answer": "The way back to the older version",
+      "wrong": [
+        "The user's documents",
+        "The installed apps",
+        "The newest updates"
+      ],
+      "why": "Those files are what going back uses.",
+      "hint": "What are the old files for? Part 3."
+    }
+  ],
+  "practice": []
+}

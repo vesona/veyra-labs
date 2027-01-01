@@ -294,7 +294,7 @@ public sealed partial class LessonTests : IDisposable
             if (lesson.Id is not ("first-commands" or "rhcsa-first-commands" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence"
                 or "computer-hardware" or "virtual-machines" or "cloud-basics"
                 or "network-services" or "switching" or "keeping-systems-running" or "security-basics" or "macs" or "phones" or "hardware-faults" or "data-and-automation"
-                or "windows-updates-recovery" or "windows-cloud-accounts")) Assert.True(lesson.Drills || lesson.Practice.Length + lesson.Investigations.Length + lesson.Jobs.Length > 0, lesson.Id);
+                or "windows-updates-recovery" or "windows-cloud-accounts" or "windows-pc-slow" or "windows-pc-repair")) Assert.True(lesson.Drills || lesson.Practice.Length + lesson.Investigations.Length + lesson.Jobs.Length > 0, lesson.Id);
             Assert.All(lesson.Investigations, id => Assert.NotNull(VeyraLabs.Api.Investigations.InvestigationKind.Find("veyra." + id)));
             Assert.All(lesson.Jobs, id => Assert.Contains(PlaceJobs.All, j => j.Id == id));
             Assert.All(lesson.Practice, id => Assert.NotNull(library.Find(id)));

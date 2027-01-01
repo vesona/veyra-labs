@@ -104,6 +104,8 @@
     "windows-web": ["https://learn.microsoft.com/en-us/troubleshoot/developer/webapps/iis/health-diagnostic-performance/http-status-code", "https://learn.microsoft.com/en-us/troubleshoot/azure/cloud-services/extended/availability/application-pool-crashes", "https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/applicationpools/add/failure"],
     "windows-remoting": ["https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security", "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_requirements", "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/change-listening-port"],
     "windows-service-recovery": ["https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsa", "https://learn.microsoft.com/en-us/dotnet/core/extensions/windows-service", "https://learn.microsoft.com/en-us/windows/win32/services/configuring-a-service-using-sc"],
+    "windows-pc-slow": ["https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows", "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows", "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states"],
+    "windows-pc-repair": ["https://support.microsoft.com/en-us/windows/hardware/drivers/error-codes-in-device-manager-in-windows", "https://support.microsoft.com/en-us/windows/hardware/drivers/update-drivers-through-device-manager-in-windows", "https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows"],
     "windows-updates-recovery": ["https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle", "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-quickfixengineering", "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting"],
     "windows-cloud-accounts": ["https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access", "https://learn.microsoft.com/en-us/entra/fundamentals/new-name", "https://learn.microsoft.com/en-us/entra/fundamentals/whatis"],
     "rhcsa-first-commands": ["https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/secure-granting_sudo_access_to_a_user", "https://man7.org/linux/man-pages/man1/bash.1.html", "https://man7.org/linux/man-pages/man1/ls.1.html"],
@@ -152,6 +154,12 @@
     "rhcsa-exam-habits": ["https://man7.org/linux/man-pages/man8/lvcreate.8.html"]
   },
   "titles": {
+    "https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows": "Configure Startup applications in Windows",
+    "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows": "Free up drive space in Windows",
+    "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states": "System power states",
+    "https://support.microsoft.com/en-us/windows/hardware/drivers/error-codes-in-device-manager-in-windows": "Error codes in Device Manager in Windows",
+    "https://support.microsoft.com/en-us/windows/hardware/drivers/update-drivers-through-device-manager-in-windows": "Update drivers through Device Manager in Windows",
+    "https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows": "Recovery options in Windows",
     "https://attack.mitre.org/techniques/T1110/003/": "Brute Force: Password Spraying (T1110.003)",
     "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html": "Password Storage Cheat Sheet",
     "https://csrc.nist.gov/glossary/term/cryptographic_hash_function": "Cryptographic hash function",

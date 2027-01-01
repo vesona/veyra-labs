@@ -28,7 +28,7 @@
         "The **journal** collects the messages of the system and its services, and you read it with `journalctl`. A second service, **rsyslog**, also writes text files under `/var/log`."
       ],
       "list": [
-        "- `/var/log/messages`: general messages\n- `/var/log/secure`: sign-ins and `sudo`\n- `/var/log/cron`: scheduled jobs\n- `/var/log/maillog`: mail\n- `/etc/rsyslog.conf`: says which message goes to which file\n- a line `mail.*` there means: from mail, at any level (source.level)\n- `^` in a `grep` pattern: at the start of a line\n- `sudo less <file>`: read it; `q` quits\n- `sudo tail -n 5 <file>`: the last lines; `-F` keeps following"
+        "- `/var/log/messages`: general messages\n- `/var/log/secure`: sign-ins and `sudo`, with the whole command you typed\n- so a search there also finds your own `sudo` search\n- `/var/log/cron`: scheduled jobs\n- `/var/log/maillog`: mail\n- `/etc/rsyslog.conf`: says which message goes to which file\n- a line `mail.*` there means: from mail, at any level (source.level)\n- `^` in a `grep` pattern: at the start of a line\n- `sudo less <file>`: read it; `q` quits\n- `sudo tail -n 5 <file>`: the last lines; `-F` keeps following"
       ],
       "steps": [
         {
@@ -44,13 +44,13 @@
         {
           "type": "sudo tail -n 3 /var/log/messages",
           "see": "The newest general messages.",
-          "output": "Jan 01 03:45:25 servera systemd[1]: Starting tuned.service - Dynamic System Tuning Daemon...\nJan 01 03:45:25 servera systemd[1]: Started tuned.service - Dynamic System Tuning Daemon.\nJan 01 03:45:25 servera NetworkManager: <info>  device (enp1s0): Activation: successful, device activated."
+          "output": "Jan 01 03:51:24 servera systemd[1]: Starting tuned.service - Dynamic System Tuning Daemon...\nJan 01 03:51:24 servera systemd[1]: Started tuned.service - Dynamic System Tuning Daemon.\nJan 01 03:51:24 servera NetworkManager: <info>  device (enp1s0): Activation: successful, device activated."
         }
       ],
       "walk": [
         {
           "command": "sudo tail -n 1 /var/log/secure",
-          "output": "Jan 01 03:45:25 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure",
+          "output": "Jan 01 03:51:24 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure",
           "note": "Your own `sudo` is recorded there, so it is the newest line."
         }
       ],
@@ -58,7 +58,7 @@
         {
           "task": "Save the last three lines of the file that records sign-ins to `signins.txt`, and show it.",
           "command": "sudo tail -n 3 /var/log/secure > signins.txt\ncat signins.txt",
-          "output": "Jan 01 03:45:25 servera sudo[711]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/messages\nJan 01 03:45:25 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure\nJan 01 03:45:25 servera sudo[725]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure"
+          "output": "Jan 01 03:51:24 servera sudo[711]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/messages\nJan 01 03:51:24 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure\nJan 01 03:51:24 servera sudo[725]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure"
         },
         {
           "task": "Find out which file mail messages go to, from the settings.",
@@ -84,7 +84,7 @@
         {
           "type": "sudo journalctl -u chronyd -n 3",
           "see": "Time, host, program with its number, message. `chronyd` keeps the clock right.",
-          "output": "Jan 01 03:45:25 servera systemd[1]: Starting chronyd.service - NTP client/server...\nJan 01 03:45:25 servera systemd[1]: Started chronyd.service - NTP client/server.\nJan 01 03:45:25 servera chronyd[1]: Selected source 2.rocky.pool.ntp.org"
+          "output": "Jan 01 03:51:24 servera systemd[1]: Starting chronyd.service - NTP client/server...\nJan 01 03:51:24 servera systemd[1]: Started chronyd.service - NTP client/server.\nJan 01 03:51:24 servera chronyd[1]: Selected source 2.rocky.pool.ntp.org"
         },
         {
           "type": "logger -p user.warning 'backup drive is almost full'",
@@ -93,7 +93,7 @@
         {
           "type": "sudo journalctl -t student -p warning -n 1",
           "see": "Its tag is your user name.",
-          "output": "Jan 01 03:45:25 servera student: backup drive is almost full"
+          "output": "Jan 01 03:51:24 servera student: backup drive is almost full"
         }
       ],
       "walk": [
@@ -107,17 +107,17 @@
         {
           "task": "Write the message `test from me` to the journal as a warning, then show the newest warning under your name.",
           "command": "logger -p user.warning 'test from me'\nsudo journalctl -t student -p warning -n 1",
-          "output": "Jan 01 03:45:25 servera student: test from me"
+          "output": "Jan 01 03:51:24 servera student: test from me"
         },
         {
           "task": "Show what the journal holds about `sshd` since today.",
           "command": "sudo journalctl -u sshd --since today",
-          "output": "Jan 01 03:45:25 servera systemd[1]: Starting sshd.service - OpenSSH server daemon...\nJan 01 03:45:25 servera systemd[1]: Started sshd.service - OpenSSH server daemon."
+          "output": "Jan 01 03:51:24 servera systemd[1]: Starting sshd.service - OpenSSH server daemon...\nJan 01 03:51:24 servera systemd[1]: Started sshd.service - OpenSSH server daemon."
         },
         {
           "task": "Save the last five kernel messages to `kernel.txt`, and show the file.",
           "command": "sudo journalctl -k -n 5 > kernel.txt\ncat kernel.txt",
-          "output": "Jan 01 03:45:25 servera kernel: Linux version 6.12.0-124.el10.x86_64\nJan 01 03:45:25 servera kernel: Command line: BOOT_IMAGE=(hd0,gpt2)/vmlinuz-6.12.0-124.el10.x86_64 root=UUID=726bc781-b6f1-49ed-b938-17929071430d ro console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M"
+          "output": "Jan 01 03:51:24 servera kernel: Linux version 6.12.0-124.el10.x86_64\nJan 01 03:51:24 servera kernel: Command line: BOOT_IMAGE=(hd0,gpt2)/vmlinuz-6.12.0-124.el10.x86_64 root=UUID=726bc781-b6f1-49ed-b938-17929071430d ro console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M"
         }
       ],
       "more": [
@@ -148,7 +148,7 @@
         {
           "type": "sudo journalctl --list-boots",
           "see": "Each line is one start. `0` is the one that runs now.",
-          "output": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 d279b298f4ac8b8cfeb2879e91d8fefc Fri 2027-01-01 03:45:25 UTC Fri 2027-01-01 03:45:25 UTC"
+          "output": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 3a511f080da5e49d61de7c61bc3c4ad5 Fri 2027-01-01 03:51:24 UTC Fri 2027-01-01 03:51:24 UTC"
         }
       ],
       "walk": [
@@ -167,7 +167,7 @@
         {
           "task": "Save the list of starts that the journal has kept to `boots.txt`, and show it.",
           "command": "sudo journalctl --list-boots > boots.txt\ncat boots.txt",
-          "output": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 d279b298f4ac8b8cfeb2879e91d8fefc Fri 2027-01-01 03:45:25 UTC Fri 2027-01-01 03:45:25 UTC"
+          "output": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 3a511f080da5e49d61de7c61bc3c4ad5 Fri 2027-01-01 03:51:24 UTC Fri 2027-01-01 03:51:24 UTC"
         }
       ],
       "more": [
@@ -226,7 +226,7 @@
         {
           "task": "Write an error message `disk test failed` to the journal yourself. Then save only your own errors to `errors.txt`.",
           "command": "logger -p user.err 'disk test failed'\nsudo journalctl -t student -p err > errors.txt\ncat errors.txt",
-          "output": "Jan 01 03:45:25 servera student: disk test failed"
+          "output": "Jan 01 03:51:24 servera student: disk test failed"
         }
       ]
     }

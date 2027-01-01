@@ -19,7 +19,8 @@
       "printf '[Unit]\\nDescription=Greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\nUser=student\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/greeter.service",
       "systemctl enable --now ticker",
       "printf '[Unit]\\nDescription=Mail sender\\n\\n[Service]\\nExecStart=/usr/local/bin/sendmal.sh\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/mailer.service",
-      "systemctl daemon-reload"
+      "systemctl daemon-reload",
+      "systemctl start mailer"
     ]
   },
   "before": [
@@ -37,7 +38,7 @@
       "title": "Units and states",
       "text": [
         "A web server or a clock has to run all the time, with nobody sitting at it. A **service** is a program like that, running in the background. You check on services whenever something on a server does not answer.",
-        "**systemd** is the first program that starts, and it starts and watches the others. Each thing it manages is a **unit**. A service is a unit whose name ends in `.service`.",
+        "**systemd** is the first process that the kernel starts. It starts and watches the others. Each thing it manages is a **unit**. A service is a unit whose name ends in `.service`.",
         "`systemctl <verb> <name>` is how you control units. The practice server has a small made-up service called `ticker` to look at."
       ],
       "list": [
@@ -47,7 +48,7 @@
         {
           "type": "systemctl status ticker",
           "see": "Read `Loaded:` first, then `Active:`. The last lines are its newest messages.",
-          "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Fri 2027-01-01 03:45:24 UTC; 199ms ago\n Invocation: 8e3a29d6d2c39a9bdbdb0a8af8a99f06\n   Main PID: 704 (ticker.sh)\n      Tasks: 1 (limit: 17235)\n     Memory: 3.1M (peak: 3.9M)\n        CPU: 114ms\n     CGroup: /system.slice/ticker.service\n             └─704 /bin/bash /usr/local/bin/ticker.sh\n\nJan 01 03:45:24 servera systemd[1]: Started ticker.service - Ticker demo service."
+          "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Fri 2027-01-01 03:51:23 UTC; 373ms ago\n Invocation: 3a1ce4d925a01909ffc154a9b8a3ff92\n   Main PID: 704 (ticker.sh)\n      Tasks: 1 (limit: 17235)\n     Memory: 3.1M (peak: 3.9M)\n        CPU: 114ms\n     CGroup: /system.slice/ticker.service\n             └─704 /bin/bash /usr/local/bin/ticker.sh\n\nJan 01 03:51:23 servera systemd[1]: Started ticker.service - Ticker demo service."
         },
         {
           "type": "systemctl is-active ticker",
@@ -179,7 +180,7 @@
         }
       ],
       "more": [
-        "Masking is refused for a unit file that you wrote yourself in `/etc/systemd/system`, because the link needs that same name. Use `disable --now` for those."
+        "The refusal is because the link of `mask` needs the same name as your file."
       ]
     },
     {
@@ -189,7 +190,7 @@
         "Write a file ending in `.service` in `/etc/systemd/system`, the folder for units you write. Then tell systemd to read it, and enable and start it."
       ],
       "list": [
-        "- `[Unit]`, `[Service]`, `[Install]`: the three parts of the file\n- `Description=`: a short name for people\n- `ExecStart=`: the program to run, with its full path\n- `User=`: the account it runs as; without it, root\n- `WantedBy=multi-user.target`: under `[Install]`, what `enable` uses\n- `sudo systemctl daemon-reload`: read new and changed unit files\n- `| sudo tee <file>`: write a file that only root may write"
+        "- `[Unit]`, `[Service]`, `[Install]`: the three parts of the file\n- `Description=`: a short name for people\n- `ExecStart=`: the program to run, with its full path\n- without an `[Install]` part, `enable` does nothing, and the service is off after a restart\n- `User=`: the account it runs as; without it, root\n- `WantedBy=multi-user.target`: under `[Install]`, what `enable` uses\n- `sudo systemctl daemon-reload`: read new and changed unit files\n- `| sudo tee <file>`: write a file that only root may write"
       ],
       "steps": [
         {
@@ -224,8 +225,7 @@
         }
       ],
       "more": [
-        "A script that a service runs needs `chmod +x` and a first line such as `#!/bin/bash`.",
-        "Without an `[Install]` part, `enable` makes no link, and the service is off after a restart."
+        "A script that a service runs needs `chmod +x` and a first line such as `#!/bin/bash`."
       ]
     },
     {
@@ -285,12 +285,12 @@
         {
           "type": "sudo systemctl start mailer; systemctl status mailer",
           "see": "`start` may say nothing, so always look at `status`.",
-          "output": "× mailer.service - Mail sender\n     Loaded: loaded (/etc/systemd/system/mailer.service; disabled; preset: disabled)\n     Active: failed (Result: exit-code) since Fri 2027-01-01 03:45:24 UTC; 388ms ago\n   Duration: 1ms\n Invocation: 0026e5bae4cf2215c59c0ea8dfeb7cfa\n    Process: 963 ExecStart=/usr/local/bin/sendmal.sh (code=exited, status=203/EXEC)\n   Main PID: 963 (code=exited, status=203/EXEC)\n\nJan 01 03:45:24 servera systemd[1]: Started mailer.service - Mail sender.\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Unable to locate executable '/usr/local/bin/sendmal.sh': No such file or directory\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:45:24 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:45:24 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+          "output": "× mailer.service - Mail sender\n     Loaded: loaded (/etc/systemd/system/mailer.service; disabled; preset: disabled)\n     Active: failed (Result: exit-code) since Fri 2027-01-01 03:51:23 UTC; 560ms ago\n   Duration: 1ms\n Invocation: 615db501724d279fe98258c79fe5dd86\n    Process: 970 ExecStart=/usr/local/bin/sendmal.sh (code=exited, status=203/EXEC)\n   Main PID: 970 (code=exited, status=203/EXEC)\n\nJan 01 03:51:23 servera systemd[1]: Started mailer.service - Mail sender.\nJan 01 03:51:23 servera (sendmal.sh)[711]: mailer.service: Unable to locate executable '/usr/local/bin/sendmal.sh': No such file or directory\nJan 01 03:51:23 servera (sendmal.sh)[711]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:51:23 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:51:23 servera systemd[1]: mailer.service: Failed with result 'exit-code'.\nJan 01 03:51:23 servera systemd[1]: Started mailer.service - Mail sender."
         },
         {
           "type": "sudo journalctl -u mailer -n 5",
           "see": "`Started` only means that systemd tried. The next lines name the file it could not run.",
-          "output": "Jan 01 03:45:24 servera systemd[1]: Started mailer.service - Mail sender.\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Unable to locate executable '/usr/local/bin/sendmal.sh': No such file or directory\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:45:24 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:45:24 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+          "output": "Jan 01 03:51:23 servera systemd[1]: Started mailer.service - Mail sender.\nJan 01 03:51:23 servera (sendmal.sh)[970]: mailer.service: Unable to locate executable '/usr/local/bin/sendmal.sh': No such file or directory\nJan 01 03:51:23 servera (sendmal.sh)[970]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:51:23 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:51:23 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
         },
         {
           "type": "systemctl cat mailer",
@@ -309,7 +309,7 @@
         {
           "task": "Save the last three messages about `mailer` to a file `mailer.log`, and show it.",
           "command": "sudo journalctl -u mailer -n 3 > mailer.log\ncat mailer.log",
-          "output": "Jan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:45:24 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:45:24 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+          "output": "Jan 01 03:51:23 servera (sendmal.sh)[970]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:51:23 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:51:23 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
         },
         {
           "task": "List every unit that has failed.",

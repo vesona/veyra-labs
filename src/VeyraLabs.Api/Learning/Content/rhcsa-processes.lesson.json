@@ -45,7 +45,7 @@
         {
           "type": "ps aux --sort=-%mem | head -n 3",
           "see": "By memory. `RSS` is the memory really in use, in KiB.",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:45   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:45   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31"
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:51   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:51   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31"
         },
         {
           "type": "pgrep -l -u nina",
@@ -69,7 +69,7 @@
         {
           "task": "Save the five processes that use the most memory to `top.txt`, and show the file.",
           "command": "ps aux --sort=-%mem | head -n 6 > top.txt\ncat top.txt",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:45   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:45   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31\nroot         648  0.0  0.2  27600  9200 ?        Ss   03:45   0:00 /usr/sbin/atd -f\nroot         655  0.0  0.2  27600  9200 ?        Ss   03:45   0:00 /usr/sbin/chronyd -F 2\nroot         662  0.0  0.2  27600  9200 ?        Ss   03:45   0:00 /usr/sbin/crond -n"
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:51   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:51   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31\nroot         648  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/atd -f\nroot         655  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/chronyd -F 2\nroot         662  0.0  0.2  27600  9200 ?        Ss   03:51   0:00 /usr/sbin/crond -n"
         }
       ],
       "more": [
@@ -90,7 +90,7 @@
         {
           "type": "uptime",
           "see": "The three numbers at the end are the load.",
-          "output": " 03:45:24 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
+          "output": " 03:51:23 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
         },
         {
           "type": "nproc",
@@ -106,7 +106,7 @@
       "walk": [
         {
           "command": "nproc > cpus.txt; uptime >> cpus.txt; cat cpus.txt",
-          "output": "2\n 03:45:24 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45",
+          "output": "2\n 03:51:23 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45",
           "note": "`>` writes the file and `>>` adds to it, so it has two lines."
         }
       ],
@@ -114,7 +114,7 @@
         {
           "task": "Save the number of processors and the load to one file, `load.txt`, and show it.",
           "command": "nproc > load.txt\nuptime >> load.txt\ncat load.txt",
-          "output": "2\n 03:45:24 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
+          "output": "2\n 03:51:23 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
         },
         {
           "task": "Save how much memory there is, in readable units, to `mem.txt`.",
@@ -130,7 +130,7 @@
         "The default signal is `TERM`, which asks the process to stop and lets it tidy up. Try it first."
       ],
       "list": [
-        "- `kill <pid>`: ask it to end (`TERM`, 15)\n- `kill -9 <pid>`: end it at once (`KILL`); the program cannot refuse\n- `kill -STOP <pid>` pauses, `kill -CONT <pid>` goes on\n- `kill -HUP <pid>`: often means read your settings again\n- `kill -l`: list all signals\n- `pkill <name>`: signal by name; `-u <user>` by user, `-f` by the whole command line\n- `kill -USR1 <pid>`: means what the program chose; in a script, a `trap` line names it\n- `systemctl status <pid>`: says which service a process belongs to\n- `sudo crontab -u <name> -l`: a user's **crontab**, the commands that run at set times\n- each line there is five time fields and a command; `@reboot` in their place means at every start\n- `sudo EDITOR=nano crontab -u <name> -e`: edit it in nano; delete the line and save\n- a service is stopped with `systemctl stop`, or systemd may start it again"
+        "- `kill <pid>`: ask it to end (`TERM`, 15)\n- `kill -9 <pid>`: end it at once (`KILL`); the program cannot refuse\n- `kill -STOP <pid>` pauses, `kill -CONT <pid>` goes on\n- a paused process acts on `TERM` only after it goes on again\n- `kill -HUP <pid>`: often means read your settings again\n- `kill -l`: list all signals\n- `pkill <name>`: signal by name; `-u <user>` by user, `-f` by the whole command line\n- `kill -USR1 <pid>`: means what the program chose; in a script, a `trap` line names it\n- `systemctl status <pid>`: says which service a process belongs to\n- `sudo crontab -u <name> -l`: a user's **crontab**, the commands that run at set times\n- each line there is five time fields and a command; `@reboot` in their place means at every start\n- `sudo EDITOR=nano crontab -u <name> -e`: edit it in nano; delete the line and save\n- a service is stopped with `systemctl stop`, or systemd may start it again"
       ],
       "steps": [
         {
@@ -169,7 +169,6 @@
         }
       ],
       "more": [
-        "A paused process keeps a `TERM` waiting until it runs again.",
         "If a program comes back after you end it, something starts it. `systemctl status <pid>` tells whether a service does.",
         "The system's own lists are in `/etc/crontab` and `/etc/cron.d`. [Scheduling](/learn/rhcsa-scheduling) comes later."
       ]

@@ -47,7 +47,7 @@ function paceText({ left, available, state, starts, needs, dayHours, review, joi
   const fewer = review === 0 ? 'Move' : 'Use fewer review days, move'
   if (state === 'short') return `${begin}${size}This does not fit. Even shortened, ${days(left)} of the plan are left, and before ${end} you have time for ${room}. ${fewer} the exam or add study time, or you will miss topics. A mock exam now shows what to work on first.`
   // Joined days change the total in "Day 1 of 15", so the reason is said.
-  const fit = joined ? `the plan joins some days, so its total is ${joined} lower than the full plan's, and leaves out extra tasks` : 'the plan leaves out extra tasks'
+  const fit = joined ? `the plan joins some of its days, which makes it ${days(joined)} shorter, and leaves out extra tasks` : 'the plan leaves out extra tasks'
   if (state === 'shorter') return `${begin}${size}To fit before ${end}, ${fit} where needed. Every exam objective stays in. Plan days left: ${left}.`
   return `${begin}${size}${days(left)} of the plan left. Before ${end} you have time for ${room}.`
 }

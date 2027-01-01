@@ -101,7 +101,7 @@
         {
           "type": "sudo ss -tlnp",
           "see": "`sshd` waits on port 22, and `httpd` on port 80.",
-          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))"
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))\nLISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=704,fd=4))"
         }
       ],
       "walk": [
@@ -115,10 +115,10 @@
         {
           "task": "Show only the line of the web server among the listening programs.",
           "command": "sudo ss -tlnp | grep httpd",
-          "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))",
+          "output": "LISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=704,fd=4))",
           "note": "The process number differs on your machine.",
           "others": [
-            {"task": "Save the web server's line from the list of listening programs in `listen.txt`, and print the file.", "command": "sudo ss -tlnp | grep httpd > listen.txt\ncat listen.txt", "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))"}
+            {"task": "Save the web server's line from the list of listening programs in `listen.txt`, and print the file.", "command": "sudo ss -tlnp | grep httpd > listen.txt\ncat listen.txt", "output": "LISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=704,fd=4))"}
           ]
         },
         {
@@ -258,7 +258,7 @@
           "output": "LISTEN 0      128               0.0.0.0:22          0.0.0.0:*    users:((\"sshd\",pid=683,fd=4))",
           "note": "The process number differs on your machine.",
           "others": [
-            {"task": "Which program listens on port 80 of `servera`?", "command": "sudo ss -tlnp | grep ':80 '", "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=704,fd=4))"}
+            {"task": "Which program listens on port 80 of `servera`?", "command": "sudo ss -tlnp | grep ':80 '", "output": "LISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=704,fd=4))"}
           ]
         }
       ]

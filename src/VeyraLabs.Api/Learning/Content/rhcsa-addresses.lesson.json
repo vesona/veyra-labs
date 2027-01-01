@@ -122,12 +122,12 @@
         {
           "type": "ping -c 3 serverb",
           "see": "`serverb` is a second machine in this practice setup. Each `64 bytes from` line is one answer, and `time` says how long it took.",
-          "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms"
+          "output": "PING serverb.lab.example.com (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb.lab.example.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms"
         },
         {
           "type": "ping -c 2 172.25.250.254",
           "see": "The gateway of this network, by its address. No name has to be looked up, so only the network is tested.",
-          "output": "PING 172.25.250.254 (172.25.250.254) 56(84) bytes of data.\n64 bytes from 172.25.250.254 (172.25.250.254): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from 172.25.250.254 (172.25.250.254): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- 172.25.250.254 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms"
+          "output": "PING 172.25.250.254 (172.25.250.254) 56(84) bytes of data.\n64 bytes from 172.25.250.254: icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from 172.25.250.254: icmp_seq=2 ttl=64 time=0.541 ms\n\n--- 172.25.250.254 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms"
         },
         {
           "type": "ping -c 1 nowhere.example.com",
@@ -138,18 +138,18 @@
       "walk": [
         {
           "command": "ping -c 1 -W 1 192.0.2.99",
-          "output": "ping: connect: Network is unreachable",
-          "note": "Nothing answers at that address, and this machine could not send anything towards it. A real server with a default gateway sends the packet and reports `100% packet loss`."
+          "output": "PING 192.0.2.99 (192.0.2.99) 56(84) bytes of data.\n\n--- 192.0.2.99 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms",
+          "note": "The packet went to the default gateway and nothing answered: `100% packet loss`, with no error message."
         }
       ],
       "goals": [
         {
           "task": "Check with exactly two questions that the machine `servera` answers.",
           "command": "ping -c 2 servera",
-          "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms",
+          "output": "PING servera.lab.example.com (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera.lab.example.com ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms",
           "note": "Times differ on your machine.",
           "others": [
-            {"task": "Check with exactly three questions that the machine `serverb` answers.", "command": "ping -c 3 serverb", "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms", "note": "Times differ on your machine."}
+            {"task": "Check with exactly three questions that the machine `serverb` answers.", "command": "ping -c 3 serverb", "output": "PING serverb.lab.example.com (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=2 ttl=64 time=0.541 ms\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=3 ttl=64 time=0.341 ms\n\n--- serverb.lab.example.com ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2004ms", "note": "Times differ on your machine."}
           ]
         },
         {
@@ -418,7 +418,7 @@
       "walk": [
         {
           "command": "ping -c 1 ::1",
-          "output": "PING ::1 (::1) 56(84) bytes of data.\n64 bytes from ::1 (::1): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- ::1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "output": "PING ::1 (::1) 56 data bytes\n64 bytes from ::1: icmp_seq=1 ttl=64 time=0.441 ms\n\n--- ::1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
           "note": "`ping` takes IPv6 addresses too, and `::1` is this machine."
         }
       ],
@@ -490,7 +490,7 @@
           "output": "",
           "note": "The time differs on your machine.",
           "others": [
-            {"task": "Check that `servera` still answers.", "command": "ping -c 1 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- servera ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms", "note": "The time differs on your machine."}
+            {"task": "Check that `servera` still answers.", "command": "ping -c 1 servera", "output": "PING servera.lab.example.com (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- servera.lab.example.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms", "note": "The time differs on your machine."}
           ]
         },
         {

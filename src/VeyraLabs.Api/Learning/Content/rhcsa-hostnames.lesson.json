@@ -297,7 +297,7 @@
         {
           "type": "ping -c 1 172.25.250.11",
           "see": "By address, so no name is needed. The machine answers.",
-          "output": "PING 172.25.250.11 (172.25.250.11) 56(84) bytes of data.\n64 bytes from 172.25.250.11 (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- 172.25.250.11 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms"
+          "output": "PING 172.25.250.11 (172.25.250.11) 56(84) bytes of data.\n64 bytes from 172.25.250.11: icmp_seq=1 ttl=64 time=0.441 ms\n\n--- 172.25.250.11 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms"
         },
         {
           "type": "getent hosts serverb",
@@ -324,7 +324,7 @@
           "output": "",
           "note": "The time differs on your machine.",
           "others": [
-            {"task": "Check by name, with two questions, that `servera` answers.", "command": "ping -c 2 servera", "output": "PING servera (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms", "note": "The time differs on your machine."}
+            {"task": "Check by name, with two questions, that `servera` answers.", "command": "ping -c 2 servera", "output": "PING servera.lab.example.com (172.25.250.10) 56(84) bytes of data.\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=1 ttl=64 time=0.441 ms\n64 bytes from servera.lab.example.com (172.25.250.10): icmp_seq=2 ttl=64 time=0.541 ms\n\n--- servera.lab.example.com ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1004ms", "note": "The time differs on your machine."}
           ]
         },
         {

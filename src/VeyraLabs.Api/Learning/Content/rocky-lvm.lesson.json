@@ -64,7 +64,7 @@
         {
           "type": "sudo vgs lessonvg",
           "see": "`VFree` is the room that any volume in this group can still get.",
-          "output": "  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   2   0 wz--n- <5.00g <2.50g"
+          "output": "  VG       #PV #LV #SN Attr    VSize  VFree \n  lessonvg   1   2   0 wz--n-- <5.00g <2.50g"
         },
         {
           "type": "sudo lvs lessonvg",
@@ -76,9 +76,9 @@
         {
           "task": "Find out how much room the group `shopvg` has free.",
           "command": "sudo vgs shopvg",
-          "output": "  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   2   0 wz--n- <1.17g 496.00m",
+          "output": "  VG     #PV #LV #SN Attr    VSize  VFree  \n  shopvg   1   2   0 wz--n-- <1.17g 496.00m",
           "others": [
-            {"task": "Find out how much room the group `lessonvg` has free.", "command": "sudo vgs lessonvg", "output": "  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   2   0 wz--n- <5.00g <2.50g"}
+            {"task": "Find out how much room the group `lessonvg` has free.", "command": "sudo vgs lessonvg", "output": "  VG       #PV #LV #SN Attr    VSize  VFree \n  lessonvg   1   2   0 wz--n-- <5.00g <2.50g"}
           ]
         },
         {
@@ -206,7 +206,7 @@
         {
           "type": "sudo vgextend lessonvg /dev/vdc2; sudo vgs lessonvg",
           "see": "The partition joins the group, and `VFree` grows. The same `lvextend` could now work for a size that fits.",
-          "output": "  Physical volume \"/dev/vdc2\" successfully created.\n  Volume group \"lessonvg\" successfully extended\n  VG       #PV #LV #SN Attr   VSize VFree\n  lessonvg   2   2   0 wz--n- 5.99g 2.89g"
+          "output": "  Physical volume \"/dev/vdc2\" successfully created.\n  Volume group \"lessonvg\" successfully extended\n  VG       #PV #LV #SN Attr    VSize VFree\n  lessonvg   2   2   0 wz--n-- 5.99g 2.89g"
         }
       ],
       "walk": [
@@ -220,9 +220,9 @@
         {
           "task": "The volume `old` in `shopvg` is not needed. Delete it, and show that its room is free in the group.",
           "command": "sudo lvremove -y shopvg/old\nsudo vgs shopvg",
-          "output": "  Logical volume \"old\" successfully removed.\n  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   1   0 wz--n- <1.17g 496.00m",
+          "output": "  Logical volume \"old\" successfully removed.\n  VG     #PV #LV #SN Attr    VSize  VFree  \n  shopvg   1   1   0 wz--n-- <1.17g 496.00m",
           "others": [
-            {"task": "Make a volume `scrap` of 100 MiB in `shopvg`. Then delete it, and show that its room is free again.", "command": "sudo lvcreate -y -n scrap -L 100M shopvg\nsudo lvremove -y shopvg/scrap\nsudo vgs shopvg", "output": "  Logical volume \"scrap\" created.\n  Logical volume \"scrap\" successfully removed.\n  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   2   0 wz--n- <1.17g 496.00m"}
+            {"task": "Make a volume `scrap` of 100 MiB in `shopvg`. Then delete it, and show that its room is free again.", "command": "sudo lvcreate -y -n scrap -L 100M shopvg\nsudo lvremove -y shopvg/scrap\nsudo vgs shopvg", "output": "  Logical volume \"scrap\" created.\n  Logical volume \"scrap\" successfully removed.\n  VG     #PV #LV #SN Attr    VSize  VFree  \n  shopvg   1   2   0 wz--n-- <1.17g 496.00m"}
           ]
         },
         {
@@ -281,7 +281,7 @@
         {
           "task": "The team wants `/srv/share` to hold 3 GiB. The disk may not have that room yet. Find out, add what is missing from `/dev/vdc`, and do it.",
           "command": "sudo vgs shopvg\nsudo vgextend shopvg /dev/vdc3\nsudo lvextend -r -L 3G shopvg/share\ndf -h /srv/share",
-          "output": "  VG     #PV #LV #SN Attr   VSize  VFree\n  shopvg   1   1   0 wz--n- <1.17g    0 \n  Physical volume \"/dev/vdc3\" successfully created.\n  Volume group \"shopvg\" successfully extended\n  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from <1.17 GiB (299 extents) to 3.00 GiB (768 extents).\n  Extending file system xfs to 3.00 GiB (3221225472 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 306176 to 786432\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  3.0G   90M  2.9G   3% /srv/share"
+          "output": "  VG     #PV #LV #SN Attr    VSize  VFree\n  shopvg   1   1   0 wz--n-- <1.17g    0 \n  Physical volume \"/dev/vdc3\" successfully created.\n  Volume group \"shopvg\" successfully extended\n  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from <1.17 GiB (299 extents) to 3.00 GiB (768 extents).\n  Extending file system xfs to 3.00 GiB (3221225472 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 306176 to 786432\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  3.0G   90M  2.9G   3% /srv/share"
         }
       ]
     }

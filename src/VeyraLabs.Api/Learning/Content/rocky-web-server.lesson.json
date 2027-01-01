@@ -172,7 +172,7 @@
         {
           "type": "sudo ss -tlnp | grep httpd",
           "see": "`*:80` means port 80 on every address of the machine.",
-          "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=767,fd=4))"
+          "output": "LISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=767,fd=4))"
         }
       ],
       "walk": [
@@ -192,9 +192,9 @@
         {
           "task": "Bring it back, now and for every boot. Show that it listens.",
           "command": "sudo systemctl enable --now httpd\nsudo ss -tlnp | grep httpd",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=767,fd=4))",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=767,fd=4))",
           "others": [
-            {"task": "Restart the web server, make sure it starts at every boot, and show that it listens.", "command": "sudo systemctl restart httpd\nsudo systemctl enable httpd\nsudo ss -tlnp | grep httpd", "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=711,fd=4))"}
+            {"task": "Restart the web server, make sure it starts at every boot, and show that it listens.", "command": "sudo systemctl restart httpd\nsudo systemctl enable httpd\nsudo ss -tlnp | grep httpd", "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80                *:*    users:((\"httpd\",pid=711,fd=4))"}
           ]
         }
       ]
@@ -315,9 +315,9 @@
         {
           "task": "Make the web server listen on port 7443 as well, and let the network reach it, after every restart too. Prove that it listens and that the port is let in.",
           "command": "echo 'Listen 7443' | sudo tee /etc/httpd/conf.d/port.conf\nsudo semanage port -a -t http_port_t -p tcp 7443\nsudo httpd -t\nsudo systemctl restart httpd\nsudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo ss -tlnp | grep 7443\nsudo firewall-cmd --permanent --list-ports",
-          "output": "LISTEN 0      511                     *:7443        0.0.0.0:*    users:((\"httpd\",pid=809,fd=6))\n7443/tcp",
+          "output": "LISTEN 0      511                     *:7443              *:*    users:((\"httpd\",pid=809,fd=6))\n7443/tcp",
           "others": [
-            {"task": "Make the web server listen on port 7611 as well, and let the network reach it, after every restart too. Prove that it listens and that the port is let in.", "command": "echo 'Listen 7611' | sudo tee /etc/httpd/conf.d/more.conf\nsudo semanage port -a -t http_port_t -p tcp 7611\nsudo systemctl restart httpd\nsudo firewall-cmd --permanent --add-port=7611/tcp\nsudo firewall-cmd --reload\nsudo ss -tlnp | grep 7611\nsudo firewall-cmd --query-port=7611/tcp", "output": "Listen 7611\nsuccess\nsuccess\nLISTEN 0      511                     *:7611        0.0.0.0:*    users:((\"httpd\",pid=725,fd=4))\nyes"}
+            {"task": "Make the web server listen on port 7611 as well, and let the network reach it, after every restart too. Prove that it listens and that the port is let in.", "command": "echo 'Listen 7611' | sudo tee /etc/httpd/conf.d/more.conf\nsudo semanage port -a -t http_port_t -p tcp 7611\nsudo systemctl restart httpd\nsudo firewall-cmd --permanent --add-port=7611/tcp\nsudo firewall-cmd --reload\nsudo ss -tlnp | grep 7611\nsudo firewall-cmd --query-port=7611/tcp", "output": "Listen 7611\nsuccess\nsuccess\nLISTEN 0      511                     *:7611              *:*    users:((\"httpd\",pid=725,fd=4))\nyes"}
           ]
         }
       ]

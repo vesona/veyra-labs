@@ -202,7 +202,7 @@
         {
           "task": "List the files that the package file would put on the system.",
           "command": "rpm -qpl tree-2.1.0-8.el10.x86_64.rpm",
-          "output": "/usr/bin/tree\n/usr/share/doc/tree\n/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
+          "output": "/usr/bin/tree\n/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
           "others": [
             {"task": "Show what the package file of `tree` in your folder is for.", "command": "rpm -qpi tree-2.1.0-8.el10.x86_64.rpm", "output": "Name        : tree\nVersion     : 2.1.0\nSummary     : File system tree viewer", "note": "There is more in the output."}
           ]

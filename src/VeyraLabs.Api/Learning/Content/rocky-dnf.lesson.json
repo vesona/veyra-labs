@@ -243,7 +243,7 @@
         {
           "type": "dnf history info last",
           "see": "What that command did: three packages in one transaction. Only some lines are shown.",
-          "output": "Command Line   : install -y nmap-ncat\nPackages Altered:\n    Install   nmap-ncat-7.92-5.el10.x86_64                  @appstream\n    Install   libibverbs-61.0-2.el10_2.x86_64               @baseos\n    Install   libpcap-1.10.4-7.el10_3.2.x86_64              @baseos"
+          "output": "Command Line   : install -y nmap-ncat\nPackages Altered:\n    Install libibverbs-1:61.0-2.el10_2.x86_64   @baseos\n    Install libpcap-14:1.10.4-7.el10_3.2.x86_64 @baseos\n    Install nmap-ncat-4:7.92-5.el10.x86_64      @appstream"
         },
         {
           "type": "sudo dnf history undo last -y",
@@ -271,7 +271,7 @@
         {
           "task": "Show what your last change did.",
           "command": "dnf history info last",
-          "output": "Command Line   : history undo last -y\nPackages Altered:\n    Removed   zsh-5.9-15.el10.x86_64                        @baseos",
+          "output": "Command Line   : history undo last -y\nPackages Altered:\n    Removed zsh-5.9-15.el10.x86_64 @@System",
           "note": "Only some lines are shown here. Undoing is itself a transaction in the history.",
           "others": [
             {"task": "List every change dnf has made on this server.", "command": "dnf history", "output": "ID     | Command line             | Date and time    | Action(s)      | Altered\n-------------------------------------------------------------------------------\n     2 | install -y createrepo_c  | 2027-01-01 05:52 | Install        |    2\n     1 | --config anaconda.conf i | 2026-11-22 05:52 | Install        |  285", "note": "Your numbers, dates and times differ."}

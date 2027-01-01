@@ -157,9 +157,9 @@
         {
           "task": "Find which mode new home folders are set to get. Then make a user uma and prove that the home folder got it.",
           "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma",
-          "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 03:42 /home/uma",
+          "output": "# home directories if HOME_MODE is not set.\n# HOME_MODE is used by useradd(8) and newusers(8) to set the mode for new\n# If HOME_MODE is not set, the value of UMASK is used to create the mode.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 03:42 /home/uma",
           "others": [
-            {"task": "Find which mode new home folders are set to get. Then make a user ola and prove that the home folder got it.", "command": "grep HOME_MODE /etc/login.defs\nuseradd ola\nls -ld /home/ola", "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 ola ola 62 Jan  1 05:37 /home/ola"}
+            {"task": "Find which mode new home folders are set to get. Then make a user ola and prove that the home folder got it.", "command": "grep HOME_MODE /etc/login.defs\nuseradd ola\nls -ld /home/ola", "output": "# home directories if HOME_MODE is not set.\n# HOME_MODE is used by useradd(8) and newusers(8) to set the mode for new\n# If HOME_MODE is not set, the value of UMASK is used to create the mode.\nHOME_MODE\t0700\ndrwx------. 2 ola ola 62 Jan  1 05:37 /home/ola"}
           ]
         }
       ],

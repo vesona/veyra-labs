@@ -12,6 +12,9 @@ public class RhcsaTaughtFirstTests
     private static readonly (string Used, string[] TaughtIn)[] Tools =
     [
         ("tar -", ["rhcsa-archives"]),
+        ("grep ", ["rhcsa-grep"]),
+        ("info ", ["rhcsa-documentation"]),
+        ("2>", ["rhcsa-redirection"]),
         ("gunzip", ["rhcsa-archives"]),
         ("useradd ", ["rhcsa-users"]),
         ("usermod -aG", ["rhcsa-groups"]),
@@ -67,6 +70,45 @@ public class RhcsaTaughtFirstTests
         ("/etc/auto.", ["rhcsa-autofs"]),
     ];
 
+    // The same for words in a ticket: an idea the learner has never met cannot be looked up either.
+    private static readonly (string Word, string[] TaughtIn)[] Ideas =
+    [
+        ("useradd", ["rhcsa-users"]),
+        ("expiry date", ["rhcsa-users"]),
+        ("nologin", ["rhcsa-users"]),
+        ("soft link", ["rhcsa-links"]),
+        ("archive", ["rhcsa-archives"]),
+        ("umask", ["rhcsa-default-permissions"]),
+        ("niceness", ["rhcsa-processes"]),
+        ("crontab", ["rhcsa-scheduling", "rhcsa-processes"]),
+        ("systemd timer", ["rhcsa-timers"]),
+        ("logical volume", ["rhcsa-volumes"]),
+        (" swap", ["rhcsa-swap", "rhcsa-partitions"]),
+        ("SELinux", ["rhcsa-selinux-modes", "rhcsa-boot-recovery"]),
+        ("SSH configuration", ["rhcsa-ssh"]),
+        ("SSH key", ["rhcsa-ssh-keys", "rhcsa-users"]),
+        ("firewall", ["rocky-firewalld"]),
+        ("repositor", ["rhcsa-repositories"]),
+        ("Flatpak", ["rhcsa-flatpak"]),
+    ];
+
+    [Fact]
+    public void Each_day_with_lessons_starts_with_a_short_guided_task()
+    {
+        var library = new ExerciseLibrary();
+        var read = new HashSet<string>();
+        var day = 0;
+        foreach (var each in RhcsaStudy.Plan.Days)
+        {
+            day++;
+            // A day that only goes over lessons again has nothing new to start gently.
+            var anyNew = false;
+            foreach (var lesson in each.Lessons ?? []) anyNew |= read.Add(lesson);
+            if (!anyNew || each.Exam is not null || each.Tasks is not [var first, ..]) continue;
+            Assert.True(library.Find(first)!.Difficulty == 1, $"day {day} starts with {first}, which is not a first task");
+        }
+    }
+
     [Fact]
     public void Every_task_comes_after_the_lessons_it_needs()
     {
@@ -80,9 +122,12 @@ public class RhcsaTaughtFirstTests
             read.UnionWith(each.Lessons ?? []);
             foreach (var id in each.Tasks ?? [])
             {
-                var solution = string.Join('\n', library.Find(id)!.Solution ?? []);
+                var task = library.Find(id)!;
+                var solution = string.Join('\n', task.Solution ?? []);
                 early.AddRange(Tools.Where(t => solution.Contains(t.Used) && !t.TaughtIn.Any(read.Contains))
                     .Select(t => $"day {day}, {id}: \"{t.Used.Trim()}\" is taught later, in {t.TaughtIn[0]}"));
+                early.AddRange(Ideas.Where(i => task.Ticket.Contains(i.Word, StringComparison.OrdinalIgnoreCase) && !i.TaughtIn.Any(read.Contains))
+                    .Select(i => $"day {day}, {id}: the ticket says \"{i.Word.Trim()}\", taught later in {i.TaughtIn[0]}"));
             }
         }
         Assert.True(early.Count == 0, string.Join('\n', early));

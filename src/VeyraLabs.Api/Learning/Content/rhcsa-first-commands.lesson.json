@@ -13,10 +13,14 @@
     {
       "title": "The shell and the prompt",
       "text": [
-        "Rocky Linux is a free operating system built to behave like Red Hat Enterprise Linux (RHEL), the system the RHCSA exam is about. You control a server mostly by typing. The program that reads what you type and runs it is the **shell**. On Rocky the usual shell is **bash**.",
-        "There are three ways to reach a shell:\n- sign in at the machine's own screen\n- open the Terminal program on a graphical desktop\n- from another computer, run `ssh student@servera` (the [SSH lesson](/learn/rhcsa-ssh) covers that)",
+        "An **operating system** is the software that runs a computer and lets other programs run on it. Windows is one. **Linux** is another, and **Rocky Linux** is one free version of Linux. It behaves like Red Hat Enterprise Linux, the system the RHCSA exam is about.",
+        "A **server** is a computer that does work for other computers. It usually has no windows or icons, so you control it by typing.",
+        "A **terminal** is the window or screen where you type text and read the answer. The program inside it that reads your line and runs it is the **shell**. On Rocky the usual shell is **bash**.",
+        "A **command** is one line that tells the computer to do one thing. You type it and press Enter.",
+        "Computers keep things in **files**, such as a letter or a list of settings. A **folder**, also called a **directory**, is a named place that holds files and other folders.",
+        "There are three ways to reach a shell:\n- sign in at the machine's own screen\n- open the Terminal program on a graphical desktop\n- from another computer, over the network (the [SSH lesson](/learn/rhcsa-ssh) covers that, you do not need it yet)",
         "When the shell is ready it shows a **prompt**, such as `[student@servera ~]$`. Type after it and press Enter. Here `servera` is the machine's name. It stands for server A, written as one lowercase word.",
-        "A `$` at the end means an ordinary account. A `#` means you are **root**, the administrator account that may change anything.",
+        "An **account** is a name you sign in with. A `$` at the end of the prompt means an ordinary account. A `#` means you are **root**, the administrator account that may change anything.",
         "In these lessons you type the command, not the prompt. `exit` or `Ctrl+D` signs out of the shell."
       ],
       "figure": "prompt",
@@ -55,7 +59,7 @@
         {
           "command": "ls -l",
           "output": "total 4\ndrwxr-xr-x. 2 student student  6 Dec 29 17:32 Documents\ndrwxr-xr-x. 2 student student  6 Dec 29 17:32 projects\n-rw-r--r--. 1 student student 26 Dec 29 17:32 todo.txt",
-          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. The dot after the permissions (`drwxr-xr-x.`) means the item has an SELinux label, [covered later](/learn/rhcsa-selinux-modes)."
+          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. The dot after the permissions (`drwxr-xr-x.`) belongs to an extra protection called SELinux. You do not need it yet: it is [covered later](/learn/rhcsa-selinux-modes). Permissions, owner and group say who may use the file, also a later day."
         },
         {
           "command": "ls -a",
@@ -178,7 +182,8 @@
         {"command": "exit", "output": "", "note": "`exit` leaves the root shell and brings back your own."}
       ],
       "exercise": {"task": "Look inside `/root`, root's home. Try as yourself first, then as root without leaving your own shell.", "command": "ls /root\nsudo ls -a /root", "output": "ls: cannot open directory '/root': Permission denied\n.  ..  .bash_logout  .bash_profile  .bashrc", "note": "Only the second command is allowed, and the prompt stays yours."}
-    }
+    },
+    {"title": "From memory", "text": ["Do this without scrolling up. Typing a command from memory is what makes it stay. If one will not come back, look it up, then do the whole list once more."], "exercise": {"task": "1. Print the name of your account and the name of the machine.\n2. Go to `/etc`, print where you are, then go back where you came from.\n3. List `/var` in the long form, hidden names included.\n4. Make one empty file called `day one.txt`.\n5. Print the exit status of that last command.", "command": "whoami\nhostname\ncd /etc\npwd\ncd -\nls -la /var\ntouch \"day one.txt\"\necho $?", "output": "student\nservera\n/etc\n0"}}
   ],
   "checks": [
     {

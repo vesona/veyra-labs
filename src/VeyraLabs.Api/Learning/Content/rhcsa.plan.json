@@ -43,6 +43,7 @@
     "rhcsa-tools-restore-elsewhere"
    ],
    "extra": [
+    "rhcsa-docs-info-page",
     "rhcsa-tools-both-streams",
     "rhcsa-tools-failed-logins",
     "rhcsa-tools-compress",
@@ -72,6 +73,7 @@
     "rhcsa-users-rename"
    ],
    "extra": [
+    "rhcsa-docs-account",
     "rhcsa-users-defaults",
     "rhcsa-docs-password-policy",
     "rhcsa-users-switch",

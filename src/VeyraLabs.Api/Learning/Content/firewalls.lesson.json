@@ -55,6 +55,9 @@
             "A refusal is an answer: the computer was reached, and usually nothing listens on that port."
           ]
         }
+      ],
+      "more": [
+        "A real server words this timeout `Connection timed out after 5002 milliseconds`."
       ]
     },
     {
@@ -105,6 +108,9 @@
           "output": "\t\ttcp dport 23 drop",
           "note": "Your list may hold other rules too. This is the line to find."
         }
+      ],
+      "more": [
+        "Handle numbers differ from one computer to another. Read them from your own list before you delete a rule."
       ]
     },
     {

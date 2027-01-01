@@ -99,6 +99,9 @@
           "output": "192.168.40.9 via 10.0.2.2 dev enp0s3 src 10.0.2.15 uid 1000\n    cache",
           "note": "A `/32` route is the most specific there is."
         }
+      ],
+      "more": [
+        "On a real server, a route you add by hand is listed without `proto static`."
       ]
     },
     {
@@ -157,11 +160,11 @@
       ],
       "goals": [
         {
-          "task": "You add a route to a netplan file and run no other command. What does `ip route` show now?",
-          "answer": "No new route yet.",
+          "task": "A server has a route in its netplan file. Someone removes that route with `ip route del` and restarts nothing. What does `ip route` show, and what brings the route back?",
+          "answer": "The route is gone. `sudo netplan apply`, or a restart, brings it back.",
           "working": [
-            "The file is read when it is applied, or at start.",
-            "Writing it changes nothing in the running table."
+            "The command changes only the running table.",
+            "The file still holds the route."
           ]
         }
       ]

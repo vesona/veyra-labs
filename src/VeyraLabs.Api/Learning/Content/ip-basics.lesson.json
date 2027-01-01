@@ -99,7 +99,8 @@
         }
       ],
       "more": [
-        "On some systems `getent hosts localhost` prints `::1`, the loopback address of IPv6."
+        "On some systems `getent hosts localhost` prints `::1`, the loopback address of IPv6.",
+        "If no DNS server can be reached at all, the message is `Temporary failure in name resolution` instead."
       ]
     },
     {

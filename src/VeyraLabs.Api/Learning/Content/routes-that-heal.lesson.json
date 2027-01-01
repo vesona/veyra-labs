@@ -112,10 +112,11 @@
           ]
         },
         {
-          "task": "You raise local preference for provider A, and traffic to you still comes in by B. Why?",
-          "answer": "Local preference only steers what you send.",
+          "task": "You want others to reach you by provider A, and to use B only as a spare. On which announcement do you lengthen the path, and does local preference help here?",
+          "answer": "Lengthen the path you announce to B. Local preference does not help.",
           "working": [
-            "For what others send you, you can only ask, for example by making a path look longer."
+            "A longer path looks worse to others.",
+            "Local preference only steers what you send."
           ]
         }
       ]
@@ -131,10 +132,11 @@
       ],
       "goals": [
         {
-          "task": "You add an outward filter, but a provider still lists routes that you should not have sent. What do you do?",
-          "answer": "Run `clear ip bgp * soft`, then look at what is really told.",
+          "task": "A company has providers A and B. With no filters, A suddenly sees B's routes with the company in the path. What is happening, and what should the company announce?",
+          "answer": "The company offers itself as a road between the providers. It should announce only its own addresses.",
           "working": [
-            "The new policy counts only for what is said after it."
+            "This is a route leak.",
+            "Filter outward on both neighbours, then ask for all to be said again."
           ]
         }
       ]

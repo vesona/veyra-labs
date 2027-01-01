@@ -37,10 +37,11 @@
           ]
         },
         {
-          "task": "A PC sends its DNS questions encrypted. What does that do to your monitor's record of them?",
-          "answer": "The record can miss them.",
+          "task": "A monitor shows no DNS questions at all from one laptop, yet the laptop loads web pages all day. A colleague says it therefore contacts no names. Give another explanation.",
+          "answer": "Its questions may be encrypted, or sent where the monitor cannot see them.",
           "working": [
-            "It records only what it can see."
+            "The monitor records only the questions it can see.",
+            "An empty record is not proof that nothing was asked."
           ]
         }
       ]
@@ -73,18 +74,20 @@
       ],
       "goals": [
         {
-          "task": "A program asks for one name exactly every ten minutes. Does the regular pace show that it is harmful?",
-          "answer": "No. Honest tools keep time too.",
+          "task": "One computer asks for `a.example` every 5 minutes exactly. Another asks for `b.example` at gaps of 4 to 7 minutes. A colleague calls the first suspicious and the second safe. What do you say?",
+          "answer": "Neither pace decides it. For both, find the program that asks and check the name.",
           "working": [
-            "Find out which program it is."
+            "Honest tools keep exact time.",
+            "Attack tools often add a random delay."
           ]
         },
         {
-          "task": "A maker's software was removed on Monday. On Friday its update name is still asked every hour. What follows?",
-          "answer": "Something on the computer still asks for it.",
+          "task": "A remote help tool was removed from a PC. These questions come from that PC a week later. What do they tell you, and what do they not?",
+          "record": "ts        id.orig_h   query\n08:00:12  10.0.5.61   relay.remotehelp.example\n09:00:09  10.0.5.61   relay.remotehelp.example\n10:00:15  10.0.5.61   relay.remotehelp.example",
+          "answer": "Something on the PC still asks for the tool's name. They do not say which program, or that anyone got in.",
           "working": [
-            "A question in the log was sent by that computer.",
-            "Find the leftover part or the other program that sends it."
+            "The address is the PC's, so the PC sent them.",
+            "Next, find the leftover service or task that asks."
           ]
         }
       ]
@@ -129,7 +132,7 @@
     {
       "id": "rhythm",
       "prompt": "A PC asks for `cdn.example` at 01:00, 01:10, 01:20, 01:50, 02:00. Nobody is signed in. What fits best?",
-      "answer": "A timer, with one lookup answered from memory",
+      "answer": "A timer, with some lookups answered from memory",
       "wrong": [
         "A person browsing at night",
         "Two programs taking turns, each with its own steady timer",

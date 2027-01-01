@@ -22,10 +22,11 @@
       ],
       "goals": [
         {
-          "task": "PCs in a new network get `169.254.` addresses. PCs in the DHCP server's own network are fine. What is missing?",
-          "answer": "A relay that forwards their question to the server.",
+          "task": "A new floor has its own network. A PC there gets no address, but works when you type in an address, mask, gateway and DNS server by hand. The DHCP server serves the other floors. What do you add, and where?",
+          "answer": "A DHCP relay on the new network's router, pointing at the server.",
           "working": [
-            "The question is a broadcast, and the router stops it."
+            "By hand it works, so cable and route are fine.",
+            "Only the broadcast question fails to reach the server."
           ]
         }
       ]
@@ -41,11 +42,11 @@
       ],
       "goals": [
         {
-          "task": "A camera behind NAT reaches its cloud service, but your phone on mobile data cannot reach the camera. Why?",
-          "answer": "No port forward sends the request from outside on to the camera.",
+          "task": "A friend outside cannot reach your game server at home. A port forward for its port exists, but it points to `192.168.1.40`, and the server now has `192.168.1.55`. What happens, and what two fixes are possible?",
+          "answer": "- the request is passed to the wrong device and fails\n- point the rule at `.55`, or give the server `.40` for good",
           "working": [
-            "The camera starts the talk with the cloud, so NAT remembers it.",
-            "Your phone starts from outside, and the router has nothing to match."
+            "The router sends outside requests where the rule says.",
+            "A reserved address stops it from moving again."
           ]
         }
       ]
@@ -117,8 +118,8 @@
       "steps": [
         {
           "name": "tcpdump output",
-          "see": "Shortened. The same request is sent three times, each time after a longer wait, and no line comes back.",
-          "output": "14:02:11.301 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:12.330 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:14.346 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0",
+          "see": "The options are left out. The same request is sent three times, each time after a longer wait, and no line comes back.",
+          "output": "14:02:11.301278 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:12.330765 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:14.346840 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0",
           "then": [
             "The three lines share one `seq` number, so they are repeats."
           ]
@@ -126,12 +127,12 @@
       ],
       "goals": [
         {
-          "task": "A vendor says your requests never arrived. Your capture on your own computer shows these lines. What can you say for certain?",
-          "record": "14:02:11.301 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:12.330 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0\n14:02:14.346 IP 10.0.5.23.50112 > 203.0.113.9.443: Flags [S], seq 1880912, win 64240, length 0",
-          "answer": "The requests left your computer, and no answer came back to it.",
+          "task": "Your capture shows these lines. The vendor says their server refused nothing. Did your request reach something that answered, and what comes next?",
+          "record": "09:15:02.114020 IP 10.0.5.23.50440 > 203.0.113.9.443: Flags [S], seq 71204, win 64240, length 0\n09:15:02.139551 IP 203.0.113.9.443 > 10.0.5.23.50440: Flags [S.], seq 55310, ack 71205, win 65160, length 0",
+          "answer": "Yes: something answered the request to open a connection. The trouble is later than reaching it.",
           "working": [
-            "The capture shows only your end.",
-            "It cannot say where on the way they were lost."
+            "The second line goes the other way and carries `[S.]`, the answer to `[S]`.",
+            "Look at what is sent after the connection is open."
           ]
         }
       ]

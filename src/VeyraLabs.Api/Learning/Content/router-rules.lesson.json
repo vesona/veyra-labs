@@ -80,17 +80,20 @@
       ],
       "goals": [
         {
-          "task": "A camera's time request passes the list on its side, but the camera hears nothing back. Where do you look?",
-          "answer": "At the list where the reply arrives.",
+          "task": "An office PC's DNS question passes the list on the office interface. The DNS server is behind another interface, whose inbound list is shown. Why does the PC get no answer, and which line would you add?",
+          "record": "Extended IP access list SERVERS-IN\n    10 permit tcp host 10.8.2.4 eq 443 10.8.1.0 0.0.0.255 established",
+          "answer": "The answer comes from UDP port 53 of the server and nothing permits it. Add `permit udp host 10.8.2.53 eq 53 10.8.1.0 0.0.0.255`.",
           "working": [
-            "Lists remember nothing, and UDP has no `established`."
+            "The list remembers nothing, so the reply must be allowed.",
+            "Naming the server stops others from using port 53."
           ]
         },
         {
-          "task": "A list lets in any packet with source port 443, as answers to web requests. Why is that weak?",
-          "answer": "Anyone can send from port 443.",
+          "task": "To let answers from web servers back in, a colleague writes `permit tcp any eq 443 any`. Improve the line so that it no longer lets a stranger open new connections.",
+          "answer": "`permit tcp any eq 443 10.8.1.0 0.0.0.255 established`",
           "working": [
-            "The sender chooses the source port."
+            "`established` fits only conversations already begun.",
+            "Naming the office block limits where it may go."
           ]
         }
       ]
@@ -110,10 +113,11 @@
       ],
       "goals": [
         {
-          "task": "A web server listens on 8080 inside. Customers must reach it on port 80 of `203.0.113.30`, and SSH must stay private. Which kind of rule?",
-          "answer": "A static rule for one TCP port: outside 80 to inside 8080.",
+          "task": "A mail server at `10.8.2.25` must receive mail, port 25, on the public address `203.0.113.30`. Write the static rule.",
+          "answer": "`ip nat inside source static tcp 10.8.2.25 25 203.0.113.30 25`",
           "working": [
-            "A rule for the whole address would publish SSH too."
+            "The inside address and port come first.",
+            "Only this one port is published."
           ]
         }
       ]
@@ -125,7 +129,7 @@
         "Think about how you are connected yourself. If a new list shuts you out, the change you need next is on the other side of it."
       ],
       "list": [
-        "- `reload in 10`: restart in ten minutes, which brings back what was saved. Cancel it when all is well\n- `write memory`: save what you have typed. It counts at once, but is lost at a restart until saved"
+        "- `reload in 10`: restart in ten minutes, which brings back what was saved. Cancel it when all is well\n- `write memory`: save your changes. A change counts as soon as you type it, and is lost at a restart unless you save it"
       ],
       "goals": [
         {

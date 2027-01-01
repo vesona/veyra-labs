@@ -59,7 +59,7 @@
         "Which source is asked first is set by the `hosts:` line of `/etc/nsswitch.conf`. On a server it usually reads `files dns`: first the file, then DNS. An entry in the file wins, even when it is out of date."
       ],
       "list": [
-        "- `files`: the file `/etc/hosts`\n- `dns`: ask DNS\n- `grep <word> <file>`: show the lines of a file that contain the word\n- `resolvectl status`: which DNS server the local resolver passes questions to\n- `dig +short <name> @<server>`: ask one DNS server that you name\n- `127.0.0.53`: on Ubuntu, the local resolver. It reads `/etc/hosts` too, so `dig` without a server named can show the file's answer"
+        "- `files`: the file `/etc/hosts`\n- `dns`: ask DNS\n- `grep <word> <file>`: show the lines of a file that contain the word\n- `resolvectl status`: which DNS server the local resolver passes questions to\n- `dig +short <name> @<server>`: ask one DNS server that you name\n- `127.0.0.53`: on Ubuntu, the local resolver. It reads `/etc/hosts` too, so `dig` without a server named can show the file's answer\n- `/etc/resolv.conf`: the file that names the DNS server that programs ask"
       ],
       "steps": [
         {
@@ -111,7 +111,7 @@
         "Names fail in two ways, and they look different."
       ],
       "list": [
-        "- `Name or service not known`: no address at all was found\n- A connection that is refused or hangs: the name may give a wrong address, and the message may not mention names\n- Compare what `getent` returns with the address it should be"
+        "- `Name or service not known`: no address at all was found\n- `Temporary failure in name resolution`: no DNS server could be asked\n- A connection that is refused or hangs: the name may give a wrong address, and the message may not mention names\n- Compare what `getent` returns with the address it should be"
       ],
       "walk": [
         {

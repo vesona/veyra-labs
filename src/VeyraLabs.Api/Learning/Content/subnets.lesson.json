@@ -91,11 +91,11 @@
       ],
       "goals": [
         {
-          "task": "A network needs 50 devices and a router. Which is the smallest prefix that fits?",
-          "answer": "`/26`.",
+          "task": "A site has one `/24`. It needs one network for 100 devices and another for 50, routers included. Which prefixes do you choose?",
+          "answer": "`/25` for the first and `/26` for the second.",
           "working": [
-            "51 places are needed.",
-            "`/27` has 30, too few. `/26` has 62."
+            "A `/26` holds 62, too few for 100, so take `/25` with 126.",
+            "For 50, `/26` is enough."
           ]
         },
         {
@@ -130,11 +130,11 @@
           ]
         },
         {
-          "task": "`192.168.1.70/26` sends to `192.168.1.130`. Straight there, or to the gateway?",
-          "answer": "To the gateway.",
+          "task": "A `/27` network holds `10.6.0.77`. Can it reach `10.6.0.100` without a router?",
+          "answer": "No.",
           "working": [
-            "70 is in the block from 64 to 127.",
-            "130 is in the block from 128 to 191, which is another network."
+            "Blocks of 32 start at 0, 32, 64 and 96.",
+            "77 is in the block from 64, 100 in the block from 96."
           ]
         }
       ]
@@ -148,11 +148,10 @@
       ],
       "goals": [
         {
-          "task": "A PC is `192.168.1.20/25`. It reaches the internet but not the printer at `192.168.1.200` on the same cable. Why?",
-          "answer": "It believes the printer is in another network and sends to the router.",
+          "task": "A PC is `192.168.4.50/16` by mistake. The network is really a `/24`. It reaches its neighbours but not `192.168.9.10` in another office. Why?",
+          "answer": "It believes `.9.10` is a neighbour and tries to reach it directly, instead of using the router.",
           "working": [
-            "With `/25` its block ends at `.127`.",
-            "`.200` lies outside, although the printer is a neighbour."
+            "With `/16`, everything starting `192.168.` looks local."
           ]
         }
       ]

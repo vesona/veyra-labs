@@ -121,6 +121,9 @@
           "command": "curl -i http://127.0.0.1:9000/health",
           "output": "HTTP/1.0 200 OK\n\nok"
         }
+      ],
+      "more": [
+        "A real web server also prints more header lines with `-i`, and its error pages are often longer. The status line is what to read first."
       ]
     },
     {
@@ -144,6 +147,9 @@
           "output": "HTTP/1.0 404 File not found\n\nFile not found",
           "note": "`404`: look at what was asked for. The service itself is fine."
         }
+      ],
+      "more": [
+        "`curl` on a real server may say `Couldn't connect to server` when a connection is refused, and `Connection timed out after 5002 milliseconds` when nothing answers."
       ]
     },
     {

@@ -39,11 +39,12 @@
           ]
         },
         {
-          "task": "A switch has just restarted, so its table is empty. PC A sends a frame to PC B. Which ports send it on?",
-          "answer": "Every port of that network except the one A is on.",
+          "task": "A switch knows PC A's address from this table's port `Gi0/3`. A sends to an address that is not listed. Which ports send the frame on?",
+          "record": "Vlan    Mac Address       Type        Ports\n----    -----------       --------    -----\n  10    0011.2233.4455    DYNAMIC     Gi0/3",
+          "answer": "Every other port in VLAN 10.",
           "working": [
-            "The switch does not know where B is, so it floods the frame.",
-            "When B answers, the switch learns B's port."
+            "The address is unknown, so the frame is flooded.",
+            "Flooding stays inside the VLAN, and skips the port it came in on."
           ]
         }
       ]
@@ -138,11 +139,11 @@
           ]
         },
         {
-          "task": "Two switches are joined by an access port in VLAN 10. PCs in VLAN 20 on each side must reach each other, and VLAN 10 must keep working. What is needed?",
-          "answer": "Make the link a trunk that carries both 10 and 20.",
+          "task": "A trunk between two switches carries VLANs 10 and 20. One end has native VLAN 1, the other native VLAN 10. What goes wrong?",
+          "answer": "Untagged frames from one side land in the wrong VLAN on the other.",
           "working": [
-            "An access port carries one VLAN only.",
-            "Moving it to VLAN 20 would cut off VLAN 10."
+            "The native VLAN crosses without a tag.",
+            "Both ends must name the same one."
           ]
         },
         {

@@ -93,28 +93,30 @@
       ],
       "walk": [
         {
-          "command": "nc -zv 127.0.0.1 9100",
+          "command": "nc -zv -w 5 127.0.0.1 9100",
           "output": "nc: connect to 127.0.0.1 port 9100 (tcp) failed: Connection timed out",
-          "note": "`nc -zv` only tests whether a port accepts a connection. The same rule drops it."
+          "note": "`nc -zv` only tests whether a port accepts a connection, and `-w 5` gives up after 5 seconds. Without it, a dropped connection can keep you waiting for minutes. A real server words the failure `timed out: Operation now in progress`."
         }
       ],
       "goals": [
         {
-          "task": "A request timed out. You open the port in the firewall, and now it says `Connection refused`. What has this shown?",
-          "answer": "The request now reaches the computer, and nothing is listening there.",
+          "task": "A request was `refused`. You start the service, and now the same request times out. What has this shown?",
+          "answer": "The program now listens, and something drops the packets on the way to it.",
           "working": [
-            "A refusal is an answer from the computer.",
-            "So there is a second fault, at the listening step."
+            "Silence is not a refusal.",
+            "Look at the firewall next."
           ]
         },
         {
-          "task": "A colleague opens the firewall, restarts the service and edits `/etc/hosts` all at once, and the page works. What is the trouble with that?",
-          "answer": "Nobody knows which change was needed.",
+          "task": "A page fails. You see that the name, the route and the listening port are all right. A colleague wants to edit `/etc/hosts`. Why not, and what do you check next?",
+          "answer": "The name already works. Check whether a firewall lets the request through, then the answer itself.",
           "working": [
-            "The others may have added new faults.",
-            "Change one thing, then test the same request again."
+            "Change nothing until you know which step fails."
           ]
         }
+      ],
+      "more": [
+        "`curl` on a real server may say `Couldn't connect to server` when a connection is refused, and `Connection timed out after 5002 milliseconds` when nothing answers."
       ]
     },
     {
@@ -140,10 +142,11 @@
           "output": "ok"
         },
         {
-          "task": "A request to `http://app.office.lan:9000` says `Could not resolve host`, and the same request to the server's IP address works. Where is the fault?",
-          "answer": "In turning the name into an address.",
+          "task": "By name a page fails with `timed out`. `getent hosts` gives an old address of the server, and by the new address the page opens. Which step failed, although no error names it?",
+          "answer": "The name step: it gives a wrong address.",
           "working": [
-            "With a number everything else worked, so only the name step is left."
+            "A lookup can succeed and still be wrong.",
+            "Compare the address with what it should be."
           ]
         }
       ]

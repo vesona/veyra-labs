@@ -40,7 +40,7 @@
         {
           "name": "openssl x509 -in server.crt -noout -subject -issuer -dates",
           "see": "Issued to `inventory.lab`, signed by a CA called `Lab Root`, valid for three months.",
-          "output": "subject=CN=inventory.lab\nissuer=CN=Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT"
+          "output": "subject=CN = inventory.lab\nissuer=CN = Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT"
         },
         {
           "name": "openssl x509 -in server.crt -noout -ext subjectAltName",
@@ -72,7 +72,7 @@
         {
           "name": "openssl verify server.crt",
           "see": "This computer does not know the CA that signed it.",
-          "output": "CN=inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed"
+          "output": "CN = inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed"
         },
         {
           "name": "openssl verify -CAfile ca.crt server.crt",
@@ -82,23 +82,23 @@
         {
           "name": "openssl verify -CAfile ca.crt -verify_hostname shop.lab server.crt",
           "see": "A genuine certificate, for another name.",
-          "output": "CN=inventory.lab\nerror 62 at 0 depth lookup: hostname mismatch\nerror server.crt: verification failed"
+          "output": "CN = inventory.lab\nerror 62 at 0 depth lookup: hostname mismatch\nerror server.crt: verification failed"
         }
       ],
       "goals": [
         {
           "task": "Which of the three questions does this output answer with `no`?",
-          "record": "CN=inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed",
+          "record": "CN = inventory.lab\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror server.crt: verification failed",
           "answer": "Is the issuer trusted: no CA is known that signed it.",
           "working": [
             "`unable to get local issuer certificate` means the chain does not reach a trusted CA."
           ]
         },
         {
-          "task": "A server's certificate is renewed, but the key file beside it belongs to another certificate. What happens when a web server such as nginx loads them?",
-          "answer": "It refuses the pair.",
+          "task": "After a renewal, nginx will not load and reports that the key does not match. The folder holds the new certificate and last year's key. What do you need?",
+          "answer": "The key that belongs to the new certificate, or a new certificate made for the key you have.",
           "working": [
-            "The server has to prove it holds the key that matches the certificate."
+            "A certificate and its private key are a pair."
           ]
         }
       ]
@@ -111,10 +111,10 @@
       ],
       "goals": [
         {
-          "task": "A script uses `curl -k` because of a certificate error. The traffic is still encrypted. What is the problem?",
-          "answer": "It may be encrypted to an attacker.",
+          "task": "A nightly job sends a password with `curl -k`, on a network that visitors also use. What could a visitor do, and what is the right fix?",
+          "answer": "Answer in the server's place and receive the password. Install the CA the job should trust, and remove `-k`.",
           "working": [
-            "Checking is what proves who is at the other end."
+            "Without the check, any certificate is accepted."
           ]
         }
       ]
@@ -126,22 +126,22 @@
       ],
       "goals": [
         {
-          "task": "`https://db.office.lan` shows a valid, trusted certificate for `files.office.lan`. What do you do?",
-          "answer": "Get a certificate that names `db.office.lan`.",
+          "task": "A server moves from `old.office.lan` to `new.office.lan` and keeps its certificate, which names only the old one. Which of the three checks fails, and what do you do?",
+          "answer": "The name check. Issue a certificate that names `new.office.lan`.",
           "working": [
-            "The name asked for must be on it."
+            "The chain and the dates are unchanged."
           ]
         },
         {
-          "task": "A server's private key has leaked, and the certificate is valid for a year. What can the thief do, and what do you do?",
-          "answer": "- pose as the server until the certificate is replaced\n- revoke the certificate and make a new key and certificate",
+          "task": "A laptop that held a copy of a web server's private key is stolen. The certificate ends next month. Is it enough to wait?",
+          "answer": "No. Revoke the certificate now and make a new key and certificate.",
           "working": [
-            "Holding the key is the proof of being that server."
+            "Until then the thief can pose as the server."
           ]
         },
         {
           "task": "Read this certificate. Who is it for, and who vouches for it?",
-          "record": "subject=CN=inventory.lab\nissuer=CN=Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT",
+          "record": "subject=CN = inventory.lab\nissuer=CN = Lab Root\nnotBefore=Dec 23 15:52:43 2026 GMT\nnotAfter=Mar 23 15:52:43 2027 GMT",
           "answer": "It is for `inventory.lab`, and `Lab Root` signed it.",
           "working": [
             "`subject` is who it is for, `issuer` who signed."

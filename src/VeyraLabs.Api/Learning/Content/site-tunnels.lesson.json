@@ -63,17 +63,19 @@
       ],
       "goals": [
         {
-          "task": "Office B adds the network `10.3.0.0/24`. Office A reaches B's old network through the tunnel but not the new one. What is missing at A?",
-          "answer": "A route to `10.3.0.0/24` through the tunnel.",
+          "task": "Both offices route to each other through the tunnel. Office A then adds `10.1.9.0/24`. Its PCs send to B, and B's counters show packets opened but none sealed in return for them. What is missing?",
+          "answer": "At B, a route to `10.1.9.0/24` through the tunnel.",
           "working": [
-            "The tunnel itself is fine, as the old network shows."
+            "The packets arrive, so the way there works.",
+            "B does not know that the answer belongs in the tunnel."
           ]
         },
         {
-          "task": "IKE succeeds, then nothing crosses. A filter in between logs drops of packets that have no port number. What are they?",
-          "answer": "The ESP packets.",
+          "task": "A new firewall allows UDP port 500 between the two routers and nothing else. How far does the tunnel get?",
+          "answer": "IKE agrees, but no data crosses, as ESP is not allowed.",
           "working": [
-            "Only ESP in this chain has no port."
+            "IKE uses UDP 500.",
+            "ESP is a protocol of its own and needs its own rule."
           ]
         }
       ]
@@ -87,10 +89,11 @@
       ],
       "goals": [
         {
-          "task": "A colleague added every method to both ends and the tunnel came up. What do you check now?",
-          "answer": "Which method was actually agreed.",
+          "task": "One end offers AES-256, AES-128 and DES, the other only DES and AES-128. The tunnel is up. Which method can they have agreed on, and what do you remove?",
+          "answer": "AES-128 or DES. Remove DES from both ends.",
           "working": [
-            "With a long list, the two may have chosen a weak one."
+            "Only a method that both offer can be chosen.",
+            "An old method left in the list can still be picked."
           ]
         }
       ]
@@ -102,10 +105,11 @@
       ],
       "goals": [
         {
-          "task": "A tunnel log repeats that nobody answered. What do you check first?",
-          "answer": "That UDP port 500 reaches the far router's outside address.",
+          "task": "A tunnel worked for months. After one office changed internet provider, the other end logs only that nobody answered. What do you check first?",
+          "answer": "Whether the outside address changed, and whether the other end still has the old one.",
           "working": [
-            "No answer means address, route or filter, not settings."
+            "Silence points to an address, route or filter.",
+            "A new provider usually means a new address."
           ]
         },
         {

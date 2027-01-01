@@ -75,7 +75,7 @@
     "The default permissions of new files come from a setting of the shell, not from each file.",
     "Look at the `umask` command. Running it only changes the current session.",
     "Put the `umask` line in a file in `/home/{who}` that every new shell of {who} reads, not only a login shell.",
-    "Add umask 077 to the end of /home/{who}/.bashrc."
+    "Add umask 077 to the end of /home/{who}/.bashrc, for example with echo 'umask 077' | sudo tee -a /home/{who}/.bashrc."
   ],
   "rootCause": "New files followed the system default `umask` of 022, which lets everyone read them.",
   "takeaways": [

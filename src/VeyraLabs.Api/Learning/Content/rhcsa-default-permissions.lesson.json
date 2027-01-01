@@ -23,8 +23,8 @@
       "title": "What umask does", "figure": "umask",
       "text": [
         "Programs ask for a mode when they create something: usually `666` for a file and `777` for a folder. The **umask** is the set of bits that gets removed from that. It takes away and never adds, so a new plain file is not executable whatever the umask.",
-        "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. Think of it bit by bit: remove what the mask names. So `666` with mask `027` is `640`, not `639`. To find a mask, take the wanted folder mode from `777`: `750` needs `027`.",
-        "Mask `027` on a new file: the owner's `rw-` loses nothing, the group's `rw-` loses `w`, and others lose everything. What is left is `rw-r-----`, or `640`.",
+        "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. To find a mask, take the wanted folder mode from `777`: `750` needs `027`.",
+        "Work it digit by digit. Mask `027` on a new file: the owner's `rw-` loses nothing, the group loses `w`, others lose everything. Left is `640`, not 666 minus 27.",
         "`umask` prints the value with a leading zero (`0027` is `027`), and `umask -S` shows it as what stays allowed.",
         "The examples use `ana` and `ben` from the [permissions lesson](/learn/rhcsa-permissions). `sudo useradd ana` makes a user if you do not have one."
       ],
@@ -61,7 +61,7 @@
       "title": "Making it last",
       "text": [
         "`umask 027` typed at a prompt lasts until that shell ends. To keep it, put the line in a file the shell reads.",
-        "For **one user**, add it at the end of their `~/.bashrc`; a login reads that too. For **every user**, root too, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. The name must end in `.sh`, and everyone must be able to read it (`644`). A line in the user's own `.bashrc` is read later and wins over the system file."
+        "Two kinds of file are read when a shell starts. `~/.bashrc` is a file in each home folder, for that user. Files ending in `.sh` in `/etc/profile.d` are for everyone.\nFor **one user**, add the line at the end of their `~/.bashrc`. For **every user**, root too, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. The name must end in `.sh`, and everyone must be able to read it (`644`). A line in the user's own `.bashrc` is read later and wins over the system file."
       ],
       "walk": [
         {
@@ -84,7 +84,7 @@
     {
       "title": "The system-wide default in login.defs",
       "text": [
-        "At login, a small sign-in helper called `pam_umask` sets the starting umask from the `UMASK` line in `/etc/login.defs`. Changing that line changes the default for later logins, unless a shell file sets a umask: that is read later and wins. `man pam_umask` and `man login.defs` describe it.",
+        "`/etc/login.defs` holds defaults for accounts. Its `UMASK` line sets the starting umask at sign-in, unless a shell file sets one later. If a task also names files uploaded over `ssh`, change this line too, as an upload starts no shell.",
         "`useradd` uses `HOME_MODE` for new home folders, and `UMASK` only if `HOME_MODE` is unset. Rocky ships `HOME_MODE 0700`, so home folders stay private whatever you choose for `UMASK`."
       ],
       "walk": [
@@ -111,7 +111,7 @@
       "text": [
         "A umask affects only files made **after** it is set. Existing files keep their mode; use `chmod` for those. To check your work, open a fresh login with `su - <name>`, run `umask`, create a file and look at it.",
         "For example, under `umask 022` a copy of a `664` file comes out as `644`: the mask takes group `w` away from the original's mode.",
-        "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and the mask still takes bits away from the new copy. `cp -p` keeps the mode whatever the mask."
+        "Background services do not read shell files. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and the mask still takes bits away from the new copy. `cp -p` keeps the mode whatever the mask."
       ],
       "exercise": {"task": "With umask `022`, make `a.txt`. Then set umask `027` and make `b.txt`. Compare the two.", "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt", "output": "-rw-r--r--. 1 root root 0 Dec 31 23:38 a.txt\n-rw-r-----. 1 root root 0 Dec 31 23:38 b.txt", "note": "`a.txt` keeps the mode it was made with."}
     }

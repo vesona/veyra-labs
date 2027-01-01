@@ -14,7 +14,7 @@
     {
       "title": "Reading ls -l",
       "text": [
-        "Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). `ls -l` shows them as ten characters. The first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
+        "Who may read or change a file? Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). `ls -l` shows them as ten characters. The first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
         "On a file, `r` reads it, `w` changes it, `x` runs it (a script needs `r` too). On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
         "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld <folder>` shows the folder itself."
       ],
@@ -27,7 +27,7 @@
         {
           "command": "mkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt", "builds": true,
           "output": "",
-          "note": "Make a practice folder. Then the examples below can be typed as they are."
+          "note": "Make a practice folder, then the examples can be typed as they are. `/srv` is a folder for files a server shares. `printf` writes text, and `\\n` in it starts a new line. `hello.sh` becomes a **script**, a file of commands, which the last lesson of today explains."
         },
         {
           "command": "ls -l",
@@ -40,17 +40,17 @@
     {
       "title": "chmod with letters and numbers", "demo": "permissions",
       "text": [
-        "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r <file>` changes only what you name.",
-        "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' <file>` shows both forms.",
+        "You change the rights with `chmod`, in one of two ways. Each single right, such as the group's `w`, is also called a **bit**.\n**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r <file>` changes only what you name.",
+        "**Number** form (also called **octal**) gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' <file>` shows both: `%a` is the number, `%A` the letters.",
         "Work out `640` one digit at a time. 6 is 4+2, so `rw-`. 4 is `r--`. 0 is `---`. Together that is `rw-r-----`.",
         "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
-        "`X` leaves the `x` on a file that already has one. To give folders one mode and files another, whatever they had before, let `find` pick them: `find <folder> -type f -exec chmod 600 {} \\;`, then the same with `-type d` and the mode for folders."
+        "To give all files one mode and all folders another, `find <folder> -type f -exec chmod 600 {} \\;` runs `chmod` on each file it finds. Use `-type d` for the folders."
       ],
       "walk": [
         {
           "command": "chmod u+x hello.sh\n./hello.sh", "builds": true,
           "output": "hello",
-          "note": "Before this, running it gave `Permission denied`."
+          "note": "`./` means \"in this folder\". Before this, running it gave `Permission denied`."
         },
         {
           "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt", "builds": true,
@@ -120,7 +120,7 @@
         },
         {"command": "mkdir drop\ntouch drop/old\nchown ana drop/old\nchmod 755 drop\nsu ana -c 'rm -f drop/old'", "output": "rm: cannot remove 'drop/old': Permission denied", "note": "`ana` owns the file and still cannot delete it. Deleting changes the folder, and on `drop` only `root` has `w`."}
       ],
-      "exercise": {"task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it. Do this as `student`: type `exit` first if you are in a root shell.", "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list", "output": "cat: shelf/list: Permission denied\ntea", "note": "The file's own rights never changed."}
+      "exercise": {"task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it. Do this as `student`: type `exit` first if you are in a root shell, and `sudo -i` again afterwards.", "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list", "output": "cat: shelf/list: Permission denied\ntea", "note": "The file's own rights never changed."}
     },
     {
       "title": "Diagnosing \"Permission denied\"",
@@ -152,7 +152,7 @@
     {
       "title": "When the bits look right",
       "text": [
-        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the [SELinux lesson](/learn/rhcsa-selinux-modes) covers that."
+        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` or `.` after the mode points to further rules that can also refuse, covered in the [SELinux lesson](/learn/rhcsa-selinux-modes)."
       ],
       "walk": [
         {

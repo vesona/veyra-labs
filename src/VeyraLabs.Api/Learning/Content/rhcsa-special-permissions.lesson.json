@@ -16,7 +16,7 @@
       "title": "setuid: run as the owner",
       "text": [
         "A program normally runs with the rights of the person who starts it. With **setuid** set, it runs with the rights of the file's **owner**. `passwd` needs this to write `/etc/shadow` for an ordinary user.",
-        "In `ls -l` it shows as `s` in the owner's execute place. It is added with `u+s` or a leading `4` in octal, as in `4755`. Linux ignores setuid on shell scripts. A root-owned setuid program is powerful, so do not add it casually. `find /usr/bin -perm -4000` lists those in `/usr/bin`. The `-` before the number means: has at least this bit."
+        "In `ls -l` it shows as `s` in the owner's execute place. It is added with `u+s`, or with a fourth digit `4` in front of the number, as in `4755`. Linux ignores setuid on shell scripts. A root-owned setuid program is powerful, so do not add it casually. `find /usr/bin -perm -4000` lists those in `/usr/bin`. The `-` before the number means: has at least this bit."
       ],
       "walk": [
         {
@@ -37,7 +37,7 @@
         {
           "command": "mkdir -p /srv/team",
           "output": "",
-          "note": "In a root shell. `garden` is the group from the [permissions lesson](/learn/rhcsa-permissions), with `ana` and `ben` in it."
+          "note": "In a root shell. `garden` is the group from the [permissions lesson](/learn/rhcsa-permissions), with `ana` and `ben` in it. On this practice server ana's umask is `027`."
         },
         {
           "command": "chgrp garden /srv/team\nchmod 2770 /srv/team\nls -ld /srv/team", "builds": true,
@@ -79,13 +79,13 @@
           "note": "ana makes the file again, and ben can no longer remove it."
         }
       ],
-      "exercise": {"task": "Make a folder `open` that everyone may write to, where only a file's owner can delete it.", "command": "mkdir open\nchmod 1777 open\nls -ld open", "output": "drwxrwxrwt. 2 root root 6 Dec 31 23:38 open", "note": "The last place shows `t`."}
+      "exercise": {"task": "In your home folder, make a folder `open` that everyone may write to, where only a file's owner can delete it.", "command": "mkdir open\nchmod 1777 open\nls -ld open", "output": "drwxrwxrwt. 2 root root 6 Dec 31 23:38 open", "note": "The last place shows `t`."}
     },
     {
       "title": "Capital letters, numbers and removing", "figure": "special-bits",
       "text": [
         "A capital `S` or `T` means the special bit is set but the execute bit under it is **not**. `S` is usually a mistake. `T` is normal on a team folder with mode `3770`.",
-        "In four-digit octal the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, GNU `chmod 0770` clears sticky but not setgid. Use `g-s`. Search with `find <path> -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot. On a program `chown` and `chgrp` clear them, so run those first.",
+        "In four-digit octal the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, `chmod 0770` clears sticky but not setgid. Use `g-s`. Search with `find <path> -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot. On a program `chown` and `chgrp` clear them, so run those first.",
         "So the order matters. After `chmod 4755 tool`, running `chown ana tool` leaves plain `755`. Run `chown` first and `chmod` second, and the `s` stays."
       ],
       "walk": [

@@ -16,7 +16,7 @@
     {
       "title": "A script is a file of commands",
       "text": [
-        "A **shell script** is a text file holding commands that the shell runs from top to bottom. The first line, `#!/bin/bash`, is called the **shebang**. It names the program that reads the file. Other lines starting with `#` are comments.",
+        "A **shell script** is a text file holding commands that the shell runs from top to bottom. A **variable** is a name that stands for a value: `$USER` stands for your user name. The first line, `#!/bin/bash`, is called the **shebang**. It names the program that reads the file. Other lines starting with `#` are comments.",
         "You can run it as `bash hello.sh`, which only needs read permission. To start it directly it must **also** be executable: `chmod +x hello.sh`, then type `./hello.sh`."
       ],
       "walk": [
@@ -106,7 +106,7 @@
       "text": [
         "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[`, before `]` and on both sides of `=`**. `[ \"$a\"=yes ]` is always true: without spaces it is one word, and a word that is not empty counts as true. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
         "Five tests cover most scripts. `[ -f \"$f\" ]`: it is a regular file. `[ -d \"$f\" ]`: it is a folder. `[ \"$a\" = yes ]`: the text is the same. `[ -z \"$a\" ]`: the text is empty. `[ \"$n\" -eq 3 ]`: the number is equal. `[ ! -d \"$f\" ]`, with spaces around `!`, reverses a test.",
-        "The others work the same way. Files: `-e` exists, `-r` `-w` `-x` readable, writable, executable, `-s` not empty. Text: `!=` differs, `-n` not empty. Whole numbers: `-ne` not equal, `-lt` less than, `-le` less or equal, `-gt` greater than, `-ge` greater or equal. `help test` lists them all.",
+        "The shape, one line each: `if [ -d \"$1\" ]; then`, `echo folder`, `elif [ -e \"$1\" ]; then`, `echo file`, `else`, `echo missing`, `fi`.\nOther tests, to look up when you need them: `-e` exists, `!=` differs, `-ne`, `-lt`, `-gt` compare numbers. `help test` lists them all.",
         "You will also meet `[[ ... ]]`, a bash form that is more forgiving about quotes."
       ],
       "walk": [
@@ -148,7 +148,7 @@
       "title": "Asking for input, and finding mistakes",
       "text": [
         "`read <name>` waits for a line and stores it in `name`. `-p` shows a prompt, `-s` hides what is typed, and `-r` keeps backslashes as they are. `help read` lists the options.",
-        "`bash -n script.sh` checks the syntax without running anything. `bash -x script.sh` prints each command as it runs, with variables filled in. `cannot execute: required file not found` means that the program in the first line does not exist. Look for a typing mistake there, or for Windows line endings: `cat -A` shows them as `^M`, and `sed -i 's/\\r$//' script.sh` removes them. Test a script with good input, bad input and no input, and check `echo $?` each time."
+        "When a script misbehaves: `bash -n script.sh` checks the syntax without running anything. `bash -x script.sh` prints each command as it runs, with variables filled in. `cannot execute: required file not found` means that the program in the first line does not exist. Look for a typing mistake there, or for Windows line endings: `cat -A` shows them as `^M`, and `sed -i 's/\\r$//' script.sh` removes them. Test a script with good input, bad input and no input, and check `echo $?` each time."
       ],
       "walk": [
         {

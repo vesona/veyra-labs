@@ -331,7 +331,8 @@ test('DHCP: options for the whole server reach a scope with none of its own', ()
 test('an alias is answered with the address behind it', () => {
   const { out } = type('dns', ['Add-DnsServerResourceRecordCName corp.example www app01.corp.example', 'Resolve-DnsName www'])
   expect(out).toMatch(/www\.corp\.example +CNAME +\d+ +Answer +app01\.corp\.example/)
-  expect(out).toMatch(/app01\.corp\.example +A +\d+ +Answer +192\.168\.10\.20/)
+  // Windows shows an address that follows an alias as a list, under the alias's table.
+  expect(out).toMatch(/Name +: app01\.corp\.example\nQueryType +: A\nTTL +: \d+\nSection +: Answer\nIP4Address +: 192\.168\.10\.20/)
 })
 
 test('changing an object by hand says that it is not simulated', () => {

@@ -30,7 +30,7 @@ export const services: Service[] = [
   service('NTDS', 'Active Directory Domain Services'),
   service('RpcSs', 'Remote Procedure Call (RPC)', NETWORK),
   service('SamSs', 'Security Accounts Manager'),
-  service('Spooler', 'Print Spooler', SYSTEM, 'Automatic', true, ['HTTP', 'RpcSs']),
+  service('Spooler', 'Print Spooler', SYSTEM, 'Automatic', true, ['RPCSS', 'http']),
   service('sppsvc', 'Software Protection', NETWORK, 'Automatic', false),
   service('Srv2', 'Server SMB 2.xxx Driver', '', 'Manual'),
   service('TermService', 'Remote Desktop Services', NETWORK, 'Manual'),
@@ -62,7 +62,7 @@ function start(call: Call, s: Service) {
 /** Stops a service. With others running on it, Windows asks for -Force, which stops those first. */
 function stop(call: Call, s: Service) {
   if (!isRunning(call, s)) return
-  const leaning = services.filter((other) => other.needs?.includes(s.name) && isRunning(call, other))
+  const leaning = services.filter((other) => other.needs?.some((n) => find(n) === s) && isRunning(call, other))
   if (leaning.length && !('force' in call.named)) {
     call.fail(`Cannot stop service '${called(s)}' because it has dependent services. It can only be stopped if the Force flag is set.`)
   }
@@ -71,7 +71,7 @@ function stop(call: Call, s: Service) {
 }
 
 const serviceObj = (call: Call) => (s: Service): Obj => {
-  return { kind: 'Service', ref: s.name, view: ['Status', 'Name', 'DisplayName'], widths: [8, 18], props: { Status: isRunning(call, s) ? 'Running' : 'Stopped', Name: s.name, DisplayName: s.display, StartType: startOf(call, s) } }
+  return { kind: 'Service', ref: s.name, view: ['Status', 'Name', 'DisplayName'], widths: [8, 18, 38], cut: { Name: 18, DisplayName: 38 }, props: { Status: isRunning(call, s) ? 'Running' : 'Stopped', Name: s.name, DisplayName: s.display, StartType: startOf(call, s) } }
 }
 
 /** Win32_Service, as Get-CimInstance gives it. -Filter takes one test of the form Property='value'. */
@@ -118,9 +118,11 @@ export const serviceCmdlets: Cmdlet[] = [
         const names = many(call.named.name ?? call.loose[0]).map(text)
         if (names.length) found = names.flatMap((name) => (name.includes('*') ? listed.filter((s) => wildcard(name).test(s.name)) : [find(name) ?? noService(call, name)]))
       }
-      if ('requiredservices' in call.named) found = found.flatMap((s) => (s.needs ?? []).map((n) => find(n)!))
-      if ('dependentservices' in call.named) found = found.flatMap((s) => services.filter((other) => other.needs?.includes(s.name)))
-      return found.map(serviceObj(call))
+      const leansOn = (other: Service, s: Service) => other.needs?.some((n) => find(n) === s)
+      if ('dependentservices' in call.named) return found.flatMap((s) => services.filter((other) => leansOn(other, s))).map(serviceObj(call))
+      if (!('requiredservices' in call.named)) return found.map(serviceObj(call))
+      // Windows names a required service as the one needing it wrote it down, capitals and all.
+      return found.flatMap((s) => (s.needs ?? []).map((written) => { const o = serviceObj(call)(find(written)!); return { ...o, props: { ...o.props, Name: written } } }))
     },
   },
   {

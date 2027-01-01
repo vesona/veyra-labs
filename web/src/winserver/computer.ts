@@ -27,7 +27,6 @@ const HOSTS = `# Copyright (c) 1993-2009 Microsoft Corp.
 #
 #      102.54.94.97     rhino.acme.com          # source server
 #       38.25.63.10     x.acme.com              # x client host
-
 # localhost name resolution is handled within DNS itself.
 #	127.0.0.1       localhost
 #	::1             localhost`
@@ -73,9 +72,10 @@ export const computerCmdlets: Cmdlet[] = [
       if ('state' in call.named) only(call, text(call.named.state), 'Listen', 'Only listening connections are simulated: -State Listen.')
       const port = 'localport' in call.named ? Number(text(call.named.localport)) : undefined
       const found = listening.filter(([p]) => port === undefined || p === port)
-      if (!found.length) call.fail(`No MSFT_NetTCPConnection objects found with property 'LocalPort' equal to '${port}'.  Verify the value of the property and retry.`)
+      const state = 'state' in call.named ? ' AND ((State = 2))' : ''
+      if (!found.length) call.fail(`No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = ${port}))${state}. Verify query parameters and retry.`)
       return found.map(([p, process]): Obj => ({
-        kind: 'Tcp', ref: String(p), view: ['LocalAddress', 'LocalPort', 'RemoteAddress', 'RemotePort', 'State', 'AppliedSetting', 'OwningProcess'],
+        kind: 'Tcp', ref: String(p), view: ['LocalAddress', 'LocalPort', 'RemoteAddress', 'RemotePort', 'State', 'AppliedSetting'], widths: [35, 9, 35, 10, 11, 14], left: ['LocalPort', 'RemotePort'],
         props: { LocalAddress: '::', LocalPort: p, RemoteAddress: '::', RemotePort: 0, State: 'Listen', AppliedSetting: '', OwningProcess: process },
       }))
     },
@@ -85,7 +85,7 @@ export const computerCmdlets: Cmdlet[] = [
     run(call): Obj[] {
       only(call, text(call.named.addressfamily), 'IPv4', 'Only IPv4 is simulated here: add -AddressFamily IPv4.')
       return ([['Ethernet', 4, `{${ADDRESS}}`], ['Loopback Pseudo-Interface 1', 1, '{}']] as const).map(([alias, index, servers]): Obj => ({
-        kind: 'DnsClient', ref: alias, titles: { InterfaceIndex: 'Interface\nIndex', AddressFamily: 'Address\nFamily' }, view: ['InterfaceAlias', 'InterfaceIndex', 'AddressFamily', 'ServerAddresses'],
+        kind: 'DnsClient', ref: alias, titles: { InterfaceIndex: 'Interface\nIndex', AddressFamily: 'Address\nFamily' }, widths: [28, 9, 7], cut: { InterfaceAlias: 28 }, headLeft: ['InterfaceIndex'], view: ['InterfaceAlias', 'InterfaceIndex', 'AddressFamily', 'ServerAddresses'],
         props: { InterfaceAlias: alias, InterfaceIndex: index, AddressFamily: 'IPv4', ServerAddresses: servers },
       }))
     },
@@ -93,9 +93,9 @@ export const computerCmdlets: Cmdlet[] = [
   {
     name: 'Get-DnsClientCache', params: ['entry'], use: 'Get-DnsClientCache', does: 'Shows the answers this computer remembers.',
     run(call): Obj[] {
-      const wanted = text(call.named.entry ?? call.loose[0]).toLowerCase()
+      const typed = text(call.named.entry ?? call.loose[0]), wanted = typed.toLowerCase()
       const found = (call.server.dnsCache ?? clientCache()).filter((r) => !wanted || r.name.toLowerCase() === wanted)
-      if (wanted && !found.length) call.fail(`No MSFT_DNSClientCache objects found with property 'Entry' equal to '${wanted}'.  Verify the value of the property and retry.`)
+      if (wanted && !found.length) call.fail(`No MSFT_DNSClientCache objects found with property 'Entry' equal to '${typed}'.  Verify the value of the property and retry.`)
       return found.map((r): Obj => ({
         kind: 'DnsCache', ref: r.name, titles: { RecordType: 'Record\nType', TimeToLive: 'TimeTo\nLive', DataLength: 'Data\nLength' }, view: ['Entry', 'RecordName', 'RecordType', 'Status', 'Section', 'TimeToLive', 'DataLength', 'Data'],
         props: { Entry: r.name, RecordName: r.name, RecordType: r.type, Status: 'Success', Section: 'Answer', TimeToLive: r.ttl, DataLength: r.type === 'A' ? 4 : 8, Data: r.data },
@@ -127,6 +127,7 @@ export function groupTable(): string[] {
   const sid = (rid: number) => `S-1-5-21-1004336348-1177238915-682003330-${rid}`
   const on = 'Mandatory group, Enabled by default, Enabled group'
   const rows = [
+    ['Mandatory Label\\High Mandatory Level', 'Label', 'S-1-16-12288', ''],
     ['Everyone', 'Well-known group', 'S-1-1-0', on],
     ['BUILTIN\\Administrators', 'Alias', 'S-1-5-32-544', `${on}, Group owner`],
     ['BUILTIN\\Users', 'Alias', 'S-1-5-32-545', on],
@@ -134,7 +135,6 @@ export function groupTable(): string[] {
     ['NT AUTHORITY\\Authenticated Users', 'Well-known group', 'S-1-5-11', on],
     ['CORP\\Domain Admins', 'Group', sid(512), on],
     ['CORP\\Domain Users', 'Group', sid(513), on],
-    ['Mandatory Label\\High Mandatory Level', 'Label', 'S-1-16-12288', ''],
   ]
   const titles = ['Group Name', 'Type', 'SID', 'Attributes']
   const widths = titles.map((t, i) => Math.max(t.length, ...rows.map((r) => r[i].length)))

@@ -122,7 +122,7 @@
         {
           "task": "Is your computer's Server service running, and is it listening on port 445?",
           "command": "Get-Service LanmanServer\nGet-NetTCPConnection -State Listen -LocalPort 445",
-          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  LanmanServer       Server\n\n\nLocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess\n------------ --------- ------------- ---------- -----  -------------- -------------\n::                 445 ::                     0 Listen                            4",
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  LanmanServer       Server\n\n\nLocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting\n------------                        --------- -------------                       ---------- -----       --------------\n::                                  445       ::                                  0          Listen",
           "note": "Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {

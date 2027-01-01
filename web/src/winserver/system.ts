@@ -29,8 +29,8 @@ export const systemPaths: Record<string, { owner: string; entries: string[] }> =
   },
   'C:\\Users\\Public': {
     owner: 'NT AUTHORITY\\SYSTEM',
-    entries: ['NT AUTHORITY\\SYSTEM:(OI)(CI)(F)', 'BUILTIN\\Administrators:(OI)(CI)(F)', 'CREATOR OWNER:(OI)(CI)(IO)(F)',
-      ...['INTERACTIVE', 'SERVICE', 'BATCH'].flatMap((who) => [`NT AUTHORITY\\${who}:(RX,WD,AD)`, `NT AUTHORITY\\${who}:(OI)(CI)(IO)(M,DC)`])],
+    entries: ['BUILTIN\\Administrators:(OI)(CI)(F)', 'CREATOR OWNER:(OI)(CI)(IO)(F)', 'NT AUTHORITY\\SYSTEM:(OI)(CI)(F)',
+      ...['INTERACTIVE', 'SERVICE', 'BATCH'].flatMap((who) => [`NT AUTHORITY\\${who}:(OI)(CI)(IO)(M,DC)`, `NT AUTHORITY\\${who}:(RX,WD,AD)`])],
   },
   'C:\\Users\\Administrator': {
     owner: 'NT AUTHORITY\\SYSTEM',

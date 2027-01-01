@@ -37,7 +37,7 @@ const events: Event[] = [
 
 const levels = { 2: 'Error', 3: 'Warning', 4: 'Information' }
 const eventObj = (e: Event): Obj => ({
-  kind: 'Event', ref: String(e.id), view: ['TimeCreated', 'Id', 'LevelDisplayName', 'Message'], heading: `   ProviderName: ${e.source}`, cut: { Message: 60 },
+  kind: 'Event', ref: String(e.id), view: ['TimeCreated', 'Id', 'LevelDisplayName', 'Message'], heading: `   ProviderName: ${e.source}`, widths: [26, 8, 16], cut: { Message: 67 },
   props: { TimeCreated: clock(NOW - e.ago * 60000), ProviderName: e.source, Id: e.id, LevelDisplayName: levels[e.level], Message: e.message },
 })
 

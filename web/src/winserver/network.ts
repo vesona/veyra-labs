@@ -53,7 +53,7 @@ export function resolve(server: Server, asked: string, seen = 0): DnsRecord[] {
 const answerView = ['Name', 'Type', 'TTL', 'Section']
 const answer = (r: DnsRecord): Obj => {
   const held = r.type === 'A' ? 'IPAddress' : 'NameHost'
-  return { kind: 'DnsAnswer', ref: r.name, view: [...answerView, held], props: { Name: r.name, Type: r.type, TTL: '3600', Section: 'Answer', [held]: r.data.replace(/\.$/, '') } }
+  return { kind: 'DnsAnswer', ref: r.name, view: [...answerView, held], ...(held === 'NameHost' ? { widths: [30, 6, 5, 10] } : {}), props: { Name: r.name, Type: r.type, TTL: '3600', Section: 'Answer', [held]: r.data.replace(/\.$/, '') } }
 }
 /** The mail servers of the outside names a lesson asks about, as these domains publish them. */
 const mail: Record<string, [server: string, preference: number][]> = {
@@ -61,7 +61,7 @@ const mail: Record<string, [server: string, preference: number][]> = {
   'microsoft.com': [['microsoft-com.mail.protection.outlook.com', 10]],
 }
 const mailOf = (call: Call, name: string): Obj[] => (mail[name] ?? call.fail(`${name} : The mail records of this name are not simulated here. Those of gmail.com and microsoft.com are.`))
-  .map(([server, preference]) => ({ kind: 'DnsAnswer', ref: name, view: [...answerView, 'NameExchange', 'Preference'], props: { Name: name, Type: 'MX', TTL: '3600', Section: 'Answer', NameExchange: server, Preference: preference } }))
+  .map(([server, preference]) => ({ kind: 'DnsAnswer', ref: name, view: [...answerView, 'NameExchange', 'Preference'], widths: [40, 6, 5, 10, 41, 12], left: ['Preference'], props: { Name: name, Type: 'MX', TTL: '3600', Section: 'Answer', NameExchange: server, Preference: preference } }))
 
 const scopeObj = (s: DhcpScope): Obj => ({ kind: 'DhcpScope', ref: s.id, props: { ScopeId: s.id, SubnetMask: s.mask, Name: s.name, State: s.active ? 'Active' : 'Inactive', StartRange: s.start, EndRange: s.end, LeaseDuration: `${s.leaseDays}.00:00:00` } })
 const scope = (call: Call): DhcpScope => {
@@ -183,7 +183,8 @@ export const networkCmdlets: Cmdlet[] = [
         const had = (call.server.dnsCache ?? clientCache()).filter((c) => !found.some((o) => c.name === o.ref && c.type === o.props.Type))
         call.server.dnsCache = [...had, ...found.map((o) => ({ name: o.ref, type: o.props.Type as 'A', data: String(o.props.IPAddress ?? o.props.NameHost ?? o.props.NameExchange), ttl: 3600 }))]
       }
-      return found
+      if (found[0].props.Type !== 'CNAME') return found
+      return found.map((o): Obj => (o.props.Type !== 'A' ? o : { ...o, listed: [['Name', 'Name'], ['QueryType', 'Type'], ['TTL', 'TTL'], ['Section', 'Section'], ['IP4Address', 'IPAddress']] }))
     },
   },
   { name: 'Clear-DnsServerCache', params: [], use: 'Clear-DnsServerCache', does: 'Empties the answers the DNS server has remembered.', run: () => {} },

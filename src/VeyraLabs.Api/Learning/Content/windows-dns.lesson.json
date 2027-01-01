@@ -47,7 +47,7 @@
       ],
       "steps": [
         {
-          "type": "Get-DnsClientServerAddress -AddressFamily IPv4", "output": "InterfaceAlias              Interface Address ServerAddresses\n                                Index Family\n--------------              --------- ------- ---------------\nEthernet                            4 IPv4    {192.168.10.10}\nLoopback Pseudo-Interface 1         1 IPv4    {}",
+          "type": "Get-DnsClientServerAddress -AddressFamily IPv4", "output": "InterfaceAlias               Interface Address ServerAddresses\n                             Index     Family\n--------------               --------- ------- ---------------\nEthernet                             4 IPv4    {192.168.10.10}\nLoopback Pseudo-Interface 1          1 IPv4    {}",
           "see": "The DNS servers of each network connection."
         }
       ],
@@ -55,7 +55,7 @@
         {
           "task": "Find which DNS server your computer asks.",
           "command": "Get-DnsClientServerAddress -AddressFamily IPv4",
-          "output": "InterfaceAlias              Interface Address ServerAddresses\n                                Index Family\n--------------              --------- ------- ---------------\nEthernet                            4 IPv4    {192.168.10.10}\nLoopback Pseudo-Interface 1         1 IPv4    {}"
+          "output": "InterfaceAlias               Interface Address ServerAddresses\n                             Index     Family\n--------------               --------- ------- ---------------\nEthernet                             4 IPv4    {192.168.10.10}\nLoopback Pseudo-Interface 1          1 IPv4    {}"
         }
       ],
       "more": ["A computer pointed at the wrong DNS server can reach the internet and still find no internal system."]
@@ -88,7 +88,7 @@
       ],
       "list": ["- `-Type <type>`: ask for one kind of record, such as `MX`\n- `-Server <address>`: ask that server"],
       "steps": [
-        {"type": "Resolve-DnsName microsoft.com -Type MX", "output": "Name          Type TTL  Section NameExchange                              Preference\n----          ---- ---  ------- ------------                              ----------\nmicrosoft.com MX   3600 Answer  microsoft-com.mail.protection.outlook.com         10", "see": "Where mail for the domain goes."},
+        {"type": "Resolve-DnsName microsoft.com -Type MX", "output": "Name                                     Type   TTL   Section    NameExchange                              Preference\n----                                     ----   ---   -------    ------------                              ----------\nmicrosoft.com                            MX     3600  Answer     microsoft-com.mail.protection.outlook.com 10", "see": "Where mail for the domain goes."},
         {
           "type": "Resolve-DnsName www.microsoft.com -Server 1.1.1.1", "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80",
           "see": "The same question put to a public DNS server."
@@ -98,7 +98,7 @@
         {
           "task": "Ask for the mail records of `gmail.com`.",
           "command": "Resolve-DnsName gmail.com -Type MX",
-          "output": "Name      Type TTL  Section NameExchange                    Preference\n----      ---- ---  ------- ------------                    ----------\ngmail.com MX   3600 Answer  gmail-smtp-in.l.google.com               5\ngmail.com MX   3600 Answer  alt1.gmail-smtp-in.l.google.com         10\ngmail.com MX   3600 Answer  alt2.gmail-smtp-in.l.google.com         20\ngmail.com MX   3600 Answer  alt3.gmail-smtp-in.l.google.com         30\ngmail.com MX   3600 Answer  alt4.gmail-smtp-in.l.google.com         40"
+          "output": "Name                                     Type   TTL   Section    NameExchange                              Preference\n----                                     ----   ---   -------    ------------                              ----------\ngmail.com                                MX     3600  Answer     gmail-smtp-in.l.google.com                5\ngmail.com                                MX     3600  Answer     alt1.gmail-smtp-in.l.google.com           10\ngmail.com                                MX     3600  Answer     alt2.gmail-smtp-in.l.google.com           20\ngmail.com                                MX     3600  Answer     alt3.gmail-smtp-in.l.google.com           30\ngmail.com                                MX     3600  Answer     alt4.gmail-smtp-in.l.google.com           40"
         }
       ]
     },
@@ -135,7 +135,7 @@
       "list": ["- `C:\\Windows\\System32\\drivers\\etc\\hosts`: where the file is\n- `Get-Content <path>`: read it"],
       "steps": [
         {
-          "type": "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts", "output": "# Copyright (c) 1993-2009 Microsoft Corp.\n#\n# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.\n#\n# This file contains the mappings of IP addresses to host names. Each\n# entry should be kept on an individual line. The IP address should\n# be placed in the first column followed by the corresponding host name.\n# The IP address and the host name should be separated by at least one\n# space.\n#\n# Additionally, comments (such as these) may be inserted on individual\n# lines or following the machine name denoted by a '#' symbol.\n#\n# For example:\n#\n#      102.54.94.97     rhino.acme.com          # source server\n#       38.25.63.10     x.acme.com              # x client host\n\n# localhost name resolution is handled within DNS itself.\n#\t127.0.0.1       localhost\n#\t::1             localhost",
+          "type": "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts", "output": "# Copyright (c) 1993-2009 Microsoft Corp.\n#\n# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.\n#\n# This file contains the mappings of IP addresses to host names. Each\n# entry should be kept on an individual line. The IP address should\n# be placed in the first column followed by the corresponding host name.\n# The IP address and the host name should be separated by at least one\n# space.\n#\n# Additionally, comments (such as these) may be inserted on individual\n# lines or following the machine name denoted by a '#' symbol.\n#\n# For example:\n#\n#      102.54.94.97     rhino.acme.com          # source server\n#       38.25.63.10     x.acme.com              # x client host\n# localhost name resolution is handled within DNS itself.\n#\t127.0.0.1       localhost\n#\t::1             localhost",
           "see": "Lines that start with `#` only explain."
         }
       ],

@@ -15,8 +15,12 @@ import type { Server } from './model'
 export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string; view?: string[]; heading?: string
   /** Where Windows heads a column otherwise than by the property's name, on one line or two, or makes it wider. */
   titles?: Record<string, string>; widths?: number[]
-  /** How much of a property's first line a table shows. */
-  cut?: Record<string, number> }
+  /** How wide a column may be in a table: a longer text is cut and ends in three dots. */
+  cut?: Record<string, number>
+  /** Numbers that Windows sets to the left, and columns of numbers whose heading alone it sets to the left. */
+  left?: string[]; headLeft?: string[]
+  /** What a list shows, under which labels, when that is not every property by its own name. */
+  listed?: [label: string, property: string][] }
 export type Secure = { secure: string }
 export type Value = string | boolean | number | Secure | Obj | Value[] | undefined
 
@@ -261,12 +265,30 @@ function selectObject(rest: string[], input: Obj[]): Obj[] {
   return out.map((o) => ({ kind: 'Selected', ref: o.ref, props: Object.fromEntries(wanted.map((w) => [Object.keys(o.props).find((k) => k.toLowerCase() === w.toLowerCase()) ?? w, prop(o, w)])) }))
 }
 
+/** How wide the console is. */
+const LINE = 120
+
+/** A list's value on as many lines as it needs, broken between words where it can be. */
+const wrapped = (value: string, room: number) => value.split('\n').flatMap((line) => {
+  const parts: string[] = []
+  let rest = line
+  while (rest.length > room) {
+    const space = rest.lastIndexOf(' ', room)
+    parts.push(rest.slice(0, space > 0 ? space : room))
+    rest = rest.slice(space > 0 ? space + 1 : room)
+  }
+  return [...parts, rest]
+})
+
 /** Prints objects as PowerShell would: a table of a few values, or a list. */
 function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: string[] = [], all = false) {
   if (!objects.length) return
   // An alias and the address behind it have different properties, so each kind of answer gets its own table.
   const shape = (o: Obj) => Object.keys(o.props).join()
   const other = objects[0].kind === 'DnsAnswer' && !only.length ? objects.findIndex((o) => shape(o) !== shape(objects[0])) : -1
+  // An address that follows an alias in the same answer is shown as a list, as Windows does.
+  const listAt = !only.length && !as ? objects.findIndex((o) => o.listed) : -1
+  if (listAt > 0) { show(session, objects.slice(0, listAt), as, only, all); show(session, objects.slice(listAt), 'list', only, all); return }
   // A table starts again, under its own heading, where the next object belongs under another one.
   const next = !only.length && !as ? objects.findIndex((o) => o.heading !== objects[0].heading) : -1
   if (next > 0) { show(session, objects.slice(0, next), as, only, all); show(session, objects.slice(next), as, only, all); return }
@@ -276,28 +298,30 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
   const usual = !only.length && !all && as !== 'list' ? objects[0].view : undefined
   const names = only.length ? only : usual ?? Object.keys(objects[0].props)
   const form = as ?? (usual ? 'table' : view === 'list' || names.length > 5 ? 'list' : 'table')
+  const listed = form === 'list' && !only.length && !all ? objects[0].listed : undefined
   // Windows drops the heading once the properties are named.
   if (objects[0].heading && !only.length) session.out.push('', objects[0].heading)
   // In a table a long text stops at the end of its first line or where there is no more room.
   const short = (o: Obj, n: string, whole: string) => {
-    const room = o.cut?.[n]
+    const room = only.length ? undefined : o.cut?.[n]
     const first = whole.split('\n')[0].trimEnd()
-    return form === 'list' || !room || (first === whole && whole.length <= room) ? whole : `${first.slice(0, room)}...`
+    return form === 'list' || !room || (first === whole && whole.length <= room) ? whole : `${first.slice(0, room - 3)}...`
   }
-  const rows = objects.map((o) => names.map((n) => short(o, n, text(prop(o, n)))))
-  const titles = names.map((n) => Object.keys(objects[0].props).find((k) => k.toLowerCase() === n.toLowerCase()) ?? n)
+  const rows = objects.map((o) => (listed?.map(([, p]) => p) ?? names).map((n) => short(o, n, text(prop(o, n)))))
+  const titles = listed?.map(([label]) => label) ?? names.map((n) => Object.keys(objects[0].props).find((k) => k.toLowerCase() === n.toLowerCase()) ?? n)
   if (form === 'list') {
     const wide = Math.max(...titles.map((t) => t.length))
-    session.out.push('', ...rows.flatMap((row) => [...row.map((v, i) => `${titles[i].padEnd(wide)} : ${v}`.trimEnd()), '']))
+    session.out.push('', ...rows.flatMap((row) => [...row.flatMap((v, i) => wrapped(v, LINE - wide - 3).map((part, n) => `${n ? ' '.repeat(wide + 3) : `${titles[i].padEnd(wide)} : `}${part}`.trimEnd())), '']))
     return
   }
   const heads = titles.map((t) => (objects[0].titles?.[t] ?? t).split('\n'))
-  const widths = titles.map((_, i) => Math.max(objects[0].widths?.[i] ?? 0, ...heads[i].map((h) => h.length), ...rows.map((r) => r[i].length)) + 1)
+  const widths = titles.map((_, i) => Math.max((only.length ? undefined : objects[0].widths?.[i]) ?? 0, ...heads[i].map((h) => h.length), ...rows.map((r) => r[i].length)) + 1)
   // PowerShell sets a column of numbers to the right.
-  const right = names.map((n) => objects.some((o) => typeof prop(o, n) === 'number') && objects.every((o) => ['number', 'undefined'].includes(typeof prop(o, n))))
-  const line = (cells: string[]) => cells.map((c, i) => (right[i] ? `${c.padStart(widths[i] - 1)} ` : c.padEnd(widths[i]))).join('').trimEnd()
-  const head = heads.some((h) => h.length > 1) ? [0, 1].map((n) => line(heads.map((h) => h[n] ?? ''))) : [line(heads.map((h) => h[0]))]
-  session.out.push('', ...head, line(heads.map((h) => '-'.repeat(Math.max(...h.map((l) => l.length))))), ...rows.map(line), '')
+  const right = names.map((n) => !objects[0].left?.includes(n) && objects.some((o) => typeof prop(o, n) === 'number') && objects.every((o) => ['number', 'undefined'].includes(typeof prop(o, n))))
+  const headRight = right.map((r, i) => r && !objects[0].headLeft?.includes(names[i]))
+  const line = (cells: string[], to = right) => cells.map((c, i) => (to[i] ? `${c.padStart(widths[i] - 1)} ` : c.padEnd(widths[i]))).join('').trimEnd()
+  const head = heads.some((h) => h.length > 1) ? [0, 1].map((n) => line(heads.map((h) => h[n] ?? ''), headRight)) : [line(heads.map((h) => h[0]), headRight)]
+  session.out.push('', ...head, line(heads.map((h) => '-'.repeat(Math.max(...h.map((l) => l.length)))), headRight), ...rows.map((r) => line(r)), '')
 }
 
 /** $name = something, typed with or without spaces: either a value or a command whose results are kept. */

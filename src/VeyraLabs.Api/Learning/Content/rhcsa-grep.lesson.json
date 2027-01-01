@@ -151,7 +151,7 @@
         "So far the pattern was a plain word, which matches anywhere in a line. A **regular expression**, or regex, is a pattern where some signs have a special meaning, so that you can say where the text must be.",
         "Put the pattern in single quotes, so that the shell does not act on the signs itself."
       ],
-      "list": ["- `^`: start of the line\n- `$`: end of the line\n- `.`: any one character\n- `\\.`: a real dot\n- `*`: the character before it, zero or more times\n- `.*`: any characters"],
+      "list": ["- `^`: start of the line\n- `$`: end of the line\n- `.`: any one character\n- `\\.`: a real dot\n- `*`: the character before it, zero or more times\n- `.*`: any number of characters, also none"],
       "steps": [
         {
           "type": "grep root /etc/passwd",
@@ -236,7 +236,7 @@
         {
           "command": "grep 'c[^a]t' words.txt",
           "output": "cot\nc.t",
-          "note": "A `^` inside the brackets turns the list round: one character that is not `a`."
+          "note": "A `^` right after the `[` turns the list round: one character that is not `a`."
         }
       ],
       "goals": [
@@ -330,7 +330,7 @@
       "text": [
         "Settings files are full of **comments**, lines starting with `#` that only explain, and of blank lines. To check a server you want only the settings that are in force."
       ],
-      "list": ["- `^\\s*`: at the start of the line, any number of spaces, also none\n- `(#|$)`: then a `#`, or the end of the line. A line that ends right after its start is blank"],
+      "list": ["- `^\\s*`: at the start of the line, any number of spaces or tabs, also none\n- `(#|$)`: then a `#`, or the end of the line. A line that ends right after its start is blank"],
       "steps": [
         {
           "type": "cat demo.conf",

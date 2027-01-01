@@ -351,7 +351,7 @@
       "steps": [
         {
           "type": "sudo echo hi > /etc/demo-note",
-          "see": "Refused, even with `sudo`.",
+          "see": "Refused, even with `sudo`. Your own shell opens the file for `>`, not `sudo`, and your account may not write there.",
           "output": "bash: /etc/demo-note: Permission denied",
           "then": ["The order of events explains it:", "- your own shell opens the file for `>`, before anything runs\n- only then does `sudo` start `echo`, as `root`\n- so `sudo` never covers the `>`"]
         },
@@ -458,7 +458,7 @@
           ]
         }
       ],
-      "more": ["`find` counts whole units and rounds up, so `-size -3k` means 2 KiB or less. Run a search without `-delete` first, to see what it would remove."]
+      "more": ["For sizes, `find` counts whole units and rounds up, so `-size -3k` means 2 KiB or less. For ages it counts whole days and drops the rest. Run a search without `-delete` first, to see what it would remove."]
     },
     {
       "title": "Mixed practice",

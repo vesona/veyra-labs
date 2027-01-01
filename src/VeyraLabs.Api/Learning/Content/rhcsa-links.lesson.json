@@ -69,7 +69,7 @@
           ]
         }
       ],
-      "more": ["The order is always the same: what exists comes first, then the new name."],
+      "more": ["The order is always the same: first what the link leads to, then the new name."],
       "figure": "links"
     },
     {

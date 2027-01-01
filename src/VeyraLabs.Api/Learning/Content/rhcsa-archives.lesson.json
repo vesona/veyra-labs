@@ -65,7 +65,7 @@
     {
       "title": "The tar options",
       "text": [
-        "`tar` can compress in three ways, and it can show what an archive holds without unpacking it."
+        "`tar` can compress in several ways, of which you need three. It can also show what an archive holds without unpacking it."
       ],
       "list": ["- `-c` (`--create`): make an archive\n- `-t` (`--list`): list what is inside\n- `-x` (`--extract`): take files out\n- `-f <file>`: the archive's name\n- `-z` (`--gzip`): gzip, ending `.tar.gz` or `.tgz`\n- `-j` (`--bzip2`): bzip2, ending `.tar.bz2`\n- `-J` (`--xz`): xz, ending `.tar.xz`\n- `-a` (`--auto-compress`): choose by the ending"],
       "steps": [

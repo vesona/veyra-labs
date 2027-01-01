@@ -62,6 +62,7 @@ const DataCenterPage = lazy(() => import('./pages/DataCenterPage'))
 const OperationsPage = lazy(() => import('./pages/OperationsPage'))
 const TerminalJobsPage = lazy(() => import('./pages/TerminalJobsPage'))
 const DrillsPage = lazy(() => import('./pages/DrillsPage'))
+const PermissionDrillsPage = lazy(() => import('./pages/PermissionDrillsPage'))
 const WorkPage = lazy(() => import('./pages/WorkPage'))
 const NocPage = lazy(() => import('./pages/NocPage'))
 const BuilderPage = lazy(() => import('./pages/BuilderPage'))
@@ -163,6 +164,7 @@ export default function App() {
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/learn/pitfalls" element={<PitfallsPage />} />
+          <Route path="/learn/drills" element={<PermissionDrillsPage />} />
           <Route path="/learn/:id" element={<LessonPage />} />
           <Route path="/rooms" element={<Navigate to="/learn" replace />} />
           <Route path="/rooms/:id" element={<RoomsPage />} />

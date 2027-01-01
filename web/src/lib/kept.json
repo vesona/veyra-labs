@@ -65,6 +65,8 @@
   { "key": "veyralabs.practice", "part": "preferences", "export": false },
   { "key": "veyralabs.networking.pick", "part": "preferences", "export": false },
   { "key": "veyralabs.networking.best", "part": "preferences", "export": true },
+  { "key": "veyralabs.linux-permissions.pick", "part": "preferences", "export": false },
+  { "key": "veyralabs.linux-permissions.best", "part": "preferences", "export": true },
   { "key": "veyralabs.today.done", "part": "preferences", "export": false },
   { "key": "veyralabs.questions.topic", "part": "preferences", "export": false },
   { "key": "veyralabs.welcome-dismissed", "part": "preferences", "export": false },

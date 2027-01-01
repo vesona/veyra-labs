@@ -35,8 +35,38 @@ public class DrillTests
     [InlineData("number", "24", "/24", true)]
     [InlineData("number", "24", "25", false)]
     [InlineData("text", "host.example.com", "Host.Example.com.", true)]
+    [InlineData("mode", "rw-r-----", "-rw-r-----", true)]
+    [InlineData("mode", "rwsr-xr-x", "rwSr-xr-x", false)]
     public void Answers_are_compared_exactly(string kind, string answer, string given, bool right) =>
         Assert.Equal(right, Drills.Matches(new("x", answer, kind), given));
+
+    // As ls -l and chmod show them on a real system.
+    [Theory]
+    [InlineData("640", "rw-r-----")]
+    [InlineData("4755", "rwsr-xr-x")]
+    [InlineData("2640", "rw-r-S---")]
+    [InlineData("1776", "rwxrwxrwT")]
+    public void Modes_are_written_as_ls_writes_them(string mode, string letters) =>
+        Assert.Equal(letters, PermissionDrills.Letters(Convert.ToInt32(mode, 8)));
+
+    [Theory]
+    [InlineData("644", "u+x", "744")]
+    [InlineData("664", "go-w", "644")]
+    [InlineData("777", "o=r", "774")]
+    [InlineData("600", "a+r", "644")]
+    public void A_symbolic_change_does_what_chmod_does(string start, string change, string end) =>
+        Assert.Equal(end, PermissionDrills.Digits(PermissionDrills.Change(Convert.ToInt32(start, 8), change)));
+
+    // 666 minus 033 would be 633. umask removes bits, so a new file gets 644.
+    [Theory]
+    [InlineData("022", "644", "755")]
+    [InlineData("033", "644", "744")]
+    [InlineData("027", "640", "750")]
+    public void Umask_removes_bits_and_does_not_subtract(string umask, string file, string directory)
+    {
+        var bits = Convert.ToInt32(umask, 8);
+        Assert.Equal((file, directory), (PermissionDrills.Digits(PermissionDrills.Created(bits, false)), PermissionDrills.Digits(PermissionDrills.Created(bits, true))));
+    }
 
     [Theory]
     [InlineData(0, 0x00000000u)]

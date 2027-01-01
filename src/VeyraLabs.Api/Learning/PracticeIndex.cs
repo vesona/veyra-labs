@@ -71,7 +71,8 @@ public static class PracticeIndex
             r.Solved.Length >= r.Rule.Goals.Length ? "done" : r.Solved.Length > 0 ? "begun" : "new", "/soc?view=tuning", About: r.Rule.About));
 
         var drills = Drills.Drills.All.GroupBy(d => d.Topic).Select(g => new PracticeItem($"drills.{g.Key}", "drill", "drills", g.Key,
-            ["networking"], 2, "new", $"/operations/drills?drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
+            SkillAreas.Of([g.First().Skill]), 2, "new",
+            $"{(g.First().Skill == "networking" ? "/operations/drills" : "/learn/drills")}?drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
 
         var lessons = LessonLibrary.All.OrderBy(l => l.Difficulty).ThenBy(l => l.Order).Select(l => new PracticeItem(l.Id, "read", "lesson", l.Title,
             SkillAreas.Of([l.Skill]), l.Difficulty, runs[l.Id].Any(r => r.Passed) ? "done" : runs[l.Id].Any() ? "begun" : "new",

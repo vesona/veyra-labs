@@ -104,7 +104,7 @@ public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
+    bool Completed, int Points, SourcePage[] Sources, string? Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
     Pitfall[] Pitfalls, PriorLink[]? Before, bool OwnPc);
 /// <summary>One lesson's pitfalls on the page that gathers them, with the tasks they name.</summary>
 public sealed record LessonPitfalls(string Id, string Title, Pitfall[] Pitfalls, Practice[] Practice);
@@ -223,10 +223,14 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
         return new(lesson.Id, lesson.Title, lesson.Skill, lesson.Difficulty, lesson.Minutes, lesson.Summary, lesson.Parts, checks, practice,
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
-            runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), lesson.Drills, lesson.Builder,
+            runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), DrillsFor(lesson), lesson.Builder,
             lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls,
             lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc);
     }
+
+    /// <summary>The skill whose drills practice the lesson, or null when none do.</summary>
+    private static string? DrillsFor(Lesson lesson) =>
+        lesson.Drills ? "networking" : Drills.Drills.All.Any(d => d.Skill == lesson.Skill) ? lesson.Skill : null;
 
     /// <summary>Every pitfall of the system's lessons, in the order the lessons are studied.</summary>
     public LessonPitfalls[] Pitfalls()

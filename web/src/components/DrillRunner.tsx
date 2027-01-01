@@ -1,23 +1,27 @@
 import { Check, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { FilterColumn } from './Filtered'
 import Sheet from './Sheet'
 import { Alert, Button, Choice, Field, Note, Title, Waiting, cn } from './ui'
 
-type Kind = { id: string; topic: string; title: string }
-type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'choice'; choices: string[] | null }
+/** The skill the drills count for, which also tells the two sets apart. */
+export type DrillSkill = 'networking' | 'linux-permissions'
+type Kind = { id: string; topic: string; title: string; skill: DrillSkill }
+type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'mode' | 'choice'; choices: string[] | null }
 type Drill = { id: string; seed: number; topic: string; title: string; prompt: string; output: string; fields: Field[] }
 type Result = { correct: boolean; fields: { correct: boolean; answer: string }[]; explanation: string }
 
-const PICKED = 'veyralabs.networking.pick'
-const BEST = 'veyralabs.networking.best'
-const bests = (): Record<string, Round> => {
-  try { return JSON.parse(localStorage.getItem(BEST) ?? '{}') as Record<string, Round> } catch { return {} }
+const KEYS = {
+  networking: { pick: 'veyralabs.networking.pick', best: 'veyralabs.networking.best' },
+  'linux-permissions': { pick: 'veyralabs.linux-permissions.pick', best: 'veyralabs.linux-permissions.best' },
+} as const
+const bests = (skill: DrillSkill): Record<string, Round> => {
+  try { return JSON.parse(localStorage.getItem(KEYS[skill].best) ?? '{}') as Record<string, Round> } catch { return {} }
 }
 // Kept outside the page, so that moving between the tabs does not start the count again.
-const tally = { right: 0, done: 0 }
+const tallies = { networking: { right: 0, done: 0 }, 'linux-permissions': { right: 0, done: 0 } }
 
 /** One of the chosen drills, and not the one just done when there is another. */
 function choose(kinds: Kind[], pick: string, last?: string) {
@@ -29,11 +33,12 @@ function choose(kinds: Kind[], pick: string, last?: string) {
 }
 
 /**
- * Short exercises in reading Linux network output and working with IPv4 addresses. The server holds the answers.
+ * Short exercises with new numbers every time. The server holds the answers.
  */
-export default function Networking() {
-  const { data: kinds, error } = useApi<Kind[]>('/api/drills')
-  const [pick, setPick] = useState(() => new URLSearchParams(window.location.search).get('drill') ?? localStorage.getItem(PICKED) ?? '')
+export default function DrillRunner({ skill }: { skill: DrillSkill }) {
+  const { data: every, error } = useApi<Kind[]>('/api/drills')
+  const kinds = useMemo(() => every?.filter((k) => k.skill === skill), [every, skill])
+  const [pick, setPick] = useState(() => new URLSearchParams(window.location.search).get('drill') ?? localStorage.getItem(KEYS[skill].pick) ?? '')
   const [drill, setDrill] = useState<Drill>()
   const [answers, setAnswers] = useState<string[]>([])
   const [result, setResult] = useState<Result>()
@@ -88,13 +93,13 @@ export default function Networking() {
   // A saved choice that no longer exists means a mix.
   const picked = all.some((k) => k.id === pick || `topic:${k.topic}` === pick) ? pick : ''
   const change = (next: string) => {
-    localStorage.setItem(PICKED, next)
+    localStorage.setItem(KEYS[skill].pick, next)
     setRound(undefined)
     setPick(next)
   }
   const groups = [
-    { id: 'drill-topic', name: 'Topic', one: true, toggle: change, choices: [{ id: '', name: 'Mixed' }, ...topics.map((t) => ({ id: `topic:${t}`, name: t, count: all.filter((k) => k.topic === t).length }))].map((c) => ({ ...c, on: c.id === picked })) },
-    { id: 'drill-one', name: 'One kind of drill', one: true, toggle: change, choices: all.map((k) => ({ id: k.id, name: k.title, on: k.id === picked })) },
+    ...(topics.length > 1 ? [{ id: 'drill-topic', name: 'Topic', one: true, toggle: change, choices: [{ id: '', name: 'Mixed' }, ...topics.map((t) => ({ id: `topic:${t}`, name: t, count: all.filter((k) => k.topic === t).length }))].map((c) => ({ ...c, on: c.id === picked })) }] : []),
+    { id: 'drill-one', name: 'One kind of drill', one: true, toggle: change, choices: [...(topics.length > 1 ? [] : [{ id: '', name: 'Mixed', on: !picked }]), ...all.map((k) => ({ id: k.id, name: k.title, on: k.id === picked }))] },
   ]
   if (!kinds) return error ? <Alert>{error}</Alert> : <Waiting />
   if (!kinds.length) return <p className="reading" role="status">No drills are available.</p>
@@ -110,15 +115,15 @@ export default function Networking() {
     try {
       const answered = await post<Result>('/api/drills/answer', { id: drill.id, seed: drill.seed, answers: answers.map((a) => a.trim()) })
       if (mine !== turn.current) return
-      tally.done++
-      if (answered.correct) tally.right++
+      tallies[skill].done++
+      if (answered.correct) tallies[skill].right++
       setResult(answered)
       if (round && !finished(round)) {
         const next = counted(round, answered.correct, took)
         // Each choice of drills keeps its own best round.
-        const key = picked || 'mixed', kept = bests()
+        const key = picked || 'mixed', kept = bests(skill)
         const record = finished(next) && beats(next, kept[key])
-        if (record) localStorage.setItem(BEST, JSON.stringify({ ...kept, [key]: next }))
+        if (record) localStorage.setItem(KEYS[skill].best, JSON.stringify({ ...kept, [key]: next }))
         setRound({ ...next, record })
       }
     } catch (e) {
@@ -138,7 +143,7 @@ export default function Networking() {
     setRound(undefined)
     form.current?.querySelector<HTMLElement>('input:enabled, button:enabled')?.focus({ preventScroll: true })
   }
-  const best = bests()[picked || 'mixed']
+  const best = bests(skill)[picked || 'mixed']
 
   return (
     <FilterColumn groups={groups}>
@@ -146,7 +151,7 @@ export default function Networking() {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-muted">
         <span className="flex items-center gap-4"><b className="text-base text-ink">{picked.startsWith('topic:') ? picked.slice(6) : kinds.find((k) => k.id === picked)?.title ?? 'Mixed'}</b></span>
         <span className="flex flex-wrap items-center gap-3">
-          {tally.done > 0 && <span className="tabular-nums">{tally.right} of {tally.done} right this session</span>}
+          {tallies[skill].done > 0 && <span className="tabular-nums">{tallies[skill].right} of {tallies[skill].done} right this session</span>}
           {round && !finished(round)
             ? <>
               <span className="tabular-nums">Question {Math.min(ROUND, round.asked + (result ? 0 : 1))} of {ROUND}, {clock(round.ms + (timing ? Math.max(0, now - shown) : 0))}</span>

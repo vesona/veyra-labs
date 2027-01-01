@@ -87,8 +87,10 @@ public static partial class Scoring
         foreach (var k in InvestigationKind.All.Append(InvestigationKind.Shift)) items[k.ExerciseId] = new(k.Skills, k.Difficulty * PointsPerLevel);
         foreach (var j in PlaceJobs.All.Where(j => j.Os is null || j.Os == os))
             items[PlaceJobs.Prefix + j.Id] = new(j.Skills, j.Difficulty * PointsPerLevel);
-        if (os == OperatingSystems.Linux)
-            foreach (var d in Drills.Drills.All) items["drill." + d.Id] = new(["networking"], 1);
+        // The networking drills are Linux output. Permissions and umask work the same on Rocky Linux.
+        foreach (var d in Drills.Drills.All)
+            if (os == OperatingSystems.Linux || (os == OperatingSystems.Rocky && d.Skill == "linux-permissions"))
+                items["drill." + d.Id] = new([d.Skill], 1);
         return items;
     }
 

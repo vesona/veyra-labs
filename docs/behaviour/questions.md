@@ -11,8 +11,10 @@
 
 **There are no multiple select questions.** Every choice question has exactly one right answer.
 
-Other practice that asks things but is not a question bank: timed drills (subnets, names, routes, traffic), and
-unscored judgment questions shown after some problems.
+Other practice that asks things but is not a question bank: timed drills with new numbers each time, and
+unscored judgment questions shown after some problems. The networking drills (subnets, names, routes, traffic, captures)
+are under Network. The permission drills (modes, chmod, umask, special bits, who may read) are at `/learn/drills`, linked
+from the Linux and RHCSA permission lessons, and count for the `linux-permissions` skill.
 
 ## Where bank questions come from
 

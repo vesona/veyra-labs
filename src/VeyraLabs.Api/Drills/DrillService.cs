@@ -5,7 +5,7 @@ using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Api.Drills;
 
-public sealed record DrillInfo(string Id, string Topic, string Title);
+public sealed record DrillInfo(string Id, string Topic, string Title, string Skill);
 public sealed record DrillFieldView(string Label, string Kind, string[]? Choices);
 public sealed record DrillView(string Id, int Seed, string Topic, string Title, string Prompt, string Output, DrillFieldView[] Fields);
 public sealed record DrillAnswerRequest(string Id, int Seed, string[] Answers);
@@ -21,12 +21,12 @@ public sealed record DrillResult(bool Correct, DrillFieldResult[] Fields, string
 public sealed partial class DrillJson : JsonSerializerContext;
 
 /// <summary>
-/// Generated networking practice. The answers are computed with the question, never by a model. Nothing is stored:
+/// Generated practice in networking and file permissions. The answers are computed with the question, never by a model. Nothing is stored:
 /// the seed rebuilds the drill when it is graded.
 /// </summary>
 public static class Drills
 {
-    public static readonly DrillKind[] All = [.. SubnetDrills.All, .. NameDrills.All, .. TrafficDrills.All, .. RouteDrills.All, .. CaptureDrills.All];
+    public static readonly DrillKind[] All = [.. SubnetDrills.All, .. NameDrills.All, .. TrafficDrills.All, .. RouteDrills.All, .. CaptureDrills.All, .. PermissionDrills.All];
 
     public static DrillView View(string id, int seed)
     {
@@ -47,7 +47,7 @@ public static class Drills
     {
         var (kind, drill) = Make(request.Id, request.Seed);
         var graded = Grade(request);
-        const string skill = "networking";
+        var skill = kind.Skill;
         double Proficiency() => Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns())
             .FirstOrDefault(s => s.Skill == skill)?.Proficiency ?? 0;
         var before = Proficiency();
@@ -66,6 +66,9 @@ public static class Drills
         var (want, got) = (field.Answer.Trim(), given.Trim());
         switch (field.Kind)
         {
+            case "mode":
+                // Case matters in s and S. The file type that ls puts first may be typed or left out.
+                return (got.Length == 10 && got[0] is '-' or 'd' ? got[1..] : got) == want;
             case "number":
                 return long.TryParse(got.TrimStart('/').Replace(",", ""), out var a) && long.TryParse(want.TrimStart('/'), out var b) && a == b;
             case "ipv4":
@@ -85,7 +88,7 @@ public static class Drills
 
     public static void MapDrills(this IEndpointRouteBuilder api)
     {
-        api.MapGet("/drills", () => All.Select(k => new DrillInfo(k.Id, k.Topic, k.Title)).ToArray());
+        api.MapGet("/drills", () => All.Select(k => new DrillInfo(k.Id, k.Topic, k.Title, k.Skill)).ToArray());
         api.MapGet("/drills/{id}", (string id, int? seed) => View(id, seed ?? Random.Shared.Next(1, int.MaxValue)));
         api.MapPost("/drills/answer", (DrillAnswerRequest r, Store store, ExerciseLibrary library) => Grade(r, store, library));
     }

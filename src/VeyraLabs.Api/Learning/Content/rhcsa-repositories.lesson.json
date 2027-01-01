@@ -57,8 +57,8 @@
       "steps": [
         {
           "type": "ls /etc/yum.repos.d",
-          "see": "The files that describe repositories on this server.",
-          "output": "rocky-extras.repo\nrocky.repo"
+          "see": "The files that describe repositories on this server. `old.repo` is there for a goal further down.",
+          "output": "old.repo\nrocky-extras.repo\nrocky.repo"
         },
         {
           "type": "cat /etc/yum.repos.d/rocky-extras.repo",
@@ -111,7 +111,7 @@
           "output": "Adding repo from: file:///srv/media/BaseOS"
         },
         {
-          "type": "cat /etc/yum.repos.d/srv_media_BaseOS.repo",
+          "type": "grep . /etc/yum.repos.d/srv_media_BaseOS.repo",
           "see": "The id and the file name are made from the address.",
           "output": "[srv_media_BaseOS]\nname=created by dnf config-manager from file:///srv/media/BaseOS\nbaseurl=file:///srv/media/BaseOS\nenabled=1"
         },

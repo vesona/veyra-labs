@@ -102,7 +102,7 @@
         "The shape is `rpm -qf <path>`. It needs the path of the file, not only a command's name. `which <command>` prints the path of a command."
       ],
       "list": [
-        "- `rpm -qf <path>`: the package the file came from (`f` for file)\n- `which <command>`: where that command's program is"
+        "- `rpm -qf <path>`: the package the file came from (`f` for file)\n- `which <command>`: where that command's program is. For `grep` it first shows an **alias**, a short name the shell replaces with more. The path is the line under it"
       ],
       "steps": [
         {
@@ -206,7 +206,7 @@
         "Use `sudo`. Without it, some files cannot be read, and rpm prints `?` or `Permission denied` for them. That does not mean they are damaged."
       ],
       "list": [
-        "- `S`: the size differs\n- `5`: the contents differ (the checksum)\n- `M`: the mode differs, which means the permissions\n- `U` and `G`: the owner or the group differs\n- `T`: the time of the last change differs\n- `c`: before the path, marks a settings file, which you are expected to edit\n- `d`: marks a documentation file\n- `sudo dnf reinstall <package>`: put back damaged or missing program files"
+        "- `S`: the size differs\n- `5`: the contents differ (the checksum)\n- `M`: the mode differs, which means the permissions\n- `U` and `G`: the owner or the group differs\n- `T`: the time of the last change differs\n- `c`: before the path, marks a settings file, which you are expected to edit\n- `d`: marks a documentation file\n- `sudo dnf reinstall <package>`: put back damaged or missing program files. Settings files that you edited are normally kept"
       ],
       "steps": [
         {

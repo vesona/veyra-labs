@@ -50,7 +50,7 @@
         "The two are separate. A remote added to one set is not there in the other. Tip: once you choose `--user`, write it on every command that follows, without `sudo`."
       ],
       "list": [
-        "- `--system`: the set for everyone; this is what you get when you write neither\n- `--user`: your own set\n- `flatpak remotes`: lists the remotes of both sets, and says which set each is in\n- `flatpak remotes --user`, `--system`: only one set"
+        "- `--system`: the set for everyone; this is what you get when you write neither\n- `--user`: your own set\n- `flatpak remotes`: lists the remotes of both sets, and says which set each is in\n- `flatpak remotes --user`, `--system`: only one set\n- In your terminal, `flatpak` prints a first line that names the columns. The results shown here leave it out"
       ],
       "steps": [
         {

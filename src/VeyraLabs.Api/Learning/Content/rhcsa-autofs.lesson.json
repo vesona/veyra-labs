@@ -274,7 +274,7 @@
     {
       "wrong": "A map is changed but the old one is still used",
       "notice": "The folder shows the old files, or stays empty.",
-      "avoid": "Restart autofs, then compare with `sudo automount -m`."
+      "avoid": "Restart autofs after every change to a map, then open the path again. On a real server, `sudo automount -m` prints the maps that autofs is using."
     }
   ],
   "checks": [

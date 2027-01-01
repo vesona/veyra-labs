@@ -75,37 +75,38 @@
       "steps": [
         {
           "type": "systemd-analyze calendar \"Mon..Fri 02:30\"",
-          "see": "The `Normalized form` is how systemd reads your text. `Next elapse` is the next run.",
-          "output": "  Original form: Mon..Fri 02:30\nNormalized form: Mon..Fri *-*-* 02:30:00\n    Next elapse: Mon 2027-01-04 02:30:00 UTC\n       From now: 2 days left"
+          "see": "The `Normalized form` is how systemd reads your text. Two more lines follow: `Next elapse`, the next run, and how long that is from now. Only the first two are shown, because the rest depends on today.",
+          "output": "  Original form: Mon..Fri 02:30\nNormalized form: Mon..Fri *-*-* 02:30:00"
         },
         {
           "type": "systemd-analyze calendar \"*:0/15\"",
-          "see": "Every quarter of an hour, all day.",
+          "see": "Every quarter of an hour, all day. Again only the first two lines are shown.",
           "then": [
             "A timer may fire up to a minute late, unless you set `AccuracySec=`.",
             "`OnUnitActiveSec=` needs a first run to count from, so use it with `OnBootSec=`."
           ],
-          "output": "  Original form: *:0/15\nNormalized form: *-*-* *:00/15:00\n    Next elapse: Fri 2027-01-01 03:45:00 UTC\n       From now: 5min left"
+          "output": "  Original form: *:0/15\nNormalized form: *-*-* *:00/15:00"
         }
       ],
       "walk": [
         {
           "command": "systemd-analyze calendar weekly",
-          "note": "`weekly` is Monday at midnight.",
-          "output": "  Original form: weekly\nNormalized form: Mon *-*-* 00:00:00\n    Next elapse: Mon 2027-01-04 00:00:00 UTC\n       From now: 2 days left"
+          "note": "`weekly` is Monday at midnight. The next run follows on two more lines.",
+          "output": "  Original form: weekly\nNormalized form: Mon *-*-* 00:00:00"
         }
       ],
       "goals": [
         {
           "task": "Check the text for a job that runs on Sundays at 03:00.",
           "command": "systemd-analyze calendar \"Sun 03:00\"",
-          "output": "  Original form: Sun 03:00\nNormalized form: Sun *-*-* 03:00:00\n    Next elapse: Sun 2027-01-03 03:00:00 UTC\n       From now: 1 days left"
+          "note": "The first two lines are shown.",
+          "output": "  Original form: Sun 03:00\nNormalized form: Sun *-*-* 03:00:00"
         },
         {
           "task": "Check the text for a job that runs at 04:00 on the first day of every month.",
           "command": "systemd-analyze calendar \"*-*-01 04:00\"",
-          "note": "A date is written year-month-day.",
-          "output": "  Original form: *-*-01 04:00\nNormalized form: *-*-01 04:00:00\n    Next elapse: Fri 2027-01-01 04:00:00 UTC\n       From now: 20min left"
+          "note": "A date is written year-month-day. The first two lines are shown.",
+          "output": "  Original form: *-*-01 04:00\nNormalized form: *-*-01 04:00:00"
         }
       ],
       "more": [
@@ -129,15 +130,15 @@
         {
           "type": "systemctl list-timers heartbeat.timer",
           "see": "`NEXT` is the next run, `LAST` the previous one, and `ACTIVATES` what it starts. Only the top line is shown here. Your times are on the line under it.",
-          "output": "NEXT                        LEFT LAST PASSED UNIT            ACTIVATES"
+          "output": "NEXT                            LEFT LAST PASSED UNIT            ACTIVATES"
         }
       ],
       "goals": [
         {
-          "task": "Write a service and a timer called `note` that add the date to `/var/tmp/note.log` once a week. Start the timer now and at boot.",
-          "command": "printf '[Unit]\\nDescription=Note\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/bash -c \"date >> /var/tmp/note.log\"\\n' | sudo tee /etc/systemd/system/note.service\nprintf '[Unit]\\nDescription=Timer for note\\n\\n[Timer]\\nOnCalendar=weekly\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/note.timer\nsudo systemctl daemon-reload\nsudo systemctl enable --now note.timer\nsystemctl is-enabled note.timer",
+          "task": "Write a service and a timer called `note` that add the line `saved` to `/var/tmp/note.log` once a week. Start the timer now and at boot.",
+          "command": "printf '[Unit]\\nDescription=Note\\n\\n[Service]\\nType=oneshot\\nExecStart=/bin/bash -c \"echo saved >> /var/tmp/note.log\"\\n' | sudo tee /etc/systemd/system/note.service\nprintf '[Unit]\\nDescription=Timer for note\\n\\n[Timer]\\nOnCalendar=weekly\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/note.timer\nsudo systemctl daemon-reload\nsudo systemctl enable --now note.timer\nsystemctl is-enabled note.timer",
           "note": "You can write both files in `sudo vim` instead. `printf` writes a new line at each `\\n`.",
-          "output": "[Unit]\nDescription=Note\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"date >> /var/tmp/note.log\"\n[Unit]\nDescription=Timer for note\n\n[Timer]\nOnCalendar=weekly\n\n[Install]\nWantedBy=timers.target\nCreated symlink '/etc/systemd/system/timers.target.wants/note.timer' → '/etc/systemd/system/note.timer'.\nenabled"
+          "output": "[Unit]\nDescription=Note\n\n[Service]\nType=oneshot\nExecStart=/bin/bash -c \"echo saved >> /var/tmp/note.log\"\n[Unit]\nDescription=Timer for note\n\n[Timer]\nOnCalendar=weekly\n\n[Install]\nWantedBy=timers.target\nCreated symlink '/etc/systemd/system/timers.target.wants/note.timer' → '/etc/systemd/system/note.timer'.\nenabled"
         }
       ]
     },
@@ -148,7 +149,7 @@
         "What a service prints goes into the **journal**, the system's record of messages."
       ],
       "list": [
-        "- `sudo systemctl start <name>.service`: run the job now\n- `journalctl -u <name>.service`: its messages and errors\n- `systemctl status <name>.timer`: is the timer waiting?"
+        "- `sudo systemctl start <name>.service`: run the job now\n- `journalctl -u <name>.service`: its messages and errors\n- `-o cat` (`--output=cat`, with `journalctl`): the messages alone, without the time and the computer name\n- `systemctl status <name>.timer`: is the timer waiting?"
       ],
       "steps": [
         {
@@ -157,16 +158,16 @@
           "output": "beat"
         },
         {
-          "type": "journalctl -u heartbeat.service -n 3",
-          "see": "The last three lines about it. A `oneshot` job that worked ends as not running, which is normal.",
-          "output": "Jan 01 03:39:49 servera systemd[1]: Starting heartbeat.service - Write a heartbeat line...\nJan 01 03:39:49 servera systemd[1]: heartbeat.service: Deactivated successfully.\nJan 01 03:39:49 servera systemd[1]: Finished heartbeat.service - Write a heartbeat line."
+          "type": "journalctl -u heartbeat.service -n 3 -o cat",
+          "see": "The last three messages about it. A `oneshot` job that worked ends as not running, which is normal. `Finished` means it worked.",
+          "output": "Starting heartbeat.service - Write a heartbeat line...\nheartbeat.service: Deactivated successfully.\nFinished heartbeat.service - Write a heartbeat line."
         }
       ],
       "goals": [
         {
           "task": "Run your `note` job now, and show that it did its work.",
           "command": "sudo systemctl start note.service\ncat /var/tmp/note.log",
-          "output": "Fri Jan  1 03:39:57 UTC 2027"
+          "output": "saved"
         },
         {
           "task": "Check whether the `note` timer will start at boot, then stop it and keep it from starting.",

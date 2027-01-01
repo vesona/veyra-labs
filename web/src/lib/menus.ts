@@ -5,7 +5,7 @@ import type { Side } from './side'
 /** The tabs inside a page, as [text, link]. A page shows them with <SectionTabs set="..." />. */
 export const tabs = {
   Problems: [['Tickets', '/problems'], ['Questions', '/problems?view=questions']],
-  Progress: [['Skills', '/skills'], ['History', '/history'], ['Change records', '/history?view=records']],
+  Progress: [['Skills', '/skills'], ['Job ad', '/skills/job'], ['History', '/history'], ['Change records', '/history?view=records']],
   Security: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Log search', '/soc?view=logs'], ['Security engineering', '/operations/security']],
   Network: [['Network desk', '/noc'], ['Network builder', '/builder'], ['Routers', '/operations/routers'], ['Drills', '/operations/drills']],
   Work: [['By topic', '/operations/progress'], ['History', '/operations/history']],
@@ -57,6 +57,7 @@ export const sections = [
     tab: 'skills', label: 'Progress', to: '/skills', paths: ['/skills', '/history'],
     items: [
       { to: '/skills', label: 'Skills', note: 'What you solved in each one' },
+      { to: '/skills/job', label: 'Job ad', note: 'Turn a job ad into what to practice' },
       { to: '/skills#questions', label: 'Questions by topic', note: 'What you have answered' },
       { to: '/skills#summary', label: 'Strong points', note: 'A short summary by your AI model' },
       { to: '/history', label: 'History', note: 'Every problem you took' },

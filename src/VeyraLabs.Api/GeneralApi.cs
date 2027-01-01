@@ -54,6 +54,7 @@ public static class GeneralApi
         api.MapLessons();
         api.MapRooms();
         api.MapSkillSummary();
+        api.MapJobAd();
         api.MapPost("/progress/export", (Dictionary<string, string> places, ProgressTransfer progress) =>
             Results.File(progress.Export(places), "application/json", $"veyralabs-progress-{DateTime.Now:yyyy-MM-dd}.json"));
         api.MapPost("/progress/import", (HttpRequest request, ProgressTransfer progress) => progress.ImportAsync(request.Body, request.HttpContext.RequestAborted));

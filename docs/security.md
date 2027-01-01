@@ -53,6 +53,8 @@ Veyra Labs is a single-user tool for your own computer.
   cause. The lab partner sends screen and terminal text only if you allow it, and is never sent the cause of an open
   problem. Questions are not written in the background with an online service. With Anthropic, a question its safety
   filter declines may be answered by another Claude model.
+- A job ad goes to a model only when you ask for it to be read with AI, and to a server that is not on this computer only
+  after you tick the box beside it. It is not saved.
 - A change record and the app's list of what changed are sent to a server that is not on this computer only after
   you tick the box beside the button, the same rule as the lab partner's screen text.
 - A PowerShell or Python script task runs your script on your computer, as you. It can change anything you can, so read it first.

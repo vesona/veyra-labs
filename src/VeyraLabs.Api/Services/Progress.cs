@@ -309,7 +309,7 @@ public static partial class Scoring
     /// What an attempt was graded on: the exercise itself, or each task of a mock exam. Share is how much of the item's
     /// points a solved one earns. A task that passed counts even if the exam as a whole did not.
     /// </summary>
-    private static IEnumerable<(string Id, bool Solved, double Share)> Graded(AttemptRecord attempt, ExamSpec? exam)
+    internal static IEnumerable<(string Id, bool Solved, double Share)> Graded(AttemptRecord attempt, ExamSpec? exam)
     {
         if (exam is null)
         {

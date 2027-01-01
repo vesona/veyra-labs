@@ -59,6 +59,12 @@ const connected = (page: Page) => expect(page.locator('.terminal-bar').getByRole
 export const screens: Record<string, (page: Page) => Promise<void>> = {
   ...Object.fromEntries(['rocky', 'windows'].flatMap((system) => ['/', '/problems', '/learn', '/places', '/projects', '/skills', '/history']
     .map((path) => [`${path} on ${system}`, onSystem(system, path)]))),
+  'a job ad read': async (page) => {
+    await page.goto('/skills/job')
+    await page.getByRole('textbox', { name: 'The job ad' }).fill('IT technician\nLinux, DNS, Wi-Fi, Kubernetes and user accounts in Active Directory.\n\nNice to have:\nPowerShell')
+    await page.getByRole('button', { name: 'Read the ad' }).click()
+    await expect(page.getByRole('heading', { name: 'Your ad' })).toBeVisible()
+  },
   'a bench with machines': async (page) => {
     // Other tests may have left machines in the rack.
     await page.request.post('/api/bench/clear')

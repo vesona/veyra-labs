@@ -8,6 +8,7 @@ Never add task answers, causes or fixes to these pages.
 | Which kinds of questions exist, multiple select, how questions are picked and repeated, lesson checks | [questions.md](questions.md) |
 | Doing a ticket, project, mock exam, investigation or SOC shift: hints, checking, grading, the clock | [grading.md](grading.md) |
 | Points, XP, levels, skill scores, streaks | [scoring.md](scoring.md) |
+| Job ad: what it finds, what counts as shown, what it suggests | [job-ad.md](job-ad.md) |
 | When solved work comes back, and what Today suggests | [coming-back.md](coming-back.md) |
 | The Linux plan from zero: its steps and turning it off | [plan-from-zero.md](plan-from-zero.md) |
 | The mixed test: what it picks, time, help and the result | [mixed-test.md](mixed-test.md) |

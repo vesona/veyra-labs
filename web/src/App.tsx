@@ -40,6 +40,7 @@ const AllSettingsPage = preloaded(() => import('./pages/AllSettingsPage'))
 const AppearancePage = preloaded(() => import('./pages/AppearancePage'))
 const AttemptPage = preloaded(() => import('./pages/AttemptPage'))
 const CreatePage = preloaded(() => import('./pages/CreatePage'))
+const JobAdPage = preloaded(() => import('./pages/JobAdPage'))
 const LearnPage = preloaded(() => import('./pages/LearnPage'))
 const LessonPage = preloaded(() => import('./pages/LessonPage'))
 const PitfallsPage = preloaded(() => import('./pages/PitfallsPage'))
@@ -204,6 +205,7 @@ export default function App() {
           <Route path="/attempts/:id" element={<AttemptPage />} />
           <Route path="/sandbox/:id" element={<SandboxPage />} />
           <Route path="/skills" element={<SkillsPage />} />
+          <Route path="/skills/job" element={<JobAdPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/all" element={<AllSettingsPage />} />

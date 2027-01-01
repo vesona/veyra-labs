@@ -191,7 +191,7 @@
     {
       "id": "absent",
       "prompt": "A user says they signed in at 09:00, and no 4624 is there. What can you say?",
-      "answer": "Nothing until the log is checked",
+      "answer": "Nothing, until you know the log covers 09:00 and sign-ins were recorded",
       "wrong": ["They did not sign in", "An attacker removed it", "The server's clock was wrong"],
       "why": "A missing event may mean it was not recorded, was overwritten or removed, or did not happen. Rule these out first.",
       "hint": "What else must be ruled out? Part 5."

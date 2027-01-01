@@ -95,7 +95,7 @@
         }
       ],
       "more": [
-        "A locked account does not show in `Get-LocalUser`. Besides `net user`, Windows records a lockout in the Security log as event 4740."
+        "`Get-LocalUser` does not show whether an account is locked. `net user` does, and Windows records a lockout in the Security log as event 4740."
       ]
     },
     {

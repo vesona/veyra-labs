@@ -38,7 +38,7 @@
       "title": "How someone got in",
       "text": [
         "The **logon type** is a number in the event that says how someone signed in.",
-        "One person can leave several of these within seconds. Compare times, accounts and source addresses before you read them as separate events."
+        "One person can leave several of these within seconds. Compare times, accounts and source addresses before you read them as separate events. A Remote Desktop sign-in, for one, can write a type 3 and then a type 10."
       ],
       "list": [
         "- 2: at the keyboard\n- 3: over the network, such as opening a share\n- 4: a scheduled task\n- 5: a service\n- 7: unlocking the screen\n- 10: remote desktop"

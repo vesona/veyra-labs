@@ -39,7 +39,7 @@
     {
       "title": "Command line input",
       "text": [
-        "To handle every argument a script was given, loop over `\"$@\"`. Keep the quotes, or an argument with a space is split in two. `for item; do` without `in` means the same thing."
+        "An **argument** is a word typed after the script's name. To handle every argument a script was given, loop over `\"$@\"`. Keep the quotes, or an argument with a space is split in two. `for item; do` without `in` means the same thing."
       ],
       "walk": [
         {
@@ -58,7 +58,7 @@
       "title": "Processing files",
       "text": [
         "Loop over files with a pattern, `for f in logs/*.log`. Do not loop over `$(ls)`: names with spaces break apart. If nothing matches, the loop runs once with the pattern itself, so test with `[ -f \"$f\" ]` when that matters.",
-        "`continue` skips to the next item and `break` leaves the loop.",
+        "`continue` skips to the next item and `break` leaves the loop. `$((total + 3))` does sums with whole numbers.",
         "Inside the loop `$f` holds the whole path. `basename \"$f\"` prints only the last part of it, and `basename \"$f\" .log` drops the ending too."
       ],
       "walk": [
@@ -100,7 +100,7 @@
       "text": [
         "`$(command)` is **command substitution**: the shell runs the command and puts its output in its place. Store it in a variable, put it inside a string, or loop over it.",
         "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < <file>` prints just the number, without the file name.",
-        "A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. On one line, leave a space after `{` and put a `;` before `}`. `stat -c %s <file>` prints a file's size in bytes, handy in a test."
+        "`printf 'a\\nb\\n'` prints text, and `\\n` starts a new line. A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. On one line, leave a space after `{` and put a `;` before `}`. `stat -c %s <file>` prints a file's size in bytes, handy in a test."
       ],
       "walk": [
         {
@@ -133,7 +133,7 @@
     {
       "title": "while: line by line",
       "text": [
-        "`while <command>; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < <file>` handles a file one line at a time. A last line without a line end is skipped. `-r` leaves backslashes alone. `IFS=:` before `read` splits each line at `:`, and `read <name> <team>` puts the first piece in `name` and the rest in `team`.",
+        "`while <command>; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < <file>` handles a file one line at a time. A last line without a line end is skipped. `-r` leaves backslashes alone. `IFS` is the list of characters that separate words: `IFS=:` before `read` splits each line at `:`, and `read <name> <team>` puts the first piece in `name` and the rest in `team`.",
         "`until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
         "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them."
       ],

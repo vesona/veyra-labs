@@ -90,7 +90,7 @@
   ],
   "hints": [
     "A target can be chosen for one start, without saving anything. Where can you still change how a start goes?",
-    "The boot menu's editor changes the line that starts the kernel, for this start only.",
+    "The boot menu's editor changes the line that starts the kernel, for this start only. Today's lesson on recovering a system shows the keys.",
     "The word to add names the unit systemd should start: `systemd.unit=` and the target. Rescue mode asks for the root password. Its shell runs commands as root, and exit goes on with the normal start.",
     "sudo systemctl reboot; at the boot menu press e, add systemd.unit=rescue.target to the end of the linux line and press Ctrl+x (here: type systemd.unit=rescue.target, then boot); type the root password; systemctl list-units --type=target > /root/{file}; exit"
   ],

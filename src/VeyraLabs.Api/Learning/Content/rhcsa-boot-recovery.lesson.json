@@ -19,7 +19,7 @@
         "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
         "Restart the machine. At its own screen you may type `systemctl reboot` without `sudo`, and `Ctrl+Alt+Del` works even when nobody can sign in. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",
         "Find the line that starts with `linux`. It is long and may wrap over two screen lines. Move to it and press `Ctrl+e` to jump to its end. Type a space and what you want to add, then press `Ctrl+x` to boot. The edit is used once and not saved.",
-        "Kernel messages go to every `console=` on that line, but the `init=/bin/bash` shell only to the last one. If that is a serial port such as `console=ttyS0` and you are watching a screen, also add `console=tty0` after it."
+        "If the line has `console=ttyS0` and you are watching a screen, also add `console=tty0` at the very end, or the screen stays without a prompt."
       ],
       "walk": [
         {
@@ -33,12 +33,12 @@
     {
       "title": "The method that works on any entry: init=/bin/bash",
       "text": [
-        "Add `init=/bin/bash` to the end of the `linux` line and press `Ctrl+x`. The kernel then starts a shell in place of systemd. No password is asked, even when root is locked.",
+        "`init=` names the first program the kernel starts. Add `init=/bin/bash` to the end of the `linux` line and press `Ctrl+x`. The kernel then starts a shell in place of systemd. No password is asked, even when root is locked.",
         "Type these four lines, in this order:",
-        "1. `mount -o remount,rw /` makes the disk writable. It is read-only at first.",
+        "1. `mount -o remount,rw /` makes the disk writable. It is read-only at first: `remount` attaches it again, `rw` means read and write.",
         "2. `passwd root` sets the new password.",
-        "3. `touch /.autorelabel` asks SELinux to repair its labels at the next boot. Without it the new password is refused. The part on SELinux below says why.",
-        "4. `exec /usr/sbin/init` carries on the boot. Do not type `reboot` in this shell: there is no systemd to answer."
+        "3. `touch /.autorelabel` makes an empty file that asks for a repair at the next boot. Without it the new password is refused. The part on SELinux below says why.",
+        "4. `exec /usr/sbin/init` carries on the boot, by putting the normal first program in place of your shell. Do not type `reboot` in this shell: there is no systemd to answer."
       ],
       "walk": [
         {
@@ -52,7 +52,7 @@
     {
       "title": "The other method: rd.break from the rescue entry",
       "text": [
-        "The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over.",
+        "This is a second way to do the same job. Skip it on a first read if the one above is clear. The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over.",
         "Choose the entry with `0-rescue` in its name, press `e`, add `rd.break` to the `linux` line and boot. Press Enter at `Press Enter for maintenance`. No password is asked, whether root is locked or not.",
         "A trap: on the normal entry of an installed system, `rd.break` asks `Give root password for maintenance`. If root was locked during the installation, it says that the root account is locked. Neither helps you. Use the rescue entry, or `init=/bin/bash`.",
         "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it, then use `chroot` to treat it as `/` so that `passwd` changes your real system. Then type `touch /.autorelabel`, as in the first method, and `exit` twice."
@@ -86,8 +86,8 @@
     {
       "title": "Do not forget SELinux",
       "text": [
-        "**SELinux** checks a label on each file. In both of these shells SELinux is not loaded, so the new `/etc/shadow` (the password file) is written without its label. After a normal boot, programs are then not allowed to read it, and sign-in fails with `Login incorrect` although the password is right.",
-        "The fix is `touch /.autorelabel`, typed before you leave the shell. At the next boot the system sees that file, gives every file its proper label, removes the file and restarts by itself. This takes minutes. Do not interrupt it.",
+        "**SELinux** is a second lock on top of the permissions: it checks a label on each file. `getenforce` prints `Enforcing` when it is on and refuses what the labels do not allow. In both of these shells SELinux is not loaded, so the new `/etc/shadow` (the password file) is written without its label. After a normal boot, programs are then not allowed to read it, and sign-in fails with `Login incorrect` although the password is right.",
+        "The fix is `touch /.autorelabel`, typed before you leave the shell. In a normal system, writing in `/` needs `sudo`. At the next boot the system sees that file, gives every file its proper label, removes the file and restarts by itself. This takes minutes. Do not interrupt it.",
         "Then sign in as root at the console to prove it. Over SSH, root's password is refused by default."
       ],
       "walk": [

@@ -14,7 +14,7 @@
     {
       "title": "Shut down and reboot",
       "text": [
-        "A clean shutdown stops services and unmounts filesystems, so data reaches the disk. Do not pull the power or reset a virtual machine as a habit.",
+        "Restart a server properly: it then stops its services and finishes writing to the disks. Do not pull the power, and do not reset a virtual machine (a computer that runs as a program inside another) as a habit.",
         "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. Over SSH use `sudo`: without it, `systemctl` asks for an administrator's password. Someone signed in at the machine's own screen may restart it without either.",
         "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute. A new plan replaces the old one."
       ],
@@ -86,9 +86,9 @@
     {
       "title": "Switch now, or for one boot",
       "text": [
-        "`systemctl isolate rescue.target` switches the running system now: it starts what the target needs and stops the rest. The change is gone at the next boot. Isolating rescue stops the SSH service: your open session may stay, but nobody can sign in again. So do it from the console. `systemctl default` goes back to the default target, and in the rescue shell `exit` does the same.",
+        "`systemctl isolate rescue.target` switches the running system now: it starts what the target needs and stops the rest. The change is gone at the next boot. Isolating rescue stops the SSH service: your open session may stay, but nobody can sign in again. So do it from the console (the machine's own screen and keyboard). `systemctl default` goes back to the default target, and in the rescue shell `exit` does the same.",
         "Only targets that allow it can be isolated. Others are refused.",
-        "To pick a target for one boot, edit the GRUB menu entry and add `systemd.unit=rescue.target` to the end of the `linux` line. The lesson [Recover a system that will not let you in](/learn/rhcsa-boot-recovery) shows how to edit that line. Rescue and emergency mode ask for the root password. If the root account is locked, you get `Cannot open access to console, the root account is locked.` and no shell."
+        "You can also pick a target for one boot only. **GRUB** is the menu shown while the machine starts; there you add `systemd.unit=rescue.target` to the end of the line that starts with `linux`. The lesson [Recover a system that will not let you in](/learn/rhcsa-boot-recovery) shows how to edit that line. Rescue and emergency mode ask for the root password. If the root account is locked, you get `Cannot open access to console, the root account is locked.` and no shell."
       ],
       "walk": [
         {

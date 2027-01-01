@@ -61,7 +61,7 @@
   "hints": [
     "The command that switches a server off can also wait until a time you give it.",
     "`shutdown` has options to restart in place of switching off, to cancel a plan and to show it. `man shutdown` lists them.",
-    "`sudo shutdown -r {time} \"{message}\"` plans a restart. `shutdown --show` tells the plan, but on standard error.",
+    "`sudo shutdown -r {time} \"{message}\"` plans a restart. `shutdown --show` tells the plan, but on standard error, so `2>&1 |` is needed to pass it on to `sudo tee`.",
     "sudo shutdown -c ; sudo shutdown -r {time} \"{message}\" ; shutdown --show 2>&1 | sudo tee /root/{file}"
   ],
   "rootCause": "The plan in place would have switched the server off.",

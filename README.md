@@ -162,7 +162,7 @@ The places are simulations with simplified networks. The built-in servers imitat
 Rocky Linux 10, and know a limited set of commands; type `help` in the terminal. The simulated Windows Server and PC know
 the PowerShell commands that their jobs and lessons use, and are not Windows. Tickets have been run on real VMs with
 Ubuntu Server, Rocky Linux and Windows Server 2025. [What is simulated](docs/what-is-simulated.md) goes
-through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verified and what is not.
+through it piece by piece, and the [release notes](docs/release-notes-0.6.8.md) say what was checked and what was not.
 
 ## Before you use it
 

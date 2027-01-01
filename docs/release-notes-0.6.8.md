@@ -33,7 +33,7 @@
 - The clock stops while you cannot see the app, except in mock exams and on real VMs. You can also hide it or turn it off.
 - Open problems take far less disk space: 170 of them went from 104 MB to 3 MB.
 - The practice servers behave more like real ones, and keep UTC time.
-- Every page lines up, also with large text and on a phone.
+- Pages line up, also with large text and on a phone.
 
 **Updating from 0.6.7**
 - Your progress, open tasks and settings are kept. Some skill scores can dip a little, because there is more to learn.

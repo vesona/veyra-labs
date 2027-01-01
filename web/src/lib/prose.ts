@@ -6,10 +6,10 @@
 /** Bold words that stress a point. Any other short bold word is a term, and names the row it is explained in. */
 const STRESS = new Set(`a after also and any before both broken either every first for from how into is last least long most must never new no not now off old on
 once one only or other others own repeatedly same some that the then until way what when who why without your all contains costs deny keeps link reads sends
-first last changed default adds joins listens moved copied offers replaces requests see set signs skips use wait write writes miss drops conflict depend direct
+first last changed default made replace primary login adds joins listens moved copied offers replaces requests see set signs skips use wait write writes miss drops conflict depend direct
 copy customizable deprecated empty enter esc nobody non-destructively programs real reserved silence space test users
 2 3 4 5 8 0 1`.split(/\s+/))
-const isTerm = (bold: string) => bold.length > 2 && bold.length <= 30 && !/[.:?`/(]|^\d+$/.test(bold) && !/^(no|your|every|that|for|locks|keeps|empties|remember|get|how|what|writes|new|one|open|forgotten) /i.test(bold) && !/ (is|are|you|that|means|read|skips) /.test(bold) && !STRESS.has(bold.toLowerCase())
+const isTerm = (bold: string) => bold.length > 2 && bold.length <= 30 && !/[.:?`/(]|^\d+$/.test(bold) && !/^(as|which|no|your|every|that|for|locks|keeps|empties|remember|get|how|what|writes|new|one|open|forgotten) /i.test(bold) && !/ (is|are|you|that|means|read|skips) /.test(bold) && !STRESS.has(bold.toLowerCase())
 
 /** Code between backticks holds dots and spaces of its own, so it is set aside while the sentences are found. */
 export function sentences(text: string) {
@@ -18,6 +18,13 @@ export function sentences(text: string) {
   return plain.split(/(?<=[.!?][)"”’*]{0,3})(?<!\b(?:e\.g|i\.e|etc|vs|No|St|Mr|Ms|Dr|approx|[A-Z])\.)\s+/)
     .map((s) => s.replace(/\u0001(\d+)\u0002/g, (_, i: string) => kept[Number(i)]))
 }
+
+/** The text before a list, which is empty when the list comes first, and then each of its points. */
+export function withList(text: string) {
+  const [prose, ...list] = `\n${text}`.split('\n- ')
+  return [prose.slice(1), ...list]
+}
+const listAfter = (prose: string, list: string[]) => [prose, ...list].join('\n- ').trimStart()
 
 /** How long a piece may grow before the next sentence starts a new one. About two and a half lines. */
 const ROOM = 170
@@ -32,7 +39,7 @@ export function rowsOf(paragraphs: string[]) {
     if (rows.at(-1)?.terms.length) rows.push({ terms: [], pieces: [] })
     let piece = ''
     // A list belongs whole to the sentence before it.
-    const [prose, ...list] = paragraph.split('\n- ')
+    const [prose, ...list] = withList(paragraph)
     const flush = () => {
       if (!piece) return
       if (!rows.length) rows.push({ terms: [], pieces: [] })
@@ -46,7 +53,7 @@ export function rowsOf(paragraphs: string[]) {
       else if (piece && piece.length + sentence.length > ROOM && sentence.length > 60) flush()
       piece += (piece && ' ') + sentence
     }
-    if (list.length) piece += ['', ...list].join('\n- ')
+    if (list.length) piece = listAfter(piece, list)
     flush()
   }
   return rows.filter((r) => r.pieces.length)
@@ -55,23 +62,27 @@ export function rowsOf(paragraphs: string[]) {
 /** The paragraphs as written, the long ones cut between sentences. A list stays with the sentence before it. */
 export function paragraphsOf(paragraphs: string[]) {
   return paragraphs.flatMap((paragraph) => {
-    const [prose, ...list] = paragraph.split('\n- ')
+    const [prose, ...list] = withList(paragraph)
     const pieces = ['']
     for (const sentence of sentences(prose)) {
       const piece = pieces.at(-1)!
       if (piece && piece.length + sentence.length > 2 * ROOM) pieces.push(sentence)
       else pieces[pieces.length - 1] = piece ? `${piece} ${sentence}` : sentence
     }
-    if (list.length) pieces[pieces.length - 1] += ['', ...list].join('\n- ')
+    if (list.length) pieces.push(listAfter(pieces.pop()!, list))
     return pieces
   })
 }
 
-/** The terms a text teaches: its short bold words. */
+/** The terms a text teaches: its short bold words. In a list, only those a point starts with. */
 export function wordsOf(paragraphs: string[]) {
   const text = paragraphs.join(' ')
+  const taught = paragraphs.flatMap((paragraph) => {
+    const [prose, ...list] = withList(paragraph)
+    return [prose, ...list.filter((point) => point.startsWith('**'))]
+  })
   // One that only has its capital for starting a sentence gets its small letter back. A name such as DNS keeps its own.
-  return [...new Set(rowsOf(paragraphs).flatMap((r) => r.terms).map((term) => {
+  return [...new Set(rowsOf(taught).flatMap((r) => r.terms).map((term) => {
     const small = term[0].toLowerCase() + term.slice(1)
     return small === term.toLowerCase() && new RegExp(`\\b${small.replace(/[^\w ]/g, '.')}\\b`).test(text) ? small : term
   }))]

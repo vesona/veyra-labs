@@ -1,7 +1,8 @@
 /* Lists in lessons and tickets. */
 /* A thing and what it does, one to a line. */
-.meanings { margin-top: 0.5rem; }
-.meanings > div { display: grid; grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr); column-gap: 1rem; padding-block: 0.3rem; }
+/* The things share one column, which is wider than 9rem only where a path or another unbroken word needs it. */
+.meanings { display: grid; grid-template-columns: minmax(min-content, 9rem) minmax(0, 1fr); column-gap: 1rem; margin-top: 0.5rem; }
+.meanings > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding-block: 0.3rem; }
 .meanings dt { font-weight: 600; }
 .points { list-style: none; margin-top: 0.5rem; }
 .points li { position: relative; padding: 0.2rem 0 0.2rem 1.25rem; }

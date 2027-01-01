@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { rowsOf, taskOf } from '../src/lib/prose'
+import { rowsOf, taskOf, withList, wordsOf } from '../src/lib/prose'
 
 const content = join(import.meta.dirname, '../../src/VeyraLabs.Api')
 const files = (folder: string, end: string) => readdirSync(join(content, folder)).filter((f) => f.endsWith(end))
@@ -11,6 +11,12 @@ const files = (folder: string, end: string) => readdirSync(join(content, folder)
 test('every word of every lesson is still there, in order', () => {
   for (const { name, data } of files('Learning/Content', '.lesson.json')) for (const part of data.parts as { title: string; text: string[] }[])
     expect(rowsOf(part.text).flatMap((r) => r.pieces).join(' '), `${name}: ${part.title}`).toBe(part.text.join(' '))
+})
+
+test('a list is a list also where it comes first, and a term that opens a point is a key word', () => {
+  expect(withList('- **hard link**: a second name\n- a **plain** point')).toEqual(['', '**hard link**: a second name', 'a **plain** point'])
+  expect(withList('Two kinds:\n- one\n- two')).toEqual(['Two kinds:', 'one', 'two'])
+  expect(wordsOf(['- **hard link**: a second name\n- a **plain** point'])).toEqual(['hard link'])
 })
 
 test('every word of every ticket is still there, in order', () => {

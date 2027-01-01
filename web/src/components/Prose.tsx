@@ -1,6 +1,6 @@
 /** Text from lessons and tickets, laid out by lib/prose.ts. */
 import { Fragment } from 'react'
-import { LITERAL, paragraphsOf, taskOf } from '../lib/prose'
+import { LITERAL, paragraphsOf, taskOf, withList } from '../lib/prose'
 import { formatted } from './Debrief'
 import { cn, KeepOptions } from './ui'
 import './prose.css'
@@ -17,7 +17,7 @@ function List({ items }: { items: string[] }) {
 }
 
 function Piece({ text }: { text: string }) {
-  const [prose, ...list] = text.split('\n- ')
+  const [prose, ...list] = withList(text)
   return <>{prose && <p>{formatted(prose)}</p>}{list.length > 0 && <List items={list} />}</>
 }
 

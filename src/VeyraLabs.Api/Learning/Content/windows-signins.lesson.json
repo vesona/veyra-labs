@@ -2,6 +2,7 @@
   "id": "windows-signins",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 106,
   "title": "Who signed in, and what did they leave?",
   "skill": "log-analysis",
@@ -21,7 +22,7 @@
       ],
       "steps": [
         {
-          "type": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 5",
+          "type": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 5", "output": "   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated                      Id LevelDisplayName Message\n-----------                      -- ---------------- -------\n12/29/2026 9:56:00 AM          4624 Information      An account was successfully logged on....\n12/29/2026 9:48:00 AM          4624 Information      An account was successfully logged on....\n12/29/2026 8:45:00 AM          4624 Information      An account was successfully logged on....\n12/29/2026 8:02:00 AM          4624 Information      An account was successfully logged on....\n12/28/2026 11:50:00 PM         4624 Information      An account was successfully logged on....",
           "see": "The five newest sign-ins. It needs PowerShell run as administrator."
         }
       ],
@@ -29,7 +30,7 @@
         {
           "task": "Find the newest failed sign-in, if there is one.",
           "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 1 | Format-List",
-          "output": "",
+          "output": "   ProviderName: Microsoft-Windows-Security-Auditing\n\nTimeCreated  : 12/29/2026 9:13:00 AM\nProviderName : Microsoft-Windows-Security-Auditing\nId           : 4625\nMessage      : An account failed to log on.\n\n               Subject:\n                   Security ID:                NT AUTHORITY\\SYSTEM\n                   Account Name:               DC01$\n                   Account Domain:             CORP\n                   Logon ID:                   0x3E7\n\n               Logon Type: 3\n\n               Account For Which Logon Failed:\n                   Security ID:                S-1-0-0\n                   Account Name:               dana\n                   Account Domain:             CORP\n\n               Failure Information:\n                   Failure Reason:             Unknown user name or bad password.\n                   Status:                     0xC000006D\n                   Sub Status:                 0xC000006A\n\n               Network Information:\n                   Workstation Name:           PC-ACC-01\n                   Source Network Address:     192.168.10.31",
           "note": "Run PowerShell as administrator. An error that no events were found means there is none."
         }
       ]

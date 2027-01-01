@@ -34,9 +34,9 @@
 - **Before you start**, on every RHCSA lesson and those of the Linux plan, names what it builds on, with a link.
 - The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
 - The two RHCSA boot lessons let you practice at the boot menu itself, in the lesson's own terminal.
-- Windows lessons use PowerShell on your own PC, with commands that change no settings. Sixteen of them, such as
-  those on DNS, permissions, disks and the firewall, also have a simulated Windows Server or PC beside them. Support
-  and security lessons give you real records to read.
+- Windows lessons use PowerShell on your own PC, with commands that change no settings. Seventeen of them, such as
+  those on DNS, permissions, disks and the firewall, also have a simulated Windows Server beside them. Support and
+  security lessons give you real records to read.
 - **Permission drills**, from the lessons on permissions: modes, `chmod`, `umask` and who may read a file, with new numbers
   every time.
 - Five new lessons for the help desk: Macs, iPhone and Android phones, finding the broken part of a computer, a slow or full

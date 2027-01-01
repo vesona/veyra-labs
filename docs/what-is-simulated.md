@@ -132,8 +132,8 @@ it. [site-model.md](site-model.md) says why.
 
 ## Windows lessons' practice server
 
-Sixteen lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log,
-connection problems, firewall, disks, scheduled tasks, updates, startup places, local accounts, remoting) use the same model as the jobs, with nothing to grade.
+Seventeen lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log,
+connection problems, firewall, disks, scheduled tasks, updates, startup places, local accounts, remoting, sign-ins) use the same model as the jobs, with nothing to grade.
 The permission lists of Windows' own folders are fixed text and cannot be changed. Public names answer with made-up
 addresses, and mail records are there for gmail.com and microsoft.com only. Services, listening ports, tickets and the
 client's DNS cache are stand-ins for a domain controller. Services start and stop only in this model, and the

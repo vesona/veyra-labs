@@ -5,71 +5,411 @@
   "title": "Finding your way in PowerShell",
   "skill": "windows-powershell",
   "difficulty": 1,
-  "minutes": 15,
+  "minutes": 45,
   "summary": "Find the command you need, work with what it gives back, and change things without surprises.",
   "after": [],
+  "before": [],
   "parts": [
     {
-      "title": "Names that can be guessed",
+      "title": "A folder to practice in",
       "text": [
-        "PowerShell commands, called **cmdlets**, are named **Verb-Noun**: `Get-Service`, `Restart-Service`, `Get-Volume`. If you know what you are looking at, you can often guess the command.",
-        "`Get-Command -Noun Service` lists the commands for a noun. `Get-Help Get-Service -Examples` shows how one is used. A fresh system may have only short help until `Update-Help` has run. **Tab** completes command and option names."
+        "**PowerShell** is a program from Microsoft that takes typed commands. Administrators use it to look after Windows computers, because one line can do the same job on one machine or on hundreds.",
+        "To follow along on a Windows computer, open the Start menu, type PowerShell and press Enter. The line that ends in `>` is the **prompt**, where you type.",
+        "The examples and goals need a few files. Make them with the two lines below, once. They go into a new folder, so nothing you already have is touched. The second line uses ideas from later parts, and you do not need to understand it yet."
+      ],
+      "steps": [
+        {
+          "type": "mkdir ps-practice; cd ps-practice; mkdir archive",
+          "see": "This makes a folder called `ps-practice`, goes into it, and makes a folder called `archive` inside. A `;` separates two commands on one line. If the folder is already there, you made it earlier."
+        },
+        {
+          "type": "'app.log:300','web.log:1200','backup.log:5000','notes.txt:25','cache.tmp:40','archive\\trace.tmp:900' | ForEach-Object { $name, $size = $_ -split ':'; Set-Content -NoNewline -Path $name -Value ('x' * [int]$size) }",
+          "see": "Six files of known sizes, five here and one in `archive`. Nothing is printed when it works."
+        }
+      ],
+      "more": ["If you close PowerShell, open it again and type `cd ps-practice` to go back into the folder."]
+    },
+    {
+      "title": "Cmdlets and how to find them",
+      "text": [
+        "PowerShell's own commands are called **cmdlets** (say \"command-lets\"). Their names have the form **Verb-Noun**: first what to do, then what to do it to, as in `Get-Content`.",
+        "Nobody remembers them all. When you know what you want to work on, ask PowerShell which commands have that noun."
+      ],
+      "list": [
+        "- `Get-Command -Noun <noun>`: list the commands for a thing\n- `Get-Command -Verb <verb>`: list the commands that do one kind of action\n- `*`: in a name, stands for any characters, as in `Item*`\n- `Get-Help <command> -Examples`: show examples of how a command is used\n- `Format-Table <names>`: show only these columns. The `|` before it hands the result on, which has its own part below\n- the **Tab** key: completes a command name you have started to type"
+      ],
+      "steps": [
+        {
+          "type": "Get-Command -Noun Content | Format-Table CommandType, Name",
+          "see": "Every command for the content of a file: add to it, empty it, read it and write it.",
+          "output": "CommandType Name\n----------- ----\n     Cmdlet Add-Content\n     Cmdlet Clear-Content\n     Cmdlet Get-Content\n     Cmdlet Set-Content"
+        },
+        {
+          "type": "Get-Command -Verb New -Noun Item* | Format-Table CommandType, Name",
+          "see": "Only commands that make something new, for nouns that start with `Item`.",
+          "output": "CommandType Name\n----------- ----\n     Cmdlet New-Item\n     Cmdlet New-ItemProperty"
+        },
+        {
+          "type": "Get-Help Get-Content -Examples",
+          "see": "Worked examples for `Get-Content`. A new computer may show only a short form until `Update-Help` has downloaded the full help."
+        }
       ],
       "walk": [
         {
-          "command": "Get-Command -Noun Service | Format-Table CommandType,Name",
-          "output": "CommandType Name\n----------- ----\n     Cmdlet Get-Service\n     Cmdlet New-Service\n     Cmdlet Restart-Service\n     Cmdlet Resume-Service\n     Cmdlet Set-Service\n     Cmdlet Start-Service\n     Cmdlet Stop-Service\n     Cmdlet Suspend-Service",
-          "note": "Every command for services, found from the noun."
+          "command": "Get-Command -Noun Location | Format-Table CommandType, Name",
+          "output": "CommandType Name\n----------- ----\n     Cmdlet Get-Location\n     Cmdlet Pop-Location\n     Cmdlet Push-Location\n     Cmdlet Set-Location",
+          "note": "A **location** is the folder you are in. `cd`, which you typed earlier, is a short name for `Set-Location`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "You want to work with PowerShell's variables, and you know no command for them. List the commands for the noun `Variable`.",
+          "command": "Get-Command -Noun Variable | Format-Table CommandType, Name",
+          "output": "CommandType Name\n----------- ----\n     Cmdlet Clear-Variable\n     Cmdlet Get-Variable\n     Cmdlet New-Variable\n     Cmdlet Remove-Variable\n     Cmdlet Set-Variable"
+        },
+        {
+          "task": "Find the commands that work on an `Item`, which is PowerShell's word for a file, a folder and the like.",
+          "command": "Get-Command -Noun Item | Format-Table CommandType, Name",
+          "output": "CommandType Name\n----------- ----\n     Cmdlet Clear-Item\n     Cmdlet Copy-Item\n     Cmdlet Get-Item\n     Cmdlet Invoke-Item\n     Cmdlet Move-Item\n     Cmdlet New-Item\n     Cmdlet Remove-Item\n     Cmdlet Rename-Item\n     Cmdlet Set-Item"
+        }
+      ],
+      "more": [
+        "The same search finds commands for any part of Windows. `Get-Command -Noun ScheduledTask` lists the commands for scheduled tasks, which are jobs that Windows runs by itself at set times."
+      ]
+    },
+    {
+      "title": "Parameters",
+      "text": [
+        "A command on its own does its most usual job. A **parameter** tells it more: it starts with `-` and comes after the command's name.",
+        "Some parameters take a value, as in `-Filter *.log`. Others are **switches**, which are on just by being there.",
+        "`Get-ChildItem` lists what is in a folder. A child item is anything directly inside it."
+      ],
+      "list": [
+        "- `-Name`: switch, print only the names\n- `-Filter <pattern>`: only names that match, such as `*.log`\n- `-Recurse`: switch, also look in every folder below this one\n- `-File`: switch, only files, no folders"
+      ],
+      "steps": [
+        {
+          "type": "Get-ChildItem -Name",
+          "see": "The folder and the five files in it.",
+          "output": "archive\napp.log\nbackup.log\ncache.tmp\nnotes.txt\nweb.log"
+        },
+        {
+          "type": "Get-ChildItem -Name -Filter *.log",
+          "see": "Only the names that end in `.log`. Parameters can be used together.",
+          "output": "app.log\nbackup.log\nweb.log"
+        }
+      ],
+      "walk": [
+        {
+          "command": "Get-ChildItem -Recurse -File -Filter *.tmp | Format-Table Name",
+          "output": "Name\n----\ncache.tmp\ntrace.tmp",
+          "note": "`-Recurse` also went into `archive`, where `trace.tmp` is."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print only the names of the files in the folder that end in `.txt`.",
+          "command": "Get-ChildItem -Name -Filter *.txt",
+          "output": "notes.txt"
+        },
+        {
+          "task": "Print only the names of what is inside `archive`, without going into that folder first.",
+          "command": "Get-ChildItem archive -Name",
+          "output": "trace.tmp",
+          "note": "A folder's name after the command says where to look."
         }
       ]
     },
     {
-      "title": "Objects, not text",
+      "title": "Objects and their properties",
       "text": [
-        "A command gives back **objects**, each with named **properties**. A table on screen shows only a few of them. `Format-List *` shows them all, and `Get-Member` lists their names and types.",
-        "Because they are objects, you never have to cut text apart to find a value. You ask for the property by name."
+        "Most commands do not give back plain text. They give back **objects**. An object is one thing, such as a file or a service, with named facts about it.",
+        "Each fact is a **property**: a file has a `Name` and a `Length`, which is its size in bytes. What you see on screen is only some of the properties, so ask for the ones you want by name."
+      ],
+      "list": [
+        "- `Get-Item <path>`: get one file or folder as an object\n- `Select-Object <names>`: keep only these properties\n- `Format-List <names>`: show one property on each line. `Format-List *` shows them all\n- `Get-Member`: list the properties an object has"
+      ],
+      "steps": [
+        {
+          "type": "Get-Item web.log | Select-Object Name, Length, Extension",
+          "see": "Three properties of one file.",
+          "output": "Name    Length Extension\n----    ------ ---------\nweb.log   1200 .log"
+        },
+        {
+          "type": "Get-Item web.log | Format-List Name, Length, Extension, IsReadOnly",
+          "see": "The same object, one property on a line. `IsReadOnly` says whether the file is protected against changes.",
+          "output": "Name       : web.log\nLength     : 1200\nExtension  : .log\nIsReadOnly : False"
+        },
+        {
+          "type": "Get-Item web.log | Get-Member",
+          "see": "A long list of everything the object holds. Use it when you do not know what a property is called."
+        }
       ],
       "walk": [
         {
-          "command": "Get-Service W32Time | Get-Member -MemberType Property | Select-Object -First 5 Name,MemberType",
-          "output": "Name                MemberType\n----                ----------\nCanPauseAndContinue   Property\nCanShutdown           Property\nCanStop               Property\nContainer             Property\nDependentServices     Property",
-          "note": "The first few properties a service object has."
+          "command": "(Get-Item app.log).Length",
+          "output": "300",
+          "note": "Brackets run the command first. A dot and a property's name then give that one value."
         }
+      ],
+      "goals": [
+        {
+          "task": "Show the name and the size of `notes.txt`, and nothing else about it.",
+          "command": "Get-Item notes.txt | Select-Object Name, Length",
+          "output": "Name      Length\n----      ------\nnotes.txt     25"
+        },
+        {
+          "task": "Print only the size of `backup.log`, as a bare number.",
+          "command": "(Get-Item backup.log).Length",
+          "output": "5000"
+        }
+      ],
+      "more": [
+        "Services work the same way. `Get-Service` gives one object for each **service**, a program that runs in the background, with properties such as `Name` and `Status`."
       ]
     },
     {
       "title": "The pipeline",
       "text": [
-        "A pipe `|` passes objects to the next command. `Where-Object` keeps those that match, `Sort-Object` orders them and `Select-Object` keeps chosen properties or the first few.",
-        "`Get-Process | Sort-Object CPU -Descending | Select-Object -First 5` reads left to right: all processes, most processor time used first, keep five. Build such a line one step at a time and look at the output after each. Put `Format-Table` or `Format-List` last, because what they produce is for reading, not for more commands."
+        "The **pipe**, written `|`, hands the objects from one command to the next. A line of commands joined by pipes is a **pipeline**, and it is read from left to right.",
+        "Because whole objects travel along it, the next command can sort or pick by any property. Build a long line one step at a time, and look at the result after each step."
+      ],
+      "list": [
+        "- `Sort-Object <property>`: put in order. `-Descending` puts the largest first\n- `Where-Object <property> <test> <value>`: keep only the objects that pass\n- `Select-Object -First <number>`: keep only the first few\n- `-gt`: greater than. `-lt`: less than\n- `-eq`: equal to. `-ne`: not equal to\n- `-like`: matches a pattern with `*`"
+      ],
+      "steps": [
+        {
+          "type": "Get-ChildItem -File | Sort-Object Length -Descending | Select-Object Name, Length",
+          "see": "All files, largest first.",
+          "output": "Name       Length\n----       ------\nbackup.log   5000\nweb.log      1200\napp.log       300\ncache.tmp      40\nnotes.txt      25"
+        },
+        {
+          "type": "Get-ChildItem -File | Where-Object Length -gt 100 | Select-Object Name",
+          "see": "Only the files larger than 100 bytes.",
+          "output": "Name\n----\napp.log\nbackup.log\nweb.log"
+        }
+      ],
+      "walk": [
+        {
+          "command": "Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 2 Name, Length",
+          "output": "Name       Length\n----       ------\nbackup.log   5000\nweb.log      1200",
+          "note": "First all files are put in order by size, then the first two are kept: the two largest."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the names of the files smaller than 100 bytes.",
+          "command": "Get-ChildItem -File | Where-Object Length -lt 100 | Select-Object Name",
+          "output": "Name\n----\ncache.tmp\nnotes.txt"
+        },
+        {
+          "task": "Show the name and size of the smallest file, and only that one.",
+          "command": "Get-ChildItem -File | Sort-Object Length | Select-Object -First 1 Name, Length",
+          "output": "Name      Length\n----      ------\nnotes.txt     25"
+        },
+        {
+          "task": "Show the names of all files that are not `web.log`.",
+          "command": "Get-ChildItem -File | Where-Object Name -ne web.log | Select-Object Name",
+          "output": "Name\n----\napp.log\nbackup.log\ncache.tmp\nnotes.txt"
+        }
+      ],
+      "more": [
+        "Comparisons of text take no notice of capitals: `web.log` and `WEB.LOG` count as equal.",
+        "Put `Format-Table` or `Format-List` at the very end of a pipeline. They turn objects into layout for reading, and a command after them can no longer sort or filter by property."
       ]
     },
     {
-      "title": "Comparing and filtering",
+      "title": "Longer tests with $_",
       "text": [
-        "Comparisons are words: `-eq` equals, `-ne` does not, `-gt` and `-lt` greater and less, `-like` matches with `*` as a wildcard. In a longer test, `$_` means the object being looked at, as in `Where-Object { $_.Length -gt 1MB }`.",
-        "Text in single quotes is taken as written. In double quotes, `$` names are replaced by their values."
+        "The short form of `Where-Object` makes one test. For two tests at once, or a calculation, write the test between curly brackets, which is called a **script block**.",
+        "Inside the block, `$_` means the object being looked at right now. PowerShell runs the block once for each object and keeps those for which it is true."
+      ],
+      "list": [
+        "- `$_.Length`: the `Length` of the current object\n- `-and`: both tests must be true\n- `-or`: at least one must be true\n- `1KB`: 1024 bytes. `1MB` and `1GB` work the same way"
+      ],
+      "steps": [
+        {
+          "type": "Get-ChildItem -File | Where-Object { $_.Length -gt 1KB } | Select-Object Name",
+          "see": "Files larger than 1024 bytes.",
+          "output": "Name\n----\nbackup.log\nweb.log"
+        },
+        {
+          "type": "Get-ChildItem -File | Where-Object { $_.Extension -eq '.log' -and $_.Length -lt 1000 } | Select-Object Name",
+          "see": "Both tests must pass: a log, and under 1000 bytes.",
+          "output": "Name\n----\napp.log"
+        }
+      ],
+      "walk": [
+        {
+          "command": "Get-ChildItem -File | Where-Object { $_.Extension -eq '.tmp' -or $_.Extension -eq '.txt' } | Select-Object Name",
+          "output": "Name\n----\ncache.tmp\nnotes.txt",
+          "note": "A file passes if either test is true. Each side of `-or` is a whole test of its own."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the names of the logs that are larger than 1KB.",
+          "command": "Get-ChildItem -File | Where-Object { $_.Extension -eq '.log' -and $_.Length -gt 1KB } | Select-Object Name",
+          "output": "Name\n----\nbackup.log\nweb.log"
+        },
+        {
+          "task": "Show the names of the files that are either smaller than 30 bytes or larger than 4KB.",
+          "command": "Get-ChildItem -File | Where-Object { $_.Length -lt 30 -or $_.Length -gt 4KB } | Select-Object Name",
+          "output": "Name\n----\nbackup.log\nnotes.txt"
+        }
       ]
     },
     {
-      "title": "Variables and many things at once",
+      "title": "Variables, quotes and loops",
       "text": [
-        "A `$` name holds a result: `$stopped = Get-Service | Where-Object Status -eq Stopped`. You can then count it, look into it or use it again.",
-        "`foreach` repeats steps for each item. That turns a job done by hand on forty accounts into a few lines that do it the same way every time."
+        "A **variable** is a name that holds a value, so that you can use it again. In PowerShell it starts with `$`, and `=` puts a value into it.",
+        "A variable can hold one value or a whole collection of objects. A **loop** then does the same steps for each of them."
+      ],
+      "list": [
+        "- `$name = <value or command>`: store it\n- `'single quotes'`: text exactly as written\n- `\"double quotes\"`: variables inside are replaced by their values\n- `.Count`: how many there are\n- `$( )`: inside double quotes, works out what is between the brackets, such as a property\n- `foreach ($item in $items) { }`: run the block once for each item"
+      ],
+      "steps": [
+        {"type": "$user = 'ana'", "see": "The variable `$user` now holds `ana`. Nothing is printed."},
+        {
+          "type": "\"Hello $user\"",
+          "see": "In double quotes the variable is replaced. Single quotes would print `Hello $user` as it stands.",
+          "output": "Hello ana"
+        },
+        {"type": "$logs = Get-ChildItem -Filter *.log", "see": "The three log files are stored, as objects."},
+        {
+          "type": "foreach ($log in $logs) { \"$($log.Name) is $($log.Length) bytes\" }",
+          "see": "One line for each log. Inside the block, `$log` is the one being handled.",
+          "output": "app.log is 300 bytes\nbackup.log is 5000 bytes\nweb.log is 1200 bytes"
+        }
+      ],
+      "walk": [{"command": "$logs.Count", "output": "3", "note": "`$logs` holds three objects."}],
+      "goals": [
+        {
+          "task": "Store all the files of the folder in a variable. Then print how many there are.",
+          "command": "$files = Get-ChildItem -File\n$files.Count",
+          "output": "5"
+        },
+        {
+          "task": "For each file that ends in `.log`, print a line such as `Check app.log`.",
+          "command": "foreach ($log in Get-ChildItem -Filter *.log) { \"Check $($log.Name)\" }",
+          "output": "Check app.log\nCheck backup.log\nCheck web.log"
+        }
       ]
     },
     {
       "title": "Looking before changing",
       "text": [
-        "Commands that start with `Get-` are meant only to read. Before a command that changes things, many accept `-WhatIf`, which says what would happen without doing it, and `-Confirm`, which asks each time. `-Recurse` is different: it takes in every folder under the one you name.",
-        "First run the `Get-` half and read the list. Only then pipe it into the change. Some changes need PowerShell started with **Run as administrator**, and the error usually says access is denied."
+        "A command that starts with `Get-` reads and changes nothing. A command such as `Remove-Item`, which deletes, takes effect at once. A deleted file does not go to the Recycle Bin.",
+        "So first run the `Get-` half and read the list. Then add the change with `-WhatIf`, which only says what would happen."
+      ],
+      "list": [
+        "- `-WhatIf`: say what would be done, and do nothing\n- `-Confirm`: ask before each change, then do it if you agree\n- `-Confirm:$false`: switch off the asking. `$false` turns a switch off"
+      ],
+      "steps": [
+        {
+          "type": "Remove-Item cache.tmp -WhatIf",
+          "see": "A line that starts `What if:` names the operation and the full path of the file. The file is still there."
+        },
+        {
+          "type": "Get-ChildItem -Recurse -File -Filter *.tmp | Remove-Item -WhatIf",
+          "see": "Two `What if:` lines, because `-Recurse` also found the file in the folder below. Without `-WhatIf` both would be deleted."
+        }
+      ],
+      "walk": [
+        {
+          "command": "Get-ChildItem -Name -Filter *.tmp",
+          "output": "cache.tmp",
+          "note": "`cache.tmp` was not deleted. This lists one file only, as it does not look into `archive`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out what deleting every `.log` file here would do, without deleting anything.",
+          "command": "Get-ChildItem -File -Filter *.log | Remove-Item -WhatIf",
+          "output": "",
+          "note": "You should see three `What if:` lines, and all three logs are still there."
+        },
+        {
+          "task": "Delete `notes.txt`, but have PowerShell ask you first. Answer no, then check that the file is still there.",
+          "command": "Remove-Item notes.txt -Confirm\nGet-ChildItem -Name -Filter *.txt",
+          "output": "",
+          "note": "Type `n` and press Enter when it asks. The second line then still prints `notes.txt`."
+        }
+      ],
+      "more": [
+        "Some changes to Windows itself need PowerShell opened with **Run as administrator**. Without it, the error usually says that access is denied."
       ]
     },
     {
-      "title": "Reading errors",
+      "title": "Errors",
       "text": [
-        "Read an error from its first line. It usually names the command, what it could not find or do, and why. `$Error[0]` holds the latest one.",
-        "A script stops being safe when it carries on after a failure. `-ErrorAction Stop` with `try` and `catch` lets you decide what happens instead."
+        "When a command fails, PowerShell prints an **error**, usually in red. Read its message: it says what could not be done and often why.",
+        "After many errors PowerShell simply carries on with the next command. In a script, which is a file of commands, that can do harm when later lines depend on the one that failed."
+      ],
+      "list": [
+        "- `-ErrorAction Stop`: treat this command's error as one that stops\n- `try { }`: the commands to attempt\n- `catch { }`: what to do if one of them stops with an error\n- `$Error[0]`: the most recent error"
+      ],
+      "steps": [
+        {
+          "type": "Get-Content missing.txt",
+          "see": "There is no such file. The error says that it cannot find the path, and shows the full path it looked for."
+        },
+        {
+          "type": "try { Get-Content missing.txt -ErrorAction Stop; 'read it' } catch { 'Could not read the file' }",
+          "see": "The error stops the `try` block, so `read it` is never printed, and `catch` runs.",
+          "output": "Could not read the file"
+        }
+      ],
+      "walk": [
+        {
+          "command": "try { Get-Content notes.txt -ErrorAction Stop; 'read it' } catch { 'Could not read the file' }",
+          "output": "xxxxxxxxxxxxxxxxxxxxxxxxx\nread it",
+          "note": "This file exists, so nothing fails. Its 25 characters are printed, then `read it`, and `catch` is skipped."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Try to read `old.log`, which is not there. Print only your own message, `No old log`, and no red error.",
+          "command": "try { Get-Content old.log -ErrorAction Stop } catch { 'No old log' }",
+          "output": "No old log"
+        },
+        {
+          "task": "Make an error by listing a folder called `nothing`. Then print the most recent error again.",
+          "command": "Get-ChildItem nothing\n$Error[0]",
+          "output": "",
+          "note": "Both show the same message, that the path cannot be found."
+        }
+      ],
+      "more": [
+        "Without `-ErrorAction Stop`, most errors from cmdlets do not reach `catch`. The error is printed and the block goes on."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught, in your `ps-practice` folder. No goal says which command to use."],
+      "goals": [
+        {
+          "task": "Which file, anywhere under this folder, is the second largest? Show its name and size.",
+          "command": "Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 2 Name, Length",
+          "output": "Name       Length\n----       ------\nbackup.log   5000\nweb.log      1200",
+          "note": "The second line is the answer."
+        },
+        {
+          "task": "Count the files under this folder, including those in folders below.",
+          "command": "$all = Get-ChildItem -Recurse -File\n$all.Count",
+          "output": "6"
+        },
+        {
+          "task": "For every `.tmp` file, here or below, print a line such as `old: cache.tmp`.",
+          "command": "foreach ($file in Get-ChildItem -Recurse -File -Filter *.tmp) { \"old: $($file.Name)\" }",
+          "output": "old: cache.tmp\nold: trace.tmp"
+        },
+        {
+          "task": "See what would happen if you deleted every file larger than 1KB. Delete nothing.",
+          "command": "Get-ChildItem -File | Where-Object Length -gt 1KB | Remove-Item -WhatIf",
+          "output": "",
+          "note": "Two `What if:` lines, for `backup.log` and `web.log`."
+        }
       ]
     }
   ],
@@ -78,9 +418,13 @@
       "id": "verb",
       "prompt": "On a busy server you want to know what stopping the print service would do, without doing it. Which line only reports?",
       "answer": "`Stop-Service Spooler -WhatIf`",
-      "wrong": ["`Stop-Service Spooler -Confirm`", "`Stop-Service Spooler -Confirm:$false`", "`Stop-Service Spooler -WhatIf:$false`"],
+      "wrong": [
+        "`Stop-Service Spooler -Confirm`",
+        "`Stop-Service Spooler -Confirm:$false`",
+        "`Stop-Service Spooler -WhatIf:$false`"
+      ],
       "why": "`-WhatIf` only says what would happen. `-Confirm` asks and then does it, and `$false` switches an option off.",
-      "hint": "One option describes, another asks first. What does `$false` do to either? Part 6."
+      "hint": "One option describes, another asks first. What does `$false` do to either? Part 8."
     },
     {
       "id": "whatif",
@@ -88,7 +432,7 @@
       "answer": "All 40 files are deleted",
       "wrong": ["Only the 5 files shown first", "It stops and asks about each", "Nothing unless you add `-Force`"],
       "why": "`-Recurse` found files in the folders below as well. Without `-WhatIf` every file named is removed.",
-      "hint": "Which of the two lines feeds `Remove-Item`? Part 6."
+      "hint": "Which of the two lines feeds `Remove-Item`? Part 8."
     },
     {
       "id": "find2",
@@ -96,15 +440,19 @@
       "answer": "`Get-Command -Noun ScheduledTask`",
       "wrong": ["`Get-Service ScheduledTask`", "`Get-Member ScheduledTask`", "`Get-Help Get-Service`"],
       "why": "Verb-Noun names let you search by noun.",
-      "hint": "Which tool searches commands? Part 1."
+      "hint": "Which tool searches commands? Part 2."
     },
     {
       "id": "pipe2",
       "prompt": "What do you get from `Get-Service | Where-Object Status -eq Stopped | Sort-Object Name | Select-Object -First 3`?",
       "answer": "The first 3 stopped services by name",
-      "wrong": ["Stopped ones among the first 3 names", "The 3 services that stopped last", "Every stopped service, 3 at a time"],
+      "wrong": [
+        "Stopped ones among the first 3 names",
+        "The 3 services that stopped last",
+        "Every stopped service, 3 at a time"
+      ],
       "why": "The line reads left to right: keep the stopped ones, put them in name order, keep three.",
-      "hint": "Do the steps one at a time, in order. Part 3."
+      "hint": "Do the steps one at a time, in order. Part 5."
     },
     {
       "id": "member",
@@ -112,7 +460,7 @@
       "answer": "Pipe it to `Format-List *`",
       "wrong": ["Run it as administrator", "Widen the window and rerun", "Sort by `Name` first"],
       "why": "A table shows only a few properties.",
-      "hint": "Where are the hidden ones? Part 2."
+      "hint": "Where are the hidden ones? Part 4."
     },
     {
       "id": "format",
@@ -120,10 +468,8 @@
       "answer": "The table is layout, not data",
       "wrong": ["CPU cannot be sorted", "Sorting needs `-Descending`", "Tables show ten rows only"],
       "why": "Format commands go last.",
-      "hint": "What does `Format-Table` produce? Part 3."
+      "hint": "What does `Format-Table` produce? Part 5."
     }
   ],
-  "practice": [
-    "win-service-stopped"
-  ]
+  "practice": ["win-service-stopped"]
 }

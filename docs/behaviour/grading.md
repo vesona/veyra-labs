@@ -12,6 +12,8 @@ Grading reads the result, never the commands you typed. Any way that works passe
    RHCSA tasks and projects ask nothing.
 6. It shows the cause, one tested solution and your steps.
 
+- Beside an open problem, the task names its lessons. An RHCSA task lists every lesson it needs, and two or more open
+  from one button. A lesson opens in a new tab, so the task and its terminal stay.
 - **Resolved** means every condition the ticket asks for is met.
 - Checks for damage look for things that worked before and must still work.
 - **Start over** sets the server up again. Hints and your note stay, so the score cannot be reset.

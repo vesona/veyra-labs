@@ -1,10 +1,22 @@
 /**
  * What to read for an RHCSA task: its lesson, and the manual pages that hold what it needs, as in the exam, where the
  * manual is all there is. The first row that fits a task's id (without "rhcsa-") counts, so a narrow one stands above a wide one.
+ * Every lesson a task needs is named (the lessons that list the task under "practice" are added by themselves).
  * A row names the subject only. Where finding the page is the task itself, or the fault is unknown, there are no pages.
  */
 const HELP: [task: RegExp, lessons: string[], pages: string[]][] = [
   [/^exam-/, [], []],
+  // Days 1 to 3 of the plan: tasks that need more than their subject's row below says.
+  [/^docs-account/, ['documentation', 'users'], []],
+  [/^docs-info-page/, ['documentation', 'redirection', 'grep'], []],
+  [/^docs-password-policy/, ['documentation', 'users', 'editing'], []],
+  [/^tools-redirect/, ['redirection', 'files'], ['bash(1)']],
+  [/^tools-(grep-logs|failed-logins)/, ['redirection', 'grep'], ['grep(1)', 'regex(7)']],
+  [/^tools-(first-archive|archives|restore)/, ['files', 'archives'], ['tar(1)', 'gzip(1)']],
+  [/^users-(password-aging|leavers)/, ['users'], ['useradd(8)', 'usermod(8)', 'chage(1)', 'groupadd(8)']],
+  [/^users-defaults/, ['users', 'editing'], ['useradd(8)', 'usermod(8)', 'chage(1)', 'groupadd(8)']],
+  [/^users-group-changes/, ['groups'], ['useradd(8)', 'usermod(8)', 'chage(1)', 'groupadd(8)']],
+  [/^users-sudo-commands/, ['sudo'], ['sudoers(5)', 'visudo(8)']],
   [/^docs-|^tools-docs/, ['documentation'], []],
   [/^software-first-repo|-repo$/, ['repositories'], ['dnf.conf(5)', 'dnf(8)']],
   [/^software-new-developer/, ['repositories', 'users', 'special-permissions', 'sudo'], ['dnf.conf(5)', 'useradd(8)', 'sudoers(5)']],

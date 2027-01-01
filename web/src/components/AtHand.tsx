@@ -3,9 +3,11 @@ import { useApi } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
 import { isExam } from '../lib/rhcsa'
 import { comesLater, rhcsaHelp } from '../lib/rhcsaHelp'
+import { Menu, menuRow } from './NavMenu'
 import { cn } from './ui'
 
-const MOST = 3
+/** The most lessons named for a problem that has none of its own, only ones near its subject. */
+const MOST_NEAR = 3
 
 /**
  * What to read before and during a problem: the lessons that teach its subject and, for an RHCSA task, the manual pages.
@@ -16,26 +18,38 @@ export default function AtHand({ exercise, skills, during, className }: {
   const { data } = useApi<LessonList>('/api/lessons')
   const help = rhcsaHelp(exercise)
   if (!data || isExam(exercise)) return null
-  const own = data.lessons.filter((l) => l.practice.includes(exercise))
-  const named = data.lessons.filter((l) => help?.lessons.includes(l.id) && !own.includes(l))
-  // Without a lesson of its own, those on what it practices.
-  const near = help || own.length ? [] : data.lessons.filter((l) => skills.includes(l.skill))
-  const lessons = [...own, ...named, ...near].slice(0, MOST)
+  // Every lesson it needs: those that practise it and those named for it, in the order they are read.
+  const needed = data.lessons.filter((l) => l.practice.includes(exercise) || help?.lessons.includes(l.id))
+  // Without any, those on what it practices.
+  const lessons = needed.length || help ? needed : data.lessons.filter((l) => skills.includes(l.skill)).slice(0, MOST_NEAR)
   const pages = help?.pages ?? []
   if (!lessons.length && !pages.length) return null
   return (
     <section aria-label="Look it up" className={cn('at-hand', className)}>
       {lessons.length > 0 && <>
         <h3 className="label">{lessons.length === 1 ? 'The lesson' : 'The lessons'}</h3>
-        <ul>
-          {lessons.map((l) => (
-            <li key={l.id}>
-              <Link to={`/learn/${l.id}`} className="link font-semibold" {...during && { target: '_blank', rel: 'noreferrer' }}>{l.title}</Link>
-              {l.completed && <span className="text-good"> · passed</span>}
-              {!during && <span className="block text-muted">{l.summary.replaceAll('`', '')}</span>}
-            </li>
-          ))}
-        </ul>
+        {/* Beside open work, several lessons stay behind one button, so that the task keeps its room. */}
+        {during && lessons.length > 1 ? (
+          <div>
+            <Menu name="Lessons" label={`${lessons.length} lessons`} className="link flex w-max items-center gap-1 font-semibold" panelClass="max-w-[22rem] py-1">
+              {(close) => lessons.map((l) => (
+                <Link key={l.id} to={`/learn/${l.id}`} className={cn(menuRow, 'border-transparent hover:border-accent')} target="_blank" rel="noreferrer" onClick={close}>
+                  {l.title}{l.completed && <span className="text-good"> · passed</span>}
+                </Link>
+              ))}
+            </Menu>
+          </div>
+        ) : (
+          <ul>
+            {lessons.map((l) => (
+              <li key={l.id}>
+                <Link to={`/learn/${l.id}`} className="link font-semibold" {...during && { target: '_blank', rel: 'noreferrer' }}>{l.title}</Link>
+                {l.completed && <span className="text-good"> · passed</span>}
+                {!during && <span className="block text-muted">{l.summary.replaceAll('`', '')}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </>}
       {pages.length > 0 && <>
         <h3 className="label">In the manual</h3>

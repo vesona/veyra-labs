@@ -1,0 +1,263 @@
+{
+  "id": "macs",
+  "order": 77,
+  "title": "Macs",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 20,
+  "summary": "Find out what a Mac is doing, get past an app or a start that fails, and keep the user's files safe while you do it.",
+  "after": [
+    "support-troubleshooting"
+  ],
+  "parts": [
+    {
+      "title": "Look before you change anything",
+      "text": [
+        "A **Mac** is Apple's computer, and its system is **macOS**. When someone reports a fault, first find out which Mac it is and what it is doing now. Most of that takes a minute and changes nothing.",
+        "The method is the one you know: ask what changed, narrow it down, test one thing at a time. Phones are in [their own lesson](/learn/phones)."
+      ],
+      "list": [
+        "- **Apple menu > About This Mac**: the model, the memory and the macOS version. A line naming a chip means **Apple silicon**, Apple's own processor. Older Macs list an Intel processor, and some keys differ between the two\n- **System Settings > General > Storage**: how full the drive is, and with what\n- **Activity Monitor**: an app that shows what uses the processor and memory. Its **memory pressure** graph is green when memory is used well, yellow when more may be needed and red when the Mac needs more\n- **Terminal**: an app that opens a command line, where commands such as `ping` and `ssh` work much as on Linux"
+      ],
+      "steps": [
+        {
+          "name": "A ticket, filled in before touching anything",
+          "output": "Ticket:  \"My Mac is very slow since Monday\"\nAbout This Mac:   chip Apple M2, memory 8 GB\nStorage:          12 GB free of 256 GB\nMemory pressure:  red\nNew since Monday: a video call app that stays open",
+          "see": "Two things are short: memory and room. The new app is the first thing to test, by quitting it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you suspect, and what do you try first?",
+          "record": "Ticket:  \"Updates fail and saving is slow\"\nStorage:          1 GB free of 500 GB\nMemory pressure:  green\nMessage:          not enough space to install",
+          "answer": "The drive is nearly full. Make room, after checking that what you remove is backed up or not needed, then see whether the fault is gone.",
+          "working": [
+            "Memory pressure is green, so more memory would not help.",
+            "The updates fail for want of room, which the message itself says."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "An app that hangs or will not open",
+      "text": [
+        "An app that stops responding can be ended on its own, without restarting the Mac. Try to quit it the usual way first, so that it can save.",
+        "macOS also checks downloaded apps before it opens them. This check is called **Gatekeeper**: it looks for a known developer and for Apple's check that the app holds no known malicious software."
+      ],
+      "list": [
+        "- **Option + Command + Esc**, or **Apple menu > Force Quit**: pick the app that hangs and end it. Unsaved work in it can be lost\n- **Activity Monitor**: select a process and press the stop button to end something that has no window\n- **System Settings > Privacy & Security > Open Anyway**: allows one blocked app. Use it only when you trust where the app came from\n- **Disk image**: a downloaded file that opens like a removable disk. Copy the app from it to the **Applications** folder to keep it"
+      ],
+      "steps": [
+        {
+          "name": "A spreadsheet that stopped answering",
+          "output": "1. Wait a moment and try to quit it normally\n2. Option + Command + Esc\n3. Select the spreadsheet app, then Force Quit\n4. Open it again and look for a recovered copy",
+          "see": "Only that app is ended. Other apps keep their work."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Should you allow it? Say what you do.",
+          "record": "User:     \"A website said my player was out of date, so I downloaded this\"\nMessage:  Apple cannot check it for malicious software",
+          "answer": "Not yet. Ask where the file came from and what it is for, and get the app from the developer or the App Store. Allow it only if the source is one you trust.",
+          "working": [
+            "The warning means Apple has not checked the app.",
+            "A message that asks the user to hurry is a reason to stop."
+          ]
+        },
+        {
+          "task": "The user runs an app from its disk image every morning, and it is gone after each restart. What do you change?",
+          "answer": "Copy the app from the disk image into the Applications folder, then open that copy.",
+          "working": [
+            "The image is only a temporary disk."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A Mac that misbehaves or will not start",
+      "text": [
+        "Two ways of starting help here. **Safe mode** starts macOS while leaving out some software that loads at start. If the fault is gone there, suspect that software.",
+        "**macOS Recovery** is a separate startup area with repair tools. It works when the normal system cannot check itself. A Mac that does not answer at all can be switched off by holding the power button for up to 10 seconds."
+      ],
+      "list": [
+        "- **Safe mode, Apple silicon**: shut down, hold the power button until the startup options appear, select the disk, then hold **Shift** and click **Continue in Safe Mode**\n- **Safe mode, Intel**: start the Mac and hold **Shift** until the login window appears\n- **Recovery, Apple silicon**: shut down, hold the power button until the startup options appear, then choose **Options**\n- **Recovery, Intel**: start the Mac and hold **Command + R**\n- **Disk Utility > First Aid**: checks and repairs a drive. Run it from Recovery for the startup disk"
+      ],
+      "steps": [
+        {
+          "name": "A Mac that freezes soon after login",
+          "output": "Normal start:  freezes after a minute\nSafe mode:     works for an hour",
+          "see": "The hardware and the system can run. Look at what loads at login, and remove or update one item at a time."
+        },
+        {
+          "name": "A startup disk with errors",
+          "output": "1. Start up in Recovery\n2. Open Disk Utility\n3. Run First Aid on the volumes, then the disk\n4. If it cannot repair: copy off what you can, then erase and reinstall",
+          "see": "Repair first. Erasing is the last step, and only after the files are safe."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What does this tell you, and what is next?",
+          "record": "Normal start:  progress bar stops halfway\nSafe mode:     progress bar stops halfway",
+          "answer": "The fault stays when the extra software is left out, so it is unlikely to be the cause. Start up in Recovery and run First Aid on the startup disk.",
+          "working": [
+            "Each test removes one suspect."
+          ]
+        },
+        {
+          "task": "First Aid says it cannot repair a disk that still opens most files. The user has no backup. What do you do before anything else?",
+          "answer": "Copy the files that matter to another drive.",
+          "working": [
+            "A disk that cannot be repaired may get worse, and erasing it removes what is there."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keeping the files",
+      "text": [
+        "**Time Machine** is the backup built into macOS. It copies to another drive and keeps older versions, so a file can be brought back as it was.",
+        "**FileVault** encrypts the Mac's drive: without the password or another way to unlock it, the files cannot be read. That protects a stolen Mac, and it can also lock out the owner."
+      ],
+      "list": [
+        "- **Time Machine settings**: choose the backup drive with **Add Backup Disk**, and see when it last ran\n- **System Settings > Privacy & Security > FileVault**: turn encryption on or off\n- **Recovery key**: a long code that unlocks the disk if the password is forgotten. Keep it away from the Mac. Some people use their Apple Account for this instead"
+      ],
+      "steps": [
+        {
+          "name": "A file overwritten yesterday",
+          "output": "1. Connect the Time Machine drive\n2. Open the folder that held the file\n3. Open Time Machine and go back to before the change\n4. Select the file and restore it",
+          "see": "The backup keeps earlier versions, not only the newest."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Is this user safe if the Mac breaks today? Say what you would change.",
+          "record": "Time Machine drive:  kept in a drawer\nLast backup:         five weeks ago",
+          "answer": "No. The newest copy is five weeks old, so that much work would be lost. Connect the drive and let a backup finish, then agree when it will be connected.",
+          "working": [
+            "A backup protects what it held the last time it ran."
+          ]
+        },
+        {
+          "task": "A user turns FileVault on and saves the recovery key in a document on that Mac. What is wrong with that?",
+          "answer": "The document is on the locked disk. When the key is needed, it cannot be read.",
+          "working": [
+            "Keep a recovery key somewhere else."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A Mac that is lost",
+      "text": [
+        "**Find My** is Apple's service for locating a device that is signed in to an Apple Account with the feature turned on. It must be set up before the Mac goes missing.",
+        "A lock or an erase reaches the Mac only when it is on and connected to the internet."
+      ],
+      "list": [
+        "- **Find My**, or **icloud.com/find**: see where the Mac was, and play a sound if it is near\n- **Lost Mode**, shown as **Lost Mac** on the website: locks it\n- **Erase**: removes the data. Use it when you will not get the Mac back\n- Company Macs: the company's management service may lock or erase them too. Tell them at once"
+      ],
+      "steps": [
+        {
+          "name": "A Mac left on a train an hour ago",
+          "output": "1. Find it on icloud.com/find\n2. Turn on Lost Mac\n3. Report it, with the serial number\n4. Change passwords if someone could be signed in",
+          "see": "Locking comes before erasing, because an erase cannot be undone."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What can you still do, and what should the user not expect?",
+          "record": "Lost:      two days ago\nFind My:   on\nLocation:  offline",
+          "answer": "Mark it as lost now, so that the lock applies when it next comes online. Do not expect a location or a lock until then. Report it and sign the accounts out.",
+          "working": [
+            "A device that is off receives nothing."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Decide for yourself where to look."
+      ],
+      "goals": [
+        {
+          "task": "Write what you do, in order, for this ticket.",
+          "record": "Ticket:  \"It shows the Apple logo and restarts, again and again\"\nSince:   this morning\nBackup:  user is not sure",
+          "answer": "- Ask whether the files are backed up, and copy them off if not\n- Start up in safe mode and see whether it gets further\n- If not, run First Aid from Recovery\n- Only then think about erasing and reinstalling",
+          "working": [
+            "Keep the files safe, then test from the least change to the most."
+          ]
+        },
+        {
+          "task": "A leaver hands in a Mac with FileVault on, and you need a file from it. What do you need, and what do you do if nobody has it?",
+          "answer": "The password of an account that can unlock it, or the recovery key, or the company's stored key. Without any of them the disk cannot be read, so look for a backup or a synced copy.",
+          "working": [
+            "Moving the disk or reinstalling does not decrypt it."
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "lost",
+      "prompt": "A stolen Mac had company mail open in its browser. A colleague changes the mail password and calls the job done. What may still be true?",
+      "answer": "The thief's open session still works",
+      "wrong": [
+        "The new password is on the Mac",
+        "The mail account is now deleted",
+        "The Mac locked itself at once"
+      ],
+      "why": "A browser that is already signed in can go on until the sessions are ended. End them, and lock or erase the Mac.",
+      "hint": "Does a signed-in browser ask for the password again? Part 5."
+    },
+    {
+      "id": "vault",
+      "prompt": "FileVault is on, the password is forgotten and there is no recovery key or other way to reset it. A colleague suggests moving the disk to another Mac. Why will that fail?",
+      "answer": "The data stays encrypted",
+      "wrong": [
+        "The other Mac reads no disks",
+        "FileVault erases it on moving",
+        "Disk Utility has to open it"
+      ],
+      "why": "Encryption goes with the disk. The key or a backup is needed.",
+      "hint": "What does the disk hold without the key? Part 4."
+    },
+    {
+      "id": "safe",
+      "prompt": "A Mac crashes a few minutes after login. In safe mode it runs all afternoon. Where do you look?",
+      "answer": "At software that loads at start",
+      "wrong": [
+        "At a failing memory chip",
+        "At the screen and its cable",
+        "At the office network"
+      ],
+      "why": "Safe mode leaves some of that software out, and the fault left with it.",
+      "hint": "What was different in the second test? Part 3."
+    },
+    {
+      "id": "hang",
+      "prompt": "One app has frozen while a user has unsaved work open in two others. What do you do?",
+      "answer": "Force quit only the frozen app",
+      "wrong": [
+        "Hold the power button down",
+        "Restart the Mac straight away",
+        "Log the user out and in again"
+      ],
+      "why": "Ending one app leaves the others and their work alone.",
+      "hint": "Which step touches the least? Part 2."
+    },
+    {
+      "id": "backup",
+      "prompt": "A Mac's only copy of a folder is on its own drive, and Time Machine was never set up. The user asks for yesterday's version. What do you tell them?",
+      "answer": "There is no older copy to restore",
+      "wrong": [
+        "Time Machine kept one anyway",
+        "First Aid can bring it back",
+        "Safe mode shows old versions"
+      ],
+      "why": "Time Machine can only return what it copied, and it needs a drive chosen first.",
+      "hint": "What has to exist before a restore? Part 4."
+    }
+  ],
+  "practice": []
+}

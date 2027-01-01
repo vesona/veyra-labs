@@ -563,7 +563,7 @@ e Support set it, so support knows it until it is changed.
 
 
 # support
-= mac-force-quit 1 @phones-and-macs
+= mac-force-quit 1 @macs
 ? An app on a Mac has stopped responding. Which keys open the window for forcing it to quit?
 + Option, Command and Esc
 - Control, Option and Delete
@@ -571,7 +571,7 @@ e Support set it, so support knows it until it is changed.
 - Command and Space
 h The window is separate from the app that is stuck.
 e Option-Command-Esc opens Force Quit Applications. Command-Space opens Spotlight search.
-= mac-safe-mode 2 @phones-and-macs
+= mac-safe-mode 2 @macs
 ? A Mac misbehaves soon after every start. How do you test whether software that loads at startup is to blame?
 + Start it in safe mode
 - Open Disk Utility
@@ -579,7 +579,7 @@ e Option-Command-Esc opens Force Quit Applications. Command-Space opens Spotligh
 - Turn FileVault off
 h There is a way of starting that leaves extras out.
 e Safe mode helps you tell whether software that loads when the Mac starts is the cause, without deleting anything.
-= mac-gatekeeper 2 @phones-and-macs
+= mac-gatekeeper 2 @macs
 ? macOS blocks a program that a user downloaded from a website. What is it protecting them from?
 + Software from an unchecked or altered source
 - Programs that would use too much memory
@@ -587,7 +587,7 @@ e Safe mode helps you tell whether software that loads when the Mac starts is th
 - Apps that do not yet have a Time Machine copy
 h Think about where the program came from, and who vouches for it.
 e Gatekeeper checks that software is from an identified developer and notarized by Apple. Override it only if you trust the source.
-= mac-timemachine-yesterday 1 @phones-and-macs
+= mac-timemachine-yesterday 1 @macs
 ? A user overwrote a spreadsheet yesterday. Their Mac backs up with Time Machine. What can they do?
 + Restore the earlier copy from the backup
 - Nothing, as only one copy is ever kept
@@ -595,7 +595,7 @@ e Gatekeeper checks that software is from an identified developer and notarized 
 - Run First Aid on the startup disk
 h A backup that runs often keeps more than the latest version.
 e Time Machine keeps hourly backups for a day, daily ones for a month and weekly ones before that, while space lasts.
-= mac-timemachine-disk 2 @phones-and-macs
+= mac-timemachine-disk 2 @macs
 ? A Mac user wants to set up Time Machine and has only the computer itself. What do they need first?
 + A separate drive to back up to
 - A second user account
@@ -603,7 +603,7 @@ e Time Machine keeps hourly backups for a day, daily ones for a month and weekly
 - A newer version of Safari
 h A copy on the same drive is lost together with it.
 e Time Machine backs up to other storage, such as an external drive.
-= mac-pressure 2 @phones-and-macs
+= mac-pressure 2 @macs
 ? A Mac is slow with many apps open. In Activity Monitor, the memory pressure graph is red. What does that point to?
 + It is short of memory for this work
 - Its drive is about to fail
@@ -611,7 +611,7 @@ e Time Machine backs up to other storage, such as an external drive.
 - Its battery is worn out
 h Read the name of the graph.
 e Green means memory is being used well. Red means the Mac needs more memory than it has.
-= mac-recovery 3 @phones-and-macs
+= mac-recovery 3 @macs
 ? A Mac no longer starts up properly, and you want to check its startup disk before anything else. Where do you run that check?
 + In macOS Recovery, with Disk Utility
 - In Activity Monitor, under Disk
@@ -619,7 +619,7 @@ e Green means memory is being used well. Red means the Mac needs more memory tha
 - In the Console app, under Reports
 h The system on the disk may not be able to check itself.
 e macOS Recovery is a separate startup area with Disk Utility, whose First Aid can check the disk.
-= phone-safe-mode 2 @phones-and-macs
+= phone-safe-mode 2 @phones
 ? An Android phone keeps showing ads on its home screen. In safe mode they stop. What does that point to?
 + An app that was downloaded
 - A damaged touch screen
@@ -627,7 +627,7 @@ e macOS Recovery is a separate startup area with Disk Utility, whose First Aid c
 - A battery that is worn out
 h The fault stops when less is running.
 e If the problem stops in safe mode, an app is the likely cause. Remove recent downloads one at a time.
-= phone-reset-network 2 @phones-and-macs
+= phone-reset-network 2 @phones
 ? You are about to use `Reset Network Settings` on a user's iPhone. What do you warn them they will lose?
 + Saved Wi-Fi networks and their passwords
 - Their photos and messages on the phone
@@ -635,7 +635,7 @@ e If the problem stops in safe mode, an app is the likely cause. Remove recent d
 - The contacts saved to their account
 h The name says which part of the phone is reset.
 e It clears Wi-Fi, mobile and VPN settings. Their content stays.
-= phone-activation-lock 2 @phones-and-macs
+= phone-activation-lock 2 @phones
 ? A second-hand iPhone was erased, yet it asks for the previous owner's Apple Account. What is this?
 + Activation Lock, which they must remove
 - A fault that another erase will clear
@@ -643,7 +643,7 @@ e It clears Wi-Fi, mobile and VPN settings. Their content stays.
 - A passcode that expires in a week
 h It is meant to make a stolen phone useless.
 e Activation Lock ties the phone to its owner's account. The previous owner has to remove it from their account.
-= phone-before-sell 2 @phones-and-macs
+= phone-before-sell 2 @phones
 ? A user is giving their iPhone to a relative. The data is already on their new phone. What must they do to the old one?
 + Sign out of their account and erase it
 - Delete the photos and hand it over
@@ -651,7 +651,7 @@ e Activation Lock ties the phone to its owner's account. The previous owner has 
 - Turn it off until the battery runs flat
 h The next person should get none of the owner's data, and no lock.
 e Signing out and erasing removes their data and Activation Lock, so the relative can set it up.
-= phone-backup-space 2 @phones-and-macs
+= phone-backup-space 2 @phones
 ? An iPhone says its iCloud backup failed, although it is charging and on Wi-Fi. What do you check next?
 + Whether the iCloud account has room
 - Whether the SIM card has mobile credit
@@ -659,7 +659,7 @@ e Signing out and erasing removes their data and Activation Lock, so the relativ
 - Whether the screen is set to stay on
 h A backup has to be put somewhere.
 e A backup needs enough free iCloud storage. A profile from a company can also restrict it.
-= phone-private-mac 3 @phones-and-macs
+= phone-private-mac 3 @phones
 ? An office network admits only listed hardware addresses. A listed iPhone is still refused. What is the likely cause?
 + It uses a private Wi-Fi address there
 - Its iOS is newer than the router
@@ -667,7 +667,7 @@ e A backup needs enough free iCloud storage. A profile from a company can also r
 - Its Apple Account is signed out
 h Which address does the network actually see?
 e Phones can present a private MAC address to each network, which is not the hardware address on the list.
-= phone-app-permission 1 @phones-and-macs
+= phone-app-permission 1 @phones
 ? A flashlight app asks for access to your contacts. What is the sensible answer?
 + Refuse, as a flashlight does not need them
 - Allow, or the light cannot be turned on
@@ -675,7 +675,7 @@ e Phones can present a private MAC address to each network, which is not the har
 - Refuse, then erase the whole phone
 h Compare what it asks for with what it does.
 e Give an app only what its job needs. Permissions can be changed later in the settings.
-= phone-hotspot 1 @phones-and-macs
+= phone-hotspot 1 @phones
 ? A user's laptop is online through their phone's personal hotspot. What are they using up?
 + The phone's mobile data
 - The office's Wi-Fi allowance
@@ -683,7 +683,7 @@ e Give an app only what its job needs. Permissions can be changed later in the s
 - Their cloud storage space
 h Which device has the connection to the outside?
 e The phone shares its mobile connection, so the laptop's traffic counts against the phone's plan.
-= mac-disk-image 2 @phones-and-macs
+= mac-disk-image 2 @macs
 ? A user runs a new app from inside its downloaded disk image. After ejecting the image, the app is gone. What was skipped?
 + Copying it to the Applications folder
 - Restarting the Mac after downloading it
@@ -693,7 +693,7 @@ h Where was the app while it ran?
 e A disk image works like a removable disk. Drag the app to Applications to keep it.
 
 # support
-= hw-cmos-clock 2 @computer-hardware
+= hw-cmos-clock 2 @hardware-faults
 ? A desktop forgets the date and time whenever it has been unplugged overnight. What do you replace first?
 + The small battery on the mainboard
 - The power supply and its cable
@@ -701,7 +701,7 @@ e A disk image works like a removable disk. Drag the app to Applications to keep
 - The drive that holds the system
 h Something must keep the clock going while there is no mains power.
 e A coin cell on the mainboard keeps the clock. When it is flat, the time is lost without mains power.
-= hw-dead-first 1 @computer-hardware
+= hw-dead-first 1 @hardware-faults
 ? A desktop does nothing at all when the button is pressed: no lights and no fans. What do you check first?
 + That power reaches it: socket, cable and switch
 - That the system's boot loader is still installed
@@ -709,7 +709,7 @@ e A coin cell on the mainboard keeps the clock. When it is flat, the time is los
 - That the screen is set to the right input source
 h Nothing has started. What does everything else depend on?
 e Without power nothing else can be tested. Start with the cheapest things outside the case.
-= hw-no-signal 1 @computer-hardware
+= hw-no-signal 1 @hardware-faults
 ? The PC's fans spin and it makes its normal sounds, but the monitor says `No signal`. What do you try first?
 + The video cable and the monitor's input
 - A new processor in the same socket
@@ -717,7 +717,7 @@ e Without power nothing else can be tested. Start with the cheapest things outsi
 - A larger power supply in the case
 h Start between the two boxes.
 e A loose cable or the wrong input is common and quick to test. Then suspect the graphics card or its seating.
-= hw-new-ram 2 @computer-hardware
+= hw-new-ram 2 @hardware-faults
 ? Right after new memory is fitted, a PC beeps and shows no picture. What do you do first?
 + Shut down and seat the modules again
 - Reinstall the system from a USB stick
@@ -733,7 +733,7 @@ e A module that is not fully seated, or is the wrong type, stops the firmware's 
 - What speed the office network runs at
 h Not every module fits every computer.
 e Memory types are not interchangeable, and each board has a limit. Some laptops have it soldered in.
-= hw-smart 2 @computer-hardware
+= hw-smart 2 @hardware-faults
 ? A drive's health report shows a critical warning. The files still open. What do you do first?
 + Back up the files that matter
 - Defragment the drive to close up the gaps
@@ -757,7 +757,7 @@ e An SSD has no moving parts and finds scattered files far faster than a spinnin
 - A USB stick
 h One of these only holds what is in use right now.
 e RAM is working space. Drives of all kinds keep their files without power.
-= hw-boot-order 2 @computer-hardware
+= hw-boot-order 2 @hardware-faults
 ? A PC with a working system suddenly says it found nothing to boot. A USB stick was left in it. What do you try?
 + Remove the stick and start it again
 - Reinstall the system onto the drive
@@ -765,7 +765,7 @@ e RAM is working space. Drives of all kinds keep their files without power.
 - Add another memory module
 h Where does the firmware look first?
 e The firmware tries devices in the boot order. A stick ahead of the drive can stop the start.
-= hw-dust-heat 2 @computer-hardware
+= hw-dust-heat 2 @hardware-faults
 ? A PC shuts down by itself during heavy work, and its vents are gray with dust. What is the likely cause?
 + Overheating
 - A full drive
@@ -773,7 +773,7 @@ e The firmware tries devices in the boot order. A stick ahead of the drive can s
 - A wrong boot order
 h What is the dust in the way of?
 e Blocked vents stop heat leaving. The machine slows itself and then switches off to protect its parts.
-= hw-swollen 3 @computer-hardware
+= hw-swollen 3 @hardware-faults
 ? A laptop's touchpad is lifting and the case is bulging underneath. What do you do?
 + Stop using it and have the battery replaced
 - Press the case flat and carry on working
@@ -781,7 +781,7 @@ e Blocked vents stop heat leaving. The machine slows itself and then switches of
 - Put it somewhere warm to shrink back
 h Something inside is taking more room than it should.
 e A swollen battery should not be used. Do not press or puncture it, and follow the maker's guidance.
-= hw-one-port 1 @computer-hardware
+= hw-one-port 1 @hardware-faults
 ? A USB mouse does not work in one port, but works in the port beside it. What is the likely fault?
 + The first port itself
 - The mouse's own cable
@@ -789,7 +789,7 @@ e A swollen battery should not be used. Do not press or puncture it, and follow 
 - The system's boot loader
 h One thing changed between the two tries.
 e The same mouse on the same computer works elsewhere, so suspect what differs: the port.
-= hw-laptop-battery 2 @computer-hardware
+= hw-laptop-battery 2 @hardware-faults
 ? A laptop works on its charger and switches off the moment it is unplugged. Which part do you suspect?
 + The battery
 - The charger
@@ -797,7 +797,7 @@ e The same mouse on the same computer works elsewhere, so suspect what differs: 
 - The screen
 h What is supplying the power in each of the two cases?
 e On the charger the battery is not needed. Without it, only the battery can supply power.
-= phone-storage-full 2 @phones-and-macs
+= phone-storage-full 2 @phones
 ? A phone will not take photos or update its apps, and it says storage is almost full. What do you do first?
 + Free space, after making sure nothing needed is lost
 - Reset the phone to its factory settings straight away

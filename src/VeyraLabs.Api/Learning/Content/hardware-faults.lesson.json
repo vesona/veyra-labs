@@ -1,0 +1,262 @@
+{
+  "id": "hardware-faults",
+  "order": 71,
+  "title": "Finding the broken part",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 20,
+  "summary": "From what a computer does or does not do to the part at fault, without buying parts on a guess.",
+  "after": [
+    "computer-hardware"
+  ],
+  "parts": [
+    {
+      "title": "Narrow it down",
+      "text": [
+        "Hardware faults are found by removing suspects. Note how far the computer gets, ask what changed, and start outside the case: cables, power, the screen.",
+        "**POST** (power-on self-test) is the check the firmware runs at every start. A fault it finds can stop the start before anything shows."
+      ],
+      "list": [
+        "- **Unplug what is not needed**: docks, USB drives, printers. If it now starts, plug them back one at a time\n- **Swap with a known good part**: a cable, a charger, a memory module. If the fault follows the part, the part is it\n- **Maker's diagnostics**: many computers can test themselves before the system starts. On Dell, press **F12** at the logo and choose **Diagnostics**\n- **Before opening the case**: shut down, unplug, and disconnect a laptop's battery as its manual shows. Touch bare metal, or wear a wrist strap"
+      ],
+      "steps": [
+        {
+          "name": "A start that fails with everything plugged in",
+          "output": "All connected:             stops at the logo\nOnly keyboard and mouse:   starts\nDock back:                 starts\nExternal drive back:       stops at the logo",
+          "see": "The last thing added brings the fault back."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which part is at fault, and how do you know?",
+          "record": "Laptop A + charger 1:  no charge\nLaptop A + charger 2:  charges\nLaptop B + charger 1:  no charge",
+          "answer": "The charger. The laptop charges with another charger, and the first one fails on a second laptop too.",
+          "working": [
+            "The fault followed the charger."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "No sign of life, or no picture",
+      "text": [
+        "These are two different faults. With no lights and no fans, power is the question. With lights and fans but a black screen, the computer may be running with nothing to show for it."
+      ],
+      "list": [
+        "- **No lights, no fans**: the wall socket, the power cable, a power strip, the switch on the power supply\n- **Lights, no picture**: is the screen on, on the right input, with a sound cable?\n- **Monitor self-test**: many screens show a test box or menu with the video cable unplugged. Then the screen itself works\n- **Laptop**: an external screen tells whether the fault is the built-in panel"
+      ],
+      "steps": [
+        {
+          "name": "A desktop with a black screen",
+          "output": "Fans and lights:          on\nMonitor, cable unplugged: shows its self-test box\nCable back in:            \"No signal\"",
+          "see": "The screen works. Suspect the cable, the input, or what drives the picture."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What is probably broken, and what can you rule out?",
+          "record": "Built-in screen:  black\nExternal screen:  desktop, works normally",
+          "answer": "The laptop's own panel or its cable. The system, graphics and power work, since a second screen shows the desktop.",
+          "working": [
+            "Something that shows a picture has already done most of the start."
+          ]
+        },
+        {
+          "task": "A desktop is dead after an office move: no lights, no fans. Name three things to check before you open it.",
+          "answer": "The socket, the power cable and the switch on the power supply. A power strip that is off is a fourth.",
+          "working": [
+            "It was moved, so start with what was unplugged."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Beeps and blinking lights",
+      "text": [
+        "When the screen cannot be used, firmware reports a fault with **beep codes** or **blink codes**: a pattern of sounds or flashes. The meanings differ by maker and model.",
+        "Memory is a common cause, above all right after memory was added or the computer was moved."
+      ],
+      "list": [
+        "- Count the pattern, long and short, then look it up in the manual for that exact model\n- **Reseat memory**: take each module out and press it back until it clicks\n- **One module at a time**: shows whether a module or a slot is bad"
+      ],
+      "steps": [
+        {
+          "name": "Two modules, one slot at a time",
+          "output": "Module 1 in slot A:  starts\nModule 2 in slot A:  beeps, no picture\nModule 1 in slot B:  starts",
+          "see": "Both slots work and module 1 works. Module 2 is the bad part."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which part is at fault?",
+          "record": "Module 1 in slot A:  starts\nModule 2 in slot A:  starts\nModule 1 in slot B:  beeps\nModule 2 in slot B:  beeps",
+          "answer": "Slot B. Both modules work in slot A and neither works in slot B.",
+          "working": [
+            "The fault stayed with the slot."
+          ]
+        },
+        {
+          "task": "A PC gives three short beeps. A colleague says that means memory. What do you do before ordering any?",
+          "answer": "Look the code up in the manual for this model, then reseat the memory and test one module at a time.",
+          "working": [
+            "The same pattern can mean different things on different machines."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Drives, ports and devices",
+      "text": [
+        "If the computer passes its own check and then fails, look at what it starts from and what is plugged into it. A drive often warns before it dies."
+      ],
+      "list": [
+        "- **\"No boot device\"**: the firmware found nothing to start from. Check for a USB stick left in, then the boot order, then whether the firmware lists the drive at all\n- **Warnings, read errors, clicking**: copy the files first, then test or replace the drive\n- **A device that fails**: try another port, then the device on another computer"
+      ],
+      "steps": [
+        {
+          "name": "A mouse that stopped",
+          "output": "Same mouse, port 2:            works\nSame mouse, other computer:    works\nAnother mouse, port 1:         fails",
+          "see": "The mouse is fine. Port 1 is not."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What has failed, as far as you can tell?",
+          "record": "Screen:            No boot device\nUSB sticks:        none\nFirmware, drives:  none listed",
+          "answer": "The drive, or its connection: the firmware no longer lists it. Check the cable on a desktop, and expect to restore from backup.",
+          "working": [
+            "Changing the boot order cannot help with a drive that is not seen."
+          ]
+        },
+        {
+          "task": "What do you do before you test anything else, and why?",
+          "record": "Drive health:   critical warning\nFiles:          most still open\nLast backup:    never",
+          "answer": "Copy the files that matter to another drive. The warnings say the drive may fail, and tests make it work harder.",
+          "working": [
+            "What cannot be made again comes first."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Heat, batteries and the clock",
+      "text": [
+        "Some faults come and go with time. A computer that is too hot slows down or switches off to protect itself. Batteries age, and one of them is easy to forget.",
+        "A small coin battery on the mainboard keeps the clock, and on some machines settings, while the computer has no power."
+      ],
+      "list": [
+        "- **Hot, loud, slow, sudden off**: blocked vents, dust, a fan that does not turn, a soft surface\n- **A laptop that works only on its charger**: suspect the main battery\n- **A swollen battery** (lifting touchpad or keyboard, bulging case): stop using the laptop, unplug it, do not press on it, and have the battery replaced\n- **Wrong date after being unplugged**: the coin battery"
+      ],
+      "steps": [
+        {
+          "name": "A PC that switches off in the afternoon",
+          "output": "Morning:    fine\nAfternoon:  fan loud, then off\nVents:      packed with dust",
+          "see": "Time and noise point to heat. Clear the vents before you suspect a part."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you tell the user to do today?",
+          "record": "Ticket:  \"The trackpad is hard to click and the laptop rocks on the desk\"\nAge:     four years",
+          "answer": "Stop using the laptop and unplug the charger. Do not press the case flat. Send it in to have the battery replaced.",
+          "working": [
+            "A swollen battery is damaged."
+          ]
+        },
+        {
+          "task": "A server's clock is wrong after every power cut, and correct while it stays on. What do you replace?",
+          "answer": "The coin battery on the mainboard.",
+          "working": [
+            "Only the time without mains power is lost."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Decide for yourself what to test."
+      ],
+      "goals": [
+        {
+          "task": "Write your first three tests, in order.",
+          "record": "Ticket:  \"Black screen since I added memory yesterday\"\nLights:  on\nSound:   beeping",
+          "answer": "- Unplug everything that is not needed and try again\n- Listen and watch for a beep or blink pattern, and look it up\n- Reseat the memory, then try one module at a time",
+          "working": [
+            "It changed with the memory upgrade, but begin with what costs nothing."
+          ]
+        },
+        {
+          "task": "A laptop shuts off during video calls, only when it sits on the sofa. What is going on?",
+          "answer": "It overheats: the sofa blocks its vents. Use it on a hard surface and clear the vents.",
+          "working": [
+            "One condition changes, and the fault goes with it."
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "follow",
+      "prompt": "A monitor stays black on PC 1. You move the monitor and its cable to PC 2 and it stays black. What is now likely?",
+      "answer": "The monitor or its cable is at fault",
+      "wrong": [
+        "PC 1 has a dead power supply",
+        "Both PCs have the same bad memory",
+        "The system on PC 1 is damaged"
+      ],
+      "why": "The fault followed the part that you moved.",
+      "hint": "What stayed the same in both tries? Part 1."
+    },
+    {
+      "id": "post",
+      "prompt": "A PC beeps in a pattern and never shows a picture. Where do the meanings of the pattern come from?",
+      "answer": "The maker's manual for that model",
+      "wrong": [
+        "The operating system's event log",
+        "A single code list for all PCs",
+        "The label on the memory module"
+      ],
+      "why": "Makers choose their own patterns, and they differ between models.",
+      "hint": "Who wrote the firmware that beeps? Part 3."
+    },
+    {
+      "id": "stick",
+      "prompt": "A working PC says it has no boot device, the morning after a file was copied from a USB stick. What is the cheapest thing to try?",
+      "answer": "Remove the stick and start again",
+      "wrong": [
+        "Install the system once more",
+        "Fit a new drive and restore",
+        "Replace the power supply"
+      ],
+      "why": "The firmware may be trying the stick first.",
+      "hint": "What is still plugged in? Part 4."
+    },
+    {
+      "id": "panel",
+      "prompt": "A laptop's screen is black, and an external monitor shows the desktop. What does that tell you?",
+      "answer": "The computer itself is running",
+      "wrong": [
+        "The memory has failed",
+        "The drive cannot be read",
+        "The system will not load"
+      ],
+      "why": "A desktop on the second screen means the start finished.",
+      "hint": "What must work before a desktop can appear? Part 2."
+    },
+    {
+      "id": "swollen",
+      "prompt": "A laptop's case is bulging under the keyboard, and it still works. Its owner wants to finish the week with it. What do you tell them?",
+      "answer": "Stop using it until the battery is replaced",
+      "wrong": [
+        "Use it on the charger only until Friday",
+        "Press the case flat and carry on working",
+        "Run the battery empty and then continue"
+      ],
+      "why": "A swollen battery is damaged. Do not use, press or puncture it.",
+      "hint": "What takes up more room than it should? Part 5."
+    }
+  ],
+  "practice": []
+}

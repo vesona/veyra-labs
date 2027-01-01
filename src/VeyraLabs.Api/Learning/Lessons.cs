@@ -128,7 +128,12 @@ public static class LessonLibrary
     /// <summary>Every lesson, in teaching order. A mistake in a file stops the app, so tests read them all.</summary>
     public static readonly Lesson[] All = Load();
 
-    public static Lesson? Find(string id) => All.FirstOrDefault(l => l.Id == id);
+    public static Lesson? Find(string id)
+    {
+        // A lesson that was split keeps its old address, for bookmarks and links: it opens the first part.
+        var now = id == "phones-and-macs" ? "macs" : id;
+        return All.FirstOrDefault(l => l.Id == now);
+    }
 
     /// <summary>The lessons that count under a system.</summary>
     public static Lesson[] For(string os) => All.Where(l => l.Os == os).ToArray();

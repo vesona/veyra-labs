@@ -1,0 +1,295 @@
+{
+  "id": "phones",
+  "order": 78,
+  "title": "Phones: iPhone and Android",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 22,
+  "summary": "Where to look on an iPhone and an Android phone, how to fix the common faults, and what to do when one is lost, replaced or shared with work.",
+  "after": [
+    "macs"
+  ],
+  "parts": [
+    {
+      "title": "Which phone, and what is it saying",
+      "text": [
+        "An **iPhone** runs Apple's **iOS**. Most other phones run **Android**, made by Google and changed by each maker, so names and places in the settings differ a little between Android phones.",
+        "Start with the exact words of the message, then look at storage, updates and the battery. Each app asks before it uses things such as the camera or the location, and you can refuse."
+      ],
+      "list": [
+        "- iPhone **Settings > General > iPhone Storage**: what uses the room\n- iPhone **Settings > General > Software Update**: the version and waiting updates\n- iPhone **Settings > Battery > Battery Health**: **maximum capacity** is how much the battery holds compared with when it was new\n- Android **Settings > Storage**: what uses the room\n- Android **Settings > Apps**, choose the app, then **Permissions**: allow or refuse each one"
+      ],
+      "steps": [
+        {
+          "name": "A phone that will not take photos",
+          "output": "Message:         storage almost full\niPhone Storage:  videos 41 GB, apps 12 GB\nFree:            0.3 GB",
+          "see": "The message names the shortage. Check the videos are kept somewhere else before any are removed."
+        },
+        {
+          "name": "A battery that empties by noon",
+          "output": "Phone:             iPhone, three years old\nMaximum Capacity:  71%",
+          "see": "The battery holds much less than it did. Replacing it is the likely cure."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Is the battery worn? Say where you look next.",
+          "record": "Complaint:         empties by noon since last week\nMaximum Capacity:  97%",
+          "answer": "No, it holds almost what it did when new. Look at what uses the power: a new app, location use or a weak signal.",
+          "working": [
+            "A worn battery shows a low maximum capacity."
+          ]
+        },
+        {
+          "task": "A game wants access to contacts and the microphone. The user asks what to allow.",
+          "answer": "Refuse what the game does not need to work. They can change it later in the settings if something they want stops working.",
+          "working": [
+            "Give an app only what its job needs."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "One app, or the whole phone",
+      "text": [
+        "Find out whether one app fails or the whole phone does. Then go from the gentlest step to the strongest: close and reopen, restart, update, and only then remove the app or its data.",
+        "A **force restart** restarts a phone that no longer answers. Android phones also have a **safe mode**: if a fault stops there, a downloaded app is the likely cause."
+      ],
+      "list": [
+        "- iPhone with Face ID, force restart: press and release volume up, then volume down, then hold the side button until the Apple logo appears\n- iPhone **Offload App**: removes the app but keeps its documents and data. **Delete App** removes both\n- Android **safe mode**: how to start it differs by maker, so look up the phone. A normal restart leaves it\n- Before you delete an app or clear its data: check that what is in it is kept somewhere else"
+      ],
+      "steps": [
+        {
+          "name": "Adverts over the home screen",
+          "output": "Normal start:  adverts every few minutes\nSafe mode:     none for an hour\nInstalled last week: a torch app, a phone cleaner",
+          "see": "An app is likely the cause. Restart normally and remove the newest ones one at a time."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you try first, and what do you avoid for now?",
+          "record": "Fault:  the notes app closes on opening\nOther apps: fine\nNotes:  never synced",
+          "answer": "Restart the phone and update the app. Avoid deleting it until you know the notes are saved somewhere else.",
+          "working": [
+            "Deleting an app can delete what only it holds."
+          ]
+        },
+        {
+          "task": "A full iPhone needs room for an update, and the user wants to keep a large app's saved files. Which choice fits?",
+          "answer": "Offload App: the app goes, its documents and data stay, and it can be installed again.",
+          "working": [
+            "Delete App would remove the saved files too."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When the network is the problem",
+      "text": [
+        "A phone has two ways out: **Wi-Fi** and the mobile network. Trying both splits the fault between the phone and one network.",
+        "A phone can also share its mobile connection with a laptop. This is a **hotspot**, and the laptop's traffic then uses the phone's data."
+      ],
+      "list": [
+        "- **Wi-Fi off, then on mobile data**: does the same app work?\n- iPhone **Settings > General > Transfer or Reset iPhone > Reset > Reset Network Settings**: removes saved Wi-Fi networks and passwords, mobile settings and VPN settings\n- **Private Wi-Fi address**: a phone can show each network a made-up hardware address. A network that only admits listed addresses may then refuse it"
+      ],
+      "steps": [
+        {
+          "name": "Splitting the phone from the network",
+          "output": "On Wi-Fi:       mail app fails\nOn mobile data: mail app works",
+          "see": "The phone, the app and the account work. Look at the Wi-Fi network."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you suspect?",
+          "record": "Office Wi-Fi:  no app can connect\nHome Wi-Fi:    no app can connect\nMobile data:   no app can connect",
+          "answer": "The phone itself or its settings, since two separate networks fail. Restart it, then check whether a VPN or an update explains it before resetting anything.",
+          "working": [
+            "One network cannot break the other."
+          ]
+        },
+        {
+          "task": "Before resetting network settings on a manager's iPhone, what do you check?",
+          "answer": "That you, or they, have the passwords of the Wi-Fi networks they need, and how the work VPN gets set up again.",
+          "working": [
+            "The reset removes them all."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A lost or stolen phone",
+      "text": [
+        "Act quickly, and start with what can be undone. Both systems can show where a phone is and lock it from another device, if that was turned on before the loss.",
+        "An iPhone is tied to its owner's Apple Account by **Activation Lock**, which stops a stranger from setting it up as their own."
+      ],
+      "list": [
+        "- iPhone: **Find My**, or **icloud.com/find**. **Mark As Lost** locks it. **Erase** is the last step. Do not remove it from Find My afterwards, or Activation Lock goes too\n- Android: **Find Hub**. **Mark as lost** locks it. **Factory reset** erases it, and it then no longer shows on the map\n- Then the accounts: **end the sessions** still signed in, change passwords, and tell the mobile company"
+      ],
+      "steps": [
+        {
+          "name": "A phone left in a taxi",
+          "output": "1. Find it and play a sound\n2. Mark it as lost, with a number to call\n3. Still not back: erase it\n4. End its sign-ins and tell the mobile company",
+          "see": "Each step is stronger than the one before. Erasing an Android phone ends the search."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The user wants it erased now. What do you say first?",
+          "record": "Phone:     Android, lost ten minutes ago\nLocation:  the office car park\nBackup:    off",
+          "answer": "It is still nearby and can be found. Lock it as lost and play a sound. Erasing cannot be undone, and photos not backed up would go.",
+          "working": [
+            "Start with what can be taken back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A new phone, or a phone passed on",
+      "text": [
+        "Move everything before you wipe anything. A **sign-in app** gives the second proof at sign-in, and it must work on the new phone before the old one is erased.",
+        "Then the old phone must lose both the data and the tie to its owner."
+      ],
+      "list": [
+        "- **Backup**: iCloud on iPhone, Google's backup on Android. Check that it finished, and that there is room\n- **Google Authenticator**: codes saved to a Google Account appear after signing in. Otherwise use **Transfer codes** on the old phone\n- iPhone, before passing on: sign out of the Apple Account and choose **Erase All Content and Settings**\n- Android, before passing on: remove the Google Account, then factory reset. Reset with the account still on it, and the next person is asked to sign in to it"
+      ],
+      "steps": [
+        {
+          "name": "A new phone on Friday",
+          "output": "1. Back up the old phone\n2. Set up the new one and restore\n3. Move the sign-in app and test one sign-in\n4. Sign out and erase the old phone",
+          "see": "The old phone stays the way back in until the new one is proven."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What was left undone, and who has to do it?",
+          "record": "Handed down:  an iPhone, erased by a colleague\nOn setup:     asks for the previous owner's Apple Account",
+          "answer": "The previous owner's account was never removed. The previous owner has to remove the phone from their Apple Account. Another erase will not clear it.",
+          "working": [
+            "Activation Lock belongs to the account, not to what is stored."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A phone that work also uses",
+      "text": [
+        "**Mobile device management** (MDM) lets a company set up phones, require a screen lock, install apps and, on some, erase them.",
+        "On a personal Android phone, a **work profile** keeps work apps and data apart from private ones. The company sees some details of the device, but not the personal apps or files."
+      ],
+      "list": [
+        "- Work profile: the company manages what is in it, and can set passcode rules for the phone\n- Removing the profile removes its apps and data. Personal apps and files stay\n- A **company-owned** phone gives the company more control, including over the personal side"
+      ],
+      "steps": [
+        {
+          "name": "What an employer can see on a personal Android phone with a work profile",
+          "output": "Seen:      model, serial number, system version, work apps\nNot seen:  private photos, private apps, private messages",
+          "see": "Knowing this, you can answer the question honestly."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The user asks whether the company can now read their holiday photos. Answer them.",
+          "record": "Phone:  the user's own Android\nSetup:  work profile added today",
+          "answer": "No. With a work profile on a phone they own, personal apps and files are not visible to the company. It can see details such as the model and what is in the work profile.",
+          "working": [
+            "Say what is seen as well as what is not."
+          ]
+        },
+        {
+          "task": "A leaver's phone had company mail in a work profile, and one company file saved to the ordinary Downloads folder. You remove the profile. What is left?",
+          "answer": "The saved file. Ask them to delete it, record it, and end their sign-ins.",
+          "working": [
+            "Control stops at the edge of the work profile."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Decide for yourself where to look."
+      ],
+      "goals": [
+        {
+          "task": "Write the first three things you do.",
+          "record": "Call:   \"My phone was taken from my bag an hour ago\"\nPhone:  personal, with work mail\nFind:   turned on",
+          "answer": "- Find it with Find My or Find Hub and mark it as lost\n- End the work account's sessions and change its password\n- Tell the company, so that the management service can act",
+          "working": [
+            "Lock first, then close the ways in."
+          ]
+        },
+        {
+          "task": "Since yesterday one banking app will not load on the office Wi-Fi, and works at home. Where do you look?",
+          "answer": "At the office network, for example what it blocks, and any VPN that is on only at work.",
+          "working": [
+            "The app, phone and account work elsewhere."
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "split",
+      "prompt": "One app fails on Wi-Fi and on mobile data, while other apps work on both. What is now unlikely?",
+      "answer": "A fault in one network",
+      "wrong": [
+        "A fault in that app",
+        "Old data kept by the app",
+        "An update the app needs"
+      ],
+      "why": "Two separate networks give the same failure, so the cause travels with the phone or the app.",
+      "hint": "What did changing the network change? Part 3."
+    },
+    {
+      "id": "factor",
+      "prompt": "A person wiped their old phone, then found the sign-in app was not moved and its codes were saved nowhere else. What happens at the next sign-in?",
+      "answer": "They cannot give the second proof",
+      "wrong": [
+        "The new phone makes the codes",
+        "The password alone is enough",
+        "The codes move with the SIM card"
+      ],
+      "why": "Move the second factor, or set up another way in, before wiping.",
+      "hint": "Where did the codes live? Part 5."
+    },
+    {
+      "id": "byod",
+      "prompt": "An employee saved a company file in their own photo album. They leave, and the company removes the work profile. What happens to the file?",
+      "answer": "It stays on the phone",
+      "wrong": [
+        "It goes with the work profile",
+        "It returns to the company",
+        "It is locked until they return"
+      ],
+      "why": "Removing the work profile touches only what is inside it.",
+      "hint": "Where was the file saved? Part 6."
+    },
+    {
+      "id": "erase",
+      "prompt": "An Android phone is gone for good, and its owner has asked you to erase it. What do you warn them first?",
+      "answer": "It will no longer show on the map",
+      "wrong": [
+        "It will call the police by itself",
+        "Their Google Account is deleted",
+        "The work mail moves to another phone"
+      ],
+      "why": "After a factory reset through Find Hub the phone cannot be located.",
+      "hint": "What does erasing end? Part 4."
+    },
+    {
+      "id": "safe",
+      "prompt": "An Android phone is slow and shows pop-ups. In safe mode both stop. What do you do next?",
+      "answer": "Remove recent apps one at a time",
+      "wrong": [
+        "Replace the phone's battery",
+        "Reset the office Wi-Fi router",
+        "Turn off mobile data for good"
+      ],
+      "why": "The fault went with the downloaded apps, so find the one that causes it.",
+      "hint": "What was left out in safe mode? Part 2."
+    }
+  ],
+  "practice": []
+}

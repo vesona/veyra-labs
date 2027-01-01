@@ -79,7 +79,7 @@
     {
       "title": "What was run",
       "text": [
-        "Each sudo command gets one line. After the time and the machine's name comes the person who typed `sudo`, and then three facts."
+        "Each sudo command gets one line. After the time and the machine's name comes `sudo` with a number, then the person who typed it, and then three facts."
       ],
       "list": [
         "- `PWD`: the folder the person was in\n- `USER`: the user the command ran as\n- `COMMAND`: the command, with the full path of the program\n- `TTY`: the terminal the command was typed in"
@@ -116,10 +116,11 @@
       "text": [
         "The **journal** is the system's own record of messages. `journalctl` reads it, and it can pick by service, by program and by time.",
         "A time can be a word, such as `today` or `yesterday`. It can also be `\"1 hour ago\"`, or a date and time in quotes.",
+        "On a real server, the messages of the SSH service, `sshd`, include the sign-ins. This practice server lists those only under the program's name.",
         "Three other commands answer questions about people. Keeping the journal after a restart is covered in the [logs lesson](/learn/rhcsa-logs)."
       ],
       "list": [
-        "- `sudo journalctl -u sshd`: messages of the SSH service\n- `sudo journalctl -t sshd-session`: messages of that program, the name before the `[`\n- `--since` and `--until`: where to start and stop, by time\n- `last`: past sign-ins and restarts. `sudo lastb`: failed sign-ins\n- `sudo -l`: what your account may run with sudo"
+        "- `sudo journalctl -u sshd`: messages of the SSH service\n- `sudo journalctl -t sshd-session`: messages of that program, the name before the `[`\n- `--since` and `--until`: where to start and stop, by time\n- `--since \"2026-12-31 14:00\"`: a clock time needs a date. `yesterday` cannot take one\n- `last`: past sign-ins and restarts. `sudo lastb`: failed sign-ins\n- `sudo -l`: what your account may run with sudo"
       ],
       "steps": [
         {
@@ -142,10 +143,9 @@
       ],
       "goals": [
         {
-          "task": "Show what the SSH service itself has reported today.",
-          "command": "sudo journalctl -u sshd --since today",
-          "output": "Jan 01 03:45:52 servera systemd[1]: Starting sshd.service - OpenSSH server daemon...\nJan 01 03:45:52 servera systemd[1]: Started sshd.service - OpenSSH server daemon.",
-          "note": "A real server also lists the sign-ins here. This practice server shows only the service starting."
+          "task": "Show the two newest messages of the program that handles sign-ins.",
+          "command": "sudo journalctl -t sshd-session -n 2",
+          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356"
         },
         {
           "task": "Find out what your own account may run with sudo.",
@@ -213,11 +213,11 @@
     },
     {
       "id": "narrow2",
-      "prompt": "Which shows only SSH messages from 14:00 to 15:00 yesterday?",
-      "answer": "`journalctl -u sshd --since \"yesterday 14:00\" --until \"yesterday 15:00\"`",
+      "prompt": "Which shows only SSH messages from 14:00 to 15:00 on 31 December 2026?",
+      "answer": "`journalctl -u sshd --since \"2026-12-31 14:00\" --until \"2026-12-31 15:00\"`",
       "wrong": [
-        "`journalctl -u sshd --since yesterday`",
-        "`journalctl --since yesterday --until today`",
+        "`journalctl -u sshd --since 2026-12-31`",
+        "`journalctl --since 2026-12-31 --until 2027-01-01`",
         "`journalctl -u sshd -n 14`"
       ],
       "why": "`--since` and `--until` set both ends.",

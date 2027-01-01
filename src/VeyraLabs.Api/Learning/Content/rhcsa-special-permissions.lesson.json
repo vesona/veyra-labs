@@ -23,7 +23,7 @@
     {
       "title": "setuid: run as the owner",
       "text": [
-        "Sometimes an ordinary user must do one thing that only the owner of a file may do. Changing your password writes to `/etc/shadow`, the file of passwords, which ordinary users cannot touch. A switch called **setuid** solves this. You are root here."
+        "Sometimes an ordinary user must do one thing that only the owner of a file may do. Changing your password writes to `/etc/shadow`, the file that holds everyone's password in scrambled form, which ordinary users cannot touch. A switch called **setuid** solves this. You are root here."
       ],
       "steps": [
         {

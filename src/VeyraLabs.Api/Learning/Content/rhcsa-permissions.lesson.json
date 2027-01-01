@@ -176,7 +176,7 @@
         },
         {
           "type": "mkdir /srv/demo",
-          "see": "`/srv` is the folder for files a server shares, so other people can reach what is in it."
+          "see": "`/srv` is the usual folder for files a server shares. Other users can reach what is in it."
         },
         {
           "type": "cd /srv/demo",

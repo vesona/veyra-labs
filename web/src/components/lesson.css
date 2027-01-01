@@ -54,8 +54,6 @@
 .do-steps > li > * { min-width: 0; }
 .your-turn { margin-top: 1.75rem; }
 .your-turn h3 { margin-bottom: 0.25rem; font-weight: 700; }
-.goals { list-style: decimal; padding-left: 1.5rem; }
-.goals > li { padding-block: 0.5rem; }
 /* A command to compare is read whole, so a long one wraps. What it prints keeps its columns. */
 .your-turn .code:first-child pre.code-body, .goals .code pre.code-body:has(.code-mark) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code { margin-top: 0.75rem; overflow: hidden; border-radius: 6px; background: #0c1210; color: #d5e4d9; color-scheme: dark; border: 1px solid var(--line); }

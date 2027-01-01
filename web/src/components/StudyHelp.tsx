@@ -39,8 +39,8 @@ export function Recap({ lesson, className }: { lesson: LessonView; className?: s
         <ol>
           {lesson.parts.map((part, i) => {
             const words = wordsOf(saidIn(part))
-            // The lists that close a part's steps sum it up. A part without them is summed up by its commands.
-            const lists = part.steps ? listsOf(part.then ?? []) : []
+            // The lists that close a part sum it up. A part without them is summed up by its commands.
+            const lists = listsOf(part.then ?? [])
             const steps = lists.length ? [] : [...typedIn(part), ...(part.walk ?? []).filter((s) => !s.where)]
             return (
               <li key={part.title} className="border-t border-line py-3">

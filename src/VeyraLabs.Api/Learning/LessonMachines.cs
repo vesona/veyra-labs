@@ -98,7 +98,8 @@ public static partial class LessonMachines
         foreach (var next in typed)
         {
             var line = next;
-            if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal))
+            // Three signs, <<<, hand over one text and wait for nothing.
+            if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal) && !line.Contains("<<<", StringComparison.Ordinal))
             {
                 document.Add(line);
                 if (document.Count == 1 || line != document[0].Split("<<")[1].Trim(' ', '\'', '-')) continue;

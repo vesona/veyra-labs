@@ -104,7 +104,7 @@ export function Goals({ id, goals, prompt, open }: { id: string; goals: Exercise
     <Note as="section" aria-label="Your turn" tone="accent" className="your-turn">
       <h3>Your turn</h3>
       {open && <p className="mt-2"><Button type="button" size="sm" variant="secondary" onClick={open}>Open the terminal</Button></p>}
-      <ol className="goals">{goals.map((goal, i) => <Goal key={goal.task} id={`${id}.${i}`} goal={goal} prompt={prompt} />)}</ol>
+      <ol className="goals task-steps">{goals.map((goal, i) => <Goal key={goal.task} id={`${id}.${i}`} goal={goal} prompt={prompt} />)}</ol>
     </Note>
   )
 }

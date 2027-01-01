@@ -34,8 +34,8 @@ about this" open and close. `then` holds words that only make sense after the ex
 4. **Clarity and accuracy come before simple words.** Ask of every definition what wrong idea a beginner could take.
 5. **Explain a term before using it**, also inside a list: say what a match is before `-v` shows the lines without one.
 6. **No typing of given commands.** Examples show; goals say what to achieve. Independence first.
-7. **Outputs are real and whole.** Copy what the practice server prints. The test looks only for the words, so read each
-   one. Where it is long, show its first lines and say there is more.
+7. **Outputs are real and whole.** Copy what the practice server prints, whole lines and not a word of one. A test
+   checks that each line shown is printed. Where it is long, show its first lines and say there is more.
 8. **Few examples, and a calm page.**
 9. **Never a solution, cause or clue to a task** of the app, in an example or a goal. Examples do not give goals away:
    they use another file or other words.

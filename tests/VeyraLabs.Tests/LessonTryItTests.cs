@@ -74,6 +74,15 @@ public partial class LessonTryItTests
             LessonMachines.Forget(lesson.Id);
             var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
             if (view.Root) shell.Run("sudo -i");
+            // A lesson in the standard shape shows whole lines, so that the learner can compare. The names that ls sets
+            // beside each other come one on a line here.
+            var standard = lesson.Parts.Any(p => p.List is not null);
+            void Whole(string name, string expected, string said)
+            {
+                static string[] Lines(string text) => [.. text.Replace("'", "").Split('\n').Select(l => string.Join(' ', Words(l))).Where(l => l.Length > 0)];
+                var (shown, printed) = (Lines(expected), Lines(said));
+                if (shown.FirstOrDefault(l => printed.OrderByDescending(p => p.Length).Aggregate(l, (rest, p) => rest.Replace(p, "")).Trim().Length > 0) is { } part) broken.Add($"{lesson.Id}: {name}: shows a part of a line: {part}\n{said}");
+            }
             void Run(string line, string expected)
             {
                 var result = shell.Run(line);
@@ -81,6 +90,7 @@ public partial class LessonTryItTests
                 var there = Words(said.Replace("'", "")).ToHashSet();
                 var missing = Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {line}: not printed: {string.Join(' ', missing)}\n{said}");
+                else if (standard) Whole(line, expected, said);
                 if (said.Contains("command not found", StringComparison.Ordinal)) broken.Add($"{lesson.Id}: {line}: {said}");
             }
             // The lines of a question or a goal are typed one after the other, and what is expected may come from any of them.
@@ -95,6 +105,7 @@ public partial class LessonTryItTests
                 var there = Words(said.ToString().Replace("'", "")).ToHashSet();
                 var missing = Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {name}: not printed: {string.Join(' ', missing)}\n{said}");
+                else if (standard) Whole(name, expected, said.ToString());
             }
             foreach (var part in lesson.Parts)
             {

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
 using Xunit;
@@ -128,6 +129,35 @@ public class RhcsaTaughtFirstTests
                     .Select(t => $"day {day}, {id}: \"{t.Used.Trim()}\" is taught later, in {t.TaughtIn[0]}"));
                 early.AddRange(Ideas.Where(i => task.Ticket.Contains(i.Word, StringComparison.OrdinalIgnoreCase) && !i.TaughtIn.Any(read.Contains))
                     .Select(i => $"day {day}, {id}: the ticket says \"{i.Word.Trim()}\", taught later in {i.TaughtIn[0]}"));
+            }
+        }
+        Assert.True(early.Count == 0, string.Join('\n', early));
+    }
+
+    /// <summary>The lessons a task's screen names (web/src/lib/rhcsaHelp.ts) are all read by the task's day.</summary>
+    [Fact]
+    public void Every_lesson_named_beside_a_task_has_been_read()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "web", "src", "lib", "rhcsaHelp.ts"))) folder = folder.Parent;
+        // A row is: [/which tasks/, ['lesson', 'lesson'], ['manual pages']],
+        var rows = Regex.Matches(File.ReadAllText(Path.Combine(folder!.FullName, "web", "src", "lib", "rhcsaHelp.ts")), @"^\s*\[/(.*)/, \[(.*?)\], \[", RegexOptions.Multiline)
+            .Select(row => (Fits: new Regex(row.Groups[1].Value), Lessons: Regex.Matches(row.Groups[2].Value, "'([^']+)'")
+                .Select(l => l.Groups[1].Value.StartsWith("rocky-", StringComparison.Ordinal) ? l.Groups[1].Value : "rhcsa-" + l.Groups[1].Value).ToArray()))
+            .ToArray();
+        Assert.NotEmpty(rows);
+
+        var read = new HashSet<string>();
+        var early = new List<string>();
+        var day = 0;
+        foreach (var each in RhcsaStudy.Plan.Days)
+        {
+            day++;
+            read.UnionWith(each.Lessons ?? []);
+            foreach (var id in each.Tasks ?? [])
+            {
+                var named = rows.FirstOrDefault(r => r.Fits.IsMatch(id["rhcsa-".Length..])).Lessons ?? [];
+                early.AddRange(named.Where(l => !read.Contains(l)).Select(l => $"day {day}, {id}: names {l}, which comes later"));
             }
         }
         Assert.True(early.Count == 0, string.Join('\n', early));

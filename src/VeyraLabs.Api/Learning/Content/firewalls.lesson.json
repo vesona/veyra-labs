@@ -4,7 +4,7 @@
   "title": "When a firewall is in the way",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "Why a running, listening service can still be unreachable, and how to open only the port you need.",
   "after": [
     "ports"
@@ -13,36 +13,172 @@
     {
       "title": "Refused or silent",
       "text": [
-        "A request to a port where nothing listens is **refused** at once: the machine answers no. A firewall that **drops** packets sends nothing back, so the client waits and gives up with a timeout.",
-        "So when the service is running and `ss` shows it listening, but `curl` hangs, look at what stands in between."
+        "A **firewall** is a filter that decides which network traffic may pass. A program can run and listen, and still not be reached.",
+        "The way a request fails gives it away. With nothing listening, the computer refuses at once. A firewall that **drops** a request sends nothing back, so the caller waits and then gives up with a timeout."
+      ],
+      "list": [
+        "- `nftables`: the firewall built into Linux. `nft` is the command that controls it\n- `sudo nft list ruleset`: every rule in force (`sudo` runs it as the administrator)\n- `--max-time <seconds>`: `curl` gives up after that long"
+      ],
+      "steps": [
+        {
+          "type": "ss -ltn",
+          "see": "Programs wait on ports 8081 and 9000, on every address.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:8081       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*"
+        },
+        {
+          "type": "curl -sS --max-time 5 http://127.0.0.1:8081/health",
+          "see": "The program listens, yet no answer comes. `-s` hides the progress display and `-S` still shows errors.",
+          "output": "curl: (28) Failed to connect to 127.0.0.1 port 8081: Connection timed out"
+        },
+        {
+          "type": "sudo nft list ruleset",
+          "see": "One rule drops what arrives for TCP port 8081.",
+          "output": "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 8081 drop\n\t}\n}",
+          "then": [
+            "- `table`: a named set of rules. `inet` means IPv4 and IPv6\n- `chain input`: rules for traffic arriving at this computer\n- `tcp dport 8081`: TCP traffic whose destination port is 8081\n- `drop`: throw it away without answering"
+          ]
+        }
       ],
       "walk": [
         {
-          "command": "curl -sS --max-time 5 http://127.0.0.1:8081/health",
-          "output": "curl: (28) Connection timed out after 5002 milliseconds",
-          "note": "Silence, not a refusal. Something is dropping the packets."
-        },
+          "command": "curl -sS --max-time 5 http://127.0.0.1:9000/health",
+          "output": "ok",
+          "note": "No rule mentions port 9000, and the chain accepts what no rule decides."
+        }
+      ],
+      "goals": [
         {
-          "command": "sudo nft list ruleset",
-          "output": "table inet filter {\n  chain input {\n    type filter hook input priority filter; policy accept;\n    tcp dport 8081 drop\n  }\n}",
-          "note": "`input` is traffic arriving at this machine. This rule drops everything sent to TCP port 8081."
+          "task": "A request to a service waits a long time and then times out. Another is refused at once. Which of the two points to a firewall that drops packets?",
+          "answer": "The one that times out.",
+          "working": [
+            "A dropped packet gets no answer, so the caller waits.",
+            "A refusal is an answer: the computer was reached, and usually nothing listens on that port."
+          ]
         }
       ]
     },
     {
-      "title": "The default decides",
+      "title": "Rules are read in order",
       "text": [
-        "A **chain** is a list of firewall rules. A chain that filters traffic as it arrives or leaves has a **policy**: what happens to a packet no rule decides. With `policy accept` you list what to block. With `policy drop` you list what to allow. Each port that others must reach has to be accepted. You usually also accept `lo` (the machine talking to itself) and `established,related` (traffic on connections already open, and new traffic linked to them, such as some error messages).",
-        "For example, with `policy drop` and only port 22 accepted, signing in works, and another computer asking for a database on port 5432 waits until it gives up."
+        "The rules of a chain are checked from the top. The first one that matches the packet and gives a **verdict**, such as accept or drop, ends the matter in that chain.",
+        "What no rule decides follows the chain's **policy**."
+      ],
+      "list": [
+        "- `policy accept`: what no rule decides is let in, so you list what to block\n- `policy drop`: what no rule decides is thrown away, so you list what to allow\n- `sudo nft add rule inet filter input tcp dport <port> <verdict>`: add a rule at the end\n- `insert` in place of `add`: put it at the top\n- `sudo nft -a list ruleset`: show each rule's **handle**, its number\n- `sudo nft delete rule inet filter input handle <number>`: remove one rule"
+      ],
+      "then": [
+        "With `policy drop`, a real server also accepts loopback traffic and the traffic of connections that are already open. Otherwise its own programs and answers are cut off."
+      ],
+      "steps": [
+        {
+          "type": "sudo nft -a list ruleset",
+          "see": "The same rule, with its number after `# handle`.",
+          "output": "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 8081 drop # handle 4\n\t}\n}"
+        },
+        {
+          "type": "sudo nft add rule inet filter input tcp dport 9000 drop",
+          "see": "Adds a second rule below the first. It prints nothing when it works."
+        },
+        {
+          "type": "curl -sS --max-time 5 http://127.0.0.1:9000/health",
+          "see": "Port 9000 is now silent too.",
+          "output": "curl: (28) Failed to connect to 127.0.0.1 port 9000: Connection timed out"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo nft list ruleset",
+          "output": "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 8081 drop\n\t\ttcp dport 9000 drop\n\t}\n}",
+          "note": "Both rules, in the order they are checked."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Let requests reach port 8081 without removing any rule, and prove it.",
+          "command": "sudo nft insert rule inet filter input tcp dport 8081 accept\ncurl -sS --max-time 5 http://127.0.0.1:8081/health",
+          "output": "ok",
+          "note": "The new rule has to stand above the one that drops."
+        },
+        {
+          "task": "Add a rule that silently drops TCP traffic to port 23, and show that rule among those in force.",
+          "command": "sudo nft add rule inet filter input tcp dport 23 drop\nsudo nft list ruleset | grep 23",
+          "output": "tcp dport 23 drop"
+        }
       ]
     },
     {
       "title": "Now and after a restart",
       "text": [
-        "On Ubuntu the usual tool is **ufw** (`sudo ufw status`, `sudo ufw allow 8081/tcp`). On current Ubuntu its rules end up in the same place as the `nft` rules used here, so `sudo nft list ruleset` shows them too. Do not mix hand-written rules with ufw on one machine. `nft` changes only the rules in force now. At boot the nftables service, if enabled, loads them again from `/etc/nftables.conf`.",
-        "For example, you block port 9000 with `nft add rule` and restart the machine. The rule is gone, because it was never written into the file.",
-        "Where you manage the rules that way, put the change in that file and load it with `sudo systemctl reload nftables` (use `start` if the service is not running). If the file has a mistake, the old rules stay. `restart` clears them first, so a mistake can leave no firewall. The service does not start at boot until you enable it (`sudo systemctl enable nftables`). Loading the usual file first clears every rule in force. Turning the firewall off would also make the request work, and would remove every other protection with it.",
-        "For example, to let a database be reached, one rule is enough: `sudo nft add rule inet filter input tcp dport 5432 accept`, then the same rule in the file."
+        "`nft` changes the rules in force now. A restart forgets them.",
+        "At start, the **nftables service** loads the rules written in `/etc/nftables.conf`, if the service is enabled. A change that should last goes in that file."
+      ],
+      "list": [
+        "- `/etc/nftables.conf`: the rules to load at start\n- `sudo nft -c -f <file>`: check a file for mistakes and change nothing (`-c` check, `-f` file)\n- `sudo nft -f <file>`: load it now\n- `sudo systemctl enable nftables`: load it at every start\n- `sudo systemctl reload nftables`: load it again while the service runs"
+      ],
+      "then": [
+        "On Ubuntu, `ufw` is a simpler tool on top of the same firewall. Do not mix it with rules written by hand. Switching a firewall off also makes a request work, and removes all the other protection with it."
+      ],
+      "steps": [
+        {
+          "type": "cat /etc/nftables.conf",
+          "see": "The saved rules. `flush ruleset` empties the rules in force before loading these.",
+          "output": "#!/usr/sbin/nft -f\nflush ruleset\ntable inet filter {\n\tchain input {\n\t\ttype filter hook input priority 0; policy accept;\n\t\ttcp dport 8081 drop\n\t}\n}"
+        },
+        {
+          "type": "sudo nft -c -f /etc/nftables.conf",
+          "see": "Nothing printed: the file has no mistakes."
+        },
+        {
+          "type": "sudo nft -f /etc/nftables.conf",
+          "see": "Loads the file. Anything added by hand since is gone."
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo nft list ruleset",
+          "output": "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 8081 drop\n\t}\n}",
+          "note": "Only what the file says. This is also what a restart would leave."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make port 8081 reachable now and after a restart, and prove it works now.",
+          "command": "sudo sed -i 's/8081 drop/8081 accept/' /etc/nftables.conf\nsudo nft -f /etc/nftables.conf\ncurl -sS --max-time 5 http://127.0.0.1:8081/health",
+          "output": "ok",
+          "note": "You can also change the line in `nano`. The file keeps it, and loading it puts it in force."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "What does the firewall do with a packet that no rule decides? Find out on this computer.",
+          "command": "sudo nft list ruleset | grep policy",
+          "output": "type filter hook input priority filter; policy accept;",
+          "note": "`policy accept`: it is let in."
+        },
+        {
+          "task": "Is a program waiting on port 9000? Check without sending it anything.",
+          "command": "ss -ltn",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:8081       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9000       0.0.0.0:*"
+        },
+        {
+          "task": "Make sure the saved rules have no mistakes, then show the lines in the file that set a policy.",
+          "command": "sudo nft -c -f /etc/nftables.conf\ngrep policy /etc/nftables.conf",
+          "output": "\t\ttype filter hook input priority 0; policy accept;"
+        },
+        {
+          "task": "A team fixed a blocked port with one `nft` command. The next morning, after a restart, it is blocked again. Why, and what is left to do?",
+          "answer": "The change was only in force until the restart. Put it in `/etc/nftables.conf` and load the file.",
+          "working": [
+            "`nft` changes the running rules.",
+            "At start, the service loads the file, which still holds the old rules."
+          ]
+        }
       ]
     }
   ],
@@ -51,7 +187,11 @@
       "id": "silent",
       "prompt": "`ss` shows your service on `0.0.0.0:8081`, `curl` from the server works, and from another PC it waits and times out. What next?",
       "answer": "Look at the firewall rules",
-      "wrong": ["Restart the service", "Change the listening address", "Check the DNS record of the server"],
+      "wrong": [
+        "Restart the service",
+        "Change the listening address",
+        "Check the DNS record of the server"
+      ],
       "why": "The program is fine. Silence points at something dropping packets.",
       "hint": "What did the local test already prove? Part 1."
     },
@@ -59,7 +199,11 @@
       "id": "policy",
       "prompt": "A chain has `policy accept` and one rule that drops port 8081. You start a web server on port 80. What happens to visitors?",
       "answer": "They get through",
-      "wrong": ["Their packets are dropped", "They are refused at once", "They wait for a rule first"],
+      "wrong": [
+        "Their packets are dropped",
+        "They are refused at once",
+        "They wait for a rule first"
+      ],
       "why": "Under `policy accept`, whatever no rule blocks is let in.",
       "hint": "What does the policy decide? Part 2."
     },
@@ -67,7 +211,11 @@
       "id": "boot",
       "prompt": "You delete a blocking rule with `nft`. The service works until the next restart, then is blocked again. Why?",
       "answer": "The rule is still in `/etc/nftables.conf`",
-      "wrong": ["`nft` keeps changes until Sunday", "The firewall service is disabled", "`ufw` puts its own rules back over every change made by `nft`"],
+      "wrong": [
+        "`nft` keeps changes until Sunday",
+        "The firewall service is disabled",
+        "`ufw` puts its own rules back over every change made by `nft`"
+      ],
       "why": "`nft` changes the running rules only. The file is loaded again at boot.",
       "hint": "Where do the rules come from at boot? Part 3."
     },
@@ -75,7 +223,11 @@
       "id": "fix",
       "prompt": "Under `policy drop` you added an `accept` rule for 8081 with `nft`, and it works. The server is restarted tonight. What else is needed?",
       "answer": "The rule in `/etc/nftables.conf`",
-      "wrong": ["Nothing, `nft` rules are kept", "A second `nft` rule for `lo`", "A new policy of `accept`"],
+      "wrong": [
+        "Nothing, `nft` rules are kept",
+        "A second `nft` rule for `lo`",
+        "A new policy of `accept`"
+      ],
       "why": "`nft` changes only the rules in force now. The file is what is loaded at start.",
       "hint": "Where do rules come from after a restart? Part 3."
     }
@@ -84,5 +236,14 @@
     "inventory-firewall-block",
     "inventory-firewall-allowlist",
     "inventory-port-and-firewall"
-  ]
+  ],
+  "machine": {
+    "setup": [
+      "mkdir -p /srv/demo && echo ok > /srv/demo/health",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 0.0.0.0 --directory /srv/demo 8081\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-web.service",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 0.0.0.0 --directory /srv/demo 9000\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-files.service",
+      "systemctl daemon-reload && systemctl enable --now demo-web demo-files",
+      "printf '#!/usr/sbin/nft -f\\nflush ruleset\\ntable inet filter {\\n\\tchain input {\\n\\t\\ttype filter hook input priority 0; policy accept;\\n\\t\\ttcp dport 8081 drop\\n\\t}\\n}\\n' > /etc/nftables.conf && nft -f /etc/nftables.conf"
+    ]
+  }
 }

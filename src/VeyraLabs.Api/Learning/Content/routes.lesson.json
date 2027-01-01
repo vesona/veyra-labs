@@ -4,8 +4,8 @@
   "title": "Where packets go: routes",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 18,
-  "summary": "Before a packet leaves, the machine decides where to send it. The route table is that decision.",
+  "minutes": 30,
+  "summary": "Before a packet leaves, the computer decides where to send it. The route table is that decision.",
   "after": [
     "addresses",
     "subnets"
@@ -14,87 +14,193 @@
     {
       "title": "The route table",
       "text": [
-        "Every machine keeps a list of **routes**: for these addresses, send through this interface.",
-        "A route like `192.168.69.0/24 dev ens33` means: any address starting `192.168.69.` is on the same network as the card `ens33`, so send it directly. `/24` says the first 24 bits, the first three numbers, name the network. An **interface** is one of the machine's network connections, such as a card. `ping` asks another machine to answer.",
-        "For example, `172.20.0.0/16` covers `172.20.5.9` and `172.20.200.1`, but not `172.21.0.1`."
+        "Every computer keeps a list of **routes**. Each says: for these addresses, send through this connection, and perhaps by way of this router.",
+        "An **interface** is one of the computer's network connections, such as a card. A **router** is a device that passes packets on between networks. A **packet** is one small piece of a message.",
+        "`10.0.2.0/24` means every address that starts `10.0.2.`, as the first 24 bits, three numbers, name the network."
       ],
-      "walk": [
-        {
-          "command": "ip route",
-          "output": "192.168.69.0/24 dev ens33 proto kernel scope link src 192.168.69.129 metric 100\n192.168.69.1 dev ens33 proto dhcp scope link src 192.168.69.129 metric 100",
-          "note": "From a lab VM on a host-only network. It knows its own network and nothing else."
-        }
-      ]
-    },
-    {
-      "title": "The default route",
-      "text": [
-        "A **default** route says where to send everything no other route covers, usually to a router: `default via 192.168.1.1 dev ens33`.",
-        "The machine above has none. That is why it cannot reach the internet, and why the failure is immediate: there is nowhere to send the packet."
+      "list": [
+        "- `ip route`: show the route table\n- `dev enp0s3`: send through the interface `enp0s3`\n- `via <address>`: hand the packet to this router, called the **next hop**\n- `default`: the route for every address no other route covers"
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "ip route get 192.168.69.1",
-          "output": "192.168.69.1 dev ens33 src 192.168.69.129 uid 1001\n    cache",
-          "note": "Ask which route one address would take."
+          "type": "ip route",
+          "see": "Two routes. The second: addresses starting `10.0.2.` are reached directly. The first: everything else goes to the router `10.0.2.2`.",
+          "output": "default via 10.0.2.2 dev enp0s3 proto static\n10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15"
         },
         {
-          "command": "ip route get 8.8.8.8",
-          "noTry": "The practice server answers differently",
-          "output": "RTNETLINK answers: Network is unreachable",
-          "note": "No route covers it."
+          "type": "ip route get 10.0.2.20",
+          "see": "`ip route get <address>` asks which route one address would take, without sending anything. Here: directly.",
+          "output": "10.0.2.20 dev enp0s3 src 10.0.2.15 uid 1000\n    cache"
         }
-      ]
-    },
-    {
-      "title": "Reading the failure",
-      "text": [
-        "`Network is unreachable` means no route was found, usually by your own machine. A timeout means no answer came back in time, often because a packet was lost or dropped on the way. `Connection refused` usually means the other machine was reached and nothing listens on that port. A firewall can also reject a connection this way."
+      ],
+      "walk": [
+        {
+          "command": "ip route get 8.8.8.8",
+          "output": "8.8.8.8 via 10.0.2.2 dev enp0s3 src 10.0.2.15 uid 1000\n    cache",
+          "note": "No route covers it except `default`, so it goes to `10.0.2.2`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A computer has only the route `192.168.1.0/24 dev ens33`. Which other computers can it reach?",
+          "answer": "Only those whose address starts `192.168.1.`.",
+          "working": [
+            "That is what the one route covers.",
+            "There is no default route, so every other address has no way out. A try fails at once with `Network is unreachable`."
+          ]
+        }
       ]
     },
     {
       "title": "When two routes both fit",
       "text": [
-        "An address is often covered by more than one route. The **most specific** one wins: the one with the longest prefix. A `/32` route (one single address) beats a `/24`, a `/24` beats a `/16`, and `default` loses to all of them.",
-        "So a route that is too narrow or too broad can send only some traffic the wrong way. When one address fails and its neighbours work, ask with `ip route get` which route that address really takes.",
-        "For example, with routes for `10.0.0.0/8` through one router and `10.0.5.0/24` through another, `ip route get 10.0.5.7` names the second, and `10.0.6.7` the first.",
-        "Between routes with the same prefix, the one with the lower **metric** (a preference number) is used."
+        "An address is often covered by more than one route. The **most specific** one wins: the one with the longest **prefix**, the number after the slash.",
+        "A `/32` route names one single address. It beats a `/24`.",
+        "A `/24` beats a `/16`, and `default` loses to all of them."
+      ],
+      "list": [
+        "- `sudo ip route add <network> via <router>`: add a route now (`sudo` runs it as the administrator)\n- `sudo ip route del <network>`: remove one\n- `ping -c 1 <address>`: send one small message and wait for the reply"
+      ],
+      "then": [
+        "The router named after `via` must be in a network that your computer is directly connected to."
+      ],
+      "steps": [
+        {
+          "type": "ping -c 1 10.20.0.10",
+          "see": "A file server in another network does not answer. Its packets go to `10.0.2.2`, which has no way there.",
+          "output": "PING 10.20.0.10 (10.20.0.10) 56(84) bytes of data.\n\n--- 10.20.0.10 ping statistics ---\n1 packets transmitted, 0 received, 100% packet loss, time 0ms"
+        },
+        {
+          "type": "sudo ip route add 10.20.0.0/24 via 10.0.2.254",
+          "see": "`10.0.2.254` is the router that leads to that network. No output means it worked."
+        },
+        {
+          "type": "ip route",
+          "see": "The new route is listed.",
+          "output": "default via 10.0.2.2 dev enp0s3 proto static\n10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15\n10.20.0.0/24 via 10.0.2.254 dev enp0s3 proto static"
+        },
+        {
+          "type": "ping -c 1 10.20.0.10",
+          "see": "Now the reply comes back.",
+          "output": "PING 10.20.0.10 (10.20.0.10) 56(84) bytes of data.\n64 bytes from 10.20.0.10: icmp_seq=1 ttl=62 time=0.437 ms\n\n--- 10.20.0.10 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.412/0.446/0.487/0.021 ms"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ip route get 10.20.0.11",
+          "output": "10.20.0.11 via 10.0.2.254 dev enp0s3 src 10.0.2.15 uid 1000\n    cache",
+          "note": "The `/24` route covers it and is more specific than `default`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Send everything for the network `172.20.0.0/16` by way of `10.0.2.254`, and show which router one of its addresses, `172.20.5.9`, would use.",
+          "command": "sudo ip route add 172.20.0.0/16 via 10.0.2.254\nip route get 172.20.5.9",
+          "output": "172.20.5.9 via 10.0.2.254 dev enp0s3 src 10.0.2.15 uid 1000\n    cache"
+        },
+        {
+          "task": "Now make that single address, `172.20.5.9`, go by way of `10.0.2.2`, leaving the rest of its network as it is. Show the result.",
+          "command": "sudo ip route add 172.20.5.9/32 via 10.0.2.2\nip route get 172.20.5.9",
+          "output": "172.20.5.9 via 10.0.2.2 dev enp0s3 src 10.0.2.15 uid 1000\n    cache",
+          "note": "A `/32` route is the most specific there is."
+        }
       ]
     },
     {
       "title": "The way there and the way back",
       "text": [
-        "The **next hop** after `via` is normally on a network your machine is directly attached to. It only hands the packet on. Each router after it makes the same decision again with its own table.",
-        "Replies need a route too. If the far side has no route back to you, your packets arrive and the answers are lost, which looks like a timeout.",
-        "For example, your pings reach a server that has no route to your network. Watched on the server, they arrive one after another, and on your side every one times out.",
-        "`traceroute -n <address>` lists the routers a packet passes. Where the list stops is a good place to look next. A `*` only means no answer came from that step; some routers never answer."
-      ]
-    },
-    {
-      "title": "Changing a route, and keeping it",
-      "text": [
-        "`ip route add` adds a route at once: for these addresses, use this next machine, which is normally on a network you are attached to. `ip route get` then shows which route an address would use, without sending anything.",
-        "A route added this way is gone after a restart. Permanent settings live in the network configuration, which on Ubuntu Server is usually a netplan file under `/etc/netplan/`. There a route is listed under its interface with `to:` (the addresses, or `default`) and `via:` (the next hop).",
-        "For example, a file under `/etc/netplan/` can list `- to: 10.20.0.0/16` with `via: 192.168.50.1` below `lan0`.",
-        "`sudo netplan apply` puts the files into use. `sudo netplan try` does the same and then undoes it unless you confirm in time (120 seconds by default), which can save you from cutting your own connection. Afterwards check with `ip route`, because the file and the running table can differ."
+        "Each router makes the same decision again, with its own table. It only hands the packet to the next one.",
+        "Replies need a route too. If the far side has no route back to you, your packets arrive and the answers are lost. That looks like a timeout."
+      ],
+      "list": [
+        "- `traceroute -n <address>`: list the routers a packet passes, as numbers\n- `* * *`: no answer from that step. Some routers never answer\n- `Network is unreachable`: usually your own computer has no route\n- A timeout: no answer came back in time\n- `Connection refused`: usually the other computer was reached and nothing listens on that port"
       ],
       "walk": [
         {
-          "command": "ip route get 10.0.0.5",
-          "noTry": "The practice server answers differently",
-          "output": "RTNETLINK answers: Network is unreachable",
-          "note": "No route covers the address."
+          "command": "traceroute -n 8.8.8.8",
+          "output": "traceroute to 8.8.8.8 (8.8.8.8), 30 hops max, 60 byte packets\n 1  10.0.2.2  0.312 ms  0.280 ms  0.270 ms\n 2  8.8.8.8  0.611 ms  0.590 ms  0.570 ms",
+          "note": "Two steps: first the router `10.0.2.2`, then the destination. A real path to the internet has many more."
+        }
+      ],
+      "goals": [
+        {
+          "task": "You ping a server from another network. Watched on the server, your pings arrive one after another, but every one times out on your side. Where do you look?",
+          "answer": "At the server's routes: it has no route back to your network.",
+          "working": [
+            "The pings arrive, so the way there works.",
+            "The replies never reach you, so the way back is broken."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keeping a route",
+      "text": [
+        "A route added with `ip route add` is gone after a restart.",
+        "Lasting settings are on disk. On Ubuntu Server they are usually **netplan** files, in the folder `/etc/netplan/`. A route is listed under its interface, with `to:` for the addresses and `via:` for the next hop."
+      ],
+      "list": [
+        "- `sudo cat <file>`: read a file that only the administrator may read\n- `sudo netplan apply`: put the files into use\n- `sudo netplan try`: the same, but undone unless you confirm in time, which can save you from cutting your own connection"
+      ],
+      "steps": [
+        {
+          "type": "sudo cat /etc/netplan/50-server.yaml",
+          "see": "The settings of `enp0s3`: its address, and one route for `default`. The spaces at the start of each line matter.",
+          "output": "network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses: [10.0.2.15/24]\n      routes:\n        - to: default\n          via: 10.0.2.2"
         },
         {
-          "command": "sudo ip route add 10.0.0.0/24 via 192.168.50.1",
-          "noTry": "The practice server cannot do this",
-          "output": "",
-          "note": "It prints nothing when it works."
+          "type": "sudo netplan apply",
+          "see": "The running table is made to match the file. Routes added by hand are removed."
+        }
+      ],
+      "walk": [
+        {
+          "command": "ip route",
+          "output": "default via 10.0.2.2 dev enp0s3 proto static\n10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15",
+          "note": "The added routes are gone, as they were never written into the file."
+        }
+      ],
+      "goals": [
+        {
+          "task": "You add a route to a netplan file and run no other command. What does `ip route` show now?",
+          "answer": "No new route yet.",
+          "working": [
+            "The file is read when it is applied, or at start.",
+            "Writing it changes nothing in the running table."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "Which router would a packet for `10.0.2.77` go through?",
+          "command": "ip route get 10.0.2.77",
+          "output": "10.0.2.77 dev enp0s3 src 10.0.2.15 uid 1000\n    cache",
+          "note": "None: the line has no `via`, so it goes straight there."
         },
         {
-          "command": "ip route get 10.0.0.5",
-          "output": "10.0.0.5 via 192.168.50.1 dev lan0 src 192.168.50.10 uid 1001\n    cache",
-          "note": "Now it would go to the router `192.168.50.1`."
+          "task": "Make the network `10.50.0.0/24` reachable by way of `10.0.2.254`, then show which way `10.50.0.3` would go.",
+          "command": "sudo ip route add 10.50.0.0/24 via 10.0.2.254\nip route get 10.50.0.3",
+          "output": "10.50.0.3 via 10.0.2.254 dev enp0s3 src 10.0.2.15 uid 1000\n    cache"
+        },
+        {
+          "task": "Show only the route used for everything that no other route covers.",
+          "command": "ip route show default",
+          "output": "default via 10.0.2.2 dev enp0s3 proto static"
+        },
+        {
+          "task": "A computer has this route table. Where does a packet for `172.16.4.9` go?",
+          "record": "default via 10.9.0.1\n172.16.0.0/16 via 10.9.0.2\n172.16.4.0/24 via 10.9.0.3",
+          "answer": "To `10.9.0.3`.",
+          "working": [
+            "All three routes cover it.",
+            "The longest prefix, `/24`, wins."
+          ]
         }
       ]
     }
@@ -104,7 +210,11 @@
       "id": "unreachable",
       "prompt": "One command fails at once with `Network is unreachable`, another waits and times out. Which means your machine has no route?",
       "answer": "The one that fails at once",
-      "wrong": ["The one that times out", "Both mean the same", "Neither is about routes"],
+      "wrong": [
+        "The one that times out",
+        "Both mean the same",
+        "Neither is about routes"
+      ],
       "why": "With no route there is nowhere to send the packet.",
       "hint": "Who gave up first, your machine or the far side? Part 3."
     },
@@ -112,7 +222,11 @@
       "id": "default",
       "prompt": "A table has only `192.168.1.0/24 dev ens33`. What can this machine reach?",
       "answer": "Only hosts in `192.168.1.x`",
-      "wrong": ["Hosts in `192.168.x.x`, as far as `.255`", "Any host, after a short wait", "Only the router"],
+      "wrong": [
+        "Hosts in `192.168.x.x`, as far as `.255`",
+        "Any host, after a short wait",
+        "Only the router"
+      ],
       "why": "With no default route, other addresses have no way out.",
       "hint": "Which addresses does the one route cover? Parts 1 and 2."
     },
@@ -120,7 +234,11 @@
       "id": "prefix",
       "prompt": "A route says `10.1.0.0/16`. Which address is not covered by it?",
       "answer": "`10.2.0.5`",
-      "wrong": ["`10.1.0.5`", "`10.1.200.5`", "`10.1.255.1`"],
+      "wrong": [
+        "`10.1.0.5`",
+        "`10.1.200.5`",
+        "`10.1.255.1`"
+      ],
       "why": "The first 16 bits, `10.1`, name the network.",
       "hint": "Compare the first two numbers. Part 1."
     },
@@ -128,7 +246,11 @@
       "id": "ask",
       "prompt": "One address fails and its neighbours work. Several routes could fit it. Which command tells you the route it really takes?",
       "answer": "`ip route get <address>`",
-      "wrong": ["`ip route add <address>`", "`ping <address>`", "`traceroute` to the router"],
+      "wrong": [
+        "`ip route add <address>`",
+        "`ping <address>`",
+        "`traceroute` to the router"
+      ],
       "why": "It asks the table without sending anything.",
       "hint": "Which command asks and changes nothing? Parts 4 and 6."
     },
@@ -136,7 +258,11 @@
       "id": "persist",
       "prompt": "You add a route to a file under `/etc/netplan/`, and run no other command. What does `ip route` show now?",
       "answer": "No new route yet",
-      "wrong": ["The new route, at once", "The new route, marked static", "An error about the file"],
+      "wrong": [
+        "The new route, at once",
+        "The new route, marked static",
+        "An error about the file"
+      ],
       "why": "The file is read when it is applied or at startup. Writing it changes nothing in the running table.",
       "hint": "Which command puts the files into use? Part 6."
     },
@@ -144,7 +270,11 @@
       "id": "narrow",
       "prompt": "A table has `default via 10.9.0.1`, `172.16.0.0/16 via 10.9.0.2` and `172.16.4.0/24 via 10.9.0.3`. Where does `172.16.4.9` go?",
       "answer": "To `10.9.0.3`",
-      "wrong": ["To `10.9.0.2`", "To `10.9.0.1`", "To all three"],
+      "wrong": [
+        "To `10.9.0.2`",
+        "To `10.9.0.1`",
+        "To all three"
+      ],
       "why": "The longest prefix that covers the address wins.",
       "hint": "Which routes cover it, and which is the narrowest? Part 4."
     },
@@ -152,7 +282,11 @@
       "id": "back",
       "prompt": "Server B replies to everyone on its own network and has no default route. You reach it from another network through a router. What happens to your pings?",
       "answer": "They arrive, and no reply returns",
-      "wrong": ["The router answers them for B", "They fail at once, unreachable", "B replies through the sender's card"],
+      "wrong": [
+        "The router answers them for B",
+        "They fail at once, unreachable",
+        "B replies through the sender's card"
+      ],
       "why": "B receives the ping but has no route covering your address, so the answer is never sent to you.",
       "hint": "Does the far side know the way to you? Part 5."
     }
@@ -163,5 +297,15 @@
     "route-no-internet",
     "route-one-host",
     "inventory-degraded"
-  ]
+  ],
+  "machine": {
+    "operations": [
+      {
+        "op": "route_network",
+        "args": {
+          "fault": "missing"
+        }
+      }
+    ]
+  }
 }

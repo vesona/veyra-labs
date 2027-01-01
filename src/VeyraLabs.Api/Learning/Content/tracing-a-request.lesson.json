@@ -4,7 +4,7 @@
   "title": "Finding where a request stops",
   "skill": "networking",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 25,
   "summary": "Name, way, listening, let through, answer: check them in that order to find the fault.",
   "after": [
     "name-resolution",
@@ -16,79 +16,135 @@
     {
       "title": "Five questions, in order",
       "text": [
-        "This is the journey from your [first networking lesson](/learn/ip-basics), now with a command for each step. Does the **name** turn into the right address? Is there a **way** to that address? Is something **listening** there? Do the packets **get through**? Does the service **answer** properly?",
-        "Stop at the first wrong answer, fix it, and start again from the top. Change nothing until you know which step fails: a change made on a guess can add a second fault.",
-        "For example, you suspect the port, so you change only the port and run the same request before touching anything else."
+        "This is the journey from your [first networking lesson](/learn/ip-basics), now with a command for each step.",
+        "Stop at the first wrong answer, fix it, and start again from the top. Change nothing until you know which step fails: a change made on a guess can add a second fault."
+      ],
+      "list": [
+        "- **Name**: does the name turn into the right address? `getent hosts <name>`\n- **Way**: is there a route to that address? `ip route get <address>`\n- **Listening**: does a program wait on that port? `ss -ltn`, on the computer that should answer\n- **Let through**: does a firewall stop it? `sudo nft list ruleset`\n- **Answer**: does the service reply properly? `curl -i <web-address>`"
+      ],
+      "then": [
+        "You have met each tool: looking up a name, showing a route, listing listening ports, reading firewall rules and asking for a web page."
       ]
     },
     {
       "title": "One command each",
       "text": [
-        "The failure message already points to a layer: an unknown name, a refusal, a timeout or an error status.",
-        "For example, a `timed out` that turns into an HTTP 500 after a fix means the packets now arrive and something answers."
+        "Here is each step on a request that works: the page `/health` of `shop.demo`, on port 9000.",
+        "The request is from this computer to itself, so the way is through **loopback**, the computer's own internal connection, and no router is needed."
+      ],
+      "steps": [
+        {
+          "type": "getent hosts shop.demo",
+          "see": "**Name**. The name stands for `127.0.0.1`, this computer.",
+          "output": "127.0.0.1       shop.demo"
+        },
+        {
+          "type": "ip route get 127.0.0.1",
+          "see": "**Way**. `local` and `dev lo` mean the request stays on this computer. For another computer, this line names the network card, and the router if one is needed.",
+          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000\n    cache <local>"
+        },
+        {
+          "type": "ss -ltn",
+          "see": "**Listening**. A program claims `127.0.0.1:9000`. Nothing here says it is healthy, only that it is waiting.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:9000       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9100       0.0.0.0:*"
+        },
+        {
+          "type": "curl -i http://shop.demo:9000/health",
+          "see": "**Answer**. `200 OK` and the page. The request got through, so the firewall did not stop it.",
+          "output": "HTTP/1.0 200 OK\n\nok"
+        }
       ],
       "walk": [
         {
-          "command": "getent hosts db.shop.example",
-          "noTry": "The practice server is not set up for this",
-          "output": "192.0.2.10      db.shop.example",
-          "note": "The name step: compare this with the address the database really has."
-        },
-        {
-          "command": "ip route get 127.0.0.1",
-          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 0\n    cache <local>",
-          "note": "The way step. A request from a machine to itself goes over `lo` and needs no router."
-        },
-        {
-          "command": "sudo ss -ltnp",
-          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5          127.0.0.1:9100      0.0.0.0:*    users:((\"python3\",pid=26,fd=3))",
-          "note": "Something is listening, on this machine only."
-        },
-        {
           "command": "sudo nft list ruleset",
-          "output": "",
-          "note": "No output: nftables, the Linux firewall, has no rules here, so this machine is not dropping anything with it. A firewall on another device would not show here."
-        },
+          "output": "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 9100 drop\n\t}\n}",
+          "note": "The **Let through** step. One rule drops what is sent to port 9100. Port 9000 is not mentioned, and the policy accepts it."
+        }
+      ],
+      "goals": [
         {
-          "command": "curl -sS -i http://127.0.0.1:9100/health",
-          "noTry": "The practice server answers differently",
-          "output": "HTTP/1.0 503 Service Unavailable",
-          "note": "The program answers but cannot do its work. Check its log for the reason. Header lines left out."
+          "task": "`ping nas.home` answers `Name or service not known`. Which step failed, and which steps have been tried?",
+          "answer": "Step 1, the name. None of the later steps has been tried.",
+          "working": [
+            "No address was found, so nothing could be sent."
+          ]
         }
       ]
     },
     {
-      "title": "A fault, narrowed down",
+      "title": "Reading the failure",
       "text": [
-        "A request for a small test page on port 9000 is refused. Before reading each command, say which step you would test and what answer would clear it."
+        "The message already points to a step. Use it to pick where to look first, then check."
+      ],
+      "list": [
+        "- `Could not resolve host`: the **name** step\n- `Network is unreachable`: the **way** step, on your own computer\n- `Connection refused`: usually nothing is **listening** on that address and port\n- `timed out`: usually a firewall drops it, or the other computer cannot be reached\n- An error status, such as `503`: the program answers, but something is wrong in or behind it"
+      ],
+      "steps": [
+        {
+          "type": "curl -sS http://shop.demo:9200/health",
+          "see": "Refused at once. The name worked and the way exists, so look at **listening**: `ss` shows no port 9200.",
+          "output": "curl: (7) Failed to connect to shop.demo port 9200: Connection refused"
+        },
+        {
+          "type": "curl -sS --max-time 5 http://shop.demo:9100/health",
+          "see": "Silence until the time runs out. `ss` showed port 9100 claimed, so look at **let through**.",
+          "output": "curl: (28) Failed to connect to shop.demo port 9100: Connection timed out"
+        }
       ],
       "walk": [
         {
-          "command": "curl -sS -i http://127.0.0.1:9000/health",
-          "noTry": "The practice server answers differently",
-          "output": "curl: (7) Failed to connect to 127.0.0.1 port 9000 after 0 ms: Could not connect to server",
-          "note": "The symptom. It is an address, not a name, so the name step cannot be the cause. Failing at once, on this same machine, points at listening."
+          "command": "nc -zv 127.0.0.1 9100",
+          "output": "nc: connect to 127.0.0.1 port 9100 (tcp) failed: Connection timed out",
+          "note": "`nc -zv` only tests whether a port accepts a connection. The same rule drops it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A request timed out. You open the port in the firewall, and now it says `Connection refused`. What has this shown?",
+          "answer": "The request now reaches the computer, and nothing is listening there.",
+          "working": [
+            "A refusal is an answer from the computer.",
+            "So there is a second fault, at the listening step."
+          ]
         },
         {
-          "command": "ip route get 127.0.0.1",
-          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1001\n    cache <local>",
-          "note": "There is a way. A request from a machine to itself goes over `lo` and needs no router. For another machine, this line names the network card, and also the gateway (the router) if the machine is on a different network."
+          "task": "A colleague opens the firewall, restarts the service and edits `/etc/hosts` all at once, and the page works. What is the trouble with that?",
+          "answer": "Nobody knows which change was needed.",
+          "working": [
+            "The others may have added new faults.",
+            "Change one thing, then test the same request again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. No goal says which command to use."
+      ],
+      "goals": [
+        {
+          "task": "Someone cannot open `http://shop.demo:9100/health`. Check the name and then the listening step for them.",
+          "command": "getent hosts shop.demo\nss -ltn",
+          "output": "127.0.0.1       shop.demo\nState  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*\nLISTEN 0      4096       127.0.0.1:9000       0.0.0.0:*\nLISTEN 0      4096         0.0.0.0:9100       0.0.0.0:*",
+          "note": "Both are fine, so the next step to check is whether it is let through."
         },
         {
-          "command": "ss -ltn",
-          "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port",
-          "note": "No program is listening on any TCP port. That is the failing step, so the firewall is not the thing to change."
+          "task": "Find the rule that stands between callers and port 9100.",
+          "command": "sudo nft list ruleset",
+          "output": "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 9100 drop\n\t}\n}"
         },
         {
-          "command": "ss -ltn",
-          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      5          127.0.0.1:9000      0.0.0.0:*",
-          "note": "Run again after whoever owns the program has started it. The reason it was not running is the next thing to find, in its logs."
+          "task": "Port 9100 is meant to be reachable. Let it through, then prove it with the same kind of request that failed.",
+          "command": "sudo nft insert rule inet filter input tcp dport 9100 accept\ncurl -sS --max-time 5 http://shop.demo:9100/health",
+          "output": "ok"
         },
         {
-          "command": "curl -sS -i http://127.0.0.1:9000/health",
-          "noTry": "The practice server answers differently",
-          "output": "HTTP/1.0 200 OK\nContent-type: application/octet-stream\nContent-Length: 3\n\nok",
-          "note": "Proof from the same request that failed. Some header lines left out."
+          "task": "A request to `http://app.office.lan:9000` says `Could not resolve host`, and the same request to the server's IP address works. Where is the fault?",
+          "answer": "In turning the name into an address.",
+          "working": [
+            "With a number everything else worked, so only the name step is left."
+          ]
         }
       ]
     }
@@ -98,7 +154,11 @@
       "id": "order",
       "prompt": "`curl http://app.office.lan:9000` says `Could not resolve host`. The same request to the server's IP address works. Where is the fault?",
       "answer": "Turning the name into an address",
-      "wrong": ["The firewall on port 9000", "The program that listens", "The route to the server"],
+      "wrong": [
+        "The firewall on port 9000",
+        "The program that listens",
+        "The route to the server"
+      ],
       "why": "With a number everything else works, so only the name step is left.",
       "hint": "What does the second test skip? Part 1."
     },
@@ -106,7 +166,11 @@
       "id": "refused",
       "prompt": "A request to port 9000 is refused at once, and `ping` to the machine answers. What do you check next?",
       "answer": "Whether something listens on that port",
-      "wrong": ["Whether DNS has the right name", "The program that listens on port 9000 there", "Whether the page has an error"],
+      "wrong": [
+        "Whether DNS has the right name",
+        "The program that listens on port 9000 there",
+        "Whether the page has an error"
+      ],
       "why": "The way works. A refusal at once usually means nothing listens there.",
       "hint": "Which questions has `ping` already answered? Parts 1 and 2."
     },
@@ -114,7 +178,11 @@
       "id": "timeout",
       "prompt": "A request from a PC times out. `ping` to the server answers and `ss` on the server shows the port open on `0.0.0.0`. What do you look at?",
       "answer": "A filter in front of the port",
-      "wrong": ["The name lookup", "The route to the server", "The service's address"],
+      "wrong": [
+        "The name lookup",
+        "The route to the server",
+        "The service's address"
+      ],
       "why": "The name, the way and the listener are fine. What is left is something dropping the packets.",
       "hint": "Which of the five steps is unchecked? Part 1."
     },
@@ -122,7 +190,11 @@
       "id": "again",
       "prompt": "A request timed out. You open the port in the firewall, and now it says `Connection refused`. What has this shown?",
       "answer": "It now reaches the machine, but nothing is listening",
-      "wrong": ["The firewall change broke the service that was running", "The name no longer resolves", "The service answers, but with an error page"],
+      "wrong": [
+        "The firewall change broke the service that was running",
+        "The name no longer resolves",
+        "The service answers, but with an error page"
+      ],
       "why": "A refusal is an answer from the machine, so a second fault is at the listening step.",
       "hint": "Which question does a refusal answer with no? Parts 1 and 2."
     },
@@ -130,7 +202,11 @@
       "id": "guess",
       "prompt": "A colleague opens the firewall, restarts the service and edits `/etc/hosts`, all at once. It works. What is the trouble?",
       "answer": "Nobody knows which change was needed",
-      "wrong": ["Restarting undoes the other two", "`/etc/hosts` cannot be edited twice", "A firewall change needs a reboot"],
+      "wrong": [
+        "Restarting undoes the other two",
+        "`/etc/hosts` cannot be edited twice",
+        "A firewall change needs a reboot"
+      ],
       "why": "Changing on a guess can add faults, and you cannot tell what to keep.",
       "hint": "Why does the lesson change one thing at a time? Part 1."
     }
@@ -139,5 +215,15 @@
     "inventory-two-layers",
     "project-page-behind-firewall",
     "project-server-after-move"
-  ]
+  ],
+  "machine": {
+    "setup": [
+      "mkdir -p /srv/demo && echo ok > /srv/demo/health",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/demo 9000\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-web.service",
+      "printf '[Service]\\nExecStart=/usr/bin/python3 -m http.server --bind 0.0.0.0 --directory /srv/demo 9100\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/demo-files.service",
+      "systemctl daemon-reload && systemctl enable --now demo-web demo-files",
+      "echo '127.0.0.1 shop.demo' >> /etc/hosts",
+      "printf 'table inet filter {\\n\\tchain input {\\n\\t\\ttype filter hook input priority 0; policy accept;\\n\\t\\ttcp dport 9100 drop\\n\\t}\\n}\\n' > /etc/nftables.conf && nft -f /etc/nftables.conf"
+    ]
+  }
 }

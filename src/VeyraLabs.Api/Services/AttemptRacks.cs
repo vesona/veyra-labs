@@ -87,7 +87,7 @@ public sealed partial class AttemptService
         store.FindRack(server) is { } saved && saved.Attempt == attemptId ? saved : new() { Attempt = attemptId };
 
     private bool IsDown(string server) => store.FindRack(server) is { } rack && (rack.Off || rack.Ticket.Length > 0)
-        && store.FindAttempt(rack.Attempt) is { Status: "active" or "completed" } && store.FindSim(rack.Attempt) is not null;
+        && store.FindAttempt(rack.Attempt) is { Status: "active" or "completed" } && store.HasSim(rack.Attempt);
 
     /// <summary>The office's power button. Turning a server back on is a restart, so what was not made to last is gone.</summary>
     public async Task<ServerHealth> PowerAsync(string id, bool on)

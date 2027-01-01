@@ -19,6 +19,9 @@ Servers saved by 0.6.7 or earlier are made smaller the first time a newer versio
 the same before the larger copy is removed. 0.6.7 and earlier cannot read the smaller form: they close problems that
 were still open in it.
 
+Closing the app during this, or a full disk, loses nothing: the larger copies stay, and the next start goes on with them.
+A saved server that is damaged does not keep the app from starting. Its problem says so, and **Start over** sets it up again.
+
 ## Moving progress
 
 Settings, Advanced: **Export progress** on one copy, **Import progress** on the other.

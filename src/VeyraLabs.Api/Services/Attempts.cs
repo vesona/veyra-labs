@@ -120,9 +120,11 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             // A simulated problem with a saved machine carries on; finished machines are dropped.
             // Investigations are files on disk, so they survive a restart.
             if (InvestigationKind.Find(attempt.ExerciseId) is not null) continue;
-            if (attempt.LabId is null && attempt.Status == "active" && store.FindSim(attempt.Id) is not null)
+            if (attempt.LabId is null && attempt.Status == "active" && saved.Contains(attempt.Id))
             {
-                BringUpToDate(attempt);
+                // One with a damaged server stays too, and says so when it is opened.
+                try { BringUpToDate(attempt); }
+                catch (LabException) { }
                 continue;
             }
             if (attempt.LabId is null && saved.Contains(attempt.Id)) store.DeleteSim(attempt.Id);
@@ -274,7 +276,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     private sealed record Rows(Func<string, IEnumerable<HintRecord>> Hints, Func<string, Review?> Review,
         Func<string, TutorMessage[]> Tutor, Func<string, AttemptEvent[]> Events, Func<string, bool> HasSim, Func<IReadOnlyList<LabRecord>> Labs);
 
-    private Rows OneRow() => new(store.Hints, store.FindReview, store.TutorMessages, store.Events, id => store.FindSim(id) is not null, () => store.Labs());
+    private Rows OneRow() => new(store.Hints, store.FindReview, store.TutorMessages, store.Events, store.HasSim, () => store.Labs());
 
     private Rows AllRows()
     {
@@ -328,7 +330,13 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     private SimulatedLab? Simulated(string id)
     {
         if (_simulated.TryGetValue(id, out var running)) return running;
-        if (store.FindSim(id) is not { } state) return null;
+        SimState? state;
+        try { state = store.FindSim(id); }
+        catch (Exception e) when (e is InvalidDataException or JsonException)
+        {
+            throw new LabException("The saved server of this problem is damaged and can't be opened. Choose Start over to set it up again.", 410);
+        }
+        if (state is null) return null;
         var sim = new SimulatedLab();
         sim.Machine.Import(state);
         return Track(id, sim);
@@ -388,7 +396,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     }
 
     private bool Available(AttemptRecord a, Rows? rows = null) => a.LabId is null
-        ? a.Status is "active" or "completed" or "walked" && (_simulated.ContainsKey(a.Id) || (rows?.HasSim(a.Id) ?? store.FindSim(a.Id) is not null))
+        ? a.Status is "active" or "completed" or "walked" && (_simulated.ContainsKey(a.Id) || (rows?.HasSim(a.Id) ?? store.HasSim(a.Id)))
         : a.Status == "active" || (a.Status == "completed" && a.NeedsRestore);
 
     public AttemptRecord Find(string id) => store.FindAttempt(id) ?? throw new LabException("That attempt is not on this computer.", 404);

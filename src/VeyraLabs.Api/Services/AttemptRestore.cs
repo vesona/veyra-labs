@@ -31,7 +31,10 @@ public sealed partial class AttemptService
                 var fresh = new SimulatedLab();
                 foreach (var step in exercise.Operations) fresh.Machine.Apply(step);
                 StartScript(fresh.Machine, exercise);
-                var sim = Simulated(id) ?? Track(id, new SimulatedLab());
+                SimulatedLab? saved = null;
+                try { saved = Simulated(id); }
+                catch (LabException) { /* Damaged. Starting over is the way out of that. */ }
+                var sim = saved ?? Track(id, new SimulatedLab());
                 sim.Machine.Import(fresh.Machine.Export()); // in place, so an open terminal sees the fresh machine
                 if (Consequences.ServerOf(exercise.Id) is { } over && store.FindRack(over)?.Attempt == id) store.DeleteRack(over);
                 store.SaveSim(id, sim.Machine.Export());

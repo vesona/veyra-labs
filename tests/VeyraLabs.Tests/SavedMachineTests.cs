@@ -83,6 +83,50 @@ public sealed class SavedMachineTests : IDisposable
     }
 
     [Fact]
+    public async Task A_server_packed_just_before_the_app_closed_opens_as_it_was_left_last()
+    {
+        var store = new Store(Database);
+        var id = (await Start(store, 1))[0];
+        var last = Json(store.FindSim(id)!);
+        // The plain copy of an earlier moment was not removed any more.
+        Count($"INSERT INTO sim_states VALUES('{id}', '{{}}')");
+
+        var next = new Store(Database);
+        Assert.Equal(last, Json(next.FindSim(id)!));
+        Service(next).CloseOrphans();
+
+        Assert.Equal(last, Json(next.FindSim(id)!));
+        Assert.Equal(0, Count("SELECT COUNT(*) FROM sim_states"));
+    }
+
+    [Theory]
+    [InlineData("DELETE FROM sim_bases")]
+    [InlineData("UPDATE sim_bases SET data = zeroblob(LENGTH(data))")]
+    [InlineData("UPDATE sim_bases SET data = CAST(SUBSTR(data, 1, 20000) || x'00FF00FF' || SUBSTR(data, 20005) AS BLOB)")]
+    public async Task A_damaged_server_says_so_and_does_not_stop_the_app(string damage)
+    {
+        var store = new Store(Database);
+        var ids = await Start(store, 2);
+        var (plain, lost) = (ids[0], ids[1]);
+        // The base both were packed against is damaged or gone. One of them still has its plain copy.
+        var json = Json(store.FindSim(plain)!);
+        SaveAsBefore(plain, json);
+        Count(damage);
+
+        var next = new Store(Database);
+        var attempts = Service(next);
+        attempts.CloseOrphans();
+        await Start(next, 1);
+
+        Assert.Equal(json, Json(next.FindSim(plain)!));
+        Assert.Equal("active", next.FindAttempt(lost)!.Status);
+        Assert.Contains("damaged", Assert.Throws<LabException>(() => attempts.Terminal(lost)).Message);
+        await attempts.ResetAsync(lost, false);
+        Assert.NotNull(attempts.Terminal(lost));
+        Assert.NotNull(new Store(Database).FindSim(lost));
+    }
+
+    [Fact]
     public async Task Each_further_server_takes_little_room()
     {
         var store = new Store(Database);

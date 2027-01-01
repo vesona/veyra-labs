@@ -11,71 +11,252 @@
     "rhcsa-volumes",
     "rocky-mounts"
   ],
-  "machine": {"setup": ["pvcreate /dev/vdb", "vgcreate lessonvg /dev/vdb", "lvcreate -n media -L 1.5G lessonvg", "lvcreate -n logs -L 1G lessonvg", "mkfs.xfs /dev/lessonvg/media", "mkfs.ext4 /dev/lessonvg/logs", "mkdir -p /srv/media /srv/logs", "mount /dev/lessonvg/media /srv/media", "mount /dev/lessonvg/logs /srv/logs", "parted -s /dev/vdc mklabel gpt", "parted -s /dev/vdc mkpart data 1MiB 1201MiB", "pvcreate /dev/vdc1", "vgcreate veyradata /dev/vdc1", "lvcreate -n share -L 300M veyradata"]},
+  "before": [
+    {
+      "lesson": "rhcsa-volumes",
+      "need": "Physical volumes are pooled into a volume group, and logical volumes are cut from it."
+    },
+    {
+      "lesson": "rhcsa-filesystems",
+      "need": "`mkfs` puts XFS or ext4 on a device, and `df -h` shows how full it is."
+    },
+    {
+      "lesson": "rocky-mounts",
+      "need": "A line in `/etc/fstab` mounts a filesystem at every start."
+    }
+  ],
+  "machine": {
+    "setup": [
+      "parted -s /dev/vdc mklabel gpt mkpart first 1MiB 1201MiB mkpart spare 1201MiB 2225MiB mkpart last 2225MiB 5100MiB",
+      "pvcreate /dev/vdb",
+      "vgcreate lessonvg /dev/vdb",
+      "lvcreate -n media -L 1.5G lessonvg",
+      "lvcreate -n logs -L 1G lessonvg",
+      "mkfs.xfs /dev/lessonvg/media",
+      "mkfs.ext4 /dev/lessonvg/logs",
+      "mkdir -p /srv/media /srv/logs /srv/share",
+      "mount /dev/lessonvg/media /srv/media",
+      "mount /dev/lessonvg/logs /srv/logs",
+      "pvcreate /dev/vdc1",
+      "vgcreate shopvg /dev/vdc1",
+      "lvcreate -n share -L 300M shopvg",
+      "lvcreate -n old -L 400M shopvg",
+      "mkfs.xfs /dev/shopvg/share",
+      "mount /dev/shopvg/share /srv/share"
+    ]
+  },
   "parts": [
     {
-      "title": "Three layers",
+      "title": "Where the room is",
       "text": [
-        "A quick reminder from [Creating and removing LVM volumes](/learn/rhcsa-volumes): disks are pooled into a **volume group**, and **logical volumes** are cut from that pool. A filesystem sits on a logical volume.",
-        "So a filesystem can be full while its volume group still has room. The sizes here do not continue from the last lesson."
+        "A filesystem on a logical volume can be full while its volume group still has room. To make more space, the logical volume grows first, and then the filesystem on it.",
+        "The [volumes lesson](/learn/rhcsa-volumes) teaches the three layers. Here `lessonvg` holds the volumes for the examples, and `shopvg` those for your goals."
       ],
-      "walk": [
+      "list": [
+        "- `df -h <folder>`: how full the filesystem is\n- `sudo vgs <group>`: the group's size, and `VFree`, the room not yet given to a volume\n- `sudo lvs <group>`: the size of each logical volume"
+      ],
+      "steps": [
         {
-          "command": "sudo vgs veyradata",
-          "output": "  VG        #PV #LV #SN Attr    VSize  VFree  \n  veyradata   1   1   0 wz--n- <1.17g 876.00m",
-          "note": "VFree is space not yet given to any volume."
+          "type": "df -h /srv/media",
+          "see": "The filesystem on the volume `media`: its size, what is used and what is free.",
+          "output": "Filesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.5G   61M  1.4G   5% /srv/media"
+        },
+        {
+          "type": "sudo vgs lessonvg",
+          "see": "`VFree` is the room that any volume in this group can still get.",
+          "output": "  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   2   0 wz--n- <5.00g <2.50g"
+        },
+        {
+          "type": "sudo lvs lessonvg",
+          "see": "The volumes that share the group.",
+          "output": "  LV    VG       Attr       LSize Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-ao---- 1.00g                                                  \n  media lessonvg -wi-ao---- 1.50g                                                  "
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out how much room the group `shopvg` has free.",
+          "command": "sudo vgs shopvg",
+          "output": "  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   2   0 wz--n- <1.17g 496.00m"
+        },
+        {
+          "task": "Find out the sizes of the logical volumes in `shopvg`.",
+          "command": "sudo lvs shopvg",
+          "output": "  LV    VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  old   shopvg -wi-a----- 400.00m                                                  \n  share shopvg -wi-ao---- 300.00m                                                  "
         }
       ]
     },
     {
-      "title": "Growing the volume and filesystem together",
+      "title": "Grow the volume and filesystem together",
       "text": [
-        "`lvextend -r -L +512M /dev/vg/lv` grows the volume and then the filesystem on it, while it stays mounted. `-r` calls the right tool for XFS or ext4. With `+` the size is added. Without it, `-L 900M` is the new total. `-l +50%FREE` adds half of the free space.",
-        "If the group is too small, add a disk first with `vgextend`.",
-        "For example, `vgs` shows `VFree 0`, and `lvextend -r -L +1G` answers that there is not enough free space. After `sudo vgextend <group> /dev/vdc`, the same `lvextend` command works."
+        "`lvextend` makes a logical volume larger. With `-r` it then grows the filesystem too, XFS or ext4, while it stays mounted.",
+        "Read the size with care. With a `+` it is what to add. Without one it is the new total."
       ],
-      "walk": [
+      "list": [
+        "- `sudo lvextend -r -L +<size> <group>/<name>`: add this much\n- `sudo lvextend -r -L <size> <group>/<name>`: make it this large\n- `-r` (`--resizefs`): grow the filesystem as well\n- `-l +<number>`: add this many extents\n- `-l +100%FREE`: add all the room that is left"
+      ],
+      "steps": [
         {
-          "command": "sudo lvextend -r -L +256M /dev/lessonvg/logs",
-          "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to 1.25 GiB (320 extents).\n  Extending file system ext4 to 1.25 GiB (1342177280 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 327680 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.",
-          "note": "One command did both layers."
+          "type": "sudo lvextend -r -L +256M lessonvg/logs; df -h /srv/logs",
+          "see": "One command grows both layers. The last lines are from `df`.",
+          "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to 1.25 GiB (320 extents).\n  Extending file system ext4 to 1.25 GiB (1342177280 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 327680 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.\nFilesystem                 Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-logs  1.2G   24K  1.2G   1% /srv/logs"
         }
       ],
-      "exercise": {"task": "Grow the volume `share` in the group `veyradata` by 100 MiB.", "command": "sudo lvextend -L +100M /dev/veyradata/share\nsudo lvs veyradata", "output": "  Size of logical volume veyradata/share changed from 300.00 MiB (75 extents) to 400.00 MiB (100 extents).\n  Logical volume veyradata/share successfully resized.\n  LV    VG        Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  share veyradata -wi-a----- 400.00m", "note": "This one holds no filesystem yet, so there is nothing else to grow."}
-    },
-    {
-      "title": "In two steps, per filesystem",
-      "text": [
-        "Without `-r`, only the volume grows and `df` shows the old size. Then grow the filesystem. **XFS**: `xfs_growfs` and the mount point, while mounted. **ext4**: `resize2fs` and the device, mounted or not (unmounted, it asks for `e2fsck -f` first). **VFAT** cannot be grown this way: `lvextend -r` refuses it. **Swap** has no filesystem: `swapoff`, `lvextend`, `mkswap`, `swapon`.",
-        "XFS can grow but cannot shrink.",
-        "For example, an XFS volume of 5 GiB holds 1 GiB of files and only needs 2 GiB. You copy the files somewhere else, remove the volume, make a new one of 2 GiB, run `mkfs.xfs` on it and copy the files back."
-      ],
       "walk": [
         {
-          "command": "sudo lvextend -L +256M /dev/lessonvg/media\ndf -h /srv/media",
-          "output": "  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to 1.75 GiB (448 extents).\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.5G   61M  1.4G   5% /srv/media",
-          "note": "The volume grew. df still shows 1.5G."
+          "command": "sudo lvextend -L 900M lessonvg/media",
+          "note": "Without `+`, `900M` means the new total. `media` is already larger, so nothing changes.",
+          "output": "  New size given (225 extents) not larger than existing size (384 extents)."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give the filesystem on `/srv/share` 200 MiB more.",
+          "command": "sudo lvextend -r -L +200M shopvg/share\ndf -h /srv/share",
+          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 300.00 MiB (75 extents) to 500.00 MiB (125 extents).\n  Extending file system xfs to 500.00 MiB (524288000 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 76800 to 128000\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  436M   34M  403M   8% /srv/share"
         },
         {
-          "command": "sudo lvextend -L 900M /dev/lessonvg/media",
-          "output": "  New size given (225 extents) not larger than existing size (448 extents).",
-          "note": "Without a plus sign, 900M is read as the new total, which is smaller than now, so nothing changes."
-        },
-        {
-          "command": "sudo xfs_growfs /srv/media\ndf -h /srv/media",
-          "output": "data blocks changed from 393216 to 458752\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.7G   66M  1.7G   4% /srv/media",
-          "note": "xfs_growfs prints details of the filesystem first. Now df agrees."
-        },
-        {"command": "sudo umount /srv/logs\nsudo lvextend -L +100M /dev/lessonvg/logs\nsudo resize2fs /dev/lessonvg/logs", "output": "resize2fs 1.47.1 (20-May-2024)\nPlease run 'e2fsck -f /dev/lessonvg/logs' first.", "note": "An unmounted ext4 filesystem is checked before it is resized. The volume has already grown, and the filesystem waits for the check."}
+          "task": "Now make the volume `share` exactly 600 MiB, filesystem included.",
+          "command": "sudo lvextend -r -L 600M shopvg/share\nsudo lvs shopvg",
+          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 500.00 MiB (125 extents) to 600.00 MiB (150 extents).\n  Extending file system xfs to 600.00 MiB (629145600 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 128000 to 153600\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\n  LV    VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  old   shopvg -wi-a----- 400.00m                                                  \n  share shopvg -wi-ao---- 600.00m                                                  "
+        }
+      ],
+      "more": [
+        "`-r` works on a volume that is mounted or not. For a filesystem it cannot grow, such as VFAT, it refuses."
       ]
     },
     {
-      "title": "Check, and mounting at boot",
+      "title": "In two steps",
       "text": [
-        "Verify with `lvs` for the volume and `df -h` for the filesystem. Growing changes no device name or UUID, so an existing fstab line keeps working.",
-        "A new volume needs its own line in `/etc/fstab`. `/dev/vg/lv` is a stable name. Then run `sudo systemctl daemon-reload` and `sudo mount -a`, so a mistake shows now and not at the next boot."
+        "Without `-r`, only the volume grows, and `df` still shows the old size. The filesystem then needs its own command, which depends on its type.",
+        "XFS can grow but never shrink. To make XFS smaller, copy the files away, make a new, smaller volume and filesystem, and copy them back."
       ],
-      "exercise": {"task": "Check that the group `lessonvg` has room, make a new volume `extra` of 100 MiB in it, and check again.", "command": "sudo vgs lessonvg\nsudo lvcreate -n extra -L 100M lessonvg\nsudo lvs lessonvg/extra\nsudo vgs lessonvg", "output": "  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   2   0 wz--n- <5.00g <2.50g\n  Logical volume \"extra\" created.\n  LV    VG       Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  extra lessonvg -wi-a----- 100.00m\n  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   3   0 wz--n- <5.00g <2.40g"}
+      "list": [
+        "- `sudo xfs_growfs <folder>`: grow XFS to fill its volume. It must be mounted\n- `sudo resize2fs <device>`: grow ext4 to fill its volume\n- `sudo e2fsck -f <device>`: check ext4. `resize2fs` asks for it first when the filesystem is not mounted\n- `lsblk -f <device>`: show which type a filesystem is"
+      ],
+      "steps": [
+        {
+          "type": "sudo lvextend -L +256M lessonvg/media; df -h /srv/media",
+          "see": "The volume grew. `df` shows the same size as before.",
+          "output": "  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to 1.75 GiB (448 extents).\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.5G   61M  1.4G   5% /srv/media"
+        },
+        {
+          "type": "sudo xfs_growfs /srv/media",
+          "see": "It prints details of the filesystem, and the first lines are shown here. The last line gives the old and new size in blocks.",
+          "output": "meta-data=/dev/mapper/lessonvg-media isize=512    agcount=4, agsize=98304 blks\n         =                       sectsz=512   attr=2, projid32bit=1"
+        },
+        {
+          "type": "df -h /srv/media",
+          "see": "Now the filesystem fills the volume.",
+          "output": "Filesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.7G   66M  1.7G   4% /srv/media"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo umount /srv/logs; sudo lvextend -L +100M lessonvg/logs; sudo resize2fs /dev/lessonvg/logs",
+          "note": "An ext4 filesystem that is not mounted must be checked before it is resized. The volume has already grown.",
+          "output": "  Size of logical volume lessonvg/logs changed from 1.25 GiB (320 extents) to <1.35 GiB (345 extents).\n  Logical volume lessonvg/logs successfully resized.\nresize2fs 1.47.1 (20-May-2024)\nPlease run 'e2fsck -f /dev/lessonvg/logs' first."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Grow the volume `share` by 100 MiB without touching its filesystem, and show that `df` has not changed.",
+          "command": "sudo lvextend -L +100M shopvg/share\ndf -h /srv/share",
+          "output": "  Size of logical volume shopvg/share changed from 600.00 MiB (150 extents) to 700.00 MiB (175 extents).\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  536M   41M  496M   8% /srv/share"
+        },
+        {
+          "task": "Make the filesystem use the new room.",
+          "command": "sudo xfs_growfs /srv/share\ndf -h /srv/share",
+          "output": "meta-data=/dev/mapper/shopvg-share isize=512    agcount=4, agsize=38400 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=1\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=1\n         =                       exchange=0   metadir=0\ndata     =                       bsize=4096   blocks=153600, imaxpct=25\n         =                       sunit=0      swidth=0 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1, parent=0\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=0 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n         =                       rgcount=0    rgsize=0 extents\n         =                       zoned=0      start=0 reserved=0\ndata blocks changed from 153600 to 179200\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  636M   45M  592M   7% /srv/share"
+        }
+      ]
+    },
+    {
+      "title": "When the group is full",
+      "text": [
+        "If `VFree` is too small, `lvextend` refuses. Then add room to the group, or free some.",
+        "To add room, give the group another disk or partition. To free room, remove a volume that nothing needs."
+      ],
+      "list": [
+        "- `sudo vgextend <group> <device>`: add a disk or partition to the group\n- `sudo lvremove <group>/<name>`: delete a volume and what is on it"
+      ],
+      "steps": [
+        {
+          "type": "sudo lvextend -r -L +5G lessonvg/media",
+          "see": "The group does not have 5 GiB left, so nothing changes.",
+          "output": "  File system xfs found on lessonvg/media mounted at /srv/media.\n  Insufficient free space: 1280 extents needed, but only 486 available"
+        },
+        {
+          "type": "sudo vgextend lessonvg /dev/vdc2; sudo vgs lessonvg",
+          "see": "The partition joins the group, and `VFree` grows. The same `lvextend` could now work for a size that fits.",
+          "output": "  Physical volume \"/dev/vdc2\" successfully created.\n  Volume group \"lessonvg\" successfully extended\n  VG       #PV #LV #SN Attr   VSize VFree\n  lessonvg   2   2   0 wz--n- 5.99g 2.89g"
+        }
+      ],
+      "walk": [
+        {
+          "command": "df -h /srv/media",
+          "note": "A new device in the group changes no volume and no filesystem. They grow only when you say so.",
+          "output": "Filesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.7G   66M  1.7G   4% /srv/media"
+        }
+      ],
+      "goals": [
+        {
+          "task": "The volume `old` in `shopvg` is not needed. Delete it, and show that its room is free in the group.",
+          "command": "sudo lvremove -y shopvg/old\nsudo vgs shopvg",
+          "output": "  Logical volume \"old\" successfully removed.\n  VG     #PV #LV #SN Attr   VSize  VFree  \n  shopvg   1   1   0 wz--n- <1.17g 496.00m"
+        },
+        {
+          "task": "Give all the free room of `shopvg` to `share`, filesystem included.",
+          "command": "sudo lvextend -r -l +100%FREE shopvg/share\ndf -h /srv/share",
+          "output": "  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from 700.00 MiB (175 extents) to <1.17 GiB (299 extents).\n  Extending file system xfs to <1.17 GiB (1254096896 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 179200 to 306176\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  1.2G   54M  1.1G   5% /srv/share"
+        }
+      ]
+    },
+    {
+      "title": "After a restart",
+      "text": [
+        "Growing a volume changes neither its name nor its UUID, so a line in `/etc/fstab` keeps working.",
+        "A new volume needs its own line, as in the [mounts lesson](/learn/rocky-mounts). A volume with no line is not mounted after a restart, although its files are still there."
+      ],
+      "list": [
+        "- `sudo findmnt --verify`: check `/etc/fstab` for mistakes\n- `sudo mount -a`: mount what is listed and not yet mounted"
+      ],
+      "steps": [
+        {
+          "type": "findmnt /srv/media",
+          "see": "Mounted now. `findmnt` says nothing about the next start.",
+          "output": "TARGET     SOURCE                     FSTYPE OPTIONS\n/srv/media /dev/mapper/lessonvg-media xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+        },
+        {
+          "type": "grep media /etc/fstab",
+          "see": "Nothing is printed: there is no line. After a restart `/srv/media` would be empty.",
+          "output": ""
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make sure that `share` is mounted on `/srv/share` after every restart, and test the line without restarting.",
+          "command": "echo '/dev/shopvg/share /srv/share xfs defaults 0 0' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo umount /srv/share\nsudo mount -a\nfindmnt /srv/share",
+          "output": "/dev/shopvg/share /srv/share xfs defaults 0 0\nSuccess, no errors or warnings detected\nTARGET     SOURCE                   FSTYPE OPTIONS\n/srv/share /dev/mapper/shopvg-share xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "`/srv/media` needs 300 MiB more than it has now. Its group is `lessonvg`. Do it without taking it out of use, and prove it.",
+          "command": "sudo lvextend -r -L +300M lessonvg/media\ndf -h /srv/media",
+          "output": "  File system xfs found on lessonvg/media mounted at /srv/media.\n  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to 1.79 GiB (459 extents).\n  Extending file system xfs to 1.79 GiB (1925185536 bytes) on lessonvg/media...\nxfs_growfs /dev/lessonvg/media\ndata blocks changed from 393216 to 470016\nxfs_growfs done\n  Extended file system xfs on lessonvg/media.\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.8G   67M  1.7G   4% /srv/media"
+        },
+        {
+          "task": "The team wants `/srv/share` to hold 3 GiB. The disk may not have that room yet. Find out, add what is missing from `/dev/vdc`, and do it.",
+          "command": "sudo vgs shopvg\nsudo vgextend shopvg /dev/vdc3\nsudo lvextend -r -L 3G shopvg/share\ndf -h /srv/share",
+          "output": "  VG     #PV #LV #SN Attr   VSize  VFree\n  shopvg   1   1   0 wz--n- <1.17g    0 \n  Physical volume \"/dev/vdc3\" successfully created.\n  Volume group \"shopvg\" successfully extended\n  File system xfs found on shopvg/share mounted at /srv/share.\n  Size of logical volume shopvg/share changed from <1.17 GiB (299 extents) to 3.00 GiB (768 extents).\n  Extending file system xfs to 3.00 GiB (3221225472 bytes) on shopvg/share...\nxfs_growfs /dev/shopvg/share\ndata blocks changed from 306176 to 786432\nxfs_growfs done\n  Extended file system xfs on shopvg/share.\n  Logical volume shopvg/share successfully resized.\nFilesystem                Size  Used Avail Use% Mounted on\n/dev/mapper/shopvg-share  3.0G   90M  2.9G   3% /srv/share"
+        }
+      ]
     }
   ],
   "checks": [
@@ -83,15 +264,23 @@
       "id": "full",
       "prompt": "`vgs` shows `VFree 0`. You run `vgextend appvg /dev/sdd`, and it succeeds. What does `df -h /srv/data` show now?",
       "answer": "The same size and use as before",
-      "wrong": ["A filesystem that is larger by the disk", "A new empty filesystem on `sdd`", "The old size, with less space used"],
+      "wrong": [
+        "A filesystem that is larger by the disk",
+        "A new empty filesystem on `sdd`",
+        "The old size, with less space used"
+      ],
       "why": "`vgextend` only adds space to the group. The volume and its filesystem grow with `lvextend -r`.",
-      "hint": "Which layer did that command change? Parts 1 and 2."
+      "hint": "Which layer did that command change? Parts 2 and 4."
     },
     {
       "id": "shrink",
       "prompt": "An XFS volume of 5 GiB holds 3 GiB. You want it at 2 GiB by copying the files off and making it again. What stops you?",
       "answer": "The files will not fit in 2 GiB",
-      "wrong": ["XFS cannot be made that small", "The group keeps the old size", "`mkfs.xfs` refuses a used disk"],
+      "wrong": [
+        "XFS cannot be made that small",
+        "The group keeps the old size",
+        "`mkfs.xfs` refuses a used disk"
+      ],
       "why": "A new, smaller filesystem can be made, but 3 GiB of files cannot be copied back into 2 GiB.",
       "hint": "Compare what must go back with the room there will be. Part 3."
     },
@@ -99,7 +288,11 @@
       "id": "norm2",
       "prompt": "After `lvextend -L +1G`, `lvs` shows 3 GiB but `df` still shows 2 GiB on XFS. What makes `df` agree?",
       "answer": "`xfs_growfs` on the mount point",
-      "wrong": ["`resize2fs` on the device that holds it", "`lvextend -L +1G` run once more", "`mkfs.xfs` on the logical volume"],
+      "wrong": [
+        "`resize2fs` on the device that holds it",
+        "`lvextend -L +1G` run once more",
+        "`mkfs.xfs` on the logical volume"
+      ],
       "why": "Without `-r` only the volume grew.",
       "hint": "Which layer is still the old size? Part 3."
     },
@@ -107,7 +300,11 @@
       "id": "layers2",
       "prompt": "`/data` is at 100%. Which command says whether the group still has space to give?",
       "answer": "`vgs`",
-      "wrong": ["`lvs`", "`df -i`", "`lsblk -f`"],
+      "wrong": [
+        "`lvs`",
+        "`df -i`",
+        "`lsblk -f`"
+      ],
       "why": "`vgs` shows free space in the group.",
       "hint": "Which command looks at the pool? Part 1."
     },
@@ -115,7 +312,11 @@
       "id": "plus",
       "prompt": "A 2 GiB volume must end up at 3 GiB. Which of these commands does NOT give that size?",
       "answer": "`lvextend -r -L +3G /dev/vg/lv`",
-      "wrong": ["`lvextend -r -L 3G /dev/vg/lv`", "`lvextend -r -L +1G /dev/vg/lv`", "`lvextend -r -L +1024M /dev/vg/lv`"],
+      "wrong": [
+        "`lvextend -r -L 3G /dev/vg/lv`",
+        "`lvextend -r -L +1G /dev/vg/lv`",
+        "`lvextend -r -L +1024M /dev/vg/lv`"
+      ],
       "why": "`+3G` adds three, making 5 GiB.",
       "hint": "What does `+` change in the meaning? Part 2."
     },
@@ -123,10 +324,19 @@
       "id": "ext",
       "prompt": "`resize2fs` refuses an unmounted ext4 volume you just extended. What does it want first?",
       "answer": "`e2fsck -f`",
-      "wrong": ["`xfs_repair`", "`lvreduce`", "`mkswap`"],
+      "wrong": [
+        "`xfs_repair`",
+        "`lvreduce`",
+        "`mkswap`"
+      ],
       "why": "Unmounted ext4 asks for a check first.",
       "hint": "What checks ext4? Part 3."
     }
   ],
-  "practice": ["rhcsa-storage-extend", "rhcsa-files-grow-ext4", "rocky-volume-full", "rocky-volume-boot"]
+  "practice": [
+    "rhcsa-storage-extend",
+    "rhcsa-files-grow-ext4",
+    "rocky-volume-full",
+    "rocky-volume-boot"
+  ]
 }

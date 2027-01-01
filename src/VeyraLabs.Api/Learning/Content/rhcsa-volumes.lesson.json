@@ -8,105 +8,311 @@
   "minutes": 18,
   "summary": "Build physical volumes, a volume group and logical volumes, then take them apart.",
   "after": [
-    "rhcsa-partitions"
+    "rhcsa-partitions",
+    "rocky-mounts"
+  ],
+  "before": [
+    {
+      "lesson": "rhcsa-partitions",
+      "need": "A disk is cut into partitions, and `parted` makes, marks and deletes them."
+    },
+    {
+      "lesson": "rhcsa-filesystems",
+      "need": "`mkfs` puts a filesystem on a device, and `mount` attaches it to a folder."
+    },
+    {
+      "lesson": "rocky-mounts",
+      "need": "A line in `/etc/fstab` mounts a filesystem at every start."
+    }
   ],
   "machine": {
-    "names": {"/dev/vdd": "/dev/vdb"}
+    "setup": [
+      "parted -s /dev/vdb mklabel gpt mkpart one 1MiB 2049MiB mkpart two 2049MiB 3585MiB mkpart three 3585MiB 5100MiB",
+      "parted -s /dev/vdb set 1 lvm on",
+      "parted -s /dev/vdb set 2 lvm on",
+      "parted -s /dev/vdb set 3 lvm on"
+    ]
   },
   "parts": [
     {
-      "title": "Three layers", "figure": "volumes",
+      "title": "Three layers",
       "text": [
-        "**LVM** (Logical Volume Manager) shares out disk space more flexibly than partitions. A **physical volume** (PV) is a disk or partition given to LVM. A **volume group** (VG) pools physical volumes. A **logical volume** (LV) is a slice of the pool, and you put a filesystem or swap on it.",
-        "You build from the bottom up: PV, then VG, then LV. You remove from the top down. The commands start with `pv`, `vg` or `lv`. `pvs`, `vgs` and `lvs` list; `pvdisplay`, `vgdisplay` and `lvdisplay` show detail. A partition for LVM should have the `lvm` type, though a whole disk also works."
-      ]
-    },
-    {
-      "title": "Building",
-      "text": [
-        "`pvcreate` marks the device. `vgcreate <name> <devices>` makes the group. `lvcreate -n <name> -L 1G <vg>` makes a volume of a given size. The volume is then `/dev/vgname/name`, which is the same device as `/dev/mapper/vgname-name`. It is empty until you run `mkfs` or `mkswap`."
+        "A partition has a fixed place and size on one disk. **LVM** (Logical Volume Manager) is more flexible: it collects disk space into one pool, and you cut pieces of any size from it. A piece can be made larger later.",
+        "A **physical volume** is a disk or partition that has been handed to LVM. A **volume group** is the pool, made of one or more physical volumes. A **logical volume** is a piece cut from the pool. You use it like a partition.",
+        "You build from the bottom up: physical volume, volume group, logical volume.",
+        "Here `/dev/vdb` already has three partitions marked for LVM. `/dev/vdc` is empty, for your goals."
+      ],
+      "list": [
+        "- `sudo pvcreate <device>`: make a physical volume\n- `sudo vgcreate <group> <device>`: make a volume group from it. You choose the name\n- `sudo lvcreate -n <name> -L <size> <group>`: make a logical volume. `-n` (`--name`) names it, `-L` (`--size`) gives its size, such as `500M` or `2G`\n- `sudo pvs`, `sudo vgs`, `sudo lvs`: list physical volumes, volume groups and logical volumes"
+      ],
+      "steps": [
+        {
+          "type": "sudo pvcreate /dev/vdb1",
+          "see": "The partition now belongs to LVM. Whatever it held before is no longer usable.",
+          "output": "  Physical volume \"/dev/vdb1\" successfully created."
+        },
+        {
+          "type": "sudo vgcreate lessonvg /dev/vdb1; sudo vgs lessonvg",
+          "see": "A pool called `lessonvg`, and a line about it.",
+          "then": [
+            "`#PV` counts its physical volumes. `VSize` is its size and `VFree` the room not yet used.",
+            "`<2.00g` means a little under 2 GiB. LVM keeps some space for its own records. In LVM output, `m` and `g` mean MiB and GiB."
+          ],
+          "output": "  Volume group \"lessonvg\" successfully created\n  VG       #PV #LV #SN Attr   VSize  VFree \n  lessonvg   1   0   0 wz--n- <2.00g <2.00g"
+        },
+        {
+          "type": "sudo lvcreate -n media -L 500M lessonvg",
+          "see": "A piece of 500 MiB called `media`.",
+          "output": "  Logical volume \"media\" created."
+        }
       ],
       "walk": [
         {
-          "command": "sudo pvcreate /dev/vdd\nsudo vgcreate lessonvg /dev/vdd\nsudo vgs lessonvg",
-          "output": "  Physical volume \"/dev/vdd\" successfully created.\n  Volume group \"lessonvg\" successfully created\n  VG       #PV #LV #SN Attr    VSize  VFree \n  lessonvg   1   0   0 wz--n- <5.00g <5.00g",
-          "note": "<5.00g means a little under 5 GiB, because LVM keeps some space for its own records."
+          "command": "sudo lvcreate -n logs -L 200M lessonvg; sudo vgs lessonvg",
+          "note": "The group now has two logical volumes, and `VFree` is smaller by what both took.",
+          "output": "  Logical volume \"logs\" created.\n  VG       #PV #LV #SN Attr   VSize  VFree\n  lessonvg   1   2   0 wz--n- <2.00g 1.31g"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give `/dev/vdc` a GPT table with one partition of 2 GiB, marked for LVM.",
+          "command": "sudo parted -s /dev/vdc mklabel gpt mkpart store 1MiB 2049MiB\nsudo parted -s /dev/vdc set 1 lvm on\nsudo parted /dev/vdc print",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  2149MB  2147MB               store  lvm"
         },
         {
-          "command": "sudo lvcreate -n media -L 1G lessonvg\nsudo lvcreate -n logs -l 128 lessonvg\nsudo lvs lessonvg", "builds": true,
-          "output": "  Logical volume \"media\" created.\n  Logical volume \"logs\" created.\n  LV    VG       Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-a----- 512.00m                                                    \n  media lessonvg -wi-a-----   1.00g                                                    ",
-          "note": "-L takes a size. -l takes a number of extents: 128 of 4 MiB is 512 MiB."
-        },
-        {"command": "sudo lvcreate -n empty -L 100M lessonvg\nsudo mkdir -p /srv/empty\nsudo mount /dev/lessonvg/empty /srv/empty", "output": "mount: /srv/empty: wrong fs type, bad option, bad superblock on /dev/mapper/lessonvg-empty, missing codepage or helper program, or other error.", "note": "A new volume is only raw space. `mount` needs a filesystem on it, so this waits for `mkfs`. The long message does not say that in plain words."}
-      ],
-      "exercise": {"task": "Press **Start fresh** first if you ran the commands above. On `/dev/vdb`, make a volume group `datavg` with a volume `docs` of 500 MiB.", "command": "sudo pvcreate /dev/vdb\nsudo vgcreate datavg /dev/vdb\nsudo lvcreate -n docs -L 500M datavg\nsudo lvs datavg", "output": "  Physical volume \"/dev/vdb\" successfully created.\n  Volume group \"datavg\" successfully created\n  Logical volume \"docs\" created.\n  LV   VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  docs datavg -wi-a----- 500.00m"}
-    },
-    {
-      "title": "Extents",
-      "text": [
-        "A volume group is cut into **physical extents**, 4 MiB each unless you say otherwise. Every LV is a whole number of them. A task may ask for a certain extent size, set with `vgcreate -s 16M`, and for a volume of so many extents, with `lvcreate -l 50`. `-l 100%FREE` takes all that is left. Capital `-L` is a size, small `-l` counts extents."
-      ],
-      "walk": [
-        {
-          "command": "sudo vgcreate -s 16M bigvg /dev/vdc\nsudo vgdisplay bigvg | grep -E \"PE|VG Size\"",
-          "output": "  Physical volume \"/dev/vdc\" successfully created.\n  Volume group \"bigvg\" successfully created\n  VG Size               4.98 GiB\n  PE Size               16.00 MiB\n  Total PE              319\n  Alloc PE / Size       0 / 0   \n  Free  PE / Size       319 / 4.98 GiB",
-          "note": "A second empty disk, because a disk belongs to one group. PE Size is the extent size, chosen when the group is made."
+          "task": "On that partition, build a volume group `shopvg` with a logical volume `orders` of 300 MiB.",
+          "command": "sudo pvcreate /dev/vdc1\nsudo vgcreate shopvg /dev/vdc1\nsudo lvcreate -n orders -L 300M shopvg\nsudo lvs shopvg",
+          "output": "  Physical volume \"/dev/vdc1\" successfully created.\n  Volume group \"shopvg\" successfully created\n  Logical volume \"orders\" created.\n  LV     VG     Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  orders shopvg -wi-a----- 300.00m                                                  "
         },
         {
-          "command": "sudo lvcreate -n files -l 50 bigvg\nsudo lvcreate -n odd -L 100M bigvg\nsudo lvs bigvg", "builds": true,
-          "output": "  Logical volume \"files\" created.\n  Rounding up size to full physical extent 112.00 MiB\n  Logical volume \"odd\" created.\n  LV    VG    Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  files bigvg -wi-a----- 800.00m                                                    \n  odd   bigvg -wi-a----- 112.00m                                                    ",
-          "note": "50 extents of 16 MiB is 800 MiB. 100M does not divide evenly, so LVM rounds up."
-        },
-        {"command": "sudo lvcreate -n rest -l 100%FREE bigvg\nsudo vgs bigvg", "builds": true, "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize VFree\n  bigvg   1   3   0 wz--n- 4.98g    0", "note": "`100%FREE` gave the new volume everything that was left, so `VFree` is now 0."}
-      ],
-      "exercise": {"task": "Press **Start fresh** first if you ran the commands above. On `/dev/vdc`, make a group `smallvg` with 8 MiB extents and a volume `ten` of 10 extents.", "command": "sudo vgcreate -s 8M smallvg /dev/vdc\nsudo lvcreate -n ten -l 10 smallvg\nsudo lvs smallvg", "output": "  Physical volume \"/dev/vdc\" successfully created.\n  Volume group \"smallvg\" successfully created\n  Logical volume \"ten\" created.\n  LV  VG      Attr       LSize  Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  ten smallvg -wi-a----- 80.00m", "note": "10 extents of 8 MiB make 80 MiB."}
-    },
-    {
-      "title": "Adding and taking away disks",
-      "text": [
-        "`vgextend <vg> <device>` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce <vg> <device>` takes an empty one out, and `pvremove <device>` erases its LVM label. LVM refuses to remove a PV that is still in a group.",
-        "A disk that holds data has to be emptied before `vgreduce` takes it out. `pvmove <device>` moves its extents to free space on the other disks of the group. The filesystems stay mounted while it runs.",
-        "For example, `vg1` spans `/dev/vdb` and `/dev/vdc`, with data on both. `sudo pvmove /dev/vdb` copies what is on `/dev/vdb` over to `/dev/vdc` while the filesystem stays mounted. `pvs` then shows `/dev/vdb` as all free, and `vgreduce` accepts it."
-      ],
-      "walk": [
-        {
-          "command": "sudo pvremove /dev/vdd",
-          "output": "  PV /dev/vdd is used by VG lessonvg so please use vgreduce first.\n  (If you are certain you need pvremove, then confirm by using --force twice.)\n  /dev/vdd: physical volume label not removed.",
-          "note": "Do not use --force here. Remove the volumes and the group first."
+          "task": "Find out how much room `shopvg` has left.",
+          "command": "sudo vgs shopvg",
+          "output": "  VG     #PV #LV #SN Attr   VSize  VFree\n  shopvg   1   1   0 wz--n- <2.00g 1.70g"
         }
       ]
     },
     {
-      "title": "Removing, in order",
+      "title": "Put files on a volume",
       "text": [
-        "Unmount the filesystem and remove its fstab line. Then `lvremove /dev/vg/lv`, `vgremove vg` and `pvremove <device>`. Removing a volume destroys its data, so LVM asks first. It refuses a volume with a mounted filesystem.",
-        "If `lvcreate` says an old filesystem signature was found and asks to wipe it, the space held data before. `y` wipes the signature and makes the volume. `n` makes no volume. Answer `y` only if the old data is not needed."
+        "A new logical volume is raw space, like a new partition. It needs a filesystem before it can be mounted.",
+        "Its device file is `/dev/<group>/<name>`. The same volume also appears as `/dev/mapper/<group>-<name>`.",
+        "The path with the group and the name does not change between starts, so it is safe in `/etc/fstab`."
+      ],
+      "list": [
+        "- `sudo mkfs.xfs /dev/<group>/<name>`: put XFS on the volume\n- `sudo mkfs.ext4 /dev/<group>/<name>`: put ext4 on it\n- `/dev/<group>/<name> <folder> <type> defaults 0 0`: its line in `/etc/fstab`"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkfs.xfs /dev/lessonvg/media",
+          "see": "The first two lines of what it prints. No error means it worked.",
+          "output": "meta-data=/dev/lessonvg/media    isize=512    agcount=4, agsize=32000 blks\n         =                       sectsz=512   attr=2, projid32bit=1"
+        },
+        {
+          "type": "sudo mkdir /srv/media; echo '/dev/lessonvg/media /srv/media xfs defaults 0 0' | sudo tee -a /etc/fstab",
+          "see": "A mount point, and a line so that it is mounted at every start.",
+          "output": "/dev/lessonvg/media /srv/media xfs defaults 0 0"
+        },
+        {
+          "type": "sudo systemctl daemon-reload; sudo mount -a; df -h /srv/media",
+          "see": "The line works: the volume is mounted on `/srv/media`. `df` shows it under its `mapper` name.",
+          "output": "Filesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  436M   34M  403M   8% /srv/media"
+        }
       ],
       "walk": [
         {
-          "command": "sudo lvremove /dev/lessonvg/logs",
-          "noTry": "The practice server is not set up for this",
-          "output": "  Logical volume lessonvg/logs contains a filesystem in use.",
-          "note": "Mounted. Run umount first."
+          "command": "sudo mount /dev/lessonvg/logs /mnt",
+          "note": "`logs` has no filesystem yet, so there is nothing to mount. The long message does not say that in plain words.",
+          "output": "mount: /mnt: wrong fs type, bad option, bad superblock on /dev/mapper/lessonvg-logs, missing codepage or helper program, or other error.\n       dmesg(1) may have more information after failed mount system call."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Have `orders` hold an ext4 filesystem and be mounted on `/srv/orders` at every start.",
+          "command": "sudo mkfs.ext4 /dev/shopvg/orders\nsudo mkdir /srv/orders\necho '/dev/shopvg/orders /srv/orders ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt /srv/orders",
+          "note": "Check the line with `sudo findmnt --verify` before you trust it.",
+          "output": "mke2fs 1.47.1 (20-May-2024)\nCreating filesystem with 307200 1k blocks and 76912 inodes\nFilesystem UUID: 66f504ae-9b75-41f5-a2d5-c1b47d9be794\nSuperblock backups stored on blocks: \n\t8193, 24577, 40961, 57345, 73729, 204801, 221185\n\nAllocating group tables: done                            \nWriting inode tables: done                            \nCreating journal (8192 blocks): done\nWriting superblocks and filesystem accounting information: done\n\n/dev/shopvg/orders /srv/orders ext4 defaults 0 2\nTARGET      SOURCE                    FSTYPE OPTIONS\n/srv/orders /dev/mapper/shopvg-orders ext4   rw,relatime,seclabel"
+        }
+      ]
+    },
+    {
+      "title": "Extents",
+      "text": [
+        "A volume group is cut into equal blocks called **physical extents**. Every logical volume is a whole number of them. An extent is 4 MiB unless you choose another size when you make the group.",
+        "A task may give the extent size, and the size of a volume as a number of extents."
+      ],
+      "list": [
+        "- `-s <size>` (`--physicalextentsize`, with `vgcreate`): the extent size, such as `16M`\n- `-l <number>` (`--extents`, with `lvcreate`): the size as a number of extents\n- `-l 100%FREE`: all the extents that are still free\n- `sudo vgdisplay <group>`: details of a group. `PE` stands for physical extent"
+      ],
+      "steps": [
+        {
+          "type": "sudo vgcreate -s 16M bigvg /dev/vdb2; sudo vgdisplay bigvg | grep -E 'PE Size|Total PE'",
+          "see": "A group with extents of 16 MiB. `vgcreate` also makes the physical volume if it is not one yet. `Total PE` is how many extents the group has.",
+          "output": "  Physical volume \"/dev/vdb2\" successfully created.\n  Volume group \"bigvg\" successfully created\n  PE Size               16.00 MiB\n  Total PE              95"
         },
         {
-          "command": "sudo umount /srv/logs\nsudo lvremove /dev/lessonvg/logs",
-          "noTry": "The practice server answers differently",
-          "output": "Do you really want to remove active logical volume lessonvg/logs? [y/n]: y\n  Logical volume \"logs\" successfully removed.",
-          "note": "-y answers for you, so read the name before using it. Before these examples `logs` was given a filesystem and mounted at `/srv/logs`."
+          "type": "sudo lvcreate -n files -l 50 bigvg; sudo lvs bigvg",
+          "see": "50 extents of 16 MiB make 800 MiB. Small `-l` counts extents, capital `-L` is a size.",
+          "output": "  Logical volume \"files\" created.\n  LV    VG    Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  files bigvg -wi-a----- 800.00m                                                  "
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo lvcreate -n odd -L 100M bigvg",
+          "note": "100 MiB is not a whole number of 16 MiB extents, so LVM rounds up.",
+          "output": "  Rounding up size to full physical extent 112.00 MiB\n  Logical volume \"odd\" created."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Add a second partition of 1 GiB on `/dev/vdc`, marked for LVM. Make a group `labvg` on it with extents of 8 MiB.",
+          "command": "sudo parted -s /dev/vdc mkpart lab 2049MiB 3073MiB\nsudo parted -s /dev/vdc set 2 lvm on\nsudo vgcreate -s 8M labvg /dev/vdc2\nsudo vgdisplay labvg | grep 'PE Size'",
+          "output": "  Physical volume \"/dev/vdc2\" successfully created.\n  Volume group \"labvg\" successfully created\n  PE Size               8.00 MiB"
+        },
+        {
+          "task": "In `labvg`, make a volume `small` of 20 extents.",
+          "command": "sudo lvcreate -n small -l 20 labvg\nsudo lvs labvg",
+          "output": "  Logical volume \"small\" created.\n  LV    VG    Attr       LSize   Pool Origin Data% Meta% Move Log Cpy%Sync Convert\n  small labvg -wi-a----- 160.00m                                                  "
+        },
+        {
+          "task": "Make a second volume `rest` in `labvg` that takes all the room left.",
+          "command": "sudo lvcreate -n rest -l 100%FREE labvg\nsudo vgs labvg",
+          "output": "  Logical volume \"rest\" created.\n  VG    #PV #LV #SN Attr   VSize    VFree\n  labvg   1   2   0 wz--n- 1016.00m    0 "
+        }
+      ]
+    },
+    {
+      "title": "Add and take away disks",
+      "text": [
+        "A group can grow: add a disk or partition and its space joins the pool.",
+        "A physical volume can also leave, for example to replace an old disk. First its data has to move to free room on the other physical volumes of the group. The filesystems stay mounted while it moves."
+      ],
+      "list": [
+        "- `sudo vgextend <group> <device>`: add a device to the group. It makes the physical volume if needed\n- `sudo pvmove <device>`: move the data off this device\n- `sudo vgreduce <group> <device>`: take the empty device out of the group\n- `sudo pvremove <device>`: remove the LVM mark from a device that is in no group"
+      ],
+      "steps": [
+        {
+          "type": "sudo vgextend lessonvg /dev/vdb3; sudo vgs lessonvg",
+          "see": "The pool now has two physical volumes and more room. Volumes and filesystems keep their size.",
+          "output": "  Physical volume \"/dev/vdb3\" successfully created.\n  Volume group \"lessonvg\" successfully extended\n  VG       #PV #LV #SN Attr   VSize VFree \n  lessonvg   2   2   0 wz--n- 3.47g <2.79g"
+        },
+        {
+          "type": "sudo pvmove /dev/vdb1",
+          "see": "Everything on `vdb1` is copied to other room in the group, here `vdb3`. It shows its progress.",
+          "output": "  /dev/vdb1: Moved: 12.50%\n  /dev/vdb1: Moved: 100.00%"
+        },
+        {
+          "type": "sudo vgreduce lessonvg /dev/vdb1",
+          "see": "`vdb1` has left the group.",
+          "then": [
+            "If there is not enough free room for the data, `pvmove` refuses. Add a device to the group first."
+          ],
+          "output": "  Removed \"/dev/vdb1\" from volume group \"lessonvg\""
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo pvs /dev/vdb1 /dev/vdb3",
+          "note": "`vdb1` is still a physical volume, but in no group, so its `VG` column is empty.",
+          "output": "  PV        VG       Fmt  Attr PSize  PFree  \n  /dev/vdb1          lvm2 ---   2.00g   2.00g\n  /dev/vdb3 lessonvg lvm2 a--  <1.48g 812.00m"
+        }
+      ],
+      "goals": [
+        {
+          "task": "`shopvg` must move to new space. Make a third partition on `/dev/vdc` from 3073 MiB to the end, and add it to the group.",
+          "command": "sudo parted -s /dev/vdc mkpart new 3073MiB 100%\nsudo parted -s /dev/vdc set 3 lvm on\nsudo vgextend shopvg /dev/vdc3\nsudo vgs shopvg",
+          "note": "`100%` means the end of the disk.",
+          "output": "  Physical volume \"/dev/vdc3\" successfully created.\n  Volume group \"shopvg\" successfully extended\n  VG     #PV #LV #SN Attr   VSize VFree \n  shopvg   2   1   0 wz--n- 3.99g <3.70g"
+        },
+        {
+          "task": "Move everything in `shopvg` off `/dev/vdc1` and take that partition out of LVM, so that it no longer counts as a physical volume.",
+          "command": "sudo pvmove /dev/vdc1\nsudo vgreduce shopvg /dev/vdc1\nsudo pvremove /dev/vdc1\nsudo pvs",
+          "output": "  /dev/vdc1: Moved: 12.50%\n  /dev/vdc1: Moved: 100.00%\n  Removed \"/dev/vdc1\" from volume group \"shopvg\"\n  Labels on physical volume \"/dev/vdc1\" successfully wiped.\n  PV        VG     Fmt  Attr PSize    PFree\n  /dev/vdc2 labvg  lvm2 a--  1016.00m    0 \n  /dev/vdc3 shopvg lvm2 a--    <2.00g 1.70g"
+        }
+      ]
+    },
+    {
+      "title": "Remove, from the top down",
+      "text": [
+        "Removing goes the other way round: filesystem in use, logical volume, volume group, physical volume.",
+        "Removing a logical volume destroys what is on it. Read the name twice.",
+        "Unmount first, and delete the volume's line from `/etc/fstab`. A line for a volume that is gone can stop the next start."
+      ],
+      "list": [
+        "- `sudo umount <folder>`: take the filesystem out of use\n- `sudo lvremove <group>/<name>`: delete a logical volume. It asks first, and `-y` (`--yes`) answers for you\n- `sudo vgremove <group>`: delete a group. With volumes left in it, it asks about each\n- `sudo pvremove <device>`: last, free the device"
+      ],
+      "steps": [
+        {
+          "type": "sudo umount /srv/media; sudo sed -i '/srv\\/media/d' /etc/fstab; sudo systemctl daemon-reload",
+          "see": "The volume is no longer used, and its line is gone. This `sed` deletes the lines that contain `srv/media`. Editing the file in `vim` does the same.",
+          "output": ""
+        },
+        {
+          "type": "sudo lvremove -y lessonvg/media",
+          "see": "The volume is gone, and its space is free in the group again.",
+          "output": "  Logical volume \"media\" successfully removed."
+        },
+        {
+          "type": "sudo vgremove -y lessonvg; sudo pvremove /dev/vdb3",
+          "see": "Then the group, which takes `logs` with it, and last the physical volume.",
+          "output": "  Logical volume \"logs\" successfully removed.\n  Volume group \"lessonvg\" successfully removed\n  Labels on physical volume \"/dev/vdb3\" successfully wiped."
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo pvremove /dev/vdb2",
+          "note": "`vdb2` still belongs to the group `bigvg`, so LVM refuses. Remove from the top down, and do not use `--force`.",
+          "output": "  PV /dev/vdb2 is used by VG bigvg so please use vgreduce first.\n  (If you are certain you need pvremove, then confirm by using --force twice.)\n  /dev/vdb2: physical volume label not removed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The group `labvg` is not needed, and nothing on it matters. Remove it completely, so that its partition is no longer a physical volume.",
+          "command": "sudo vgremove -y labvg\nsudo pvremove /dev/vdc2\nsudo pvs",
+          "output": "  Logical volume \"small\" successfully removed.\n  Logical volume \"rest\" successfully removed.\n  Volume group \"labvg\" successfully removed\n  Labels on physical volume \"/dev/vdc2\" successfully wiped.\n  PV        VG     Fmt  Attr PSize  PFree\n  /dev/vdc3 shopvg lvm2 a--  <2.00g 1.70g"
+        }
+      ],
+      "more": [
+        "If `lvcreate` finds an old filesystem in the new space, it asks whether to wipe its mark. Answer `y` only if the old data is not needed.",
+        "A partition that held a physical volume can then be deleted with `parted`, as in [Partitions on a GPT disk](/learn/rhcsa-partitions)."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These goals use everything in this lesson. None of them names a command: choose it yourself."
+      ],
+      "goals": [
+        {
+          "task": "The files in `/srv/orders` are no longer needed. Delete the volume that held them and keep its group. The next start must be free of errors.",
+          "command": "sudo umount /srv/orders\nsudo sed -i '/srv\\/orders/d' /etc/fstab\nsudo systemctl daemon-reload\nsudo lvremove -y shopvg/orders\nsudo findmnt --verify\nsudo vgs shopvg",
+          "output": "  Logical volume \"orders\" successfully removed.\nSuccess, no errors or warnings detected\n  VG     #PV #LV #SN Attr   VSize  VFree \n  shopvg   1   0   0 wz--n- <2.00g <2.00g"
+        },
+        {
+          "task": "Give all the free room of `shopvg` to a new volume `spool` with XFS, mounted on `/srv/spool` at every start, by its UUID.",
+          "command": "sudo lvcreate -y -n spool -l 100%FREE shopvg\nsudo mkfs.xfs -q /dev/shopvg/spool\nsudo mkdir /srv/spool\necho \"UUID=$(sudo blkid -s UUID -o value /dev/shopvg/spool) /srv/spool xfs defaults 0 0\" | sudo tee -a /etc/fstab > /dev/null\nsudo systemctl daemon-reload\nsudo mount -a\nfindmnt /srv/spool",
+          "note": "LVM may find the mark of an old filesystem in the new space and ask whether to wipe it. Answer `y`, or give `-y` to `lvcreate`.",
+          "output": "  Wiping ext4 signature on /dev/shopvg/spool.\n  Logical volume \"spool\" created.\nTARGET     SOURCE                   FSTYPE OPTIONS\n/srv/spool /dev/mapper/shopvg-spool xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
         }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "`-l` and `-L` are mixed up", "notice": "`lvs` shows a size far from the one you wanted.", "avoid": "`-L` is a size such as `1G`. `-l` counts extents, or takes `100%FREE`."}
+    {
+      "wrong": "`-l` and `-L` are mixed up",
+      "notice": "`lvs` shows a size far from the one you wanted.",
+      "avoid": "`-L` is a size such as `1G`. `-l` counts extents, or takes `100%FREE`."
+    }
   ],
   "checks": [
     {
       "id": "order",
       "prompt": "You run `pvcreate`, `vgcreate` and `lvcreate`, then `mount` the new volume on `/srv/web`. It fails. What is missing?",
       "answer": "A filesystem on the volume, made with `mkfs`",
-      "wrong": ["A second physical volume in the group", "A partition table on the logical volume", "A second `pvcreate`, on the logical volume"],
+      "wrong": [
+        "A second physical volume in the group",
+        "A partition table on the logical volume",
+        "A second `pvcreate`, on the logical volume"
+      ],
       "why": "A new logical volume is empty. It needs `mkfs` before it can be mounted.",
       "hint": "What is on a volume just after `lvcreate`? Part 2."
     },
@@ -114,7 +320,11 @@
       "id": "extent",
       "prompt": "A task asks for a volume of 30 extents of 8 MiB in a new group `vg1`. Which pair does it?",
       "answer": "`vgcreate -s 8M vg1 /dev/sdb1`, then `lvcreate -l 30`",
-      "wrong": ["`vgcreate -s 8M vg1 /dev/sdb1`, then `lvcreate -L 30`", "`vgcreate vg1 /dev/sdb1`, then `lvcreate -l 30 -s 8M`", "`vgcreate -l 8M vg1 /dev/sdb1`, then `lvcreate -L 30`"],
+      "wrong": [
+        "`vgcreate -s 8M vg1 /dev/sdb1`, then `lvcreate -L 30`",
+        "`vgcreate vg1 /dev/sdb1`, then `lvcreate -l 30 -s 8M`",
+        "`vgcreate -l 8M vg1 /dev/sdb1`, then `lvcreate -L 30`"
+      ],
       "why": "`-s` sets the extent size when the group is made. Small `-l` counts extents, capital `-L` is a size.",
       "hint": "Two letters matter: one for the group, one for the volume. Part 3."
     },
@@ -122,7 +332,11 @@
       "id": "count",
       "prompt": "A group has 16 MiB extents. You run `lvcreate -n web -L 50M webvg`. How big is the volume?",
       "answer": "64 MiB",
-      "wrong": ["50 MiB", "48 MiB", "800 MiB"],
+      "wrong": [
+        "50 MiB",
+        "48 MiB",
+        "800 MiB"
+      ],
       "why": "A volume is a whole number of extents. 50 MiB needs four of 16 MiB.",
       "hint": "Can a volume hold part of an extent? Part 3."
     },
@@ -130,7 +344,11 @@
       "id": "free",
       "prompt": "After `lvcreate -n rest -l 100%FREE appvg` you also want a 100 MiB volume in `appvg`. What happens when you create it?",
       "answer": "It fails: the group has no free space",
-      "wrong": ["It takes 100 MiB out of `rest`", "It is made, and `rest` shrinks to fit", "It is made with whatever size is left"],
+      "wrong": [
+        "It takes 100 MiB out of `rest`",
+        "It is made, and `rest` shrinks to fit",
+        "It is made with whatever size is left"
+      ],
       "why": "`100%FREE` gave `rest` every free extent. LVM does not take space from a volume by itself.",
       "hint": "What does `VFree` show after that command? Part 3."
     },
@@ -138,10 +356,19 @@
       "id": "remove",
       "prompt": "`datavg` has two full disks. You want `/dev/sdc` out of it, and `pvmove /dev/sdc` answers that there is no free space. What do you do first?",
       "answer": "Add another disk with `vgextend`",
-      "wrong": ["Run `vgreduce --force` on `sdc`", "Unmount the volumes, then `pvmove`", "Run `pvremove` on `/dev/sdc`"],
+      "wrong": [
+        "Run `vgreduce --force` on `sdc`",
+        "Unmount the volumes, then `pvmove`",
+        "Run `pvremove` on `/dev/sdc`"
+      ],
       "why": "`pvmove` needs room on the other disks of the group for everything on `sdc`.",
       "hint": "Where does `pvmove` put the data? Part 4."
     }
   ],
-  "practice": ["rhcsa-storage-first-volume", "rhcsa-files-ext4", "rhcsa-storage-lvm", "rhcsa-storage-remove"]
+  "practice": [
+    "rhcsa-storage-first-volume",
+    "rhcsa-files-ext4",
+    "rhcsa-storage-lvm",
+    "rhcsa-storage-remove"
+  ]
 }

@@ -5,67 +5,171 @@
   "title": "Sign-ins and sudo on Rocky Linux",
   "skill": "log-analysis",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "Where the server records who came in and what they ran as root.",
   "after": [
     "rhcsa-sudo",
     "rhcsa-logs"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-sudo",
+      "need": "What `sudo` does, and that it is set per user."
+    },
+    {
+      "lesson": "rhcsa-logs",
+      "need": "What the journal is."
+    },
+    {
+      "lesson": "rhcsa-grep",
+      "need": "How to search a file for a word, and what a pipe does."
+    }
+  ],
   "parts": [
     {
       "title": "Why records matter",
       "text": [
-        "Work done as root can change anything, so systems record who asked for it. **sudo** keeps the person's own name in the log, which a shared root password would not.",
-        "For example, `ana` runs `sudo systemctl stop chronyd` and the log line begins with `ana`. A person who signed in as `root` and ran the same command leaves only `root`.",
-        "A log on the machine can be changed by whoever controls the machine. Important records are also sent to another server.",
-        "For example, someone empties `/var/log/secure` on a web server. The lines that were already sent to a log server are still there, with their times."
+        "Work done as root can change anything, so a server records who asked for it.",
+        "**sudo** runs one command as another user, usually root, and writes your own name into a log. A **log** is a file of messages with their times.",
+        "If several people sign in as `root` with one shared password, the log only says `root`. Nobody can tell which person it was.",
+        "Whoever controls a machine can also change its logs. That is why important records are sent to a second machine, a **log server**, as they happen."
       ]
     },
     {
       "title": "The secure log",
       "text": [
-        "Red Hat style systems write sign-ins and sudo use to **/var/log/secure**; Ubuntu calls the same kind of file auth.log. The logging service `rsyslog` writes it, and reading it needs root. If the file is not there, `rsyslog` is not installed: use `journalctl`.",
-        "For example, on a server without `rsyslog`, `sudo tail /var/log/secure` answers `No such file or directory`, and `sudo journalctl -t sudo` still shows the sudo lines.",
-        "Your own search is a sudo command, so it is logged too and can match itself. Below, only the first filter runs with sudo and the word searched for is left to a second `grep`.",
-        "For example, `sudo grep useradd /var/log/secure` on a server where no account was ever added still prints a line: the record of that very `grep`."
+        "Rocky Linux writes sign-ins and sudo use to `/var/log/secure`. Reading it needs root. Ubuntu calls the same kind of file `auth.log`.",
+        "Sign-ins over the network are handled by **SSH**. Its lines begin with the program's name, `sshd-session`.",
+        "Your own search is a sudo command, so it is logged too, and it can match itself. To avoid that, give `sudo` only the reading, and give the word to a second command.",
+        "This lesson's server already holds a few sample sign-ins to search."
+      ],
+      "list": [
+        "- `sudo tail -n 5 /var/log/secure`: the last 5 lines\n- `sudo grep <word> /var/log/secure`: lines with that word, and your own search\n- `sudo cat /var/log/secure | grep <word>`: the word is not in the sudo command, so your search does not match\n- `Accepted`, `Failed password`, `Invalid user`: how the sign-in lines start"
+      ],
+      "steps": [
+        {
+          "type": "sudo cat /var/log/secure | grep Accepted",
+          "see": "A sign-in that worked: who, from which address, and with a key.",
+          "output": "Jan 01 03:45:52 servera sshd-session[2101]: Accepted publickey for student from 192.0.2.10 port 51022 ssh2"
+        },
+        {
+          "type": "sudo tail -n 1 /var/log/secure",
+          "see": "Here the newest line is the record of this very command. A real server also writes a line as the sudo session opens, so ask for a few more lines there.",
+          "output": "Jan 01 03:45:52 servera sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure"
+        }
       ],
       "walk": [
         {
-          "command": "sudo grep sshd-session /var/log/secure | grep Accepted | tail -n 1",
-          "output": "Dec 29 17:56:33 localhost sshd-session[37697]: Accepted publickey for student from 10.0.2.2 port 43220 ssh2: ED25519 SHA256:0VxZPIdgfW/iuBPcDU2E3wSVItCw2wcR1YdgXkZL07g",
-          "note": "Who, from where, and with which key."
-        },
-        {
-          "command": "sudo grep sshd-session /var/log/secure | grep \"Invalid user\" | tail -n 1",
-          "output": "Dec 29 17:56:33 localhost sshd-session[37706]: Invalid user nosuchuser from ::1 port 46208",
-          "note": "Someone tried an account that does not exist."
+          "command": "sudo grep guest /var/log/secure",
+          "output": "Jan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356\nJan 01 03:45:52 servera sudo[711]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/grep guest /var/log/secure",
+          "note": "Two lines. Someone tried an account that does not exist. The second line is your own search, which holds the word too."
         }
+      ],
+      "goals": [
+        {
+          "task": "Show the failed password sign-ins, without your search appearing among them.",
+          "command": "sudo cat /var/log/secure | grep \"Failed password\"",
+          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2"
+        }
+      ],
+      "more": [
+        "The logging service `rsyslog` writes this file. Where `rsyslog` is not installed the file is missing, and the journal, in part 4, still has the messages."
       ]
     },
     {
       "title": "What was run",
       "text": [
-        "Each sudo command is logged with the person, the directory they were in (`PWD`), the user they became (`USER`) and the command (`COMMAND`)."
+        "Each sudo command gets one line. After the time and the machine's name comes the person who typed `sudo`, and then three facts."
+      ],
+      "list": [
+        "- `PWD`: the folder the person was in\n- `USER`: the user the command ran as\n- `COMMAND`: the command, with the full path of the program\n- `TTY`: the terminal the command was typed in"
+      ],
+      "steps": [
+        {
+          "type": "sudo id -u",
+          "see": "`id -u` prints a user's number. Root's number is 0.",
+          "output": "0"
+        },
+        {
+          "type": "sudo cat /var/log/secure | grep /bin/id",
+          "see": "The record of that command.",
+          "output": "Jan 01 03:45:52 servera sudo[732]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/id -u"
+        }
       ],
       "walk": [
         {
-          "command": "sudo grep sudo /var/log/secure | grep \"blkid$\" | tail -n 1",
-          "output": "Dec 29 17:56:41 localhost sudo[37779]: student : PWD=/home/student ; USER=root ; COMMAND=/sbin/blkid",
-          "note": "student ran blkid as root."
+          "command": "cd /tmp\nsudo tail -n 1 /var/log/secure",
+          "output": "Jan 01 03:45:52 servera sudo[739]: student : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure",
+          "note": "`PWD` follows you. It is now `/tmp`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "As root, make a folder `/srv/audit-demo`. Then find the record of that, without your search appearing.",
+          "command": "cd ~\nsudo mkdir /srv/audit-demo\nsudo cat /var/log/secure | grep audit-demo",
+          "output": "Jan 01 03:45:52 servera sudo[746]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/mkdir /srv/audit-demo"
         }
       ]
     },
     {
       "title": "The same from the journal",
       "text": [
-        "`journalctl -u sshd` shows the SSH service's messages, and `--since` and `--until` narrow them to the time you care about. Times can be written as `\"2026-12-29 17:00\"`, `yesterday` or `\"1 hour ago\"`. Keeping the journal across reboots is covered in the [logs lesson](/learn/rhcsa-logs).",
-        "`last` lists past logins and `lastb`, run with sudo, lists failed ones. `sudo -l` shows what your own account may run."
+        "The **journal** is the system's own record of messages. `journalctl` reads it, and it can pick by service, by program and by time.",
+        "A time can be a word, such as `today` or `yesterday`. It can also be `\"1 hour ago\"`, or a date and time in quotes.",
+        "Three other commands answer questions about people. Keeping the journal after a restart is covered in the [logs lesson](/learn/rhcsa-logs)."
+      ],
+      "list": [
+        "- `sudo journalctl -u sshd`: messages of the SSH service\n- `sudo journalctl -t sshd-session`: messages of that program, the name before the `[`\n- `--since` and `--until`: where to start and stop, by time\n- `last`: past sign-ins and restarts. `sudo lastb`: failed sign-ins\n- `sudo -l`: what your account may run with sudo"
+      ],
+      "steps": [
+        {
+          "type": "sudo journalctl -t sshd-session --since today",
+          "see": "The sign-in messages of today.",
+          "output": "Jan 01 03:45:52 servera sshd-session[2101]: Accepted publickey for student from 192.0.2.10 port 51022 ssh2\nJan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356"
+        },
+        {
+          "type": "last -n 2",
+          "see": "Who signed in, from where, and when the machine started.",
+          "output": "student  pts/0        10.0.2.2         Fri Jan 1 03:40   still logged in\nreboot   system boot  6.12.0-124.el10. Fri Jan 1 03:40   still running"
+        }
       ],
       "walk": [
         {
-          "command": "sudo journalctl -u sshd --since \"10 min ago\" | grep \"Invalid user\" | tail -n 1",
-          "output": "Dec 29 17:56:33 localhost sshd-session[37706]: Invalid user nosuchuser from ::1 port 46208",
-          "note": "The same event, found through the journal."
+          "command": "sudo journalctl -t sshd-session --since \"1 hour ago\" | grep Invalid",
+          "output": "Jan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356",
+          "note": "The same event as in the file, found in the journal. It must be less than an hour old to appear."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show what the SSH service itself has reported today.",
+          "command": "sudo journalctl -u sshd --since today",
+          "output": "Jan 01 03:45:52 servera systemd[1]: Starting sshd.service - OpenSSH server daemon...\nJan 01 03:45:52 servera systemd[1]: Started sshd.service - OpenSSH server daemon.",
+          "note": "A real server also lists the sign-ins here. This practice server shows only the service starting."
+        },
+        {
+          "task": "Find out what your own account may run with sudo.",
+          "command": "sudo -l",
+          "output": "User student may run the following commands on servera:\n    (ALL) ALL\n    (ALL) NOPASSWD: ALL",
+          "note": "These are the last lines."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above. Choose the source and the search yourself."
+      ],
+      "goals": [
+        {
+          "task": "Find every message about the address `192.0.2.44`.",
+          "command": "sudo cat /var/log/secure | grep 192.0.2.44",
+          "output": "Jan 01 03:45:52 servera sshd-session[2117]: Failed password for student from 192.0.2.44 port 40311 ssh2\nJan 01 03:45:52 servera sshd-session[2130]: Invalid user guest from 192.0.2.44 port 40356"
+        },
+        {
+          "task": "As root, make an empty file `/srv/report.txt`. Then show who did that, and from which folder.",
+          "command": "cd ~\nsudo touch /srv/report.txt\nsudo cat /var/log/secure | grep report.txt",
+          "output": "Jan 01 03:45:52 servera sudo[812]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/touch /srv/report.txt"
         }
       ]
     }
@@ -75,7 +179,11 @@
       "id": "file",
       "prompt": "On a server without `rsyslog` you need yesterday's failed SSH sign-ins. What do you run?",
       "answer": "`sudo journalctl -u sshd --since yesterday`",
-      "wrong": ["`sudo grep Failed /var/log/secure`", "`sudo tail /var/log/auth.log`", "`sudo -l` for the `sshd` account"],
+      "wrong": [
+        "`sudo grep Failed /var/log/secure`",
+        "`sudo tail /var/log/auth.log`",
+        "`sudo -l` for the `sshd` account"
+      ],
       "why": "Without `rsyslog` there is no secure file. The journal still has the service's messages.",
       "hint": "Where do messages go when the file is not written? Parts 2 and 4."
     },
@@ -83,7 +191,11 @@
       "id": "sudo",
       "prompt": "A line shows `sam : PWD=/etc ; USER=root ; COMMAND=/usr/bin/vim hosts`. What happened?",
       "answer": "Sam edited `/etc/hosts` as root",
-      "wrong": ["Root edited Sam's `hosts`", "Sam signed in as root by SSH", "Root ran `vim`, refusing Sam"],
+      "wrong": [
+        "Root edited Sam's `hosts`",
+        "Sam signed in as root by SSH",
+        "Root ran `vim`, refusing Sam"
+      ],
       "why": "`PWD` is where, `USER` the account used.",
       "hint": "Read each field. Part 3."
     },
@@ -91,7 +203,11 @@
       "id": "ask2",
       "prompt": "Admins share the root password and sign in as root. A file was changed. What can the logs not tell you?",
       "answer": "Which person changed it",
-      "wrong": ["That root signed in", "When a sign-in happened", "From where it came"],
+      "wrong": [
+        "That root signed in",
+        "When a sign-in happened",
+        "From where it came"
+      ],
       "why": "A shared password loses the name.",
       "hint": "What does `sudo` keep that a shared login loses? Part 1."
     },
@@ -99,7 +215,11 @@
       "id": "narrow2",
       "prompt": "Which shows only SSH messages from 14:00 to 15:00 yesterday?",
       "answer": "`journalctl -u sshd --since \"yesterday 14:00\" --until \"yesterday 15:00\"`",
-      "wrong": ["`journalctl -u sshd --since yesterday`", "`journalctl --since yesterday --until today`", "`journalctl -u sshd -n 14`"],
+      "wrong": [
+        "`journalctl -u sshd --since yesterday`",
+        "`journalctl --since yesterday --until today`",
+        "`journalctl -u sshd -n 14`"
+      ],
       "why": "`--since` and `--until` set both ends.",
       "hint": "You need both a start and an end. Part 4."
     },
@@ -107,7 +227,11 @@
       "id": "how4",
       "prompt": "A server's logs go to a log server. An intruder with root clears `/var/log/secure` and stops `rsyslog`. What is missing from the log server?",
       "answer": "What happened after sending stopped",
-      "wrong": ["Everything from before the wipe", "Only the lines about sign-ins", "Nothing, as the journal resends"],
+      "wrong": [
+        "Everything from before the wipe",
+        "Only the lines about sign-ins",
+        "Nothing, as the journal resends"
+      ],
       "why": "Lines already sent are safe. Once nothing sends them, later actions never arrive.",
       "hint": "Which lines left the machine before the change? Part 1."
     },
@@ -115,10 +239,23 @@
       "id": "self",
       "prompt": "You want the sudo lines that mention `useradd`, without your search adding one that does. Which command?",
       "answer": "`sudo cat /var/log/secure | grep useradd`",
-      "wrong": ["`sudo grep useradd /var/log/secure | cat`", "`sudo tail /var/log/secure | sudo grep useradd`", "`sudo grep -i useradd /var/log/secure`"],
+      "wrong": [
+        "`sudo grep useradd /var/log/secure | cat`",
+        "`sudo tail /var/log/secure | sudo grep useradd`",
+        "`sudo grep -i useradd /var/log/secure`"
+      ],
       "why": "Only what runs through `sudo` is logged. Here the word is in the part that does not.",
       "hint": "Which part of the line does `sudo` record? Part 2."
     }
   ],
-  "practice": ["rocky-moved-page"]
+  "practice": [
+    "rocky-moved-page"
+  ],
+  "machine": {
+    "setup": [
+      "logger -p authpriv.info -t \"sshd-session[2101]\" \"Accepted publickey for student from 192.0.2.10 port 51022 ssh2\"",
+      "logger -p authpriv.info -t \"sshd-session[2117]\" \"Failed password for student from 192.0.2.44 port 40311 ssh2\"",
+      "logger -p authpriv.info -t \"sshd-session[2130]\" \"Invalid user guest from 192.0.2.44 port 40356\""
+    ]
+  }
 }

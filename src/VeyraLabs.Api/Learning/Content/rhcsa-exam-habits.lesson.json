@@ -5,7 +5,7 @@
   "title": "Exam habits: prove it, then restart",
   "skill": "systemd",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Read the tasks exactly, prove each result, test as the right user and leave time for a last restart.",
   "after": [
     "rocky-mounts",
@@ -14,63 +14,252 @@
     "rocky-selinux",
     "rhcsa-boot-recovery"
   ],
+  "before": [
+    {
+      "lesson": "rocky-mounts",
+      "need": "How a line in `/etc/fstab` mounts a filesystem at every start."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "The difference between a service that is running and one that is enabled."
+    },
+    {
+      "lesson": "rocky-firewalld",
+      "need": "That the firewall has saved rules and running rules."
+    },
+    {
+      "lesson": "rocky-selinux",
+      "need": "What SELinux modes and labels are."
+    },
+    {
+      "lesson": "rhcsa-boot-recovery",
+      "need": "What happens when a server cannot start."
+    }
+  ],
   "parts": [
     {
       "title": "Read the task, then copy it",
       "text": [
-        "Read every task once before you start. Note which ones depend on another: a package needs a working repository, and a network share needs a working connection. Do the ones you know well first, and come back to the hard ones.",
-        "Copy names, paths, numbers and sizes from the task. `250 MiB` is not `250 MB`: MiB counts in 1024s and MB in 1000s. A user, group or folder that differs by one letter is a different thing.",
-        "For example, a task asks for 100 MiB. `lvcreate -L 100M` gives 100 MiB, but `parted mkpart data 1MiB 101MB` gives a slice of about 95 MiB, which is too small."
+        "Read every task once before you start. Note which ones depend on another. A package needs a working repository, and a network share needs a working connection. Do the ones you know first.",
+        "Before each task, read the prompt. It names the machine you are on, and work done on the wrong machine does not count.",
+        "Copy names, paths, numbers and sizes exactly. A user or folder that differs by one letter is a different thing.",
+        "Sizes come in two kinds. A **MiB** is 1024 × 1024 bytes, and a **MB** is 1000 × 1000 bytes. So 100 MB is less than 100 MiB."
+      ],
+      "list": [
+        "- `hostname`: the name of the machine you are on\n- `lsblk`: the disks, their parts and their sizes\n- `echo $((3 * 4))`: the shell does the arithmetic inside `$((` and `))`, here 3 times 4\n- `M`, `G`: in the storage tools of Linux these mean MiB and GiB. `parted` is the exception: there `MB` is 1000 × 1000"
+      ],
+      "steps": [
+        {
+          "type": "hostname",
+          "see": "The machine you are working on.",
+          "output": "servera.lab.example"
+        },
+        {
+          "type": "echo $((100 * 1024 * 1024))",
+          "see": "The bytes in 100 MiB.",
+          "output": "104857600"
+        },
+        {
+          "type": "echo $((100 * 1000 * 1000))",
+          "see": "The bytes in 100 MB: nearly 5 million fewer.",
+          "output": "100000000"
+        }
+      ],
+      "walk": [
+        {
+          "command": "echo $((500 * 1000 * 1000 / 1024 / 1024))",
+          "output": "476",
+          "note": "500 MB is only about 476 MiB. A task that asks for 500 MiB is not met by 500 MB."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Work out how many bytes 2 GiB are.",
+          "command": "echo $((2 * 1024 * 1024 * 1024))",
+          "output": "2147483648"
+        },
+        {
+          "task": "Find the disks of this machine that have no parts on them yet.",
+          "command": "lsblk",
+          "output": "vdb    252:16   0    5G  0 disk\nvdc    252:32   0    5G  0 disk",
+          "note": "These are the last two lines. No lines hang under them."
+        }
       ]
     },
     {
       "title": "Prove each result",
       "text": [
-        "A task is not done when the command ran without a message. Ask the system what is true now, and what will be true after a restart. Those can differ.",
-        "Storage: `findmnt --verify`, `mount -a` (for swap `swapon -a`), then `findmnt` or `swapon --show`. Services: `systemctl is-enabled` and `is-active`. Firewall: `firewall-cmd --list-all`, with and without `--permanent`. SELinux: `ls -Z` and `restorecon -nv`, `getsebool` and `semanage boolean -l -C`, `getenforce` and /etc/selinux/config. Accounts: `id` and `chage -l`."
+        "A command that prints nothing has not proven anything. Ask the system what is true now, and what will be true after a restart. Those can differ.",
+        "For most things there are two questions, and so two commands. The list gives them by subject."
+      ],
+      "list": [
+        "- Services: `systemctl is-active` for now, `systemctl is-enabled` for boot\n- Mounts: `findmnt <folder>` for now, `sudo findmnt --verify` to check `/etc/fstab`\n- Swap: `swapon --show` for what is in use now\n- Firewall: `sudo firewall-cmd --list-all`, and again with `--permanent` for the saved rules\n- SELinux mode: `getenforce` for now, `/etc/selinux/config` for boot\n- SELinux labels: `sudo restorecon -Rnv <folder>` names files with the wrong label, and changes nothing\n- Accounts: `id <name>` for groups, `sudo chage -l <name>` for password dates"
+      ],
+      "steps": [
+        {
+          "type": "systemctl is-enabled crond",
+          "see": "`crond` will start at boot.",
+          "output": "enabled"
+        },
+        {
+          "type": "sudo findmnt --verify",
+          "see": "Every line of `/etc/fstab` makes sense.",
+          "output": "Success, no errors or warnings detected"
+        },
+        {
+          "type": "sudo firewall-cmd --permanent --list-services",
+          "see": "The saved rules, which is what a restart loads.",
+          "output": "cockpit dhcpv6-client ssh"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl is-enabled crond\nsystemctl is-active crond",
-          "output": "enabled\nactive",
-          "note": "Two answers to two questions: will it start at boot, and is it running now."
-        },
-        {
-          "command": "sudo findmnt --verify",
-          "output": "Success, no errors or warnings detected",
-          "note": "Checks `/etc/fstab` before a restart does."
+          "command": "getenforce\ngrep ^SELINUX= /etc/selinux/config",
+          "output": "Enforcing\nSELINUX=enforcing",
+          "note": "The first line is the mode now. The second is the mode at the next start."
         }
       ],
-      "exercise": {"task": "Make `chronyd` stay off after a restart, prove it, then put it right and prove that too.", "command": "sudo systemctl disable chronyd\nsystemctl is-enabled chronyd\nsudo systemctl enable --now chronyd\nsystemctl is-enabled chronyd\nsystemctl is-active chronyd", "output": "Removed '/etc/systemd/system/multi-user.target.wants/chronyd.service'.\ndisabled\nCreated symlink '/etc/systemd/system/multi-user.target.wants/chronyd.service' → '/usr/lib/systemd/system/chronyd.service'.\nenabled\nactive"}
+      "goals": [
+        {
+          "task": "Make `chronyd` stay off after a restart while it keeps running now. Prove both.",
+          "command": "sudo systemctl disable chronyd\nsystemctl is-enabled chronyd\nsystemctl is-active chronyd",
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/chronyd.service'.\ndisabled\nactive"
+        },
+        {
+          "task": "Put `chronyd` right again, so that it starts at boot, and prove it.",
+          "command": "sudo systemctl enable --now chronyd\nsystemctl is-enabled chronyd",
+          "output": "enabled",
+          "note": "On a server where the goal before was done, a line about the new link appears too."
+        }
+      ]
     },
     {
       "title": "Test as the person who needs it",
       "text": [
-        "Root can read and write almost anything, so a test as root proves little about permissions. Become the user the task names with `su - <name>`, or run one command with `sudo -u <name>`, and try the real action. For sudo rules, `sudo -l -U <name>` lists what that user may run.",
-        "For example, `sudo touch /srv/team/x` works even when the folder is `root:root` with mode `700`. `sudo -u ana touch /srv/team/x` is refused, and that is the answer the task cares about."
+        "Root can read and write almost anything. A test as root therefore proves little about permissions.",
+        "Become the user that the task names, and try the real action. Then try it as somebody who should be refused.",
+        "This lesson's server has a user `ana` and a folder `/srv/team` that only root may use."
       ],
-      "exercise": {"task": "Make a user `vera` and a folder `/srv/vera` that only `vera` can write in. Test it as `vera`.", "command": "sudo useradd vera\nsudo mkdir /srv/vera\nsudo chown vera /srv/vera\nsudo chmod 700 /srv/vera\nsudo -u vera touch /srv/vera/ok\nsudo ls -l /srv/vera", "output": "total 0\n-rw-r--r--. 1 vera vera 0 Jan  1 00:26 ok"}
+      "list": [
+        "- `sudo -u <name> <command>`: run one command as that user\n- `sudo su - <name>`: start a shell as that user. `exit` comes back\n- `sudo -l -U <name>`: what that user may run with sudo\n- `nobody`: an account with no rights of its own, handy as the outsider"
+      ],
+      "steps": [
+        {
+          "type": "sudo ls -ld /srv/team",
+          "see": "Owner root, and no rights for anyone else.",
+          "output": "drwx------. 2 root root 6 Jan  1 03:46 /srv/team"
+        },
+        {
+          "type": "sudo touch /srv/team/by-root",
+          "see": "Root may do it, and nothing is printed. This proves nothing about `ana`."
+        },
+        {
+          "type": "sudo -u ana touch /srv/team/by-ana",
+          "see": "The test as `ana` gives the real answer.",
+          "output": "touch: cannot touch '/srv/team/by-ana': Permission denied"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo -l -U ana",
+          "output": "User ana is not allowed to run sudo on servera.",
+          "note": "Nobody has given `ana` a sudo rule."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a user `vera` and a folder `/srv/vera` that only that user can write in. Test it as the new user, and as `nobody`.",
+          "command": "sudo useradd vera\nsudo mkdir /srv/vera\nsudo chown vera /srv/vera\nsudo chmod 700 /srv/vera\nsudo -u vera touch /srv/vera/ok\nsudo -u nobody touch /srv/vera/no",
+          "output": "touch: cannot touch '/srv/vera/no': Permission denied"
+        }
+      ]
     },
     {
       "title": "Keep time for a restart",
       "text": [
-        "Stop changing things while there is still time to restart and look again. Plan the last 20 minutes for this. After the restart, sign in and run your proofs again.",
-        "A server that does not start is the worst mistake, so test the two things that most easily cause it at once: run `findmnt --verify` and `mount -a` after editing `/etc/fstab`, and finish the relabel step after a password reset.",
-        "For example, `sudo mount -a` mounts a new mount line in `fstab`, but never a new swap line: that takes `sudo swapon -a`."
+        "Stop changing things while there is still time to restart and look again. Keep the last 20 minutes for this. After the restart, sign in and run your proofs again.",
+        "A server that does not start is the worst mistake. A wrong line in `/etc/fstab` can cause it, so check that file before you restart.",
+        "Try the mounts while the server still runs. `mount -a` mounts what `fstab` lists, but it does not turn on swap. That takes `swapon -a`."
+      ],
+      "list": [
+        "- `sudo findmnt --verify`: find mistakes in `/etc/fstab`\n- `sudo systemctl daemon-reload`: tell the system that `fstab` has changed\n- `sudo mount -a`: mount everything `fstab` lists. `sudo swapon -a`: turn on its swap\n- `systemctl --failed`: services and mounts that did not work\n- `sudo systemctl reboot`: restart now"
+      ],
+      "steps": [
+        {
+          "type": "sudo mount -a",
+          "see": "Nothing printed: every mount line of `fstab` could be mounted."
+        },
+        {
+          "type": "systemctl --failed",
+          "see": "Nothing has failed.",
+          "output": "0 loaded units listed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give the empty disk `/dev/vdb` an XFS filesystem, and have it mounted at `/mnt/habits` at every start. Check `fstab` and try the mount without restarting.",
+          "command": "sudo mkfs.xfs -q /dev/vdb\nsudo mkdir /mnt/habits\necho \"UUID=$(sudo blkid -s UUID -o value /dev/vdb) /mnt/habits xfs defaults 0 0\" | sudo tee -a /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\nsudo mount -a\nfindmnt /mnt/habits",
+          "output": "Success, no errors or warnings detected\nTARGET      SOURCE   FSTYPE OPTIONS\n/mnt/habits /dev/vdb xfs    rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota"
+        },
+        {
+          "task": "Restart the server, then prove that the mount came back and that nothing failed.",
+          "command": "sudo systemctl reboot\nfindmnt /mnt/habits\nsystemctl --failed",
+          "output": "0 loaded units listed.",
+          "note": "Without the goal before this one, `findmnt` prints nothing."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above. Choose the commands yourself, and finish each one with its proof."
+      ],
+      "goals": [
+        {
+          "task": "Let `ana` make files in `/srv/team`, while others are still refused. Prove both.",
+          "command": "sudo chown ana /srv/team\nsudo -u ana touch /srv/team/plan\nsudo -u nobody touch /srv/team/plan2",
+          "output": "touch: cannot touch '/srv/team/plan2': Permission denied"
+        },
+        {
+          "task": "Show that both the saved and the running firewall rules leave out the service `http`.",
+          "command": "sudo firewall-cmd --permanent --list-services\nsudo firewall-cmd --list-services",
+          "output": "cockpit dhcpv6-client ssh\ncockpit dhcpv6-client ssh"
+        },
+        {
+          "task": "Prove that `crond` runs now and will run after a restart.",
+          "command": "systemctl is-active crond\nsystemctl is-enabled crond",
+          "output": "active\nenabled"
+        }
       ]
     }
   ],
   "pitfalls": [
-    {"wrong": "Work is done on the wrong machine", "notice": "The machine you should have changed is as it was.", "avoid": "Read the name in the prompt before each task."},
-    {"wrong": "Something extra breaks what was asked", "notice": "A task that passed before now fails.", "avoid": "Change only what the task asks for."},
-    {"wrong": "A boot problem shows up when there is no time left", "notice": "The machine stops in emergency mode, or cannot be reached, at the last restart.", "avoid": "Restart right after changes to disks, the network or the boot. Keep the last 20 minutes for a final restart."}
+    {
+      "wrong": "Work is done on the wrong machine",
+      "notice": "The machine you should have changed is as it was.",
+      "avoid": "Read the name in the prompt before each task."
+    },
+    {
+      "wrong": "Something extra breaks what was asked",
+      "notice": "A task that passed before now fails.",
+      "avoid": "Change only what the task asks for."
+    },
+    {
+      "wrong": "A boot problem shows up when there is no time left",
+      "notice": "The machine stops in emergency mode, or cannot be reached, at the last restart.",
+      "avoid": "Restart right after changes to disks, the network or the boot. Keep the last 20 minutes for a final restart."
+    }
   ],
   "checks": [
     {
       "id": "proof",
       "prompt": "A task says a web server must answer after a restart. The page loads now. Which proof is still missing?",
       "answer": "`is-enabled` and the permanent firewall rules",
-      "wrong": ["`is-active` once more, and `curl` again from the server itself", "`ls -Z` on the home folder", "`id` and `chage -l` for root"],
+      "wrong": [
+        "`is-active` once more, and `curl` again from the server itself",
+        "`ls -Z` on the home folder",
+        "`id` and `chage -l` for root"
+      ],
       "why": "What is true now can differ from what is true after a restart.",
       "hint": "What could be running now and gone later? Parts 2 and 4."
     },
@@ -78,7 +267,11 @@
       "id": "size",
       "prompt": "A task asks for a partition of 500 MiB and you create one of 500 MB. What is wrong?",
       "answer": "The partition is smaller than asked",
-      "wrong": ["The partition is larger than asked", "Nothing, the two are the same", "The tool will add the difference"],
+      "wrong": [
+        "The partition is larger than asked",
+        "Nothing, the two are the same",
+        "The tool will add the difference"
+      ],
       "why": "MiB counts in 1024s and MB in 1000s.",
       "hint": "Which unit is bigger? Part 1."
     },
@@ -86,7 +279,11 @@
       "id": "asuser",
       "prompt": "A folder must be writable by `ana` only. `sudo -u ana touch` works. Which test is still needed?",
       "answer": "That another user is refused",
-      "wrong": ["That root can write there too", "That `ana` can read `/root`", "That `sudo` asks for a password"],
+      "wrong": [
+        "That root can write there too",
+        "That `ana` can read `/root`",
+        "That `sudo` asks for a password"
+      ],
       "why": "Only shows that `ana` can. The word only also needs someone else to fail.",
       "hint": "The task says two things. Which one have you tested? Part 3."
     },
@@ -94,18 +291,36 @@
       "id": "fstab",
       "prompt": "You add a swap line to fstab and run `sudo mount -a`, which prints nothing. `swapon --show` does not list the new swap. Why?",
       "answer": "`mount -a` does not turn on swap",
-      "wrong": ["The line needs a mount point", "A swap line waits for a reboot", "`swapon --show` omits new swap"],
+      "wrong": [
+        "The line needs a mount point",
+        "A swap line waits for a reboot",
+        "`swapon --show` omits new swap"
+      ],
       "why": "`mount -a` mounts filesystems. Swap lines are turned on by `swapon -a`.",
-      "hint": "Which command reads the swap lines? Part 2."
+      "hint": "Which command reads the swap lines? Part 4."
     },
     {
       "id": "stuck",
       "prompt": "It is near the end and your stuck task is a half-edited `/etc/fstab` line. You will not finish it. What do you do before you stop?",
       "answer": "Take the line out and run `mount -a`",
-      "wrong": ["Leave it, as partial work may count", "Restart at once to see what breaks", "Add a second line that also tries it"],
+      "wrong": [
+        "Leave it, as partial work may count",
+        "Restart at once to see what breaks",
+        "Add a second line that also tries it"
+      ],
       "why": "A bad fstab line can stop the next start, which costs far more than one unfinished task.",
       "hint": "Which mistake is the worst one to leave behind? Part 4."
     }
   ],
-  "practice": ["rhcsa-storage-emergency", "rhcsa-security-selinux-docroot"]
+  "practice": [
+    "rhcsa-storage-emergency",
+    "rhcsa-security-selinux-docroot"
+  ],
+  "machine": {
+    "setup": [
+      "useradd ana",
+      "mkdir /srv/team",
+      "chmod 700 /srv/team"
+    ]
+  }
 }

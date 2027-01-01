@@ -5,7 +5,7 @@
   "title": "The web server on Rocky Linux",
   "skill": "web-server",
   "difficulty": 1,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Install Apache, test its settings, make it start at boot and reach it through the firewall and SELinux.",
   "after": [
     "rocky-selinux-ports"
@@ -16,110 +16,290 @@
       "mkdir -p /srv/pages"
     ]
   },
+  "before": [
+    {
+      "lesson": "rocky-selinux-ports",
+      "need": "How to give a port the SELinux type a service needs."
+    },
+    {
+      "lesson": "rocky-selinux",
+      "need": "What a file's SELinux type is, and how to set it for good."
+    },
+    {
+      "lesson": "rocky-firewalld",
+      "need": "How to open a service or a port in the firewall."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "How to start a service now and at boot."
+    }
+  ],
   "parts": [
     {
       "title": "What a web server does",
       "text": [
-        "A **web server** listens on a port, 80 for HTTP and 443 for HTTPS. For each request it picks a file or passes the request to a program, then answers with a **status code**: 200 for success, 403 for refused, 404 for not found, 500 for a fault of its own.",
-        "One server can hold several sites, told apart by the name the visitor asked for. Apache calls each a **virtual host**."
+        "A **web server** is a program that answers requests for pages. A browser, or the command `curl`, sends a request, and the server sends a page back.",
+        "A request arrives at a **port**, a number that says which program on the machine it is meant for. Web servers use port 80 for **HTTP**, and port 443 for **HTTPS**, its encrypted form.",
+        "Every answer starts with a **status code**, a number that says how it went.",
+        "One web server can hold several sites, told apart by the name the visitor asked for. Apache calls each one a **virtual host**. You do not need to set one up here."
+      ],
+      "list": [
+        "- `200`: it worked, and here is the page\n- `403`: the server refuses to give this out\n- `404`: there is no such page\n- `500`: the server itself failed"
+      ],
+      "walk": [
+        {
+          "command": "curl http://localhost/",
+          "output": "curl: (7) Failed to connect to localhost port 80 after 1 ms: Could not connect to server",
+          "note": "No web server has been started yet, so nothing listens on port 80. There is no answer at all, and so no status code. `localhost` means this same machine."
+        }
       ]
     },
     {
       "title": "Names and places",
       "text": [
-        "On Rocky Linux the Apache web server is called **httpd**: the package, the service and the program. Install it with `sudo dnf install httpd`. Its main settings are in `/etc/httpd/conf/httpd.conf`, and every `.conf` file in `/etc/httpd/conf.d/` is read as well. Your own changes are easiest to find in a new file there. Pages go in `/var/www/html`.",
-        "For example, `systemctl status apache2` answers `Unit apache2.service could not be found`, while `systemctl status httpd` shows the web server.",
-        "`DocumentRoot` names the folder that is served, and `Listen` the port. A second `Listen` line adds a port; to move to another, change the line that is there. Apache refuses every folder it has not been told to allow, so a new `DocumentRoot` also needs a `<Directory>` block. Folders under `/var/www` are allowed already."
+        "On Rocky Linux the Apache web server is called **httpd**. The package, the service and the program all have that name. You install it with `sudo dnf install httpd`.",
+        "Its main settings file is `/etc/httpd/conf/httpd.conf`. It also reads every file ending in `.conf` in `/etc/httpd/conf.d/`, so put your own changes in a new file there.",
+        "A **directive** is one setting, a name followed by its value. Pages are sent from the folder that `DocumentRoot` names, which is `/var/www/html` unless you change it.",
+        "Apache refuses to send files from a folder it has not been told to allow. A `<Directory>` block does that. Folders under `/var/www` are allowed already."
+      ],
+      "list": [
+        "- `Listen 80`: the port to listen on. A second `Listen` line adds a port\n- `DocumentRoot \"/srv/pages\"`: send pages from this folder\n- `<Directory \"/srv/pages\">`: starts the settings for one folder. `</Directory>` ends them\n- `Require all granted`: inside that block, lets every visitor read"
+      ],
+      "steps": [
+        {
+          "type": "systemctl status httpd",
+          "see": "The service is installed, and `inactive (dead)` says it is not running.",
+          "output": "○ httpd.service - The Apache HTTP Server\n     Loaded: loaded (/usr/lib/systemd/system/httpd.service; disabled; preset: disabled)\n     Active: inactive (dead)"
+        },
+        {
+          "type": "sudo grep -E '^(Listen|DocumentRoot|IncludeOptional)' /etc/httpd/conf/httpd.conf",
+          "see": "Only the lines that start with one of these three names. With `-E`, `|` means or.",
+          "output": "Listen 80\nDocumentRoot \"/var/www/html\"\nIncludeOptional conf.d/*.conf"
+        }
       ],
       "walk": [
         {
-          "command": "sudo grep -n '^Listen\\|^DocumentRoot\\|^ErrorLog\\|^IncludeOptional' /etc/httpd/conf/httpd.conf",
-          "output": "47:Listen 80\n124:DocumentRoot \"/var/www/html\"\n187:ErrorLog \"logs/error_log\"\n358:IncludeOptional conf.d/*.conf",
-          "note": "The port, the folder of pages, the error log and the extra files. `logs/` is under /etc/httpd and leads to /var/log/httpd."
+          "command": "systemctl status apache2",
+          "output": "Unit apache2.service could not be found.",
+          "note": "`apache2` is the name on Ubuntu. On Rocky the same program is `httpd`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "List the extra settings files that the web server reads.",
+          "command": "ls /etc/httpd/conf.d",
+          "output": "autoindex.conf\nREADME\nuserdir.conf\nwelcome.conf"
         },
         {
-          "command": "cat /etc/httpd/conf.d/pages.conf",
-          "output": "DocumentRoot \"/srv/pages\"\n<Directory \"/srv/pages\">\n    Require all granted\n</Directory>",
-          "note": "The files in `conf.d` are read last, so this `DocumentRoot` replaces the shipped one. Without the block the answer is 403, and the error log says `client denied by server configuration`. A folder outside /var/www also needs the web label: `semanage fcontext`, then `restorecon`."
+          "task": "Find out whether the web server will start at the next boot, without changing it.",
+          "command": "systemctl is-enabled httpd",
+          "output": "disabled"
         }
       ]
     },
     {
       "title": "Test before you restart",
       "text": [
-        "`httpd -t` reads the settings and reports mistakes without touching the running server; `apachectl configtest` does the same. A warning about the server name is not an error: the last line is what counts. After a change, `systemctl restart httpd`, or `reload` to reread the settings without stopping."
+        "The server reads its settings when it starts. A mistake in them stops it from starting, and the site goes down with it.",
+        "So test the settings first. The test only reads the files, and the running server is not touched.",
+        "The last line of the test is what counts. A real server may first warn that it cannot work out its own full name. That is a warning, not an error."
+      ],
+      "list": [
+        "- `sudo httpd -t`: test the settings. `sudo apachectl configtest` does the same\n- `sudo systemctl restart httpd`: stop and start again, with the new settings\n- `sudo systemctl reload httpd`: read the settings again without stopping"
+      ],
+      "steps": [
+        {
+          "type": "sudo httpd -t",
+          "see": "Nothing is wrong with the settings.",
+          "output": "Syntax OK"
+        },
+        {
+          "type": "echo 'Listn 80' | sudo tee /etc/httpd/conf.d/oops.conf",
+          "see": "Make a broken file on purpose. `Listn` is `Listen` spelled wrong.",
+          "output": "Listn 80"
+        },
+        {
+          "type": "sudo httpd -t",
+          "see": "The test names the file and the line.",
+          "output": "AH00526: Syntax error on line 1 of /etc/httpd/conf.d/oops.conf:\nInvalid command 'Listn', perhaps misspelled or defined by a module not included in the server configuration"
+        }
       ],
       "walk": [
         {
-          "command": "sudo httpd -t",
-          "noTry": "The practice server answers differently",
-          "output": "AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ::1. Set the 'ServerName' directive globally to suppress this message\nSyntax OK",
-          "note": "A warning, then Syntax OK. Safe to restart."
+          "command": "sudo rm /etc/httpd/conf.d/oops.conf\nsudo httpd -t",
+          "output": "Syntax OK",
+          "note": "With the broken file gone, the test passes. `rm` itself prints nothing."
         }
       ],
-      "exercise": {"task": "Put a wrong line in a file `/etc/httpd/conf.d/oops.conf`, let the test find it, remove the file and test again.", "command": "echo 'Listn 80' | sudo tee /etc/httpd/conf.d/oops.conf\nsudo httpd -t\nsudo rm /etc/httpd/conf.d/oops.conf\nsudo httpd -t", "output": "Listn 80\nAH00526: Syntax error on line 1 of /etc/httpd/conf.d/oops.conf:\nInvalid command 'Listn', perhaps misspelled or defined by a module not included in the server configuration\nSyntax OK"}
+      "goals": [
+        {
+          "task": "Put the line `DocumentRot /srv/pages` in a new file `/etc/httpd/conf.d/typo.conf`, and let the test find it. Then delete the file and test again.",
+          "command": "echo 'DocumentRot /srv/pages' | sudo tee /etc/httpd/conf.d/typo.conf\nsudo httpd -t\nsudo rm /etc/httpd/conf.d/typo.conf\nsudo httpd -t",
+          "output": "AH00526: Syntax error on line 1 of /etc/httpd/conf.d/typo.conf:\nInvalid command 'DocumentRot', perhaps misspelled or defined by a module not included in the server configuration\nSyntax OK"
+        }
+      ]
     },
     {
       "title": "Running, enabled and listening",
       "text": [
-        "Three separate questions. Is it running now, will it start at boot, and on which port is it listening? `systemctl enable --now httpd` answers the first two. If it fails to start, read `systemctl status httpd` and `journalctl -u httpd`."
+        "Ask three separate questions about a service. Is it running now? Will it start at boot? Which port is it listening on?",
+        "A yes to one says nothing about the others. A server that you only start is gone after a restart.",
+        "If it does not start, its status and its journal say why. The **journal** is the system's record of messages."
+      ],
+      "list": [
+        "- `sudo systemctl enable --now httpd`: start at every boot, and start now\n- `systemctl is-active httpd`: is it running now?\n- `systemctl is-enabled httpd`: will it start at boot?\n- `sudo ss -tlnp`: list listening ports. `-t` TCP, `-l` listening, `-n` numbers, `-p` the program\n- `sudo journalctl -u httpd`: the messages of this one service"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl enable --now httpd",
+          "see": "The link it makes is what starts the server at boot.",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'."
+        },
+        {
+          "type": "systemctl is-active httpd",
+          "see": "It is running now.",
+          "output": "active"
+        },
+        {
+          "type": "sudo ss -tlnp | grep httpd",
+          "see": "`*:80` means port 80 on every address of the machine.",
+          "output": "LISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=767,fd=4))"
+        }
       ],
       "walk": [
         {
-          "command": "sudo systemctl enable --now httpd",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.",
-          "note": "The link is what starts it at boot."
-        },
-        {
-          "command": "systemctl is-enabled httpd", "builds": true,
+          "command": "systemctl is-enabled httpd",
           "output": "enabled",
-          "note": "Checked, not assumed."
-        },
-        {
-          "command": "sudo ss -tlnp | grep httpd", "builds": true,
-          "output": "LISTEN 0      511                *:80              *:*    users:((\"httpd\",pid=16961,fd=4),(\"httpd\",pid=16960,fd=4),(\"httpd\",pid=16957,fd=4),(\"httpd\",pid=16864,fd=4))",
-          "note": "Listening on port 80 on every address."
+          "note": "`enable --now` did both jobs: running now, and enabled for the next boot."
         }
       ],
-      "exercise": {"task": "Make the web server run now and at boot, and check that it listens.", "command": "sudo systemctl enable --now httpd\nsystemctl is-enabled httpd\nsudo ss -tlnp | grep httpd", "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nenabled\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=711,fd=4))"}
+      "goals": [
+        {
+          "task": "Stop the web server, and keep it from starting at boot. Prove both.",
+          "command": "sudo systemctl disable --now httpd\nsystemctl is-active httpd\nsystemctl is-enabled httpd",
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/httpd.service'.\ninactive\ndisabled",
+          "note": "The first line appears only if the server was enabled before."
+        },
+        {
+          "task": "Bring it back, now and for every boot. Show that it listens.",
+          "command": "sudo systemctl enable --now httpd\nsudo ss -tlnp | grep httpd",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.\nLISTEN 0      511                     *:80          0.0.0.0:*    users:((\"httpd\",pid=767,fd=4))"
+        }
+      ]
     },
     {
       "title": "Firewall and SELinux",
       "text": [
-        "A running server can still be unreachable from other machines. Open the service or port in firewalld with `--permanent`, then `--reload`, because a permanent rule is not active until then. Zones are covered in the [firewalld lesson](/learn/rocky-firewalld)."
+        "A server that runs can still be out of reach. Two protections stand around it, and each has to allow what you want.",
+        "The **firewall** decides which requests from other machines get in. A rule added with `--permanent` is only saved. `--reload` puts the saved rules to work. The [firewalld lesson](/learn/rocky-firewalld) has more.",
+        "**SELinux** limits which ports the server may listen on and which files it may read. It goes by a **type**, a label on each port and file."
+      ],
+      "list": [
+        "- `sudo firewall-cmd --permanent --add-service=http`: save a rule that lets HTTP in\n- `sudo firewall-cmd --permanent --add-port=7443/tcp`: the same for one port number\n- `sudo firewall-cmd --reload`: put the saved rules to work\n- `sudo semanage port -l`: list which ports each type has\n- `sudo semanage port -a -t http_port_t -p tcp 7443`: allow the web server to use port 7443\n- `sudo firewall-cmd --list-ports`: the port numbers let in. Add `--permanent` for the saved ones\n- `ls -Z`: show the type on a file\n- `sudo semanage fcontext -a -t httpd_sys_content_t '/srv/pages(/.*)?'`: save a rule that gives a folder, and all in it, the web type\n- `sudo restorecon -R /srv/pages`: put the types from the saved rules on the files"
+      ],
+      "steps": [
+        {
+          "type": "sudo firewall-cmd --permanent --add-service=http",
+          "see": "The rule is saved. It does not work yet.",
+          "output": "success"
+        },
+        {
+          "type": "sudo semanage port -l | grep ^http_port_t",
+          "see": "The ports a web server may listen on, with no extra work.",
+          "output": "http_port_t                    tcp      80, 81, 443, 488, 8008, 8009, 8443, 9000\nhttp_port_t                    udp      80, 443"
+        },
+        {
+          "type": "ls -Zd /var/www/html /srv/pages",
+          "see": "`httpd_sys_content_t` is the type for web pages. `/srv/pages` has a different one.",
+          "output": "unconfined_u:object_r:var_t:s0 /srv/pages\nsystem_u:object_r:httpd_sys_content_t:s0 /var/www/html"
+        }
       ],
       "walk": [
         {
-          "command": "sudo firewall-cmd --permanent --add-service=http",
-          "output": "success",
-          "note": "Saved, not yet active."
-        },
-        {
           "command": "sudo firewall-cmd --list-services",
           "output": "cockpit dhcpv6-client ssh",
-          "note": "http is missing from the running rules."
-        },
-        {
-          "command": "sudo firewall-cmd --reload\nsudo firewall-cmd --list-services",
-          "output": "success\ncockpit dhcpv6-client http ssh",
-          "note": "Now it is active, and saved for the next boot."
+          "note": "`http` is missing. This lists the rules in use, and the saved rule is not in use before a reload."
         }
+      ],
+      "goals": [
+        {
+          "task": "Let other machines reach the web server over HTTP, now and after a restart. Then show the services that are let in.",
+          "command": "sudo firewall-cmd --permanent --add-service=http\nsudo firewall-cmd --reload\nsudo firewall-cmd --list-services",
+          "output": "success\nsuccess\ncockpit dhcpv6-client http ssh",
+          "note": "If the rule was saved already, a warning says so. That is fine."
+        }
+      ],
+      "more": [
+        "The [SELinux lesson](/learn/rocky-selinux) has more about the types on files, and why a saved rule survives a relabel.",
+        "Ports are the subject of the [SELinux ports lesson](/learn/rocky-selinux-ports)."
       ]
     },
     {
       "title": "Checking from the outside in",
       "text": [
-        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path and `r` on the file) or at SELinux: the files need a web content type. A port that SELinux does not allow for the web gives no 403: `httpd` does not start.",
-        "For example, after `Listen 7443` with no SELinux label, `systemctl restart httpd` fails, and `curl http://localhost:7443/` says `Connection refused`. No page and no status code comes back."
+        "Test from the server itself first, then from another machine. If only the other machine fails, look at the firewall.",
+        "A new server with no `index.html` answers `/` with Rocky's test page and status 403. That is expected.",
+        "Otherwise a 403 means the server may not give out that file. Look at the `<Directory>` block, the file's permissions and its SELinux type.",
+        "The server runs as the user `apache`. It needs `x` on every folder of the path, and `r` on the file.",
+        "A port that SELinux does not allow gives no status code at all, because `httpd` does not start."
+      ],
+      "list": [
+        "- `curl -s -o /dev/null -w '%{http_code}\\n' <address>`: print only the status code\n- `-s` silent, `-o /dev/null` throw the page away, `-w` what to print\n- `namei -l <path>`: the permissions of every folder on the way to a file\n- `sudo tail /var/log/httpd/error_log`: the server's own reasons"
+      ],
+      "steps": [
+        {
+          "type": "echo hello | sudo tee /var/www/html/hi.html",
+          "see": "Put a small page in the folder of pages.",
+          "output": "hello"
+        },
+        {
+          "type": "sudo systemctl start httpd",
+          "see": "Make sure the server is running. It prints nothing."
+        },
+        {
+          "type": "curl http://localhost/hi.html",
+          "see": "The server sends the page.",
+          "output": "hello"
+        },
+        {
+          "type": "namei -l /var/www/html/hi.html",
+          "see": "One line for each step of the path, with its permissions.",
+          "output": "f: /var/www/html/hi.html\ndrwxr-xr-x root root /\ndrwxr-xr-x root root var\ndrwxr-xr-x root root www\ndrwxr-xr-x root root html\n-rw-r--r-- root root hi.html"
+        }
       ],
       "walk": [
         {
-          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/", "builds": true,
-          "output": "403",
-          "note": "A new install without a page of its own."
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/nothing.html",
+          "output": "404",
+          "note": "The server answered, so the port works. There is no file by that name."
         }
       ],
-      "exercise": {"task": "Make a page `hello.html` with the word `hello` in `/srv/pages`, the folder this server sends files from, and fetch it. If it is refused, find out why and repair it for good.", "command": "echo hello | sudo tee /srv/pages/hello.html\nsudo systemctl start httpd\ncurl -s http://localhost/hello.html\nls -Z /srv/pages/hello.html\nsudo semanage fcontext -a -t httpd_sys_content_t '/srv/pages(/.*)?'\nsudo restorecon -R /srv/pages\ncurl -s http://localhost/hello.html", "output": "<h1>Forbidden</h1>\nhello", "note": "The label was wrong, not the file rights."}
+      "goals": [
+        {
+          "task": "Make a page `about.html` with the word `about` where the server looks for pages. Then get only its status code, and then the page.",
+          "command": "echo about | sudo tee /var/www/html/about.html\nsudo systemctl start httpd\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/about.html\ncurl http://localhost/about.html",
+          "output": "200\nabout",
+          "note": "The server has to be running."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything above. Decide for yourself which commands they need, and prove each result."
+      ],
+      "goals": [
+        {
+          "task": "Send pages from `/srv/pages` instead of the usual folder. A page there with the word `welcome` must show at `http://localhost/`, also after a full relabel.",
+          "command": "printf '%s\\n' 'DocumentRoot \"/srv/pages\"' '<Directory \"/srv/pages\">' '    Require all granted' '</Directory>' | sudo tee /etc/httpd/conf.d/pages.conf\necho welcome | sudo tee /srv/pages/index.html\nsudo semanage fcontext -a -t httpd_sys_content_t '/srv/pages(/.*)?'\nsudo restorecon -R /srv/pages\nsudo httpd -t\nsudo systemctl enable httpd\nsudo systemctl restart httpd\ncurl http://localhost/",
+          "output": "welcome"
+        },
+        {
+          "task": "Make the web server listen on port 7443 as well, and let the network reach it, after every restart too. Prove that it listens and that the port is let in.",
+          "command": "echo 'Listen 7443' | sudo tee /etc/httpd/conf.d/port.conf\nsudo semanage port -a -t http_port_t -p tcp 7443\nsudo httpd -t\nsudo systemctl restart httpd\nsudo firewall-cmd --permanent --add-port=7443/tcp\nsudo firewall-cmd --reload\nsudo ss -tlnp | grep 7443\nsudo firewall-cmd --permanent --list-ports",
+          "output": "LISTEN 0      511                     *:7443        0.0.0.0:*    users:((\"httpd\",pid=809,fd=6))\n7443/tcp"
+        }
+      ]
     }
   ],
   "checks": [
@@ -127,7 +307,11 @@
       "id": "test",
       "prompt": "You edited `httpd.conf` on a live site. What finds mistakes without disturbing visitors?",
       "answer": "`sudo httpd -t`",
-      "wrong": ["`systemctl restart httpd`", "`systemctl status httpd`", "`curl http://localhost/`"],
+      "wrong": [
+        "`systemctl restart httpd`",
+        "`systemctl status httpd`",
+        "`curl http://localhost/`"
+      ],
       "why": "`-t` only reads the settings.",
       "hint": "Which one changes nothing running? Part 3."
     },
@@ -135,7 +319,11 @@
       "id": "name",
       "prompt": "A guide for Ubuntu says to edit files in `/etc/apache2` and restart `apache2`. On Rocky, where do your own settings go?",
       "answer": "`/etc/httpd/conf.d/`",
-      "wrong": ["`/etc/apache2/conf.d/`", "`/var/www/html/`", "`/usr/lib/httpd/`"],
+      "wrong": [
+        "`/etc/apache2/conf.d/`",
+        "`/var/www/html/`",
+        "`/usr/lib/httpd/`"
+      ],
       "why": "Rocky calls the server `httpd`, and its settings live under `/etc/httpd`.",
       "hint": "What is the server called here? Part 2."
     },
@@ -143,7 +331,11 @@
       "id": "after2",
       "prompt": "You `systemctl start httpd` and save the firewall rule. After a reboot the site is down. What was missed?",
       "answer": "`systemctl enable httpd`",
-      "wrong": ["A second `--reload`", "A `<Directory>` block", "`httpd -t`"],
+      "wrong": [
+        "A second `--reload`",
+        "A `<Directory>` block",
+        "`httpd -t`"
+      ],
       "why": "Start is for now; enable is for boot.",
       "hint": "Which of the two survived? Part 4."
     },
@@ -151,7 +343,11 @@
       "id": "warn2",
       "prompt": "`DocumentRoot` moves to `/srv/site`; modes and labels are right, but pages give 403. What is missing?",
       "answer": "A `<Directory>` block",
-      "wrong": ["A second `Listen` line", "A port label", "A virtual host name"],
+      "wrong": [
+        "A second `Listen` line",
+        "A port label",
+        "A virtual host name"
+      ],
       "why": "Apache refuses folders it was not told to allow.",
       "hint": "What does Apache need to be told? Part 2."
     },
@@ -159,7 +355,11 @@
       "id": "how4",
       "prompt": "`httpd` is running on port 7443, and visitors get status 403. Where do you look?",
       "answer": "File permissions and labels",
-      "wrong": ["The SELinux port label", "The firewall rule for 7443", "Whether `httpd` is enabled"],
+      "wrong": [
+        "The SELinux port label",
+        "The firewall rule for 7443",
+        "Whether `httpd` is enabled"
+      ],
       "why": "It answered, so the port and the firewall are fine. 403 means it may not give out that file.",
       "hint": "What has to work for any status code to arrive? Part 6."
     },
@@ -167,10 +367,18 @@
       "id": "outside",
       "prompt": "Local `curl` works and `ss` shows port 80 on all addresses, yet other machines get no answer. What do you check next?",
       "answer": "Whether firewalld allows HTTP",
-      "wrong": ["Whether `httpd -t` passes", "Whether the service runs", "Whether `index.html` is `644`"],
+      "wrong": [
+        "Whether `httpd -t` passes",
+        "Whether the service runs",
+        "Whether `index.html` is `644`"
+      ],
       "why": "The server works; the path is left.",
       "hint": "What stands between? Part 5."
     }
   ],
-  "practice": ["rhcsa-security-selinux-web-port", "rocky-web-port", "rocky-team-site"]
+  "practice": [
+    "rhcsa-security-selinux-web-port",
+    "rocky-web-port",
+    "rocky-team-site"
+  ]
 }

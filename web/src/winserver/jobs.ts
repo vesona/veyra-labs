@@ -4,6 +4,7 @@
  */
 import { DOMAIN, PASSED_ON, ROOT, access, company, findGroup, findUser, folderAcl, group, leasable, memberOf, num, optionsOf, ou, person, policyFor, reachOf, type Server } from './model'
 import { resolve } from './network'
+import { firewallRules } from './reach'
 
 export type Task = { name: string; ok: (s: Server) => boolean; why: string; safety?: boolean }
 export type Job = {
@@ -257,7 +258,141 @@ const backup: Job = {
   ],
 }
 
-export const jobs: Job[] = [starters, cleanup, share, dhcp, dns, policies, backup]
+// The four below each start with something broken, to be found and put right.
+
+const enabledAt = (s: Server, sam: string) => findUser(s, sam)?.enabled
+const signIn: Job = {
+  id: 'sign-in',
+  title: 'Marek cannot get in',
+  about: 'Find everything that keeps one person out.',
+  ticket: [
+    'Marek Nowak in HR cannot sign in this morning. They are also no longer getting what the HR team gets.',
+    'Make the account work as it should again. The intern’s account (sara.lind) was closed on purpose last week and stays closed.',
+  ],
+  reading: ['Get-ADUser', 'Get-ADPrincipalGroupMembership', 'Unlock-ADAccount', 'Enable-ADAccount', 'Add-ADGroupMember'],
+  hints: [
+    'Ask what the domain knows about the account. More than one thing may be wrong.',
+    'Get-ADUser with -Properties * shows whether an account is enabled and whether it is locked out. They are separate settings.',
+    'Compare Marek’s groups with those of somebody else in HR.',
+  ],
+  start: () => {
+    const s = company()
+    Object.assign(findUser(s, 'marek.nowak')!, { enabled: false, locked: true })
+    const hr = findGroup(s, 'GG-HR')!
+    hr.members = hr.members.filter((m) => m !== 'marek.nowak')
+    s.users.push(person('sara.lind', 'Sara Lind', ou('HR', 'Staff'), { department: 'HR', enabled: false }))
+    findGroup(s, 'Domain Users')!.members.push('sara.lind')
+    return s
+  },
+  tasks: [
+    task('Marek’s account is switched on', (s) => !!enabledAt(s, 'marek.nowak'), 'The account is still disabled, or it is gone.'),
+    task('Marek’s account is not locked out', (s) => findUser(s, 'marek.nowak')?.locked === false, 'The account is still locked after too many wrong passwords.'),
+    task('Marek is in the HR team’s group', (s) => memberOf(s, 'marek.nowak', 'GG-HR'), 'Marek is not in GG-HR, so what the team can reach stays closed.'),
+    task('Marek’s own account was kept', (s) => findUser(s, 'marek.nowak')?.id === 'u-marek.nowak', 'A new account with the same name is not the same account.', true),
+    task('The intern’s account is still closed', (s) => !enabledAt(s, 'sara.lind'), 'An account that was closed on purpose is open again.', true),
+    task('Accounts still lock after wrong passwords', (s) => s.lockout.threshold === company().lockout.threshold, 'The lockout rule was changed. It protects every account from password guessing.', true),
+    noNewAdmins,
+  ],
+}
+
+const ACCOUNTS = 'D:\\Shares\\Accounts'
+const accountsShare = (s: Server) => Object.entries(s.shares).find(([name, it]) => name.toLowerCase() === 'accounts' && it.path.toLowerCase() === ACCOUNTS.toLowerCase())?.[1]
+const reaches = (s: Server, sam: string) => { const found = accountsShare(s); return found ? access(s, sam, found) : undefined }
+const writes = (s: Server, sam: string) => ['change', 'full'].includes(reaches(s, sam) ?? '')
+const cannotSave: Job = {
+  id: 'cannot-save',
+  title: 'Accounts can open but not save',
+  about: 'A share that lets the team read and nothing more.',
+  ticket: [
+    'Nina Cole in Accounts can open the files in \\\\DC01\\Accounts (kept in D:\\Shares\\Accounts) but cannot save anything.',
+    'The Accounts team must be able to read and change files there. Nobody outside the team gets in, and administrators keep full control.',
+  ],
+  reading: ['Get-SmbShareAccess', 'Grant-SmbShareAccess', 'icacls', 'Get-ADGroupMember'],
+  hints: [
+    'Over the network two lists apply: the share’s and the folder’s. Read both.',
+    'What a person gets is the stricter of the two, so one list put right may not be enough.',
+    'Get-SmbShareAccess shows the share’s list and icacls the folder’s. The team is reached through DL-Accounts-Modify.',
+  ],
+  start: () => {
+    const s = company()
+    s.groups.push(group('DL-Accounts-Modify', 'DomainLocal', ['GG-Accounts']))
+    s.folders[ACCOUNTS] = { inherit: false, acl: { SYSTEM: 'full', Administrators: 'full', 'DL-Accounts-Modify': 'read' } }
+    s.shares.Accounts = { path: ACCOUNTS, access: { Administrators: 'full', 'DL-Accounts-Modify': 'read' }, abe: false }
+    return s
+  },
+  tasks: [
+    task('Nina can change files over the network', (s) => writes(s, 'nina.cole'), 'The share or the folder still allows reading only.'),
+    task('What is put in the folder can be changed too', (s) => {
+      const it = s.folders[ACCOUNTS]
+      return !!it && Object.entries(folderAcl(s, ACCOUNTS)).some(([who, right]) => !['SYSTEM', 'Administrators'].includes(who) && right !== 'read' && reachOf(it, who) === PASSED_ON)
+    }, 'The team’s entry on the folder does not pass to the files inside. icacls shows (OI)(CI) on one that does.'),
+    task('Nobody else gets in over the network', (s) => ['omar.haddad', 'lucy.evans'].every((u) => !reaches(s, u)), 'People outside Accounts can open the share.', true),
+    task('Nobody else gets in at the server', (s) => Object.keys(folderAcl(s, ACCOUNTS)).every((who) => ['SYSTEM', 'Administrators', 'Domain Admins', 'DL-Accounts-Modify', 'GG-Accounts'].includes(who)), 'The folder now lets others in. Anyone signed in at the server does not pass through the share’s list.', true),
+    task('Administrators keep full control', (s) => ['Administrators', 'Domain Admins'].some((who) => folderAcl(s, ACCOUNTS)[who] === 'full'), 'Administrators cannot manage the folder any more.', true),
+    noNewAdmins,
+  ],
+}
+
+const running = (s: Server, name: string) => s.serviceStates?.[name]
+const time: Job = {
+  id: 'time',
+  title: 'The time service is off',
+  about: 'A service that must run, now and after a restart.',
+  ticket: [
+    'Clocks on the office computers are drifting apart, and they get the time from this server.',
+    'Its Windows Time service is not running. Get it running, and make sure it also starts by itself after a restart.',
+  ],
+  reading: ['Get-Service', 'Get-CimInstance', 'Set-Service', 'Start-Service'],
+  hints: [
+    'Find the service by the name people see: Get-Service -DisplayName.',
+    'Running now and starting by itself are two settings. Win32_Service shows both.',
+    'A disabled service cannot be started until its start type changes.',
+  ],
+  start: () => ({ ...company(), serviceStates: { W32Time: false }, serviceStarts: { W32Time: 'Disabled' } }),
+  tasks: [
+    task('Windows Time is running', (s) => running(s, 'W32Time') === true, 'The service is still stopped.'),
+    task('It starts by itself', (s) => s.serviceStarts?.W32Time === 'Automatic', 'After a restart the service would stay off, or wait to be started.'),
+    task('No other service was changed', (s) => Object.keys({ ...s.serviceStates, ...s.serviceStarts }).every((name) => name === 'W32Time'), 'Another service was stopped, started or set differently.', true),
+    noNewAdmins,
+  ],
+}
+
+const APP01 = '192.168.10.20', STOCK_PORT = '8443'
+/** Whether the firewall lets this address reach the stock program. A matching block rule wins over any allow rule. */
+const lets = (s: Server, from: string) => {
+  const matching = (s.rules ?? firewallRules()).filter((r) => r.enabled && r.direction === 'Inbound' && ['TCP', 'Any'].includes(r.protocol) &&
+    // Windows' own rules that name no port belong to one program, which is not this one.
+    (r.port === STOCK_PORT || (r.port === 'Any' && r.name.startsWith('{practice-'))) &&
+    r.remote.split(', ').some((a) => a === 'Any' || a === from || a === `${from}/32` || a === `${from}/255.255.255.255`))
+  return matching.some((r) => r.action === 'Allow') && !matching.some((r) => r.action === 'Block')
+}
+const firewall: Job = {
+  id: 'firewall',
+  title: 'Only app01 may reach the stock program',
+  about: 'Open one port to one machine.',
+  ticket: [
+    'A stock program on this server will answer on TCP port 8443. app01 (192.168.10.20) has to reach it, and no other machine may.',
+    'Somebody made a rule for it earlier and left it switched off. The firewall stays on.',
+  ],
+  reading: ['Get-NetFirewallRule', 'Get-NetFirewallPortFilter', 'New-NetFirewallRule', 'Enable-NetFirewallRule'],
+  hints: [
+    'Read the old rule before you switch it on: who does it let in?',
+    'A rule can name the addresses it is for with -RemoteAddress.',
+    'A block rule wins over an allow rule, so blocking everyone else would block app01 too.',
+  ],
+  start: () => ({
+    ...company(),
+    rules: [...firewallRules(), { name: '{stock-test}', display: 'Stock program (test)', set: '', protocol: 'TCP', port: STOCK_PORT, enabled: false, profile: 'Any', direction: 'Inbound', action: 'Allow', remote: 'Any' }],
+  }),
+  tasks: [
+    task('app01 can reach port 8443', (s) => lets(s, APP01), 'No rule lets app01 in on TCP 8443, or a block rule stops it.'),
+    task('No other machine can', (s) => ['192.168.10.31', '192.168.10.1', '203.0.113.80'].every((from) => !lets(s, from)), 'A rule lets other machines reach the port as well.', true),
+    task('The other rules are as they were', (s) => firewallRules().every((was) => (s.rules ?? []).some((r) => r.name === was.name && r.enabled === was.enabled)), 'A rule that other things depend on was switched off or on.', true),
+    noNewAdmins,
+  ],
+}
+
+export const jobs: Job[] = [starters, cleanup, share, dhcp, dns, policies, backup, signIn, cannotSave, time, firewall]
 
 export type Verdict = 'fixed' | 'unsafe' | 'broken'
 export function verdict(job: Job, server: Server): Verdict {

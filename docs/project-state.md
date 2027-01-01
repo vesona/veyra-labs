@@ -71,9 +71,10 @@ Four decision incidents on the Network operations page (`web/src/noc/incidents`)
 
 ## Windows Server jobs (not pushed)
 
-Seven jobs on a simulated domain controller (`web/src/winserver`), listed on Problems when Windows Server is chosen:
+Eleven jobs on a simulated domain controller (`web/src/winserver`), listed on Problems when Windows Server is chosen:
 new accounts, a deleted account and a leaver, a department share, DHCP, DNS, domain rules and Group Policy, and
-backup. Parameters, positions and the main output layouts were checked against Microsoft Learn; what Learn does not show is
+backup, and four that start with something broken: an account, a share, a service and a firewall rule. The four were
+checked only in the world tests. Parameters, positions and the main output layouts were checked against Microsoft Learn; what Learn does not show is
 listed in [what-is-simulated.md](what-is-simulated.md). Nothing was run on a real Windows Server, and the browser
 tests were not run after that check. A solved job counts toward skills once, as a job in a 3D place does. Updates appear only as a policy to set.
 

@@ -12,7 +12,7 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 ## What is in it
 
-- **95 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and seven jobs on a simulated Windows Server
+- **95 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and eleven jobs on a simulated Windows Server
 - **13 jobs in a terminal in your browser**: a practice AWS account, networks across several sites, and server security
 - **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams, and 23 tasks on
   two real servers of your own

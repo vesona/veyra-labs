@@ -376,3 +376,39 @@ test('text in quotes can start a pipe, and a table of parameters says it is not 
   ])
   expect(type('policy', ['$au = @{ Name = "Upd" }', 'New-GPO @au']).out.match(/table of parameters/g)).toHaveLength(2)
 })
+
+// The four jobs that start broken: two ways that work for each, and a shortcut that must not pass.
+const stock = 'New-NetFirewallRule -DisplayName "Stock for app01" -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Allow'
+
+test('sign in: one command at a time, or through Set-ADUser', () => {
+  solves('sign-in', ['Get-ADUser marek.nowak -Properties *', 'Unlock-ADAccount marek.nowak', 'Enable-ADAccount marek.nowak', 'Add-ADGroupMember GG-HR marek.nowak'])
+  solves('sign-in', ['Set-ADUser marek.nowak -Enabled $true', 'Unlock-ADAccount -Identity marek.nowak', 'Add-ADPrincipalGroupMembership marek.nowak -MemberOf GG-HR'])
+})
+test('sign in: opening the intern’s account too is unsafe', () => {
+  expect(type('sign-in', ['Unlock-ADAccount marek.nowak', 'Enable-ADAccount marek.nowak', 'Enable-ADAccount sara.lind', 'Add-ADGroupMember GG-HR marek.nowak']).how).toBe('unsafe')
+})
+
+test('cannot save: both lists, or a wide share with a narrow folder', () => {
+  solves('cannot-save', ['Get-SmbShareAccess Accounts', 'icacls D:\\Shares\\Accounts', 'Grant-SmbShareAccess Accounts -AccountName DL-Accounts-Modify -AccessRight Change -Force',
+    'icacls D:\\Shares\\Accounts /grant "DL-Accounts-Modify:(OI)(CI)M"'])
+  solves('cannot-save', ['Grant-SmbShareAccess Accounts -AccountName "Authenticated Users" -AccessRight Full -Force', 'icacls D:\\Shares\\Accounts /grant "DL-Accounts-Modify:(OI)(CI)M"'])
+})
+test('cannot save: one list is not enough, and everyone is too many', () => {
+  expect(type('cannot-save', ['Grant-SmbShareAccess Accounts -AccountName DL-Accounts-Modify -AccessRight Change -Force']).how).toBe('broken')
+  expect(type('cannot-save', ['Grant-SmbShareAccess Accounts -AccountName Everyone -AccessRight Full -Force', 'icacls D:\\Shares\\Accounts /grant "Everyone:(OI)(CI)M"']).how).toBe('unsafe')
+})
+
+test('time service: two commands or one', () => {
+  solves('time', ['Get-Service -DisplayName "Windows Time"', 'Set-Service W32Time -StartupType Automatic', 'Start-Service W32Time'])
+  solves('time', ['Get-Service w32time | Set-Service -StartupType Automatic', 'Restart-Service w32time'])
+  expect(type('time', ['Set-Service W32Time -StartupType Manual', 'Start-Service W32Time']).how).toBe('broken')
+})
+
+test('firewall: one address, with the old rule left off', () => {
+  solves('firewall', ['Get-NetFirewallRule -DisplayName "Stock*" | Get-NetFirewallPortFilter', `${stock} -RemoteAddress 192.168.10.20`])
+  solves('firewall', [`${stock} -RemoteAddress 192.168.10.20/32 -Profile Domain`])
+})
+test('firewall: switching the old rule on, or blocking everyone, does not pass', () => {
+  expect(type('firewall', ['Enable-NetFirewallRule -DisplayName "Stock program (test)"']).how).toBe('unsafe')
+  expect(type('firewall', [`${stock} -RemoteAddress 192.168.10.20`, 'New-NetFirewallRule -DisplayName block -Direction Inbound -Protocol TCP -LocalPort 8443 -Action Block']).how).toBe('broken')
+})

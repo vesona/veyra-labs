@@ -21,6 +21,10 @@
 - On Linux, Problems can set you a few problems you have never opened, from areas you have practiced. You choose the time
   limit and whether help is allowed. The result links the lessons to read again.
 
+**Four things to fix on Windows**
+- The simulated Windows Server has four new jobs that start with something broken: a person who cannot sign in, a share
+  nobody can save to, a stopped service and a port that must open to one machine. It is a simulation, not Windows.
+
 **What you solved comes back**
 - Now and then Today offers one solved ticket again, with new values. At most one a day, and "Not now" puts it away.
 - The list of problems says whether you solved each one with help, alone, or alone again on a later day.
@@ -35,7 +39,7 @@
 - The RHCSA plan is in a new order, so that no task asks for something before its lesson. Its first tasks are easier.
 - The two RHCSA boot lessons let you practice at the boot menu itself, in the lesson's own terminal.
 - Windows lessons use PowerShell on your own PC, with commands that change no settings. Nineteen of them, such as
-  those on DNS, permissions, disks and the firewall, also have a simulated Windows Server beside them. Support and
+  those on DNS, permissions, disks and the firewall, also have a simulated Windows Server or PC beside them. Support and
   security lessons give you real records to read.
 - **Permission drills**, from the lessons on permissions: modes, `chmod`, `umask` and who may read a file, with new numbers
   every time.

@@ -4,63 +4,146 @@
   "title": "Jobs that run on a schedule",
   "skill": "scheduling",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 30,
   "summary": "A systemd timer starts a service at set times. Check the schedule, the job and what it produced.",
   "after": [
     "services",
     "logs"
   ],
+  "machine": {
+    "setup": [
+      "printf '#!/bin/sh\\ndate > /var/tmp/stamp.txt\\n' > /usr/local/bin/stamp.sh",
+      "chmod 755 /usr/local/bin/stamp.sh",
+      "printf '[Unit]\\nDescription=Write a time stamp\\n[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/stamp.sh\\n' > /etc/systemd/system/stamp.service",
+      "printf '[Unit]\\nDescription=Write a time stamp daily\\n[Timer]\\nOnCalendar=*-*-* 02:00:00\\nPersistent=true\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/stamp.timer",
+      "printf '#!/bin/sh\\necho checked >> /var/tmp/check.log\\n' > /usr/local/bin/check.sh",
+      "chmod 755 /usr/local/bin/check.sh",
+      "printf '[Unit]\\nDescription=Check\\n[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/check.sh\\n' > /etc/systemd/system/check.service",
+      "printf '[Unit]\\nDescription=Check at times\\n[Timer]\\nOnCalendar=*-*-* 02:00:00\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/check.timer",
+      "systemctl daemon-reload",
+      "systemctl enable --now stamp.timer"
+    ]
+  },
   "parts": [
     {
       "title": "A timer and its service",
       "text": [
-        "`backup.timer` says when, and `backup.service` says what. Enable and start the **timer**. The service runs briefly and is inactive the rest of the time, which is normal.",
-        "For example, on a new server you write both files and run only `systemctl start backup.service`. One backup is made, and `list-timers` stays empty until the timer is enabled and started.",
-        "`OnCalendar=daily` is midnight. `OnCalendar=*-*-* 02:00:00` is every night at two. `Persistent=true` runs a job after boot if the machine was off when it was due. An **exit status** is the number a command leaves behind to say whether it worked, where `0` means yes."
+        "**systemd** is the program that starts and looks after services. A **service** is a program it runs for you, and a **timer** starts a service at set times.",
+        "They are two settings files, called **units**, with the same name. `stamp.timer` says when, and `stamp.service` says what."
+      ],
+      "list": ["- `systemctl cat <unit>`: show a unit\n- `OnCalendar=`: the line in a timer that sets the times\n- `ExecStart=`: the line in a service that names the program\n- `systemctl list-timers`: the active timers and when each runs next\n- `sudo systemctl enable --now <timer>` (`enable`): start the timer now and at every boot\n- `sudo systemctl start <service>`: run the job once, now"],
+      "steps": [
+        {
+          "type": "systemctl cat stamp.timer",
+          "see": "`*-*-* 02:00:00` means every year, month and day at two o'clock. `Persistent=true` runs a missed job after the machine starts.",
+          "output": "# /etc/systemd/system/stamp.timer\n[Unit]\nDescription=Write a time stamp daily\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n[Install]\nWantedBy=timers.target"
+        },
+        {
+          "type": "systemctl cat stamp.service",
+          "see": "The job. `Type=oneshot` means it does its work and ends.",
+          "output": "# /etc/systemd/system/stamp.service\n[Unit]\nDescription=Write a time stamp\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/stamp.sh"
+        },
+        {
+          "type": "systemctl list-timers",
+          "see": "The timer is listed with the next time it runs. A timer that is not in this list is not active.",
+          "output": "NEXT                     UNIT        ACTIVATES\nSat 2027-01-02 02:00:00  stamp.timer stamp.service\n\n1 timers listed."
+        }
       ],
       "walk": [
         {
-          "command": "systemctl list-timers backup.timer --no-pager",
-          "output": "NEXT                        LEFT LAST                         PASSED UNIT         ACTIVATES\nTue 2027-03-09 02:00:00 UTC  11h Mon 2027-03-08 02:00:00 UTC 12h ago backup.timer backup.service",
-          "note": "When it last ran and when it runs next. A timer that is not in the list is not active."
-        },
-        {
-          "command": "systemd-analyze calendar monthly",
-          "output": "  Original form: monthly\nNormalized form: *-*-01 00:00:00",
-          "note": "Spell out a schedule before trusting it. `monthly` is only the first of each month."
-        },
-        {
-          "command": "sudo systemctl start backup.service",
-          "output": "",
-          "note": "Run the job now instead of waiting. Then read its log."
-        },
-        {
-          "command": "ls -l /var/backups/demo",
-          "output": "total 4\n-rw-r----- 1 backup backup 2048 Mar  8 14:12 data-2027-03-08.tar.gz",
-          "note": "The real test is the result: a new file, of a sensible size, with the right contents."
+          "command": "systemctl status stamp.service",
+          "output": "○ stamp.service - Write a time stamp\n     Loaded: loaded (/etc/systemd/system/stamp.service; disabled)\n     Active: inactive (dead)",
+          "note": "`inactive` is normal. The service runs briefly when the timer says so, and is not running the rest of the time."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "A second job is called `check`. Find out when its timer is set to run.",
+          "command": "systemctl cat check.timer",
+          "output": "# /etc/systemd/system/check.timer\n[Unit]\nDescription=Check at times\n[Timer]\nOnCalendar=*-*-* 02:00:00\n[Install]\nWantedBy=timers.target"
+        },
+        {
+          "task": "Make the timer of `check` active now and after every boot, then see it in the list.",
+          "command": "sudo systemctl enable --now check.timer\nsystemctl list-timers",
+          "output": "Created symlink /etc/systemd/system/timers.target.wants/check.timer → /etc/systemd/system/check.timer.\nNEXT                     UNIT        ACTIVATES\nSat 2027-01-02 02:00:00  check.timer check.service\nSat 2027-01-02 02:00:00  stamp.timer stamp.service\n\n2 timers listed."
+        }
+      ],
+      "more": ["Enable and start the **timer**, not the service. Starting only the service runs the job once and schedules nothing."]
     },
     {
       "title": "What the job needs",
       "text": [
-        "The job runs as the account in the service’s `User=`, or root if there is none. That account must be able to run the script, read the source and write the destination. A job that works when you run it yourself can still fail for its own account.",
-        "For example, a unit with `User=www-data` that writes into `/root/reports` fails with `Permission denied`, though the script works with `sudo`.",
-        "A job can also succeed and be useless, for instance by copying the wrong file. Exit status says it ran, not that it did what you wanted."
+        "The job runs as the account named by `User=` in the service, or as `root` if there is none. That account must be able to run the script, read what it copies and write where it saves.",
+        "Success is an **exit status** of `0`, a number the program leaves behind. It says that the job ran, not that it did what you wanted. Check the result."
+      ],
+      "list": ["- `sudo systemctl start <service>`: run the job now instead of waiting\n- `journalctl -u <service>` (`--unit`): what the system logged about it\n- `cat <file>` or `ls -l <folder>`: look at what the job produced"],
+      "steps": [
+        {
+          "type": "sudo systemctl start stamp.service",
+          "see": "Runs the job at once. Nothing is printed when it works.",
+          "output": ""
+        },
+        {
+          "type": "journalctl -u stamp",
+          "see": "The log says that the job finished.",
+          "output": "Jan 01 03:38:38 veyra-sim systemd[1]: Finished stamp.service."
+        },
+        {
+          "type": "cat /var/tmp/stamp.txt",
+          "see": "The real test is the result: here, the time the job wrote.",
+          "output": "Fri Jan  1 03:38:38 UTC 2027"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Run the job of `check` once, now, and prove from its result that it did its work. Its service says where it writes.",
+          "command": "sudo systemctl start check.service\ncat /usr/local/bin/check.sh\ncat /var/tmp/check.log",
+          "output": "#!/bin/sh\necho checked >> /var/tmp/check.log\nchecked"
+        }
       ]
     },
     {
       "title": "Writing schedules and checking them",
       "text": [
-        "`OnCalendar=` takes a day of the week, a date and a time, such as `Mon..Fri 09:00`. `systemd-analyze calendar` reads an expression and shows when it next matches, so you can test a schedule before trusting it.",
-        "For example, `systemd-analyze calendar 'Fri *-*-13'` shows that the next run is a Friday the 13th: the day and the date must both fit.",
-        "`OnBootSec=` counts from startup and `OnUnitActiveSec=` from the last run, for jobs that repeat at an interval. `RandomizedDelaySec=` spreads many machines out so that they do not all call one server in the same second."
+        "`OnCalendar=` takes an optional day of the week, then a date and a time. A `*` means any.",
+        "All the parts must fit at the same time. Test an expression before you trust it."
       ],
+      "list": ["- `daily`, `weekly`, `monthly`: at midnight of each day, Monday or first of the month\n- `*-*-* 02:00:00`: every night at two\n- `Mon..Fri 09:00`: working days at nine\n- `systemd-analyze calendar '<expression>'`: show when it next matches\n- `OnBootSec=`: a time after startup\n- `OnUnitActiveSec=`: a time after the last run\n- `RandomizedDelaySec=`: a random wait, so many machines do not all start at once"],
       "walk": [
         {
           "command": "systemd-analyze calendar \"Mon..Fri 09:00\"",
+          "noTry": "The practice server cannot do this",
           "output": "  Original form: Mon..Fri 09:00\nNormalized form: Mon..Fri *-*-* 09:00:00\n    Next elapse: Mon 2026-12-28 09:00:00 UTC\n       From now: 13h left",
-          "note": "Check the normalized form and the next time against what you meant."
+          "note": "On a real server: check the normalized form and the next time against what you meant."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print only the line of the `check` timer that sets its times.",
+          "command": "systemctl cat check.timer | grep OnCalendar",
+          "output": "OnCalendar=*-*-* 02:00:00"
+        }
+      ],
+      "more": ["`Fri *-*-13` matches only a Friday the 13th, as the day and the date must both fit."]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Which timers are active, and when does each run next?",
+          "command": "systemctl list-timers",
+          "output": "NEXT                     UNIT        ACTIVATES\nSat 2027-01-02 02:00:00  check.timer check.service\nSat 2027-01-02 02:00:00  stamp.timer stamp.service\n\n2 timers listed."
+        },
+        {
+          "task": "Find the program that the job `stamp` runs, and read what it does.",
+          "command": "systemctl cat stamp.service | grep ExecStart\ncat /usr/local/bin/stamp.sh",
+          "output": "ExecStart=/usr/local/bin/stamp.sh\n#!/bin/sh\ndate > /var/tmp/stamp.txt"
+        },
+        {
+          "task": "Run the `stamp` job now and check that its file was written.",
+          "command": "sudo systemctl start stamp.service\ncat /var/tmp/stamp.txt",
+          "output": "Fri Jan  1 03:38:38 UTC 2027"
         }
       ]
     }

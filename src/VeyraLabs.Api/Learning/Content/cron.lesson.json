@@ -4,7 +4,7 @@
   "title": "Cron and its bare environment",
   "skill": "scheduling",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 25,
   "summary": "Cron runs a command at set times, with far less of the setup your own shell has.",
   "after": [
     "timers",
@@ -12,35 +12,108 @@
   ],
   "machine": {
   },
+  "machine": {
+    "setup": [
+      "printf '#!/bin/sh\\necho tidy\\n' > /home/student/tidy.sh",
+      "chmod 755 /home/student/tidy.sh",
+      "printf '15 3 * * * /home/student/tidy.sh >> /home/student/tidy.log 2>&1\\n' > /home/student/jobs.txt",
+      "printf '0 12 * * 1 date\\n' > /home/student/noon.txt",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "The five fields",
       "text": [
-        "A crontab line is minute, hour, day of month, month, day of week, then the command. `*/15` in the first field means every 15 minutes.",
-        "For example, `30 2 1 * 0` runs on every Sunday and also on the first of the month.",
-        "If both day of month and day of week are restricted, the job runs when **either** matches."
+        "**cron** is a program that runs commands at set times. Each account has a table of its jobs, called a **crontab**.",
+        "A crontab line holds five **fields**, then the command:",
+        "`30 2 * * * /usr/local/bin/clean.sh`"
+      ],
+      "list": ["- field 1: minute, 0 to 59\n- field 2: hour, 0 to 23\n- field 3: day of the month, 1 to 31\n- field 4: month, 1 to 12\n- field 5: day of the week, 0 to 7, where 0 and 7 are Sunday\n- `*`: any value\n- `*/15`: every 15th\n- `crontab -l` (list): show your crontab\n- `crontab <file>`: install the lines of a file as your crontab\n- `crontab -e` (edit): edit it in an editor, on a real server"],
+      "steps": [
+        {
+          "type": "cat jobs.txt",
+          "see": "One job, at 03:15 every day.",
+          "output": "15 3 * * * /home/student/tidy.sh >> /home/student/tidy.log 2>&1"
+        },
+        {
+          "type": "crontab jobs.txt",
+          "see": "Installs the file as your crontab, replacing what was there.",
+          "output": ""
+        },
+        {
+          "type": "crontab -l",
+          "see": "The crontab in use.",
+          "output": "15 3 * * * /home/student/tidy.sh >> /home/student/tidy.log 2>&1"
+        }
       ],
       "walk": [
         {
-          "command": "crontab -l",
-          "noTry": "The practice server is not set up for this",
-          "output": "# m h dom mon dow command\n30 2 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1",
-          "note": "Every day at 02:30, keeping output and errors."
+          "command": "cat noon.txt",
+          "output": "0 12 * * 1 date",
+          "note": "Minute 0, hour 12, any day of the month, any month, and day of the week 1: every Monday at noon."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Save a crontab line that runs `date` every 15 minutes, in a file `often.txt`. Install it, and show your crontab.",
+          "command": "echo '*/15 * * * * date' > often.txt\ncrontab often.txt\ncrontab -l",
+          "output": "*/15 * * * * date"
+        },
+        {
+          "task": "Replace your crontab with one line that runs `/home/student/tidy.sh` at 06:00 every day.",
+          "command": "echo '0 6 * * * /home/student/tidy.sh' > daily.txt\ncrontab daily.txt\ncrontab -l",
+          "output": "0 6 * * * /home/student/tidy.sh"
+        }
+      ],
+      "more": ["If both day of month and day of week are restricted, the job runs when **either** matches. `30 2 1 * 0` runs each Sunday and also on the 1st."]
     },
     {
       "title": "What differs from your shell",
       "text": [
-        "Cron starts commands with `/bin/sh` and a very small environment. Your aliases, profile and much of your `PATH` are missing, so use full paths.",
-        "For example, `echo one%two` in a crontab line runs `echo one`, and hands `two` to it as input.",
-        "In the command, an unescaped `%` means a new line and what follows becomes the command's input. Write `\\%`, for instance in `date +\\%F`."
-      ]
+        "cron runs a command with `/bin/sh`, a simpler shell than bash, and with a very small environment. Your aliases, your start-up files and much of your `PATH` are missing.",
+        "So write the full path of every program and file.",
+        "In the command, a `%` that is not escaped means a new line, and what follows is fed to the command as input. Escape it as `\\%`."
+      ],
+      "list": ["- `/home/student/tidy.sh`: a full path, which works wherever cron starts\n- `date +\\%F`: a `%` that stays a `%`\n- `>> <log> 2>&1`: keep output and errors"],
+      "goals": [
+        {
+          "task": "Your script `tidy.sh` is to be run by cron. Find the full path of the folder that holds it, your home folder.",
+          "command": "pwd",
+          "output": "/home/student"
+        }
+      ],
+      "more": ["`echo one%two` in a crontab line runs `echo one`, and gives `two` to it as input."]
     },
     {
       "title": "Finding out what happened",
       "text": [
-        "Redirect output to a file, otherwise cron tries to mail it and it may go nowhere. To test a job, run it as the same user with the same bare environment, not from your own login."
+        "cron has no screen. Send a job's output to a file, or it may go nowhere: cron tries to send it as mail, and many servers have no mail set up.",
+        "To test a job, run it as the same account with the same small environment, and not from your own sign-in."
+      ],
+      "list": ["- `>> <file>`: add the job's output to a file\n- `2>&1`: send the errors there too\n- `sudo crontab -l -u <account>`: show another account's crontab"],
+      "goals": [
+        {
+          "task": "Install a crontab that runs `tidy.sh` at 01:00 each day and keeps its output and errors in `/home/student/tidy.log`.",
+          "command": "echo '0 1 * * * /home/student/tidy.sh >> /home/student/tidy.log 2>&1' > log.txt\ncrontab log.txt\ncrontab -l",
+          "output": "0 1 * * * /home/student/tidy.sh >> /home/student/tidy.log 2>&1"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Install a crontab that runs `date` at 22:30 on Fridays, and show it.",
+          "command": "echo '30 22 * * 5 date' > fri.txt\ncrontab fri.txt\ncrontab -l",
+          "output": "30 22 * * 5 date"
+        },
+        {
+          "task": "Find out whether the account `root` has a crontab.",
+          "command": "sudo crontab -l -u root",
+          "output": "no crontab for root"
+        }
       ]
     }
   ],

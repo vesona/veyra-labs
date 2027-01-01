@@ -1,5 +1,5 @@
 /** The left side of a job with a terminal: the request, what a check found and the hints. */
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Task } from '../components/Prose'
 import Sheet from '../components/Sheet'
@@ -7,10 +7,10 @@ import { Block, Button, cn, KeepOptions } from '../components/ui'
 import type { PortState } from '../components/Ports'
 import { CheckList, says, type Outcome } from '../places/Checks'
 
-export default function Request({ ticket, hints, lesson, reading, port, how, tasks, after = [], check, again }: {
+export default function Request({ ticket, hints, lesson, reading, port, how, tasks, after = [], next, check, again }: {
   ticket: string[]; hints: string[]; /** Its id. */ lesson?: string; /** Commands to look up, where there is no lesson. */ reading?: string[]; port: PortState
   /** The last check, unless something has changed since. */ how?: Outcome; tasks: { name: string; done: boolean; why: string }[]
-  /** Read once it is done. */ after?: string[]; check: () => void; again: () => void
+  /** Read once it is done. */ after?: string[]; /** Where to go once it is done. */ next?: ReactNode; check: () => void; again: () => void
 }) {
   const [shown, setShown] = useState(0)
   const found = useRef<HTMLDivElement>(null)
@@ -33,6 +33,7 @@ export default function Request({ ticket, hints, lesson, reading, port, how, tas
             <CheckList list={tasks.map((t) => ({ name: t.name, ok: t.done, detail: t.done ? undefined : t.why }))} className="divide-y divide-line" row="px-(--inset) py-2.5 text-sm" />
             {how === 'fixed' && after.length > 0 && <div className="space-y-2 border-t border-line px-(--inset) py-3 text-sm">{after.map((line) => <p key={line}><KeepOptions text={line} /></p>)}</div>}
           </Block>
+          {how === 'fixed' && next}
         </div>
       )}
       {shown > 0 && <Block title="Hints" aside={<span className="text-sm text-muted">{shown} of {hints.length}</span>}><ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">{hints.slice(0, shown).map((h) => <li key={h}><KeepOptions text={h} /></li>)}</ol></Block>}

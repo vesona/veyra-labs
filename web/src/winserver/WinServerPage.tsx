@@ -1,8 +1,9 @@
 /** One job on the practice Windows Server: the request beside its PowerShell window, graded on the server it leaves. */
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
-import { Page } from '../components/ui'
+import NextStepAfter from '../components/NextStep'
+import { Button, Note, Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
 import { useSystemOf } from '../lib/side'
@@ -19,6 +20,21 @@ export default function WinServerPage() {
   const job = jobs.find((j) => j.id === id)
   // Keyed, so that another job starts with its own server and window.
   return job ? <Desk key={job.id} job={job} /> : <Navigate to="/problems" replace />
+}
+
+/** Under a passed job: the next one not yet done, and after the last one whatever comes next anywhere. */
+function NextJob({ after }: { after: Job }) {
+  const at = jobs.indexOf(after)
+  const next = [...jobs.slice(at + 1), ...jobs.slice(0, at)].find((j) => progressOf(jobId(j)) !== 'done')
+  if (!next) return <NextStepAfter current={jobId(after)} />
+  return (
+    <Note as="section" aria-label="Next step" tone="accent" className="mt-6">
+      <p className="label text-accent">Next step</p>
+      <p className="mt-1 font-serif text-lg leading-snug font-semibold">{next.title}</p>
+      <p className="mb-2 text-sm text-muted">{next.about}</p>
+      <Button asChild size="sm"><Link to={`/winserver/${next.id}`}>Take this job</Link></Button>
+    </Note>
+  )
 }
 
 const opening = ['Windows PowerShell', 'You are signed in on DC01 as CORP\\Administrator. Type man for the commands.', '']
@@ -53,7 +69,7 @@ function Desk({ job }: { job: Job }) {
 
   return (
     <Page wide title={job.title} subtitle={`${job.about} Simulated Windows Server.`} back={<BackToProblems />}>
-      <JobDesk request={<Request ticket={job.ticket} hints={job.hints} reading={job.reading} port={port} how={how} check={check} again={again}
+      <JobDesk request={<Request ticket={job.ticket} hints={job.hints} reading={job.reading} next={<NextJob after={job} />} port={port} how={how} check={check} again={again}
         tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(server), why: t.why })) : []} />}>
         <Machine name="DC01, the domain controller">
           <Computer book="winserver" more={all().map((c) => ({ use: c.use, does: c.does }))} prompt={shownPrompt} secret={!!terminal.pending} lines={terminal.lines} send={send} />

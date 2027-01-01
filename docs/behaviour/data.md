@@ -9,6 +9,16 @@ The 3D places and the jobs checked in the page keep their progress in the browse
 A version ending in `-dev` uses `VeyraLabs-test` and port 5190. The first time, it copies the released app's database
 and lab key. It never changes the original.
 
+## Saved practice servers
+
+An open problem on a simulated server is saved as it is after each command, so it opens as you left it. Only what differs
+from a shared starting copy takes room, about 10 to 20 KB a problem. The first one also makes that copy, about 65 KB.
+A finished problem's server is kept until the app next starts. Its score, hints, history and review stay.
+
+Servers saved by 0.6.7 or earlier are made smaller the first time a newer version starts. Each is checked to read back
+the same before the larger copy is removed. 0.6.7 and earlier cannot read the smaller form: they close problems that
+were still open in it.
+
 ## Moving progress
 
 Settings, Advanced: **Export progress** on one copy, **Import progress** on the other.

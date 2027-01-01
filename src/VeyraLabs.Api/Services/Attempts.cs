@@ -138,6 +138,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
                     Failure = attempt.Box.Length == 0 ? "Veyra Labs closed while it was setting up the problem. Restore the VM before using it."
                         : "Veyra Labs closed while it was setting up the problem. The VM itself was not changed." });
         }
+        // After the finished ones are gone, so that none of them is packed for nothing.
+        store.PackEarlierSims();
     }
 
     // Projects that grew in a later version and ask for files that an attempt started before it does not have. Their

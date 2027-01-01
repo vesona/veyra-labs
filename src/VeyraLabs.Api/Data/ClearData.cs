@@ -35,7 +35,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
 
     private const string Work = "Your work", Setup = "App setup", Files = "Downloads and keys";
 
-    private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "events", "writing_optional", "attempt_away", "untimed", "steps", "change_records"];
+    private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "sim_saves", "events", "writing_optional", "attempt_away", "untimed", "steps", "change_records"];
     private static readonly string[] QuestionTables = ["question_answers", "shown_questions", "model_questions"];
     private static readonly string[] LessonTables = ["lesson_runs"];
     private static readonly string[] ChatTables = ["chat_sessions", "chat_messages"];
@@ -46,7 +46,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
 
     /// <summary>Every table a part here deletes from. A test fails when the database has one that is not listed.</summary>
     public static readonly string[] Tables = ["attempts", .. AttemptTables, .. QuestionTables, .. LessonTables,
-        .. ChatTables, .. LabTables, .. ActivityTables, .. PlaceTables, "settings", "custom_exercises", "removed_exercises"];
+        .. ChatTables, .. LabTables, .. ActivityTables, .. PlaceTables, "sim_bases", "settings", "custom_exercises", "removed_exercises"];
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -132,11 +132,14 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         var ai = store.Measure("settings", "key", new HashSet<string> { "ai" });
         var preferences = PreferenceKeys();
         var restored = store.RemovedExercises().Count;
+        // The bases that saved servers are compared with belong to no one attempt. They are counted once.
+        var bases = store.Measure("sim_bases").Bytes;
+        var problemBases = all.Any(a => Kind(a) == "problems") ? bases : 0;
 
         DataPart[] parts =
         [
-            Attempted("problems", "Problem history", "attempt", "attempts", "Scores, XP, hints, tutor chats, change records and saved simulated servers.", all),
-            Attempted("projects", "Project history", "attempt", "attempts", "Your scores and progress on projects.", all),
+            Attempted("problems", "Problem history", "attempt", "attempts", "Scores, XP, hints, tutor chats, change records and saved simulated servers.", all, problemBases),
+            Attempted("projects", "Project history", "attempt", "attempts", "Your scores and progress on projects.", all, bases - problemBases),
             Attempted("investigations", "Investigations and SOC shifts", "attempt", "attempts", "Answers, scores and the generated logs.", all, caseBytes + Size(Tuning)),
             new("places", Work, "3D places and office", "Saved rooms and reports",
                 "Your progress on every job, the rooms as you left them, saved reports and what people remember. Attempts started in a room are under problem history or investigations.",
@@ -224,6 +227,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         foreach (var table in AttemptTables) store.DeleteRows(table, "attempt_id", ids);
         store.DeleteRows("attempts", "id", ids);
         attempts.Forget(ids);
+        store.DropUnusedBases();
         if (chosen.Contains("investigations")) cases.Forget();
 
         if (chosen.Contains("questions")) foreach (var table in QuestionTables) store.DeleteRows(table);

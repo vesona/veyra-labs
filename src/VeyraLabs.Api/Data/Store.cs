@@ -60,6 +60,9 @@ public sealed partial class Store
         Execute("CREATE TABLE IF NOT EXISTS lab_systems(lab_id TEXT PRIMARY KEY, os TEXT NOT NULL)");
         Execute("CREATE TABLE IF NOT EXISTS change_records(attempt_id TEXT PRIMARY KEY, json TEXT NOT NULL)");
         Execute("CREATE TABLE IF NOT EXISTS sim_states(attempt_id TEXT PRIMARY KEY, json TEXT NOT NULL)");
+        // Numbers are never given out twice, so a base kept in memory can not be taken for a later one.
+        Execute("CREATE TABLE IF NOT EXISTS sim_bases(id INTEGER PRIMARY KEY AUTOINCREMENT, length INTEGER NOT NULL, data BLOB NOT NULL)");
+        Execute("CREATE TABLE IF NOT EXISTS sim_saves(attempt_id TEXT PRIMARY KEY, base_id INTEGER NOT NULL, length INTEGER NOT NULL, data BLOB NOT NULL)");
         Execute("CREATE TABLE IF NOT EXISTS steps(seq INTEGER PRIMARY KEY AUTOINCREMENT, attempt_id TEXT NOT NULL, json TEXT NOT NULL)");
         Execute("CREATE TABLE IF NOT EXISTS night_racks(server TEXT PRIMARY KEY, json TEXT NOT NULL)");
         Execute("""

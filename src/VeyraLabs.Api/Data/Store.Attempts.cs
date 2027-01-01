@@ -105,8 +105,6 @@ public sealed partial class Store
     public Dictionary<string, Review?> AllReviews() => Query("SELECT attempt_id, json FROM reviews",
         r => (Id: r.GetString(0), Review: JsonSerializer.Deserialize(r.GetString(1), AppJson.Default.Review))).ToDictionary(r => r.Id, r => r.Review);
 
-    public HashSet<string> SimIds() => [.. Query("SELECT attempt_id FROM sim_states", r => r.GetString(0))];
-
     public Review? FindReview(string attemptId) => Query("SELECT json FROM reviews WHERE attempt_id=$a",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.Review), ("$a", attemptId)).FirstOrDefault();
 

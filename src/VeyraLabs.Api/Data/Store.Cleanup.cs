@@ -19,7 +19,8 @@ public sealed partial class Store
             if (column is not null && !keys!.Contains(r.GetString(r.GetOrdinal(column)))) return -1L;
             long size = 0;
             for (var i = 0; i < r.FieldCount; i++)
-                if (!r.IsDBNull(i)) size += System.Text.Encoding.UTF8.GetByteCount(Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture)!);
+                if (!r.IsDBNull(i)) size += r.GetValue(i) is byte[] bytes ? bytes.Length
+                    : System.Text.Encoding.UTF8.GetByteCount(Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture)!);
             return size;
         }).Where(size => size >= 0).ToArray();
         return (sizes.Length, sizes.Sum());

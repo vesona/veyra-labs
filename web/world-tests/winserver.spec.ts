@@ -420,3 +420,7 @@ test('firewall: the old rule narrowed, then switched on', () => {
 test('time service: -Status starts it in the same command', () => {
   solves('time', ['Set-Service W32Time -StartupType Automatic -Status Running'])
 })
+
+test('Windows variables are filled in inside quoted text', () => {
+  expect(type('starters', ['Write-Output "$env:TEMP and $HOME, $env:username"']).out).toContain('C:\\Users\\Administrator\\AppData\\Local\\Temp and C:\\Users\\Administrator, Administrator')
+})

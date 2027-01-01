@@ -133,8 +133,9 @@ function valueOf(session: Session, word: string): Value {
   return filledIn(session, word)
 }
 /** "$first.$last" and "$($user.Name) (left)" with the values put in. A name that nothing was kept under stays as it is. */
-const filledIn = (session: Session, words: string) => words.replace(/\$(\([^()]*\))|\$(\w+)/g, (whole, inBrackets?: string, name?: string) =>
-  inBrackets ? text(valueOf(session, inBrackets)) : name!.toLowerCase() in session.vars ? text(session.vars[name!.toLowerCase()]) : whole)
+const filledIn = (session: Session, words: string) => words.replace(/\$(\([^()]*\))|\$(env:(?:temp|username|userprofile)|home)\b|\$(\w+)/gi, (whole, inBrackets?: string, windows?: string, name?: string) =>
+  inBrackets ? text(valueOf(session, inBrackets)) : windows ? text(valueOf(session, `$${windows}`))
+    : name!.toLowerCase() in session.vars ? text(session.vars[name!.toLowerCase()]) : whole)
 
 const dotted = (value: Value, path = ''): Value => path.split('.').filter(Boolean).reduce<Value>((v, name) =>
   Array.isArray(v) ? v.map((one) => (isObj(one) ? prop(one, name) : undefined)) : v !== undefined && isObj(v) ? prop(v, name) : undefined, value)

@@ -149,7 +149,10 @@ public static partial class LessonMachines
         }
         // What only a person at the keyboard can answer, such as a password, works in the terminal.
         if (Asks().IsMatch(said)) return true;
-        var wanted = Words(Here(step.Output));
+        var expected = Here(step.Output);
+        // "ls -i" puts a number before each line. Without it the command has not been answered.
+        if (InodeLine().IsMatch(expected) && !InodeLine().IsMatch(said)) return false;
+        var wanted = Words(expected);
         // Times, sizes and process numbers differ, words do not.
         return wanted.Count == 0 ? !Failed().IsMatch(said) : wanted.Count(Words(said).Contains) >= wanted.Count * 0.6;
     }
@@ -158,7 +161,14 @@ public static partial class LessonMachines
     private static string[] Lines(string command) =>
         Longer().IsMatch(command) || command.Count(c => c == '\'') % 2 == 1 ? [command] : command.Split('\n');
 
-    private static HashSet<string> Words(string text) => [.. Word().Matches(Number().Replace(text.ToLowerInvariant(), "0")).Select(m => m.Value)];
+    // The names of days and months are left out: a lesson was written on another date than the one it is read on.
+    private static HashSet<string> Words(string text) => [.. Word().Matches(Number().Replace(DateName().Replace(text, " ").ToLowerInvariant(), "0")).Select(m => m.Value)];
+
+    [GeneratedRegex(@"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b")]
+    private static partial Regex DateName();
+
+    [GeneratedRegex(@"^\s*\d+ [-dl][rwx-]{9}", RegexOptions.Multiline)]
+    private static partial Regex InodeLine();
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex Number();

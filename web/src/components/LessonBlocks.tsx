@@ -148,7 +148,7 @@ function Goal({ id, goal, prompt }: { id: string; goal: Exercise; prompt: string
       {goal.output && result && <div className="appear"><Code name="Expected result"><pre tabIndex={0} className="code-body">{goal.output}</pre></Code></div>}
       {way && (
         <div className="appear">
-          {judged ? <Article text={[goal.answer!]} /> : <OneWay command={goal.command!} prompt={prompt} />}
+          {judged ? <div className="mt-2"><p className="font-semibold">Answer</p><Article text={[goal.answer!]} /></div> : <OneWay command={goal.command!} prompt={prompt} />}
           {goal.working && <div className="mt-2"><p className="font-semibold">Working</p><Article text={goal.working} /></div>}
           {goal.note && <p className="code-note reading-face">{formatted(goal.note)}</p>}
         </div>

@@ -1622,3 +1622,675 @@ e Plain apt upgrade never removes a package, so it holds back an update that wou
 - `apt autoremove`
 h You want to search packages by file.
 e `dpkg -S` searches installed packages for a path. `apt update` refreshes lists, `dpkg -l` lists packages by name, and `autoremove` deletes unused packages.
+
+# containers
+= ctr-ended 1 @containers
+? You ran `docker run --name report alpine date`. It printed the date. Now `docker ps` does not list `report`. Why?
++ Its program ended, so it stopped
+- It was removed as soon as it ran
+- It is listed only after `docker start`
+- A name hides a container from the list
+h A container runs for as long as something inside it does.
+e `docker ps` shows running containers. `docker ps -a` also shows `report`, which stopped when `date` was done.
+= ctr-port-order 1 @containers
+? A web server was started with `docker run -d -p 9000:80 nginx:alpine`. Which address on the host reaches it?
++ `http://localhost:9000/`
+- `http://localhost:80/`
+- `http://localhost:9080/`
+- `http://localhost:8000/`
+h One number belongs to the host and one to the container. Which comes first?
+e `-p` takes the host port, then the port inside the container.
+= ctr-volume-data 2 @containers
+? You update an app by removing its container and running a newer image. The files that users uploaded are gone. What should have held them?
++ A volume that both containers use
+- The image, by pulling it first
+- The container, by stopping it before
+- The host's `docker` group
+h Which store lives on when a container is removed?
+e Files written inside a container go when it is removed. A volume is kept apart and can be given to the new container.
+= ctr-read-only 2 @containers
+? A container was started with `-v /srv/pages:/data:ro`. Its program fails when it saves a file in `/data`. Why?
++ The folder was mounted for reading only
+- The folder on the host must be empty
+- The port of the container is not published
+- A bind mount is copied once and then frozen
+h Look closely at the end of the `-v` value.
+e `:ro` lets the container read the host folder but not change it.
+= ctr-loopback 2 @containers
+? A server started with `-p 127.0.0.1:8080:80` works on the host itself, but not from a colleague's computer. Why?
++ The port is open to the host only
+- The `ufw` firewall is blocking it
+- The container needs the `-d` option
+- Port 8080 cannot be used from outside
+h Who can reach the address written in front of the ports?
+e `127.0.0.1` is the machine itself, so nothing else can connect to that published port.
+
+# containers
+= img-cache-order 3 @container-images
+? After any change to your source code, the build downloads all the packages again. What in the Dockerfile causes that?
++ The source is copied before the packages are installed
+- The image has a tag with a version number
+- The `CMD` instruction is the last line of the file
+- The packages are installed with a `RUN` instruction
+h A changed step is repeated, and so is everything after it.
+e Copy what lists the packages, install them, and copy your code afterwards. Then a code change leaves the install step cached.
+= img-dockerignore 2 @container-images
+? A Dockerfile does `COPY . /app`, and the folder holds a `.env` file with a password. How do you keep it out of the image?
++ List `.env` in `.dockerignore`
+- Delete it with a later `RUN rm` line
+- Give the built image a new tag
+- Add `USER app` before the `COPY` line
+h The file should never reach the build at all.
+e Files named in `.dockerignore` are left out of what `COPY` can take. Deleting later only hides a file that is already in a layer.
+= img-env-override 1 @container-images
+? An image has `ENV MODE=test`. You start it with `docker run -e MODE=live`. What does the program find in `MODE`?
++ `live`
+- `test`
+- `test live`
+- An empty value
+h One value is a default, and the other is given for this one container.
+e `-e` sets the variable for this container and replaces the image's default.
+= img-health-tool 3 @container-images
+? An image's health check runs `curl -f http://localhost/`, but the image has no `curl`. The web server works. What will Docker report after a few tries?
++ `unhealthy`, because the check itself fails
+- `healthy`, because the server still answers
+- Nothing, as Docker fetches the page itself
+- `starting`, until someone installs `curl`
+h The check runs inside the container, with what the image holds.
+e A check that cannot run ends with an error, which Docker counts as a failed check.
+= img-rollback 1 @container-images
+? You gave each build its own tag, and `shop:1.4` turns out to be broken. What is the quick way back?
++ Run a container from `shop:1.3`
+- Edit the layers of `shop:1.4`
+- Restart the `shop:1.4` container
+- Delete the top layer of the image
+h What did you keep by not reusing a name?
+e The earlier image is unchanged under its own tag. Layers are never edited.
+
+# containers
+= cmp-localhost 2 @container-compose
+? In a Compose file, the service `web` is told that its database is at `localhost`. The database is the service `db`. What happens?
++ `web` looks for it inside its own container
+- Compose sends `localhost` on to `db`
+- It connects through the host's published port
+- `web` asks every service until one answers
+h What does that word mean from inside a container?
+e Each container has its own `localhost`. Services find one another by service name, here `db`.
+= cmp-no-ports 2 @container-compose
+? Only the `web` service should use the database in your Compose file. What is the best thing to do about `ports` under `db`?
++ Leave `ports` out
+- Publish it on `0.0.0.0`
+- Give it the same port as `web`
+- Publish it on a high port number
+h Think about who `ports` is for.
+e Services on the same Compose network reach each other without published ports. `ports` is for connections from outside.
+= cmp-down-v 1 @container-compose
+? You ran `docker compose down -v`, then `docker compose up -d`. The database is empty. Why?
++ `-v` removed the volume with the data
+- `down` always erases named volumes
+- `up -d` starts a database in memory
+- The images were downloaded again
+h One option did more than stop things.
+e `down` alone keeps named volumes. With `-v` (`--volumes`) they are removed too.
+= cmp-config 1 @container-compose
+? `compose.yaml` holds `${TOKEN}`. Which command shows what Compose will really put there?
++ `docker compose config`
+- `docker compose ps`
+- `docker compose top`
+- `docker compose images`
+h You want the file as Compose reads it, not the running containers.
+e `config` prints the file after the values from the environment and `.env` are filled in.
+= cmp-healthy 2 @container-compose
+? `app` crashes on the first start because `db` is not ready. `db` already has a health check. What do you give `app`?
++ `depends_on` with `condition: service_healthy`
+- `depends_on` with only the name `db`
+- A `ports` entry on the `db` service
+- A second health check on `app` itself
+h Being started and being ready are not the same.
+e A plain `depends_on` waits for the container to start. The condition waits until its health check passes.
+
+# git
+= git-not-pushed 1 @git-with-others
+? You committed a fix yesterday. A colleague pulls today and does not get it. What is the likely reason?
++ You have not pushed the commit
+- They must run `git log` first
+- A commit takes a day to appear
+- Pulls skip other people's commits
+h Where does a commit live right after you make it?
+e A commit stays in your own copy until you send it with `git push`.
+= git-stale-origin 2 @git-with-others
+? A colleague pushed an hour ago, but `git log HEAD..origin/main` prints nothing. What have you not done?
++ Fetched since their push
+- Committed your own changes
+- Made a branch of your own
+- Opened a pull request
+h `origin/main` is a memory of the server. When was it last updated?
+e `origin/main` shows where the server's branch was when you last looked. `git fetch` updates it.
+= git-rebase-shared 2 @git-with-others
+? Why should you not rebase commits that others have already pulled?
++ The remade commits get new IDs
+- Rebase deletes the files in them
+- It merges them into a single commit
+- Their authors' names are removed
+h Think about what a rebase does to each commit.
+e Others still have the old commits, so their history and yours no longer fit together.
+= git-push-upstream 1 @git-with-others
+? You made a branch `fix` and want to send it, so that a plain `git push` works from then on. What do you run?
++ `git push -u origin fix`
+- `git push origin main`
+- `git fetch origin fix`
+- `git switch -c fix origin`
+h One option remembers where the branch goes.
+e `-u` (`--set-upstream`) sends the branch and records which remote branch it follows.
+= git-conflict-intent 2 @git-with-others
+? You and a colleague changed the same line, and Git reports a conflict. What do you find out before editing it?
++ What each change was meant to do
+- Whose commit has the earlier date
+- Which of the two lines is shorter
+- Who has made more commits here
+h The right line may be neither of the two.
+e The result should do what both sides wanted, so you need to know what that was.
+
+# git
+= undo-amend 1 @git-undo-shared
+? Your last commit is not pushed, and you forgot one file. You have run `git add` on it. How do you put it in that commit?
++ `git commit --amend`
+- `git revert HEAD`
+- `git reset --hard HEAD`
+- `git push --force`
+h Only you have this commit, so you may replace it.
+e `--amend` makes a new commit in place of the newest one, with what is staged included.
+= undo-reset-shared 3 @git-undo-shared
+? Why is a reset and a forced push a poor way to remove a bad commit from a `main` that the team has pulled?
++ Their copies still hold it and can bring it back
+- The server refuses to forget any commit ever
+- A reset works only on commits of the last day
+- It would also delete their uncommitted files
+h A forced push changes one repository. How many are there?
+e Anyone who pushes work built on the old commit brings it back. `git revert` adds a new commit that everyone receives.
+= undo-lease 3 @git-undo-shared
+? `git push --force-with-lease` is refused on your branch. What does that tell you?
++ The server's branch has moved since you last looked
+- Your own branch has no new commits to send
+- The option is only allowed on the `main` branch
+- Your last commit has not been signed by you
+h The option compares two things before it overwrites.
+e The push goes through only if the server's branch is where your copy last saw it. Look at what is new there first.
+= undo-uncommitted 2 @git-undo-shared
+? `git reset --hard` threw away edits that you had never added or committed. Will the reflog bring them back?
++ No, it only records where `HEAD` was
+- Yes, as the entry `HEAD@{1}`
+- Yes, if you run it within a week
+- No, because a reset empties the reflog
+h What does each line of the reflog point to?
+e The reflog points at commits. Changes that were never committed or added are not in any of them.
+= undo-remerge 3 @git-undo-shared
+? A merged branch was reverted. Its author adds one fix to it, and it is merged again. What reaches `main`?
++ Only the new fix
+- The whole branch
+- Nothing at all
+- The revert itself
+h Which commits does the history already hold?
+e The older commits are still in the history of `main`, so only the new one is merged. Revert the revert first to get the rest back.
+
+# pipelines
+= pipe-untracked 2 @deployment-pipelines
+? A build works on your computer. On the runner it fails with `config.json: No such file`. What is a likely cause?
++ The file was never committed
+- The runner is slower than your PC
+- The job has no `needs` line
+- The file is too new to be read
+h Where does the runner get its files from?
+e The runner checks out what is in Git. A file that exists only in your folder is not there.
+= pipe-exit-zero 2 @deployment-pipelines
+? A test script prints `FAILED` and then ends with exit code 0. What does the pipeline show for that step?
++ A pass
+- A failure
+- A skipped step
+- A warning that stops the job
+h What does a pipeline look at: the words or something else?
+e A step fails when its command ends with a code other than 0. The script has to report failure that way.
+= pipe-always 2 @deployment-pipelines
+? When tests fail, a test database stays running on your own runner. How do you make the clean-up step still run?
++ Give that step `if: always()`
+- Put it under `needs` of the job
+- Move it before the test step
+- Give it `runs-on` of its own
+h By default, steps after a failed one are skipped.
+e A step with `if: always()` runs even after an earlier step failed.
+= pipe-canary 1 @deployment-pipelines
+? You want a few visitors in a hundred to use the new version before everyone does. What is that way of deploying called?
++ Canary
+- Blue-green
+- Rolling
+- Rollback
+h It is named after an early warning.
+e A canary release gives the new version to a small share of visitors and watches how it goes.
+= pipe-public-runner 3 @deployment-pipelines
+? A public repository uses a runner on your own server. What can a stranger's pull request do?
++ Change the pipeline and run commands on that server
+- Merge itself into `main` without any review at all
+- Read your own computer's files through the web page
+- Delete the repository and every one of its issues
+h A pull request can change any file, the pipeline's included.
+e The runner does what the pipeline file says. Use your own runners only with private repositories.
+
+# cloud-identity
+= iam-default 1 @cloud-access
+? A new IAM role has no policies at all. A program using it asks to list a bucket. What happens?
++ The request is refused
+- The request is allowed
+- AWS asks the account owner
+- Only names are returned
+h What is the answer when nothing says anything?
+e Without a policy that allows it, the answer is no.
+= iam-role-reach 2 @cloud-access
+? An attacker takes control of a server that has a role. What can they do in the AWS account?
++ What the role allows
+- Nothing, without a password
+- Anything an administrator can
+- Only read the server's own disk
+h Whatever runs on the server gets the same credentials.
+e Programs on the server receive the role's short-lived credentials. That is why a role should allow little.
+= iam-object-arn 2 @cloud-access
+? A policy allows `s3:PutObject`. Which resource lets it write any file in the bucket `logs`?
++ `arn:aws:s3:::logs/*`
+- `arn:aws:s3:::logs`
+- `arn:aws:s3:::*/logs`
+- `arn:aws:s3:::logs-*`
+h Is the action asked of the bucket, or of what is in it?
+e Objects are written, so the ARN names what is inside the bucket: the bucket, a slash and `*`.
+= iam-inline 3 @cloud-access
+? `aws iam list-attached-role-policies` shows only a read policy, yet the role can delete files. Where do you look next?
++ At the role's inline policies
+- At the server's file permissions
+- At the network ACL of the subnet
+- At the keys in the script's folder
+h A role can carry permissions in more than one way.
+e Inline policies are written into the role and are listed by `aws iam list-role-policies`. A bucket policy can allow it too.
+= iam-test-refusal 2 @cloud-access
+? You replaced a wide policy with a narrow one, and the program still works. What else must you test?
++ That other actions are now refused
+- That it works as an administrator
+- That the server can be restarted
+- That the policy file is valid JSON
+h Working says nothing about what is still open.
+e A policy that lets the program work may still allow far too much. Only a refused request shows the limit.
+
+# cloud-networking
+= vpc-nat-place 2 @cloud-networks
+? Servers in a private subnet need to reach the internet through a NAT gateway. Where does the gateway stand?
++ In a public subnet
+- In the private subnet
+- Outside the VPC
+- On one of the servers
+h The gateway itself needs a way out.
+e A public NAT gateway stands in a subnet whose route leads to the internet gateway. The private subnet's route points to it.
+= vpc-stateful 2 @cloud-networks
+? A security group allows port 443 in and has no outbound rules. Can the server answer a visitor?
++ Yes, it remembers the connection
+- No, the answer needs an outbound rule
+- Only if the subnet is a public one
+- Only for visitors inside the VPC
+h Does this barrier remember what it let in?
+e A security group is stateful, so the answer to an allowed connection may leave. A network ACL does not remember.
+= vpc-acl-order 3 @cloud-networks
+? A network ACL has rule 100: deny port 22 from everywhere, and rule 200: allow port 22 from your address. Can you connect?
++ No, rule 100 matches first
+- Yes, the narrower rule wins
+- Yes, an allow beats a deny
+- No, ACLs cannot allow port 22
+h In which order are the rules read, and when does reading stop?
+e A network ACL reads from the lowest number and stops at the first rule that fits.
+= vpc-main-table 2 @cloud-networks
+? A subnet was never linked to a route table. Which routes does it use?
++ Those of the VPC's main table
+- None, so nothing leaves it
+- Those of the subnet beside it
+- A copy of the newest table
+h Every VPC has one table that stands in.
+e A subnet with no table of its own uses the main route table of the VPC.
+= vpc-specific 2 @cloud-networks
+? A route table has `10.0.0.0/16` to `local` and `0.0.0.0/0` to a NAT gateway. Where does a packet to `10.0.3.7` go?
++ Directly, inside the VPC
+- To the NAT gateway
+- To both, as two copies
+- To the internet gateway
+h Both routes match. Which says more about the address?
+e The most specific matching route decides, and `/16` is more specific than `/0`.
+
+# vpn
+= vpn-outside-view 1 @site-tunnels
+? Someone records the traffic between two offices on the internet. They run an IPsec tunnel. Which addresses are visible?
++ The two routers' outside ones
+- Those of the PCs in both offices
+- Only the sending PC's address
+- No addresses of any kind
+h The packet travels inside another packet.
+e The inner packet is encrypted. The wrapper is addressed from one router to the other.
+= vpn-no-proposal 2 @site-tunnels
+? A router logs `no proposal chosen`. What does that mean?
++ The two ends share no method
+- The far router does not answer
+- The shared key has a typing error
+- No route leads into the tunnel
+h Each side offered a list.
+e Both sides must have at least one choice in common for each part of the protection.
+= vpn-auth-failed 2 @site-tunnels
+? The routers exchange messages on UDP port 500, then report that authentication failed. What do you compare?
++ The key or certificate and identity on each end
+- The routes to the other network on each end
+- The packet size that is set on each interface
+- The filter rules for ESP between the routers
+h They can hear each other. What are they trying to prove?
+e Each side proves who it is. A wrong shared key, certificate or identity stops there.
+= vpn-one-counter 3 @site-tunnels
+? A tunnel is up. Your router counts packets sealed, but none opened. Where do you look?
++ At the far end: its route back, and ESP on the way
+- At your own route into the tunnel for those hosts
+- At the first agreement's group on your router
+- At the shared key that both routers were given
+h Your side is sending. What has to happen for something to return?
+e Your traffic goes in. Nothing comes back, so check the far end's route and any filter that stops ESP.
+= vpn-pfs 2 @site-tunnels
+? What does perfect forward secrecy protect against?
++ One stolen key opening other traffic too
+- A wrong shared key being typed on a router
+- The far router changing its outside address
+- A filter on the way dropping ESP packets
+h It is about how later keys are made.
+e New keys are worked out afresh, so one key does not open what earlier or later keys sealed.
+
+# scripting
+= py-get-default 1 @python-operations
+? `counts` is an empty dictionary. Which gives 0, and no error, for the name `lab`?
++ `counts.get("lab", 0)`
+- `counts["lab", 0]`
+- `counts["lab"] or 0`
+- `counts.lab(0)`
+h Square brackets insist that the name exists.
+e `get` returns its second value when the name is missing. `counts["lab"]` raises `KeyError`.
+= py-stderr 2 @python-operations
+? Another program reads your script's output as a list of names. Where should your script print a warning?
++ To the error output
+- At the top of the list
+- At the end of the list
+- Into the exit code
+h Results and messages for people take different routes.
+e `print(..., file=sys.stderr)` keeps the warning out of the results.
+= py-argv-text 3 @python-operations
+? A script runs as `python3 age.py 30` and does `sys.argv[1] + 1`. What happens?
++ `TypeError`, as the argument is text
+- It gives `31`, the next number
+- It gives `301`, joining the two
+- `ValueError`, as 30 is too large
+h What kind of value does the command line hand over?
+e Everything in `sys.argv` is text. Turn it into a number with `int()` first.
+= py-json-lines 3 @python-operations
+? A log holds one JSON object on each line. `json.loads` on the whole file's text fails. What do you do?
++ Read each line with `json.loads` on its own
+- Add the file's size as a second argument
+- Open the file with a different encoding
+- Replace `loads` with `dumps` for long files
+h How many JSON values is the function able to read at once?
+e `json.loads` reads one JSON value. Several lines of objects are several values.
+= py-uncaught 1 @python-operations
+? A script stops on a `KeyError` that nothing catches. Which exit code does the timer that ran it see?
++ `1`
+- `0`
+- `404`
+- `-1`
+h Did the script succeed?
+e A Python script that ends in an uncaught error exits with 1, so whoever started it can tell.
+
+# debugging
+= dbg-text-sort 2 @debugging-scripts
+? What does `sorted(["120", "9", "30"])` give?
++ `["120", "30", "9"]`
+- `["9", "30", "120"]`
+- `["120", "9", "30"]`
+- `["9", "120", "30"]`
+h Look at the quotes around the numbers.
+e These are strings, compared character by character: `1` comes before `3`, and `3` before `9`.
+= dbg-traceback 1 @debugging-scripts
+? A Python traceback is twenty lines long. Which line names the kind of error?
++ The last one
+- The first one
+- The longest one
+- The middle one
+h Read it from the other end.
+e The final line gives the error and its message. The lines above say where it happened.
+= dbg-silent-skip 2 @debugging-scripts
+? A script's total is too low, and it prints no error. What is worth searching the code for?
++ Places that catch an error and carry on
+- Comments that are longer than the code
+- Functions with names that are very short
+- Modules that are imported but not used
+h A record can be dropped without a word.
+e `except` with `pass` or `continue` can leave records out of a total and say nothing.
+= dbg-expected 3 @debugging-scripts
+? A test gets its expected total by calling the very function that it tests. What is wrong with that?
++ It agrees with the function even when both are wrong
+- It makes the test too slow to be run after a change
+- A function may only be called once in a single test
+- The test will fail every time the data file changes
+h What is the result being compared with?
+e The right answer has to be worked out apart from the code under test.
+= dbg-rename 2 @debugging-scripts
+? While fixing a rounding fault, you also rename the columns of the script's output. What is the risk?
++ Whatever reads those names stops working
+- The rounding fix will not take effect
+- The script will run far more slowly
+- Old input files can no longer be opened
+h Who else looks at what the script writes?
+e Other programs and people rely on the names. Change one thing at a time, and only what is needed.
+
+# apis
+= api-retry-after 1 @using-an-api
+? An API answers `429` with `Retry-After: 30`. What should your script do?
++ Wait 30 seconds, then ask again
+- Ask again at once, 30 times
+- Stop and ask for a new token
+- Send the request as a `POST`
+h The server is saying how busy you have made it.
+e `429` means too many requests, and `Retry-After` says how long to wait.
+= api-post-lost 3 @using-an-api
+? A `POST` that creates an invoice times out. What do you do before sending it again?
++ Check whether the invoice now exists
+- Change the method of it to `GET`
+- Send it twice to be certain it arrives
+- Remove the timeout from the request
+h The answer was lost. Was the request?
+e The server may have done the work already. Asking again could create a second invoice.
+= api-patch 1 @using-an-api
+? Which method changes part of something that already exists?
++ `PATCH`
+- `GET`
+- `POST`
+- `DELETE`
+h One method reads, one adds, one removes.
+e `PATCH` changes part of a resource. `POST` usually adds a new one.
+= api-timeout 2 @using-an-api
+? A nightly script has been waiting for one answer since Tuesday. What was left out of it?
++ A timeout on the request
+- A token in the request
+- A loop over the pages
+- A check of the status code
+h Nothing ever told it to give up.
+e Without a timeout, a script can wait as long as the other side stays silent.
+= api-503 2 @using-an-api
+? A request that only reads data gets `503`. What is a sensible reaction?
++ Try a few more times, waiting longer each time
+- Change the token, as this one has been refused
+- Correct the address, as nothing is there
+- Never send it again, as it cannot succeed
+h Which side do numbers that start with 5 blame?
+e `503` means the service is unavailable, often for a short time. Reading again does no harm.
+
+# databases
+= db-file-copy 2 @database-backups
+? Why is copying the files of a running database not a sound backup?
++ They change while they are being copied
+- A copy of them is always far too large
+- Only the database's owner may read them
+- The copy keeps no table names inside
+h Think about how long a copy takes, and what goes on meanwhile.
+e The copy can hold pieces from different moments. `pg_dump` takes one consistent moment.
+= db-empty-file 1 @database-backups
+? `pg_dump` is given a database name that does not exist, with `> night.sql` after it. What is left behind?
++ An empty file
+- No file at all
+- Last night's dump
+- A file of error text
+h Which happens first: making the file or running the command?
+e The shell creates the file before the command starts. The error message goes to the error output.
+= db-on-error-stop 2 @database-backups
+? Which option makes `psql` stop at the first statement that fails while it runs a dump?
++ `-v ON_ERROR_STOP=1`
+- `-q`
+- `--if-exists`
+- `-U`
+h By default it carries on and reports success.
+e With `ON_ERROR_STOP` set, `psql` stops and ends with an exit code other than 0.
+= db-single-tx 3 @database-backups
+? A restore with `psql` fails halfway. Which option would have left the database as it was before?
++ `--single-transaction`
+- `--quiet`
+- `--clean`
+- `--command`
+h You want all of the file or none of it.
+e In one transaction, a failure undoes what the file had already done.
+= db-other-machine 1 @database-backups
+? Every backup of a database is on the same disk as the database. What is the problem?
++ One broken disk loses both
+- A restore will be much slower
+- The dumps cannot be compressed
+- `pg_dump` will refuse to run
+h What is a backup for?
+e A backup has to survive what destroys the original, so keep one on another machine.
+
+# sql
+= sql-search 1 @query-plans
+? A query plan says `SEARCH orders USING INDEX`. What will the database do?
++ Go to the rows through an index
+- Read the whole table row by row
+- Build a new index before it runs
+- Look through every table for `orders`
+h There are two words for the two ways of finding rows.
+e `SEARCH` means that it goes straight to the rows. `SCAN` means that it reads the whole table.
+= sql-small-copy 1 @query-plans
+? A query is quick on your test copy and slow on the live system. What is a likely difference?
++ The live table has far more rows
+- The live column names are longer
+- The test copy is a newer backup
+- The live query is typed in capitals
+h Reading everything is cheap when there is little of it.
+e The time to scan a table grows with its rows, so a small copy hides the problem.
+= sql-plan-only 2 @query-plans
+? You put `EXPLAIN QUERY PLAN` before a `DELETE` statement in SQLite. What happens to the rows?
++ Nothing, only the plan is shown
+- They are deleted, then the plan shows
+- One row is deleted as a sample
+- They are copied, then deleted
+h Is the question being asked, or carried out?
+e The plan says how SQLite would do the work. The statement itself is not run.
+= sql-drop-index 1 @query-plans
+? What happens to the rows of a table when you run `DROP INDEX` on one of its indexes?
++ They stay as they are
+- They are deleted with it
+- They lose that column
+- They are sorted again
+h What is an index made from?
+e An index is a sorted copy beside the table. Removing it leaves the table itself.
+= sql-steps 2 @query-plans
+? You want to compare a query's work before and after a change, on a computer that is also busy. What do you count?
++ The steps that SQLite takes
+- The seconds that it takes
+- The rows that it returns
+- The letters in the query
+h One measure does not depend on what else the computer does.
+e `.stats vmstep` counts SQLite's own steps. Seconds vary with the computer's load.
+
+# email-security
+= mail-two-spf 2 @mail-protection
+? A domain has two TXT records that start with `v=spf1`. What does a receiving server make of it?
++ An error
+- It adds them together
+- It uses the first one
+- It uses the stricter one
+h How many of these records may a domain have?
+e More than one SPF record is a permanent error, so SPF gives no pass. Put everything in one.
+= mail-softfail 1 @mail-protection
+? What does `~all` at the end of an SPF record say about other servers?
++ They are probably not allowed to send
+- They are allowed to send like the rest
+- They are certainly not allowed to send
+- The record says nothing about them
+h Compare the sign with the one that is strict.
+e `~` is a soft fail. `-all` is a fail, `?all` says nothing, and `+all` lets anyone send.
+= mail-key-leak 2 @mail-protection
+? Your DKIM private key is copied by a stranger. What can they now do?
++ Sign mail that passes as your domain
+- Read mail that others send to you
+- Change your records in DNS
+- Log in to your mail server
+h What is the private key used for?
+e DKIM signs and does not encrypt. Whoever has the key can make signatures that the public key accepts.
+= mail-none 2 @mail-protection
+? A domain has `p=none` in its DMARC record. A forged message fails DMARC. What does DMARC ask the receiver to do?
++ Nothing special, only report it
+- Refuse it at the door
+- Put it in the junk folder
+- Send it back to the From address
+h This is the policy that only watches.
+e With `p=none` the domain asks for no action. Reports still show that the message failed.
+= mail-sp 3 @mail-protection
+? A DMARC record says `p=reject; sp=none`. Which forged mail is not asked to be refused?
++ Mail from names below the domain
+- Mail from the domain itself
+- Mail that has no DKIM signature
+- Mail that was sent at night
+h Two tags cover two sets of names.
+e `sp` sets the policy for subdomains that have no record of their own. `p` covers the domain.
+
+# vulnerability-management
+= vuln-kernel-restart 1 @vulnerability-work
+? A new kernel was installed, but `uname -r` still shows the old version. Why?
++ The server has not restarted since
+- The update must be installed twice
+- `uname` reads an old log file
+- Services were not restarted since
+h Which program is in memory right now?
+e The running kernel changes only when the machine boots again.
+= vuln-epss 2 @vulnerability-work
+? What does an EPSS score estimate?
++ How likely the flaw is to be used soon
+- How much harm the flaw can do to you
+- How hard the update is to install
+- How many of your servers have the flaw
+h It is a probability, and it looks ahead.
+e EPSS estimates the chance of exploitation in the next 30 days. It knows nothing of your harm.
+= vuln-own-setting 2 @vulnerability-work
+? A database accepts logins with no password. The scanner lists no CVE for it. How do you treat it?
++ As a weakness to fix in your settings
+- As safe until a CVE number appears
+- As the database maker's fault to repair
+- As a false alarm from the scanner
+h Do all weaknesses come from a mistake in a program?
+e CVE numbers are for flaws in products. A missing password is your own configuration, and just as open.
+= vuln-after-shield 2 @vulnerability-work
+? A firewall rule now keeps strangers from a flawed service. No fix exists yet. What remains to be done?
++ Install the fix when it comes
+- Close the record as repaired
+- Delete the logs of the service
+- Nothing, as the flaw is gone
+h Has the program changed?
+e A shield limits who can reach the flaw. The flaw is still there until the program is updated.
+= vuln-hold 1 @vulnerability-work
+? One package must keep its version while you update the rest of an Ubuntu server. What do you use?
++ `apt-mark hold`
+- `apt-cache policy`
+- `apt remove`
+- `apt autoremove`
+h You want to pin it in place, not look at it.
+e A held package is not upgraded until the hold is taken off with `apt-mark unhold`.

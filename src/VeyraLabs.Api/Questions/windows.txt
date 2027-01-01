@@ -650,3 +650,45 @@ e `auditpol /get /category:*` lists each subcategory with its setting. `wevtutil
 - Restart the Windows Event Log service
 h Old events are overwritten once the space is used.
 e A full log overwrites its oldest events by default. A larger limit or forwarding keeps the history.
+
+# windows-powershell
+= win-ps-single-quotes 2 @windows-powershell-basics
+? `$n = 'Ben'` has been run. What does `'Hi $n'`, in single quotes, print?
++ `Hi $n`
+- `Hi Ben`
+- `Hi 'Ben'`
+- An error
+h The two kinds of quotes treat variables differently.
+e Single quotes keep text exactly as written. Double quotes would put the value in.
+= win-ps-get-member 2 @windows-powershell-basics
+? You want the names of all the properties of what `Get-Service` returns. What do you pipe it to?
++ `Get-Member`
+- `Get-Help`
+- `Get-Command`
+- `Format-Table`
+h You are asking about the objects, not about the command.
+e `Get-Member` lists the properties and methods of the objects that reach it.
+= win-ps-stop-catch 3 @windows-powershell-basics
+? A `try` block reads a missing file with `Get-Content`, but `catch` does not run. What does the command need?
++ `-ErrorAction Stop`
+- `-Confirm:$false`
+- `-WhatIf`
+- `-Recurse`
+h `catch` only runs for an error that stops.
+e Many errors are reported and then passed over. `-ErrorAction Stop` turns this one into a stopping error.
+= win-ps-no-bin 1 @windows-powershell-basics
+? You delete a file with `Remove-Item`. Where can you get it back from in the Recycle Bin?
++ Nowhere, it never goes there
+- From the top of the Recycle Bin
+- From a folder named after today
+- From the Recycle Bin after a restart
+h Deleting by command is not the same as deleting in File Explorer.
+e `Remove-Item` removes the file at once. Check with `-WhatIf` first.
+= win-ps-kb 1 @windows-powershell-basics
+? In PowerShell, how many bytes does `2KB` stand for?
++ `2048`
+- `2000`
+- `1024`
+- `200`
+h The shorthand counts in powers of two.
+e `1KB` is 1024 bytes, so `2KB` is 2048.

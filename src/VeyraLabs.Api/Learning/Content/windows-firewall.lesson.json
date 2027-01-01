@@ -1,71 +1,195 @@
 {
   "id": "windows-firewall",
   "os": "windows",
+  "ownPc": true,
   "order": 103,
   "title": "Windows Firewall",
   "skill": "windows-firewall",
   "difficulty": 1,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "How rules and network profiles decide what reaches a computer, and how to test it properly.",
   "after": [],
+  "before": [],
   "parts": [
     {
       "title": "What it filters",
       "text": [
-        "**Windows Firewall** checks network traffic on the computer itself. **Inbound** traffic is a connection that someone else starts towards this computer. **Outbound** is one that this computer starts. Replies to a connection that was allowed come back without a rule of their own.",
-        "For example, a server downloads updates with no inbound rule at all, because the answers belong to connections it started.",
-        "By default, inbound connections that no rule allows are blocked, and outbound ones are allowed. A blocked attempt usually gets no answer at all, so the caller waits and times out."
+        "A **firewall** decides which network traffic may pass. **Windows Firewall** does this on the computer itself.",
+        "**Inbound** traffic is a connection that someone else starts towards this computer. **Outbound** is one that this computer starts.",
+        "Replies to a connection that was allowed come back without a rule of their own. So a server downloads updates with no inbound rule at all."
+      ],
+      "list": [
+        "- Inbound with no rule that allows it: blocked by default\n- Outbound: allowed by default\n- A blocked attempt usually gets no answer, so the caller waits and gives up\n- `Get-NetFirewallProfile`: show these defaults and whether the firewall is on"
+      ],
+      "steps": [
+        {
+          "type": "Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction",
+          "see": "One line for each of the three profiles, which the part after next explains. `NotConfigured` means the usual default applies."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Check that the firewall is on.",
+          "command": "Get-NetFirewallProfile | Format-Table Name, Enabled",
+          "output": ""
+        }
       ]
     },
     {
       "title": "What a rule says",
       "text": [
-        "A rule names a direction, an **action** (allow or block) and what it matches: a protocol and port such as TCP 5050, a program or service, and which remote addresses. A rule that is disabled does nothing.",
-        "Narrow rules are safer. Allowing one port from one management network is better than allowing it from everywhere."
+        "A **rule** is one instruction to the firewall. It names a direction, an **action** (allow or block) and what it matches. A disabled rule does nothing.",
+        "A **port** is a number that says which program on a computer a connection is for. Web servers usually listen on 80 and 443.",
+        "Narrow rules are safer: one port from one management network is better than that port from everywhere."
+      ],
+      "list": [
+        "- A direction: inbound or outbound\n- An action: allow or block\n- A match: protocol and port, a program or service, and which remote addresses\n- `Get-NetFirewallRule`: list rules\n- `Get-NetFirewallRule -DisplayName <name>`: find a rule by its name. `*` stands for any characters\n- `Get-NetFirewallPortFilter`: show a rule's ports. Pipe the rule into it"
+      ],
+      "steps": [
+        {
+          "type": "Get-NetFirewallRule -DisplayName '*Remote Desktop*' | Format-Table DisplayName, Enabled, Action",
+          "see": "The rules for Remote Desktop, which lets you use a computer's screen from another one."
+        },
+        {
+          "type": "Get-NetFirewallRule -DisplayName '*Remote Desktop*' | Get-NetFirewallPortFilter",
+          "see": "Their protocol and local port. The ports are kept apart from the rule itself."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the rules whose names mention `File and Printer Sharing`, and whether they are on.",
+          "command": "Get-NetFirewallRule -DisplayName '*File and Printer Sharing*' | Format-Table DisplayName, Enabled, Action",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Profiles",
       "text": [
-        "Each network a computer is on is put in a **profile**. **Domain** means the computer can reach its domain. **Private** is a trusted network such as home. **Public** is the strictest, for places like a café. A rule applies only in the profiles it names.",
-        "For example, a server whose connection to the domain fails after a restart may be put in **Public**, and its **Domain** rules stop applying.",
-        "`Get-NetConnectionProfile` shows which profile each network is in now. A rule can be correct and still not apply, because the network is in another profile."
+        "Windows puts each network that a computer is on into a **profile**, and a rule applies only in the profiles it names.",
+        "So a rule can be correct and still not apply, because the network is in another profile."
+      ],
+      "list": [
+        "- Domain: the computer can reach its domain, the group of computers a company manages together\n- Private: a trusted network, such as at home\n- Public: the strictest, for places such as a café\n- `Get-NetConnectionProfile`: which profile each network is in now"
       ],
       "walk": [
         {
           "command": "Get-NetFirewallRule -DisplayName 'Beacon web (TCP 5050)' | Format-List DisplayName,Enabled,Direction,Action,Profile",
           "output": "DisplayName : Beacon web (TCP 5050)\nEnabled     : True\nDirection   : Inbound\nAction      : Allow\nProfile     : Domain, Private",
-          "note": "An allow rule for the Domain and Private profiles."
+          "note": "An example rule: it allows inbound connections in the Domain and Private profiles only."
         },
         {
           "command": "Get-NetConnectionProfile | Format-List InterfaceAlias,NetworkCategory",
           "output": "InterfaceAlias  : Ethernet0\nNetworkCategory : Public",
-          "note": "This network is Public, so that rule does not apply here."
+          "note": "This network is Public, so the rule above does not apply here."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find which profile your network is in.",
+          "command": "Get-NetConnectionProfile | Format-List InterfaceAlias, NetworkCategory",
+          "output": ""
+        }
+      ],
+      "more": [
+        "For example, a server that cannot reach its domain after a restart may be put in Public, and its Domain rules stop applying."
       ]
     },
     {
-      "title": "Who wins",
+      "title": "Which rule wins",
       "text": [
-        "A **block** rule beats an allow rule for the same traffic. So when something is allowed and still refused, look for a second rule, not only the one you expect.",
-        "For example, an old rule blocking TCP 3389 from everywhere defeats your new rule allowing it from the admin network.",
-        "`Get-NetFirewallRule -PolicyStore ActiveStore` lists the rules from every source, including Group Policy; without that option you see only the local ones. Both lists also show disabled rules. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
+        "A **block** rule beats an allow rule for the same traffic. So when something is allowed and still refused, look for a second rule.",
+        "Rules can also come from **Group Policy**, which sends settings to many computers from one place. Those cannot be removed on the computer itself."
+      ],
+      "list": [
+        "- Block beats allow\n- `-PolicyStore ActiveStore`: the rules in force from every source, Group Policy included\n- `-Direction Inbound`, `-Action Block`, `-Enabled True`: narrow the list"
+      ],
+      "steps": [
+        {
+          "type": "Get-NetFirewallRule -PolicyStore ActiveStore -Direction Inbound -Action Block",
+          "see": "Every inbound block rule in force. An empty answer, or an error that nothing was found, means there are none."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. List the allow rules for inbound connections that are switched on.",
+          "command": "Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Format-Table DisplayName, Profile",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Testing properly",
       "text": [
-        "Think of the path in order. Is the program running? Is it **listening**, and on which address? `Get-NetTCPConnection -State Listen` shows that. Then does the firewall let others in?",
-        "A request from the server to itself skips most of that last step. Test from another computer with `Test-NetConnection` and `-Port`. A Windows computer with its firewall on normally does not answer on a port where nothing listens, so a long wait can mean a firewall or a stopped program. Check on the server that the program is listening. A quick refusal means the request reached something that rejected it.",
-        "For example, `Invoke-WebRequest http://localhost:8080` succeeds on the server while `Test-NetConnection` with `-Port 8080` from a PC times out."
+        "Think of the path in order. Is the program running? Is it **listening**, which means waiting for connections on a port? Then does the firewall let others in?",
+        "A request from a server to itself skips most of that last step, so test from another computer.",
+        "A long wait can mean a firewall or a stopped program. A quick refusal means the request reached something that rejected it."
+      ],
+      "list": [
+        "- `Get-NetTCPConnection -State Listen`: which ports this computer is listening on\n- `Test-NetConnection <computer> -Port <number>`: try a connection from here"
+      ],
+      "steps": [
+        {
+          "type": "Get-NetTCPConnection -State Listen | Sort-Object LocalPort",
+          "see": "Every port that a program is waiting on, with the local address."
+        },
+        {
+          "type": "Test-NetConnection localhost -Port 445",
+          "see": "`TcpTestSucceeded` says whether the connection was made. Port 445 is file sharing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Is anything listening on port 3389, which Remote Desktop uses?",
+          "command": "Get-NetTCPConnection -State Listen -LocalPort 3389",
+          "output": "",
+          "note": "An error that nothing was found means nothing is listening there."
+        }
       ]
     },
     {
       "title": "Changing it safely",
       "text": [
-        "`New-NetFirewallRule` adds a rule, and `Enable-NetFirewallRule` and `Disable-NetFirewallRule` switch one. Keep the firewall on. Turning it off exposes everything that listens, to fix one thing.",
-        "For example, a backup program needs TCP 9000, so you allow that port from the backup server's address only.",
-        "Before changing rules over the network, make sure you will not block the connection you are working through."
+        "Keep the firewall on. Turning it off exposes everything that listens, to fix one thing. Add one narrow rule instead.",
+        "Before changing rules over the network, make sure you will not block the connection you are working through. Changes need PowerShell run as administrator."
+      ],
+      "list": [
+        "- `New-NetFirewallRule`: add a rule, with `-DisplayName`, `-Direction`, `-Protocol`, `-LocalPort`, `-RemoteAddress` and `-Action`\n- `Enable-NetFirewallRule` and `Disable-NetFirewallRule`: switch a rule\n- `-WhatIf`: say what would happen, and change nothing"
+      ],
+      "steps": [
+        {
+          "type": "New-NetFirewallRule -DisplayName 'Backup 9000' -Direction Inbound -Protocol TCP -LocalPort 9000 -RemoteAddress 10.0.0.5 -Action Allow -WhatIf",
+          "see": "Only says what would happen. Without `-WhatIf`, the computer at `10.0.0.5` could connect to port 9000."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. Write the one command that lets only the management network reach the web console.",
+          "record": "Console: TCP 8443\nManagement network: 10.0.5.0/24\nRule name: Console",
+          "answer": "`New-NetFirewallRule -DisplayName Console -Direction Inbound -Protocol TCP -LocalPort 8443 -RemoteAddress 10.0.5.0/24 -Action Allow`",
+          "working": ["Inbound, because others start the connection.", "`-RemoteAddress` keeps it to the management network."]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Your network is in one profile. Find out which, and whether the firewall is on for it.",
+          "command": "Get-NetConnectionProfile | Format-List NetworkCategory\nGet-NetFirewallProfile | Format-Table Name, Enabled",
+          "output": ""
+        },
+        {
+          "task": "Is something on your computer listening on port 445, and can you connect to it from the computer itself?",
+          "command": "Get-NetTCPConnection -State Listen -LocalPort 445\nTest-NetConnection localhost -Port 445",
+          "output": ""
+        },
+        {
+          "task": "Decide without typing. Why can the other PC not open the page?",
+          "record": "On the server: Invoke-WebRequest http://localhost:8080 succeeds.\nFrom a PC: Test-NetConnection server -Port 8080 times out.",
+          "answer": "The program works. Something between, such as the server's firewall, does not let the PC in."
+        }
       ]
     }
   ],
@@ -106,12 +230,14 @@
       "id": "reply",
       "prompt": "A server has no inbound rule for web answers, yet it browses fine. Why?",
       "answer": "Replies to its own requests are let in",
-      "wrong": ["Outbound traffic opens every inbound port for a time", "The browser disables the firewall", "Web ports are never checked"],
+      "wrong": [
+        "Outbound traffic opens every inbound port for a time",
+        "The browser disables the firewall",
+        "Web ports are never checked"
+      ],
       "why": "Replies to an allowed connection need no rule.",
       "hint": "Who started the connection? Part 1."
     }
   ],
-  "practice": [
-    "win-firewall-blocked"
-  ]
+  "practice": ["win-firewall-blocked"]
 }

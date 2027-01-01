@@ -1,61 +1,158 @@
 {
   "id": "windows-event-log",
   "os": "windows",
+  "ownPc": true,
   "order": 110,
   "title": "Reading the event logs",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "Which log holds what, how to narrow thousands of events to the few that matter, and what silence means.",
-  "after": [
-    "windows-signins"
-  ],
+  "after": ["windows-signins"],
+  "before": [],
   "parts": [
     {
       "title": "Several logs, not one",
       "text": [
-        "Windows writes down what happens in **event logs**. **Security** holds sign-ins and account changes. **System** holds what Windows and its drivers and services report. **Application** holds what programs report. Many parts of Windows also keep logs of their own, under **Applications and Services Logs**.",
-        "Read them in **Event Viewer** or with `Get-WinEvent`. Reading the Security log needs administrator rights or membership of **Event Log Readers**."
-      ]
+        "Windows writes down what happens as **events**, and keeps them in **event logs**. There is more than one.",
+        "You read them in the program **Event Viewer** or in PowerShell."
+      ],
+      "list": [
+        "- Security: sign-ins and account changes\n- System: what Windows, its drivers and services report\n- Application: what programs report\n- Applications and Services Logs: logs that parts of Windows keep for themselves\n- `Get-WinEvent -LogName <log>`: read a log, newest first\n- `-MaxEvents <number>`: only that many"
+      ],
+      "steps": [{"type": "Get-WinEvent -LogName System -MaxEvents 5", "see": "The five newest events in the System log."}],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Show the five newest events from programs.",
+          "command": "Get-WinEvent -LogName Application -MaxEvents 5",
+          "output": ""
+        }
+      ],
+      "more": ["Reading the Security log needs PowerShell run as administrator, or membership of the group Event Log Readers."]
     },
     {
       "title": "What an event holds",
       "text": [
-        "Each event has a time, a level such as Error or Warning, a **source** (who wrote it), an **ID** number and a message with details. A number only means something together with its log and source, because two sources can use the same one.",
-        "For example, ID 41 from `Kernel-Power` and ID 41 from a backup program have nothing to do with each other.",
-        "Events are stored in UTC and shown in the time zone of the computer you read them on. Some programs write their own local times inside messages, so check clocks and zones when you compare machines."
+        "Each event has a time, a **level** such as Error or Warning, and a **source**, which is who wrote it.",
+        "It also has an **ID** number and a message. A number only means something together with its log and source, because two sources can use the same one.",
+        "Events are stored in UTC, the world's reference time, and shown in the time zone of the computer you read them on."
+      ],
+      "list": [
+        "- `TimeCreated`: when\n- `LevelDisplayName`: how serious\n- `ProviderName`: the source\n- `Id`: the number\n- `Message`: the details\n- `Format-List <names>`: show these for each event, one on a line"
+      ],
+      "steps": [
+        {
+          "type": "Get-WinEvent -LogName System -MaxEvents 1 | Format-List TimeCreated, LevelDisplayName, ProviderName, Id, Message",
+          "see": "Every piece of one event."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. For the three newest Application events, show only the time, the source and the number.",
+          "command": "Get-WinEvent -LogName Application -MaxEvents 3 | Format-Table TimeCreated, ProviderName, Id",
+          "output": ""
+        }
+      ],
+      "more": [
+        "Some programs write their own local times inside messages. Check clocks and time zones when you compare computers."
       ]
     },
     {
       "title": "Asking the right question",
       "text": [
-        "A busy server writes a great many events, so filter. `Get-WinEvent -FilterHashtable` takes a log name and can narrow by `Id`, `ProviderName`, `Level` and `StartTime`. `-MaxEvents` limits how many come back.",
-        "Start from what you know, usually the time the trouble began. Read a few minutes before it, not only the first red line. Errors that repeat every day were probably there while things still worked.",
-        "For example, a certificate warning written at every start since spring is unlikely to explain a fault that began this morning.",
-        "For example, users lost a share at 08:15. You read from 08:10 and find the disk warning that came before the errors."
+        "A busy server writes a great many events, so filter. Start from what you know, usually the time the trouble began.",
+        "Read a few minutes before that time, not only the first red line. Errors that repeat every day were probably there while things still worked."
+      ],
+      "list": [
+        "- `-FilterHashtable @{ LogName='System'; ... }`: a set of conditions, each written `name=value`, separated by `;`\n- `Id=<number>`: one event number\n- `ProviderName='<source>'`: one source\n- `Level=2`: errors. 3 is warnings, 1 is critical\n- `StartTime=<time>`: only from then on\n- `(Get-Date).AddHours(-1)`: one hour ago"
+      ],
+      "steps": [
+        {
+          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5",
+          "see": "The five newest errors in the System log."
+        },
+        {
+          "type": "Get-WinEvent -FilterHashtable @{LogName='System'; StartTime=(Get-Date).AddHours(-1)}",
+          "see": "Everything from the last hour."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Show the warnings in the Application log from the last day.",
+          "command": "Get-WinEvent -FilterHashtable @{LogName='Application'; Level=3; StartTime=(Get-Date).AddDays(-1)}",
+          "output": "",
+          "note": "An error that no events were found means there are none."
+        }
       ]
     },
     {
       "title": "Numbers worth knowing",
-      "text": [
-        "**4624** is a successful sign-in and **4625** a failed one. **4720** a user account was created, **4732** a member was added to a local group, **4740** an account was locked out. **1102** says the Security log was cleared, and **7045** in the System log says a new service was installed.",
-        "Nobody learns them all. Know where to look one up, and read the message inside the event."
+      "text": ["Nobody learns all the numbers. Know where to look one up, and read the message inside the event."],
+      "list": [
+        "- 4624: a successful sign-in. 4625: a failed one\n- 4720: a user account was created\n- 4732: a member was added to a local group\n- 4740: an account was locked out\n- 1102: the Security log was cleared\n- 7045, in the System log: a new service was installed"
       ],
       "walk": [
         {
           "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 3 | Format-Table TimeCreated,Id,@{n='Account';e={$_.Properties[5].Value}}",
           "output": "TimeCreated              Id Account\n-----------              -- -------\n12/23/2026 12:22:37 PM 4625 nobody",
-          "note": "4625 is a failed sign-in. This one tried an account called nobody."
+          "note": "4625 is a failed sign-in. This one tried an account called nobody. The last column is worked out from the event's fields, which you do not need to write yourself yet."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Has a new service been installed lately? Look for the event.",
+          "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} -MaxEvents 5",
+          "output": "",
+          "note": "An error that no events were found means there are none."
         }
       ]
     },
     {
       "title": "What is not there",
       "text": [
-        "Many security events are written only if auditing for them is switched on. Logs also have a size limit, and old events are overwritten.",
-        "For example, a log that starts at 1102 cannot show who changed a group the day before.",
-        "So a missing event can mean it did not happen, was not being recorded, has been overwritten or was removed. Say which of these you have ruled out.",
-        "For example, the oldest Security event on a busy server is from 10:30, so a missing sign-in at 09:00 may simply have been overwritten."
+        "Many security events are written only if **auditing**, the recording of that kind of action, is switched on. Logs also have a size limit, and old events are overwritten.",
+        "So a missing event can mean it did not happen, was not being recorded, has been overwritten or was removed. Say which of these you have ruled out."
+      ],
+      "list": [
+        "- `Get-WinEvent -ListLog <log>`: a log's size limit and how it is kept\n- `-Oldest`: show the oldest events first"
+      ],
+      "steps": [
+        {
+          "type": "Get-WinEvent -ListLog System | Format-List LogName, MaximumSizeInBytes, LogMode, RecordCount",
+          "see": "`Circular` means that the oldest events are overwritten when the log is full."
+        },
+        {
+          "type": "Get-WinEvent -LogName System -MaxEvents 1 -Oldest",
+          "see": "The oldest event still there. Nothing before it can be read from this log."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. What can you say about 09:00?",
+          "record": "Problem reported: 09:00\nOldest event in the Security log: 10:30",
+          "answer": "Nothing from this log. The events from 09:00 have been overwritten or removed."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "How far back does your Application log go?",
+          "command": "Get-WinEvent -LogName Application -MaxEvents 1 -Oldest",
+          "output": ""
+        },
+        {
+          "task": "Find the newest error that Windows recorded in the System log, with its whole message.",
+          "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 1 | Format-List TimeCreated, ProviderName, Id, Message",
+          "output": ""
+        },
+        {
+          "task": "Decide without typing. Where do you start reading?",
+          "record": "A program failed from about 14:00.\nThe newest red line is at 16:30.",
+          "answer": "A few minutes before 14:00."
+        }
       ]
     }
   ],
@@ -102,8 +199,5 @@
     }
   ],
   "practice": [],
-  "investigations": [
-    "stolen-password",
-    "service-left-behind"
-  ]
+  "investigations": ["stolen-password", "service-left-behind"]
 }

@@ -1,33 +1,69 @@
 {
   "id": "windows-permissions",
   "os": "windows",
+  "ownPc": true,
   "order": 102,
   "title": "NTFS permissions",
   "skill": "windows-permissions",
   "difficulty": 1,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "How Windows decides who may do what with a file, and how to grant just enough.",
   "after": [],
+  "before": [],
   "parts": [
     {
       "title": "Access lists",
       "text": [
-        "Files and folders on an **NTFS** volume, the usual Windows file system, carry a list of **access control entries**. Each entry names an account or group and says what it is allowed or denied. The list is called an **ACL**.",
-        "Every object also has an **owner**. The owner can change the list even without an entry, so ownership is worth checking when permissions look strange. Many services can also be given rights under their own name, written `NT SERVICE\\name`."
+        "**NTFS** is the usual Windows file system. Every file and folder on it carries a list of who may do what, called an **ACL** (access control list).",
+        "Each line of the list is an **access control entry**. It names an account or group, and says what it is allowed or denied.",
+        "Every file and folder also has an **owner**. The owner can change the list even without an entry, so check ownership when permissions look strange."
+      ],
+      "list": [
+        "- `icacls <path>`: print the list of a file or folder\n- `Get-Acl <path>`: read the same list as an object, with its owner\n- `NT SERVICE\\<name>`: the account name of one service, which can be given rights of its own"
+      ],
+      "steps": [
+        {"type": "Get-Acl C:\\Windows | Format-List Owner", "see": "Who owns the `Windows` folder."},
+        {
+          "type": "icacls C:\\Windows",
+          "see": "Its whole list, one entry on a line. The next part explains the letters."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find who owns the folder `C:\\Users`.",
+          "command": "Get-Acl C:\\Users | Format-List Owner",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Reading icacls",
       "text": [
-        "`icacls <path>` prints the list. The main rights are **F** full control, **M** modify (read, write and delete), **RX** read and run, **R** read and **W** write. Full control adds changing the permissions themselves.",
-        "For example, a user who must run a tool but never change it gets **RX**, not **M** or **F**.",
-        "Letters before the rights show how an entry travels. **(OI)** passes it to files inside, **(CI)** to folders inside, **(IO)** means it applies only to what is inside, and **(I)** means it was inherited from above."
+        "Each entry ends in letters in brackets. The last pair of brackets holds the right itself.",
+        "Letters before it say how the entry travels to what is inside a folder. An entry that came from a folder above is called **inherited**."
+      ],
+      "list": [
+        "- (F): full control, which includes changing the permissions\n- (M): modify, which is read, write and delete\n- (RX): read and run\n- (R): read\n- (W): write\n- (OI): files inside get the entry too\n- (CI): folders inside get it too\n- (IO): applies only to what is inside, not to the folder itself\n- (I): inherited from above"
+      ],
+      "steps": [
+        {
+          "type": "icacls C:\\Windows\\notepad.exe",
+          "see": "The list of one program. Ordinary users have `(RX)`: they can run it and cannot change it."
+        }
       ],
       "walk": [
         {
           "command": "icacls C:\\Lessons\\Plans",
           "output": "C:\\Lessons\\Plans VEYRA-WIN\\Print Reviewers:(OI)(CI)(M)\n                 NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F)\n                 BUILTIN\\Administrators:(I)(OI)(CI)(F)\n                 BUILTIN\\Users:(I)(OI)(CI)(RX)\n                 BUILTIN\\Users:(I)(CI)(AD)\n                 BUILTIN\\Users:(I)(CI)(WD)\n                 CREATOR OWNER:(I)(OI)(CI)(IO)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files",
-          "note": "The first line was set on this folder. The lines marked (I) came from above."
+          "note": "The first line was set on this folder. The lines marked `(I)` came from above."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find what the group `Users` may do in `C:\\Program Files`.",
+          "command": "icacls 'C:\\Program Files'",
+          "output": "",
+          "note": "A path with a space needs quotes."
         }
       ]
     },
@@ -35,33 +71,110 @@
       "title": "Inheritance",
       "text": [
         "A new file takes its entries from the folder it is made in. That is why you set permissions on folders, and on single files only when there is a reason.",
-        "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. A move only changes the folder that lists the file, so the file and its list stay as they were. A copy is a new file, and a new file takes its list from where it is made. So a file moved in from somewhere else can be unreadable in a folder where everything else works.",
-        "For example, a report moved from your own folder to the team's folder on the same drive keeps your private list, and the team cannot open it."
-      ]
+        "A **move** within the same volume (one formatted drive) only changes which folder lists the file. The file keeps the entries it had.",
+        "A **copy** is a new file, so it gets the entries of the place where it is made."
+      ],
+      "list": ["- Moved on the same volume: keeps its old entries\n- Copied: gets the entries of the destination"],
+      "goals": [
+        {
+          "task": "Decide without typing. A team cannot open the report, although they can open every other file in the folder. What happened, and what fixes it?",
+          "record": "Yesterday Kim moved report.xlsx from C:\\Users\\kim\\Documents\nto C:\\Teams\\Sales on the same drive.",
+          "answer": "The moved file kept the list from Kim's own folder. Give it the entries of the team folder again.",
+          "working": [
+            "A move on one volume keeps the file's entries.",
+            "`icacls <file> /reset` replaces them with the inherited ones."
+          ]
+        }
+      ],
+      "more": ["`icacls <path> /reset` replaces the list of a file with the entries it inherits from its folder."]
     },
     {
       "title": "How entries add up",
       "text": [
-        "A person gets the rights of every entry that matches them: their own and each of their groups'. If no entry gives a right, it is refused.",
-        "For example, Kim has **R** from one group and **W** from another, and so can read and write.",
-        "A **deny** entry normally beats an allow. The exception: an entry set on the item itself counts before an inherited one, so a direct allow wins over an inherited deny. Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough.",
-        "For example, a folder's inherited deny for `Interns` is overridden on one file by an allow set directly on that file for the same group."
+        "A person gets the rights of every entry that matches them: their own, and those of each of their groups. If no entry gives a right, it is refused.",
+        "A **deny** entry normally beats an allow. One exception: an entry set on the item itself counts before an inherited one, so a direct allow wins over an inherited deny.",
+        "Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough."
+      ],
+      "list": [
+        "- Allows add up across a person and their groups\n- Deny beats allow at the same level\n- An entry on the item beats an inherited one\n- `whoami /groups`: list the groups you are signed in with"
+      ],
+      "steps": [
+        {
+          "type": "whoami /groups",
+          "see": "Every group that counts for you now. Any entry for one of these applies to you."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Which of your groups are named in the list of `C:\\Users\\Public`? Find the two lists you need to compare.",
+          "command": "whoami /groups\nicacls C:\\Users\\Public",
+          "output": ""
+        },
+        {
+          "task": "Decide without typing. Kim is in both groups. What may Kim do with the folder?",
+          "record": "C:\\Teams\\Sales Readers:(OI)(CI)(R)\n               Writers:(OI)(CI)(W)",
+          "answer": "Read and write.",
+          "working": ["Allow entries add up."]
+        }
       ]
     },
     {
       "title": "Granting just enough",
       "text": [
-        "`icacls <path> /grant \"<name>:(R)\"` adds one entry and keeps the rest. `/remove` takes away the entries set on that item. Inherited ones must be changed where they come from. `/grant:r` replaces that account's entries.",
-        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls <path> /save <file> /t` writes the lists of a folder and everything in it to a file. `icacls <parent-folder> /restore <file>`, run as administrator, puts them back.",
-        "For example, `icacls D:\\logs /grant \"svc-mon:(OI)(CI)(R)\"` lets one monitoring account read the folder and what is in it."
+        "Grant the one account or group that needs access, and no more than it needs. The groups `Users` and `Everyone` open a file to every person who signs in.",
+        "Before a large change, save the lists, so that you can put them back. Changing them usually needs PowerShell run as administrator."
+      ],
+      "list": [
+        "- `icacls <path> /grant \"<name>:(R)\"`: add an entry and keep the rest\n- `icacls <path> /grant:r`: replace that account's entries\n- `icacls <path> /remove <name>`: take away the entries set on this item. Inherited ones are changed where they come from\n- `icacls <path> /save <file> /t`: write the lists of a folder and all in it to a file\n- `icacls <parent-folder> /restore <file>`: put saved lists back"
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. The account `svc-mon` must read the logs, including new ones and those in folders inside. Write the one command.",
+          "record": "Folder: D:\\logs\nAccount: svc-mon",
+          "answer": "`icacls D:\\logs /grant \"svc-mon:(OI)(CI)(R)\"`",
+          "working": ["Read is enough to monitor.", "`(OI)(CI)` passes the entry to files and folders inside."]
+        }
       ]
     },
     {
       "title": "When access is refused",
       "text": [
-        "Find out which account is really asking. A program or service may run as a different account from the one you are signed in with, so your own test proves little.",
-        "For example, a script runs by hand and fails as a scheduled task, because the task runs as `SYSTEM` or another account without rights on the share.",
-        "Then read that file's list, and the folders above it. Error messages and the event logs often give the full path."
+        "Find out which account is really asking. A program or service may run as another account than the one you are signed in with, so your own test proves little.",
+        "Then read the list of the file, and of the folders above it. Error messages and event logs often give the full path."
+      ],
+      "list": [
+        "- `whoami`: the account you are using\n- `icacls <path>`: what that account is allowed, directly or through groups"
+      ],
+      "steps": [{"type": "whoami", "see": "The account name, with the computer or domain in front."}],
+      "goals": [
+        {
+          "task": "Decide without typing. The script works when you run it and fails as a scheduled task. What do you check first?",
+          "record": "Task runs as: SYSTEM\nScript reads: \\\\files\\reports",
+          "answer": "What the task's account may do on the share, not what you may do.",
+          "working": ["The task asks as its own account.", "Your own test used yours."]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Can an ordinary user change files in `C:\\Windows`? Find the evidence.",
+          "command": "icacls C:\\Windows",
+          "output": "",
+          "note": "Look for `BUILTIN\\Users` and the letters after it."
+        },
+        {
+          "task": "Find the owner of your own user folder.",
+          "command": "Get-Acl $HOME | Format-List Owner",
+          "output": ""
+        },
+        {
+          "task": "Read the list of your own user folder, and find who besides you has full control.",
+          "command": "icacls $HOME",
+          "output": ""
+        }
       ]
     }
   ],
@@ -107,7 +220,5 @@
       "hint": "Which is more direct? Part 4."
     }
   ],
-  "practice": [
-    "win-service-access"
-  ]
+  "practice": ["win-service-access"]
 }

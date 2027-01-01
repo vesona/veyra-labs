@@ -1,72 +1,207 @@
 {
   "id": "windows-services",
   "os": "windows",
+  "ownPc": true,
   "order": 101,
   "title": "Windows services",
   "skill": "windows-services",
   "difficulty": 1,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "What a service is, how it starts, what it depends on, and how to find why it will not run.",
   "after": [],
+  "before": [],
   "parts": [
     {
       "title": "Programs with nobody signed in",
       "text": [
-        "A **service** is a program that Windows runs in the background, without anyone signed in. File sharing, printing, web servers and many databases work this way. The **Service Control Manager** starts and stops them.",
-        "A service has a short **name**, used in commands, and a longer **display name**, shown in lists. `Get-Service` accepts either kind through `-Name` or `-DisplayName`. A service that signs in with its own account keeps a copy of the password: `sc.exe config <name> password= ...` updates it after the account's password changes."
+        "A **service** is a program that Windows runs in the background, without anyone needing to sign in. File sharing, printing, web servers and many databases work this way.",
+        "The part of Windows that starts and stops services is the **Service Control Manager**.",
+        "Each service has a short **name**, used in commands, and a longer **display name**, shown in lists."
+      ],
+      "list": [
+        "- `Get-Service`: list every service with its state\n- `Get-Service <name>`: one service, by its short name. `*` stands for any characters\n- `Get-Service -DisplayName <text>`: find it by the name shown in lists\n- `Format-List *`: after a `|`, show every property on its own line"
+      ],
+      "steps": [
+        {
+          "type": "Get-Service",
+          "see": "A table with three columns: `Status`, `Name` and `DisplayName`. A computer has many services, so the list is long."
+        },
+        {
+          "type": "Get-Service -DisplayName '*Print*'",
+          "see": "Only services with `Print` in their display name, such as the print spooler, whose short name is `Spooler`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. You know a service only as `Windows Time`. Find its short name.",
+          "command": "Get-Service -DisplayName 'Windows Time'",
+          "output": "",
+          "note": "The `Name` column shows `W32Time`."
+        }
       ]
     },
     {
       "title": "State and start type",
       "text": [
-        "The **state** says what is happening now: running or stopped. The **start type** says what happens later. **Automatic** starts it when the computer starts. **Automatic (delayed start)** does so a little after. **Manual** waits until something asks. **Disabled** refuses even that.",
-        "For example, `Set-Service Spooler -StartupType Disabled` leaves a running print spooler running until it is stopped or the server restarts.",
-        "They are separate settings, so check both. `Get-Service <name> | Format-List *` shows them. `Set-Service <name> -StartupType Manual` changes the second without touching the first, and `Start-Service` changes the first."
+        "Two separate settings decide whether a service runs. The **state** says what is happening now: running or stopped.",
+        "The **start type** says what happens later. It matters after the computer restarts.",
+        "Changing one does not change the other, so check both. You need PowerShell run as administrator to change either."
+      ],
+      "list": [
+        "- Automatic: starts when the computer starts\n- Automatic (delayed start): starts a little after that\n- Manual: waits until something asks for it\n- Disabled: cannot be started\n- `Start-Service <name>` and `Stop-Service <name>`: change the state now\n- `Set-Service <name> -StartupType <type>`: change the start type only"
+      ],
+      "steps": [
+        {
+          "type": "Get-Service Spooler | Format-List Name, Status, StartType",
+          "see": "`Status` is the state and `StartType` the start type of the print spooler, the service that queues print jobs."
+        },
+        {
+          "type": "Set-Service Spooler -StartupType Disabled -WhatIf",
+          "see": "`-WhatIf` only says what would happen. Without it, a running spooler would keep running until it is stopped or the computer restarts."
+        }
       ],
       "walk": [
         {
           "command": "Get-Service BeaconSync | Format-List Name,DisplayName,Status,StartType",
           "output": "Name        : BeaconSync\nDisplayName : Beacon Sync\nStatus      : Stopped\nStartType   : Manual",
-          "note": "Stopped now, and it will stay so until something asks for it."
+          "note": "`BeaconSync` is a made-up service for this example. It is stopped now, and stays so until something asks for it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Show the state and the start type of the `Windows Update` service, whose short name is `wuauserv`.",
+          "command": "Get-Service wuauserv | Format-List Name, Status, StartType",
+          "output": "",
+          "note": "Your values may differ from another computer's."
+        },
+        {
+          "task": "This is about a server, so decide it without typing. The service below must run now and after every restart. Which two commands would you use?",
+          "record": "Name      : BeaconSync\nStatus    : Stopped\nStartType : Disabled",
+          "answer": "- `Set-Service BeaconSync -StartupType Automatic`\n- `Start-Service BeaconSync`",
+          "working": [
+            "The start type says what happens after a restart, so it becomes Automatic.",
+            "A disabled service cannot be started, so this comes first. Then start it."
+          ]
         }
       ]
     },
     {
       "title": "Services lean on each other",
       "text": [
-        "A service can **depend** on others. Windows starts what it needs first. Stopping one that others need stops them too, and PowerShell refuses unless you add `-Force`.",
-        "`Get-Service <name> -RequiredServices` shows what it needs, and `-DependentServices` shows what needs it. Look before you stop or restart something on a busy server.",
-        "For example, before restarting `LanmanServer` you see that `Netlogon` depends on it on this domain controller."
+        "A service can **depend** on others, which means it cannot work without them. Windows starts what it needs first.",
+        "Stopping a service that others depend on would stop those too. Look before you stop or restart something on a busy server."
+      ],
+      "list": [
+        "- `-RequiredServices`: what this service needs\n- `-DependentServices`: what needs this service\n- `Stop-Service <name> -Force`: also stop the services that depend on it"
+      ],
+      "steps": [
+        {
+          "type": "Get-Service LanmanServer -DependentServices",
+          "see": "The services that need file sharing, whose short name is `LanmanServer`. The answer differs from computer to computer."
+        }
       ],
       "walk": [
         {
           "command": "Get-Service LanmanServer -RequiredServices",
           "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  SamSS              Security Accounts Manager\nRunning  Srv2               Server SMB 2.xxx Driver",
-          "note": "What the file sharing service needs before it can run."
+          "note": "These are what file sharing needs before it can run."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Before anyone stops the print spooler, find out what it needs.",
+          "command": "Get-Service Spooler -RequiredServices",
+          "output": ""
         }
       ]
     },
     {
       "title": "The account behind it",
       "text": [
-        "Every service runs as some account, and can do what that account can. So two copies of the same program can behave differently when their accounts differ.",
+        "Every service runs as some account, and can do what that account can. So two copies of one program can behave differently when their accounts differ.",
         "For example, a report service fails to read `D:\\data`, though you can, because its account was never given that folder.",
-        "**LocalSystem** can do nearly anything on the computer. Services made to run with less limit what a fault or an attacker can reach. [A later lesson](/learn/windows-service-identities) compares the accounts."
+        "**LocalSystem** is an account that can do nearly anything on the computer. Services made to run with less limit what a fault or an attacker can reach. [A later lesson](/learn/windows-service-identities) compares the accounts."
+      ],
+      "list": [
+        "- `Get-CimInstance Win32_Service`: more details about services than `Get-Service` gives\n- `StartName`: the property that holds the account\n- `sc.exe config <name> password= <password>`: store a new password for a service with its own account. The space after `=` is needed"
+      ],
+      "steps": [
+        {
+          "type": "Get-CimInstance Win32_Service -Filter \"Name='Spooler'\" | Format-List Name, StartName",
+          "see": "The account the print spooler runs as. `-Filter` picks the service by its short name."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find which account the `Windows Time` service runs as.",
+          "command": "Get-CimInstance Win32_Service -Filter \"Name='W32Time'\" | Format-List Name, StartName",
+          "output": ""
+        }
+      ],
+      "more": [
+        "A service that signs in with its own account keeps a copy of the password. After the account's password changes, the service needs the new one."
       ]
     },
     {
       "title": "When it will not start",
       "text": [
-        "Read the whole error, then the **System** log, where the Service Control Manager writes why a start failed. Many programs also write their own reason to the **Application** log.",
-        "For example, the System log says a service failed to start, and the Application log from the same second says `port 8080 is already in use`.",
-        "Common kinds of cause are a missing file, a setting the program cannot read, a port that is already taken, an account that cannot sign in and a needed service that is not running. Each leaves different words in the logs."
+        "Windows writes down what happens in **event logs**. Read the whole error on screen first, then the logs.",
+        "The **System** log is where the Service Control Manager writes why a start failed. Many programs also write their own reason to the **Application** log.",
+        "Common kinds of cause are a missing file, a bad setting, a port that is already taken, an account that cannot sign in and a needed service that is not running. Each leaves different words in the logs."
+      ],
+      "list": [
+        "- `Get-WinEvent -LogName <log>`: read a log, newest first\n- `-MaxEvents <number>`: only that many\n- `Format-List`: show each entry's whole message"
+      ],
+      "steps": [
+        {
+          "type": "Get-WinEvent -LogName System -MaxEvents 5",
+          "see": "The five newest entries of the System log, with their time, number and message."
+        },
+        {
+          "type": "Get-WinEvent -LogName Application -MaxEvents 5 | Format-List TimeCreated, ProviderName, Message",
+          "see": "The same from the Application log, with the whole message. `ProviderName` is the program that wrote it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Show the three newest entries of the System log with their whole messages.",
+          "command": "Get-WinEvent -LogName System -MaxEvents 3 | Format-List TimeCreated, ProviderName, Message",
+          "output": ""
+        }
+      ],
+      "more": [
+        "For example, the System log says only that a service failed to start, and the Application log from the same second says `port 8080 is already in use`."
       ]
     },
     {
       "title": "Restarting",
       "text": [
-        "`Restart-Service` stops and starts in one step. It clears a stuck state, and it also throws away whatever the program held in memory and interrupts whoever was using it.",
+        "A restart stops a service and starts it again. It clears a stuck state, and it also throws away what the program held in memory and interrupts whoever was using it.",
         "Note the state and the log entries first. After a restart, test what people actually use. A running service is not proof that it works."
+      ],
+      "list": ["- `Restart-Service <name>`: stop and start in one step\n- `-WhatIf`: say what would happen, and do nothing"],
+      "steps": [{"type": "Restart-Service Spooler -WhatIf", "see": "A line that starts `What if:`. Nothing is restarted."}]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "The event log has a service of its own, shown as `Windows Event Log`. Find whether it is running and how it starts.",
+          "command": "Get-Service -DisplayName 'Windows Event Log' | Format-List Name, Status, StartType",
+          "output": ""
+        },
+        {
+          "task": "Which services would be affected if that one stopped?",
+          "command": "Get-Service EventLog -DependentServices",
+          "output": ""
+        },
+        {
+          "task": "List only the services that are stopped although their start type is Automatic.",
+          "command": "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
+          "output": "",
+          "note": "An empty result means there are none."
+        }
       ]
     }
   ],
@@ -75,7 +210,11 @@
       "id": "disabled",
       "prompt": "A service is `Stopped` and `Disabled`. You need it running now and after every restart. What do you do?",
       "answer": "Set it to Automatic, then start it",
-      "wrong": ["Run `Start-Service` and nothing more", "Set it to Automatic and nothing more", "Set it to Manual, then start it"],
+      "wrong": [
+        "Run `Start-Service` and nothing more",
+        "Set it to Automatic and nothing more",
+        "Set it to Manual, then start it"
+      ],
       "why": "The start type decides what happens later, and starting it changes what happens now. You need both.",
       "hint": "There are two settings. What does each of them decide? Part 2."
     },
@@ -83,7 +222,11 @@
       "id": "boot",
       "prompt": "A service shows `Running` and `Manual`: someone started it last month. Tonight the server restarts. What should you expect?",
       "answer": "It stays stopped until something asks",
-      "wrong": ["It runs again, as it was running before", "It runs again after a short delay", "It is disabled until someone starts it"],
+      "wrong": [
+        "It runs again, as it was running before",
+        "It runs again after a short delay",
+        "It is disabled until someone starts it"
+      ],
       "why": "Manual waits until something asks. That it was running before the restart does not count.",
       "hint": "Which of the two settings says what happens after a restart? Part 2."
     },
@@ -91,7 +234,11 @@
       "id": "auto2",
       "prompt": "You will stop a service on a busy server. Which command shows what would stop with it?",
       "answer": "`Get-Service <name> -DependentServices`",
-      "wrong": ["`Get-Service <name> -RequiredServices`", "`Get-Process` for the service", "`Set-Service <name> -StartupType Manual`"],
+      "wrong": [
+        "`Get-Service <name> -RequiredServices`",
+        "`Get-Process` for the service",
+        "`Set-Service <name> -StartupType Manual`"
+      ],
       "why": "Dependents need it; required ones are needed by it.",
       "hint": "Which direction are you asking about? Part 3."
     },
@@ -99,7 +246,11 @@
       "id": "account2",
       "prompt": "A copy job works when you run it, but as a service it gets `access denied` on a share. You can open that share. What do you check?",
       "answer": "What the service's account may open",
-      "wrong": ["Whether your own account is locked", "Whether the service is set to Automatic", "Whether a needed service is stopped"],
+      "wrong": [
+        "Whether your own account is locked",
+        "Whether the service is set to Automatic",
+        "Whether a needed service is stopped"
+      ],
       "why": "The service does not run as you. It can do what its own account can.",
       "hint": "Who is opening the share when you run it, and who when the service does? Part 4."
     },
@@ -112,7 +263,5 @@
       "hint": "Which log do programs write their own messages to? Part 5."
     }
   ],
-  "practice": [
-    "win-service-stopped"
-  ]
+  "practice": ["win-service-stopped"]
 }

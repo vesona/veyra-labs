@@ -1,58 +1,124 @@
 {
   "id": "windows-tasks",
   "os": "windows",
+  "ownPc": true,
   "order": 105,
   "title": "Scheduled tasks",
   "skill": "windows-scheduling",
   "difficulty": 1,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "What a task runs, when and as whom, and how to prove that it did its job.",
   "after": [],
+  "before": [],
   "parts": [
     {
       "title": "Work that runs by itself",
       "text": [
-        "**Task Scheduler** runs programs without anyone clicking: backups, clean-ups, reports, updates. A task has a **trigger** (when), an **action** (what to run), a **principal** (as which account) and **settings** (the rules around it).",
-        "`Get-ScheduledTask` lists tasks. `(Get-ScheduledTask <name>).Actions`, `.Triggers` and `.Principal` show each piece."
+        "**Task Scheduler** is the part of Windows that runs programs without anyone clicking: backups, clean-ups, reports and updates. Each job it holds is a **scheduled task**.",
+        "A task says when to run, what to run, as which account, and under what rules."
+      ],
+      "list": [
+        "- A trigger: when it runs\n- An action: what it runs\n- A principal: the account it runs as\n- Settings: the rules around it\n- `Get-ScheduledTask`: list tasks\n- `(Get-ScheduledTask <name>).Actions`: one piece of a task. Also `.Triggers` and `.Principal`"
+      ],
+      "steps": [
+        {
+          "type": "Get-ScheduledTask | Select-Object -First 5 TaskName, State",
+          "see": "Five tasks and their state. Windows has many of its own."
+        },
+        {
+          "type": "(Get-ScheduledTask 'ScheduledDefrag').Actions",
+          "see": "What one of Windows' own tasks runs. It tidies the drives."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. See which account the task `ScheduledDefrag` runs as.",
+          "command": "(Get-ScheduledTask 'ScheduledDefrag').Principal",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Triggers",
       "text": [
-        "A task can start at a time, at startup, when someone signs in, when an event is logged, or only when you ask. It can have several triggers, or repeat every so often.",
-        "For example, a laptop that was shut at 12:00 runs its noon task when it is next opened, if that setting is on.",
-        "A **disabled** task ignores all of them. A computer that was off at the chosen time misses the run, unless the task is set to start as soon as possible after a missed start."
+        "A task can start at a time, at startup, when someone signs in, when an event is written to a log, or only when you ask. It can have several triggers, or repeat.",
+        "A disabled task ignores all of them. A computer that is off at the chosen time misses the run, unless a setting says to start soon afterwards."
+      ],
+      "list": [
+        "- At a time, once or repeating\n- At startup, or at sign-in\n- When an event is logged\n- Run as soon as possible after a missed start: a setting for computers that are sometimes off\n- `(Get-ScheduledTask <name>).Settings`: the rules, such as `StartWhenAvailable` for that one"
+      ],
+      "steps": [
+        {
+          "type": "(Get-ScheduledTask 'ScheduledDefrag').Settings | Format-List StartWhenAvailable, Enabled",
+          "see": "Whether a missed run is made up, and whether the task is on."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. The report never appears. What would you change?",
+          "record": "Trigger: daily at 02:00\nThe computer is switched off every night.",
+          "answer": "Turn on the setting that runs it as soon as possible after a missed start, or choose a time when it is on."
+        }
       ]
     },
     {
       "title": "The action",
       "text": [
-        "The action is stored as text: a program and its arguments. Nothing checks that the files still exist until it runs. PowerShell scripts are run by giving `powershell.exe` the script's path with `-File`.",
-        "For example, after a folder is renamed from `C:\\scripts` to `C:\\ops`, the task still names `C:\\scripts` and its next run fails.",
-        "Use full paths. A task does not start in the folder you would expect, so a script that looks for files by their short names may find nothing. `Set-ScheduledTask` with `New-ScheduledTaskAction` changes an action."
+        "The action is stored as text: a program and its **arguments**, the words handed to it. Nothing checks that the files still exist until it runs.",
+        "Use full paths. A task does not start in the folder you would expect, so a script that looks for files by short names may find nothing.",
+        "A PowerShell script is run by giving `powershell.exe` the script's path with `-File`."
+      ],
+      "list": [
+        "- Execute: the program\n- Arguments: what is handed to it\n- `New-ScheduledTaskAction`: describe a new action\n- `Set-ScheduledTask -TaskName <name> -Action <action>`: put it in place of the old one"
       ],
       "walk": [
         {
           "command": "(Get-ScheduledTask 'Beacon Export').Actions | Format-List Execute,Arguments",
           "output": "Execute   : powershell.exe\nArguments : -NoProfile -ExecutionPolicy Bypass -File C:\\Lessons\\export.ps1",
-          "note": "The program, then its arguments, stored as text."
+          "note": "An example task. The program comes first, then its arguments, all stored as text."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. What happens at the next run?",
+          "record": "Action: powershell.exe -File C:\\scripts\\export.ps1\nSince yesterday the folder is called C:\\ops.",
+          "answer": "It fails. The task still names the old path.",
+          "working": ["The action is text. Renaming a folder does not change it."]
         }
       ]
     },
     {
       "title": "The account",
       "text": [
-        "The task has only its account's rights, on this computer and across the network. When it runs outside your own sign-in, it also lacks your mapped drive letters, because those belong to the sign-in that made them, so use the full network path. A task saved with \"Do not store password\" cannot use its account on other computers, such as for `\\\\server\\share`.",
-        "For example, a task that copies to `\\\\nas\\backup` as `SYSTEM` is refused unless the computer's account may write there.",
-        "A task can be set to run whether or not the user is signed in, or only while they are. One that works when you watch and fails at night often differs in exactly this."
+        "The task has only its account's rights, on this computer and across the network.",
+        "Mapped drive letters, such as `Z:`, belong to the sign-in that made them. A task run outside your sign-in does not have them, so use the full network path.",
+        "A task can run whether or not the user is signed in, or only while they are. One that works while you watch and fails at night often differs here."
+      ],
+      "list": [
+        "- SYSTEM: may do nearly anything on the computer. On the network it is the computer's account\n- `\\\\server\\share`: the full network path\n- Do not store password: the task then cannot use its account on other computers"
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. Why is the copy refused?",
+          "record": "Task account: SYSTEM\nCopies to: \\\\nas\\backup",
+          "answer": "SYSTEM reaches the network as the computer's account, and that account may not write to the share."
+        }
       ]
     },
     {
       "title": "Did it work?",
       "text": [
-        "`Get-ScheduledTaskInfo` shows the last run time, the last result and the next run. A result of **0** means the program ended without reporting a problem. Other numbers come from Windows or from the program. Most are error codes, but `267009` means the task is running now, and `267011` that it has not run yet.",
-        "A result of 0 is not proof. Look for what the task should have made: the file, its date and what is in it. After a change, `Start-ScheduledTask` runs it now, so you do not wait until tomorrow.",
-        "For example, an export task ends with `0` and the file it wrote is empty, because it read from a folder that has moved."
+        "Windows notes when each task last ran and what came back. A **result** of `0` means the program ended without reporting a problem.",
+        "A result of `0` is not proof. Look for what the task should have made: the file, its date and what is in it."
+      ],
+      "list": [
+        "- `Get-ScheduledTaskInfo <name>`: last run, last result and next run\n- 267009: the task is running now\n- 267011: it has not run yet\n- `Start-ScheduledTask <name>`: run it now, so that you do not wait until tomorrow"
+      ],
+      "steps": [
+        {
+          "type": "Get-ScheduledTaskInfo -TaskName 'ScheduledDefrag' -TaskPath '\\Microsoft\\Windows\\Defrag\\'",
+          "see": "`-TaskPath` is the folder in Task Scheduler that holds the task."
+        }
       ],
       "walk": [
         {
@@ -60,14 +126,59 @@
           "output": "LastRunTime    : 12/27/2026 10:25:57 AM\nLastTaskResult : 0\nNextRunTime    : 12/28/2026 2:00:00 AM",
           "note": "It ran and reported no problem, and runs again at 2 a.m."
         }
+      ],
+      "goals": [
+        {
+          "task": "Decide without typing. What do you check next?",
+          "record": "LastTaskResult : 0\nThe file the task should make is not there.",
+          "answer": "What the task runs and where it writes.",
+          "working": ["`0` only says the program reported no problem."]
+        }
       ]
     },
     {
       "title": "Reading a task you did not write",
       "text": [
-        "Tasks often do more than their name says. Open the script it runs and see what it stops, moves or deletes, and what it needs.",
-        "For example, a task called `Cleanup` turns out to open a script that also stops the database for an hour.",
-        "Attackers also use tasks to start their programs again. An unfamiliar task deserves the same questions as an unfamiliar service: what does it run, as whom, and who made it?"
+        "Tasks often do more than their name says. Open the script a task runs and see what it stops, moves or deletes.",
+        "Attackers also use tasks to start their programs again. Ask of an unfamiliar task what it runs, as whom, and who made it."
+      ],
+      "list": [
+        "- `Get-ScheduledTask | Format-Table TaskName, TaskPath, Author`: who made each task\n- `Get-Content <path>`: read the script a task runs"
+      ],
+      "steps": [
+        {
+          "type": "Get-ScheduledTask | Where-Object TaskPath -eq '\\' | Format-Table TaskName, Author",
+          "see": "Only the tasks in the top folder, where programs and people often put their own."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. List the tasks that are disabled.",
+          "command": "Get-ScheduledTask | Where-Object State -eq 'Disabled' | Format-Table TaskName, TaskPath",
+          "output": ""
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Pick a task in the top folder and find what it runs.",
+          "command": "Get-ScheduledTask -TaskPath '\\' | Select-Object -First 1 -ExpandProperty Actions",
+          "output": "",
+          "note": "If there is no task there, the answer is empty."
+        },
+        {
+          "task": "Find out whether any task is running at this moment.",
+          "command": "Get-ScheduledTask | Where-Object State -eq 'Running' | Format-Table TaskName",
+          "output": ""
+        },
+        {
+          "task": "Decide without typing. What proves that the fixed nightly report works?",
+          "record": "You changed the task's path. It normally runs at 02:00.",
+          "answer": "Run it now with `Start-ScheduledTask`, then open the report and check its date and contents."
+        }
       ]
     }
   ],
@@ -108,12 +219,14 @@
       "id": "missed",
       "prompt": "A 2 a.m. task never runs because the PC is off then. Which setting helps?",
       "answer": "Run as soon as possible after a missed start",
-      "wrong": ["Run whether or not anyone is signed in at the time", "Do not store password", "Repeat every hour until signed in"],
+      "wrong": [
+        "Run whether or not anyone is signed in at the time",
+        "Do not store password",
+        "Repeat every hour until signed in"
+      ],
       "why": "A missed run is skipped unless the task says to catch up.",
       "hint": "What happens to a missed time? Part 2."
     }
   ],
-  "practice": [
-    "win-report-task"
-  ]
+  "practice": ["win-report-task"]
 }

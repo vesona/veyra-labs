@@ -1,6 +1,7 @@
 {
   "id": "windows-powershell-basics",
   "os": "windows",
+  "ownPc": true,
   "order": 99,
   "title": "Finding your way in PowerShell",
   "skill": "windows-powershell",
@@ -330,10 +331,10 @@
           "note": "You should see three `What if:` lines, and all three logs are still there."
         },
         {
-          "task": "Delete `notes.txt`, but have PowerShell ask you first. Answer no, then check that the file is still there.",
-          "command": "Remove-Item notes.txt -Confirm\nGet-ChildItem -Name -Filter *.txt",
-          "output": "",
-          "note": "Type `n` and press Enter when it asks. The second line then still prints `notes.txt`."
+          "task": "Decide without typing. Which command deletes the file, but asks you before it does?",
+          "record": "File: notes.txt",
+          "answer": "`Remove-Item notes.txt -Confirm`",
+          "working": ["`-Confirm` asks first, and deletes if you agree.", "`-WhatIf` would only say what would happen."]
         }
       ],
       "more": [

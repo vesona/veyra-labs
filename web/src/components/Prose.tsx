@@ -5,13 +5,20 @@ import { formatted } from './Debrief'
 import { cn, KeepOptions } from './ui'
 import './prose.css'
 
-/** Each line is a thing and what it means when all are written as "thing: meaning", and a plain point otherwise. */
+/**
+ * Each line is a thing and what it means where written as "thing: meaning", and a plain point otherwise. A list that is
+ * mostly such pairs keeps its two columns, and a plain line in it runs across both.
+ */
 function List({ items }: { items: string[] }) {
   const pairs = items.map((item) => /^((?:`[^`]+`|[^:`]){1,48}): (.+)$/.exec(item))
-  if (!pairs.every(Boolean)) return <ul className="points">{items.map((item) => <li key={item}>{formatted(item)}</li>)}</ul>
+  const paired = pairs.filter(Boolean).length
+  if (paired < pairs.length && (paired < 2 || paired * 3 < pairs.length * 2))
+    return <ul className="points">{items.map((item) => <li key={item}>{formatted(item)}</li>)}</ul>
   return (
     <dl className="meanings">
-      {pairs.map((pair) => <div key={pair![1]}><dt>{formatted(pair![1])}</dt><dd>{formatted(pair![2])}</dd></div>)}
+      {pairs.map((pair, i) => pair
+        ? <div key={items[i]}><dt>{formatted(pair[1])}</dt><dd>{formatted(pair[2])}</dd></div>
+        : <div key={items[i]} className="across"><dt className="sr-only">Note</dt><dd>{formatted(items[i])}</dd></div>)}
     </dl>
   )
 }

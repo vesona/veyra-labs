@@ -1,4 +1,4 @@
-import { WhatIsChecked } from '../components/Written'
+import { WhatIsChecked, WritingChoice } from '../components/Written'
 import NewHere from '../components/NewHere'
 import { preloaded } from '../lib/preload'
 import AiModeBadge from '../components/AiModeBadge'
@@ -96,7 +96,7 @@ export default function AttemptPage() {
   if (attempt.exerciseId === 'soc.shift') return <ShiftPage key={attempt.id} attempt={attempt} onChanged={setData} reload={reload} />
   if (attempt.investigation) return <InvestigationPage key={attempt.id} attempt={attempt} onChanged={setData} reload={reload} />
 
-  const free = !!attempt.writingOptional
+  const free = !!attempt.writingOptional || prefs.writing === 'optional'
   const act = async (name: string, url: string, body: unknown = {}) => {
     setBusy(name)
     setFailure('')
@@ -276,7 +276,7 @@ export default function AttemptPage() {
             {attempt.status !== 'walked' && (
               <dl className="mt-3 text-sm">
                 {card.breakdown.map((b) => (
-                  <div key={b.label} className="flex justify-between gap-3 py-0.5"><dt className="text-muted">{b.label}</dt><dd className="tabular-nums">{b.points > 0 ? '+' : ''}{b.points}</dd></div>
+                  <div key={b.label} className="flex justify-between gap-3 py-0.5"><dt className="text-muted">{b.label}</dt><dd className="tabular-nums">{b.label.startsWith('Hints used') && !b.points ? '' : `${b.points > 0 ? '+' : ''}${b.points}`}</dd></div>
                 ))}
               </dl>
             )}
@@ -294,10 +294,10 @@ export default function AttemptPage() {
           <ol className="mt-6">
             {!project && !attempt.labId && <NewHere />}
             <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
-              help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : guessFirst(attempt) ? ' Required before the first hint.' : ' Optional for a hint.')}>
+              help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : (!free && guessFirst(attempt)) ? ' Required before the first hint.' : ' Optional for a hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
                 <textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} placeholder={project || attempt.job ? 'First I will … then … and check it by …' : 'I think the problem is … because …'} />
-                <p className="text-sm text-muted">{guessFirst(attempt) ? toGo(hypothesis) : 'At least 20 characters if you save one.'}</p>
+                <p className="text-sm text-muted">{(!free && guessFirst(attempt)) ? toGo(hypothesis) : 'At least 20 characters if you save one.'}</p>
                 <Button size="sm" variant="secondary" className="mt-2" disabled={!!busy || hypothesis.trim().length < 20 || hypothesis === attempt.hypothesis}
                   onClick={() => act('hypothesis', 'hypothesis', { text: hypothesis })}>
                   {attempt.hypothesis && hypothesis === attempt.hypothesis ? 'Saved' : project || attempt.job ? 'Save plan' : 'Save hypothesis'}
@@ -313,12 +313,12 @@ export default function AttemptPage() {
                   </Note>
                 ))}
               {!attempt.withoutHelp && <div className="flex flex-wrap items-center gap-3">
-                <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
+                <Button size="sm" variant="secondary" disabled={!!busy || ((!free && guessFirst(attempt)) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
                   onClick={() => act('hint', 'hints')}>
                   {/* The last hint of an RHCSA task is the app's tested answer. */}
                   {rhcsa && !attempt.exam && attempt.hints.length === attempt.hintCount - 1 ? 'Show answer' : 'Get a hint'}
                 </Button>
-                <span className="text-sm text-muted">{guessFirst(attempt) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
+                <span className="text-sm text-muted">{(!free && guessFirst(attempt)) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used`}</span>
               </div>}
               {rhcsa && (
                 <Tick className="mt-3 text-sm" checked={!!attempt.withoutHelp} disabled={!!busy} onChange={(e) => act('help', 'without-help', { off: e.target.checked })}>
@@ -332,6 +332,8 @@ export default function AttemptPage() {
               {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
               <div className="mt-3">
                 <div className="mb-3"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={!terminal ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></div>
+                {/* Where writing holds the button back, it can be switched off. */}
+                {!attempt.job && !walked && <div className="mb-3"><WritingChoice /></div>}
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={checkWork}>
                   {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Checking…</> : project ? 'Submit project' : 'Check my work'}
                 </Button>

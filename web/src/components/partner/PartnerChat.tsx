@@ -25,7 +25,7 @@ import { clear, count, put, turn, update, useConversations, type Include, type M
 import { tokenLine } from '../../lib/tokens'
 import ThinkingSelect from './ThinkingSelect'
 
-type Context = { server: string; local: boolean; phase: 'none' | 'open' | 'finished'; title: string; ticket: string; hypothesis: string; hints: string[] }
+type Context = { server: string; local: boolean; phase: 'none' | 'open' | 'finished'; title: string; ticket: string; hypothesis: string; hints: string[]; guessFirst: boolean }
 
 const convert = (m: Msg): ThreadMessageLike => ({
   id: m.id,
@@ -296,7 +296,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     screenAllowed && (picture || messages.some((m) => m.sent?.added)) && 'the picture you added',
     screenAllowed && hasPicture() && 'a picture of the view when you ask what is on your screen',
   ].filter(Boolean)
-  const needsHypothesis = context?.phase === 'open' && !context.hypothesis
+  // As the server has it: only a problem that asks for writing holds this back.
+  const needsHypothesis = !!context?.guessFirst
   // The newest answer says how many earlier messages did not go with its question.
   const leftOut = messages.findLast((m) => m.role === 'assistant')?.leftOut ?? 0
   const shut = (e: React.KeyboardEvent) => {

@@ -61,4 +61,16 @@ public sealed class MetAtStartTests
         Assert.All(checks, c => Assert.False(c.MetAtStart));
         Assert.DoesNotContain("earns", JsonSerializer.Serialize(checks, AppJson.Default.CheckOutcomeArray), StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void A_hint_takes_nothing_off_the_score_and_adds_nothing_to_xp()
+    {
+        CheckOutcome[] solved = [new("goal", "Goal", true, false)];
+        var alone = Scoring.Score(2, solved, hints: 0, solvedBefore: false);
+        var hinted = Scoring.Score(2, solved, hints: 2, solvedBefore: false);
+        Assert.Equal((100, 100), (alone.Score, hinted.Score));
+        Assert.Contains(hinted.Breakdown, line => line is { Points: 0 } && line.Label == Scoring.HintLine(2));
+        // XP is what it was when hints came off the score.
+        Assert.Equal((150, 80), (alone.Xp, hinted.Xp));
+    }
 }

@@ -6,16 +6,14 @@ import type { Server } from './useServer'
 export function useTicket(server: Server) {
   const { name, attempt, real } = server
   const [note, setNote] = useState('')
-  const [armed, setArmed] = useState(false)
   // What came back from asking for a hint, by attempt: the rack's own copy does not hear of it.
   const [asked, setAsked] = useState<Record<string, Attempt>>({})
   const hints = (asked[attempt?.id ?? ''] ?? attempt)?.hints ?? []
   const left = attempt?.status === 'active' ? attempt.hintCount - hints.length : 0
 
-  useEffect(() => { setNote(''); setArmed(false) }, [name, attempt?.id])
+  useEffect(() => setNote(''), [name, attempt?.id])
 
   const check = async () => {
-    setArmed(false)
     if (!attempt || attempt.status !== 'active') return
     setNote(`Checking ${name}…`)
     try {
@@ -27,12 +25,6 @@ export function useTicket(server: Server) {
   }
   const hint = async () => {
     if (!attempt || left <= 0) return
-    // It costs points, so one press only asks whether to.
-    if (!armed) {
-      setArmed(true)
-      return setNote(`Once more for hint ${hints.length + 1} of ${attempt.hintCount}. It takes 10 points off.`)
-    }
-    setArmed(false)
     try {
       const found = await post<Attempt>(`/api/attempts/${attempt.id}/hints`)
       setAsked((all) => ({ ...all, [attempt.id]: found }))

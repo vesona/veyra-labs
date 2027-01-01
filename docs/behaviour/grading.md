@@ -6,7 +6,8 @@ Grading reads the result, never the commands you typed. Any way that works passe
 
 1. Starting one sets up a broken simulated server, or your own VM if you choose it and approve.
 2. A first try has the details the list showed. Later tries get new ones.
-3. Above the first difficulty level, write what you suspect (20 characters or more) before asking for a hint. Settings can make writing optional.
+3. Above the first difficulty level, write what you suspect (20 characters or more) before asking for a hint. Writing can be
+   made optional on the page or in Settings, and that also frees what is already open.
 4. Press **Check my work** once. It ends the attempt, so explain the cause and your fix first (20 characters or more, unless writing is optional).
 5. The app checks the server. On a ticket with something broken, when writing is required, it then asks what the cause was.
    RHCSA tasks and projects ask nothing.

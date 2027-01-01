@@ -84,6 +84,7 @@ public sealed partial class AttemptService
         var open = Open(attempt) ? attempt : store.OpenAttempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId);
         if (open is null) return new("AI: Debrief", 0, false, "");
         if (ChoseNoHelp(open)) return new("AI: Off (your choice)", 0, true, WithoutHelpWhy);
+        if (!store.PartnerHolds()) return new("AI: Full help", 3, false, "");
         if (open.Id != attempt.Id) return new("AI: Locked (task open again)", 0, true, "This task is open again, so its review waits until you finish it.");
         var shown = AnswerShown(attempt, exercise);
         if (!shown && !HasTried(attempt.Id))

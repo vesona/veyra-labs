@@ -15,7 +15,7 @@ public sealed partial class AttemptService
     public async Task<AttemptView> SubmitAsync(string id, string explanation, string? code = null, bool askCause = false)
     {
         var text = (explanation ?? "").Trim();
-        if (text.Length > 8000 || (text.Length < MinimumExplanation && !Walked(id) && !Find(id).WritingOptional))
+        if (text.Length > 8000 || (text.Length < MinimumExplanation && !Walked(id) && !Find(id).WritingOptional && !store.WritingOptional()))
             throw new LabException($"Explain the cause and your fix in at least {MinimumExplanation} characters.");
         var gate = GateOf(id);
         await gate.WaitAsync();

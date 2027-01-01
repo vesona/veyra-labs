@@ -8,11 +8,14 @@ Progress, under "How this is scored", shows this in the app. The rules are `Scor
 | --- | --- |
 | Share of the conditions that needed work and are met | up to 100 |
 | Each thing you broke | -15 |
-| Each hint | -10 |
+| Hints | nothing off: the card lists how many |
 | Cause named wrong | -10 |
 | "Not sure" about the cause | -5 |
 
-Unresolved work scores at most 40. An investigation is the share of right answers, minus hints, with the same cap.
+Unresolved work scores at most 40. An investigation is the share of right answers, with the same cap.
+
+XP and skill scores count a hinted solve as the score less 10 for each hint, as when hints came off the score. Scores
+saved by earlier versions stay as they are.
 
 ## XP and level
 

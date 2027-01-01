@@ -54,7 +54,7 @@ export function JobHelp({ attempt, server, working, broke, changed }: {
             </label>
           )}
           <button type="button" disabled={busy || asks && guess.trim().length < 20} onClick={() => void hint()} className="cursor-pointer self-start underline disabled:cursor-default disabled:opacity-50">
-            Stuck? Show hint {attempt.hints.length + 1} of {attempt.hintCount} (takes points off)
+            Stuck? Show hint {attempt.hints.length + 1} of {attempt.hintCount}
           </button>
         </>
       )}

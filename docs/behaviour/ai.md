@@ -46,6 +46,10 @@ The badge says how far it may help.
 **Try it without help** is a box under the task, off on every new try. While ticked there are no hints, walkthrough,
 lesson link or AI for that try. Untick it to get them back. A missed task has all its help like any other.
 
+**Give full answers**, beside the badge, turns off **Lab partner holds back answers** (also in Settings). Then there is no
+"try first", no steps and no held-back answers to questions or lesson checks. Mock exams stay without help. Open tickets
+still keep their cause from the partner. Help taken is still noted as help.
+
 ## Other uses
 
 - A comment and a 0 to 4 mark on your written explanation, after submitting. It does not change the score.

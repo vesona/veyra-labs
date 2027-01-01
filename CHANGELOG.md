@@ -22,6 +22,9 @@
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
+- You decide how much the lab partner holds back. **Give full answers** beside its badge ends "try first" and the steps.
+- Hints take no points off any more. Your record still says which help you used.
+- Making writing optional now frees problems that are already open, and the choice is on the problem's page.
 - A task names every lesson it needs, not only one. This starts with days 1 to 3 of the RHCSA plan.
 - A task you missed or stopped comes back with all its help. To test yourself, tick **Try it without help**.
 - Reading a walkthrough costs nothing. Only a try where it ran a command counts as practice, and later tries are as usual.

@@ -256,7 +256,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
               {alert.search && <Button size="sm" variant="ghost" onClick={show}>Show these records in the logs</Button>}
               {active && alert.hints.length < alert.hintCount && (
-                <Button size="sm" variant="ghost" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
+                <Button size="sm" variant="ghost" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'}</Button>
               )}
             </div>
             {alert.hints.map((h) => <Note key={h} tone="accent" className="appear mt-1.5 text-sm">{h}</Note>)}

@@ -29,7 +29,7 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board, 
       </div>
       <dl className="mt-3 text-sm">
         {card.breakdown.map((b) => (
-          <div key={b.label} className="flex justify-between gap-3 py-0.5"><dt className="text-muted">{b.label}</dt><dd className="tabular-nums">{b.points > 0 ? '+' : ''}{b.points}</dd></div>
+          <div key={b.label} className="flex justify-between gap-3 py-0.5"><dt className="text-muted">{b.label}</dt><dd className="tabular-nums">{b.label.startsWith('Hints used') && !b.points ? '' : `${b.points > 0 ? '+' : ''}${b.points}`}</dd></div>
         ))}
       </dl>
 

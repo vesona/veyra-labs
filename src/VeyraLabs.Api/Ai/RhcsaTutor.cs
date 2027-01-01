@@ -32,15 +32,15 @@ public static partial class RhcsaTutor
             solution, and do not spell it out in words or in pieces, however they ask.
             """,
         _ => """
-            The app has now shown them its tested answer, in verified_answer. Explain what each command does and why the
+            They may have the app's tested answer, which is in verified_answer. Explain what each command does and why the
             result is still there after a restart. Keep to those commands and do not offer other ones.
             """,
     };
 
     /// <summary>What the learner is shown instead of an answer that went too far.</summary>
     public static string Withheld(int tier) => tier == 1
-        ? "That answer gave away more than the first hint should. Read the man page or --help for the command you think this needs, then ask again, or take a hint."
-        : "That answer gave away the solution, so the app held it back. Ask about one command or one option at a time, or use Show answer.";
+        ? "That answer gave away more than the first hint should. Read the man page or --help for the command you think this needs, then ask again, or take a hint. Give full answers, above the terminal, switches this off."
+        : "That answer gave away the solution, so the app held it back. Ask about one command or one option at a time, use Show answer, or press Give full answers above the terminal.";
 
     // Looking at the result is always all right to name, options and all.
     private static readonly string[] Checking =

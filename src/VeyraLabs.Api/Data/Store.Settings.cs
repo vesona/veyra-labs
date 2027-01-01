@@ -31,11 +31,14 @@ public sealed partial class Store
     /// <summary>The "system" preference: which operating system's content to show.</summary>
     public string ChosenSystem() => Preference("system") ?? OperatingSystems.Linux;
 
-    /// <summary>Whether the learner chose, when starting, to leave the written parts out.</summary>
+    /// <summary>Whether the written parts are left out. It holds for open work too, so it can be switched where it is asked.</summary>
     public bool WritingOptional() => Preference("writing") == "optional";
 
     /// <summary>Whether the learner chose, when starting, to have no time recorded.</summary>
     public bool TimingOff() => IsOff("timeProblems");
+
+    /// <summary>Whether the lab partner helps in steps and keeps unanswered answers to itself. On unless turned off.</summary>
+    public bool PartnerHolds() => !IsOff("partnerHolds");
 
     /// <summary>The faint preview of what Tab would fill in, on the simulated server. On unless turned off.</summary>
     public bool TerminalSuggestions() => !IsOff("terminalSuggestions");

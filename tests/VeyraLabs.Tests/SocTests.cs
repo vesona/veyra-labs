@@ -228,7 +228,7 @@ public sealed class SocTests : IDisposable
     }
 
     [Fact]
-    public async Task Hints_cost_points_and_guidance_can_be_switched_off()
+    public async Task A_hint_takes_no_points_and_guidance_can_be_switched_off()
     {
         var attempt = await Post<AttemptView>("/api/soc/shifts", new { seed = 42, options = new { guidance = false } });
         var view = (await _http.GetFromJsonAsync<ShiftView>($"/api/soc/shifts/{attempt.Id}"))!;
@@ -236,12 +236,12 @@ public sealed class SocTests : IDisposable
         var hinted = await Post<ShiftView>($"/api/soc/shifts/{attempt.Id}/hints", new { alertId = "1" });
         Assert.Single(hinted.Alerts.First(a => a.Id == "1").Hints);
 
-        // Saving work keeps the hint that was paid for.
+        // Saving work keeps the hint that was asked for.
         var (work, _, _) = Right(Store.FindShift(attempt.Id)!);
         var saved = await Send<ShiftView>(HttpMethod.Put, $"/api/soc/shifts/{attempt.Id}", work);
         Assert.Single(saved.Alerts.First(a => a.Id == "1").Hints);
         var done = await Post<AttemptView>($"/api/soc/shifts/{attempt.Id}/submit", new { explanation = "All of it worked out with one hint." });
-        Assert.Equal(90, done.Debrief!.Card.Score);
+        Assert.Equal((100, Scoring.HintWorth), (done.Debrief!.Card.Score, done.Debrief.Card.HintsNotCounted));
         Assert.StartsWith("Alert 1: ", done.Hints.Single().Text);
     }
 

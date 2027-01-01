@@ -307,7 +307,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         store.SaveHint(new HintRecord(id, attempt.Hints + 1, DateTimeOffset.UtcNow));
         if (!store.CountHints(id)) throw Ended();
         attempt = Find(id);
-        store.AddEvent(id, $"Asked for hint {attempt.Hints}", $"{Scoring.HintPenalty} points off the score.");
+        store.AddEvent(id, $"Asked for hint {attempt.Hints}", "No points off. The record says it was used.");
         return View(attempt);
     }
 
@@ -316,7 +316,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     /// </summary>
     public bool GuessFirst(string id) => GuessFirst(Find(id));
 
-    private bool GuessFirst(AttemptRecord attempt) => attempt.Hypothesis.Length == 0 && !attempt.WritingOptional && Exercise(attempt).Difficulty > 1;
+    private bool GuessFirst(AttemptRecord attempt) => attempt.Hypothesis.Length == 0 && !attempt.WritingOptional && !store.WritingOptional() && Exercise(attempt).Difficulty > 1;
 
     /// <summary>The environment a terminal or check may use. The client supplies only an attempt id, never a host.</summary>
     public ILab Environment(AttemptRecord attempt)

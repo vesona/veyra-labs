@@ -27,13 +27,13 @@ public static partial class Grading
         };
     }
 
-    /// <summary>Resolved means at least three in four answers are right. Hints cost the same as on server problems.</summary>
+    /// <summary>Resolved means at least three in four answers are right. Hints count as on server problems.</summary>
     public static ScoreCard Score(int difficulty, QuestionResult[] results, int hints, bool solvedBefore)
     {
         var right = results.Count(r => r.Correct);
         var resolved = right * 4 >= results.Length * 3;
         var breakdown = new List<ScoreLine> { new($"Right answers: {right} of {results.Length}", (int)Math.Round(100.0 * right / results.Length)) };
-        if (hints > 0) breakdown.Add(new($"Hints used: {hints}", -Scoring.HintPenalty * hints));
+        if (hints > 0) breakdown.Add(new(Scoring.HintLine(hints), 0));
         var score = Math.Clamp(breakdown.Sum(b => b.Points), 0, 100);
         if (!resolved && score > Scoring.UnresolvedCap)
         {
@@ -41,14 +41,15 @@ public static partial class Grading
             score = Scoring.UnresolvedCap;
         }
         var xp = 0;
+        var helped = Math.Min(score, Scoring.HintWorth * hints);
         if (resolved)
         {
-            xp = difficulty * score / 2;
+            xp = difficulty * (score - helped) / 2;
             if (hints == 0 && right == results.Length) xp += difficulty * 25;
             if (solvedBefore) xp /= 4;
         }
         var checks = results.Select(r => new CheckOutcome(r.Id, r.Prompt, r.Correct, false)).ToArray();
-        return new ScoreCard(resolved, score, xp, checks, [.. breakdown]);
+        return new ScoreCard(resolved, score, xp, checks, [.. breakdown]) { HintsNotCounted = helped };
     }
 
     private static IPAddress Plain(IPAddress address) => address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;

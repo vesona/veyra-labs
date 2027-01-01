@@ -23,6 +23,7 @@ The owner's standing decisions. Change them only when the owner says so.
 
 ## How it behaves
 
+- The app is free and the learner decides: help and locks are choices. Locks for safety, privacy and the computer stay.
 - Actions have consequences you can see in the room. Grade the result, never the commands typed, and accept any valid
   fix. Show other ways afterward. Scripting and projects in particular must accept many solutions.
 - A model never writes an answer key or grades. The app's AI works with verified facts and works without a model.

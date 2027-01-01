@@ -1,3 +1,4 @@
+using System.Text.Json;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Investigations;
@@ -243,7 +244,7 @@ public static partial class Scoring
                 // The best score stands; failing it later halves what it is worth until it is solved again.
                 var share = attempt.ExerciseId == InvestigationKind.Shift.ExerciseId ? ShiftShare(attempt.ExerciseVersion) : 1;
                 if (attempt.Resolved) (attempt.Hints == 0 ? alone : hinted).Add(attempt.ExerciseId);
-                if (attempt.Resolved) Earn(attempt.ExerciseId, Math.Max(had, item.Points * share * (attempt.Score ?? 0) / 100.0));
+                if (attempt.Resolved) Earn(attempt.ExerciseId, Math.Max(had, item.Points * share * Counted(attempt) / 100.0));
                 else if (had > 0) Earn(attempt.ExerciseId, had / 2);
             }
             var changed = new List<SkillChange>();
@@ -279,6 +280,14 @@ public static partial class Scoring
             .OrderByDescending(s => s.Proficiency).ThenBy(s => s.Skill).ToArray(), changes, OutOf(earned.Values.Sum(), everything));
     }
 
+    // The score as skill counts it: less what the hints did.
+    private static int Counted(AttemptRecord attempt)
+    {
+        var score = attempt.Score ?? 0;
+        if (attempt.Hints == 0 || attempt.ResultJson.Length == 0) return score;
+        return score - (JsonSerializer.Deserialize(attempt.ResultJson, AppJson.Default.Debrief)?.Card.HintsNotCounted ?? 0);
+    }
+
     public static Dashboard Dashboard(List<AttemptRecord> attempts, ExerciseLibrary library, DateTimeOffset now,
         IEnumerable<QuestionAnswer>? answers = null, IEnumerable<LessonRun>? lessons = null, int due = 0, PlanDay[]? plan = null)
     {
@@ -304,7 +313,7 @@ public static partial class Scoring
         [
             new("first-fix", "First fix", "Resolve your first problem.", resolved.Count > 0),
             new("independent", "On your own", "Resolve a problem without any hints.", resolved.Any(a => a.Hints == 0)),
-            new("clean", "Clean hands", "Score 100: fixed, nothing else broken, no hints.", resolved.Any(a => a.Score == 100)),
+            new("clean", "Clean hands", "Score 100: fixed, nothing else broken, no hints.", resolved.Any(a => a.Score == 100 && a.Hints == 0)),
             new("comeback", "Comeback", "Resolve a problem you failed earlier.",
                 resolved.Any(r => completed.Any(f => !f.Resolved && f.ExerciseId == r.ExerciseId && f.EndedAt < r.EndedAt))),
             new("builder", "Builder", "Complete a project.", resolved.Any(IsProject)),

@@ -41,7 +41,7 @@ recap's button send at once. Most RHCSA lessons have Common pitfalls below the c
 Words: problem problems exercise ticket score scoring xp check submit hint hints hypothesis penalty points solve resolved timer clock time pause
 Open a problem from Problems or Today. Write a hypothesis, investigate and repair in the terminal, then explain the
 cause and your fix and press Check my work. The machine itself is checked. A hint needs a saved hypothesis and takes
-10 points off; breaking something else takes 15; an unresolved problem scores at most 40. Replays pay less XP.
+no points off the score, though it adds a little less to XP and skills; breaking something else takes 15; an unresolved problem scores at most 40. Replays pay less XP.
 The clock stops while the app is out of sight, except in a mock exam or on a real VM. Timer, where you start a problem or project and in
 Settings, Appearance, is On, Hidden or Off. Off records no time for what you start from then on. It changes no score.
 
@@ -144,7 +144,7 @@ lists downloaded models with Load and Unload, and the model menu at the top has 
 ## RHCSA practice
 Words: rhcsa ex200 exam badge locked hint hints tier show answer without help walkthrough missed rocky mock study plan date review days
 
-On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. A task you missed comes back with all its help. To test yourself, tick Try it without help under the task: hints, walkthrough and AI are off until you untick it. There is also no help during a mock exam. A walkthrough can be read on any try. It costs nothing later, and only a try where it ran a command counts as practice. After marking, the lab partner explains what failed.
+On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. Give full answers, beside the badge, or Lab partner holds back answers in Settings switches the steps off. A task you missed comes back with all its help. To test yourself, tick Try it without help under the task: hints, walkthrough and AI are off until you untick it. There is also no help during a mock exam. A walkthrough can be read on any try. It costs nothing later, and only a try where it ran a command counts as practice. After marking, the lab partner explains what failed.
 Today has the study plan. Under its list you set your exam date and study time, and can keep 1 to 14 review days before the exam. Those days have nothing new, only tasks to do again.
 
 ## Appearance and accessibility

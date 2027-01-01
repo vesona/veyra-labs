@@ -208,7 +208,7 @@ function Settings({ prefs, set, planned }:
       {prefs.socCompanies < 4 && <p className="mt-2 text-sm text-muted">A shift with fewer than 4 companies earns less XP and counts for less toward your skills.</p>}
 
       <div className="mt-5 space-y-2 border-t border-line pt-5">
-        {toggle('socHints', 'Hints', 'Advice on an alert, for 10 points each.')}
+        {toggle('socHints', 'Hints', 'Advice on an alert. It takes no points off.')}
         {toggle('socGuidance', 'Guidance', 'Says what each rule looks for and starts the log search on its records. Turn it off to find them yourself.')}
         {toggle('socAi', 'AI help', 'Your model can explain records and alerts and review your handover. It is never told the answers.')}
       </div>

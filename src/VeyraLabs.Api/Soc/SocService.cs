@@ -171,7 +171,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
             cases.SaveShift(attempt.Id, shift);
             store.SaveHint(new HintRecord(attempt.Id, InvestigationService.HintKey(int.Parse(alert.Id, CultureInfo.InvariantCulture) - 1, taken), DateTimeOffset.UtcNow));
             store.SaveAttempt(attempt with { Hints = store.Hints(attempt.Id).Count });
-            store.AddEvent(attempt.Id, $"Asked for a hint on alert {alert.Id}", $"{Scoring.HintPenalty} points off the score.");
+            store.AddEvent(attempt.Id, $"Asked for a hint on alert {alert.Id}", "No points off. The record says it was used.");
             return View(attemptId);
         }
         finally { attempts.Records.Release(); }
@@ -226,7 +226,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
     public async Task<AttemptView> SubmitAsync(string attemptId, SubmitShift request)
     {
         var text = (request.Explanation ?? "").Trim();
-        if (text.Length > 8000 || (text.Length < AttemptService.MinimumExplanation && !Find(attemptId).Attempt.WritingOptional))
+        if (text.Length > 8000 || (text.Length < AttemptService.MinimumExplanation && !Find(attemptId).Attempt.WritingOptional && !store.WritingOptional()))
             throw new LabException($"Sum up the shift for whoever takes over, in at least {AttemptService.MinimumExplanation} characters.");
         await attempts.Records.WaitAsync();
         try

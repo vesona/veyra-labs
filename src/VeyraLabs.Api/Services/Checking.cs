@@ -17,11 +17,19 @@ public sealed record CheckOutcome(string Id, string Label, bool Passed, bool Col
     [JsonIgnore] public bool Earns => !Collateral && !MetAtStart;
 }
 public sealed record ScoreLine(string Label, int Points);
-public sealed record ScoreCard(bool Resolved, int Score, int Xp, CheckOutcome[] Checks, ScoreLine[] Breakdown);
+public sealed record ScoreCard(bool Resolved, int Score, int Xp, CheckOutcome[] Checks, ScoreLine[] Breakdown)
+{
+    /// <summary>
+    /// What XP and skill leave out of the score for hints. The score itself says how well the task was done. Cards saved
+    /// before this took the hints off the score, and have none.
+    /// </summary>
+    public int HintsNotCounted { get; init; }
+}
 
 public static partial class Scoring
 {
-    public const int HintPenalty = 10;
+    /// <summary>What a hint leaves out of XP and skill, in points of the score. The score shown does not change.</summary>
+    public const int HintWorth = 10;
     public const int CollateralPenalty = 15;
     public const int CausePenalty = 10;
     /// <summary>Less than a wrong pick, so that saying so beats guessing one of four.</summary>
@@ -38,7 +46,7 @@ public static partial class Scoring
 
         var breakdown = new List<ScoreLine> { new($"Success conditions met: {passed} of {goals.Length}", (int)Math.Round(100.0 * passed / goals.Length)) };
         if (broken > 0) breakdown.Add(new($"New problems introduced: {broken}", -CollateralPenalty * broken));
-        if (hints > 0) breakdown.Add(new($"Hints used: {hints}", -HintPenalty * hints));
+        if (hints > 0) breakdown.Add(new(HintLine(hints), 0));
         if (causeCost > 0) breakdown.Add(new("Cause not named", -causeCost));
         var score = Math.Clamp(breakdown.Sum(b => b.Points), 0, 100);
         if (!resolved && score > UnresolvedCap)
@@ -48,14 +56,18 @@ public static partial class Scoring
         }
 
         var xp = 0;
+        var helped = Math.Min(score, HintWorth * hints);
         if (resolved)
         {
-            xp = difficulty * score / 2;
+            xp = difficulty * (score - helped) / 2;
             if (hints == 0 && broken == 0 && causeCost == 0) xp += difficulty * 25;
             if (solvedBefore) xp /= 4; // replays teach less, so they pay less
         }
-        return new ScoreCard(resolved, score, xp, checks, [.. breakdown]);
+        return new ScoreCard(resolved, score, xp, checks, [.. breakdown]) { HintsNotCounted = helped };
     }
+
+    /// <summary>The record of the help used, on a card.</summary>
+    public static string HintLine(int hints) => $"Hints used: {hints}, no points off";
 
     /// <summary>An unsolved card never scores lower than the work already shown, and never higher than unsolved work can.</summary>
     public static ScoreCard KeepShownWork(ScoreCard now, ScoreCard shown)

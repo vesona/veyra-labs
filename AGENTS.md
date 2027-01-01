@@ -8,6 +8,8 @@ Use [`outline`](https://github.com/vesona/outline), where it is installed, to ex
 `--refs NAME` (uses, matched by name), `--changed [git ref]`. Path comes first. TypeScript results
 are approximate (exports only). Open the whole file when you edit it or `outline` shows too little.
 
+The app is free and the learner decides: help and locks are choices. Locks for safety, privacy and the computer stay.
+
 ## Where things are
 
 **A question about how the app behaves: start at [docs/behaviour](docs/behaviour/README.md), not the code.** When you change

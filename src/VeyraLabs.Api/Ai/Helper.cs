@@ -41,7 +41,7 @@ public sealed record Secrets(OpenQuestion[] Questions, Func<OpenQuestion, string
 }
 
 /// <summary>What the partner would read from the server's side, shown to the learner before anything is sent.</summary>
-public sealed record HelperContext(string Server, bool Local, string Phase, string Title, string Ticket, string Hypothesis, string[] Hints);
+public sealed record HelperContext(string Server, bool Local, string Phase, string Title, string Ticket, string Hypothesis, string[] Hints, bool GuessFirst = false);
 
 /// <summary>
 /// The lab partner: help with whatever is on screen. While a problem is open it is given no root cause, checks,
@@ -82,7 +82,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         if (string.IsNullOrEmpty(attemptId)) return new(server, endpoint.IsLoopback, "none", "", "", "", []);
         var a = attempts.Get(attemptId);
         return new(server, endpoint.IsLoopback, Unsolved(a) ? "open" : "finished", a.Title, a.Ticket, Unsolved(a) && a.Debrief is not null ? "" : a.Hypothesis,
-            a.Hints.Select(h => h.Text).ToArray());
+            a.Hints.Select(h => h.Text).ToArray(), Unsolved(a) && a.Debrief is null && attempts.GuessFirst(attemptId));
     }
 
     // A finished attempt keeps its answer back while the same problem is open again, as a replay has the same answer.
@@ -134,12 +134,18 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             && store.OpenAttempts().Count > 0;
 
         // Asked about answers already given, or a whole lesson: the facts are the app's own, so nothing is looked up.
-        var study = request.Study is { } about ? StudyHelp.For(about, LessonLibrary.Find(request.LessonId ?? ""), questions.Offered) : null;
+        // With holding back switched off, answers count as shown.
+        var holds = store.PartnerHolds();
+        var study = request.Study is { } about
+            ? StudyHelp.For(holds ? about : about with { Revealed = true }, LessonLibrary.Find(request.LessonId ?? ""), questions.Offered) : null;
 
         // Questions they are being asked and have not answered: named by the page, or quoted in what is sent.
         // A study request is about answered ones, and keeps its own hidden answers.
         var quizzed = study is not null ? [] : questions.Unanswered(request.Questions ?? [], request.LessonId, $"{question}\n{screen}",
             string.Join('\n', (request.History ?? []).Select(t => t.Content).Prepend(screen).Prepend(question)));
+
+        // The ones whose right choice the reply may not name. Help on the others still counts as a hint.
+        var guarded = holds ? quizzed : [];
 
         // A short follow-up ("and yesterday's?") is looked up together with the question before it.
         var before = question.Length < 60 ? request.History?.LastOrDefault(t => t.Role == "user")?.Content : null;
@@ -161,7 +167,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             + (tier == 3 ? $"\n<verified_answer>\n{AttemptService.VerifiedAnswer(task!)}\n</verified_answer>" : "")
             + (somethingOpen ? "\nA problem they have not solved is open. " + NoAnswers : "")
             + (request.Added ? (picture.Length > 0 ? "\n" + LookingAtTheirPicture : "") : screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0, screen.Contains(JobLine)) : "")
-            + (quizzed.Length > 0 ? "\n" + OpenQuestions.Rules : "")
+            + (guarded.Length > 0 ? "\n" + OpenQuestions.Rules : "")
             + (study is not null ? "\n" + study.Rules : ""))];
         // Only the two speaking roles are accepted, so history cannot smuggle in new instructions as the system.
         var spoken = (request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content))
@@ -208,7 +214,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         // Said beside their words for the same reason, so that an answer to the partner's own question is not passed over.
         if (attempt is not null && study is null && mode == "ask" && screen.Length + picture.Length == 0 && MayBeAnAnswer(question, spoken))
             content.Append("\n\n<app_note>\n").Append(AnswerNote).Append("\n</app_note>");
-        if (quizzed.Length > 0) content.Append("\n\n<app_note>\n").Append(OpenQuestions.Reminder).Append("\n</app_note>");
+        if (guarded.Length > 0) content.Append("\n\n<app_note>\n").Append(OpenQuestions.Reminder).Append("\n</app_note>");
         // Earlier messages go in front of this one: as many as the learner chose, and as the model can read.
         var asked = new ChatMessage("user", content.ToString(), picture);
         var room = spoken.Length == 0 ? int.MaxValue : RoomFor(await ai.ContextAsync(settings, model, cancel), settings,
@@ -230,7 +236,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             Turn = request.Turn,
             LeftOut = spoken.Length - earlier.Length,
             Secrets = study is { Hidden.Length: > 0 } ? new(study.Hidden, StudyHelp.Withheld)
-                : quizzed.Length > 0 ? new(quizzed, OpenQuestions.Withheld) : null,
+                : guarded.Length > 0 ? new(guarded, OpenQuestions.Withheld) : null,
             Guard = tier is 1 or 2 ? reply => RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
         };
     }

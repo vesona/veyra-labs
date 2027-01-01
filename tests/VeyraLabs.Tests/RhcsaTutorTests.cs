@@ -113,6 +113,23 @@ public sealed class RhcsaTutorTests(AppFactory factory) : IClassFixture<AppFacto
     }
 
     [Fact]
+    public async System.Threading.Tasks.Task With_holding_back_off_there_is_nothing_to_try_first()
+    {
+        var client = factory.CreateClient();
+        var started = await (await client.PostAsJsonAsync("/api/attempts", new { exerciseId = "rhcsa-users-switch", seed = 0 })).Content.ReadFromJsonAsync<JsonElement>();
+        var id = started.GetProperty("id").GetString()!;
+        async System.Threading.Tasks.Task<string> Badge() => (await client.GetFromJsonAsync<JsonElement>($"/api/attempts/{id}/ai-mode")).GetProperty("badge").GetString()!;
+        try
+        {
+            Assert.True((await client.PatchAsJsonAsync("/api/preferences", new { partnerHolds = false })).IsSuccessStatusCode);
+            Assert.Equal("AI: Full help", await Badge());
+        }
+        finally { await client.PatchAsJsonAsync("/api/preferences", new { partnerHolds = true }); }
+        Assert.Equal("AI: Locked (try first)", await Badge());
+        await client.PostAsJsonAsync($"/api/attempts/{id}/abandon", new { });
+    }
+
+    [Fact]
     public async System.Threading.Tasks.Task A_walkthrough_costs_nothing_on_a_later_try()
     {
         const string id = "rhcsa-users-switch";

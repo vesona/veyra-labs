@@ -43,7 +43,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
             {a.status !== 'walked' && <Part small title={`Score ${card.score} and ${card.xp} XP`}>
               <dl>
                 {card.breakdown.map((b) => (
-                  <div key={b.label} className="flex justify-between gap-3"><dt>{b.label}</dt><dd className="tabular-nums">{b.points > 0 ? '+' : ''}{b.points}</dd></div>
+                  <div key={b.label} className="flex justify-between gap-3"><dt>{b.label}</dt><dd className="tabular-nums">{b.label.startsWith('Hints used') && !b.points ? '' : `${b.points > 0 ? '+' : ''}${b.points}`}</dd></div>
                 ))}
               </dl>
             </Part>}

@@ -168,7 +168,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
     private CaseView TakeHint(string attemptId, string questionId)
     {
         var (attempt, file) = Active(attemptId);
-        if (attempt.Hypothesis.Length == 0 && !attempt.WritingOptional) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
+        if (attempt.Hypothesis.Length == 0 && !attempt.WritingOptional && !store.WritingOptional()) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
         var index = Array.FindIndex(file.Questions, q => q.Id == questionId);
         if (index < 0) throw new LabException("Unknown question.", 404);
         var taken = store.Hints(attemptId).Select(h => h.Level).ToHashSet();
@@ -176,7 +176,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
             ?? throw new LabException("There are no more hints for this question.", 409);
         store.SaveHint(new HintRecord(attemptId, HintKey(index, level), DateTimeOffset.UtcNow));
         store.SaveAttempt(attempt with { Hints = store.Hints(attemptId).Count });
-        store.AddEvent(attemptId, $"Asked for a hint on question {index + 1}", $"{Scoring.HintPenalty} points off the score.");
+        store.AddEvent(attemptId, $"Asked for a hint on question {index + 1}", "No points off. The record says it was used.");
         return Case(attemptId);
     }
 
@@ -186,7 +186,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
     public async Task<AttemptView> SubmitAsync(string attemptId, SubmitInvestigation request)
     {
         var text = (request.Explanation ?? "").Trim();
-        if (text.Length > 8000 || (text.Length < AttemptService.MinimumExplanation && !attempts.Find(attemptId).WritingOptional))
+        if (text.Length > 8000 || (text.Length < AttemptService.MinimumExplanation && !attempts.Find(attemptId).WritingOptional && !store.WritingOptional()))
             throw new LabException($"Explain what happened and the evidence for it in at least {AttemptService.MinimumExplanation} characters.");
         await attempts.Records.WaitAsync();
         try

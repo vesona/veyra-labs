@@ -5,27 +5,146 @@
   "title": "Who made this account?",
   "skill": "incident-response",
   "difficulty": 3,
-  "minutes": 10,
+  "minutes": 18,
   "summary": "Windows records when an account is created and when it joins a group. Read the two together, then ask who and from where.",
   "after": [
     "windows-signins"
   ],
   "parts": [
     {
-      "title": "Two events",
+      "title": "An account was created: 4720",
       "text": [
-        "**4720** says a user account was created. **4732** says a member was added to a local group; adding to **Administrators** gives full control of that computer.",
-        "For example, at 09:14 a 4732 shows `tom` added to **Remote Desktop Users**. Tom can now sign in from another computer, but is not an administrator.",
-        "Both name the **Subject**, the account that did it, and its logon id. That id leads back to the sign-in (4624) with the same id, which says how and from where.",
-        "4732 often names the new member only by its **SID** (the account’s ID number), so match `MemberSid` with `TargetSid` of the 4720.",
-        "For example, a 4732 with `MemberSid` ending `-1009` belongs to the 4720 whose `TargetSid` ends `-1009`."
+        "An attacker who has stolen one password often makes a second account, so that changing the stolen password does not lock them out. Administrators make accounts every week too. The log shows that it happened, and you work out which it was.",
+        "Windows writes to its **Security log** one **event**, a numbered record, for each thing it was set to record. Event **4720** means a user account was created. It is written on the computer that created the account: for a domain account, that is a domain controller."
+      ],
+      "list": [
+        "- `SubjectUserName`: the **subject**, the account that did it\n- `SubjectLogonId`: the number of the session it was done in\n- `TargetUserName`: the new account\n- `TargetSid`: the new account's **SID** (security identifier), the ID number Windows knows it by"
+      ],
+      "steps": [
+        {
+          "name": "An account is created",
+          "output": "EventID: 4720\nTimeCreated: 2026-12-07 10:12:40\nComputer: FS02\nSubjectUserName: m.okafor\nSubjectLogonId: 0x5A1C2\nTargetUserName: jdoyle\nTargetSid: S-1-5-21-3457937927-2839227994-823803824-1009",
+          "see": "`m.okafor` created the account `jdoyle` on `FS02`. Only the fields that matter here are shown: a real event has more.",
+          "then": [
+            "Read the **Subject** fields as who did it, and the **Target** fields as what it was done to."
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "task": "Say in one sentence who did what, where and when.",
+          "record": "EventID: 4720\nTimeCreated: 2026-11-18 15:40:09\nComputer: APP01\nSubjectUserName: r.haddad\nSubjectLogonId: 0x2B77F\nTargetUserName: printscan\nTargetSid: S-1-5-21-1180642218-447102953-2590336471-1142",
+          "answer": "At 15:40:09 on 2026-11-18, `r.haddad` created the account `printscan` on `APP01`.",
+          "working": [
+            "- `SubjectUserName` is who did it\n- `TargetUserName` is the account that was made"
+          ],
+          "note": "The event does not say why. Do not add a reason that no record gives."
+        }
+      ]
+    },
+    {
+      "title": "A member was added to a group: 4732",
+      "text": [
+        "A new account can do little until it belongs to a **group**, a named list of accounts that share rights. Event **4732** means a member was added to a **local group**, one that belongs to that computer or domain. Adding to **Administrators** gives full control.",
+        "In this event the member is often named by SID only, so you match it to the `TargetSid` of a 4720."
+      ],
+      "list": [
+        "- `TargetUserName`: here it is the **group**, not a person\n- `MemberSid`: the SID of the account that was added\n- `SubjectUserName`: who added it"
+      ],
+      "steps": [
+        {
+          "name": "An account joins a group",
+          "output": "EventID: 4732\nTimeCreated: 2026-12-07 10:13:05\nComputer: FS02\nSubjectUserName: m.okafor\nSubjectLogonId: 0x5A1C2\nTargetUserName: Remote Desktop Users\nMemberSid: S-1-5-21-3457937927-2839227994-823803824-1009",
+          "see": "`MemberSid` ends `-1009`, the same SID as `jdoyle` above. So that new account may now sign in from another computer, but is not an administrator."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which account got which rights? One of the two new accounts was added.",
+          "record": "4720  TargetUserName: trainee1   TargetSid: ...-1203\n4720  TargetUserName: kiosk-a    TargetSid: ...-1204\n4732  TargetUserName: Administrators   MemberSid: ...-1204",
+          "answer": "`kiosk-a` became a member of **Administrators**, so it has full control.",
+          "working": [
+            "- The group is in the `TargetUserName` of the 4732\n- `MemberSid` ends `-1204`, which is the `TargetSid` of `kiosk-a`"
+          ],
+          "note": "Each record is shortened to one line, and the long start of each SID is left out."
+        }
+      ]
+    },
+    {
+      "title": "From where: the logon ID",
+      "text": [
+        "The subject's name says which account was used, not who was at the keyboard. To learn how that session began, find the sign-in, event **4624**, whose `TargetLogonId` equals the `SubjectLogonId`. A logon ID is only unique on one computer until it restarts, so look on the same computer."
+      ],
+      "list": [
+        "- `TargetLogonId`: in a 4624, the number given to the new session\n- `LogonType`: how they signed in: `2` at the keyboard, `3` over the network, `10` by remote desktop\n- `IpAddress`: where the request came from"
+      ],
+      "steps": [
+        {
+          "name": "The sign-in behind the change",
+          "output": "EventID: 4624\nTimeCreated: 2026-12-07 10:09:51\nComputer: FS02\nTargetUserName: m.okafor\nTargetLogonId: 0x5A1C2\nLogonType: 10\nIpAddress: 192.168.20.31",
+          "see": "The logon ID matches. The session that made `jdoyle` began at 10:09 by remote desktop, from `192.168.20.31`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which sign-in was used to create the account, and from which address?",
+          "record": "4624\n  TargetLogonId: 0x71A04   TargetUserName: t.berg\n  LogonType: 2    IpAddress: 127.0.0.1\n4624\n  TargetLogonId: 0x71F39   TargetUserName: t.berg\n  LogonType: 10   IpAddress: 10.4.7.22\n4720\n  SubjectLogonId: 0x71F39  SubjectUserName: t.berg\n  TargetUserName: lab-temp",
+          "answer": "The remote desktop sign-in from `10.4.7.22`.",
+          "working": [
+            "- The 4720 carries `0x71F39`\n- Only the second 4624 has that logon ID. The name `t.berg` is on both, so the name cannot decide it"
+          ]
+        }
       ]
     },
     {
       "title": "Attack or ordinary work",
       "text": [
-        "An intruder makes an account so that changing the stolen password does not lock them out. An administrator makes accounts too, for a new starter or a supplier.",
-        "Ask: which session made it, from which address, at what hour, and does anyone expect this account to exist? The name alone proves nothing: intruders choose dull names such as `svc_backup`."
+        "The events are the same for an attack and for a normal working day. What separates them is what you can check around them."
+      ],
+      "list": [
+        "- Who: is this an account that normally creates accounts?\n- Where from: a computer and address that person uses?\n- When: an hour they work?\n- Why: is there a request, a ticket or a new starter that expects this account?",
+        "- The name of an account proves nothing: anyone can choose an ordinary one"
+      ],
+      "steps": [
+        {
+          "name": "A request that explains an account",
+          "output": "Ticket 4417, opened 2026-12-04 by HR\nNew starter J. Doyle, first day 2026-12-07.\nNeeds an account and remote desktop to FS02.\nAssigned to: M. Okafor",
+          "see": "The ticket names the person, the rights and who would do it, and it was written before the change. It fits every record above."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Does the ticket explain all of what the log shows?",
+          "record": "Ticket 4502: \"Add an account for the new intern, normal user rights.\"\n\n10:02  4720  m.okafor created s.lind\n10:03  4732  m.okafor added s.lind to Administrators",
+          "answer": "No. It explains the account, not the administrator rights.",
+          "working": [
+            "- The ticket asks for normal user rights\n- The 4732 gives full control\n- So you ask `m.okafor`, by a route you already trust, and record what is still unexplained"
+          ],
+          "note": "It may be a mistake and not an attack. Either way it should be put right."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Put these steps of checking an unknown account in order:\n- Find the 4624 with that logon ID\n- Look for a request that expects the account\n- Read the subject and logon ID of the 4720\n- Check for a 4732 with the account's SID",
+          "answer": "- Read the subject and logon ID of the 4720\n- Check for a 4732 with the account's SID\n- Find the 4624 with that logon ID\n- Look for a request that expects the account",
+          "working": [
+            "The first step gives the two things the others need. The request comes last so that you compare it with everything the log shows. Swapping the second and third also works."
+          ]
+        },
+        {
+          "task": "Write what these records prove and what they do not.",
+          "record": "09:58  4624  on WEB02\n  TargetLogonId: 0x90C1   TargetUserName: n.quist\n  LogonType: 3    IpAddress: 10.4.7.80\n09:59  4720  on WEB02\n  SubjectLogonId: 0x90C1  TargetUserName: deploy2",
+          "answer": "- Proved: the account `n.quist`, signed in over the network from `10.4.7.80`, created `deploy2` on `WEB02`\n- Not proved: that the person N. Quist did it, that it was an attack, or what rights `deploy2` has",
+          "working": [
+            "- The matching logon ID ties the two events\n- No 4732 is shown, which does not mean there was none\n- A password can be used by someone else"
+          ]
+        }
       ]
     }
   ],
@@ -34,33 +153,49 @@
       "id": "created",
       "prompt": "A log shows 4720 and, a minute later, 4732 naming Administrators. What happened?",
       "answer": "A new account was made an admin",
-      "wrong": ["An account was locked, then unlocked", "A service was installed and started", "Someone signed in twice in a minute"],
+      "wrong": [
+        "An account was locked, then unlocked",
+        "A service was installed and started",
+        "Someone signed in twice in a minute"
+      ],
       "why": "4720 creates an account, 4732 adds a member to a local group.",
-      "hint": "What does each number record? Part 1."
+      "hint": "What does each number record? Parts 1 and 2."
     },
     {
       "id": "join",
       "prompt": "A 4732 names only a SID as the new member. How do you find which account it is?",
       "answer": "Match it to the `TargetSid` of the 4720",
-      "wrong": ["Match it to the logon id of the Subject", "Read the group's name in the event", "Search for a 4625 with the same time"],
+      "wrong": [
+        "Match it to the logon id of the Subject",
+        "Read the group's name in the event",
+        "Search for a 4625 with the same time"
+      ],
       "why": "`MemberSid` pairs with `TargetSid` of the account creation.",
-      "hint": "Which event gave the account its ID number? Part 1."
+      "hint": "Which event gave the account its ID number? Part 2."
     },
     {
       "id": "trace",
       "prompt": "You have a 4720 with a Subject and its logon id. How do you learn from where that person connected?",
       "answer": "Find the 4624 with the same logon id",
-      "wrong": ["Read the new account's description", "Count earlier 4720 events", "Find a DNS query at that time"],
+      "wrong": [
+        "Read the new account's description",
+        "Count earlier 4720 events",
+        "Find a DNS query at that time"
+      ],
       "why": "The sign-in event records how and from where.",
-      "hint": "Which event is the start of that session? Part 1."
+      "hint": "Which event is the start of that session? Part 3."
     },
     {
       "id": "judge",
-      "prompt": "`svc_backup` is created at 14:00 from the office by an admin. Is its dull name a good sign?",
-      "answer": "No, intruders pick dull names too",
-      "wrong": ["Yes, attackers pick odd names", "Yes, `svc` means it is a service", "No, admins never use dull names"],
+      "prompt": "`helpdesk` is created at 14:00 from the office by an admin. Is its ordinary name enough to close the question?",
+      "answer": "No, a name proves nothing by itself",
+      "wrong": [
+        "Yes, attackers pick odd names",
+        "Yes, as it was made in office hours",
+        "No, as admins never use such names"
+      ],
       "why": "Who made it, from where and whether it was expected decide.",
-      "hint": "What facts can be checked, and which cannot be trusted? Part 2."
+      "hint": "What can be checked, and what cannot be trusted? Part 4."
     }
   ],
   "practice": [],

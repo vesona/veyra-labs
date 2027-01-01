@@ -130,7 +130,7 @@
       "steps": [
         {
           "type": "Get-NetTCPConnection -State Listen | Sort-Object LocalPort",
-          "see": "Every port that a program is waiting on, with the local address."
+          "see": "Every port that a program is waiting on, with the local address. Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {
           "type": "Test-NetConnection localhost -Port 445",
@@ -182,7 +182,8 @@
         {
           "task": "Is something on your computer listening on port 445, and can you connect to it from the computer itself?",
           "command": "Get-NetTCPConnection -State Listen -LocalPort 445\nTest-NetConnection localhost -Port 445",
-          "output": ""
+          "output": "",
+          "note": "Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {
           "task": "Decide without typing. Why can the other PC not open the page?",

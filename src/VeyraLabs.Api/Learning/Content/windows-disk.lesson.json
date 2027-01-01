@@ -97,7 +97,7 @@
       "steps": [
         {
           "type": "Remove-Item $env:TEMP\\* -Recurse -WhatIf",
-          "see": "One line for everything that would be deleted from your temporary folder. Nothing is deleted."
+          "see": "One line for everything that would be deleted from your temporary folder. Nothing is deleted. Some \"Access is denied\" errors among the lines are normal: those items are not yours to delete."
         }
       ],
       "goals": [
@@ -167,7 +167,8 @@
         {
           "task": "What would deleting the `.tmp` files in your temporary folder do? Delete nothing.",
           "command": "Get-ChildItem $env:TEMP -File -Filter *.tmp | Remove-Item -WhatIf",
-          "output": ""
+          "output": "",
+          "note": "Some \"Access is denied\" errors among the lines are normal: those items are not yours to delete."
         },
         {
           "task": "Which step is safest first?",

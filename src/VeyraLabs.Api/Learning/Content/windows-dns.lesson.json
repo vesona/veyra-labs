@@ -114,14 +114,15 @@
       "steps": [
         {
           "type": "Get-DnsClientCache | Select-Object -First 5",
-          "see": "Five remembered answers, each with the time it has left."
+          "see": "Up to five remembered answers, each with the time it has left. The list can be empty, or PowerShell can say it found no such objects."
         }
       ],
       "goals": [
         {
           "task": "On your own Windows computer, open PowerShell. Look up `www.microsoft.com`, then find it among the remembered answers.",
           "command": "Resolve-DnsName www.microsoft.com\nGet-DnsClientCache www.microsoft.com",
-          "output": ""
+          "output": "",
+          "note": "The list can be empty, or PowerShell can say it found no such objects. Then there is no remembered answer to show."
         }
       ]
     },

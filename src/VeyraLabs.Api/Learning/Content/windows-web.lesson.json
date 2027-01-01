@@ -122,7 +122,7 @@
       "steps": [
         {
           "type": "Test-NetConnection www.microsoft.com -Port 443",
-          "see": "`TcpTestSucceeded` says whether the port answered."
+          "see": "`TcpTestSucceeded` says whether the port answered. A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."
         }
       ],
       "goals": [
@@ -141,7 +141,8 @@
         {
           "task": "For `www.microsoft.com`: does the name resolve, does port 443 answer, and which status code comes back?",
           "command": "Resolve-DnsName www.microsoft.com\nTest-NetConnection www.microsoft.com -Port 443\n(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode",
-          "output": ""
+          "output": "",
+          "note": "A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."
         },
         {
           "task": "What fits these facts?",

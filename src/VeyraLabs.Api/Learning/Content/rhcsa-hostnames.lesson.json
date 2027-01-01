@@ -88,7 +88,9 @@
       "text": [
         "Programs need addresses, and people prefer names. Finding the address for a name is called **name resolution**.",
         "The machine can look in two places. The file `/etc/hosts` is a short list kept on this machine. **DNS** is the network's phone book: a DNS server that answers for many machines.",
-        "The line `hosts:` in `/etc/nsswitch.conf` sets the order. There, files means `/etc/hosts`, which is asked first. DNS comes next, and myhostname answers for the machine's own name.",
+        "The line `hosts:` in `/etc/nsswitch.conf` sets the order. There, `files` means the hosts file.",
+        "That file is asked first.",
+        "After it comes `dns`. The last source, `myhostname`, answers for the machine's own name.",
         "Two kinds of command test this. `getent hosts` looks a name up the way programs do. `host` asks the DNS server only, and never reads `/etc/hosts`."
       ],
       "list": [
@@ -141,7 +143,8 @@
       "text": [
         "Add a line to `/etc/hosts` when this machine must know a name that DNS does not, or must not depend on DNS. It changes only this machine.",
         "A line holds the address, then the full name, then any short names, with spaces between. IPv6 addresses go on lines of their own.",
-        "The file belongs to the administrator. You can edit it with `sudo vim /etc/hosts`, or add a line with `tee -a`. Without the -a, the whole file would be replaced.",
+        "The file belongs to the administrator. You can edit it with `sudo vim /etc/hosts`, or add a line with `tee -a`.",
+        "Without `-a`, `tee` would replace the whole file.",
         "If a name has an old address, change that line or remove it. With two lines for one name, programs get the first one."
       ],
       "list": [
@@ -288,7 +291,7 @@
         {
           "task": "Check by name, with one question, that `serverb` answers.",
           "command": "ping -c 1 serverb",
-          "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- serverb ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "output": "",
           "note": "The time differs on your machine."
         },
         {

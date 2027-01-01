@@ -227,7 +227,8 @@
         "For others to reach a machine, `sshd` must run now and at boot, and the firewall must allow the `ssh` service. Both are so from the start on Rocky.",
         "The settings are in `/etc/ssh/sshd_config`, and in files in the folder `/etc/ssh/sshd_config.d`. Put your own changes in a file of your own there.",
         "**The first value read wins.** The files in that folder are read in name order, before the rest of the main file. So give your file a low number, such as `10-local.conf`.",
-        "`PermitRootLogin` decides about root. The default, prohibit-password, lets root in with a key but not with a password, and no keeps root out. `PasswordAuthentication no` turns password sign-in off for everyone.",
+        "`PermitRootLogin` decides about root. The default, `prohibit-password`, lets root in with a key but not with a password. The value `no` keeps root out.",
+        "`PasswordAuthentication no` turns password sign-in off for everyone.",
         "Check with `sudo sshd -t`, then reload. Keep your session open and try a new sign-in before you close it, or a mistake can lock you out."
       ],
       "list": [

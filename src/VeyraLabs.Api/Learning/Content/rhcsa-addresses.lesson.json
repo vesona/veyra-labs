@@ -143,7 +143,7 @@
         {
           "task": "Ping `serverb` once, and save only the line about packet loss in `ping.txt`. Print the file.",
           "command": "ping -c 1 serverb | grep loss > ping.txt\ncat ping.txt",
-          "output": "1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "output": "",
           "note": "The time differs on your machine."
         }
       ]
@@ -402,7 +402,8 @@
     {
       "title": "Mixed practice",
       "text": [
-        "These use everything from the parts above, and no goal names a command. Do them in order."
+        "These use everything from the parts above, and no goal names a command. Do them in order.",
+        "Profiles that you made earlier for `enp2s0` may still start by themselves. Delete them before you begin."
       ],
       "goals": [
         {
@@ -429,7 +430,7 @@
         {
           "task": "Check that `serverb` still answers.",
           "command": "ping -c 1 serverb",
-          "output": "PING serverb (172.25.250.11) 56(84) bytes of data.\n64 bytes from serverb.lab.example.com (172.25.250.11): icmp_seq=1 ttl=64 time=0.441 ms\n\n--- serverb ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+          "output": "",
           "note": "The time differs on your machine."
         },
         {

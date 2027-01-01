@@ -72,7 +72,7 @@ export default function PracticeDrawer({ id, machine, pc, open, setOpen, typed }
       <span className="drawer-port" data-joined={joined || undefined} aria-hidden><i /><Port state={joined ? 'on' : 'off'} size={22} /></span>
       <div className="drawer-front">
         {open ? (
-          <h2 className="drawer-title"><b>Practice</b><span className="drawer-about">{pc ? 'A PC' : 'A server'} for this lesson</span></h2>
+          <h2 className="drawer-title"><b>Practice</b><span className="drawer-about max-sm:sr-only">{pc ? 'A PC' : 'A server'} for this lesson</span></h2>
         ) : (
           <button type="button" className="drawer-title drawer-pull" aria-expanded={false} onClick={pull} title={`Open a terminal on a ${pc ? 'PC' : 'server'} for this lesson`}>
             <ChevronUp size={18} aria-hidden />
@@ -114,9 +114,8 @@ export default function PracticeDrawer({ id, machine, pc, open, setOpen, typed }
           ) : (
             <>
               <ul className="drawer-notes">
-                <li>{pc ? 'A simulated Windows 11 PC named PRACTICE-PC, where you are signed in as alex' : 'A simulated Windows Server named DC01'}. Where the lesson says your computer, here it is this one.</li>
-                <li>Names, addresses and dates on it are made up. Your own PC shows its own.</li>
-                <li>The questions that ask you to guess what a command prints show another computer.</li>
+                <li>{pc ? 'A simulated Windows 11 PC, PRACTICE-PC, signed in as alex' : 'A simulated Windows Server, DC01'}: “your computer” in the lesson.</li>
+                <li>Its names and dates are made up. The guessing questions show another computer.</li>
               </ul>
               <div className="min-h-0 flex-1">
                 <Suspense fallback={<Waiting className="p-4">Opening the terminal…</Waiting>}>

@@ -20,6 +20,7 @@
       "need": "`2>` saves error messages into a file."
     }
   ],
+  "machine": { "operations": [{"op": "rhcsa_cover_console", "args": {"password": "Practice-Root-7"}}] },
   "parts": [
     {
       "title": "Shut down and reboot",
@@ -157,7 +158,7 @@
         "Neither is saved. After the next restart the default target counts again."
       ],
       "list": [
-        "- `sudo systemctl isolate <target>`: switch now; what the target does not need is stopped\n- `sudo systemctl default`: back to the default target\n- `systemctl show -p AllowIsolate <target>`: may it be isolated?\n- `isolate rescue.target` cuts off `ssh`, and running work is stopped\n- **GRUB**: the menu shown while the machine starts; it loads the **kernel**, the core of the system\n- `systemd.unit=<target>`: added to the kernel line there, for this one start\n- if that line has `console=ttyS0` and you watch a screen, add `console=tty0` at its end\n- rescue and emergency ask for the root password\n- if the root account is locked, they open no shell"
+        "- `sudo systemctl isolate <target>`: switch now; what the target does not need is stopped\n- `sudo systemctl default`: back to the default target\n- `systemctl show -p AllowIsolate <target>`: may it be isolated?\n- `isolate rescue.target` cuts off `ssh`, and running work is stopped\n- **GRUB**: the menu shown while the machine starts; it loads the **kernel**, the core of the system\n- `systemd.unit=<target>`: added to the kernel line there, for this one start\n- if that line has `console=ttyS0` and you watch a screen, add `console=tty0` at its end\n- rescue and emergency ask for the root password\n- if the root account is locked, they open no shell\n- on this practice server, a restart shows the boot menu, and root's password is `Practice-Root-7` until you change it"
       ],
       "steps": [
         {
@@ -187,6 +188,7 @@
         }
       ],
       "goals": [
+        {"task": "Start this server once in rescue mode from the boot menu. There, save the list of active targets to `/root/rescue.txt`. Carry on, and read the file.", "answer": "- `sudo reboot`, then press an arrow key and `e`\n- add `systemd.unit=rescue.target` to the `linux` line, and start with `Ctrl+x`\n- type root's password\n- `systemctl list-units --type=target > /root/rescue.txt`\n- `exit`, then `sudo cat /root/rescue.txt`", "working": ["The file lists `rescue.target`. The default target did not change."]},
         {
           "task": "Find out whether `multi-user.target` may be isolated.",
           "command": "systemctl show -p AllowIsolate multi-user.target",

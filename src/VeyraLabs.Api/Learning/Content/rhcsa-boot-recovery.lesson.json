@@ -11,6 +11,7 @@
     "rhcsa-boot-targets"
   ],
   "machine": {
+    "operations": [{"op": "rhcsa_cover_console", "args": {"password": "Practice-Root-7"}}],
     "setup": [
       "echo 'UUID=0000-missing /data9 xfs defaults 0 0' >> /etc/fstab"
     ]
@@ -34,7 +35,7 @@
         "**GRUB** is the boot loader: the small program that loads the **kernel**, the core of the system. Before it does, you can change how this one start goes."
       ],
       "list": [
-        "- a menu entry is one way to start the machine\n- the line starting with `linux` holds the words given to the kernel\n- `e`: edit the highlighted entry\n- `Ctrl+e`: jump to the end of a line\n- `Ctrl+x`: start with your change\n- the change is used once and not saved\n- at the machine's own screen you may restart without `sudo`\n- if the `linux` line has `console=ttyS0` and you watch a screen, add `console=tty0` at its very end, or no prompt shows"
+        "- a menu entry is one way to start the machine\n- the line starting with `linux` holds the words given to the kernel\n- `e`: edit the highlighted entry\n- `Ctrl+e`: jump to the end of a line\n- `Ctrl+x`: start with your change\n- the change is used once and not saved\n- at the machine's own screen you may restart without `sudo`\n- if the `linux` line has `console=ttyS0` and you watch a screen, add `console=tty0` at its very end, or no prompt shows\n- on this practice server, a restart shows the boot menu, and root's password is `Practice-Root-7` until you change it"
       ],
       "steps": [
         {
@@ -197,6 +198,7 @@
         "Use what this lesson taught."
       ],
       "goals": [
+        {"task": "Nobody knows root's password any more. Give root the new password `Solo-Pass-42` from this server's boot menu, and leave the server starting normally.", "answer": "- `sudo reboot`, then press an arrow key in the menu\n- press `e`, add `init=/bin/bash` to the `linux` line, and start with `Ctrl+x`\n- `mount -o remount,rw /`, then `passwd root`\n- `touch /.autorelabel`, then `exec /usr/sbin/init`\n- if it stops in emergency mode, switch off the bad line in `/etc/fstab` as in part 5, and restart\n- sign in with `su -` and the new password", "working": ["If nobody can sign in after the start, the label repair was missed. Do the steps again."]},
         {
           "task": "Keep a copy of `/etc/fstab` as `/root/fstab.old`, then check the real file for mistakes without mounting anything. Prove that the copy exists.",
           "command": "sudo cp /etc/fstab /root/fstab.old\nsudo findmnt --verify\nsudo ls /root/fstab.old",

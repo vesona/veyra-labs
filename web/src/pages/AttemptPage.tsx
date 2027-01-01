@@ -15,7 +15,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, Part, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Bench, Button, Difficulty, KeepOptions, Loading, Modal, Note, RuledLabel, TextButton, Title, Waiting, cn } from '../components/ui'
+import { Alert, Badge, Bench, Button, Difficulty, KeepOptions, Loading, Modal, Note, RuledLabel, TextButton, Tick, Title, Waiting, cn } from '../components/ui'
 import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { lasting } from '../lib/clock'
@@ -143,8 +143,10 @@ export default function AttemptPage() {
   const card = attempt.debrief?.card
   const project = attempt.project
   const rhcsa = isRhcsa(attempt.exerciseId)
-  const walked = attempt.events.some((e) => e.action === 'Walkthrough started')
-  const walking = active && walked && !took
+  const walkOpened = attempt.events.some((e) => e.action === 'Walkthrough started')
+  // The try is practice only once the app has run part of the solution.
+  const walked = attempt.events.some((e) => e.action === 'Walkthrough ran a command')
+  const walking = active && walkOpened && !took
   const scripting = active && !!project?.script && attempt.environmentAvailable
   // PowerShell and Python tasks run on this computer, so the Linux terminal has no part in them.
   const terminal = !project?.script || project.script === 'bash'
@@ -216,17 +218,17 @@ export default function AttemptPage() {
           <p className="label">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
           <Title as="h1" size="lg" className="mt-1 leading-tight">{attempt.title}</Title>
           <Task text={attempt.ticket} className="mt-2.5" />
-          {/* A task that comes back is done from memory, so it names no lesson. */}
-          {active && !attempt.blindRetry && !walking && <AtHand during exercise={attempt.exerciseId} skills={[]} className="mt-4" />}
+          {/* Without help, no lesson is pointed to either. */}
+          {active && !attempt.withoutHelp && !walking && <AtHand during exercise={attempt.exerciseId} skills={[]} className="mt-4" />}
         </Sheet>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
         {/* A practice task for the exam has nobody behind it to ask. */}
         <div className="mt-3 empty:hidden">{active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}</div>
-        {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
+        {active && !walking && !project && !attempt.labId && !attempt.withoutHelp && (
           <p className="mt-3 text-sm">
-            {walked ? <><TextButton onClick={() => takeOver(false)}>Back to the walkthrough</TextButton><span className="text-muted"> · this attempt counts as practice</span></>
+            {walkOpened ? <><TextButton onClick={() => takeOver(false)}>Back to the walkthrough</TextButton>{walked && <span className="text-muted"> · this attempt counts as practice</span>}</>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
-                  description="The app plays the tested solution on your simulated server, one step at a time, and says why. This attempt then counts as practice, not as solved.">
+                  description="The app plays the tested solution on your simulated server, one step at a time, and says why. Reading it costs nothing. Once it runs a command, this attempt counts as practice. Your next one counts as usual, and you can open the walkthrough again any time.">
                   Walk me through it
                 </ConfirmButton>}
           </p>
@@ -303,14 +305,14 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={!terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
+            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={!terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.withoutHelp ? 'Man pages and --help are there, as in the exam.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
                   <Note key={h.level} tone="accent" className="unroll mb-2 reading-face whitespace-pre-line">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
                     {attempt.exerciseId.startsWith('rhcsa-') && h.level === attempt.hintCount ? <Answer text={h.text} /> : <KeepOptions text={h.text} />}
                   </Note>
                 ))}
-              {!attempt.blindRetry && <div className="flex flex-wrap items-center gap-3">
+              {!attempt.withoutHelp && <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
                   onClick={() => act('hint', 'hints')}>
                   {/* The last hint of an RHCSA task is the app's tested answer. */}
@@ -318,6 +320,11 @@ export default function AttemptPage() {
                 </Button>
                 <span className="text-sm text-muted">{guessFirst(attempt) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
               </div>}
+              {rhcsa && (
+                <Tick className="mt-3 text-sm" checked={!!attempt.withoutHelp} disabled={!!busy} onChange={(e) => act('help', 'without-help', { off: e.target.checked })}>
+                  Try it without help
+                </Tick>
+              )}
             </Step>
 
             <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
@@ -404,7 +411,7 @@ export default function AttemptPage() {
       {terminal && !reviewBeside && (
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
         {rhcsa && (
-          <div className="border-b border-line px-3 py-1.5 empty:hidden"><AiModeBadge key={attempt.status} attemptId={attempt.id} /></div>
+          <div className="border-b border-line px-3 py-1.5 empty:hidden"><AiModeBadge key={`${attempt.status} ${attempt.withoutHelp}`} attemptId={attempt.id} /></div>
         )}
         {desktop && (problemDesk || attempt.environmentAvailable) && (
           <Suspense fallback={null}>

@@ -23,6 +23,7 @@ public static class AttemptApi
         api.MapPost("/attempts/{id}/script/allow", (string id, HttpRequest http, AttemptService attempts) => attempts.AllowScriptsAsync(id, Code(http)));
         api.MapPost("/attempts/{id}/check", (string id, HttpRequest http, AttemptService attempts) => attempts.CheckProgressAsync(id, Code(http)));
         api.MapPost("/attempts/{id}/hints", (string id, AttemptService attempts) => attempts.RequestHint(id));
+        api.MapPost("/attempts/{id}/without-help", (string id, HelpChoice choice, AttemptService attempts) => attempts.SetWithoutHelp(id, choice.Off));
         api.MapPost("/attempts/{id}/submit", (string id, SubmitRequest r, HttpRequest http, AttemptService attempts) => attempts.SubmitAsync(id, r.Text, Code(http), r.AskCause));
         api.MapGet("/attempts/{id}/cause", (string id, AttemptService attempts) => attempts.CauseQuestionFor(id));
         api.MapPost("/attempts/{id}/cause", (string id, CauseRequest r, AttemptService attempts) => attempts.NameCauseAsync(id, r.Cause));

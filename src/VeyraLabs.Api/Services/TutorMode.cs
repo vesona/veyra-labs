@@ -14,38 +14,51 @@ public sealed record AiMode(string Badge, int Tier, bool Locked, string Why);
 public sealed partial class AttemptService
 {
     public const int CommandsBeforeAi = 2;
-    private const string RetryWhy = "This is a blind retry: solve it from memory, man pages, --help and /usr/share/doc.";
+    private const string WithoutHelpWhy = "You chose to try this one without help. Untick that under the task to get it back.";
+    // The learner's own choice for a try, kept in its log: whichever of the two was written last holds.
+    private const string HelpOff = "Chose to try without help", HelpOn = "Turned help back on";
 
     /// <summary>A practice task of the RHCSA track. Mock exams have their own, stricter rule.</summary>
     public static bool IsRhcsaTask(ExerciseDefinition? exercise) => exercise is { Category: "RHCSA", Exam: null };
 
     /// <summary>Whether the app has shown this attempt its own solution: the last hint, or a walkthrough.</summary>
     private bool AnswerShown(AttemptRecord a, ExerciseDefinition exercise, Helped? helped = null) =>
-        a.Hints >= exercise.Hints.Length
-        || (helped is null ? store.Events(a.Id).Any(e => e.Action == Walkthroughs.Started) : helped.ByWalkthrough.Contains(a.Id));
+        a.Hints >= exercise.Hints.Length || ByWalkthrough(a, helped);
+
+    private bool ByWalkthrough(AttemptRecord a, Helped? helped) => helped is null ? Walked(a.Id) : helped.ByWalkthrough.Contains(a.Id);
 
     // The attempts that had help, read once for a page about all of them. Without it, each attempt is asked about on its own.
     private sealed record Helped(HashSet<string> ByWalkthrough, HashSet<string> ByTutor);
 
-    // Failed, given up after trying, or answered by the app. Solving it without the answer clears the mark.
+    // Failed, given up after trying, or answered by the app. Solving it without the answer clears the mark. A missed task
+    // comes back in the study plan with all its help. A walkthrough is there to be read, so a go with one is never a miss.
     private bool Missed(AttemptRecord a, ExerciseDefinition exercise, Helped? helped = null) => a.Status switch
     {
         "completed" => !a.Resolved || AnswerShown(a, exercise, helped),
-        "walked" => true,
-        "abandoned" => AnswerShown(a, exercise, helped) || store.Steps(a.Id).Length >= CommandsBeforeAi,
+        "abandoned" => !ByWalkthrough(a, helped) && (AnswerShown(a, exercise, helped) || store.Steps(a.Id).Length >= CommandsBeforeAi),
         _ => false,
     };
 
-    /// <summary>Another go at a task that was missed the last time it was worked.</summary>
-    private bool IsBlindRetry(AttemptRecord attempt) =>
-        MissedLast(attempt.ExerciseId, store.AttemptsAt(attempt.ExerciseId).Where(a => a.Id != attempt.Id && a.StartedAt < attempt.StartedAt));
-
-    // Whether the newest go that counts was missed. An attempt given up before trying does not count.
+    // Whether the newest go that counts was missed. A walkthrough does not count, nor does a go given up before trying.
     private bool MissedLast(string exerciseId, IEnumerable<AttemptRecord> goes, Helped? helped = null)
     {
         if (library.Find(exerciseId) is not { } exercise || !IsRhcsaTask(exercise)) return false;
-        var last = goes.Where(a => a.Status is "completed" or "walked" || Missed(a, exercise, helped)).MaxBy(a => a.StartedAt);
+        var last = goes.Where(a => a.Status == "completed" || Missed(a, exercise, helped)).MaxBy(a => a.StartedAt);
         return last is not null && Missed(last, exercise, helped);
+    }
+
+    /// <summary>Whether the learner asked to do this try with no hints, walkthrough or AI.</summary>
+    private bool ChoseNoHelp(AttemptRecord attempt) =>
+        store.Events(attempt.Id).LastOrDefault(e => e.Action is HelpOff or HelpOn)?.Action == HelpOff;
+
+    /// <summary>Takes the help away for this try, or gives it back.</summary>
+    public AttemptView SetWithoutHelp(string id, bool on)
+    {
+        var attempt = Active(id);
+        if (!IsRhcsaTask(Exercise(attempt))) throw new LabException("Only an RHCSA task has this choice.", 409);
+        if (ChoseNoHelp(attempt) != on)
+            store.AddEvent(id, on ? HelpOff : HelpOn, on ? "No hints, walkthrough or AI until it is turned back on." : "Hints, walkthrough and AI are back.");
+        return View(attempt);
     }
 
     // A command or two of their own, or a look at the documentation, before asking.
@@ -70,7 +83,7 @@ public sealed partial class AttemptService
         // The answer of a finished attempt is also the answer of one that is open again.
         var open = Open(attempt) ? attempt : store.OpenAttempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId);
         if (open is null) return new("AI: Debrief", 0, false, "");
-        if (IsBlindRetry(open)) return new("AI: Locked (Blind Retry)", 0, true, RetryWhy);
+        if (ChoseNoHelp(open)) return new("AI: Off (your choice)", 0, true, WithoutHelpWhy);
         if (open.Id != attempt.Id) return new("AI: Locked (task open again)", 0, true, "This task is open again, so its review waits until you finish it.");
         var shown = AnswerShown(attempt, exercise);
         if (!shown && !HasTried(attempt.Id))
@@ -87,18 +100,15 @@ public sealed partial class AttemptService
     public void RefuseAi(string? attemptId)
     {
         if (ModeOf(attemptId) is { Locked: true } mode) throw new LabException(mode.Why, 409);
-        // With no task named, a blind retry somewhere still counts: the question could be about it.
-        if (string.IsNullOrEmpty(attemptId) && store.OpenAttempts().Any(IsBlindRetry))
-            throw new LabException("A blind retry is open. Finish it or give it up first.", 409);
     }
 
-    /// <summary>Hints and walkthroughs stay away from a blind retry too.</summary>
-    private void RefuseOnRetry(AttemptRecord attempt)
+    /// <summary>Hints and walkthroughs stay away too from a try the learner chose to do without help.</summary>
+    private void RefuseWithoutHelp(AttemptRecord attempt)
     {
-        if (IsBlindRetry(attempt)) throw new LabException(RetryWhy, 409);
+        if (ChoseNoHelp(attempt)) throw new LabException(WithoutHelpWhy, 409);
     }
 
-    public void RefuseOnRetry(string id) => RefuseOnRetry(Find(id));
+    public void RefuseWithoutHelp(string id) => RefuseWithoutHelp(Find(id));
 
     /// <summary>The task behind an attempt, filled with its values, when it is an RHCSA practice task.</summary>
     public ExerciseDefinition? RhcsaTask(string? attemptId) =>

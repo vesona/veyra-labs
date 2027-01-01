@@ -16,7 +16,8 @@ Grading reads the result, never the commands you typed. Any way that works passe
 - Checks for damage look for things that worked before and must still work.
 - **Start over** sets the server up again. Hints and your note stay, so the score cannot be reset.
 - **Give up** ends the attempt. It does not change skills or XP.
-- **Walkthrough**: the app plays its solution on your server. The attempt counts as practice: no score, no XP.
+- **Walkthrough**: the app plays its solution on your server. Reading it costs nothing. Once it has run a command, that
+  attempt counts as practice: no score, no XP. Later attempts count as usual, and it can be opened on any of them.
 - An open simulated problem is kept when the app restarts.
 - With Consequences on, a rack's ticket that you close unresolved can come back in that room.
 

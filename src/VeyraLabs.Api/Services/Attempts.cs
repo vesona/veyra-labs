@@ -79,8 +79,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public ExamView? Exam { get; init; }
     /// <summary>Open on a simulated server where nothing the learner did has changed anything yet. Only set when one attempt is asked for.</summary>
     public bool Untouched { get; init; }
-    /// <summary>A task missed last time, done again without hints, walkthrough or AI.</summary>
-    public bool BlindRetry { get; init; }
+    /// <summary>The learner chose to do this try with no hints, walkthrough or AI.</summary>
+    public bool WithoutHelp { get; init; }
     /// <summary>Time its page was out of sight, left out of its clock.</summary>
     public int AwaySeconds { get; init; }
     /// <summary>It has no clock.</summary>
@@ -90,6 +90,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>
 public sealed record ServerHealth(string Status, bool Healthy, string Ticket = "", bool Off = false, string[]? Broke = null);
 public sealed record PowerRequest(bool On);
+/// <summary>Off takes the help away for a try; false gives it back.</summary>
+public sealed record HelpChoice(bool Off);
 public sealed record ScreenText(string Command, string Output);
 
 /// <summary>The lifecycle of one exercise attempt: prepare, investigate, hint, submit, restore.</summary>
@@ -231,8 +233,10 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         finally { gate.Release(); }
     }
 
-    /// <summary>Whether the app played this attempt's solution for the learner, in part or in full.</summary>
-    public bool Walked(string id) => store.Events(id).Any(e => e.Action == Walkthroughs.Started);
+    /// <summary>
+    /// Whether the app ran any of the solution on this attempt's server. Only reading a walkthrough's first step is not that.
+    /// </summary>
+    public bool Walked(string id) => store.Events(id).Any(e => e.Action == Walkthroughs.Ran);
 
     /// <summary>Scripting tasks keep no steps, and neither does a real VM, so nothing is said about those.</summary>
     private bool Untouched(AttemptView view) =>
@@ -292,7 +296,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     {
         var attempt = Active(id);
         RefuseDuringExam();
-        RefuseOnRetry(attempt);
+        RefuseWithoutHelp(attempt);
         if (GuessFirst(attempt)) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
         var ladder = Exercise(attempt).Hints.Length;
         if (attempt.Hints >= ladder) throw new LabException("There are no more hints for this problem.", 409);

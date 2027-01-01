@@ -15,8 +15,9 @@ Each solved task is marked:
 A solved task becomes due again with the same spacing as questions. At most 2 due tasks are asked for in one day.
 On a [review day](../guide.md#review-days) (off unless turned on) it is up to 6 solved tasks, due or not, soonest due first.
 
-**Blind retry.** A task you missed is done again with no hints, walkthrough or AI. Missed means: not solved, the answer
-was shown (last hint or walkthrough), or given up after at least two commands. Solving it clears the mark.
+**Missed tasks** come back in the study plan and on Today, with all their help. Missed means: not solved, the answer was
+shown (last hint), or given up after at least two commands. Solving it clears the mark. A walkthrough never counts as a
+miss.
 
 **Weak areas.** After a mock exam, up to 3 tasks are picked, one for each area that failed, until you solve one there.
 

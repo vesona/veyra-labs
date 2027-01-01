@@ -59,7 +59,7 @@ public sealed class RhcsaTutorTests(AppFactory factory) : IClassFixture<AppFacto
     }
 
     [Fact]
-    public async System.Threading.Tasks.Task Help_opens_in_steps_and_a_missed_task_is_retried_without_it()
+    public async System.Threading.Tasks.Task Help_opens_in_steps_stays_on_a_missed_task_and_goes_only_when_asked()
     {
         var client = factory.CreateClient();
         async System.Threading.Tasks.Task<JsonElement> Send(HttpMethod method, string path, object? body = null)
@@ -94,13 +94,65 @@ public sealed class RhcsaTutorTests(AppFactory factory) : IClassFixture<AppFacto
         var attempts = factory.Services.GetRequiredService<VeyraLabs.Api.Services.AttemptService>();
         Assert.Equal(["rhcsa-storage-lvm"], attempts.Track(DateTimeOffset.Now).Retries);
 
+        // The next try has help like a first one. It is looked at here only through what a first try would give.
         var again = await Start();
-        Assert.Equal("AI: Locked (Blind Retry)", await Badge(again));
-        Assert.Equal("AI: Locked (Blind Retry)", await Badge(first));
+        Assert.Equal("AI: Locked (try first)", await Badge(again));
+        await Type(again, "lsblk", "sudo vgs");
+        Assert.Equal("AI: Hints (Tier 1 of 3)", await Badge(again));
+
+        System.Threading.Tasks.Task<HttpResponseMessage> Help(bool off) => client.PostAsJsonAsync($"/api/attempts/{again}/without-help", new { off });
+        Assert.Equal(HttpStatusCode.OK, (await Help(true)).StatusCode);
+        Assert.Equal("AI: Off (your choice)", await Badge(again));
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"/api/attempts/{again}/hints", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync($"/api/attempts/{again}/walk", new { })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await Ask(again)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await Ask(null)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await Help(false)).StatusCode);
+        Assert.Equal("AI: Hints (Tier 1 of 3)", await Badge(again));
+        await Send(HttpMethod.Post, $"/api/attempts/{again}/hints", new { });
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task A_walkthrough_costs_nothing_on_a_later_try()
+    {
+        const string id = "rhcsa-users-switch";
+        var client = factory.CreateClient();
+        var attempts = factory.Services.GetRequiredService<VeyraLabs.Api.Services.AttemptService>();
+        async System.Threading.Tasks.Task<JsonElement> Post(string path, object body)
+        {
+            var response = await client.PostAsJsonAsync(path, body);
+            var text = await response.Content.ReadAsStringAsync();
+            Assert.True(response.IsSuccessStatusCode, text);
+            return JsonDocument.Parse(text).RootElement;
+        }
+        async System.Threading.Tasks.Task<string> Start() => (await Post("/api/attempts", new { exerciseId = id, seed = 0 })).GetProperty("id").GetString()!;
+        async System.Threading.Tasks.Task<string> Finish(string attempt) => (await Post($"/api/attempts/{attempt}/submit", new { text = "" })).GetProperty("status").GetString()!;
+
+        // Opened and read, nothing run: an ordinary try.
+        var read = await Start();
+        await Post($"/api/attempts/{read}/walk", new { });
+        Assert.False(attempts.Walked(read));
+
+        await Connect(read);
+        await Post($"/api/attempts/{read}/walk/run", new { step = 0 });
+        Assert.Equal("walked", await Finish(read));
+        Assert.DoesNotContain(id, attempts.Track(DateTimeOffset.Now).Retries);
+
+        // Stopped after the app had run a step: not a miss either, and the walkthrough opens again.
+        var stopped = await Start();
+        await Post($"/api/attempts/{stopped}/walk", new { });
+        await Connect(stopped);
+        await Post($"/api/attempts/{stopped}/walk/run", new { step = 0 });
+        await Post($"/api/attempts/{stopped}/abandon", new { });
+        Assert.DoesNotContain(id, attempts.Track(DateTimeOffset.Now).Retries);
+    }
+
+    // A terminal that stays open, for a walkthrough to type in.
+    private async System.Threading.Tasks.Task Connect(string attemptId)
+    {
+        var attempts = factory.Services.GetRequiredService<VeyraLabs.Api.Services.AttemptService>();
+        await factory.Services.GetRequiredService<VeyraLabs.Api.TerminalRegistry>()
+            .OpenAsync("test-" + attemptId, attempts.Terminal(attemptId), 100, 30, CancellationToken.None, attemptId: attemptId);
     }
 
     private async System.Threading.Tasks.Task Type(string attemptId, params string[] lines)

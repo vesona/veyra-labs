@@ -150,6 +150,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(TuningResult))]
 [JsonSerializable(typeof(ServerHealth))]
 [JsonSerializable(typeof(PowerRequest))]
+[JsonSerializable(typeof(HelpChoice))]
 [JsonSerializable(typeof(RackState))]
 [JsonSerializable(typeof(ScreenText))]
 [JsonSerializable(typeof(Veyra.Labs.Simulated.DeskMachine))]

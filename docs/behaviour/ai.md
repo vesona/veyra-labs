@@ -38,10 +38,13 @@ The badge says how far it may help.
 | Hints, tier 1 | One nudge and where to read. No command with options |
 | Hints, tier 2 (after a hint) | The command and options, without this task's values |
 | Hints, tier 3 (after the answer was shown) | Explains the app's tested answer |
-| Locked (Blind Retry) | No help on a retry of a missed task |
+| Off (your choice) | You ticked **Try it without help** |
 | Locked (Exam Mode) | No help anywhere while a mock exam runs |
 | Debrief | The task is finished |
 | Concept | You are not on an RHCSA task |
+
+**Try it without help** is a box under the task, off on every new try. While ticked there are no hints, walkthrough,
+lesson link or AI for that try. Untick it to get them back. A missed task has all its help like any other.
 
 ## Other uses
 

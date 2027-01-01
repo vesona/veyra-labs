@@ -15,9 +15,9 @@ export default function AiModeBadge({ attemptId, always, onlyLocked }: { attempt
     const timer = setInterval(reload, 4000)
     return () => clearInterval(timer)
   }, [reload])
-  // With no AI set up there is nothing to unlock. An exam or a retry still says that it is worked without help.
+  // With no AI set up there is nothing to unlock. An exam still says that it is worked without help.
   const { ready } = useAiReady()
-  if (!ready && !data?.badge.match(/Exam|Retry/)) return null
+  if (!ready && !data?.badge.includes('Exam')) return null
   // Other problems keep the lab partner as it is, so they have nothing to announce.
   if (!data || (!always && data.badge === 'AI: Concept') || (onlyLocked && !data.locked)) return null
   return (

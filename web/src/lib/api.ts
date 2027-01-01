@@ -14,8 +14,8 @@ export type ExamTask = { id: string; area: string; text: string; passed: boolean
 export type Attempt = {
   /** A timed mock exam: its clock and tasks. */
   exam?: { minutes: number; endsAt: string; tasks: ExamTask[] } | null
-  /** A task missed last time, done again without hints, walkthrough or AI. */
-  blindRetry?: boolean
+  /** The learner chose to do this try with no hints, walkthrough or AI. */
+  withoutHelp?: boolean
   /** Seconds its page was out of sight, left out of its clock. */
   awaySeconds?: number
   /** Started with the timer off: there is no clock. */

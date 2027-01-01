@@ -128,8 +128,8 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
   })
   // One task is asked for once, for its first reason.
   const redo = [
-    ...again(track.retries, 'missed last time, now without help', 'missed last time'),
-    ...again(track.due, 'solved before, due again without help', 'solved before'),
+    ...again(track.retries, 'missed last time', 'missed last time'),
+    ...again(track.due, 'solved before, due again', 'solved before'),
     ...again(track.weak, 'weak in your last mock exam', 'weak area'),
   ].filter((e, i, list) => list.findIndex((x) => x.id === e.id) === i)
   // A review day has no plan day: its list is what is to be done again.

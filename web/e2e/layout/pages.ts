@@ -71,6 +71,12 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: 'Look inside' }).click()
     await expect(page.getByRole('region', { name: /^Inside / })).toBeVisible()
   },
+  'an RHCSA task': async (page) => {
+    await workIn(page, 'rocky')
+    const task = await (await page.request.post('/api/attempts', { data: { exerciseId: 'rhcsa-docs-account' } })).json() as { id: string }
+    await page.goto(`/attempts/${task.id}`)
+    await connected(page)
+  },
   'a mock exam': async (page) => {
     await workIn(page, 'rocky')
     const exam = await (await page.request.post('/api/attempts', { data: { exerciseId: 'rhcsa-exam-1' } })).json() as { id: string }

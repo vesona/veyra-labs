@@ -17,7 +17,7 @@ namespace VeyraLabs.Api.Learning
     public sealed record TaskMark(string Id, string Mark);
 
     /// <summary>
-    /// The plan fitted to the learner, the tasks whose next go is blind, the solved tasks due again, how each solved task
+    /// The plan fitted to the learner, the tasks missed last time, the solved tasks due again, how each solved task
     /// stands and one task for each area the last mock exam found weak. Other progress comes from the lessons and exercises.
     /// </summary>
     public sealed record RhcsaTrack(PlanDay[] Days, string[] Retries, string[] Due, TaskMark[] Marks, string[] Weak, Pace Pace);
@@ -74,7 +74,7 @@ namespace VeyraLabs.Api.Services
                 Date("studyStart"), Date("examDate"), Number("studyHours", 0), (int)Number("studyDays", 7), ReviewDays());
             var reviewing = pace.ReviewDay > 0;
 
-            var helped = new Helped(store.AttemptsWithEvent(Walkthroughs.Started), store.AttemptsWithTutor());
+            var helped = new Helped(store.AttemptsWithEvent(Walkthroughs.Ran), store.AttemptsWithTutor());
             var retries = attempts.GroupBy(a => a.ExerciseId).Where(goes => MissedLast(goes.Key, goes, helped)).Select(goes => goes.Key).ToArray();
             var marks = new List<TaskMark>();
             var due = new List<(string Id, DateTimeOffset Since)>();
@@ -129,7 +129,7 @@ namespace VeyraLabs.Api.Services
         private Memory? Remembered(ExerciseDefinition exercise, IEnumerable<AttemptRecord> goes, Helped helped)
         {
             Memory? memory = null;
-            foreach (var a in goes.Where(a => a.Status is "completed" or "walked" || Missed(a, exercise, helped)))
+            foreach (var a in goes.Where(a => a.Status == "completed" || Missed(a, exercise, helped)))
                 memory = ReviewSchedule.After(memory, a.Status == "completed" && a.Resolved && !AnswerShown(a, exercise, helped),
                     !Alone(a, exercise, helped), a.EndedAt ?? a.StartedAt);
             return memory;

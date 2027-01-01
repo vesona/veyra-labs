@@ -22,6 +22,8 @@
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
+- A task you missed or stopped comes back with all its help. To test yourself, tick **Try it without help**.
+- Reading a walkthrough costs nothing. Only a try where it ran a command counts as practice, and later tries are as usual.
 - Asking the lab partner for practice or an explanation of a lesson is no longer held back as if you asked for an answer.
 - The RHCSA study plan can keep review days free before your exam. Choose how many under your dates on Today, or in
   Settings. It is off until you turn it on.

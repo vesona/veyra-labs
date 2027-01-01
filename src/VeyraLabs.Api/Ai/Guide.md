@@ -142,9 +142,9 @@ Start the local server in LM Studio, Unsloth or Basalt, then open Settings, Gene
 lists downloaded models with Load and Unload, and the model menu at the top has the same two. They work with LM Studio, Unsloth and Basalt; a key for Unsloth must be a full access one. The model never decides your score.
 
 ## RHCSA practice
-Words: rhcsa ex200 exam badge locked hint hints tier show answer blind retry rocky mock study plan date review days
+Words: rhcsa ex200 exam badge locked hint hints tier show answer without help walkthrough missed rocky mock study plan date review days
 
-On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. It is locked during a mock exam, and on a blind retry, which is another go at a task you missed: there are no hints or walkthrough either until you solve it alone or give it up. After marking, the lab partner explains what failed.
+On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. A task you missed comes back with all its help. To test yourself, tick Try it without help under the task: hints, walkthrough and AI are off until you untick it. There is also no help during a mock exam. A walkthrough can be read on any try. It costs nothing later, and only a try where it ran a command counts as practice. After marking, the lab partner explains what failed.
 Today has the study plan. Under its list you set your exam date and study time, and can keep 1 to 14 review days before the exam. Those days have nothing new, only tasks to do again.
 
 ## Appearance and accessibility

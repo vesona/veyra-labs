@@ -1,75 +1,179 @@
 {
   "id": "windows-disk",
   "os": "windows",
+  "ownPc": true,
   "order": 117,
   "title": "When a volume fills up",
   "skill": "windows-storage",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "From disk to volume, finding what grew, freeing space safely and keeping it from filling again.",
-  "after": [
-    "windows-tasks"
-  ],
+  "after": ["windows-powershell-basics", "windows-tasks"],
   "parts": [
     {
       "title": "Disks, partitions and volumes",
       "text": [
-        "A **disk** is the hardware, or a virtual one. It is divided into **partitions**. A **volume** is a formatted space that Windows can use, usually with a letter such as `C:` or `D:`. Server disks are often **GPT**, the newer layout for the partition table.",
-        "`Get-Disk`, `Get-Partition` and `Get-Volume` show the three levels. **NTFS** is the usual file system. **ReFS** is used for some large data volumes."
+        "A **disk** is the hardware that stores data, or a virtual one. It is divided into **partitions**.",
+        "A **volume** is a formatted space that Windows can use, usually with a letter such as `C:` or `D:`.",
+        "**GPT** and **MBR** are two layouts for the table that says where the partitions are. GPT is the newer one.",
+        "Several of these commands only answer in PowerShell run as administrator."
       ],
+      "list": [
+        "- `Get-Disk`: the disks\n- `Get-Partition`: the partitions on them\n- `Get-Volume`: the volumes\n- NTFS: the usual Windows file system. ReFS: used for some large data volumes"
+      ],
+      "steps": [{"type": "Get-Partition", "see": "Each partition with its disk, its size and its drive letter, if it has one."}],
       "walk": [
         {
           "command": "Get-Disk | Format-Table Number,PartitionStyle,Size",
           "output": "Number PartitionStyle        Size\n------ --------------        ----\n     0 MBR            64424509440",
-          "note": "One disk of 64 billion bytes. MBR is the older partition layout, still seen on virtual machines."
+          "note": "One disk of about 64 billion bytes, with the older MBR layout, still seen on virtual machines."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find which partition layout your disk uses.",
+          "command": "Get-Disk | Format-Table Number, PartitionStyle, Size",
+          "output": ""
         }
       ]
     },
     {
       "title": "How full is it?",
       "text": [
-        "`Get-Volume` shows each volume's size and the space left. A full volume breaks things in ways that do not mention disks: programs cannot save, databases stop, updates fail and logs go quiet.",
-        "For example, a backup on a server reports success for months, then fails with an unclear error the week `C:` runs out of room.",
-        "A full system volume is the most serious, because Windows itself needs room to work."
+        "A full volume breaks things in ways that do not mention disks: programs cannot save, databases stop, updates fail and logs go quiet.",
+        "A full system volume, usually `C:`, is the most serious, because Windows itself needs room to work."
       ],
+      "list": [
+        "- `Get-Volume`: size and room left of each volume\n- `SizeRemaining`: the room left, in bytes\n- `Size`: the whole size, in bytes\n- `-DriveLetter C`: one volume"
+      ],
+      "steps": [{"type": "Get-Volume -DriveLetter C", "see": "One volume with its file system, health, room left and size."}],
       "walk": [
         {
           "command": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,SizeRemaining,Size",
           "output": "DriveLetter FileSystemLabel SizeRemaining        Size\n----------- --------------- -------------        ----\n          C Windows           56898732032 63597178880\n                                154701824   824176640",
           "note": "Sizes are in bytes. The row with no letter is a partition Windows keeps for itself."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Show only the room left on your system volume.",
+          "command": "(Get-Volume -DriveLetter C).SizeRemaining",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Find what grew",
       "text": [
-        "`Get-ChildItem -Recurse -File` piped to `Sort-Object Length -Descending` lists files, largest first. It leaves out hidden files. Also look at when they changed: what grew recently is more telling than what has always been large.",
-        "Size says nothing about whether a file is needed. Data, audit records and backups are often the largest and the ones to keep. Ask what writes a file and who reads it.",
-        "For example, a folder of 40 GB `.bak` files turns out to be the only copies of the finance database. You ask its owner before moving anything."
+        "List the files, largest first. Also look at when they changed: what grew recently tells more than what has always been large.",
+        "Size says nothing about whether a file is needed. Data, audit records and backups are often the largest, and the ones to keep. Ask what writes a file and who reads it."
+      ],
+      "list": [
+        "- `Get-ChildItem <folder> -Recurse -File`: every file in it and below\n- `Sort-Object Length -Descending`: largest first\n- `Select-Object -First <number>`: only the first few\n- `-ErrorAction SilentlyContinue`: do not print errors for folders you may not read\n- Hidden files are left out unless you add `-Force`"
+      ],
+      "steps": [
+        {
+          "type": "Get-ChildItem C:\\Windows\\Logs -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 5 Length, LastWriteTime, FullName",
+          "see": "The five largest files among Windows' logs, with when each last changed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the three largest files in your Downloads folder.",
+          "command": "Get-ChildItem $HOME\\Downloads -Recurse -File | Sort-Object Length -Descending | Select-Object -First 3 Length, Name",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Free space safely",
       "text": [
-        "Remove only what you understand, such as old temporary files or logs past the time they must be kept. When unsure, move it to another volume instead of deleting it.",
-        "A program may still hold a file open. Deleting it then may fail, or the space may not come back until the program lets go.",
-        "For example, a log viewer left open can keep a deleted file's room taken until you close it."
+        "Remove only what you understand, such as old temporary files, or logs past the time they must be kept. When unsure, move a file to another volume instead of deleting it.",
+        "A program may still hold a file open. Deleting it then may fail, or the room may not come back until the program lets go."
+      ],
+      "list": [
+        "- `Move-Item <file> <folder>`: move it elsewhere\n- `Remove-Item <file>`: delete it for good\n- `-WhatIf`: say what would happen, and do nothing"
+      ],
+      "steps": [
+        {
+          "type": "Remove-Item $env:TEMP\\* -Recurse -WhatIf",
+          "see": "One line for everything that would be deleted from your temporary folder. Nothing is deleted."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you check?",
+          "record": "You deleted a 20 GB log.\nThe free space has not changed.",
+          "answer": "Which program still holds the file open."
+        }
       ]
     },
     {
       "title": "Make it stop coming back",
       "text": [
-        "Deleting by hand buys time. Then ask why it filled. Something may be writing far more than usual, or a clean-up that should run may not be running.",
-        "Check the scheduled task or the program setting that is meant to trim the data: is it enabled, when did it last run, and with what result?",
-        "For example, a task that deletes IIS logs older than 14 days was disabled during a test and never switched back on."
+        "Deleting by hand buys time. Then ask why the volume filled. Something may be writing far more than usual, or a clean-up may not be running.",
+        "Check the task or setting that is meant to trim the data: is it switched on, when did it last run, and with what result?"
+      ],
+      "list": [
+        "- `Get-ScheduledTask`: find the clean-up task and see whether it is disabled\n- `Get-ScheduledTaskInfo <name>`: when it last ran and the result"
+      ],
+      "steps": [
+        {
+          "type": "Get-ScheduledTask | Where-Object State -eq 'Disabled' | Format-Table TaskName, TaskPath",
+          "see": "Every task that is switched off."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What was missed?",
+          "record": "Monday: old logs cleared from D:\nNext Monday: D: is full again.",
+          "answer": "Finding out why the files keep piling up."
+        }
       ]
     },
     {
       "title": "Making room",
       "text": [
-        "If the data is all needed, the answer is more space. A volume can be extended with `Resize-Partition` when there is free space right after it on the disk. A virtual disk has to be made larger in the hypervisor first.",
-        "For example, on a VM you grow the virtual disk from 100 GB to 200 GB in the hypervisor, and only then does `Resize-Partition` have room to use.",
-        "Extending is far easier than shrinking. Have a backup before you change partitions, and set an alert for low space so you hear before users do."
+        "If the data is all needed, the answer is more space. A volume can be extended when there is free space right after it on the disk.",
+        "A virtual disk has to be made larger first, in the **hypervisor**, the program that runs virtual machines. Extending is far easier than shrinking. Have a backup first."
+      ],
+      "list": [
+        "- `Resize-Partition -DriveLetter <letter> -Size <size>`: make a volume larger\n- `Get-PartitionSupportedSize -DriveLetter <letter>`: the smallest and largest it could be"
+      ],
+      "steps": [
+        {
+          "type": "Get-PartitionSupportedSize -DriveLetter C",
+          "see": "`SizeMax` is how large `C:` could become with the room after it. It needs PowerShell run as administrator."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What comes first?",
+          "record": "Task: grow D: on a virtual machine.\nThere is no free space after D: on its disk.",
+          "answer": "Make the virtual disk larger in the hypervisor.",
+          "working": ["`Resize-Partition` can only use room that the disk has."]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Which of your volumes has the least room left?",
+          "command": "Get-Volume | Where-Object DriveLetter | Sort-Object SizeRemaining | Select-Object -First 1 DriveLetter, SizeRemaining",
+          "output": ""
+        },
+        {
+          "task": "What would deleting the `.tmp` files in your temporary folder do? Delete nothing.",
+          "command": "Get-ChildItem $env:TEMP -File -Filter *.tmp | Remove-Item -WhatIf",
+          "output": ""
+        },
+        {
+          "task": "Which step is safest first?",
+          "record": "D: is full. You do not know what is on it.",
+          "answer": "Find what fills it, and who writes those files."
+        }
       ]
     }
   ],
@@ -115,8 +219,5 @@
       "hint": "Who may still be writing? Part 4."
     }
   ],
-  "practice": [
-    "win-disk-full",
-    "win-service-maintenance"
-  ]
+  "practice": ["win-disk-full", "win-service-maintenance"]
 }

@@ -1,61 +1,129 @@
 {
   "id": "windows-cloud-accounts",
   "os": "windows",
+  "ownPc": true,
   "order": 124,
   "title": "Microsoft 365 and Entra ID",
   "skill": "windows-accounts",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 30,
   "summary": "Accounts that live in the cloud: signing in, licences, roles and several sign-in factors.",
-  "after": [
-    "windows-active-directory"
-  ],
+  "after": ["windows-active-directory"],
   "parts": [
     {
       "title": "A directory in the cloud",
       "text": [
-        "**Microsoft Entra ID**, once called Azure AD, holds users and groups for Microsoft's cloud services. **Microsoft 365** is the set of services that use it, such as mail, files and Teams. An organization's own space is its **tenant**.",
-        "It is not Active Directory moved online. There are no organizational units or Group Policy there, and sign-in uses web protocols rather than Kerberos."
+        "**Microsoft Entra ID**, once called Azure AD, holds users and groups for Microsoft's cloud services. **Microsoft 365** is the set of services that use it, such as mail, files and Teams.",
+        "An organization's own space in it is its **tenant**. It is not Active Directory moved online: there are no organizational units or Group Policy there."
+      ],
+      "list": ["- Entra ID: the accounts\n- Microsoft 365: the services\n- Tenant: one organization's space"],
+      "goals": [
+        {
+          "task": "Where would a Group Policy be set?",
+          "record": "A company uses only Entra ID and Microsoft 365.",
+          "answer": "Nowhere there. Entra ID has no Group Policy."
+        }
       ]
     },
     {
       "title": "Cloud only or synchronized",
       "text": [
-        "An account can be made in the cloud, or **synchronized** from a company's own Active Directory. For a synchronized account most details are changed on the local side and then copied up. Editing it in the cloud is often blocked, or undone by the next sync.",
-        "For example, a new office number saved in Active Directory on Monday shows in Microsoft 365 after the next sync, with nothing done in the cloud.",
-        "So the first thing to learn about an account is where it comes from."
+        "An account can be made in the cloud, or **synchronized**, which means copied up from a company's own Active Directory.",
+        "For a synchronized account most details are changed on the local side. Editing it in the cloud is often blocked, or undone by the next sync. So first find out where an account comes from."
+      ],
+      "list": ["- Cloud only: managed in Entra ID\n- Synchronized: managed in Active Directory, then copied up"],
+      "goals": [
+        {
+          "task": "Where do you change it?",
+          "record": "A user's job title is wrong in Microsoft 365.\nThe account is synchronized.",
+          "answer": "In the company's Active Directory."
+        }
       ]
     },
     {
       "title": "Licences and roles",
       "text": [
         "An account can sign in and still have no mailbox or app. A **licence** is what switches a service on for a person, and it is often given through a group.",
-        "For example, someone added to the group that gives the licence gets a mailbox a little later, with nothing changed on the account itself.",
-        "**Roles** give administrative rights, such as **Helpdesk Administrator** or **User Administrator**. Give the narrowest one. **Global Administrator** can do nearly everything and should be held by very few.",
-        "For example, a colleague who creates and deletes user accounts gets **User Administrator**, not **Global Administrator**."
+        "**Roles** give rights to administer. Give the narrowest one that does the job."
+      ],
+      "list": [
+        "- Helpdesk Administrator: resets passwords\n- User Administrator: creates and manages users and groups\n- Global Administrator: nearly everything, held by very few"
+      ],
+      "goals": [
+        {
+          "task": "What do you check first?",
+          "record": "A new starter signs in to Microsoft 365.\nMail is missing.",
+          "answer": "The account's licences."
+        },
+        {
+          "task": "Which role?",
+          "record": "A help desk worker only resets passwords.",
+          "answer": "Helpdesk Administrator."
+        }
       ]
     },
     {
       "title": "More than a password",
       "text": [
         "**Multifactor authentication** asks for a second proof, such as an app on a phone or a security key. A stolen password alone is then not enough.",
-        "Attackers try to get people to approve a prompt they did not start. An unexpected prompt should be refused and reported. **Conditional Access** adds rules, such as asking for more when a sign-in comes from an unusual place or device.",
-        "For example, a prompt appears while someone is on a train and signing in to nothing. They press deny and tell the help desk, and their password is changed."
+        "A prompt that a person did not start should be refused and reported. **Conditional Access** adds rules, such as asking for more when a sign-in comes from an unusual place."
+      ],
+      "list": [
+        "- Something you know: the password\n- Something you have: a phone or a key\n- Conditional Access: rules about when to ask for more"
+      ],
+      "goals": [
+        {
+          "task": "What should happen?",
+          "record": "A user gets three approval prompts at night.\nThey approve none.",
+          "answer": "Report it and change the password, because someone likely has it."
+        }
       ]
     },
     {
       "title": "When someone cannot get in",
       "text": [
-        "Find where it stops. Is the account enabled and allowed to sign in? Is it the password or the second factor? Does the person have the licence for that service? Is one app failing, or all of them?",
-        "The **sign-in logs** in the Entra admin center show each attempt and why it failed. Microsoft also publishes the health of its services, so check for an outage before you change anything."
+        "Find where it stops. Is the account allowed to sign in? Is it the password or the second factor? Does the person have the licence? Is one app failing, or all?",
+        "Microsoft publishes the health of its services, so check for an outage before you change anything."
+      ],
+      "list": ["- Sign-in logs in the Entra admin center: each attempt and why it failed\n- Service health: outages"],
+      "goals": [
+        {
+          "task": "Where do you look first?",
+          "record": "One user cannot sign in.\nEveryone else can.",
+          "answer": "In that user's sign-in log."
+        }
       ]
     },
     {
       "title": "Devices and leavers",
       "text": [
         "A device can be joined or registered to Entra ID and managed with **Intune**, Microsoft's device management service.",
-        "When someone leaves, block sign-in and end their open sessions first. For a synchronized account, start in Active Directory: disable it and reset its password there, then block it and end its sessions in the cloud. Some apps may keep access for about an hour. Then deal with their mail, files and licence. Changing only the password can leave sessions working for a while.",
-        "For example, a cloud only contractor finishes on Friday. You block sign-in and end the sessions in the admin center, because there is no local account to disable."
+        "When someone leaves, block sign-in and end their open sessions first. Changing only the password can leave sessions working for a while. Some apps may keep access for about an hour.",
+        "For a synchronized account, start in Active Directory: disable it and reset its password there."
+      ],
+      "list": ["- Block sign-in\n- End sessions\n- Then deal with mail, files and licence"],
+      "goals": [
+        {
+          "task": "Where do you start?",
+          "record": "A dismissed employee's account is synchronized.",
+          "answer": "In Active Directory: disable the account."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. Decide each one from what you are shown."],
+      "goals": [
+        {
+          "task": "Put these in order for a leaver with a cloud only account:\n- remove the licence\n- block sign-in\n- end sessions",
+          "record": "Contract ends Friday.",
+          "answer": "- Block sign-in\n- End sessions\n- Remove the licence"
+        },
+        {
+          "task": "What explains it?",
+          "record": "A change made to a user in the cloud is gone the next day.",
+          "answer": "The account is synchronized, and the sync wrote the local value back."
+        }
       ]
     }
   ],

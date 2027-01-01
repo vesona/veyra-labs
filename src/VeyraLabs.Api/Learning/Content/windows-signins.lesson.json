@@ -1,58 +1,138 @@
 {
   "id": "windows-signins",
   "os": "windows",
+  "ownPc": true,
   "order": 106,
   "title": "Who signed in, and what did they leave?",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Reading who signed in, how, why it failed, and what they did afterwards.",
-  "after": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "Where sign-ins are written",
       "text": [
-        "Windows records a successful sign-in in the Security log as event **4624** and a failed one as **4625**, on the computer that was signed in to. In a domain, the **domain controller** also records the checking of the password or ticket.",
-        "An event names the account, the time and often where the request came from."
+        "Windows records a successful **sign-in** and a failed one in the Security log, on the computer that was signed in to.",
+        "In a domain, the domain controller also records the checking of the password or ticket."
+      ],
+      "list": [
+        "- 4624: a successful sign-in\n- 4625: a failed one\n- An event names the account, the time and often where the request came from"
+      ],
+      "steps": [
+        {
+          "type": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 5",
+          "see": "The five newest sign-ins. It needs PowerShell run as administrator."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the newest failed sign-in, if there is one.",
+          "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 1 | Format-List",
+          "output": "",
+          "note": "Run PowerShell as administrator. An error that no events were found means there is none."
+        }
       ]
     },
     {
       "title": "How someone got in",
       "text": [
-        "The **logon type** says how. `2` is at the keyboard, `3` over the network, such as opening a share, `4` a scheduled task, `5` a service, `7` unlocking the screen and `10` remote desktop.",
-        "For example, opening a mapped drive leaves a type `3` on the file server and no type `10`.",
-        "The same person can leave several of these within seconds. A remote desktop sign-in may come with a type `3` just before it. Compare times, accounts and source addresses before you read them as separate events."
+        "The **logon type** is a number in the event that says how someone signed in.",
+        "One person can leave several of these within seconds. Compare times, accounts and source addresses before you read them as separate events."
+      ],
+      "list": [
+        "- 2: at the keyboard\n- 3: over the network, such as opening a share\n- 4: a scheduled task\n- 5: a service\n- 7: unlocking the screen\n- 10: remote desktop"
+      ],
+      "goals": [
+        {
+          "task": "How do you read this?",
+          "record": "03:00:01  4624  type 3   admin  10.0.0.44\n03:00:03  4624  type 10  admin  10.0.0.44",
+          "answer": "One remote desktop sign-in."
+        }
       ]
     },
     {
       "title": "Why it failed",
       "text": [
-        "A 4625 event carries **Status** and **Sub Status** codes. Read both: together they tell a wrong password from an unknown name, a disabled account or a locked one. The message on the user's screen says less than the log does."
+        "A failed sign-in carries two codes, **Status** and **Sub Status**. Read both: together they tell a wrong password from an unknown name, a disabled account or a locked one.",
+        "The message on the user's screen says less than the log does."
+      ],
+      "list": [
+        "- 0xC000006A: wrong password\n- 0xC0000064: no such user\n- 0xC0000072: the account is disabled\n- 0xC0000234: the account is locked"
+      ],
+      "goals": [
+        {
+          "task": "What is wrong?",
+          "record": "4625  Account: kim\nSub Status: 0xC0000072",
+          "answer": "Kim's account is disabled."
+        }
       ]
     },
     {
       "title": "Patterns",
       "text": [
-        "Many failures on one account suggest someone guessing its password, or a saved old password that a device keeps trying. Failures from one source across many names suggest **password spraying**: a few common passwords against many accounts, so that none locks.",
-        "For example, a phone that still holds last month's password fails at the same interval, day and night, from the same address.",
-        "For example, 300 failures on `administrator` from one address point to guessing one account, not to spraying.",
+        "Many failures on one account suggest someone guessing its password, or an old saved password that a device keeps trying.",
+        "Failures from one source across many names suggest **password spraying**: a few common passwords against many accounts, so that none locks.",
         "A success after many failures matters most. It may mean the guess worked."
+      ],
+      "list": ["- One account, many failures: guessing or a saved password\n- Many accounts, one source: spraying"],
+      "goals": [
+        {
+          "task": "What is the worry?",
+          "record": "In ten minutes, from one address:\none 4625 on each of 60 accounts\nthen a 4624 on jdoe",
+          "answer": "A sprayed password fitted `jdoe`."
+        },
+        {
+          "task": "What do you check first?",
+          "record": "One account, a 4625 every five minutes,\nfrom one laptop, since its password changed.",
+          "answer": "An old password saved on that laptop."
+        }
       ]
     },
     {
       "title": "What happens after",
       "text": [
-        "Each sign-in has a **logon ID**, a number that later events on that computer carry too. It ties what was done to the session that did it. **4672** marks a session with administrator-level privileges.",
-        "For example, a 4720 carrying `0x88F1` leads to the 4624 with `0x88F1`, which names the source address.",
-        "Event **7045** in the System log means a new service was installed. A new service is not proof of anything, since installing software adds them too. Ask who was signed in then, from where, and whether anyone expected it."
+        "Each sign-in has a **logon ID**, a number that later events on that computer carry too. It ties what was done to the session that did it.",
+        "A new service is not proof of anything, since installing software adds them too. Ask who was signed in then, from where, and whether anyone expected it."
+      ],
+      "list": ["- 4672: a session with administrator-level rights\n- 7045, in the System log: a new service was installed"],
+      "goals": [
+        {
+          "task": "Which record do you look for?",
+          "record": "A change carries logon ID 0x5A3F.\nYou want to know where that session came from.",
+          "answer": "The 4624 with logon ID `0x5A3F`."
+        }
       ]
     },
     {
       "title": "Put it in order",
       "text": [
         "Start with what worries you and work back in time: the change, then the session that made it, then how that session began. Note each time, account and address.",
-        "Then try the innocent explanation: planned work, a colleague, a tool that signs in by itself. Keep the one that fits every record.",
-        "For example, a new service at 02:00 from the backup server matches the maintenance ticket for that night, so you record that and close it."
+        "Then try the innocent explanation: planned work, a colleague, a tool that signs in by itself. Keep the one that fits every record."
+      ],
+      "list": ["- The change\n- The session\n- How it began\n- The innocent explanation"],
+      "goals": [
+        {
+          "task": "What do you do?",
+          "record": "14:02  7045  a new service\n13:58  4672  admin, from the software team's PC",
+          "answer": "Ask whether an install was planned."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. Decide each one from what you are shown."],
+      "goals": [
+        {
+          "task": "Which type of sign-in is this, and what does it mean?",
+          "record": "4624  Logon Type: 5  Account: svc-report",
+          "answer": "Type 5, a service signing in."
+        },
+        {
+          "task": "What is the worry, and what do you look for next?",
+          "record": "300 failures on administrator from one address, then a 4624 on it.",
+          "answer": "The guess may have worked. Look for events with that sign-in's logon ID."
+        }
       ]
     }
   ],
@@ -69,7 +149,11 @@
       "id": "spray",
       "prompt": "In ten minutes, one address has one 4625 on each of 60 accounts, then a 4624 on `jdoe`. What is the worry?",
       "answer": "A sprayed password fitted `jdoe`",
-      "wrong": ["`jdoe` typed a wrong password 60 times", "The other 60 accounts are now locked", "A scheduled task retried an old one"],
+      "wrong": [
+        "`jdoe` typed a wrong password 60 times",
+        "The other 60 accounts are now locked",
+        "A scheduled task retried an old one"
+      ],
       "why": "Few tries on many names is spraying, and a success after it may mean one guess worked.",
       "hint": "Many names or many tries? Then what does a success add? Part 4."
     },
@@ -99,9 +183,5 @@
     }
   ],
   "practice": [],
-  "investigations": [
-    "service-left-behind",
-    "service-for-a-reason",
-    "stolen-password"
-  ]
+  "investigations": ["service-left-behind", "service-for-a-reason", "stolen-password"]
 }

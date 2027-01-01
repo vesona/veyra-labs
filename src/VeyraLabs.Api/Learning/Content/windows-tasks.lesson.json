@@ -8,8 +8,7 @@
   "difficulty": 1,
   "minutes": 30,
   "summary": "What a task runs, when and as whom, and how to prove that it did its job.",
-  "after": [],
-  "before": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "Work that runs by itself",

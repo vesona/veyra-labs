@@ -1,67 +1,152 @@
 {
   "id": "windows-service-identities",
   "os": "windows",
+  "ownPc": true,
   "order": 112,
   "title": "Who a service runs as",
   "skill": "windows-services",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "The account behind a service decides what it can reach, here and across the network.",
-  "after": [
-    "windows-services"
-  ],
+  "after": ["windows-powershell-basics", "windows-services"],
   "parts": [
     {
       "title": "Why the account matters",
       "text": [
-        "A service acts with the rights of its account. If someone takes over the program, they get those rights. So the question for every service is: what is the least it needs to do its job?",
-        "For example, a print tool taken over while running as an account that may only write its spool folder can spoil that folder and little else.",
-        "It needs those rights in two places: on its own computer, and on other computers that it reaches over the network."
+        "A **service account** is the account a service runs as. The service acts with that account's rights, and so does anyone who takes over the program.",
+        "So ask of every service: what is the least it needs to do its job? It needs rights on its own computer, and on other computers that it reaches over the network."
+      ],
+      "list": ["- `Get-CimInstance Win32_Service`: services with more details\n- `StartName`: the account a service runs as"],
+      "steps": [
+        {
+          "type": "Get-CimInstance Win32_Service | Select-Object -First 5 Name, StartName",
+          "see": "Five services and the account of each."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the account of the `Spooler` service.",
+          "command": "Get-CimInstance Win32_Service -Filter \"Name='Spooler'\" | Select-Object Name, StartName",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Built-in accounts",
-      "text": [
-        "**LocalSystem** has very wide rights on the computer. **NetworkService** and **LocalService** have few. On the network, LocalSystem and NetworkService appear as the computer's own account, and LocalService connects anonymously.",
-        "For example, a service on server `APP1` running as NetworkService reaches a file server, and that server sees `APP1$`, the computer's account.",
-        "None of them has a password for you to manage."
+      "text": ["Windows has accounts made for services. None of them has a password for you to manage."],
+      "list": [
+        "- LocalSystem: very wide rights on the computer. On the network it is the computer's account\n- NetworkService: few rights. On the network it is also the computer's account\n- LocalService: few rights. On the network it connects anonymously, with no identity\n- `APP1$`: how the account of the computer `APP1` is written"
       ],
       "walk": [
         {
           "command": "Get-CimInstance Win32_Service -Filter \"Name='W32Time'\" | Select-Object Name, StartName, State",
           "output": "Name    StartName                 State\n----    ---------                 -----\nW32Time NT AUTHORITY\\LocalService Running",
-          "note": "The time service runs as Local Service, a built-in account with few rights."
+          "note": "The time service runs as Local Service."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What does the file server see?",
+          "record": "A service on server APP1 runs as NetworkService\nand opens a share on a file server.",
+          "answer": "The computer's account, `APP1$`."
         }
       ]
     },
     {
       "title": "Virtual accounts",
       "text": [
-        "A **virtual account**, written `NT SERVICE\\name`, belongs to one service and needs no password. Permissions can name it, so only that service gets the access. On the network it too appears as the computer.",
-        "For example, `icacls D:\\inv /grant \"NT SERVICE\\inventory:(OI)(CI)M\"` lets one service change that folder and no other service."
+        "A **virtual account** belongs to one service and needs no password. It is written `NT SERVICE\\` followed by the service's name.",
+        "Permissions can name it, so only that service gets the access. On the network it too appears as the computer."
+      ],
+      "list": [
+        "- `NT SERVICE\\<name>`: the account of one service\n- `icacls <folder> /grant \"NT SERVICE\\<name>:(OI)(CI)M\"`: let that service change a folder"
+      ],
+      "goals": [
+        {
+          "task": "Where do you grant access, and to whom?",
+          "record": "Service account: NT SERVICE\\app on server APP1\nIt must read \\\\FS1\\data",
+          "answer": "On the share and folder on `FS1`, to the computer's account `APP1$`.",
+          "working": ["A virtual account appears on the network as its computer."]
+        }
       ]
     },
     {
       "title": "Domain accounts for services",
       "text": [
-        "A service that must act under one identity on several computers needs a domain account. An ordinary user account used this way has a password that someone has to set and change in every place it is stored.",
-        "A **group managed service account** solves that. The domain creates and changes its password, and only the computers you name may use it.",
-        "For example, a backup service on two database servers runs as one such account, and nobody ever types or changes its password."
+        "A service that must act under one identity on several computers needs a **domain account**, one that the whole domain knows.",
+        "An ordinary user account used this way has a password that someone has to set, and change in every place it is stored.",
+        "A **group managed service account** (gMSA) solves that. The domain creates and changes its password, and only the computers you name may use it."
+      ],
+      "list": [
+        "- One identity on many computers\n- No password for anyone to type or change\n- Only named computers may use it"
+      ],
+      "goals": [
+        {
+          "task": "Which kind of account fits?",
+          "record": "Three servers run one application.\nIt needs one domain identity.\nNobody should change passwords by hand.",
+          "answer": "A group managed service account."
+        }
       ]
     },
     {
       "title": "Stored passwords go stale",
       "text": [
-        "When a service or a web application pool runs as a named account, Windows keeps the password with it, because it has to sign the account in with nobody there to type it. If the account's password changes and the stored one does not, the next start fails. The account may then be locked by the repeated attempts.",
-        "For example, someone resets `svc-report` on Monday. The service keeps running all week and fails after Saturday's restart.",
-        "A named service account also needs the right to **log on as a service**. A named pool account needs **log on as a batch job**, which membership of `IIS_IUSRS` gives."
+        "When a service runs as a named account, Windows keeps the password with it, because it has to sign the account in with nobody there to type it.",
+        "If the account's password changes and the stored one does not, the next start fails. Repeated tries may then lock the account."
+      ],
+      "list": [
+        "- Log on as a service: the right a named service account needs\n- Log on as a batch job: what a named web pool account needs. The group `IIS_IUSRS` gives it\n- `sc.exe config <name> password= <password>`: store the new password"
+      ],
+      "goals": [
+        {
+          "task": "Why did it run until Saturday?",
+          "record": "Monday: the password of svc-report is reset.\nAll week: the service runs.\nSaturday: restart, and the service fails.",
+          "answer": "A service signs in only when it starts. The stored password was already old."
+        }
       ]
     },
     {
       "title": "Choosing",
       "text": [
-        "Start from the smallest: a virtual account or ApplicationPoolIdentity when only this computer is involved. A group managed service account when a domain identity is needed. LocalSystem only when the program really requires it.",
-        "`Get-CimInstance Win32_Service` shows the account of each service in `StartName`. An administrator account running a service is worth questioning."
+        "Start from the smallest account that can do the job. An administrator account that runs a service is worth questioning."
+      ],
+      "list": [
+        "- Only this computer involved: a virtual account, or ApplicationPoolIdentity for a web pool\n- A domain identity needed: a group managed service account\n- LocalSystem: only when the program really requires it"
+      ],
+      "steps": [
+        {
+          "type": "Get-CimInstance Win32_Service -Filter \"StartName='LocalSystem'\" | Select-Object Name, DisplayName",
+          "see": "Every service that runs with very wide rights."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What is the real risk?",
+          "record": "A web service only reads one folder.\nIt runs as LocalSystem.",
+          "answer": "Whoever takes over the program gets nearly the whole computer."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Which services on your computer run as Network Service?",
+          "command": "Get-CimInstance Win32_Service -Filter \"StartName='NT AUTHORITY\\\\NetworkService'\" | Select-Object Name",
+          "output": ""
+        },
+        {
+          "task": "Is there any service that runs as an account which is not built in?",
+          "command": "Get-CimInstance Win32_Service | Where-Object { $_.StartName -and $_.StartName -ne 'LocalSystem' -and $_.StartName -notlike 'NT *' } | Select-Object Name, StartName",
+          "output": "",
+          "note": "An empty result means there is none."
+        },
+        {
+          "task": "What does the other server see?",
+          "record": "A service on LocalService opens a share on another server.",
+          "answer": "An anonymous connection."
+        }
       ]
     }
   ],
@@ -70,7 +155,11 @@
       "id": "system",
       "prompt": "A web service must read one folder. It runs as LocalSystem. What is the real risk?",
       "answer": "A takeover gives nearly all the computer",
-      "wrong": ["It cannot read folders that other people have made", "It stops when users sign out", "Its password expires yearly"],
+      "wrong": [
+        "It cannot read folders that other people have made",
+        "It stops when users sign out",
+        "Its password expires yearly"
+      ],
       "why": "Whoever takes over the program gets its rights.",
       "hint": "What rights does the account have? Part 1."
     },
@@ -107,8 +196,5 @@
       "hint": "How do the built-ins differ on the network? Part 2."
     }
   ],
-  "practice": [
-    "win-service-access",
-    "win-service-password"
-  ]
+  "practice": ["win-service-access", "win-service-password"]
 }

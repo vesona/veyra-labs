@@ -387,7 +387,10 @@
     },
     {
       "title": "Mixed practice",
-      "text": ["These use what the parts above taught, in your `ps-practice` folder. No goal says which command to use."],
+      "text": [
+        "These use what the parts above taught, in your `ps-practice` folder. No goal says which command to use.",
+        "When you are finished, you can delete the practice folder. Step out of it with `cd ..` first, then run `Remove-Item ps-practice -Recurse`. That removes only this folder and what is in it."
+      ],
       "goals": [
         {
           "task": "Which file, anywhere under this folder, is the second largest? Show its name and size.",

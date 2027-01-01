@@ -1,54 +1,109 @@
 {
   "id": "windows-remoting",
   "os": "windows",
+  "ownPc": true,
   "order": 120,
   "title": "Managing a server from elsewhere",
   "skill": "windows-remoting",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Managing servers from your own computer: how remoting works, what it needs and how to keep it safe.",
-  "after": [
-    "windows-firewall"
-  ],
+  "after": ["windows-powershell-basics", "windows-firewall"],
   "parts": [
     {
       "title": "Two ways to manage a server",
       "text": [
-        "Many servers have no screen or keyboard of their own. **Remote Desktop** shows you the server's desktop, over TCP port 3389. **PowerShell remoting** runs commands there and brings the results back.",
-        "Remoting suits repeated work and many servers at once. A server without a desktop, **Server Core**, is meant to be managed this way."
+        "Many servers have no screen or keyboard of their own. **Remote Desktop** shows you the server's desktop over the network.",
+        "**PowerShell remoting** runs commands there and brings the results back. It suits repeated work and many servers at once.",
+        "**Server Core**, a Windows Server without a desktop, is meant to be managed this way."
+      ],
+      "list": ["- Remote Desktop: TCP port 3389\n- PowerShell remoting: TCP port 5985, or 5986 with HTTPS"],
+      "goals": [
+        {
+          "task": "Which would you use?",
+          "record": "The same check must run on twelve servers every week.",
+          "answer": "PowerShell remoting."
+        }
       ]
     },
     {
       "title": "Using a session",
       "text": [
-        "`Enter-PSSession -ComputerName <name>` gives you a prompt on the other computer until `Exit-PSSession`. `Invoke-Command -ComputerName a, b -ScriptBlock { Get-Service WinRM }` runs one command on several.",
-        "For example, the prompt `[srv2]: PS C:\\>` tells you that a restart typed now would restart `srv2`.",
-        "Check which computer the prompt names before you change anything."
+        "A **session** is a connection in which your commands run on the other computer. Check which computer the prompt names before you change anything."
+      ],
+      "list": [
+        "- `Enter-PSSession -ComputerName <name>`: a prompt on the other computer\n- `Exit-PSSession`: come back\n- `Invoke-Command -ComputerName <names> -ScriptBlock { <commands> }`: run commands on one or more computers"
+      ],
+      "goals": [
+        {
+          "task": "Where would a restart happen?",
+          "record": "[srv2]: PS C:\\>",
+          "answer": "On `srv2`.",
+          "working": ["The name in front of the prompt is the computer the session is on."]
+        }
       ]
     },
     {
       "title": "What has to be in place",
       "text": [
-        "Remoting uses the **WinRM** service. It has to be running and set to start by itself, to have a **listener** (HTTP on port 5985, HTTPS on 5986) and a firewall rule that lets the right machines in. `Enable-PSRemoting` sets up the HTTP listener and firewall rules; HTTPS needs a certificate and its own listener.",
-        "For example, a server where WinRM is set to **Manual** answers until its next restart and then stays silent.",
-        "Windows Server has remoting on by default. Client editions of Windows do not."
+        "Remoting uses the **WinRM** service. It has to be running and set to start by itself.",
+        "It also needs a **listener**, the part that waits on a port, and a firewall rule that lets the right computers in.",
+        "Windows Server has remoting on by default. Editions of Windows for PCs do not."
+      ],
+      "list": [
+        "- `Enable-PSRemoting`: sets up the HTTP listener and firewall rules\n- `Get-Service WinRM`: the state of the service\n- `winrm enumerate winrm/config/listener`: the listeners"
+      ],
+      "steps": [
+        {
+          "type": "Get-Service WinRM | Format-List Name, Status, StartType",
+          "see": "Whether the service runs and how it starts."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find whether WinRM is running on your computer.",
+          "command": "Get-Service WinRM | Format-List Status, StartType",
+          "output": ""
+        },
+        {
+          "task": "What do you change?",
+          "record": "Test-WSMan worked on Friday.\nAfter a restart it fails until someone starts a service.",
+          "answer": "Set WinRM to start automatically."
+        }
       ]
     },
     {
       "title": "Who may connect",
       "text": [
-        "Knowing a password is not enough. By default only members of the **Administrators** or **Remote Management Users** groups may connect. Anyone else has to be given that right on the server.",
-        "For example, an account in neither group gets `Access is denied` although the password is right.",
-        "From inside a remote session, reaching a third computer often fails. The first server is given proof of who you are that works for it alone, not your password, so it has nothing to show the next one. This is called the **second hop** problem.",
-        "For example, in a session on `srv1`, asking `srv3` for its services is refused, though the same command works from your own PC."
+        "Knowing a password is not enough. By default only members of the groups **Administrators** or **Remote Management Users** may connect.",
+        "From inside a remote session, reaching a third computer often fails. The first server got proof of who you are that works for it alone, not your password. This is the **second hop** problem."
+      ],
+      "list": [
+        "- `Get-LocalGroupMember 'Remote Management Users'`: who has been given the right\n- `Add-LocalGroupMember`: give it"
+      ],
+      "steps": [
+        {
+          "type": "Get-LocalGroupMember 'Remote Management Users'",
+          "see": "On many computers the group is empty, so nothing is printed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What fixes this properly?",
+          "record": "Lee's password is right. Test-WSMan srv1 answers.\nInvoke-Command says: Access is denied.",
+          "answer": "Add Lee to Remote Management Users on `srv1`.",
+          "working": ["Making Lee an administrator would give far more than needed."]
+        }
       ]
     },
     {
       "title": "Testing in order",
       "text": [
-        "Can the name be resolved? Does the port answer (`Test-NetConnection` with `-Port 5985`)? Does the service answer (`Test-WSMan` with `-ComputerName`)? Then, is the account allowed?",
-        "For example, Remote Desktop by name connects and `Test-NetConnection` with `-Port 5985` fails: the name is fine, and you look at WinRM and its firewall rule.",
+        "Can the name be resolved? Does the port answer? Does the service answer? Then, is the account allowed?",
         "A timeout, a refusal and an \"access denied\" are three different failures. The words of the error tell you which step to look at."
+      ],
+      "list": [
+        "- `Resolve-DnsName <name>`\n- `Test-NetConnection <name> -Port 5985`\n- `Test-WSMan -ComputerName <name>`: does the service answer"
       ],
       "walk": [
         {
@@ -56,14 +111,53 @@
           "output": "wsmid           : http://schemas.dmtf.org/wbem/wsman/identity/1/wsmanidentity.xsd\nProtocolVersion : http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd\nProductVendor   : Microsoft Corporation\nProductVersion  : OS: 0.0.0 SP: 0.0 Stack: 3.0",
           "note": "The service answered. This does not yet show that your account may connect."
         }
+      ],
+      "goals": [
+        {
+          "task": "What is proved, and what comes next?",
+          "record": "Remote Desktop to srv4 by name works.\nEnter-PSSession srv4 times out.",
+          "answer": "The name resolves. Next test port 5985."
+        }
       ]
     },
     {
       "title": "Keep the protections",
       "text": [
-        "In a domain, when you connect by computer name, **Kerberos** proves who both sides are. The traffic is encrypted, even over port 5985. Outside a domain more has to be set up, ideally HTTPS with a certificate.",
-        "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing a protection. Look for the real cause. Also limit who can reach management ports, and never open them to the internet.",
-        "For example, to reach a server outside the domain you give it a certificate, open port 5986 from your admin PC only and connect by the name on the certificate."
+        "In a domain, when you connect by computer name, **Kerberos** proves who both sides are, and the traffic is encrypted even on port 5985.",
+        "Outside a domain more has to be set up, ideally HTTPS with a certificate.",
+        "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing a protection. Never open management ports to the internet."
+      ],
+      "list": [
+        "- HTTPS listener with a certificate\n- Port 5986 open from the admin computer only\n- Connect by the name on the certificate"
+      ],
+      "goals": [
+        {
+          "task": "What is the better route?",
+          "record": "Connecting by IP address outside a domain fails.\nA forum says: trust all hosts and allow Basic.",
+          "answer": "Set up HTTPS with a certificate, and connect by the name on it."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Is your own computer listening for remoting?",
+          "command": "Get-NetTCPConnection -State Listen -LocalPort 5985",
+          "output": "",
+          "note": "An error that nothing was found means it is not."
+        },
+        {
+          "task": "Find who is allowed to connect by remoting, in both groups.",
+          "command": "Get-LocalGroupMember Administrators\nGet-LocalGroupMember 'Remote Management Users'",
+          "output": ""
+        },
+        {
+          "task": "What is the difference?",
+          "record": "In a session on srv1, copying from \\\\srv2\\share is refused.\nThe same copy works at srv1's keyboard.",
+          "answer": "In the session `srv1` has no password of yours to pass on."
+        }
       ]
     }
   ],
@@ -88,7 +182,11 @@
       "id": "boot",
       "prompt": "`Test-WSMan` worked on Friday. After a weekend restart it times out until someone signs in and starts a service. What do you change?",
       "answer": "Set WinRM to start automatically",
-      "wrong": ["Add a second HTTP listener on 5985", "Set every host as trusted on the client", "Turn on recovery for Remote Desktop"],
+      "wrong": [
+        "Add a second HTTP listener on 5985",
+        "Set every host as trusted on the client",
+        "Turn on recovery for Remote Desktop"
+      ],
       "why": "A service that works once started, and not after a restart, has the wrong startup type.",
       "hint": "It works as soon as it is started. What should have started it? Part 3."
     },
@@ -104,13 +202,14 @@
       "id": "hop",
       "prompt": "From a session on `srv1`, copying from `\\\\srv2\\share` is refused. The same copy works when you sit at `srv1`. What is the difference?",
       "answer": "Remotely, `srv1` has no password to pass on",
-      "wrong": ["Your account loses its groups in a session", "`srv2` blocks every file copy on 5985", "The share is visible only on port 3389"],
+      "wrong": [
+        "Your account loses its groups in a session",
+        "`srv2` blocks every file copy on 5985",
+        "The share is visible only on port 3389"
+      ],
       "why": "This is the second hop. The proof sent to `srv1` works for `srv1` alone.",
       "hint": "What did `srv1` receive when you connected? Part 4."
     }
   ],
-  "practice": [
-    "win-remoting",
-    "project-win-handover"
-  ]
+  "practice": ["win-remoting", "project-win-handover"]
 }

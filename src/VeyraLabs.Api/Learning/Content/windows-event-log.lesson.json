@@ -8,8 +8,7 @@
   "difficulty": 2,
   "minutes": 30,
   "summary": "Which log holds what, how to narrow thousands of events to the few that matter, and what silence means.",
-  "after": ["windows-signins"],
-  "before": [],
+  "after": ["windows-powershell-basics", "windows-signins"],
   "parts": [
     {
       "title": "Several logs, not one",

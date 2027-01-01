@@ -8,8 +8,7 @@
   "difficulty": 1,
   "minutes": 30,
   "summary": "How rules and network profiles decide what reaches a computer, and how to test it properly.",
-  "after": [],
-  "before": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "What it filters",

@@ -1,54 +1,92 @@
 {
   "id": "windows-updates-recovery",
   "os": "windows",
+  "ownPc": true,
   "order": 123,
   "title": "Updates, startup and recovery",
   "skill": "windows-services",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "Keeping a Windows computer patched, how it starts, and how to get it back when it does not.",
-  "after": [
-    "windows-services",
-    "windows-disk"
-  ],
+  "after": ["windows-powershell-basics", "windows-services", "windows-disk"],
   "parts": [
     {
       "title": "Why updates matter",
       "text": [
-        "Updates close security holes and fix faults. Once a hole is published, attackers look for computers that have not been patched. So patching late is a risk, and patching carelessly is another.",
-        "**Quality updates** come monthly, usually on the second Tuesday, and are **cumulative**: the newest holds the earlier fixes. **Feature updates** bring a new version.",
-        "For example, a PC left off since March needs only the newest monthly quality update to get the fixes from the months between."
+        "**Updates** close security holes and fix faults. Once a hole is published, attackers look for computers that have not been patched, which means updated.",
+        "Patching late is a risk, and patching carelessly is another."
+      ],
+      "list": [
+        "- Quality updates: monthly, usually on the second Tuesday\n- Cumulative: the newest quality update holds the earlier fixes\n- Feature updates: a new version of Windows"
+      ],
+      "goals": [
+        {
+          "task": "What does installing July's update give?",
+          "record": "A server missed the May and June quality updates.",
+          "answer": "The fixes of all three months.",
+          "working": ["Quality updates are cumulative."]
+        }
       ]
     },
     {
       "title": "Running them on purpose",
       "text": [
         "A single computer uses **Windows Update**. A company controls many with Group Policy and a management service, so that a few machines get an update first and the rest follow.",
-        "For example, ten PCs in IT get the update on Tuesday, and accounting, with its old payroll app, only after one of them has run it.",
-        "`Get-HotFix` lists many of the installed updates, each with a **KB** number you can look up. Plan when servers restart, tell the people who use them and have a way back. Until a required restart happens, the update is not finished."
+        "Plan when servers restart, tell the people who use them and have a way back. Until a required restart happens, the update is not finished."
       ],
+      "list": ["- `Get-HotFix`: many of the installed updates\n- KB number: the name of one update, which you can look up"],
       "walk": [
         {
           "command": "Get-HotFix | Format-Table HotFixID,Description,InstalledOn",
           "output": "HotFixID  Description     InstalledOn\n--------  -----------     -----------\nKB5066131 Update          1/14/2026 12:00:00 AM\nKB5073379 Security Update 1/14/2026 12:00:00 AM\nKB5072725 Security Update 1/14/2026 12:00:00 AM",
           "note": "Each line is one installed update, with its KB number and date."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the newest installed update that this command knows of.",
+          "command": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1",
+          "output": ""
+        },
+        {
+          "task": "Which plan is sound?",
+          "record": "An update must reach 200 PCs. Some run an old application.",
+          "answer": "A few PCs first, including ones with that application."
+        }
       ]
     },
     {
       "title": "How a computer starts",
       "text": [
-        "The **firmware** (**UEFI**, or the older BIOS) checks the hardware and finds a boot device. **Windows Boot Manager** reads the boot settings and loads Windows. Then drivers and services start, and you can sign in.",
-        "Where the start stops tells you where to look. Nothing on screen points at power or hardware. \"No boot device\" points at the disk or the boot order. A crash or a loop after the logo points at a driver, an update or damaged files.",
-        "For example, a PC with no lights and no fan has not reached the firmware, so you look at power first."
+        "The **firmware** (UEFI, or the older BIOS) is built into the machine. It checks the hardware and finds a device to start from.",
+        "**Windows Boot Manager** then loads Windows. Drivers and services start, and you can sign in. Where the start stops tells you where to look."
+      ],
+      "list": [
+        "- Nothing on screen: power or hardware\n- \"No boot device\": the disk or the boot order\n- A crash or a loop after the logo: a driver, an update or damaged files"
+      ],
+      "goals": [
+        {
+          "task": "Which two things do you check?",
+          "record": "After a power cut a PC says: no boot device.",
+          "answer": "The disk, and the boot order in the firmware."
+        }
       ]
     },
     {
       "title": "Recovery tools",
       "text": [
-        "The **Windows Recovery Environment** (WinRE) is a small separate system for repair. From it you can remove a recent update, start in **Safe Mode** with only the essentials, restore a system image or open a command prompt.",
-        "For example, a driver installed yesterday crashes Windows at sign-in. In Safe Mode it is not loaded, and you remove it.",
-        "On a running computer, `sfc /scannow` checks Windows' own files and restores damaged ones from a store that Windows keeps. `DISM /Online /Cleanup-Image /RestoreHealth` repairs that store. Run DISM first and then sfc, because sfc cannot restore a good file from a damaged store."
+        "The **Windows Recovery Environment** (WinRE) is a small separate system for repair. It works when Windows itself cannot start.",
+        "On a running computer, two commands repair Windows' own files. Run DISM first and then sfc, because sfc cannot restore a good file from a damaged store."
+      ],
+      "list": [
+        "- WinRE: remove a recent update, restore an image or open a command prompt\n- Safe Mode: start with only the essentials\n- `DISM /Online /Cleanup-Image /RestoreHealth`: repair the store of good files\n- `sfc /scannow`: restore damaged Windows files from that store"
+      ],
+      "goals": [
+        {
+          "task": "What do you try first?",
+          "record": "Since last night's update, a PC loops at the logo.",
+          "answer": "Remove the update from WinRE."
+        }
       ]
     },
     {
@@ -56,14 +94,51 @@
       "text": [
         "Ask first what changed: an update, a driver, new hardware, a power cut. Undo the latest change before trying anything larger.",
         "Reinstalling is the last step, not the first. It costs time and settings, and it hides what went wrong."
+      ],
+      "list": ["- What changed?\n- Undo that one thing\n- Test, then decide on the next step"],
+      "goals": [
+        {
+          "task": "What do you do first?",
+          "record": "A driver was installed yesterday.\nToday Windows crashes at sign-in.",
+          "answer": "Start in Safe Mode and remove that driver."
+        }
       ]
     },
     {
       "title": "Backups come first",
       "text": [
-        "A repair can make things worse. Before a risky step, have a backup you have tested. A virtual machine **snapshot** is a quick way back for a short change, but it is not a backup, because it lives on the same storage.",
-        "For example, a snapshot taken before an update is lost along with the VM when the storage under both fails.",
-        "**BitLocker** encrypts the disk. Recovery may ask for its **recovery key**, so know where that is kept before you need it."
+        "A repair can make things worse. Before a risky step, have a backup that you have tested.",
+        "A **snapshot** of a virtual machine is a quick way back after a short change. It is not a backup, because it lives on the same storage.",
+        "**BitLocker** encrypts the disk. Recovery may ask for its **recovery key**, so know where it is kept before you need it."
+      ],
+      "list": ["- A tested backup\n- A copy on other storage\n- The BitLocker recovery key, kept elsewhere"],
+      "goals": [
+        {
+          "task": "What can you restore?",
+          "record": "A virtual machine's only copy is a snapshot.\nThe host's storage fails.",
+          "answer": "Nothing. The snapshot was on the same storage."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "List the installed updates that are security updates.",
+          "command": "Get-HotFix | Where-Object Description -eq 'Security Update'",
+          "output": ""
+        },
+        {
+          "task": "Find out when your computer last started.",
+          "command": "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime",
+          "output": ""
+        },
+        {
+          "task": "Is the update finished?",
+          "record": "The update installed and asks for a restart.\nThe server has not been restarted.",
+          "answer": "No. It finishes at the restart."
+        }
       ]
     }
   ],

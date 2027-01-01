@@ -1,65 +1,131 @@
 {
   "id": "windows-group-policy",
   "os": "windows",
+  "ownPc": true,
   "order": 115,
   "title": "Group Policy: who wins",
   "skill": "windows-accounts",
   "difficulty": 3,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Settings come from several levels. Which reaches a machine, which wins and how to prove it.",
-  "after": [
-    "windows-active-directory"
-  ],
+  "after": ["windows-active-directory"],
   "parts": [
     {
       "title": "Settings from one place",
       "text": [
-        "**Group Policy** sends settings to many computers and users: password rules, firewall rules, mapped drives, what may run. The settings live in **Group Policy Objects** (GPOs), which are **linked** to a site, a domain or an OU.",
-        "A GPO has two halves. **Computer** settings apply to the machine, at startup and on refresh. **User** settings apply to whoever signs in."
+        "**Group Policy** sends settings to many computers and users: password rules, firewall rules, mapped drives, what may run.",
+        "The settings live in **Group Policy Objects** (GPOs). A GPO is **linked** to a site, a domain or an OU, which makes it apply there."
+      ],
+      "list": [
+        "- Computer settings: apply to the machine, at startup and on refresh\n- User settings: apply to whoever signs in"
+      ],
+      "goals": [
+        {
+          "task": "Which half of a GPO is this?",
+          "record": "A setting must apply to the machine,\nwhoever signs in.",
+          "answer": "The computer half."
+        }
       ]
     },
     {
       "title": "The order",
       "text": [
-        "Policies apply in this order: **local**, then **site**, **domain** and **OU**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does. The exception: password and lockout rules for domain accounts come from the domain level. Linked to an OU, they affect only local accounts on the computers there. Settings that do not conflict all apply.",
-        "For example, the domain locks an idle PC after 20 minutes and the `Kiosk` OU after 2. A PC in `Kiosk` locks after 2, and still gets the domain's other settings.",
-        "Where several are linked to one place, **link order 1** has the highest precedence."
+        "Policies apply in this order: local, then site, domain and OU, parent before child. When two set the same thing differently, the later one wins. Settings that do not conflict all apply.",
+        "The exception: password and lockout rules for domain accounts come from the domain level."
+      ],
+      "list": ["- Local, site, domain, OU, child OU\n- Link order 1: the highest of several links at one place"],
+      "goals": [
+        {
+          "task": "How long until the screen locks?",
+          "record": "Domain GPO: 30 minutes\nOU Staff: 15\nIts child OU Lab: 5\nThe PC is in Staff, not Lab.",
+          "answer": "15 minutes."
+        }
       ]
     },
     {
       "title": "Which objects it reaches",
       "text": [
-        "A linked policy reaches what is in that OU and below. A user policy follows where the user account is, and a computer policy where the computer account is. The exception is **loopback processing**, which applies user settings chosen by the computer's location. A group does not count as an OU.",
-        "For example, a mapped drive (a user setting) linked to the servers' OU does not appear for a user whose account is in `Staff`.",
-        "**Security filtering** can limit a policy to certain groups, and a **WMI filter** to computers that match a test, such as a version of Windows."
+        "A linked policy reaches what is in that OU and below. A user setting follows where the user account is, and a computer setting where the computer account is.",
+        "The exception is **loopback processing**, which applies user settings chosen by where the computer is. A group does not count as an OU."
+      ],
+      "list": [
+        "- Security filtering: limits a policy to certain groups\n- WMI filter: limits it to computers that match a test"
+      ],
+      "goals": [
+        {
+          "task": "Why does the setting not arrive?",
+          "record": "A computer setting is linked to the OU of the sales users.\nThe sales laptops' accounts are in another OU.",
+          "answer": "A computer setting follows the computer account."
+        }
       ]
     },
     {
       "title": "The exceptions",
       "text": [
-        "**Block inheritance** on an OU or domain stops policies from above. An **enforced** link cannot be overridden lower down and gets through a block. Use both rarely, because they make the result hard to predict.",
-        "For example, an OU that blocks inheritance still receives the domain's enforced audit policy."
+        "**Block inheritance** on an OU or domain stops policies from above. An **enforced** link cannot be overridden lower down, and gets through a block.",
+        "Use both rarely, because they make the result hard to predict."
+      ],
+      "list": ["- Enforced beats block\n- Enforced beats a lower policy"],
+      "goals": [
+        {
+          "task": "What does a Lab PC get?",
+          "record": "Domain GPO: USB blocked, link enforced\nOU Lab: blocks inheritance, links a GPO that allows USB",
+          "answer": "USB blocked."
+        }
       ]
     },
     {
       "title": "When it takes effect",
       "text": [
-        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers check every five minutes. `gpupdate` asks now. Some settings, such as software installation, need a restart or a new sign-in.",
-        "For example, you link a new policy and on one test PC run `gpupdate`, rather than wait up to two hours."
+        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers check every five minutes.",
+        "Some settings, such as installing software, need a restart or a new sign-in."
+      ],
+      "list": ["- `gpupdate`: ask for the policies now"],
+      "goals": [
+        {
+          "task": "What do you do?",
+          "record": "You linked a policy a minute ago\nand want to test it on one PC.",
+          "answer": "Run `gpupdate` on that PC."
+        }
       ]
     },
     {
       "title": "Seeing the result",
       "text": [
-        "Do not guess from the console. Ask the machine what it applied: `gpresult /r` summarizes, and `gpresult /h report.html` writes a full report that names the policy behind each setting. Run `gpresult /r` as administrator, or the computer's part is missing.",
-        "For example, `gpresult /h report.html` shows that the home page you keep changing comes from a GPO called `Browser-Standards`.",
+        "Do not guess from the console. Ask the machine what it applied. Run it as administrator, or the computer's part is missing.",
         "A setting that keeps returning after you change it by hand is usually coming from a policy. Change the policy instead."
+      ],
+      "list": [
+        "- `gpresult /r`: a summary\n- `gpresult /h <file>`: a full report that names the policy behind each setting\n- `/scope computer`: the computer's part only"
       ],
       "walk": [
         {
           "command": "gpresult /r /scope computer",
           "output": "OS Configuration:            Standalone Server\n\nApplied Group Policy Objects\n-----------------------------\n    N/A\n\nThe following GPOs were not applied because they were filtered out\n-------------------------------------------------------------------\n    Local Group Policy\n        Filtering:  Not Applied (Empty)",
           "note": "Part of the report. On this server, which is in no domain, no policy applies."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. See which policies apply to you.",
+          "command": "gpresult /r /scope user",
+          "output": ""
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. Decide each one from what you are shown."],
+      "goals": [
+        {
+          "task": "What does a user in the OU get?",
+          "record": "OU GPO: sets the wallpaper\nDomain GPO: sets the wallpaper and a firewall rule",
+          "answer": "The OU's wallpaper, and the firewall rule."
+        },
+        {
+          "task": "What two things do you do?",
+          "record": "gpresult /r does not list the computer GPO you linked a minute ago.\nPowerShell is not run as administrator.",
+          "answer": "Run `gpupdate`, then `gpresult /r` as administrator."
         }
       ]
     }
@@ -85,7 +151,11 @@
       "id": "now",
       "prompt": "`gpresult /r` on a server does not list the computer GPO you linked a minute ago. You were not running it as administrator. What two things do you do?",
       "answer": "`gpupdate`, then `gpresult /r` as admin",
-      "wrong": ["Restart the domain controller, then wait", "Link it again, then sign out and in", "Set the value by hand, then check it"],
+      "wrong": [
+        "Restart the domain controller, then wait",
+        "Link it again, then sign out and in",
+        "Set the value by hand, then check it"
+      ],
       "why": "The refresh may not have happened, and without administrator rights the computer's part is missing from the report.",
       "hint": "One thing about timing, one about the report. Parts 5 and 6."
     },
@@ -93,7 +163,11 @@
       "id": "where",
       "prompt": "A computer setting for the Sales team's laptops is linked to the OU of the Sales users. Their user settings arrive, the computer setting does not. Why?",
       "answer": "The laptops' accounts are elsewhere",
-      "wrong": ["Computer settings need an enforced link", "Users must be in a group for that OU", "Sales is too low in the order"],
+      "wrong": [
+        "Computer settings need an enforced link",
+        "Users must be in a group for that OU",
+        "Sales is too low in the order"
+      ],
       "why": "Computer settings follow the computer account, user settings the user account.",
       "hint": "Which account does a computer setting follow? Part 3."
     },
@@ -101,12 +175,14 @@
       "id": "merge",
       "prompt": "An OU GPO sets the wallpaper. A domain GPO sets the wallpaper and a firewall rule. A user in the OU gets which?",
       "answer": "The OU's wallpaper and the rule",
-      "wrong": ["The OU's wallpaper, without the rule", "The domain's wallpaper and the rule", "Neither, as the two GPOs conflict"],
+      "wrong": [
+        "The OU's wallpaper, without the rule",
+        "The domain's wallpaper and the rule",
+        "Neither, as the two GPOs conflict"
+      ],
       "why": "Only the setting that both set is decided by order. The rest all applies.",
       "hint": "Settle each setting on its own. Part 2."
     }
   ],
-  "practice": [
-    "win-account-blocked"
-  ]
+  "practice": ["win-account-blocked"]
 }

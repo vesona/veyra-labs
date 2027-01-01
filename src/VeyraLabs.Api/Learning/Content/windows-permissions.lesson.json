@@ -8,8 +8,7 @@
   "difficulty": 1,
   "minutes": 30,
   "summary": "How Windows decides who may do what with a file, and how to grant just enough.",
-  "after": [],
-  "before": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "Access lists",

@@ -1,61 +1,150 @@
 {
   "id": "windows-active-directory",
   "os": "windows",
+  "ownPc": true,
   "order": 114,
   "title": "Active Directory: domains, units and groups",
   "skill": "windows-accounts",
   "difficulty": 2,
-  "minutes": 16,
+  "minutes": 30,
   "summary": "One directory for many computers: controllers, sign-in, units, groups and safe administration.",
-  "after": [
-    "windows-accounts"
-  ],
+  "after": ["windows-powershell-basics", "windows-accounts"],
   "parts": [
     {
       "title": "One directory for many computers",
       "text": [
-        "With local accounts, ten servers mean ten lists of users to keep in step. **Active Directory Domain Services** keeps users, computers and groups in one directory. Servers that hold it are **domain controllers**.",
-        "A computer **joins** the **domain** and gets an account of its own. A domain account can then sign in on the domain's computers and is managed in one place. A local account still exists only on its own machine.",
-        "For example, `maria` added with `New-LocalUser` on `FS1` can sign in on `FS1` only, while `CORP\\maria` can sign in on any joined computer."
+        "With local accounts, ten servers mean ten lists of users to keep in step. **Active Directory Domain Services** keeps users, computers and groups in one directory, and a **domain** is what shares it.",
+        "Servers that hold the directory are **domain controllers**. A computer **joins** the domain and gets an account of its own."
+      ],
+      "list": [
+        "- Domain account: signs in on the domain's computers, managed in one place\n- Local account: exists on one machine only\n- `CORP\\maria`: the user `maria` of the domain `CORP`"
+      ],
+      "steps": [
+        {
+          "type": "(Get-CimInstance Win32_ComputerSystem).PartOfDomain",
+          "see": "`True` when the computer belongs to a domain."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find whether your computer is in a domain.",
+          "command": "Get-CimInstance Win32_ComputerSystem | Format-List Name, PartOfDomain, Domain",
+          "output": ""
+        },
+        {
+          "task": "What happens?",
+          "record": "The user bob exists only on server A.\nBob connects to server B.",
+          "answer": "B does not know him."
+        }
       ]
     },
     {
       "title": "Domain controllers and DNS",
       "text": [
-        "A domain normally has at least two domain controllers that copy changes to each other, called **replication**. If one is down the other carries on, and a change made on one takes a little while to reach the rest.",
-        "Computers find a domain controller through **DNS**. The domain lists its controllers in its own DNS, which public servers do not have. So a domain member that points at a public DNS server cannot find its domain.",
-        "For example, a laptop set to use a home router for DNS reaches websites and cannot find `corp.example`."
+        "A domain normally has at least two domain controllers that copy changes to each other, which is called **replication**.",
+        "Computers find a domain controller through **DNS**. Public DNS servers do not know the domain's controllers, so a member that uses one cannot find its domain."
+      ],
+      "list": [
+        "- Members use the domain's own DNS server\n- A change on one controller takes a little while to reach the others"
+      ],
+      "goals": [
+        {
+          "task": "What do you change?",
+          "record": "A new PC browses the web but cannot join the domain.\nIts DNS server is 8.8.8.8.",
+          "answer": "Set it to use the domain's DNS server."
+        }
       ]
     },
     {
       "title": "Kerberos and tickets",
       "text": [
         "Domain sign-in mostly uses **Kerberos**. A domain controller checks you once and gives you **tickets**, which you present to services, so your password is not sent to each one.",
-        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so that a copied one cannot be used long afterwards. For that reason a computer whose clock is more than a few minutes off (five by default) is refused. Windows clients can often correct for this as they sign in, but other systems and copying between domain controllers may fail, so keep time synchronised.",
-        "For example, a test VM restored from a snapshot wakes with last month's time and is refused until its clock is set."
+        "Tickets carry your group memberships, so a new group counts after the next sign-in.",
+        "Tickets also carry times. A computer whose clock is more than a few minutes off, five by default, is refused."
+      ],
+      "list": ["- `klist`: the tickets you hold now\n- Keep clocks synchronized"],
+      "steps": [{"type": "klist", "see": "The tickets of your sign-in. Outside a domain there are usually none."}],
+      "goals": [
+        {
+          "task": "Why can it not sign in?",
+          "record": "A PC's clock is 20 minutes slow.\nDomain sign-in fails.",
+          "answer": "Kerberos refuses the time difference."
+        }
       ]
     },
     {
       "title": "Units and groups",
       "text": [
-        "An **organizational unit** (OU) is a folder in the directory for organizing objects, handing out administration and linking Group Policy. It does not grant access to files.",
-        "A **security group** is what permissions name. A **distribution group** is for mail lists and cannot be used in permissions. Moving a user to another OU does not change their groups.",
-        "For example, you move `sam` from the Sales OU to the Marketing OU, and Sam's share access is the same as before."
+        "An **organizational unit** (OU) is a folder in the directory. It is used to organize objects, hand out administration and link Group Policy. It does not grant access to files.",
+        "A **security group** is what permissions name. Moving a user to another OU does not change their groups."
+      ],
+      "list": [
+        "- Security group: can be named in permissions\n- Distribution group: for mail lists, cannot be named in permissions"
+      ],
+      "goals": [
+        {
+          "task": "What must change?",
+          "record": "You move a user into the Finance OU.\nThey still cannot open the Finance share.",
+          "answer": "Their security group membership."
+        }
       ]
     },
     {
       "title": "Group scopes",
       "text": [
-        "A **global** group gathers accounts from its own domain, such as everyone in Finance. A **domain local** group is what you give permission on a resource, and it can take members from any domain in the **forest**, the domains that share one schema and global catalog and trust each other automatically. A **universal** group gathers across domains.",
+        "Groups have a **scope**, which says where their members may come from and where they can be used.",
+        "A **forest** is a set of domains that share one design of the directory and trust each other automatically.",
         "The usual pattern: accounts into a global group by job, that group into a domain local group by resource, and the permission on the domain local group."
+      ],
+      "list": [
+        "- Global: accounts of its own domain, such as everyone in Finance\n- Domain local: given permission on a resource, members from any domain in the forest\n- Universal: gathers across domains"
+      ],
+      "goals": [
+        {
+          "task": "Which group gets the permission?",
+          "record": "Global group: Finance staff\nDomain local group: Finance folder, change\nFolder: D:\\Finance",
+          "answer": "The domain local group.",
+          "working": ["The global group is a member of it."]
+        }
       ]
     },
     {
       "title": "Day to day",
       "text": [
-        "`Get-ADUser`, `Get-ADGroupMember` and `Search-ADAccount` are in the **ActiveDirectory** module, on domain controllers and on computers with the management tools. `Unlock-ADAccount` and `Set-ADAccountPassword` are common help desk actions.",
-        "Check who is asking before you reset a password. Attackers ring help desks. Delegate that right on one OU instead of making support staff domain administrators, and keep **Domain Admins** very small.",
-        "For example, someone emails from a private address asking for a new password. You ring the number the company already has for that person."
+        "The **ActiveDirectory** module holds the commands. It is on domain controllers and on computers with the management tools.",
+        "Check who is asking before you reset a password, because attackers ring help desks. Give that right on one OU instead of making support staff domain administrators."
+      ],
+      "list": [
+        "- `Get-ADUser <name>`: one user\n- `Get-ADGroupMember <group>`: a group's members\n- `Search-ADAccount -LockedOut`: locked accounts\n- `Unlock-ADAccount <name>` and `Set-ADAccountPassword <name>`: common help desk actions"
+      ],
+      "steps": [
+        {
+          "type": "Get-ADUser -Filter * | Select-Object -First 5 Name, Enabled",
+          "see": "Five users of the domain. This needs a domain and the module."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What comes first?",
+          "record": "A caller says they are a director, locked out,\nand needs a new password now.",
+          "answer": "Confirm who they are, for example by ringing the number the company has."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. Decide each one from what you are shown."],
+      "goals": [
+        {
+          "task": "Where can each account sign in?",
+          "record": "New-LocalUser maria on FS1\nCORP\\maria in the domain",
+          "answer": "The local one on `FS1` only. The domain one on any joined computer."
+        },
+        {
+          "task": "What does Sam need to do?",
+          "record": "09:00 Sam signs in.\n10:00 Sam is added to the group for the Finance folder.",
+          "answer": "Sign out and in again, to get a ticket with the new group."
+        }
       ]
     }
   ],
@@ -109,10 +198,6 @@
       "hint": "What proves who calls? Part 6."
     }
   ],
-  "practice": [
-    "win-account-blocked"
-  ],
-  "investigations": [
-    "stolen-password"
-  ]
+  "practice": ["win-account-blocked"],
+  "investigations": ["stolen-password"]
 }

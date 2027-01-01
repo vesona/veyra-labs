@@ -1,29 +1,41 @@
 {
   "id": "windows-share-permissions",
   "os": "windows",
+  "ownPc": true,
   "order": 111,
   "title": "Shares and NTFS together",
   "skill": "windows-permissions",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 30,
   "summary": "How share and file permissions combine, and how to work out what a person can really do.",
-  "after": [
-    "windows-permissions"
-  ],
+  "after": ["windows-powershell-basics", "windows-permissions"],
   "parts": [
     {
       "title": "What a share is",
       "text": [
-        "A **share** makes a folder reachable over the network, under a name such as `\\\\server\\plans`. The protocol is **SMB**, which normally uses TCP port 445.",
-        "`Get-SmbShare` lists the shares of a server and the folder behind each. Names ending in `$` are hidden from browsing, not protected.",
-        "For example, `\\\\server\\admin$` does not show when you browse the server, and an administrator who types it gets in."
+        "A **share** makes a folder reachable over the network, under a name such as `\\\\server\\plans`. The protocol used is **SMB**, normally on TCP port 445.",
+        "Names that end in `$` are hidden from browsing. That is not protection.",
+        "The `Get-Smb` commands usually need PowerShell run as administrator."
+      ],
+      "list": ["- `Get-SmbShare`: the shares and the folder behind each\n- `\\\\server\\share`: how a share is written"],
+      "steps": [{"type": "Get-SmbShare", "see": "The shares of this computer. Windows makes some by itself, ending in `$`."}],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find which folder the share `C$` leads to.",
+          "command": "Get-SmbShare -Name C$ | Format-List Name, Path",
+          "output": "",
+          "note": "It needs PowerShell run as administrator."
+        }
       ]
     },
     {
       "title": "Two lists",
       "text": [
-        "**NTFS** permissions sit on the files and folders and apply however they are reached. **Share** permissions sit on the share and apply only to people coming in over the network. A share has three levels: **Read**, **Change** and **Full Control**.",
-        "`Get-SmbShareAccess` shows the share's list, and `icacls` shows the folder's. Changing one does not change the other."
+        "**NTFS** permissions sit on the files and folders, and apply however they are reached. **Share** permissions sit on the share, and apply only to people who come in over the network.",
+        "Changing one does not change the other."
+      ],
+      "list": [
+        "- Share levels: Read, Change and Full Control\n- `Get-SmbShareAccess -Name <share>`: the share's list\n- `icacls <folder>`: the folder's list"
       ],
       "walk": [
         {
@@ -31,30 +43,93 @@
           "output": "Name  AccountName               AccessRight\n----  -----------               -----------\nPlans VEYRA-WIN\\Print Reviewers      Change",
           "note": "The share's own list. One group may change files through it."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. See who the share `C$` allows.",
+          "command": "Get-SmbShareAccess -Name C$",
+          "output": "",
+          "note": "It needs PowerShell run as administrator."
+        }
       ]
     },
     {
       "title": "Working it out",
       "text": [
-        "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow, because the request has to get past the share and then past the folder. So share Read with NTFS Modify gives read, and share Full Control with NTFS Read also gives read.",
-        "For example, with share **Full Control** and NTFS **Read**, a user opens a document from their PC and cannot save it.",
-        "Opening the folder by its local path on the server does not use the share list at all. That is why a test on the server can succeed while users fail.",
-        "For example, you sign in on the server, save into `D:\\plans` as yourself and it works, while the same person is refused from `\\\\server\\plans`."
+        "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow, because the request must pass the share and then the folder.",
+        "Opening the folder by its local path on the server does not use the share list at all. So a test on the server can succeed while users fail."
+      ],
+      "list": ["- Over the network: the more limited of the two\n- On the server, by local path: NTFS only"],
+      "goals": [
+        {
+          "task": "What can they do over the network?",
+          "record": "Share: Read\nNTFS: Full Control",
+          "answer": "Read only. Saving is refused."
+        },
+        {
+          "task": "What can they do on the server itself?",
+          "record": "Share: Read\nNTFS: Modify\nOpened as D:\\plans on the server",
+          "answer": "Modify. A local path does not pass the share list."
+        }
       ]
     },
     {
       "title": "A design that stays manageable",
       "text": [
-        "A common choice is a simple share list for the groups that use the folder, and the fine detail in NTFS, so there is one place to manage it.",
-        "Grant to groups, not to people. `Grant-SmbShareAccess` adds to a share's list and `Revoke-SmbShareAccess` removes from it."
+        "A common choice is a simple share list for the groups that use the folder, with the fine detail in NTFS. Then there is one place to manage it.",
+        "Grant to groups, not to people."
+      ],
+      "list": ["- `Grant-SmbShareAccess`: add to a share's list\n- `Revoke-SmbShareAccess`: remove from it"],
+      "goals": [
+        {
+          "task": "Where do you look?",
+          "record": "A save works as that user on the server,\nyet fails from their desk.",
+          "answer": "At the share permissions, which the test on the server skipped."
+        }
       ]
     },
     {
       "title": "Who is connected",
       "text": [
-        "Over the network the server has to know who you are. Your groups are read when you sign in, and Windows may reuse an existing connection, so a changed group may not count until you sign out and in again. `Get-SmbSession` shows who is connected and `Get-SmbOpenFile` which files are open.",
-        "If nobody can reach the share at all, think of the path before permissions: the name, port 445 through the firewall and the Server service.",
-        "For example, after a new firewall policy every PC times out on `Test-NetConnection` to port 445, and no permission was touched."
+        "Over the network the server has to know who you are. Your groups are read when you sign in, so a changed group may not count until you sign out and in again.",
+        "If nobody can reach a share at all, think of the path before permissions: the name, port 445 through the firewall, and the Server service."
+      ],
+      "list": [
+        "- `Get-SmbSession`: who is connected\n- `Get-SmbOpenFile`: which files are open\n- `Test-NetConnection <server> -Port 445`: does the port answer"
+      ],
+      "steps": [
+        {
+          "type": "Get-Service LanmanServer | Format-List DisplayName, Status",
+          "see": "The Server service, which serves shares."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you check first?",
+          "record": "Nobody, not even administrators,\ncan open the share from any PC.",
+          "answer": "The path to port 445 on the server."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Is your computer's Server service running, and is it listening on port 445?",
+          "command": "Get-Service LanmanServer\nGet-NetTCPConnection -State Listen -LocalPort 445",
+          "output": ""
+        },
+        {
+          "task": "List your computer's shares with the folder behind each.",
+          "command": "Get-SmbShare | Format-Table Name, Path",
+          "output": ""
+        },
+        {
+          "task": "Who can open it by typing its path?",
+          "record": "A share is named payroll$.",
+          "answer": "Anyone whom both lists allow. The `$` only hides it from browsing."
+        }
       ]
     }
   ],
@@ -100,10 +175,5 @@
       "hint": "What do all the failures share? Part 6."
     }
   ],
-  "practice": [
-    "win-service-access",
-    "win-share-cannot-save",
-    "win-share-open",
-    "project-win-file-server"
-  ]
+  "practice": ["win-service-access", "win-share-cannot-save", "win-share-open", "project-win-file-server"]
 }

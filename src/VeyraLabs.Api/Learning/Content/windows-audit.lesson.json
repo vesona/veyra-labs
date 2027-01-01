@@ -1,67 +1,135 @@
 {
   "id": "windows-audit",
   "os": "windows",
+  "ownPc": true,
   "order": 116,
   "title": "What Windows records, and what it does not",
   "skill": "windows-logging",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 30,
   "summary": "What Windows records, who decides it, how long it lasts, and how to know that it works.",
-  "after": [
-    "windows-event-log"
-  ],
+  "after": ["windows-event-log"],
   "parts": [
     {
       "title": "Recording is a choice",
       "text": [
-        "**Auditing** means writing security events to the Security log. The **audit policy** decides which ones. It is divided into categories and then **subcategories**, such as Logon or User Account Management. Each records successes, failures, both or nothing.",
-        "`auditpol /get /category:*` shows what is being recorded now. `auditpol /set` changes a subcategory."
+        "**Auditing** means writing security events to the Security log. The **audit policy** decides which ones.",
+        "It is divided into categories, and those into **subcategories**, such as Logon. Each records successes, failures, both or nothing."
+      ],
+      "list": [
+        "- `auditpol /get /category:*`: what is recorded now\n- `auditpol /set`: change a subcategory\n- Both need PowerShell run as administrator"
+      ],
+      "steps": [{"type": "auditpol /get /category:*", "see": "Every subcategory with its setting."}],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find what is recorded about sign-ins.",
+          "command": "auditpol /get /subcategory:Logon",
+          "output": "",
+          "note": "Run PowerShell as administrator."
+        }
       ]
     },
     {
       "title": "Successes and failures",
       "text": [
-        "Failures show attempts that were stopped, such as wrong passwords. Successes show what really happened, such as who got in. An investigation usually needs both.",
-        "For example, with only successes recorded, a thousand wrong passwords against `admin` leave nothing in the log.",
-        "More is not always better. A subcategory that writes constantly fills the log and buries what matters. Choose what you would want to know after something went wrong."
+        "**Failures** show attempts that were stopped, such as wrong passwords. **Successes** show what really happened, such as who got in. An investigation usually needs both.",
+        "More is not always better. A subcategory that writes all the time fills the log and buries what matters."
       ],
+      "list": ["- Success only: stopped attempts leave nothing\n- Failure only: you cannot see who got in"],
       "walk": [
         {
           "command": "auditpol /get /subcategory:Logoff",
           "output": "System audit policy\n\nCategory/Subcategory                      Setting\nLogon/Logoff\n  Logoff                                  Success",
           "note": "This subcategory records successes only."
         }
+      ],
+      "goals": [
+        {
+          "task": "What do you lack?",
+          "record": "Only failures are recorded.\nAn intruder guessed a password and got in.",
+          "answer": "The successful sign-in."
+        }
       ]
     },
     {
       "title": "Who sets the policy",
       "text": [
-        "On a single computer you set it locally. In a domain it normally comes from **Group Policy**, which is applied again from time to time and replaces what you typed by hand. Change it where it is set.",
-        "For example, a setting you turned on at noon is gone by two o'clock, because the domain's policy was applied again.",
-        "Some events need more than auditing. A new process is recorded as event 4688 when process creation auditing is on, and its command line is included only with a further policy setting. Command lines can hold passwords, so think about who reads the log."
+        "On a single computer you set it locally. In a domain it normally comes from **Group Policy**, which is applied again from time to time and replaces what you typed by hand.",
+        "A new process is recorded as event 4688 when process creation auditing is on. Its command line is included only with one more policy setting, and command lines can hold passwords."
+      ],
+      "list": ["- Single computer: local policy\n- Domain: Group Policy\n- 4688: a new process"],
+      "goals": [
+        {
+          "task": "What do you change?",
+          "record": "You run auditpol /set on a domain server.\nAn hour later it is back as before.",
+          "answer": "The Group Policy that sets it."
+        }
       ]
     },
     {
       "title": "Size decides how far back you can see",
       "text": [
         "Each log has a maximum size. By default the oldest events are overwritten when it is full, so a small log on a busy server may hold only hours.",
-        "For example, a 20 MB Security log on a busy domain controller may start at 11:00 the same morning.",
-        "`wevtutil gl Security` shows the settings of a log and `wevtutil sl Security /ms:` sets the size in bytes. To keep records longer, or safe from someone on that machine, send copies to another one with **Windows Event Forwarding** or a log collector."
+        "To keep records longer, or safe from someone on that machine, send copies to another one with **Windows Event Forwarding** or a log collector."
       ],
+      "list": ["- `wevtutil gl Security`: a log's settings\n- `wevtutil sl Security /ms:<bytes>`: set its size"],
       "walk": [
         {
           "command": "Get-WinEvent -ListLog Security | Format-List LogName,MaximumSizeInBytes,RecordCount",
           "output": "LogName            : Security\nMaximumSizeInBytes : 20971520\nRecordCount        : 792",
           "note": "20971520 bytes is 20 MB. When the log is full, the oldest records go."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the maximum size of your Security log.",
+          "command": "wevtutil gl Security",
+          "output": "",
+          "note": "Run PowerShell as administrator. Look for `maxSize`."
+        },
+        {
+          "task": "Which is safer than only a bigger size?",
+          "record": "A busy server's Security log holds three hours.\nYou need a week.",
+          "answer": "Also send the events to another computer."
+        }
       ]
     },
     {
       "title": "Before you need it",
       "text": [
-        "Auditing applies from the moment it is set. It cannot recover the past. So decide before an incident what to record and for how long, then check that the events really appear, by doing the thing once and finding it in the log.",
-        "For example, after turning on account management auditing you create a test user and look for 4720.",
-        "A few object types, such as access to particular files, also need an audit entry on the object itself before anything is written."
+        "Auditing applies from the moment it is set. It cannot recover the past. So decide before an incident what to record and for how long.",
+        "Then check that the events really appear, by doing the thing once and finding it in the log. Some objects, such as files, also need an audit entry on the object itself."
+      ],
+      "list": ["- Decide\n- Set\n- Try the action\n- Find the event"],
+      "goals": [
+        {
+          "task": "What can it show?",
+          "record": "Failed sign-in auditing was switched on today.\nAn intruder guessed passwords last week.",
+          "answer": "Nothing about last week."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "How far back does your Security log go?",
+          "command": "Get-WinEvent -LogName Security -MaxEvents 1 -Oldest",
+          "output": "",
+          "note": "Run PowerShell as administrator."
+        },
+        {
+          "task": "Are account changes being recorded on your computer?",
+          "command": "auditpol /get /category:'Account Management'",
+          "output": "",
+          "note": "Run PowerShell as administrator."
+        },
+        {
+          "task": "What proves it works?",
+          "record": "You have just set the audit policy.",
+          "answer": "Do the action once and find its event."
+        }
       ]
     }
   ],
@@ -107,7 +175,5 @@
       "hint": "What could be set yet still not write? Part 6."
     }
   ],
-  "practice": [
-    "win-audit-signins"
-  ]
+  "practice": ["win-audit-signins"]
 }

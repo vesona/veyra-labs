@@ -8,8 +8,7 @@
   "difficulty": 1,
   "minutes": 30,
   "summary": "What a service is, how it starts, what it depends on, and how to find why it will not run.",
-  "after": [],
-  "before": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "Programs with nobody signed in",

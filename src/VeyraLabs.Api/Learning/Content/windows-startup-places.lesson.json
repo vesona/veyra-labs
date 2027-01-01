@@ -1,38 +1,70 @@
 {
   "id": "windows-startup-places",
   "os": "windows",
+  "ownPc": true,
   "order": 113,
   "title": "What starts by itself",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "Services, tasks, the registry and Run keys: where things start from, and how to judge what you find.",
-  "after": [
-    "windows-services",
-    "windows-tasks"
-  ],
+  "after": ["windows-powershell-basics", "windows-services", "windows-tasks"],
   "parts": [
     {
       "title": "Why this matters",
       "text": [
-        "Something that starts by itself keeps running after a restart. That is what you want for a backup agent, and what an intruder wants for their program. Knowing the places lets you explain slow sign-ins, strange windows and things that come back.",
-        "**Services** can start with the computer, before anyone signs in. **Scheduled tasks** start on a trigger. **Run** keys and the **Startup** folder start programs when a user signs in.",
-        "For example, a chat program in the Startup folder appears only after its user signs in, while the database service is already running."
+        "Something that starts by itself keeps running after a restart. That is what you want for a backup program, and what an intruder wants for theirs.",
+        "Knowing the places lets you explain slow sign-ins, strange windows and things that come back."
+      ],
+      "list": [
+        "- Services: can start with the computer, before anyone signs in\n- Scheduled tasks: start on a trigger\n- Run keys and the Startup folder: start programs when a user signs in\n- `Get-CimInstance Win32_StartupCommand`: many of the sign-in ones"
+      ],
+      "steps": [
+        {
+          "type": "Get-CimInstance Win32_StartupCommand | Format-Table Name, Command, User",
+          "see": "Programs that start at sign-in, and for whom."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What happens?",
+          "record": "A backup program is set to start from a user's Run key.\nThe server restarts at night. Nobody signs in.",
+          "answer": "It does not start. A Run key waits for a sign-in."
+        }
       ]
     },
     {
       "title": "The registry",
       "text": [
-        "The **registry** is Windows' database of settings. It is a tree of **keys**, like folders, holding **values**. **HKLM** holds settings for the whole computer and **HKCU** for the signed-in user.",
-        "Read with `Get-ItemProperty`, or browse with **regedit**. A wrong change can stop Windows or a program, so export a key before you change it, and prefer a program's own settings or Group Policy."
+        "The **registry** is Windows' database of settings. It is a tree of **keys**, like folders, which hold **values**.",
+        "A wrong change can stop Windows or a program, so save a copy of a key before you change it."
+      ],
+      "list": [
+        "- HKLM: settings for the whole computer\n- HKCU: settings for the signed-in user\n- `Get-ItemProperty <key>`: read the values of a key\n- regedit: a program to browse it"
+      ],
+      "steps": [
+        {
+          "type": "Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' | Format-List ProductName, CurrentBuild",
+          "see": "The name and build of Windows, read from the registry."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Read the start setting of the `Spooler` service from the registry.",
+          "command": "Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler | Format-List Start",
+          "output": "",
+          "note": "2 is automatic, 3 manual and 4 disabled."
+        }
       ]
     },
     {
       "title": "Run and RunOnce",
       "text": [
-        "`...\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` exists under both HKLM and HKCU. Its entries run at every sign-in: for every user from HKLM, and for that one user from HKCU. **RunOnce** entries run a single time and are removed.",
-        "For example, a toolbar that opens for every user who signs in is likely under HKLM's `Run`, and one that opens only for Kim under Kim's HKCU.",
-        "A service's settings are under `HKLM\\SYSTEM\\CurrentControlSet\\Services`, where `Start` is 2 for automatic, 3 for manual and 4 for disabled."
+        "The key `Software\\Microsoft\\Windows\\CurrentVersion\\Run` exists under both HKLM and HKCU. Its entries run at every sign-in: for every user from HKLM, and for one user from HKCU.",
+        "**RunOnce** entries run a single time and are removed."
+      ],
+      "list": [
+        "- HKLM Run: every user\n- HKCU Run: that user only\n- RunOnce: one time\n- A service's `Start` value: 2 automatic, 3 manual, 4 disabled"
       ],
       "walk": [
         {
@@ -40,22 +72,74 @@
           "output": "BeaconTray : C:\\Program Files\\Beacon\\tray.exe",
           "note": "An example entry: a program that starts when anyone signs in."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. List what starts at sign-in for you alone.",
+          "command": "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Judging an entry",
       "text": [
-        "Ask the same questions of each: what does it run, from where, as whom, when did it appear and who put it there? A program in a folder that any user can write to deserves a closer look, and so does a long command meant to be unreadable.",
-        "For example, `updater.exe` in a user's `AppData\\Temp` with no signature, added yesterday, is looked into even though its name sounds normal.",
-        "A familiar name proves nothing, since names are free to choose. The file's **digital signature**, checked with `Get-AuthenticodeSignature`, says who signed it."
+        "Ask the same questions of each entry: what does it run, from where, as whom, when did it appear and who put it there?",
+        "A program in a folder that any user can write to deserves a closer look, and so does a long command meant to be unreadable.",
+        "A familiar name proves nothing. A file's **digital signature** says who signed it."
+      ],
+      "list": [
+        "- `Get-AuthenticodeSignature <file>`: check the signature\n- `Status`: whether it is valid\n- `SignerCertificate`: who signed"
+      ],
+      "steps": [
+        {
+          "type": "Get-AuthenticodeSignature C:\\Windows\\explorer.exe | Format-List Status, SignerCertificate",
+          "see": "The signature of a program that is part of Windows."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What do you check first?",
+          "record": "A startup entry has a familiar name\nand runs from C:\\Users\\Public.",
+          "answer": "The file's signature, and who added the entry."
+        }
       ]
     },
     {
       "title": "Removing something",
       "text": [
         "Note the name, command and place first, and keep a copy of the file if it may be evidence. Disable before you delete where you can.",
-        "If it was hostile, removing the entry is only part of the work. Find how it got there, or it may come back.",
-        "For example, a removed `Run` value returns every hour, and a scheduled task turns out to write it again."
+        "If it was hostile, removing the entry is only part of the work. Find how it got there, or it may come back."
+      ],
+      "list": ["- Record it\n- Disable it\n- Find what created it"],
+      "goals": [
+        {
+          "task": "What must you find?",
+          "record": "You delete a startup entry.\nThe next day it is back.",
+          "answer": "What writes it again, such as a scheduled task or another program."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Which programs does every user of your computer get at sign-in, from the registry?",
+          "command": "Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "output": ""
+        },
+        {
+          "task": "Pick one of your own startup entries and check who signed its file.",
+          "command": "Get-CimInstance Win32_StartupCommand | Format-List Name, Command\nGet-AuthenticodeSignature C:\\Windows\\explorer.exe",
+          "output": "",
+          "note": "Replace the path with the one from your entry."
+        },
+        {
+          "task": "Where do you look?",
+          "record": "A program opens at sign-in for one person only, on a shared PC.",
+          "answer": "In that user's HKCU Run key and Startup folder."
+        }
       ]
     }
   ],
@@ -102,8 +186,5 @@
     }
   ],
   "practice": [],
-  "investigations": [
-    "service-left-behind",
-    "service-for-a-reason"
-  ]
+  "investigations": ["service-left-behind", "service-for-a-reason"]
 }

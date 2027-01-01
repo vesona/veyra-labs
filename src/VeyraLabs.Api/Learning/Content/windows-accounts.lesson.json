@@ -8,8 +8,7 @@
   "difficulty": 1,
   "minutes": 30,
   "summary": "How Windows decides who you are and what you may do, and what can stop a sign-in.",
-  "after": [],
-  "before": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "Two questions, every time",

@@ -1,10 +1,12 @@
 {
   "id": "windows-pc-network",
+  "os": "windows",
+  "ownPc": true,
   "order": 100,
   "title": "A PC that cannot connect",
   "skill": "networking",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 30,
   "summary": "Work outward from the person's computer until you find the step that fails.",
   "after": [],
   "parts": [
@@ -12,33 +14,94 @@
       "title": "Start at the computer itself",
       "text": [
         "Check the simple things first: is the cable in, or is Wi-Fi on and joined to the right network? Is flight mode off?",
-        "Then run `ipconfig /all` in a terminal, such as PowerShell, where you type commands on Windows. It shows each network adapter with its address, subnet mask, **gateway** (the router that leads out) and **DNS servers** (which turn names into addresses).",
-        "An address starting `169.254.` means the PC asked for an address and got no answer, so it made one up. Look at the cable, the Wi-Fi, or the service that hands out addresses (**DHCP**). `ipconfig /renew` asks again.",
-        "For example, a docking station with a loose cable gives the laptop `169.254.88.2` while the Wi-Fi is off."
+        "Then look at the PC's network settings. A **gateway** is the router that leads out. A **DNS server** turns names into addresses.",
+        "An address that starts `169.254.` means the PC asked for one and got no answer, so it made one up. The service that hands out addresses is called **DHCP**."
+      ],
+      "list": [
+        "- `ipconfig /all`: each adapter with its address, subnet mask, gateway and DNS servers\n- `ipconfig /renew`: ask for an address again"
+      ],
+      "steps": [{"type": "ipconfig /all", "see": "One block for each network adapter."}],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find your gateway and your DNS server.",
+          "command": "ipconfig /all",
+          "output": ""
+        },
+        {
+          "task": "What do you check first?",
+          "record": "IPv4 Address: 169.254.17.5",
+          "answer": "The cable or Wi-Fi, then DHCP."
+        }
       ]
     },
     {
       "title": "Then go outward, one step at a time",
       "text": [
-        "`ping` followed by an address asks that machine to answer. Ping the gateway first. If it does not answer, the trouble is probably between the PC and the router.",
-        "For example, the gateway answers and `ping 1.1.1.1` does not: the PC and router are fine, and the fault is further out.",
-        "Then try an address beyond the router, and then a name. Some machines are set not to answer `ping`, so no answer is a clue rather than proof.",
-        "To test one service, `Test-NetConnection` with `-ComputerName` and `-Port` in PowerShell tries to connect to that port."
+        "`ping` asks a machine to answer. Ping the gateway first. If it does not answer, the trouble is probably between the PC and the router.",
+        "Then try an address beyond the router, and then a name. Some machines are set not to answer, so no answer is a clue rather than proof."
+      ],
+      "list": [
+        "- `ping <address>`: ask for an answer\n- `Test-NetConnection -ComputerName <name> -Port <number>`: try one service"
+      ],
+      "steps": [{"type": "Test-NetConnection 1.1.1.1", "see": "Asks a public address to answer, and says whether it did."}],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Test that your PC reaches port 443 of `www.microsoft.com`.",
+          "command": "Test-NetConnection -ComputerName www.microsoft.com -Port 443",
+          "output": ""
+        },
+        {
+          "task": "Where is the fault?",
+          "record": "ping gateway : answers\nping 1.1.1.1 : no answer",
+          "answer": "Beyond the router."
+        }
       ]
     },
     {
       "title": "Names",
       "text": [
-        "If addresses work and names do not, look at DNS. `nslookup` followed by a name asks the DNS server for its address.",
-        "For example, `nslookup intranet` answers `Non-existent domain`, so the DNS server has no such name.",
-        "Windows remembers earlier answers. After a record has changed, `ipconfig /flushdns` makes it forget them."
+        "If addresses work and names do not, look at DNS.",
+        "Windows remembers earlier answers. After a record has changed, you can make it forget them."
+      ],
+      "list": ["- `nslookup <name>`: ask the DNS server for an address\n- `ipconfig /flushdns`: forget remembered answers"],
+      "steps": [{"type": "nslookup www.microsoft.com", "see": "Which server answered, and the addresses it gave."}],
+      "goals": [
+        {
+          "task": "What next?",
+          "record": "ping 10.0.0.20           : answers\nping files.office.lan    : fails",
+          "answer": "`nslookup files.office.lan`"
+        }
       ]
     },
     {
       "title": "One PC or all of them",
       "text": [
-        "Ask a neighbour before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it.",
-        "For example, the whole second floor loses the network after a cleaner's visit: you look at the switch on that floor, not at anyone's adapter."
+        "Ask a neighbour before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it."
+      ],
+      "list": ["- One PC fails: look at that PC\n- Several in one place fail: look at what they share"],
+      "goals": [
+        {
+          "task": "What is unlikely?",
+          "record": "Three PCs in one room lose the network at once.",
+          "answer": "That each PC's own settings broke."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Go outward from your own PC: find your gateway, reach it, then reach a name on the internet.",
+          "command": "ipconfig\nping 192.168.1.1\nping www.microsoft.com",
+          "output": "",
+          "note": "Use your own gateway's address in place of the one shown."
+        },
+        {
+          "task": "How far did you get, and where do you look?",
+          "record": "Address is normal.\nping gateway : no answer",
+          "answer": "Only as far as the PC. Look between the PC and the router."
+        }
       ]
     }
   ],
@@ -77,6 +140,5 @@
     }
   ],
   "practice": [],
-  "os": "windows",
   "drills": true
 }

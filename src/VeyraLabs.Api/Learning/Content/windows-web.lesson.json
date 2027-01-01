@@ -1,53 +1,99 @@
 {
   "id": "windows-web",
   "os": "windows",
+  "ownPc": true,
   "order": 119,
   "title": "A website on IIS",
   "skill": "windows-web",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "Sites, bindings, pools and certificates, and what each status code tells you.",
-  "after": [
-    "windows-service-identities"
-  ],
+  "after": ["windows-powershell-basics", "windows-service-identities"],
   "parts": [
     {
       "title": "What a web server does",
       "text": [
-        "**IIS**, Internet Information Services, is the web server built into Windows Server. A browser connects to a port, asks for a page by a host name and path, and gets back a **status code** and content.",
-        "Codes starting 2 mean success, 3 usually go elsewhere, 4 a problem with the request and 5 a failure on the server. So the number tells you where to start."
+        "**IIS** (Internet Information Services) is the web server built into Windows Server. A browser connects to a port and asks for a page by a host name and a path.",
+        "It gets back a **status code**, a number that says how it went, and the content."
+      ],
+      "list": [
+        "- 2xx: success\n- 3xx: go elsewhere\n- 4xx: a problem with the request\n- 5xx: a failure on the server\n- `Invoke-WebRequest <address> -UseBasicParsing`: ask for a page"
+      ],
+      "steps": [
+        {
+          "type": "(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode",
+          "see": "Only the status code of the answer."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the status code that `https://learn.microsoft.com` answers with.",
+          "command": "(Invoke-WebRequest https://learn.microsoft.com -UseBasicParsing).StatusCode",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Sites, bindings and pools",
       "text": [
-        "A **site** is a folder of content with one or more **bindings**: protocol, port, address and host name that it answers on. Two sites can share port 443 when their host names differ. With a certificate each, turn on **Server Name Indication** on the bindings.",
-        "Requests are handled by an **application pool**, one or more worker processes named `w3wp.exe`. Separate pools keep one crashing site from taking the others down.",
-        "For example, one site's code crashes its pool five times and only that site answers 503."
+        "A **site** is a folder of content with one or more **bindings**. A binding is the protocol, port, address and host name that the site answers on.",
+        "Requests are handled by an **application pool**, one or more worker processes named `w3wp.exe`. Separate pools keep one crashing site from taking the others down."
+      ],
+      "list": [
+        "- `Get-Website`: the sites and their bindings, on a server with IIS\n- Two sites can share port 443 when their host names differ\n- Server Name Indication: the binding setting that lets each of those have its own certificate"
+      ],
+      "steps": [{"type": "Get-Website", "see": "Each site with its state, folder and bindings. It needs IIS."}],
+      "goals": [
+        {
+          "task": "Which of these would break only one site?",
+          "record": "Two sites on one server, each in its own pool.\nA: one pool stops\nB: the server's disk fills\nC: port 443 is blocked",
+          "answer": "A. The other two hit both sites."
+        }
       ]
     },
     {
       "title": "The pool's identity",
       "text": [
-        "By default a pool runs as **ApplicationPoolIdentity**, a virtual account called `IIS AppPool\\` followed by the pool name. That account needs to read the site's files and settings. Anonymous visitors are by default the built-in **IUSR** account, which needs read access to the content too.",
-        "For example, a site with pool `HRPool` serves pages from `E:\\hr` once `IIS AppPool\\HRPool` and `IUSR` may read that folder.",
-        "A pool that cannot start, or has stopped after repeated failures, makes its sites answer **503 Service Unavailable**. The System log usually says why. A **500** means a request was handled and something went wrong in it. **401** and **403** mean the server refused, often because of who is asking."
+        "By default a pool runs as **ApplicationPoolIdentity**, an account that exists for that pool alone. Its name is `IIS AppPool\\` followed by the pool's name.",
+        "Anonymous visitors are by default the built-in account `IUSR`. Both need to read the site's files.",
+        "A pool that has stopped makes its sites answer **503 Service Unavailable**. The System log usually says why."
+      ],
+      "list": [
+        "- 401 and 403: the server refused, often because of who is asking\n- 500: the request was handled, and something went wrong inside\n- 503: the pool cannot take requests"
+      ],
+      "goals": [
+        {
+          "task": "Which two accounts may need read access to the folder?",
+          "record": "Site: Docs\nPool: DocsPool, default identity\nFolder: D:\\docs, refused to everyone",
+          "answer": "`IIS AppPool\\DocsPool` and `IUSR`."
+        }
       ]
     },
     {
       "title": "HTTPS and certificates",
       "text": [
-        "HTTPS encrypts the connection and lets the client check who it reached. The binding names one **certificate** from the computer's store. The client checks that it is in date, that it names the host that was asked for, and that it chains to an authority the client trusts.",
-        "For example, a certificate that names `www.example.com` causes a warning when the site is opened as `example.com` and that name is not on it.",
+        "**HTTPS** encrypts the connection and lets the visitor check who was reached. The binding names one **certificate**, a signed statement of the server's name.",
         "A **self-signed** certificate encrypts but is trusted by nobody unless it is added by hand."
+      ],
+      "list": [
+        "- It must be in date\n- It must name the host that was asked for\n- It must come from an authority the visitor trusts"
+      ],
+      "goals": [
+        {
+          "task": "Why the warning?",
+          "record": "The certificate names shop.lan, is in date and trusted.\nSomeone opens https://192.168.4.20, the same server.",
+          "answer": "The address is not a name on the certificate."
+        }
       ]
     },
     {
       "title": "Renewing",
       "text": [
-        "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the site's HTTPS binding points at it, which you set under **Bindings** in IIS Manager. **Automatic certificate rebind**, if turned on, does that for you. `Get-ChildItem Cert:\\LocalMachine\\My` lists the certificates. Pipe it to `Format-List Subject,NotAfter` to see their names and end dates.",
-        "For example, you import the new certificate on Monday, and visitors still get the old one until you select it in the site's binding.",
-        "Keep a list of end dates and renew early. Remember that the private key has to be there too."
+        "A certificate has an end date. Renewing gives a new certificate, and putting it in the computer's store changes nothing until the site's binding points at it.",
+        "Keep a list of end dates and renew early. The private key, the secret half of the certificate, has to be there too."
+      ],
+      "list": [
+        "- `Get-ChildItem Cert:\\LocalMachine\\My`: the computer's certificates\n- `Format-List Subject, NotAfter`: names and end dates\n- Automatic certificate rebind: a setting that moves the binding for you"
       ],
       "walk": [
         {
@@ -55,14 +101,58 @@
           "output": "Subject  : CN=beacon.example.test\nNotAfter : 12/27/2027 10:36:12 AM",
           "note": "The name the certificate is for, and the day it stops being accepted."
         }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. List the certificates of your computer with their end dates. There may be none.",
+          "command": "Get-ChildItem Cert:\\LocalMachine\\My | Format-List Subject, NotAfter",
+          "output": ""
+        }
       ]
     },
     {
       "title": "Narrowing a fault",
       "text": [
-        "Go from the outside in. Does the name give the right address? Does the port answer? Which status code comes back? Is the pool running? What do the IIS logs, under `C:\\inetpub\\logs`, and the event logs say?",
-        "For example, `/login` returning 500 while pictures load tells you the site and pool are up, and you read what `/login` runs.",
+        "Go from the outside in. Does the name give the right address? Does the port answer? Which status code comes back? Is the pool running? What do the logs say?",
         "Test with the real host name, because a binding with a host name does not answer to the address alone."
+      ],
+      "list": [
+        "- `C:\\inetpub\\logs`: where IIS writes its logs\n- `Test-NetConnection <name> -Port 443`: does the port answer"
+      ],
+      "steps": [
+        {
+          "type": "Test-NetConnection www.microsoft.com -Port 443",
+          "see": "`TcpTestSucceeded` says whether the port answered."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Where does the fault most likely lie?",
+          "record": "/home    200\n/report  500\nboth since the same edit",
+          "answer": "In what handles `/report`.",
+          "working": ["The working page shows that the site and pool are up."]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "For `www.microsoft.com`: does the name resolve, does port 443 answer, and which status code comes back?",
+          "command": "Resolve-DnsName www.microsoft.com\nTest-NetConnection www.microsoft.com -Port 443\n(Invoke-WebRequest https://www.microsoft.com -UseBasicParsing).StatusCode",
+          "output": ""
+        },
+        {
+          "task": "What fits these facts?",
+          "record": "shop.lan   503 on every page\nintra.lan  fine\nSame server, own pools.",
+          "answer": "The pool of `shop.lan` has stopped."
+        },
+        {
+          "task": "What explains it?",
+          "record": "Certificates for shop.lan: one ends next week, one next year.\nBrowsers show next week's date.",
+          "answer": "The binding still names the old certificate."
+        }
       ]
     }
   ],
@@ -71,7 +161,11 @@
       "id": "503",
       "prompt": "`intra.lan` and `shop.lan` run on one server, each in its own pool. `shop.lan` answers 503 on every page, `intra.lan` is fine. What fits these facts?",
       "answer": "The pool of `shop.lan` has stopped",
-      "wrong": ["Port 443 is closed by the server firewall", "One page of `shop.lan` has been deleted", "IIS itself is not running on the server"],
+      "wrong": [
+        "Port 443 is closed by the server firewall",
+        "One page of `shop.lan` has been deleted",
+        "IIS itself is not running on the server"
+      ],
       "why": "A stopped pool gives 503 for its own sites only. A closed port or a stopped IIS would hit both.",
       "hint": "Which of these would also break the other site? Parts 2 and 3."
     },
@@ -79,7 +173,11 @@
       "id": "identity",
       "prompt": "Site `Docs` uses pool `DocsPool` with the default identity. Pages in `D:\\docs` are refused to everyone. Which two accounts may need read access there?",
       "answer": "`IIS AppPool\\DocsPool` and `IUSR`",
-      "wrong": ["`IIS AppPool\\Docs` and `Administrator`", "`DocsPool` and the visitor's own account", "`IUSR` and the built-in `Administrator`"],
+      "wrong": [
+        "`IIS AppPool\\Docs` and `Administrator`",
+        "`DocsPool` and the visitor's own account",
+        "`IUSR` and the built-in `Administrator`"
+      ],
       "why": "The pool's virtual account is named after the pool, and anonymous visitors are `IUSR`.",
       "hint": "Whose name is after `IIS AppPool\\`, and who is an anonymous visitor? Part 3."
     },
@@ -87,7 +185,11 @@
       "id": "renew",
       "prompt": "`Get-ChildItem` lists two certificates for `shop.lan`, ending next week and next year. Browsers show the date next week. What explains it?",
       "answer": "The binding still names the old one",
-      "wrong": ["The new one is in the store, so wait", "The pool keeps both until it recycles", "The browser always picks the older one"],
+      "wrong": [
+        "The new one is in the store, so wait",
+        "The pool keeps both until it recycles",
+        "The browser always picks the older one"
+      ],
       "why": "Putting a certificate in the store changes nothing until the HTTPS binding points at it.",
       "hint": "What decides which certificate a site hands out? Parts 4 and 5."
     },
@@ -95,7 +197,11 @@
       "id": "name",
       "prompt": "The certificate for `shop.lan` is valid and from a trusted authority. A colleague opens `https://192.168.4.20`, the same server, and is warned. Why?",
       "answer": "The address is not the name on it",
-      "wrong": ["The certificate has no private key", "HTTPS cannot be used with an address", "The authority is trusted for names only on port 80"],
+      "wrong": [
+        "The certificate has no private key",
+        "HTTPS cannot be used with an address",
+        "The authority is trusted for names only on port 80"
+      ],
       "why": "The client checks that the certificate names the host that was asked for, and the host asked for here is an address.",
       "hint": "Which of the client's three checks can differ between the two addresses? Part 4."
     },
@@ -108,8 +214,5 @@
       "hint": "What has the working page already proved? Parts 1 and 6."
     }
   ],
-  "practice": [
-    "win-web-pool",
-    "win-web-certificate"
-  ]
+  "practice": ["win-web-pool", "win-web-certificate"]
 }

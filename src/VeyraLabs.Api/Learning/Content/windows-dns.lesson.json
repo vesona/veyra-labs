@@ -1,78 +1,188 @@
 {
   "id": "windows-dns",
   "os": "windows",
+  "ownPc": true,
   "order": 118,
   "title": "How a name becomes an address",
   "skill": "windows-dns",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 30,
   "summary": "How a name becomes an address, who is asked, what is remembered and how to find where an answer goes wrong.",
-  "after": [],
+  "after": ["windows-powershell-basics"],
   "parts": [
     {
       "title": "Why names exist",
       "text": [
-        "Computers connect to **IP addresses**. People remember names. **DNS**, the Domain Name System, is how a name becomes an address. It works like a directory shared among many servers.",
-        "A full name such as `app.example.com` reads from the right: `com`, then `example` within it, then `app`. `Add-DnsServerResourceRecordA` adds an address record and `Remove-DnsServerResourceRecord` takes one away. To change one, you can remove it and add the new one."
+        "Computers connect to **IP addresses**, numbers such as `10.0.0.5`. People remember names. **DNS**, the Domain Name System, turns a name into an address.",
+        "It works like a directory shared among many servers. A full name is read from the right. In `app.example.com` the widest part is `com`, then comes `example`."
+      ],
+      "list": [
+        "- Name: what people type\n- Address: what computers connect to\n- `Resolve-DnsName <name>`: ask what a name stands for"
+      ],
+      "walk": [
+        {
+          "command": "Resolve-DnsName localhost | Format-Table Name,Type,IPAddress",
+          "output": "Name      Type IPAddress\n----      ---- ---------\nlocalhost AAAA ::1\nlocalhost    A 127.0.0.1",
+          "note": "One name with two records, one for each kind of address. `localhost` always means the computer itself."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find the addresses of `www.microsoft.com`.",
+          "command": "Resolve-DnsName www.microsoft.com",
+          "output": "",
+          "note": "The answer differs by place and time."
+        }
       ]
     },
     {
       "title": "Who asks whom",
       "text": [
-        "Your computer asks the DNS server in its network settings. That server either holds the answer itself, or finds it by asking others, or passes the question to a **forwarder**, another DNS server it trusts.",
-        "For example, a laptop that uses `1.1.1.1` opens public websites and cannot find `intranet.corp.example`.",
-        "A server that holds the real records for a name is **authoritative** for it. In a company the internal DNS server is authoritative for internal names, and public DNS knows nothing about them. A computer pointed at the wrong DNS server can reach the internet and still find no internal system."
-      ]
+        "Your computer asks the DNS server in its network settings. That server holds the answer itself, or finds it by asking others, or passes the question to a **forwarder**, another DNS server it trusts.",
+        "A server that holds the real records for a name is **authoritative** for it. A company's own DNS server is authoritative for internal names, and public DNS knows nothing about them."
+      ],
+      "list": [
+        "- `Get-DnsClientServerAddress`: which DNS servers this computer asks\n- `-Server <address>`: ask a server you choose, with `Resolve-DnsName`"
+      ],
+      "steps": [
+        {
+          "type": "Get-DnsClientServerAddress -AddressFamily IPv4",
+          "see": "The DNS servers of each network connection."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find which DNS server your computer asks.",
+          "command": "Get-DnsClientServerAddress -AddressFamily IPv4",
+          "output": ""
+        }
+      ],
+      "more": ["A computer pointed at the wrong DNS server can reach the internet and still find no internal system."]
     },
     {
       "title": "Records in zones",
-      "text": [
-        "A **zone** holds the records for a domain. An **A** record gives a name an IPv4 address and **AAAA** an IPv6 one. **CNAME** makes a name an alias of another name. **MX** says where mail goes. **PTR** gives the name for an address. **SRV** says which server offers a service, which Active Directory relies on.",
-        "For example, `mail` has an A record `10.0.0.8`, and `webmail` is a CNAME to `mail`. Change the one address and both names follow.",
-        "On a Windows DNS server, `Get-DnsServerResourceRecord -ZoneName` lists them."
+      "text": ["A **zone** holds the records for a domain. Each **record** is one fact about a name. It has a type."],
+      "list": [
+        "- A: a name's IPv4 address\n- AAAA: its IPv6 address\n- CNAME: the name is an alias of another name\n- MX: where mail goes\n- PTR: the name for an address\n- SRV: which server offers a service, which Active Directory relies on\n- `Get-DnsServerResourceRecord -ZoneName <zone>`: list a zone's records, on a DNS server\n- `Add-DnsServerResourceRecordA` and `Remove-DnsServerResourceRecord`: add and remove"
       ],
       "walk": [
         {
           "command": "Get-DnsServerResourceRecord -ZoneName lesson.test | Format-Table HostName,RecordType,TimeToLive,@{n='Data';e={ $_.RecordData.IPv4Address, $_.RecordData.HostNameAlias -join '' }}",
           "output": "HostName RecordType TimeToLive Data\n-------- ---------- ---------- ----\n@        NS         01:00:00\n@        SOA        01:00:00\napp      A          01:00:00   192.0.2.10\nwww      CNAME      01:00:00   app.lesson.test.",
-          "note": "A small example zone. www is another name for app."
+          "note": "A small example zone on a server. `www` is another name for `app`. The last column is worked out from each record, which you do not need to write yet."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which two records do you need?",
+          "record": "app.example.com must reach 10.0.0.5.\nwww.example.com must follow it.",
+          "answer": "An A record for `app` with 10.0.0.5, and a CNAME for `www` that points to `app`.",
+          "working": ["Only one place then holds the address."]
         }
       ]
     },
     {
       "title": "Asking",
       "text": [
-        "`Resolve-DnsName` asks as a client would. `-Server` chooses whom to ask, so you can compare what two servers say. `-Type` picks the kind of record."
+        "`Resolve-DnsName` asks as a program on the computer would. Naming a server lets you compare what two servers say."
       ],
-      "walk": [
+      "list": ["- `-Type <type>`: ask for one kind of record, such as `MX`\n- `-Server <address>`: ask that server"],
+      "steps": [
+        {"type": "Resolve-DnsName microsoft.com -Type MX", "see": "Where mail for the domain goes."},
         {
-          "command": "Resolve-DnsName localhost | Format-Table Name,Type,IPAddress",
-          "output": "Name      Type IPAddress\n----      ---- ---------\nlocalhost AAAA ::1\nlocalhost    A 127.0.0.1",
-          "note": "One name, two records: an AAAA for IPv6 and an A for IPv4."
+          "type": "Resolve-DnsName www.microsoft.com -Server 1.1.1.1",
+          "see": "The same question put to a public DNS server."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Ask for the mail records of `gmail.com`.",
+          "command": "Resolve-DnsName gmail.com -Type MX",
+          "output": ""
         }
       ]
     },
     {
       "title": "Old answers stay for a while",
       "text": [
-        "Each record has a **time to live**. Until it runs out, a client or server may keep using the answer it has. That is why a change reaches different people at different moments.",
-        "For example, after a server moved, one laptop kept reaching the old address until `Clear-DnsClientCache` was run on it.",
-        "`Get-DnsClientCache` shows what a computer remembers and `Clear-DnsClientCache` empties it. `Clear-DnsServerCache` does so on a DNS server. A \"this name does not exist\" answer can be remembered too."
+        "Each record has a **time to live**. Until it runs out, a computer or server may keep using the answer it has. So a change reaches different people at different moments.",
+        "An answer that says a name does not exist can be remembered too."
+      ],
+      "list": [
+        "- `Get-DnsClientCache`: what this computer remembers\n- `Clear-DnsClientCache`: forget it\n- `Clear-DnsServerCache`: the same on a DNS server"
+      ],
+      "steps": [
+        {
+          "type": "Get-DnsClientCache | Select-Object -First 5",
+          "see": "Five remembered answers, each with the time it has left."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Look up `www.microsoft.com`, then find it among the remembered answers.",
+          "command": "Resolve-DnsName www.microsoft.com\nGet-DnsClientCache www.microsoft.com",
+          "output": ""
+        }
       ]
     },
     {
       "title": "The hosts file",
       "text": [
-        "Each computer has a `hosts` file that maps names to addresses by hand, and it is used before DNS is asked. It is handy for a test.",
-        "As a repair it helps one computer, hides the real fault from everyone else and is easily forgotten. When one machine gets a different answer from all the others, look there.",
-        "For example, a `hosts` line added during a migration still points at the old server a year later."
+        "Each computer has a `hosts` file that maps names to addresses by hand. It is used before DNS is asked, so it is handy for a test.",
+        "As a repair it helps one computer, hides the real fault from everyone else and is easily forgotten."
+      ],
+      "list": ["- `C:\\Windows\\System32\\drivers\\etc\\hosts`: where the file is\n- `Get-Content <path>`: read it"],
+      "steps": [
+        {
+          "type": "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts",
+          "see": "Lines that start with `#` only explain."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On your own Windows computer, open PowerShell. Find whether your `hosts` file has any line of its own.",
+          "command": "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Where-Object { $_ -and $_ -notlike '#*' }",
+          "output": "",
+          "note": "An empty result means there is none."
+        }
       ]
     },
     {
       "title": "Narrowing it down",
       "text": [
-        "Separate the two halves. Does the address answer? Then is the name giving the right address? Compare the answer on this computer, the answer straight from the server, and what the record really holds. Where they first differ is where to look.",
-        "For example, `Resolve-DnsName app -Server dns1` gives the new address and plain `Resolve-DnsName app` gives the old one. The server is right, and this PC is holding on to something."
+        "Separate two questions. Does the address answer? Is the name giving the right address?",
+        "Compare the answer on this computer, the answer straight from the server, and what the record holds. Where they first differ is where to look."
+      ],
+      "list": [
+        "- `Resolve-DnsName <name>`: what this computer gets\n- `Resolve-DnsName <name> -Server <server>`: what the server says"
+      ],
+      "goals": [
+        {
+          "task": "Where is the fault?",
+          "record": "Resolve-DnsName app -Server dns1  ->  new address\nResolve-DnsName app               ->  old address",
+          "answer": "On this computer. It holds an old answer, or a `hosts` line."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use what the parts above taught. They only read, so you can do them on your own Windows computer."],
+      "goals": [
+        {
+          "task": "Do your own DNS server and a public one give an answer for `www.microsoft.com`? Ask both.",
+          "command": "Resolve-DnsName www.microsoft.com\nResolve-DnsName www.microsoft.com -Server 1.1.1.1",
+          "output": ""
+        },
+        {
+          "task": "What do you check first?",
+          "record": "One PC cannot find internal names.\nIt browses the web.",
+          "answer": "Which DNS server it asks."
+        },
+        {
+          "task": "Why is this a poor repair?",
+          "record": "A colleague adds a hosts line on one PC\nto correct a wrong address.",
+          "answer": "The wrong record stays, so everyone else still gets it."
+        }
       ]
     }
   ],
@@ -118,7 +228,5 @@
       "hint": "What is asked before the server? Parts 5 and 6."
     }
   ],
-  "practice": [
-    "win-dns-stale"
-  ]
+  "practice": ["win-dns-stale"]
 }

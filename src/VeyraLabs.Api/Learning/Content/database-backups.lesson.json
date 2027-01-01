@@ -235,14 +235,14 @@
     },
     {
       "id": "twice",
-      "prompt": "A plain dump is restored into a database that still has the table. `psql` ends with code 0. What is in the table?",
-      "answer": "The old rows and the dumped rows",
+      "prompt": "A plain dump is restored into a database that still has the table and its rows. The table has a primary key. `psql` ends with code 0. What is in the table?",
+      "answer": "Only the old rows",
       "wrong": [
         "Only the dumped rows",
-        "Only the old rows",
+        "The old rows and the dumped rows",
         "Nothing, as it was emptied"
       ],
-      "why": "Creating the table fails, `psql` carries on and adds the rows.",
+      "why": "`psql` carries on after each error. The rows collide with the key, so none are added.",
       "hint": "What does `psql` do after an error by default? Part 2."
     },
     {

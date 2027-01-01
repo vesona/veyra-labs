@@ -111,7 +111,7 @@
         "Reading a long JSON file by eye is slow and easy to get wrong. With `jq` you ask for the part you want with a **filter**, a short expression that says where to go."
       ],
       "list": [
-        "- `.printers`: the value under the name `printers`\n- `.printers[]`: each item of that array, one by one\n- `.printers[0]`: one item. Counting starts at 0\n- `|`: pass the result on to the next step of the filter\n- `select(<test>)`: keep only the items that pass\n- `length`: how many items\n- `-r` (`--raw-output`): print text without quotes\n- `-c` (`--compact-output`): one line per result"
+        "- `.printers`: the value under the name `printers`\n- `.printers[]`: each item of that array, one by one\n- `.printers[0]`: one item. Counting starts at 0\n- `|`: pass the result on to the next step of the filter\n- `select(<test>)`: keep only the items that pass\n- `length`: how many items\n- `-r` (`--raw-output`): print text without quotes\n- `-c` (`--compact-output`): one line per result\n- `{name, online}`: build a small object from those values\n- `[ ... ]`: collect what the filter inside gives into one array"
       ],
       "steps": [
         {
@@ -128,6 +128,11 @@
           "type": "jq '.printers | length' printers.json",
           "see": "The number of printers.",
           "output": "3"
+        },
+        {
+          "type": "jq -c '[.printers[] | {name, online}]' printers.json",
+          "see": "One small object for each printer, collected into one array.",
+          "output": "[{\"name\":\"front\",\"online\":true},{\"name\":\"store\",\"online\":false},{\"name\":\"lab\",\"online\":true}]"
         }
       ],
       "walk": [
@@ -215,7 +220,7 @@
           "output": "store"
         },
         {
-          "task": "Add up the seats: print the number of seats of each free room, one per line.",
+          "task": "Print the number of seats of each free room, one per line.",
           "command": "jq '.rooms[] | select(.free) | .seats' rooms.json",
           "output": "8\n4\n12"
         },

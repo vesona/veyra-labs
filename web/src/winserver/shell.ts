@@ -3,7 +3,7 @@
  * cmdlets themselves are in the files beside this one and are listed in cmdlets.ts. It reads a line with the same
  * reader as the other Windows consoles (../site/psline.ts).
  */
-import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
+import { args, asTyped, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
 import { cmdlet as named, positions } from './cmdlets'
 import { HOME, type Server } from './model'
 import { runScript } from './script'
@@ -124,13 +124,13 @@ function valueOf(session: Session, word: string): Value {
   if (bracketed) {
     // ($user.Name) is the value itself. Anything else in brackets is a command to run.
     if (/^\$[\w.[\]]+$/.test(bracketed[1].trim())) return dotted(valueOf(session, bracketed[1].trim()), bracketed[2])
-    const statements = parse(bracketed[1]), [first] = statements[0] ?? []
+    const statements = parse(bracketed[1], true), [first] = statements[0] ?? []
     // ('Dana', 'Omar') is a list of values.
     if (first && statements.length === 1 && statements[0].length === 1 && first.length === 1 && wasQuoted(first, 0)) return dotted(values(session, typedName(first)), bracketed[2])
     const results = statements.flatMap((s) => pipeline(session, s))
     return dotted(results.length === 1 ? results[0] : results, bracketed[2])
   }
-  return filledIn(session, word)
+  return asTyped(filledIn(session, word))
 }
 /** "$first.$last" and "$($user.Name) (left)" with the values put in. A name that nothing was kept under stays as it is. */
 const filledIn = (session: Session, words: string) => words.replace(/\$(\([^()]*\))|\$(env:(?:temp|username|userprofile)|home)\b|\$(\w+)/gi, (whole, inBrackets?: string, windows?: string, name?: string) =>
@@ -229,6 +229,8 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
     given.loose = []
   }
   const whatIf = given.whatIf
+  // A filter is a little language of its own: Active Directory fills its variables in even from single quotes.
+  if (given.named.filter) given.named.filter = asTyped(given.named.filter)
   const call: Call = {
     server: whatIf ? structuredClone(session.server) : session.server,
     named: Object.fromEntries(Object.entries(given.named).map(([k, v]) => [k, k === 'filter' || k === 'filterhashtable' ? v : values(session, v)])),
@@ -264,7 +266,7 @@ function forEachObject(session: Session, rest: string[], input: Obj[]): Obj[] {
   const before = session.vars._
   const out = input.flatMap((item) => {
     session.vars._ = item
-    return parse(block.slice(1, -1)).flatMap((s) => pipeline(session, s))
+    return parse(block.slice(1, -1), true).flatMap((s) => pipeline(session, s))
   })
   session.vars._ = before
   return out
@@ -385,7 +387,7 @@ export function run(server: Server, line: string, pending?: Shell['pending'], va
   // The practice PC runs the whole language; see script.ts.
   if (server.pc) return runScript(server, line, vars)
   let shell: Shell = { server, out: [], vars }
-  const statements = pending ? [pending.statement, ...pending.rest] : parse(line)
+  const statements = pending ? [pending.statement, ...pending.rest] : parse(line, true)
   let answers = pending ? [...pending.answers, line] : []
   for (let i = 0; i < statements.length; i++) {
     shell = statement(shell, statements[i], answers)

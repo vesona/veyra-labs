@@ -424,3 +424,11 @@ test('time service: -Status starts it in the same command', () => {
 test('Windows variables are filled in inside quoted text', () => {
   expect(type('starters', ['Write-Output "$env:TEMP and $HOME, $env:username"']).out).toContain('C:\\Users\\Administrator\\AppData\\Local\\Temp and C:\\Users\\Administrator, Administrator')
 })
+
+test('a variable in single quotes stays as written', () => {
+  const out = type('starters', [
+    "Write-Output '$env:TEMP'", "$who = 'Priya'", "'$who'", "Write-Output ('$who', 'x')", 'Write-Output "$who"', "Get-ADUser -Filter 'Name -eq $who'",
+  ]).out.split('\n')
+  expect(out).toEqual(expect.arrayContaining(['$env:TEMP', '$who', 'Priya']))
+  expect(out.join('\n')).not.toMatch(/\u0002|AppData/)
+})

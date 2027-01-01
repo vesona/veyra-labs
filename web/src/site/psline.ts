@@ -7,6 +7,10 @@
 const COMMA = '\u0001'
 export const list = (value = '') => value.split(COMMA).filter(Boolean)
 
+/** Stands for a $ inside single quotes, for a console that fills in variables. `asTyped` puts the $ back. */
+const LITERAL = '\u0002'
+export const asTyped = (word: string) => word.replaceAll(LITERAL, '$')
+
 /** One command and whatever it is piped into, each as its words. The command's name is in lower case. */
 export type Statement = string[][]
 
@@ -38,7 +42,8 @@ export function command(words: string[], quoted?: Set<number>) {
   return full
 }
 
-export function parse(line: string): Statement[] {
+/** With `literal`, a $ in single quotes is marked, so that it is not taken for a variable. */
+export function parse(line: string, literal = false): Statement[] {
   const statements: Statement[] = []
   let stages: string[][] = [], words: string[] = [], word = '', quote = '', depth = 0, has = false, quoted = false, marked = new Set<number>()
   const endWord = () => {
@@ -60,7 +65,7 @@ export function parse(line: string): Statement[] {
   const endStatement = () => { endStage(); if (stages.length) statements.push(stages); stages = [] }
   for (const c of line.trim()) {
     if (quote) {
-      if (c === quote) { quote = ''; if (depth) word += c } else word += c
+      if (c === quote) { quote = ''; if (depth) word += c } else word += literal && c === '$' && quote === "'" && !depth ? LITERAL : c
     } else if (c === '#' && !has && !depth) break // the rest of the line is a comment
     else if (c === '"' || c === "'") {
       quote = c; has = true

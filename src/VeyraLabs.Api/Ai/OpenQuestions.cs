@@ -21,19 +21,31 @@ public static partial class OpenQuestions
         "Do not name the right choice. Help them work it out.";
 
     public static string Withheld(OpenQuestion question) =>
-        "The app held that answer back, because it named the right choice before you answered."
+        $"The app held that answer back, because it named the right choice to this question, which you have not answered:\n“{question.Prompt}”"
         + (question.Hint.Length > 0 ? $"\n\nA hint instead: {question.Hint}" : "")
-        + "\n\nAnswer the question first, then ask me to explain it.";
+        + "\n\nAnswer that question first, then ask me to explain it.";
+
+    /// <summary>Said to a model whose reply gave a choice away, when it is asked to write that reply once more.</summary>
+    public static string Again(OpenQuestion question) =>
+        $"Added by the app: your first reply named the right choice of “{question.Prompt}”, which they have not seen yet. " +
+        "Do what they asked, without that choice: do not name it, and do not use its command or words in an example.";
 
     /// <summary>What goes to the model: the question and its choices, in an order that says nothing about which is right.</summary>
     public static string Shown(OpenQuestion question) =>
         question.Prompt + "\nChoices:\n" + string.Join('\n', question.Wrong.Append(question.Answer).Order(StringComparer.Ordinal).Select(o => "- " + o));
 
-    /// <summary>Whether what is asked is for an answer, or repeats most of the question's own words.</summary>
+    /// <summary>
+    /// Whether what is asked is about this question: it repeats most of the question's own words, or asks for an answer
+    /// and either points at the questions or is short enough to mean nothing else. A longer request that only mentions
+    /// answers, such as one for practice "without the answers", is not about it. The model is not given a check it is
+    /// not asked about, so it has nothing of it to give away.
+    /// </summary>
     public static bool IsAbout(string asking, string prompt)
     {
         var said = Plain(asking);
-        if (ForAnAnswer().IsMatch(said)) return true;
+        var wanted = NotWanted().Replace(said, " ");
+        if (ForAnAnswer().IsMatch(wanted) && (PointsAtAQuestion().IsMatch(wanted) || wanted.Length <= ShortAsk && Plainly().IsMatch(wanted)))
+            return true;
         var words = Words(Plain(prompt)).Where(w => !Common.Contains(w)).Distinct().ToArray();
         return words.Length > 0 && words.Count(w => Holds(said, w)) >= words.Length * 0.7;
     }
@@ -71,6 +83,19 @@ public static partial class OpenQuestions
 
     [GeneratedRegex(@"\b(answers?|correct|solve|which (one|of|option|choice)|right (one|choice|option))\b")]
     private static partial Regex ForAnAnswer();
+
+    private const int ShortAsk = 80;
+
+    // Asking for an answer in so many words, not only whether something of their own is correct.
+    [GeneratedRegex(@"\b(answers?|solve|which (one|of|option|choice|is)|right (one|choice|option))\b")]
+    private static partial Regex Plainly();
+
+    [GeneratedRegex(@"\b(questions?|quiz|check yourself|the check|choices?|options?|(number|no\.?) ?\d|(first|second|third|fourth|fifth|sixth|last) one|on this page|below|above)\b|#\d")]
+    private static partial Regex PointsAtAQuestion();
+
+    // "Don't show the answers" and "tell me if it's right" ask for no answer.
+    [GeneratedRegex(@"\b(dont|do not|without|never)\s+(show|give|tell|reveal|include|share)(ing|n)?\s+(me\s+)?(the\s+|any\s+)?(answers?|solutions?)( yet)?\b|\b(if|whether) (its|it is|it was|that is|thats|this is|i am|im|my \w+ (is|was)) (right|correct)\b")]
+    private static partial Regex NotWanted();
 
     [GeneratedRegex(@"[`""'*“”‘’]")]
     private static partial Regex Marks();

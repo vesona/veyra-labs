@@ -53,7 +53,8 @@ public sealed class StudyHelpTests : IDisposable
         _model.Stream = $"You should have picked {check.Answer}.";
         var (reply, sent) = await Ask("explain", revealed: false, (check.Id, check.Wrong[0]));
         Assert.DoesNotContain("Right choice:", sent);
-        Assert.Equal(StudyHelp.Withheld, reply);
+        Assert.StartsWith("The app held that answer back", reply);
+        Assert.Contains(check.Prompt, reply);
     }
 
     [Fact]

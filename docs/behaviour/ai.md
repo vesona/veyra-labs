@@ -14,8 +14,10 @@ Only lessons and the guide are looked up then.
 
 **After you submit** it can talk about the cause.
 
-**Unanswered questions.** It gives hints, not the right choice. The app reads its reply first and holds back one that names it.
-A careful rewording can get through. Such help counts as a hint on that question.
+**Unanswered questions.** It gives hints, not the right choice. The app reads its reply first. One that names it is asked for
+once more without it, and if it still does, it is held back and the question is named.
+A lesson check counts only when you ask about it: by its words, or for an answer to the questions. Practice and
+explanations of the lesson are not checked. A careful rewording can get through. Such help counts as a hint on that question.
 
 **Lessons.** It reads the lesson on screen.
 

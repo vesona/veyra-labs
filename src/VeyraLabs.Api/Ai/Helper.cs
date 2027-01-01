@@ -26,10 +26,18 @@ public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] M
 {
     /// <summary>Set where an answer must be read whole before it is shown: what to show in its place, or itself.</summary>
     public Func<string, string>? Guard { get; init; }
+    /// <summary>The same for answers to questions: which ones may not be named, and what to say when one still is.</summary>
+    public Secrets? Secrets { get; init; }
     /// <summary>The page's id for the answer, under which its token numbers can be asked for.</summary>
     public string? Turn { get; init; }
     /// <summary>How many earlier messages of the chat did not go along.</summary>
     public int LeftOut { get; init; }
+}
+
+/// <summary>Questions whose right choice a reply may not name.</summary>
+public sealed record Secrets(OpenQuestion[] Questions, Func<OpenQuestion, string> Refusal)
+{
+    public OpenQuestion? NamedIn(string reply) => Questions.FirstOrDefault(q => OpenQuestions.GivesAway(reply, q));
 }
 
 /// <summary>What the partner would read from the server's side, shown to the learner before anything is sent.</summary>
@@ -221,11 +229,9 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         {
             Turn = request.Turn,
             LeftOut = spoken.Length - earlier.Length,
-            Guard = study is { Hidden.Length: > 0 }
-                ? reply => study.Hidden.Any(q => OpenQuestions.GivesAway(reply, q)) ? StudyHelp.Withheld : reply
-                : tier is 1 or 2 || quizzed.Length > 0
-                ? reply => quizzed.FirstOrDefault(q => OpenQuestions.GivesAway(reply, q)) is { } given ? OpenQuestions.Withheld(given)
-                    : tier is 1 or 2 && RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
+            Secrets = study is { Hidden.Length: > 0 } ? new(study.Hidden, StudyHelp.Withheld)
+                : quizzed.Length > 0 ? new(quizzed, OpenQuestions.Withheld) : null,
+            Guard = tier is 1 or 2 ? reply => RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
         };
     }
 
@@ -244,6 +250,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         if (turn is not { Length: > 0 and <= 64 }) return;
         lock (_used)
         {
+            // A reply asked for twice is counted by its last request; the server's total has both.
+            _used.RemoveAll(u => u.Turn == turn);
             _used.Add((turn, used));
             if (_used.Count > AnswersKept) _used.RemoveAt(0);
         }
@@ -257,27 +265,53 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 
     public async IAsyncEnumerable<string> ReplyAsync(Prepared prepared, [EnumeratorCancellation] CancellationToken cancel)
     {
-        var thinking = new Tutor.ThinkFilter();
-        var answered = false;
         // A guarded answer is read whole first, so no part of one that goes too far is ever on screen.
-        var held = prepared.Guard is null ? null : new StringBuilder();
-        await foreach (var piece in ai.StreamAsync(prepared.Settings, prepared.Model, prepared.Messages, cancel, prepared.Think,
+        if (prepared.Guard is not null || prepared.Secrets is not null)
+        {
+            yield return await CheckedAsync(prepared, cancel);
+            yield break;
+        }
+        var answered = false;
+        await foreach (var piece in WordsAsync(prepared, prepared.Messages, cancel))
+        {
+            answered = true;
+            yield return piece;
+        }
+        if (!answered) throw NoAnswer();
+    }
+
+    private static LabException NoAnswer() => new("The model returned no answer. Raise the output limit or pick another model.", 502);
+
+    // The whole reply, asked for once more if it names a right choice, and replaced if it still does.
+    private async Task<string> CheckedAsync(Prepared prepared, CancellationToken cancel)
+    {
+        async Task<string> Whole(ChatMessage[] messages)
+        {
+            var whole = new StringBuilder();
+            await foreach (var piece in WordsAsync(prepared, messages, cancel)) whole.Append(piece);
+            return whole.Length > 0 ? whole.ToString() : throw NoAnswer();
+        }
+
+        var reply = await Whole(prepared.Messages);
+        if (prepared.Secrets?.NamedIn(reply) is { } first)
+        {
+            var asked = prepared.Messages[^1];
+            reply = await Whole([.. prepared.Messages[..^1], asked with { Content = $"{asked.Content}\n\n<app_note>\n{OpenQuestions.Again(first)}\n</app_note>" }]);
+            if (prepared.Secrets.NamedIn(reply) is { } still) return prepared.Secrets.Refusal(still);
+        }
+        return prepared.Guard?.Invoke(reply) ?? reply;
+    }
+
+    private async IAsyncEnumerable<string> WordsAsync(Prepared prepared, ChatMessage[] messages, [EnumeratorCancellation] CancellationToken cancel)
+    {
+        var thinking = new Tutor.ThinkFilter();
+        await foreach (var piece in ai.StreamAsync(prepared.Settings, prepared.Model, messages, cancel, prepared.Think,
             used => Keep(prepared.Turn, used)))
         {
             var visible = thinking.Push(piece);
-            if (visible.Length == 0) continue;
-            answered = true;
-            if (held is null) yield return visible;
-            else held.Append(visible);
+            if (visible.Length > 0) yield return visible;
         }
-        if (thinking.Flush() is { Length: > 0 } rest)
-        {
-            answered = true;
-            if (held is null) yield return rest;
-            else held.Append(rest);
-        }
-        if (!answered) throw new LabException("The model returned no answer. Raise the output limit or pick another model.", 502);
-        if (held is not null) yield return prepared.Guard!(held.ToString());
+        if (thinking.Flush() is { Length: > 0 } rest) yield return rest;
     }
 
     // Without this a small model reaches for whichever system it knows best, such as icacls on a Linux server.

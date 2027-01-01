@@ -22,6 +22,7 @@
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
+- Asking the lab partner for practice or an explanation of a lesson is no longer held back as if you asked for an answer.
 - The RHCSA study plan can keep review days free before your exam. Choose how many under your dates on Today, or in
   Settings. It is off until you turn it on.
 - The line above every terminal says which machine you are on, and whether it is simulated or real.

@@ -20,8 +20,9 @@ public sealed partial record StudyHelp(string Facts, string Rules, OpenQuestion[
 {
     private const int MostAnswers = 20;
 
-    public const string Withheld = "The app held that answer back, because it named a right choice you have not seen yet."
-        + " Try the question again, or show the answers and ask me once more.";
+    public static string Withheld(OpenQuestion question) =>
+        $"The app held that answer back, because it named the right choice to this question, which you have not seen:\n“{question.Prompt}”"
+        + "\n\nTry that question again, or show the answers and ask me once more.";
 
     private const string Marked = "marked_answers holds questions they have answered, with the app's own marking and explanation. " +
         "These are the facts: never disagree with them, and add nothing you are not sure of.";

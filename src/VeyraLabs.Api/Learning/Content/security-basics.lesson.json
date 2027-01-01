@@ -21,7 +21,7 @@
       "steps": [
         {
           "name": "One incident for each",
-          "output": "A payroll file is mailed to the wrong person.      -> confidentiality\nA price is changed by someone who may not.         -> integrity\nThe booking system is down all morning.            -> availability"
+          "output": "A payroll file is mailed to the wrong person.\n  -> confidentiality\nA price is changed by someone who may not.\n  -> integrity\nThe booking system is down all morning.\n  -> availability"
         }
       ],
       "goals": [

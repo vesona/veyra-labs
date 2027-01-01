@@ -34,7 +34,7 @@
         "There are two numbers. The **soft limit** is the one in force. The **hard limit** is how far a user may raise the soft one."
       ],
       "list": [
-        "- `ulimit -n`: the soft limit on open files in this shell\n- `ulimit -Hn`: the hard limit\n- `ulimit -Sn <number>`: set the soft limit. `hard` in place of a number means as high as allowed\n- `ulimit -n <number>`: sets both, and a lowered hard limit cannot be raised again without root\n- programs started from a shell get its limits"
+        "- `ulimit -n`: the soft limit on open files in this shell\n- `ulimit -Hn`: the hard limit\n- `ulimit -Sn <number>`: set the soft limit. `hard` in place of a number means as high as allowed\n- `ulimit -n <number>`: sets both, and a lowered hard limit cannot be raised again without root\n- programs started from a shell get its limits\n- `a && b`: run `b` only if `a` worked"
       ],
       "steps": [
         {
@@ -80,7 +80,7 @@
         "Each line is `<who> <type> nofile <number>`, where **nofile** means open files."
       ],
       "list": [
-        "- `<who>`: a user, `@<group>`, or `*` for everyone but root\n- `<type>`: `soft`, `hard`, or `-` for both\n- `sudo su - <user> -c 'ulimit -n'`: start a new login for a user and ask it\n- services do not read these files"
+        "- `<who>`: a user, `@<group>`, or `*` for everyone but root\n- `<type>`: `soft`, `hard`, or `-` for both\n- `sudo su - <user> -c 'ulimit -n'`: start a new login for a user and ask it\n- `echo '<line>' | sudo tee <file>`: write a line into a file only root may write\n- services do not read these files"
       ],
       "steps": [
         {
@@ -118,16 +118,17 @@
       "title": "Limits for a service",
       "text": [
         "A service is not a login, so its limit comes from its unit: `LimitNOFILE=` under `[Service]`. Put it in a drop-in, reload, and restart the service.",
-        "One number sets both limits. `<soft>:<hard>` sets them apart."
+        "One number sets both limits. `<soft>:<hard>` sets them apart.",
+        "On a real server, `cat /proc/<pid>/limits` shows what a running process has. The practice server does not have it."
       ],
       "list": [
-        "- `systemctl show <service> -p LimitNOFILE`: the hard limit systemd gives it\n- `-p LimitNOFILESoft`: the soft one\n- `/etc/systemd/system/<service>.service.d/`: the folder for the service's drop-ins\n- `sudo systemctl daemon-reload`, then `restart`: a running process keeps its old limit until it starts again"
+        "- `systemctl show <service> -p LimitNOFILE`: the hard limit systemd gives it\n- `-p LimitNOFILESoft`: the soft one, which is in force\n- `printf '<text>\\n'`: print text, where `\\n` starts a new line\n- `/etc/systemd/system/<service>.service.d/`: the folder for the service's drop-ins\n- `sudo systemctl daemon-reload`, then `restart`: a running process keeps its old limit until it starts again"
       ],
       "steps": [
         {
-          "type": "systemctl show ticker -p LimitNOFILE",
-          "see": "What the service gets when its unit says nothing.",
-          "output": "LimitNOFILE=524288"
+          "type": "systemctl show ticker -p LimitNOFILE && systemctl show ticker -p LimitNOFILESoft",
+          "see": "With nothing in its unit: a hard limit of 524288, and a soft limit of 1024, which is the one in force.",
+          "output": "LimitNOFILE=524288\nLimitNOFILESoft=1024"
         },
         {
           "type": "sudo mkdir -p /etc/systemd/system/ticker.service.d && printf '[Service]\\nLimitNOFILE=8192\\n' | sudo tee /etc/systemd/system/ticker.service.d/limits.conf",
@@ -135,9 +136,9 @@
           "output": "[Service]\nLimitNOFILE=8192"
         },
         {
-          "type": "sudo systemctl daemon-reload && sudo systemctl restart ticker && systemctl show ticker -p LimitNOFILE",
-          "see": "systemd has read it, and the restarted process has it.",
-          "output": "LimitNOFILE=8192"
+          "type": "sudo systemctl daemon-reload && sudo systemctl restart ticker && systemctl show ticker -p LimitNOFILE && systemctl show ticker -p LimitNOFILESoft",
+          "see": "systemd has read it. One number set both limits.",
+          "output": "LimitNOFILE=8192\nLimitNOFILESoft=8192"
         }
       ],
       "goals": [
@@ -209,16 +210,16 @@
       "hint": "Has systemd read the file? Part 3."
     },
     {
-      "id": "who",
-      "prompt": "Which setting changes the limit of a service that starts at boot?",
-      "answer": "LimitNOFILE= in its unit",
+      "id": "pair",
+      "prompt": "A unit sets `LimitNOFILE=4096:16384`. How many files may the service have open as it starts?",
+      "answer": "4096",
       "wrong": [
-        "A line in limits.conf",
-        "ulimit in your shell",
-        "A line in your profile"
+        "16384",
+        "20480",
+        "524288"
       ],
-      "why": "A service gets its limits from systemd.",
-      "hint": "Does a service log in? Part 3."
+      "why": "The first number is the soft limit, and that one is in force.",
+      "hint": "Which comes first? Part 3."
     }
   ],
   "practice": []

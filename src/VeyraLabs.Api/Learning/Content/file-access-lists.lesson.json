@@ -7,7 +7,8 @@
   "minutes": 30,
   "summary": "Give one named user or group access to a file, without changing who owns it.",
   "after": [
-    "shared-folders"
+    "shared-folders",
+    "file-permissions"
   ],
   "machine": {
     "setup": [
@@ -37,7 +38,7 @@
         "Ubuntu Server may not have the two tools: `sudo apt install acl` adds them. The practice server has them already."
       ],
       "list": [
-        "- `getfacl <file>`: show the list. `user::` is the owner, `group::` the file's group, `other::` everyone else\n- `setfacl -m u:<user>:<permissions> <file>` (`--modify`): add or change a user's entry\n- `g:<group>:<permissions>`: the same for a group\n- a `+` after the permissions in `ls -l`: the file has a list\n- the user also needs `x` on every folder above the file, to get to it"
+        "- `getfacl <file>`: show the list. `user::` is the owner, `group::` the file's group, `other::` everyone else\n- `setfacl -m u:<user>:<permissions> <file>` (`--modify`): add or change a user's entry\n- `g:<group>:<permissions>`: the same for a group\n- a `+` after the permissions in `ls -l`: the file has a list\n- the user also needs `x` on every folder above the file, to get to it\n- `a && b`: run `b` only if `a` worked"
       ],
       "steps": [
         {
@@ -48,7 +49,7 @@
         {
           "type": "setfacl -m u:ben:r books/budget.txt && ls -l books/budget.txt",
           "see": "`ben` may now read it. The `+` says there is more than the letters show.",
-          "output": "-rw-r-----+ 1 student student 12 Jan  1 06:54 books/budget.txt"
+          "output": "-rw-r-----+ 1 student student 12 Jan  1 07:04 books/budget.txt"
         },
         {
           "type": "getfacl books/budget.txt",
@@ -80,7 +81,8 @@
       "title": "The mask",
       "text": [
         "The **mask** is the most that any named user, named group and the file's group can get. The owner and others are not limited by it.",
-        "`setfacl -m` sets the mask to cover what you give. `chmod` on the group letters changes the mask, not the group's entry."
+        "`chmod` on the group letters changes the mask, not the group's entry.",
+        "`setfacl -m` and `-x` work the mask out again from the entries, so a limit set with `chmod` can be lost."
       ],
       "list": [
         "- `mask::r--`: named entries and the group can at most read\n- `#effective:r--`: what an entry really gets, shown when the mask takes something away\n- `ls -l` on a file with a list: the middle three letters are the mask"
@@ -89,7 +91,7 @@
         {
           "type": "setfacl -m g:auditors:rw books/budget.txt && ls -l books/budget.txt",
           "see": "The middle letters now say `rw`: the mask covers the new entry.",
-          "output": "-rw-rw----+ 1 student student 12 Jan  1 06:54 books/budget.txt"
+          "output": "-rw-rw----+ 1 student student 12 Jan  1 07:04 books/budget.txt"
         },
         {
           "type": "chmod g-w books/budget.txt && getfacl books/budget.txt",
@@ -100,21 +102,21 @@
       "walk": [
         {
           "command": "ls -l books/budget.txt",
-          "output": "-rw-r-----+ 1 student student 12 Jan  1 06:54 books/budget.txt",
+          "output": "-rw-r-----+ 1 student student 12 Jan  1 07:04 books/budget.txt",
           "note": "The middle letters are the mask, which `chmod` has just lowered to `r`."
         }
       ],
       "goals": [
         {
-          "task": "`ben` is listed with `rw` but cannot save the file. Say why, and what to change.",
-          "record": "user:ben:rw-\t#effective:r--\ngroup::r--\nmask::r--",
-          "answer": "The mask allows reading only. Raise the mask, for example with `chmod g+w` on the file.",
+          "task": "`maria`, in the group `auditors`, cannot read this file. Would raising the mask help? Say what would.",
+          "record": "user:ben:rw-\t#effective:r--\ngroup::r--\nmask::r--\nother::---",
+          "answer": "No. The mask only limits entries that exist, and none names `maria` or `auditors`. Add one for the group `auditors` that allows reading.",
           "working": [
-            "The entry is right and the limit is wrong."
+            "Ask first whether any entry applies to this user."
           ]
         },
         {
-          "task": "Make the group letters of `books/totals.txt` allow writing again, and show the list.",
+          "task": "`ben` has `rw` on `books/totals.txt` but can only read it. Give the entry its full effect without editing the entry, and show the list.",
           "command": "chmod g+w books/totals.txt && getfacl books/totals.txt",
           "output": "# file: books/totals.txt\n# owner: student\n# group: student\nuser::rw-\nuser:ben:rw-\ngroup::r--\nmask::rw-\nother::---"
         }
@@ -144,7 +146,7 @@
       "walk": [
         {
           "command": "ls -l books/drafts/notes.txt",
-          "output": "-rw-r--r--+ 1 student student 0 Jan  1 06:54 books/drafts/notes.txt",
+          "output": "-rw-r--r--+ 1 student student 0 Jan  1 07:04 books/drafts/notes.txt",
           "note": "The `+` is there on the new file too."
         }
       ],
@@ -162,18 +164,18 @@
         "Remove one entry, or the whole list. A copy made with `cp` leaves the list behind, `cp -p` keeps it, and `mv` takes the file with its list."
       ],
       "list": [
-        "- `setfacl -x u:<user> <file>` (`--remove`): take one entry out. No permissions are written\n- `setfacl -b <file>` (`--remove-all`): remove every entry\n- `setfacl -k <folder>` (`--remove-default`): remove the default list only"
+        "- `setfacl -x u:<user> <file>` (`--remove`): take one entry out. Give the name only, with no permissions\n- `setfacl -b <file>` (`--remove-all`): remove every entry\n- `setfacl -k <folder>` (`--remove-default`): remove the default list only"
       ],
       "steps": [
         {
           "type": "setfacl -x u:ben books/budget.txt && getfacl books/budget.txt",
-          "see": "`ben` is gone and the other entries stay.",
+          "see": "`ben` is gone. The mask is worked out again and is back to `rw`, so `auditors` can write again.",
           "output": "# file: books/budget.txt\n# owner: student\n# group: student\nuser::rw-\ngroup::r--\ngroup:auditors:rw-\nmask::rw-\nother::---"
         },
         {
           "type": "setfacl -b books/budget.txt && ls -l books/budget.txt",
           "see": "No list, so no `+`.",
-          "output": "-rw-r----- 1 student student 12 Jan  1 06:54 books/budget.txt"
+          "output": "-rw-r----- 1 student student 12 Jan  1 07:04 books/budget.txt"
         }
       ],
       "goals": [
@@ -239,15 +241,15 @@
     },
     {
       "id": "default",
-      "prompt": "A default entry is added to a folder that already holds twenty files. How many of them change?",
-      "answer": "None of them",
+      "prompt": "A folder has a default entry with `rwx` for a group. `touch` makes a file there. Can the group run it as a program?",
+      "answer": "No, only read and write",
       "wrong": [
-        "All twenty",
-        "Only the newest",
-        "Only the empty ones"
+        "Yes, with all of rwx",
+        "Yes, but only run it",
+        "The file gets no entry"
       ],
-      "why": "The default list is used when something is made.",
-      "hint": "When is it read? Part 3."
+      "why": "`touch` does not ask for `x`, so the mask of the new file leaves it out.",
+      "hint": "What does a new file never get? Part 3."
     },
     {
       "id": "copy",

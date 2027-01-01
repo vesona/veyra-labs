@@ -155,7 +155,7 @@
           "task": "Make port 8081 reachable now and after a restart, and prove it works now.",
           "command": "sudo sed -i 's/8081 drop/8081 accept/' /etc/nftables.conf\nsudo nft -f /etc/nftables.conf\ncurl -sS --max-time 5 http://127.0.0.1:8081/health",
           "output": "ok",
-          "note": "You can also change the line in `nano`. The file keeps it, and loading it puts it in force."
+          "note": "`sed -i` swaps that text in the file. Changing the word in `nano` does the same. The file keeps it, and loading it puts it in force."
         }
       ]
     },

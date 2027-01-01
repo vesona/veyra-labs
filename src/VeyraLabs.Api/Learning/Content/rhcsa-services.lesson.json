@@ -161,9 +161,9 @@
       ],
       "walk": [
         {
-          "command": "systemctl is-enabled ticker; sudo systemctl unmask ticker; systemctl is-enabled ticker",
-          "output": "masked\nRemoved '/etc/systemd/system/ticker.service'.\nenabled",
-          "note": "A masked unit says `masked`. After `unmask` it has its old setting again."
+          "command": "systemctl is-enabled ticker; sudo systemctl unmask ticker",
+          "output": "masked\nRemoved '/etc/systemd/system/ticker.service'.",
+          "note": "A masked unit says `masked`. `unmask` takes that link away, and the unit is enabled or disabled as it was before."
         }
       ],
       "goals": [

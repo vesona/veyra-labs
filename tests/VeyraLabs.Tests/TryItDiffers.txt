@@ -6,14 +6,6 @@ rhcsa-bootloader: cat /proc/cmdline
 rhcsa-bootloader: sudo grubby --info=DEFAULT
 rhcsa-bootloader: sudo grubby --info=DEFAULT | grep args
 rhcsa-hostnames: cat /etc/resolv.conf
-rhcsa-logs: logger -p user.warning "backup drive is almost full" ; journalctl -p warning -n 1
-rhcsa-logs: ls -d /var/log/journal /run/log/journal
-rhcsa-logs: sudo systemctl restart systemd-journald ; sudo journalctl --flush ; ls -d /var/log/journal /run/log/journal
-rhcsa-processes: ps aux --sort=-%mem | head -3
-rhcsa-processes: uptime ; nproc ; free -h
-rhcsa-script-basics: chmod +x hello.sh ; ./hello.sh
-rhcsa-services: systemctl cat ticker
-rhcsa-services: systemctl status ticker
 rhcsa-ssh-keys: ssh student@serverb hostname
 rhcsa-ssh-keys: ssh-copy-id student@serverb
 rhcsa-ssh-keys: ssh-keygen -t ed25519

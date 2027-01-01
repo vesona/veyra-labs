@@ -101,18 +101,27 @@ public sealed partial class LessonTests : IDisposable
     public void No_command_to_try_or_copy_holds_a_placeholder() => Assert.All(LessonLibrary.All.SelectMany(l => l.Parts).SelectMany(p => p.Walk ?? []),
         step => Assert.DoesNotMatch("<[a-z][a-z-]*>", step.Where is null ? step.Command : ""));
 
+    [Fact]
+    public void A_step_says_what_to_do_and_holds_no_placeholder() => Assert.All(LessonLibrary.All, lesson =>
+        Assert.All(lesson.Parts.SelectMany(p => p.Steps ?? []), step =>
+        {
+            Assert.True(step.Type is null != step.Do is null, $"{lesson.Id}: a step has either \"type\" or \"do\": {step.Type} {step.Do}");
+            Assert.DoesNotMatch("<[a-z][a-z-]*>", step.Type ?? "");
+        }));
+
     /// <summary>A question with a hint has been gone over, so it is held to this: a command in it has been shown by then.</summary>
     [Fact]
     public void A_question_asks_about_no_command_that_was_not_taught()
     {
         static IEnumerable<string> Quoted(string text) => Regex.Matches(text, "`([^`]+)`").Select(m => m.Groups[1].Value.Split(' ')[0]);
         HashSet<string> commands = [.. LessonLibrary.All.SelectMany(l => l.Parts).SelectMany(p => p.Walk ?? []).Where(s => s.Where is null)
-            .Select(s => s.Command.Split(' ', '\n')[0]).Where(c => Regex.IsMatch(c, "^[a-z][a-z0-9_-]+$")), "rm", "mv", "cp"];
+            .Select(s => s.Command.Split(' ', '\n')[0])
+            .Concat(LessonLibrary.All.SelectMany(l => l.Parts).SelectMany(p => p.Steps ?? []).Select(s => s.Type?.Split(' ')[0]).OfType<string>()).Where(c => Regex.IsMatch(c, "^[a-z][a-z0-9_-]+$")), "rm", "mv", "cp"];
         List<string> wrong = [];
         foreach (var lesson in LessonLibrary.All)
         {
             var taught = string.Join('\n', LessonLibrary.All.Where(l => l.Os == lesson.Os && l.Order <= lesson.Order).SelectMany(l => l.Parts)
-                .SelectMany(p => p.Text.Concat((p.Walk ?? []).Select(s => s.Command))));
+                .SelectMany(p => p.Said().Concat((p.Walk ?? []).Select(s => s.Command)).Concat((p.Steps ?? []).Select(s => s.Type).OfType<string>())));
             foreach (var check in lesson.Checks.Where(c => c.Hint is not null))
                 wrong.AddRange(new[] { check.Prompt, check.Answer }.Concat(check.Wrong).SelectMany(Quoted).Distinct()
                     .Where(c => commands.Contains(c) && !Regex.IsMatch(taught, $@"(?<![\w-]){c}(?![\w-])"))
@@ -224,7 +233,7 @@ public sealed partial class LessonTests : IDisposable
 
         // "the SSH lesson covers that" without a link sends the reader searching. "This lesson" and "a lesson" name none.
         foreach (var lesson in LessonLibrary.All)
-            Assert.All(lesson.Parts.SelectMany(p => p.Text.Concat((p.Walk ?? []).Select(w => w.Note))).Concat(lesson.Checks.Select(c => c.Why)).Where(t => t is not null), text =>
+            Assert.All(lesson.Parts.SelectMany(p => p.Said().Concat((p.Walk ?? []).Select(w => w.Note))).Concat(lesson.Checks.Select(c => c.Why)).Where(t => t is not null), text =>
             {
                 // A title in quotes names one too.
                 Assert.DoesNotContain(LessonLibrary.All, l => text.Contains($"\"{l.Title}\""));

@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { askPartner, type Study } from '../lib/labContext'
 import { useAiReady } from '../lib/models'
-import type { LessonView } from '../lib/lessons'
+import { saidIn, typedIn, type LessonView } from '../lib/lessons'
 import { wordsOf } from '../lib/prose'
 import { formatted } from './Debrief'
 import { Button, Modal, cn } from './ui'
@@ -37,8 +37,8 @@ export function Recap({ lesson, className }: { lesson: LessonView; className?: s
       <Modal open={open} onClose={() => setOpen(false)} title="Recap" description={lesson.title} wide>
         <ol>
           {lesson.parts.map((part, i) => {
-            const words = wordsOf(part.text)
-            const steps = (part.walk ?? []).filter((s) => !s.where)
+            const words = wordsOf(saidIn(part))
+            const steps = [...typedIn(part), ...(part.walk ?? []).filter((s) => !s.where)]
             return (
               <li key={part.title} className="border-t border-line py-3">
                 <Link to={`#part-${i + 1}`} replace state={state} className="link font-semibold" onClick={() => setOpen(false)}>{i + 1}. {part.title}</Link>

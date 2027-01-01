@@ -58,6 +58,44 @@ public partial class LessonTryItTests
         Assert.True(broken.Count == 0, string.Join('\n', broken));
     }
 
+    /// <summary>A learner who types every step of a lesson, in order, sees what the lesson says. An editor takes the whole
+    /// screen, so its line is not run.</summary>
+    [Fact]
+    public void Every_step_can_be_followed_on_the_practice_server()
+    {
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        var broken = new List<string>();
+        foreach (var lesson in LessonLibrary.All.Where(l => l.Parts.Any(p => p.Steps is not null)))
+        {
+            if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
+            LessonMachines.Forget(lesson.Id);
+            var shell = new SimCommands(LessonMachines.Open(lesson.Id).Machine) { Interactive = false };
+            if (view.Root) shell.Run("sudo -i");
+            var document = new List<string>();
+            foreach (var step in lesson.Parts.SelectMany(p => p.Steps ?? []).Where(s => s.Type is not null))
+            {
+                var line = step.Type!;
+                // The lines of a here document are typed one by one and run together.
+                if (document.Count > 0 || line.Contains("<<", StringComparison.Ordinal))
+                {
+                    document.Add(line);
+                    if (document.Count == 1 || line != document[0].Split("<<")[1].Trim(' ', '\'', '-')) continue;
+                    line = string.Join('\n', document);
+                    document.Clear();
+                }
+                if (line.StartsWith("nano ", StringComparison.Ordinal) || line.StartsWith("vim ", StringComparison.Ordinal) || line.Contains("visudo -f", StringComparison.Ordinal)) continue;
+                var result = shell.Run(line);
+                var said = result.Output + result.Error;
+                var there = Words(said.Replace("'", "")).ToHashSet();
+                var missing = Words((step.Output ?? "").Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
+                if (missing.Length > 0) broken.Add($"{lesson.Id}: {line}: not printed: {string.Join(' ', missing)}\n{said}");
+                if (said.Contains("command not found", StringComparison.Ordinal)) broken.Add($"{lesson.Id}: {line}: {said}");
+            }
+            LessonMachines.Forget(lesson.Id);
+        }
+        Assert.True(broken.Count == 0, string.Join('\n', broken));
+    }
+
     private static IEnumerable<string> Differences(Lesson lesson)
     {
         if (LessonMachines.View(lesson) is not { } view) yield break;

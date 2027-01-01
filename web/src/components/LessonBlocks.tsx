@@ -1,8 +1,9 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
-import type { Exercise } from '../lib/lessons'
+import type { DoStep, Exercise } from '../lib/lessons'
 import { useRemembered } from '../lib/remember'
 import { formatted } from './Debrief'
+import { Article } from './Prose'
 import { partsOf, WHERE } from '../lib/prose'
 import { Button, Note, cn } from './ui'
 
@@ -28,6 +29,24 @@ export function Ask({ question, show, onShow }: { question: string; show: string
       <span>{question}</span>
       <Button size="sm" variant="secondary" onClick={onShow}>{show}</Button>
     </p>
+  )
+}
+
+/** What the learner does, one numbered step at a time, each with what it brings up. Nothing is hidden: this is the teaching. */
+export function DoSteps({ steps }: { steps: DoStep[] }) {
+  return (
+    <ol className="do-steps task-steps reading-face" aria-label="Do it">
+      {steps.map((step, i) => (
+        <li key={i}>
+          <p>
+            {step.type ? <>Type <code className="literal">{step.type}</code> and press Enter.</> : formatted(step.do!)}
+            {step.see && <> {formatted(step.see)}</>}
+          </p>
+          {step.output && <div className="mt-2"><Code name="Output"><pre tabIndex={0} className="code-body">{step.output}</pre></Code></div>}
+          {step.then && <div className="mt-2"><Article text={step.then} /></div>}
+        </li>
+      ))}
+    </ol>
   )
 }
 

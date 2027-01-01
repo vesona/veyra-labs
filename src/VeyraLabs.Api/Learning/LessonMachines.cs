@@ -88,7 +88,8 @@ public static partial class LessonMachines
     /// <summary>Goes through the lesson on a machine nobody sees, and notes which commands answer as the lesson says.</summary>
     private static MachineView? Rehearse(Lesson lesson)
     {
-        if (lesson.Os == OperatingSystems.Windows || lesson.Machine?.None == true || !Steps(lesson).Any()) return null;
+        if (lesson.Os == OperatingSystems.Windows || lesson.Machine?.None == true
+            || !Steps(lesson).Any() && !lesson.Parts.Any(p => p.Steps is not null)) return null;
         var names = lesson.Machine?.Names ?? [];
         var shell = new SimCommands(Make(lesson).Machine) { Interactive = false };
         if (lesson.Machine?.Root == true) shell.Run("sudo -i");

@@ -25,6 +25,16 @@ A word to replace is lowercase in angle brackets, with hyphens for spaces: `<new
 first lesson of a track that uses one says not to type the brackets. A `walk` command never holds one. Text quoted from a
 man page or from real output stays as the system prints it.
 
+## Teach by doing
+
+A part teaches in this order: say what the thing is and why you would want it (`text`), have the learner do it one small
+step at a time (`steps`), name the parts once they have seen them (a step's `then`, beside its output, or the part's
+`then`), and let them do something slightly different alone (`exercise`). Lists of options come after the doing.
+
+A step is `{"type": "ls -l", "see": "What happens, in a sentence.", "output": "real lines", "then": ["..."]}`. For
+anything that is not a line at the prompt, use `"do": "Hold Ctrl and press O."` in place of `type`. A test types every
+step, in order, on the practice server.
+
 ## The questions
 
 A lesson must prepare the reader for its own questions.

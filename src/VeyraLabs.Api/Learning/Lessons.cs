@@ -21,7 +21,21 @@ public sealed record WalkStep(string Command, string Output, string Note, string
 public sealed record Exercise(string Task, string Command, string Output, string? Note = null);
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null,
-    Exercise? Exercise = null);
+    Exercise? Exercise = null, DoStep[]? Steps = null, string[]? Then = null)
+{
+    /// <summary>Everything the part says in its own words, in the order it is read.</summary>
+    public IEnumerable<string> Said() => Text
+        .Concat((Steps ?? []).SelectMany(s => new[] { s.Do, s.See }.OfType<string>().Concat(s.Then ?? [])))
+        .Concat(Then ?? []);
+    /// <summary>The steps and the words as plain text, for the search and the lab partner.</summary>
+    public string Read() => string.Join('\n', Text
+        .Concat((Steps ?? []).SelectMany(s => new[] { s.Type is null ? s.Do : $"$ {s.Type}", s.See, s.Output }.OfType<string>().Concat(s.Then ?? [])))
+        .Concat(Then ?? []));
+}
+/// <summary>One thing the learner does while following along. <c>Type</c> is a line typed at the prompt, <c>Do</c> anything
+/// else, such as "Hold Ctrl and press O." <c>See</c> says what then happens, <c>Output</c> is what is printed and
+/// <c>Then</c> names the parts of it, right beside it.</summary>
+public sealed record DoStep(string? Type = null, string? Do = null, string? See = null, string? Output = null, string[]? Then = null);
 /// <summary>A mistake that is easy to make with what the lesson teaches: what goes wrong, how it shows and how to
 /// avoid it. <c>Task</c> names one of the lesson's own practice tasks to try it on.</summary>
 public sealed record Pitfall(string Wrong, string Notice, string Avoid, string? Task = null);
@@ -237,7 +251,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
 
     /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out.</summary>
     public static string Text(Lesson lesson) => Plain(string.Join("\n\n", lesson.Parts.Select(p =>
-        $"{p.Title}\n{string.Join('\n', p.Text)}" +
+        $"{p.Title}\n{p.Read()}" +
         string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}")) +
         (p.Exercise is { } own ? $"\nExercise for the learner: {own.Task}" : "")).Prepend($"{lesson.Title}: {lesson.Summary}")
         .Concat(lesson.Pitfalls.Select(p => $"Pitfall: {p.Wrong}. {p.Notice} {p.Avoid}"))));

@@ -7,7 +7,7 @@ import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
 import { useWhere } from '../lib/useWhere'
 import CopyButton from '../components/CopyButton'
-import { Ask, Code, Hint, YourTurn } from '../components/LessonBlocks'
+import { Ask, Code, DoSteps, Hint, YourTurn } from '../components/LessonBlocks'
 import { AskStudy, Recap } from '../components/StudyHelp'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
 import { usePracticeOpen } from '../lib/practiceOpen'
@@ -29,7 +29,7 @@ import { useBelongs } from '../lib/side'
 import { askPartner } from '../lib/labContext'
 import SourceList from '../components/SourceList'
 import HeadFirst from '../components/HeadFirst'
-import type { LessonResult, LessonView, WalkStep } from '../lib/lessons'
+import { saidIn, typedIn, type LessonResult, type LessonView, type WalkStep } from '../lib/lessons'
 
 /** What the shell writes in front of what is typed. */
 const promptOf = (lesson: LessonView) => lesson.id.startsWith('windows-') ? 'PS>' : '$'
@@ -106,8 +106,8 @@ function BeforeYouStart({ lessons }: { lessons: NonNullable<LessonView['before']
 
 /** What the lesson holds, gathered from its own text and commands. */
 function Overview({ lesson }: { lesson: LessonView }) {
-  const words = wordsOf(lesson.parts.flatMap((p) => p.text))
-  const commands = [...new Set(lesson.parts.flatMap((p) => (p.walk ?? []).filter((s) => !s.where).map((s) => commandOf(s.command))).filter(Boolean))]
+  const words = wordsOf(lesson.parts.flatMap(saidIn))
+  const commands = [...new Set(lesson.parts.flatMap((p) => [...typedIn(p), ...(p.walk ?? []).filter((s) => !s.where)].map((s) => commandOf(s.command))).filter(Boolean))]
   return (
     <section aria-label="Lesson overview" className="overview">
       <h2>Lesson overview</h2>
@@ -321,6 +321,8 @@ function Lesson({ id }: { id: string }) {
             Explain it another way
           </Button>}>
           <Article text={part.text} />
+          {part.steps && <DoSteps steps={part.steps} />}
+          {part.then && <div className="mt-6"><Article text={part.then} /></div>}
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {part.demo && <Demo name={part.demo} />}

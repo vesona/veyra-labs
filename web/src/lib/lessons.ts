@@ -9,7 +9,14 @@ export type LessonList = { lessons: LessonSummary[]; next: { id: string; title: 
 export type WalkStep = { command: string; output: string; note: string; where?: string | null; /** It needs the commands above it. */ builds?: boolean; /** Why it has no Try it, when the practice machine cannot do it. */ noTry?: string | null }
 export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | null; demo: 'permissions' | 'service' | 'resolver' | 'ports' | null
   figure: 'prompt' | 'command' | 'volumes' | 'links' | 'umask' | 'special-bits' | 'boot' | 'selinux-labels' | 'firewall-rules' | 'autofs' | null
-  exercise?: Exercise | null }
+  exercise?: Exercise | null
+  /** What the learner does step by step, and what the part says after it. */
+  steps?: DoStep[] | null; then?: string[] | null }
+/** One thing to do. `type` is a line for the prompt, `do` anything else. `then` names the parts of the output beside it. */
+export type DoStep = { type?: string | null; do?: string | null; see?: string | null; output?: string | null; then?: string[] | null }
+/** A part's own words, and the lines it has the learner type. */
+export const saidIn = (part: LessonPart) => [...part.text, ...(part.steps ?? []).flatMap((s) => [s.do, s.see, ...(s.then ?? [])]).filter((t): t is string => !!t), ...(part.then ?? [])]
+export const typedIn = (part: LessonPart) => (part.steps ?? []).flatMap((s) => (s.type ? [{ command: s.type, note: s.see ?? '' }] : []))
 /** A small goal to type after a part. Nothing checks it. `command` is one way to reach it. */
 export type Exercise = { task: string; command: string; output: string; note?: string | null }
 /** A mistake that is easy to make, how it shows and how to avoid it. `task` is a practice task to try it on. */

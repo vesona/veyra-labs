@@ -42,7 +42,7 @@
         "Choose one action:\n- `-c`: create an archive\n- `-t`: list what it holds\n- `-x`: extract",
         "Then add:\n- `-f <file>`: the archive's name. Put `f` last, as in `-czf`, because the name must follow it\n- `-v`: show each name\n- `-z`: gzip\n- `-j`: bzip2\n- `-J`: xz\n- `-a`: choose by the ending of the name",
         "Forgot a letter? `tar --help` and `man tar` list them.",
-        "On a small installation `-j` may fail with `bzip2: command not found`, and leave an empty archive. Install it with `sudo dnf install bzip2`, make the archive again and list it. `dnf` installs programs and has [its own lesson](/learn/rocky-dnf)."
+        "On a small installation `-j` may fail with `bzip2: command not found`, and leave an empty archive. Install it with `sudo dnf install bzip2`, make the archive again and list it. `dnf` is the program that installs software. You do not need to learn it yet: it has [its own lesson](/learn/rocky-dnf)."
       ],
       "walk": [
         {
@@ -97,7 +97,7 @@
         "**Files with the same name are replaced without a question.** Extracting in `/` does overwrite the system's files.",
         "`-C <folder> <name>` goes into the folder first, and stores the shorter name.",
         "A file you cannot read is left out, so back up system files with `sudo`. Extracting as root also brings back owners and permissions.",
-        "SELinux, a later topic, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."
+        "You do not need this yet: SELinux, an extra security system taught later, puts a label on each file. `tar` keeps the labels only with `--selinux`, both when creating and when extracting."
       ],
       "walk": [
         {
@@ -110,14 +110,20 @@
           "command": "sudo tar -cjf /root/etc-ssh.tar.bz2 -C /etc ssh; sudo tar -tjf /root/etc-ssh.tar.bz2 | head -n 4",
           "noTry": "The practice server answers differently",
           "output": "ssh/\nssh/sshd_config\nssh/moduli\nssh/sshd_config.d/",
-          "note": "Names start at `ssh/`."
+          "note": "`/etc/ssh` holds the settings for signing in from another computer. The stored names start at `ssh/`."
         },
         {
           "command": "tar -czf bad.tar.gz /etc/shadow",
           "output": "tar: Removing leading `/' from member names\ntar: /etc/shadow: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors",
-          "note": "An archive was made, but it is missing the file. Read the messages."
+          "note": "`/etc/shadow` holds the passwords, and only root may read it. An archive was made, but it is missing the file. Read the messages."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Pack the folder `/etc/skel` into `skel.tar` so that the stored names start with `skel/`, and list it.",
+        "command": "tar -cf skel.tar -C /etc skel\ntar -tf skel.tar",
+        "output": "skel/",
+        "note": "`-C /etc` goes into `/etc` first. `/etc/skel` holds the starter files for new accounts."
+      }
     },
     {
       "title": "gzip, bzip2 and xz on single files",

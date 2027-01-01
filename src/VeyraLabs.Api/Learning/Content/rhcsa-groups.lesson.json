@@ -62,7 +62,12 @@
           "note": "The group is protected while a user depends on it."
         }
       ],
-      "exercise": {"task": "Create a group `press` with the number 3200 and check it.", "command": "sudo groupadd -g 3200 press\ngetent group press", "output": "press:x:3200:"}
+      "exercise": {
+        "task": "Create a group `press` with the number 3200, rename it to `media` and check. Then delete it.",
+        "command": "sudo groupadd -g 3200 press\nsudo groupmod -n media press\ngetent group media\nsudo groupdel media",
+        "output": "media:x:3200:",
+        "note": "The name changed and the number stayed."
+      }
     },
     {
       "title": "Adding and removing members",
@@ -88,7 +93,12 @@
           "note": "Put back, then one membership removed cleanly."
         }
       ],
-      "exercise": {"task": "Create a group `audit` and a user `rosa`, add `rosa` to the group without touching any other membership, and check.", "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa", "output": "uid=1002(rosa) gid=1003(rosa) groups=1003(rosa),1002(audit)", "note": "`audit` is listed after their own group."}
+      "exercise": {
+        "task": "Create a group `audit` and a user `rosa`, and add `rosa` to the group without touching any other membership. Check, then take `rosa` out again.",
+        "command": "sudo groupadd audit\nsudo useradd rosa\nsudo usermod -aG audit rosa\nid rosa\nsudo gpasswd -d rosa audit\nid rosa",
+        "output": "uid=1002(rosa) gid=1003(rosa) groups=1003(rosa),1002(audit)\nRemoving user rosa from group audit",
+        "note": "The first `id` lists `audit` after their own group, the second does not."
+      }
     },
     {
       "title": "Primary group and when it takes effect",

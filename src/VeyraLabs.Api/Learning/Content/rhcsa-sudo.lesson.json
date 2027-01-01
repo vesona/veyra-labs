@@ -43,20 +43,26 @@
           "output": "root\tALL=(ALL) \tALL\n%wheel\tALL=(ALL)\tALL\n# %wheel\tALL=(ALL)\tNOPASSWD: ALL\n@includedir /etc/sudoers.d",
           "note": "The pattern only picks out the lines worth reading. The line starting with `#` is a comment, not in force. The last line reads more rules from a folder."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "See what you yourself may run with `sudo`, and which group gives you that.",
+        "command": "sudo -l\nid",
+        "output": "(ALL) ALL\nuid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
+        "note": "`(ALL) ALL` means any command, as any account. It comes from `wheel`."
+      }
     },
     {
       "title": "Your own rules",
       "text": [
         "The practice server of this lesson already has an account `omar` and a group `sales`, each with a rules file of its own.",
-        "Put your own rules in a new file in `/etc/sudoers.d/`, and edit it with `sudo visudo -f /etc/sudoers.d/<name>`. `visudo` checks the **syntax**, how the rule is written, before it saves.",
+        "The folder `/etc/sudoers.d/` holds files that add more rules. Put your own in a new file there, and edit it with `sudo visudo -f /etc/sudoers.d/<name>`. `visudo` checks the **syntax**, how the rule is written, before it saves.",
         "`visudo` opens the file in `vi`: press `i`, type the rule, press Esc and type `:wq`. Writing the line with `sudo tee` also works, but nothing checks it, so run `sudo visudo -c` straight after.",
         "**Never edit these files with a plain editor such as `nano` or `vim`.** One typo can stop `sudo` working.",
         "How to write a rule:\n- commands need their full path, which `command -v <name>` shows\n- separate several commands with commas\n- `NOPASSWD:` before the commands stops the password question\n- when two rules match the same thing, the later one wins",
         "`sudo` **skips** a file whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing.",
-        "The file should have **mode** `0440`: root and its group may read it, nobody else may do anything. `sudo chmod 0440 <file>` sets that, and the [permissions lesson](/learn/rhcsa-permissions) explains the numbers.",
+        "The file should have **mode** `0440`: root and its group may read it, nobody else may do anything. `sudo chmod 0440 <file>` sets that, and you do not need to understand the number yet: the [permissions lesson](/learn/rhcsa-permissions) explains it.",
         "On Rocky 10 a new file from `visudo -f` can come out as `0640`, and one from `tee` as `0644`. `sudo visudo -c` checks the mode and syntax of every rules file.",
-        "In the examples, `chronyd` is the service that keeps the clock right and `systemctl restart` restarts a service."
+        "The examples use two things you do not need to learn yet: `chronyd`, the service that keeps the clock right, and `systemctl restart`, which restarts a service."
       ],
       "walk": [
         {
@@ -67,7 +73,7 @@
         {
           "command": "sudo cat /etc/sudoers.d/sales\nsudo visudo -cf /etc/sudoers.d/sales",
           "output": "%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\n/etc/sudoers.d/sales: parsed OK",
-          "note": "A group rule without a password. `-c` checks, `-f` names the file. Whoever may install any package with `dnf` is as good as root, so give such a rule only to administrators."
+          "note": "A group rule without a password. `-c` checks, `-f` names the file. `dnf` is the program that installs software. Whoever may install anything with it is as good as root, so give such a rule only to administrators."
         },
         {
           "command": "echo '%support ALL=(root) /usr/bin/systemctl restart chronyd' | sudo tee /etc/sudoers.d/support",
@@ -92,7 +98,7 @@
       "title": "Verify and troubleshoot",
       "text": [
         "Check your work in this order:\n- `sudo visudo -c`: the files are correct\n- `sudo -l -U <name>`: the account has the rights you meant\n- log in as that account and try one allowed and one forbidden command",
-        "A refusal says why. It is also written to the system's logs: `sudo tail /var/log/secure` shows the latest.",
+        "A refusal says why. It is also written to the system's logs: `sudo tail /var/log/secure` shows the latest. That file is the log of sign-ins and `sudo`.",
         "Think before allowing a program that can start a shell or edit files, such as an editor, or one that can change passwords, root's included. As root it gives away far more than the task needs."
       ],
       "walk": [
@@ -107,7 +113,13 @@
           "output": "[sudo] password for omar: \nSorry, user omar is not allowed to execute '/bin/cat /etc/shadow' as root on servera.",
           "note": "Run by omar, whose rule does not include `cat`."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Write the rule `student ALL=(ALL) ALL` into a new file `/tmp/try`, and check its syntax without putting it in force.",
+        "command": "echo 'student ALL=(ALL) ALL' > /tmp/try\nsudo visudo -cf /tmp/try",
+        "output": "/tmp/try: parsed OK",
+        "note": "Nothing changed on the system: `sudo` does not read `/tmp`."
+      }
     }
   ],
   "pitfalls": [

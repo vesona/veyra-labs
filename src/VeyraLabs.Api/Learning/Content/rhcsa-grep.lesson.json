@@ -80,10 +80,10 @@
         {"command": "sudo grep -rl PermitRootLogin /etc/ssh", "output": "/etc/ssh/sshd_config", "note": "`-r` walks the folder, `-l` prints only file names, and `sudo` lets `grep` read files that are for root alone. Without it you get `Permission denied` and no name."}
       ],
       "exercise": {
-        "task": "Print the names of the files under `/etc/ssh` that mention `Port`. Some of them only root may read.",
+        "task": "`/etc/ssh` holds the settings for signing in from another computer. Print the names of the files there that mention `Port`. Some of them only root may read.",
         "command": "sudo grep -rl Port /etc/ssh",
         "output": "/etc/ssh/sshd_config",
-        "note": "`sshd` is the program that lets people sign in over the network, and this is its settings file."
+        "note": "`sshd` is the program that lets people sign in from another computer, and this is its settings file."
       }
     },
     {
@@ -91,7 +91,7 @@
       "text": [
         "A **regular expression** (regex) is a pattern that describes text, not just one word:\n- `^`: the start of a line\n- `$`: the end of a line\n- `.`: any one character\n- `\\.`: a real dot\n- `a*`: zero or more `a`",
         "Always put single quotes around the pattern, so the shell leaves `*`, `|` and `$` alone.",
-        "A regex is not a file wildcard. In `ls web*` the `*` means any characters. In a regex it means more or fewer of the character before it."
+        "A regex is not a file wildcard. In `ls web*` the `*` means any characters. In a regex it means zero or more of the character before it."
       ],
       "walk": [
         {
@@ -149,7 +149,13 @@
           "output": "2",
           "note": "`ben` as a word of its own."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Show the lines of `/etc/passwd` that start with `a` or with `d`.",
+        "command": "grep '^[ad]' /etc/passwd",
+        "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin\nadm:x:3:4:adm:/var/adm:/usr/sbin/nologin\ndbus:x:81:81:System Message Bus:/:/usr/sbin/nologin",
+        "note": "`[ad]` is one of the two letters, and `^` puts it at the start of the line."
+      }
     },
     {
       "title": "Repeats and choices with -E",
@@ -226,7 +232,7 @@
           "note": "Only the settings remain."
         }
       ],
-      "exercise": {"task": "Make a copy of `/etc/chrony.conf` called `chrony.short` that has no comment lines or empty lines.", "command": "grep -Ev '^\\s*(#|$)' /etc/chrony.conf > chrony.short\ncat chrony.short", "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony"}
+      "exercise": {"task": "`/etc/chrony.conf` is the settings file of the program that keeps the clock right. Make a copy of it called `chrony.short` that has no comment lines or empty lines.", "command": "grep -Ev '^\\s*(#|$)' /etc/chrony.conf > chrony.short\ncat chrony.short", "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony"}
     },
     {
       "title": "Change text with sed",

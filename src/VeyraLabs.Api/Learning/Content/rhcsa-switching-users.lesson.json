@@ -20,8 +20,8 @@
     {
       "title": "Getting a shell",
       "text": [
-        "You log in with a name and a password, either at the machine's own screen, called the **console**, or from another computer with `ssh <user>@<host>`. SSH has [its own lesson](/learn/rhcsa-ssh).",
-        "A server usually runs in text mode, with no desktop. Red Hat calls this the **multi-user target**.",
+        "You log in with a name and a password, either at the machine's own screen, called the **console**, or from another computer with `ssh <user>@<host>`. SSH, a safe way to sign in over a network, has [its own lesson](/learn/rhcsa-ssh) later.",
+        "A server usually runs in text mode, with no desktop. Red Hat calls this the **multi-user target**, and [the lesson on boot targets](/learn/rhcsa-boot-targets) shows how to choose it. You do not need it yet.",
         "A console offers several screens to log in on, the **virtual terminals**. Ctrl+Alt+F1 to F6 move between them.",
         "Your prompt ends in `$`, and `#` for root. `whoami` prints your name, `id` adds your groups and `who` lists who is logged in. `exit` or Ctrl+D leaves the shell you are in."
       ],

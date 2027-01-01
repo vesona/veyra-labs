@@ -29,7 +29,13 @@
           "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
           "note": "`ln <target> <linkname>` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Make a file `a.txt` and a hard link `b.txt` to it, then show the inode numbers of both.",
+        "command": "touch a.txt\nln a.txt b.txt\nls -i a.txt b.txt",
+        "output": "a.txt b.txt",
+        "note": "The two numbers are the same: one file with two names."
+      }
     },
     {
       "title": "Hard links",
@@ -59,7 +65,7 @@
           "command": "ln hard.txt /dev/shm/x",
           "noTry": "The practice server is not set up for this",
           "output": "ln: failed to create hard link '/dev/shm/x' => 'hard.txt': Invalid cross-device link",
-          "note": "`/dev/shm` is another filesystem. `df <path>` shows which filesystem a path is on."
+          "note": "`/dev/shm` is a small filesystem kept in memory, so it is another one. `df <path>` shows which filesystem a path is on."
         }
       ],
       "exercise": {"task": "Make a file `plan.txt` holding the word `draft`, give it a second name `keep.txt` as a hard link, delete `plan.txt` and print `keep.txt`.", "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt", "output": "draft", "note": "The data stays while one name is left."}
@@ -111,14 +117,20 @@
           "output": "/home/student/links/data",
           "note": "Where it really leads."
         }
-      ]
+      ],
+      "exercise": {
+        "task": "Make a folder `box`, and in it a link `hosts` that leads to `/etc/hosts` by its full path. Print where it really leads.",
+        "command": "mkdir box\nln -s /etc/hosts box/hosts\nreadlink -f box/hosts",
+        "output": "/etc/hosts",
+        "note": "An absolute target works from any folder."
+      }
     },
     {
       "title": "Change, remove and copy links",
       "text": [
         "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. `-f` replaces a link that is already there. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it. If the name is already a **real** folder, the link always lands inside it, without an error. Check with `ls -ld linkname`.",
         "Plain `cp` of a soft link to a file copies the content. `cp -r` and `cp -a` copy a link as a link.",
-        "The system uses soft links everywhere. `systemctl enable` creates them (the [services lesson](/learn/rhcsa-services)), and `/etc` has several."
+        "The system uses soft links everywhere, and `/etc` has several."
       ],
       "walk": [
         {
@@ -130,7 +142,7 @@
         {
           "command": "ls -l /etc/system-release",
           "output": "lrwxrwxrwx. 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
-          "note": "The same file under a second name."
+          "note": "`/etc/system-release` says which system this is. It is a second name for another file."
         },
         {
           "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file", "builds": true,

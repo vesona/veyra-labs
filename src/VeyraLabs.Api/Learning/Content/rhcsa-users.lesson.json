@@ -49,7 +49,7 @@
       "text": [
         "`sudo useradd <name>` creates an account. It also makes a group with the same name and a home folder. `sudo` runs it as root, which has [its own lesson](/learn/rhcsa-sudo).",
         "Options of `useradd`:\n- `-c \"<comment>\"`: the comment, such as the full name\n- `-u <number>`: choose the UID\n- `-s <shell>`: the login shell\n- `-g <group>`: the primary group\n- `-G <group>`: extra groups\n- `-M`: no home folder\n- `-r`: a system account for a service, with a UID below 1000 and no home folder",
-        "The shell `/sbin/nologin` is for an account that nobody may log in to. Logging in to get a shell of your own is called an **interactive** login.",
+        "The shell `/sbin/nologin` is for an account that nobody may log in to. It is a small program that only turns the login away. Logging in to get a shell of your own is called an **interactive** login.",
         "`usermod` changes an account that exists, mostly with the same letters. It also has:\n- `-l <new-name>`: rename the account\n- `-d <folder> -m`: give it a new home folder and move the files there\n- `-aG <group>`: add a group. `-G` alone **replaces** all extra groups",
         "`usermod -u` changes the UID. Files in the home folder follow, but files elsewhere keep the old number. `sudo find / -nouser` lists files whose number has no account.",
         "`usermod` refuses to change the name or UID while the account still has a program running, so log that account out first. `useradd --help` and `man usermod` list every option."
@@ -71,7 +71,12 @@
           "note": "The name and the home folder changed, the UID did not. The group made with the account is still called `pat`."
         }
       ],
-      "exercise": {"task": "Create a user `nina` with the comment `Nina Berg` and the shell `/sbin/nologin`, then check their line of the account file.", "command": "sudo useradd -c \"Nina Berg\" -s /sbin/nologin nina\ngetent passwd nina", "output": "nina:x:1001:1001:Nina Berg:/home/nina:/sbin/nologin", "note": "The comment is the fifth field and the shell the last. The numbers may differ."}
+      "exercise": {
+        "task": "Create a user `nina` with the comment `Nina Berg` and the shell `/sbin/nologin`. Then change the comment to `Nina Holm`, and check the line.",
+        "command": "sudo useradd -c \"Nina Berg\" -s /sbin/nologin nina\nsudo usermod -c \"Nina Holm\" nina\ngetent passwd nina",
+        "output": "nina:x:1001:1001:Nina Holm:/home/nina:/sbin/nologin",
+        "note": "The comment is the fifth field and the shell the last. The numbers may differ."
+      }
     },
     {
       "title": "Passwords and deleting",
@@ -101,7 +106,12 @@
           "note": "The folder stores the number 2351, not a name, so whoever holds that number owns it."
         }
       ],
-      "exercise": {"task": "Create a user `otto`, check the state of the password, then remove the account and the home folder.", "command": "sudo useradd otto\nsudo passwd -S otto\nsudo userdel -r otto\nid otto", "output": "otto L 2026-12-31 0 99999 7 -1\nid: ‘otto’: no such user", "note": "A new account shows `L` or `LK`. At the end there is no such user."}
+      "exercise": {
+        "task": "Create a user `otto` with a password of your choice. Lock the password, check the state, then remove the account and the home folder.",
+        "command": "sudo useradd otto\necho 'otto:Plum-Door-55' | sudo chpasswd\nsudo usermod -L otto\nsudo passwd -S otto\nsudo userdel -r otto\nid otto",
+        "output": "otto L 2026-12-31 0 99999 7 -1\nid: ‘otto’: no such user",
+        "note": "The state is `L` or `LK`, both mean locked. At the end there is no such user."
+      }
     },
     {
       "title": "Password aging with chage",
@@ -129,16 +139,16 @@
     {
       "title": "Defaults for new users",
       "text": [
-        "What a new account gets is set in files:\n- `/etc/login.defs`: `PASS_MAX_DAYS`, `PASS_MIN_DAYS` and `PASS_WARN_AGE` are the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: every file here is copied into each new home folder\n- `/etc/default/useradd`: other defaults, such as the shell, shown by `useradd -D`",
+        "What a new account gets is set in files:\n- `/etc/login.defs`: `PASS_MAX_DAYS`, `PASS_MIN_DAYS` and `PASS_WARN_AGE` are the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: the starter files, short for skeleton. Every file here is copied into each new home folder\n- `/etc/default/useradd`: other defaults, such as the shell, shown by `useradd -D`",
         "**The trap:** these files are read when an account is **made**. Changing them does nothing to accounts that already exist. For those, use `chage`.",
         "\"New users\" in a task means change the file. A named user means run `chage` on that user. Both are still there after a restart (`sudo reboot`).",
-        "The `UMASK` line of `/etc/login.defs`, which decides the permissions of new files, is different: it is read at every login. See the [lesson on default permissions](/learn/rhcsa-default-permissions)."
+        "The `UMASK` line of `/etc/login.defs`, which decides the permissions of new files, is different: it is read at every login. You do not need it yet. See the [lesson on default permissions](/learn/rhcsa-default-permissions)."
       ],
       "walk": [
         {
           "command": "sudo useradd ben\nsudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t45/' /etc/login.defs",
           "output": "",
-          "note": "Make one user, then change the default. `sed -i` replaces the line in the file, as the [grep lesson](/learn/rhcsa-grep) showed."
+          "note": "Make one user, then change the default. `sed -i` replaces the line in the file, as the [grep lesson](/learn/rhcsa-grep) showed. `\\t` is a Tab."
         },
         {
           "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum", "builds": true,

@@ -200,6 +200,7 @@ internal sealed class KqlParser
             "h" => TimeSpan.FromHours(amount),
             "m" => TimeSpan.FromMinutes(amount),
             "s" => TimeSpan.FromSeconds(amount),
+            "ms" => TimeSpan.FromMilliseconds(amount),
             _ => throw new KqlException($"\"{number}{unit}\" is not a length of time. Use d, h, m or s, such as 10m."),
         };
     }

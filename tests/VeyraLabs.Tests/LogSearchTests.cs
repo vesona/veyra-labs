@@ -18,6 +18,47 @@ public sealed class LogSearchTests : IDisposable
     private static string[] Rows(string query) =>
         [.. Kql.Run(query, LogTables.Lesson).Rows.Select(r => string.Join(" ", r.Values.Select(Kql.Text)))];
 
+    /// <summary>For tools/kql-compare: with VEYRALABS_KQL_COMPARE set to a file, writes the tables and what every query gives here.</summary>
+    [Fact]
+    public void Queries_can_be_written_out_for_the_real_engine()
+    {
+        var path = Environment.GetEnvironmentVariable("VEYRALABS_KQL_COMPARE");
+        if (string.IsNullOrEmpty(path)) return;
+        var source = _app.Services.GetRequiredService<IInvestigationSource>();
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "AGENTS.md"))) root = root.Parent!;
+        var probes = File.ReadAllText(Path.Combine(root.FullName, "tools", "kql-compare", "queries.kql")).ReplaceLineEndings("\n")
+            .Split("\n\n", StringSplitOptions.RemoveEmptyEntries).Select(q => q.Trim()).Where(q => !q.Split('\n').All(l => l.StartsWith("//", StringComparison.Ordinal)));
+        var lesson = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Learning", "Content", "log-queries.lesson.json")))!;
+        var taught = lesson["parts"]!.AsArray().SelectMany(p => new[] { "steps", "walk", "goals" }.SelectMany(k => p![k]?.AsArray().ToArray() ?? []))
+            .Select(i => (string)(i!["type"] ?? i["command"])!);
+        var exercises = LogExercises.Searches.Select(e => e.OneWay).Concat(LogExercises.Rules.Select(e => e.OneWay)).ToArray();
+
+        System.Text.Json.Nodes.JsonObject Table(string name, LogTable table, IEnumerable<string> queries) => new()
+        {
+            ["name"] = name,
+            ["columns"] = new System.Text.Json.Nodes.JsonArray([.. LogTables.Columns.Select(c => new System.Text.Json.Nodes.JsonArray(c.Name, c.Type))]),
+            ["rows"] = Strings(table.Rows.Select(r => r.Select(v => v is DateTime t ? t.ToString("o") : Kql.Text(v)))),
+            ["cases"] = new System.Text.Json.Nodes.JsonArray([.. queries.Select(q => Case(q, table))]),
+        };
+        static System.Text.Json.Nodes.JsonArray Strings(IEnumerable<IEnumerable<string>> rows) =>
+            new([.. rows.Select(r => new System.Text.Json.Nodes.JsonArray([.. r.Select(v => (System.Text.Json.Nodes.JsonNode)v)]))]);
+        static System.Text.Json.Nodes.JsonObject Case(string query, LogTable table)
+        {
+            try
+            {
+                var result = Kql.Run(query, table);
+                return new() { ["query"] = query, ["columns"] = new System.Text.Json.Nodes.JsonArray([.. result.Columns.Select(c => (System.Text.Json.Nodes.JsonNode)c)]), ["rows"] = Strings(result.Rows.Select(r => r.Values.Select(Kql.Text))) };
+            }
+            catch (KqlException e) { return new() { ["query"] = query, ["error"] = e.Message }; }
+        }
+
+        var tables = new System.Text.Json.Nodes.JsonArray(Table("lesson", LogTables.Lesson, probes.Concat(taught).Concat(exercises)));
+        foreach (var seed in new[] { 4127, 6011, 9583 })
+            tables.Add(Table($"days {seed}", LogTables.From(source.GenerateDays("failed-logons", seed).Events), exercises));
+        File.WriteAllText(path, new System.Text.Json.Nodes.JsonObject { ["tables"] = tables }.ToJsonString());
+    }
+
     /// <summary>A result as the lesson shows it: columns lined up with spaces.</summary>
     internal static string Printed(string query)
     {
@@ -64,6 +105,11 @@ public sealed class LogSearchTests : IDisposable
     [InlineData("SecurityEvent | where TimeGenerated between (datetime(2027-03-08 09:00) .. 1h) | count", "4")]
     [InlineData("SecurityEvent | where TimeGenerated > ago(1h) | count", "1")]
     [InlineData("SecurityEvent | where ipv4_is_private(IpAddress) == false | count", "6")]
+    // Text is read as a number beside a number, and an empty value differs from any value.
+    [InlineData("SecurityEvent | where EventID == \"4625\" | count", "11")]
+    [InlineData("SecurityEvent | extend n = 1 / 0 | where n != 1 | count", "16")]
+    // A remainder is never below zero.
+    [InlineData("SecurityEvent | take 1 | extend x = -7 % 3 | project x", "2")]
     public void A_query_means_what_it_means_in_KQL(string query, string count) => Assert.Equal([count], Rows(query));
 
     [Fact]
@@ -83,10 +129,10 @@ public sealed class LogSearchTests : IDisposable
     [InlineData("securityevent", "case-sensitive")]
     [InlineData("SecurityEvent | where eventid == 4625", "write EventID")]
     [InlineData("SecurityEvent | where EventID = 4625", "use ==")]
-    [InlineData("SecurityEvent | where EventID == \"4625\"", "cannot be compared")]
+    [InlineData("SecurityEvent | where EventID > \"4624\"", "cannot be compared")]
     [InlineData("SecurityEvent | join (SecurityEvent) on IpAddress", "real KQL")]
     [InlineData("SecurityEvent | where Account == \"PINE\\sam\"", "backslash")]
-    [InlineData("SecurityEvent | summarize percentile(LogonType, 50)", "summarize takes")]
+    [InlineData("SecurityEvent | summarize percentile(LogonType, 50)", "takes only")]
     [InlineData("SecurityEvent | where Computer matches regex \"a\"", "real KQL")]
     [InlineData("SecurityEvent | where strlen(Computer) > 1", "not run here")]
     [InlineData("SecurityEvent where EventID == 4625", "Expected |")]

@@ -22,8 +22,8 @@ Where it differs from the real tool:
 - Results are shown in UTC, and only the first 200 rows.
 - `join`, `let`, `union`, regular expressions and charts are not run.
 
-Checked against Microsoft Learn (string operators, `summarize`, `sort`, the `SecurityEvent` table), 1 January 2027. Not
-compared against a real Kusto engine.
+Compared with Microsoft's Kusto emulator on 1 January 2027 (`tools/kql-compare`). On an empty table, `sum` of lengths
+of time shows 0 here and 00:00:00 there. `summarize` does not run sums of its own functions, such as `count() + 1`.
 
 ## The table
 

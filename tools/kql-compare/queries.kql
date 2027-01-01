@@ -1,0 +1,383 @@
+// One query, then a blank line. Run with compare.py. The app's lesson and exercise queries are added by the test.
+// ago() is left out: the app counts from the last record, the engine from the real clock.
+
+SecurityEvent | where TargetUserName == "TOM" | count
+
+SecurityEvent | where TargetUserName =~ "TOM" | count
+
+SecurityEvent | where TargetUserName != "Tom" | count
+
+SecurityEvent | where TargetUserName !~ "TOM" | count
+
+SecurityEvent | where Computer has "pine" | count
+
+SecurityEvent | where Computer has "pin" | count
+
+SecurityEvent | where Computer has "FS01.pine" | count
+
+SecurityEvent | where Computer has "01.pine" | count
+
+SecurityEvent | where Computer has ".pine" | count
+
+SecurityEvent | where Computer has "pine." | count
+
+SecurityEvent | where Computer !has "example" | count
+
+SecurityEvent | where Computer has_cs "FS01" | count
+
+SecurityEvent | where Account has "svc" | count
+
+SecurityEvent | where Account has "svc-print" | count
+
+SecurityEvent | where Account has "E\\svc" | count
+
+SecurityEvent | where Account has @"PINE\tom" | count
+
+SecurityEvent | where Status has "" | count
+
+SecurityEvent | where Status contains "" | count
+
+SecurityEvent | where Computer contains "PIN" | count
+
+SecurityEvent | where Computer contains_cs "PIN" | count
+
+SecurityEvent | where Computer startswith "fs" and Computer endswith "EXAMPLE" | count
+
+SecurityEvent | where Computer !startswith_cs "fs" | count
+
+SecurityEvent | where TargetUserName in ("tom", "WEI") | count
+
+SecurityEvent | where TargetUserName in~ ("tom", "WEI") | count
+
+SecurityEvent | where TargetUserName !in ("tom", "wei") | count
+
+SecurityEvent | where EventID in (4624, 1) | count
+
+SecurityEvent | where Account == @"PINE\tom" | count
+
+SecurityEvent | where Account == "PINE\\tom" | count
+
+SecurityEvent | where EventID == 4624 or EventID == 4625 and TargetUserName == "tom" | count
+
+SecurityEvent | where not(EventID == 4624) | count
+
+SecurityEvent | where EventID == "4625" | count
+
+SecurityEvent | where IpAddress > "1" | count
+
+SecurityEvent | where EventID | count
+
+SecurityEvent | where TimeGenerated between (datetime(2027-03-08 09:00) .. 1h) | count
+
+SecurityEvent | where TimeGenerated !between (datetime(2027-03-08 09:00) .. datetime(2027-03-08 12:00)) | count
+
+SecurityEvent | where TimeGenerated > datetime(2027-03-08) | count
+
+SecurityEvent | where TimeGenerated >= datetime(2027-03-08T11:31:02Z) | count
+
+SecurityEvent | where LogonType between (3 .. 10) | count
+
+SecurityEvent | where ipv4_is_private(IpAddress) == false | count
+
+SecurityEvent | extend p = ipv4_is_private(IpAddress) | distinct IpAddress, p
+
+SecurityEvent | extend p = ipv4_is_private("-") | summarize count() by p
+
+SecurityEvent | extend p = ipv4_is_private("127.0.0.1"), q = ipv4_is_private("169.254.1.1"), r = ipv4_is_private("192.168.1.1/24") | take 1 | project p, q, r
+
+SecurityEvent | summarize count()
+
+SecurityEvent | summarize count() by EventID
+
+SecurityEvent | summarize count(), countif(EventID == 4625), dcount(TargetUserName), dcountif(TargetUserName, EventID == 4625) by IpAddress
+
+SecurityEvent | summarize sum(LogonType), avg(LogonType), min(LogonType), max(LogonType)
+
+SecurityEvent | summarize min(TargetUserName), max(TargetUserName), min(TimeGenerated), max(TimeGenerated)
+
+SecurityEvent | summarize make_set(TargetUserName) by IpAddress
+
+SecurityEvent | summarize make_set(Status)
+
+SecurityEvent | summarize dcount(Status)
+
+SecurityEvent | summarize count() by bin(TimeGenerated, 1h)
+
+SecurityEvent | summarize count() by bin(TimeGenerated, 1d)
+
+SecurityEvent | summarize count() by bin(TimeGenerated, 7m)
+
+SecurityEvent | summarize count() by bin(LogonType, 4)
+
+SecurityEvent | summarize count() by hourofday(TimeGenerated)
+
+SecurityEvent | summarize count() by startofday(TimeGenerated)
+
+SecurityEvent | summarize count() by tolower(Computer)
+
+SecurityEvent | summarize count() by IpAddress, EventID
+
+SecurityEvent | summarize by IpAddress
+
+SecurityEvent | where EventID == 1 | summarize count()
+
+SecurityEvent | where EventID == 1 | summarize count() by Computer
+
+SecurityEvent | where EventID == 1 | summarize sum(LogonType), avg(LogonType), min(TimeGenerated), dcount(Computer), make_set(Computer), countif(true)
+
+SecurityEvent | summarize count(), count()
+
+SecurityEvent | summarize a = count(), a = count()
+
+SecurityEvent | summarize count() by Computer, Computer
+
+SecurityEvent | summarize countif(EventID == 4624), countif(EventID == 4625)
+
+SecurityEvent | summarize max(TimeGenerated) - min(TimeGenerated)
+
+SecurityEvent | count
+
+SecurityEvent | take 0
+
+SecurityEvent | sort by TimeGenerated | take 3
+
+SecurityEvent | sort by TargetUserName asc, TimeGenerated desc | project TargetUserName, TimeGenerated
+
+SecurityEvent | extend x = LogonType / (LogonType - 3) | sort by x asc, TimeGenerated asc | project x, TimeGenerated
+
+SecurityEvent | extend x = LogonType / (LogonType - 3) | sort by x, TimeGenerated | project x, TimeGenerated
+
+SecurityEvent | top 2 by TimeGenerated
+
+SecurityEvent | top 2 by TimeGenerated asc
+
+SecurityEvent | distinct EventID, LogonType
+
+SecurityEvent | distinct *  | count
+
+SecurityEvent | project-away Activity, Account, Computer | take 2
+
+SecurityEvent | project TargetUserName, EventID + 1, bin(TimeGenerated, 1h), EventID * 2 | take 2
+
+SecurityEvent | project a = 1, a = 2 | take 1
+
+SecurityEvent | project TargetUserName, TargetUserName | take 1
+
+SecurityEvent | extend EventID = EventID + 1, n = 5 | take 2
+
+SecurityEvent | extend EventID + 1 | take 1
+
+SecurityEvent | extend toupper(TargetUserName) | take 1
+
+SecurityEvent | extend x = 7 / 2, y = 7 / 2.0, z = 7 % 3, w = -7 / 2, v = -7 % 3 | take 1 | project x, y, z, w, v
+
+SecurityEvent | extend x = 1 / 0, y = 1.0 / 0, z = 5 % 0 | take 1 | project x, y, z
+
+SecurityEvent | extend x = bin(-7, 5), y = bin(7.5, 2), z = bin(90m, 1h) | take 1 | project x, y, z
+
+SecurityEvent | extend x = 1h / 10m, y = 1d + 2h, z = -5m | take 1 | project x, y, z
+
+SecurityEvent | extend x = strcat(TargetUserName, "-", EventID) | take 2 | project x
+
+SecurityEvent | extend x = strcat(TimeGenerated) | take 1 | project x
+
+SecurityEvent | extend x = tostring(TimeGenerated) | take 1 | project x
+
+SecurityEvent | extend x = tostring(1h) | take 1 | project x
+
+SecurityEvent | extend x = tostring(true), y = strcat(1.5, "|", false) | take 1 | project x, y
+
+SecurityEvent | extend x = tolower(EventID) | take 1 | project x
+
+SecurityEvent | extend x = isempty(Status), y = isnotempty(LogonType), z = isempty("") | distinct x, y, z
+
+SecurityEvent | extend x = EventID == 4625 | summarize count() by x
+
+SecurityEvent | extend x = (TimeGenerated - datetime(2027-03-08)) | take 2 | project x
+
+SecurityEvent | where TargetUserName == 'tom' // a comment
+| count
+
+SecurityEvent | filter EventID == 4625 | order by TimeGenerated asc | limit 2
+
+SecurityEvent | where Computer == Computer and 2 > 1 and "a" < "b" | count
+
+SecurityEvent | where EventID > 4624.5 | count
+
+SecurityEvent | where TargetUserName has "to" | count
+
+SecurityEvent | where Activity has "4625" and Activity has "failed to log on" | count
+
+SecurityEvent | where Activity has "failed to log" | count
+
+SecurityEvent | where Activity has "ailed to log" | count
+
+SecurityEvent | where IpAddress has "192.0.2" | count
+
+SecurityEvent | where IpAddress has "2.44" | count
+
+SecurityEvent | where IpAddress startswith "10.1.0.2" | count
+
+SecurityEvent | count | where Count > 1
+
+SecurityEvent | where EventID = 4625
+
+securityevent | count
+
+SecurityEvent | where eventid == 4625
+
+SecurityEvent | summarize count() by IpAddress | where Count > 1
+
+SecurityEvent | where count() > 1
+
+SecurityEvent | where true and EventID
+
+SecurityEvent | project Nothing
+
+SecurityEvent | where EventID == "abc" | count
+
+SecurityEvent | where "4625" == EventID | count
+
+SecurityEvent | where EventID != "4625" | count
+
+SecurityEvent | where EventID > "4624" | count
+
+SecurityEvent | where EventID in ("4625") | count
+
+SecurityEvent | where IpAddress == 10 | count
+
+SecurityEvent | where TargetUserName in (1, 2) | count
+
+SecurityEvent | where EventID contains "46" | count
+
+SecurityEvent | where EventID has "4625" | count
+
+SecurityEvent | where TimeGenerated > "2027-03-08 11:00" | count
+
+SecurityEvent | where TimeGenerated == "x" | count
+
+SecurityEvent | where (EventID == 4625) == "true" | count
+
+SecurityEvent | summarize count() by a = tolower(Computer), hourofday(TimeGenerated)
+
+SecurityEvent | summarize count() by tostring(EventID)
+
+SecurityEvent | summarize count() by toupper(Computer)
+
+SecurityEvent | summarize count() by isempty(Status)
+
+SecurityEvent | summarize count() by strcat(Computer, "x")
+
+SecurityEvent | summarize count() by not(EventID == 1)
+
+SecurityEvent | summarize count() by ipv4_is_private(IpAddress)
+
+SecurityEvent | summarize count() by EventID + 1, LogonType * 2
+
+SecurityEvent | summarize count() by startofday(TimeGenerated), bin(TimeGenerated, 1h)
+
+SecurityEvent | summarize count() by IpAddress, IpAddress = Computer
+
+SecurityEvent | summarize count(), count(), count()
+
+SecurityEvent | summarize count_ = count(), count()
+
+SecurityEvent | summarize dcount(TargetUserName), dcount(TargetUserName)
+
+SecurityEvent | summarize max(LogonType) by max_LogonType = IpAddress
+
+SecurityEvent | summarize count() + 1
+
+SecurityEvent | summarize sum(LogonType / 2), make_set(EventID + 1), max(tolower(Computer)), dcount(strcat(Computer,"a"))
+
+SecurityEvent | extend tolower(Computer), bin(TimeGenerated, 1h), EventID + 1 | take 1 | project-away Activity, Status, SubStatus
+
+SecurityEvent | project tolower(Computer), startofday(TimeGenerated), hourofday(TimeGenerated) | take 1
+
+SecurityEvent | project x = 1, x + 1
+
+SecurityEvent | distinct IpAddress, IpAddress | take 1
+
+SecurityEvent | where Status < "a" | count
+
+SecurityEvent | where isempty(LogonType) | count
+
+SecurityEvent | where Status == "" | count
+
+SecurityEvent | top 0 by TimeGenerated | count
+
+SecurityEvent | where EventID == int(null) | count
+
+SecurityEvent | extend n = toint("") | summarize count(), dcount(n), make_set(n), sum(n), min(n) , countif(n > 0), countif(n != 1)
+
+SecurityEvent | extend n = 1/0 | where n != 1 | count
+
+SecurityEvent | extend n = 1/0 | where not(n == 1) | count
+
+SecurityEvent | extend n = 1/0 | where n !in (1) | count
+
+SecurityEvent | where TimeGenerated == "2026-03-02 08:00:00" or TimeGenerated != "x" | count
+
+SecurityEvent | where TargetUserName == EventID | count
+
+SecurityEvent | where EventID == "4625.0" | count
+
+SecurityEvent | where EventID == " 4625 " | count
+
+SecurityEvent | where EventID =~ "4625" | count
+
+SecurityEvent | where EventID =~ 4625 | count
+
+SecurityEvent | where IpAddress in (10) | count
+
+SecurityEvent | where EventID between ("4624" .. "4625") | count
+
+SecurityEvent | extend n = int(null) | summarize sum(n), avg(n), count()
+
+SecurityEvent | extend n = int(null) | where n == n | count
+
+SecurityEvent | extend n = int(null) | where n != n | count
+
+SecurityEvent | where EventID == 1 | summarize avg(LogonType), sum(TimeGenerated - TimeGenerated)
+
+SecurityEvent | summarize sum(TimeGenerated - TimeGenerated)
+
+SecurityEvent | summarize count() by bin(TimeGenerated, 1h), bin(LogonType, 2) | take 1
+
+SecurityEvent | summarize by tostring(Computer), bin(EventID, 2) | take 1
+
+SecurityEvent | project toupper(Computer), tostring(EventID), bin(EventID, 2), tostring(EventID + 1) | take 1
+
+SecurityEvent | extend x = -7 % 3 | take 1 | project x
+
+SecurityEvent | extend x = 7 % -3 | take 1 | project x
+
+SecurityEvent | extend x = -7 % -3 | take 1 | project x
+
+SecurityEvent | extend x = -7.5 % 2 | take 1 | project x
+
+SecurityEvent | extend x = -1h % 7m | take 1 | project x
+
+SecurityEvent | extend x = -1.0/0 | take 1 | project x
+
+SecurityEvent | extend x = 0.0/0 | take 1 | project x
+
+SecurityEvent | extend x = strcat(1h, "|", 1d, "|", -90s, "|", 1500ms) | take 1 | project x
+
+SecurityEvent | extend x = strcat(1.0/3, "|", 2.0) | take 1 | project x
+
+SecurityEvent | extend x = bin(-7, 5) | take 1 | project x
+
+SecurityEvent | extend x = bin(-90m, 1h) | take 1 | project x
+
+SecurityEvent | extend x = 7 / 2h | take 1 | project x
+
+SecurityEvent | extend x = 2h * 3 | take 1 | project x
+
+SecurityEvent | extend x = 1h / 0s | take 1 | project x
+
+SecurityEvent | extend x = 1h + 1 | take 1 | project x
+
+SecurityEvent | extend x = bin(5, 0) | take 1 | project x
+
+SecurityEvent | extend x = 2 + "a" | take 1 | project x

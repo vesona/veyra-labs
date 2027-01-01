@@ -14,9 +14,9 @@ function SkillList({ skills }: { skills: Skill[] }) {
     <ul className="space-y-6">
       {skills.map((s) => (
         <li key={s.skill}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <div className="flex items-baseline justify-between gap-x-4">
             <Title as="h3" size="sm">{skillName(s.skill)}</Title>
-            {s.work > 0 && <Link to={practiceLink(s.skill)} aria-label={`Practice this: ${skillName(s.skill)}`} className="link text-sm">Practice this</Link>}
+            {s.work > 0 && <Link to={practiceLink(s.skill)} aria-label={`Practice this: ${skillName(s.skill)}`} className="link shrink-0 text-sm">Practice this</Link>}
           </div>
           {s.work > 0 && <>
             <div aria-hidden className="mt-2 flex h-2 bg-line">
@@ -60,7 +60,7 @@ export default function SkillsPage() {
     <Page wide title="Progress" subtitle="How much of each area you have done, and what you solved in each skill.">
       <SectionTabs set="Progress" />
       {/* The scores and what is behind them on the left, each skill with its next step on the right. */}
-      <div className="grid items-start gap-x-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-x-8 lg:grid-cols-2">
       <div>
       <Section title="Your scores" aside={<>Four stages<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
         {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}

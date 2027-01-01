@@ -13,6 +13,3 @@ rhcsa-ssh: ssh student@serverb ls -l report.txt /tmp/docs
 rhcsa-swap: tail -2 /etc/fstab
 rhcsa-time: chronyc sources
 rhcsa-time: chronyc tracking
-rocky-reachable: curl -v -sS -m 5 http://198.51.100.1:7080/
-rocky-reachable: curl -v -sS -m 5 http://198.51.100.1:7095/
-rocky-reachable: sudo ss -tlnp "( sport = :7080 or sport = :7090 )"

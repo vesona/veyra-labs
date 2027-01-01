@@ -165,7 +165,8 @@ A lesson must prepare the reader for its own questions.
 Look at `ports.lesson.json` for a finished one.
 
 - In `text`, `**bold**` marks a new term, and only that: never use it to stress a word. A paragraph with lines that start
-  with `- ` is a list; when every line is `thing: what it does`, it becomes two columns.
+  with `- ` is a list; when two lines in three are `thing: what it does`, it becomes two
+  columns, and the other lines run across both.
 - Name another lesson as a link: `the [SSH lesson](/learn/rhcsa-ssh)`. This works in every text of the app except a mock
   exam, and a test fails when a lesson is named without one or the link leads nowhere.
 - `before`: what the lesson relies on, shown as "Before you start": `{"lesson": "<id>", "need": "one plain sentence"}`.

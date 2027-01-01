@@ -140,7 +140,7 @@ function Goal({ id, goal, prompt }: { id: string; goal: Exercise; prompt: string
     <li>
       {/* A task may end in a list, such as steps to put in order. */}
       <div className="reading">{goal.task.includes('\n- ') ? <Article text={[goal.task]} /> : formatted(goal.task)}</div>
-      {goal.record && <Code name="Record" actions={<CopyButton label what="record" text={goal.record} />}><pre tabIndex={0} className="code-body">{goal.record}</pre></Code>}
+      {goal.record && <Code name="Record" actions={<CopyButton label what="record" text={goal.record} />}><pre tabIndex={0} className="code-body goal-record">{goal.record}</pre></Code>}
       <p className="mt-1 flex flex-wrap items-center gap-2">
         {goal.output && !result && <Button type="button" size="sm" variant="ghost" onClick={() => setResult(true)}>Show the expected result</Button>}
         {!way && <Button type="button" size="sm" variant="ghost" onClick={() => setWay(true)}>{judged ? 'Show the answer' : 'Show one way'}</Button>}

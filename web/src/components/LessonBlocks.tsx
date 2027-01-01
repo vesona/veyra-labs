@@ -2,7 +2,9 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { DoStep, Exercise } from '../lib/lessons'
 import { useRemembered } from '../lib/remember'
+import CopyButton from './CopyButton'
 import { formatted } from './Debrief'
+import { TryIt } from './PracticeDrawer'
 import { Article } from './Prose'
 import { atPrompt, partsOf, WHERE } from '../lib/prose'
 import { Button, Note, cn } from './ui'
@@ -32,23 +34,28 @@ export function Ask({ question, show, onShow }: { question: string; show: string
   )
 }
 
-/** What the learner does, one numbered step at a time, each with what it brings up. Nothing is hidden: this is the teaching. */
-export function DoSteps({ steps }: { steps: DoStep[] }) {
-  return (
-    // One line on its own is an example to try, so it has no number.
-    <ol className={cn('do-steps reading-face', steps.length > 1 && 'task-steps')} aria-label={steps.length > 1 ? 'Do it' : 'Example'}>
-      {steps.map((step, i) => (
-        <li key={i}>
-          <p>
-            {step.type ? <>Type <code className="literal">{step.type}</code> and press Enter.</> : formatted(step.do!)}
-            {step.see && <> {formatted(step.see)}</>}
-          </p>
-          {step.output && <div className="mt-2"><Code name="Output"><pre tabIndex={0} className="code-body">{step.output}</pre></Code></div>}
-          {step.then && <div className="mt-2"><Article text={step.then} /></div>}
-        </li>
-      ))}
-    </ol>
-  )
+/** The examples of a part: a line, what it prints and what that shows. Nothing is hidden and nothing is an order: the
+ * learner runs what they want to see. Where there are keys to press, as in an editor, it is a numbered procedure. */
+export function DoSteps({ steps, prompt, type }: { steps: DoStep[]; prompt: string; /** Puts a line in the practice terminal. */ type?: (line: string) => void }) {
+  const procedure = steps.some((step) => step.do)
+  // A line that goes on with what the line above began, as in a file typed at the prompt, is not typed at the prompt.
+  const typed = atPrompt(steps.map((step) => step.type ?? ''))
+  const blocks = steps.map((step, i) => (
+    <li key={i}>
+      {step.do && <p className="reading-face">{formatted(step.do)}</p>}
+      {step.type && (
+        <Code name="Example" actions={<>{type && <TryIt line={step.type} type={type} />}<CopyButton label text={step.type} /></>}>
+          <div className="code-body"><code tabIndex={0}><span className="code-mark">{typed[i] ? prompt : '>'} </span>{step.type}</code></div>
+        </Code>
+      )}
+      {step.output && <Code name="Output"><pre tabIndex={0} className="code-body">{step.output}</pre></Code>}
+      {step.see && <p className="code-note reading-face">{formatted(step.see)}</p>}
+      {step.then && <div className="mt-2"><Article text={step.then} /></div>}
+    </li>
+  ))
+  return procedure
+    ? <ol className="do-steps task-steps" aria-label="Do it">{blocks}</ol>
+    : <ul className="do-steps" aria-label="Examples">{blocks}</ul>
 }
 
 /**

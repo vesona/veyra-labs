@@ -18,387 +18,489 @@
     {
       "title": "grep basics",
       "text": [
-        "A file can hold thousands of lines, and you only want a few of them: the failed sign-ins, say, or the line for one person. `grep` prints only the lines that contain the text you give it."
+        "A file can hold thousands of lines, and you usually want only a few of them. `grep` searches a file and prints only the lines that contain the text you give it.",
+        "The shape is `grep <pattern> <file>`. The **pattern** is what you search for. A line that contains it is called a **match**."
       ],
       "steps": [
         {
-          "do": "Press **Open the practice terminal**.",
-          "see": "A terminal opens. It is a practice server, so nothing you do here can break your own computer."
-        },
-        {
           "type": "cat access.log",
-          "see": "This prints a short **log**, a record of what happened. This one records sign-ins, and is ready for you.",
-          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12",
-          "then": ["Each line holds:\n- a date and a time\n- a person\n- what happened\n- an **IP address**, a number that identifies a computer on a network. Here it shows where the sign-in came from"]
+          "see": "This prints the file for the examples. It is a **log**, a record of what happened. This one records sign-ins.",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12"
         },
         {
           "type": "grep failed access.log",
-          "see": "Only the two lines that contain `failed`.",
-          "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
-          "then": ["That is the whole shape: `grep`, then what to look for, then the file. What you look for is called the **pattern**."]
-        },
-        {
-          "type": "grep login access.log",
-          "see": "Only three lines. The one with `LOGIN` in capitals is missing, because capitals count."
-        },
-        {
-          "type": "grep -i login access.log",
-          "see": "All four. `-i` means: ignore capitals."
-        },
-        {
-          "type": "grep -v ok access.log",
-          "see": "This prints the lines that do not contain `ok`.",
+          "see": "The two matches: the lines that contain `failed`.",
           "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12"
         },
         {
-          "type": "grep -c ben access.log",
-          "see": "A number and no lines: `-c` counts the matching lines.",
+          "type": "grep login access.log",
+          "see": "Three lines. The one with `LOGIN` is missing, because `grep` treats capital and small letters as different.",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12"
+        },
+        {
+          "type": "grep -i login access.log",
+          "see": "All four. The option `-i` makes the search **case-insensitive**, so that login, LOGIN and Login all match.",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12"
+        },
+        {
+          "type": "grep -v failed access.log",
+          "see": "The opposite of `grep failed`: it hides the matches and shows every other line.",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-02 11:05 carla login ok from 192.168.50.9",
+          "then": ["Compare it with the first search for failed. Each line of the file is in exactly one of the two results."]
+        },
+        {
+          "type": "grep -c failed access.log",
+          "see": "A number in place of the lines: how many lines match.",
           "output": "2"
         },
         {
-          "type": "grep -n carla access.log",
-          "see": "The line, with its line number in front.",
-          "output": "3:2026-12-02 11:05 carla login ok from 192.168.50.9"
-        },
-        {
-          "type": "grep root /etc/passwd",
-          "see": "You may expect one line, but you get two.",
-          "output": "root:x:0:0:Super User:/root:/bin/bash\noperator:x:11:0:operator:/root:/usr/sbin/nologin",
-          "then": ["A pattern matches anywhere in a line, and the line of `operator` holds `/root`. Part 3 shows how to pin the match down."]
+          "type": "grep -n failed access.log",
+          "see": "The matches, each with its line number in the file in front.",
+          "output": "2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n4:2026-12-02 11:06 ben login failed from 10.0.0.12"
         }
       ],
-      "then": ["The four you just tried:", "- `-i`: ignore capitals\n- `-v`: the lines that do not match\n- `-c`: how many lines match\n- `-n`: show line numbers", "To keep the answer, send it to a file with `>`, as in [redirection](/learn/rhcsa-redirection).", "The commands from this part:", "- `cat <file>`: print the file\n- `grep <pattern> <file>`: print the lines that contain the pattern"],
-      "exercise": {
-        "task": "Save every line of `access.log` that mentions `ben`, with its line number, in `ben.txt`. Then print the file and count its lines.",
-        "command": "grep -n ben access.log > ben.txt\ncat ben.txt\nwc -l ben.txt",
-        "output": "2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n4:2026-12-02 11:06 ben login failed from 10.0.0.12\n2 ben.txt",
-        "note": "The line numbers are saved in the file too."
-      }
+      "walk": [
+        {
+          "command": "grep -ci login access.log",
+          "output": "4",
+          "note": "`-c` and `-i` written together. All four lines match when capitals do not matter."
+        }
+      ],
+      "then": ["The options from this part:", "- `-i` (`--ignore-case`): case-insensitive, so capital and small letters both match\n- `-v` (`--invert-match`): show the lines that are not matches\n- `-c` (`--count`): print how many lines match\n- `-n` (`--line-number`): put the line number in front", "To keep a result, send it to a file with `>`, as in [redirection](/learn/rhcsa-redirection)."],
+      "goals": [
+        {
+          "task": "In `access.log`, find every line about `ben`.",
+          "command": "grep ben access.log",
+          "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12"
+        },
+        {
+          "task": "Find every line that does not mention `ben`.",
+          "command": "grep -v ben access.log",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-02 11:05 carla login ok from 192.168.50.9"
+        },
+        {
+          "task": "Print only the number of lines that mention `carla`.",
+          "command": "grep -c carla access.log",
+          "output": "1"
+        },
+        {
+          "task": "Save every line that contains `login`, however it is capitalised, with its line number, in the file `logins.txt`. Then print that file.",
+          "command": "grep -in login access.log > logins.txt\ncat logins.txt",
+          "output": "1:2026-12-01 09:14 anna login ok from 192.168.50.7\n2:2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n3:2026-12-02 11:05 carla login ok from 192.168.50.9\n4:2026-12-02 11:06 ben login failed from 10.0.0.12",
+          "note": "The options can be written together, as `-in`."
+        }
+      ]
     },
     {
       "title": "Exit status and many files",
       "text": [
-        "Sometimes you do not know which file holds something. `grep` can search many files at once, or a whole folder, and tell you where it found it."
+        "Sometimes you do not know which file holds something. `grep` can search several files at once, or a whole folder, and say where it found it."
       ],
       "steps": [
         {
-          "type": "grep -A1 carla access.log",
-          "see": "The line for `carla`, and the line after it.",
-          "output": "2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12",
-          "then": ["`-A1` shows 1 line after each match, and `-B1` 1 line before it. Useful when the next line explains the one you searched for."]
+          "type": "cat mail.log",
+          "see": "A second log, for these examples.",
+          "output": "2026-12-03 08:00 mail sent to dora\n2026-12-03 08:05 Mail refused for emil\n2026-12-03 08:09 mail sent to emil\n2026-12-03 08:20 backup done"
         },
         {
-          "type": "grep -l student /etc/passwd /etc/hosts /etc/group",
-          "see": "Only the names of the files that contain `student`.",
-          "output": "/etc/passwd\n/etc/group",
-          "then": ["`-l` prints file names in place of lines."]
+          "type": "grep -A1 refused mail.log",
+          "see": "The match, and the line after it.",
+          "output": "2026-12-03 08:05 Mail refused for emil\n2026-12-03 08:09 mail sent to emil",
+          "then": ["`-B1` shows the line before a match in the same way."]
         },
         {
-          "type": "grep -r PermitRootLogin /etc/ssh",
-          "see": "`/etc/ssh` holds the settings for signing in from another computer. You get `Permission denied` for files only root may read."
+          "type": "grep -l root /etc/passwd /etc/hosts /etc/group",
+          "see": "Only the names of the files that contain `root`, not the lines.",
+          "output": "/etc/passwd\n/etc/group"
         },
         {
-          "type": "sudo grep -r PermitRootLogin /etc/ssh",
-          "see": "Now it can read every file. `PermitRootLogin` is the setting for whether root may sign in from another computer.",
-          "then": ["`-r` means: search every file in the folder, and in the folders inside it. Add `-l` if you only want the file names."],
-          "output": "/etc/ssh/sshd_config:#PermitRootLogin prohibit-password"
+          "type": "grep -r iburst /etc",
+          "see": "Every file under `/etc` is searched. Each result starts with the file it came from. Files you may not read give an error.",
+          "output": "grep: /etc/firewalld: Permission denied\ngrep: /etc/gshadow: Permission denied\ngrep: /etc/NetworkManager/system-connections/enp1s0.nmconnection: Permission denied\ngrep: /etc/shadow: Permission denied\ngrep: /etc/ssh/sshd_config: Permission denied\ngrep: /etc/ssh/sshd_config.d: Permission denied\ngrep: /etc/ssh/ssh_host_ed25519_key: Permission denied\ngrep: /etc/sudoers: Permission denied\ngrep: /etc/sudoers.d: Permission denied\n/etc/chrony.conf:pool 2.rocky.pool.ntp.org iburst"
         },
         {
-          "type": "grep -q anna access.log",
-          "see": "Nothing at all. `-q` means quiet."
+          "type": "sudo grep -r iburst /etc",
+          "see": "As `root`, every file can be read, so the errors are gone.",
+          "output": "/etc/chrony.conf:pool 2.rocky.pool.ntp.org iburst"
+        },
+        {
+          "type": "grep -q dora mail.log",
+          "see": "Nothing is printed. `-q` is quiet."
         },
         {
           "type": "echo $?",
-          "see": "0, which means it found a line.",
+          "see": "The number the last command left behind: 0, so there was a match.",
           "output": "0"
         },
         {
-          "type": "grep -q zoe access.log",
+          "type": "grep -q zoe mail.log",
           "see": "Again nothing."
         },
         {
           "type": "echo $?",
-          "see": "1, which means it found none.",
+          "see": "1, so there was no match.",
           "output": "1",
-          "then": ["Every command leaves a number behind, its **exit status**, and `$?` holds the last one. For `grep`: 0 found, 1 not found, 2 something went wrong. **Scripts**, which are files of commands, use it to decide what to do."]
+          "then": ["That number is the **exit status**. For `grep`:", "- `0`: at least one match\n- `1`: no match\n- `2`: something went wrong", "Scripts, which are files of commands, use it to decide what to do next."]
         }
       ],
-      "exercise": {
-        "task": "`/etc/ssh` holds the settings for signing in from another computer. Print only the names of the files there that mention `Port`. Some of them only root may read.",
-        "command": "sudo grep -rl Port /etc/ssh",
-        "output": "/etc/ssh/sshd_config",
-        "note": ""
-      },
-      "then": ["The commands from this part:", "- `grep -l <pattern> <files>`: only the names of files that match\n- `grep -r <pattern> <folder>`: search a whole folder\n- `grep -q <pattern> <file>`: print nothing, only set the exit status\n- `echo $?`: show the exit status of the last command"]
+      "walk": [
+        {
+          "command": "grep -l mail /etc/hosts mail.log",
+          "output": "mail.log",
+          "note": "Only `mail.log` has the word, so only its name is printed."
+        }
+      ],
+      "then": ["The options from this part:", "- `-A1` (`--after-context=1`): also 1 line after each match\n- `-B1` (`--before-context=1`): also 1 line before\n- `-l` (`--files-with-matches`): only the names of files with a match\n- `-r` (`--recursive`): search a folder and the folders in it\n- `-q` (`--quiet`): print nothing, set only the exit status"],
+      "goals": [
+        {
+          "task": "Find the line with `backup` in `mail.log`, together with the line before it.",
+          "command": "grep -B1 backup mail.log",
+          "output": "2026-12-03 08:09 mail sent to emil\n2026-12-03 08:20 backup done"
+        },
+        {
+          "task": "Which of these files contain the word `student`? Print only their names:\n- /etc/passwd\n- /etc/hosts\n- /etc/group",
+          "command": "grep -l student /etc/passwd /etc/hosts /etc/group",
+          "output": "/etc/passwd\n/etc/group"
+        },
+        {
+          "task": "`/etc/ssh` holds the settings for signing in from another computer. Print only the names of the files there that mention `Port`. Some of them only `root` may read.",
+          "command": "sudo grep -rl Port /etc/ssh",
+          "output": "/etc/ssh/sshd_config"
+        }
+      ]
     },
     {
       "title": "Regular expressions: position and any character",
       "text": [
-        "So far the pattern was a plain word. Often you need to say where it must be, such as only at the start of a line. A **regular expression**, or regex, is a pattern with a few signs that have special meanings."
+        "So far the pattern was a plain word, which matches anywhere in a line. A **regular expression**, or regex, is a pattern where some signs have a special meaning, so that you can say where the text must be."
       ],
       "steps": [
         {
           "type": "grep root /etc/passwd",
-          "see": "The two lines from Part 1."
+          "see": "Two lines, although you may want only the account `root`. The second line has `/root` further along.",
+          "output": "root:x:0:0:Super User:/root:/bin/bash\noperator:x:11:0:operator:/root:/usr/sbin/nologin"
         },
         {
           "type": "grep '^root' /etc/passwd",
           "see": "One line.",
           "output": "root:x:0:0:Super User:/root:/bin/bash",
-          "then": ["`^` means the start of the line. Keep the pattern inside single quotes, so the shell does not act on these signs itself."]
+          "then": ["`^` means the start of the line. Put the pattern in single quotes, so that the shell does not act on the signs itself."]
         },
         {
-          "type": "grep 'bash$' /etc/passwd",
-          "see": "The lines that end in `bash`.",
+          "type": "grep 'halt$' /etc/passwd",
+          "see": "The one line that ends in `halt`.",
+          "output": "halt:x:7:0:halt:/sbin:/sbin/halt",
           "then": ["`$` means the end of the line."]
         },
         {
           "type": "cat words.txt",
-          "see": "A small file to try signs on, one word on each line.",
+          "see": "A file with one word on each line, to try signs on.",
           "output": "cat\ncot\ncoat\nct\nscatter\nc.t\ncaat"
         },
         {
           "type": "grep 'c.t' words.txt",
-          "see": "Every word that has a `c`, one character, then a `t`.",
-          "output": "cat\ncot\nscatter\nc.t",
-          "then": ["`.` stands for any one character. It matched inside `scatter` too."]
+          "see": "`.` stands for any one character. It also matches inside `scatter`.",
+          "output": "cat\ncot\nscatter\nc.t"
         },
         {
           "type": "grep 'c\\.t' words.txt",
-          "see": "Only `c.t`.",
-          "output": "c.t",
-          "then": ["`\\.` means a real dot."]
-        },
-        {
-          "type": "grep '^cat$' words.txt",
-          "see": "Only `cat`: the whole line must be exactly that.",
-          "output": "cat"
+          "see": "With `\\` in front, the dot means a real dot.",
+          "output": "c.t"
         },
         {
           "type": "grep 'ca*t' words.txt",
-          "see": "Four words, and one of them is `ct`.",
+          "see": "`*` means: the character before it, any number of times, also none. That is why `ct` matches.",
           "output": "cat\nct\nscatter\ncaat",
-          "then": ["`*` means: the character before it, any number of times, also none. So `ct` matches. This is not the `*` of file names, which means any characters."]
+          "then": ["In file names, `*` means any characters. In a regular expression it means something else: repeat the character before."]
         },
         {
           "type": "grep 'anna.*ok' access.log",
-          "see": "Lines that have `anna`, and later on the same line `ok`.",
-          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7",
-          "then": ["`.*` means any characters, as many as there are. Put it between two words to ask for both, in that order."]
+          "see": "`.*` is any characters, as many as there are. So this asks for `anna` and later `ok` on one line.",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7"
         }
       ],
-      "then": ["The signs from this part:", "- `^`: start of the line\n- `$`: end of the line\n- `.`: any one character\n- `\\.`: a real dot\n- `a*`: zero or more `a`\n- `.*`: any characters"],
-      "exercise": {
-        "task": "Save the lines of `/etc/passwd` that end in `bash` to `shells.txt`, and count how many accounts that is.",
-        "command": "grep 'bash$' /etc/passwd > shells.txt\nwc -l shells.txt",
-        "output": "2 shells.txt",
-        "note": ""
-      }
+      "walk": [
+        {
+          "command": "grep '^co' words.txt",
+          "output": "cot\ncoat",
+          "note": "`^` ties `co` to the start of the line."
+        }
+      ],
+      "then": ["The signs from this part:", "- `^`: start of the line\n- `$`: end of the line\n- `.`: any one character\n- `\\.`: a real dot\n- `*`: the character before it, zero or more times\n- `.*`: any characters"],
+      "goals": [
+        {
+          "task": "In `words.txt`, find the lines that end in `at`.",
+          "command": "grep 'at$' words.txt",
+          "output": "cat\ncoat\ncaat"
+        },
+        {
+          "task": "In `/etc/passwd`, find the line of the account `bin`, and no other line.",
+          "command": "grep '^bin:' /etc/passwd",
+          "output": "bin:x:1:1:bin:/bin:/usr/sbin/nologin",
+          "note": "The `:` marks where the name ends."
+        },
+        {
+          "task": "Save the lines of `/etc/passwd` that end in `bash` to `shells.txt`, and count how many there are.",
+          "command": "grep 'bash$' /etc/passwd > shells.txt\nwc -l shells.txt",
+          "output": "2 shells.txt"
+        }
+      ]
     },
     {
       "title": "Sets of characters",
       "text": [
-        "Sometimes one position may be any of a few characters. Square brackets hold the list."
+        "Sometimes one position may be any of a few characters. Square brackets hold the list of characters that are allowed there."
       ],
       "steps": [
         {
           "type": "grep 'c[ao]t' words.txt",
-          "see": "`cat`, `cot` and `scatter`.",
-          "output": "cat\ncot\nscatter",
-          "then": ["`[ao]` is one character: `a` or `o`."]
+          "see": "`[ao]` is one character, which is `a` or `o`.",
+          "output": "cat\ncot\nscatter"
         },
         {
           "type": "grep 'c[^a]t' words.txt",
-          "see": "`cot` and `c.t`.",
-          "output": "cot\nc.t",
-          "then": ["A `^` inside the brackets turns the list round: any one character that is not `a`."]
-        },
-        {
-          "type": "grep '[0-9]' access.log",
-          "see": "Every line of the log holds a digit.",
-          "then": ["`[0-9]` is any one digit. Some sets have a name, written inside a second pair of brackets."]
+          "see": "A `^` inside the brackets turns the list round: one character that is not `a`.",
+          "output": "cot\nc.t"
         },
         {
           "type": "grep '[[:upper:]]' access.log",
           "see": "Only the line with capital letters.",
           "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12",
-          "then": ["- `[[:digit:]]`: any digit\n- `[[:alpha:]]`: any letter\n- `[[:upper:]]`: any capital letter\n- `[[:space:]]`: a space or a Tab"]
+          "then": ["Some sets have a name, written inside a second pair of brackets:", "- `[[:digit:]]`: any digit, like `[0-9]`\n- `[[:alpha:]]`: any letter\n- `[[:upper:]]`: any capital letter\n- `[[:space:]]`: a space or a Tab"]
         },
         {
           "type": "grep cat words.txt",
-          "see": "`cat`, and also `scatter`, which has `cat` inside it.",
+          "see": "`cat` also matches inside `scatter`.",
           "output": "cat\nscatter"
         },
         {
           "type": "grep -w cat words.txt",
-          "see": "Only `cat`.",
-          "output": "cat",
-          "then": ["`-w` matches whole words only."]
+          "see": "Only `cat`, as a whole word.",
+          "output": "cat"
         }
       ],
-      "exercise": {
-        "task": "Show the lines of `/etc/passwd` that start with `a` or with `d`.",
-        "command": "grep '^[ad]' /etc/passwd",
-        "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin\nadm:x:3:4:adm:/var/adm:/usr/sbin/nologin\ndbus:x:81:81:System Message Bus:/:/usr/sbin/nologin",
-        "note": ""
-      },
-      "then": ["To look back at:", "- `[ao]`: one character, a or o\n- `[^a]`: one character that is not a\n- `[0-9]`: one digit\n- `grep -w`: whole words only"]
+      "walk": [
+        {
+          "command": "grep 'c[aou]a*t' words.txt",
+          "output": "cat\ncot\ncoat\nscatter\ncaat",
+          "note": "One of `a`, `o` or `u`, then any number of `a`."
+        }
+      ],
+      "then": ["From this part:", "- `[ao]`: one character from the list\n- `[^a]`: one character that is not in the list\n- `[0-9]`: one digit\n- `-w` (`--word-regexp`): match whole words only"],
+      "goals": [
+        {
+          "task": "Show the lines of `/etc/passwd` that start with `a` or with `d`.",
+          "command": "grep '^[ad]' /etc/passwd",
+          "output": "daemon:x:2:2:daemon:/sbin:/usr/sbin/nologin\nadm:x:3:4:adm:/var/adm:/usr/sbin/nologin\ndbus:x:81:81:System Message Bus:/:/usr/sbin/nologin"
+        },
+        {
+          "task": "In `events.log`, find the lines that contain a digit directly before `:1`.",
+          "command": "grep '[0-9]:1' events.log",
+          "output": "09:12 db started\n09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web",
+          "note": "The times are at the start of each line."
+        },
+        {
+          "task": "In `mail.log`, find `mail` in either capitalisation by using a set, not an option.",
+          "command": "grep '[Mm]ail' mail.log",
+          "output": "2026-12-03 08:00 mail sent to dora\n2026-12-03 08:05 Mail refused for emil\n2026-12-03 08:09 mail sent to emil"
+        }
+      ]
     },
     {
       "title": "Repeats and choices with -E",
       "text": [
-        "More signs exist for \"at least one\", \"exactly three\" and \"this or that\". With the option `-E` you can write them simply."
+        "More signs can say \"at least one\", \"exactly two\" or \"this or that\". With the option `-E`, for **extended** regular expressions, you can write them simply."
       ],
       "steps": [
         {
           "type": "grep -E 'ca+t' words.txt",
-          "see": "Three words. This time `ct` is not one of them.",
-          "output": "cat\nscatter\ncaat",
-          "then": ["`+` means one or more of the character before it."]
+          "see": "`+` means one or more of the character before it. This time `ct` does not match.",
+          "output": "cat\nscatter\ncaat"
         },
         {
           "type": "grep -E 'ca{2}t' words.txt",
-          "see": "Only `caat`.",
-          "output": "caat",
-          "then": ["`{2}` means exactly two. `{1,3}` means one to three."]
+          "see": "`{2}` means exactly two.",
+          "output": "caat"
         },
         {
           "type": "grep -E '^(cat|cot)$' words.txt",
-          "see": "`cat` and `cot`.",
-          "output": "cat\ncot",
-          "then": ["`a|b` means either one, and `( )` keeps a group together."]
+          "see": "`|` means either one, and `( )` keeps a group together.",
+          "output": "cat\ncot"
         },
         {
           "type": "cat events.log",
-          "see": "Another small log: the time, the program that wrote the line, then what happened.",
+          "see": "A log: the time, then the program that wrote the line, then what happened.",
           "output": "09:12 db started\n09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped"
         },
         {
           "type": "grep web events.log",
-          "see": "Four lines: every line with `web` anywhere."
+          "see": "Four lines: every line with `web` anywhere.",
+          "output": "09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped"
         },
         {
           "type": "grep -E '^[^ ]+ web ' events.log",
-          "see": "Only the two lines that `web` itself wrote.",
+          "see": "Only the two lines that the program `web` wrote.",
           "output": "09:15 web started\n09:20 web stopped",
-          "then": ["Logs are written in **columns**, parts of a line with spaces between them. Read the pattern from the left:", "- `^`: the start of the line\n- `[^ ]+`: characters that are not a space, here the time\n- a space, then `web`, then a space", "So `web` must be the second column. Each column you skip takes one `[^ ]+` and a space."]
+          "then": ["Read the pattern from the left:", "- `^`: the start of the line\n- `[^ ]+`: one or more characters that are not a space, here the time\n- then a space, `web` and a space", "The parts of a line between spaces are called **columns**. This asks for `web` in the second one. For each column you skip, write one `[^ ]+` and a space."]
         },
         {
-          "type": "grep -oE '[0-9]{1,3}(\\.[0-9]{1,3}){3}' access.log",
-          "see": "This prints only the IP addresses. The pattern looks long, and is taken apart below.",
+          "type": "grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+' access.log",
+          "see": "`-o` prints only the part that matched, here each **IP address**: a number that identifies a computer on a network.",
           "output": "192.168.50.7\n10.0.0.12\n192.168.50.9\n10.0.0.12",
-          "then": ["`-o` prints just the part that matched. The pattern is the shape of an IP address:", "- `[0-9]{1,3}`: one to three digits\n- `(\\.[0-9]{1,3}){3}`: a dot and more digits, three times"]
+          "then": ["The pattern is four times `[0-9]+`, one or more digits, with a real dot between them."]
         }
       ],
-      "then": ["The signs that need `-E`:", "- `+`: one or more of what stands before it\n- `?`: zero or one of it\n- `{2}`: exactly two\n- `{1,3}`: one to three\n- `a|b`: either one\n- `( )`: keeps a group together", "`grep -o` prints only the part that matched."],
-      "exercise": {
-        "task": "Show the lines of `/etc/passwd` that start with `root` or with `bin`.",
-        "command": "grep -E '^(root|bin):' /etc/passwd",
-        "output": "root:x:0:0:Super User:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin",
-        "note": ""
-      }
+      "walk": [
+        {
+          "command": "grep -E 'co?a?t' words.txt",
+          "output": "cat\ncot\ncoat\nct\nscatter",
+          "note": "`?` allows the character before it once or not at all."
+        }
+      ],
+      "then": ["The signs that need `-E`:", "- `+`: one or more of what stands before it\n- `?`: zero or one of it\n- `{2}`: exactly two\n- `{1,3}`: one to three\n- `a|b`: either one\n- `( )`: a group", "The options from this part:", "- `-E` (`--extended-regexp`): these signs work without `\\` in front\n- `-o` (`--only-matching`): print only the matching part"],
+      "goals": [
+        {
+          "task": "Show the lines of `/etc/passwd` that start with `root` or with `bin`.",
+          "command": "grep -E '^(root|bin):' /etc/passwd",
+          "output": "root:x:0:0:Super User:/root:/bin/bash\nbin:x:1:1:bin:/bin:/usr/sbin/nologin"
+        },
+        {
+          "task": "In `events.log`, find the lines that contain `started` or `stopped`.",
+          "command": "grep -E 'started|stopped' events.log",
+          "output": "09:12 db started\n09:14 backup started by web\n09:15 web started\n09:20 web stopped"
+        },
+        {
+          "task": "From `access.log`, print only the times, such as `09:14`, without the rest of each line.",
+          "command": "grep -oE '[0-9]{2}:[0-9]{2}' access.log",
+          "output": "09:14\n09:20\n11:05\n11:06"
+        }
+      ]
     },
     {
       "title": "Real settings files",
       "text": [
-        "Settings files are full of **comments**, lines starting with `#` that only explain things, and blank lines. To check a server you want only the settings that are in force."
+        "Settings files are full of **comments**, lines starting with `#` that only explain, and of blank lines. To check a server you want only the settings that are in force."
       ],
       "steps": [
         {
           "type": "cat demo.conf",
-          "see": "A small settings file. It has comments, a blank line and three settings.",
+          "see": "A small settings file, with comments, a blank line and three settings.",
           "output": "# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30"
         },
         {
           "type": "grep -v '^#' demo.conf",
-          "see": "Most comments are gone, but the indented one is still there.",
+          "see": "The comments that start a line are gone. The indented one and the blank line are still there.",
           "output": "\nlisten=8080\nname=demo\n  # indented note\ntimeout=30"
         },
         {
           "type": "grep -Ev '^\\s*(#|$)' demo.conf",
           "see": "Only the three settings.",
           "output": "listen=8080\nname=demo\ntimeout=30",
-          "then": ["Read the pattern piece by piece:", "- `^`: the start of the line\n- `\\s*`: any number of spaces, also none\n- `(#|$)`: then a `#`, or the end of the line\n- `-v`: drop every line that fits"]
+          "then": ["Read the pattern from the left:", "- `^`: the start of the line\n- `\\s*`: any number of spaces, also none\n- `(#|$)`: then a `#`, or the end of the line", "A line that ends right after its start is blank. `-v` hides every line that matches."]
         }
       ],
-      "then": ["A setting after `#` is switched off, even though a plain `grep` for its name still finds it."],
-      "exercise": {
-        "task": "`/etc/chrony.conf` is the settings file of the program that keeps the clock right. Make a copy of it called `chrony.short` that has no comment lines or empty lines.",
-        "command": "grep -Ev '^\\s*(#|$)' /etc/chrony.conf > chrony.short\ncat chrony.short",
-        "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony",
-        "note": ""
-      }
+      "walk": [
+        {
+          "command": "grep -c '^$' demo.conf",
+          "output": "1",
+          "note": "`^$` is a line with nothing between its start and its end. The file has one."
+        }
+      ],
+      "then": ["A setting after a `#` is switched off, although a plain search for its name still finds it."],
+      "goals": [
+        {
+          "task": "Show only the lines of `demo.conf` that are comments, including the indented one.",
+          "command": "grep -E '^\\s*#' demo.conf",
+          "output": "# demo service settings\n#debug=true\n  # indented note"
+        },
+        {
+          "task": "`/etc/chrony.conf` holds the settings of the program that keeps the clock right. Make a copy called `chrony.short` with no comment lines and no blank lines.",
+          "command": "grep -Ev '^\\s*(#|$)' /etc/chrony.conf > chrony.short\ncat chrony.short",
+          "output": "pool 2.rocky.pool.ntp.org iburst\nsourcedir /run/chrony-dhcp\ndriftfile /var/lib/chrony/drift\nmakestep 1.0 3\nrtcsync\nntsdumpdir /var/lib/chrony\nlogdir /var/log/chrony"
+        }
+      ]
     },
     {
       "title": "Change text with sed",
       "text": [
-        "Finding a setting is half the job. `sed` changes text using the same patterns, without opening an editor, which is handy for many lines and in scripts."
+        "Finding a setting is half the job. `sed`, the stream editor, changes text by rules you give on the command line. It uses the same patterns, and is handy in scripts."
       ],
       "steps": [
         {
           "type": "echo colour | sed 's/our/or/'",
-          "see": "`color`.",
-          "output": "color",
-          "then": ["`s` stands for substitute, which means replace. Then come the old text and the new, split by `/`."]
+          "see": "`s/old/new/` substitutes: it replaces the old text with the new.",
+          "output": "color"
         },
         {
           "type": "echo banana | sed 's/a/o/'",
-          "see": "Only the first `a` changes.",
+          "see": "Only the first `a` on the line changes.",
           "output": "bonana"
         },
         {
           "type": "echo banana | sed 's/a/o/g'",
-          "see": "Every `a` changes.",
-          "output": "bonono",
-          "then": ["The `g` at the end means every match on the line, not only the first."]
+          "see": "With `g` at the end, every `a` changes.",
+          "output": "bonono"
         },
         {
           "type": "sed 's/8080/9090/' demo.conf",
-          "see": "The whole file is printed with the new number."
+          "see": "The file is printed with the new number.",
+          "output": "# demo service settings\n\nlisten=9090\n#debug=true\nname=demo\n  # indented note\ntimeout=30"
         },
         {
           "type": "cat demo.conf",
-          "see": "The file itself still says 8080. On its own, `sed` only shows you the result."
+          "see": "The file itself still says 8080. Without an option, `sed` only shows the result.",
+          "output": "# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30"
         },
         {
           "type": "sed -i.bak 's/8080/9090/' demo.conf",
-          "see": "Nothing is printed. This time the file was changed."
+          "see": "Nothing is printed. `-i` changes the file itself, and `.bak` keeps the old one as a copy."
         },
         {
           "type": "grep listen demo.conf demo.conf.bak",
-          "see": "The new file and the old copy, one line from each.",
-          "output": "demo.conf:listen=9090\ndemo.conf.bak:listen=8080",
-          "then": ["Two ways to write the change into the file:\n- `-i`: change the file\n- `-i.bak`: change it, and keep the old one as a copy ending in `.bak`", "Try without `-i` first, and look."]
+          "see": "The new value in the file, the old one in the copy.",
+          "output": "demo.conf:listen=9090\ndemo.conf.bak:listen=8080"
         },
         {
           "type": "sed -i '/^timeout=/d' demo.conf",
-          "see": "Nothing is printed."
+          "see": "`/pattern/d` deletes the lines that match."
         },
         {
           "type": "cat demo.conf",
           "see": "The `timeout` line is gone.",
-          "output": "# demo service settings\n\nlisten=9090\n#debug=true\nname=demo\n  # indented note",
-          "then": ["`/pattern/d` deletes the lines that match."]
-        },
-        {
-          "type": "sed 's/colour/color/; s/9090/80/' demo.conf",
-          "see": "The file is printed with the changes made.",
-          "then": ["A `;` joins two changes in one command."]
+          "output": "# demo service settings\n\nlisten=9090\n#debug=true\nname=demo\n  # indented note"
         },
         {
           "type": "echo 'login failed from 10.0.0.12' | sed 's/.*from //'",
           "see": "Only the address is left.",
           "output": "10.0.0.12",
-          "then": ["`.*from ` is everything up to and including `from `. Swapping it for nothing cuts it away."]
+          "then": ["`.*from ` is everything up to and including `from `. Replacing it with nothing cuts it away."]
         }
       ],
-      "then": ["- `s/old/new/`: the first match on each line\n- `s/old/new/g`: every match\n- `/pattern/d`: delete matching lines\n- `;`: join several changes", "If the text holds `/`, such as a path, use another separator: `s|old|new|`."],
-      "exercise": {
-        "task": "Make `color.conf` with the line `colour=green`. Change `green` to `amber` in the file itself, keeping a copy of the old one.",
-        "command": "echo 'colour=green' > color.conf\nsed -i.bak 's/green/amber/' color.conf\ncat color.conf color.conf.bak",
-        "output": "colour=amber\ncolour=green",
-        "note": ""
-      }
+      "walk": [
+        {
+          "command": "echo '/var/log/demo' | sed 's|/var|/srv|'",
+          "output": "/srv/log/demo",
+          "note": "The sign after `s` is the separator. With `|` there, slashes are ordinary text."
+        }
+      ],
+      "then": ["From this part:", "- `s/old/new/`: replace the first match on each line\n- `s/old/new/g`: replace every match\n- `/pattern/d`: delete matching lines\n- `;`: join two changes, as in `s/a/b/; /x/d`\n- `-i` (`--in-place`): change the file itself"],
+      "goals": [
+        {
+          "task": "Make a file `color.conf` with the line `colour=green`. Then, in the file itself, change green to amber, and keep a copy of the old file.",
+          "command": "echo 'colour=green' > color.conf\nsed -i.bak 's/green/amber/' color.conf\ncat color.conf color.conf.bak",
+          "output": "colour=amber\ncolour=green"
+        },
+        {
+          "task": "Print `demo.conf` without its comment lines that start with `#`, changing nothing in the file.",
+          "command": "sed '/^#/d' demo.conf",
+          "output": "\nlisten=9090\nname=demo\n  # indented note"
+        },
+        {
+          "task": "From the line `user=dora`, cut away everything up to and including `=`.",
+          "command": "echo 'user=dora' | sed 's/.*=//'",
+          "output": "dora"
+        }
+      ]
     }
   ],
   "checks": [

@@ -321,7 +321,7 @@ function Lesson({ id }: { id: string }) {
             Explain it another way
           </Button>}>
           <Article text={part.text} />
-          {part.steps && <DoSteps steps={part.steps} />}
+          {part.steps && <DoSteps steps={part.steps} prompt={prompt} type={machine ? type : undefined} />}
           {part.figure && <Figure name={part.figure} />}
           {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} works={machine?.works[i]} type={type} />}
           {/* The short list to look back at comes after the examples and the questions on them. */}

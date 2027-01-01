@@ -71,8 +71,9 @@ public static partial class LessonMachines
     private static IEnumerable<(string Path, string Text)> Shown(Lesson lesson)
     {
         var said = "";
-        var typed = lesson.Parts.SelectMany(p => (p.Walk ?? []).Select(w => (w.Command, w.Output))
-            .Concat((p.Steps ?? []).Where(d => d.Type is not null).Select(d => (Command: d.Type!, Output: d.Output ?? ""))));
+        // In the order of the page: the examples of a part come before its questions.
+        var typed = lesson.Parts.SelectMany(p => (p.Steps ?? []).Where(d => d.Type is not null).Select(d => (Command: d.Type!, Output: d.Output ?? ""))
+            .Concat((p.Walk ?? []).Select(w => (w.Command, w.Output))));
         foreach (var (command, output) in typed)
         {
             if (Cat().Match(command) is { Success: true } cat && !said.Contains(cat.Groups[1].Value, StringComparison.Ordinal))
@@ -128,7 +129,9 @@ public static partial class LessonMachines
                 && (Editor().IsMatch(s.Command) || Answers(shell, s, names))).ToArray();
         }).ToArray();
         // A lesson that describes its machine always has one.
-        return lesson.Machine is not null || works.Sum(p => p.Count(w => w)) * 2 >= works.Sum(p => p.Length)
+        // One with examples to run or goals to reach always has one too.
+        return lesson.Machine is not null || lesson.Parts.Any(p => p.Steps is not null || p.Goals is not null)
+            || works.Sum(p => p.Count(w => w)) * 2 >= works.Sum(p => p.Length)
             ? new(works, names, lesson.Machine?.Root == true, lesson.Os == OperatingSystems.Rocky && Steps(lesson).Any(s => s.Output.Contains("assword:", StringComparison.Ordinal))) : null;
     }
 

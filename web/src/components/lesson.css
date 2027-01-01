@@ -50,7 +50,8 @@
 .lesson-block, .walk { width: 100%; margin-top: 1.5rem; }
 .walk > li + li { margin-top: 2rem; }
 /* The numbered steps of a part. The numbers are the task list's. */
-.do-steps { margin-top: 1.5rem; font-size: 1.0625rem; }
+.do-steps { margin-top: 1.5rem; font-size: 1.0625rem; list-style: none; }
+ul.do-steps > li + li { margin-top: 1.75rem; }
 .do-steps > li > * { min-width: 0; }
 .your-turn { margin-top: 1.75rem; }
 .your-turn h3 { margin-bottom: 0.25rem; font-weight: 700; }

@@ -14,145 +14,378 @@
     {
       "title": "Reading ls -l",
       "text": [
-        "Who may read or change a file? Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). The set of rights is called the file's **mode**. `ls -l` lists files with their mode. One line of it looks like this:",
-        "`-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt`",
-        "Read it from the left: the ten characters, a count of links, the owner `root`, the group `root`, the size, the date and the name. Of the ten characters, the first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
-        "On a file, `r` reads it, `w` changes it, `x` runs it (a script needs `r` too). On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
-        "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld <folder>` shows the folder itself."
+        "Every file has rules that say who may use it. You want them so that a colleague can read a report but not change it, and a stranger can't open it at all."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "sudo -i",
-          "output": "",
-          "note": "Open a root shell and stay in it for all examples."
+          "type": "mkdir perms",
+          "see": "Makes a folder to practise in. Nothing is printed."
         },
         {
-          "command": "mkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt", "builds": true,
-          "output": "",
-          "note": "Make a practice folder, then the examples can be typed as they are. `/srv` is a folder for files a server shares. `printf` writes text, and `\\n` in it starts a new line. `hello.sh` becomes a **script**, a file of commands, which the last lesson of today explains."
+          "type": "cd perms",
+          "see": "Moves you into it."
         },
         {
-          "command": "ls -l",
-          "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
-          "note": "A folder and two files. `hello.sh` has no `x` yet. From a root shell, `su <name>` can test as other users without a password."
+          "type": "echo 'plan text' > plan.txt",
+          "see": "Makes a file with one line in it."
+        },
+        {
+          "type": "mkdir archive",
+          "see": "Makes a folder next to the file."
+        },
+        {
+          "type": "ls -l",
+          "see": "Lists both, one line each. Skip `total` and the dot after the letters for now.",
+          "then": [
+            "Look at the line of `plan.txt`:\n- `-rw-r--r--.`: the type and the rules\n- `student student`: the owner, then the group\n- `10`: the size",
+            "The first character is the type: `-` file, `d` folder, `l` link. Then come three sets of three letters:\n- `rw-`: what the owner may do (`u`)\n- `r--`: what the group may do (`g`)\n- `r--`: what everyone else may do (`o`)"
+          ],
+          "output": "total 4\ndrwxr-xr-x. 2 student student  6 Jan  1 02:32 archive\n-rw-r--r--. 1 student student 10 Jan  1 02:32 plan.txt"
+        },
+        {
+          "type": "ls -ld archive",
+          "see": "Shows the folder `archive` itself. Without `-d` you would see what is inside it.",
+          "output": "drwxr-xr-x. 2 student student 6 Jan  1 02:32 archive"
         }
       ],
-      "exercise": {"task": "Show the rights of the folder `/tmp` itself, not of what is in it.", "command": "ls -ld /tmp", "output": "drwxrwxrwt. 2 root root 6 Dec 31 23:38 /tmp", "note": "The first letter says it is a folder. The nine after it are the rights."}
+      "then": [
+        "The set of rights is called the **mode**. The letters mean different things on a file and on a folder:\n- `r`: read a file; list the names in a folder\n- `w`: change a file; create, delete and rename in a folder\n- `x`: run a file (a script needs `r` too); enter a folder and reach what is inside",
+        "Only **one** set applies to you. If you own the file, the owner's set counts, even if the group's set gives more. If not, and you are in the group, the group's set counts. Otherwise the last set does."
+      ],
+      "exercise": {
+        "task": "Show the rights of the folder `/tmp` itself, not of what is in it.",
+        "command": "ls -ld /tmp",
+        "output": "drwxrwxrwt. 2 root root 6 Jan  1 02:32 /tmp",
+        "note": "The first letter says it is a folder. The nine after it are the rights."
+      }
     },
     {
-      "title": "chmod with letters and numbers", "demo": "permissions",
+      "title": "chmod with letters and numbers",
+      "demo": "permissions",
       "text": [
-        "You change the rights with `chmod`, in one of two ways. Each single right, such as the group's `w`, is also called a **bit**.",
-        "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r <file>` changes only what you name.",
-        "**Number** form (also called **octal**) gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' <file>` shows both: `%a` is the number, `%A` the letters.",
-        "Work out `640` one digit at a time. 6 is 4+2, so `rw-`. 4 is `r--`. 0 is `---`. Together that is `rw-r-----`.",
-        "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
-        "To give all files one mode and all folders another, `find <folder> -type f -exec chmod 600 {} \\;` runs `chmod` on each file it finds. Use `-type d` for the folders."
+        "`chmod` changes the mode. You need it to make a script run, or to keep a file private. First make a small script, which is a file of commands."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "chmod u+x hello.sh\n./hello.sh", "builds": true,
-          "output": "hello",
-          "note": "`./` means \"in this folder\". Before this, running it gave `Permission denied`."
+          "type": "echo '#!/bin/bash' > hello.sh",
+          "see": "The first line of a script says which program runs it."
         },
         {
-          "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt", "builds": true,
-          "output": "-rw-rw-r--. 1 root root 10 Dec 29 17:33 plan.txt",
-          "note": "`o=` cleared others, then two bits were added."
+          "type": "echo 'echo hello' >> hello.sh",
+          "see": "`>>` adds a second line to the file."
         },
         {
-          "command": "mkdir -p tree/sub\ntouch tree/sub/f",
-          "output": "",
-          "note": "A small tree: one folder with one file."
+          "type": "./hello.sh",
+          "see": "The shell refuses: nobody may run the file yet. `./` means the file in this folder.",
+          "output": "bash: ./hello.sh: Permission denied"
         },
         {
-          "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree", "builds": true,
-          "output": "tree:\ntotal 0\ndrwxr-x---. 2 root root 15 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 root root 0 Dec 29 17:33 f",
-          "note": "The folder got `x`, the file did not."
+          "type": "chmod u+x hello.sh",
+          "see": "Nothing is printed."
+        },
+        {
+          "type": "./hello.sh",
+          "see": "Now it runs.",
+          "then": [
+            "Read `u+x` like this:\n- `u`: the owner\n- `+`: add\n- `x`: the right to run"
+          ],
+          "output": "hello"
+        },
+        {
+          "type": "chmod g+w plan.txt",
+          "see": "Lets the group change the file."
+        },
+        {
+          "type": "chmod o-r plan.txt",
+          "see": "Takes reading away from everyone else."
+        },
+        {
+          "type": "ls -l plan.txt",
+          "see": "The middle set is now `rw-`, the last one `---`.",
+          "output": "-rw-rw----. 1 student student 10 Jan  1 02:32 plan.txt"
+        },
+        {
+          "type": "chmod u=rw,g=r,o= plan.txt",
+          "see": "Sets all three at once."
+        },
+        {
+          "type": "stat -c '%a %A' plan.txt",
+          "see": "`stat` tells facts about a file, and `-c` picks which. Here the mode, as a number and as letters.",
+          "then": [
+            "Each right has a number:\n- `r`: 4\n- `w`: 2\n- `x`: 1",
+            "Add them up for each set:\n- 6 is 4+2, so `rw-`\n- 4 is `r--`\n- 0 is `---`\n- so `640` is `rw-r-----`"
+          ],
+          "output": "640 -rw-r-----"
+        },
+        {
+          "type": "chmod 600 plan.txt",
+          "see": "The number form sets all three sets in one go."
+        },
+        {
+          "type": "stat -c '%a %A' plan.txt",
+          "see": "Only the owner can read and write it now.",
+          "output": "600 -rw-------"
+        },
+        {
+          "type": "mkdir -p tree/sub",
+          "see": "Makes a folder inside a folder. `-p` makes both."
+        },
+        {
+          "type": "touch tree/sub/f",
+          "see": "Makes an empty file down there."
+        },
+        {
+          "type": "chmod -R u=rwX,g=rX,o= tree",
+          "see": "`-R` changes the folder and everything under it. A capital `X` adds `x` only where it makes sense."
+        },
+        {
+          "type": "ls -lR tree",
+          "see": "The folders got `x`, the file did not.",
+          "then": [
+            "`X` adds the right to run only to folders, and to files someone can already run."
+          ],
+          "output": "tree:\ntotal 0\ndrwxr-x---. 2 student student 15 Jan  1 02:32 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 student student 0 Jan  1 02:32 f"
+        },
+        {
+          "type": "find tree -type f -exec chmod 600 {} \\;",
+          "see": "`find` looks through a folder, and `-exec` runs a command on each thing it finds. Here: `chmod 600` on every file.",
+          "then": [
+            "`find` picks what to act on:\n- `-type f`: files\n- `-type d`: folders\n- `{}`: stands for each one found\n- `\\;`: ends the command"
+          ]
         }
       ],
-      "exercise": {"task": "Make an empty file `memo`, set it so that you can read and write it, your group can read it and others get nothing, and check the number.", "command": "touch memo\nchmod 640 memo\nstat -c '%a %A' memo", "output": "640 -rw-r-----"}
+      "then": [
+        "Common values:\n- `u`, `g`, `o`, `a`: owner, group, others, all three\n- `+`, `-`, `=`: add, remove, set exactly\n- `640`: owner reads and writes, group reads\n- `755`: everyone may enter or run, only the owner changes\n- `700`: only the owner",
+        "Each single right, such as the group's `w`, is also called a **bit**. The number form is also called **octal**."
+      ],
+      "exercise": {
+        "task": "Make an empty file `memo`, set it so that you can read and write it, your group can read it and others get nothing, and check the number.",
+        "command": "touch memo\nchmod 640 memo\nstat -c '%a %A' memo",
+        "output": "640 -rw-r-----"
+      }
     },
     {
       "title": "chown and chgrp",
       "text": [
-        "`chown <user> <file>` changes the owner, `chown <user>:<group>` both, `chown :<group>` or `chgrp <group>` only the group. `-R` works down a tree. Only root can give a file away. An owner may change the mode, and may change the group to one they belong to.",
-        "From here on, the examples use two people, `ana` and `ben`, who are both in the group `garden`. Make them first if you want to type along."
+        "Every file belongs to one user and one group. You change them to hand a file to a colleague or share it with a team. Only root, the administrator, can give a file away. This part uses two more people, `ana` and `ben`, in a group called `garden`."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben\nchmod 644 plan.txt", "builds": true,
-          "output": "",
-          "note": "If the group exists already, skip that line. If ana or ben exists, run `usermod -aG garden <name>` instead."
+          "type": "sudo -i",
+          "see": "You become root. The prompt now ends in `#`."
         },
         {
-          "command": "chown ben:garden plan.txt\nchown :ana plan.txt\nls -l plan.txt", "builds": true,
-          "output": "-rw-r--r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
-          "note": "The second command changed only the group."
+          "type": "mkdir /srv/demo",
+          "see": "`/srv` is the folder for files a server shares, so other people can reach what is in it."
         },
         {
-          "command": "su ben -c 'chown ana plan.txt'",
-          "output": "chown: changing ownership of 'plan.txt': Operation not permitted",
-          "note": "Even its owner cannot hand a file to someone else."
+          "type": "cd /srv/demo",
+          "see": "Moves you there."
         },
-        {"command": "echo hi > mine\nchown ana mine\nchmod 044 mine\nsu ana -c 'cat mine'\nsu ben -c 'cat mine'", "builds": true, "output": "cat: mine: Permission denied\nhi", "note": "The mode is `----r--r--`. `ana` owns the file, so only the owner set counts for `ana`, and it is empty. `ben` is not the owner and gets `r`."}
+        {
+          "type": "groupadd garden",
+          "see": "Makes the group."
+        },
+        {
+          "type": "useradd -G garden ana",
+          "see": "Makes the user `ana`. `-G` also puts them in `garden`."
+        },
+        {
+          "type": "useradd -G garden ben",
+          "see": "The same for `ben`."
+        },
+        {
+          "type": "echo 'plan text' > plan.txt",
+          "see": "A file, owned by root."
+        },
+        {
+          "type": "chown ben plan.txt",
+          "see": "Gives the file to `ben`."
+        },
+        {
+          "type": "ls -l plan.txt",
+          "see": "The owner column says `ben`.",
+          "output": "-rw-r--r--. 1 ben root 10 Jan  1 02:32 plan.txt"
+        },
+        {
+          "type": "chgrp garden plan.txt",
+          "see": "Changes the group only."
+        },
+        {
+          "type": "chown ana:garden plan.txt",
+          "see": "Sets owner and group together."
+        },
+        {
+          "type": "ls -l plan.txt",
+          "see": "Now `ana` and `garden`.",
+          "output": "-rw-r--r--. 1 ana garden 10 Jan  1 02:32 plan.txt"
+        },
+        {
+          "type": "chmod 640 plan.txt",
+          "see": "Owner reads and writes, the group reads."
+        },
+        {
+          "type": "su ben -c 'cat plan.txt'",
+          "see": "`ben` is in the group, so they can read it.",
+          "then": [
+            "`su ben -c '...'` runs one command as `ben`."
+          ],
+          "output": "plan text"
+        },
+        {
+          "type": "su ben -c 'chown ben plan.txt'",
+          "see": "Refused: `ben` is not root.",
+          "output": "chown: changing ownership of 'plan.txt': Operation not permitted"
+        }
       ],
-      "exercise": {"task": "Make a file `rota` and a group `crew`, give the file to that group only, and check.", "command": "sudo groupadd crew\ntouch rota\nsudo chgrp crew rota\nls -l rota", "output": "-rw-r--r--. 1 student crew 0 Dec 31 23:38 rota", "note": "The owner stays as it was and the group becomes `crew`."}
+      "then": [
+        "What you used:\n- `chown <user> <file>`: change the owner\n- `chown <user>:<group> <file>`: change both\n- `chgrp <group> <file>`: change the group\n- `-R`: do it to a whole folder tree",
+        "An owner may change the mode of their file, and may change its group to one they belong to."
+      ],
+      "exercise": {
+        "task": "Make a file `rota` and a group `crew`, change the file's group to `crew`, and check.",
+        "command": "sudo groupadd crew\ntouch rota\nsudo chgrp crew rota\nls -l rota",
+        "output": "-rw-r--r--. 1 student crew 0 Jan  1 02:32 rota",
+        "note": "The owner stays as it was and the group becomes `crew`."
+      }
     },
     {
       "title": "Folders: the parts people get wrong",
       "text": [
-        "Reading a file needs `r` on the file **and** `x` on every folder above it. Creating, renaming or deleting a file needs `w` and `x` on its folder, not any right on the file.",
-        "`r` without `x` shows names but nothing can be opened. `x` without `r` lets you open a file whose name you know, but not list the folder."
+        "To open a file you need rights on the file **and** on every folder above it. This catches many people, so try it. You are still root in `/srv/demo`."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "mkdir box\necho hi > box/note",
-          "output": "",
-          "note": "A folder with one file in it."
+          "type": "mkdir box",
+          "see": "A folder."
         },
         {
-          "command": "chmod 744 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'", "builds": true,
-          "output": "note\ncat: /srv/demo/box/note: Permission denied",
-          "note": "`r` on the folder lists names; without `x` the file is out of reach."
+          "type": "echo hi > box/note",
+          "see": "A file inside it."
         },
         {
-          "command": "chmod 711 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'", "builds": true,
-          "output": "ls: cannot open directory '/srv/demo/box': Permission denied\nhi",
-          "note": "The reverse: no listing, but the known name opens."
+          "type": "chmod 744 box",
+          "see": "Others may list `box` but not enter it."
         },
-        {"command": "mkdir drop\ntouch drop/old\nchown ana drop/old\nchmod 755 drop\nsu ana -c 'rm -f drop/old'", "output": "rm: cannot remove 'drop/old': Permission denied", "note": "`ana` owns the file and still cannot delete it. Deleting changes the folder, and on `drop` only `root` has `w`."}
+        {
+          "type": "su ana -c 'ls /srv/demo/box'",
+          "see": "`ana` sees the name.",
+          "output": "note"
+        },
+        {
+          "type": "su ana -c 'cat /srv/demo/box/note'",
+          "see": "Refused, although the file itself may be read by everyone.",
+          "output": "cat: /srv/demo/box/note: Permission denied"
+        },
+        {
+          "type": "chmod 711 box",
+          "see": "Now others may enter but not list."
+        },
+        {
+          "type": "su ana -c 'ls /srv/demo/box'",
+          "see": "Refused.",
+          "output": "ls: cannot open directory '/srv/demo/box': Permission denied"
+        },
+        {
+          "type": "su ana -c 'cat /srv/demo/box/note'",
+          "see": "Works, because `ana` knows the name.",
+          "then": [
+            "So the two rights do different jobs:\n- `r` without `x`: shows names but opens nothing\n- `x` without `r`: opens a file whose name you know"
+          ],
+          "output": "hi"
+        },
+        {
+          "type": "mkdir drop",
+          "see": "Another folder."
+        },
+        {
+          "type": "touch drop/old",
+          "see": "A file in it."
+        },
+        {
+          "type": "chown ana drop/old",
+          "see": "The file is now `ana`'s."
+        },
+        {
+          "type": "su ana -c 'rm -f /srv/demo/drop/old'",
+          "see": "Refused, although `ana` owns the file.",
+          "then": [
+            "Deleting, creating and renaming change the **folder**. They need `w` and `x` on the folder, not any right on the file."
+          ],
+          "output": "rm: cannot remove '/srv/demo/drop/old': Permission denied"
+        }
       ],
-      "exercise": {"task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it. Do this as `student`: type `exit` first if you are in a root shell, and `sudo -i` again afterwards.", "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list", "output": "cat: shelf/list: Permission denied\ntea", "note": "The file's own rights never changed."}
+      "exercise": {
+        "task": "Make a folder `shelf` with a file in it, take `x` on the folder away from yourself, and try to read the file. Then give it back and read it. Do this as `student`: type `exit` first if you are in a root shell, and `sudo -i` again afterwards.",
+        "command": "mkdir shelf\necho tea > shelf/list\nchmod u-x shelf\ncat shelf/list\nchmod u+x shelf\ncat shelf/list",
+        "output": "cat: shelf/list: Permission denied\ntea",
+        "note": "The file's own rights never changed."
+      }
     },
     {
       "title": "Diagnosing \"Permission denied\"",
       "text": [
-        "Test as that person with `su <name>`, not as root: root reads and writes whatever the bits say. Then work in this order:",
-        "1. Who is asking? `id <name>` shows the groups. A new group counts only after a new login.",
-        "2. What does each folder on the way allow? `namei -l <path>` shows them all.",
-        "3. Which of the three sets applies to that person?",
-        "4. Change the smallest thing: usually one group or one bit. `chmod 777` is not a fix."
+        "Someone gets `Permission denied`. Build the problem, then find it. Test as that person, never as root: root reads and writes whatever the mode says."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "mkdir -p /srv/reports/june\necho total > /srv/reports/june/sum.txt\nchown -R root:garden /srv/reports\nchmod 640 /srv/reports/june/sum.txt\nchmod 750 /srv/reports/june\nchmod 700 /srv/reports", "builds": true,
-          "output": "",
-          "note": "A path that is broken on purpose, to practice on."
+          "type": "mkdir -p /srv/reports/june",
+          "see": "Two folders, one inside the other."
         },
         {
-          "command": "su ana -c 'cat /srv/reports/june/sum.txt'\nnamei -l /srv/reports/june/sum.txt", "builds": true,
-          "output": "cat: /srv/reports/june/sum.txt: Permission denied\nf: /srv/reports/june/sum.txt\ndrwxr-xr-x root root   /\ndrwxr-xr-x root root   srv\ndrwx------ root garden reports\ndrwxr-x--- root garden june\n-rw-r----- root garden sum.txt",
-          "note": "ana is in `garden`. The file and `june` allow the group. `reports` does not."
+          "type": "echo total > /srv/reports/june/sum.txt",
+          "see": "A report."
         },
         {
-          "command": "chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'", "builds": true,
-          "output": "total",
-          "note": "One bit on one folder."
+          "type": "chown -R root:garden /srv/reports",
+          "see": "Everything goes to the group `garden`."
+        },
+        {
+          "type": "chmod 700 /srv/reports",
+          "see": "This is the mistake."
+        },
+        {
+          "type": "chmod 750 /srv/reports/june",
+          "see": "This folder is fine."
+        },
+        {
+          "type": "chmod 640 /srv/reports/june/sum.txt",
+          "see": "So is the file."
+        },
+        {
+          "type": "su ana -c 'cat /srv/reports/june/sum.txt'",
+          "see": "Refused.",
+          "output": "cat: /srv/reports/june/sum.txt: Permission denied"
+        },
+        {
+          "type": "id ana",
+          "see": "`uid` is the user's number, `gid` their own group, and `groups` every group they are in.",
+          "output": "uid=1001(ana) gid=1002(ana) groups=1002(ana),1001(garden)"
+        },
+        {
+          "type": "namei -l /srv/reports/june/sum.txt",
+          "see": "Shows every step of the path with its mode.",
+          "then": [
+            "Read down the list. On each folder, look at the set that applies to `ana`. The first one without `x` blocks the way: here `reports`."
+          ],
+          "output": "f: /srv/reports/june/sum.txt\ndrwxr-xr-x root root   /\ndrwxr-xr-x root root   srv\ndrwx------ root garden reports\ndrwxr-x--- root garden june\n-rw-r----- root garden sum.txt"
+        },
+        {
+          "type": "chmod g+x /srv/reports",
+          "see": "Change the smallest thing: one right."
+        },
+        {
+          "type": "su ana -c 'cat /srv/reports/june/sum.txt'",
+          "see": "The report appears.",
+          "output": "total"
         }
       ],
+      "then": [
+        "Ask in this order:\n- Who is asking: `id <name>`\n- What each folder on the way allows: `namei -l <path>`\n- Which of the three sets applies to that person\n- The smallest change: usually one group or one right",
+        "A new group counts only after the person signs in again. `chmod 777`, everything for everyone, is not a fix."
+      ],
       "exercise": {
-        "task": "Do this as `student`. Make a file `/srv/memo` that only root can read. Try to read it as yourself, then see the rights of every step on the way to it.",
+        "task": "Do this as `student`. Use `sudo` to make a file `/srv/memo` with mode `600`, so that only root can read it. Try to read it as yourself, then see the rights of every step on the way to it.",
         "command": "echo hi | sudo tee /srv/memo\nsudo chmod 600 /srv/memo\ncat /srv/memo\nnamei -l /srv/memo",
         "output": "hi\ncat: /srv/memo: Permission denied\nf: /srv/memo\ndrwxr-xr-x root root /\ndrwxr-xr-x root root srv\n-rw------- root root memo",
         "note": "The last line of `namei -l` shows why: only the owner, root, may read it."
@@ -161,33 +394,72 @@
     {
       "title": "When the bits look right",
       "text": [
-        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**, extra switches beside the mode: `i` (immutable, cannot be changed) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` or `.` after the mode points to further rules that can also refuse, covered in the [SELinux lesson](/learn/rhcsa-selinux-modes). You don't need to know those yet."
+        "Sometimes the mode allows it and the answer is still no. A file can carry extra switches, called **attributes**."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "touch locked\nchattr +i locked", "builds": true,
-          "output": "",
-          "note": "Make a file that nobody can remove. Undo it afterwards with `chattr -i locked`."
+          "type": "sudo -i",
+          "see": "Only root can do the next steps. The prompt ends in `#`."
         },
         {
-          "command": "rm -f locked\nlsattr locked", "builds": true,
-          "output": "rm: cannot remove 'locked': Operation not permitted\n----i----------------- locked",
-          "note": "The `i` attribute, not the mode, is stopping root."
+          "type": "touch locked",
+          "see": "An empty file."
+        },
+        {
+          "type": "chattr +i locked",
+          "see": "Switches on `i`, which means it cannot be changed."
+        },
+        {
+          "type": "rm -f locked",
+          "see": "Refused, even for root.",
+          "output": "rm: cannot remove 'locked': Operation not permitted"
+        },
+        {
+          "type": "lsattr locked",
+          "see": "Lists the switches: there is the `i`.",
+          "output": "----i----------------- locked"
+        },
+        {
+          "type": "chattr -i locked",
+          "see": "Switches it off."
+        },
+        {
+          "type": "rm -f locked",
+          "see": "Now it is gone. Nothing is printed."
         }
       ],
-      "exercise": {"task": "Lock an empty file `seal` so that even root cannot delete it, try, then unlock it and delete it.", "command": "touch seal\nsudo chattr +i seal\nsudo rm -f seal\nsudo chattr -i seal\nrm seal", "output": "rm: cannot remove 'seal': Operation not permitted"}
+      "then": [
+        "`lsattr -d <folder>` shows the switches of a folder. A `+` or `.` after a mode points to further rules, covered in the [SELinux lesson](/learn/rhcsa-selinux-modes). You don't need to know those yet."
+      ],
+      "exercise": {
+        "task": "Lock an empty file `seal` so that even root cannot delete it, try, then unlock it and delete it.",
+        "command": "touch seal\nsudo chattr +i seal\nsudo rm -f seal\nsudo chattr -i seal\nrm seal",
+        "output": "rm: cannot remove 'seal': Operation not permitted"
+      }
     }
   ],
   "pitfalls": [
-    {"wrong": "The file allows it, but a folder above it does not", "notice": "`Permission denied` although `ls -l` on the file looks right.", "avoid": "Run `namei -l <path>`. The user needs `x` on every folder on the way."},
-    {"wrong": "A test as root proves nothing", "notice": "It works for you and fails for the user the task names.", "avoid": "Test with `su - <name>` or `sudo -u <name>`."}
+    {
+      "wrong": "The file allows it, but a folder above it does not",
+      "notice": "`Permission denied` although `ls -l` on the file looks right.",
+      "avoid": "Run `namei -l <path>`. The user needs `x` on every folder on the way."
+    },
+    {
+      "wrong": "A test as root proves nothing",
+      "notice": "It works for you and fails for the user the task names.",
+      "avoid": "Test with `su - <name>` or `sudo -u <name>`."
+    }
   ],
   "checks": [
     {
       "id": "octal",
       "prompt": "A file shows `-r--r-----`. You run `chmod u+w,g-r,o+r` on it. What is its mode now, in numbers?",
       "answer": "604",
-      "wrong": ["644", "624", "460"],
+      "wrong": [
+        "644",
+        "624",
+        "460"
+      ],
       "why": "It starts as 440. `u+w` makes the owner 6, `g-r` empties the group and `o+r` makes others 4.",
       "hint": "Turn the ten characters into three digits first, then apply each change. Part 2."
     },
@@ -195,7 +467,11 @@
       "id": "path",
       "prompt": "`data.txt` in `/srv/a/b` has mode `644`. A plain `ls` of `b` shows its name to `ana`, but `cat` of the file is refused. What is missing for `ana`?",
       "answer": "`x` on the folder `b`",
-      "wrong": ["`r` on the file `data.txt`", "`r` on the folder `b`", "`w` on the folder `b`"],
+      "wrong": [
+        "`r` on the file `data.txt`",
+        "`r` on the folder `b`",
+        "`w` on the folder `b`"
+      ],
       "why": "`r` on a folder shows the names. Opening anything in it needs `x`.",
       "hint": "What the listing shows and what opening needs are two rights. Part 4."
     },
@@ -203,7 +479,11 @@
       "id": "delete",
       "prompt": "`notes` is mode `400` and owned by root, in your folder of mode `500`. You own the folder. Can you `rm` it as you are?",
       "answer": "No, deleting needs `w` on the folder",
-      "wrong": ["Yes, because you own the folder that the file is stored in", "No, the file itself has no `w`", "Yes, as you can read the file"],
+      "wrong": [
+        "Yes, because you own the folder that the file is stored in",
+        "No, the file itself has no `w`",
+        "Yes, as you can read the file"
+      ],
       "why": "Removing a name changes the folder. Its mode `500` gives you no `w`.",
       "hint": "Which object changes when a name is removed, and what are your rights on it? Parts 2 and 4."
     },
@@ -211,7 +491,11 @@
       "id": "owner",
       "prompt": "A file is mode 077 and you own it. You try to read it as an ordinary user. What happens?",
       "answer": "Denied, the owner set applies to you",
-      "wrong": ["Allowed, the others set includes you", "Allowed, owners can read their files", "Denied, mode 077 is not a valid mode"],
+      "wrong": [
+        "Allowed, the others set includes you",
+        "Allowed, owners can read their files",
+        "Denied, mode 077 is not a valid mode"
+      ],
       "why": "Only one set is used. As owner you get the empty one, though you could change the mode.",
       "hint": "Linux picks one set of bits for you, and only one. Part 1 and part 5."
     },
@@ -219,10 +503,17 @@
       "id": "bigx",
       "prompt": "A tree holds folders, text files and one script of mode `750`. You run `chmod -R g=rX` on it. What can the group do with the files?",
       "answer": "Read them all, and run the script only",
-      "wrong": ["Read them all, and run every one", "Read and change all of them", "Read the script, but no text file"],
+      "wrong": [
+        "Read them all, and run every one",
+        "Read and change all of them",
+        "Read the script, but no text file"
+      ],
       "why": "`X` gives execute to folders, and to files that someone can already execute.",
       "hint": "What does the capital `X` look at before it adds anything? Part 2."
     }
   ],
-  "practice": ["rhcsa-files-first-modes", "rhcsa-users-private-files"]
+  "practice": [
+    "rhcsa-files-first-modes",
+    "rhcsa-users-private-files"
+  ]
 }

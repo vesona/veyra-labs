@@ -20,66 +20,132 @@
   },
   "parts": [
     {
-      "title": "What umask does", "figure": "umask",
+      "title": "What umask does",
+      "figure": "umask",
       "text": [
-        "Programs ask for a mode when they create something: usually `666` for a file and `777` for a folder. The **umask** is the set of bits that gets removed from that. It takes away and never adds, so a new plain file is not executable whatever the umask.",
-        "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. To find a mask, take the wanted folder mode from `777`: `750` needs `027`.",
-        "Work it digit by digit. Mask `027` on a new file: the owner's `rw-` loses nothing, the group loses `w`, others lose everything. Left is `640`, not 666 minus 27.",
-        "`umask` prints the value with a leading zero (`0027` is `027`), and `umask -S` shows it as what stays allowed.",
-        "The examples use `ana` and `ben` from the [permissions lesson](/learn/rhcsa-permissions). `sudo useradd ana` makes a user if you do not have one."
+        "When you make a file, who chooses its mode? A setting called the **umask**. You change it so that new files are not readable by everyone. The users `ana` and `ben` are already on this server, and you are root."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "su - ana -c 'umask; umask -S'",
-          "output": "0022\nu=rwx,g=rx,o=rx",
-          "note": "The Rocky default. Run in a root shell (`sudo -i`)."
+          "type": "su - ana",
+          "see": "You become `ana`, with their own sign-in settings."
         },
         {
-          "command": "su - ana",
-          "output": "",
-          "note": "Continue as ana, from a root shell."
+          "type": "umask",
+          "see": "Prints the setting. The first `0` can be ignored.",
+          "output": "0022"
         },
         {
-          "command": "umask 027\ntouch a; mkdir d\nls -ld a d",
-          "output": "-rw-r-----. 1 ana ana 0 Dec 29 17:33 a\ndrwxr-x---. 2 ana ana 6 Dec 29 17:33 d",
-          "note": "Run as ana. Others get nothing."
+          "type": "touch a",
+          "see": "A new file."
         },
         {
-          "command": "rm -r a d\numask 002\ntouch a; mkdir d\nls -ld a d", "builds": true,
-          "output": "-rw-rw-r--. 1 ana ana 0 Dec 29 17:33 a\ndrwxrwxr-x. 2 ana ana 6 Dec 29 17:33 d",
-          "note": "A mask changes new files, so the old ones are removed first. The group (`ana`, not `garden`) can now write."
+          "type": "mkdir d",
+          "see": "A new folder."
         },
         {
-          "command": "exit",
-          "output": "",
-          "note": "Back to the root shell. The mask of that login is gone with it."
+          "type": "ls -ld a d",
+          "see": "The file got `rw-r--r--`, the folder `rwxr-xr-x`.",
+          "then": [
+            "Why those modes:\n- programs ask for `666` for a file and `777` for a folder\n- the umask `022` takes the `w` of the group and of others away\n- that leaves `644` and `755`"
+          ],
+          "output": "-rw-r--r--. 1 ana ana 0 Jan  1 02:32 a\ndrwxr-xr-x. 2 ana ana 6 Jan  1 02:32 d"
+        },
+        {
+          "type": "rm -r a d",
+          "see": "Removes both."
+        },
+        {
+          "type": "umask 027",
+          "see": "A stricter setting."
+        },
+        {
+          "type": "touch a",
+          "see": "The file again."
+        },
+        {
+          "type": "mkdir d",
+          "see": "The folder again."
+        },
+        {
+          "type": "ls -ld a d",
+          "see": "Now the file is `640` and the folder `750`.",
+          "then": [
+            "Work it digit by digit. Mask `027` on a file: the owner loses nothing, the group loses `w`, others lose everything. The result is `640`, not 666 minus 27."
+          ],
+          "output": "-rw-r-----. 1 ana ana 0 Jan  1 02:32 a\ndrwxr-x---. 2 ana ana 6 Jan  1 02:32 d"
+        },
+        {
+          "type": "umask -S",
+          "see": "The same setting, written as what is still allowed.",
+          "output": "u=rwx,g=rx,o="
+        },
+        {
+          "type": "exit",
+          "see": "Back to root.",
+          "output": "logout"
         }
       ],
-      "exercise": {"task": "Set your umask to `077`, make a file `private.txt` and a folder `private`, and check the modes.", "command": "umask 077\ntouch private.txt\nmkdir private\nls -ld private.txt private", "output": "drwx------. 2 root root 6 Dec 31 23:38 private\n-rw-------. 1 root root 0 Dec 31 23:38 private.txt", "note": "The file gets `600` and the folder `700`. Type `umask 022` afterwards to put the usual one back."}
+      "then": [
+        "Common settings:\n- `022`: files `644`, folders `755`\n- `027`: files `640`, folders `750`\n- `077`: files `600`, folders `700`",
+        "The umask only takes away and never adds, so a new plain file can never be run. To find a mask, take the folder mode you want from `777`: `750` needs `027`."
+      ],
+      "exercise": {
+        "task": "Set your umask to `077`, make a file `private.txt` and a folder `private`, and check the modes.",
+        "command": "umask 077\ntouch private.txt\nmkdir private\nls -ld private.txt private",
+        "output": "drwx------. 2 root root 6 Jan  1 02:32 private\n-rw-------. 1 root root 0 Jan  1 02:32 private.txt",
+        "note": "The file gets `600` and the folder `700`. Type `umask 022` afterwards to put the usual one back."
+      }
     },
     {
       "title": "Making it last",
       "text": [
-        "`umask 027` typed at a prompt lasts until that shell ends. To keep it, put the line in a file the shell reads.",
-        "Two kinds of file are read when a shell starts. `~/.bashrc` is a file in each home folder, for that user. Files ending in `.sh` in `/etc/profile.d` are for everyone.",
-        "For **one user**, add the line at the end of their `~/.bashrc`. For **every user**, root too, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. The name must end in `.sh`, and everyone must be able to read it (`644`). A line in the user's own `.bashrc` is read later and wins over the system file."
+        "A umask typed at the prompt lasts until that shell closes. To keep it, put the line in a file that the shell reads when it starts."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "echo 'umask 027' >> /home/ana/.bashrc\nsu - ana -c umask\nsu - ben -c umask",
-          "output": "0027\n0022",
-          "note": "Run in a root shell (`sudo -i`). Only ana changed."
+          "type": "umask 022",
+          "see": "Your last task may have changed your own setting. This puts it back."
         },
         {
-          "command": "echo 'umask 007' > /etc/profile.d/zz-umask.sh\nsu - ben -c umask\nsu - ana -c umask",
-          "output": "0007\n0027",
-          "note": "Everyone gets the system file, except where their own file sets something later."
+          "type": "echo 'umask 027' >> /home/ana/.bashrc",
+          "see": "Adds the line to `.bashrc` in `ana`'s home folder. The shell reads it when it starts."
         },
         {
-          "command": "rm -f /etc/profile.d/zz-umask.sh\nsu - ben -c umask",
-          "output": "0022",
-          "note": "Clean up. The system file changes root too: files that root makes with `007` are closed to services and other users."
+          "type": "su - ana -c umask",
+          "see": "A new sign-in for `ana` shows it.",
+          "output": "0027"
+        },
+        {
+          "type": "su - ben -c umask",
+          "see": "`ben` is not affected.",
+          "output": "0022"
+        },
+        {
+          "type": "echo 'umask 007' > /etc/profile.d/zz-umask.sh",
+          "see": "A file in `/etc/profile.d` is read for every user."
+        },
+        {
+          "type": "su - ben -c umask",
+          "see": "`ben` now has it.",
+          "output": "0007"
+        },
+        {
+          "type": "su - ana -c umask",
+          "see": "`ana` keeps their own.",
+          "then": [
+            "The user's own `.bashrc` is read later, so it wins."
+          ],
+          "output": "0027"
+        },
+        {
+          "type": "rm -f /etc/profile.d/zz-umask.sh",
+          "see": "Takes the setting for everyone away again."
         }
+      ],
+      "then": [
+        "Where the line goes:\n- `~/.bashrc`: one user\n- a file ending in `.sh` in `/etc/profile.d`: every user, root too",
+        "A file for everyone must be readable by everyone (`644`)."
       ],
       "exercise": {
         "task": "Make your own umask `027` for every new shell: add the line to your `~/.bashrc`, then read the end of the file.",
@@ -91,36 +157,98 @@
     {
       "title": "The system-wide default in login.defs",
       "text": [
-        "`/etc/login.defs` holds defaults for accounts. Its `UMASK` line sets the starting umask at sign-in, unless a shell file sets one later. If a task also names files uploaded over `ssh`, change this line too, as an upload starts no shell.",
-        "`useradd` uses `HOME_MODE` for new home folders, and `UMASK` only if `HOME_MODE` is unset. Rocky ships `HOME_MODE 0700`, so home folders stay private whatever you choose for `UMASK`."
+        "There is also one file of defaults for accounts, `/etc/login.defs`."
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "grep -E '^(UMASK|HOME_MODE)' /etc/login.defs",
-          "output": "UMASK\t\t022\nHOME_MODE\t0700",
-          "note": "The shipped values."
+          "type": "grep -E '^(UMASK|HOME_MODE)' /etc/login.defs",
+          "see": "Shows the lines that start with either word.",
+          "then": [
+            "In `'^(UMASK|HOME_MODE)'`, `^` means the start of a line and `|` means or."
+          ],
+          "output": "UMASK\t\t022\nHOME_MODE\t0700"
         },
         {
-          "command": "sed -i 's/^UMASK.*/UMASK 027/' /etc/login.defs\nsu - ben -c umask",
-          "output": "0027",
-          "note": "Run in a root shell. The next login gets the new mask."
+          "type": "sed -i 's/^UMASK.*/UMASK 027/' /etc/login.defs",
+          "see": "`sed -i` changes the file itself.",
+          "then": [
+            "`s/old/new/` swaps text. `^UMASK.*` is the whole line that starts with `UMASK`."
+          ]
         },
         {
-          "command": "useradd dina\nls -ld /home/dina\nsed -i 's/^UMASK.*/UMASK 022/' /etc/login.defs",
-          "output": "drwx------. 2 dina dina 62 Dec 29 17:33 /home/dina",
-          "note": "`UMASK` is 027 here, but the home mode follows `HOME_MODE`. The last line restores the default."
+          "type": "su - ben -c umask",
+          "see": "`ben` gets it at sign-in.",
+          "output": "0027"
+        },
+        {
+          "type": "useradd dina",
+          "see": "A new account."
+        },
+        {
+          "type": "ls -ld /home/dina",
+          "see": "Their home folder is still private.",
+          "output": "drwx------. 2 dina dina 62 Jan  1 02:32 /home/dina"
+        },
+        {
+          "type": "sed -i 's/^UMASK.*/UMASK 022/' /etc/login.defs",
+          "see": "Puts the old value back."
         }
       ],
-      "exercise": {"task": "Find which mode new home folders are set to get. Then make a user `uma` and prove that the home folder got it.", "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma", "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 00:26 /home/uma"}
+      "then": [
+        "`UMASK` sets the starting umask at sign-in, unless a shell file sets one later. If a task also names files uploaded over `ssh`, change this line too, because an upload starts no shell.",
+        "New home folders are different: their mode comes from `HOME_MODE`.",
+        "Rocky sets it to `0700`, so they stay private. Only without it does `useradd` use `UMASK`."
+      ],
+      "exercise": {
+        "task": "Find which mode new home folders are set to get. Then make a user `uma` and prove that the home folder got it.",
+        "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma",
+        "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 02:32 /home/uma"
+      }
     },
     {
       "title": "Verify and watch out",
       "text": [
-        "A umask affects only files made **after** it is set. Existing files keep their mode; use `chmod` for those. To check your work, open a fresh login with `su - <name>`, run `umask`, create a file and look at it.",
-        "For example, under `umask 022` a copy of a `664` file comes out as `644`: the mask takes group `w` away from the original's mode.",
-        "Background services do not read shell files. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and the mask still takes bits away from the new copy. `cp -p` keeps the mode whatever the mask."
+        "A umask only affects files made **after** it is set. See what it does to a copy."
       ],
-      "exercise": {"task": "With umask `022`, make `a.txt`. Then set umask `027` and make `b.txt`. Compare the two.", "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt", "output": "-rw-r--r--. 1 root root 0 Dec 31 23:38 a.txt\n-rw-r-----. 1 root root 0 Dec 31 23:38 b.txt", "note": "`a.txt` keeps the mode it was made with."}
+      "steps": [
+        {
+          "type": "umask 022",
+          "see": "The usual setting."
+        },
+        {
+          "type": "touch old.txt",
+          "see": "A file."
+        },
+        {
+          "type": "chmod 664 old.txt",
+          "see": "Give the group `w` on it."
+        },
+        {
+          "type": "cp old.txt new.txt",
+          "see": "A copy."
+        },
+        {
+          "type": "cp -p old.txt kept.txt",
+          "see": "A copy with `-p`."
+        },
+        {
+          "type": "ls -l old.txt new.txt kept.txt",
+          "see": "The plain copy lost the group's `w`; the `-p` copy kept it.",
+          "then": [
+            "`cp` starts from the mode of the original and the umask still takes away. `cp -p` keeps the mode."
+          ],
+          "output": "-rw-rw-r--. 1 root root 0 Jan  1 02:32 kept.txt\n-rw-r--r--. 1 root root 0 Jan  1 02:32 new.txt\n-rw-rw-r--. 1 root root 0 Jan  1 02:32 old.txt"
+        }
+      ],
+      "then": [
+        "To check a setting, sign in fresh with `su - <name>`, run `umask`, make a file and look at it. Files that already exist keep their mode; use `chmod` for those. Background services do not read shell files."
+      ],
+      "exercise": {
+        "task": "With umask `022`, make `a.txt`. Then set umask `027` and make `b.txt`. Compare the two.",
+        "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt",
+        "output": "-rw-r--r--. 1 root root 0 Jan  1 02:32 a.txt\n-rw-r-----. 1 root root 0 Jan  1 02:32 b.txt",
+        "note": "`a.txt` keeps the mode it was made with."
+      }
     }
   ],
   "checks": [
@@ -128,7 +256,11 @@
       "id": "calc",
       "prompt": "With `umask 007`, you make a new file and a new folder. Which modes do they get?",
       "answer": "File 660, folder 770",
-      "wrong": ["File 770, folder 770", "File 660, folder 660", "File 670, folder 770"],
+      "wrong": [
+        "File 770, folder 770",
+        "File 660, folder 660",
+        "File 670, folder 770"
+      ],
       "why": "A file starts from 666 and a folder from 777. The mask takes its bits away from each.",
       "hint": "A file and a folder do not start from the same mode. Part 1."
     },
@@ -136,7 +268,11 @@
       "id": "persist",
       "prompt": "`/etc/profile.d/umask.sh` sets `027`. `ana` puts `umask 077` in her own `~/.bashrc`. Which applies at her next login?",
       "answer": "`077`, as her own file is read later",
-      "wrong": ["`027`, as the system file outranks hers", "`077` for folders and `027` for files", "`022`, as two settings cancel out"],
+      "wrong": [
+        "`027`, as the system file outranks hers",
+        "`077` for folders and `027` for files",
+        "`022`, as two settings cancel out"
+      ],
       "why": "A line in the user's own `.bashrc` is read later and wins.",
       "hint": "Both are read. Which is read last? Part 2."
     },
@@ -144,7 +280,11 @@
       "id": "old",
       "prompt": "`ana` runs `umask 077`, then `cp report.txt copy.txt` where `report.txt` is `644`, and `touch new.txt`. What are the two modes?",
       "answer": "`copy.txt` 600, `new.txt` 600",
-      "wrong": ["`copy.txt` 644, `new.txt` 600", "`copy.txt` 600, `new.txt` 644", "`copy.txt` 644, `new.txt` 644"],
+      "wrong": [
+        "`copy.txt` 644, `new.txt` 600",
+        "`copy.txt` 600, `new.txt` 644",
+        "`copy.txt` 644, `new.txt` 644"
+      ],
       "why": "`cp` starts from the mode of the original, and the mask still takes bits away from it. `cp -p` would keep `644`.",
       "hint": "`cp` starts from another mode than `touch`, but what does the mask do to both? Parts 1 and 4."
     },
@@ -152,7 +292,11 @@
       "id": "exec",
       "prompt": "With `umask 000` you make `new.sh` with `touch`. `./new.sh` is refused. Why?",
       "answer": "A new file starts at `666`, with no `x`",
-      "wrong": ["The mask `000` removes every `x` bit", "A script needs `umask 022` to run", "`touch` leaves a file without an owner"],
+      "wrong": [
+        "The mask `000` removes every `x` bit",
+        "A script needs `umask 022` to run",
+        "`touch` leaves a file without an owner"
+      ],
       "why": "A mask only takes away. A plain file is never created executable.",
       "hint": "What mode does a program ask for when it makes a file? Part 1."
     }

@@ -37,7 +37,8 @@ Operations keeps its own list: unsolved, then solved after 3 days if hints were 
 
 ## What Today suggests
 
-1. On Rocky Linux, the next open item of the study plan. On a review day, tasks to do again and nothing new.
+1. On Rocky Linux, the next open item of the study plan. On a review day, tasks to do again and nothing new. On Linux,
+   the next open item of [the plan from zero](plan-from-zero.md), while it is followed.
 2. Otherwise a ticket you tried and did not solve, with its lesson first if unread.
 3. Then the next lesson whose earlier lessons you passed, and its ticket.
 4. Then any ticket not solved yet.

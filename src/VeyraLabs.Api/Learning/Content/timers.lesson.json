@@ -10,6 +10,10 @@
     "services",
     "logs"
   ],
+  "before": [
+    {"lesson": "services", "need": "systemd runs services, and `systemctl` starts them and turns them on at boot."},
+    {"lesson": "logs", "need": "`journalctl -u <name>` shows what one service wrote."}
+  ],
   "machine": {
     "setup": [
       "printf '#!/bin/sh\\ndate > /var/tmp/stamp.txt\\n' > /usr/local/bin/stamp.sh",

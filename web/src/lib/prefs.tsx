@@ -102,6 +102,7 @@ export type Prefs = {
   /** The two optional lists on Today. */
   todayChoices: boolean
   todayReview: boolean
+  linuxPlan: boolean
   questionsPerSet: number
   aiAutoConnect: boolean
   partnerHolds: boolean

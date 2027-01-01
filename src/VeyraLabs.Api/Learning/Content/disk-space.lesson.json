@@ -9,6 +9,10 @@
   "after": [
     "logs"
   ],
+  "before": [
+    {"lesson": "logs", "need": "The journal holds the messages a failing program leaves."},
+    {"lesson": "files-and-folders", "need": "`rm` deletes a file, and there is no bin to take it back from."}
+  ],
   "machine": {
     "setup": [
       "mkdir -p /home/student/reports /srv/shop/cache /srv/shop/logs",

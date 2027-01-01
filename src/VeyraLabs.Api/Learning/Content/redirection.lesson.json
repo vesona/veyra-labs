@@ -9,6 +9,9 @@
   "after": [
     "file-permissions"
   ],
+  "before": [
+    {"lesson": "file-permissions", "need": "`sudo` runs one command as the administrator."}
+  ],
   "machine": {
     "setup": [
       "printf 'beta\\nalpha\\nbeta\\n' > /home/student/names.txt",

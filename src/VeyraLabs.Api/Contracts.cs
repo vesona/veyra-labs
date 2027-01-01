@@ -169,6 +169,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(RhcsaTrack))]
+[JsonSerializable(typeof(PlanDay[]))]
 [JsonSerializable(typeof(Returns))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 public sealed partial class AppJson : JsonSerializerContext;

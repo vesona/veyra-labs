@@ -346,7 +346,7 @@ public static partial class Scoring
             RhcsaSkills = exam.Skills,
             DaysPracticed = days.Concat((answers ?? []).Select(a => a.At.ToLocalTime().Date))
                 .Concat((lessons ?? []).Select(l => l.At.ToLocalTime().Date)).Distinct().Count(),
-            Time = LearningPath.ForTime(attempts, library, lessons ?? [], due),
+            Time = LearningPath.ForTime(attempts, library, lessons ?? [], due, plan),
         };
     }
 }

@@ -10,6 +10,10 @@
     "file-permissions",
     "users-and-groups"
   ],
+  "before": [
+    {"lesson": "file-permissions", "need": "`chmod 600` leaves a file to its owner alone."},
+    {"lesson": "users-and-groups", "need": "Each account has a home folder of its own."}
+  ],
   "machine": {
     "setup": [
       "mkdir -p /home/student/.ssh /etc/ssh/sshd_config.d",

@@ -9,6 +9,9 @@
   "after": [
     "changing-files"
   ],
+  "before": [
+    {"lesson": "changing-files", "need": "`cat` shows what is in a file, and a text editor changes it."}
+  ],
   "machine": {
     "setup": [
       "useradd maria",

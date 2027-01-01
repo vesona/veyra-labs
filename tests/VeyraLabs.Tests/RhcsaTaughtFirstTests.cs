@@ -156,10 +156,6 @@ public class RhcsaTaughtFirstTests
     [Fact]
     public void Every_command_of_a_solution_has_been_read_about()
     {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "VeyraLabs.Api", "Learning", "Content"))) folder = folder.Parent;
-        var content = Path.Combine(folder!.FullName, "src", "VeyraLabs.Api", "Learning", "Content");
-
         var library = new ExerciseLibrary();
         var read = new StringBuilder();
         var early = new List<string>();
@@ -167,7 +163,7 @@ public class RhcsaTaughtFirstTests
         foreach (var each in RhcsaStudy.Plan.Days)
         {
             day++;
-            foreach (var lesson in each.Lessons ?? []) Collect(JsonNode.Parse(File.ReadAllText(Path.Combine(content, lesson + ".lesson.json"))), read);
+            foreach (var lesson in each.Lessons ?? []) Collect(lesson, read);
             var known = read.ToString();
             foreach (var id in each.Tasks ?? [])
                 foreach (var word in CommandsOf(library.Find(id)!.Solution ?? []))
@@ -175,6 +171,14 @@ public class RhcsaTaughtFirstTests
                         early.Add($"day {day}, {id}: no lesson so far names \"{word}\"");
         }
         Assert.True(early.Count == 0, string.Join('\n', early.Distinct()));
+    }
+
+    /// <summary>All the words of a lesson, apart from its goals.</summary>
+    internal static void Collect(string lesson, StringBuilder into)
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "VeyraLabs.Api", "Learning", "Content"))) folder = folder.Parent;
+        Collect(JsonNode.Parse(File.ReadAllText(Path.Combine(folder!.FullName, "src", "VeyraLabs.Api", "Learning", "Content", lesson + ".lesson.json"))), into);
     }
 
     private static void Collect(JsonNode? node, StringBuilder into)
@@ -195,7 +199,7 @@ public class RhcsaTaughtFirstTests
     }
 
     // The first word of each command in the lines, past "sudo" and settings such as LANG=C.
-    private static IEnumerable<string> CommandsOf(IEnumerable<string> lines)
+    internal static IEnumerable<string> CommandsOf(IEnumerable<string> lines)
     {
         foreach (var part in lines.SelectMany(line => Regex.Split(line, @"\|\||&&|\||;|\$\(|\n")))
         {

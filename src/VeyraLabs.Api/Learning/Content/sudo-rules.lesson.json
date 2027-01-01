@@ -9,6 +9,10 @@
   "after": [
     "users-and-groups"
   ],
+  "before": [
+    {"lesson": "users-and-groups", "need": "What an account may do follows from its name and its groups."},
+    {"lesson": "changing-files", "need": "How to open a file in an editor, change it and save it."}
+  ],
   "machine": {
     "setup": [
       "mkdir -p /etc/sudoers.d",

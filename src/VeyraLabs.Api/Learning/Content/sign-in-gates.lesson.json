@@ -9,6 +9,9 @@
   "after": [
     "users-and-groups"
   ],
+  "before": [
+    {"lesson": "users-and-groups", "need": "An account is a line in `/etc/passwd` with a name, a home and a shell."}
+  ],
   "machine": {
     "setup": [
       "useradd -m mira",

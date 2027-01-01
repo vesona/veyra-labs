@@ -29,12 +29,12 @@ namespace VeyraLabs.Api.Learning
     public static class RhcsaStudy
     {
         /// <summary>Content/rhcsa.plan.json, its days in study order. No days while there is no plan.</summary>
-        public static readonly RhcsaPlan Plan = Load();
+        public static readonly RhcsaPlan Plan = Load("rhcsa.plan.json");
 
-        private static RhcsaPlan Load()
+        internal static RhcsaPlan Load(string file)
         {
             var assembly = typeof(RhcsaStudy).Assembly;
-            var name = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("rhcsa.plan.json", StringComparison.Ordinal));
+            var name = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(file, StringComparison.Ordinal));
             if (name is null) return new([]);
             using var stream = assembly.GetManifestResourceStream(name)!;
             return JsonSerializer.Deserialize(stream, PlanJson.Default.RhcsaPlan)!;

@@ -9,6 +9,7 @@ Never add task answers, causes or fixes to these pages.
 | Doing a ticket, project, mock exam, investigation or SOC shift: hints, checking, grading, the clock | [grading.md](grading.md) |
 | Points, XP, levels, skill scores, streaks | [scoring.md](scoring.md) |
 | When solved work comes back, and what Today suggests | [coming-back.md](coming-back.md) |
+| The Linux plan from zero: its steps and turning it off | [plan-from-zero.md](plan-from-zero.md) |
 | The RHCSA study plan: what a day holds, dates, hours and days a week | [guide: The study plan](../guide.md#the-study-plan) |
 | Review days before the exam | [guide: Review days](../guide.md#review-days) |
 | Lessons: practice terminal, Your turn exercises, recap, common pitfalls | [guide: Learn](../guide.md#learn) |

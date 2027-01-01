@@ -9,6 +9,9 @@
   "after": [
     "services"
   ],
+  "before": [
+    {"lesson": "services", "need": "A service is a running program that `systemctl` can stop and start."}
+  ],
   "machine": {
     "setup": [
       "printf '[Unit]\\nDescription=Demo greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/greeter.service",

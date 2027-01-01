@@ -12,6 +12,11 @@
     "firewalls",
     "routes"
   ],
+  "before": [
+    {"lesson": "name-resolution", "need": "A name is turned into an address first."},
+    {"lesson": "firewalls", "need": "A running program can still be unreachable."},
+    {"lesson": "routes", "need": "The route table decides where a packet goes."}
+  ],
   "parts": [
     {
       "title": "Five questions, in order",

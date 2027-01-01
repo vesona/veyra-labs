@@ -9,6 +9,10 @@
   "after": [
     "users-and-groups"
   ],
+  "before": [
+    {"lesson": "users-and-groups", "need": "A group gives several accounts the same access."},
+    {"lesson": "file-permissions", "need": "`chmod` changes who may read, write and run."}
+  ],
   "machine": {
     "setup": [
       "groupadd editors",

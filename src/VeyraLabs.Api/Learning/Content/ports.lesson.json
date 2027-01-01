@@ -9,6 +9,10 @@
   "after": [
     "services"
   ],
+  "before": [
+    {"lesson": "ip-basics", "need": "An address leads to a computer, and a port to one program on it."},
+    {"lesson": "services", "need": "A service is a program that keeps running and answers requests."}
+  ],
   "parts": [
     {
       "title": "Who is listening",

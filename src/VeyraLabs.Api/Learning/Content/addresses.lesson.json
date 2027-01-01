@@ -9,6 +9,9 @@
   "after": [
     "ports"
   ],
+  "before": [
+    {"lesson": "ports", "need": "`ss -ltn` lists the ports that programs listen on."}
+  ],
   "parts": [
     {
       "title": "A computer has more than one address",

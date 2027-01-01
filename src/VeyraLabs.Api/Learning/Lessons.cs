@@ -303,5 +303,6 @@ public static class LessonApi
             return Results.NoContent();
         });
         api.MapRhcsaStudy();
+        api.MapLinuxStudy();
     }
 }

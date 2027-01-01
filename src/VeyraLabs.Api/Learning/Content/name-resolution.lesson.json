@@ -7,6 +7,10 @@
   "minutes": 20,
   "summary": "The hosts file is usually asked before DNS, so one stale line can send a program to the wrong machine.",
   "after": [],
+  "before": [
+    {"lesson": "ip-basics", "need": "A name stands for an address, and something has to look it up."},
+    {"lesson": "changing-files", "need": "How to read and edit a text file."}
+  ],
   "parts": [
     {
       "title": "What a name lookup is",

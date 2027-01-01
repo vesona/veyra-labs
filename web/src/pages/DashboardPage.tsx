@@ -19,6 +19,7 @@ import { anyRequest, requests } from '../lib/requests'
 import { carried } from '../lib/morph'
 import { usePractice } from '../lib/practice'
 import { useReturn } from '../lib/returns'
+import { useLinuxPlan } from '../lib/linuxPlan'
 import { usePrefs } from '../lib/prefs'
 import { useTopics } from '../lib/topics'
 
@@ -51,9 +52,9 @@ function ahead(lessons: LessonSummary[], exercises: Exercise[], shown: Set<strin
 const practiced = (minutes: number) => minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 
 export default function DashboardPage() {
-  const { prefs } = usePrefs()
+  const { prefs, set, saved } = usePrefs()
   const os = prefs.system
-  const { data, error } = useApi<Dashboard>('/api/dashboard')
+  const { data, error, reload: reloadData } = useApi<Dashboard>('/api/dashboard')
   const { data: attempts, reload } = useApi<Attempt[]>('/api/attempts')
   const { data: labs, reload: reloadLabs } = useApi<LabState[]>('/api/labs/status')
   const { data: exercises } = useApi<Exercise[]>('/api/exercises')
@@ -64,17 +65,21 @@ export default function DashboardPage() {
   // With Rocky Linux chosen the day's work comes from the RHCSA study plan, not the general path.
   const studying = os === 'rocky'
   const plan = useRhcsa(studying, exercises, attempts, lessons)
+  const fromZero = useLinuxPlan(os === 'linux' && prefs.linuxPlan, exercises, attempts, lessons)
   const back = useReturn(exercises)
   if (!data || (studying && !plan)) return <Loading error={error} />
+  // The server names the next step too, so it is asked again once the choice has reached it.
+  const follow = (linuxPlan: boolean) => { set({ linuxPlan }); setTimeout(() => void saved().then(reloadData), 0) }
+  const planned = plan?.next ?? fromZero?.next
 
   const mine = attempts?.filter((a) => attemptOf(a, os)) ?? []
   const open = openOf(attempts, os)
   const active = open.find((a) => a.status === 'active') ?? open[0]
   const path = leading(data.path, data.completed > 0)
   const reviewing = plan?.reviewing ?? false
-  const { instead, both } = plan?.next || reviewing ? { instead: undefined, both: false } : path
+  const { instead, both } = planned || reviewing ? { instead: undefined, both: false } : path
   const next = active ? { id: active.exerciseId, title: active.title, to: `/attempts/${active.id}`, go: 'Resume your work' }
-    : plan?.next ? { ...plan.next, go: plan.next.kind === 'Read' ? 'Read the lesson' : plan.next.kind === 'Take' ? 'See the mock exams' : 'Take this task' }
+    : planned ? { ...planned, go: planned.kind === 'Read' ? 'Read the lesson' : planned.kind === 'Take' ? 'See the mock exams' : studying ? 'Take this task' : 'Take this ticket' }
       : reviewing ? { id: '', title: 'Nothing to review today', to: '#mock-exams', go: 'See the mock exams' }
       : path.step ? { id: path.step.id, title: path.step.title, to: stepLink(path.step), go: stepAction(path.step) }
         : { id: '', title: data.completed ? 'You have solved everything here' : 'No problems available', to: '/problems', go: 'Open problems' }
@@ -86,7 +91,8 @@ export default function DashboardPage() {
   const review = plan ? [...returned, ...plan.again] : prefs.todayReview ? [...returned, ...triedNotSolved(mine).map(lookAgain)] : []
   const why = active ? `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`
     : reviewing ? `Review day ${plan!.pace.reviewDay} of ${plan!.pace.review} before your exam. Nothing new is planned.`
-    : plan?.next ? `Day ${plan.number} of ${plan.of} in your RHCSA study plan: ${plan.day?.title}.` : path.step?.why ?? 'Run any problem again to keep it fresh.'
+    : plan?.next ? `Day ${plan.number} of ${plan.of} in your RHCSA study plan: ${plan.day?.title}.`
+    : fromZero ? `Step ${fromZero.number} of ${fromZero.of} in the Linux plan from zero: ${fromZero.step.title}.` : path.step?.why ?? 'Run any problem again to keep it fresh.'
 
   const place = ROOMS[(os ?? 'linux') as keyof typeof ROOMS]
   // The room lights up with the day's items; without a study plan, with the lessons passed.
@@ -133,7 +139,16 @@ export default function DashboardPage() {
       {plan ? <ComingUp items={plan.items} aside={reviewing ? <span className="text-sm text-muted">Review day {plan.pace.reviewDay} of {plan.pace.review}</span>
           : plan.day && <span className="text-sm text-muted">Day {plan.number} of {plan.of}: {plan.day.title}</span>}
         foot={<PlanPace note={plan.day?.note} pace={plan.pace} saved={plan.reload} />} />
-        : lessons && exercises && <ComingUp items={ahead(lessons, exercises, shown)} aside={<Link to="/learn" className="link text-sm">All lessons</Link>} />}
+        : fromZero ? <ComingUp unit="step" items={fromZero.items} aside={<span className="text-sm text-muted">Step {fromZero.number} of {fromZero.of}: {fromZero.step.title}</span>}
+          foot={<>
+            {fromZero.step.note && <p className="reading mt-3">{fromZero.step.note}</p>}
+            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <Link to="/learn" className="link">All lessons</Link>
+              <Button variant="ghost" size="sm" onClick={() => follow(false)}>Stop following the plan</Button>
+            </p>
+          </>} />
+        : lessons && exercises && <ComingUp items={ahead(lessons, exercises, shown)} aside={<Link to="/learn" className="link text-sm">All lessons</Link>}
+          foot={os === 'linux' && !prefs.linuxPlan && <Button variant="ghost" size="sm" className="mt-2" onClick={() => follow(true)}>Follow the plan from zero</Button>} />}
 
       {topics && <TodayTown aside={studying ? <Link to="/skills#exam-topics" className="link text-sm">Exam topics, step by step</Link> : undefined}><Town topics={topics} /></TodayTown>}
 

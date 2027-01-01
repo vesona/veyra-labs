@@ -10,6 +10,10 @@
     "timers",
     "redirection"
   ],
+  "before": [
+    {"lesson": "timers", "need": "A job on a schedule has two parts: when it runs and what it runs."},
+    {"lesson": "redirection", "need": "`>` and `>>` send output into a file."}
+  ],
   "machine": {
     "setup": [
       "printf '#!/bin/sh\\necho tidy\\n' > /home/student/tidy.sh",

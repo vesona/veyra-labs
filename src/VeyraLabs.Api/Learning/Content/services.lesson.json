@@ -9,6 +9,9 @@
   "after": [
     "file-permissions"
   ],
+  "before": [
+    {"lesson": "file-permissions", "need": "`sudo` runs one command as the administrator, and files belong to accounts."}
+  ],
   "machine": {
     "setup": [
       "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",

@@ -54,7 +54,7 @@ function useNewlyDone(items: Coming[]) {
 }
 
 /** The next few things after the one on the sheet, each a stop on the cable that comes down from it. */
-export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: ReactNode; foot?: ReactNode }) {
+export function ComingUp({ items, aside, foot, unit = 'day' }: { items: Coming[]; aside?: ReactNode; foot?: ReactNode; /** What the list is of. */ unit?: 'day' | 'step' }) {
   const [all, setAll] = useState(false)
   const fresh = useNewlyDone(items)
   if (!items.length && !foot) return null
@@ -81,7 +81,7 @@ export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: Reac
             </RunStop>
           ))}
         </ol>
-        {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll(true)}>All {items.length} of the day{done > 0 && `, ${done} done`}</Button>}
+        {shown.length < items.length && <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll(true)}>All {items.length} of the {unit}{done > 0 && `, ${done} done`}</Button>}
         {foot}
       </div>
     </section>

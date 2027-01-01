@@ -9,6 +9,9 @@
   "after": [
     "ports"
   ],
+  "before": [
+    {"lesson": "ports", "need": "A program listens on a port, and `curl` asks it for an answer."}
+  ],
   "parts": [
     {
       "title": "Refused or silent",

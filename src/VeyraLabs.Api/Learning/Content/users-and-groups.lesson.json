@@ -9,6 +9,9 @@
   "after": [
     "file-permissions"
   ],
+  "before": [
+    {"lesson": "file-permissions", "need": "Every file has an owner and a group, and `ls -l` shows who may read, change or run it."}
+  ],
   "machine": {
     "setup": [
       "useradd omar",

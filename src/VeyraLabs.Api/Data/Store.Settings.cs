@@ -43,6 +43,9 @@ public sealed partial class Store
     /// <summary>The faint preview of what Tab would fill in, on the simulated server. On unless turned off.</summary>
     public bool TerminalSuggestions() => !IsOff("terminalSuggestions");
 
+    /// <summary>Whether Today on Linux follows the plan from zero. On unless turned off.</summary>
+    public bool FollowsLinuxPlan() => !IsOff("linuxPlan");
+
     /// <summary>A preference that is on unless it was turned off.</summary>
     private bool IsOff(string name)
     {

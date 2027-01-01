@@ -9,6 +9,9 @@
   "after": [
     "ip-basics"
   ],
+  "before": [
+    {"lesson": "ip-basics", "need": "An IP address is the number a computer is reached by on a network."}
+  ],
   "parts": [
     {
       "title": "Two parts of an address",

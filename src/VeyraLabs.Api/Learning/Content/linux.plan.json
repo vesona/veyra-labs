@@ -1,0 +1,18 @@
+{
+ "days": [
+  {"title": "Your first commands", "note": "Never used Linux? Start here and go in order. Type every command yourself.",
+   "lessons": ["first-commands", "files-and-folders"], "tasks": ["files-tidy-desk"]},
+  {"title": "Reading and editing files", "lessons": ["changing-files"], "tasks": ["files-change-setting"]},
+  {"title": "Who may do what with a file", "lessons": ["file-permissions"], "tasks": ["share-report-read-only", "folder-no-entry"]},
+  {"title": "Users and groups", "lessons": ["users-and-groups"], "tasks": ["share-new-starter", "account-group"]},
+  {"title": "Shared folders and sudo", "lessons": ["shared-folders", "sudo-rules"], "tasks": ["share-cannot-add", "sudo-wrong-group"]},
+  {"title": "Output, pipes and programs", "lessons": ["redirection", "packages"], "tasks": []},
+  {"title": "Services and their logs", "lessons": ["services", "logs"], "tasks": ["inventory-after-upgrade", "backup-failing"]},
+  {"title": "Jobs on a schedule", "lessons": ["timers", "cron"], "tasks": ["backup-not-running", "backup-monthly"]},
+  {"title": "Full disks and busy servers", "lessons": ["disk-space", "busy-processes"], "tasks": ["backup-disk-full", "process-runaway"]},
+  {"title": "Signing in", "lessons": ["sign-in-gates", "ssh-keys"], "tasks": ["account-locked", "account-shell"]},
+  {"title": "Networks and names", "lessons": ["ip-basics", "subnets", "name-resolution"], "tasks": ["inventory-hosts-ignored"]},
+  {"title": "Ports and firewalls", "lessons": ["ports", "addresses", "firewalls"], "tasks": ["inventory-wrong-port", "web-wrong-address", "inventory-firewall-block"]},
+  {"title": "Routes, and finding where it stops", "lessons": ["routes", "tracing-a-request"], "tasks": ["route-no-internet", "inventory-two-layers"]}
+ ]
+}

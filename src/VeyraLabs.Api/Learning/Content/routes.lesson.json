@@ -10,6 +10,9 @@
     "addresses",
     "subnets"
   ],
+  "before": [
+    {"lesson": "subnets", "need": "The number after the slash says which addresses are neighbors."}
+  ],
   "parts": [
     {
       "title": "The route table",

@@ -9,6 +9,9 @@
   "after": [
     "files-and-folders"
   ],
+  "before": [
+    {"lesson": "files-and-folders", "need": "A path names a file by the folders around it, and `cp` makes a copy."}
+  ],
   "machine": {
     "setup": [
       "printf '1\\n2\\n3\\n4\\n5\\n6\\n' > /home/student/app.log",

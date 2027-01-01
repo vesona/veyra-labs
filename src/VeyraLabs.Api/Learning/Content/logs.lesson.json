@@ -9,6 +9,10 @@
   "after": [
     "services"
   ],
+  "before": [
+    {"lesson": "services", "need": "A service is a program that systemd starts and watches."},
+    {"lesson": "redirection", "need": "`|` hands what one command prints to the next."}
+  ],
   "machine": {
     "setup": [
       "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/local/bin/start-web\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",

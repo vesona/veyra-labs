@@ -11,7 +11,7 @@ import { Chevron, Fold } from './disclosure'
 import type { Coming } from './TodayFrame'
 import { Note, Block, Button, Section } from './ui'
 
-type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
+export type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = {
   left: number; available: number | null; state: '' | 'shorter' | 'short' | 'late' | 'review' | 'today' | 'passed'
   starts: string | null; needs: number | null; dayHours: number; review: number; reviewDay: number
@@ -96,6 +96,23 @@ function Dates({ saved }: { saved: () => void }) {
   )
 }
 
+/** What one day or step of a plan holds: its lessons, then perhaps a mock exam, then its tasks. */
+export function dayItems(day: PlanDay, lessons: LessonSummary[], tasks: Exercise[], linkOf: (id: string) => string,
+  note: (task: Exercise) => Coming['note'], exams: Exercise[] = [], sat: (id: string) => Attempt[] = () => []): Coming[] {
+  return [
+    ...(day.lessons ?? []).flatMap((id): Coming[] => {
+      const l = lessons.find((x) => x.id === id)
+      return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed, note: 'Lesson' }] : []
+    }),
+    // A mock exam comes before the day's tasks, while the learner is fresh.
+    ...exams.map((e): Coming => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
+    ...(day.tasks ?? []).flatMap((id): Coming[] => {
+      const e = tasks.find((x) => x.id === id)
+      return e ? [{ id, kind: 'Do', title: e.title, to: linkOf(id), done: e.solved, note: note(e) }] : []
+    }),
+  ]
+}
+
 /** The study plan put in order: today's list, the next thing on it, and what is to be done again. */
 export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempts: Attempt[] | undefined, lessons: LessonSummary[] | undefined) {
   const { data: track, reload } = useApi<Track>(on ? '/api/rhcsa' : null)
@@ -106,18 +123,7 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
   const openAttempt = (id: string) => attempts.find((a) => a.exerciseId === id && (a.status === 'active' || a.status === 'paused'))
   const linkOf = (id: string) => openAttempt(id) ? `/attempts/${openAttempt(id)!.id}` : taskLink(id)
 
-  const itemsOf = (day: PlanDay): Coming[] => [
-    ...(day.lessons ?? []).flatMap((id): Coming[] => {
-      const l = lessons.find((x) => x.id === id)
-      return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed, note: 'Lesson' }] : []
-    }),
-    // A mock exam comes before the day's tasks, while the learner is fresh.
-    ...all.filter((e) => e.id === day.exam && !e.comingSoon).map((e): Coming => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
-    ...(day.tasks ?? []).flatMap((id): Coming[] => {
-      const e = tasks.find((x) => x.id === id)
-      return e ? [{ id, kind: 'Do', title: e.title, to: linkOf(id), done: e.solved, note: step(e.difficulty) }] : []
-    }),
-  ]
+  const itemsOf = (day: PlanDay) => dayItems(day, lessons, tasks, linkOf, (e) => step(e.difficulty), all.filter((e) => e.id === day.exam && !e.comingSoon), sat)
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)
   const at = days.findIndex((items) => items.some((i) => !i.done))

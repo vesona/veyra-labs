@@ -9,6 +9,9 @@
   "after": [
     "first-commands"
   ],
+  "before": [
+    {"lesson": "first-commands", "need": "A command is a word, then options, then what it works on, and `ls` shows what is in a folder."}
+  ],
   "machine": {
     "setup": [
       "mkdir -p /home/student/shed/old /home/student/boxes",

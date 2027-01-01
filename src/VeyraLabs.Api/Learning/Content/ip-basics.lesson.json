@@ -9,6 +9,9 @@
   "after": [
     "first-commands"
   ],
+  "before": [
+    {"lesson": "first-commands", "need": "How to type a command and read what it prints."}
+  ],
   "parts": [
     {
       "title": "An address for each computer",

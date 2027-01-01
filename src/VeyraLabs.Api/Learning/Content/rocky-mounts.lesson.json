@@ -26,7 +26,8 @@
       "mkfs.xfs -L reports /dev/vdc1",
       "mkfs.ext4 -L archive /dev/vdc2",
       "mkfs.ext4 -L extra /dev/vdc3",
-      "mkdir -p /srv/reports /srv/archive /srv/extra",
+      "mkdir -p /srv/reports /srv/archive /srv/extra /srv/hand",
+      "echo before > /srv/hand/before.txt",
       "echo \"UUID=$(blkid -s UUID -o value /dev/vdc1) /srv/reports xfs defaults 0 0\" >> /etc/fstab",
       "printf 'UUID=1111-2222 /srv/extra ext4 defaults 0 0\\n' > /tmp/fstab.bad"
     ]
@@ -40,26 +41,26 @@
       ],
       "steps": [
         {
-          "type": "sudo mkdir /srv/hand; echo before | sudo tee /srv/hand/before.txt",
+          "type": "sudo mkdir /srv/demo; echo before | sudo tee /srv/demo/old.txt",
           "see": "A new folder with one file in it. `tee` writes what it receives into a file.",
           "output": "before"
         },
         {
-          "type": "sudo mount /dev/vdc2 /srv/hand; ls /srv/hand",
+          "type": "sudo mount /dev/vdc2 /srv/demo; ls /srv/demo",
           "see": "The file is not listed. You now see the filesystem of `/dev/vdc2`. `lost+found` is a folder that ext4 makes for itself.",
           "output": "lost+found"
         }
       ],
       "walk": [
         {
-          "command": "sudo umount /srv/hand; ls /srv/hand",
+          "command": "sudo umount /srv/demo; ls /srv/demo",
           "note": "The old file is back. It was hidden the whole time, and took space on the disk under `/`.",
-          "output": "before.txt"
+          "output": "old.txt"
         }
       ],
       "goals": [
         {
-          "task": "Mount `/dev/vdc3` on `/srv/hand`, and show what is mounted there.",
+          "task": "The folder `/srv/hand` holds a file `before.txt`. Mount `/dev/vdc3` on the folder, and show what is mounted there.",
           "command": "sudo mount /dev/vdc3 /srv/hand\nfindmnt /srv/hand",
           "output": "TARGET    SOURCE    FSTYPE OPTIONS\n/srv/hand /dev/vdc3 ext4   rw,relatime,seclabel"
         },
@@ -73,16 +74,16 @@
     {
       "title": "Now, and at every start",
       "text": [
-        "`mount` lasts only until the computer restarts. After that the folder is empty again, although the files are still on the disk.",
+        "`mount` lasts only until the computer restarts. After that the folder shows only what it holds itself, although the files are still on the disk.",
         "`/etc` is the folder that holds the system's settings. The file `/etc/fstab` there lists what is mounted at every start. Each line describes one mount."
       ],
       "list": [
-        "- 1st field: what to mount, such as `UUID=...` or `LABEL=...`\n- 2nd field: the mount point\n- 3rd field: the filesystem type, such as `xfs`\n- 4th field: the options. `defaults` is the usual set\n- 5th field: used by an old backup tool. Write `0`\n- 6th field: when to check the disk at start: `0` never, `1` for `/`, `2` for others. XFS uses `0`"
+        "- 1st field: what to mount, such as `UUID=...` or `LABEL=...`\n- 2nd field: the mount point\n- 3rd field: the filesystem type, such as `xfs`\n- 4th field: the options. `defaults` is the usual set\n- 5th field: used by an old backup tool. Write `0`\n- 6th field: the order of the disk check at start: `0` no check, `1` first, for `/`, and `2` after it. XFS uses `0`"
       ],
       "steps": [
         {
           "type": "cat /etc/fstab",
-          "see": "Lines that start with `#` are notes, and the computer skips them. The last line mounts the disk of `/srv/reports`.",
+          "see": "Lines that start with `#` are notes, and the computer skips them. The last line mounts a filesystem on `/srv/reports`.",
           "then": [
             "The first line of settings mounts `/`, the top of the tree. Do not change lines you did not write."
           ],
@@ -142,7 +143,7 @@
       "text": [
         "You add a line at the end of `/etc/fstab`. Only `root` may write there.",
         "`tee -a` adds to the end of a file. Without `-a` it replaces the whole file, and the system may not start again.",
-        "A UUID is long. Print it into the file first, then complete the line in an editor, so you never type it by hand."
+        "A UUID is long, so let the system write it for you. The mount point folder must exist before anything is mounted on it."
       ],
       "list": [
         "- `sudo tee -a <file>`: add what you send it to the end of the file\n- `sudo vim <file>`: edit the file"

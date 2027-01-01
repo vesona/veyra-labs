@@ -31,7 +31,7 @@
       "title": "Three filesystems",
       "text": [
         "A new partition is only raw space. A **filesystem** is the structure written on it that keeps track of files and folders: their names, owners and places on the disk. Writing one is called **formatting**, and it erases what was there.",
-        "The exam names three. **XFS** is the default on Rocky. **ext4** is an older Linux filesystem that can also be made smaller. **VFAT** is read by almost every system, so USB sticks use it, and so does the small partition the computer starts from.",
+        "The exam names three. **XFS** is the default on Rocky. **ext4** is an older Linux filesystem that can also be made smaller. **VFAT** is read by almost every system, so USB sticks use it, and so does the small partition that newer computers start from.",
         "In the examples, `/dev/vdb` has three empty partitions. Yours for the goals are on `/dev/vdc`."
       ],
       "list": [
@@ -62,7 +62,7 @@
         "A **label** is a short name you choose for a filesystem. A **UUID** is a long identifier that the system makes up for it. Both are stored in the filesystem itself, so you can tell filesystems apart even when disk names change."
       ],
       "list": [
-        "- `mkfs.xfs <device>`: make XFS. `-L <label>` names it, up to 12 characters\n- `mkfs.ext4 <device>`: make ext4. `-L <label>` names it, up to 16 characters\n- `mkfs.vfat <device>`: make VFAT. `-n <label>` names it, up to 11 characters\n- `-f` (with `mkfs.xfs`): format even if a filesystem is already there\n- `sudo blkid <device>`: show a filesystem's type, label and UUID\n- `xfs_admin -L <label> <device>`: rename an XFS filesystem that is not in use\n- `e2label <device> <label>`: rename an ext4 filesystem\n- `fatlabel <device> <label>`: rename a VFAT filesystem"
+        "- `sudo mkfs.xfs <device>`: make XFS. `-L <label>` names it, up to 12 characters\n- `sudo mkfs.ext4 <device>`: make ext4. `-L <label>` names it, up to 16 characters\n- `sudo mkfs.vfat <device>`: make VFAT. `-n <label>` names it, up to 11 characters\n- `-f` (with `mkfs.xfs`): format even if a filesystem is already there\n- `sudo blkid <device>`: show a filesystem's type, label and UUID\n- `sudo xfs_admin -L <label> <device>`: rename an XFS filesystem that is not in use\n- `sudo e2label <device> <label>`: rename an ext4 filesystem\n- `sudo fatlabel <device> <label>`: rename a VFAT filesystem"
       ],
       "steps": [
         {
@@ -95,17 +95,17 @@
         {
           "task": "Make an ext4 filesystem labelled `backup` on `/dev/vdc2`, and check the result.",
           "command": "sudo mkfs.ext4 -q -L backup /dev/vdc2\nlsblk -f /dev/vdc2",
-          "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fad4c3be-36ed-4dbc-abdd-0ee1bfea524b"
+          "output": "NAME FSTYPE FSVER LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc2 ext4   1.0   backup fec50738-aa75-4e2c-a649-e35886a978c8"
         },
         {
           "task": "Format `/dev/vdc3` so that a Windows computer can read it, with the label `MUSIC`.",
-          "command": "sudo mkfs.vfat -n MUSIC /dev/vdc3\nsudo blkid /dev/vdc3",
-          "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL_FATBOOT=\"MUSIC\" LABEL=\"MUSIC\" UUID=\"56BB-0B39\" BLOCK_SIZE=\"512\" TYPE=\"vfat\" PARTLABEL=\"c\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\""
+          "command": "sudo mkfs.vfat -n MUSIC /dev/vdc3\nsudo blkid -s LABEL /dev/vdc3",
+          "output": "mkfs.fat 4.2 (2021-01-31)\n/dev/vdc3: LABEL=\"MUSIC\""
         },
         {
           "task": "Make an XFS filesystem on `/dev/vdc1`, and read its UUID.",
           "command": "sudo mkfs.xfs -q /dev/vdc1\nsudo blkid /dev/vdc1",
-          "output": "/dev/vdc1: UUID=\"59bc7a90-f8b9-48a0-a59d-e4dca0011174\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"a\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\""
+          "output": "/dev/vdc1: UUID=\"fad4c3be-36ed-4dbc-abdd-0ee1bfea524b\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"a\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000001\""
         }
       ],
       "more": [
@@ -120,7 +120,7 @@
         "The top folder of a new XFS or ext4 filesystem belongs to `root`. To let others write there, change its owner or permissions after mounting."
       ],
       "list": [
-        "- `mount <device> <folder>`: attach the filesystem to the folder, which must exist\n- `umount <folder>`: detach it. Note the spelling: one `n`\n- `findmnt <folder>`: show what is mounted there\n- `df -hT <folder>`: show its type, size and used space\n- `-o ro` (with `mount`): mount read-only, so nothing can be changed\n- `-o remount,rw`: change the options of a mount, here back to read-write"
+        "- `sudo mount <device> <folder>`: attach the filesystem to the folder, which must exist\n- `sudo umount <folder>`: detach it. Note the spelling: one `n`\n- `findmnt <folder>`: show what is mounted there\n- `df -hT <folder>`: show its type, size and used space\n- `-o ro` (with `mount`): mount read-only, so nothing can be changed\n- `-o remount,rw`: change the options of a mount, here back to read-write"
       ],
       "steps": [
         {
@@ -163,7 +163,7 @@
         {
           "task": "Create a file `note` in `/mnt/data` that you own.",
           "command": "sudo chown student:student /mnt/data\ntouch /mnt/data/note\nls -l /mnt/data",
-          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:23 note"
+          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:31 note"
         },
         {
           "task": "Detach that filesystem, then attach it again so that nobody can change anything on it.",
@@ -219,8 +219,8 @@
         },
         {
           "task": "Take that filesystem out of use, and give it the label `PHOTOS` without losing what is on it.",
-          "command": "sudo umount /mnt/usb\nsudo fatlabel /dev/vdc3 PHOTOS\nsudo blkid /dev/vdc3",
-          "output": "/dev/vdc3: LABEL_FATBOOT=\"PHOTOS\" LABEL=\"PHOTOS\" UUID=\"56BB-0B39\" BLOCK_SIZE=\"512\" TYPE=\"vfat\" PARTLABEL=\"c\" PARTUUID=\"9a1c4e70-2d5b-4f08-9c3e-630000000003\""
+          "command": "sudo umount /mnt/usb\nsudo fatlabel /dev/vdc3 PHOTOS\nsudo blkid -s LABEL /dev/vdc3",
+          "output": "/dev/vdc3: LABEL=\"PHOTOS\""
         }
       ]
     }

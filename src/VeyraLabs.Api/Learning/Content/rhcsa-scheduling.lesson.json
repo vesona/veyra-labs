@@ -29,7 +29,9 @@
       "printf '*/15 * * * * /usr/bin/date >> /home/student/cron.log\\n30 2 * * 1-5 /usr/local/bin/report.sh\\n' > /tmp/crontab",
       "crontab -u student /tmp/crontab",
       "rm /tmp/crontab",
-      "useradd maria"
+      "useradd maria",
+      "useradd otto",
+      "echo '0 12 * * * /usr/bin/uptime' | crontab -u maria -"
     ]
   },
   "parts": [
@@ -72,21 +74,21 @@
       "text": [
         "You give `at` a time, then the commands. Send the commands to it through a pipe, or type them and press Ctrl+D. A waiting command is called a **job**.",
         "A job runs as the user who added it, in the folder where it was added. To add one for another user, use `sudo -iu <name>`, which starts in that user's home folder.",
-        "If the time you give has already passed today, `at` picks tomorrow."
+        "If the time you give has already passed today, `at` picks tomorrow. `sudo at` adds a job that runs as `root`."
       ],
       "list": [
-        "- `at <time>`: run commands once at that time, such as `23:00`, `now + 2 hours` or `teatime tomorrow` (16:00)\n- `atq`: list the jobs that wait\n- `at -c <number>`: show what a job will run\n- `atrm <number>`: remove a job\n- `sudo atq`: list the jobs of all users"
+        "- `at <time>`: run commands once at that time, such as `23:00`, `now + 2 hours` or `teatime tomorrow` (16:00)\n- `atq`: list the jobs that wait\n- `at -c <number>`: show what a job will run\n- `atrm <number>`: remove a job of yours. With `sudo`, a job of any user\n- `sudo atq`: list the jobs of all users"
       ],
       "steps": [
         {
           "type": "echo \"date >> /home/student/at.log\" | at now + 2 minutes",
           "see": "The job number and the time it will run. `/bin/sh` is the program that will read your commands.",
-          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 03:25:00 2027"
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 03:33:00 2027"
         },
         {
           "type": "atq",
           "see": "The job number, the time, and who owns it.",
-          "output": "1\tFri Jan  1 03:25:00 2027 a student"
+          "output": "1\tFri Jan  1 03:33:00 2027 a student"
         },
         {
           "type": "at -c 1",
@@ -97,33 +99,33 @@
       "walk": [
         {
           "command": "sudo systemctl stop atd; echo date | at now + 1 minute; sudo systemctl start atd",
-          "note": "The job is accepted, but nothing can run it while `atd` is off. It runs when the service is back.",
-          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 03:24:00 2027\nCan't open /run/atd.pid to signal atd. No atd running?"
+          "note": "The last line warns that `atd` was not running. The job is queued all the same, and can run only once `atd` is back.",
+          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 03:32:00 2027\nCan't open /run/atd.pid to signal atd. No atd running?"
         }
       ],
       "goals": [
         {
           "task": "Have `date` run once, one hour from now, and see that it is waiting.",
           "command": "echo date | at now + 1 hour\natq",
-          "output": "warning: commands will be executed using /bin/sh\njob 3 at Fri Jan  1 04:23:00 2027\n1\tFri Jan  1 03:25:00 2027 a student\n2\tFri Jan  1 03:24:00 2027 a student\n3\tFri Jan  1 04:23:00 2027 a student"
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Fri Jan  1 04:31:00 2027\n1\tFri Jan  1 04:31:00 2027 a student"
         },
         {
           "task": "Have the command `uptime` run at 23:00, then remove that job again.",
-          "command": "echo uptime | at 23:00\natq\natrm 5\natq",
+          "command": "echo uptime | at 23:00\natq\natrm 2\natq",
           "note": "Read the number from `atq`. Yours may be another one.",
-          "output": "warning: commands will be executed using /bin/sh\njob 4 at Fri Jan  1 23:00:00 2027\n1\tFri Jan  1 03:25:00 2027 a student\n2\tFri Jan  1 03:24:00 2027 a student\n3\tFri Jan  1 04:23:00 2027 a student\n4\tFri Jan  1 23:00:00 2027 a student\nCannot find jobid 5\n1\tFri Jan  1 03:25:00 2027 a student\n2\tFri Jan  1 03:24:00 2027 a student\n3\tFri Jan  1 04:23:00 2027 a student\n4\tFri Jan  1 23:00:00 2027 a student"
+          "output": "warning: commands will be executed using /bin/sh\njob 2 at Fri Jan  1 23:00:00 2027\n1\tFri Jan  1 04:31:00 2027 a student\n2\tFri Jan  1 23:00:00 2027 a student\n1\tFri Jan  1 04:31:00 2027 a student"
         },
         {
           "task": "This server has a second user, `maria`. Have `id` run as `maria` at 23:30.",
           "command": "echo id | sudo -iu maria at 23:30\nsudo atq",
-          "output": "warning: commands will be executed using /bin/sh\njob 5 at Fri Jan  1 23:30:00 2027\n1\tFri Jan  1 03:25:00 2027 a student\n2\tFri Jan  1 03:24:00 2027 a student\n3\tFri Jan  1 04:23:00 2027 a student\n4\tFri Jan  1 23:00:00 2027 a student\n5\tFri Jan  1 23:30:00 2027 a maria"
+          "output": "warning: commands will be executed using /bin/sh\njob 3 at Fri Jan  1 23:30:00 2027\n1\tFri Jan  1 04:31:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria"
         }
       ]
     },
     {
       "title": "The five fields of cron",
       "text": [
-        "Each user has a table of `cron` jobs, called a **crontab**. Each line holds five times and then the command to run.",
+        "Each user has a table of `cron` jobs, called a **crontab**. Each line holds five time fields and then the command to run.",
         "The five fields are, from the left: **minute**, **hour**, **day of the month**, **month** and **day of the week**. In the last one, 0 and 7 both mean Sunday."
       ],
       "list": [
@@ -154,7 +156,7 @@
       ],
       "walk": [
         {
-          "command": "echo \"0 8 * * 1 /usr/bin/date\" | sudo crontab -u maria -; sudo crontab -u maria -l",
+          "command": "echo \"0 8 * * 1 /usr/bin/date\" | sudo crontab -u otto -; sudo crontab -u otto -l",
           "note": "This runs at 08:00 every Monday. Reading a new table from a pipe replaces the whole old one.",
           "output": "0 8 * * 1 /usr/bin/date"
         }
@@ -167,9 +169,9 @@
           "output": "*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n15 6 * * * /usr/bin/true"
         },
         {
-          "task": "Give `maria` a job that runs `/usr/bin/id` every 10 minutes between 09:00 and 17:59, on weekdays, keeping the job she has.",
-          "command": "sudo crontab -u maria -l > /tmp/m\necho '*/10 9-17 * * 1-5 /usr/bin/id' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo crontab -u maria -l",
-          "output": "0 8 * * 1 /usr/bin/date\n*/10 9-17 * * 1-5 /usr/bin/id"
+          "task": "Give `maria` a job that runs `/usr/bin/id` every 20 minutes from 06:00 to 11:59, on Saturdays and Sundays, keeping any job she has.",
+          "command": "sudo crontab -u maria -l > /tmp/m\necho '*/20 6-11 * * 6,0 /usr/bin/id' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo crontab -u maria -l",
+          "output": "0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id"
         }
       ]
     },
@@ -177,7 +179,7 @@
       "title": "Cron is not your shell",
       "text": [
         "A job started by `cron` does not get your shell settings. Its `PATH` (the list of folders searched for commands) is short. Write the full path of every program, such as `/usr/bin/date`.",
-        "A job has no screen. Send its output to a file if you want to read it. In a cron line `%` means a new line, so write `\\%` for a real percent sign."
+        "A job has no screen. Send its output to a file if you want to read it. In a cron line a `%` ends the command, and what follows is not run as part of it. Write `\\%` for a real percent sign."
       ],
       "list": [
         "- `command -v <name>`: print the full path of a command\n- `>> <file> 2>&1`: add both normal output and errors to a file\n- `sudo journalctl -t CROND`: what cron ran, and when\n- `sudo cat /var/log/cron`: the same in a file"
@@ -202,7 +204,7 @@
       "text": [
         "`/etc/crontab` and the files in `/etc/cron.d` are system tables. They have a sixth field, the user name, before the command.",
         "A script can also be placed in a folder such as `/etc/cron.daily` to run each day. It must be executable.",
-        "Two files decide who may use `crontab`. `root` may always use it. **anacron**, which runs the daily scripts, catches up if the computer was off."
+        "Two files decide who may use `crontab`. `root` may always use it."
       ],
       "list": [
         "- `/etc/cron.allow` exists: only the users named in it, one per line\n- Otherwise `/etc/cron.deny` exists: everyone except those named in it\n- Neither file exists: only `root`\n- `/etc/at.allow` and `/etc/at.deny`: the same rules for `at`"
@@ -233,6 +235,9 @@
           "note": "One name on each line. An editor works too.",
           "output": "maria\nstudent\n*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh\n15 6 * * * /usr/bin/true"
         }
+      ],
+      "more": [
+        "The daily scripts are run by **anacron**, which catches up if the computer was off."
       ]
     },
     {
@@ -242,9 +247,9 @@
       ],
       "goals": [
         {
-          "task": "`maria` needs `/usr/bin/uptime` to run once at 22:00, and `/usr/bin/date` to run at 07:00 on the first day of each month. Set up both, keeping what she has, and check.",
-          "command": "echo /usr/bin/uptime | sudo -iu maria at 22:00\nsudo crontab -u maria -l > /tmp/m\necho '0 7 1 * * /usr/bin/date' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo atq\nsudo crontab -u maria -l",
-          "output": "warning: commands will be executed using /bin/sh\njob 6 at Fri Jan  1 22:00:00 2027\n1\tFri Jan  1 03:25:00 2027 a student\n2\tFri Jan  1 03:24:00 2027 a student\n3\tFri Jan  1 04:23:00 2027 a student\n4\tFri Jan  1 23:00:00 2027 a student\n5\tFri Jan  1 23:30:00 2027 a maria\n6\tFri Jan  1 22:00:00 2027 a maria\n0 8 * * 1 /usr/bin/date\n*/10 9-17 * * 1-5 /usr/bin/id\n0 7 1 * * /usr/bin/date"
+          "task": "`maria` needs `/usr/bin/uptime` to run once at 22:00, and `/usr/bin/date` to run every Sunday at 07:15. Set up both, keeping what she has, and check.",
+          "command": "echo /usr/bin/uptime | sudo -iu maria at 22:00\nsudo crontab -u maria -l > /tmp/m\necho '15 7 * * 0 /usr/bin/date' >> /tmp/m\nsudo crontab -u maria /tmp/m\nsudo atq\nsudo crontab -u maria -l",
+          "output": "warning: commands will be executed using /bin/sh\njob 4 at Fri Jan  1 22:00:00 2027\n1\tFri Jan  1 04:31:00 2027 a student\n3\tFri Jan  1 23:30:00 2027 a maria\n4\tFri Jan  1 22:00:00 2027 a maria\n0 12 * * * /usr/bin/uptime\n*/20 6-11 * * 6,0 /usr/bin/id\n15 7 * * 0 /usr/bin/date"
         }
       ]
     }

@@ -146,6 +146,7 @@ export default function DashboardPage() {
         : fromZero ? <ComingUp unit="step" items={fromZero.items} aside={<span className="text-sm text-muted">Step {fromZero.number} of {fromZero.of}: {fromZero.step.title}</span>}
           foot={<>
             {fromZero.step.note && <p className="reading mt-3">{fromZero.step.note}</p>}
+            {fromZero.items.some((i) => i.kind === 'Read' && !i.done) && <p className="mt-2 text-sm text-muted">A lesson is ticked once you pass “Check yourself” at its end.</p>}
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <Link to="/learn" className="link">All lessons</Link>
               <Button variant="ghost" size="sm" onClick={() => follow(false)}>Stop following the plan</Button>

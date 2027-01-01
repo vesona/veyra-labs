@@ -5,6 +5,7 @@ import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
 import type { LessonList, LessonSummary } from '../lib/lessons'
 import { jobList, type ListedJob } from '../lib/jobList'
+import { ROW_MARKS, useMarks } from '../lib/returns'
 import { jobs as serverJobs } from '../winserver/jobs'
 import { jobId } from '../winserver/saved'
 import { NeedsLabel } from './Needs'
@@ -67,6 +68,7 @@ export default function TicketList({ all, count, empty, narrowed, groups, number
   take: (exercise: Exercise) => void; remove: (id: string) => Promise<void>
 }) {
   const beside = useWide()
+  const marks = useMarks()
   const { data: dashboard } = useApi<Dashboard>('/api/dashboard')
   const lessons = useApi<LessonList>('/api/lessons').data?.lessons
   const [kept, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
@@ -98,7 +100,7 @@ export default function TicketList({ all, count, empty, narrowed, groups, number
       {/* Said on the row only where some of the list can do without. */}
       {mixed && exercise.needs && <span className="block pt-1"><NeedsLabel needs={exercise.needs} /></span>}
     </>,
-    status: <RowStatus open={!!exercise.openAttemptId} done={exercise.solved && 'Solved'} tried={exercise.attempts > 0} />,
+    status: <RowStatus open={!!exercise.openAttemptId} done={exercise.solved && (marks.has(exercise.id) ? ROW_MARKS[marks.get(exercise.id)!] : 'Solved')} tried={exercise.attempts > 0} />,
   })
 
   return (

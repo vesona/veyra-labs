@@ -5,6 +5,7 @@ import { post, useApi, type Attempt, type Exercise } from '../lib/api'
 import type { LessonSummary } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
+import { MARKS, type TaskMark } from '../lib/returns'
 import { isExam, TOPICS } from '../lib/rhcsa'
 import { Chevron, Fold } from './disclosure'
 import type { Coming } from './TodayFrame'
@@ -15,7 +16,7 @@ type Pace = {
   left: number; available: number | null; state: '' | 'shorter' | 'short' | 'late' | 'review' | 'today' | 'passed'
   starts: string | null; needs: number | null; dayHours: number; review: number; reviewDay: number
 }
-type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
+type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: TaskMark[]; weak: string[]; pace: Pace }
 /** What the difficulty of an RHCSA task means: its step within the topic. */
 const STEPS = ['Guided', 'On your own', 'Exam level', 'Beyond the exam']
 const step = (level: number) => `Step ${level}: ${STEPS[level - 1]}`
@@ -177,14 +178,8 @@ export function RhcsaTopics() {
   )
 }
 
-const MARKS = {
-  help: 'Solved with help',
-  alone: 'Solved alone',
-  later: 'Solved alone again on a later day',
-}
-
 /** A topic as one line in four parts, a part for each step and as long as its number of tasks. It opens to the tasks. */
-function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: Map<string, keyof typeof MARKS> }) {
+function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: Map<string, TaskMark['mark']> }) {
   const solved = list.filter((e) => e.solved).length
   const next = list.find((e) => !e.solved)
   const steps = STEPS.map((says, i) => ({ says, tasks: list.filter((e) => e.difficulty === i + 1) })).filter((s) => s.tasks.length)

@@ -206,19 +206,25 @@ export function YourRecord({ data, numbers }: { data: Dashboard; numbers: [strin
   )
 }
 
-/** Problems tried and never solved, newest try first, then solved ones worth another go: after 3 days if hints were needed, otherwise after a week. */
-export function worthAnotherLook(attempts: Attempt[]) {
-  const latest = (list: Attempt[]) => {
-    const found = new Map<string, Attempt>()
-    // The list is newest first, so the first one seen for a problem is its latest.
-    for (const a of list) if (!found.has(a.exerciseId)) found.set(a.exerciseId, a)
-    return [...found.values()]
-  }
-  const done = attempts.filter((a) => a.status === 'completed')
+// The list is newest first, so the first one seen for a problem is its latest.
+const latest = (list: Attempt[]) => {
+  const found = new Map<string, Attempt>()
+  for (const a of list) if (!found.has(a.exerciseId)) found.set(a.exerciseId, a)
+  return [...found.values()]
+}
+
+/** Problems tried and never solved, newest try first. */
+export function triedNotSolved(attempts: Attempt[]) {
   const solved = new Set(attempts.filter((a) => a.status === 'walked' || a.debrief?.card.resolved).map((a) => a.exerciseId))
+  return latest(attempts.filter((a) => a.status === 'completed' && !solved.has(a.exerciseId)))
+}
+
+/** For Operations: the unsolved ones, then solved ones after 3 days if hints were needed, otherwise after a week. A system's problems come back through useReturn. */
+export function worthAnotherLook(attempts: Attempt[]) {
   return [
-    ...latest(done.filter((a) => !solved.has(a.exerciseId))),
-    ...latest(done.filter((a) => a.debrief?.card.resolved)).filter((a) => Date.now() - Date.parse(a.endedAt!) > (a.hints.length ? 3 : 7) * 86_400_000),
+    ...triedNotSolved(attempts),
+    ...latest(attempts.filter((a) => a.status === 'completed' && a.debrief?.card.resolved))
+      .filter((a) => Date.now() - Date.parse(a.endedAt!) > (a.hints.length ? 3 : 7) * 86_400_000),
   ]
 }
 
@@ -227,11 +233,17 @@ export const lookAgain = (a: Attempt) => ({ id: a.exerciseId, title: a.title, to
 
 /** How many past problems are listed at once: a long list after a break reads as a debt. */
 const REVIEWS = 3
-export function AnotherLook({ items, all }: { items: { id: string; title: string; to: string; why: string }[]; all: string }) {
+export type Look = { id: string; title: string; to: string; why: string; skip?: () => void }
+export function AnotherLook({ items, all }: { items: Look[]; all: string }) {
   if (!items.length) return null
   return (
     <Block title="Worth another look" aside={items.length > REVIEWS ? <Link to={all} className="link text-sm">{items.length - REVIEWS} more in History</Link> : undefined}>
-      <ul>{items.slice(0, REVIEWS).map((i) => <TodayRow key={i.id} to={i.to} title={i.title}>{i.why}</TodayRow>)}</ul>
+      <ul>{items.slice(0, REVIEWS).map((i) => (
+        <TodayRow key={i.id} to={i.to} title={i.title}>
+          {i.why}
+          {i.skip && <Button variant="ghost" size="sm" className="ml-2" aria-label={`Not now: ${i.title}`} onClick={i.skip}>Not now</Button>}
+        </TodayRow>
+      ))}</ul>
     </Block>
   )
 }

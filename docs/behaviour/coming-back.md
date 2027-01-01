@@ -21,9 +21,19 @@ miss.
 
 **Weak areas.** After a mock exam, up to 3 tasks are picked, one for each area that failed, until you solve one there.
 
-## Other tickets
+## Other solved problems
 
-Solved tickets have no review dates. Questions about them do come back.
+On every system, a solved ticket comes back on Today under "Worth another look", with new values each time.
+
+- Only one is shown, and at most one is done in a day. The app never says how many are due.
+- It is due by the same spacing as questions, and never sooner than 7 days after the last go.
+- "Not now" puts it away for 30 days, and nothing takes its place that day. The browser remembers this.
+- Only tickets of up to 30 minutes with values that change. Not projects, mock exams or RHCSA tasks, which have the plan above.
+- The list of problems marks a solved one as the RHCSA tasks are marked: help, alone or later.
+- Nothing is saved for any of this. It is worked out from past attempts, so problems solved before count too.
+- The setting "Today: worth another look" turns it off. Problems tried and not solved are listed there as well.
+
+Operations keeps its own list: unsolved, then solved after 3 days if hints were used, otherwise after a week.
 
 ## What Today suggests
 

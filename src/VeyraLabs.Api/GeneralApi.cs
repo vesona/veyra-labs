@@ -22,6 +22,7 @@ public static class GeneralApi
             OperatingSystems.Ids.Where(library.HasContent).ToArray()));
         api.MapGet("/exercises", (string? system, AttemptService attempts) => attempts.Exercises(system));
         api.MapGet("/projects", (AttemptService attempts) => attempts.Projects());
+        api.MapGet("/returns", (AttemptService attempts) => attempts.Returns(DateTimeOffset.Now));
         api.MapPost("/projects/write", (ProjectRequest r, ProjectWriter writer, CancellationToken cancel) => writer.WriteAsync(r, cancel));
         api.MapPost("/ask", async (AskRequest r, LabDesk desk, HttpContext context) =>
         {

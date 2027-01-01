@@ -9,7 +9,7 @@ import PersonLine from '../components/PersonLine'
 import RoomPicture from '../components/RoomPicture'
 import SessionControls from '../components/SessionControls'
 import Sheet from '../components/Sheet'
-import TodayFrame, { AnotherLook, ComingUp, OpenWork, RecentWork, ShortOrLong, TodayTown, YourRecord, lookAgain, openOf, useJobs, worthAnotherLook, type Coming } from '../components/TodayFrame'
+import TodayFrame, { AnotherLook, ComingUp, OpenWork, RecentWork, ShortOrLong, TodayTown, YourRecord, lookAgain, openOf, triedNotSolved, useJobs, type Coming } from '../components/TodayFrame'
 import Town from '../components/Town'
 import { Block, Button, Difficulty, Loading, Mastery } from '../components/ui'
 import { attemptOf, difficultyName, post, skillName, useApi, when, type Attempt, type Dashboard, type Exercise, type LabState } from '../lib/api'
@@ -18,6 +18,7 @@ import { realMachines, suits } from '../night/rackList'
 import { anyRequest, requests } from '../lib/requests'
 import { carried } from '../lib/morph'
 import { usePractice } from '../lib/practice'
+import { useReturn } from '../lib/returns'
 import { usePrefs } from '../lib/prefs'
 import { useTopics } from '../lib/topics'
 
@@ -63,6 +64,7 @@ export default function DashboardPage() {
   // With Rocky Linux chosen the day's work comes from the RHCSA study plan, not the general path.
   const studying = os === 'rocky'
   const plan = useRhcsa(studying, exercises, attempts, lessons)
+  const back = useReturn(exercises)
   if (!data || (studying && !plan)) return <Loading error={error} />
 
   const mine = attempts?.filter((a) => attemptOf(a, os)) ?? []
@@ -79,7 +81,9 @@ export default function DashboardPage() {
   const exercise = exercises?.find((e) => e.id === next.id)
   // What already has its place above is not named again.
   const shown = new Set([...open.map((a) => a.exerciseId), next.id, ...(!active && instead ? [instead.id] : [])])
-  const review = plan ? plan.again : prefs.todayReview ? worthAnotherLook(mine).map(lookAgain) : []
+  // A solved problem that is due comes first, so that a long list of other things does not hide it.
+  const returned = prefs.todayReview && back ? [back] : []
+  const review = plan ? [...returned, ...plan.again] : prefs.todayReview ? [...returned, ...triedNotSolved(mine).map(lookAgain)] : []
   const why = active ? `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`
     : reviewing ? `Review day ${plan!.pace.reviewDay} of ${plan!.pace.review} before your exam. Nothing new is planned.`
     : plan?.next ? `Day ${plan.number} of ${plan.of} in your RHCSA study plan: ${plan.day?.title}.` : path.step?.why ?? 'Run any problem again to keep it fresh.'

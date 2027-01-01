@@ -13,6 +13,10 @@
 - The lab partner trusts what the terminal printed over what it remembers.
 - The box for allowing an online AI service now says what it allows.
 
+**What you solved comes back**
+- Now and then Today offers one solved ticket again, with new values. At most one a day, and "Not now" puts it away.
+- The list of problems says whether you solved each one with help, alone, or alone again on a later day.
+
 **Lessons that teach before they ask**
 - All 162 lessons are written again. Each part says what something is and when you use it, lists the commands and options, and
   shows two or three real examples that open and close.

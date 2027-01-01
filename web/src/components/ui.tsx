@@ -280,19 +280,21 @@ function Folding({ id, className, heading, fold, children }: {
 }
 
 /** A command breaks between its words. Only a word too long for a narrow column, such as a path, may break inside, after a slash first. */
-export const Unbroken = ({ text }: { text: string }) => <>{text.split(' ').map((word, i) => (
+export const Unbroken = ({ text }: { text: string }) => <>{text.split(BETWEEN_WORDS).map((word, i) => (
   <Fragment key={i}>{i > 0 && ' '}<span className={word.length < 24 ? 'whitespace-nowrap' : 'wrap-anywhere'}>{
     word.split(PLACEHOLDER).map((piece, n) => (n % 2 ? <span key={n} className="placeholder">{piece}</span>
       : word.length < 24 ? piece : piece.split(/(?<=\/)/).map((bit, k) => <Fragment key={k}>{k > 0 && <wbr />}{bit}</Fragment>)))}</span></Fragment>
 ))}</>
 
-/** A word the reader replaces, written in angle brackets, such as <path>. */
-const PLACEHOLDER = /(<[a-z][a-z-]*>)/
-const PATTERN = /^<[a-z][a-z-]*>( <[a-z][a-z-]*>)+$/
+/** What the reader replaces, written in angle brackets, such as <path> or <new file>. */
+const PLACEHOLDER = /(<[a-z][a-z-]*(?: [a-z-]+)*>)/
+/** A space that is not inside such brackets. */
+const BETWEEN_WORDS = / (?<!<[a-z][a-z -]* )/
+const PATTERN = /^<[a-z][a-z -]*>( <[a-z][a-z -]*>)+$/
 
 /** Code within a sentence. A shape of a command, all placeholders, shows each as a piece of its own. */
 export function InlineCode({ text, className }: { text: string; className?: string }) {
-  const pieces = PATTERN.test(text) ? text.split(' ') : [text]
+  const pieces = PATTERN.test(text) ? text.split(BETWEEN_WORDS) : [text]
   return <>{pieces.map((piece, i) => <Fragment key={i}>{i > 0 && ' \u2002'}<code className={cn('bg-[var(--code,var(--sunk))] px-1', className)}><Unbroken text={piece} /></code></Fragment>)}</>
 }
 

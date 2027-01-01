@@ -35,6 +35,10 @@ A step is `{"type": "ls -l", "see": "What happens, in a sentence.", "output": "r
 anything that is not a line at the prompt, use `"do": "Hold Ctrl and press O."` in place of `type`. A test types every
 step, in order, on the practice server.
 
+No paragraph holds more than 3 pieces of code or 60 words: make a list of it, or teach one piece at a time. A test holds
+this for lessons with `steps` and lists the rest (`--filter FullyQualifiedName~No_paragraph --logger
+"console;verbosity=detailed"`).
+
 ## The questions
 
 A lesson must prepare the reader for its own questions.

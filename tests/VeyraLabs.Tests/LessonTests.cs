@@ -6,6 +6,7 @@ using VeyraLabs.Api;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Services;
+using Xunit.Abstractions;
 
 namespace VeyraLabs.Tests;
 
@@ -16,7 +17,13 @@ public sealed partial class LessonTests : IDisposable
     private readonly AppFactory _app = new();
     private readonly HttpClient _http;
 
-    public LessonTests() => _http = _app.CreateClient(new() { BaseAddress = new Uri("http://localhost") });
+    private readonly ITestOutputHelper _output;
+
+    public LessonTests(ITestOutputHelper output)
+    {
+        _output = output;
+        _http = _app.CreateClient(new() { BaseAddress = new Uri("http://localhost") });
+    }
 
     public void Dispose() => _app.Dispose();
 
@@ -108,6 +115,31 @@ public sealed partial class LessonTests : IDisposable
             Assert.True(step.Type is null != step.Do is null, $"{lesson.Id}: a step has either \"type\" or \"do\": {step.Type} {step.Do}");
             Assert.DoesNotMatch("<[a-z][a-z-]*>", step.Type ?? "");
         }));
+
+    /// <summary>The most pieces of code one paragraph may hold, and the most words. Past that it is a wall of text that a
+    /// beginner skips: make a list of it ("- `-i`: ignore capitals"), or teach one piece at a time.</summary>
+    private const int CodePiecesInParagraph = 3, WordsInParagraph = 60;
+
+    /// <summary>Holds for lessons rewritten into steps. The other lessons are only listed: that list is what is left to do.</summary>
+    [Fact]
+    public void No_paragraph_is_a_wall_of_text()
+    {
+        var held = new List<string>();
+        foreach (var lesson in LessonLibrary.All)
+        {
+            var walls = (from part in lesson.Parts
+                         from said in part.Said()
+                         // A list is read a line at a time, so its lines do not count.
+                         let paragraph = string.Join(' ', said.Split('\n').Where(line => !line.StartsWith("- ", StringComparison.Ordinal)))
+                         let code = Regex.Count(paragraph, "`[^`]+`")
+                         let words = paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length
+                         where code > CodePiecesInParagraph || words > WordsInParagraph
+                         select $"{lesson.Id}, {part.Title}: {code} code, {words} words: {paragraph[..Math.Min(50, paragraph.Length)]}").ToList();
+            if (lesson.Parts.Any(p => p.Steps is not null)) held.AddRange(walls);
+            else foreach (var wall in walls) _output.WriteLine(wall);
+        }
+        Assert.True(held.Count == 0, string.Join('\n', held));
+    }
 
     /// <summary>A question with a hint has been gone over, so it is held to this: a command in it has been shown by then.</summary>
     [Fact]

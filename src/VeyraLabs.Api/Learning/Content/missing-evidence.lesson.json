@@ -5,26 +5,115 @@
   "title": "What the logs cannot tell you",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 10,
+  "minutes": 14,
   "summary": "A computer records only what it was told to. Knowing what is missing stops you from guessing.",
   "after": [
     "windows-signins"
   ],
   "parts": [
     {
-      "title": "Recording is a setting",
+      "title": "What Windows records by default",
       "text": [
-        "Windows records sign-ins by default, so **4624** and **4625** are usually there. A new service is written to the System log as **7045**.",
-        "Program starts are not recorded by default. Turning on **Audit Process Creation** adds event **4688** to the Security log.",
-        "A 4688 event names the program, but its command line stays empty unless the policy **Include command line in process creation events** is on as well. Command lines can hold passwords, so limit who can read that log."
+        "Windows records some things out of the box and leaves others off. Before you read anything into a gap, find out whether the thing would have been recorded at all."
+      ],
+      "list": [
+        "- `4624`: a successful sign-in, normally recorded\n- `4625`: a failed sign-in, normally recorded\n- `7045`: a new service was installed, in the System log\n- `4688`: a program was started. **Not** recorded by default"
+      ],
+      "steps": [
+        {
+          "name": "A new service, which is recorded",
+          "output": "Log: System\nEventID: 7045\nTimeCreated: 2026-12-10 11:02:19\nServiceName: PrintHelper\nImagePath: C:\\Program Files\\PrintHelper\\helper.exe\nAccountName: LocalSystem",
+          "see": "A **service** is a program that runs in the background. This event says one was added, and where its file is. It does not say who added it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A server with default settings shows 4624 events and no 4688 events. Did any program run?",
+          "answer": "The log cannot say.",
+          "working": [
+            "- 4688 is not recorded by default\n- No record is not the same as no event"
+          ]
+        }
       ]
     },
     {
-      "title": "No record is not no event",
+      "title": "Program starts have two switches",
       "text": [
-        "If nothing was recording programs, finding no program in the log says nothing about whether one ran.",
-        "For example, someone asks whether a file was copied to a USB stick on a PC that records no file access. You answer that the logs cannot tell, and name the setting that would.",
-        "**\"These logs cannot determine it\"** is a real finding. Report what is proved, what is not, and which setting would have shown it. Changing a setting helps from that day on and recovers nothing from before."
+        "The setting **Audit Process Creation** makes Windows write a 4688 for each program started. The **command line**, the program with everything typed after its name, is a second, separate setting.",
+        "Command lines can hold passwords, so limit who can read the log."
+      ],
+      "list": [
+        "- Audit Process Creation: gives event `4688`\n- Include command line in process creation events: fills the `CommandLine` field\n- `NewProcessName`: the program\n- `CommandLine`: empty unless the second setting is on"
+      ],
+      "steps": [
+        {
+          "name": "Only the first switch on",
+          "output": "EventID: 4688\nSubjectUserName: t.berg\nNewProcessName: C:\\Windows\\System32\\whoami.exe\nCommandLine:",
+          "see": "The program is known. What it was asked to do is not."
+        },
+        {
+          "name": "Both switches on",
+          "output": "EventID: 4688\nSubjectUserName: t.berg\nNewProcessName: C:\\Windows\\System32\\whoami.exe\nCommandLine: whoami /groups",
+          "see": "Now you can see that it was asked for the groups."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A report says this shows that the user listed all the accounts. What is wrong with that?",
+          "record": "EventID: 4688\nSubjectUserName: j.doyle\nNewProcessName: C:\\Windows\\System32\\net.exe\nCommandLine:",
+          "answer": "What `net.exe` did is not known. It can list, add or delete, depending on what follows its name.",
+          "working": [
+            "The `CommandLine` field is empty."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Saying what you cannot know",
+      "text": [
+        "**\"These logs cannot determine it\"** is a real finding. It is better than a guess, and it tells the organization what to switch on."
+      ],
+      "list": [
+        "- Proved: what a record shows\n- Not proved: what no record covers\n- Missing setting: what would have shown it\n- A setting helps from that day on and recovers nothing from before"
+      ],
+      "goals": [
+        {
+          "task": "Someone asks whether a file was copied to a USB stick, on a PC that records no file access. Answer in two sentences.",
+          "answer": "The logs cannot tell. Recording access to removable storage would have shown it, and would from now on.",
+          "working": [
+            "Do not answer no: nothing was watching."
+          ]
+        },
+        {
+          "task": "After an incident you switch on process recording. A colleague asks what ran last night. What do you say?",
+          "answer": "These logs cannot determine it.",
+          "working": [
+            "The setting was not on last night."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Write what is proved and what is not.",
+          "record": "System  7045  14:20  ServiceName: SyncTool  AccountName: LocalSystem\nSecurity: 4624 events present, no 4688 events at all",
+          "answer": "- Proved: a service named `SyncTool` was installed at 14:20\n- Not proved: who installed it, or whether it was expected\n- Not available: which programs ran, as there are no 4688 events",
+          "working": [
+            "The 7045 has no field for the person here, and the absence of 4688 is a setting."
+          ]
+        },
+        {
+          "task": "Which two settings would you ask for before the next incident, if you want to know what programs were asked to do?",
+          "answer": "- Audit Process Creation\n- Include command line in process creation events",
+          "working": [
+            "The first gives the event, the second the words."
+          ]
+        }
       ]
     }
   ],
@@ -33,33 +122,49 @@
       "id": "default",
       "prompt": "A server with default audit settings shows 4624 events but no 4688 events. Did any program run?",
       "answer": "The log cannot say",
-      "wrong": ["No program ran", "The events were deleted", "Only Windows programs ran"],
+      "wrong": [
+        "No program ran",
+        "The events were deleted",
+        "Only Windows programs ran"
+      ],
       "why": "Program starts are not recorded by default.",
-      "hint": "Was anything recording them? Part 2."
+      "hint": "Which events are recorded out of the box? Part 1."
     },
     {
       "id": "empty",
       "prompt": "4688 shows `net.exe` with an empty command line. A report says it \"listed users\". What is wrong?",
       "answer": "What it did is not known",
-      "wrong": ["It never started at all", "4688 is not for programs", "`net.exe` cannot list users"],
+      "wrong": [
+        "It never started at all",
+        "4688 is not for programs",
+        "`net.exe` cannot list users"
+      ],
       "why": "The command line was not recorded.",
-      "hint": "What does the event prove, and what not? Part 3."
+      "hint": "What does an empty field tell you? Part 2."
     },
     {
       "id": "cmdline",
       "prompt": "You have 4688 events, but the command lines are empty. What must be switched on?",
       "answer": "The command-line policy for process events",
-      "wrong": ["A bigger Security log", "The Audit Logon policy for successful sign-ins", "The Event Log service restart"],
+      "wrong": [
+        "A bigger Security log",
+        "The Audit Logon policy for successful sign-ins",
+        "The Event Log service restart"
+      ],
       "why": "Include command line is a separate setting.",
-      "hint": "Which two settings are there? Part 3."
+      "hint": "How many switches are there? Part 2."
     },
     {
       "id": "later",
       "prompt": "After an incident you enable process auditing. A colleague asks what ran last night. What do you say?",
       "answer": "These logs cannot determine it",
-      "wrong": ["Wait for the events to appear", "Run `gpupdate` and look again", "Restart, then read them"],
+      "wrong": [
+        "Wait for the events to appear",
+        "Run `gpupdate` and look again",
+        "Restart, then read them"
+      ],
       "why": "A setting helps from that day on and recovers nothing.",
-      "hint": "Can a setting recover the past? Part 4."
+      "hint": "From when does a setting record? Part 3."
     }
   ],
   "practice": [],

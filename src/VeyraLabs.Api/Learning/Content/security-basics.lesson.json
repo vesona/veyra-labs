@@ -4,7 +4,7 @@
   "title": "How attacks happen, and what stops them",
   "skill": "incident-response",
   "difficulty": 2,
-  "minutes": 16,
+  "minutes": 22,
   "summary": "Many break-ins start with a stolen password, a tricked person or a missing update. Each has a plain defence.",
   "after": [
     "support-sign-in"
@@ -13,44 +13,165 @@
     {
       "title": "What is being protected",
       "text": [
-        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes or destroys it without the right to) and **availability** (it is there when needed). Ask which one a risk threatens."
+        "Security keeps three things about information and the systems that hold it. Ask which one a risk threatens: it tells you what to protect first."
+      ],
+      "list": [
+        "- **Confidentiality**: only the right people can read it\n- **Integrity**: nobody changes or destroys it without the right to\n- **Availability**: it is there when it is needed"
+      ],
+      "steps": [
+        {
+          "name": "One incident for each",
+          "output": "A payroll file is mailed to the wrong person.      -> confidentiality\nA price is changed by someone who may not.         -> integrity\nThe booking system is down all morning.            -> availability"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A disk fails and last month's invoices cannot be opened by anyone. Which of the three is broken?",
+          "answer": "Availability.",
+          "working": [
+            "Nobody read them or altered them. They are simply not there."
+          ]
+        }
       ]
     },
     {
       "title": "Tricking people",
       "text": [
-        "**Phishing** is a message that pushes you to act: sign in here, pay this, open that, now. Spoken calls and text messages do the same. The signs are pressure, secrecy, an odd sender and a link that goes elsewhere than it says.",
-        "Confirm unusual requests by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked: speed matters.",
-        "For example, an email from a supplier gives new bank details and a number to ring. You ring the number in last year's contract instead."
+        "**Phishing** is a message that pushes you to act: sign in here, pay this, open that, now. The same is done by phone call and by text message. The signs are pressure, secrecy, an odd sender and a link that leads elsewhere than it says.",
+        "Confirm an unusual request by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked, because speed matters."
+      ],
+      "list": [
+        "- Pressure: it must be now\n- Secrecy: do not tell anyone\n- The address or number is slightly different\n- The route to check with is given in the message itself"
+      ],
+      "steps": [
+        {
+          "name": "A message with the signs",
+          "output": "From: accounts@northwind-suppplies.example\nSubject: New bank details, pay today\nOur account has changed. Pay invoice 2291 before 12:00.\nQuestions? Ring 0900 555 0199.",
+          "see": "The address has three letters `p`, there is a deadline, and it offers its own number to ring."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The supplier's real number is in last year's contract. A mail with new bank details arrives. What do you do?",
+          "answer": "Ring the number in the contract, and pay nothing until they confirm.",
+          "working": [
+            "The contract is a route you knew before the message."
+          ]
+        }
       ]
     },
     {
       "title": "Harmful programs",
       "text": [
-        "**Malware** is software that works against you. It may steal passwords, give someone remote control, or encrypt files and demand payment (**ransomware**). It arrives in attachments, fake downloads and unpatched services."
+        "**Malware** is software that works against you. It may steal passwords, give someone control from afar, or lock your files behind a code and demand payment, which is called **ransomware**.",
+        "It arrives in attachments, in fake downloads, and through services that have not been updated."
+      ],
+      "list": [
+        "- Steals: passwords, sessions, files\n- Controls: waits for an attacker's orders\n- Locks: ransomware encrypts files, making them unreadable without a key\n- Gets in: attachments, fake downloads, missing updates"
+      ],
+      "goals": [
+        {
+          "task": "A free \"video codec\" download is followed by files that no longer open and a note asking for money. What is it, and how did it get in?",
+          "answer": "Ransomware, through a fake download.",
+          "working": [
+            "The note and the unreadable files name the kind. The download is the way in."
+          ]
+        }
       ]
     },
     {
-      "title": "Defences in layers",
+      "title": "Defenses in layers",
       "text": [
-        "No single defence holds. Use unique passwords in a **password manager**, a **second factor** (an app or security key is stronger than a text message), prompt updates, the **least** rights each job needs, a firewall, protection software and backups an attacker cannot change.",
-        "For example, a printer account needs to add print jobs. It does not need to sign in to the file server, so it is not allowed to.",
-        "Current US guidance (NIST) favours **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes: change one when there is a sign it has leaked. A code by text message or from an app is better than nothing, but a fake site can ask you for it too. A security key or passkey resists that.",
-        "For example, someone rings, says they are from IT and asks you to read out the code on your phone. A code can be handed over like that. A passkey has nothing to read out."
+        "No single defense holds, so several are used together. Each is there for when another fails.",
+        "Current US guidance, from NIST, favors **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes."
+      ],
+      "list": [
+        "- A **password manager**: a different long password for every site\n- A **second factor**: a second proof, such as an app or a security key\n- Updates, soon after they appear\n- **Least privilege**: only the rights the job needs\n- A **firewall**, protection software, and backups an attacker cannot change"
+      ],
+      "steps": [
+        {
+          "name": "Why a code is not the same as a key",
+          "output": "Caller: \"This is IT. Read me the code on your phone.\"\nText code or app code:  can be read out, or typed into a fake page\nSecurity key or passkey: has nothing to read out, and checks which site it is talking to",
+          "see": "Any code you can type, a fake site can ask you for. A **passkey** is a sign-in key kept on your device."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A print server's account needs to add print jobs. Someone wants to give it the same rights as an administrator, \"to avoid problems\". What do you say?",
+          "answer": "No. Give it the right to add print jobs and nothing more, so that if it is taken over, little else is.",
+          "working": [
+            "Least privilege limits what a break-in reaches."
+          ]
+        },
+        {
+          "task": "Sam's 20-letter password has not changed in two years. Today Sam typed it into a page that turned out to be fake. What now?",
+          "answer": "Change it at once from a clean device, and end the open sessions.",
+          "working": [
+            "- Its length does not help once someone has it\n- A fake page is a sign that it has leaked"
+          ]
+        }
       ]
     },
     {
       "title": "When something has happened",
       "text": [
-        "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network. Do not switch it off or wipe it: its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switch it off, even though what is in memory will be lost. Change passwords from a clean device and end open sessions.",
-        "Write down times and what you saw. Then remove the cause, restore from a known good copy, watch for return, and say what will change. Some incidents must by law be reported, which is not for you to decide alone."
+        "Tell whoever handles incidents, at once. Then **contain** it, which means stopping it from spreading: take the machine off the network.",
+        "Do not switch it off or wipe it, because its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switch it off, even though what is in memory is lost."
+      ],
+      "list": [
+        "- Tell: the person or team responsible\n- Contain: cut the network\n- Keep: do not restart, wipe or tidy\n- Note: times and what you saw\n- Recover: remove the cause, restore from a known good copy, watch for its return"
+      ],
+      "goals": [
+        {
+          "task": "Put these in order:\n- Restore from a known good copy\n- Unplug the network cable\n- Tell whoever handles incidents\n- Find and remove the cause",
+          "answer": "- Tell whoever handles incidents\n- Unplug the network cable\n- Find and remove the cause\n- Restore from a known good copy",
+          "working": [
+            "Telling and unplugging can be done in either order when the cable is in your hand. Restoring before the cause is gone brings the trouble back."
+          ]
+        }
+      ],
+      "more": [
+        "Change passwords from a clean device, not from the affected one. Some incidents must by law be reported. That decision is not yours alone."
       ]
     },
     {
       "title": "Stay inside the lines",
       "text": [
-        "Open only what your job allows. Before you test or scan a system, get permission in writing. Do not look at a colleague's files out of curiosity, either.",
-        "For example, a friend asks you to check whether their club's website can be broken into. You ask for a written yes from whoever runs it first."
+        "Open only what your job allows. Before you test or scan a system, get permission in writing. Being able to reach something is not permission."
+      ],
+      "list": [
+        "- Your job decides what you may open\n- A test needs written permission that names what may be tested\n- Anything not named is outside it"
+      ],
+      "goals": [
+        {
+          "task": "A friend asks you to check whether their club's website can be broken into. What do you need first?",
+          "answer": "A written yes from whoever is responsible for the website and where it runs.",
+          "working": [
+            "Your friend may not be that person."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A colleague says: \"I clicked the link and entered my password. Nothing happened, so I closed it.\" What do you do, in order?",
+          "answer": "- Report it\n- Change the password from a clean device and end open sessions\n- Check the sign-in records for use of the account\n- Thank them for saying so",
+          "working": [
+            "Nothing visible happening is normal for a page that only collects passwords."
+          ]
+        },
+        {
+          "task": "Files on a shared drive are being renamed one after another, from one laptop. What do you do first?",
+          "answer": "Disconnect that laptop from the network and leave it running, then tell whoever handles incidents.",
+          "working": [
+            "This stops the spread and keeps the evidence."
+          ]
+        }
       ]
     }
   ],
@@ -59,7 +180,11 @@
       "id": "boss",
       "prompt": "Your manager's real address asks you to buy gift cards today and tell nobody. What is the soundest step?",
       "answer": "Phone them on a number you already have",
-      "wrong": ["Reply to the mail and ask if it is real", "Do it, as the sender address is right", "Call the number written under the mail"],
+      "wrong": [
+        "Reply to the mail and ask if it is real",
+        "Do it, as the sender address is right",
+        "Call the number written under the mail"
+      ],
       "why": "An address can be taken over. Confirm by a route you already know, never one given in the message.",
       "hint": "Which routes might the sender control? Part 2."
     },
@@ -67,7 +192,11 @@
       "id": "contain",
       "prompt": "Files are being renamed and a note demands payment. You can reach the network cable and the power button. What do you do?",
       "answer": "Pull the cable and leave it running",
-      "wrong": ["Hold the power button at once", "Restart it to stop the program", "Run a scan before anything else"],
+      "wrong": [
+        "Hold the power button at once",
+        "Restart it to stop the program",
+        "Run a scan before anything else"
+      ],
       "why": "Taking it off the network contains it and keeps what is in memory and on disk.",
       "hint": "Stop the spread without destroying evidence. Part 5."
     },
@@ -75,7 +204,11 @@
       "id": "factor",
       "prompt": "A fake page asks for password, then text code, and forwards both at once. Which of these would still keep the thief out?",
       "answer": "A security key",
-      "wrong": ["A code from an app", "A longer password", "A code by email"],
+      "wrong": [
+        "A code from an app",
+        "A longer password",
+        "A code by email"
+      ],
       "why": "A key or passkey checks which site it is talking to. Any code you can type, a fake site can ask for.",
       "hint": "Which one cannot be typed into the wrong page? Part 4."
     },
@@ -83,7 +216,11 @@
       "id": "least",
       "prompt": "A backup job runs as administrator and only reads one folder. What would limit the harm if the job had a flaw?",
       "answer": "An account that can read only that folder",
-      "wrong": ["A longer password for the administrator", "Running the job at night when it is quiet", "A second copy of the job on another host"],
+      "wrong": [
+        "A longer password for the administrator",
+        "Running the job at night when it is quiet",
+        "A second copy of the job on another host"
+      ],
       "why": "Give each job the least rights it needs. A flaw then reaches no further than they do.",
       "hint": "With whose rights would the attacker act? Part 4."
     },
@@ -91,7 +228,11 @@
       "id": "which",
       "prompt": "Someone changes prices in your catalogue. The site stays up and no private data is read. Which of the three was broken?",
       "answer": "Integrity",
-      "wrong": ["Confidentiality", "Availability", "None of them"],
+      "wrong": [
+        "Confidentiality",
+        "Availability",
+        "None of them"
+      ],
       "why": "Data was changed by someone without the right to.",
       "hint": "What happened to the data: read, changed or lost? Part 1."
     },
@@ -99,7 +240,11 @@
       "id": "scan",
       "prompt": "You have written permission to test `web1`. During the test you find that it can reach the payroll server. What do you do?",
       "answer": "Stop there, and ask before going on",
-      "wrong": ["Test it too, as `web1` can reach it", "Look only, and change nothing there", "Scan it lightly, then report it"],
+      "wrong": [
+        "Test it too, as `web1` can reach it",
+        "Look only, and change nothing there",
+        "Scan it lightly, then report it"
+      ],
       "why": "Permission covers what it names. Payroll was not named, however it is reached.",
       "hint": "What did the permission name? Part 6."
     },
@@ -107,7 +252,11 @@
       "id": "expiry",
       "prompt": "Sam's 20-letter password has not changed in two years. Today Sam typed it into a page that turned out to be fake. What now?",
       "answer": "Change it now and end open sessions",
-      "wrong": ["Keep it until the next planned change", "Clear the browser history and cookies", "Add a few more letters at the end of it"],
+      "wrong": [
+        "Keep it until the next planned change",
+        "Clear the browser history and cookies",
+        "Add a few more letters at the end of it"
+      ],
       "why": "Its length does not help once someone has it. That page is a sign it has leaked.",
       "hint": "Who has the password now? Parts 4 and 5."
     }

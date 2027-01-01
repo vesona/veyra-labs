@@ -5,26 +5,130 @@
   "title": "When the log is emptied",
   "skill": "incident-response",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 14,
   "summary": "Clearing the Security log leaves one record behind. Know what it says and where the older entries went.",
   "after": [
     "windows-signins"
   ],
   "parts": [
     {
-      "title": "Event 1102",
+      "title": "The log was emptied: 1102",
       "text": [
-        "Emptying the Security log writes **1102** into the new, empty log, whatever the audit settings. It names the account and its **logon id**, which leads back to the sign-in (4624) with the same id.",
-        "The command line is often `wevtutil cl Security`. If command lines are being recorded, it is in forwarded 4688 records (the local copy is erased with the log). If Sysmon is on, it is also in Sysmon event 1, which goes to a separate log. Sysmon is an optional logging feature of Windows 11 and Server 2025, and a separate download before that."
+        "The **Security log** is where Windows records sign-ins and account changes. An administrator can empty it. Doing so writes one new event, **1102**, as the first line of the empty log, whatever else is set to be recorded."
+      ],
+      "list": [
+        "- `SubjectUserName`: the account that emptied the log\n- `SubjectDomainName`: where that account belongs\n- `SubjectLogonId`: the number of its session\n- `TimeCreated`: when"
+      ],
+      "steps": [
+        {
+          "name": "The first event of an emptied log",
+          "output": "EventID: 1102\nTimeCreated: 2026-12-09 12:41:07\nComputer: FS02\nSubjectUserName: m.okafor\nSubjectDomainName: CONTOSO\nSubjectLogonId: 0x66D10",
+          "see": "`m.okafor` emptied the log on `FS02` at 12:41. The event does not say why. Only the fields that matter are shown."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What does this one event tell you, and what does it not?",
+          "record": "EventID: 1102\nTimeCreated: 2026-11-19 08:05:33\nComputer: APP01\nSubjectUserName: r.haddad\nSubjectLogonId: 0x1A0F4",
+          "answer": "`r.haddad` emptied the Security log of `APP01` at 08:05. It does not say why, or what was in the log.",
+          "working": [
+            "- The subject and time are in the event\n- The erased events are gone from this copy"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The session behind it",
+      "text": [
+        "The logon ID leads to the sign-in, event **4624**, with the same ID. That sign-in was erased with the local log, so you need a copy of it kept somewhere else.",
+        "The command that empties the log is often `wevtutil cl Security`, where `cl` is short for clear log. You do not need to run it."
+      ],
+      "list": [
+        "- `4624` with the same `TargetLogonId`: how and from where the session began\n- `4688`: a program was started. Recorded only if that was switched on\n- **Sysmon**: an optional extra from Microsoft that records programs in a log of its own, which emptying the Security log does not touch"
+      ],
+      "steps": [
+        {
+          "name": "The sign-in, from a copy",
+          "output": "4624  12:30:02  FS02  TargetUserName: m.okafor  TargetLogonId: 0x66D10  LogonType: 2",
+          "see": "Logon type `2` means at the keyboard of `FS02`, eleven minutes before the log was emptied."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which of these sessions emptied the log, and from where had it come?",
+          "record": "4624  TargetLogonId: 0x2C100  LogonType: 2   IpAddress: 127.0.0.1\n4624  TargetLogonId: 0x2C911  LogonType: 10  IpAddress: 10.4.7.22\n1102  SubjectLogonId: 0x2C911",
+          "answer": "The one from `10.4.7.22`, by remote desktop.",
+          "working": [
+            "- The 1102 carries `0x2C911`\n- Only the second sign-in has that ID"
+          ]
+        }
       ]
     },
     {
       "title": "What survives",
       "text": [
-        "Clearing a server's log does not touch the records it already sent to a **log collector**. That is why organizations forward logs, and why the time of a 1102 is where to start reading, not where the evidence ends.",
-        "For example, the collector holds a 4720 from yesterday afternoon that the server's own log, cleared last night, no longer shows.",
-        "Administrators clear logs too. Ask who, from which address, at what hour, and whether it was planned.",
-        "For example, a 1102 at 02:13 on a Sunday, from an address the admin never uses and with no planned work, is treated as suspicious until someone explains it."
+        "Many organizations send a copy of each event, as it happens, to another computer: a **log collector**. Emptying a server's log does not reach those copies.",
+        "So the time of a 1102 is where you start reading, not where the evidence ends."
+      ],
+      "list": [
+        "- The collector: every event sent before the log was emptied\n- Other logs on the server, such as the System log, were not emptied by this\n- If nothing was sent anywhere, say that the events are lost"
+      ],
+      "steps": [
+        {
+          "name": "Server and collector",
+          "output": "FS02, Security log:   starts 2026-12-09 12:41:07 with 1102\nCollector, for FS02:  12:33:50  4720  TargetUserName: tmp-copy",
+          "see": "The account creation is gone from the server, and still there at the collector."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A server sends its events to a collector. Its log is emptied at 03:00, and you care about a sign-in at 02:50. Where do you look?",
+          "answer": "At the log collector.",
+          "working": [
+            "It received the sign-in before the log was emptied."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Planned or not",
+      "text": [
+        "Administrators empty logs too, though it is rarely a good idea. The event is the same either way."
+      ],
+      "list": [
+        "- Who: someone whose job this is?\n- From where: their usual computer?\n- When: working hours, or inside a planned change?\n- Why: is there a ticket or note, written beforehand?"
+      ],
+      "goals": [
+        {
+          "task": "An administrator emptied the log at 09:00 on a day with planned maintenance, from their usual PC. What is the sound call?",
+          "answer": "Likely planned. Confirm it with the administrator and the plan, then record both.",
+          "working": [
+            "- The facts around it fit ordinary work\n- \"Likely\" is not proof until someone confirms it"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Write the note you would leave for this.",
+          "record": "1102  Sat 16:12  WEB02  SubjectUserName: svc-report\nChange calendar for Saturday: nothing",
+          "answer": "`svc-report` emptied the Security log of `WEB02` on Saturday at 16:12. A service account has no reason to do this and no change is recorded. Earlier events must be read at the collector.",
+          "working": [
+            "It gives who, where and when, why it is unusual, and the next step."
+          ]
+        },
+        {
+          "task": "Put these in order:\n- Ask whether it was planned\n- Read the subject and logon ID of the 1102\n- Find the sign-in for that ID in the collected copy\n- Read what the collector holds just before 1102",
+          "answer": "- Read the subject and logon ID of the 1102\n- Find the sign-in for that ID in the collected copy\n- Read what the collector holds just before 1102\n- Ask whether it was planned",
+          "working": [
+            "You ask with the facts in hand. If the person is easy to reach and the risk is low, asking earlier is fine too."
+          ]
+        }
       ]
     }
   ],
@@ -33,33 +137,49 @@
       "id": "event",
       "prompt": "A Security log starts with event 1102. What does the event itself tell you?",
       "answer": "Who cleared it, with a logon id",
-      "wrong": ["Which of the earlier events were lost from it", "Why it was cleared", "Whether it was an attack"],
+      "wrong": [
+        "Which of the earlier events were lost from it",
+        "Why it was cleared",
+        "Whether it was an attack"
+      ],
       "why": "It names the account and its logon id, and nothing about why.",
-      "hint": "What does the event name? Part 1."
+      "hint": "Which fields does a 1102 carry? Part 1."
     },
     {
       "id": "after",
       "prompt": "A server forwards its logs. The local Security log is cleared at 03:00. A sign-in at 02:50 matters. Where is it?",
       "answer": "At the log collector",
-      "wrong": ["Gone with the local log", "In the new log after 1102", "Only in the Application log"],
+      "wrong": [
+        "Gone with the local log",
+        "In the new log after 1102",
+        "Only in the Application log"
+      ],
       "why": "Clearing does not touch records already sent.",
-      "hint": "When was it sent? Part 3."
+      "hint": "What did the server send away? Part 3."
     },
     {
       "id": "who",
       "prompt": "A 1102 shows logon id `0x3E7A1`. Which event shows how that session began?",
       "answer": "4624 with that logon id",
-      "wrong": ["4720 with that name", "7045 at that time", "4625 before it"],
+      "wrong": [
+        "4720 with that name",
+        "7045 at that time",
+        "4625 before it"
+      ],
       "why": "The logon id leads back to the sign-in.",
-      "hint": "Which event records a successful sign-in? Part 1."
+      "hint": "Which event starts a session? Part 2."
     },
     {
       "id": "judge",
       "prompt": "An admin cleared the log at 09:00 on a planned day, from their usual PC. What is the sound call?",
       "answer": "Likely planned; confirm it",
-      "wrong": ["Certainly an intrusion", "No need to check at all", "The log was forged"],
+      "wrong": [
+        "Certainly an intrusion",
+        "No need to check at all",
+        "The log was forged"
+      ],
       "why": "A 1102 alone proves neither. Who, from where and why decide.",
-      "hint": "Which facts would make it suspicious? Part 4."
+      "hint": "What do the facts around it suggest, and is that proof? Part 4."
     }
   ],
   "practice": [],

@@ -107,7 +107,7 @@
         "`chronyd` reads the file when it starts. After a change, restart it."
       ],
       "list": [
-        "- `server <name> iburst`: ask this server\n- `pool <name> iburst`: ask several servers of this pool\n- `#` at the start of a line: the line is ignored\n- `sudo vim /etc/chrony.conf`: edit the file\n- `sudo systemctl restart chronyd`: read it again\n- `sudo systemctl enable --now chronyd`: start it now and at boot"
+        "- `server <name> iburst`: ask this server\n- `pool <name> iburst`: ask several servers of this pool\n- `sourcedir /run/chrony-dhcp`: also use the time servers that DHCP offers. A `#` before this line switches that off\n- `#` at the start of a line: the line is ignored\n- `sudo vim /etc/chrony.conf`: edit the file\n- `sudo systemctl restart chronyd`: read it again\n- `sudo systemctl enable --now chronyd`: start it now and at boot"
       ],
       "steps": [
         {
@@ -143,7 +143,7 @@
         "**Reach** is a record of the last answers from a server, and `0` means none came. **Stratum** counts the steps from a reference clock, such as an atomic clock."
       ],
       "list": [
-        "- `chronyc sources`: the servers, one line each\n- `^*` before a line: the server in use\n- `^?`: the server cannot be used, often because no answer comes\n- `chronyc tracking`: the server in use, and how far off the clock is"
+        "- `chronyc sources`: the servers, one line each\n- `^*` before a line: the server in use\n- `^+`: another good server, whose time is combined with that of `^*`\n- `^?`: the server cannot be used, often because no answer comes\n- `chronyc tracking`: the server in use, and how far off the clock is"
       ],
       "steps": [
         {

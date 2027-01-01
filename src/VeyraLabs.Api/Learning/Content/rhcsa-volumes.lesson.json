@@ -235,7 +235,8 @@
       "text": [
         "Removing goes the other way round: filesystem in use, logical volume, volume group, physical volume.",
         "Removing a logical volume destroys what is on it. Read the name twice.",
-        "Unmount first, and delete the volume's line from `/etc/fstab`. A line for a volume that is gone can stop the next start."
+        "Unmount first, and delete the volume's line from `/etc/fstab`. A line for a volume that is gone can stop the next start.",
+        "If `lvcreate` finds an old filesystem in the new space, it asks whether to wipe its mark. Answer `y` only if the old data is not needed."
       ],
       "list": [
         "- `sudo umount <folder>`: take the filesystem out of use\n- `sudo lvremove <group>/<name>`: delete a logical volume. It asks first, and `-y` (`--yes`) answers for you\n- `sudo vgremove <group>`: delete a group. With volumes left in it, it asks about each\n- `sudo pvremove <device>`: last, free the device"
@@ -272,7 +273,6 @@
         }
       ],
       "more": [
-        "If `lvcreate` finds an old filesystem in the new space, it asks whether to wipe its mark. Answer `y` only if the old data is not needed.",
         "A partition that held a physical volume can then be deleted with `parted`, as in [Partitions on a GPT disk](/learn/rhcsa-partitions)."
       ]
     },

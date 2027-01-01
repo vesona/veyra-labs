@@ -333,8 +333,9 @@ function Answers({ options, choice, result, pick }: { options: string[]; choice:
               <input type="radio" name="answer" checked={choice === option} onChange={() => pick(option)} />
             </span>
             {/* The words and the mark after them stand on one line, whatever face each is set in. */}
-            <span className="flex min-w-0 flex-1 items-baseline gap-3">
-              <span className="min-w-0 flex-1 font-serif break-words"><KeepOptions text={option} /></span>
+            {/* On a phone a long path takes the whole line, and the mark goes under it instead of on top of it. */}
+            <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+              <span className="min-w-min flex-1 font-serif break-words"><KeepOptions text={option} /></span>
               {!result && <kbd aria-hidden>{i + 1}</kbd>}
               {is && <span className="inline-flex items-baseline gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden className="self-center" /> Answer</span>}
               {missed && <span className="inline-flex items-baseline gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden className="self-center" /> Yours</span>}

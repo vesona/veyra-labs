@@ -150,10 +150,12 @@
       ],
       "goals": [
         {
-          "task": "What comes first?",
-          "record": "Task: grow D: on a virtual machine.\nThere is no free space after D: on its disk.",
-          "answer": "Make the virtual disk larger in the hypervisor.",
-          "working": ["`Resize-Partition` can only use room that the disk has."]
+          "task": "Can D: be made larger as the disk is now?",
+          "record": "Disk 1:  D: 60 GB | E: 20 GB | free 20 GB",
+          "answer": "No. The free space has to come right after D:, and E: stands in between.",
+          "working": [
+            "`E:` is the one that could grow."
+          ]
         }
       ]
     },

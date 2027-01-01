@@ -59,12 +59,9 @@
       ],
       "goals": [
         {
-          "task": "A report says this shows that the user listed all the accounts. What is wrong with that?",
-          "record": "EventID: 4688\nSubjectUserName: j.doyle\nNewProcessName: C:\\Windows\\System32\\net.exe\nCommandLine:",
-          "answer": "What `net.exe` did is not known. It can list, add or delete, depending on what follows its name.",
-          "working": [
-            "The `CommandLine` field is empty."
-          ]
+          "task": "Both settings are on. What does this record give away, and what do you do?",
+          "record": "EventID: 4688\nSubjectUserName: kim\nNewProcessName: C:\\Windows\\System32\\net.exe\nCommandLine: net use Z: \\\\FS1\\data Winter-Lamp-42 /user:kim",
+          "answer": "Kim's password. Have it changed, and limit who can read the log."
         }
       ]
     },

@@ -28,11 +28,11 @@
       ],
       "goals": [
         {
-          "task": "What changed, and why does it matter?",
-          "record": "Nov 12 10:20:03 app02 usermod[914]: add 'temp' to group 'wheel'",
-          "answer": "`temp` was added to `wheel`, so it can now run commands as root.",
+          "task": "Two people were to join the group `printers`. What happened instead?",
+          "record": "Nov 12 10:20:03 web03 usermod[914]: add 'lena' to group 'printers'\nNov 12 10:20:41 web03 usermod[917]: add 'omar' to group 'sudo'",
+          "answer": "`lena` was added as planned. `omar` went into `sudo`, and can now run commands as root.",
           "working": [
-            "`wheel` is the administrator group on Rocky Linux."
+            "`sudo` is the administrator group on Ubuntu."
           ]
         }
       ]
@@ -85,10 +85,11 @@
       ],
       "goals": [
         {
-          "task": "You have removed a stranger's key from the account `deploy`. What else do you look at before you say the way in is closed?",
-          "answer": "- The key lists of every other account, `root` included\n- New accounts and new group members\n- How the key was added in the first place",
+          "task": "A colleague says nobody gained a way in that night. Do you agree?",
+          "record": "/home/web/.ssh/authorized_keys   changed Nov 14 02:14\nauth.log, that night             no useradd, no usermod",
+          "answer": "No. A new key lets someone sign in as `web`, and no account has to be added or changed for it.",
           "working": [
-            "One way in was found, which does not show it was the only one."
+            "Look at each line of the file, and ask whose key it is."
           ]
         }
       ]

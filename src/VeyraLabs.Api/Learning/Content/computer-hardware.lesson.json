@@ -175,11 +175,8 @@
           ]
         },
         {
-          "task": "You must fit memory in a laptop, and do not know how to disconnect its battery. What do you do?",
-          "answer": "Find the maker's manual first.",
-          "working": [
-            "An unplugged laptop still has power from the battery."
-          ]
+          "task": "A PC no longer starts after an evening of work on it: new memory, another cable, and the drive in another slot. Why is this hard to solve, and what do you do?",
+          "answer": "Three things changed at once, so any of them can be the cause. Undo them one at a time, and test after each."
         }
       ]
     },

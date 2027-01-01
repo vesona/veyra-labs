@@ -102,9 +102,12 @@
       ],
       "goals": [
         {
-          "task": "From a server in the same VPC you get this. Does anyone need to change a security group?",
-          "record": "nc: connect to 10.0.2.15 port 9000 (tcp) failed: Connection refused",
-          "answer": "No. The packets reached the server and an answer came back. Nothing listens on port 9000, so look at the program."
+          "task": "Both tests come from the same server. What do they tell you together, and where do you look?",
+          "record": "$ nc -zv -w 3 10.0.2.15 22\nConnection to 10.0.2.15 22 port [tcp/ssh] succeeded!\n$ nc -zv -w 3 10.0.2.15 5432\nnc: connect to 10.0.2.15 port 5432 (tcp) timed out: Operation now in progress",
+          "answer": "The route works, because port 22 answers. Something drops port 5432, so look at the security groups and network ACLs.",
+          "working": [
+            "If nothing listened on port 5432, the server would have refused."
+          ]
         }
       ]
     },

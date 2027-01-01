@@ -68,9 +68,9 @@
       "steps": [{"type": "klist", "see": "The tickets of your sign-in. Outside a domain there are usually none."}],
       "goals": [
         {
-          "task": "Why can it not sign in?",
-          "record": "A PC's clock is 20 minutes slow.\nDomain sign-in fails.",
-          "answer": "Kerberos refuses the time difference."
+          "task": "What does Ana do next, and why?",
+          "record": "08:00  Ana signs in.\n10:00  Ana is added to Finance-Readers.\n10:05  The finance share refuses Ana.",
+          "answer": "Sign out and in again. Ana's tickets still carry the groups of 08:00."
         }
       ]
     },

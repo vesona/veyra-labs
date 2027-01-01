@@ -63,10 +63,12 @@
       ],
       "goals": [
         {
-          "task": "Where do you grant access, and to whom?",
-          "record": "Service account: NT SERVICE\\app on server APP1\nIt must read \\\\FS1\\data",
-          "answer": "On the share and folder on `FS1`, to the computer's account `APP1$`.",
-          "working": ["A virtual account appears on the network as its computer."]
+          "task": "Which account do you name in the folder's permissions?",
+          "record": "Service: BeaconSync\nIt must write to D:\\sync on its own server.\nNo other service may.",
+          "answer": "`NT SERVICE\\BeaconSync`.",
+          "working": [
+            "It belongs to that one service, so no other service gets the access."
+          ]
         }
       ]
     },
@@ -100,9 +102,11 @@
       ],
       "goals": [
         {
-          "task": "Why did it run until Saturday?",
-          "record": "Monday: the password of svc-report is reset.\nAll week: the service runs.\nSaturday: restart, and the service fails.",
-          "answer": "A service signs in only when it starts. The stored password was already old."
+          "task": "You change the password of `svc-report`, the account of a service. What do you do right after it, and how do you know that it worked?",
+          "answer": "Store the new password in the service, then restart it. If it starts, the password is right.",
+          "working": [
+            "Without the restart you would find out at the next one, perhaps months later."
+          ]
         }
       ]
     },

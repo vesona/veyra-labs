@@ -109,15 +109,15 @@
       ],
       "goals": [
         {
-          "task": "A database accepts connections from the web server only and asks for a password. That password is stored on the web server. Someone takes over the web server. How many of the two layers still stand?",
+          "task": "A server asks for a password, and then for a code that it sends by mail. The same password opens the mailbox. Someone learns the password. How many of the two layers still stand?",
           "answer": "Neither.",
           "working": [
-            "- The connection comes from the allowed server\n- The password is there to be read\n- Both layers depended on the web server staying safe"
+            "- The password is known\n- It also opens the mailbox, where the code arrives\n- A code on a separate device would have failed separately"
           ]
         },
         {
-          "task": "The same database also has an account for the web server that may only read one table. What does that change?",
-          "answer": "The attacker can still get in, but can only read that table. That is a layer which did not fail with the web server.",
+          "task": "A web server's account on a database may only read one table. Someone takes over the web server. What does that limit do?",
+          "answer": "The attacker can still get in, but can only read that table.",
           "working": [
             "It limits the damage and does not prevent the entry."
           ]

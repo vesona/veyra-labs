@@ -23,9 +23,9 @@
       "steps": [{"type": "whoami", "see": "Your account name, with the computer or domain it belongs to in front."}],
       "goals": [
         {
-          "task": "Decide without typing. Which of the two failed?",
-          "record": "Sam types the password and sees the desktop.\nOpening a report then says: Access is denied.",
-          "answer": "Authorization. Sam was let in, and then refused one thing."
+          "task": "Decide without typing. For which of the two do you look at groups and rights?",
+          "record": "Kim: \"The user name or password is incorrect.\"\nLee: sees the desktop, but cannot open a shared folder.",
+          "answer": "For Lee. Kim is not signed in yet, so look at Kim's account first."
         }
       ]
     },
@@ -142,9 +142,9 @@
       ],
       "goals": [
         {
-          "task": "Decide without typing. Sam moves from sales to stock. What is the whole change?",
-          "record": "Groups: Sales holds the rights to the sales folder.\nStock holds the rights to the stock folder.",
-          "answer": "- Add Sam to `Stock`\n- Remove Sam from `Sales`\n- Sam signs out and in again"
+          "task": "Decide without typing. Someone steals Ana's password with a false mail. What would have kept the damage small?",
+          "record": "Ana has one account.\nIt is in the group Administrators.\nAna also reads mail with it.",
+          "answer": "- An ordinary account for mail and browsing\n- A separate account for administration"
         }
       ]
     },

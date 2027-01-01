@@ -90,7 +90,7 @@ copy it from the system or a documented format, never invent fields. Put the rea
 
 **A goal is never a question of "Check yourself" again**, in the same or nearly the same words: the check would then only
 ask what was just shown. The two may test the same idea in different situations. A test compares their words, with the
-record above the goal.
+record above the goal. It can't see the same case told in other words, so read the lesson's questions beside your goals.
 
 **Windows commands, on the reader's own PC.** There is no Windows practice server. A Windows lesson with `"ownPc": true`
 shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC (so no goal says it again), and is

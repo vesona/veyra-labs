@@ -45,11 +45,11 @@
       ],
       "goals": [
         {
-          "task": "A busy server. What does this suggest?",
-          "record": "Last line of auth.log.1:   Mon Nov 09 00:00:01\nFirst line of auth.log:    Wed Nov 11 14:00:09",
-          "answer": "Entries were probably removed.",
+          "task": "A Rocky Linux server. Which of these needs an explanation?",
+          "record": "secure-20261025   there\nsecure-20261101   missing\nsecure-20261108   there, ends Nov 08 00:00:02\nsecure            there, starts Nov 08 00:00:05",
+          "answer": "The missing copy, `secure-20261101`.",
           "working": [
-            "- The old file ends Monday 00:00, the new one starts Wednesday 14:00\n- A busy server does not stay silent for two and a half days"
+            "- Rotation deletes the oldest copies first, and an older one is still there\n- The two newest files join up"
           ]
         }
       ]

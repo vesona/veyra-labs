@@ -162,7 +162,7 @@ public sealed partial class LessonTests : IDisposable
         var repeats = from lesson in LessonLibrary.All
                       from goal in lesson.Parts.SelectMany(p => p.Goals ?? [])
                       from check in lesson.Checks
-                      where Math.Max(Alike(goal.Task, check.Prompt), Alike($"{goal.Record} {goal.Task}", check.Prompt)) >= 0.65
+                      where Math.Max(Alike(goal.Task, check.Prompt), Alike($"{goal.Record} {goal.Task}", check.Prompt)) >= 0.55
                       select $"{lesson.Id}, question \"{check.Id}\": {goal.Task}";
         Assert.Empty(repeats.Distinct());
     }

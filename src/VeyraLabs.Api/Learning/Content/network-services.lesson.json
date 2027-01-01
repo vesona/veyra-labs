@@ -79,10 +79,10 @@
       ],
       "goals": [
         {
-          "task": "A site has both records. PCs that use IPv6 fail and those that use IPv4 work. What do you test?",
-          "answer": "The IPv6 address, on its own, for example with `curl -6`.",
+          "task": "A PC has one IPv6 address, `fe80::a1b2:3c4d`. Can it open a website over IPv6?",
+          "answer": "No. That is a link-local address, which works only on its own local network.",
           "working": [
-            "Test the record that is really being used."
+            "The website can still open over IPv4, if the PC has an IPv4 address."
           ]
         }
       ]

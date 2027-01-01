@@ -79,10 +79,9 @@
       ],
       "goals": [
         {
-          "task": "Decide without typing. What happens at the next run?",
-          "record": "Action: powershell.exe -File C:\\scripts\\export.ps1\nSince yesterday the folder is called C:\\ops.",
-          "answer": "It fails. The task still names the old path.",
-          "working": ["The action is text. Renaming a folder does not change it."]
+          "task": "Decide without typing. Typed in the folder C:\\ops, this works. Why can it fail as a task?",
+          "record": "Action: powershell.exe -File export.ps1\nThe script is in C:\\ops.",
+          "answer": "A task does not start in that folder, so it may not find `export.ps1`. Give the full path, `C:\\ops\\export.ps1`."
         }
       ]
     },

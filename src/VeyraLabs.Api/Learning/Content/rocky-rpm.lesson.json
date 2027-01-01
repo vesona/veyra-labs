@@ -258,10 +258,10 @@
       ],
       "goals": [
         {
-          "task": "`/usr/sbin/httpd` is giving trouble. Find the package it belongs to, then list that package's settings files.",
-          "command": "rpm -qf /usr/sbin/httpd\nrpm -qc httpd-core",
-          "output": "/etc/httpd/conf/httpd.conf",
-          "note": "One line of the list is shown here."
+          "task": "The clock service runs the program `/usr/sbin/chronyd`. Find the package it belongs to, then list that package's settings files.",
+          "command": "rpm -qf /usr/sbin/chronyd\nrpm -qc chrony",
+          "output": "/etc/chrony.conf\n/etc/chrony.keys\n/etc/logrotate.d/chrony\n/etc/sysconfig/chronyd",
+          "note": "This is what the second command prints."
         },
         {
           "task": "Add the line `# checked` to the end of `/etc/httpd/conf/httpd.conf`. Then find the package the file belongs to, and see how that package now sees it.",

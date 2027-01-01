@@ -100,9 +100,9 @@
           "note": "Use your own gateway's address in place of the one shown."
         },
         {
-          "task": "How far did you get, and where do you look?",
-          "record": "Address is normal.\nping gateway : no answer",
-          "answer": "Only as far as the PC. Look between the PC and the router."
+          "task": "A colleague says the files server is down. Do you agree?",
+          "record": "ping files.office.lan : no answer\nTest-NetConnection files.office.lan -Port 445\nTcpTestSucceeded : True",
+          "answer": "No. It answers on port 445, so it is up. Some machines are set not to answer a ping."
         }
       ]
     }

@@ -27,9 +27,9 @@
       ],
       "goals": [
         {
-          "task": "What happens?",
-          "record": "A backup program is set to start from a user's Run key.\nThe server restarts at night. Nobody signs in.",
-          "answer": "It does not start. A Run key waits for a sign-in."
+          "task": "Which kind of place do you look in first?",
+          "record": "A program starts at 03:00 every night.\nNobody is signed in at that time.",
+          "answer": "Scheduled tasks. A time is a trigger, and a Run key waits for a sign-in."
         }
       ]
     },

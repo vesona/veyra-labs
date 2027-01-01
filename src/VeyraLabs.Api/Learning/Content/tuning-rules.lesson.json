@@ -27,10 +27,10 @@
       ],
       "goals": [
         {
-          "task": "The rule is raised from 5 failures to 50. What is gained, and what is lost?",
-          "answer": "Fewer false alarms from mistyped passwords. Any attack with fewer than 50 tries is now missed.",
+          "task": "The rule is lowered from 5 failures to 3. What does it catch now that it missed before, and what do people notice?",
+          "answer": "It catches the stranger with 4 tries at 23:00. It also fires for everyone who mistypes a password three times, so there are more false alarms.",
           "working": [
-            "A higher bar is harder to reach for everyone, attackers included."
+            "A lower bar is easier to reach for everyone."
           ]
         }
       ]

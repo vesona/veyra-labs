@@ -45,9 +45,9 @@
       ],
       "goals": [
         {
-          "task": "How do you read this?",
-          "record": "03:00:01  4624  type 3   admin  10.0.0.44\n03:00:03  4624  type 10  admin  10.0.0.44",
-          "answer": "One remote desktop sign-in."
+          "task": "What did Lena do?",
+          "record": "09:14:02  4624  type 7  lena  on PC-22\n09:14:40  4624  type 3  lena  on FS01, from PC-22",
+          "answer": "Unlocked the screen of `PC-22`, then opened something on `FS01` over the network."
         }
       ]
     },

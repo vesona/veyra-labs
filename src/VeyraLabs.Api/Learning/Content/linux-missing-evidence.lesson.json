@@ -59,10 +59,11 @@
       ],
       "goals": [
         {
-          "task": "A server has one rule, the watch above. Which question can its audit records answer?",
-          "answer": "Who used `/etc/app/secret.conf`, from the time the rule was set.",
+          "task": "The only rule is the watch above. Which of these three does it record?",
+          "record": "kim:  sudo cat /etc/app/secret.conf\nlee:  sudo cp /etc/app/app.conf /tmp\nana:  sudo vim /etc/app/secret.conf",
+          "answer": "Those of `kim` and `ana`.",
           "working": [
-            "Nothing is recorded about other files or about which programs ran."
+            "`lee` used another file in the same folder, and the rule watches one file."
           ]
         },
         {

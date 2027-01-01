@@ -82,11 +82,9 @@
       ],
       "goals": [
         {
-          "task": "A server sends its events to a collector. Its log is emptied at 03:00, and you care about a sign-in at 02:50. Where do you look?",
-          "answer": "At the log collector.",
-          "working": [
-            "It received the sign-in before the log was emptied."
-          ]
+          "task": "You care about a sign-in at 02:50. What can you say about it?",
+          "record": "FS02:       log emptied at 03:00\nCollector:  last event from FS02 at 01:15",
+          "answer": "- It was not sent before the log was emptied, so this record is lost\n- Other logs on `FS02` may still show something\n- Ask why the sending stopped at 01:15"
         }
       ]
     },

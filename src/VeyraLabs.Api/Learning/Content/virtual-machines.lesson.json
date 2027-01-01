@@ -59,8 +59,8 @@
       ],
       "goals": [
         {
-          "task": "A database container was removed and a new one started from a newer image. What decides whether the records are still there?",
-          "answer": "Where the records were kept. In a volume or a mounted folder they are still there, as long as the new container uses the same one. Inside the removed container they are gone."
+          "task": "Someone added a missing package by hand inside a running container. Later it was removed and started again from the same image. What is left of the package, and how should it have been added?",
+          "answer": "Nothing is left. Add the package to the image, and start new containers from that."
         }
       ]
     },
@@ -92,9 +92,12 @@
       ],
       "goals": [
         {
-          "task": "The page opens inside the VM and from the host. It does not open from another computer. The VM uses NAT. What do you do next?",
-          "record": "In the VM:       page opens\nOn the host:     page opens\nOther computer:  timed out",
-          "answer": "Forward a port of the host to the VM's port, then test from the other computer. If it still fails, check the host's firewall."
+          "task": "What do you change first, and where do you test it?",
+          "record": "In the VM:            page opens\nOn the host:          no answer\nThe page listens on:  127.0.0.1:8080",
+          "answer": "Make the page listen on the VM's network address, then test from the host. At `127.0.0.1` it answers only inside the VM.",
+          "working": [
+            "Other computers come later: the host is the first step that fails."
+          ]
         }
       ]
     },

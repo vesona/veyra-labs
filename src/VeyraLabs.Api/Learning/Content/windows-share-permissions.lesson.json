@@ -68,9 +68,9 @@
           "working": ["Count all of her groups. Both lists then allow changes."]
         },
         {
-          "task": "What can they do on the server itself?",
-          "record": "Share: Read\nNTFS: Modify\nOpened as D:\\plans on the server",
-          "answer": "Modify. A local path does not pass the share list."
+          "task": "Lee can read the files over the network. What more can Lee do on the server itself, by local path?",
+          "record": "Share: Everyone Full Control\nNTFS:  Lee Read",
+          "answer": "Nothing more. NTFS allows only reading, and it counts both ways."
         }
       ]
     },

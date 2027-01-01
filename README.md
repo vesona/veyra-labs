@@ -14,7 +14,7 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 - **95 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and eleven jobs on a simulated Windows Server
 - **13 jobs in a terminal in your browser**: a practice AWS account, networks across several sites, and server security
-- **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams, and 23 tasks on
+- **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and six timed mock exams, and 23 tasks on
   two real servers of your own
 - **33 security investigations**, SOC shifts with a queue of alerts, and four network incidents
 - **168 lessons** and **over 800 review questions**

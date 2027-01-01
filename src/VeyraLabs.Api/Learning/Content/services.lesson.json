@@ -158,6 +158,7 @@
       "goals": [
         {
           "task": "From the list of loaded services, show only the line of the SSH service.",
+          "note": "On current Ubuntu, SSH is listed only once someone has connected.",
           "command": "systemctl list-units --type=service | grep ssh",
           "output": "  ssh.service     loaded active running OpenBSD Secure Shell server"
         },

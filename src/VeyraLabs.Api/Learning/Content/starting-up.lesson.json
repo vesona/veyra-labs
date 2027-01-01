@@ -94,7 +94,7 @@
         {
           "command": "systemctl get-default; systemctl is-enabled ssh",
           "output": "multi-user.target\nenabled",
-          "note": "Both answers matter after a restart: the service must be enabled, and the target that wants it must be the one started."
+          "note": "Both answers matter after a restart: the service must be enabled, and the target that wants it must be the one started. On current Ubuntu, `ssh.socket` starts SSH when someone connects, so `ssh` can say `disabled` there and still work."
         }
       ],
       "goals": [
@@ -125,7 +125,7 @@
         },
         {
           "type": "journalctl -b --no-pager",
-          "see": "Read from the top. The first message gives the reason, and the two after it report the result.",
+          "see": "Read from the top. Find the message that gives the reason. The ones after it report the result.",
           "output": "Jan 01 03:35:28 veyra-sim sync: Failed at step EXEC spawning /usr/local/bin/sync-files: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: sync.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start sync.service - Demo file sync."
         }
       ],

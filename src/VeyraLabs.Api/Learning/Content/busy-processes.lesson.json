@@ -104,7 +104,7 @@
           "task": "What is the number of the SSH server’s process? Find its line.",
           "command": "ps aux | grep sshd",
           "output": "root       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
-          "note": "`grep <word>` keeps the lines with that word. `sshd` is the program that lets people sign in over the network."
+          "note": "`grep <word>` keeps the lines with that word. `sshd` is the program that lets people sign in over the network. On current Ubuntu it runs only once someone has connected."
         }
       ],
       "more": [
@@ -124,7 +124,7 @@
       "steps": [
         {
           "type": "systemctl status 812",
-          "see": "`812` is the process number of the SSH server, and this is its service.",
+          "see": "`812` is the process number of the SSH server, and this is its service. On current Ubuntu it runs only once someone has connected.",
           "output": "● ssh.service - OpenBSD Secure Shell server\n     Active: active (running)\n   Main PID: 812 (sshd)"
         },
         {

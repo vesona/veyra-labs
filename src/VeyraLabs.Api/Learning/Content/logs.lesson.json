@@ -82,7 +82,7 @@
       "steps": [
         {
           "type": "journalctl -u web --no-pager",
-          "see": "The first line is the most useful: the program that the service should run is missing.",
+          "see": "The most useful line names the program that the service should run: it is missing.",
           "output": "Jan 01 03:35:28 veyra-sim web: Failed at step EXEC spawning /usr/local/bin/start-web: No such file or directory\nJan 01 03:35:28 veyra-sim systemd[1]: web.service: Failed with result 'exit-code'.\nJan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server."
         },
         {
@@ -100,7 +100,7 @@
         {
           "command": "journalctl -u web -p err --no-pager",
           "output": "Jan 01 03:35:28 veyra-sim systemd[1]: Failed to start web.service - Demo web server.",
-          "note": "Only the report that the start failed counts as an error here. The line that says why is filtered out."
+          "note": "Only the report that the start failed counts as an error here. The line that says why is filtered out. A real server can mark that line as an error too, so try both ways."
         }
       ],
       "goals": [

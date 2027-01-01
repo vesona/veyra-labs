@@ -30,7 +30,7 @@
       "text": [
         "Run `journalctl` with `sudo` (or as a member of `wheel`, `adm` or `systemd-journal`) to see everything. Useful filters: `-u <name>` one service, `-t <name>` one program, `-n 20` last lines, `-f` follow, `-k` kernel, `-b` this boot, `--since \"1 hour ago\"` or `--since today`, and `_PID=123`. Filters combine.",
         "`--since` and `--until` take a date with a time too. `--since \"2026-12-28 13:00\" --until \"2026-12-28 14:00\"` shows one hour of that day. `yesterday` and `today` both mean midnight, so `--since yesterday --until today` is the whole of yesterday.",
-        "`-p err` shows that priority and worse. The levels run `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug` (0 to 7)."
+        "Each message has a **priority**, how serious it is. `-p err` shows that priority and worse. The levels run `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug` (0 to 7)."
       ],
       "walk": [
         {
@@ -47,7 +47,7 @@
         {
           "command": "logger -p user.warning \"backup drive is almost full\"\njournalctl -p warning -n 1",
           "output": "Dec 29 17:39:35 servera student[2638]: backup drive is almost full",
-          "note": "`logger` writes a message of your own, handy for testing; its tag is your user name. `-p warning` skips the lines that `sudo` logs about itself."
+          "note": "`logger` writes a message of your own, handy for testing; its tag is your user name. `user.warning` means: from a user, at the level warning. `-p warning` skips the lines that `sudo` logs about itself."
         }
       ],
       "exercise": {"task": "Write your own message `test from me` to the journal, at the level `warning`, then show the newest warning.", "command": "logger -p user.warning \"test from me\"\nsudo journalctl -p warning -n 1", "output": "Dec 31 23:38:30 servera student: test from me"}
@@ -70,8 +70,7 @@
           "output": "Specifying boot ID or boot offset has no effect, no persistent journal was found.",
           "note": "Nothing from an earlier boot is available."
         }
-      ],
-      "exercise": {"task": "Make sure the journal is kept on disk: set it in a drop-in file of your own, restart the journal service and check the folder.", "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf\nsudo systemctl restart systemd-journald\nsudo journalctl --flush\nls -d /var/log/journal", "output": "[Journal]\nStorage=persistent\n/var/log/journal"}
+      ]
     },
     {
       "title": "Make it persistent",
@@ -96,7 +95,8 @@
           "output": "Archived and active journals take up 16M in the file system.",
           "note": "How much space the journal uses. Keep the `sudo`: members of `wheel` can read the new folder only after a restart."
         }
-      ]
+      ],
+      "exercise": {"task": "Make sure the journal is kept on disk: set it in a drop-in file of your own, restart the journal service and check the folder.", "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf\nsudo systemctl restart systemd-journald\nsudo journalctl --flush\nls -d /var/log/journal", "output": "[Journal]\nStorage=persistent\n/var/log/journal"}
     }
   ],
   "pitfalls": [

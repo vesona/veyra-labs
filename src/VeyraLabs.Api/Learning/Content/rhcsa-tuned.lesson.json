@@ -14,7 +14,7 @@
     {
       "title": "What TuneD is",
       "text": [
-        "**TuneD** is a service that applies a set of performance and power settings, called a **profile**, in one step: kernel values, disk and CPU settings and more. You choose the profile that matches what the machine does, instead of changing each value by hand.",
+        "**TuneD** is a service that applies a set of performance and power settings, called a **profile**, in one step: settings of the kernel (the core of the system), of disks, of the processor and more. You choose the profile that matches what the machine does, instead of changing each value by hand.",
         "The package is `tuned` and the control command is `tuned-adm`. The service must be running and enabled, or nothing is applied after a reboot."
       ],
       "walk": [

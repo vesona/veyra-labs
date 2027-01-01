@@ -14,8 +14,10 @@
   ],
   "skills": [
     "storage",
-    "files",
     "lvm"
+  ],
+  "keywords": [
+    "files"
   ],
   "ticket": "/data will soon need more room. It is an ext4 filesystem on the logical volume data in the group vg0. Make the volume and its filesystem about {about}, between {low} and {high} MiB, without losing what is on it. This is graded after a restart, as in the exam.",
   "variables": {

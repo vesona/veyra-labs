@@ -13,9 +13,12 @@
     "sudo"
   ],
   "skills": [
+    "scheduling",
+    "linux-permissions",
+    "systemd"
+  ],
+  "keywords": [
     "cron",
-    "permissions",
-    "services",
     "troubleshooting"
   ],
   "ticket": "{user}'s sales report, /usr/local/bin/sales-report, should add a line to /var/log/sales/report.log every day at {at}, run by cron as {user}. Nothing has arrived for days. Find and fix every reason. Do not make anything writable by everyone, and keep {user}'s other scheduled job.",

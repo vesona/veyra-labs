@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "journal",
     "log-analysis"
+  ],
+  "keywords": [
+    "journal"
   ],
   "ticket": "The {name} job reports that something failed. Save the error messages it logged to /root/errors.txt. Only messages of priority error or worse, not the ordinary progress messages.",
   "variables": {

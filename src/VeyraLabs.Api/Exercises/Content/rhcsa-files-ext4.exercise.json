@@ -14,8 +14,10 @@
   ],
   "skills": [
     "storage",
-    "files",
     "lvm"
+  ],
+  "keywords": [
+    "files"
   ],
   "ticket": "Make a volume group {group} on /dev/{disk} and in it a {mib} MiB logical volume {volume}. Format it as ext4 and mount it on /srv/{folder} at every start. This is graded after a restart, as in the exam.",
   "variables": {

@@ -13,6 +13,9 @@
   ],
   "skills": [
     "lvm",
+    "storage"
+  ],
+  "keywords": [
     "filesystems"
   ],
   "ticket": "Since this server restarted, /srv/reports is empty. The reports were on their own logical volume (a separate piece of disk space). Get them back, and make sure they are still there after the next {event}.",

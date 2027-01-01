@@ -12,7 +12,9 @@
     "Basic Linux commands"
   ],
   "skills": [
-    "permissions",
+    "linux-permissions"
+  ],
+  "keywords": [
     "troubleshooting"
   ],
   "ticket": "The user reporter runs /opt/reports/collect.sh every night, and it fails. Fix it so that it works when reporter runs it. /etc/reports/db.conf holds a password: only root may change it, and only root and the group reporter may read it. Do not make anything writable by everyone.",

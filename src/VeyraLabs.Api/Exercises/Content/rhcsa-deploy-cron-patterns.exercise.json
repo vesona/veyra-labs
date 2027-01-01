@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "cron",
     "scheduling"
+  ],
+  "keywords": [
+    "cron"
   ],
   "variables": {
     "user": [

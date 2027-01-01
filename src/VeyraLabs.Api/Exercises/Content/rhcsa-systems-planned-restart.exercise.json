@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "systemd",
-    "boot-process"
+    "systemd"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "ticket": "Somebody planned to switch servera off in a few hours. The team wants a restart in its place: at {time}, with the message \"{message}\" for everyone who is logged in. Change the plan. Then save the line in which the server tells its new plan (\"... scheduled for ...\") in /root/{file}, and leave the plan in place.",
   "variables": {

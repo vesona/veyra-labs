@@ -14,8 +14,10 @@
   ],
   "skills": [
     "processes",
-    "priority",
     "systemd"
+  ],
+  "keywords": [
+    "priority"
   ],
   "ticket": "The {name} service does heavy work that is not urgent. It should always run with a niceness of {nice}, also after the server restarts. You may restart it, but it must be running in the end.",
   "variables": {

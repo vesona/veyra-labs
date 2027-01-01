@@ -2,7 +2,7 @@
   "id": "disk-space",
   "order": 17,
   "title": "No space left on device",
-  "skill": "log-analysis",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 20,
   "summary": "A full filesystem breaks programs that did nothing wrong. Find which one is full, then what filled it.",

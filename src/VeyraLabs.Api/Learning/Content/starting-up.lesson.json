@@ -2,7 +2,7 @@
   "id": "starting-up",
   "order": 54,
   "title": "How a server starts, and where it can stop",
-  "skill": "log-analysis",
+  "skill": "systemd",
   "difficulty": 3,
   "minutes": 25,
   "summary": "Each stage hands over to the next. Where a start stops tells you what to repair, and which console you need.",

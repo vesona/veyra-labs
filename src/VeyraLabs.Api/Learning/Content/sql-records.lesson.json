@@ -2,7 +2,7 @@
   "id": "sql-records",
   "order": 79,
   "title": "SQL: look up a record and change just that one",
-  "skill": "shell",
+  "skill": "sql",
   "difficulty": 2,
   "minutes": 30,
   "summary": "Many support tickets end in a database. Asking it a question is safe. Changing it needs care, because it does exactly what you wrote.",

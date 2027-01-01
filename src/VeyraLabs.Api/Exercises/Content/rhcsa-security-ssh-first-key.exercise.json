@@ -13,7 +13,9 @@
     "ssh"
   ],
   "skills": [
-    "ssh",
+    "ssh"
+  ],
+  "keywords": [
     "keys"
   ],
   "ticket": "SSH lets you log in to another machine. A key can replace the password: it is a pair of files, a private one that stays on servera and a public one that goes to serverb. Let student on servera log in to student@serverb with a key and no passphrase, so that `ssh student@serverb` asks for nothing. 1: make the key pair. 2: copy the public key to serverb. 3: log in to check, then type exit. student's password on serverb is student.",

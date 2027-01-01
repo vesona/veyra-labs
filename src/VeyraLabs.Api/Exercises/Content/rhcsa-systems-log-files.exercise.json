@@ -13,7 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "logs",
+    "log-analysis",
+    "shell"
+  ],
+  "keywords": [
     "grep"
   ],
   "variables": {

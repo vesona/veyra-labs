@@ -139,6 +139,8 @@ public static partial class Scoring
         var skills = QuestionBank.All.DistinctBy(q => q.Id).ToDictionary(q => q.Id, q => q.Skill);
         return QuestionBank.All.Select(q => (q.Skill, Answer: Unmarked(q.Answer), q.Id))
             .Concat(FormerAnswers.All.Where(f => skills.ContainsKey(f.Id)).Select(f => (Skill: skills[f.Id], Answer: Unmarked(f.Answer), f.Id)))
+            .SelectMany(q => SkillNames.AskedUnder.GetValueOrDefault(q.Skill, []).Prepend(q.Skill).Select((skill, late) => (Skill: skill, q.Answer, q.Id, Late: late)))
+            .OrderBy(q => q.Late) // a question's own topic goes before one it was asked under once
             .DistinctBy(q => (q.Skill, q.Answer)).ToDictionary(q => (q.Skill, q.Answer), q => q.Id);
     }
 
@@ -221,6 +223,7 @@ public static partial class Scoring
                 asked.Dequeue();
                 if (RhcsaQuestions.Contains(Originals.GetValueOrDefault((answer.Skill, Unmarked(answer.Answer))) ?? answer.QuestionId) != rhcsa
                     && RhcsaQuestions.Contains(answer.QuestionId) != rhcsa) continue;
+                var skill = answer.Skill;
                 // Another system's question is in the history but not in the score of the one being shown.
                 if (answer.Source == "drill")
                 {
@@ -234,17 +237,18 @@ public static partial class Scoring
                 }
                 // A question that counts in its own right earns under its own id, even if another has the same answer.
                 else if ((content.ContainsKey(answer.QuestionId) ? answer.QuestionId : Originals.GetValueOrDefault((answer.Skill, Unmarked(answer.Answer)))) is { } id
-                    && content.ContainsKey(id))
+                    && content.TryGetValue(id, out var question))
                 {
+                    skill = question.Skills[0]; // a rewording may have been saved under the topic its question had then
                     // The latest answer counts: getting it wrong takes the point back. With a hint it is worth half.
                     if (!answer.Correct) Lose(id);
                     else Earn(id, Math.Max(earned.GetValueOrDefault(id), answer.Hinted ? 0.5 : 1));
                 }
-                var v = values.GetValueOrDefault(answer.Skill);
+                var v = values.GetValueOrDefault(skill);
                 v.Last = v.Last > answer.At ? v.Last : answer.At;
-                values[answer.Skill] = v;
-                var t = tally.GetValueOrDefault(answer.Skill);
-                tally[answer.Skill] = (t.Asked + 1, t.Right + (answer.Correct ? 1 : 0));
+                values[skill] = v;
+                var t = tally.GetValueOrDefault(skill);
+                tally[skill] = (t.Asked + 1, t.Right + (answer.Correct ? 1 : 0));
             }
         }
         foreach (var attempt in attempts.Where(a => a.Status == "completed").OrderBy(a => a.EndedAt))

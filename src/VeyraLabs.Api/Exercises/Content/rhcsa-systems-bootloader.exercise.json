@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "boot-process",
     "systemd"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "ticket": "Two changes to the boot loader, both lasting: the menu must wait {seconds} seconds, and every installed kernel must start with {arg}.",
   "variables": {

@@ -19,7 +19,7 @@ import { Alert, Button, Difficulty, KeepOptions, Modal, Note, Page, Title, Toggl
 import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
-type QuestionSet = { categories: { id: string; count: number }[]; fromHistory: number; questions: Question[]; answered: number; correct: number; held: number; writing: boolean; every: number; due: number }
+type QuestionSet = { categories: { id: string; count: number }[]; fromHistory: number; questions: Question[]; answered: number; correct: number; held: number; writing: boolean; every: number; due: number; topic: string }
 type Result = { correct: boolean; answer: string; explanation: string; skill: string; before: number; after: number; source: string; picture: string }
 
 const TOPIC = 'veyralabs.questions.topic'
@@ -54,6 +54,11 @@ export default function Questions() {
     setFailure('')
     request<QuestionSet>(first ? `/api/questions?id=${encodeURIComponent(first)}` : `/api/questions?category=${encodeURIComponent(category)}`).then((next) => {
       if (mine !== turn.current) return
+      // A topic remembered from an earlier version may have another name now.
+      if (next.topic !== category && !first) {
+        localStorage.setItem(TOPIC, next.topic)
+        return setTopic(next.topic)
+      }
       setSet(next)
       setAt(0)
       setChoice('')

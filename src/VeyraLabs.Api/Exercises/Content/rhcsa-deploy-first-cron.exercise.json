@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "cron",
     "scheduling"
+  ],
+  "keywords": [
+    "cron"
   ],
   "ticket": "cron runs commands on a timetable. Each user has a table of jobs, called a crontab, and each line is five time fields and then a command. Make the script /usr/local/bin/{name} run as {user} every day at {at}. Keep the job that {user} already has. 1: look at the table. 2: add your line. 3: look again.",
   "variables": {

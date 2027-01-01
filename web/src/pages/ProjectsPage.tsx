@@ -23,7 +23,7 @@ import { simulationOf, systemName } from '../lib/systems'
 
 type Project = {
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; brief: string
-  prerequisites: string[]; requirements: number; skills: string[]; attempts: number; completed: boolean
+  prerequisites: string[]; requirements: number; skills: string[]; keywords: string[]; attempts: number; completed: boolean
   bestScore: number | null; openAttemptId: string | null; custom: boolean; wholeVm: boolean; onThisComputer: boolean; program: string | null
   needs?: NeedsKind | null
 }
@@ -65,7 +65,7 @@ export default function ProjectsPage() {
     setSearch({}, { replace: true })
   }, [data, wanted, setSearch])
   const filters = useFilters('projects', data ?? [], [{ id: 'topic', name: 'Topic', of: (p) => p.category }, byLevel(), byState(progressOf, 'Completed'), byNeeds()],
-    { sorts: [easiest(), hardest(), byTopic((p) => p.category), byName()], text: (p) => `${p.title} ${p.brief} ${p.category} ${p.skills.map(skillName).join(' ')}` })
+    { sorts: [easiest(), hardest(), byTopic((p) => p.category), byName()], text: (p) => `${p.title} ${p.brief} ${p.category} ${p.skills.map(skillName).join(' ')} ${p.keywords.join(' ')}` })
   const [making, setMaking] = useState(false)
   const [picks, setPicks] = useRemembered<string | undefined>('projects.sheet', undefined)
   const beside = useWide()

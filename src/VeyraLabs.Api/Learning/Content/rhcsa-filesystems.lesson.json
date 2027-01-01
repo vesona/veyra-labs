@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 228,
   "title": "XFS, ext4 and VFAT",
-  "skill": "disk-space",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 18,
   "summary": "Make a filesystem, label it, mount it, use it and unmount it.",

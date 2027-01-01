@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "logs",
+    "log-analysis"
+  ],
+  "keywords": [
     "journal"
   ],
   "ticket": "The program {name} writes to the system journal, and it has reported several errors. The team asks about one of them: the error between {from} and {to} yesterday, by the clock of servera. Find it, and save only its error number in /root/{file}.",

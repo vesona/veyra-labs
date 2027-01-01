@@ -13,9 +13,11 @@
     "sudo"
   ],
   "skills": [
-    "dnf",
-    "rpm",
     "packages"
+  ],
+  "keywords": [
+    "dnf",
+    "rpm"
   ],
   "ticket": "servera has no internet and no repository. The httpd package and everything it needs are in /opt/packages as .rpm files. Install httpd from them.",
   "operations": [

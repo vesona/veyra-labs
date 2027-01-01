@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 233,
   "title": "NFS network filesystems",
-  "skill": "disk-space",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 30,
   "summary": "Mount a folder shared by another server, by hand and at boot, and unmount it.",

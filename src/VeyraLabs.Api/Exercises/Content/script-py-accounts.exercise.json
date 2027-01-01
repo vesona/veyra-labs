@@ -17,6 +17,9 @@
   "skills": [
     "scripting",
     "apis",
+    "users-groups"
+  ],
+  "keywords": [
     "user accounts"
   ],
   "prerequisites": [

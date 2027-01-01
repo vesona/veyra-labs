@@ -13,8 +13,7 @@
     "sudo"
   ],
   "skills": [
-    "systemd",
-    "services"
+    "systemd"
   ],
   "ticket": "A service is a program that runs in the background. The service {unit} {what}, but on this server it is off. 1: look at its state. Is it running now, and will it start with the server? 2: start it. 3: make it start with the server from now on. 4: look at its state again.",
   "variables": {

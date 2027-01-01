@@ -13,9 +13,12 @@
     "sudo"
   ],
   "skills": [
+    "users-groups",
+    "linux-permissions",
+    "scheduling"
+  ],
+  "keywords": [
     "user accounts",
-    "groups",
-    "permissions",
     "cron"
   ],
   "ticket": "{old} has moved to another team and {new} takes over the release report. 1) Add {new} to the group releases, without taking away any other group. 2) The folder /srv/releases must belong to root and the group releases. Members can create files in it, those files belong to releases, and others cannot get in. 3) {old}'s crontab runs /usr/local/bin/release-report at {at}, Monday to Friday. Move that job to {new}. It must keep adding to /srv/releases/release.log, and the old lines must stay. 4) Nobody may log in as {old}, not even with an SSH key, but the account stays.",

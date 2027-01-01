@@ -2,7 +2,7 @@
   "id": "inodes-and-links",
   "order": 43,
   "title": "Names, inodes and links",
-  "skill": "log-analysis",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 25,
   "summary": "A file name is only an entry pointing at the file itself. That explains hard links, symbolic links and deleting.",

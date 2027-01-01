@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 222,
   "title": "Setting up repositories",
-  "skill": "dnf",
+  "skill": "packages",
   "difficulty": 2,
   "minutes": 35,
   "summary": "Write .repo files for a server, a folder or an install disc, check signatures, and know Red Hat's CDN.",

@@ -16,7 +16,9 @@
   ],
   "skills": [
     "scripting",
-    "apis",
+    "apis"
+  ],
+  "keywords": [
     "automation"
   ],
   "prerequisites": [

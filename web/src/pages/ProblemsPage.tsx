@@ -39,7 +39,7 @@ export default function ProblemsPage() {
   const filters = useFilters('problems', ordered, [
     { id: 'topic', name: 'Topic', of: about }, byLevel(), byState(progressOf, 'Solved'), { id: 'tool', name: 'Command', of: (e) => e.tools }, byNeeds(),
   ], {
-    text: (e) => `${e.title} ${about(e)} ${e.ticket} ${e.tools.join(' ')} ${e.skills.map(skillName).join(' ')}`, found,
+    text: (e) => `${e.title} ${about(e)} ${e.ticket} ${e.tools.join(' ')} ${e.skills.map(skillName).join(' ')} ${e.keywords.join(' ')}`, found,
     // A search by meaning lists its results in one run, best first.
     sorts: [usual(found ? (entries) => [{ title: 'Search results', entries }] : easiest<Exercise>().groups), easiest(), hardest(), byTopic(about), byName()],
     // Two settings say what the list starts with. They show as chosen filters, so they can be taken off here.

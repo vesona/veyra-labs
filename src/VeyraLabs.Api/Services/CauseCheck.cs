@@ -1,6 +1,7 @@
 using System.Text.Json;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Questions;
 
 namespace VeyraLabs.Api.Services;
@@ -65,6 +66,7 @@ public sealed partial class AttemptService
     {
         if (resultJson.Length == 0) return null;
         var debrief = JsonSerializer.Deserialize(resultJson, AppJson.Default.Debrief);
+        if (debrief is { Skills: { } skills }) debrief = debrief with { Skills = SkillNames.Now(skills) };
         return debrief?.Held is null ? debrief : new Debrief(debrief.Card, "", [], []) { Asking = true };
     }
 }

@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "journal",
     "log-analysis"
+  ],
+  "keywords": [
+    "journal"
   ],
   "lessons": [
     "rhcsa-logs"

@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 220,
   "title": "Installing software with dnf",
-  "skill": "dnf",
+  "skill": "packages",
   "difficulty": 1,
   "minutes": 35,
   "summary": "Find, install, update and remove packages, and undo a change.",

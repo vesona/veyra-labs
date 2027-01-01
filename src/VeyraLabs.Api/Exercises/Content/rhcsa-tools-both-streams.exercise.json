@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "redirection",
     "shell"
+  ],
+  "keywords": [
+    "redirection"
   ],
   "variables": {
     "name": [

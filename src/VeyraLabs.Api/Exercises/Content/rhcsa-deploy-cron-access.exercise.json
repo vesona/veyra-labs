@@ -13,9 +13,11 @@
     "sudo"
   ],
   "skills": [
-    "cron",
-    "permissions",
-    "scheduling"
+    "scheduling",
+    "linux-permissions"
+  ],
+  "keywords": [
+    "cron"
   ],
   "ticket": "On servera only root and {user} may use crontab. {other} and everyone else must be refused. {user} also needs /usr/local/bin/{name} to run every day at {at}.",
   "variables": {

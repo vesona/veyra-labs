@@ -2,7 +2,7 @@
   "id": "git-basics",
   "order": 59,
   "title": "Git: a history you can go back to",
-  "skill": "shell",
+  "skill": "git",
   "difficulty": 2,
   "minutes": 30,
   "summary": "Record changes to text files, see what changed, and undo it safely.",

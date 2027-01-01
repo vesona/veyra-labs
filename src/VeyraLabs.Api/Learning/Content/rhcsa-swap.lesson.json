@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 230,
   "title": "Swap space",
-  "skill": "disk-space",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 14,
   "summary": "Add swap on a partition, a file or a logical volume, and keep it after a reboot.",

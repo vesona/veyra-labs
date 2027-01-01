@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "at",
     "scheduling"
+  ],
+  "keywords": [
+    "at"
   ],
   "ticket": "The script /usr/local/bin/{name} has to run one time only, as root, the next time it is {time}. Schedule it. The service that runs one-time jobs is switched off. Start it, and make it start at every boot.",
   "variables": {

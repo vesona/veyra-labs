@@ -12,8 +12,11 @@
     "The RHCSA practice tasks of each topic"
   ],
   "skills": [
-    "boot-process",
-    "storage",
+    "systemd",
+    "storage"
+  ],
+  "keywords": [
+    "boot process",
     "filesystems"
   ],
   "lessons": [

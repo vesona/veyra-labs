@@ -14,7 +14,10 @@
     "Cope with empty files and empty results"
   ],
   "skills": [
-    "linux-files"
+    "shell"
+  ],
+  "keywords": [
+    "linux files"
   ],
   "prerequisites": [
     "Reading a log file",

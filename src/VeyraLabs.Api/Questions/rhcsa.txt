@@ -716,7 +716,7 @@ e A directory starts from 777, a file from 666. Taking 027 away from 777 leaves 
 - The group of their owner's umask
 h The special bit speaks about files that are still to come.
 e `setgid` gives the directory's group to new files. For old ones run `chgrp -R web /srv/team`.
-# shell
+# scripting
 = rocky-ex-test-d 2 @rhcsa-script-basics
 ? `p` is `/etc/hosts`. What does this print? `[ -d "$p" ] || echo one; [ -e "$p" ] && echo two`
 + one, then two
@@ -1213,7 +1213,7 @@ e `systemd` waits for each filesystem in `/etc/fstab`. Sign in with root's passw
 - `/etc/kernel/version`
 h It is not a file on the disk.
 e `/proc/cmdline` holds the options the running kernel was started with. The other files only show what was meant to happen.
-# shell
+# scripting
 = rocky-ex-loop-args 3 @rhcsa-script-loops
 ? A script holds `for a in $@; do echo "$a"; done`. You run it with `"my file" notes`. How many lines does it print?
 + Three
@@ -1264,7 +1264,7 @@ h `-d` says where to cut, and `-f` picks pieces by their number.
 e The pieces are `ana`, `x`, `1001` and `web`. `-f1,3` keeps the first and third, joined by the same separator.
 
 d 7
-# disk-space
+# storage
 = rocky-ex-lsblk-f 2 @rhcsa-filesystems
 ? `lsblk -f` shows `sdb1` with `FSTYPE` `xfs`, a `UUID` and an empty `MOUNTPOINTS` column. What is true about `sdb1`?
 + It holds a filesystem that is not mounted
@@ -1686,7 +1686,7 @@ e `xfs_growfs /data` grows it to fill the volume. XFS grows only while mounted. 
 - `vgcreate data /dev/sdd`, then `lvextend`
 h The group needs the space before a volume can take it.
 e `vgextend` adds the disk to the group and prepares it if needed. Then the volume can grow.
-# disk-space
+# storage
 = rocky-ex-swapon-show 2 @rhcsa-swap
 ? `free -h` shows 1.5 GiB of swap, and you expected 2 GiB. Which command shows which areas are in use and their sizes?
 + `swapon --show`
@@ -1998,6 +1998,7 @@ e `0.0.0.0` means it accepts on all IPv4 addresses, so it runs. A silent timeout
 - interface
 h It is the short name for the interface.
 e `ifname` ties the profile to that interface. `man nmcli-examples` shows complete commands.
+# ssh
 = rocky-ex-ssh-user 1 @rhcsa-ssh
 ? `ssh serverb` asks for `lee@serverb`'s password, but your account there is `ops`. Which command fixes this?
 + `ssh ops@serverb`
@@ -2038,6 +2039,7 @@ e `sshd -t` found no error. The running server still uses its old settings until
 - It refuses because web/ exists
 h `rsync` compares before it sends.
 e `rsync` sends only what differs, using size and time by default. `-a` keeps the times, which makes that comparison work.
+# networking
 = rocky-ex-nmcli-up 2 @rhcsa-addresses
 ? You changed an address with `nmcli connection modify`. `ip addr` still shows the old one. What is next?
 + `nmcli connection up NAME`
@@ -2118,6 +2120,7 @@ e A refusal is an answer: check the service with `systemctl` and `ss -tln`. Sile
 - The service needs root to take other connections
 h Look at the address, not at the port.
 e Change the listen address in the service's own settings and restart it. A firewall rule alone would not help here.
+# ssh
 = rocky-ex-permit-root 3 @rhcsa-ssh
 ? `sshd` has `PermitRootLogin prohibit-password`. How can root sign in over SSH?
 + With a key only
@@ -2224,7 +2227,7 @@ e A rule that accepts some does not refuse the others. First check that the rich
 - They move to the zone public
 h The saved rules replace what is running.
 e `--reload` loads the saved rules. Look at `--list-all` before you reload, in case something there was never saved.
-# authentication
+# ssh
 = rocky-ex-keygen-type 2 @rhcsa-ssh-keys
 ? You run `ssh-keygen -t ed25519` and give an empty passphrase. Which file must never leave your machine?
 + `~/.ssh/id_ed25519`
@@ -2251,7 +2254,7 @@ h Ask who else could now add a key.
 e With `StrictModes` `sshd` ignores a key file that others than the owner can write. `chmod 600` puts it right.
 
 d 11
-# dnf
+# packages
 = rocky-ex-dnf-remove 1 @rocky-dnf
 ? You ran `dnf install httpd`, and it pulled in five other packages. You then run `dnf remove httpd`. What usually happens to those five?
 + Those nothing else needs are removed too
@@ -2388,7 +2391,7 @@ e A remote is to Flatpak what a repository is to `dnf`. Then use `flatpak instal
 - `dnf autoremove`
 h The entry is something no app needs any more.
 e Runtimes stay after their app is removed. `uninstall --unused` drops those that nothing uses.
-# disk-space
+# storage
 = rocky-ex-nfs-fstab 2 @rhcsa-nfs
 ? An NFS line reads `nas:/exports/docs /mnt/docs nfs defaults 0 0`. `mount -a` says the mount point does not exist. What do you run?
 + `mkdir -p /mnt/docs`

@@ -12,10 +12,13 @@
     "The RHCSA practice tasks of each topic"
   ],
   "skills": [
-    "systemd timers",
+    "scheduling",
     "systemd",
     "linux-permissions",
     "log-analysis"
+  ],
+  "keywords": [
+    "systemd timers"
   ],
   "lessons": [
     "rhcsa-timers",

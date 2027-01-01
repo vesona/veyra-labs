@@ -13,7 +13,9 @@
     "ssh"
   ],
   "skills": [
-    "ssh",
+    "ssh"
+  ],
+  "keywords": [
     "keys"
   ],
   "ticket": "The {job} job on servera has to reach serverb with nobody there to type. Make a key only for this job, /home/student/.ssh/{job}, without a passphrase, and let student log in to student@serverb with it. Then make the command ssh {alias} do that login, with that key. student's password on serverb is student.",

@@ -13,8 +13,8 @@
     "sudo"
   ],
   "skills": [
-    "permissions",
-    "groups"
+    "linux-permissions",
+    "users-groups"
   ],
   "ticket": "Permissions say who may read (r), write (w) and enter or run (x): the owner, the group, and everyone else. Set up a folder that a team shares. 1: create the group {team}. 2: add student to it, keeping the groups student already has. 3: create /srv/{team}, owned by root and the group {team}. 4: let the owner and the group do everything there, and others nothing. 5: make new files in it belong to {team} by themselves.",
   "operations": [

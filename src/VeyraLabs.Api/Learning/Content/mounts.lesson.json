@@ -2,7 +2,7 @@
   "id": "mounts",
   "order": 53,
   "title": "Filesystems and where they are mounted",
-  "skill": "log-analysis",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 20,
   "summary": "One tree of directories can span several filesystems. Each has its own space, options and ways to fail.",

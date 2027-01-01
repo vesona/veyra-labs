@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "boot-process",
     "systemd"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "ticket": "You sit at this server's own screen, and the root password is {password}. Restart the server and use the boot menu to start it in rescue mode, this one time. While it is in rescue mode, save the list of active targets that systemctl prints in /root/{file}. Then let it start normally. What it starts into by default, and its saved start options, must stay as they are.",
   "variables": {

@@ -47,6 +47,6 @@ test('a mock exam: the rules, the task list, a mark kept after a reload, and the
   // Each task counts for its own skill, not all of them for storage.
   await page.goto('/skills')
   const skills = page.locator('section', { has: page.getByRole('heading', { name: 'RHCSA skills' }) })
-  for (const skill of ['SELinux', 'Users and groups', 'LVM', 'Scheduling'])
+  for (const skill of ['SELinux', 'Users and groups', 'LVM', 'Scheduled jobs'])
     await expect(skills.getByRole('listitem').filter({ has: page.getByRole('heading', { name: skill, exact: true }) })).toContainText(/0 of \d+ mock exam tasks passed/)
 })

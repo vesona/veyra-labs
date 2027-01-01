@@ -13,7 +13,9 @@
     "ssh"
   ],
   "skills": [
-    "ssh",
+    "ssh"
+  ],
+  "keywords": [
     "file transfer"
   ],
   "ticket": "Copy the folder /srv/reports from servera to /home/student/reports on serverb, keeping the modification times. Then fetch /srv/stock/inventory.txt from serverb into /home/student/incoming on servera. student's password on serverb is student.",

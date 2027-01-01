@@ -28,7 +28,8 @@ public sealed class PracticeIndexTests : IDisposable
         var skills = work.SelectMany(d => d.Skills).Concat(PlaceJobs.All.SelectMany(j => j.Skills)).Concat(LessonLibrary.All.Select(l => l.Skill))
             .Concat(InvestigationKind.All.SelectMany(k => k.Skills)).Concat(work.Select(d => d.Category).Where(c => c != "RHCSA"));
         var missing = skills.Distinct().Where(s => !SkillAreas.Knows(s)).Order().ToArray();
-        Assert.True(missing.Length == 0, $"Add these to a topic in Learning/SkillAreas.cs: {string.Join(", ", missing)}");
+        Assert.True(missing.Length == 0, "Each skill is a row under Progress, so use one of Learning/SkillAreas.cs if it covers the work. Only a topic of its own "
+            + $"goes into a list there. Not known: {string.Join(", ", missing)}");
         var names = SkillAreas.All.SelectMany(a => a.Names).ToArray();
         Assert.Equal(names.Length, names.Distinct().Count());
     }

@@ -51,6 +51,8 @@ export type Exercise = {
   comingSoon?: boolean
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; ticket: string
   prerequisites: string[]; attempts: number; solved: boolean; bestScore: number | null; custom: boolean; tools: string[]; skills: string[]
+  /** Narrower words it is found by, such as cron. */
+  keywords: string[]
 }
 export type Skill = { skill: string; proficiency: number; attempts: number; resolved: number; hints: number; lastPracticed: string | null; questions: number; questionsRight: number; solved: number; alone: number; withHints: number; work: number; examTasks: number; examTasksPassed: number; known: number; bank: number; ceiling: number; read: number; lessons: number }
 export type PathStep = { kind: 'lesson' | 'problem' | 'exam' | 'review'; id: string; title: string; why: string; minutes: number; needs?: string | null }
@@ -150,7 +152,14 @@ export function useApi<T>(url: string | null) {
   return { data, error, reload, setData }
 }
 
-const skillNames: Record<string, string> = { 'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'users-groups': 'Users and groups', 'active-directory': 'Active Directory', selinux: 'SELinux', firewalld: 'firewalld', dnf: 'DNF', lvm: 'LVM', ssh: 'SSH', sshd: 'sshd', gpg: 'GPG', rpm: 'RPM', tar: 'tar', umask: 'umask', cron: 'cron', at: 'at', grep: 'grep', find: 'find', man: 'man pages', sudo: 'sudo', pipelines: 'Deployment pipelines', systemd: 'systemd', 'systemd timers': 'systemd timers', chrony: 'chrony', tuned: 'tuned', apis: 'Web APIs', sql: 'SQL', nat: 'NAT', vpn: 'VPN' }
+// A skill id is short. This is what it is called on screen, where the id itself does not read well. What belongs to each is in SkillNames.cs.
+const skillNames: Record<string, string> = {
+  storage: 'Disks and file systems', shell: 'Files and the command line', systemd: 'Services and startup', 'log-analysis': 'Reading logs',
+  scheduling: 'Scheduled jobs', packages: 'Installing software', ssh: 'Remote access with SSH', 'linux-permissions': 'File permissions',
+  'users-groups': 'Users and groups', 'vulnerability-management': 'Vulnerabilities and patching', pipelines: 'Deployment pipelines',
+  selinux: 'SELinux', firewalld: 'firewalld', lvm: 'LVM', apis: 'Web APIs', sql: 'SQL', vpn: 'VPN',
+  'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'windows-logging': 'Windows auditing', 'active-directory': 'Active Directory',
+}
 export const skillName = (id: string) => skillNames[id] ?? (id[0].toUpperCase() + id.slice(1)).replaceAll('-', ' ')
 /** Whether an attempt is of this system, or with null, of Operations. One whose problem is gone for good shows under every system. */
 export const attemptOf = (a: Attempt, os: string | null) => os === null ? a.investigation : !a.investigation && (a.os ?? os) === os

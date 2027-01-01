@@ -12,8 +12,10 @@
     "Basic Linux commands"
   ],
   "skills": [
-    "find",
-    "files"
+    "shell"
+  ],
+  "keywords": [
+    "find"
   ],
   "ticket": "mlopez has left. On servera: 1) copy every file under /srv/projects that belongs to mlopez into /root/mlopez-files, keeping owner, permissions and times, and leave the originals. 2) Save the full path of every file under /srv/projects bigger than 10 KiB in /root/large-files.txt. 3) Delete the files there ending in .tmp that have not changed for more than 30 days. Keep the newer ones.",
   "operations": [

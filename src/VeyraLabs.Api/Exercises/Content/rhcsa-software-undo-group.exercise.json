@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "packages",
+    "packages"
+  ],
+  "keywords": [
     "dnf"
   ],
   "lessons": ["rocky-dnf"],

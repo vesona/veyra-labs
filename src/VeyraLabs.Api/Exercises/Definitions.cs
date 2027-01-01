@@ -23,7 +23,10 @@ public sealed record ExerciseDefinition
     public required int Difficulty { get; init; }
     public required string Ticket { get; init; }
     public required string[] LearningObjectives { get; init; }
+    /// <summary>Topics it counts toward. Each is a row under Progress, so use a name listed in SkillAreas.</summary>
     public required string[] Skills { get; init; }
+    /// <summary>Narrower words to find it by that are not topics of their own, such as "cron" or "umask".</summary>
+    public string[] Keywords { get; init; } = [];
     public string[] Prerequisites { get; init; } = [];
     public int EstimatedMinutes { get; init; } = 15;
     /// <summary>For faults a container cannot hold (boot, kernel, disks): the whole VM is used instead.</summary>
@@ -315,6 +318,7 @@ public sealed partial class ExerciseLibrary
     /// <summary>Adds an exercise made in the studio. It passes the same catalog checks as a built-in one.</summary>
     public void AddCustom(ExerciseDefinition def, bool hidden = false)
     {
+        def = def with { Skills = SkillNames.Now(def.Skills) }; // it may have been made when a topic had another name
         Validate(def);
         _byId[def.Id] = def;
         _custom[def.Id] = true;

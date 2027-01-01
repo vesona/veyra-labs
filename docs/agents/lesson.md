@@ -193,6 +193,8 @@ Look at `ports.lesson.json` for a finished one.
 - `practice`: ids of problems or projects. `investigations`: investigation ids. At least one of the two, or `jobs`.
 - `jobs`: ids of cloud, network and security jobs in `PlaceJobs.cs`, such as `cloud-network`. They count as something to practice.
 - `builder: true` links to the network builder.
+- `skill` is the row under Progress it counts for. Use a name from `Learning/SkillAreas.cs`; `Learning/SkillNames.cs` lists what
+  belongs to each. A second name for the same topic fails a test.
 - `drills: true` also links to the networking drills, for skills that need repetition (see `subnets.lesson.json`).
 
 **Test**: `.\vl check` ([testing.md](testing.md)). While writing, these take about a minute. A lesson is built into the app, so

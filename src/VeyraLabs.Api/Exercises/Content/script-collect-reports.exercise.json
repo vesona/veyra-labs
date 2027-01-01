@@ -14,7 +14,10 @@
     "Handle awkward file names"
   ],
   "skills": [
-    "linux-files"
+    "shell"
+  ],
+  "keywords": [
+    "linux files"
   ],
   "prerequisites": [
     "Moving files",

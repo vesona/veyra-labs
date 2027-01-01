@@ -13,8 +13,7 @@
     "sudo"
   ],
   "skills": [
-    "systemd",
-    "services"
+    "systemd"
   ],
   "variables": {
     "keep": [

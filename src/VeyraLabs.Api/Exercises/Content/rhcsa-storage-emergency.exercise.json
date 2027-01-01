@@ -14,7 +14,10 @@
   ],
   "skills": [
     "storage",
-    "boot-process"
+    "systemd"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "ticket": "After the last change, the server restarts into emergency mode and nobody can reach it. You are on its console as root. The disk for /{folder} has not arrived yet. Make the server start normally without it.",
   "variables": {

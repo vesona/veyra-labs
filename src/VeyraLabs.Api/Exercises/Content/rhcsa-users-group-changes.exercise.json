@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "groups",
+    "users-groups"
+  ],
+  "keywords": [
     "user accounts"
   ],
   "variables": {

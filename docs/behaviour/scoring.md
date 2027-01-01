@@ -30,6 +30,9 @@ saved by earlier versions stay as they are.
 A score is out of everything there is to do in that area, so 100 means all of it. Skills rise slowly by design.
 Each system has its own score, and RHCSA is scored apart.
 
+One topic is one row under Progress, whatever a task is called: cron, `at` and timers are all Scheduled jobs. Earlier versions
+had narrower rows, such as DNF, Swap or Users. Answers and results saved then count in the joined row (`Learning/SkillNames.cs`).
+
 | Item | Worth |
 | --- | --- |
 | Ticket, project, investigation, job | difficulty × 5, times your score |

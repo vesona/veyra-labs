@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "cron",
     "scheduling"
+  ],
+  "keywords": [
+    "cron"
   ],
   "ticket": "Run the script /usr/local/bin/{name} as {user} at {at}, Monday to Friday. Keep the jobs {user} already has.",
   "variables": {

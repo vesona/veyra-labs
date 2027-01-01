@@ -2,7 +2,7 @@
   "id": "script-failures",
   "order": 51,
   "title": "Did it actually work?",
-  "skill": "shell",
+  "skill": "scripting",
   "difficulty": 2,
   "minutes": 30,
   "summary": "Every command leaves an exit status. Scripts that ignore it carry on after a failure and report success.",

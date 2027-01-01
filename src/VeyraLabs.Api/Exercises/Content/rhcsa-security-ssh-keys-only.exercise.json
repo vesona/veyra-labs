@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "ssh",
+    "ssh"
+  ],
+  "keywords": [
     "sshd"
   ],
   "ticket": "From now on nobody may sign in to this server over SSH with a password. Signing in with a key must still work. Make the change in the SSH server's settings, and make sure it holds after a restart.",

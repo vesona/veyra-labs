@@ -12,8 +12,10 @@
     "Basic Linux commands"
   ],
   "skills": [
-    "links",
-    "files"
+    "shell"
+  ],
+  "keywords": [
+    "links"
   ],
   "ticket": "On servera: 1) the shop reads /opt/shop/current, which should be a symbolic (soft) link to the newest folder in /srv/data/releases (the folder names are year.month). It is broken. 2) Make /root/{keep} a second name for /srv/data/prices.csv, not a copy, so the data stays if the first name is deleted. 3) In student's home folder, make a soft link called {link} that leads to /srv/data.",
   "variables": {

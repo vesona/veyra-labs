@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "find",
-    "files"
+    "shell"
+  ],
+  "keywords": [
+    "find"
   ],
   "lessons": ["rhcsa-redirection"],
   "ticket": "The disk that holds /srv/projects is filling up. Find every file under /srv/projects that is bigger than 10 KiB, and save their full paths, one on each line, in /root/large-files.txt. /root belongs to the administrator, so writing there needs sudo.",

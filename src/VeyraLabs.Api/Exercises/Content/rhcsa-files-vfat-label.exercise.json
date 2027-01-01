@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "storage",
+    "storage"
+  ],
+  "keywords": [
     "files"
   ],
   "ticket": "Make a partition of about {mib} MiB on the empty disk /dev/{disk}, format it as VFAT with the label {label}, and mount it on /mnt/{folder} using the label, so that it is there after every restart. This is graded after a restart, as in the exam.",

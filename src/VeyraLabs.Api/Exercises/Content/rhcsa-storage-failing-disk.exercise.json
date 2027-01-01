@@ -13,7 +13,9 @@
   ],
   "skills": [
     "storage",
-    "lvm",
+    "lvm"
+  ],
+  "keywords": [
     "swap"
   ],
   "lessons": [

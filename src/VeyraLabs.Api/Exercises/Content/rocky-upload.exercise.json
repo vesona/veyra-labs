@@ -13,7 +13,7 @@
   ],
   "skills": [
     "selinux",
-    "permissions"
+    "linux-permissions"
   ],
   "ticket": "We have a small upload script at http://localhost/cgi-bin/upload. It should add a line to a file in /var/www/uploads, but it says the upload could not be saved, although apache owns that folder. Please make it work. To try it, send it a {method} request.",
   "variables": {

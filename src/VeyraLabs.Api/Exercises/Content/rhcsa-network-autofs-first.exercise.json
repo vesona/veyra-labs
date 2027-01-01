@@ -14,6 +14,9 @@
   ],
   "skills": [
     "networking",
+    "storage"
+  ],
+  "keywords": [
     "filesystems"
   ],
   "ticket": "serverb shares /shares/{share}. Set up autofs so that the folder appears as /remote/{share} as soon as somebody uses that path, also after a restart. Do not add it to /etc/fstab. The autofs package is installed.",

@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "dnf",
     "packages"
+  ],
+  "keywords": [
+    "dnf"
   ],
   "ticket": "A script on servera needs the commands dig and lsof, and the server has neither. Find out which packages bring them and install those.",
   "operations": [

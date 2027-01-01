@@ -13,6 +13,9 @@
     "sudo"
   ],
   "skills": [
+    "users-groups"
+  ],
+  "keywords": [
     "sudo"
   ],
   "ticket": "The helpdesk user {who} must be able to add users and set passwords as root, using sudo with /usr/sbin/useradd and /usr/bin/passwd, without being asked for a password. Give {who} sudo rights for these two commands only.",

@@ -13,10 +13,14 @@
     "sudo"
   ],
   "skills": [
+    "packages",
+    "users-groups",
+    "linux-permissions"
+  ],
+  "keywords": [
     "dnf",
     "repositories",
     "user accounts",
-    "permissions",
     "sudo"
   ],
   "ticket": "{who} starts tomorrow and wants zsh and wget. servera has no internet, and dnf fails with the repository file /etc/yum.repos.d/lab.repo that someone wrote for the media in /mnt/disc. Fix it so that both BaseOS and AppStream work with signature checking on, and install both packages. Create the group {group} with the group ID {gid} and the account {who} with the user ID {uid}, a member of {group}, with zsh as login shell and the first password {password}, to be changed at the first login. Create /srv/{group}, owned by root and the group {group}, where members' new files belong to {group} and others cannot get in. {who} must be able to run /usr/sbin/tuned-adm with sudo without a password, and nothing else as root.",

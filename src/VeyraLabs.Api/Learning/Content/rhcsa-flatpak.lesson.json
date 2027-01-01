@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 223,
   "title": "Flatpak remotes and apps",
-  "skill": "dnf",
+  "skill": "packages",
   "difficulty": 1,
   "minutes": 28,
   "summary": "Add a Flatpak remote, then install and remove applications, for the system or for one user.",

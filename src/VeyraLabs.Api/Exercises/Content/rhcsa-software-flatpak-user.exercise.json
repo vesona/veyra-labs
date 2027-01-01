@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
+    "packages"
+  ],
+  "keywords": [
     "flatpak",
-    "users",
     "dnf"
   ],
   "ticket": "The user student wants the app org.example.{app}, and nobody else should get it. Give student a remote of their own named {remote} for http://repo.lab.example.com/flatpak, which is not signed, and install the app for student only.",

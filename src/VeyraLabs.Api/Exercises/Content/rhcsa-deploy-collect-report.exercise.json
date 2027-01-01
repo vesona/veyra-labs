@@ -14,7 +14,10 @@
   "skills": [
     "ssh",
     "scheduling",
-    "users",
+    "users-groups",
+    "scripting"
+  ],
+  "keywords": [
     "shell scripts"
   ],
   "lessons": [

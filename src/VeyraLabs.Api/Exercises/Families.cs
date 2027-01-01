@@ -21,7 +21,7 @@ public static class Families
         OperationCatalog.InstallHomeFile => ["shell"],
         OperationCatalog.InstallHomeDatabase => ["databases"],
         OperationCatalog.InstallBoard => ["containers", "databases"],
-        OperationCatalog.BootDataDisk or OperationCatalog.BootTarget => ["systemd", "filesystems"],
+        OperationCatalog.BootDataDisk or OperationCatalog.BootTarget => ["systemd", "storage"],
         OperationCatalog.RouteNetwork => ["networking"],
         WindowsCatalog.InstallService => ["windows-services", "log-analysis", "networking", "windows-permissions"],
         WindowsCatalog.InstallAccount => ["windows-accounts"],
@@ -31,8 +31,8 @@ public static class Families
         RockyCatalog.WebPort => ["selinux", "systemd"],
         RockyCatalog.Upload => ["selinux", "linux-permissions"],
         RockyCatalog.WrongZone => ["firewalld", "networking"],
-        RockyCatalog.BrokenRepo => ["dnf"],
-        RockyCatalog.ReportsVolume => ["lvm", "disk-space"],
+        RockyCatalog.BrokenRepo => ["packages"],
+        RockyCatalog.ReportsVolume => ["lvm", "storage"],
         "win_share_projects" or "win_share_payroll" => ["windows-shares", "windows-permissions"],
         "win_disk_full" => ["windows-storage", "windows-scheduling"],
         "win_audit_off" => ["windows-logging", "log-analysis"],
@@ -42,6 +42,10 @@ public static class Families
         // The RHCSA practice tasks say their own.
         _ => definition.Id.StartsWith("rhcsa-", StringComparison.Ordinal) ? definition.Skills : [],
     };
+
+    /// <summary>The narrower words a task is found by, such as cron. Only for work that says what to do: on a fault they would give it away.</summary>
+    public static string[] Keywords(ExerciseDefinition definition) =>
+        definition.Project || definition.Category == "RHCSA" ? definition.Keywords : [];
 
     public static string[] Tools(ExerciseDefinition definition) => FamilyTools(definition);
 

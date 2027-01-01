@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
+    "users-groups"
+  ],
+  "keywords": [
     "user accounts",
-    "groups",
     "shells"
   ],
   "ticket": "The {group} project needs accounts. Create the group {group} with group ID {gid}. The users {one} and {two} are members of it. The user {outside} is not, and nobody must be able to log in interactively as {outside}. All three use the password {password}. {one} should have the user ID {uid}.",

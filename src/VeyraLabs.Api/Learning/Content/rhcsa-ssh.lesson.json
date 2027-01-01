@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 239,
   "title": "Remote shells and secure file transfer",
-  "skill": "networking",
+  "skill": "ssh",
   "difficulty": 2,
   "minutes": 35,
   "summary": "Sign in to another machine with ssh and move files with scp, sftp and rsync.",

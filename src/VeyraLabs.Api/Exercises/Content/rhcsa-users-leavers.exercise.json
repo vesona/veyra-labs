@@ -13,6 +13,9 @@
     "sudo"
   ],
   "skills": [
+    "users-groups"
+  ],
+  "keywords": [
     "user accounts"
   ],
   "ticket": "{away} is on long leave. Nobody may log in to that account, not even with an SSH key. Keep the account and its files. {left} has left for good: remove that account together with its home folder.",

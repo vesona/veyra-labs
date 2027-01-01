@@ -16,8 +16,11 @@
   "skills": [
     "databases",
     "backups",
-    "shell scripts",
+    "scripting",
     "containers"
+  ],
+  "keywords": [
+    "shell scripts"
   ],
   "prerequisites": [
     "Writing a shell script with an if",

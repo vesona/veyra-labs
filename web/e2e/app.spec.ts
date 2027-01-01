@@ -203,7 +203,7 @@ test('New problem is on Problems and in the search', async ({ page }) => {
 
 test('a room lists its tasks and leads to the next one', async ({ page }) => {
   await page.goto('/learn')
-  await page.getByRole('region', { name: 'Shell' }).getByRole('button', { name: /^Shell/ }).click()
+  await page.getByRole('region', { name: 'Files and the command line' }).getByRole('button', { name: /^Files and the command line/ }).click()
   await page.getByRole('button', { name: /^Practice set/ }).first().click()
   await page.getByRole('link', { name: 'Open the practice set' }).click()
   await page.getByRole('link', { name: 'Do this next' }).click()

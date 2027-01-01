@@ -13,6 +13,10 @@
     "sudo"
   ],
   "skills": [
+    "linux-permissions",
+    "users-groups"
+  ],
+  "keywords": [
     "umask",
     "default settings"
   ],

@@ -9,7 +9,7 @@
   "simulated": true,
   "writingOptional": true,
   "prerequisites": ["The RHCSA practice tasks"],
-  "skills": ["lvm", "disk-space", "users-groups", "dnf", "scheduling", "processes", "systemd", "log-analysis", "shell", "web-server", "selinux", "linux-permissions", "networking", "firewalld", "name-resolution", "authentication"],
+  "skills": ["lvm", "storage", "users-groups", "packages", "scheduling", "processes", "systemd", "log-analysis", "shell", "web-server", "selinux", "linux-permissions", "ssh", "firewalld", "networking", "name-resolution", "scripting"],
   "ticket": "servera is changing hands. Do the tasks in any order unless one depends on another. Everything must still work after the server is restarted. Your account may use sudo.",
   "variables": {
     "diska|diskb": ["vdb|vdc", "vdc|vdb"],

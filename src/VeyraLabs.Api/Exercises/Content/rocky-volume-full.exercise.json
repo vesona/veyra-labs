@@ -13,7 +13,10 @@
   ],
   "skills": [
     "lvm",
-    "disk-space"
+    "storage"
+  ],
+  "keywords": [
+    "disk space"
   ],
   "ticket": "The next report does not fit in /srv/reports any more, because its volume is full. Make the volume at least {size} MB. Do not delete anything on it.",
   "variables": {

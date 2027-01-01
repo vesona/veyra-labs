@@ -14,8 +14,10 @@
   ],
   "skills": [
     "systemd",
-    "timers",
     "scheduling"
+  ],
+  "keywords": [
+    "timers"
   ],
   "ticket": "Run /usr/local/bin/{name} as root every {every} minutes. Use a systemd timer, not cron, and make sure it keeps running after a restart.",
   "variables": {

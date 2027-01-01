@@ -13,8 +13,10 @@
   ],
   "skills": [
     "systemd",
-    "boot-process",
     "selinux"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "lessons": [
     "rhcsa-boot-targets",

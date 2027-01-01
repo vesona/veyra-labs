@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "dnf",
     "packages"
+  ],
+  "keywords": [
+    "dnf"
   ],
   "ticket": "Please install the Security Tools package group on servera, so that it shows as an installed group.",
   "operations": [

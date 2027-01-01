@@ -14,6 +14,9 @@
   ],
   "skills": [
     "networking",
+    "storage"
+  ],
+  "keywords": [
     "filesystems"
   ],
   "ticket": "serverb shares the folder /shares/{share} over NFS. Mount it on this machine at /srv/{share}, so that it is also mounted at every start.",

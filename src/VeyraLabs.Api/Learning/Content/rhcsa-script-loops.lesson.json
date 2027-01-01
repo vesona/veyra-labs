@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 245,
   "title": "Shell scripts: loops and command output",
-  "skill": "shell",
+  "skill": "scripting",
   "difficulty": 2,
   "minutes": 18,
   "summary": "Repeat work for each argument, file or line, and use what a command prints.",

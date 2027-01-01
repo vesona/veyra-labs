@@ -13,8 +13,11 @@
     "sudo"
   ],
   "skills": [
-    "filesystems",
+    "storage",
     "networking"
+  ],
+  "keywords": [
+    "filesystems"
   ],
   "variables": {
     "share": [

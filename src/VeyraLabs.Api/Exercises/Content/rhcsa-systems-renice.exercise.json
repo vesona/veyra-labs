@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "processes",
+    "processes"
+  ],
+  "keywords": [
     "priority"
   ],
   "ticket": "{name} is in the middle of a long run and must not be restarted. Lower its priority to a niceness of {nice} now. Then save the output of a command that shows the process number and the new niceness of {name} to /root/priority.txt.",

@@ -13,6 +13,9 @@
     "sudo"
   ],
   "skills": [
+    "systemd"
+  ],
+  "keywords": [
     "time",
     "chrony"
   ],

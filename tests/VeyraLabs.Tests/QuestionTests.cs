@@ -219,7 +219,7 @@ public sealed class QuestionTests : IDisposable
     public void A_skill_is_the_share_of_everything_that_practises_it()
     {
         var library = new ExerciseLibrary();
-        var bank = QuestionBank.All.Where(q => q.Skill == "storage").ToArray();
+        var bank = QuestionBank.All.Where(q => q.Skill == "storage" && q.Os == library.Os).ToArray();
         QuestionAnswer Answered(Question q, bool correct, bool hinted = false) =>
             new(q.Id, q.Skill, q.Difficulty, correct, DateTimeOffset.UtcNow, q.Prompt, "", q.Answer, "built-in", hinted);
         SkillState After(params QuestionAnswer[] answers) => Scoring.Skills([], library, answers).Single();
@@ -229,7 +229,7 @@ public sealed class QuestionTests : IDisposable
         var all = After([.. bank.Select(q => Answered(q, true))]);
         // Everything in one topic is still only that topic's share of the whole.
         Assert.Equal((OutOf(bank.Length), bank.Length, bank.Length), (all.Proficiency, all.Known, all.Bank));
-        Assert.True(all.Proficiency < 10 && all.Proficiency == all.Ceiling);
+        Assert.True(all.Proficiency < 10 && all.Proficiency < all.Ceiling); // its tasks and lessons are still to do
         Assert.Equal(OutOf(1), After(Answered(bank[0], true)).Proficiency);
         Assert.Equal(OutOf(0.5), After(Answered(bank[0], true, hinted: true)).Proficiency);
         Assert.Equal(OutOf(bank.Length), Scoring.Overall([], library, bank.Select(q => Answered(q, true))));
@@ -290,7 +290,7 @@ public sealed class QuestionTests : IDisposable
         var counts = (await _http.GetFromJsonAsync<QuestionCount[]>("/api/questions/summary"))!;
         var storage = counts.Single(c => c.Id == "storage");
         Assert.Equal((1, 1, 1), (storage.Answered, storage.Right, storage.Tried));
-        Assert.Equal(QuestionBank.All.Count(q => q.Skill == "storage"), storage.Total);
+        Assert.Equal(QuestionBank.All.Count(q => q.Skill == "storage" && q.Os == OperatingSystems.Linux), storage.Total);
         var state = (await _http.GetFromJsonAsync<SkillSummaryState>("/api/skills/summary"))!;
         Assert.True(state.HasResults && state.Summary is null);
     }

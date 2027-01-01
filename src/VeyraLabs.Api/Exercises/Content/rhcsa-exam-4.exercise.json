@@ -9,7 +9,7 @@
   "simulated": true,
   "writingOptional": true,
   "prerequisites": ["The RHCSA practice tasks"],
-  "skills": ["dnf", "networking", "name-resolution", "firewalld", "disk-space", "lvm", "users-groups", "linux-permissions", "authentication", "shell", "scheduling", "systemd", "processes", "log-analysis", "web-server", "selinux"],
+  "skills": ["packages", "networking", "name-resolution", "firewalld", "storage", "lvm", "users-groups", "linux-permissions", "ssh", "shell", "scripting", "scheduling", "systemd", "processes", "log-analysis", "web-server", "selinux"],
   "ticket": "servera becomes the server of a map archive. Do the tasks in any order, unless one needs the result of another. Everything must still work after servera is restarted. Your account may use sudo.",
   "variables": {
     "repoOn": ["core", "main-packages", "lab-base"],

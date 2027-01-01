@@ -15,8 +15,10 @@
   ],
   "skills": [
     "scripting",
-    "testing",
     "backups"
+  ],
+  "keywords": [
+    "testing"
   ],
   "prerequisites": [
     "Functions and dates in Python"

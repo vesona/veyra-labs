@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "dnf",
     "packages"
+  ],
+  "keywords": [
+    "dnf"
   ],
   "ticket": "Please install tree and zsh on servera. The nmap-ncat package is not allowed on this server, so remove it.",
   "operations": [

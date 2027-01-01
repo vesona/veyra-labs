@@ -13,6 +13,9 @@
     "sudo"
   ],
   "skills": [
+    "shell"
+  ],
+  "keywords": [
     "grep",
     "regular expressions",
     "redirection"

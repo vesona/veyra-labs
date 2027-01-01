@@ -40,8 +40,11 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 - `ifNotMet` on a check: shown when it fails. Say how to look for what is wrong, never the answer. Commands, options and paths in hints, `ifNotMet` and takeaways go between backticks, so they stand out from the words around them.
 - `needs`: `"vm"` or `"ai"`, only for what cannot be simulated or checked without a virtual machine or an AI model. Lists
   then say "Virtual machine only" or "AI only" and can filter by it. A job in a place sets `Needs` in `Learning/PlaceJobs.cs`.
-- `skills`: a new skill goes under its topic in `Learning/SkillAreas.cs`, or a test fails. Find practice then lists it. Add it to
-  `skillNames` in `web/src/lib/api.ts` only when its id does not read well by itself.
+- `skills`: each is a row under Progress, and one topic has one row. Use a name from `Learning/SkillAreas.cs`: work on swap is
+  `storage`, on cron `scheduling`, on sudo `users-groups` (`Learning/SkillNames.cs` lists what belongs where). A test fails on a second
+  name for the same topic. Only a topic that none of them covers is added to `SkillAreas.cs`, and to `skillNames` in
+  `web/src/lib/api.ts` when its id does not read well by itself.
+- `keywords`: narrower words to find an RHCSA task or a project by, such as `["cron"]`. Learners never see them as topics.
 - `lessons`: lesson ids to read after a miss, for a task that no lesson lists under `practice`.
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
 - `pitfalls`: `[{ "tried": "", "why": "" }]`. Ways that look right and fall short, shown after the good ones.

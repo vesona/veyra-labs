@@ -13,8 +13,11 @@
     "sudo"
   ],
   "skills": [
-    "tuned",
+    "processes",
     "systemd"
+  ],
+  "keywords": [
+    "tuned"
   ],
   "ticket": "Someone changed the tuning profile of servera (a ready-made set of performance settings). Put it on the profile that the system itself recommends, and make sure that profile is in use after a restart.",
   "operations": [

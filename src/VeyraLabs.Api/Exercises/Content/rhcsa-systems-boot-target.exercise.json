@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "boot-process",
     "systemd"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "ticket": "This server starts into the graphical target (a target is the set of services a server starts), but nobody uses a desktop on it. Make it start into the multi-user target from now on.",
   "operations": [

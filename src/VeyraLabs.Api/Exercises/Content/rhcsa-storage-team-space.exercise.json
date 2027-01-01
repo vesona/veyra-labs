@@ -13,9 +13,12 @@
   ],
   "skills": [
     "lvm",
-    "filesystems",
+    "storage",
     "users-groups",
     "scheduling"
+  ],
+  "keywords": [
+    "filesystems"
   ],
   "lessons": [
     "rhcsa-volumes",

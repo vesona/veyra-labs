@@ -13,9 +13,10 @@
   ],
   "skills": [
     "storage",
-    "lvm",
-    "filesystems",
-    "groups"
+    "lvm"
+  ],
+  "keywords": [
+    "volume groups"
   ],
   "lessons": [
     "rocky-mounts",

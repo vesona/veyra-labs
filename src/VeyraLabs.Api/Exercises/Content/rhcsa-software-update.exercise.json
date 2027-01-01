@@ -13,6 +13,9 @@
     "sudo"
   ],
   "skills": [
+    "packages"
+  ],
+  "keywords": [
     "dnf",
     "updates"
   ],

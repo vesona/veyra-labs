@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 227,
   "title": "Partitions on a GPT disk",
-  "skill": "disk-space",
+  "skill": "storage",
   "difficulty": 2,
   "minutes": 18,
   "summary": "List, create and delete partitions with parted and fdisk, without harming data.",

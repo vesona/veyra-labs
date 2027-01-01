@@ -13,8 +13,8 @@
     "sudo"
   ],
   "skills": [
-    "permissions",
-    "files"
+    "linux-permissions",
+    "shell"
   ],
   "variables": {
     "tree": [

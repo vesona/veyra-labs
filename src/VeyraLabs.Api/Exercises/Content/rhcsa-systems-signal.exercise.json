@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "processes",
+    "processes"
+  ],
+  "keywords": [
     "signals"
   ],
   "ticket": "The {name} service is running and must not be restarted. We need its status report now. Its own script in /usr/local/bin says how to ask for one. Please get the report written.",

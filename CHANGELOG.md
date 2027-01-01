@@ -60,6 +60,8 @@
   rules, and the result says how much of the time you used.
 - Each task you pass in a mock exam now counts on Progress for the skill it uses. Before, a whole exam counted only for storage
   and LVM, and only when every task passed. Exams you took before count this way too.
+- One topic is one row on Progress. DNF, rpm and repositories are now all "Installing software", and swap, partitions and file
+  systems are "Disks and file systems". Everything you solved and answered before counts in the joined row.
 - An address that starts a problem or a project opens it every time, also in a browser that is new to the app.
 - Progress fits narrow phones.
 - You decide how much the lab partner holds back. **Give full answers** beside its badge ends "try first" and the steps.

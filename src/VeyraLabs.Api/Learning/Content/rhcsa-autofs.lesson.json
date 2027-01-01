@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 234,
   "title": "Autofs: mounting on demand",
-  "skill": "disk-space",
+  "skill": "storage",
   "difficulty": 3,
   "minutes": 35,
   "summary": "Mount shares when they are first used, with indirect, direct and wildcard maps.",

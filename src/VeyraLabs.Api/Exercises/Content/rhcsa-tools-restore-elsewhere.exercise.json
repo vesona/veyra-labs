@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "archives",
-    "files"
+    "shell"
+  ],
+  "keywords": [
+    "archives"
   ],
   "variables": {
     "site": [

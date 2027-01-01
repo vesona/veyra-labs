@@ -2,7 +2,7 @@
   "id": "backups",
   "order": 73,
   "title": "Backups you can restore",
-  "skill": "log-analysis",
+  "skill": "backups",
   "difficulty": 2,
   "minutes": 22,
   "summary": "A backup is only as good as the last restore that worked. Decide what you can afford to lose, then prove you can get it back.",

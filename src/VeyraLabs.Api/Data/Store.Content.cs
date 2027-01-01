@@ -11,7 +11,7 @@ public sealed partial class Store
     /// <summary>Oldest first.</summary>
     public List<QuestionAnswer> QuestionAnswers() => Query(
         "SELECT question_id, skill, difficulty, correct, at, prompt, chosen, answer, source, hinted FROM question_answers ORDER BY seq",
-        r => new QuestionAnswer(QuestionBank.Current(r.GetString(0)), r.GetString(1), r.GetInt32(2), r.GetBoolean(3), Time(r.GetString(4)),
+        r => new QuestionAnswer(QuestionBank.Current(r.GetString(0)), QuestionBank.SkillNow(r.GetString(0), r.GetString(1)), r.GetInt32(2), r.GetBoolean(3), Time(r.GetString(4)),
             r.GetString(5), r.GetString(6), r.GetString(7), r.GetString(8), r.GetBoolean(9)));
 
     public void AddQuestionAnswer(QuestionAnswer a) => Execute(
@@ -48,7 +48,8 @@ public sealed partial class Store
 
     /// <summary>Questions the learner's model wrote, so they can be asked again after a restart.</summary>
     public List<Question> ModelQuestions() => Query("SELECT json FROM model_questions ORDER BY seq",
-        r => JsonSerializer.Deserialize(r.GetString(0), QuestionJson.Default.Question)!);
+        r => JsonSerializer.Deserialize(r.GetString(0), QuestionJson.Default.Question)!)
+        .ConvertAll(q => q with { Skill = SkillNames.Now(q.Skill) });
 
     public void SaveModelQuestion(Question question, int keep)
     {

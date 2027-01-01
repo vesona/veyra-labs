@@ -12,6 +12,9 @@
     "Basic Linux commands"
   ],
   "skills": [
+    "shell"
+  ],
+  "keywords": [
     "grep",
     "regular expressions"
   ],

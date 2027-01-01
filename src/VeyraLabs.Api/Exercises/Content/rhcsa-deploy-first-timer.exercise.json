@@ -14,8 +14,10 @@
   ],
   "skills": [
     "systemd",
-    "timers",
     "scheduling"
+  ],
+  "keywords": [
+    "timers"
   ],
   "ticket": "systemd can run a job on a timetable. That takes two files with the same name: {name}.service says what to run, and {name}.timer says when. The service is already there. 1: read /etc/systemd/system/{name}.service. 2: write /etc/systemd/system/{name}.timer next to it, so that the job runs every {every}. 3: tell systemd to read its files again. 4: turn on the timer, now and for every start.",
   "variables": {

@@ -1,4 +1,5 @@
 using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Learning;
 
 namespace VeyraLabs.Api.Questions;
 
@@ -40,6 +41,9 @@ public static class QuestionBank
     /// <summary>The id a saved answer belongs to now, so that moving a question loses nobody's progress.</summary>
     public static string Current(string id) =>
         id.StartsWith("bank.", StringComparison.Ordinal) && MovedToWindows.Contains(id[5..]) ? "bank.win-" + id[5..] : id;
+
+    /// <summary>The topic a saved answer counts for now: the one its question has today, or the new name of the saved one.</summary>
+    public static string SkillNow(string id, string saved) => Skills.Value.GetValueOrDefault(Current(id)) ?? SkillNames.Now(saved);
 
     /// <summary>The lines of pictures.txt, by question id.</summary>
     public static readonly IReadOnlyDictionary<string, string> Pictures = Lines("questions-pictures.txt")
@@ -191,6 +195,8 @@ public static class QuestionBank
     public static string[] FaultOps(ExerciseDefinition exercise) =>
         exercise.Operations.Where(o => Broken(o).Any() || exercise.Cause.Length > 0 && o.Op is not (OperationCatalog.InstallService or Service or OperationCatalog.InstallLabUser))
             .Select(o => o.Op).Distinct().ToArray();
+
+    private static readonly Lazy<Dictionary<string, string>> Skills = new(() => All.DistinctBy(q => q.Id).ToDictionary(q => q.Id, q => q.Skill));
 
     /// <summary>The faults at least one written question is marked with.</summary>
     private static readonly Lazy<HashSet<string>> Marked = new(() => All.SelectMany(q => q.Ops).ToHashSet());

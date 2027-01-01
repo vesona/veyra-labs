@@ -14,7 +14,9 @@
     "sudo"
   ],
   "skills": [
-    "ssh",
+    "ssh"
+  ],
+  "keywords": [
     "sshd"
   ],
   "ticket": "Security wants root to be unable to log in to serverb over SSH by any method, while student still can with the password. Make the change in a file under /etc/ssh/sshd_config.d on serverb, have the running service use it, and make sure it stays after a restart. student's password on serverb is student.",

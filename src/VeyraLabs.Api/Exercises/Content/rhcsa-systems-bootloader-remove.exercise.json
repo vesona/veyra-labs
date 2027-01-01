@@ -13,7 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "boot-process"
+    "systemd"
+  ],
+  "keywords": [
+    "boot process"
   ],
   "variables": {
     "arg": [

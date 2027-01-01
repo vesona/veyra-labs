@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "compression",
-    "files"
+    "shell"
+  ],
+  "keywords": [
+    "compression"
   ],
   "variables": {
     "stock": [

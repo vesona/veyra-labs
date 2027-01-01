@@ -12,9 +12,12 @@
     "The RHCSA practice tasks of each topic"
   ],
   "skills": [
-    "boot-process",
     "systemd",
     "selinux",
+    "users-groups"
+  ],
+  "keywords": [
+    "boot process",
     "sudo"
   ],
   "lessons": [

@@ -14,6 +14,9 @@
   ],
   "skills": [
     "networking",
+    "storage"
+  ],
+  "keywords": [
     "filesystems"
   ],
   "ticket": "serverb shares a folder with {share} in its name over NFS. Find its full path. Mount it on /mnt/{share} so that it is there after every restart, and so that nobody on servera can change the files in it.",

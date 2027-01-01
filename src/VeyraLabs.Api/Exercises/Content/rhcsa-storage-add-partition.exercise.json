@@ -13,7 +13,9 @@
     "sudo"
   ],
   "skills": [
-    "storage",
+    "storage"
+  ],
+  "keywords": [
     "partitions"
   ],
   "variables": {

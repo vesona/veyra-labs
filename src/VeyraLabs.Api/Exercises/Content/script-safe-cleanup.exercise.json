@@ -14,7 +14,10 @@
     "Offer a dry run"
   ],
   "skills": [
-    "linux-files"
+    "shell"
+  ],
+  "keywords": [
+    "linux files"
   ],
   "prerequisites": [
     "find",

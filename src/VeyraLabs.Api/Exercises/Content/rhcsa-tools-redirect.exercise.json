@@ -12,7 +12,9 @@
     "Basic Linux commands"
   ],
   "skills": [
-    "shell",
+    "shell"
+  ],
+  "keywords": [
     "redirection"
   ],
   "ticket": "An audit needs a list from servera. As student, without sudo, find every file ending in .conf under /srv/configs and save the full paths in conf-list.txt in your home folder. You are not allowed into some folders there: save those error messages in conf-errors.txt, not in the list. Then add the line \"search done\" to the end of audit.txt in your home folder, keeping what it already says.",

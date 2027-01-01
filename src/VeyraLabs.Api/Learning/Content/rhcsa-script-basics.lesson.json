@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 244,
   "title": "Shell scripts: arguments, tests and input",
-  "skill": "shell",
+  "skill": "scripting",
   "difficulty": 2,
   "minutes": 20,
   "summary": "Write a script, run it, give it input and let it decide what to do.",

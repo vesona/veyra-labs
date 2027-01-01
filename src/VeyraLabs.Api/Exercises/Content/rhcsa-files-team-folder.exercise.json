@@ -12,8 +12,8 @@
     "Basic Linux commands"
   ],
   "skills": [
-    "permissions",
-    "groups"
+    "linux-permissions",
+    "users-groups"
   ],
   "ticket": "amira and bogdan need to work together on servera. Create the group editors with both of them, and a folder /srv/editors owned by root and that group. Members can create and read files there, new files belong to editors automatically, nobody else gets in, and one member must not be able to delete another's files.",
   "operations": [

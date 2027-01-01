@@ -15,6 +15,9 @@
   ],
   "skills": [
     "log-analysis",
+    "storage"
+  ],
+  "keywords": [
     "filesystems"
   ],
   "prerequisites": [

@@ -3,7 +3,7 @@
   "os": "rocky",
   "order": 240,
   "title": "Sign in with SSH keys",
-  "skill": "authentication",
+  "skill": "ssh",
   "difficulty": 2,
   "minutes": 35,
   "summary": "Make a key pair, install the public half, and find out why a key is refused.",

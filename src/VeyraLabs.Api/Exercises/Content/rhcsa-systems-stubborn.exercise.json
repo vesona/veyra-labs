@@ -14,6 +14,9 @@
   ],
   "skills": [
     "processes",
+    "scheduling"
+  ],
+  "keywords": [
     "signals",
     "cron"
   ],

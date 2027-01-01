@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "user accounts",
-    "groups"
+    "users-groups"
+  ],
+  "keywords": [
+    "user accounts"
   ],
   "ticket": "{person} joins the {group} team on Monday. Please create a group called {group} with the group ID {gid}, and an account called {person} with the comment \"New {role}\" that is also a member of {group}. Give the account the password {password}.",
   "variables": {

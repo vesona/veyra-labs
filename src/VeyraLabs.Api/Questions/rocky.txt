@@ -197,7 +197,7 @@ e Panic mode drops all incoming and outgoing packets, yours too. Only use it wit
 h Think about which configuration was changed.
 e Without `--permanent` only the running configuration changes, and a reload replaces it.
 
-# dnf
+# packages
 = rocky-provides 1
 ? Which command finds the package that contains a command you are missing?
 + `dnf provides`
@@ -482,7 +482,7 @@ e A source binding sends packets from that range to the zone, ahead of the zone 
 h You need conditions, which a plain service entry cannot hold.
 e Rich rules combine a source address with a service or port and an action.
 
-# dnf
+# packages
 
 = rocky-dnf-install 1
 ? nginx is wanted on the server. `rpm -q nginx` says it is not installed. Which command installs it with what it needs?

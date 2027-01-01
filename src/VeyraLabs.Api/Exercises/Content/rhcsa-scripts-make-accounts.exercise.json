@@ -12,9 +12,12 @@
     "The RHCSA practice tasks of each topic"
   ],
   "skills": [
-    "shell scripts",
-    "loops",
+    "scripting",
     "users-groups"
+  ],
+  "keywords": [
+    "shell scripts",
+    "loops"
   ],
   "lessons": [
     "rhcsa-script-loops",

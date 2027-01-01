@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
+    "packages"
+  ],
+  "keywords": [
     "rpm",
-    "packages",
     "dnf"
   ],
   "ticket": "An auditor wants two files. Put the list of configuration files of the chrony package in /root/chrony-configs.txt, one path per line. Put the name of the package that owns /usr/sbin/sshd in /root/sshd-owner.txt.",

@@ -24,7 +24,9 @@ public sealed record QuestionView(string Id, string Category, int Difficulty, st
 /// <c>Held</c> counts questions kept back because they would give away a problem that is still open. <c>Due</c> counts
 /// answered ones that are ready for review.
 /// </summary>
-public sealed record QuestionSet(QuestionCategory[] Categories, int FromHistory, QuestionView[] Questions, int Answered, int Correct, int Held, bool Writing, int Every, int Due);
+/// <param name="Topic">The topic asked for, under the name it has now.</param>
+public sealed record QuestionSet(QuestionCategory[] Categories, int FromHistory, QuestionView[] Questions, int Answered, int Correct, int Held, bool Writing, int Every, int Due,
+    string Topic);
 /// <summary>Whether the loaded model may add questions without being asked, and how long it waits between tries.</summary>
 public sealed record WritingSetting(bool Automatic, int Minutes = WritingSetting.Default)
 {
@@ -280,6 +282,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     /// <summary>A set of questions. <paramref name="first"/> names one to start with, if it can be asked now.</summary>
     public QuestionSet Next(string category, string? first = null)
     {
+        category = SkillNames.Now(category);
         var (offered, held) = Pool();
         var answers = store.QuestionAnswers();
         var chosen = (category == Mix ? Taught(offered) : InCategory(offered, category)).ToList();
@@ -295,7 +298,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
             c.Question.Wrong.Append(c.Question.Answer).OrderBy(_ => Random.Shared.Next()).ToArray(), c.Reason, c.Source, c.Question.Hint, c.Question.Opening)).ToArray();
         return new QuestionSet(offered.GroupBy(c => c.Question.Skill).OrderBy(g => g.Key).Select(g => new QuestionCategory(g.Key, g.Count())).ToArray(),
             offered.Count(c => c.FromHistory), questions, answers.Count, answers.Count(a => a.Correct), held, store.QuestionWriting().Automatic, store.QuestionWriting().Minutes,
-            offered.Count(c => c.Review(DateTimeOffset.UtcNow)));
+            offered.Count(c => c.Review(DateTimeOffset.UtcNow)), category);
     }
 
     /// <summary>Held-back questions are not counted, so this matches what the Questions page offers.</summary>

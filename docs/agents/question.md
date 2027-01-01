@@ -1,7 +1,7 @@
 # Add a question
 
 **Start** with `.\vl new question <id> <skill>`, which appends to one file in `src/VeyraLabs.Api/Questions/`: `bank.txt` (Linux and security) or `windows.txt` (Windows
-Server). Add under the `# skill` heading it belongs to. No code.
+Server). Add under the `# skill` heading it belongs to, never under a new name for the same topic (`Learning/SkillNames.cs`). No code.
 Put backticks around commands, paths and output, also when they are a whole answer: they are then set in the terminal's type.
 
 ```

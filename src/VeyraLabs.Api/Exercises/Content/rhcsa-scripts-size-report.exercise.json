@@ -13,6 +13,9 @@
     "sudo"
   ],
   "skills": [
+    "scripting"
+  ],
+  "keywords": [
     "shell scripts",
     "loops",
     "conditions"

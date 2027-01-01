@@ -13,6 +13,9 @@
     "Refuse input that would give a wrong answer"
   ],
   "skills": [
+    "storage"
+  ],
+  "keywords": [
     "filesystems"
   ],
   "prerequisites": [

@@ -13,8 +13,10 @@
     "sudo"
   ],
   "skills": [
-    "sudo",
-    "groups"
+    "users-groups"
+  ],
+  "keywords": [
+    "sudo"
   ],
   "ticket": "The operations team runs this server now. Create a group called {group} and make the existing user {who} a member. Everyone in {group} must be able to run any command with sudo, without being asked for a password. Do not change /etc/sudoers itself.",
   "variables": {

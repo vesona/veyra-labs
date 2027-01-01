@@ -53,13 +53,13 @@ public static class LabPicker
 
     private static readonly Dictionary<string, string> FromSkill = new()
     {
-        ["selinux"] = "selinux", ["linux-permissions"] = "permissions", ["windows-permissions"] = "permissions", ["permissions"] = "permissions",
+        ["selinux"] = "selinux", ["linux-permissions"] = "permissions", ["windows-permissions"] = "permissions",
         ["networking"] = "network", ["name-resolution"] = "network", ["scheduling"] = "jobs", ["windows-scheduling"] = "jobs",
         ["windows-accounts"] = "accounts", ["users-groups"] = "accounts", ["windows-shares"] = "shared-folder", ["windows-firewall"] = "firewall", ["firewalld"] = "firewall",
-        ["disk-space"] = "disk", ["windows-storage"] = "disk", ["lvm"] = "disk", ["dnf"] = "packages", ["repositories"] = "packages", ["flatpak"] = "packages", ["shell"] = "files", ["boot-process"] = "boot", ["storage"] = "disk", ["web-server"] = "web", ["windows-web"] = "web",
-        ["ssh"] = "network", ["processes"] = "performance", ["tuned"] = "performance", ["journal"] = "services", ["chrony"] = "services",
-        ["files"] = "files", ["tar"] = "files", ["documentation"] = "files", ["grep"] = "files", ["shell scripts"] = "jobs",
-        ["user accounts"] = "accounts", ["password aging"] = "accounts", ["umask"] = "permissions",
+        ["storage"] = "disk", ["windows-storage"] = "disk", ["lvm"] = "disk", ["packages"] = "packages", ["shell"] = "files",
+        ["web-server"] = "web", ["windows-web"] = "web", ["ssh"] = "network", ["processes"] = "performance",
+        // Keywords, where the skill alone is too broad.
+        ["boot process"] = "boot", ["journal"] = "services", ["chrony"] = "services", ["shell scripts"] = "jobs",
     };
 
     private static readonly Lazy<LabCandidate[]> Composed = new(() =>
@@ -86,7 +86,7 @@ public static class LabPicker
     {
         var words = problem.Id.Split('-');
         return FromId.Where(f => words.Contains(f.Word)).Select(f => f.Topic)
-            .Concat(problem.Skills.Select(s => FromSkill.GetValueOrDefault(s)).OfType<string>())
+            .Concat(problem.Skills.Concat(problem.Keywords).Select(s => FromSkill.GetValueOrDefault(s)).OfType<string>())
             .Distinct().ToArray();
     }
 

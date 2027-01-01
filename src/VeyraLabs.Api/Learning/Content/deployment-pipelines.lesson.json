@@ -43,7 +43,7 @@
         "Each job begins with its own folder and its own variables. A value for a later job must be handed on. A value lost on the way is empty, and gives no error by itself."
       ],
       "list": [
-        "- `needs`: the jobs to wait for\n- `if`: run only when this is true\n- `$GITHUB_OUTPUT`: a step writes `name=value` to this file\n- `outputs`: the job lists what it hands on\n- `if: always()`: a step that runs even after a failure, for cleaning up"
+        "- `needs`: the jobs to wait for\n- `if`: run only when this is true\n- `$GITHUB_OUTPUT`: a step writes `name=value` to this file\n- `outputs`: the job lists what it hands on\n- **artifact**: a file that one job stores and a later job fetches\n- `if: always()`: a step that runs even after a failure, for cleaning up"
       ],
       "steps": [
         {
@@ -132,7 +132,7 @@
       "goals": [
         {
           "task": "The first job builds `app.zip`. The second job waits for it, and then cannot find the file. Why not?",
-          "answer": "Each job begins with its own folder, so the file stayed with the first job. It has to be handed on, like a value."
+          "answer": "Each job begins with its own folder, so the file stayed with the first job. The first job has to store it as an artifact, and the second has to fetch it."
         },
         {
           "task": "Put these in a safe order:\n- move visitors to the new version\n- run the tests\n- ask the new version if it is healthy\n- build the image",

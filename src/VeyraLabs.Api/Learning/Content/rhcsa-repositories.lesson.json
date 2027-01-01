@@ -277,7 +277,7 @@
         "For example, a RHEL server installed an hour ago answers `This system is not registered` to `dnf install`. After registering, the same command finds the package."
       ],
       "list": [
-        "- `sudo subscription-manager register`: register the system; it asks for the account\n- `--org=<id> --activationkey=<key>`: register with a key from your organization instead\n- `sudo subscription-manager status`: is it registered\n- `sudo subscription-manager repos --list`: the repositories it may use\n- `sudo subscription-manager repos --enable=<id>`: switch one on"
+        "- `sudo subscription-manager register`: register the system; it asks for the account\n- `--org=<id> --activationkey=<key>`: register with a key from your organization instead\n- `sudo subscription-manager identity`: is it registered, and to which organization\n- `sudo subscription-manager repos --list`: the repositories it may use\n- `sudo subscription-manager repos --enable=<id>`: switch one on"
       ],
       "more": [
         "Older guides also attach a subscription after registering. You no longer need to."

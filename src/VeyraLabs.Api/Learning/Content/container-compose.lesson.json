@@ -4,63 +4,219 @@
   "title": "Several containers together",
   "skill": "containers",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 35,
   "summary": "One file for a program and what it depends on: names, start order, volumes and secrets.",
   "after": [
     "container-images",
     "data-formats"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_notice_board",
+        "args": {
+          "with": "file",
+          "port": "8095"
+        }
+      }
+    ],
+    "setup": [
+      "usermod -aG docker student",
+      "docker pull alpine",
+      "docker pull nginx:alpine",
+      "docker pull postgres:18",
+      "mkdir /home/student/shop /home/student/wiki",
+      "printf 'services:\\n  web:\\n    image: nginx:alpine\\n    ports:\\n      - \"8080:80\"\\n    depends_on:\\n      db:\\n        condition: service_healthy\\n  db:\\n    image: postgres:18\\n    environment:\\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\\n    volumes:\\n      - stock:/var/lib/postgresql\\n    healthcheck:\\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"localhost\"]\\n      interval: 5s\\nvolumes:\\n  stock:\\n' > /home/student/shop/compose.yaml",
+      "printf 'DB_PASSWORD=quiet-harbor-7\\n' > /home/student/shop/.env",
+      "printf 'services:\\n  site:\\n    image: nginx:alpine\\n' > /home/student/wiki/compose.yaml",
+      "chown -R student:student /home/student/shop /home/student/wiki"
+    ]
+  },
   "parts": [
     {
-      "title": "One file, one command",
+      "title": "One file, several containers",
       "text": [
-        "Most programs need company, such as a database. **Compose** describes all of it in `compose.yaml`: each entry under `services` becomes a container, with the same choices you would give `docker run`. `docker compose up -d` makes what is missing and changes what differs, so you can run it again after every edit.",
-        "`docker compose down` removes the containers and their network. Named volumes stay, unless you add `-v`, which deletes the data too. Run the commands in the folder of the file.",
-        "For example, on a test stack `docker compose down -v` throws the data away, so the next `up` starts empty."
+        "Most programs need company: a web server needs a database, and each runs in its own container. Starting them by hand means several long commands to get right, every time.",
+        "**Compose** lets you write all of it in one file, `compose.yaml`. Each entry under `services` becomes a container, with the same choices you would give `docker run`.",
+        "The file is **YAML**: indentation with spaces shows what belongs to what, and a line starting with `- ` is one item of a list."
+      ],
+      "list": [
+        "- `services:`: the containers, each under its own name\n- `image:`, `ports:`, `environment:`, `volumes:`: what `docker run` gives with an image, `-p`, `-e` and `-v`\n- `docker compose up -d`: make what is missing and change what differs\n- `docker compose ps`: the containers of this file\n- `docker compose down`: remove the containers and their network. Named volumes stay\n- `docker compose down -v`: also delete the volumes, with the data in them"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && cat compose.yaml",
+          "see": "A web server and a database. The lines you do not know yet are explained below. Run `docker compose` commands in the folder of the file.",
+          "output": "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\"\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n    volumes:\n      - stock:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"localhost\"]\n      interval: 5s\nvolumes:\n  stock:"
+        },
+        {
+          "type": "docker compose up -d",
+          "see": "Compose makes a network, a volume and the two containers, and starts them in the right order.",
+          "output": " Network shop_default Creating \n Network shop_default Created \n Volume shop_stock Creating \n Volume shop_stock Created \n Container shop-db-1 Creating \n Container shop-db-1 Created \n Container shop-web-1 Creating \n Container shop-web-1 Created \n Container shop-db-1 Starting \n Container shop-db-1 Started \n Container shop-db-1 Waiting \n Container shop-db-1 Healthy \n Container shop-web-1 Starting \n Container shop-web-1 Started "
+        },
+        {
+          "type": "docker compose ps --format 'table {{.Service}}\\t{{.Image}}\\t{{.Ports}}'",
+          "see": "Only `web` has an arrow, so only `web` can be reached from outside.",
+          "output": "SERVICE   IMAGE          PORTS\ndb        postgres:18    5432/tcp\nweb       nginx:alpine   0.0.0.0:8080->80/tcp"
+        }
       ],
       "walk": [
         {
-          "command": "cat compose.yaml",
-          "output": "services:\n  web:\n    image: nginx:alpine\n    restart: unless-stopped\n    ports:\n      - \"8080:80\"\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: stock\n      POSTGRES_PASSWORD_FILE: /run/secrets/db\n    secrets:\n      - db\n    volumes:\n      - stock:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"localhost\", \"-U\", \"stock\"]\n      interval: 5s\nvolumes:\n  stock:\nsecrets:\n  db:\n    file: ./db.txt",
-          "note": "A web server and a database for a stock list. The next parts explain the lines."
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/",
+          "note": "The web server answers `200`, which means success. `-o /dev/null` throws the page away and `-w` prints only the code.",
+          "output": "200"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/wiki`, the file describes one web server. Give it the host port 8081, start it and fetch the status code of its page.",
+          "command": "cd ~/wiki\nprintf 'services:\\n  site:\\n    image: nginx:alpine\\n    ports:\\n      - \"8081:80\"\\n' > compose.yaml\ndocker compose up -d\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8081/",
+          "note": "You can also edit the file in `nano`. Mind the indentation: two spaces for each level.",
+          "output": " Network wiki_default Creating \n Network wiki_default Created \n Container wiki-site-1 Creating \n Container wiki-site-1 Created \n Container wiki-site-1 Starting \n Container wiki-site-1 Started \n200"
         },
         {
-          "command": "docker compose ps",
-          "output": "NAME         IMAGE          COMMAND                  SERVICE   CREATED         STATUS                   PORTS\nshop-db-1    postgres:18    \"docker-entrypoint.s…\"   db        6 seconds ago   Up 5 seconds (healthy)   5432/tcp\nshop-web-1   nginx:alpine   \"/docker-entrypoint.…\"   web       6 seconds ago   Up Less than a second    0.0.0.0:8080->80/tcp",
-          "note": "Only web is open to the outside. 5432/tcp without an arrow is not published."
+          "task": "Stop and remove everything this file made.",
+          "command": "docker compose down",
+          "output": " Container wiki-site-1 Stopping \n Container wiki-site-1 Stopped \n Container wiki-site-1 Removing \n Container wiki-site-1 Removed \n Network wiki_default Removing \n Network wiki_default Removed "
         }
       ]
     },
     {
       "title": "Names instead of addresses",
       "text": [
-        "Compose gives the services a network of their own, where each is found by its name. A container's address can change each time it is made, but the name stays. `localhost` never means another service.",
-        "For example, a worker reaches its cache at `redis:6379` because the service is named `redis`.",
-        "Services reach each other without `ports`. That setting opens a port on the server, for people outside, so a database seldom needs it."
+        "Compose puts the services of a file on a network of their own. Each one finds the others by **service name**.",
+        "A container's address can change each time it is made, but the name stays. `localhost` never means another service, because inside a container it means that container.",
+        "Services reach each other without `ports`. That setting is only for reaching a service from outside, so a database seldom needs it."
+      ],
+      "list": [
+        "- `docker compose exec <service> <command>`: run a command in a service's container\n- `pg_isready -h <name>`: ask the PostgreSQL server at that name whether it takes connections\n- `curl -s http://<name>/`: fetch a page from another service. `alpine` images have `wget -qO- <address>` for the same"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && docker compose exec db pg_isready -h db",
+          "see": "The name `db` leads to the database's address. Any service of this file can use it as a host name.",
+          "output": "db:5432 - accepting connections"
+        },
+        {
+          "type": "docker compose exec web curl -s -o /dev/null -w '%{http_code}\\n' http://web/",
+          "see": "The port inside is 80. The host's 8080 plays no part between containers.",
+          "output": "200"
+        }
       ],
       "walk": [
         {
-          "command": "docker compose exec web getent hosts db",
-          "output": "172.18.0.2        db  db",
-          "note": "The web container asks for the name db and gets its address."
+          "command": "docker compose exec web curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/",
+          "note": "`000` means no connection. Inside the container nothing listens on 8080, because that port belongs to the host.",
+          "output": "000"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Start `~/wiki` again with a second service, store, made from the alpine image with the command `sleep 600`. From store, fetch the page of site.",
+          "command": "cd ~/wiki\nprintf 'services:\\n  site:\\n    image: nginx:alpine\\n    ports:\\n      - \"8081:80\"\\n  store:\\n    image: alpine\\n    command: sleep 600\\n' > compose.yaml\ndocker compose up -d\ndocker compose exec store wget -qO- http://site/",
+          "note": "`command:` sets what the container runs. `sleep 600` only waits, which keeps it running.",
+          "output": " Network wiki_default Creating \n Network wiki_default Created \n Container wiki-site-1 Creating \n Container wiki-site-1 Created \n Container wiki-store-1 Creating \n Container wiki-store-1 Created \n Container wiki-site-1 Starting \n Container wiki-site-1 Started \n Container wiki-store-1 Starting \n Container wiki-store-1 Started \n<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n</head>\n<body>\n<h1>Welcome to nginx!</h1>\n<p>If you see this page, nginx is successfully installed and working.\nFurther configuration is required.</p>\n<p><em>Thank you for using nginx.</em></p>\n</body>\n</html>"
         }
       ]
     },
     {
       "title": "Started is not ready",
       "text": [
-        "`depends_on` with only a name waits until the other container has started. A database then still needs seconds to prepare, longest on its very first start. With `condition: service_healthy`, Compose waits until its `healthcheck` passes.",
-        "While the official PostgreSQL image prepares a new database, it runs a temporary server that takes no network connections. `pg_isready -h localhost` asks over the network, so it says yes only when others can connect too.",
-        "For example, during a first start `pg_isready -h localhost` answers `no response` for a while, although the container is up.",
-        "A database can also stop later. A program should try again by itself, or end and have a `restart` rule bring it back."
+        "A container that has started is not yet ready to work. A database needs seconds to prepare, longest on its very first start.",
+        "`depends_on` with only a name waits for the other container to start. With `condition: service_healthy`, Compose waits until its health check passes."
+      ],
+      "list": [
+        "- `depends_on:`: start this service after that one\n- `healthcheck:`: the command that says whether a service works\n- `test:`: the command, as a list that starts with `CMD`\n- `interval:`: how often it runs\n- `restart: unless-stopped`: start the container again if it ends"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && docker compose ps db --format '{{.Status}}'",
+          "see": "`(healthy)` means the check has passed.",
+          "output": "Up Less than a second (healthy)"
+        },
+        {
+          "type": "docker inspect -f '{{.State.Health.Status}}' shop-db-1",
+          "see": "Compose names a container after the folder, the service and a number.",
+          "output": "healthy"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out how many times per minute the database is asked whether it is healthy, and check that it is ready right now by asking it yourself.",
+          "command": "cd ~/shop\ngrep interval compose.yaml\ndocker compose up -d\ndocker compose exec db pg_isready -h localhost",
+          "note": "The file says how often.",
+          "output": "      interval: 5s\n Container shop-db-1 Running \n Container shop-web-1 Running \nlocalhost:5432 - accepting connections"
+        }
+      ],
+      "more": [
+        "While the official PostgreSQL image prepares a new database, it runs a temporary server without network connections. `pg_isready -h localhost` asks over the network, so it says yes only when others can connect."
       ]
     },
     {
       "title": "Data and passwords",
       "text": [
-        "Find out where an image keeps its data before you mount a volume, and look again when you change version. The PostgreSQL image keeps it under `/var/lib/postgresql` from version 18 on, and in `/var/lib/postgresql/data` before that.",
-        "`compose.yaml` belongs in Git, so no password belongs in it. A **secret** shows a file from the server inside the container, under `/run/secrets`. A `.env` file beside `compose.yaml` fills in `${<name>}` instead. Neither file goes into Git.",
-        "For example, `.env` holds `DB_PASSWORD=...`, `compose.yaml` holds `${DB_PASSWORD}`, and `.gitignore` lists `.env`."
+        "Containers are replaced, so data must be in a **volume**. Find out where an image keeps its data before you choose the path, and check again when you change version.",
+        "`compose.yaml` belongs in Git, so a password must not be in it. A file called `.env` beside it holds values, and `${<name>}` in the YAML is filled in from there. Keep that file out of Git."
+      ],
+      "list": [
+        "- `volumes:` at the top of the file: declares named volumes\n- `- stock:/var/lib/postgresql`: PostgreSQL 18 keeps its data here. Older versions use `/var/lib/postgresql/data`\n- `docker compose config`: the file as Compose reads it, with the values filled in"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/shop && cat .env",
+          "see": "The value that `${DB_PASSWORD}` takes.",
+          "output": "DB_PASSWORD=quiet-harbor-7"
+        },
+        {
+          "type": "docker volume ls --format '{{.Name}}'",
+          "see": "The volume is named after the folder and the name in the file.",
+          "output": "DRIVER    VOLUME NAME\nlocal     shop_stock"
+        }
+      ],
+      "walk": [
+        {
+          "command": "docker compose config --services",
+          "note": "Reads the file, checks it and lists the services.",
+          "output": "db\nweb"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Start the shop if it is not running, then take it down without losing its data, and check that the volume is still there.",
+          "command": "cd ~/shop\ndocker compose up -d\ndocker compose down\ndocker volume ls --format '{{.Name}}'",
+          "output": " Container shop-db-1 Running \n Container shop-web-1 Running \n Container shop-web-1 Stopping \n Container shop-web-1 Stopped \n Container shop-web-1 Removing \n Container shop-web-1 Removed \n Container shop-db-1 Stopping \n Container shop-db-1 Stopped \n Container shop-db-1 Removing \n Container shop-db-1 Removed \n Network shop_default Removing \n Network shop_default Removed \nDRIVER    VOLUME NAME\nlocal     shop_stock"
+        },
+        {
+          "task": "Bring the shop up again.",
+          "command": "docker compose up -d",
+          "output": " Network shop_default Creating \n Network shop_default Created \n Container shop-db-1 Creating \n Container shop-db-1 Created \n Container shop-web-1 Creating \n Container shop-web-1 Created \n Container shop-db-1 Starting \n Container shop-db-1 Started \n Container shop-db-1 Waiting \n Container shop-db-1 Healthy \n Container shop-web-1 Starting \n Container shop-web-1 Started "
+        }
+      ],
+      "more": [
+        "Compose also has **secrets**, which show a file inside the container under `/run/secrets`. It keeps the value out of the environment, where `docker inspect` can show it."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Work in `~/wiki`."
+      ],
+      "goals": [
+        {
+          "task": "Change the file so that `site` starts only after `store`, run it, and show both services with their state.",
+          "command": "cd ~/wiki\nprintf 'services:\\n  site:\\n    image: nginx:alpine\\n    ports:\\n      - \"8081:80\"\\n    depends_on:\\n      - store\\n  store:\\n    image: alpine\\n    command: sleep 600\\n' > compose.yaml\ndocker compose up -d\ndocker compose ps --format '{{.Service}} {{.State}}'",
+          "output": " Container wiki-store-1 Running \n Container wiki-site-1 Running \nsite running\nstore running"
+        },
+        {
+          "task": "Give `store` a named volume `boxes` at `/data`, write a file there from inside it, and then show the file.",
+          "command": "printf 'services:\\n  site:\\n    image: nginx:alpine\\n    ports:\\n      - \"8081:80\"\\n  store:\\n    image: alpine\\n    command: sleep 600\\n    volumes:\\n      - boxes:/data\\nvolumes:\\n  boxes:\\n' > compose.yaml\ndocker compose up -d\ndocker compose exec store sh -c 'echo nails > /data/list'\ndocker compose exec store cat /data/list",
+          "output": " Volume wiki_boxes Creating \n Volume wiki_boxes Created \n Container wiki-site-1 Running \n Container wiki-store-1 Recreate \n Container wiki-store-1 Recreated \n Container wiki-store-1 Starting \n Container wiki-store-1 Started \nnails"
+        },
+        {
+          "task": "Remove everything from this file, including its data.",
+          "command": "docker compose down -v",
+          "output": " Container wiki-store-1 Stopping \n Container wiki-store-1 Stopped \n Container wiki-store-1 Removing \n Container wiki-store-1 Removed \n Container wiki-site-1 Stopping \n Container wiki-site-1 Stopped \n Container wiki-site-1 Removing \n Container wiki-site-1 Removed \n Volume wiki_boxes Removing \n Volume wiki_boxes Removed \n Network wiki_default Removing \n Network wiki_default Removed "
+        }
       ]
     }
   ],
@@ -69,7 +225,11 @@
       "id": "name",
       "prompt": "You rename the service `db` to `store`. The web service can no longer connect. What do you change?",
       "answer": "The host name it connects to",
-      "wrong": ["The port the database uses", "The `ports` of the database", "The name of the data volume"],
+      "wrong": [
+        "The port the database uses",
+        "The `ports` of the database",
+        "The name of the data volume"
+      ],
       "why": "Services find each other by service name, so the old name no longer exists.",
       "hint": "How does one service find another? Part 2."
     },
@@ -77,7 +237,11 @@
       "id": "first",
       "prompt": "A web service has a `restart` rule and no healthcheck. On the very first start it exits once, then works. Why?",
       "answer": "The database was ready by then",
-      "wrong": ["The volume was made twice", "The `.env` file was read late", "The image was pulled again"],
+      "wrong": [
+        "The volume was made twice",
+        "The `.env` file was read late",
+        "The image was pulled again"
+      ],
       "why": "The first try came while the database was still preparing. The restart tried again later.",
       "hint": "What takes longest on a first start? Part 3."
     },
@@ -85,7 +249,11 @@
       "id": "down",
       "prompt": "You want the stack stopped and the database records kept. Which is safe?",
       "answer": "`docker compose down`",
-      "wrong": ["`docker compose down -v`", "`docker volume prune`", "`docker compose rm -v`"],
+      "wrong": [
+        "`docker compose down -v`",
+        "`docker volume prune`",
+        "`docker compose rm -v`"
+      ],
       "why": "`-v` removes volumes and the data.",
       "hint": "Which option deletes data? Part 1."
     },
@@ -93,7 +261,11 @@
       "id": "secret",
       "prompt": "A password was committed in `compose.yaml` last week. You move it to an untracked `.env`. What else is needed?",
       "answer": "Change the password",
-      "wrong": ["Rename the `.env` file", "Delete the named volume", "Run `docker compose down`"],
+      "wrong": [
+        "Rename the `.env` file",
+        "Delete the named volume",
+        "Run `docker compose down`"
+      ],
       "why": "The old password stays in Git's history, so it counts as leaked.",
       "hint": "What does Git keep? Part 4."
     }

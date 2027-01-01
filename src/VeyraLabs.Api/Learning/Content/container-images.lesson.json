@@ -4,74 +4,230 @@
   "title": "Building an image",
   "skill": "containers",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 35,
   "summary": "What a Dockerfile does, why each step is a layer, and what a good image leaves out.",
   "after": [
     "containers",
     "environment-and-path"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_notice_board",
+        "args": {
+          "with": "file",
+          "port": "8095"
+        }
+      }
+    ],
+    "setup": [
+      "usermod -aG docker student",
+      "docker pull alpine",
+      "docker pull nginx:alpine",
+      "mkdir -p /home/student/handbook/site /home/student/leaky /home/student/greet /home/student/rota",
+      "printf 'staff handbook\\n' > /home/student/handbook/site/index.html",
+      "printf 'FROM nginx:alpine\\nCOPY site/ /usr/share/nginx/html/\\n' > /home/student/handbook/Dockerfile",
+      "printf 'token-123\\n' > /home/student/leaky/deploy.key",
+      "printf 'print this\\n' > /home/student/leaky/notes.txt",
+      "printf 'FROM alpine\\nCOPY . /src\\nRUN rm /src/deploy.key\\n' > /home/student/leaky/Dockerfile",
+      "printf 'FROM alpine\\nENV GREETING=hello\\nRUN adduser -D app\\nUSER app\\nCMD echo $GREETING from $(whoami)\\n' > /home/student/greet/Dockerfile",
+      "printf 'rota for week 1\\n' > /home/student/rota/rota.txt",
+      "chown -R student:student /home/student/handbook /home/student/leaky /home/student/greet /home/student/rota"
+    ]
+  },
   "parts": [
     {
       "title": "A recipe for an image",
       "text": [
-        "A **Dockerfile** is a text file that says how to make an image, one instruction per line. `FROM` picks the image to start from. `COPY` puts files in, `RUN` runs a command while building, and `CMD` says what to start when a container is made.",
-        "`docker build -t handbook:1.0 .` follows the recipe and names the result. The dot is the folder that `COPY` may take files from. The part after the colon is the **tag**, usually a version. Give every version its own tag, so you can go back to the last one."
+        "Running a ready image is useful, but your own program is not in it. To make your own image you write down the steps once, and Docker repeats them whenever you ask.",
+        "That recipe is a text file called a **Dockerfile**, with one instruction on each line. Building it produces an image."
+      ],
+      "list": [
+        "- `FROM <image>`: the image to start from\n- `COPY <from> <to>`: copy files from your folder into the image\n- `RUN <command>`: run a command while building\n- `CMD <command>`: what runs when a container starts\n- `docker build -t <name>:<tag> .`: build. `-t` (`--tag`) names the result, and the dot is the folder that `COPY` takes files from\n- the **tag**, after the colon: usually a version. A new tag for every version lets you go back"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/handbook && cat Dockerfile",
+          "see": "Start from the `nginx` web server and add one folder of pages. The command that starts the server comes with the base image.",
+          "output": "FROM nginx:alpine\nCOPY site/ /usr/share/nginx/html/"
+        },
+        {
+          "type": "docker build -t handbook:1.0 .",
+          "see": "Docker goes through the recipe. Each numbered block is one step.",
+          "output": "#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 83B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/nginx:alpine\n#2 DONE 0.0s\n\n#3 [1/2] FROM docker.io/library/nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8\n#3 CACHED\n\n#4 [2/2] COPY site/ /usr/share/nginx/html/\n#4 DONE 0.0s\n\n#5 exporting to image\n#5 exporting layers done\n#5 writing image sha256:7c683a26ce2ee2ab1082b8c71ffaf66e891055a141d5424c74f117a3ac3a8e49 done\n#5 naming to docker.io/library/handbook:1.0 done\n#5 DONE 0.0s"
+        },
+        {
+          "type": "docker run -d --name handbook -p 8080:80 handbook:1.0 && curl -s http://localhost:8080/",
+          "see": "The pages are inside the image now, so no folder has to be mounted.",
+          "output": "9110accb97391ae5355b13f2e83e5bd8599e25dced4f3abe79f7688bbac1fc9f\nstaff handbook"
+        }
       ],
       "walk": [
         {
-          "command": "cat Dockerfile",
-          "output": "FROM nginx:alpine\nCOPY site/ /usr/share/nginx/html/",
-          "note": "A web server with one folder added. The start command comes from the base image."
-        },
-        {
           "command": "docker images handbook",
-          "output": "IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA\nhandbook:1.0   01abcc51a7a8        102MB         28.8MB        ",
-          "note": "The new image, after docker build -t handbook:1.0 ."
+          "note": "Your image, beside its ID and size. The size includes the `nginx` layers it was built on.",
+          "output": "IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA\nhandbook:1.0   7c683a26ce2e   103MB        25.8MB         U"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/rota`, write a Dockerfile for an alpine image that holds the rota file at the path `/rota.txt` and prints it when a container starts. Build it as `rota:1.0` and run it.",
+          "command": "cd ~/rota\nprintf 'FROM alpine\\nCOPY rota.txt /rota.txt\\nCMD cat /rota.txt\\n' > Dockerfile\ndocker build -q -t rota:1.0 .\ndocker run --rm rota:1.0",
+          "note": "`printf` writes several lines at once, with `\\n` starting a new line. `-q` (`--quiet`) prints only the new image's ID.",
+          "output": "sha256:7ef89b85e68f97314dad388a8c323983cd60f231032c2e74298223049e7f4fbb\nrota for week 1"
         }
       ]
     },
     {
       "title": "Steps are layers",
       "text": [
-        "Each step that changes files adds a **layer** on top of the ones before. Docker keeps finished layers, so a second build repeats only the first changed step and those after it. Put what rarely changes first, such as installing packages, and the program itself last.",
-        "For example, with `RUN apt-get install` above `COPY app.py .`, a one-line change to `app.py` rebuilds in seconds, because the install is reused.",
-        "A layer never changes afterwards. Deleting a file in a later step hides it, but it still travels with the image. So never copy a password or key in. Copy files by name, or list what must stay out in a file called `.dockerignore`."
+        "Each instruction that changes files adds a **layer** on top of the ones before. Docker keeps finished layers, so a second build repeats only the first changed step and those after it.",
+        "So put what rarely changes first, such as installing packages, and your own program last.",
+        "A layer never changes afterwards. Deleting a file in a later step hides it, but it still travels inside the image. Anyone with the image can take it out."
+      ],
+      "list": [
+        "- `docker history <image>`: the layers, newest on top\n- `.dockerignore`: a file beside the Dockerfile that lists what `COPY` must leave out, one name per line"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/leaky && cat Dockerfile",
+          "see": "It copies the whole folder, then deletes a key file.",
+          "output": "FROM alpine\nCOPY . /src\nRUN rm /src/deploy.key"
+        },
+        {
+          "type": "docker build -q -t leaky .",
+          "see": "The image is built.",
+          "output": "sha256:8b37bb824dff4260f31dadd7f6fd0b480c730b3930c652bb0028cd4a810cf578"
+        },
+        {
+          "type": "docker history leaky",
+          "see": "The `RUN rm` layer is on top. The `COPY` layer below it still holds the key.",
+          "output": "IMAGE          CREATED                  CREATED BY               SIZE      COMMENT\n8b37bb824dff   Less than a second ago   RUN rm /src/deploy.key   0B        buildkit.dockerfile.v0\n<missing>      Less than a second ago   COPY . /src              68B       buildkit.dockerfile.v0\n<missing>      3 weeks ago              # the alpine image       13.1MB"
+        }
       ],
       "walk": [
         {
-          "command": "docker history leaky",
-          "output": "IMAGE          CREATED                  CREATED BY                                      SIZE      COMMENT\nd805174d5ac7   Less than a second ago   RUN /bin/sh -c rm /src/deploy.key # buildkit    8.19kB    buildkit.dockerfile.v0\n<missing>      Less than a second ago   COPY . /src # buildkit                          24.6kB    buildkit.dockerfile.v0\n<missing>      2 weeks ago              CMD [\"/bin/sh\"]                                 0B        buildkit.dockerfile.v0",
-          "note": "Newest step on top. The key was deleted, but the COPY layer below still holds it."
+          "command": "docker run --rm leaky ls /src",
+          "note": "In a running container the key is not visible, which makes the mistake easy to miss.",
+          "output": "Dockerfile\nnotes.txt"
         }
+      ],
+      "goals": [
+        {
+          "task": "Make the key stay out of the image altogether. Make the change, build `leaky:2`, and check what is in `/src`.",
+          "command": "cd ~/leaky\necho 'deploy.key' > .dockerignore\nprintf 'FROM alpine\\nCOPY . /src\\n' > Dockerfile\ndocker build -q -t leaky:2 .\ndocker run --rm leaky:2 ls /src",
+          "note": "Once the key is ignored, it is not there to delete, so the `RUN rm` line has to go.",
+          "output": "sha256:3ef09379c97a4cf6c5748f2778c63e388ad13664e726d3d4c815743763e29cad\nDockerfile\nnotes.txt"
+        }
+      ],
+      "more": [
+        "A key that has already been shared inside an image should be replaced, because the old one can still be read."
       ]
     },
     {
       "title": "Settings, data and accounts",
       "text": [
-        "The same image should run anywhere, so what differs per server comes from outside: settings as environment variables, data in a volume. `ENV` gives a setting a default, and `docker run -e` changes it.",
-        "Inside a container, `localhost` is the container itself. A program that listens only there cannot be reached, even with a published port. It has to listen on `0.0.0.0`, which means every address the container has.",
-        "Without a `<user>` line most programs run as root in their container. An ordinary account limits the damage if someone breaks in. It must own every folder it writes to, so arrange that while building.",
-        "For example, an app that writes to `/srv/uploads` needs a `RUN` line that creates the folder and gives it to that account."
+        "The same image should run on any server, so what differs comes from outside: settings as **environment variables**, which are named values a program can read, and data in a volume.",
+        "By default most programs run as `root` inside their container. An ordinary account limits the damage if someone breaks in.",
+        "Inside a container, `localhost` is the container itself. A program that listens only there cannot be reached, even with a published port. It must listen on `0.0.0.0`, meaning all its addresses."
+      ],
+      "list": [
+        "- `ENV <name>=<value>`: a default for a setting\n- `docker run -e <name>=<value>` (`--env`): change it for one container\n- `RUN adduser -D <user>`: make an account in an `alpine` image. `-D` means no password\n- `USER <user>`: run what follows, and the container, as that account\n- `RUN mkdir <folder> && chown <user> <folder>`: give it a folder it may write to"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/greet && cat Dockerfile",
+          "see": "A setting with a default, and an account to run as.",
+          "output": "FROM alpine\nENV GREETING=hello\nRUN adduser -D app\nUSER app\nCMD echo $GREETING from $(whoami)"
+        },
+        {
+          "type": "docker build -q -t greet:1.0 . && docker run --rm greet:1.0",
+          "see": "The default value, printed by the account `app`.",
+          "output": "sha256:f04a5662ec49abb62c8f7151798f6819a01504e4ce5dab16f8db9889dcb25df0\nhello from app"
+        },
+        {
+          "type": "docker run --rm -e GREETING=bonjour greet:1.0",
+          "see": "The same image with another setting.",
+          "output": "bonjour from app"
+        }
       ],
       "walk": [
         {
-          "command": "curl http://localhost:8090/",
-          "output": "curl: (56) Recv failure: Connection reset by peer",
-          "note": "The port is published, but the program inside listens on 127.0.0.1 only."
+          "command": "docker run --rm greet:1.0 id -u",
+          "note": "`id -u` prints the user's number, and `root` is 0. This container does not run as `root`.",
+          "output": "1000"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Change the Dockerfile in `~/greet` so that the account app owns a folder `/data`. Build `greet:2.0`, and show who owns that folder.",
+          "command": "cd ~/greet\nprintf 'FROM alpine\\nENV GREETING=hello\\nRUN adduser -D app\\nRUN mkdir /data && chown app /data\\nUSER app\\nCMD echo $GREETING from $(whoami)\\n' > Dockerfile\ndocker build -q -t greet:2.0 .\ndocker run --rm greet:2.0 ls -ld /data",
+          "note": "The folder is made before `USER`, while the build still runs as `root`.",
+          "output": "sha256:d1e1253525b1db9eb5aa1c3c269c27ce3d5564f9de643bdde93c74efdd48997c\ndrwxr-xr-x 2 app root 4096 Jan  1 03:28 /data"
         }
       ]
     },
     {
       "title": "Is it healthy?",
       "text": [
-        "A running container only means that its program has not ended. It may still answer nothing. `HEALTHCHECK` names a command that Docker runs inside the container now and then. Code 0 means healthy.",
-        "The command must exist in the image. Small images leave out most tools, so one with `curl` in it often fails for that reason alone. `docker exec <name> <command>` lets you try it by hand."
+        "A running container only means that its program has not ended. It may still answer nothing.",
+        "A **health check** is a command that Docker runs inside the container now and then. Exit code 0 means healthy. The command must exist in the image, and small images leave out most tools."
+      ],
+      "list": [
+        "- `HEALTHCHECK --interval=5s CMD <command>`: check every 5 seconds\n- `curl -f <address>`: `-f` (`--fail`) gives an error code when the server answers with an error\n- `|| exit 1`: when the command fails, end with code 1, which means unhealthy\n- `docker inspect -f '{{.State.Health.Status}}' <name>`: `starting`, `healthy` or `unhealthy`"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/handbook && printf 'HEALTHCHECK --interval=5s CMD curl -f http://localhost/ || exit 1\\n' >> Dockerfile",
+          "see": "Adds a health check to the handbook's recipe."
+        },
+        {
+          "type": "docker build -q -t handbook:1.1 . && docker run -d --name checked handbook:1.1",
+          "see": "A new version, and a container from it.",
+          "output": "sha256:3f71e6ef5e7014a67e558d02706e0a0e4799c54f86dbc3b18f424bdded9e38bb\n2bd2439dcf8cd40725086962d3bebb3ed69933d82d8213e596173d2e65fd8288"
+        },
+        {
+          "type": "docker inspect -f '{{.State.Health.Status}}' checked",
+          "see": "The result of the last check.",
+          "output": "healthy"
+        }
       ],
       "walk": [
         {
-          "command": "docker ps",
-          "output": "CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS                   PORTS                  NAMES\nb02ea933a1d6   handbook:1.1   \"/docker-entrypoint.…\"   3 seconds ago   Up 3 seconds (healthy)   0.0.0.0:8080->80/tcp   handbook",
-          "note": "The status column shows the last result."
+          "command": "docker exec checked curl -sf http://localhost/",
+          "note": "Running the check by hand shows what Docker sees.",
+          "output": "staff handbook"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make a version `handbook:2.0` in `~/handbook` that is checked every 10 seconds, run it as `guarded`, and ask Docker for its health.",
+          "command": "cd ~/handbook\nprintf 'FROM nginx:alpine\\nCOPY site/ /usr/share/nginx/html/\\nHEALTHCHECK --interval=10s CMD curl -f http://localhost/ || exit 1\\n' > Dockerfile\ndocker build -q -t handbook:2.0 .\ndocker run -d --name guarded handbook:2.0\ndocker inspect -f '{{.State.Health.Status}}' guarded",
+          "note": "A new container may say `starting` until the first check has run.",
+          "output": "sha256:2426643c3cd9cc2fa945bef2ba38de7a5e0ab6369ca3cbc57331f571b35cb5d9\n1fe08c7cb6fd021187814d9970c61431cd67f4a002afb5c08de2e1970f2bff30\nhealthy"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Work in `~/rota`."
+      ],
+      "goals": [
+        {
+          "task": "Make a new version, `rota:2.0`, that runs as an account called `clerk` and prints `rota.txt`. Run it.",
+          "command": "cd ~/rota\nprintf 'FROM alpine\\nRUN adduser -D clerk\\nCOPY rota.txt /rota.txt\\nUSER clerk\\nCMD cat /rota.txt\\n' > Dockerfile\ndocker build -q -t rota:2.0 .\ndocker run --rm rota:2.0",
+          "output": "sha256:cd125aebc81c081a67dba65b0dd91abf544aa5c1f0ac2ab1076af9f2ee5a8487\nrota for week 1"
+        },
+        {
+          "task": "Show the layers of `rota:2.0`, and check which user it runs as.",
+          "command": "docker history rota:2.0\ndocker run --rm rota:2.0 whoami",
+          "output": "IMAGE          CREATED                  CREATED BY                SIZE      COMMENT\ncd125aebc81c   Less than a second ago   CMD cat /rota.txt         0B        buildkit.dockerfile.v0\n<missing>      Less than a second ago   USER clerk                0B        buildkit.dockerfile.v0\n<missing>      Less than a second ago   COPY rota.txt /rota.txt   16B       buildkit.dockerfile.v0\n<missing>      Less than a second ago   RUN adduser -D clerk      0B        buildkit.dockerfile.v0\n<missing>      3 weeks ago              # the alpine image        13.1MB\nclerk"
+        },
+        {
+          "task": "Let the title of the rota be changed without building again: a setting `WEEK` with the default 1, printed as week 1 before the file. Build it as `rota:3.0` and run it for week 2.",
+          "command": "printf 'FROM alpine\\nENV WEEK=1\\nCOPY rota.txt /rota.txt\\nCMD echo week $WEEK && cat /rota.txt\\n' > Dockerfile\ndocker build -q -t rota:3.0 .\ndocker run --rm -e WEEK=2 rota:3.0",
+          "output": "sha256:9b2b2d01786b1da4faf591d3c4eab4cfb4778ef52614ab173a81cb637f84de65\nweek 2\nrota for week 1"
         }
       ]
     }
@@ -81,7 +237,11 @@
       "id": "order",
       "prompt": "Which of these should come last in a `Dockerfile` for quick rebuilds?",
       "answer": "Copying your own source code",
-      "wrong": ["Installing system packages", "Choosing the base image", "Creating the service account"],
+      "wrong": [
+        "Installing system packages",
+        "Choosing the base image",
+        "Creating the service account"
+      ],
       "why": "Steps after a changed step are repeated. What changes most often goes last.",
       "hint": "What changes on every edit? Part 2."
     },
@@ -89,7 +249,11 @@
       "id": "secret",
       "prompt": "A `Dockerfile` does `COPY key .`, then `RUN rm key`. Is the key in the image?",
       "answer": "Yes, in an earlier layer",
-      "wrong": ["No, `rm` removed it", "Only while the build runs", "Only for the root user"],
+      "wrong": [
+        "No, `rm` removed it",
+        "Only while the build runs",
+        "Only for the root user"
+      ],
       "why": "A layer never changes; deleting hides the file but it travels with the image.",
       "hint": "What does the earlier layer still hold? Part 2."
     },
@@ -97,7 +261,11 @@
       "id": "listen",
       "prompt": "`curl` works inside the container; the published port gives nothing. The program listens on `127.0.0.1`. What must change?",
       "answer": "Make it listen on `0.0.0.0`",
-      "wrong": ["Publish the port again", "Add a volume", "Rebuild with a new tag"],
+      "wrong": [
+        "Publish the port again",
+        "Add a volume",
+        "Rebuild with a new tag"
+      ],
       "why": "`localhost` inside a container is the container itself.",
       "hint": "Where does a published port deliver? Part 3."
     },
@@ -105,7 +273,11 @@
       "id": "write",
       "prompt": "An image runs as `USER app` and must write to `/var/cache/app`. What do you add to the `Dockerfile` before that line?",
       "answer": "A `RUN` that gives `app` the folder",
-      "wrong": ["A second `FROM` line", "`USER root` as the last line", "An `ENV` with the folder name"],
+      "wrong": [
+        "A second `FROM` line",
+        "`USER root` as the last line",
+        "An `ENV` with the folder name"
+      ],
       "why": "The account must own the folders it writes to, and that is arranged while building.",
       "hint": "Who owns a folder made by a build step? Part 3."
     }

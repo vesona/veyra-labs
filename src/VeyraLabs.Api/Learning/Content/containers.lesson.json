@@ -4,65 +4,207 @@
   "title": "Containers: run a program with what it needs",
   "skill": "containers",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Images and containers, ports and folders, logs, and what happens to data.",
   "after": [
     "services",
     "ports"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_notice_board",
+        "args": {
+          "with": "file",
+          "port": "8095"
+        }
+      }
+    ],
+    "setup": [
+      "usermod -aG docker student",
+      "docker pull alpine",
+      "docker pull nginx:alpine",
+      "mkdir /home/student/site /home/student/pages",
+      "printf 'hello from the host\\n' > /home/student/site/index.html",
+      "printf 'opening hours\\n' > /home/student/pages/index.html",
+      "chown -R student:student /home/student/site /home/student/pages"
+    ]
+  },
   "parts": [
     {
       "title": "Images and containers",
       "text": [
-        "An **image** is a packaged program with the files it needs. A **container** is one running (or stopped) copy of an image. It sees its own files and network, while sharing the host's kernel, which makes it far lighter than a virtual machine.",
-        "`docker run` creates a container and starts it. `-d` leaves it running in the background and `--name` names it. Using docker normally takes root or the `docker` group, and membership of that group is as powerful as root.",
-        "For example, anyone in the `docker` group can start a container that mounts the host's `/etc` and edit it as root."
+        "A program often needs certain files, libraries and settings to run. A **container** is a way to run a program together with its own copy of all of those, kept apart from the rest of the machine.",
+        "An **image** is the packaged program with its files, and it does not change. A container is one running or stopped copy of an image. From one image you can start many containers.",
+        "Containers share the **kernel**, the core of the operating system, with the host. That makes them far lighter than a virtual machine. Here the program that runs them is **Docker**.",
+        "Running Docker takes `root` or membership of the `docker` group. That membership is as powerful as `root`, so give it with care."
+      ],
+      "list": [
+        "- `docker images`: the images on this machine\n- `docker run <image> <command>`: make a container and run that command in it. Without a command the image's own one runs\n- `--rm`: remove the container when it ends\n- `-d` (`--detach`): leave it running in the background\n- `--name <name>`: give it a name, at least two characters\n- `docker ps`: running containers. `docker ps -a` also shows stopped ones"
+      ],
+      "steps": [
+        {
+          "type": "docker images",
+          "see": "Two images are on the practice server already. Normally `docker pull <image>` downloads one first, and `docker run` does that by itself if needed.",
+          "output": "IMAGE           ID             DISK USAGE   CONTENT SIZE   EXTRA\nalpine:latest   deacde40308b   13.1MB       3.28MB\nnginx:alpine    25a0ee122bb0   103MB        25.8MB"
+        },
+        {
+          "type": "docker run --rm alpine echo 'hello from a container'",
+          "see": "A container is made from the `alpine` image, a very small Linux. It runs `echo`, ends, and is removed.",
+          "output": "hello from a container"
+        },
+        {
+          "type": "docker run -d --name web nginx:alpine",
+          "see": "`nginx` is a web server. It keeps running in the background. The long line is the new container's ID, which is different every time.",
+          "output": "e972d1757f7918436359c59a6d8b3253c934d547d8e4c1c25cec4e001b415d40"
+        }
       ],
       "walk": [
         {
-          "command": "docker run -d --name web -p 8080:80 -v /srv/site:/usr/share/nginx/html:ro nginx:alpine",
-          "output": "52efe10b035d5140b902207296b8d277453748466290ec6e6af2e00fe3e43ebf",
-          "note": "The long ID of the new container."
+          "command": "docker ps -a --format '{{.Names}} {{.Image}}'",
+          "note": "`--format` picks what to show: here the name and the image. The `echo` container is not listed, because `--rm` removed it.",
+          "output": "web nginx:alpine"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out which kernel version a program inside an `alpine` container sees, and compare it with the host's. `uname -r` prints a kernel version.",
+          "command": "docker run --rm alpine uname -r\nuname -r",
+          "note": "Both are the same, because the kernel is shared.",
+          "output": "6.8.0-45-generic\n6.8.0-45-generic"
+        },
+        {
+          "task": "Start a second web server from `nginx:alpine` in the background, named `web2`, and ask Docker for its state.",
+          "command": "docker run -d --name web2 nginx:alpine\ndocker inspect -f '{{.State.Status}}' web2",
+          "output": "4e6af0d335f07a851b91f6bf8f4af6cfa937aae1b1c8d4bb7238ea441a81b58d\nrunning"
         }
       ]
     },
     {
       "title": "Ports and folders",
       "text": [
-        "A container's ports are not open on the host until you publish them. `-p 8080:80` sends the host's port 8080 to port 80 inside. Anyone who can reach the host can then reach it, and a `ufw` rule will not stop them. `-p 127.0.0.1:8080:80` keeps it to this machine. Share only a folder whose every file may be seen.",
-        "`-v /srv/site:/path` shows a host folder inside the container, and `:ro` makes it read only there. Files a container writes elsewhere go when the container is removed. Some images, such as databases, keep their data in an unnamed volume that stays behind, but a new container will not pick it up, so give data you care about a named volume or a shared folder.",
-        "For example, notes saved inside a container with no volume are not there in the new container made from the same image."
+        "A web server in a container listens inside the container only. To reach it you **publish** a port: a port on the host is passed to a port in the container.",
+        "A container has its own files. A **bind mount** shows a folder of the host inside it, so that the program works with your files."
+      ],
+      "list": [
+        "- `-p <host port>:<container port>` (`--publish`): pass a port through. Without an address, it opens on every network the host is on\n- `-p 127.0.0.1:<host port>:<container port>`: open it to this machine only\n- `-v <host folder>:<folder inside>` (`--volume`): show a host folder inside\n- `:ro` at the end of `-v`: the container may read it but not change it\n- `curl -s <address>`: fetch a web page and print it. `-s` (`--silent`) leaves out the progress"
+      ],
+      "steps": [
+        {
+          "type": "cat site/index.html",
+          "see": "The page to serve.",
+          "output": "hello from the host"
+        },
+        {
+          "type": "docker run -d --name shop -p 8080:80 -v /home/student/site:/usr/share/nginx/html:ro nginx:alpine",
+          "see": "Port 8080 of the host goes to port 80 inside. `/usr/share/nginx/html` is where this image looks for pages.",
+          "output": "e67ff3439c1044b5c44e4bcbd076dd8950f7a0f0b586a524e414ce3e61646682"
+        },
+        {
+          "type": "curl -s http://localhost:8080/",
+          "see": "Your own page, served by the container.",
+          "output": "hello from the host"
+        }
       ],
       "walk": [
         {
-          "command": "curl -s http://localhost:8080/",
-          "output": "hello from the host",
-          "note": "The page came from the host folder, through port 8080."
+          "command": "docker ps -a --format 'table {{.Names}}\\t{{.Image}}\\t{{.Ports}}'",
+          "note": "`shop` shows `0.0.0.0:8080->80/tcp`, meaning every address of the host. The others show `80/tcp` with no arrow: the port exists inside and is not published.",
+          "output": "NAMES     IMAGE          PORTS\nshop      nginx:alpine   0.0.0.0:8080->80/tcp\nweb2      nginx:alpine   80/tcp\nweb       nginx:alpine   80/tcp"
         }
+      ],
+      "goals": [
+        {
+          "task": "Serve the folder `/home/student/pages` with another container named `hours`, reachable on port 8081 of this machine only. Then fetch the page.",
+          "command": "docker run -d --name hours -p 127.0.0.1:8081:80 -v /home/student/pages:/usr/share/nginx/html:ro nginx:alpine\ncurl -s http://localhost:8081/",
+          "output": "bcf6e97bce65fdca2d58b219542862687d7cea156910c29d5506ec71b17ed934\nopening hours"
+        },
+        {
+          "task": "Change the text of `pages/index.html` to `closed today` and fetch the page again, without touching the container.",
+          "command": "echo 'closed today' > pages/index.html\ncurl -s http://localhost:8081/",
+          "note": "A bind mount shows the folder itself, not a copy.",
+          "output": "closed today"
+        }
+      ],
+      "more": [
+        "A firewall rule made with `ufw` does not stop a published Docker port, because Docker writes its own rules. Publish on `127.0.0.1` when only this machine needs it."
       ]
     },
     {
       "title": "Looking after one",
       "text": [
-        "`docker ps` lists running containers and `docker ps -a` stopped ones too. `docker logs` shows what the program printed, and `docker inspect` its settings and state.",
-        "For example, a container that quit at once shows in `docker ps -a` as `Exited (1)`, and `docker logs` shows the missing setting.",
-        "`docker stop` asks it to end and `docker start` runs it again. `docker rm` deletes a stopped container. To update, pull a newer image and make a new container from it."
+        "A container that misbehaves can be looked at from outside. Its output, its settings and its files are all within reach.",
+        "Files a container writes inside itself stay while the container exists, also after it is stopped. They are gone when it is removed. Data that must last goes in a **volume**, a store that Docker keeps apart from containers."
+      ],
+      "list": [
+        "- `docker logs <name>`: what the program printed. `--tail 1` shows the last line\n- `docker exec <name> <command>`: run a command inside a running container\n- `docker inspect -f '<field>' <name>`: one detail about it. `-f` (`--format`) picks the field\n- `docker stop <name>`, `docker start <name>`: end it and run it again\n- `docker rm <name>`: remove a stopped container. `-f` (`--force`) also removes a running one\n- `-v <volume>:<folder inside>`: use a volume, made by Docker if it does not exist"
+      ],
+      "steps": [
+        {
+          "type": "docker exec shop ls /usr/share/nginx/html",
+          "see": "The folder as seen from inside.",
+          "output": "index.html"
+        },
+        {
+          "type": "docker inspect -f '{{.State.Status}}' shop",
+          "see": "The state of the container.",
+          "output": "running"
+        },
+        {
+          "type": "docker run --rm -v notes:/data alpine sh -c 'echo kept > /data/n' && docker run --rm -v notes:/data alpine cat /data/n",
+          "see": "The first container writes into the volume `notes` and is removed. A second one still finds the file.",
+          "output": "kept"
+        }
       ],
       "walk": [
         {
-          "command": "docker ps",
-          "output": "CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS         PORTS                  NAMES\n52efe10b035d   nginx:alpine   \"/docker-entrypoint.…\"   2 seconds ago   Up 2 seconds   0.0.0.0:8080->80/tcp   web",
-          "note": "The port column shows what is published."
+          "command": "docker logs --tail 1 shop",
+          "note": "The request you made with `curl`, as the web server recorded it.",
+          "output": "172.17.0.1 - - [01/Jan/2027:03:37:52 +0000] \"GET / HTTP/1.1\" 200 20 \"-\" \"curl/8.5.0\" \"-\""
+        }
+      ],
+      "goals": [
+        {
+          "task": "Stop the container `hours`, ask Docker for its state, and start it again.",
+          "command": "docker stop hours\ndocker inspect -f '{{.State.Status}}' hours\ndocker start hours",
+          "output": "hours\nexited\nhours"
         },
         {
-          "command": "docker logs --tail 1 web",
-          "output": "172.17.0.1 - - [27/Dec/2026:19:58:59 +0000] \"GET / HTTP/1.1\" 200 20 \"-\" \"curl/8.5.0\" \"-\"",
-          "note": "The request made with `curl`."
+          "task": "Run a container named `job` from `alpine` with the command `ls /missing`. It fails. Find out its exit code from Docker, and read what it printed.",
+          "command": "docker run --name job alpine ls /missing\ndocker inspect -f '{{.State.ExitCode}}' job\ndocker logs job",
+          "note": "An exit code other than 0 means the program ended with an error.",
+          "output": "ls: cannot access '/missing': No such file or directory\n2\nls: cannot access '/missing': No such file or directory"
         },
         {
-          "command": "docker inspect -f '{{.State.Status}}' web",
-          "output": "running",
-          "note": "One field, handy in scripts."
+          "task": "Remove the containers `job` and `web2`, although `web2` is still running.",
+          "command": "docker rm job\ndocker rm -f web2",
+          "output": "job\nweb2"
+        }
+      ],
+      "more": [
+        "To update a container, pull a newer image and make a new container from it. A container is replaced, not repaired."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Publish a web server called `news` on port 8082 that serves `/home/student/site` without being able to change it. Fetch its page.",
+          "command": "docker run -d --name news -p 8082:80 -v /home/student/site:/usr/share/nginx/html:ro nginx:alpine\ncurl -s http://localhost:8082/",
+          "output": "5b8f42519ab982ca6557a5dcd6d78b026e7eece4f2682e415acb041738d31d5d\nhello from the host"
+        },
+        {
+          "task": "Write the word `backup` into a file in a new volume `archive` from one throwaway container, and read it back from another.",
+          "command": "docker run --rm -v archive:/data alpine sh -c 'echo backup > /data/f'\ndocker run --rm -v archive:/data alpine cat /data/f",
+          "output": "backup"
+        },
+        {
+          "task": "Show the last line that `news` wrote, then take the container away for good.",
+          "command": "docker logs --tail 1 news\ndocker rm -f news",
+          "output": "172.17.0.1 - - [01/Jan/2027:03:37:52 +0000] \"GET / HTTP/1.1\" 200 20 \"-\" \"curl/8.5.0\" \"-\"\nnews"
         }
       ]
     }
@@ -72,7 +214,11 @@
       "id": "publish",
       "prompt": "`docker run -d nginx` serves pages inside the container, but not on the host. What is missing?",
       "answer": "`-p` to publish the port",
-      "wrong": ["`-v` to share a folder", "`--name` to name it", "`-d` to run it in background"],
+      "wrong": [
+        "`-v` to share a folder",
+        "`--name` to name it",
+        "`-d` to run it in background"
+      ],
       "why": "Ports are not open on the host until published.",
       "hint": "What connects the host's port to the container's? Part 2."
     },
@@ -80,15 +226,23 @@
       "id": "data",
       "prompt": "A container was stopped, then started again with `docker start`. What of the files it wrote inside?",
       "answer": "They are still there",
-      "wrong": ["They are gone", "They moved to the image", "Only new files remain"],
+      "wrong": [
+        "They are gone",
+        "They moved to the image",
+        "Only new files remain"
+      ],
       "why": "Files inside a container last until the container is removed.",
-      "hint": "Was it removed? Part 2."
+      "hint": "Was it removed? Part 3."
     },
     {
       "id": "exited",
       "prompt": "`docker ps -a` shows `Exited (1)` for your new container. What does the number mean?",
       "answer": "The program ended with an error",
-      "wrong": ["One container is still running", "Port 1 was not published", "It ran for one second"],
+      "wrong": [
+        "One container is still running",
+        "Port 1 was not published",
+        "It ran for one second"
+      ],
       "why": "It is the program's exit status. `docker logs` shows what it printed.",
       "hint": "What is an exit status? Part 3."
     },
@@ -96,7 +250,11 @@
       "id": "group",
       "prompt": "Why should a web developer on a shared server not be added to the `docker` group just to read logs?",
       "answer": "It gives them full control",
-      "wrong": ["It lets them read only logs", "It stops the containers", "It removes their `sudo`"],
+      "wrong": [
+        "It lets them read only logs",
+        "It stops the containers",
+        "It removes their `sudo`"
+      ],
       "why": "Membership is as powerful as root on that host.",
       "hint": "What can a container mount? Part 1."
     }

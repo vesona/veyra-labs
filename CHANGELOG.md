@@ -24,6 +24,7 @@
 **Four things to fix on Windows**
 - The simulated Windows Server has four new jobs that start with something broken: a person who cannot sign in, a share
   nobody can save to, a stopped service and a port that must open to one machine. It is a simulation, not Windows.
+- When a job on the simulated server passes, the next one you have not done is one press away.
 
 **What you solved comes back**
 - Now and then Today offers one solved ticket again, with new values. At most one a day, and "Not now" puts it away.

@@ -39,7 +39,7 @@ const services: [name: string, display: string][] = [
   ['DHCPServer', 'DHCP Server'], ['DNS', 'DNS Server'], ['Kdc', 'Kerberos Key Distribution Center'], ['LanmanServer', 'Server'],
   ['LanmanWorkstation', 'Workstation'], ['Netlogon', 'Netlogon'], ['NTDS', 'Active Directory Domain Services'], ['W32Time', 'Windows Time'],
 ]
-const serviceObj = ([name, display]: [string, string]): Obj => ({ kind: 'Service', ref: name, view: ['Status', 'Name', 'DisplayName'], props: { Status: 'Running', Name: name, DisplayName: display } })
+const serviceObj = ([name, display]: [string, string]): Obj => ({ kind: 'Service', ref: name, view: ['Status', 'Name', 'DisplayName'], widths: [8, 18], props: { Status: 'Running', Name: name, DisplayName: display } })
 
 /** What listens on TCP, by port, and the process that does. */
 const listening: [port: number, process: number][] = [[53, 2840], [88, 712], [135, 936], [389, 712], [445, 4], [3389, 408]]
@@ -86,7 +86,7 @@ export const computerCmdlets: Cmdlet[] = [
       if ('state' in call.named) only(call, text(call.named.state), 'Listen', 'Only listening connections are simulated: -State Listen.')
       const port = 'localport' in call.named ? Number(text(call.named.localport)) : undefined
       const found = listening.filter(([p]) => port === undefined || p === port)
-      if (!found.length) call.fail(`No MSFT_NetTCPConnection objects found with property 'LocalPort' equal to '${port}'.`)
+      if (!found.length) call.fail(`No MSFT_NetTCPConnection objects found with property 'LocalPort' equal to '${port}'.  Verify the value of the property and retry.`)
       return found.map(([p, process]): Obj => ({
         kind: 'Tcp', ref: String(p), view: ['LocalAddress', 'LocalPort', 'RemoteAddress', 'RemotePort', 'State', 'AppliedSetting', 'OwningProcess'],
         props: { LocalAddress: '::', LocalPort: p, RemoteAddress: '::', RemotePort: 0, State: 'Listen', AppliedSetting: '', OwningProcess: process },
@@ -98,7 +98,7 @@ export const computerCmdlets: Cmdlet[] = [
     run(call): Obj[] {
       only(call, text(call.named.addressfamily), 'IPv4', 'Only IPv4 is simulated here: add -AddressFamily IPv4.')
       return ([['Ethernet', 4, `{${ADDRESS}}`], ['Loopback Pseudo-Interface 1', 1, '{}']] as const).map(([alias, index, servers]): Obj => ({
-        kind: 'DnsClient', ref: alias, view: ['InterfaceAlias', 'InterfaceIndex', 'AddressFamily', 'ServerAddresses'],
+        kind: 'DnsClient', ref: alias, titles: { InterfaceIndex: 'Interface\nIndex', AddressFamily: 'Address\nFamily' }, view: ['InterfaceAlias', 'InterfaceIndex', 'AddressFamily', 'ServerAddresses'],
         props: { InterfaceAlias: alias, InterfaceIndex: index, AddressFamily: 'IPv4', ServerAddresses: servers },
       }))
     },
@@ -107,8 +107,10 @@ export const computerCmdlets: Cmdlet[] = [
     name: 'Get-DnsClientCache', params: ['entry'], use: 'Get-DnsClientCache', does: 'Shows the answers this computer remembers.',
     run(call): Obj[] {
       const wanted = text(call.named.entry ?? call.loose[0]).toLowerCase()
-      return (call.server.dnsCache ?? clientCache()).filter((r) => !wanted || r.name.toLowerCase() === wanted).map((r): Obj => ({
-        kind: 'DnsCache', ref: r.name, view: ['Entry', 'RecordName', 'RecordType', 'Status', 'Section', 'TimeToLive', 'DataLength', 'Data'],
+      const found = (call.server.dnsCache ?? clientCache()).filter((r) => !wanted || r.name.toLowerCase() === wanted)
+      if (wanted && !found.length) call.fail(`No MSFT_DNSClientCache objects found with property 'Entry' equal to '${wanted}'.  Verify the value of the property and retry.`)
+      return found.map((r): Obj => ({
+        kind: 'DnsCache', ref: r.name, titles: { RecordType: 'Record\nType', TimeToLive: 'TimeTo\nLive', DataLength: 'Data\nLength' }, view: ['Entry', 'RecordName', 'RecordType', 'Status', 'Section', 'TimeToLive', 'DataLength', 'Data'],
         props: { Entry: r.name, RecordName: r.name, RecordType: r.type, Status: 'Success', Section: 'Answer', TimeToLive: r.ttl, DataLength: r.type === 'A' ? 4 : 8, Data: r.data },
       }))
     },

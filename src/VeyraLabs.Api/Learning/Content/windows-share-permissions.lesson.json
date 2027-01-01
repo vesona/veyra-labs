@@ -19,7 +19,7 @@
         "The `Get-Smb` commands usually need PowerShell run as administrator."
       ],
       "list": ["- `Get-SmbShare`: the shares and the folder behind each\n- `\\\\server\\share`: how a share is written"],
-      "steps": [{"type": "Get-SmbShare", "output": "Name   ScopeName Path       Description\n----   --------- ----       -----------\nADMIN$ *         C:\\Windows Remote Admin\nC$     *         C:\\        Default share\nD$     *         D:\\        Default share\nE$     *         E:\\        Default share\nIPC$   *                    Remote IPC", "see": "The shares of this computer. Windows makes some by itself, ending in `$`."}],
+      "steps": [{"type": "Get-SmbShare", "output": "Name     ScopeName Path                                          Description\n----     --------- ----                                          -----------\nADMIN$   *         C:\\Windows                                    Remote Admin\nC$       *         C:\\                                           Default share\nD$       *         D:\\                                           Default share\nE$       *         E:\\                                           Default share\nIPC$     *                                                       Remote IPC\nNETLOGON *         C:\\Windows\\SYSVOL\\sysvol\\corp.example\\SCRIPTS Logon server share\nSYSVOL   *         C:\\Windows\\SYSVOL\\sysvol                      Logon server share", "see": "The shares of this computer. Windows makes some by itself, ending in `$`."}],
       "goals": [
         {
           "task": "Find which folder the share `C$` leads to.",
@@ -122,13 +122,13 @@
         {
           "task": "Is your computer's Server service running, and is it listening on port 445?",
           "command": "Get-Service LanmanServer\nGet-NetTCPConnection -State Listen -LocalPort 445",
-          "output": "Status  Name         DisplayName\n------  ----         -----------\nRunning LanmanServer Server\n\n\nLocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess\n------------ --------- ------------- ---------- -----  -------------- -------------\n::           445       ::            0          Listen                4",
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  LanmanServer       Server\n\n\nLocalAddress LocalPort RemoteAddress RemotePort State  AppliedSetting OwningProcess\n------------ --------- ------------- ---------- -----  -------------- -------------\n::                 445 ::                     0 Listen                            4",
           "note": "Some new builds of Windows also print red errors about `AppliedSetting`. The list itself still shows what is listening."
         },
         {
           "task": "List your computer's shares with the folder behind each.",
           "command": "Get-SmbShare | Format-Table Name, Path",
-          "output": "Name   Path\n----   ----\nADMIN$ C:\\Windows\nC$     C:\\\nD$     D:\\\nE$     E:\\\nIPC$"
+          "output": "Name     Path\n----     ----\nADMIN$   C:\\Windows\nC$       C:\\\nD$       D:\\\nE$       E:\\\nIPC$\nNETLOGON C:\\Windows\\SYSVOL\\sysvol\\corp.example\\SCRIPTS\nSYSVOL   C:\\Windows\\SYSVOL\\sysvol"
         },
         {
           "task": "What do you change?",

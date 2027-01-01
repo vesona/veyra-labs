@@ -47,7 +47,7 @@
       ],
       "steps": [
         {
-          "type": "Get-DnsClientServerAddress -AddressFamily IPv4", "output": "InterfaceAlias              InterfaceIndex AddressFamily ServerAddresses\n--------------              -------------- ------------- ---------------\nEthernet                    4              IPv4          {192.168.10.10}\nLoopback Pseudo-Interface 1 1              IPv4          {}",
+          "type": "Get-DnsClientServerAddress -AddressFamily IPv4", "output": "InterfaceAlias              Interface Address ServerAddresses\n                                Index Family\n--------------              --------- ------- ---------------\nEthernet                            4 IPv4    {192.168.10.10}\nLoopback Pseudo-Interface 1         1 IPv4    {}",
           "see": "The DNS servers of each network connection."
         }
       ],
@@ -55,7 +55,7 @@
         {
           "task": "Find which DNS server your computer asks.",
           "command": "Get-DnsClientServerAddress -AddressFamily IPv4",
-          "output": "InterfaceAlias              InterfaceIndex AddressFamily ServerAddresses\n--------------              -------------- ------------- ---------------\nEthernet                    4              IPv4          {192.168.10.10}\nLoopback Pseudo-Interface 1 1              IPv4          {}"
+          "output": "InterfaceAlias              Interface Address ServerAddresses\n                                Index Family\n--------------              --------- ------- ---------------\nEthernet                            4 IPv4    {192.168.10.10}\nLoopback Pseudo-Interface 1         1 IPv4    {}"
         }
       ],
       "more": ["A computer pointed at the wrong DNS server can reach the internet and still find no internal system."]
@@ -88,7 +88,7 @@
       ],
       "list": ["- `-Type <type>`: ask for one kind of record, such as `MX`\n- `-Server <address>`: ask that server"],
       "steps": [
-        {"type": "Resolve-DnsName microsoft.com -Type MX", "output": "Name          Type TTL  Section NameExchange                              Preference\n----          ---- ---  ------- ------------                              ----------\nmicrosoft.com MX   3600 Answer  microsoft-com.mail.protection.outlook.com 10", "see": "Where mail for the domain goes."},
+        {"type": "Resolve-DnsName microsoft.com -Type MX", "output": "Name          Type TTL  Section NameExchange                              Preference\n----          ---- ---  ------- ------------                              ----------\nmicrosoft.com MX   3600 Answer  microsoft-com.mail.protection.outlook.com         10", "see": "Where mail for the domain goes."},
         {
           "type": "Resolve-DnsName www.microsoft.com -Server 1.1.1.1", "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80",
           "see": "The same question put to a public DNS server."
@@ -98,7 +98,7 @@
         {
           "task": "Ask for the mail records of `gmail.com`.",
           "command": "Resolve-DnsName gmail.com -Type MX",
-          "output": "Name      Type TTL  Section NameExchange                    Preference\n----      ---- ---  ------- ------------                    ----------\ngmail.com MX   3600 Answer  gmail-smtp-in.l.google.com      5\ngmail.com MX   3600 Answer  alt1.gmail-smtp-in.l.google.com 10\ngmail.com MX   3600 Answer  alt2.gmail-smtp-in.l.google.com 20\ngmail.com MX   3600 Answer  alt3.gmail-smtp-in.l.google.com 30\ngmail.com MX   3600 Answer  alt4.gmail-smtp-in.l.google.com 40"
+          "output": "Name      Type TTL  Section NameExchange                    Preference\n----      ---- ---  ------- ------------                    ----------\ngmail.com MX   3600 Answer  gmail-smtp-in.l.google.com               5\ngmail.com MX   3600 Answer  alt1.gmail-smtp-in.l.google.com         10\ngmail.com MX   3600 Answer  alt2.gmail-smtp-in.l.google.com         20\ngmail.com MX   3600 Answer  alt3.gmail-smtp-in.l.google.com         30\ngmail.com MX   3600 Answer  alt4.gmail-smtp-in.l.google.com         40"
         }
       ]
     },
@@ -113,7 +113,7 @@
       ],
       "steps": [
         {
-          "type": "Get-DnsClientCache | Select-Object -First 5", "output": "Entry              RecordName         RecordType Status  Section TimeToLive DataLength Data\n-----              ----------         ---------- ------  ------- ---------- ---------- ----\ndc01.corp.example  dc01.corp.example  A          Success Answer  1200       4          192.168.10.10\napp01.corp.example app01.corp.example A          Success Answer  1200       4          192.168.10.20\nwww.microsoft.com  www.microsoft.com  A          Success Answer  3600       4          203.0.113.80\nmicrosoft.com      microsoft.com      MX         Success Answer  3600       8          microsoft-com.mail.protection.outlook.com\ngmail.com          gmail.com          MX         Success Answer  3600       8          gmail-smtp-in.l.google.com",
+          "type": "Get-DnsClientCache | Select-Object -First 5", "output": "Entry              RecordName         Record Status  Section TimeTo   Data Data\n                                      Type                     Live Length\n-----              ----------         ------ ------  ------- ------ ------ ----\ndc01.corp.example  dc01.corp.example  A      Success Answer    1200      4 192.168.10.10\napp01.corp.example app01.corp.example A      Success Answer    1200      4 192.168.10.20\nwww.microsoft.com  www.microsoft.com  A      Success Answer    3600      4 203.0.113.80\nmicrosoft.com      microsoft.com      MX     Success Answer    3600      8 microsoft-com.mail.protection.outlook.com\ngmail.com          gmail.com          MX     Success Answer    3600      8 gmail-smtp-in.l.google.com",
           "see": "Up to five remembered answers, each with the time it has left. The list can be empty, or PowerShell can say it found no such objects."
         }
       ],
@@ -121,7 +121,7 @@
         {
           "task": "Look up `www.microsoft.com`, then find it among the remembered answers.",
           "command": "Resolve-DnsName www.microsoft.com\nGet-DnsClientCache www.microsoft.com",
-          "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80\n\n\nEntry             RecordName        RecordType Status  Section TimeToLive DataLength Data\n-----             ----------        ---------- ------  ------- ---------- ---------- ----\nwww.microsoft.com www.microsoft.com A          Success Answer  3600       4          203.0.113.80",
+          "output": "Name              Type TTL  Section IPAddress\n----              ---- ---  ------- ---------\nwww.microsoft.com A    3600 Answer  203.0.113.80\n\n\nEntry             RecordName        Record Status  Section TimeTo   Data Data\n                                    Type                     Live Length\n-----             ----------        ------ ------  ------- ------ ------ ----\nwww.microsoft.com www.microsoft.com A      Success Answer    3600      4 203.0.113.80",
           "note": "The list can be empty, or PowerShell can say it found no such objects. Then there is no remembered answer to show."
         }
       ]

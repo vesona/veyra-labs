@@ -12,7 +12,9 @@ import type { Server } from './model'
  * One object in a pipe: what kind it is, what it stands for, and what it shows. A view names the columns of the usual
  * table when that is not every property; a heading is printed above it.
  */
-export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string; view?: string[]; heading?: string }
+export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string; view?: string[]; heading?: string
+  /** Where Windows heads a column otherwise than by the property's name, on one line or two, or makes it wider. */
+  titles?: Record<string, string>; widths?: number[] }
 export type Secure = { secure: string }
 export type Value = string | boolean | number | Secure | Obj | Value[] | undefined
 
@@ -274,9 +276,13 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
     session.out.push('', ...rows.flatMap((row) => [...row.map((v, i) => `${titles[i].padEnd(wide)} : ${v}`.trimEnd()), '']))
     return
   }
-  const widths = titles.map((t, i) => Math.max(t.length, ...rows.map((r) => r[i].length)) + 1)
-  const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join('').trimEnd()
-  session.out.push('', line(titles), line(titles.map((t) => '-'.repeat(t.length))), ...rows.map(line), '')
+  const heads = titles.map((t) => (objects[0].titles?.[t] ?? t).split('\n'))
+  const widths = titles.map((_, i) => Math.max(objects[0].widths?.[i] ?? 0, ...heads[i].map((h) => h.length), ...rows.map((r) => r[i].length)) + 1)
+  // PowerShell sets a column of numbers to the right.
+  const right = names.map((n) => objects.some((o) => typeof prop(o, n) === 'number') && objects.every((o) => ['number', 'undefined'].includes(typeof prop(o, n))))
+  const line = (cells: string[]) => cells.map((c, i) => (right[i] ? `${c.padStart(widths[i] - 1)} ` : c.padEnd(widths[i]))).join('').trimEnd()
+  const head = heads.some((h) => h.length > 1) ? [0, 1].map((n) => line(heads.map((h) => h[n] ?? ''))) : [line(heads.map((h) => h[0]))]
+  session.out.push('', ...head, line(heads.map((h) => '-'.repeat(Math.max(...h.map((l) => l.length))))), ...rows.map(line), '')
 }
 
 /** $name = something, typed with or without spaces: either a value or a command whose results are kept. */

@@ -1,5 +1,5 @@
 /** Folders, shares and their permissions: the SmbShare cmdlets and icacls. */
-import { PASSED_ON, findGroup, findUser, folderAcl, parentOf, reachOf, type Acl, type Right, type Server } from './model'
+import { DOMAIN, PASSED_ON, findGroup, findUser, folderAcl, parentOf, reachOf, type Acl, type Right, type Server } from './model'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 import { systemPath, systemPaths } from './system'
 
@@ -22,7 +22,7 @@ const full = (name: string) => (name === 'Everyone' ? name : ['Users', 'Administ
 const share = (call: Call) => {
   const name = text(call.named.name ?? call.loose[0] ?? call.input?.[0])
   const key = Object.keys(call.server.shares).find((s) => s.toLowerCase() === name.toLowerCase())
-  return key ? { key, ...call.server.shares[key], it: call.server.shares[key] } : call.fail(`No MSFT_SMBShare objects found with property 'Name' equal to '${name}'.`)
+  return key ? { key, ...call.server.shares[key], it: call.server.shares[key] } : call.fail(`No MSFT_SMBShare objects found with property 'Name' equal to '${name}'.  Verify the value of the property and retry.`)
 }
 /** A share Windows made itself, such as C$. */
 const builtInShare = (call: Call) => {
@@ -35,7 +35,13 @@ const accessView = ['Name', 'ScopeName', 'AccountName', 'AccessControlType', 'Ac
 const accessRows = (name: string, acl: Acl): Obj[] => Object.entries(acl).map(([w, r]) => ({ kind: 'SmbAccess', ref: name, view: accessView, props: { Name: name, ScopeName: '*', AccountName: full(w), AccessControlType: 'Allow', AccessRight: titled[r] } }))
 const shareObj = (name: string, path: string, abe: boolean, description = ''): Obj => ({ kind: 'SmbShare', ref: name, view: ['Name', 'ScopeName', 'Path', 'Description'], props: { Name: name, ScopeName: '*', Path: path, Description: description, FolderEnumerationMode: abe ? 'AccessBased' : 'Unrestricted' } })
 /** The shares Windows makes by itself. */
-const hiddenShares = () => [shareObj('ADMIN$', 'C:\\Windows', false, 'Remote Admin'), ...['C', 'D', 'E'].map((d) => shareObj(`${d}$`, `${d}:\\`, false, 'Default share')), shareObj('IPC$', '', false, 'Remote IPC')]
+const hiddenShares = () => [shareObj('ADMIN$', 'C:\\Windows', false, 'Remote Admin'), ...['C', 'D', 'E'].map((d) => shareObj(`${d}$`, `${d}:\\`, false, 'Default share')), shareObj('IPC$', '', false, 'Remote IPC'),
+  // The two that a domain controller makes.
+  shareObj('NETLOGON', `C:\\Windows\\SYSVOL\\sysvol\\${DOMAIN}\\SCRIPTS`, false, 'Logon server share'), shareObj('SYSVOL', 'C:\\Windows\\SYSVOL\\sysvol', false, 'Logon server share')]
+const domainShareAccess: Record<string, [string, string][]> = {
+  NETLOGON: [['Everyone', 'Read'], ['BUILTIN\\Administrators', 'Full']],
+  SYSVOL: [['Everyone', 'Read'], ['BUILTIN\\Administrators', 'Full'], ['NT AUTHORITY\\Authenticated Users', 'Full']],
+}
 
 /** A folder as Get-ChildItem and New-Item list it. */
 const folderObj = (path: string): Obj => ({
@@ -66,7 +72,9 @@ function icacls(call: Call) {
     call.print(...systemPaths[own].entries.map((entry, i) => `${i ? ' '.repeat(own.length) : own} ${entry}`), '', 'Successfully processed 1 files; Failed processing 0 files')
     return
   }
-  const path = folderPath(call.server, words[0] ?? '') ?? call.fail(`${words[0] ?? ''}: The system cannot find the file specified.`)
+  const path = folderPath(call.server, words[0] ?? '')
+  // icacls says this itself, without PowerShell's red name in front.
+  if (!path) return call.print(`${words[0] ?? ''}: The system cannot find the file specified.`, 'Successfully processed 0 files; Failed processing 1 files')
   const folder = call.server.folders[path]
   let verb = ''
   if (words.length === 1) {
@@ -162,9 +170,8 @@ export const fileCmdlets: Cmdlet[] = [
     name: 'Get-SmbShareAccess', params: ['name'], use: 'Get-SmbShareAccess <name>', does: 'Shows who may use a share.',
     run(call) {
       const own = builtInShare(call)
-      if (own && /^([a-z]|admin)\$$/i.test(own.ref)) {
-        return adminAccess.map((account): Obj => ({ kind: 'SmbAccess', ref: own.ref, view: accessView, props: { Name: own.ref, ScopeName: '*', AccountName: account, AccessControlType: 'Allow', AccessRight: 'Full' } }))
-      }
+      const fixed = own && (domainShareAccess[own.ref] ?? (/^([a-z]|admin)\$$/i.test(own.ref) ? adminAccess.map((a): [string, string] => [a, 'Full']) : undefined))
+      if (fixed) return fixed.map(([account, right]): Obj => ({ kind: 'SmbAccess', ref: own!.ref, view: accessView, props: { Name: own!.ref, ScopeName: '*', AccountName: account, AccessControlType: 'Allow', AccessRight: right } }))
       const s = share(call)
       return accessRows(s.key, s.access)
     },

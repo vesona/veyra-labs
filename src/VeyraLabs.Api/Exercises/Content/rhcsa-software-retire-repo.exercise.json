@@ -58,7 +58,7 @@
     "Read the error. It names the repository.",
     "A repository file has a setting that says whether `dnf` uses it. There is also a `dnf` command that changes it.",
     "`enabled=0` in the file, or `dnf config-manager --disable` followed by the repository's ID.",
-    "sudo dnf config-manager --disable legacy-tools; sudo dnf install -y tree"
+    "sudo dnf config-manager --set-disabled legacy-tools; sudo dnf install -y tree"
   ],
   "rootCause": "A repository pointed at a server that no longer exists.",
   "takeaways": [
@@ -73,7 +73,7 @@
     "The package did not exist"
   ],
   "solution": [
-    "sudo dnf config-manager --disable legacy-tools",
+    "sudo dnf config-manager --set-disabled legacy-tools",
     "sudo dnf install -y tree"
   ]
 }

@@ -54,6 +54,7 @@
     "The manual pages had been removed",
     "The sample file needed a different owner"
   ],
+  "answerNote": "The commands above make the changes in one go, with tools from day 2. In nano or vim you make the same changes by hand.",
   "solution": [
     "sudo cp /usr/share/doc/veyra-backup/examples/backup.conf.sample /etc/veyra-backup.conf",
     "sudo sed -i \"s/KEEP_DAYS=3/KEEP_DAYS=14/\" /etc/veyra-backup.conf",

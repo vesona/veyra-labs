@@ -123,6 +123,7 @@
     "The service was stopped",
     "The file was missing"
   ],
+  "answerNote": "The commands above make the changes in one go, with tools from day 2. In nano or vim you make the same changes by hand.",
   "solution": [
     "sudo sed -i 's/^port = .*/port = {port}/; s/^workers = .*/workers = 8/; s/^debug = .*/debug = false/; /^legacy_mode/d' /etc/veyra-app/app.conf",
     "echo 'owner = ops' | sudo tee -a /etc/veyra-app/app.conf"

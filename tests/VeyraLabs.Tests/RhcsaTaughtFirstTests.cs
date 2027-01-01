@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
@@ -132,6 +134,73 @@ public class RhcsaTaughtFirstTests
             }
         }
         Assert.True(early.Count == 0, string.Join('\n', early));
+    }
+
+    // A word of a solution that no lesson has to name: the day 1 tasks that an editor does by hand are run by a
+    // script with tools of day 2, and the others are a password and an account name, not commands.
+    private static readonly (string Task, string Word)[] NotTaught =
+    [
+        ("rhcsa-files-first-edit", "sed"), ("rhcsa-files-first-edit", "tee"),
+        ("rhcsa-tools-edit-config", "sed"), ("rhcsa-tools-edit-config", "tee"),
+        ("rhcsa-tools-docs", "sed"), ("rhcsa-tools-docs", "tee"),
+        ("rhcsa-network-ssh-broken", "redhat-lab"), ("rhcsa-deploy-collect-report", "redhat-lab"), ("rhcsa-deploy-collect-report", "collector"),
+    ];
+
+    // Words of the shell's own grammar, which stand where a command would.
+    private static readonly string[] Grammar = ["if", "then", "fi", "for", "do", "done", "else", "elif", "while", "case", "esac", "true", "in", "echo"];
+
+    /// <summary>Every command in a task's solution is named in a lesson read by its day. A goal does not count: it names no command.</summary>
+    [Fact]
+    public void Every_command_of_a_solution_has_been_read_about()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "VeyraLabs.Api", "Learning", "Content"))) folder = folder.Parent;
+        var content = Path.Combine(folder!.FullName, "src", "VeyraLabs.Api", "Learning", "Content");
+
+        var library = new ExerciseLibrary();
+        var read = new StringBuilder();
+        var early = new List<string>();
+        var day = 0;
+        foreach (var each in RhcsaStudy.Plan.Days)
+        {
+            day++;
+            foreach (var lesson in each.Lessons ?? []) Collect(JsonNode.Parse(File.ReadAllText(Path.Combine(content, lesson + ".lesson.json"))), read);
+            var known = read.ToString();
+            foreach (var id in each.Tasks ?? [])
+                foreach (var word in CommandsOf(library.Find(id)!.Solution ?? []))
+                    if (!NotTaught.Contains((id, word)) && !Regex.IsMatch(known, $"(?<![A-Za-z0-9_-]){Regex.Escape(word)}(?![A-Za-z0-9_])"))
+                        early.Add($"day {day}, {id}: no lesson so far names \"{word}\"");
+        }
+        Assert.True(early.Count == 0, string.Join('\n', early.Distinct()));
+    }
+
+    private static void Collect(JsonNode? node, StringBuilder into)
+    {
+        if (node is JsonObject map)
+        {
+            foreach (var (key, value) in map)
+                if (key != "goals") Collect(value, into);
+        }
+        else if (node is JsonArray list)
+        {
+            foreach (var value in list) Collect(value, into);
+        }
+        else if (node is JsonValue text && text.TryGetValue<string>(out var words))
+        {
+            into.AppendLine(words);
+        }
+    }
+
+    // The first word of each command in the lines, past "sudo" and settings such as LANG=C.
+    private static IEnumerable<string> CommandsOf(IEnumerable<string> lines)
+    {
+        foreach (var part in lines.SelectMany(line => Regex.Split(line, @"\|\||&&|\||;|\$\(|\n")))
+        {
+            var word = part.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .SkipWhile(w => w is "sudo" or "then" or "do" or "else" or "!" || w.StartsWith('-') || w.Contains('='))
+                .FirstOrDefault()?.Trim('"', '\'', '`', '(', ')');
+            if (word is not null && Regex.IsMatch(word, "^[a-z][a-z0-9_.+-]*$") && !Grammar.Contains(word)) yield return word;
+        }
     }
 
     /// <summary>The lessons a task's screen names (web/src/lib/rhcsaHelp.ts) are all read by the task's day.</summary>

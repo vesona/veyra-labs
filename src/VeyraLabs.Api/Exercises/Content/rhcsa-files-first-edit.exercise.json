@@ -101,6 +101,7 @@
     "Prove it: how do you know the file was saved? `cat` reads what is on the disk."
   ],
   "cause": "Your first change to a file",
+  "answerNote": "The commands above make the changes in one go, with tools from day 2. In nano or vim you make the same changes by hand.",
   "solution": [
     "sudo sed -i 's/^colour = .*/colour = {colour}/; s/^sound/# sound/' /srv/practice/{name}.conf",
     "echo 'owner = student' | sudo tee -a /srv/practice/{name}.conf"

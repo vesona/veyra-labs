@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
@@ -27,10 +28,12 @@ public sealed class TerminalRegistry(IHubContext<TerminalHub> hub)
     public bool InUse(string labId) => _sessions.Values.Any(s => s.LabId == labId);
 
     public async Task OpenAsync(string connectionId, ILab lab, int columns, int rows, CancellationToken cancel, string? labId = null,
-        string attemptId = "", string realName = "")
+        string attemptId = "", string realName = "", bool used = false)
     {
         Close(connectionId);
         var channel = Channel.CreateUnbounded<string?>(new UnboundedChannelOptions { SingleReader = true });
+        // A new terminal starts with an empty screen, which after a reload looks like a new server.
+        if (used) channel.Writer.TryWrite("Your server is as you left it.\r\nOnly the screen is new.\r\n\r\n");
         var screen = new Screen();
         var session = await lab.OpenTerminalAsync(columns, rows, text =>
         {
@@ -103,6 +106,9 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
 {
     private static int Clamp(int value, int low, int high) => Math.Clamp(value, low, high);
 
+    /// <summary>The simulated servers something has been run on since the app started. A fresh one is a new object.</summary>
+    private static readonly ConditionalWeakTable<ILab, object> Used = [];
+
     /// <summary>Sets what a simulated server calls itself, before its terminal opens. A real one keeps its own name.</summary>
     public void Rename(string attemptId, string name)
     {
@@ -132,7 +138,10 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
             var labId = vm ? attemptId[4..] : lesson || rack ? null : store.FindAttempt(attemptId)?.LabId;
             var realName = labId is null ? "" : store.Labs().FirstOrDefault(l => l.Id == labId)?.Name ?? "";
             await terminals.OpenAsync(Context.ConnectionId, target,
-                Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId, realName);
+                Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId, realName,
+                // A problem's server is saved with what changed it, so work from before the app was last closed counts too.
+                target is Veyra.Labs.Simulated.SimulatedLab && (Used.TryGetValue(target, out _) || !free && store.Steps(attemptId).Any()));
+            Context.Items["server"] = target is Veyra.Labs.Simulated.SimulatedLab ? target : null;
             // A mock exam's terminal stops listening when its time is up, so late work cannot count.
             Context.Items["ends"] = free ? null : attempts.ExamEnds(attemptId);
             // Read once for each terminal, not on every key.
@@ -148,6 +157,7 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
     public void Input(string data)
     {
         if (Context.Items.TryGetValue("ends", out var ends) && ends is DateTimeOffset end && DateTimeOffset.UtcNow > end) return;
+        if (data.Contains('\r') && Context.Items.TryGetValue("server", out var server) && server is ILab used) Used.AddOrUpdate(used, true);
         terminals.Get(Context.ConnectionId)?.Write(data);
     }
 

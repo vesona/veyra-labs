@@ -62,7 +62,10 @@
         {
           "name": "show vlan brief",
           "see": "Three VLANs with their names and ports. A port stands in exactly one of them.",
-          "output": "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Gi0/13, Gi0/14\n10   office                           active    Gi0/1, Gi0/2, Gi0/3, Gi0/7\n20   phones                           active    Gi0/11, Gi0/12"
+          "output": "VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n1    default                          active    Gi0/13, Gi0/14\n10   office                           active    Gi0/1, Gi0/2, Gi0/3, Gi0/7\n20   phones                           active    Gi0/11, Gi0/12",
+          "then": [
+            "A real Cisco switch also lists VLANs 1002 to 1005. It makes them itself for two old kinds of network, so you can skip them."
+          ]
         }
       ],
       "goals": [
@@ -90,7 +93,10 @@
         {
           "name": "show interfaces trunk",
           "see": "Port `Gi0/24` is a trunk. It carries VLANs 10 and 20 and no others.",
-          "output": "Port        Mode             Encapsulation  Status        Native vlan\nGi0/24      on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/24      10,20"
+          "output": "Port        Mode             Encapsulation  Status        Native vlan\nGi0/24      on               802.1q         trunking      1\n\nPort        Vlans allowed on trunk\nGi0/24      10,20",
+          "then": [
+            "A real Cisco switch prints more tables under these two, about which of the allowed VLANs are in use."
+          ]
         }
       ],
       "goals": [

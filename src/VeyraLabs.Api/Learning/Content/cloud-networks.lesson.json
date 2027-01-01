@@ -5,7 +5,7 @@
   "title": "Networks in AWS",
   "skill": "cloud-networking",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 25,
   "summary": "Follow a packet through a cloud network: route tables, gateways, security groups and network ACLs.",
   "after": [
     "subnets",
@@ -17,17 +17,28 @@
     {
       "title": "A network of your own",
       "text": [
-        "In AWS (Amazon Web Services) your servers stand in a **VPC**, a virtual private cloud: a network with an address range you choose, such as 10.0.0.0/16. You divide it into **subnets**. A server is called an instance and always stands in one subnet.",
-        "Inside the VPC every subnet can send to every other one, because each route table has a route called `local`. The way in from the internet, and the way out to it, you add yourself. Azure and Google Cloud have the same parts under other names."
+        "In AWS (Amazon Web Services) your servers stand in a **VPC**, a virtual private cloud: a network with an address range you choose. A server is called an **instance** and always stands in one **subnet**.",
+        "Every subnet of the VPC can send to every other one, because each route table has a route called `local`. The way in from the internet, and the way out, you add yourself."
+      ],
+      "list": [
+        "- `10.0.0.0/16`: a usual range for a whole VPC\n- `10.0.1.0/24`: one subnet inside it\n- Azure and Google Cloud have the same parts under other names"
+      ],
+      "goals": [
+        {
+          "task": "A VPC has the range 10.0.0.0/16. Can an instance in the subnet 10.0.1.0/24 send to one in 10.0.2.0/24 before you add any route?",
+          "answer": "Yes. Each route table already has the `local` route for the whole VPC. Security groups and network ACLs still have to allow it."
+        }
       ]
     },
     {
       "title": "Public and private is a matter of routes",
       "text": [
-        "Each subnet uses one **route table**. The most specific route that matches decides. A subnet is public when its table sends 0.0.0.0/0, everything else, to an **internet gateway**. Nothing else makes it public, and its name says nothing.",
-        "For example, a subnet named `public-a` whose table has no route to an internet gateway is private, whatever its name.",
-        "To be reached from the internet, an instance needs a public address as well. To reach out without being reachable, it uses a **NAT gateway**: that stands in a public subnet, and the private subnet's table points at it. It lets connections begin from the inside only.",
-        "A subnet that you link to no table uses the main table of the VPC. That is easy to miss, because nothing in the list says so."
+        "Each subnet uses one **route table**, and the most specific route that matches decides. A subnet is public when its table sends everything else to an **internet gateway**. Its name says nothing.",
+        "To be reached from the internet, an instance needs a public address as well. To reach out without being reachable, it uses a **NAT gateway**, which lets connections begin from the inside only.",
+        "A subnet linked to no table uses the main table of the VPC. Nothing in the list says so."
+      ],
+      "list": [
+        "- `0.0.0.0/0`: every address with no more specific route\n- `igw-...`: an internet gateway\n- `nat-...`: a NAT gateway, which stands in a public subnet\n- `aws ec2 describe-route-tables`: print the tables and their routes"
       ],
       "walk": [
         {
@@ -35,30 +46,81 @@
           "output": "------------------------------------------------------------------\n|                       DescribeRouteTables                      |\n+---------+-------------------------+------------+---------------+\n| Gateway |           Nat           |   State    |      To       |\n+---------+-------------------------+------------+---------------+\n|  local  |  None                   |  active    |  10.0.0.0/16  |\n|  None   |  nat-06c018cbd8EXAMPLE  |  blackhole |  0.0.0.0/0    |\n+---------+-------------------------+------------+---------------+",
           "note": "This is a private subnet's table. blackhole means that the target of the route is not available, for example because it was deleted. What is sent there is lost."
         }
+      ],
+      "goals": [
+        {
+          "task": "A subnet is named public-a. These are all the routes of its table. Is it public, and what would change that?",
+          "record": "10.0.0.0/16  local",
+          "answer": "It is not public, because nothing sends to an internet gateway. A route for 0.0.0.0/0 to one would make it public."
+        }
       ]
     },
     {
       "title": "Two barriers with different memories",
       "text": [
-        "A **security group** belongs to the instance. It holds only permissions: what no rule allows is refused. It is stateful, which means that it remembers a connection. An answer to something it let through may always leave.",
-        "A rule can name another security group instead of addresses. It then counts for the private addresses of the instances in that group. That keeps working when servers are replaced, and it lets in nobody else.",
-        "For example, a database allows 5432 from the group `web-sg`, and a third web server added next month is let in without any change.",
-        "A **network ACL** belongs to the subnet. It reads its rules from the lowest number up and stops at the first that fits, so a refusal before a permission wins. It is stateless: it remembers nothing. An answer needs a rule of its own, for the port the client chose.",
-        "For example, a server behind your own network ACL calls a website: the request needs an outbound rule for 443, and the answer an inbound rule for the client ports.",
-        "Clients choose such a port at random, from a range that depends on the system. Linux often uses 32768 to 60999, Windows 49152 to 65535, and a NAT gateway 1024 to 65535. The default network ACL allows everything. One that you make yourself refuses everything until you add rules."
+        "A **security group** belongs to the instance. What no rule allows is refused. It is **stateful**: it remembers a connection, so an answer may always leave.",
+        "A **network ACL** belongs to the subnet. It reads its rules from the lowest number up and stops at the first that fits. It is **stateless**: an answer needs a rule of its own, for the port the client chose."
+      ],
+      "list": [
+        "- a security group rule may name another group instead of addresses, and then keeps working when servers are replaced\n- client ports on Linux: often 32768 to 60999\n- client ports on Windows: 49152 to 65535; on a NAT gateway: 1024 to 65535\n- the default network ACL allows everything; one you make yourself refuses everything until you add rules"
+      ],
+      "steps": [
+        {
+          "name": "A security group rule for a database",
+          "output": "{\n    \"IpProtocol\": \"tcp\",\n    \"FromPort\": 5432,\n    \"ToPort\": 5432,\n    \"UserIdGroupPairs\": [ { \"GroupId\": \"sg-0a1b2c3d4e5f60718\" } ],\n    \"IpRanges\": []\n}",
+          "see": "Port 5432 is open to the instances of one other group, and to nothing else."
+        },
+        {
+          "name": "Inbound rules of a network ACL",
+          "output": "{ \"RuleNumber\": 90,  \"Egress\": false, \"Protocol\": \"6\", \"PortRange\": { \"From\": 22, \"To\": 22 },\n  \"CidrBlock\": \"0.0.0.0/0\", \"RuleAction\": \"deny\" }\n{ \"RuleNumber\": 100, \"Egress\": false, \"Protocol\": \"-1\",\n  \"CidrBlock\": \"0.0.0.0/0\", \"RuleAction\": \"allow\" }",
+          "see": "Rule 90 is read first, so SSH is refused. Everything else is allowed. Protocol 6 is TCP, and -1 is every protocol."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A server's own network ACL has one outbound rule: allow port 443. The server calls a website and the call times out. Inbound, it allows only port 443. What is missing?",
+          "answer": "An inbound rule for the client ports. The request leaves to port 443, but the answer comes back to the port the server chose."
+        }
       ]
     },
     {
       "title": "Find where it stops",
       "text": [
-        "Follow one connection in order: the public address, the route, the network ACL going in, the security group, the program itself. Then follow the answer: the network ACL going out, and the route back. Test after each step from the side that has the trouble, not from the one that is easy to reach.",
-        "The kind of failure is a clue. \"Connection refused\" comes from the server itself: the packets got there and back, and no program listens on that port. A timeout means that packets were dropped on the way, by a route, a security group or a network ACL. None of those sends an answer."
+        "Follow one connection in order, and then follow the answer back. Test after each step from the side that has the trouble.",
+        "**Connection refused** comes from the server itself: the packets got there and back, and no program listens on that port.",
+        "A **timeout** means that packets were dropped on the way. A route, a security group or a network ACL sends no answer."
+      ],
+      "list": [
+        "- going in: public address, route, network ACL, security group, program\n- coming back: network ACL going out, route back\n- `nc -zv -w 3 HOST PORT`: try a TCP port and wait at most 3 seconds"
       ],
       "walk": [
         {
           "command": "nc -zv -w 3 10.0.2.15 8080",
           "output": "nc: connect to 10.0.2.15 port 8080 (tcp) timed out: Operation now in progress",
           "note": "Typed on a server in the same VPC. The local route is always there, so look at the network ACLs and the security groups on both sides."
+        }
+      ],
+      "goals": [
+        {
+          "task": "From a server in the same VPC you get this. Does anyone need to change a security group?",
+          "record": "nc: connect to 10.0.2.15 port 9000 (tcp) failed: Connection refused",
+          "answer": "No. The packets reached the server and an answer came back. Nothing listens on port 9000, so look at the program."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "An instance has a public address, its program listens, and port 443 is open to all in its security group. From home it times out. What do you check next?",
+          "answer": "The subnet's route table: is there a route to an internet gateway? Then the network ACL, inbound and outbound."
+        },
+        {
+          "task": "A database allows one web server by its address. Tonight that server is replaced and gets another address. What happens, and what rule would have kept working?",
+          "answer": "The new server is refused. A rule that names the web servers' security group would have kept working."
         }
       ]
     }
@@ -68,7 +130,11 @@
       "id": "public",
       "prompt": "An instance has a public address, port 443 open to all, and its program listens. It cannot be reached from home. What first?",
       "answer": "The subnet's route to an internet gateway",
-      "wrong": ["The outbound rules of the group", "Whether the subnet's name says public", "A NAT gateway in the same subnet"],
+      "wrong": [
+        "The outbound rules of the group",
+        "Whether the subnet's name says public",
+        "A NAT gateway in the same subnet"
+      ],
       "why": "A subnet is public only if its table sends 0.0.0.0/0 to the gateway.",
       "hint": "What else makes a subnet public besides its name? Part 2."
     },
@@ -76,7 +142,11 @@
       "id": "stateless",
       "prompt": "A new network ACL allows port 443 in from anywhere, with no other rules. Visitors time out. What is missing?",
       "answer": "An outbound rule to the client ports",
-      "wrong": ["An outbound rule to port 443", "A second inbound rule for port 443", "A higher number on the inbound rule"],
+      "wrong": [
+        "An outbound rule to port 443",
+        "A second inbound rule for port 443",
+        "A higher number on the inbound rule"
+      ],
       "why": "ACLs remember nothing; answers go to the port the client chose.",
       "hint": "Where does the reply go, and on what port? Part 3."
     },
@@ -84,7 +154,11 @@
       "id": "source",
       "prompt": "A rule lets in a database from the address of one web server. Its replacement tonight gets a different address. What happens?",
       "answer": "The new one is refused",
-      "wrong": ["The rule follows the server", "All servers are let in", "The database moves too"],
+      "wrong": [
+        "The rule follows the server",
+        "All servers are let in",
+        "The database moves too"
+      ],
       "why": "An address rule stays with the old address. A rule naming a security group would follow.",
       "hint": "What does the rule name? Part 3."
     },
@@ -92,7 +166,11 @@
       "id": "kind",
       "prompt": "Server A to B port 9000: \"Connection refused\" at once. A colleague wants to change the security group. Should they?",
       "answer": "No, the packets reached B and back",
-      "wrong": ["Yes, refused means blocked by it", "Yes, add a rule for port 9000", "No, the fault is in the route table"],
+      "wrong": [
+        "Yes, refused means blocked by it",
+        "Yes, add a rule for port 9000",
+        "No, the fault is in the route table"
+      ],
       "why": "Security groups and ACLs drop silently. A refusal comes from the server.",
       "hint": "Who sends a refusal? Part 4."
     }

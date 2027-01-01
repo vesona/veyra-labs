@@ -4,7 +4,7 @@
   "title": "What the cloud is, and who looks after what",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 25,
   "summary": "Renting computing changes who fixes what. It does not remove your job of guarding accounts and data.",
   "after": [
     "virtual-machines"
@@ -13,55 +13,123 @@
     {
       "title": "Someone else's computers, on demand",
       "text": [
-        "In the **cloud** you rent computing from a provider over a network. You can get it yourself in minutes, grow or shrink it, and pay for what you use. That definition comes from the US standards body NIST.",
-        "A **public** cloud is shared by many customers, kept apart from each other. A **private** cloud serves one organisation. A **hybrid** setup uses both."
+        "Buying a server takes weeks and money up front. In the **cloud** you rent computing from a provider over a network: you get it yourself in minutes, grow or shrink it, and pay for what you use. That definition comes from the US standards body NIST."
+      ],
+      "list": [
+        "- **public** cloud: shared by many customers, who are kept apart from each other\n- **private** cloud: serves one organisation\n- **hybrid**: uses both"
+      ],
+      "goals": [
+        {
+          "task": "A shop needs twenty extra servers for one week in December. Why does renting suit it better than buying?",
+          "answer": "It gets them in minutes and pays for one week, and then removes them. Bought servers would take weeks to arrive and then stand idle."
+        }
       ]
     },
     {
       "title": "Three kinds of service",
       "text": [
-        "**IaaS** (infrastructure) gives you virtual machines, disks and networks: you look after the operating system and everything on it. **PaaS** (platform) runs your application: the provider looks after the operating system. **SaaS** (software) is a finished program, such as web mail: you look after your people, settings and data.",
-        "For example, on a platform service you upload your program, and the provider patches the system under it.",
-        "In every one of the three, your **data**, your **accounts** and who may access what remain your responsibility. The provider secures the buildings and hardware.",
-        "For example, in web mail the provider runs the servers, and you notice and stop a mailbox that forwards everything to a stranger."
+        "What the provider looks after differs. The less you look after, the less you can change.",
+        "In all three your **data**, your **accounts** and who may access what remain your responsibility. The provider looks after the buildings and the hardware."
+      ],
+      "list": [
+        "- **IaaS** (infrastructure): virtual machines, disks and networks. You look after the operating system and everything on it\n- **PaaS** (platform): runs your application. The provider looks after the operating system\n- **SaaS** (software): a finished program, such as web mail. You look after your people, settings and data"
+      ],
+      "goals": [
+        {
+          "task": "For each, say who installs the security updates of the operating system:\n- a rented virtual machine\n- a platform that runs your program\n- web mail",
+          "answer": "- rented VM: you\n- platform: the provider\n- web mail: the provider"
+        }
       ]
     },
     {
       "title": "Identity is the front door",
       "text": [
-        "Cloud services are reachable from anywhere, so a stolen password is enough unless something else stands in the way. Require a **second factor**, give each person only the rights their **role** needs, and remove access the day someone leaves.",
-        "Programs need identities too. Never put a key or password in code: use the provider's managed identities or a secret store.",
-        "For example, a key pasted into a chat by mistake is switched off and a new one made, even if the message is deleted."
+        "A cloud service can be reached from anywhere, so a stolen password is enough unless something else stands in the way. Programs need identities too."
+      ],
+      "list": [
+        "- a **second factor**: something besides the password, such as a code on a phone\n- a **role**: the rights a job needs, and no more\n- a **secret store** or **managed identity**: so that no key or password is written in code\n- when someone leaves: remove the access the same day"
+      ],
+      "goals": [
+        {
+          "task": "A key was pasted into a chat by mistake and the message was deleted a minute later. What do you do?",
+          "answer": "Switch the key off and make a new one, then give it to what used it. A deleted message does not prove that nobody saw it."
+        }
       ]
     },
     {
       "title": "Regions, storage and networks",
       "text": [
-        "A **region** is a part of the world with the provider's data centres. An **availability zone** is a separate site inside a region, so that one power cut does not stop both.",
-        "For example, when one zone loses power, the copy of the site in the other zone keeps answering.",
-        "Storage comes as **object** storage (files by name, for backups and pictures), **disks** attached to a VM, and **file shares**. A **virtual network** has subnets and rules that say which traffic is allowed, the same ideas as on your own network."
+        "A **region** is a part of the world with data centres of the provider. An **availability zone** is a separate site inside a region, so that one power cut does not stop both.",
+        "A **virtual network** has subnets and rules that say which traffic is allowed, the same ideas as on your own network."
+      ],
+      "list": [
+        "- **object storage**: files by name, for backups and pictures\n- **disks**: attached to a virtual machine\n- **file shares**: folders that several machines use"
+      ],
+      "goals": [
+        {
+          "task": "A site runs in two availability zones. Which of these does the second zone protect you from: a power cut in one site, or someone deleting the customer table?",
+          "answer": "The power cut. A deletion is copied to both, so for that you need a backup."
+        }
       ]
     },
     {
       "title": "The two usual mistakes",
       "text": [
-        "**Open to everyone**: a storage folder or a management port left reachable from the whole internet. Open only what is needed, from where it is needed.",
-        "For example, a folder of customer invoices is private, and only the billing program may read it.",
-        "**Forgotten and billed**: machines and disks keep costing until removed. Set a budget alert, label what you create with an owner, and delete what nobody uses."
+        "Most cloud trouble that is yours to prevent is one of two kinds: something left open, or something left running."
+      ],
+      "list": [
+        "- **open to everyone**: a storage folder or a management port that the whole internet can reach. Open only what is needed, from where it is needed\n- **forgotten and billed**: machines and disks cost until they are removed. Set a budget alert, label what you make with an owner, and delete what nobody uses"
+      ],
+      "goals": [
+        {
+          "task": "A rented server's remote desktop port is open to the whole internet, with a strong password. What would you change?",
+          "answer": "Allow only the addresses that need to sign in. A strong password does not stop others from trying."
+        }
       ]
     },
     {
       "title": "A case: the bill doubled",
       "text": [
-        "The monthly bill is twice the usual and nobody knows why. Do not delete anything yet. Open the provider's cost report and group it by service, then by resource, to see what grew and on which day.",
-        "Then find who owns it, from its label or from the activity log that records who created it. Ask before removing: a disk that looks forgotten may hold the only copy of something.",
-        "Stop or remove what nobody needs, check the next day that the cost fell, and add what would have caught it sooner: a budget alert and an owner label on everything new."
+        "The monthly bill is twice the usual and nobody knows why. Do not delete anything yet: a disk that looks forgotten may hold the only copy of something."
+      ],
+      "list": [
+        "- open the provider's cost report and group it by service, then by resource, to see what grew and when\n- find the owner, from the label or from the **activity log**, which records who made what\n- ask, then stop or remove what nobody needs\n- check the next day that the cost fell, and add what would have caught it sooner"
+      ],
+      "goals": [
+        {
+          "task": "Read the report. What do you do first, and what do you not do yet?",
+          "record": "Service      Resource   Cost this month   Started\nCompute      vm-test-1  410               3rd\nCompute      vm-test-2  405               3rd\nDisks        disk-7     120               last year, no label",
+          "answer": "Find out who made `disk-7` and what is on it. The two large machines started on the 3rd, so ask their owner too. Delete nothing until you know."
+        }
       ]
     },
     {
       "title": "Describe it, then build it",
       "text": [
-        "**Infrastructure as code** writes the setup in files, with a tool such as Terraform or Bicep. The same files build the same result again, changes can be reviewed, and nothing depends on someone remembering which box they ticked."
+        "Clicking a setup together by hand is hard to repeat and easy to get wrong. **Infrastructure as code** writes the setup in files, with a tool such as Terraform or Bicep.",
+        "The same files build the same result again, changes can be reviewed, and nothing depends on someone remembering which box they ticked."
+      ],
+      "goals": [
+        {
+          "task": "A colleague opened a port by hand in the web console. The setup is otherwise kept in files. What goes wrong later?",
+          "answer": "The files no longer describe what exists. The next run may close the port again, or nobody will know why it is open. Put the change in the files."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Your company moves a site from its own server to a rented virtual machine. Name two things that are still yours to look after, and one that no longer is.",
+          "answer": "Still yours: the operating system and its updates, the accounts, the data, the firewall rules. No longer yours: the building and the hardware."
+        },
+        {
+          "task": "A folder of customer invoices is readable by anyone with the link. The provider had no fault. What do you do, and who is responsible?",
+          "answer": "Your company is responsible. Take public access away, give the billing program alone the right to read, and check in the logs whether others read the files."
+        }
       ]
     }
   ],
@@ -70,7 +138,11 @@
       "id": "model",
       "prompt": "Your company moves a site from its own server to a rented VM. A hole is found in the VM's operating system. Who must patch it?",
       "answer": "Your company",
-      "wrong": ["The provider, who owns the physical server", "Nobody, as rented machines update themselves", "The maker of the hypervisor underneath"],
+      "wrong": [
+        "The provider, who owns the physical server",
+        "Nobody, as rented machines update themselves",
+        "The maker of the hypervisor underneath"
+      ],
       "why": "With infrastructure as a service the operating system is yours.",
       "hint": "Which layer does the provider stop at? Part 2."
     },
@@ -78,7 +150,11 @@
       "id": "saas",
       "prompt": "In a web mail service, a shared folder was made public and data leaked. The provider had no breach. Who is responsible?",
       "answer": "Your company",
-      "wrong": ["The provider, who runs the whole program", "The network company carrying the traffic", "Nobody, since defaults are safe"],
+      "wrong": [
+        "The provider, who runs the whole program",
+        "The network company carrying the traffic",
+        "Nobody, since defaults are safe"
+      ],
       "why": "Data and who may access it stay with the customer.",
       "hint": "What does the provider never take over? Part 2."
     },
@@ -86,7 +162,11 @@
       "id": "key",
       "prompt": "You switched off a leaked key and made a new one. A nightly job still holds the old key. What happens tonight?",
       "answer": "It fails until given the new key",
-      "wrong": ["It runs, old keys keep working", "It collects the new key itself", "It runs once more, then fails"],
+      "wrong": [
+        "It runs, old keys keep working",
+        "It collects the new key itself",
+        "It runs once more, then fails"
+      ],
       "why": "The old key is refused from the moment it is switched off, which is the point.",
       "hint": "What can a switched-off key still do? Part 3."
     },
@@ -94,7 +174,11 @@
       "id": "zone",
       "prompt": "A site runs in two availability zones. A user deletes the customer table. Does the second zone save you?",
       "answer": "No, the delete reaches both",
-      "wrong": ["Yes, zones keep older copies", "Yes, if the zones are far apart", "No, zones only speed things up"],
+      "wrong": [
+        "Yes, zones keep older copies",
+        "Yes, if the zones are far apart",
+        "No, zones only speed things up"
+      ],
       "why": "Zones guard against a site losing power, not against a mistake. That needs a backup.",
       "hint": "What kind of failure is a zone for? Part 4."
     },
@@ -102,7 +186,11 @@
       "id": "bill",
       "prompt": "The bill doubled. You see a disk with no name, not attached to any VM. What do you do?",
       "answer": "Find its owner in the activity log",
-      "wrong": ["Delete it, as nothing uses it", "Attach it to a VM to stop the bill", "Move it to another region to save money"],
+      "wrong": [
+        "Delete it, as nothing uses it",
+        "Attach it to a VM to stop the bill",
+        "Move it to another region to save money"
+      ],
       "why": "It may hold the only copy of something.",
       "hint": "What could be lost, and who would know? Part 6."
     },
@@ -110,7 +198,11 @@
       "id": "open",
       "prompt": "A cloud VM's remote desktop port is open to the internet, with a strong password. What would you change?",
       "answer": "Allow only the addresses that need it",
-      "wrong": ["Change the password every week", "Move the VM to a second availability zone", "Rename the administrator account to hide it"],
+      "wrong": [
+        "Change the password every week",
+        "Move the VM to a second availability zone",
+        "Rename the administrator account to hide it"
+      ],
       "why": "Open only what is needed, from where it is needed.",
       "hint": "Who can even try to sign in now? Parts 3 and 5."
     }

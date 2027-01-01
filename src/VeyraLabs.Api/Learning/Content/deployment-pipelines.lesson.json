@@ -4,7 +4,7 @@
   "title": "Pipelines that test and deploy",
   "skill": "pipelines",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 25,
   "summary": "What a pipeline does, how to read a red one, and what makes a deployment safe.",
   "after": [
     "git-with-others",
@@ -15,8 +15,12 @@
     {
       "title": "What a pipeline is",
       "text": [
-        "A **pipeline** is a list of commands that a server runs by itself when something happens in the repository, such as a push. Testing each change like this is called **continuous integration** (CI). Putting what passed live by itself is **continuous deployment** (CD).",
-        "The list is a file in the repository. This lesson uses the format of GitHub Actions, where it is a YAML file in `.github/workflows/`. GitLab and Azure DevOps use other words for the same ideas."
+        "A **pipeline** is a list of commands that a server runs by itself when something happens in a repository, such as a push.",
+        "Testing each change like this is called **continuous integration** (CI). Putting what passed live by itself is **continuous deployment** (CD).",
+        "The list is a file in the repository. This lesson uses GitHub Actions. GitLab and Azure DevOps use other words for the same ideas."
+      ],
+      "list": [
+        "- `on`: when it runs\n- `jobs`: groups of steps\n- `runs-on`: which computer does the job, called the **runner**\n- `steps`: what is done, in order\n- `run`: a command\n- `uses`: a ready-made action, such as one that fetches your files"
       ],
       "walk": [
         {
@@ -24,40 +28,116 @@
           "output": "name: Shop\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Run the tests\n        run: ./run-tests.sh\n\n  report:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    steps:\n      - name: Tell the team\n        env:\n          CHAT_KEY: ${{ secrets.CHAT_KEY }}\n        run: ./tell.sh \"Commit ${{ github.sha }} passed\"",
           "note": "`on` says when it runs. A **job** is a group of steps on one computer, the **runner**. A **step** is a command, or a ready-made action such as checkout, which fetches your files."
         }
+      ],
+      "goals": [
+        {
+          "task": "In the file above, someone opens a pull request. Which jobs run?",
+          "answer": "Only `test`. The `report` job has a condition that is true for a push alone."
+        }
       ]
     },
     {
       "title": "How the jobs hang together",
       "text": [
-        "Jobs run side by side unless one names another under `needs`. Then it waits, and is skipped when the other fails. `if` adds a condition. In the example, a pull request is tested and never reported.",
-        "Each job begins with its own folder and its own variables. What the next job needs must be handed on: a step writes `name=value` to the file `$GITHUB_OUTPUT`, the job lists it under `outputs`, and a later job reads it with `needs`. A value that is missing somewhere on this way is empty, and gives no error by itself.",
-        "For example, a job `report` that lists `needs: test` waits for the tests, and one without that line starts at once.",
-        "A step fails when its command ends with a code other than 0, and the steps after it are skipped. A step with `if: always()` runs in any case, which is the place for cleaning up. A runner of your own keeps what a job leaves behind, such as containers and used ports."
+        "Jobs run side by side unless one names another under `needs`. Then it waits, and is skipped when the other fails.",
+        "Each job begins with its own folder and its own variables. A value for a later job must be handed on. A value lost on the way is empty, and gives no error by itself."
+      ],
+      "list": [
+        "- `needs`: the jobs to wait for\n- `if`: run only when this is true\n- `$GITHUB_OUTPUT`: a step writes `name=value` to this file\n- `outputs`: the job lists what it hands on\n- `if: always()`: a step that runs even after a failure, for cleaning up"
+      ],
+      "steps": [
+        {
+          "name": "Two jobs that hand a value on",
+          "output": "  test:\n    runs-on: self-hosted\n    outputs:\n      version: ${{ steps.name.outputs.version }}\n    steps:\n      - uses: actions/checkout@v4\n      - id: name\n        run: echo \"version=$(git rev-parse --short HEAD)\" >> \"$GITHUB_OUTPUT\"\n\n  deploy:\n    needs: test\n    runs-on: self-hosted\n    steps:\n      - run: ./deploy.sh \"${{ needs.test.outputs.version }}\"",
+          "see": "`deploy` waits for `test`, then gets the short commit id that `test` worked out."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A push deploys although the tests fail. Why?",
+          "record": "jobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - run: ./run-tests.sh\n  deploy:\n    runs-on: self-hosted\n    steps:\n      - run: ./deploy.sh",
+          "answer": "The `deploy` job has no `needs: test`, so it does not wait for the tests."
+        }
       ]
     },
     {
       "title": "Reading a red run",
       "text": [
-        "Go from the outside in: which run, which job, which step, and then the first error in its log. Later errors often follow from the first. Then do the same step in your own folder. That is quicker than sending a new commit for every try.",
-        "Compare what is different on the runner: the files are fresh from Git, so a file that you forgot to commit is not there. The user is another one, and so are the variables and the rights.",
-        "A required check on main means that a red job stops the merge. Do not quieten it with `continue-on-error` or by removing the test. It is then green for everybody, and says nothing.",
-        "For example, a test that fails only on the runner turns out to read a file that was never committed."
+        "Go from the outside in: which run, which job, which step, and then the first error in its log. Later errors often follow from the first.",
+        "Then do the same step in your own folder. That is quicker than a new commit for every try."
+      ],
+      "list": [
+        "- a step fails when its command ends with a code other than 0\n- the runner gets the files fresh from Git: a file you forgot to commit is not there\n- the user, the variables and the rights differ from yours\n- a runner of your own keeps what a job leaves behind, such as containers and used ports"
+      ],
+      "steps": [
+        {
+          "name": "Log of a failed step",
+          "output": "Run ./run-tests.sh\n./run-tests.sh: line 3: ./check.sh: No such file or directory\nError: Process completed with exit code 127.",
+          "see": "The first error names a file that is not on the runner. Code 127 means that a command was not found."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A test passes on your computer and fails on the runner with this line. Name a likely reason and how you would check it.",
+          "record": "cat: config/test.env: No such file or directory",
+          "answer": "The file is on your computer but was never committed. Run `git status` and `git ls-files` to see whether Git has it."
+        }
+      ],
+      "more": [
+        "A required check on main means that a red job stops the merge. Do not quieten it with `continue-on-error` or by removing the test. It is then green for everybody, and says nothing."
       ]
     },
     {
       "title": "A safe deployment",
       "text": [
-        "A deployment replaces something that works with something that may not. Good ones have this in common. They build once and put exactly that live, with a name that leads to the commit. They ask the new version whether it is healthy, not only whether it has started. They keep the old version until the new one has answered. And a failure is loud: the run is red and the old version is live.",
-        "For example, a new version that starts and then cannot reach its database answers its health check with an error, and the old one stays in place.",
-        "There are several ways. **Blue-green** starts the new version beside the old one and then moves the visitors over. A **rolling** update replaces one copy at a time. A **canary** gives the new version to a few visitors first. For one small server, a trial on another port, or a quick way back, does the same.",
-        "A bad version that is already live is a reason to go back first, and to look for the cause after that."
+        "A deployment replaces something that works with something that may not. A good one keeps the old version until the new one has answered, and a failure is loud.",
+        "Started is not the same as healthy. Ask the new version a question, such as a request to a health page."
+      ],
+      "list": [
+        "- build once, and put exactly that live, with a name that leads to the commit\n- **blue-green**: start the new version beside the old one, then move the visitors\n- **rolling**: replace one copy at a time\n- **canary**: give the new version to a few visitors first"
+      ],
+      "goals": [
+        {
+          "task": "A new version's process is running, but it cannot reach its database. What would stop it from replacing the old one?",
+          "answer": "A health check that the app answers, and that fails when the database cannot be reached. Looking at whether the process runs is not enough."
+        }
+      ],
+      "more": [
+        "For one small server, a trial on another port, or a quick way back, does the same. A bad version that is already live is a reason to go back first, and to look for the cause after that."
       ]
     },
     {
       "title": "Secrets and trust",
       "text": [
-        "A pipeline has keys to real servers, so treat its file like a program with those rights. Passwords belong in the store for **secrets**, never in the file, because everyone who can read the repository can read its history. Give a secret only to the step that needs it.",
-        "A pull request can change the pipeline itself. On a public repository, a stranger could run commands on your runner that way. GitHub therefore advises to use runners of your own only with private repositories."
+        "A pipeline has keys to real servers, so treat its file like a program with those rights.",
+        "Passwords belong in the store for **secrets**, never in the file, because everyone who can read the repository can read its history.",
+        "A pull request can change the pipeline itself. On a public repository, a stranger could run commands on your runner that way. Use runners of your own only with private repositories."
+      ],
+      "list": [
+        "- `${{ secrets.NAME }}`: read a secret\n- `env`: give it to the one step that needs it"
+      ],
+      "goals": [
+        {
+          "task": "What is wrong with this step, and what do you do besides fixing the file?",
+          "record": "- run: ./tell.sh\n  env:\n    CHAT_KEY: k-48213-made-up",
+          "answer": "The key is written in the file. Put it in the secret store, and replace the key, because the old one stays in the history."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A second job needs the version number that the first job worked out. It already waits for the first job. What else must happen?",
+          "answer": "The first job writes the value to the output file and lists it under its outputs. The second reads it through the name of the job it waits for."
+        },
+        {
+          "task": "Put these in a safe order:\n- move visitors to the new version\n- run the tests\n- ask the new version if it is healthy\n- build the image",
+          "answer": "- run the tests\n- build the image\n- ask the new version if it is healthy\n- move visitors to the new version"
+        }
       ]
     }
   ],
@@ -66,7 +146,11 @@
       "id": "needs",
       "prompt": "Jobs `test` and `deploy` are in one file, `test` written first. A push deploys even though the test fails. Why?",
       "answer": "`deploy` does not `needs: test`",
-      "wrong": ["`test` should be written second", "Jobs run in file order only", "`deploy` has no `if` line"],
+      "wrong": [
+        "`test` should be written second",
+        "Jobs run in file order only",
+        "`deploy` has no `if` line"
+      ],
       "why": "Jobs run side by side unless one names another under `needs`.",
       "hint": "What makes one job wait for another? Part 2."
     },
@@ -74,7 +158,11 @@
       "id": "empty",
       "prompt": "A second job needs the version number that the first job worked out. It has `needs: build`. What else must happen?",
       "answer": "`build` lists it under `outputs`",
-      "wrong": ["The jobs share one folder", "The variable is exported", "The jobs are written in order"],
+      "wrong": [
+        "The jobs share one folder",
+        "The variable is exported",
+        "The jobs are written in order"
+      ],
       "why": "Each job has its own variables. A value is handed on through an output.",
       "hint": "How does a value cross jobs? Part 2."
     },
@@ -82,7 +170,11 @@
       "id": "started",
       "prompt": "A new version's process is running, but it cannot reach its database. Which check stops it from replacing the old one?",
       "answer": "Asking the app if it is healthy",
-      "wrong": ["Listing the running containers", "Reading the build's exit code", "Counting the image's layers"],
+      "wrong": [
+        "Listing the running containers",
+        "Reading the build's exit code",
+        "Counting the image's layers"
+      ],
       "why": "Started is not healthy. A request that the app answers shows that it works.",
       "hint": "What does `running` prove? Part 4."
     },
@@ -90,7 +182,11 @@
       "id": "red",
       "prompt": "A colleague proposes `continue-on-error: true` on the failing test, to merge today. What is the result for everyone?",
       "answer": "Runs look green and prove nothing",
-      "wrong": ["The test runs twice as often", "Only that merge is affected", "The merge is still blocked"],
+      "wrong": [
+        "The test runs twice as often",
+        "Only that merge is affected",
+        "The merge is still blocked"
+      ],
       "why": "The check no longer tells anyone whether the code works, today or later.",
       "hint": "What is a required check for? Part 3."
     }

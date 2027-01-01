@@ -4,7 +4,7 @@
   "title": "Virtual machines and containers",
   "skill": "processes",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 25,
   "summary": "One computer can act as many. Know what is shared and what is not, and you know what a fault can reach.",
   "after": [
     "computer-hardware"
@@ -13,57 +13,131 @@
     {
       "title": "A computer made of software",
       "text": [
-        "A **virtual machine** (VM) is a whole computer imitated in software: its own virtual processor, memory, disk and network card, with its own operating system. The real computer is the **host** and the VM is the **guest**.",
-        "The program that shares the hardware out is the **hypervisor**. Some run directly on the hardware, such as Hyper-V, ESXi or KVM. Others run as an application on a desktop, such as VirtualBox or VMware Workstation."
+        "One physical computer often sits nearly idle. A **virtual machine** (VM) lets it act as several: a whole computer imitated in software, with its own processor, memory, disk and network card, and its own operating system.",
+        "The real computer is the **host**, and each VM on it is a **guest**. The program that shares the hardware out is the **hypervisor**."
+      ],
+      "list": [
+        "- Hyper-V, ESXi, KVM: hypervisors that run directly on the hardware\n- VirtualBox, VMware Workstation: hypervisors that run as a program on a desktop"
+      ],
+      "goals": [
+        {
+          "task": "A laptop runs VirtualBox with two VMs, one with Windows and one with Linux. Name the host, the guests and the hypervisor.",
+          "answer": "- host: the laptop\n- guests: the Windows VM and the Linux VM\n- hypervisor: VirtualBox"
+        }
       ]
     },
     {
       "title": "Containers share a kernel",
       "text": [
-        "A **container** is not a second computer. It is a program, or a few, that the host's kernel keeps apart from the rest, with its own view of files, processes and network. Because no second operating system boots, it starts in seconds and is small.",
-        "It also means less separation: a container uses the host's **kernel**, so a Linux container needs a Linux kernel. A VM brings its own. On Windows, Docker usually runs Linux containers inside a small Linux VM, and they share that VM's kernel.",
-        "For example, `uname -r` prints the same version in a container and on its Linux host, and a VM prints its own."
+        "A **container** is not a second computer. It is a program, or a few, that the host's **kernel**, the core of the operating system, keeps apart from the rest, with its own view of files, processes and network.",
+        "No second operating system boots, so a container starts in seconds and is small. It also means less separation, and a Linux container needs a Linux kernel. A VM brings its own.",
+        "On Windows, Docker usually runs Linux containers inside a small Linux VM, and they share that VM's kernel."
+      ],
+      "list": [
+        "- `uname -r`: print the version of the kernel"
+      ],
+      "steps": [
+        {
+          "name": "uname -r on the host, and in a container on it",
+          "output": "6.8.0-45-generic\n6.8.0-45-generic",
+          "see": "The same kernel both times. A VM on that host would print its own."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A team needs to run a Windows program and a Linux web server on one Linux machine. Which can be a container, and which needs a VM?",
+          "answer": "The Linux web server can be a container, because it uses the host's Linux kernel. The Windows program needs a Windows kernel, so it needs a VM."
+        }
       ]
     },
     {
       "title": "Images and data",
       "text": [
-        "A container starts from an **image**, a read-only template with the program and what it needs. Changes made inside are lost when the container is removed. Data that must last goes in a **volume** or a folder of the host that is mounted into it.",
-        "For example, remove that container and run a new one from the same image, and the files written inside the old one are gone.",
-        "For example, a web server container stopped on Friday and started on Monday still has the files written inside it.",
-        "So a container is replaced, not repaired: fix the image or the settings and start a new one."
+        "A container starts from an **image**, a read-only template with the program and what it needs. Changes made inside the container stay as long as the container exists, also when it is stopped. They are gone when it is removed.",
+        "Data that must last goes in a **volume**, or in a folder of the host that is **mounted** into the container, which means made visible inside it.",
+        "So a container is replaced rather than repaired: fix the image or the settings, and start a new one."
+      ],
+      "goals": [
+        {
+          "task": "A database container was removed and a new one started from a newer image. What decides whether the records are still there?",
+          "answer": "Where the records were kept. In a volume or a mounted folder they are still there, as long as the new container uses the same one. Inside the removed container they are gone."
+        }
       ]
     },
     {
       "title": "The network in between",
       "text": [
-        "A VM can be **bridged** (it appears on your network as its own machine), behind **NAT** (it reaches out through the host, and others cannot reach in on their own), or **host-only** (it talks to the host and to other VMs on that network, not to the outside). For anything risky, use an isolated network that cannot reach the host either, or no network at all.",
-        "For example, a VM opening an unknown attachment gets no network card at all.",
-        "A container usually sits behind NAT too, and a port must be **published** to be reached from other computers: the host's port is passed to the container's. Docker publishes on **every** network the host is on unless you name an address such as `127.0.0.1`, so publish a database with care."
+        "A VM can be connected to the network in different ways, and that decides who can reach it.",
+        "A port of a container must be **published** to be reached from other computers: a port of the host is passed to the container's. Docker publishes on **every** network of the host unless you name an address such as `127.0.0.1`.",
+        "For anything risky, use a network that cannot reach the host, or no network at all."
+      ],
+      "list": [
+        "- **bridged**: the VM appears on your network as a machine of its own\n- **NAT**: it reaches out through the host, and others cannot reach in on their own\n- **host-only**: it talks to the host and to other VMs on that network, and not to the outside"
+      ],
+      "goals": [
+        {
+          "task": "Choose a network setting for each VM:\n- one that serves a page to the whole office\n- one that only needs to download updates\n- one for opening an unknown attachment",
+          "answer": "- the page: bridged\n- the updates: NAT\n- the attachment: no network card at all"
+        }
       ]
     },
     {
       "title": "A case: nobody else can open it",
       "text": [
-        "A colleague built a small web page inside a VM. It opens in the VM, and nobody else can reach it. Work outward, one step at a time, and stop at the first step that fails.",
-        "First, inside the VM, is the page listening on the network address, or only on `127.0.0.1`, which means this computer alone? Second, can the host open it? Third, which network mode is the VM in? Behind NAT, others need a forwarded port on the host, and with bridged networking the VM has an address of its own to use. Last, does a firewall on the guest or on the host let the port in?",
-        "Change one thing, then test from the colleague's computer, not from your own."
+        "A colleague built a web page inside a VM. It opens in the VM, and nobody else can reach it. Work outward, one step at a time, and stop at the first step that fails.",
+        "Change one thing at a time, then test from the colleague's computer, not from your own."
+      ],
+      "list": [
+        "- inside the VM: is the page listening on the network address, or only on `127.0.0.1`, which means this computer alone?\n- from the host: does it open?\n- the network mode: behind NAT, others need a port of the host passed to the VM\n- the firewalls of the guest and of the host: do they let the port in?"
+      ],
+      "goals": [
+        {
+          "task": "The page opens inside the VM and from the host. It does not open from another computer. The VM uses NAT. What do you do next?",
+          "record": "In the VM:       page opens\nOn the host:     page opens\nOther computer:  timed out",
+          "answer": "Forward a port of the host to the VM's port, then test from the other computer. If it still fails, check the host's firewall."
+        }
       ]
     },
     {
       "title": "Snapshots are not backups",
       "text": [
-        "A **snapshot** records a VM at a moment so you can go back after a change. It depends on the original disk, grows as time passes, and is lost with the drive. Delete it once the change has proved good, and keep real backups elsewhere.",
-        "For example, a snapshot's file holds what changed since it was taken. On its own it is not a whole disk.",
-        "For example, you take one before an upgrade and delete it a few days later, once everything works."
+        "A **snapshot** records a VM at a moment, so that you can go back after a change.",
+        "It depends on the original disk, grows as time passes, and is lost with the drive. Delete it once the change has proved good, and keep real backups elsewhere."
+      ],
+      "goals": [
+        {
+          "task": "Before an upgrade you take a snapshot. What do you still need to be safe against a dead disk, and what do you do with the snapshot a week later?",
+          "answer": "A backup kept on another device, because the snapshot is on the same disk. Once the upgrade has proved good, delete the snapshot."
+        }
       ]
     },
     {
       "title": "Many hosts",
       "text": [
-        "One host is a single point of failure. Companies group hosts into a **cluster** so VMs can move or restart on another. For containers, **Kubernetes** does the same job: it places them, restarts failed ones and grows their number.",
-        "Too many guests on one host starve each other. Watch the host's memory and disk, not only the guest's.",
-        "For example, a host with 16 GB of memory cannot give four guests 6 GB each without running short."
+        "One host is a single point of failure. Companies group hosts into a **cluster**, so that VMs can move or restart on another one. For containers, **Kubernetes** does that job: it places them, restarts failed ones and adds more when needed.",
+        "Too many guests on one host starve each other. Watch the memory and disk of the host, not only of the guests."
+      ],
+      "goals": [
+        {
+          "task": "A host has 16 GB of memory. Someone wants four VMs with 6 GB each. What is the problem?",
+          "answer": "Together they ask for 24 GB, more than the host has, and the host needs some itself. The VMs would slow each other down."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "All the VMs on one host became slow at the same time, although each shows little load of its own. Where do you look, and why?",
+          "answer": "At the host: its disk, memory and processor. The guests share them, so one busy guest or a full disk slows all of them."
+        },
+        {
+          "task": "A web server in a container must be reachable only from the host itself. How do you publish its port?",
+          "answer": "With an address in front: `-p 127.0.0.1:8080:80`."
+        }
       ]
     }
   ],
@@ -72,7 +146,11 @@
       "id": "diff",
       "prompt": "A Linux container and a Linux VM run on one host. The host's kernel is updated and restarted. Which one now runs the new kernel?",
       "answer": "The container",
-      "wrong": ["The VM, since it boots from the same disk", "Both, as each shares the hardware", "Neither, until its image is rebuilt"],
+      "wrong": [
+        "The VM, since it boots from the same disk",
+        "Both, as each shares the hardware",
+        "Neither, until its image is rebuilt"
+      ],
       "why": "A container uses the host's kernel. A VM brings its own.",
       "hint": "Which of the two has no kernel of its own? Part 2."
     },
@@ -80,7 +158,11 @@
       "id": "data",
       "prompt": "A database keeps its data in a volume. You remove the container and start a new one from a newer image with the same volume. What of the records?",
       "answer": "They are still there",
-      "wrong": ["They are lost with it", "They are in the old image", "They return after a restart"],
+      "wrong": [
+        "They are lost with it",
+        "They are in the old image",
+        "They return after a restart"
+      ],
       "why": "The volume lives outside the container, so removing the container leaves it.",
       "hint": "Where is the data kept? Part 3."
     },
@@ -88,7 +170,11 @@
       "id": "nat",
       "prompt": "A web page in a VM opens inside the VM and from the host, but not from a colleague's PC. The VM uses NAT. What is the likely fix?",
       "answer": "Forward a port on the host",
-      "wrong": ["Make the page listen on `127.0.0.1` only", "Give the VM more virtual processors", "Take a snapshot and start it again"],
+      "wrong": [
+        "Make the page listen on `127.0.0.1` only",
+        "Give the VM more virtual processors",
+        "Take a snapshot and start it again"
+      ],
       "why": "Behind NAT others cannot reach in on their own.",
       "hint": "Who can already reach it, and who cannot? Parts 4 and 5."
     },
@@ -96,7 +182,11 @@
       "id": "snap",
       "prompt": "You keep a month-old snapshot \"as a backup\". The host's disk dies. What can you restore from it?",
       "answer": "Nothing, it was lost with the disk",
-      "wrong": ["The VM as it was a month ago", "The VM as it was this morning, from memory", "Only the files changed since the snapshot"],
+      "wrong": [
+        "The VM as it was a month ago",
+        "The VM as it was this morning, from memory",
+        "Only the files changed since the snapshot"
+      ],
       "why": "A snapshot depends on the original disk.",
       "hint": "Where is a snapshot stored? Part 6."
     },
@@ -104,7 +194,11 @@
       "id": "host",
       "prompt": "All five VMs on one host became slow at 14:00. Each guest shows little load of its own. What do you check?",
       "answer": "The host's disk and memory",
-      "wrong": ["The startup programs in each of the five guests", "The DNS records that the guests use", "The passwords of the guest accounts"],
+      "wrong": [
+        "The startup programs in each of the five guests",
+        "The DNS records that the guests use",
+        "The passwords of the guest accounts"
+      ],
       "why": "Guests share the host and can starve each other.",
       "hint": "What do all five share? Part 7."
     },
@@ -112,7 +206,11 @@
       "id": "isolate",
       "prompt": "You must open a suspicious file in a VM. Behind NAT it could still do harm. Why?",
       "answer": "It can reach out to other machines",
-      "wrong": ["Others can reach in to it freely", "NAT copies files to the host by itself", "NAT turns snapshots off"],
+      "wrong": [
+        "Others can reach in to it freely",
+        "NAT copies files to the host by itself",
+        "NAT turns snapshots off"
+      ],
       "why": "NAT stops requests coming in, not going out.",
       "hint": "In which direction does NAT block? Part 4."
     }

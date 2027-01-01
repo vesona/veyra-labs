@@ -5,7 +5,7 @@
   "title": "Who may do what in AWS",
   "skill": "cloud-identity",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 25,
   "summary": "Roles, policies and storage buckets: read what is allowed, give only what is needed, and keep private files private.",
   "after": [
     "least-privilege",
@@ -16,25 +16,59 @@
     {
       "title": "Every request is asked the same question",
       "text": [
-        "In AWS, starting a server, reading a file and changing a permission are all requests to AWS. **IAM** (Identity and Access Management) decides on each one: may this caller do this action on this resource?",
-        "A program on a server should hold no password or key. The server is given a **role**, and what runs on it gets short-lived credentials for that role by itself. So whoever takes over the server can do what the role can, and no more."
+        "In AWS, starting a server, reading a file and changing a permission are all requests. **IAM** (Identity and Access Management) decides on each one: may this caller do this action on this resource?",
+        "A program on a server should hold no password or key. The server is given a **role**, and what runs on it gets short-lived credentials for that role by itself. Whoever takes over the server can do what the role can, and no more."
+      ],
+      "goals": [
+        {
+          "task": "A script on a server has an access key written in its file. What would you give the server instead, and what is gained?",
+          "answer": "A role. The script then gets short-lived credentials by itself, so there is no lasting key in a file to steal or to leak."
+        }
       ]
     },
     {
       "title": "How a policy is read",
       "text": [
-        "A **policy** is a JSON document with statements. Each has an Effect (Allow or Deny), an Action and a Resource. The resource is written as an ARN, the full name of a thing in AWS.",
-        "Without any policy the answer is no. An Allow that matches makes it yes. A Deny that matches always wins. All policies of a role are added together, so a careful new one changes nothing while a wide old one is still there.",
-        "For example, one policy allows `s3:DeleteObject` and another denies it. The delete is refused, whichever was added last.",
-        "For example, a role with an old `ec2:*` Allow and a new read-only policy can still stop instances.",
-        "A role can have policies attached to it, which others may share, and policies written into it, called inline. They are listed by two different commands: `aws iam list-attached-role-policies` and `aws iam list-role-policies`."
+        "A **policy** is a JSON document with statements. A resource is written as an **ARN**, the full name of a thing in AWS.",
+        "Without any policy the answer is no. An Allow that matches makes it yes. A Deny that matches always wins.",
+        "All policies of a role are added together. A careful new one changes nothing while a wide old one is still there."
+      ],
+      "list": [
+        "- `Effect`: Allow or Deny\n- `Action`: what is asked for, such as `s3:GetObject`\n- `Resource`: the ARN it is asked of\n- `aws iam list-attached-role-policies`: policies attached to a role, which others may share\n- `aws iam list-role-policies`: policies written into the role, called **inline**"
+      ],
+      "steps": [
+        {
+          "name": "A policy with two statements",
+          "output": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Action\": \"s3:*\", \"Resource\": \"*\" },\n    { \"Effect\": \"Deny\", \"Action\": \"s3:DeleteBucket\", \"Resource\": \"*\" }\n  ]\n}",
+          "see": "Everything in S3 is allowed except deleting a bucket. The Deny wins."
+        },
+        {
+          "name": "aws iam list-attached-role-policies --role-name web-role",
+          "output": "{\n    \"AttachedPolicies\": [\n        {\n            \"PolicyName\": \"AmazonS3FullAccess\",\n            \"PolicyArn\": \"arn:aws:iam::aws:policy/AmazonS3FullAccess\"\n        }\n    ]\n}"
+        },
+        {
+          "name": "aws iam list-role-policies --role-name web-role",
+          "output": "{\n    \"PolicyNames\": [\n        \"read-site-files\"\n    ]\n}",
+          "see": "The role has both. The narrow inline policy does not limit the wide attached one."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A role has an old policy that allows `ec2:*`. Someone adds a read-only policy to make it safer. Can it still stop instances?",
+          "answer": "Yes. The policies are added together, so the old Allow still counts. The wide policy has to be removed.",
+          "note": "Think about what adding can never do."
+        }
       ]
     },
     {
       "title": "A bucket and the files in it",
       "text": [
-        "**S3** keeps files, called objects, in **buckets**. A folder is only the first part of a file's name, called a prefix. Two kinds of permission are easily mixed up. Listing names is asked of the bucket. Reading and writing are asked of the objects, whose ARN goes on after a slash.",
+        "**S3** keeps files, called **objects**, in **buckets**. A folder is only the first part of a file's name, called a **prefix**.",
+        "Listing names is asked of the bucket. Reading and writing are asked of the objects, whose ARN goes on after a slash.",
         "The list can be limited to a prefix with a condition. Without one, a caller who may read a single folder still sees the names of everything."
+      ],
+      "list": [
+        "- `s3:ListBucket`: on `arn:aws:s3:::name`\n- `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`: on `arn:aws:s3:::name/*`"
       ],
       "walk": [
         {
@@ -42,22 +76,68 @@
           "output": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:ListBucket\"],\n      \"Resource\": [\"arn:aws:s3:::companybucket\"],\n      \"Condition\": { \"StringLike\": { \"s3:prefix\": [\"Development/*\"] } }\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:GetObject\", \"s3:PutObject\"],\n      \"Resource\": [\"arn:aws:s3:::companybucket/Development/*\"]\n    }\n  ]\n}",
           "note": "After the example in the S3 guide. The slash before the star matters: without it, a folder named Development-old would match too."
         }
+      ],
+      "goals": [
+        {
+          "task": "A backup program must write into the folder `nightly/` of the bucket `shop-backups`, and do nothing else. Name the action and the resource.",
+          "answer": "- action: `s3:PutObject`\n- resource: `arn:aws:s3:::shop-backups/nightly/*`"
+        }
       ]
     },
     {
       "title": "A bucket has a say too",
       "text": [
-        "A bucket can carry a policy of its own. It also has a Principal: who it is about. That can be a role, or a service of AWS. Within one account an Allow in either place is enough. A `*` as the Principal means anyone on the internet.",
-        "AWS services act for many customers under one name. A policy that lets in a service should therefore say for whom it may ask, with a condition such as `AWS:SourceArn`.",
-        "For example, a bucket that lets the log delivery service write names your own account's ARN in the condition.",
-        "**Block Public Access** is a set of four settings above all of this. Two of them concern access lists, an older way to share. One refuses a new public bucket policy, and one takes the effect away from a public policy that is already there. New buckets have all four on. AWS's own services can still get in where the policy allows it."
+        "A bucket can carry a policy of its own. It also has a **Principal**: who it is about, such as a role or a service of AWS. Within one account an Allow in either place is enough.",
+        "AWS services act for many customers under one name. A policy that lets in a service should say for whom it may ask, with a condition such as `AWS:SourceArn`.",
+        "**Block Public Access** is a set of settings above all of this. New buckets have them on."
+      ],
+      "list": [
+        "- `\"Principal\": \"*\"`: anyone on the internet\n- `\"Condition\"`: the Allow counts only when this is true\n- Block Public Access: refuses a new public policy, and takes the effect away from one that is there"
+      ],
+      "steps": [
+        {
+          "name": "A bucket policy that lets one log trail write",
+          "output": "{\n  \"Effect\": \"Allow\",\n  \"Principal\": { \"Service\": \"cloudtrail.amazonaws.com\" },\n  \"Action\": \"s3:PutObject\",\n  \"Resource\": \"arn:aws:s3:::shop-logs/AWSLogs/111122223333/*\",\n  \"Condition\": {\n    \"StringEquals\": {\n      \"AWS:SourceArn\": \"arn:aws:cloudtrail:eu-west-1:111122223333:trail/shop\"\n    }\n  }\n}",
+          "see": "The log service may write, and only when it works for this one trail."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Is this statement safe for a bucket of customer invoices? Say why.",
+          "record": "{\n  \"Effect\": \"Allow\",\n  \"Principal\": \"*\",\n  \"Action\": \"s3:GetObject\",\n  \"Resource\": \"arn:aws:s3:::shop-invoices/*\"\n}",
+          "answer": "No. Anyone on the internet may read every file. Remove it, and allow only the role that needs to read."
+        }
       ]
     },
     {
       "title": "Cut it down without breaking it",
       "text": [
-        "Read what the program really does before you change anything: its script, or the record of its requests. Write the policy for that. Add it, take the wide one away, and run the program as itself, not as an administrator.",
+        "Read what the program really does before you change anything: its script, or the record of its requests. Write the policy for that.",
+        "Add it, take the wide one away, and run the program as itself, not as an administrator.",
         "Then test what should be refused. A policy that lets the program work may still allow far too much, and nothing will tell you."
+      ],
+      "goals": [
+        {
+          "task": "A role with full access to S3 belongs to a script that does the following. Which actions and resources does it need, and what two tests do you run afterwards?",
+          "record": "aws s3 ls s3://shop-reports/\naws s3 cp s3://shop-reports/today.csv .",
+          "answer": "- `s3:ListBucket` on `arn:aws:s3:::shop-reports`\n- `s3:GetObject` on `arn:aws:s3:::shop-reports/*`\n- test that the script still works\n- test that writing or deleting a file is now refused"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A role may read and list `arn:aws:s3:::photos/*`. Opening a photo works, but listing the bucket is refused. What is wrong?",
+          "answer": "Listing is asked of the bucket itself. The role needs it on `arn:aws:s3:::photos`, without the slash and star."
+        },
+        {
+          "task": "You want a role never to delete a bucket, whatever policies are attached to it later. What do you add?",
+          "answer": "A statement with Deny for `s3:DeleteBucket`, because a Deny that matches always wins."
+        }
       ]
     }
   ],
@@ -66,7 +146,11 @@
       "id": "sum",
       "prompt": "A role has two policies: one allows reading a bucket, the other allows writing it. What can it do?",
       "answer": "Both read and write",
-      "wrong": ["Only read, the first wins", "Only write, the last wins", "Neither, they cancel out"],
+      "wrong": [
+        "Only read, the first wins",
+        "Only write, the last wins",
+        "Neither, they cancel out"
+      ],
       "why": "All policies of a role are added together.",
       "hint": "How are policies combined? Part 2."
     },
@@ -74,7 +158,11 @@
       "id": "arn",
       "prompt": "A role may `s3:GetObject` and `s3:ListBucket` on `arn:aws:s3:::photos/*`. Reading works, listing fails. What do you add?",
       "answer": "The ARN `arn:aws:s3:::photos`",
-      "wrong": ["A second `/*` to the ARN", "A public policy on the bucket", "`s3:GetObject` a second time"],
+      "wrong": [
+        "A second `/*` to the ARN",
+        "A public policy on the bucket",
+        "`s3:GetObject` a second time"
+      ],
       "why": "Listing is asked of the bucket, reading of objects.",
       "hint": "Which thing is a list asked of? Part 3."
     },
@@ -82,7 +170,11 @@
       "id": "deny",
       "prompt": "You want to be sure a role can never delete a bucket, whatever else is attached later. What do you add?",
       "answer": "A `Deny` for that action",
-      "wrong": ["An `Allow` for reading only", "A second read-only policy", "A comment in the policy"],
+      "wrong": [
+        "An `Allow` for reading only",
+        "A second read-only policy",
+        "A comment in the policy"
+      ],
       "why": "A matching `Deny` wins over every `Allow`.",
       "hint": "Which effect cannot be overruled? Part 2."
     },
@@ -90,7 +182,11 @@
       "id": "service",
       "prompt": "A bucket lets a log service write with no condition. Who else might use that?",
       "answer": "Another customer through the service",
-      "wrong": ["Anyone on the internet directly", "Only your own account", "No one, as services check"],
+      "wrong": [
+        "Anyone on the internet directly",
+        "Only your own account",
+        "No one, as services check"
+      ],
       "why": "A service acts for many customers, so the policy should say for whom.",
       "hint": "Whose requests does a shared service carry? Part 4."
     }

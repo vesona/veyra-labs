@@ -251,7 +251,7 @@
         "A command that ends in `&` runs in the background of your shell, and the shell keeps a list of these **jobs**."
       ],
       "list": [
-        "- `jobs`: your shell's background work\n- `fg`: bring one to the front; Ctrl+Z pauses it; `bg` lets it go on in the background\n- `chrt -p <pid>`: show the scheduling policy, the rule for picking who runs next\n- `SCHED_OTHER`: the normal one, where nice applies\n- the priority that `chrt` prints is the real-time one, always 0 here; it is not the nice value\n- `SCHED_FIFO`, `SCHED_RR`: real-time, run ahead of normal work; only root sets them"
+        "- `jobs`: your shell's background work\n- `fg`: bring one to the front; Ctrl+Z pauses it; `bg` lets it go on in the background\n- `chrt -p <pid>`: show the scheduling policy, the rule for picking who runs next\n- `SCHED_OTHER`: the normal one, where nice applies\n- the priority that `chrt` prints is the real-time one, always 0 here; it is not the nice value\n- `SCHED_FIFO`, `SCHED_RR`: real-time, run ahead of normal work; only root sets them\n- `SCHED_BATCH`: for long work that can wait; nice still applies\n- `chrt -b -p 0 <pid>` (`--batch`): switch to it; `-o` (`--other`) switches back\n- the `0` in that command is the priority, which these two policies do not use"
       ],
       "steps": [
         {
@@ -278,6 +278,7 @@
         }
       ],
       "goals": [
+        {"task": "The `sha1sum` program of `nina` is batch work that can wait. Give it the scheduling policy for that, and save what the server then reports about it to `policy.txt`.", "command": "sudo chrt -b -p 0 $(pgrep -u nina sha1sum)\nchrt -p $(pgrep -u nina sha1sum) > policy.txt\ncat policy.txt", "output": "pid 704's current scheduling policy: SCHED_BATCH\npid 704's current scheduling priority: 0"},
         {
           "task": "Start `sleep 900` in the background and show your shell's jobs.",
           "command": "sleep 900 &\njobs",

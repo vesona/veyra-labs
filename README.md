@@ -14,23 +14,26 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 - **95 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and eleven jobs on a simulated Windows Server
 - **13 jobs in a terminal in your browser**: a practice AWS account, networks across several sites, and server security
-- **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and six timed mock exams, and 23 tasks on
-  two real servers of your own
+- **RHCSA practice** on a simulated Rocky Linux 10 server: a study plan by day, 178 practice tasks and six timed mock
+  exams, and 23 tasks on two real servers of your own
 - **33 security investigations**, SOC shifts with a queue of alerts, and four network incidents
-- **168 lessons** and **over 800 review questions**
+- **168 lessons**, each with small goals to work out yourself, and **over 900 review questions**
 - **21 build projects** and **26 scripting tasks** in Bash, PowerShell and Python
+- **A bench**: cable simulated servers, a switch and a router together and try anything, with no task and no grade
 - **6 places in 3D** to walk through, network operations shifts and a network builder
 
 Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
 Windows Server, Active Directory, Group Policy, Microsoft 365, SELinux, backups, Git, pipelines, containers, databases,
 AWS, patching, VPN, Wi-Fi, email and printers. The app shows one system at a time: switch between Linux, Windows Server
-and Rocky Linux from the menu at the top. **Operations** beside it holds security, networks and the cloud.
+and Rocky Linux from the menu at the top. **Operations** beside it holds security, networks, the
+cloud and the bench.
 
 ## Who it is for
 
 People learning IT support, system administration, networking or cybersecurity, from a first command upward. It works
 as a home lab that needs no extra hardware to start. You practice reading the evidence, finding the cause and proving
-the fix, on problems you can try again. It is practice, not a certificate.
+the fix, on problems you can try again. If you have never used Linux, a plan of 13 steps starts with your first
+command. It is practice, not a certificate.
 
 ## Common questions
 
@@ -47,7 +50,7 @@ can help you think, if you want one. You can also choose an online service with 
 
 ## Small and quick
 
-The Windows download is **about 35 MB**. It is one program, and there is nothing else to install. The six 3D
+The Windows download is **about 38 MB**. It is one program, and there is nothing else to install. The six 3D
 places, the music and the simulated servers are all in it. It opens in your web browser. The app itself uses
 about 60 MB of memory at start, not counting your browser. Every room, object and person in
 3D is built in code, so there are no model files.
@@ -115,31 +118,39 @@ give the office its addresses and test it. Four jobs, with hints and a "Show me 
 **Scripting** tasks give you an editor beside the terminal, in Bash, PowerShell or Python. A script is checked by what it
 does. PowerShell and Python run on your own computer, so they are off until you allow them.
 
-After a problem or project, the review shows what each command changed, and good ways to do the job.
+After a problem or project, the review shows what each command changed, and good ways to do the job. Now and then a
+problem you solved comes back with new values, to see whether it stuck.
 
-**Learn** has lessons with commands to step through, things to try and a short check at the end. Most Linux lessons have a
-practice server beside the text.
+**Learn** teaches before it asks. A lesson says what something is and when you use it, lists the commands, and shows a few
+examples. Then you get small goals to work out yourself, and a short check at the end. Most Linux and Windows lessons have
+a simulated server or PC beside the text.
 
-![A lesson on file permissions, with one of its commands run in the practice terminal beside it](docs/media/lesson.jpg)
+![A lesson with its goals, and the practice terminal open beside it](docs/media/lesson.jpg)
 
 A Linux problem or project that runs on the simulator can also be worked on a desktop, with files, services, logs,
 users, a firewall, disks and terminals on the same machine. You can change how the desktop looks.
 
 ![A Linux desktop with the ticket, a terminal and a file manager open](docs/media/desktop.jpg)
 
+On the **bench** you fill a rack with simulated Ubuntu and Rocky Linux servers and cable them to a switch and a router.
+Break what you like: you can mark a moment and go back to it.
+
+![Two servers cabled to a switch in a rack, and the ping that one of them just sent the other](docs/media/bench.jpg)
+
 In Settings you choose a theme or make your own, and which tabs show. The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 
-Veyra Labs 0.6.7 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.8 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.6.7-win-x64.zip` from the
-   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.7), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.8-win-x64.zip` from the
+   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.8), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.6.7-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.8-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The page asks once for a code and says which file holds it. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
-2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
+2. New to Linux? **Today** shows your first step. Otherwise open **Problems** and take a ticket, or open **Places** and pick
+   the warehouse.
 3. Stuck? Each ticket has hints that you open one at a time.
 
 **The 3D places are very demanding.** Use a powerful computer with a graphics card for them. The rest of the app is
@@ -148,9 +159,9 @@ light. In a virtual machine without a graphics card, the places are too slow to 
 ## What is real and what is not
 
 The places are simulations with simplified networks. The built-in servers imitate Ubuntu and, for the RHCSA practice,
-Rocky Linux 10, and know a limited set of commands; type `help` in the terminal. The Windows Server tickets and most
-other Rocky Linux tickets need your own VM. On real VMs,
-Ubuntu Server, Rocky Linux and Windows Server 2025 have been run. [What is simulated](docs/what-is-simulated.md) goes
+Rocky Linux 10, and know a limited set of commands; type `help` in the terminal. The simulated Windows Server and PC know
+the PowerShell commands that their jobs and lessons use, and are not Windows. Tickets have been run on real VMs with
+Ubuntu Server, Rocky Linux and Windows Server 2025. [What is simulated](docs/what-is-simulated.md) goes
 through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verified and what is not.
 
 ## Before you use it
@@ -181,8 +192,7 @@ cd veyra-labs
 .\start.ps1
 ```
 
-It opens <http://localhost:5180> in your browser (`-NoBrowser` turns that off, `-Port` picks another port). The simulated server has a limited set
-of commands; type `help` in its terminal.
+It opens <http://localhost:5180> in your browser (`-NoBrowser` turns that off, `-Port` picks another port).
 
 [Building and developing](docs/running.md) covers the native build and the tests, and
 [CONTRIBUTING.md](CONTRIBUTING.md) goes from opening Visual Studio to your first change.

@@ -78,7 +78,7 @@
         {
           "task": "The rule counts accounts tried from one address and alerts at 10. Which of these two nights does it catch, and what would catch the other?",
           "record": "A: one address tries 40 accounts, 1 password each\nB: 20 addresses try 2 accounts each, 40 accounts",
-          "answer": "Night A. Night B stays under the count because each address tries only a few, so also count failures for each account, or the total across addresses.",
+          "answer": "Night A. Night B stays under the count because each address tries only two accounts, and each account is tried once. Count the different accounts that fail across all addresses.",
           "working": [
             "An attacker can split the work along whatever you count by."
           ]

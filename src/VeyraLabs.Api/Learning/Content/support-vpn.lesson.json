@@ -59,7 +59,7 @@
         "Check the name and the address separately. A **DNS server** turns names into addresses. If a server answers by address and not by name, the PC is often asking the wrong DNS server."
       ],
       "list": [
-        "- `ping <address>`: is it reachable?\n- `ping <name>`: is the name found?\n- **Split tunnel**: only company traffic goes through the VPN\n- **Full tunnel**: everything does, which can cut off a home printer"
+        "- `ping <address>`: is it reachable?\n- `ping <name>`: is the name found?\n- **DNS suffix**: an ending, such as `office.lan`, that Windows adds to a short name before it asks\n- **Split tunnel**: only company traffic goes through the VPN\n- **Full tunnel**: everything does, which can cut off a home printer"
       ],
       "steps": [
         {

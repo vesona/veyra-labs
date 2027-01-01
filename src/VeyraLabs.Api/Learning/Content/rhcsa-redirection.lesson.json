@@ -35,7 +35,7 @@
     {
       "title": "Send output to a file",
       "text": [
-        "- `> <file>`: write the results into the file, **emptying it first**\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors into the file\n- `2>> <file>`: add the errors to the end",
+        "`ls /etc > names.txt` shows nothing on the screen: the list of names went into the file `names.txt`. The signs that do this:\n- `> <file>`: write the results into the file, **emptying it first**\n- `>> <file>`: add the results to the end\n- `2> <file>`: write the errors into the file\n- `2>> <file>`: add the errors to the end",
         "One `>` too few destroys a file. To add a line to a file that matters, use `>>`, then read the file.",
         "Never write into the file the command is reading: `sort list > list` leaves `list` empty. Write to a new file, then copy it back with `cp new list`.",
         "`set -o noclobber` makes the shell refuse to overwrite with `>`. `>|` forces it."
@@ -73,7 +73,7 @@
     {
       "title": "Both outputs together",
       "text": [
-        "`> <file> 2>&1` puts results and errors in the same file. Read `2>&1` as: send stream 2 where stream 1 goes **now**. Without the `&`, `2>1` just writes the errors into a file named `1`.",
+        "In `ls /etc/hosts /nothing > all.txt 2>&1`, both the result and the error land in `all.txt`. The end of that line, `> <file> 2>&1`, is what does it. Read `2>&1` as: send stream 2 where stream 1 goes **now**. Without the `&`, `2>1` just writes the errors into a file named `1`.",
         "`&> <file>` is the short form, and `&>> <file>` adds to the end.",
         "Order matters, because the shell reads the line from left to right. In `2>&1 > <file>` the errors go to the screen, where stream 1 pointed at that moment."
       ],
@@ -135,7 +135,7 @@
       "title": "Pipes",
       "text": [
         "`a | b` is a **pipe**: what `a` prints becomes what `b` reads. Errors do not go through it, unless you write `2>&1` before the `|`.",
-        "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps the first piece of each line, cutting at every `:`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
+        "Small commands that are often joined this way:\n- `sort`: puts lines in order\n- `sort -u`: in order, each line only once\n- `uniq -c`: counts equal lines that stand next to each other, so sort first\n- `wc -l`: counts lines\n- `head` and `tail`: keep the first or last lines\n- `cut -d: -f1`: keeps the first piece of each line, cutting at every `:`. From `root:x:0:0` it keeps `root`\n- `grep`: keeps the lines with a word in them, [next lesson](/learn/rhcsa-grep)\n- `tee`: writes what it reads into a file and also prints it"
       ],
       "walk": [
         {

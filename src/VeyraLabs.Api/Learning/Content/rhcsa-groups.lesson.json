@@ -22,7 +22,7 @@
         "A **group** is a named set of accounts. It has a number, the **GID**. Give a folder or a right to the group once, and every member gets it.",
         "An account is in two kinds of group:\n- **primary group**: exactly one. New files the account makes belong to it. It is the number in `/etc/passwd`\n- **supplementary** groups: any number of extra ones, listed in `/etc/group`",
         "Rocky gives each new account a primary group of its own, with the same name.",
-        "A line of `/etc/group` reads `name:x:GID:members`. `getent group <name>` prints it."
+        "`getent group wheel` prints a line of `/etc/group`: `wheel:x:10:student`. From the left: the name of the group, `x`, its GID and its members. `getent group <name>` does this for any group."
       ],
       "walk": [
         {
@@ -32,10 +32,10 @@
         }
       ],
       "exercise": {
-        "task": "Print the line of the group `wheel`, whose members may use `sudo`. Who is in it?",
-        "command": "getent group wheel",
-        "output": "wheel:x:10:student",
-        "note": "The last field lists the members."
+        "task": "Print the line of your own group, `student`. Why is the last field empty, although you belong to it?",
+        "command": "getent group student",
+        "output": "student:x:1000:",
+        "note": "The last field lists only extra members. For you it is the primary group, which is stored in `/etc/passwd`."
       }
     },
     {

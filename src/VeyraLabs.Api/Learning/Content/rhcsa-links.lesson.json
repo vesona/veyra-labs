@@ -27,7 +27,7 @@
         {
           "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
           "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
-          "note": "`ln <target> <linkname>` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
+          "note": "`ln <target> <linkname>` makes a hard link, `ln -s` a soft one. Now read the lines. The first number is the inode: `hard.txt` and `report.txt` share one. The `2` after `-rw-r--r--.` says that inode has two names. The line of `soft.txt` has its own number, starts with `l` for link, and `->` shows where it points."
         }
       ],
       "exercise": {
@@ -40,7 +40,7 @@
     {
       "title": "Hard links",
       "text": [
-        "A hard link is another name for the same content. Neither name is the original. The number after the permissions in `ls -l` counts the names.",
+        "A hard link is another name for the same content. Neither name is the original. In the listing above, the `2` after the permissions counted those names.",
         "The content is removed only when the last name is removed and no program has the file open. `find <folder> -samefile <name>` lists all names of one file.",
         "Limits:\n- a folder cannot have a hard link\n- a hard link cannot point to another filesystem\n- an ordinary account may be refused one to somebody else's file (`Operation not permitted`): use `sudo` or a soft link",
         "`sed -i` saves by writing a new file under the old name. Afterwards the two names are two separate files. Check with `ls -li`."

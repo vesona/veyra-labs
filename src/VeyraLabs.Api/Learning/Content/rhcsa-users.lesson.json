@@ -18,7 +18,7 @@
         "For each account the system keeps:\n- **UID**: its number. The system checks the number, not the name\n- **home folder**: its own folder, such as `/home/student`\n- **login shell**: the program that starts at login, normally `/bin/bash`\n- **group**: a named set of accounts, used to give several of them the same rights. See [the groups lesson](/learn/rhcsa-groups)",
         "UID 0 is `root`, the administrator. People get 1000 and up. Numbers below 1000 are **system accounts**, which **services** use: programs that run in the background, such as a web server.",
         "Two files hold the accounts:\n- `/etc/passwd`: one line per account, readable by everyone\n- `/etc/shadow`: the passwords, readable only by `root`, and stored as a **hash**: a scrambled form that can be checked but not read back",
-        "A line of `/etc/passwd` has seven fields, split by `:`. They are the name, `x`, the UID, the number of the **primary group** (the group of the new files it makes), a comment such as the full name, the home folder and the login shell."
+        "Here is the line of `student` in `/etc/passwd`: `student:x:1000:1000:Student:/home/student:/bin/bash`. It has seven fields, split by `:`. From the left they are the name, `x`, the UID, the number of the **primary group** (the group of the new files it makes), a comment such as the full name, the home folder and the login shell."
       ],
       "walk": [
         {
@@ -83,7 +83,7 @@
       "text": [
         "`sudo passwd <name>` sets a password and asks for it twice. Plain `passwd` changes your own.",
         "To set one without being asked, send it into the command: `echo '<name>:<password>' | sudo chpasswd`, or `echo '<password>' | sudo passwd --stdin <name>`. The password then stays in your shell history.",
-        "`sudo passwd -S <name>` shows the state:\n- `P`: it has a password\n- `L`: locked, as on a new account\n- `NP`: the password is empty",
+        "`sudo passwd -S nina` prints a line such as `nina P 2026-12-29 0 99999 7 -1`. The second word is the state of the password:\n- `P`: it has a password\n- `L`: locked, as on a new account\n- `NP`: the password is empty",
         "There are two ways to stop a login:\n- `sudo usermod -L <name>`: locks the **password** only, and `-U` unlocks it. An **SSH key**, a file that lets someone sign in from another computer, still works\n- `sudo usermod -L -e 1 <name>`: also ends the whole **account**. `-e` sets the date it ends, and `1` is a day long ago",
         "`sudo userdel <name>` removes the account but **keeps the home folder**. `-r` also removes the home folder and the mail spool, the file that holds the account's mail.",
         "A folder left behind shows only a number as owner, and a later account can get that number and own the files."
@@ -116,7 +116,7 @@
     {
       "title": "Password aging with chage",
       "text": [
-        "**Password aging** means rules for when a password must be changed. `sudo chage -l <name>` shows them.",
+        "**Password aging** means rules for when a password must be changed. `sudo chage -l <name>` shows them, one to a line, such as `Maximum number of days between password change : 99999`, which in practice means never. These options change the lines:",
         "- `-M 60`: change it at least every 60 days\n- `-m 2`: it cannot be changed again for 2 days\n- `-W 10`: warn the user 10 days before\n- `-I 5`: if the password ran out and stays unchanged for 5 days, it no longer works. This is the inactive period\n- `-d 0`: change it at the next login\n- `-E 2027-06-30`: the whole account ends on that date. `-E -1` removes the date",
         "An expired **password** asks for a new one at login. An expired **account** refuses the login. `date -d '+90 days' +%F` works out a date for `-E`.",
         "Test by logging in from an ordinary account, because root skips these checks. See [switching users](/learn/rhcsa-switching-users)."
@@ -139,7 +139,7 @@
     {
       "title": "Defaults for new users",
       "text": [
-        "What a new account gets is set in files:\n- `/etc/login.defs`: `PASS_MAX_DAYS`, `PASS_MIN_DAYS` and `PASS_WARN_AGE` are the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: the starter files, short for skeleton. Every file here is copied into each new home folder\n- `/etc/default/useradd`: other defaults, such as the shell, shown by `useradd -D`",
+        "What a new account gets is set in files. One of them has lines such as `PASS_MAX_DAYS 99999`: the name of a rule, then its value.\n- `/etc/login.defs`: `PASS_MAX_DAYS`, `PASS_MIN_DAYS` and `PASS_WARN_AGE` are the `-M`, `-m` and `-W` of `chage`\n- `/etc/skel`: the starter files, short for skeleton. Every file here is copied into each new home folder\n- `/etc/default/useradd`: other defaults, such as the shell, shown by `useradd -D`",
         "**The trap:** these files are read when an account is **made**. Changing them does nothing to accounts that already exist. For those, use `chage`.",
         "\"New users\" in a task means change the file. A named user means run `chage` on that user. Both are still there after a restart (`sudo reboot`).",
         "The `UMASK` line of `/etc/login.defs`, which decides the permissions of new files, is different: it is read at every login. You do not need it yet. See the [lesson on default permissions](/learn/rhcsa-default-permissions)."

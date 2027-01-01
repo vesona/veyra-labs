@@ -40,7 +40,7 @@
       "title": "The wheel group",
       "text": [
         "The rules start in the file `/etc/sudoers`. One of its lines lets every member of the group `wheel` run any command. So the simplest way to make an administrator is `sudo usermod -aG wheel <name>`. They must log in again before it counts.",
-        "A rule reads: **who**, on which computers, **as whom**, **which commands**. In `%wheel ALL=(ALL) ALL`, `%` means a group, and `ALL` means any: members of `wheel`, on any computer, as any account, any command."
+        "That line is `%wheel ALL=(ALL) ALL`. Read it from the left: **who**, on which computers, **as whom**, **which commands**. `%` means a group, and `ALL` means any: members of `wheel`, on any computer, as any account, any command."
       ],
       "walk": [
         {
@@ -62,7 +62,7 @@
         "The folder `/etc/sudoers.d/` holds files that add more rules. Put your own in a new file there, and edit it with `sudo visudo -f /etc/sudoers.d/<name>`. `visudo` checks the **syntax**, how the rule is written, before it saves.",
         "`visudo` opens the file in `vi`: press `i`, type the rule, press Esc and type `:wq`. Writing the line with `sudo tee` also works, but nothing checks it, so run `sudo visudo -c` straight after.",
         "**Never edit these files with a plain editor such as `nano` or `vim`.** One typo can stop `sudo` working.",
-        "How to write a rule:\n- commands need their full path, which `command -v <name>` shows\n- separate several commands with commas\n- `NOPASSWD:` before the commands stops the password question\n- when two rules match the same thing, the later one wins",
+        "A rule for one account looks like `omar ALL=(root) /usr/bin/systemctl restart chronyd`: `omar`, on any computer, may run as `root` that one command. When you write your own:\n- commands need their full path, which `command -v <name>` shows\n- separate several commands with commas\n- `NOPASSWD:` before the commands stops the password question\n- when two rules match the same thing, the later one wins",
         "`sudo` **skips** a file whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing.",
         "The file should have **mode** `0440`: root and its group may read it, nobody else may do anything. `sudo chmod 0440 <file>` sets that, and you do not need to understand the number yet: the [permissions lesson](/learn/rhcsa-permissions) explains it.",
         "On Rocky 10 a new file from `visudo -f` can come out as `0640`, and one from `tee` as `0644`. `sudo visudo -c` checks the mode and syntax of every rules file.",

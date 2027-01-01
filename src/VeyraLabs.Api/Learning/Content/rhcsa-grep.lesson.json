@@ -89,7 +89,7 @@
     {
       "title": "Regular expressions: position and any character",
       "text": [
-        "A **regular expression** (regex) is a pattern that describes text, not just one word:\n- `^`: the start of a line\n- `$`: the end of a line\n- `.`: any one character\n- `\\.`: a real dot\n- `a*`: zero or more `a`",
+        "A **regular expression** (regex) is a pattern that describes text, not just one word:\n- `^`: the start of a line, so `^root` finds lines that begin with `root`\n- `$`: the end of a line, so `bash$` finds lines that end in `bash`\n- `.`: any one character, so `c.t` finds `cat` and `cot`\n- `\\.`: a real dot, so `c\\.t` finds only `c.t`\n- `a*`: zero or more `a`, so `ca*t` finds `ct`, `cat` and `caat`",
         "Always put single quotes around the pattern, so the shell leaves `*`, `|` and `$` alone.",
         "A regex is not a file wildcard. In `ls web*` the `*` means any characters. In a regex it means zero or more of the character before it."
       ],
@@ -161,7 +161,7 @@
     {
       "title": "Repeats and choices with -E",
       "text": [
-        "`grep -E` turns on **extended** regex: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
+        "`grep -E 'ca+t'` finds `cat` and `caat`, but not `ct`: the `+` asks for at least one `a`. `-E` turns on **extended** regex, which has these signs: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
         "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read.",
         "Many logs are written in **columns**: the parts of a line, split by spaces. A plain `grep` finds a word in any column. To test one column, describe those before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space. Write it once for each column you skip."
       ],
@@ -238,7 +238,7 @@
     {
       "title": "Change text with sed",
       "text": [
-        "`sed` uses the same patterns to change text. `s/old/new/` replaces the first match on each line, and a `g` at the end replaces all of them. `/pattern/d` deletes the lines that match. Separate several changes with `;`.",
+        "`sed` uses the same patterns to change text. `echo 'colour' | sed 's/our/or/'` prints `color`: the `s` means swap, then come the old text and the new, split by `/`. In general, `s/old/new/` replaces the first match on each line, and a `g` at the end replaces all of them. `/pattern/d` deletes the lines that match. Separate several changes with `;`.",
         "On its own, `sed` prints the result and leaves the file alone. Look at that first, then add `-i` to write it into the file, or `-i.bak` to keep a copy of the old one too.",
         "`vim` does the same job for one file. `sed` is handy when you change many lines, and in scripts. If the text holds slashes, such as a path, use another separator: `s|old|new|`."
       ],

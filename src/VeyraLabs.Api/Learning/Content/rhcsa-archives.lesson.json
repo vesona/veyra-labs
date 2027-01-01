@@ -39,6 +39,7 @@
     {
       "title": "The tar options",
       "text": [
+        "Look at `tar -czf site.tar.gz site` from the left: `tar` is the program, `-czf` is three options in one (`c` create, `z` gzip, `f` file name), `site.tar.gz` is the archive to make and `site` is the folder to put in it.",
         "Choose one action:\n- `-c`: create an archive\n- `-t`: list what it holds\n- `-x`: extract",
         "Then add:\n- `-f <file>`: the archive's name. Put `f` last, as in `-czf`, because the name must follow it\n- `-v`: show each name\n- `-z`: gzip\n- `-j`: bzip2\n- `-J`: xz\n- `-a`: choose by the ending of the name",
         "Forgot a letter? `tar --help` and `man tar` list them.",

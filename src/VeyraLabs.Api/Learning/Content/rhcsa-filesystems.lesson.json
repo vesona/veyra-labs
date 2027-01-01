@@ -34,7 +34,7 @@
         "The exam names three. **XFS** is the default on Rocky. **ext4** is an older Linux filesystem that can also be made smaller. **VFAT** is read by almost every system, so USB sticks use it, and so does the small partition that newer computers start from.",
         "In the examples, `/dev/vdb` has three empty partitions. Yours for the goals are on `/dev/vdc`.",
         "A filesystem can also sit on a **logical volume**, a piece cut from a pool of disks. The [volumes lesson](/learn/rhcsa-volumes) teaches how to make one.",
-        "`lsblk -f` then shows the volume indented under its partition. The filesystem is on the volume, so give commands its path, `/dev/mapper/<name>`, and not the partition."
+        "`lsblk -f` then shows the volume indented under the disk or partition it sits on. The filesystem is on the volume, so give commands its path, `/dev/mapper/<name>`, and not the partition."
       ],
       "list": [
         "- `XFS`: the usual choice on Rocky. It can grow but never shrink\n- `ext4`: can grow, and can shrink while it is not in use\n- `VFAT`: for sharing with other systems. It stores no Linux owners or permissions\n- `lsblk -f`: show what filesystem each partition holds"
@@ -165,7 +165,7 @@
         {
           "task": "Create a file `note` in `/mnt/data` that you own.",
           "command": "sudo chown student:student /mnt/data\ntouch /mnt/data/note\nls -l /mnt/data",
-          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:45 note"
+          "output": "total 0\n-rw-r--r--. 1 student student 0 Jan  1 03:52 note"
         },
         {
           "task": "Detach that filesystem, then attach it again so that nobody can change anything on it.",

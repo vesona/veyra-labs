@@ -130,7 +130,7 @@
         {
           "type": "systemctl list-timers heartbeat.timer",
           "see": "`NEXT` is the next run, `LAST` the previous one, and `ACTIVATES` what it starts. Only the top line is shown here. Your times are on the line under it.",
-          "output": "NEXT                            LEFT LAST PASSED UNIT            ACTIVATES"
+          "output": "NEXT                        LEFT LAST PASSED UNIT            ACTIVATES"
         }
       ],
       "goals": [

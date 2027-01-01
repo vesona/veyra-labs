@@ -223,8 +223,9 @@
       "goals": [
         {
           "task": "`/dev/vdc` needs one more partition of 300 MiB, marked as swap. Add it without harming anything that is already on the disk.",
-          "command": "sudo parted -s /dev/vdc mkpart extra 1MiB 301MiB\nsudo parted -s /dev/vdc set 1 swap on\nsudo parted /dev/vdc print",
-          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 1      1049kB  316MB   315MB                extra  swap\n 2      538MB   1612MB  1074MB               more   lvm\n 3      1612MB  1880MB  268MB"
+          "command": "sudo parted -s /dev/vdc mkpart extra linux-swap 2049MiB 2349MiB\nsudo parted /dev/vdc print",
+          "note": "Yours may start elsewhere: any free space will do. A disk with no table needs one first. `linux-swap` gives the swap type at once, and `set <number> swap on` does it afterwards.",
+          "output": "Model: Virtio Block Device (virtblk)\nDisk /dev/vdc: 5369MB\nSector size (logical/physical): 512B/512B\nPartition Table: gpt\nDisk Flags: \n\nNumber  Start   End     Size    File system  Name   Flags\n 2      538MB   1612MB  1074MB               more   lvm\n 3      1612MB  1880MB  268MB\n 1      2149MB  2463MB  315MB                extra  swap"
         },
         {
           "task": "`/dev/vda` holds the running system. Save the list of its partitions, with their sizes, in the file `system.txt`, then print that file.",

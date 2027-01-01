@@ -40,7 +40,7 @@ public class RhcsaTaughtFirstTests
         ("mkfs.", ["rhcsa-filesystems"]),
         ("xfs_admin", ["rhcsa-filesystems"]),
         ("/etc/fstab", ["rocky-mounts"]),
-        ("crontab", ["rhcsa-scheduling", "rhcsa-processes"]),
+        ("crontab", ["rhcsa-scheduling"]),
         ("atq", ["rhcsa-scheduling"]),
         ("atrm", ["rhcsa-scheduling"]),
         (".timer", ["rhcsa-timers"]),

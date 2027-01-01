@@ -125,7 +125,6 @@
     "rhcsa-systems-tuned",
     "rhcsa-systems-renice",
     "rhcsa-systems-signal",
-    "rhcsa-systems-stubborn",
     "rhcsa-systems-priority",
     "rhcsa-systems-journal-errors",
     "rhcsa-systems-journal-window",
@@ -139,7 +138,6 @@
    ],
    "extra": [
     "rhcsa-systems-signal",
-    "rhcsa-systems-stubborn",
     "rhcsa-systems-priority",
     "rhcsa-docs-journal-size",
     "rhcsa-deploy-service-states",
@@ -199,6 +197,7 @@
     "rhcsa-deploy-at",
     "rhcsa-deploy-cron",
     "rhcsa-deploy-cron-access",
+    "rhcsa-systems-stubborn",
     "rhcsa-deploy-first-timer",
     "rhcsa-deploy-timer",
     "rhcsa-storage-add-partition",
@@ -213,6 +212,7 @@
    ],
    "extra": [
     "rhcsa-deploy-cron-access",
+    "rhcsa-systems-stubborn",
     "rhcsa-storage-add-partition",
     "rhcsa-storage-relabel",
     "rhcsa-deploy-cron-patterns",
@@ -321,6 +321,8 @@
     "rhcsa-network-ssh-broken"
    ],
    "extra": [
+    "rhcsa-network-ipv6-gateway",
+    "rhcsa-security-ssh-no-password",
     "rhcsa-network-second-address",
     "rhcsa-network-back-to-dhcp",
     "rhcsa-network-stale-name",
@@ -371,6 +373,8 @@
     "rhcsa-software-group",
     "rhcsa-software-find-command",
     "rhcsa-software-local-rpm",
+    "rhcsa-software-web-repo",
+    "rhcsa-network-autofs-direct",
     "rhcsa-software-undo-group",
     "rhcsa-software-retire-repo",
     "rhcsa-software-flatpak-update",

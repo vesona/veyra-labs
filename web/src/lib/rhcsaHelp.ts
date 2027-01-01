@@ -59,6 +59,7 @@ const HELP: [task: RegExp, lessons: string[], pages: string[]][] = [
   [/^systems-bootloader/, ['bootloader'], ['grubby(8)']],
   [/^systems-(journal|earlier|log)/, ['logs'], ['journalctl(1)', 'journald.conf(5)']],
   [/^systems-tuned/, ['tuned'], ['tuned-adm(8)']],
+  [/^systems-stubborn/, ['processes', 'scheduling'], ['ps(1)', 'kill(1)', 'crontab(1)', 'crontab(5)']],
   [/^systems-(contractor-cleanup|only-until-restart|settings-undone)/, ['services'], ['systemctl(1)']],
   [/^systems-/, ['processes'], ['ps(1)', 'kill(1)', 'renice(1)', 'systemctl(1)']],
   [/^tools-(nightly|archives|compress|restore|first-archive)/, ['archives'], ['tar(1)', 'gzip(1)']],

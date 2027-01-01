@@ -31,8 +31,6 @@ rhcsa-ssh: ssh student@serverb ls -l report.txt /tmp/docs
 rhcsa-swap: tail -2 /etc/fstab
 rhcsa-time: chronyc sources
 rhcsa-time: chronyc tracking
-rocky-denials: sudo ausearch -m avc -ts recent -c httpd | tail -1
-rocky-denials: sudo tail -n 1 /var/log/httpd/error_log
 rocky-dnf: sudo dnf upgrade -y curl
 rocky-reachable: curl -v -sS -m 5 http://198.51.100.1:7080/
 rocky-reachable: curl -v -sS -m 5 http://198.51.100.1:7095/

@@ -5,11 +5,17 @@
   "title": "SELinux modes and labels",
   "skill": "selinux",
   "difficulty": 2,
-  "minutes": 18,
+  "minutes": 25,
   "summary": "Check and change how strictly SELinux acts, and read the labels on files and processes.",
   "after": [
     "rhcsa-permissions",
     "rhcsa-processes"
+  ],
+  "before": [
+    {"lesson": "rhcsa-permissions", "need": "Every file has an owner, a group and permissions that say who may read, write or run it."},
+    {"lesson": "rhcsa-services", "need": "A service is a program that runs in the background, and `systemctl` starts and stops it."},
+    {"lesson": "rhcsa-processes", "need": "A process is a running program, and `ps` lists processes."},
+    {"lesson": "rhcsa-editing", "need": "You can change a settings file with `vim` or `nano`, using `sudo`."}
   ],
   "machine": {
     "setup": [
@@ -21,109 +27,210 @@
     {
       "title": "What SELinux is for",
       "text": [
-        "**SELinux** (Security-Enhanced Linux) is a second access check inside the kernel. Ordinary permissions ask which user may open a file. SELinux also asks whether this **program** may, using rules from a **policy**. Both must say yes.",
-        "The default policy is called **targeted**. It tightly limits services such as the web server and SSH, while your own shell is mostly unrestricted. A service that gets broken into can then reach very little."
+        "File permissions ask one question: may this **user** open this file? A program that you start can do whatever your account can do. If someone breaks into that program, they can do it too.",
+        "**SELinux** (Security-Enhanced Linux) adds a second check. It asks: may this **program** do this? It is part of the **kernel**, the core of Linux that every program has to ask for files and the network.",
+        "The rules are called the **policy**. The usual policy is **targeted**: it strictly limits services, such as a web server, while your own shell is mostly left free.",
+        "Both checks must say yes. SELinux can only take access away. It never gives access that the permissions refuse.",
+        "Some examples below use a **web server**, a program that sends web pages to whoever asks. On Rocky it is the service `httpd`."
       ]
     },
     {
-      "title": "The three states",
+      "title": "The three modes",
       "text": [
-        "**Enforcing** refuses what the policy does not allow and logs it. **Permissive** lets everything through but logs what it would have refused, which helps find the cause of a problem. **Disabled** means no SELinux protection at all.",
-        "For example, a web page gives 403. You run `setenforce 0` and it loads, so SELinux was the cause. `ls -Z` then shows the page labelled `user_tmp_t`. You put the label right with `restorecon`, run `setenforce 1`, and load the page again to check.",
-        "`getenforce` prints the mode. `sestatus` also shows the mode set in the configuration file, which may differ from the current one."
+        "SELinux runs in one of three **modes**. The mode says what happens when the policy does not allow something.",
+        "- **enforcing**: the action is refused and written to a log. This is the normal mode.\n- **permissive**: the action is allowed, but still written to the log. It is used to find out whether SELinux is the cause of a problem.\n- **disabled**: SELinux does not check or log anything, and new files get no SELinux mark.",
+        "You change between enforcing and permissive while the system runs. Only an administrator may do it."
       ],
-      "walk": [
+      "list": [
+        "- `getenforce`: print the mode in use now\n- `sestatus`: print the mode in use, the mode set for the next start, and more\n- `setenforce 0` (`setenforce Permissive`): switch to permissive until the next restart\n- `setenforce 1` (`setenforce Enforcing`): switch back to enforcing"
+      ],
+      "steps": [
         {
-          "command": "getenforce",
-          "output": "Enforcing",
-          "note": "The mode right now."
+          "type": "getenforce",
+          "see": "One word: the mode right now.",
+          "output": "Enforcing"
         },
         {
-          "command": "sestatus",
-          "output": "SELinux status:                 enabled\nSELinuxfs mount:                /sys/fs/selinux\nSELinux root directory:         /etc/selinux\nLoaded policy name:             targeted\nCurrent mode:                   enforcing\nMode from config file:          enforcing\nPolicy MLS status:              enabled\nPolicy deny_unknown status:     allowed\nMemory protection checking:     actual (secure)\nMax kernel policy version:      33",
-          "note": "Compare `Current mode` with `Mode from config file`."
+          "type": "sudo setenforce 0",
+          "see": "It prints nothing when it works. Ask with `getenforce`, or with the longer report below.",
+          "output": ""
+        },
+        {
+          "type": "sestatus",
+          "see": "Run after the switch. Two lines matter here. `Current mode` is now. `Mode from config file` is what the next start will use.",
+          "output": "SELinux status:                 enabled\nSELinuxfs mount:                /sys/fs/selinux\nSELinux root directory:         /etc/selinux\nLoaded policy name:             targeted\nCurrent mode:                   permissive\nMode from config file:          enforcing\nPolicy MLS status:              enabled\nPolicy deny_unknown status:     allowed\nMemory protection checking:     actual (secure)\nMax kernel policy version:      33"
         }
-      ]
-    },
-    {
-      "title": "Changing the mode now",
-      "text": [
-        "`setenforce 0` or `setenforce Permissive` switches to permissive. `setenforce 1` or `setenforce Enforcing` switches back. It needs root and lasts until the next reboot. It cannot turn SELinux off."
       ],
       "walk": [
         {
-          "command": "sudo setenforce 0\ngetenforce",
-          "output": "Permissive",
-          "note": "Changed at once, for the whole system."
-        },
-        {
-          "command": "sudo setenforce 1\ngetenforce",
-          "output": "Enforcing",
-          "note": "Always put it back when you are done testing."
-        },
-        {
-          "command": "setenforce 0",
+          "command": "setenforce 1",
           "output": "setenforce:  security_setenforce() failed:  Permission denied",
-          "note": "Without sudo it is refused."
+          "note": "Without `sudo` it is refused, and the mode stays permissive."
         }
       ],
-      "exercise": {"task": "Switch SELinux to permissive, check, and switch it back.", "command": "sudo setenforce 0\ngetenforce\nsudo setenforce 1\ngetenforce", "output": "Permissive\nEnforcing"}
-    },
-    {
-      "title": "Changing the mode for every boot",
-      "text": [
-        "The file `/etc/selinux/config` holds the mode used at boot, on the line `SELINUX=`. Editing it changes nothing until a reboot. An exam task that says a mode must be set expects both: `setenforce` for now and the file for later. Check the spelling of that line carefully. Leave `SELINUXTYPE=targeted` alone.",
-        "If the file says `enforcing` and the machine still starts permissive, look at `cat /proc/cmdline`. A saved `enforcing=0` there wins over the file. `grubby` takes it away, as the [boot loader lesson](/learn/rhcsa-bootloader) showed.",
-        "For example, after `sudo grubby --update-kernel=ALL --args=enforcing=0` and a reboot, `sestatus` shows the current mode as `permissive` while the mode from the config file is still `enforcing`."
-      ],
-      "walk": [
+      "goals": [
         {
-          "command": "grep '^SELINUX' /etc/selinux/config",
-          "output": "SELINUX=enforcing\nSELINUXTYPE=targeted",
-          "note": "The two settings. The other lines are comments."
+          "task": "Put SELinux back into enforcing mode and prove that it worked.",
+          "command": "sudo setenforce 1\ngetenforce",
+          "output": "Enforcing"
         },
         {
-          "command": "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config\nsestatus | grep -i mode",
-          "output": "Current mode:                   enforcing\nMode from config file:          permissive",
-          "note": "The file changed. The running system did not. Put `enforcing` back in the same way, or the next start is permissive. An editor such as `vim` does the same job as `sed`, which the [lesson on searching text](/learn/rhcsa-grep) explains."
+          "task": "Print only the two lines of the long report that show the mode now and the mode for the next start.",
+          "command": "sestatus | grep -i mode",
+          "output": "Current mode:                   enforcing\nMode from config file:          enforcing"
+        },
+        {
+          "task": "Switch to permissive by name instead of by number, check it, and switch back by name.",
+          "command": "sudo setenforce Permissive\ngetenforce\nsudo setenforce Enforcing\ngetenforce",
+          "output": "Permissive\nEnforcing"
         }
       ]
     },
     {
-      "title": "Disabled, and the kernel command line",
+      "title": "The mode after a restart",
       "text": [
-        "On RHEL 10, `SELINUX=disabled` in the file is **deprecated** (kept for now, but not to be used). The `selinux(8)` man page says the system then loads no policy but SELinux is not fully off. The way to disable it completely is the kernel argument `selinux=0`, set for every boot with `sudo grubby --update-kernel ALL --args selinux=0` and undone with `--remove-args selinux`. Red Hat advises against it on a working server. Use permissive mode for troubleshooting.",
-        "Files created while SELinux is off get no label. To turn it on again, start in permissive, have the whole disk relabeled with `sudo fixfiles -F onboot`, reboot, check for refusals and only then enforce. For one boot only, adding `enforcing=0` to the kernel line in the boot menu starts in permissive mode. Editing the boot menu is taught in the [boot lesson](/learn/rhcsa-boot-recovery)."
-      ]
-    },
-    {
-      "title": "Reading labels with -Z",
-      "text": [
-        "A label, or **context**, has four parts: `user:role:type:level`. The **type** is the part that usually matters. A process's type is called its **domain**. Add `-Z` to `ls`, `ps` and `id` to see them. `ls -dZ` shows a folder itself instead of its contents."
+        "`setenforce` is forgotten at a restart. The mode used at start-up comes from the file `/etc/selinux/config`, on the line that begins `SELINUX=`.",
+        "Changing the file does nothing until the next start. A task that wants a mode now **and** after restarts needs both: `setenforce` and the file.",
+        "The file also has a line `SELINUXTYPE=targeted`. It names the policy, not the mode. Leave it as it is."
+      ],
+      "list": [
+        "- `SELINUX=enforcing`: refuse and log, from the next start\n- `SELINUX=permissive`: only log, from the next start"
+      ],
+      "steps": [
+        {
+          "type": "grep '^SELINUX' /etc/selinux/config",
+          "see": "The two settings. The other lines of the file are comments.",
+          "output": "SELINUX=enforcing\nSELINUXTYPE=targeted"
+        },
+        {
+          "type": "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config",
+          "see": "This replaces the whole `SELINUX=` line and prints nothing. Opening the file with `sudo vim` and changing the word does the same.",
+          "output": "",
+          "then": [
+            "`sed` came with [searching text](/learn/rhcsa-grep): `s/old/new/` substitutes, and `-i` changes the file itself."
+          ]
+        },
+        {
+          "type": "grep '^SELINUX=' /etc/selinux/config",
+          "see": "The line now says permissive.",
+          "output": "SELINUX=permissive"
+        }
       ],
       "walk": [
         {
-          "command": "ls -Z /etc/passwd /etc/shadow /etc/hosts",
-          "output": "   system_u:object_r:net_conf_t:s0 /etc/hosts\nsystem_u:object_r:passwd_file_t:s0 /etc/passwd\n     system_u:object_r:shadow_t:s0 /etc/shadow",
-          "note": "Three files in one folder, three types."
+          "command": "sestatus | grep 'config file'",
+          "output": "Mode from config file:          permissive",
+          "note": "The file says how the next start will be. The running system has not changed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make SELinux start in enforcing mode again, and show the line that proves it.",
+          "command": "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config\ngrep '^SELINUX=' /etc/selinux/config",
+          "output": "SELINUX=enforcing",
+          "note": "An editor is just as good."
         },
         {
-          "command": "ps -eZ | grep -E ' (sshd|chronyd)$'",
-          "output": "system_u:system_r:chronyd_t:s0      972 ?        00:00:01 chronyd\nsystem_u:system_r:sshd_t:s0-s0:c0.c1023 2111 ?   00:00:03 sshd",
-          "note": "`-e` lists every process. These services run in their own domains."
+          "task": "Make the system permissive, now and for every start. Then show both modes with one command.",
+          "command": "sudo setenforce 0\nsudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config\nsestatus | grep -i mode",
+          "output": "Current mode:                   permissive\nMode from config file:          permissive"
         },
         {
-          "command": "ps -eZ | grep ' httpd$' | head -2",
-          "output": "system_u:system_r:httpd_t:s0      16864 ?        00:00:02 httpd\nsystem_u:system_r:httpd_t:s0      16955 ?        00:00:00 httpd",
-          "note": "The web server runs as `httpd_t`."
+          "task": "Put both back to enforcing and show both modes again.",
+          "command": "sudo setenforce 1\nsudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config\nsestatus | grep -i mode",
+          "output": "Current mode:                   enforcing\nMode from config file:          enforcing"
+        }
+      ],
+      "more": [
+        "A **kernel argument** is a setting handed to the kernel when the machine starts. The argument `enforcing=0` starts it permissive, whatever the file says.",
+        "So if the file says `enforcing` and the machine still starts permissive, look with `cat /proc/cmdline`. A saved argument is removed with `grubby`, from the [boot loader lesson](/learn/rhcsa-bootloader).",
+        "Disabling SELinux is not needed for the exam and Red Hat advises against it. On RHEL 10, `SELINUX=disabled` in the file is deprecated: it does not switch SELinux off completely.",
+        "Red Hat's way to disable it is the kernel argument `selinux=0`. Files made while SELinux is off get no mark, so turning it on again means relabeling the whole disk."
+      ]
+    },
+    {
+      "title": "Labels",
+      "text": [
+        "How does SELinux know what a program may touch? Every file, folder and process carries a mark called a **label**, or **context**.",
+        "A context has four fields with colons between them: `user:role:type:level`. The third field, the **type**, is the one you need. It ends in `_t`.",
+        "The policy says which types of process may use which types of file. A process's type is also called its **domain**."
+      ],
+      "list": [
+        "- `ls -Z`: show the context of each file\n- `ls -dZ <folder>` (`--directory`): show the folder itself, not what is in it\n- `ps -eZ`: every process with its context\n- `id -Z`: the context of your own shell"
+      ],
+      "steps": [
+        {
+          "type": "ls -Z /etc/passwd /etc/shadow /etc/hosts",
+          "see": "Three files in one folder with three types. The type is the word ending in `_t`.",
+          "output": "   system_u:object_r:net_conf_t:s0 /etc/hosts\nsystem_u:object_r:passwd_file_t:s0 /etc/passwd\n     system_u:object_r:shadow_t:s0 /etc/shadow"
         },
+        {
+          "type": "ps -eZ | grep ' httpd$'",
+          "see": "The web server's process. Its type, its domain, is `httpd_t`. A real server usually lists several such lines.",
+          "output": "system_u:system_r:httpd_t:s0        704 ?        00:00:00 httpd"
+        }
+      ],
+      "walk": [
         {
           "command": "id -Z",
           "output": "unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
-          "note": "Your own login is not confined."
+          "note": "Your shell's type is `unconfined_t`: SELinux hardly limits it."
         }
       ],
-      "exercise": {"task": "Make a file in `/tmp` and one in your home folder, and compare their labels.", "command": "touch /tmp/one ~/two\nls -Z /tmp/one ~/two", "output": "unconfined_u:object_r:user_home_t:s0 /home/student/two\n unconfined_u:object_r:user_tmp_t:s0 /tmp/one"}
+      "goals": [
+        {
+          "task": "Show the context of the folder `/var/www/html` itself. It is where the web server keeps its pages.",
+          "command": "ls -dZ /var/www/html",
+          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html"
+        },
+        {
+          "task": "Find the type of the running `sshd` process, the service that lets people sign in from other machines.",
+          "command": "ps -eZ | grep ' sshd$'",
+          "output": "system_u:system_r:sshd_t:s0-s0:c0.c1023 683 ?    00:00:00 sshd",
+          "note": "The numbers differ on your machine."
+        },
+        {
+          "task": "Make an empty file in `/tmp` and one in your home folder. Then show both contexts with one command.",
+          "command": "touch /tmp/one ~/two\nls -Z /tmp/one ~/two",
+          "output": "unconfined_u:object_r:user_home_t:s0 /home/student/two\n unconfined_u:object_r:user_tmp_t:s0 /tmp/one"
+        },
+        {
+          "task": "Write only the type of `/etc/shadow` into a file called `shadow-type.txt`, and print the file.",
+          "command": "ls -Z /etc/shadow\necho shadow_t > shadow-type.txt\ncat shadow-type.txt",
+          "output": "system_u:object_r:shadow_t:s0 /etc/shadow\nshadow_t"
+        }
+      ],
+      "more": [
+        "To cut the type out of the line instead of typing it, `cut -d: -f3` keeps the third field between colons: `ls -Z /etc/shadow | cut -d: -f3`."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal names a command."
+      ],
+      "goals": [
+        {
+          "task": "A colleague wants to test a program without SELinux refusing anything, only until the next restart. Make that change and prove it.",
+          "command": "sudo setenforce 0\ngetenforce",
+          "output": "Permissive"
+        },
+        {
+          "task": "The test is over. Restore the strict mode and prove it.",
+          "command": "sudo setenforce 1\ngetenforce",
+          "output": "Enforcing"
+        },
+        {
+          "task": "Which mode will the machine use after its next restart? Answer without changing anything.",
+          "command": "grep '^SELINUX=' /etc/selinux/config",
+          "output": "SELINUX=enforcing"
+        },
+        {
+          "task": "Save the type of the folder `/var/www` in `folder-type.txt`, as one word, and print the file.",
+          "command": "ls -dZ /var/www\necho httpd_sys_content_t > folder-type.txt\ncat folder-type.txt",
+          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www\nhttpd_sys_content_t"
+        }
+      ]
     }
   ],
   "pitfalls": [
@@ -136,7 +243,7 @@
       "answer": "`setenforce 0` and change the file",
       "wrong": ["`setenforce 0` alone, as it is kept", "Change the file alone", "Set `SELINUXTYPE=permissive` in the file only"],
       "why": "`setenforce` lasts until the reboot. The file takes effect at the reboot.",
-      "hint": "Now and later are two settings. Parts 3 and 4."
+      "hint": "Now and later are two settings. Parts 2 and 3."
     },
     {
       "id": "differ",
@@ -144,7 +251,7 @@
       "answer": "Enforcing",
       "wrong": ["Permissive", "Disabled", "Whatever it was before the config was read"],
       "why": "The file holds the mode used at boot.",
-      "hint": "Which value is read at boot? Part 4."
+      "hint": "Which value is read at boot? Part 3."
     },
     {
       "id": "after",
@@ -152,7 +259,7 @@
       "answer": "Permissive",
       "wrong": ["Enforcing", "Disabled", "Unlabeled"],
       "why": "`grubby` changes what the next start gets. The running system keeps its mode until `setenforce 1` or a reboot.",
-      "hint": "Does `grubby` change the running kernel? Parts 3 and 4."
+      "hint": "Does `grubby` change the running kernel? Part 3."
     },
     {
       "id": "domain",
@@ -160,7 +267,7 @@
       "answer": "`ps -eZ` and `ls -Z`",
       "wrong": ["`id -Z` and `ls -l`", "`getenforce` and `ls -Z`", "`sestatus` and `ps -ef`"],
       "why": "A process's type is its domain. `-Z` shows labels.",
-      "hint": "`-Z` shows a label. On which two things? Part 6."
+      "hint": "`-Z` shows a label. On which two things? Part 4."
     },
     {
       "id": "why",

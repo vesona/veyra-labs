@@ -5,130 +5,242 @@
   "title": "SELinux: file contexts, restorecon and semanage fcontext",
   "skill": "selinux",
   "difficulty": 2,
-  "minutes": 20,
+  "minutes": 35,
   "summary": "Put wrong labels right, and record rules so that they stay right.",
   "after": [
     "rhcsa-selinux-modes"
+  ],
+  "before": [
+    {"lesson": "rhcsa-selinux-modes", "need": "Every file and process has a context, and its third field is the type. `ls -Z` shows it."},
+    {"lesson": "rhcsa-files", "need": "`cp` makes a copy, and `mv` moves or renames the file itself."},
+    {"lesson": "rhcsa-redirection", "need": "`echo text | sudo tee <file>` writes a file that only an administrator may write."}
   ],
   "machine": {
     "setup": [
       "dnf install -y httpd",
       "systemctl enable --now httpd",
-      "mkdir -p /srv/intranet",
-      "echo intranet > /srv/intranet/index.html",
-      "echo news > /tmp/news.html",
+      "mkdir -p /srv/museum /srv/press",
+      "echo museum > /srv/museum/index.html",
+      "echo press > /srv/press/index.html",
+      "echo timetable > /tmp/timetable.html",
       "echo about > /tmp/about.html",
-      "chown student:student /tmp/news.html /tmp/about.html",
-      "chcon -t user_tmp_t /tmp/news.html /tmp/about.html"
+      "echo fees > /tmp/fees.html",
+      "echo staff > /tmp/staff.html",
+      "chown student:student /tmp/timetable.html /tmp/about.html /tmp/fees.html /tmp/staff.html",
+      "chcon -t user_tmp_t /tmp/timetable.html /tmp/about.html /tmp/fees.html /tmp/staff.html"
     ]
   },
   "parts": [
     {
-      "title": "A second check",
+      "title": "A web page that SELinux refuses",
       "text": [
-        "File permissions say which **users** may open a file. SELinux also says which **programs** may, using a **label** on every file, process and port. Both must agree.",
-        "The examples use a web server, because it shows SELinux at work. On Rocky the program is `httpd`. It sends the files in `/var/www/html` to anyone who asks for them, and `curl http://localhost/` asks for a page from the terminal. The answer **403** means the server was not allowed to give you that file. The web server has [its own lesson](/learn/rocky-web-server).",
-        "Red Hat systems run it in **enforcing** mode: what the policy does not allow is refused, and usually logged. Leave it enforcing and fix the label, port or setting instead. Modes are covered in SELinux modes and labels."
+        "The usual reason SELinux stops a service is a file with the wrong type. The web server is the clearest case.",
+        "The web server `httpd` sends the files in `/var/www/html` to anyone who asks. `curl` asks a web server for a page and prints what comes back.",
+        "`localhost` means this same machine. So `curl http://localhost/menu.html` asks the web server here for the file `/var/www/html/menu.html`.",
+        "The web server may read files of the type `httpd_sys_content_t`. A page of another type can be refused, even when `ls -l` shows that everyone may read it."
+      ],
+      "list": [
+        "- `curl http://localhost/<file>`: ask the web server for a page\n- `ls -Z <file>`: show the context of a file\n- `ls -dZ <folder>`: show the context of a folder itself"
+      ],
+      "steps": [
+        {
+          "type": "ls -dZ /var/www/html",
+          "see": "The folder for web pages has the type `httpd_sys_content_t`.",
+          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html"
+        },
+        {
+          "type": "echo hello | sudo tee /var/www/html/hello.html",
+          "see": "This writes a page that says `hello`. `tee` also prints what it wrote.",
+          "output": "hello"
+        },
+        {
+          "type": "curl http://localhost/hello.html",
+          "see": "The web server sends the page back.",
+          "output": "hello"
+        }
       ],
       "walk": [
         {
-          "command": "ls -dZ /var/www/html",
-          "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html",
-          "note": "The third field is the type. `httpd_sys_content_t` is web content the web server may read."
+          "command": "ls -Z /var/www/html/hello.html",
+          "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/hello.html",
+          "note": "A file made in the folder gets the folder's type."
         }
       ],
-      "exercise": {"task": "Put a copy of `/etc/hosts` into the web server's folder as `hosts.txt`, and check which type it got.", "command": "sudo cp /etc/hosts /var/www/html/hosts.txt\nls -Z /var/www/html/hosts.txt", "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/hosts.txt"}
+      "goals": [
+        {"task": "Make a page `rooms.html` in the web folder that says `open`, and fetch it through the web server.", "command": "echo open | sudo tee /var/www/html/rooms.html\ncurl http://localhost/rooms.html", "output": "open\nopen"},
+        {"task": "Show the context of the page you just made.", "command": "ls -Z /var/www/html/rooms.html", "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/rooms.html"}
+      ]
     },
     {
       "title": "Where a label comes from",
       "text": [
-        "The policy holds a list of path patterns and the type each should have. A **new** file normally takes the type of the folder it is created in. A **copied** file is new, so it gets the destination's type. A **moved** file keeps the type it had. `cp -a` also keeps it.",
-        "A **new filesystem** has no labels at all. Once it is mounted, its top folder shows `unlabeled_t`, and so does everything you create in it. A service such as the web server cannot read that. Run `sudo restorecon -Rv` on the folder right after you mount it, before you put files there. A folder that the policy does not know, such as `/web`, needs a rule of its own first, as shown below.",
-        "For example, you mount a new disk on `/srv/site`, and `ls -dZ /srv/site` shows `unlabeled_t`. `sudo restorecon -Rv /srv/site` gives it the type the policy expects for that path.",
-        "`matchpathcon <path>` prints what the policy expects. `man -k _selinux` finds pages such as `httpd_selinux` that list a service's types, after you install the package `selinux-policy-doc`."
+        "The policy holds a list of paths and the type that each path should have. The type a file really has depends on how it got there.",
+        "A **new** file takes the type of the folder it is made in. A copy is a new file. A **moved** file is the old file in a new place, so it keeps its old type.",
+        "This is the classic mistake: a page is written somewhere else, moved into the web folder, and refused."
+      ],
+      "list": [
+        "- `cp <file> <folder>/`: the copy takes the type of the destination\n- `mv <file> <folder>/`: the file keeps the type it had\n- `cp -a`: a copy that keeps owner, times and the type\n- `matchpathcon <path>`: print the context the policy expects at that path"
+      ],
+      "steps": [
+        {
+          "type": "ls -Z /tmp/timetable.html /tmp/about.html",
+          "see": "Two pages waiting in `/tmp`, with the type for temporary files.",
+          "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/about.html\nunconfined_u:object_r:user_tmp_t:s0 /tmp/timetable.html"
+        },
+        {
+          "type": "sudo mv /tmp/timetable.html /var/www/html/",
+          "see": "Move one page into the web folder. `mv` prints nothing.",
+          "output": ""
+        },
+        {
+          "type": "ls -Z /var/www/html/timetable.html",
+          "see": "The moved page kept `user_tmp_t`.",
+          "output": "unconfined_u:object_r:user_tmp_t:s0 /var/www/html/timetable.html"
+        },
+        {
+          "type": "matchpathcon /var/www/html/timetable.html",
+          "see": "What the policy expects there. It differs from what the file has.",
+          "output": "/var/www/html/timetable.html\tsystem_u:object_r:httpd_sys_content_t:s0"
+        }
       ],
       "walk": [
         {
-          "command": "matchpathcon /srv/intranet /var/www/html",
-          "output": "/srv/intranet\tsystem_u:object_r:var_t:s0\n/var/www/html\tsystem_u:object_r:httpd_sys_content_t:s0",
-          "note": "The policy knows nothing special about `/srv/intranet`, a folder made up for this lesson."
-        },
-        {
-          "command": "ls -Z /tmp/news.html /tmp/about.html",
-          "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/about.html\nunconfined_u:object_r:user_tmp_t:s0 /tmp/news.html",
-          "note": "Two files with a temporary-file label."
+          "command": "sudo cp /tmp/about.html /var/www/html/\nls -Z /var/www/html/about.html",
+          "output": "unconfined_u:object_r:httpd_sys_content_t:s0 /var/www/html/about.html",
+          "note": "A copy is a new file, so it took the folder's type."
         }
       ],
-      "exercise": {"task": "Make a page in `/tmp`, move it into `/var/www/html`, and compare its type with the one the policy expects there.", "command": "echo hi > /tmp/moved.html\nsudo mv /tmp/moved.html /var/www/html/\nls -Z /var/www/html/moved.html\nmatchpathcon /var/www/html/moved.html", "output": "unconfined_u:object_r:user_tmp_t:s0 /var/www/html/moved.html\n/var/www/html/moved.html\tsystem_u:object_r:httpd_sys_content_t:s0", "note": "A moved file keeps its old type. The next part shows how to repair it."}
+      "goals": [
+        {"task": "Move the page `/tmp/staff.html` into the web folder, then ask the web server for it. Read what comes back.", "command": "sudo mv /tmp/staff.html /var/www/html/\ncurl http://localhost/staff.html", "output": "<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n</body></html>", "note": "**403** is the web's code for \"refused\". The permissions are fine here: SELinux said no. The first lines of the answer are left out."},
+        {"task": "Find out which context the policy expects for the folder `/srv/museum`.", "command": "matchpathcon /srv/museum", "output": "/srv/museum\tsystem_u:object_r:var_t:s0", "note": "The policy knows nothing special about this folder, so it expects the general type `var_t`."}
+      ],
+      "more": [
+        "A **new file system** has no labels at all. Its top folder shows `unlabeled_t`, and so does everything made in it, which the web server cannot read.",
+        "Run `sudo restorecon -Rv` on the folder where you mounted it, before you put files there. The next part explains that command."
+      ]
+    },
+    {
+      "title": "Put a label back: restorecon",
+      "text": [
+        "When a file has the wrong type and the policy knows the right one, `restorecon` (restore context) puts it back. It is the most used repair in SELinux.",
+        "You can set a type by hand with `chcon` (change context). It writes nothing into the policy, so the next `restorecon` or relabel undoes it. Do not use it as a fix."
+      ],
+      "list": [
+        "- `restorecon <file>`: set the type the policy expects\n- `-v` (verbose): report each change\n- `-R` (recursive): the folder and everything in it\n- `-n`: change nothing, only show with `-v` what would change\n- `chcon -t <type> <file>`: set a type by hand"
+      ],
+      "steps": [
+        {
+          "type": "sudo restorecon -v /var/www/html/timetable.html",
+          "see": "The moved page gets the web type. The line shows the old context and the new one.",
+          "output": "Relabeled /var/www/html/timetable.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "then": ["Now `curl http://localhost/timetable.html` prints the page."]
+        },
+        {
+          "type": "sudo chcon -t tmp_t /var/www/html/about.html",
+          "see": "Set a type by hand on a page, to see what `restorecon` thinks of it. It prints nothing.",
+          "output": ""
+        },
+        {
+          "type": "sudo restorecon -nv /var/www/html/about.html",
+          "see": "A preview. With `-n` nothing is changed yet.",
+          "output": "Would relabel /var/www/html/about.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo restorecon -v /var/www/html/hello.html",
+          "output": "",
+          "note": "Nothing is printed: that file already has the right type."
+        }
+      ],
+      "goals": [
+        {"task": "Move `/tmp/fees.html` into the web folder and give it the type the policy expects, so that the change is reported.", "command": "sudo mv /tmp/fees.html /var/www/html/\nsudo restorecon -v /var/www/html/fees.html", "output": "Relabeled /var/www/html/fees.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"},
+        {"task": "Set the type of that page to `tmp_t` by hand. Then see what a repair would do, without doing it.", "command": "sudo chcon -t tmp_t /var/www/html/fees.html\nsudo restorecon -nv /var/www/html/fees.html", "output": "Would relabel /var/www/html/fees.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"},
+        {"task": "Now repair it.", "command": "sudo restorecon -v /var/www/html/fees.html", "output": "Relabeled /var/www/html/fees.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"}
+      ],
+      "more": [
+        "A few types are marked **customizable**, such as `container_file_t`. `restorecon` leaves those alone unless you add `-F`."
+      ]
     },
     {
       "title": "A lasting rule: semanage fcontext",
+      "figure": "selinux-labels",
       "text": [
-        "`semanage fcontext -a` adds your own rule to the policy. The pattern `'/srv/intranet(/.*)?'` means the folder and everything under it. Quote it so the shell leaves it alone. **Adding the rule changes no file.** `restorecon` applies it.",
-        "`-m` changes a rule, `-d` deletes one, and `sudo semanage fcontext -l -C` lists only the rules added on this machine. `-l` without `-C` lists all of them. `semanage` comes from the package `policycoreutils-python-utils`; if it is missing, `dnf provides '*/semanage'` finds it."
+        "A website often lives in a folder of its own, such as `/srv/museum`. The policy expects `var_t` there, so `restorecon` alone cannot help.",
+        "You first add your own rule to the policy with `semanage fcontext` (file context). The rule changes no file. `restorecon` then applies it.",
+        "The rule names a pattern: `'/srv/museum(/.*)?'` means the folder and everything in it. Keep the quotes, or the shell reads the signs itself."
       ],
-      "walk": [
+      "list": [
+        "- `semanage fcontext -a -t <type> '<path>(/.*)?'`: add a rule\n- `-m` (`--modify`): change a rule that exists\n- `-d` (`--delete`): delete a rule\n- `semanage fcontext -l -C`: list only the rules added on this machine"
+      ],
+      "steps": [
         {
-          "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/intranet(/.*)?'\nls -Z /srv/intranet",
-          "output": "unconfined_u:object_r:var_t:s0 index.html",
-          "note": "The rule is recorded, but the file has not changed."
+          "type": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/museum(/.*)?'",
+          "see": "The rule is recorded. This takes a moment and prints nothing.",
+          "output": ""
         },
         {
-          "command": "sudo restorecon -Rv /srv/intranet",
-          "output": "Relabeled /srv/intranet from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/intranet/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
-          "note": "`-R` goes into the folder and `-v` reports each change."
+          "type": "ls -Z /srv/museum",
+          "see": "The file still has its old type.",
+          "output": "unconfined_u:object_r:var_t:s0 index.html"
         },
         {
-          "command": "sudo semanage fcontext -l -C",
-          "output": "SELinux fcontext                                   type               Context\n\n/srv/intranet(/.*)?                                all files          system_u:object_r:httpd_sys_content_t:s0",
-          "note": "Your rule, kept across reboots and relabels."
+          "type": "sudo restorecon -Rv /srv/museum",
+          "see": "Now the rule is applied to the folder and the page.",
+          "output": "Relabeled /srv/museum from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/museum/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+        },
+        {
+          "type": "sudo semanage fcontext -l -C",
+          "see": "Your rule. It is kept across restarts and relabels, which is why this is the real fix.",
+          "output": "SELinux fcontext                                   type               Context\n\n/srv/museum(/.*)?                                all files          system_u:object_r:httpd_sys_content_t:s0"
         }
-      ]
-    },
-    {
-      "title": "restorecon and chcon", "figure": "selinux-labels",
-      "text": [
-        "`restorecon` puts back the type the policy expects. Run it after moving files. `-n -v` shows what would change without changing it.",
-        "`chcon -t <type> <file>` sets a label by hand and records nothing. The next `restorecon` or full relabel replaces it, so it is not a fix for an exam or a server. A few types are marked **customizable**, such as `httpd_user_content_t` and `container_file_t`: `restorecon` leaves those alone unless you add `-F`."
       ],
       "walk": [
         {
-          "command": "sudo mv /tmp/news.html /srv/intranet/\nsudo cp /tmp/about.html /srv/intranet/\nls -Z /srv/intranet",
-          "output": "unconfined_u:object_r:httpd_sys_content_t:s0 about.html\nunconfined_u:object_r:httpd_sys_content_t:s0 index.html\n         unconfined_u:object_r:user_tmp_t:s0 news.html",
-          "note": "The copy took the folder's type. The moved file kept its old one."
-        },
-        {
-          "command": "sudo restorecon -Rv /srv/intranet",
-          "output": "Relabeled /srv/intranet/news.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
-          "note": "Only the wrong one changed."
-        },
-        {
-          "command": "sudo chcon -t tmp_t /srv/intranet/about.html\nsudo restorecon -v /srv/intranet/about.html", "builds": true,
-          "output": "Relabeled /srv/intranet/about.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
-          "note": "A hand-made label is undone."
-        },
-        {"command": "sudo chcon -t tmp_t /srv/intranet/news.html\nsudo restorecon -nv /srv/intranet/news.html\nls -Z /srv/intranet/news.html", "builds": true, "output": "Would relabel /srv/intranet/news.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nunconfined_u:object_r:tmp_t:s0 /srv/intranet/news.html", "note": "With `-n` it only says what it would do. The label is still `tmp_t`."}
-      ]
-    },
-    {
-      "title": "Same as another folder",
-      "text": [
-        "Instead of naming a type, `semanage fcontext -a -e /var/www /srv/intranet` says: label this folder the same way as `/var/www`, including its special subfolders. The existing path comes first and yours second. Follow it with `restorecon` too. Use this or a rule with `-t` for a folder, not both: this one wins.",
-        "For content that a web program must also **write**, the type is `httpd_sys_rw_content_t`. Give it only to the folder that needs writing. The ordinary permissions must allow the write as well."
-      ],
-      "walk": [
-        {
-          "command": "sudo semanage fcontext -a -e /var/www /srv/intranet\nsudo semanage fcontext -l -C",
-          "output": "SELinux Local fcontext Equivalence \n\n/srv/intranet = /var/www",
-          "note": "One line makes the two trees label alike. This output is from a machine without the `-t` rule added earlier."
+          "command": "sudo restorecon -Rnv /srv/museum",
+          "output": "",
+          "note": "Nothing would change: the files and the rules agree. This is how you check your work."
         }
+      ],
+      "goals": [
+        {"task": "`/srv/press` holds another website. Give it and its files the web type so that it survives a relabel.", "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/press(/.*)?'\nsudo restorecon -Rv /srv/press", "output": "Relabeled /srv/press from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/press/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"},
+        {"task": "The press site must now accept files sent by visitors. Change its rule to the type `httpd_sys_rw_content_t`, which the web server may also write, and apply it.", "command": "sudo semanage fcontext -m -t httpd_sys_rw_content_t '/srv/press(/.*)?'\nsudo restorecon -Rv /srv/press", "output": "Relabeled /srv/press from unconfined_u:object_r:httpd_sys_content_t:s0 to unconfined_u:object_r:httpd_sys_rw_content_t:s0\nRelabeled /srv/press/index.html from unconfined_u:object_r:httpd_sys_content_t:s0 to unconfined_u:object_r:httpd_sys_rw_content_t:s0", "note": "For a write to work, the ordinary permissions must allow it too."},
+        {"task": "The press site is closed. Remove its rule and put its labels back to what the policy expects.", "command": "sudo semanage fcontext -d '/srv/press(/.*)?'\nsudo restorecon -Rv /srv/press", "output": "Relabeled /srv/press from unconfined_u:object_r:httpd_sys_rw_content_t:s0 to unconfined_u:object_r:var_t:s0\nRelabeled /srv/press/index.html from unconfined_u:object_r:httpd_sys_rw_content_t:s0 to unconfined_u:object_r:var_t:s0"}
+      ],
+      "more": [
+        "`semanage` comes from the package `policycoreutils-python-utils`. If the command is missing, `dnf provides '*/semanage'` names the package.",
+        "Instead of naming a type, you can say \"label this like that folder\": `semanage fcontext -a -e /var/www /srv/site`. The known folder comes first. Apply it with `restorecon` too.",
+        "`man -k _selinux` lists pages such as `httpd_selinux` that name a service's types, once the package `selinux-policy-doc` is installed."
       ]
     },
     {
-      "title": "Booleans, ports and checking your work",
+      "title": "Mixed practice",
       "text": [
-        "**Booleans** are switches for common needs, and ports have labels too. Both are covered in SELinux ports and booleans, and finding the refusal in Reading an SELinux refusal.",
-        "Verify a label fix in three ways: `ls -Z` shows the type now, `semanage fcontext -l -C` shows that a rule exists, and `restorecon -Rnv` on the folder prints nothing when files and rules agree. Then test the service itself."
+        "These use everything from the parts above, and no goal names a command.",
+        "A new website will live in `/srv/library`. Do the goals in order."
+      ],
+      "goals": [
+        {
+          "task": "Create the folder `/srv/library` with a page `index.html` that says `library`. Then show the context of the page.",
+          "command": "sudo mkdir /srv/library\necho library | sudo tee /srv/library/index.html\nls -Z /srv/library/index.html",
+          "output": "library\nunconfined_u:object_r:var_t:s0 /srv/library/index.html"
+        },
+        {
+          "task": "Label the folder and its page for the web server, so that a relabel of the system keeps it.",
+          "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/library(/.*)?'\nsudo restorecon -Rv /srv/library",
+          "output": "Relabeled /srv/library from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/library/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+        },
+        {
+          "task": "Someone saved a page in `/tmp` and moved it into the library site. Do it yourself: write `/tmp/sale.html`, move it in, and give it the right type.",
+          "command": "echo sale > /tmp/sale.html\nsudo mv /tmp/sale.html /srv/library/\nsudo restorecon -v /srv/library/sale.html",
+          "output": "Relabeled /srv/library/sale.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+        },
+        {
+          "task": "Prove that no file in the new site differs from the rules.",
+          "command": "sudo restorecon -Rnv /srv/library",
+          "output": "",
+          "note": "No output is the proof."
+        }
       ]
     }
   ],
@@ -159,7 +271,7 @@
       "answer": "Running `restorecon`",
       "wrong": ["Rebooting the server", "Going to permissive mode", "Quoting the pattern"],
       "why": "Adding a rule changes no file.",
-      "hint": "What applies a rule to files? Part 3."
+      "hint": "What applies a rule to files? Part 4."
     },
     {
       "id": "copy",
@@ -175,7 +287,7 @@
       "answer": "`restorecon -Rnv /srv/data`",
       "wrong": ["`restorecon -Rv /srv/data`", "`ls -lR /srv/data`", "`semanage fcontext -l`"],
       "why": "`-n` only shows.",
-      "hint": "Which option means do nothing? Part 4."
+      "hint": "Which option means do nothing? Part 3."
     }
   ],
   "practice": ["rhcsa-security-selinux-restore", "rocky-moved-page", "rocky-team-site", "rocky-upload"]

@@ -5,123 +5,205 @@
   "title": "Reading an SELinux refusal",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 15,
-  "summary": "Follow one refused page from the browser to the cause and fix it without switching protection off.",
+  "minutes": 30,
+  "summary": "Follow one refused page to its cause and fix it without switching protection off.",
   "after": [
     "rocky-selinux"
+  ],
+  "before": [
+    {"lesson": "rocky-selinux", "need": "`restorecon` gives a file the type the policy expects, and `semanage fcontext` adds a rule for a folder."},
+    {"lesson": "rocky-selinux-ports", "need": "A refused port needs `semanage port`, and a switched-off ability needs `setsebool -P`."},
+    {"lesson": "rhcsa-redirection", "need": "`|` sends what one command prints into the next one."}
   ],
   "machine": {
     "setup": [
       "dnf install -y httpd",
       "systemctl enable --now httpd",
       "echo \"Lunch menu\" > /tmp/menu.html",
-      "chown student:student /tmp/menu.html",
+      "echo \"Opening hours\" > /tmp/times.html",
+      "echo \"Floor plan\" > /tmp/plan.html",
       "chcon -t user_tmp_t /tmp/menu.html",
-      "mv /tmp/menu.html /var/www/html/"
+      "chcon -t user_home_t /tmp/times.html",
+      "chcon -t tmp_t /tmp/plan.html",
+      "mv /tmp/menu.html /tmp/times.html /tmp/plan.html /var/www/html/"
     ]
   },
   "parts": [
     {
       "title": "What the web server says",
       "text": [
-        "A web server that is refused a file answers **403**. Its error log says permission was denied and may blame file permissions, because that is all it can tell. If the ordinary permissions look right, ask SELinux. For this example a file named `menu.html` was moved into the web folder from `/tmp`."
+        "Something does not work, and you do not yet know that SELinux is the cause. Start with what the service itself tells you.",
+        "A web server that may not read a file answers with the **status code** 403, which means \"refused\". A page that works answers 200.",
+        "The server writes what went wrong into its **error log**, `/var/log/httpd/error_log`. It often blames file permissions, because it cannot tell who refused."
+      ],
+      "list": [
+        "- `curl -s -o /dev/null -w '%{http_code}\\n' <address>`: print only the status code\n- `tail -n 1 <file>`: print the last line of a file\n- `ls -lZ <file>`: permissions and context together"
+      ],
+      "steps": [
+        {
+          "type": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html",
+          "see": "The page is refused.",
+          "output": "403",
+          "then": ["`-s` hides the progress, `-o /dev/null` throws the page away, and `-w` says what to print in its place."]
+        },
+        {
+          "type": "ls -lZ /var/www/html/menu.html",
+          "see": "Everyone may read it: `r` appears three times. The type `user_tmp_t` is the odd part.",
+          "output": "-rw-r--r--. 1 root root unconfined_u:object_r:user_tmp_t:s0 11 Jan  1 03:28 /var/www/html/menu.html"
+        }
       ],
       "walk": [
         {
-          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html",
-          "output": "403",
-          "note": "Refused. `-s` hides the progress, `-o /dev/null` throws the page away, and `-w '%{http_code}\\n'` prints only the status number."
-        },
-        {
           "command": "sudo tail -n 1 /var/log/httpd/error_log",
-          "output": "[Tue Dec 29 17:52:21.229390 2026] [core:error] [pid 26632:tid 26747] (13)Permission denied: [client ::1:45538] AH00132: file permissions deny server access: /var/www/html/menu.html",
-          "note": "It says file permissions."
+          "output": "[Fri Jan 01 03:28:42.676375 2027] [core:error] [pid 704:tid 704] (13)Permission denied: [client 127.0.0.1:40095] AH00132: file permissions deny server access: /var/www/html/menu.html",
+          "note": "The log says file permissions, although the permissions are fine."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Print only the status code for `times.html`, on this same web server.",
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/times.html",
+          "output": "403"
         },
         {
-          "command": "ls -lZ /var/www/html/menu.html",
-          "output": "-rw-r--r--. 1 student student unconfined_u:object_r:user_tmp_t:s0 11 Dec 29 17:52 /var/www/html/menu.html",
-          "note": "Everyone may read it. The type is the odd part."
+          "task": "Show the permissions and the context of that file, `times.html`.",
+          "command": "ls -lZ /var/www/html/times.html",
+          "output": "-rw-r--r--. 1 root root unconfined_u:object_r:user_home_t:s0 14 Jan  1 03:28 /var/www/html/times.html",
+          "note": "The date differs on your machine."
         }
       ]
     },
     {
       "title": "What SELinux says",
       "text": [
-        "Most refusals are written to `/var/log/audit/audit.log` as **AVC** lines. `sudo ausearch -m avc -ts recent` shows those of the last 10 minutes; `-ts today` looks further back, and `-c httpd` keeps one program.",
-        "Read **comm** (the program), **path** (what it wanted), **scontext** (who asked), **tcontext** (the label of the thing) and the action in braces. `permissive=0` means it was really refused."
+        "When the permissions look right, ask SELinux. It writes each refusal to the **audit log**, `/var/log/audit/audit.log`, as a line marked **AVC**. `ausearch` searches that log.",
+        "An AVC line is long, but only a few words matter."
       ],
-      "walk": [
-        {
-          "command": "sudo ausearch -m avc -ts recent -c httpd | tail -1",
-          "output": "type=AVC msg=audit(1798566741.220:4474): avc:  denied  { open } for  pid=26632 comm=\"httpd\" path=\"/var/www/html/menu.html\" dev=\"dm-0\" ino=18291056 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_tmp_t:s0 tclass=file permissive=0",
-          "note": "`httpd` was refused opening a file of type `user_tmp_t`."
-        }
-      ]
-    },
-    {
-      "title": "Advice from setroubleshoot",
-      "text": [
-        "With the package `setroubleshoot-server` installed, a plain message also appears in the journal. It ends with a `sealert -l` command that gives a full report with suggested fixes, ranked by confidence. It can take some seconds to appear. `sudo sealert -a /var/log/audit/audit.log` analyzes the whole log.",
-        "Treat the suggestions as advice. Here `restorecon` ranks first, and that is right. Turning on a boolean would open more than is needed."
+      "list": [
+        "- `ausearch -m avc` (`--message`): only AVC lines\n- `-ts recent` (`--start`): from the last ten minutes\n- `-ts today`: since midnight\n- `-c <program>` (`--comm`): only one program",
+        "- `denied { getattr }`: the action refused, here reading a file's details\n- `comm`: the program that asked\n- `path` or `name`: the file it wanted\n- `scontext`: the context of the program (source)\n- `tcontext`: the context of the thing it wanted (target)\n- `permissive=0`: it was really refused"
       ],
-      "walk": [
+      "steps": [
         {
-          "command": "sudo journalctl -t setroubleshoot --no-pager | grep 'run: sealert' | tail -1",
-          "noTry": "The practice server is not set up for this",
-          "output": "Dec 29 17:52:54 localhost setroubleshoot[35965]: SELinux is preventing /usr/sbin/httpd from open access on the file /var/www/html/menu.html. For complete SELinux messages run: sealert -l af3bd96a-a013-4009-927a-79b8fa8858ac",
-          "note": "Copy the command at the end."
+          "type": "curl -s -o /dev/null http://localhost/menu.html",
+          "see": "Ask for the broken page once, so that there is a fresh refusal.",
+          "output": ""
         },
         {
-          "command": "sudo sealert -l af3bd96a-a013-4009-927a-79b8fa8858ac",
-          "noTry": "The practice server answers differently",
-          "output": "SELinux is preventing /usr/sbin/httpd from open access on the file /var/www/html/menu.html.\n\n*****  Plugin restorecon (92.2 confidence) suggests   ************************\n\nIf you want to fix the label. \n/var/www/html/menu.html default label should be httpd_sys_content_t.\nThen you can run restorecon. The access attempt may have been stopped due to insufficient permissions to access a parent directory in which case try to change the following command accordingly.\nDo\n# /sbin/restorecon -v /var/www/html/menu.html",
-          "note": "The first and strongest suggestion. The report goes on with others."
+          "type": "sudo ausearch -m avc -ts recent -c httpd | tail -n 1",
+          "see": "Read it: `httpd` was refused `getattr` on the menu page, a file of the type `user_tmp_t`.",
+          "output": "type=AVC msg=audit(1798774122.679:205): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/menu.html\" dev=\"vda4\" ino=100023 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_tmp_t:s0 tclass=file permissive=0"
         }
+      ],
+      "goals": [
+        {
+          "task": "Have the web server refuse `times.html` once more, and show only the newest refusal of `httpd`.",
+          "command": "curl -s -o /dev/null http://localhost/times.html\nsudo ausearch -m avc -ts recent -c httpd | tail -n 1",
+          "output": "type=AVC msg=audit(1798774122.682:207): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/times.html\" dev=\"vda4\" ino=100024 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0",
+          "note": "Times and numbers differ on your machine."
+        }
+      ],
+      "more": [
+        "With the package `setroubleshoot-server` installed, a plain message also appears in the journal. It ends with a `sealert -l <id>` command that prints a full report with suggested fixes.",
+        "Treat those suggestions as advice. The first one is often right, and a later one may open far more than is needed.",
+        "Some refusals are silenced by the policy. If nothing shows up, `sudo semodule -DB` records those too, and `sudo semodule -B` silences them again."
       ]
     },
     {
       "title": "Is it SELinux at all?",
       "text": [
-        "A quick test is to switch to permissive, try again, and switch straight back. If it now works, SELinux was the cause. This is a test, not a fix. The log line then shows `permissive=1`: noted but allowed."
+        "A quick test answers that: switch to permissive, try again, and switch straight back. If it works in permissive mode, SELinux was the cause.",
+        "This is a test, not a fix. The log line then says `permissive=1`: noted, but allowed."
       ],
-      "walk": [
+      "list": [
+        "- `setenforce 0`: only log\n- `setenforce 1`: refuse again"
+      ],
+      "steps": [
         {
-          "command": "sudo setenforce 0\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html",
-          "output": "200",
-          "note": "It works, so SELinux refused it before."
+          "type": "sudo setenforce 0",
+          "see": "Only log, for a moment.",
+          "output": ""
         },
         {
-          "command": "sudo setenforce 1\ngetenforce",
-          "output": "Enforcing",
-          "note": "Back on at once."
+          "type": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html",
+          "see": "The same page works now, so SELinux was refusing it.",
+          "output": "200"
         }
       ],
-      "exercise": {"task": "Test in permissive mode without editing any file, then put SELinux back and prove which mode it is in.", "command": "sudo setenforce 0\ngetenforce\nsudo setenforce 1\ngetenforce", "output": "Permissive\nEnforcing"}
-    },
-    {
-      "title": "Putting the label right",
-      "text": [
-        "Choose the fix from what was refused. A wrong file type: `restorecon`, after a `semanage fcontext` rule if the policy does not know the folder. A refused port (`name_bind`): `semanage port`. A normal behavior the policy switches off: a boolean with `setsebool -P`. Then test again in enforcing mode.",
-        "For example, a page in a folder of your own, `/site`, is refused as `default_t`. `restorecon -v` on it prints nothing, because `default_t` is what the policy expects there. After `semanage fcontext -a -t httpd_sys_content_t '/site(/.*)?'`, `restorecon -R /site` changes the label."
-      ],
       "walk": [
         {
-          "command": "sudo restorecon -v /var/www/html/menu.html",
-          "output": "Relabeled /var/www/html/menu.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
-          "note": "No permission or mode was changed."
-        },
+          "command": "sudo setenforce 1\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html",
+          "output": "403",
+          "note": "Enforcing again, and nothing was repaired."
+        }
+      ],
+      "goals": [
         {
-          "command": "curl -s http://localhost/menu.html",
-          "output": "Lunch menu",
-          "note": "The page is served."
+          "task": "Find out in the same way whether SELinux is what refuses `plan.html`, and leave the mode as it should be.",
+          "command": "sudo setenforce 0\ncurl -s -o /dev/null -w '%{http_code}\\n' http://localhost/plan.html\nsudo setenforce 1\ngetenforce",
+          "output": "200\nEnforcing"
         }
       ]
     },
     {
-      "title": "Not needed for most problems",
+      "title": "Choose the fix",
       "text": [
-        "Some refusals are silenced by the policy. If something is refused and the log shows nothing, `sudo semodule -DB` shows those too, and `sudo semodule -B` silences them again.",
-        "`audit2why` explains an AVC line in words. `audit2allow` can build a rule of your own from it. Such a rule often opens more than is needed, so look for a label, a port or a boolean first."
+        "The refusal tells you which tool to use. Then test again in enforcing mode."
+      ],
+      "list": [
+        "- a file has the wrong type: `restorecon`\n- the folder is not known to the policy: `semanage fcontext`, then `restorecon`\n- `name_bind`, a refused port: `semanage port`\n- something normal that the policy switches off: `setsebool -P`"
+      ],
+      "steps": [
+        {
+          "type": "sudo restorecon -v /var/www/html/menu.html",
+          "see": "The type is put right. No permission and no mode was changed.",
+          "output": "Relabeled /var/www/html/menu.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0"
+        },
+        {
+          "type": "curl http://localhost/menu.html",
+          "see": "The page is served.",
+          "output": "Lunch menu"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Repair `times.html` so that the web server serves it, and fetch it.",
+          "command": "sudo restorecon -v /var/www/html/times.html\ncurl http://localhost/times.html",
+          "output": "Relabeled /var/www/html/times.html from unconfined_u:object_r:user_home_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nOpening hours"
+        }
+      ],
+      "more": [
+        "`audit2why` explains an AVC line in words. `audit2allow` can build a rule of your own from it. Such a rule often allows more than is needed, so look for a label, a port or a boolean first.",
+        "For example, a page in a folder of your own, `/site`, is refused as `default_t`. `restorecon` changes nothing there, because that is what the policy expects for an unknown folder. It needs a rule first."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal names a command. The page `plan.html` is still broken."
+      ],
+      "goals": [
+        {
+          "task": "Confirm that `plan.html` is refused, and find the log line that says why.",
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/plan.html\nsudo ausearch -m avc -ts recent -c httpd | tail -n 1",
+          "output": "403\ntype=AVC msg=audit(1798774122.689:213): avc:  denied  { getattr } for  pid=1530 comm=\"httpd\" path=\"/var/www/html/plan.html\" dev=\"vda4\" ino=100023 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:tmp_t:s0 tclass=file permissive=0",
+          "note": "Times and numbers differ on your machine."
+        },
+        {
+          "task": "Compare the type the file has with the type the policy expects at that path.",
+          "command": "ls -Z /var/www/html/plan.html\nmatchpathcon /var/www/html/plan.html",
+          "output": "unconfined_u:object_r:tmp_t:s0 /var/www/html/plan.html\n/var/www/html/plan.html\tsystem_u:object_r:httpd_sys_content_t:s0"
+        },
+        {
+          "task": "Apply the fix that fits, and fetch the page.",
+          "command": "sudo restorecon -v /var/www/html/plan.html\ncurl http://localhost/plan.html",
+          "output": "Relabeled /var/www/html/plan.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nFloor plan"
+        },
+        {
+          "task": "Prove that SELinux is still refusing what its rules do not allow.",
+          "command": "getenforce",
+          "output": "Enforcing"
+        }
       ]
     }
   ],
@@ -140,7 +222,7 @@
       "answer": "The moved one",
       "wrong": ["The copied one", "Both of them", "Neither one"],
       "why": "A copy takes the folder's label; a move keeps its own.",
-      "hint": "Which one brought its old label? Part 1 and the SELinux lesson."
+      "hint": "Which one brought its old label? The SELinux file context lesson."
     },
     {
       "id": "which2",
@@ -156,7 +238,7 @@
       "answer": "No rule covers `/web2`",
       "wrong": ["`cp` kept the old labels", "The rule for `/site` expired", "`httpd` needs a new boolean"],
       "why": "A copy takes the type of where it lands, and the policy knows nothing special about `/web2`.",
-      "hint": "Where does a copied file's type come from? Part 5."
+      "hint": "Where does a copied file's type come from? Part 4."
     },
     {
       "id": "bind",
@@ -164,7 +246,7 @@
       "answer": "`semanage port`",
       "wrong": ["`firewall-cmd`", "`restorecon`", "`setsebool -P`"],
       "why": "`name_bind` is taking a port.",
-      "hint": "What does `name_bind` mean? Part 5."
+      "hint": "What does `name_bind` mean? Part 4."
     },
     {
       "id": "test",
@@ -172,7 +254,7 @@
       "answer": "Enforce again and fix what they name",
       "wrong": ["Leave it permissive", "Delete the audit log", "Add a firewall rule"],
       "why": "Permissive is a test, not a fix.",
-      "hint": "What did the test prove? Part 4."
+      "hint": "What did the test prove? Part 3."
     }
   ],
   "practice": ["rhcsa-security-selinux-restore", "rocky-moved-page", "rocky-team-site"]

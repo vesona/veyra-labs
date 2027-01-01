@@ -160,7 +160,7 @@ public sealed partial class LessonTests : IDisposable
     public void No_goal_asks_a_question_of_check_yourself()
     {
         var repeats = from lesson in LessonLibrary.All
-                      from goal in lesson.Parts.SelectMany(p => p.Goals ?? [])
+                      from goal in lesson.Parts.SelectMany(p => p.Goals ?? []).SelectMany(g => g.Versions())
                       from check in lesson.Checks
                       where Math.Max(Alike(goal.Task, check.Prompt), Alike($"{goal.Record} {goal.Task}", check.Prompt)) >= 0.55
                       select $"{lesson.Id}, question \"{check.Id}\": {goal.Task}";

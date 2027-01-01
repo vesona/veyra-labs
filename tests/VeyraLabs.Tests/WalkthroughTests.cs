@@ -45,6 +45,16 @@ public sealed class WalkthroughTests : IDisposable
     }
 
     [Fact]
+    public async Task A_mock_exam_is_not_suggested_as_a_similar_problem()
+    {
+        var id = await Start("rhcsa-users-sudo-group");
+        await Read<WalkView>(await _http.PostAsync($"/api/attempts/{id}/walk", null));
+        (await _http.PostAsync($"/api/attempts/{id}/abandon", null)).EnsureSuccessStatusCode();
+        var next = (await Read<WalkView>(await _http.GetAsync($"/api/attempts/{id}/walk"))).Next!;
+        Assert.Null(new ExerciseLibrary().Find(next.ExerciseId)!.Exam);
+    }
+
+    [Fact]
     public async Task A_walked_problem_is_checked_but_earns_nothing_and_is_not_solved()
     {
         var id = await Start();

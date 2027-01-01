@@ -93,8 +93,9 @@ public static class LabPicker
     public static string[] TopicsOf(LabCandidate lab) =>
         lab.Problem is { } p ? TopicsOf(p) : lab.Faults.SelectMany(f => FaultTopics[f.Id]).Distinct().ToArray();
 
+    /// <summary>Everything that can be set. A mock exam holds every topic, so it is no answer to a wish for one.</summary>
     public static LabCandidate[] All(IEnumerable<ExerciseDefinition> problems) =>
-        [.. problems.Where(p => !p.Project).Select(p => new LabCandidate(p.Os, p.Difficulty, p, [])), .. Composed.Value];
+        [.. problems.Where(p => !p.Project && p.Exam is null).Select(p => new LabCandidate(p.Os, p.Difficulty, p, [])), .. Composed.Value];
 
     /// <summary>
     /// Picks one lab for the wish. <paramref name="seen"/> holds keys to avoid while others remain: labs just shown,

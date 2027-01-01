@@ -112,6 +112,10 @@ public sealed class LabDeskTests : IDisposable
     }
 
     [Fact]
+    public void A_mock_exam_is_never_the_answer_to_a_wish_for_one_subject() =>
+        Assert.DoesNotContain(Everything(), c => c.Problem?.Exam is not null);
+
+    [Fact]
     public async Task A_composed_lab_is_proved_shown_without_its_cause_and_saved_only_when_started()
     {
         _model.Wish = """{"system":"linux","subjects":["shared-folder"],"level":"hard","several":true,"supported":true}""";

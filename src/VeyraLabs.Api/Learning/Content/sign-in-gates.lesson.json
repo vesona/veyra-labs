@@ -4,61 +4,228 @@
   "title": "Why can this person not sign in?",
   "skill": "users-groups",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 20,
   "summary": "A correct password is only one of the things an account needs. Check each one.",
   "after": [
     "users-and-groups"
   ],
   "machine": {
     "setup": [
-      "useradd -m -s /usr/sbin/nologin labuser",
-      "chage -E 0 labuser"
+      "useradd -m mira",
+      "useradd -m ines",
+      "useradd -m tom",
+      "useradd -m ravi",
+      "useradd -m sana",
+      "useradd -m otto",
+      "useradd -m lena",
+      "usermod -s /bin/bash mira",
+      "usermod -s /bin/bash ines",
+      "usermod -s /usr/sbin/nologin tom",
+      "usermod -s /bin/bash ravi",
+      "usermod -s /bin/bash sana",
+      "usermod -s /usr/sbin/nologin otto",
+      "usermod -s /bin/bash lena",
+      "passwd -l mira",
+      "chage -E 2026-03-31 ines",
+      "passwd -l ravi",
+      "chage -E 2026-06-30 sana",
+      "chage -E 2026-02-28 lena"
     ]
   },
   "parts": [
     {
-      "title": "Who is asking the questions",
+      "title": "The password can be locked",
       "text": [
-        "Signing in is checked in steps by **PAM**, the part of Linux that programs such as `login`, `su` and the SSH server call. It asks separate questions: is the proof right, may this account be used today, and how the session is set up.",
-        "Each answer is kept in a different place: password hashes and expiry dates in `/etc/shadow`, the home folder and shell in `/etc/passwd`. So fixing one of them cannot fix another, and the server's sign-in log often says which step refused.",
-        "For example, the end date of an account is in `/etc/shadow`, so reading `/etc/passwd` will not show it."
-      ]
-    },
-    {
-      "title": "Three checks",
-      "text": [
-        "A password sign-in needs a **password** that is not locked, an **account** that has not expired, and a **shell** that lets the person stay. Each is stored separately and each is refused separately. A locked password does not stop a sign-in with an SSH key. `sudo passwd -u <name>` unlocks a password, `sudo chage -E -1 <name>` removes the end date, and `sudo usermod -s /bin/bash <name>` changes the login shell.",
-        "For example, `sudo chage -l kim` shows `Account expires : Jan 01, 2026` for an account whose password is perfectly good."
+        "To sign in with a password, three separate things must be in order: the **password**, the **account** and the **shell**. Linux stores and checks each on its own, so putting one right changes nothing about the others.",
+        "A **locked** password is refused even when it is typed correctly. The password itself is not forgotten: unlocking brings the same one back. You lock a password when nobody should use it for a while, such as during a long absence."
+      ],
+      "list": [
+        "- `passwd -S <name>` (`--status`): show the state of the password\n- `passwd -l <name>` (`--lock`): lock it\n- `passwd -u <name>` (`--unlock`): unlock it\n- `P` in the second column: a usable password\n- `L`: locked"
+      ],
+      "steps": [
+        {
+          "type": "sudo passwd -S mira",
+          "output": "mira L 2026-01-01 0 99999 7 -1",
+          "see": "`L`: the password of `mira` is locked. The date is when it was last changed, and the numbers are rules about its age, which you do not need here."
+        },
+        {
+          "type": "sudo passwd -u mira",
+          "output": "passwd: password changed.",
+          "see": "The lock is taken off. The message says *changed*, but the password is the same as before."
+        },
+        {
+          "type": "sudo passwd -S mira",
+          "output": "mira P 2026-01-01 0 99999 7 -1",
+          "see": "Now `P`. Check after every change."
+        }
       ],
       "walk": [
         {
-          "command": "sudo passwd -S labuser",
-          "output": "labuser P 2026-12-23 0 99999 7 -1",
-          "note": "P is a usable password; L would mean locked."
+          "command": "sudo passwd -S student",
+          "output": "student P 2026-01-01 0 99999 7 -1",
+          "note": "`student` is the account you are using. Its password works, so the second column is `P`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Is the password of `ravi` usable?",
+          "command": "sudo passwd -S ravi",
+          "output": "ravi L 2026-01-01 0 99999 7 -1",
+          "note": "No: `L` means locked."
         },
         {
-          "command": "sudo chage -l labuser",
-          "output": "Password expires\t: never\nAccount expires\t\t: Jan 01, 1970",
-          "note": "This account expired long ago. Some lines left out."
+          "task": "Give `ravi` the use of the same password again, and check that it worked.",
+          "command": "sudo passwd -u ravi\nsudo passwd -S ravi",
+          "output": "ravi P 2026-01-01 0 99999 7 -1"
+        }
+      ],
+      "more": [
+        "A lock covers the password only. A person who signs in with an **SSH key**, a file on their own computer that proves who they are, still gets in. SSH is the usual way to sign in over a network."
+      ]
+    },
+    {
+      "title": "The account can expire",
+      "text": [
+        "An account can have an **expiry date**, after which nobody can sign in to it by any method, whether by password or by key. It suits a person who is only there for a while, such as a contractor.",
+        "The date is kept in `/etc/shadow`, the file of password hashes, which ordinary users cannot read. A **hash** is a scrambled form of the password."
+      ],
+      "list": [
+        "- `chage -l <name>` (`--list`): show the dates of an account\n- `chage -E <date> <name>` (`--expiredate`): end the account on that date, written as `2026-03-31`\n- `chage -E -1 <name>`: remove the end date\n- `Account expires`: the line to read. `Password expires` is a different thing, the age of the password"
+      ],
+      "steps": [
+        {
+          "type": "sudo chage -l ines",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Mar 31, 2026\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7",
+          "see": "The account of `ines` ended on 31 March 2026. Compare the date with today's."
         },
         {
-          "command": "getent passwd labuser",
-          "output": "labuser:x:1002:1003::/home/labuser:/usr/sbin/nologin",
-          "note": "The last field is the shell. nologin refuses a session."
+          "type": "sudo chage -E -1 ines",
+          "see": "Nothing is printed. The end date is removed."
+        },
+        {
+          "type": "sudo chage -l ines",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7",
+          "see": "`never`: this account has no end."
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo chage -l student",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7",
+          "note": "No end date. The account you are using does not expire."
+        }
+      ],
+      "goals": [
+        {
+          "task": "On which date does the account of `sana` end?",
+          "command": "sudo chage -l sana",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Jun 30, 2026\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7"
+        },
+        {
+          "task": "`sana` has been taken on for good. Remove the end date and prove it is gone.",
+          "command": "sudo chage -E -1 sana\nsudo chage -l sana",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7"
+        },
+        {
+          "task": "A contractor, `ravi`, leaves on 30 September 2027. Make the account end on that day, and check it.",
+          "command": "sudo chage -E 2027-09-30 ravi\nsudo chage -l ravi",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Sep 30, 2027\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7"
+        }
+      ],
+      "more": [
+        "When someone leaves, locking the password is not enough, because a key still works. Expire the account as well. Programs that are already running keep running."
+      ]
+    },
+    {
+      "title": "The shell can refuse",
+      "text": [
+        "The **shell** is the program that takes your commands after you sign in, usually `/bin/bash`. Each account names its own, as the last field of its line in the account list.",
+        "Accounts that run services, not people, are given `/usr/sbin/nologin`. That program says the account is not available and ends at once, so nobody can get a session."
+      ],
+      "list": [
+        "- `getent passwd <name>`: print the account's line. Its fields are separated by `:`, and the last one is the shell\n- `usermod -s <shell> <name>` (`--shell`): change the shell\n- `/bin/bash`: a normal shell\n- `/usr/sbin/nologin`: no session"
+      ],
+      "steps": [
+        {
+          "type": "getent passwd tom",
+          "output": "tom:x:1012:1012::/home/tom:/usr/sbin/nologin",
+          "see": "The last field is `/usr/sbin/nologin`. A correct password would not give `tom` a session."
+        },
+        {
+          "type": "sudo usermod -s /bin/bash tom",
+          "see": "Nothing is printed. The shell is changed."
+        },
+        {
+          "type": "getent passwd tom",
+          "output": "tom:x:1012:1012::/home/tom:/bin/bash",
+          "see": "The last field is now `/bin/bash`."
+        }
+      ],
+      "walk": [
+        {
+          "command": "getent passwd www-data",
+          "output": "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin",
+          "note": "`www-data` runs the web server. No person signs in to it, so it has `nologin`, and that is correct."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out which shell `otto` has.",
+          "command": "getent passwd otto",
+          "output": "otto:x:1015:1015::/home/otto:/usr/sbin/nologin"
+        },
+        {
+          "task": "`otto` is a person who needs to work at the prompt. Make that possible, and check.",
+          "command": "sudo usermod -s /bin/bash otto\ngetent passwd otto",
+          "output": "otto:x:1015:1015::/home/otto:/bin/bash"
+        }
+      ],
+      "more": [
+        "Do not give a service account a normal shell to make a fault go away. It lets whoever takes over that account work at a prompt."
+      ]
+    },
+    {
+      "title": "Find what stands in the way",
+      "text": [
+        "The checks are made by **PAM**, the part of Linux that programs such as `login`, `su` and the SSH server use to sign people in. A person often sees only a short refusal, and it may name only the first thing that failed.",
+        "So look at all three before you change anything. Fix what you find, then try again: a second fault can hide behind the first."
+      ],
+      "list": [
+        "- Password: `passwd -S <name>`\n- Account: `chage -l <name>`\n- Shell: `getent passwd <name>`",
+        "- The server's sign-in log often says which check refused. On Ubuntu, `journalctl` reads it, and you do not need it here"
+      ],
+      "goals": [
+        {
+          "task": "A colleague says: \"I unlocked the password, so the person can sign in now.\" Which two things have they not looked at?",
+          "answer": "The expiry date of the account, and the shell.",
+          "working": [
+            "- A lock belongs to the password only\n- An ended account refuses even a correct password\n- A shell such as `nologin` ends the session at once"
+          ]
         }
       ]
     },
     {
-      "title": "What the person sees",
+      "title": "Mixed practice",
       "text": [
-        "The message often names only the first gate that failed, so fix it and test again."
+        "These use everything from the parts above."
       ],
-      "walk": [
+      "goals": [
         {
-          "command": "su - labuser",
-          "noTry": "The practice server answers differently",
-          "output": "Your account has expired; please contact your system administrator.\nsu: Authentication failure",
-          "note": "Trying to sign in as that account. After fixing the date, the shell would still refuse."
+          "task": "`lena` cannot sign in with the right password. Look at all three things and say which is wrong.",
+          "command": "sudo passwd -S lena\nsudo chage -l lena\ngetent passwd lena",
+          "output": "lena P 2026-01-01 0 99999 7 -1\nLast password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Feb 28, 2026\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7\nlena:x:1016:1016::/home/lena:/bin/bash",
+          "note": "Only the account is wrong: it ended on 28 February 2026."
+        },
+        {
+          "task": "Now let `lena` in again, changing only what is wrong, and check it.",
+          "command": "sudo chage -E -1 lena\nsudo chage -l lena",
+          "output": "Last password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7"
+        },
+        {
+          "task": "`mira` is leaving today. Make sure that neither a password nor an SSH key will let `mira` in, and check both.",
+          "command": "sudo passwd -l mira\nsudo chage -E 2026-12-31 mira\nsudo passwd -S mira\nsudo chage -l mira",
+          "output": "mira L 2026-01-01 0 99999 7 -1\nLast password change\t\t\t\t\t: Jan 01, 2026\nPassword expires\t\t\t\t\t: never\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: Dec 31, 2026\nMinimum number of days between password change\t\t: 0\nMaximum number of days between password change\t\t: 99999\nNumber of days of warning before password expires\t: 7",
+          "note": "The lock stops the password, and the past end date stops every way in."
         }
       ]
     }
@@ -68,41 +235,61 @@
       "id": "p",
       "prompt": "You must stop a leaver who signs in with an SSH key. You have locked the password. Is that enough?",
       "answer": "No, expire the account too",
-      "wrong": ["Yes, a lock stops every sign-in", "Yes, after the next restart", "No, delete `/etc/passwd`"],
+      "wrong": [
+        "Yes, a lock stops every sign-in",
+        "Yes, after the next restart",
+        "No, delete `/etc/passwd`"
+      ],
       "why": "A locked password does not stop a key. An expired account does.",
-      "hint": "What does the lock cover? Part 2."
+      "hint": "What does the lock cover? Parts 1 and 2."
     },
     {
       "id": "e",
       "prompt": "An account's end date was set by mistake to yesterday. The password and shell are right. Which command puts it right?",
       "answer": "`sudo chage -E -1 <name>`",
-      "wrong": ["`sudo passwd -u <name>`", "`sudo usermod -s /bin/bash <name>`", "`sudo chage -l <name>`"],
+      "wrong": [
+        "`sudo passwd -u <name>`",
+        "`sudo usermod -s /bin/bash <name>`",
+        "`sudo chage -l <name>`"
+      ],
       "why": "`-E -1` removes the end date. The others act on the password or shell, or only read.",
-      "hint": "Which gate is closed? Part 2."
+      "hint": "Which of the three is closed? Part 2."
     },
     {
       "id": "s",
       "prompt": "`passwd -S www` shows the password locked, and its shell is `/usr/sbin/nologin`. A teammate unlocks the password. Can `www` sign in now?",
       "answer": "No, the shell still ends the session",
-      "wrong": ["Yes, the lock was the one gate that mattered", "Yes, but only with a key", "No, a service account has no password at all"],
+      "wrong": [
+        "Yes, the lock was the one gate that mattered",
+        "Yes, but only with a key",
+        "No, a service account has no password at all"
+      ],
       "why": "Each gate is checked separately, and `nologin` does not let anyone stay.",
-      "hint": "How many gates must pass? Part 2."
+      "hint": "How many things must be in order? Parts 1 and 3."
     },
     {
       "id": "one",
       "prompt": "You removed the expiry date, and the sign-in still fails. Why is that possible?",
       "answer": "Each gate is checked separately",
-      "wrong": ["`chage` needs a restart", "The date is cached until midnight", "Only `root` can sign in after expiry"],
+      "wrong": [
+        "`chage` needs a restart",
+        "The date is cached until midnight",
+        "Only `root` can sign in after expiry"
+      ],
       "why": "The message often names only the first gate that failed.",
-      "hint": "How many gates are there? Part 2."
+      "hint": "How many things are checked? Part 4."
     },
     {
       "id": "how4",
       "prompt": "You want to see when an account stops working. You have read its line in `/etc/passwd` and found no date. Why?",
       "answer": "The date is kept in `/etc/shadow`",
-      "wrong": ["The account never ends", "The date is in the sign-in log", "Only `/etc/group` has dates"],
+      "wrong": [
+        "The account never ends",
+        "The date is in the sign-in log",
+        "Only `/etc/group` has dates"
+      ],
       "why": "Each gate's facts are stored in their own place. Expiry dates are in `shadow`.",
-      "hint": "Which file holds expiry dates? Part 1."
+      "hint": "Which file holds expiry dates? Part 2."
     }
   ],
   "practice": [

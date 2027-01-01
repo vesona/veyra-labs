@@ -4,7 +4,7 @@
   "title": "Least privilege and layers",
   "skill": "linux-permissions",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 20,
   "summary": "Give each account only what its job needs, and do not let one control be the only thing in the way.",
   "after": [
     "file-permissions",
@@ -12,42 +12,182 @@
   ],
   "machine": {
     "setup": [
-      "groupadd inventory",
-      "echo \"API_KEY=example\" > /home/student/secrets.env",
-      "chown root:inventory /home/student/secrets.env",
-      "chmod 640 /home/student/secrets.env"
+      "groupadd billing",
+      "useradd -m reportjob",
+      "usermod -aG billing reportjob",
+      "useradd -m olga",
+      "usermod -aG billing olga",
+      "useradd -m intern",
+      "usermod -aG billing intern",
+      "mkdir -p /srv/billing/out",
+      "echo \"db_password=example\" > /srv/billing/db.key",
+      "chmod 644 /srv/billing/db.key",
+      "echo \"day=monday\" > /srv/billing/report.conf",
+      "chown reportjob:reportjob /srv/billing/report.conf",
+      "chmod 666 /srv/billing/report.conf",
+      "echo \"api_token=example\" > /srv/billing/mail.key",
+      "chmod 664 /srv/billing/mail.key",
+      "echo \"totals\" > /srv/billing/out/total.txt",
+      "chmod 666 /srv/billing/out/total.txt"
     ]
   },
   "parts": [
     {
       "title": "Only what the job needs",
       "text": [
-        "**Least privilege** means an account or program gets the access its task requires and nothing more. The point is not distrust of the program. It is that whoever takes over the program starts with the program's access.",
-        "Start from the job: which files must it read, which must it write, which port must it open? A service that only reads its settings does not need to own them.",
-        "For example, a report job reads the sales table and writes one file, so it gets read on the table and write on that folder."
+        "**Least privilege** means that an account or a program gets the access its job requires and nothing more. The point is not distrust of the program: whoever takes over a program starts with that program's access.",
+        "Start from the job. Which files must it read, and which must it change? A program that only reads its settings does not need to own them, because the **owner** of a file can change its permissions."
+      ],
+      "list": [
+        "- `ls -l <file>`: show the permissions, owner and group\n- `chown <owner>:<group> <file>`: set the owner and the group\n- `chmod <mode> <file>`: set the permissions\n- `sudo -u <account> <command>`: run a command as that account, to see what it can do"
+      ],
+      "steps": [
+        {
+          "type": "ls -l /srv/billing/db.key",
+          "output": "-rw-r--r-- 1 root root 20 Jan  1 09:12 /srv/billing/db.key",
+          "see": "This file holds a database password, and the last three letters, `r--`, let every account read it."
+        },
+        {
+          "type": "sudo chown root:billing /srv/billing/db.key",
+          "see": "The group is now `billing`, the group of the people and jobs that work with bills."
+        },
+        {
+          "type": "sudo chmod 640 /srv/billing/db.key",
+          "see": "`6`: the owner reads and changes. `4`: the group reads. `0`: everyone else gets nothing."
+        },
+        {
+          "type": "ls -l /srv/billing/db.key",
+          "output": "-rw-r----- 1 root billing 20 Jan  1 09:12 /srv/billing/db.key",
+          "see": "Now only `root` can change it, and only the group can read it."
+        }
       ],
       "walk": [
         {
-          "command": "ls -l secrets.env",
-          "output": "-rw-r----- 1 root inventory 64 Dec 23 09:12 secrets.env",
-          "note": "root can change it, the group inventory can read it, everyone else gets nothing."
+          "command": "sudo -u www-data cat /srv/billing/db.key",
+          "output": "cat: /srv/billing/db.key: Permission denied",
+          "note": "`www-data`, the web server's account, is not in `billing`. A taken-over web server does not get this password."
         }
+      ],
+      "goals": [
+        {
+          "task": "The job `reportjob` only reads `/srv/billing/report.conf`. Look at who can change that file.",
+          "command": "ls -l /srv/billing/report.conf",
+          "output": "-rw-rw-rw- 1 reportjob reportjob 11 Jan  1 09:12 /srv/billing/report.conf",
+          "note": "Everyone can change it, and the job owns it."
+        },
+        {
+          "task": "Fix it: `root` owns it, the group `billing` may read it, and nobody else may do anything. Check the result.",
+          "command": "sudo chown root:billing /srv/billing/report.conf\nsudo chmod 640 /srv/billing/report.conf\nls -l /srv/billing/report.conf",
+          "output": "-rw-r----- 1 root billing 11 Jan  1 09:12 /srv/billing/report.conf"
+        },
+        {
+          "task": "Prove both sides: `reportjob` can still read the settings, and `www-data` cannot.",
+          "command": "sudo -u reportjob cat /srv/billing/report.conf\nsudo -u www-data cat /srv/billing/report.conf",
+          "output": "day=monday\ncat: /srv/billing/report.conf: Permission denied"
+        }
+      ],
+      "more": [
+        "A fix is only finished when the job still works. Check what should be allowed as well as what should be refused."
       ]
     },
     {
       "title": "Layers",
       "text": [
-        "**Defense in depth** means several independent controls, so that one mistake is not enough. A firewall limits who can connect, the service checks who is asking, file permissions limit what a taken-over service can reach, and logs show what happened.",
-        "Layers only help if they fail separately. Two checks that both trust the same stolen password are closer to one check.",
-        "For example, two locked doors that open with the same key are one lock to whoever copies the key."
+        "**Defense in depth** means several controls, each able to stop an attack on its own, so that one mistake is not enough. A **firewall** limits who can connect, a password checks who is asking, file permissions limit what a taken-over program reaches, and logs show what happened.",
+        "Layers only help if they fail separately. Two checks that both trust the same stolen password are closer to one check."
+      ],
+      "list": [
+        "- Who can connect: the firewall, and which address a program listens on\n- Who is asking: passwords and keys\n- What they can touch: accounts and permissions\n- What was done: logs",
+        "- `ss -tlnp` (`--tcp --listening --numeric --processes`): the programs waiting for connections, with their ports"
+      ],
+      "steps": [
+        {
+          "type": "sudo ss -tlnp",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*     users:((\"sshd\",pid=812,fd=3))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*     users:((\"systemd-resolve\",pid=600,fd=14))",
+          "see": "`0.0.0.0:22`: the SSH server takes connections from anywhere. An address that starts with `127.` answers this computer only, which is one layer less to worry about."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A database accepts connections from the web server only and asks for a password. That password is stored on the web server. Someone takes over the web server. How many of the two layers still stand?",
+          "answer": "Neither.",
+          "working": [
+            "- The connection comes from the allowed server\n- The password is there to be read\n- Both layers depended on the web server staying safe"
+          ]
+        },
+        {
+          "task": "The same database also has an account for the web server that may only read one table. What does that change?",
+          "answer": "The attacker can still get in, but can only read that table. That is a layer which did not fail with the web server.",
+          "working": [
+            "It limits the damage and does not prevent the entry."
+          ]
+        }
       ]
     },
     {
       "title": "Removing what is left over",
       "text": [
-        "Access tends to pile up: a group membership for one urgent task, a test account, a port opened while debugging. Review it, and remove what no longer has a reason.",
-        "Before removing, find out what depends on it. Then test that the job still works.",
-        "For example, before closing port 8081 you check what connects to it, and find a monitoring check that would start failing."
+        "Access piles up: a group added for one urgent task, a test account, a file opened up while someone was fault finding. Review it from time to time, and remove what no longer has a reason.",
+        "Before you remove something, find out what depends on it. Afterwards, test that the job still works."
+      ],
+      "list": [
+        "- `getent group <group>`: the members of a group\n- `gpasswd -d <account> <group>` (`--delete`): take an account out of a group\n- `find <folder> -type f -perm -o+w`: files that everyone may change. `o+w` means that others have write"
+      ],
+      "steps": [
+        {
+          "type": "getent group billing",
+          "output": "billing:x:1013:intern,olga,reportjob",
+          "see": "Three members. Each should have a reason to be there."
+        },
+        {
+          "type": "find /srv/billing/out -type f -perm -o+w",
+          "output": "/srv/billing/out/total.txt",
+          "see": "One file in that folder can be changed by any account on the server."
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo -u intern cat /srv/billing/db.key",
+          "output": "db_password=example",
+          "note": "An account in the group can read the password, whether it still needs to or not."
+        }
+      ],
+      "goals": [
+        {
+          "task": "The intern left the billing team last week. Take the account `intern` out of the group, and check the members.",
+          "command": "sudo gpasswd -d intern billing\ngetent group billing",
+          "output": "billing:x:1013:olga,reportjob"
+        },
+        {
+          "task": "Take away everyone else's right to change the total, and check that no such file is left in `/srv/billing/out`.",
+          "command": "sudo chmod o-w /srv/billing/out/total.txt\nfind /srv/billing/out -type f -perm -o+w\nls -l /srv/billing/out/total.txt",
+          "output": "-rw-rw-r-- 1 root root 7 Jan  1 09:12 /srv/billing/out/total.txt"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above."
+      ],
+      "goals": [
+        {
+          "task": "`/srv/billing/mail.key` holds a token that only the `billing` group needs to read, and only `root` may change. Make it so and show the result.",
+          "command": "sudo chgrp billing /srv/billing/mail.key\nsudo chmod 640 /srv/billing/mail.key\nls -l /srv/billing/mail.key",
+          "output": "-rw-r----- 1 root billing 18 Jan  1 09:12 /srv/billing/mail.key"
+        },
+        {
+          "task": "Show that your change holds: try to read the token as the web server's account.",
+          "command": "sudo -u www-data cat /srv/billing/mail.key",
+          "output": "cat: /srv/billing/mail.key: Permission denied"
+        },
+        {
+          "task": "Before you close a port, what should you find out, and what should you do afterwards?",
+          "answer": "Find out what connects to it. Afterwards, test that those jobs still work.",
+          "working": [
+            "A port nobody uses can go. One that a monitoring check or another service uses would break it."
+          ]
+        }
       ]
     }
   ],
@@ -56,7 +196,11 @@
       "id": "meaning",
       "prompt": "A backup job must read `/srv/data` and write `/backup`. Which access is right?",
       "answer": "Read on the first, write on the second",
-      "wrong": ["Write access on both folders, so that no error can stop it", "`root` on the whole server", "Read on both, nothing more"],
+      "wrong": [
+        "Write access on both folders, so that no error can stop it",
+        "`root` on the whole server",
+        "Read on both, nothing more"
+      ],
       "why": "Only the access the task needs.",
       "hint": "What does the job do with each folder? Part 1."
     },
@@ -64,7 +208,11 @@
       "id": "owner",
       "prompt": "A web service reads `app.conf`. It is owned by the service account, mode `600`. What is the risk?",
       "answer": "A taken-over service can change its settings",
-      "wrong": ["Every other user on the server can read the settings in it", "The service cannot read it", "The file cannot be backed up"],
+      "wrong": [
+        "Every other user on the server can read the settings in it",
+        "The service cannot read it",
+        "The file cannot be backed up"
+      ],
       "why": "Owning a file means being able to change it. A service that only reads need not own it.",
       "hint": "What can an owner do beyond reading? Part 1."
     },
@@ -72,7 +220,11 @@
       "id": "layers",
       "prompt": "A database is firewalled and needs a password. The web server's stored password is stolen from the web server itself. What is wrong with these two layers?",
       "answer": "Both fail through that one server",
-      "wrong": ["Passwords are not a layer", "The firewall is too strict to let the web server reach it", "Two layers are always enough for one database"],
+      "wrong": [
+        "Passwords are not a layer",
+        "The firewall is too strict to let the web server reach it",
+        "Two layers are always enough for one database"
+      ],
       "why": "Layers help only if they fail separately. The thief is on a machine the firewall already allows.",
       "hint": "Does the firewall stop this thief? Part 2."
     },
@@ -80,7 +232,11 @@
       "id": "remove",
       "prompt": "An old account `svc-sync` has no known purpose and is still a member of `admin` groups. What is the order?",
       "answer": "Find what uses it, remove access, test the job",
-      "wrong": ["Delete it at once, then see", "Leave it as it is, since nobody has complained about it so far", "Change its name to see who notices"],
+      "wrong": [
+        "Delete it at once, then see",
+        "Leave it as it is, since nobody has complained about it so far",
+        "Change its name to see who notices"
+      ],
       "why": "Find out what depends on it, remove, then test.",
       "hint": "What could break, and how would you know? Part 3."
     }

@@ -86,12 +86,12 @@
         {
           "type": "journalctl -u stamp",
           "see": "The log says that the job finished.",
-          "output": "Jan 01 03:38:38 veyra-sim systemd[1]: Finished stamp.service."
+          "output": "Jan 01 03:45:49 veyra-sim systemd[1]: Finished stamp.service."
         },
         {
           "type": "cat /var/tmp/stamp.txt",
           "see": "The real test is the result: here, the time the job wrote.",
-          "output": "Fri Jan  1 03:38:38 UTC 2027"
+          "output": "Fri Jan  1 03:45:49 UTC 2027"
         }
       ],
       "goals": [
@@ -119,9 +119,9 @@
       ],
       "goals": [
         {
-          "task": "Print only the line of the `check` timer that sets its times.",
-          "command": "systemctl cat check.timer | grep OnCalendar",
-          "output": "OnCalendar=*-*-* 02:00:00"
+          "task": "Read the timer of `check` again. At what time of day does it run?",
+          "command": "systemctl cat check.timer",
+          "output": "# /etc/systemd/system/check.timer\n[Unit]\nDescription=Check at times\n[Timer]\nOnCalendar=*-*-* 02:00:00\n[Install]\nWantedBy=timers.target"
         }
       ],
       "more": ["`Fri *-*-13` matches only a Friday the 13th, as the day and the date must both fit."]
@@ -137,13 +137,13 @@
         },
         {
           "task": "Find the program that the job `stamp` runs, and read what it does.",
-          "command": "systemctl cat stamp.service | grep ExecStart\ncat /usr/local/bin/stamp.sh",
-          "output": "ExecStart=/usr/local/bin/stamp.sh\n#!/bin/sh\ndate > /var/tmp/stamp.txt"
+          "command": "systemctl cat stamp.service\ncat /usr/local/bin/stamp.sh",
+          "output": "# /etc/systemd/system/stamp.service\n[Unit]\nDescription=Write a time stamp\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/stamp.sh\n#!/bin/sh\ndate > /var/tmp/stamp.txt"
         },
         {
           "task": "Run the `stamp` job now and check that its file was written.",
           "command": "sudo systemctl start stamp.service\ncat /var/tmp/stamp.txt",
-          "output": "Fri Jan  1 03:38:38 UTC 2027"
+          "output": "Fri Jan  1 03:45:49 UTC 2027"
         }
       ]
     }

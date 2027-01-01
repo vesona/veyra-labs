@@ -52,7 +52,7 @@
         "The harder faults make no noise. A script may catch an error, skip something or give up without a word."
       ],
       "list": [
-        "- `Traceback`: the list of places, ending with the failing one\n- `ValueError`: a value of the wrong kind\n- `try: ... except: ...`: run code, and do something else if it fails\n- `pass`: do nothing at all"
+        "- `grep -A1 <text> <file>` (`--after-context`): also show the line after each match\n- `Traceback`: the list of places, ending with the failing one\n- `ValueError`: a value of the wrong kind\n- `try: ... except: ...`: run code, and do something else if it fails\n- `pass`: do nothing at all"
       ],
       "steps": [
         {"type": "cat load.py", "see": "A second script, which adds up readings. It catches one kind of error.", "output": "# Reads readings.txt and prints the total of all readings\ntotal = 0\nfor line in open(\"readings.txt\"):\n    try:\n        total += int(line)\n    except ValueError:\n        pass\nprint(\"total:\", total)"},
@@ -111,7 +111,7 @@
         "These use everything from the parts above, and no goal says which command to use."
       ],
       "goals": [
-        {"task": "Which line of `readings.txt` is not a number? Print the lines that hold anything but digits, with their line numbers.", "command": "grep -nv '^[0-9]*$' readings.txt", "output": "3:2l"},
+        {"task": "In `half.py`, which line does the rounding? Print it with its number.", "command": "grep -n round half.py", "output": "2:    return round(number)"},
         {"task": "Where in `most.py` is the largest server chosen? Print that line with its number.", "command": "grep -n max most.py", "output": "5:best = max(rows, key=lambda row: row[\"free_gb\"])"}
       ]
     }

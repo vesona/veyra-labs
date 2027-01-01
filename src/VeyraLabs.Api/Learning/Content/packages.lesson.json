@@ -4,7 +4,7 @@
   "title": "Installed software and updates",
   "skill": "packages",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 25,
   "summary": "The package manager knows what was installed, from where and which files belong to it.",
   "after": [
     "file-permissions"
@@ -13,50 +13,83 @@
     {
       "title": "Lists, then upgrades",
       "text": [
-        "`apt update` fetches the lists of what is available. It installs nothing. `apt upgrade` then installs newer versions, and never removes a package to do it. `apt full-upgrade` may remove packages when that is needed. (These commands are for Ubuntu and Debian; Rocky Linux uses `dnf` and `rpm`.)",
-        "`apt remove` leaves configuration files behind. `apt purge` deletes those too, but not files in home directories. A **package** is a bundle of a program's files that the system can install, update and remove, and a **repository** is a server that offers packages.",
-        "For example, after `apt purge nginx`, installing it again gives the settings as they came."
+        "A **package** is a bundle of a program's files that the system can install, update and remove. A **repository** is a server that offers packages.",
+        "Ubuntu and Debian use `apt` for this. Rocky Linux uses `dnf` and `rpm`."
+      ],
+      "list": [
+        "- `sudo apt update`: fetch the lists of what is available. It installs nothing\n- `sudo apt upgrade`: install newer versions. It never removes a package to do it\n- `sudo apt full-upgrade`: may also remove packages, when that is needed\n- `sudo apt install <name>`: install a package\n- `sudo apt remove <name>`: remove it, and keep its settings files\n- `sudo apt purge <name>`: remove it and its settings files"
+      ],
+      "walk": [
+        {"command": "sudo apt update", "noTry": "The practice server has no package tools", "output": "Hit:1 http://archive.ubuntu.com/ubuntu resolute InRelease\nReading package lists...", "note": "On a real server, and only the first and last lines. It needs the network."}
+      ],
+      "steps": [
+        {"type": "cat /etc/os-release", "see": "Says which system this is, and so which package tools it has.", "output": "PRETTY_NAME=\"Ubuntu Server (simulated)\"\nID=ubuntu"}
+      ],
+      "goals": [
+        {"task": "Find the line of `/etc/os-release` that gives the system's name in words.", "command": "grep PRETTY /etc/os-release", "output": "PRETTY_NAME=\"Ubuntu Server (simulated)\""}
+      ],
+      "more": [
+        "After `apt purge`, installing the package again gives the settings as they came. Neither command deletes files in home folders."
       ]
     },
     {
       "title": "Asking what is there",
       "text": [
-        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing."
+        "`dpkg` is the tool underneath `apt`. It can say which package a file came from and which files a package brought.",
+        "A file that no package owns needs explaining. It may have been copied there by hand, or be a link that a package set up."
+      ],
+      "list": [
+        "- `dpkg -S <file>` (`--search`): which package owns a file\n- `dpkg -L <package>` (`--listfiles`): the files of a package\n- `apt-cache policy <package>`: installed version and available version\n- `which <command>`: where a command's file is"
+      ],
+      "steps": [
+        {"type": "which grep", "see": "The file that runs when you type `grep`.", "output": "/usr/bin/grep"}
       ],
       "walk": [
-        {
-          "command": "dpkg -S /usr/bin/grep",
-          "output": "grep: /usr/bin/grep",
-          "note": "This file came from the grep package."
-        },
-        {
-          "command": "apt-cache policy bash",
-          "output": "bash:\n  Installed: 5.3-2ubuntu1\n  Candidate: 5.3-2ubuntu1",
-          "note": "Installed is what you have. Candidate is what an install or upgrade would give you."
-        }
+        {"command": "dpkg -S /usr/bin/grep", "noTry": "The practice server has no package tools", "output": "grep: /usr/bin/grep", "note": "On a real server: this file came from the `grep` package."},
+        {"command": "apt-cache policy bash", "noTry": "The practice server has no package tools", "output": "bash:\n  Installed: 5.3-2ubuntu1\n  Candidate: 5.3-2ubuntu1", "note": "On a real server. **Installed** is what you have, and **candidate** what an upgrade would give."}
+      ],
+      "goals": [
+        {"task": "Before asking which package it came from, find the full path of the program `sed`.", "command": "which sed", "output": "/usr/bin/sed"}
       ]
     },
     {
       "title": "Updating a server with care",
       "text": [
-        "Security fixes matter, and an upgrade can also restart services or replace defaults. Read what apt proposes before agreeing, have a way back, and check the service afterwards.",
-        "For example, `apt full-upgrade` may print `The following packages will be REMOVED:` with names under it. You read them before you type `y`."
+        "Security fixes matter, and an upgrade can also restart services or replace default settings.",
+        "Read what `apt` proposes before you agree, have a way back, and check the service afterwards."
+      ],
+      "list": [
+        "- `The following packages will be REMOVED:`: read every name under this line before you type `y`\n- `systemctl is-active <service>`: check a service afterwards\n- `df -h /`: check that there is room first"
+      ],
+      "steps": [
+        {"type": "df -h /", "see": "Room left on the system's file system. An upgrade needs some.", "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /"}
+      ],
+      "goals": [
+        {"task": "After an upgrade you check that sign-ins from other computers still work. See whether the `ssh` service is running.", "command": "systemctl is-active ssh", "output": "active"}
       ]
     },
     {
       "title": "Versions, holds and where packages come from",
       "text": [
-        "`apt-cache policy <name>` shows the installed version, the **candidate** that an upgrade would install and the repositories that offer it. A repository is trusted to install software as root, so add one only from a source you trust, with its signing key.",
-        "`apt-mark hold <name>` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone.",
-        "For example, after `sudo apt-mark hold openssl`, an upgrade reports `openssl` as kept back while other packages install. `sudo apt-mark unhold openssl` lets it move again.",
-        "For example, `apt-mark showhold` prints `nginx` on a server where someone held it during a busy week."
+        "A repository is trusted to install software as `root`. Add one only from a source you trust, with its signing key, which proves who made the packages.",
+        "A **hold** keeps a package at its version. It also holds back security fixes, so write down why, and remove it when the reason is gone."
+      ],
+      "list": [
+        "- `sudo apt-mark hold <package>`: keep it at this version\n- `sudo apt-mark unhold <package>`: let it move again\n- `apt-mark showhold`: list the holds\n- `apt-cache policy <package>`: also lists the repositories that offer it"
       ],
       "walk": [
-        {
-          "command": "apt-cache policy sudo",
-          "output": "sudo:\n  Installed: 1.9.17p2-1ubuntu3.3\n  Candidate: 1.9.17p2-1ubuntu3.3\n  Version table:\n *** 1.9.17p2-1ubuntu3.3 500\n        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages\n        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages",
-          "note": "The installed version is already the candidate. It is offered by the updates and security repositories."
-        }
+        {"command": "apt-cache policy sudo", "noTry": "The practice server has no package tools", "output": "sudo:\n  Installed: 1.9.17p2-1ubuntu3.3\n  Candidate: 1.9.17p2-1ubuntu3.3\n  Version table:\n *** 1.9.17p2-1ubuntu3.3 500\n        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages\n        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages", "note": "On a real server: the installed version is already the candidate. It comes from the updates and security repositories."}
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {"task": "Which file runs when you type `ls`?", "command": "which ls", "output": "/usr/bin/ls"},
+        {"task": "Is this a system that uses `apt`, or one that uses `dnf`? Find its name.", "command": "grep ID /etc/os-release", "output": "ID=ubuntu"},
+        {"task": "Find out how much room is free for an upgrade.", "command": "df -h /", "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /"}
       ]
     }
   ],

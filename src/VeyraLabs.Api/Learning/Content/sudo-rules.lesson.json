@@ -4,54 +4,152 @@
   "title": "Who may run what with sudo",
   "skill": "users-groups",
   "difficulty": 2,
-  "minutes": 11,
+  "minutes": 25,
   "summary": "Read a sudo rule, give only what is needed and edit it safely.",
   "after": [
     "users-and-groups"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /etc/sudoers.d",
+      "printf '%%ops ALL=(root) /usr/bin/systemctl restart inventory\\n' > /home/student/team-rule.txt",
+      "groupadd ops",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Reading a rule",
       "text": [
-        "A rule says who, on which hosts, as which user, may run which commands. In `%wheel ALL=(ALL:ALL) ALL`, the `%` means a group, and the last ALL means every command.",
-        "`sudo -l` shows what you may run. On Ubuntu the group that gets full rights is **sudo**."
+        "`sudo` runs a command as another account, usually `root`. Who may run what is written in **rules**.",
+        "A rule says who, on which hosts, as which account, may run which commands:",
+        "`%sudo ALL=(ALL:ALL) ALL`"
+      ],
+      "list": ["- `%sudo`: the group `sudo`. A `%` means a group, and a name without it is an account\n- the first `ALL`: on every host\n- `(ALL:ALL)`: as any account and any group\n- the last `ALL`: every command\n- `/etc/sudoers`: the main rules file\n- `sudo -l` (`--list`): what you may run"],
+      "steps": [
+        {
+          "type": "sudo -l",
+          "see": "Your own rights. Ubuntu gives full rights to members of the group `sudo`.",
+          "output": "User student may run the following commands on veyra-sim:\n    (ALL : ALL) ALL"
+        },
+        {
+          "type": "sudo cat /etc/sudoers",
+          "see": "The rules. Only root may read the file. The last line reads in every file of the folder `/etc/sudoers.d`.",
+          "output": "Defaults\tenv_reset\nroot\tALL=(ALL:ALL) ALL\n%sudo\tALL=(ALL:ALL) ALL\n@includedir /etc/sudoers.d"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo -l -U student",
+          "output": "User student may run the following commands on veyra-sim:\n    (ALL : ALL) ALL",
+          "note": "`-U` asks about another account, here your own by name."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Your account's rights come from a group. Find out which groups you are in, to see which one it is.",
+          "command": "groups",
+          "output": "student sudo"
+        }
       ]
     },
     {
       "title": "Only what is needed",
       "text": [
-        "To let a team restart one service, name the exact command with its full path, for example `%ops ALL=(root) /usr/bin/systemctl restart inventory`.",
-        "For example, `/usr/bin/systemctl *` in place of the full command would let them stop any service on the server.",
-        "Be careful with programs that can start a shell or edit any file, such as editors and pagers. Allowing one as root is close to allowing everything.",
-        "For example, in `vim`, typing `:!sh` opens a shell, and it is a root shell if `vim` was started with `sudo`."
-      ]
+        "To let a team do one job, name the exact command with its full path.",
+        "Be careful with programs that can start a shell or edit any file, such as editors and **pagers**, which show text a screen at a time. Allowing one as root is close to allowing everything."
+      ],
+      "list": ["- `%ops ALL=(root) /usr/bin/systemctl restart inventory`: members of `ops` may restart that one service\n- `/usr/bin/systemctl *`: any action on any service, which is far too much\n- `which <command>`: find a command's full path"],
+      "steps": [
+        {
+          "type": "cat team-rule.txt",
+          "see": "A narrow rule: one group, one command, with its arguments.",
+          "output": "%ops ALL=(root) /usr/bin/systemctl restart inventory"
+        }
+      ],
+      "walk": [
+        {
+          "command": "which systemctl",
+          "output": "/usr/bin/systemctl",
+          "note": "Rules need the full path."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write, in a file `restart-rule.txt`, a rule that lets the group `ops` run only `systemctl restart cups`. Show the file.",
+          "command": "echo '%ops ALL=(root) /usr/bin/systemctl restart cups' > restart-rule.txt\ncat restart-rule.txt",
+          "output": "%ops ALL=(root) /usr/bin/systemctl restart cups"
+        }
+      ],
+      "more": ["In `vim`, typing `:!sh` opens a shell. Started with `sudo`, that is a root shell."]
     },
     {
       "title": "Editing safely",
       "text": [
-        "Put rules in a file under `/etc/sudoers.d/` and edit it with `visudo -f`. It checks the syntax before saving. A mistake in the wrong line can leave nobody able to use `sudo`.",
-        "For example, with a mistyped rule `visudo -f` reports a syntax error and asks what to do, instead of saving at once.",
-        "When does a new group membership count? Ubuntu 26.04 looks it up each time you run `sudo`, so it works at once. Rocky Linux uses the groups your session started with, so there you have to sign in again."
+        "Put your own rules in a file under `/etc/sudoers.d/`, and edit it with `visudo`, which checks the writing before it saves.",
+        "A mistake in the rules can leave nobody able to use `sudo`.",
+        "When does a new group count? Ubuntu 26.04 looks it up each time you run `sudo`. Rocky Linux uses the groups your session began with, so there you sign in again."
+      ],
+      "list": ["- `sudo visudo -f /etc/sudoers.d/<name>` (`--file`): edit a rules file safely\n- `sudo visudo -c` (`--check`): check the rules in use\n- `visudo -c -f <file>`: check one file without installing it"],
+      "steps": [
+        {
+          "type": "sudo visudo -c",
+          "see": "The rules in use have no mistakes.",
+          "output": "/etc/sudoers: parsed OK"
+        },
+        {
+          "type": "sudo visudo -c -f team-rule.txt",
+          "see": "Checks a file of your own before it is used anywhere.",
+          "output": "/home/student/team-rule.txt: parsed OK"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Check that your file `restart-rule.txt` is written correctly, without putting it in use.",
+          "command": "echo '%ops ALL=(root) /usr/bin/systemctl restart cups' > restart-rule.txt\nsudo visudo -c -f restart-rule.txt",
+          "output": "/home/student/restart-rule.txt: parsed OK"
+        },
+        {
+          "task": "Write a file `bad-rule.txt` that holds `%ops ALL=(root)` with no command, and see what the check says.",
+          "command": "echo '%ops ALL=(root)' > bad-rule.txt\nsudo visudo -c -f bad-rule.txt",
+          "output": "/home/student/bad-rule.txt:1:1: syntax error\n%ops ALL=(root)\n^"
+        }
       ]
     },
     {
-      "title": "Who used sudo, and checking the rules",
+      "title": "Who used sudo",
       "text": [
-        "Each use of `sudo` is logged with the account, the folder, the user it ran as and the full command. That record is why people should use `sudo` from their own account instead of sharing the root password.",
-        "For example, a line with `student` and `COMMAND=/usr/bin/rm /srv/old.log` says who removed that file.",
-        "`sudo visudo -c` checks every rules file for mistakes. Keep a second root shell open while you change rules, so that you can repair a mistake."
+        "Each use of `sudo` is logged with the account, the folder, the account it ran as and the full command.",
+        "That record is why people should use `sudo` from their own account instead of sharing the password of `root`."
       ],
+      "list": ["- `sudo journalctl _COMM=sudo -n 1 --no-pager`: the latest use of `sudo` in the system's log\n- keep a second root shell open while you change rules, so that you can repair a mistake"],
       "walk": [
-        {
-          "command": "sudo visudo -c",
-          "output": "/etc/sudoers: parsed OK",
-          "note": "No mistakes found."
-        },
         {
           "command": "sudo journalctl _COMM=sudo -n 1 --no-pager",
           "noTry": "The practice server answers differently",
           "output": "Dec 27 19:25:43 web01 sudo[189]: student : TTY=/dev/pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/usr/bin/journalctl _COMM=sudo -n 1 --no-pager",
-          "note": "Who, from where, as whom, and exactly what."
+          "note": "On a real server: who, from where, as whom, and exactly what."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Find the full path of `journalctl`, as a rule would need it.",
+          "command": "which journalctl",
+          "output": "/usr/bin/journalctl"
+        },
+        {
+          "task": "Write a rule for the group `ops` that allows only `journalctl -u cups` as root, in `log-rule.txt`, and check it.",
+          "command": "echo '%ops ALL=(root) /usr/bin/journalctl -u cups' > log-rule.txt\nsudo visudo -c -f log-rule.txt",
+          "output": "/home/student/log-rule.txt: parsed OK"
+        },
+        {
+          "task": "Find out whether the rules in use on this server have any mistake.",
+          "command": "sudo visudo -c",
+          "output": "/etc/sudoers: parsed OK"
         }
       ]
     }

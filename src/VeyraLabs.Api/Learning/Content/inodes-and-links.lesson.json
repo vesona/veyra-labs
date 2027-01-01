@@ -29,7 +29,7 @@
         {
           "type": "ls -l paint.txt",
           "see": "The `1` after the permissions: one name points at this file.",
-          "output": "-rw-r--r-- 1 student student 10 Jan  1 03:35 paint.txt"
+          "output": "-rw-r--r-- 1 student student 10 Jan  1 03:45 paint.txt"
         },
         {
           "type": "df -i /",
@@ -59,7 +59,7 @@
         "A **hard link** is a second name for the same inode. Neither name is the original.",
         "A **symbolic link** is a small file of its own that holds a path. The path is followed when the link is used, and it can point at something that does not exist."
       ],
-      "list": ["- `ln <file> <new-name>`: make a hard link\n- `ln -s <target> <new-name>` (`--symbolic`): make a symbolic link\n- `readlink <link>`: show the path a symbolic link holds\n- a hard link cannot lead to another file system or, normally, to a folder. A symbolic link can do both"],
+      "list": ["- `echo <text> > <file>`: write a line into a file. `>>` adds one at the end\n- `ln <file> <new-name>`: make a hard link\n- `ln -s <target> <new-name>` (`--symbolic`): make a symbolic link\n- `readlink <link>`: show the path a symbolic link holds\n- a hard link cannot lead to another file system or, normally, to a folder. A symbolic link can do both"],
       "steps": [
         {
           "type": "ln paint.txt same.txt",
@@ -74,7 +74,7 @@
         {
           "type": "ls -l paint.txt same.txt shortcut",
           "see": "Both names show a link count of 2. The symbolic link starts with `l` and shows where it points.",
-          "output": "-rw-r--r-- 2 student student 10 Jan  1 03:35 paint.txt\n-rw-r--r-- 2 student student 10 Jan  1 03:35 same.txt\nlrwxrwxrwx 1 student student  9 Jan  1 03:35 shortcut -> paint.txt"
+          "output": "-rw-r--r-- 2 student student 10 Jan  1 03:45 paint.txt\n-rw-r--r-- 2 student student 10 Jan  1 03:45 same.txt\nlrwxrwxrwx 1 student student  9 Jan  1 03:45 shortcut -> paint.txt"
         }
       ],
       "walk": [
@@ -88,7 +88,7 @@
         {
           "task": "Give `week.txt` a second name, `plan.txt`, that stays good even if `week.txt` is deleted.",
           "command": "ln week.txt plan.txt\nls -l week.txt plan.txt",
-          "output": "-rw-r--r-- 2 student student 13 Jan  1 03:35 week.txt\n-rw-r--r-- 2 student student 13 Jan  1 03:35 plan.txt"
+          "output": "-rw-r--r-- 2 student student 13 Jan  1 03:45 week.txt\n-rw-r--r-- 2 student student 13 Jan  1 03:45 plan.txt"
         },
         {
           "task": "Make a link in the folder `old` called `now`, which holds the path to your `week.txt` from the top, and read the file through it.",

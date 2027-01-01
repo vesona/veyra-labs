@@ -4,58 +4,144 @@
   "title": "How a process starts and ends",
   "skill": "processes",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 25,
   "summary": "Every program is started by another process, and reports a number when it ends.",
   "after": [
     "busy-processes"
   ],
+  "machine": {
+    "setup": [
+      "printf 'notes\\n' > /home/student/notes.txt",
+      "printf 'cd /tmp\\nx=2\\n' > /home/student/child.sh",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Fork, then exec",
       "text": [
-        "A process makes a new one by **forking**: the child begins as a copy of its parent, with its own process ID. Memory is not copied up front. Both share the same pages until one of them writes (copy-on-write).",
-        "For example, `bash -c 'cd /tmp'` changes folder in the child only. Your own shell is where it was.",
-        "The child then usually calls **exec**, which replaces the program inside the process. The process ID stays the same. This is how your shell runs a command."
+        "A **process** is a running program. Each has a **process ID**, or PID, and was started by another process, its **parent**.",
+        "A process makes a new one by **forking**: the new one, the **child**, begins as a copy of its parent with its own PID.",
+        "The child then usually calls **exec**, which replaces the program inside the process. The PID stays the same. This is how your shell runs a command."
+      ],
+      "list": ["- `<name>=<value>`: set a variable, a name that holds a value. `$<name>` reads it\n- `<a>; <b>`: run one command, then the next\n- `ps`: your processes\n- `ps -o pid,ppid,comm` (`--format`): each PID, its parent's PID and the command\n- `$$`: the PID of the shell\n- `exec <command>`: replace the shell with the command\n- `bash <file>`: run a script in a child shell"],
+      "steps": [
+        {
+          "type": "ps -o pid,ppid,comm",
+          "see": "`ps` is a child of your shell: its parent's PID is the shell's PID.",
+          "output": "  PID  PPID COMMAND\n 2001   812 bash\n 2002  2001 ps"
+        },
+        {
+          "type": "echo $$",
+          "see": "The shell's own PID.",
+          "output": "2001"
+        },
+        {
+          "type": "cat child.sh",
+          "see": "A script that changes folder and sets `x`.",
+          "output": "cd /tmp\nx=2"
+        },
+        {
+          "type": "x=1; bash child.sh; pwd; echo $x",
+          "see": "The child changed its own copy. Your folder and your `x` are unchanged.",
+          "output": "/home/student\n1"
+        }
       ],
       "walk": [
         {
-          "command": "sh -c 'echo parent=$$; sh -c \"echo child=\\$\\$ of \\$PPID\"; true'",
-          "output": "parent=930\nchild=931 of 930",
-          "note": "The child has a new ID and knows its parent's."
-        },
-        {
           "command": "bash -c 'exec echo replaced; echo never'",
           "output": "replaced",
-          "note": "exec replaced the shell, so nothing was left to run the second command."
+          "note": "`exec` replaced the shell with `echo`, so nothing was left to run the second command."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Find the PID of the process that started your shell.",
+          "command": "ps -o pid,ppid,comm",
+          "output": "  PID  PPID COMMAND\n 2001   812 bash\n 2002  2001 ps"
+        }
+      ],
+      "more": ["Memory is not copied at once when a process forks. Both share it until one of them writes to it."]
     },
     {
       "title": "The exit status",
       "text": [
-        "A process ends with a status from 0 to 255. **0** means success and anything else means failure. The shell keeps the last one in `$?`.",
-        "The shell uses `127` for a command it cannot find, `126` for one it found but cannot run, and `128 + N` when signal number N ended it."
+        "A process ends with an **exit status**, a number from 0 to 255. **0** means success and anything else means failure.",
+        "The shell keeps the last one in `$?`, and uses a few numbers of its own."
+      ],
+      "list": ["- `127`: no command by that name\n- `126`: found, but it cannot be run\n- `128 + N`: signal number N ended it. A **signal** is a short message to a process\n- `echo $?`: show the last status"],
+      "steps": [
+        {
+          "type": "ls /nowhere; echo $?",
+          "see": "A failure has a status that is not 0. Which number is the command's own choice.",
+          "output": "2\nls: cannot access '/nowhere': No such file or directory"
+        },
+        {
+          "type": "./notes.txt; echo $?",
+          "see": "Found, but the file has no permission to be run.",
+          "output": "126\nbash: ./notes.txt: Permission denied"
+        }
       ],
       "walk": [
         {
           "command": "nosuchcmd; echo $?",
-          "output": "bash: nosuchcmd: command not found\n127",
-          "note": "Not found."
+          "output": "nosuchcmd: command not found\n127",
+          "note": "There is no command of that name."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Run a child shell that ends with status 3, and show the status.",
+          "command": "bash -c 'exit 3'; echo $?",
+          "output": "3"
         },
         {
-          "command": "./notes.txt; echo $?",
-          "noTry": "The practice server has no such command",
-          "output": "bash: ./notes.txt: Permission denied\n126",
-          "note": "Found, but there is no execute permission."
+          "task": "Make the shell report that it found no command called `nothing-here`.",
+          "command": "nothing-here; echo $?",
+          "output": "127\nnothing-here: command not found"
         }
       ]
     },
     {
       "title": "Zombies",
       "text": [
-        "When a child exits, the kernel keeps its status until the parent collects it with a **wait** call. Until then it is a **zombie**, shown with state `Z`. It runs nothing and holds no memory of its own, only an entry in the process table.",
-        "For example, a service that starts helpers and never waits for them collects rows of `Z` in `ps`, and restarting that service clears them.",
-        "If the parent exits first, the child is adopted by process 1 (or a nearer process that has asked to do this job), which waits for it."
+        "When a child ends, the system keeps its exit status until the parent collects it. Until then it is a **zombie**, shown with the state `Z`.",
+        "A zombie runs nothing and holds no memory of its own, only an entry in the list of processes. Killing it does nothing, because it has already ended.",
+        "If the parent ends first, the child is adopted, usually by process 1, which collects it."
+      ],
+      "list": ["- `ps -o pid,ppid,stat,comm`: also show each **state**. `R` running, `S` sleeping, `Z` zombie\n- `ps -p <pid>` (`--pid`): one process"],
+      "goals": [
+        {
+          "task": "See the state of your own processes.",
+          "command": "ps -o pid,stat,comm",
+          "output": "  PID STAT COMMAND\n 2001 Ss   bash\n 2002 R+   ps"
+        },
+        {
+          "task": "Find out which command process 1 is.",
+          "command": "ps -p 1 -o pid,comm",
+          "output": "  PID COMMAND\n    1 systemd"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Which process is the parent of the one that lists your processes?",
+          "command": "ps -o pid,ppid,comm",
+          "output": "  PID  PPID COMMAND\n 2001   812 bash\n 2002  2001 ps"
+        },
+        {
+          "task": "Find the status that a command ends with when it cannot be found.",
+          "command": "qqq; echo $?",
+          "output": "127\nqqq: command not found"
+        },
+        {
+          "task": "Find out what happens to your variable `n`, set to 5, when a child shell sets its own `n` to 9.",
+          "command": "n=5\nbash -c 'n=9'\necho $n",
+          "output": "5"
+        }
       ]
     }
   ],

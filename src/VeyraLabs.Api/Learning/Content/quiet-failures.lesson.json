@@ -64,7 +64,7 @@
         "A service's settings file is its **unit**. A line in it can send errors to a file, and a small extra file, called a **drop-in**, can add such a line.",
         "Where the words go is decided by the script, or by the unit that runs it, so read both. When both say something, the script is closer to the program and wins."
       ],
-      "list": ["- `systemctl cat <service>`: show the unit with its drop-ins\n- `StandardError=append:<file>`: send errors to the end of a file\n- `ExecStart=<program>`: what the service runs"],
+      "list": ["- `systemctl cat <service>`: show the unit with its drop-ins\n- `<command> | grep <text>`: a **pipe**, `|`, hands what one command prints to the next\n- `StandardError=append:<file>`: send errors to the end of a file\n- `ExecStart=<program>`: what the service runs"],
       "steps": [
         {
           "type": "systemctl cat sync",
@@ -102,14 +102,14 @@
         {
           "type": "ls -ld /srv/exports",
           "see": "Only `root` may create files here, and the job runs as `jobs`.",
-          "output": "drwxr-xr-x 2 root root 4096 Jan  1 03:33 /srv/exports"
+          "output": "drwxr-xr-x 2 root root 4096 Jan  1 03:45 /srv/exports"
         }
       ],
       "goals": [
         {
           "task": "`quiet.sh` writes into `/srv/notes`. Find out, from the folder itself, whether `jobs` may write there.",
           "command": "ls -ld /srv/notes",
-          "output": "drwxr-xr-x 2 root root 4096 Jan  1 03:33 /srv/notes"
+          "output": "drwxr-xr-x 2 root root 4096 Jan  1 03:45 /srv/notes"
         },
         {
           "task": "Make it possible for `jobs`, and nobody else new, to write in `/srv/notes`. Run `quiet.sh` again and check the status.",

@@ -4,56 +4,101 @@
   "title": "Signing in with SSH keys",
   "skill": "authentication",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 30,
   "summary": "A key pair lets you sign in without sending a secret to the server. Keep the private key secret, and do not let others change the server's list of public keys.",
   "after": [
     "file-permissions",
     "users-and-groups"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /home/student/.ssh /etc/ssh/sshd_config.d",
+      "chmod 700 /home/student/.ssh",
+      "printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJexample student@laptop\\n' > /home/student/laptop.pub",
+      "printf 'Include /etc/ssh/sshd_config.d/*.conf\\nPasswordAuthentication no\\nX11Forwarding no\\n' > /etc/ssh/sshd_config",
+      "printf 'X11Forwarding yes\\n' > /etc/ssh/sshd_config.d/10-screen.conf",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "The pair",
       "text": [
-        "`ssh-keygen` makes two files. The **private key** stays on your own machine. The **public key** goes into `~/.ssh/authorized_keys` on each server that should let you in.",
-        "For example, you sign in to ten servers from one laptop. The file `id_ed25519` stays on the laptop the whole time.",
-        "At sign-in your machine proves it holds the private key by signing. The key itself is never sent."
+        "**SSH** is the usual way to sign in to a server from another computer. Instead of a password, you can use a pair of **keys**, two files made to go together.",
+        "The **private key** stays on your own computer. The **public key** is copied to each server that should let you in.",
+        "At sign-in your computer proves that it holds the private key. The key itself is never sent."
+      ],
+      "list": [
+        "- `cat <file> >> <other-file>`: add the text of one file to the end of another\n- `ssh-keygen -t ed25519`: make a pair of keys\n- `~/.ssh/id_ed25519`: the private key. Never give it away\n- `~/.ssh/id_ed25519.pub`: the public key, safe to give away\n- `~/.ssh/authorized_keys`: on the server, the public keys that may sign in\n- `ssh-keygen -lf <file>` (`-l` list, `-f` file): show a key's **fingerprint**, a short form to compare keys by"
+      ],
+      "steps": [
+        {"type": "cat laptop.pub", "see": "A public key, one line: its kind, the key, and a comment. This one is made up for practice.", "output": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJexample student@laptop"}
       ],
       "walk": [
-        {
-          "command": "ssh-keygen -lf ~/.ssh/id_ed25519.pub",
-          "output": "256 SHA256:PpD/vFoPJRB1K9pLBka8WgDRX8lgC1jCYHvAs2dTDjQ sam@laptop (ED25519)",
-          "note": "The fingerprint: a short way to compare keys."
-        }
+        {"command": "ssh-keygen -lf ~/.ssh/id_ed25519.pub", "noTry": "The practice server has no SSH key tools", "output": "256 SHA256:PpD/vFoPJRB1K9pLBka8WgDRX8lgC1jCYHvAs2dTDjQ sam@laptop (ED25519)", "note": "On a real computer: the fingerprint of a public key."}
+      ],
+      "goals": [
+        {"task": "Let the key in `laptop.pub` sign in to your account, by adding it to the right file. Then show that file.", "command": "cat laptop.pub >> .ssh/authorized_keys\ncat .ssh/authorized_keys", "output": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJexample student@laptop"}
       ]
     },
     {
       "title": "Protecting the private half",
       "text": [
-        "A **passphrase** encrypts the private key file, so a copied file is not enough on its own. `ssh-add` puts the unlocked key into `ssh-agent`, a helper program, so you type the passphrase only once while the agent runs.",
-        "For example, `ssh-add` asks for the passphrase once in the morning, and the sign-ins after it do not ask again.",
-        "SSH refuses a private key that others can read."
+        "A **passphrase** is a password that encrypts the private key file, so that a copied file is not enough on its own.",
+        "`ssh-agent` is a helper program that holds the unlocked key, so that you type the passphrase once. SSH refuses a private key that others can read."
+      ],
+      "list": [
+        "- `ssh-add`: unlock the key and hand it to the agent\n- `chmod 600 <file>`: only you may read and write it\n- `ls -l <file>`: check who may read it"
       ],
       "walk": [
-        {
-          "command": "ssh-keygen -y -f ~/.ssh/id_ed25519",
-          "output": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/sam/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"/home/sam/.ssh/id_ed25519\": bad permissions",
-          "note": "`-y` prints the public key from a private key. Here it refuses because others can read the file. `chmod 600` fixes that. If someone may have copied the key, replace it and remove the old public key from your servers."
-        }
+        {"command": "ssh-keygen -y -f ~/.ssh/id_ed25519", "noTry": "The practice server has no SSH key tools", "output": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/sam/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"/home/sam/.ssh/id_ed25519\": bad permissions", "note": "On a real computer. `-y` prints the public key from a private key, and here refuses because others can read the file."}
+      ],
+      "goals": [
+        {"task": "Make your copy of the public key, `laptop.pub`, readable and writable by you alone, and check.", "command": "chmod 600 laptop.pub\nls -l laptop.pub", "output": "-rw------- 1 student student 61 Jan  1 03:45 laptop.pub"}
+      ],
+      "more": [
+        "If a private key may have been copied, make a new pair and remove the old public key from your servers."
       ]
     },
     {
       "title": "On the server",
       "text": [
-        "With `StrictModes`, on by default, `sshd` also ignores keys when the user's files or home directory can be written by others, because someone else could add a key.",
-        "For example, the whole `devs` group can write to Kim's `authorized_keys`. Kim's key is then ignored and the server asks for a password.",
-        "`PasswordAuthentication no` turns off the password method. Keyboard-interactive sign-in can also ask for a password, so check that `KbdInteractiveAuthentication` is `no` too, as Ubuntu ships it. With both off, password guessing over SSH no longer works, unless a `Match` block turns one back on. Check the files with `sudo sshd -t`, then apply them with `sudo systemctl restart ssh`. Keep your current session open and test a new one before you close it. The program on the server that accepts these sign-ins is `sshd`. Its main settings file is `/etc/ssh/sshd_config`. Ubuntu reads the files in `/etc/ssh/sshd_config.d/` first, and the first value found wins, so check those too. `sudo sshd -T` shows the settings that will really be used.",
-        "For example, a file in `sshd_config.d` says `X11Forwarding yes` and the main file says `no` further down. Forwarding is on."
+        "The program on the server that accepts sign-ins is `sshd`. With `StrictModes`, on by default, it ignores your keys if others can write to your home folder or to your SSH files, because they could add a key.",
+        "Its main settings file is `/etc/ssh/sshd_config`. Files in `/etc/ssh/sshd_config.d/` are read first on Ubuntu, and **the first value found wins**."
+      ],
+      "list": [
+        "- `ls -ld <folder>`: who may write in a folder\n- `grep -r <text> <folder>` (`--recursive`): search every file in a folder\n- `PasswordAuthentication no`: no sign-in by password\n- `KbdInteractiveAuthentication no`: also no password asked for another way\n- `sudo sshd -t` (`-t` test): check the settings files for mistakes\n- `sudo sshd -T`: show the settings that will really be used\n- `sudo systemctl restart ssh`: apply changes"
+      ],
+      "steps": [
+        {"type": "ls -ld . .ssh", "see": "Your home folder and `.ssh`. Neither may be writable by others.", "output": "drwxr-x--- 4 student student 4096 Jan  1 03:45 .\ndrwx------ 2 student student 4096 Jan  1 03:45 .ssh"},
+        {"type": "cat /etc/ssh/sshd_config", "see": "The main file. Its first line reads in the folder of extra files.", "output": "Include /etc/ssh/sshd_config.d/*.conf\nPasswordAuthentication no\nX11Forwarding no"},
+        {"type": "cat /etc/ssh/sshd_config.d/10-screen.conf", "see": "An extra file, read first, and so it wins over the main file.", "output": "X11Forwarding yes"}
+      ],
+      "goals": [
+        {"task": "Find every line about `X11Forwarding`, and decide which value is used.", "command": "grep -r X11Forwarding /etc/ssh", "output": "/etc/ssh/sshd_config:X11Forwarding no\n/etc/ssh/sshd_config.d/10-screen.conf:X11Forwarding yes", "note": "The file in `sshd_config.d` is read first, so the value is `yes`."}
+      ],
+      "more": [
+        "Keep your current session open, and test a new sign-in before you close it. With password sign-in off, guessing passwords over SSH no longer works."
       ]
     },
     {
       "title": "Which server is this?",
       "text": [
-        "The server has its own key pair. On first contact you are shown its fingerprint and asked to accept it. The server's public key is then saved in `known_hosts`. A later change can mean the server was reinstalled or given new keys, another machine now has that address, or someone is in between (a man-in-the-middle attack). Find out which before accepting it."
+        "The server has its own key pair. On first contact you are shown its fingerprint and asked to accept it. Its public key is then saved in `~/.ssh/known_hosts`.",
+        "A later change can mean the server was reinstalled, another machine now has the address, or someone is in between. Find out which before accepting it."
+      ],
+      "list": [
+        "- `~/.ssh/known_hosts`: server keys you have accepted\n- `ssh <user>@<server>`: sign in"
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above, and no goal says which command to use."
+      ],
+      "goals": [
+        {"task": "Find out whether password sign-in is turned off in the main settings file.", "command": "grep PasswordAuthentication /etc/ssh/sshd_config", "output": "PasswordAuthentication no"},
+        {"task": "Make sure that only you may do anything in the folder `.ssh`, and check.", "command": "chmod 700 .ssh\nls -ld .ssh", "output": "drwx------ 2 student student 4096 Jan  1 03:45 .ssh"}
       ]
     }
   ],

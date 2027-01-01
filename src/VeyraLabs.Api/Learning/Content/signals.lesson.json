@@ -4,69 +4,160 @@
   "title": "Signals: asking a process to stop",
   "skill": "processes",
   "difficulty": 2,
-  "minutes": 11,
+  "minutes": 25,
   "summary": "A signal is a short message to a process. Some can be handled, two cannot.",
   "after": [
     "process-birth"
   ],
+  "machine": {
+    "setup": [
+      "printf '[Unit]\\nDescription=Nap\\n[Service]\\nExecStart=/usr/bin/sleep 600\\n' > /etc/systemd/system/nap.service",
+      "systemctl daemon-reload",
+      "systemctl start nap"
+    ]
+  },
   "parts": [
     {
       "title": "What a signal does",
       "text": [
-        "The kernel delivers a **signal** to a process. For each signal the process keeps the default action, ignores it, or runs its own handler.",
-        "`kill <pid>` sends `SIGTERM` unless you name another. A service can handle it: finish the current request, close files, then exit."
+        "A **process** is a running program. Each has a number, its **process ID** or PID. A **signal** is a short message that the system delivers to a process.",
+        "For each signal a process does one of three things: takes the **default action**, which is often to end, ignores it, or runs code of its own, called a **handler**."
+      ],
+      "list": ["- `kill <pid>`: send `SIGTERM`, a polite request to end\n- `kill -<name> <pid>`: send another signal, as in `kill -HUP 812`\n- `kill -l <number>` (`--list`): the name of a signal number\n- `ps`: list your processes with their PIDs\n- `pgrep -l <name>` (`--list-name`): find processes by name"],
+      "steps": [
+        {
+          "type": "ps",
+          "see": "Your own processes: the shell, and `ps` itself.",
+          "output": "  PID TTY          TIME CMD\n 2001 pts/0    00:00:00 bash\n 2002 pts/0    00:00:00 ps"
+        },
+        {
+          "type": "kill -l 15",
+          "see": "Signal 15 is `TERM`, short for `SIGTERM`.",
+          "output": "TERM"
+        },
+        {
+          "type": "pgrep -l sshd",
+          "see": "The PID and name of the program that accepts sign-ins from other computers.",
+          "output": "812 sshd"
+        }
       ],
       "walk": [
         {
-          "command": "sleep 30 & kill $!; wait $!; echo $?",
-          "output": "[1] 935\n[1]+  Terminated              sleep 30\n143",
-          "note": "143 is 128 + 15, the number of SIGTERM."
+          "command": "bash -c 'trap \"echo caught\" TERM; kill -TERM $$'",
+          "noTry": "The practice server cannot do this",
+          "output": "caught",
+          "note": "On a real server: `trap` gives the shell a handler, and `$$` is its own PID. With a handler, TERM does not end it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the name of signal number 2.",
+          "command": "kill -l 2",
+          "output": "INT"
         },
         {
-          "command": "bash -c 'trap \"echo caught\" TERM; kill -TERM $$; echo still here'",
-          "output": "caught\nstill here",
-          "note": "With a handler, TERM does not end the process."
+          "task": "Find the PID of `sshd`.",
+          "command": "pgrep -l sshd",
+          "output": "812 sshd"
         }
       ]
     },
     {
       "title": "The two that cannot be refused",
       "text": [
-        "`SIGKILL` and `SIGSTOP` cannot be caught, blocked or ignored. `SIGKILL` ends the process with no chance to clean up, so files may be left half written. `SIGSTOP` freezes it until `SIGCONT`.",
-        "For example, a copy stopped with `kill -9` leaves half a file at the destination."
+        "`SIGKILL` and `SIGSTOP` cannot be caught, blocked or ignored. `SIGKILL` ends the process with no chance to clean up, so files may be left half written.",
+        "`SIGSTOP` freezes a process until it gets `SIGCONT`, which lets it continue."
+      ],
+      "list": ["- `SIGTERM`, 15: please end. Can be handled\n- `SIGKILL`, 9: end now. Cannot be handled\n- `SIGSTOP`, 19: freeze. Cannot be handled\n- `SIGCONT`, 18: continue"],
+      "steps": [
+        {
+          "type": "kill -l 9",
+          "see": "Signal 9 is `KILL`.",
+          "output": "KILL"
+        }
       ],
       "walk": [
         {
           "command": "sleep 30 & kill -9 $!; wait $!; echo $?",
-          "output": "[1] 938\n[1]+  Killed                  sleep 30\n137",
-          "note": "128 + 9."
+          "noTry": "The practice server has no background jobs",
+          "output": "bash: line 1: 20419 Killed                  sleep 30\n137",
+          "note": "On a real server: `&` starts a program in the background and `$!` is its PID. The shell then reports 128 plus the signal, here 9."
         }
-      ]
+      ],
+      "goals": [
+        {
+          "task": "Find the number of `SIGKILL` and the number of `SIGTERM`.",
+          "command": "kill -l KILL\nkill -l TERM",
+          "output": "9\n15"
+        }
+      ],
+      "more": ["Try `SIGTERM` first. Use `SIGKILL` only for a process that does not answer."]
     },
     {
       "title": "Signals you meet by accident",
       "text": [
-        "Ctrl+C sends `SIGINT` to the foreground programs and Ctrl+Z sends `SIGTSTP`. Closing a terminal sends `SIGHUP`, which many services also use to mean \"read your settings again\". Writing to a pipe that no one reads raises `SIGPIPE`.",
-        "Each signal has a number: `SIGINT` is 2, `SIGKILL` 9 and `SIGTERM` 15. For example, a shell shows `137`, which is 128 + 9, after `kill -9`."
+        "Keys and events send signals too. When a signal ends a program, the shell reports `128` plus the signal's number as the exit status, which is the number `$?` holds."
+      ],
+      "list": ["- `Ctrl+C`: `SIGINT`, 2, ends the program in front\n- `Ctrl+Z`: `SIGTSTP`, pauses it\n- closing a terminal: `SIGHUP`, 1. Many services treat it as \"read your settings again\"\n- writing to a pipe that nobody reads: `SIGPIPE`, 13"],
+      "goals": [
+        {
+          "task": "A program in a pipe ended with status 141. Find the name of the signal that ended it.",
+          "command": "kill -l 13",
+          "output": "PIPE",
+          "note": "141 is 128 plus 13."
+        }
       ]
     },
     {
-      "title": "Finding processes and stopping services",
+      "title": "Stopping services",
       "text": [
-        "`pgrep -a <name>` lists matching processes with their IDs, and `pkill <name>` signals all of them. Check with `pgrep` first, because a short name can match more than you meant.",
-        "For a service, use `systemctl stop` and not `kill`. It signals every process of the service, waits, and sends `SIGKILL` only to what is still there after `TimeoutStopSec`, often 90 seconds. It also knows the service was stopped on purpose, so it does not restart it.",
-        "For example, a worker that does not answer `SIGTERM` makes `systemctl restart` wait, and the journal then says it was killed with signal 9."
+        "A **service** is a program that `systemd`, the service manager, runs. Use `systemctl stop` for it, and not `kill`.",
+        "`systemctl stop` signals every process of the service and waits. What is still there after the stop timeout, often 90 seconds, gets `SIGKILL`."
       ],
-      "walk": [
+      "list": ["- `systemctl is-active <service>`: whether it runs\n- `sudo systemctl stop <service>`: stop it properly\n- `pgrep -a <name>` (`--list-full`): PIDs with the whole command\n- `pkill <name>`: signal every process that matches. Look with `pgrep` first"],
+      "steps": [
         {
-          "command": "pgrep -a sleep",
-          "output": "122 sleep 100",
-          "note": "The process ID and its command."
+          "type": "systemctl is-active nap",
+          "see": "A small service for practice, called `nap`, is running.",
+          "output": "active"
         },
         {
-          "command": "pkill sleep; pgrep -a sleep; echo $?",
-          "output": "1",
-          "note": "Nothing matches any more, so `pgrep` ends with status 1."
+          "type": "sudo systemctl stop nap",
+          "see": "Stops it. Nothing is printed.",
+          "output": ""
+        },
+        {
+          "type": "systemctl is-active nap",
+          "see": "It is no longer running.",
+          "output": "inactive"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Start `nap` again, then stop it properly, and check that it is stopped.",
+          "command": "sudo systemctl start nap\nsudo systemctl stop nap\nsystemctl is-active nap",
+          "output": "inactive"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": ["These use everything from the parts above, and no goal says which command to use."],
+      "goals": [
+        {
+          "task": "Find the names of signals 1 and 19.",
+          "command": "kill -l 1\nkill -l 19",
+          "output": "HUP\nSTOP"
+        },
+        {
+          "task": "Make sure that the service `nap` is not running.",
+          "command": "sudo systemctl stop nap\nsystemctl is-active nap",
+          "output": "inactive"
+        },
+        {
+          "task": "Find the PID of `sshd` together with the whole command it was started with.",
+          "command": "pgrep -a sshd",
+          "output": "812 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
         }
       ]
     }

@@ -67,8 +67,8 @@
       ],
       "goals": [
         {
-          "task": "A site runs in two availability zones. Which of these does the second zone protect you from: a power cut in one site, or someone deleting the customer table?",
-          "answer": "The power cut. A deletion is copied to both, so for that you need a backup."
+          "task": "A site must stay up when one of the provider's buildings loses power, and its records must survive a wrong delete. What do you arrange for each?",
+          "answer": "- the power cut: run the site in a second availability zone\n- the wrong delete: a backup"
         }
       ]
     },
@@ -82,8 +82,8 @@
       ],
       "goals": [
         {
-          "task": "A rented server's remote desktop port is open to the whole internet, with a strong password. What would you change?",
-          "answer": "Allow only the addresses that need to sign in. A strong password does not stop others from trying."
+          "task": "A database on a rented server can be reached from the whole internet. Only the web server beside it uses the database. From where should its port be open, and why is the database's password not enough?",
+          "answer": "From the web server's address only. A password does not stop strangers from trying, or from using a fault in the database program."
         }
       ]
     },

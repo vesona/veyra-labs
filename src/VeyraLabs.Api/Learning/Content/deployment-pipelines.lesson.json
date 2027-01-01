@@ -54,9 +54,9 @@
       ],
       "goals": [
         {
-          "task": "A push deploys although the tests fail. Why?",
-          "record": "jobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - run: ./run-tests.sh\n  deploy:\n    runs-on: self-hosted\n    steps:\n      - run: ./deploy.sh",
-          "answer": "The `deploy` job has no `needs: test`, so it does not wait for the tests."
+          "task": "One push starts both jobs. In which order do they run, and what happens to `deploy` when a test fails?",
+          "record": "jobs:\n  deploy:\n    needs: test\n    runs-on: self-hosted\n    steps:\n      - run: ./deploy.sh\n  test:\n    runs-on: self-hosted\n    steps:\n      - run: ./run-tests.sh",
+          "answer": "First `test`, then `deploy`, whatever their order in the file. When a test fails, the second job is skipped."
         }
       ]
     },
@@ -98,8 +98,8 @@
       ],
       "goals": [
         {
-          "task": "A new version's process is running, but it cannot reach its database. What would stop it from replacing the old one?",
-          "answer": "A health check that the app answers, and that fails when the database cannot be reached. Looking at whether the process runs is not enough."
+          "task": "The new version answers at first and breaks after ten minutes. Which way of deploying lets you send the visitors back at once, and what must you not have done yet?",
+          "answer": "Blue-green. The old version still runs beside the new one, as long as you have not removed it."
         }
       ],
       "more": [
@@ -131,8 +131,8 @@
       ],
       "goals": [
         {
-          "task": "A second job needs the version number that the first job worked out. It already waits for the first job. What else must happen?",
-          "answer": "The first job writes the value to the output file and lists it under its outputs. The second reads it through the name of the job it waits for."
+          "task": "The first job builds `app.zip`. The second job waits for it, and then cannot find the file. Why not?",
+          "answer": "Each job begins with its own folder, so the file stayed with the first job. It has to be handed on, like a value."
         },
         {
           "task": "Put these in a safe order:\n- move visitors to the new version\n- run the tests\n- ask the new version if it is healthy\n- build the image",

@@ -131,12 +131,12 @@
       ],
       "goals": [
         {
-          "task": "A role may read and list `arn:aws:s3:::photos/*`. Opening a photo works, but listing the bucket is refused. What is wrong?",
-          "answer": "Listing is asked of the bucket itself. The role needs it on `arn:aws:s3:::photos`, without the slash and star."
+          "task": "A role may use `s3:GetObject` on `arn:aws:s3:::photos`. Still, every photo it opens is refused. What is wrong?",
+          "answer": "Reading is asked of the files, not of the bucket. Their ARN goes on after a slash: `arn:aws:s3:::photos/*`."
         },
         {
-          "task": "You want a role never to delete a bucket, whatever policies are attached to it later. What do you add?",
-          "answer": "A statement with Deny for `s3:DeleteBucket`, because a Deny that matches always wins."
+          "task": "One policy of a role allows everything in S3. Another denies `s3:DeleteObject`. Today a colleague adds a third one that allows `s3:DeleteObject`. Can the role delete files now?",
+          "answer": "No. A Deny that matches wins over every Allow, however many there are and whenever they were added."
         }
       ]
     }

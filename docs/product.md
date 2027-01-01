@@ -12,6 +12,14 @@ The owner's standing decisions. Change them only when the owner says so.
   complex for this product. Scripting for admin work stays.
 - Quality that makes someone want to use it beats everything else. A few solid things beat many thin ones.
 
+## Teaching
+
+- **Practical ability is what Veyra Labs is for.** Everything, lessons included, centres on practice.
+- **Independence first.** Explain how a thing works, show real examples, then give goals and let the learner work out how.
+  Do not have them copy every command.
+- **Clarity comes first when teaching; simplicity only supports it.** Give the real term, then say what it means. An extra
+  sentence or example that makes something clear is worth its space.
+
 ## How it behaves
 
 - Actions have consequences you can see in the room. Grade the result, never the commands typed, and accept any valid

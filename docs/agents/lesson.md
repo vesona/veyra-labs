@@ -25,19 +25,40 @@ A word to replace is lowercase in angle brackets, with hyphens for spaces: `<new
 first lesson of a track that uses one says not to type the brackets. A `walk` command never holds one. Text quoted from a
 man page or from real output stays as the system prints it.
 
-## Teach by doing
+## Practice first, independence first
 
-A part teaches in this order: say what the thing is and why you would want it (`text`), have the learner do it one small
-step at a time (`steps`), name the parts once they have seen them (a step's `then`, beside its output, or the part's
-`then`), and let them do something slightly different alone (`exercise`). Lists of options come after the doing.
+Practical ability is what Veyra Labs is for, and the learner gets there by working things out, not by copying. **Clarity
+comes first; simplicity only supports it.** Each part goes in this order:
 
-A step is `{"type": "ls -l", "see": "What happens, in a sentence.", "output": "real lines", "then": ["..."]}`. For
-anything that is not a line at the prompt, use `"do": "Hold Ctrl and press O."` in place of `type`. A test types every
-step, in order, on the practice server.
+1. **What it is and why** you would want it, in everyday words (`text`).
+2. **How it works**, with real examples and their results (`steps`). An easy part needs one or two, a hard one several,
+   each adding one idea.
+3. **What do you think it prints?** One or two predictions close to the examples, answer hidden (`walk`).
+4. **The short list** of the options or signs of this part (the part's `then`).
+5. **Goals** the learner works out alone, easier first (`goals`). A goal says what to reach, never what to type.
+   Everything it needs is explained before it, here or in an earlier lesson. Examples do not give the goals away: they use
+   another file or other words.
 
-No paragraph holds more than 3 pieces of code or 60 words: make a list of it, or teach one piece at a time. A test holds
-this for lessons with `steps` and lists the rest (`--filter FullyQualifiedName~No_paragraph --logger
-"console;verbosity=detailed"`).
+The shapes:
+
+- a step: `{"type": "grep failed access.log", "see": "What happens.", "output": "real lines", "then": ["..."]}`. A key or a
+  press is `"do"` in place of `"type"`. Write a long row of steps only where the learner cannot work it out, such as the
+  first time in `nano`, `vim` or a new tool.
+- a prediction: `{"command": "grep -c ben access.log", "output": "2", "note": "Why."}`
+- a goal: `{"task": "Find every line about ben.", "command": "grep ben access.log", "output": "what it prints", "note":
+  "optional"}`. The page hides the command and the output until each is asked for.
+
+A test runs every step, question and goal, in order, on the practice server.
+
+### Wording
+
+- Give the real term, then say what it means: "`-i` (`--ignore-case`): case-insensitive, so `login`, `Login` and `LOGIN`
+  all match". Show an option's long name where Rocky has one.
+- A term in a list is explained before the list. Say what a match is before saying that `-v` shows the lines without one.
+- A definition is true everywhere, not only in this app. A hint about using the app is short and apart from the teaching.
+- No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit: split it or show it. A test
+  holds this for lessons with `steps` or `goals` and lists the rest (`--filter FullyQualifiedName~No_paragraph --logger
+  "console;verbosity=detailed"`).
 
 ## The questions
 

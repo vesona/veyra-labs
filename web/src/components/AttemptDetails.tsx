@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Check, X } from 'lucide-react'
 import { OtherWays, Part, RootCause, WhatYouDid } from './AfterJob'
 import { Fold } from './disclosure'
+import { ScoreLines } from './ScoreLines'
 import { skillName, when, type Attempt } from '../lib/api'
 
 /** One sentence on why the attempt stands where it does, from what was recorded and nothing else. */
@@ -41,11 +42,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
               </ul>
             </Part>
             {a.status !== 'walked' && <Part small title={`Score ${card.score} and ${card.xp} XP`}>
-              <dl>
-                {card.breakdown.map((b) => (
-                  <div key={b.label} className="flex justify-between gap-3"><dt>{b.label}</dt><dd className="tabular-nums">{b.label.startsWith('Hints used') && !b.points ? '' : `${b.points > 0 ? '+' : ''}${b.points}`}</dd></div>
-                ))}
-              </dl>
+              <ScoreLines of={card} />
             </Part>}
             {a.skillChanges.length > 0 && (
               <Part small title="Effect on your skills">

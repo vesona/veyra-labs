@@ -209,12 +209,17 @@ public class RhcsaTaughtFirstTests
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "web", "src", "lib", "rhcsaHelp.ts"))) folder = folder.Parent;
+        var help = File.ReadAllText(Path.Combine(folder!.FullName, "web", "src", "lib", "rhcsaHelp.ts"));
         // A row is: [/which tasks/, ['lesson', 'lesson'], ['manual pages']],
-        var rows = Regex.Matches(File.ReadAllText(Path.Combine(folder!.FullName, "web", "src", "lib", "rhcsaHelp.ts")), @"^\s*\[/(.*)/, \[(.*?)\], \[", RegexOptions.Multiline)
-            .Select(row => (Fits: new Regex(row.Groups[1].Value), Lessons: Regex.Matches(row.Groups[2].Value, "'([^']+)'")
-                .Select(l => l.Groups[1].Value.StartsWith("rocky-", StringComparison.Ordinal) ? l.Groups[1].Value : "rhcsa-" + l.Groups[1].Value).ToArray()))
+        var rows = Regex.Matches(help, @"^\s*\[/(.*)/, \[(.*?)\], \[", RegexOptions.Multiline)
+            .Select(row => (Fits: new Regex(row.Groups[1].Value), Lessons: Regex.Matches(row.Groups[2].Value, "'([^']+)'").Select(l => Id(l.Groups[1].Value)).ToArray()))
             .ToArray();
+        // And what one task needs besides: 'task': 'lesson lesson',
+        var also = Regex.Matches(help, @"^\s*'([\w-]+)': '([\w -]+)',", RegexOptions.Multiline)
+            .ToDictionary(row => row.Groups[1].Value, row => row.Groups[2].Value.Split(' ').Select(Id).ToArray());
         Assert.NotEmpty(rows);
+        Assert.NotEmpty(also);
+        static string Id(string lesson) => lesson.StartsWith("rocky-", StringComparison.Ordinal) ? lesson : "rhcsa-" + lesson;
 
         var read = new HashSet<string>();
         var early = new List<string>();
@@ -225,7 +230,8 @@ public class RhcsaTaughtFirstTests
             read.UnionWith(each.Lessons ?? []);
             foreach (var id in each.Tasks ?? [])
             {
-                var named = rows.FirstOrDefault(r => r.Fits.IsMatch(id["rhcsa-".Length..])).Lessons ?? [];
+                var task = id["rhcsa-".Length..];
+                var named = (rows.FirstOrDefault(r => r.Fits.IsMatch(task)).Lessons ?? []).Concat(also.GetValueOrDefault(task) ?? []);
                 early.AddRange(named.Where(l => !read.Contains(l)).Select(l => $"day {day}, {id}: names {l}, which comes later"));
             }
         }

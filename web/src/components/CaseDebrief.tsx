@@ -6,6 +6,7 @@ import { BoardResult, useBoardCheck, type Pin } from './EvidenceBoard'
 import { stamp, type Option } from '../lib/investigation'
 import { ExplanationReview, TutorChat } from './Debrief'
 import { Fold } from './disclosure'
+import { ScoreLines } from './ScoreLines'
 import SkillsLearned from './SkillsLearned'
 import { WhatYouDid } from './AfterJob'
 import { Alert, RuledLabel, Title, cn } from './ui'
@@ -27,11 +28,7 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board, 
         </div>
         <Score value={card.score} fresh={fresh} />
       </div>
-      <dl className="mt-3 text-sm">
-        {card.breakdown.map((b) => (
-          <div key={b.label} className="flex justify-between gap-3 py-0.5"><dt className="text-muted">{b.label}</dt><dd className="tabular-nums">{b.label.startsWith('Hints used') && !b.points ? '' : `${b.points > 0 ? '+' : ''}${b.points}`}</dd></div>
-        ))}
-      </dl>
+      <ScoreLines of={card} className="mt-3 text-sm" />
 
       {next && <div className="mt-4 flex flex-wrap gap-2">{next}</div>}
 

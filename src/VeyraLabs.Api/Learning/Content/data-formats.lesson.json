@@ -4,7 +4,7 @@
   "title": "JSON and YAML: files that programs read",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Settings files and the answers of cloud services are mostly written in two formats. You need to read them, find one thing and fix one broken line.",
   "after": [
     "files-and-folders",
@@ -12,64 +12,219 @@
   ],
   "machine": {
     "setup": [
-      "printf '{\\n  \"printers\": [\\n    { \"name\": \"front\", \"online\": true },\\n    { \"name\": \"store\", \"online\": false }\\n  ]\\n}\\n' > /home/student/printers.json",
-      "printf '{\\n  \"name\": \"front\",\\n  \"online\": true,\\n}\\n' > /home/student/bad.json",
+      "printf '{\"site\":\"north\",\"printers\":[{\"name\":\"front\",\"online\":true,\"jobs\":2},{\"name\":\"store\",\"online\":false,\"jobs\":0},{\"name\":\"lab\",\"online\":true,\"jobs\":5}]}\\n' > /home/student/printers.json",
+      "printf '{\"rooms\":[{\"id\":\"r1\",\"seats\":8,\"free\":true,\"tags\":[\"screen\"]},{\"id\":\"r2\",\"seats\":4,\"free\":false,\"tags\":[]},{\"id\":\"r3\",\"seats\":12,\"free\":true,\"tags\":[\"screen\",\"phone\"]}]}\\n' > /home/student/rooms.json",
+      "printf '{\"site\": \"north\",\\n \"open\": true,\\n}\\n' > /home/student/broken.json",
+      "printf 'name,room,phone\\nana,r1,201\\nben,r3,202\\n' > /home/student/staff.csv",
+      "printf 'server:\\n  port: 8080\\n  names:\\n    - intranet\\n    - wiki\\n  secure: false\\n' > /home/student/app.yaml",
+      "printf '{\"theme\": \"dark\",\\n \"retries\": \"3\"\\n \"log\": true}\\n' > /home/student/settings.json",
       "chown -R student:student /home/student"
     ]
   },
   "parts": [
     {
-      "title": "The same three shapes",
+      "title": "Three common shapes",
       "text": [
-        "Both formats hold the same things. A **value** is a text, a number, true, false or nothing (`null`). A **list** is values in order. A **mapping** (JSON calls it an **object**) pairs names, called **keys**, with values. Lists and mappings can hold each other, which is how a whole cloud account fits in one file.",
-        "**JSON** marks the shapes with brackets: `[ ]` for a list, `{ }` for an object. Keys and texts take double quotes, items are separated by commas, and there is no comma after the last one. It has no comments."
-      ]
-    },
-    {
-      "title": "YAML: the spaces are the brackets",
-      "text": [
-        "**YAML** uses indentation instead: what is indented further belongs to the line above it. Things of the same level start in the same column. Indent with spaces, never tabs. A line starting `- ` is one item of a list, `<name>: <value>` is a key and its value with a space after the colon, and `#` starts a comment. A short list may also be written on one line, as `[web, db]`.",
-        "For example, `dns` moved two spaces to the left belongs to the level above, so the file can read without error and mean something else.",
-        "A program that cannot read the file usually refuses all of it, not only the bad line. Its message usually gives the line and the column, and often the file. The mistake is at that place or just before it, so read the line above too."
+        "Programs exchange settings and results as text with an agreed shape, so that another program can read it without guessing. You will meet three shapes again and again.",
+        "**JSON** has **objects**, written in curly braces as pairs of a name and a value, and **arrays**, which are lists in square brackets.",
+        "**CSV** is a table: one row per line, values separated by commas, and usually a first line that names the columns. **YAML** is the third, shown in the next part."
+      ],
+      "list": [
+        "- a value: text in double quotes, a number, `true`, `false`, `null`, an object or an array\n- `,`: goes between the items, never after the last one\n- `\"...\"`: names and text are in double quotes\n- `jq . <file>`: check a JSON file and print it neatly\n- `head -n 1 <file>`: the first line, which in a CSV names the columns"
+      ],
+      "steps": [
+        {
+          "type": "cat printers.json",
+          "see": "JSON on one line. Correct, and hard to read.",
+          "output": "{\"site\":\"north\",\"printers\":[{\"name\":\"front\",\"online\":true,\"jobs\":2},{\"name\":\"store\",\"online\":false,\"jobs\":0},{\"name\":\"lab\",\"online\":true,\"jobs\":5}]}"
+        },
+        {
+          "type": "jq . printers.json",
+          "see": "The same data, laid out. `jq` is a program for JSON, and `.` means everything.",
+          "output": "{\n  \"site\": \"north\",\n  \"printers\": [\n    {\n      \"name\": \"front\",\n      \"online\": true,\n      \"jobs\": 2\n    },\n    {\n      \"name\": \"store\",\n      \"online\": false,\n      \"jobs\": 0\n    },\n    {\n      \"name\": \"lab\",\n      \"online\": true,\n      \"jobs\": 5\n    }\n  ]\n}"
+        },
+        {
+          "type": "cat staff.csv",
+          "see": "A CSV file: three columns and two rows of data.",
+          "output": "name,room,phone\nana,r1,201\nben,r3,202"
+        }
       ],
       "walk": [
         {
-          "command": "sudo netplan generate",
-          "noTry": "The practice server answers differently",
-          "output": "/etc/netplan/60-lab.yaml:4:1: Invalid YAML: tabs are not allowed for indent:\n\tenp3s0:\n^",
-          "note": "Line 4, column 1: a tab was used to indent. netplan reads the network settings of an Ubuntu server from YAML."
+          "command": "jq . broken.json",
+          "note": "The last pair ends with a comma, which JSON does not allow. `jq` names the line where it gave up, which is often just after the mistake.",
+          "output": "jq: parse error: Expected another key-value pair at line 3, column 1"
         }
+      ],
+      "goals": [
+        {
+          "task": "Check `rooms.json` and read it laid out. How many rooms are there?",
+          "command": "jq . rooms.json",
+          "output": "{\n  \"rooms\": [\n    {\n      \"id\": \"r1\",\n      \"seats\": 8,\n      \"free\": true,\n      \"tags\": [\n        \"screen\"\n      ]\n    },\n    {\n      \"id\": \"r2\",\n      \"seats\": 4,\n      \"free\": false,\n      \"tags\": []\n    },\n    {\n      \"id\": \"r3\",\n      \"seats\": 12,\n      \"free\": true,\n      \"tags\": [\n        \"screen\",\n        \"phone\"\n      ]\n    }\n  ]\n}"
+        },
+        {
+          "task": "The file `settings.json` does not load. Find the mistake, correct it and check the file.",
+          "command": "jq . settings.json\nsed -i 's/\"retries\": \"3\"$/\"retries\": \"3\",/' settings.json\njq . settings.json",
+          "note": "Read the line `jq` names, and the one before it.",
+          "output": "jq: parse error: Expected separator between values at line 3, column 6\n{\n  \"theme\": \"dark\",\n  \"retries\": \"3\",\n  \"log\": true\n}"
+        }
+      ]
+    },
+    {
+      "title": "YAML: the spaces are the structure",
+      "text": [
+        "YAML holds the same kind of data as JSON, with less punctuation. It is common in settings files.",
+        "**Indentation**, the spaces at the start of a line, shows what belongs to what. A deeper line belongs to the line above it. Use spaces, never tabs."
+      ],
+      "list": [
+        "- `name: value`: one pair. A space follows the colon\n- `- item`: one item of a list\n- `\"no\"`: quotes keep a value as text. Without them some tools read `no`, `yes` or `1.20` as a truth value or a number"
+      ],
+      "steps": [
+        {
+          "type": "cat app.yaml",
+          "see": "`server` holds three things. `names` holds a list of two.",
+          "output": "server:\n  port: 8080\n  names:\n    - intranet\n    - wiki\n  secure: false"
+        }
+      ],
+      "walk": [
+        {
+          "command": "grep -c '^    - ' app.yaml",
+          "note": "Two lines are list items, each four spaces in.",
+          "output": "2"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write the file `team.yaml`. It holds one entry, team, with the name night and a list of members, ana and ben. Then print it.",
+          "command": "printf 'team:\\n  name: night\\n  members:\\n    - ana\\n    - ben\\n' > team.yaml\ncat team.yaml",
+          "note": "Compare the indentation with `app.yaml`. `nano` works as well.",
+          "output": "team:\n  name: night\n  members:\n    - ana\n    - ben"
+        }
+      ],
+      "more": [
+        "A tool that reads YAML often has its own way to check a file, such as `docker compose config` for Compose files."
       ]
     },
     {
       "title": "Asking JSON a question with jq",
       "text": [
-        "**jq** reads JSON and prints the part you ask for. `.` is the whole thing, `.printers` the value of a key, `[]` every item of a list, and `|` passes the result on. `jq . <file>` on its own shows the file laid out, or says where it stops being JSON."
+        "Reading a long JSON file by eye is slow and easy to get wrong. With `jq` you ask for the part you want with a **filter**, a short expression that says where to go."
+      ],
+      "list": [
+        "- `.printers`: the value under the name `printers`\n- `.printers[]`: each item of that array, one by one\n- `.printers[0]`: one item. Counting starts at 0\n- `|`: pass the result on to the next step of the filter\n- `select(<test>)`: keep only the items that pass\n- `length`: how many items\n- `-r` (`--raw-output`): print text without quotes\n- `-c` (`--compact-output`): one line per result"
+      ],
+      "steps": [
+        {
+          "type": "jq '.printers[].name' printers.json",
+          "see": "Each printer's name.",
+          "output": "\"front\"\n\"store\"\n\"lab\""
+        },
+        {
+          "type": "jq -r '.printers[] | select(.online == false) | .name' printers.json",
+          "see": "The filter takes each printer, keeps those that are offline and prints the name.",
+          "output": "store"
+        },
+        {
+          "type": "jq '.printers | length' printers.json",
+          "see": "The number of printers.",
+          "output": "3"
+        }
       ],
       "walk": [
         {
-          "command": "jq '.printers[].name' printers.json",
-          "output": "\"front\"\n\"store\"",
-          "note": "The name of every item in the list `printers`."
+          "command": "jq -r '.printers[] | select(.jobs > 1) | .name' printers.json",
+          "note": "Only printers with more than one job waiting.",
+          "output": "front\nlab"
+        }
+      ],
+      "goals": [
+        {
+          "task": "From `rooms.json`, print the `id` of every free room, without quotes.",
+          "command": "jq -r '.rooms[] | select(.free) | .id' rooms.json",
+          "output": "r1\nr3"
         },
         {
-          "command": "jq -r '.printers[] | select(.online == false) | .name' printers.json",
-          "output": "store",
-          "note": "`select` keeps the items that pass the test. `-r` prints the text without quotes."
+          "task": "Print one line for each room with more than 4 seats, showing only its `id` and `seats`.",
+          "command": "jq -c '.rooms[] | select(.seats > 4) | {id, seats}' rooms.json",
+          "note": "`{id, seats}` builds a small object from those two values.",
+          "output": "{\"id\":\"r1\",\"seats\":8}\n{\"id\":\"r3\",\"seats\":12}"
         },
         {
-          "command": "jq . bad.json",
-          "output": "jq: parse error: Expected another key-value pair at line 4, column 1",
-          "note": "A comma after the last entry: jq expected one more and found the closing bracket."
+          "task": "How many rooms have a screen?",
+          "command": "jq '[.rooms[] | select(.tags[] == \"screen\")] | length' rooms.json",
+          "note": "Square brackets around a filter collect its results into an array, which `length` can count.",
+          "output": "2"
         }
       ]
     },
     {
       "title": "Changing one safely",
       "text": [
-        "Copy the file first. Change one thing, then let a program read it back before anything depends on it: `jq .` for JSON, or the check command of the program that owns the file, such as `netplan generate`. `jq .` changes nothing. `netplan generate` writes files for the network service but does not put them into force: `sudo netplan apply` does that.",
-        "For example, after `netplan generate` passes, `sudo netplan apply` is the step that changes the running address.",
-        "A file can be perfectly formed and still wrong. The check tells you it can be read, not that it says what you meant."
+        "A settings file with one wrong character can stop a program from starting. A safe change takes three steps: keep a copy, make the change, and check the result before anything uses it.",
+        "The check depends on the kind of file. For JSON it is `jq .`, and many programs have a command of their own that tests their settings.",
+        "For network settings on Ubuntu it is `sudo netplan generate`. It reads the files and prepares them, and changes nothing on the network until `sudo netplan apply`. The practice server cannot run it."
+      ],
+      "list": [
+        "- `cp <file> <file>.bak`: keep a copy first\n- `sed -i 's/<old>/<new>/' <file>`: change text in the file\n- `diff <old> <new>`: the lines that differ"
+      ],
+      "steps": [
+        {
+          "name": "sudo netplan generate",
+          "output": "/etc/netplan/60-lab.yaml:4:1: Invalid YAML: tabs are not allowed for indent:\n\tenp3s0:\n^",
+          "see": "Line 4, column 1: a tab was used to indent."
+        },
+        {
+          "type": "cp printers.json printers.json.bak && sed -i 's/north/south/' printers.json",
+          "see": "A copy, then the change."
+        },
+        {
+          "type": "jq -r .site printers.json",
+          "see": "The file still reads, and has the new value.",
+          "output": "south"
+        }
+      ],
+      "walk": [
+        {
+          "command": "diff app.yaml app.yaml",
+          "note": "No output means that the two files are the same.",
+          "output": ""
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `app.yaml`, change the port from `8080` to `8443`, keeping a copy. Then show exactly what differs.",
+          "command": "cp app.yaml app.yaml.bak\nsed -i 's/8080/8443/' app.yaml\ndiff app.yaml.bak app.yaml",
+          "output": "2c2\n<   port: 8080\n---\n>   port: 8443"
+        },
+        {
+          "task": "Room `r2` has become free. Record that in `rooms.json`, keeping a copy, and check the result with a question to `jq`.",
+          "command": "cp rooms.json rooms.json.bak\nsed -i 's/\"free\":false/\"free\":true/' rooms.json\njq '.rooms[1].free' rooms.json",
+          "output": "true"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "List the names of the printers that have no jobs waiting.",
+          "command": "jq -r '.printers[] | select(.jobs == 0) | .name' printers.json",
+          "output": "store"
+        },
+        {
+          "task": "Add up the seats: print the number of seats of each free room, one per line.",
+          "command": "jq '.rooms[] | select(.free) | .seats' rooms.json",
+          "output": "8\n4\n12"
+        },
+        {
+          "task": "Which phone number does `ben` have in `staff.csv`? Print only that number.",
+          "command": "grep '^ben,' staff.csv | cut -d, -f3",
+          "note": "`cut` splits a line at a sign: `-d,` names the comma and `-f3` takes the third value.",
+          "output": "202"
+        }
       ]
     }
   ],
@@ -78,7 +233,11 @@
       "id": "comma",
       "prompt": "`jq .` reports a parse error at line 4, which holds only `}`. Line 3 is `\"port\": 80,`. What is wrong?",
       "answer": "The comma after `80`",
-      "wrong": ["The bracket on line 4 itself", "The quotes around `port`", "The number, which needs quotes in JSON"],
+      "wrong": [
+        "The bracket on line 4 itself",
+        "The quotes around `port`",
+        "The number, which needs quotes in JSON"
+      ],
       "why": "No comma may follow the last item. The message points just after the mistake.",
       "hint": "Which line comes before the reported one? Parts 1 and 4."
     },
@@ -86,7 +245,11 @@
       "id": "column",
       "prompt": "In a YAML file, `retries: 3` belongs under `backup:` but starts in the same column as `backup:`. What happens?",
       "answer": "It is read as a separate setting",
-      "wrong": ["It still belongs to `backup`", "The file is always refused", "It is read as a comment"],
+      "wrong": [
+        "It still belongs to `backup`",
+        "The file is always refused",
+        "It is read as a comment"
+      ],
       "why": "Indentation decides what a line belongs to. The file can be read and mean something else.",
       "hint": "What does the column say? Part 2."
     },
@@ -94,7 +257,11 @@
       "id": "select",
       "prompt": "`jq .servers` prints a list of 400 servers. You need those with no owner. What is sound?",
       "answer": "Pass the list to a jq filter",
-      "wrong": ["Scroll through and note them", "Count the word `null` in the file", "Search for `owner` in an editor"],
+      "wrong": [
+        "Scroll through and note them",
+        "Count the word `null` in the file",
+        "Search for `owner` in an editor"
+      ],
       "why": "`[]` goes over every item and `|` passes the result on.",
       "hint": "How does jq look at each item? Part 3."
     },
@@ -102,7 +269,11 @@
       "id": "checked",
       "prompt": "You fix a netplan file and run `sudo netplan apply`, skipping every check. It prints an error. What should you have run first?",
       "answer": "`sudo netplan generate`",
-      "wrong": ["`jq .` on the file", "`sudo netplan status`", "`systemctl daemon-reload`"],
+      "wrong": [
+        "`jq .` on the file",
+        "`sudo netplan status`",
+        "`systemctl daemon-reload`"
+      ],
       "why": "`generate` reads the file and reports mistakes without putting anything into force.",
       "hint": "Which command only reads and prepares? Part 4."
     }

@@ -4,84 +4,219 @@
   "title": "Backing up a database",
   "skill": "databases",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 30,
   "summary": "Export a running database, restore it without surprises, and notice when a backup failed.",
   "after": [
     "backups",
     "sql-records",
     "container-compose"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_notice_board",
+        "args": {
+          "with": "file",
+          "port": "8095"
+        }
+      }
+    ],
+    "setup": [
+      "usermod -aG docker student",
+      "docker pull postgres:18",
+      "mkdir /home/student/stock && printf 'services:\\n  db:\\n    image: postgres:18\\n    environment:\\n      POSTGRES_USER: stock\\n      POSTGRES_PASSWORD: depot-pass-4\\n    volumes:\\n      - data:/var/lib/postgresql\\n    healthcheck:\\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"localhost\", \"-U\", \"stock\"]\\n      interval: 5s\\nvolumes:\\n  data:\\n' > /home/student/stock/compose.yaml && chown -R student:student /home/student/stock",
+      "cd /home/student/stock && docker compose up -d --wait",
+      "cd /home/student/stock && docker compose exec -T db psql -q -U stock stock -c \"CREATE TABLE items(id integer PRIMARY KEY, name text); INSERT INTO items VALUES (1, 'pallet'), (2, 'label roll');\"",
+      "cd /home/student/stock && docker compose exec -T db createdb -U stock orders",
+      "cd /home/student/stock && docker compose exec -T db psql -q -U stock orders -c \"CREATE TABLE lines(id integer PRIMARY KEY, what text); INSERT INTO lines VALUES (1, 'tape'), (2, 'boxes'), (3, 'gloves');\""
+    ]
+  },
   "parts": [
     {
       "title": "Export, do not copy",
       "text": [
-        "A running database changes its files all the time. A copy made meanwhile may hold pieces from different moments. The database's own export tool gives one clean moment. For PostgreSQL that is `pg_dump`, which prints the database as SQL commands: make the tables, fill them.",
-        "For example, an order saved halfway through a file copy can be in one table's file and missing from another's.",
-        "In a container you run it with `docker compose exec`. Add `-T` when the output goes to a file, so that Docker does not treat it as a terminal."
+        "A database holds what a team cannot type in again. A **backup** is a second copy that you can bring it back from.",
+        "A running database changes its files all the time, so a copy of the files may hold pieces from different moments. The database's own export tool gives one clean moment. For PostgreSQL it is `pg_dump`.",
+        "A **dump** is the database written out as SQL commands: make the tables, then fill them."
+      ],
+      "list": [
+        "- `docker compose exec <service> <command>`: run a command in the database's container\n- `-T`: no terminal. Needed when the output goes to a file, or the input comes from one\n- `pg_dump -U <user> <database>`: print a dump. `-U` (`--username`) names the database account\n- `> <file>`: save what is printed\n- `psql -U <user> <database> -c '<question>'`: ask the database a question. `-c` (`--command`)"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/stock && docker compose exec -T db psql -U stock stock -c 'SELECT * FROM items'",
+          "see": "The data to protect. `stock` is both the account and the database.",
+          "output": " id |    name    \n----+------------\n  1 | pallet\n  2 | label roll\n(2 rows)"
+        },
+        {
+          "type": "docker compose exec -T db pg_dump -U stock stock > stock.sql",
+          "see": "The dump goes into a file on the server, outside the container. Nothing is printed."
+        },
+        {
+          "type": "grep -A 3 '^COPY' stock.sql",
+          "see": "In the file, the rows of each table follow a `COPY` line, and `\\.` ends them.",
+          "output": "COPY public.items (id, name) FROM stdin;\n1\tpallet\n2\tlabel roll\n\\."
+        }
       ],
       "walk": [
         {
-          "command": "docker compose exec -T db pg_dump -U stock stock > stock.sql",
-          "output": "",
-          "note": "The database stock, in a file on the server."
+          "command": "grep -c 'CREATE TABLE' stock.sql",
+          "note": "One table, so the dump makes one.",
+          "output": "1"
+        }
+      ],
+      "goals": [
+        {
+          "task": "The same server holds a second database, `orders`, with the same account. Save a dump of it as `orders.sql` in `~/stock`.",
+          "command": "cd ~/stock\ndocker compose exec -T db pg_dump -U stock orders > orders.sql",
+          "output": ""
         },
         {
-          "command": "grep -A 2 COPY stock.sql",
-          "output": "COPY public.items (id, name) FROM stdin;\n1\tpallet\n2\tlabel roll",
-          "note": "The rows are in it as plain text. So a backup needs the same protection as the database."
+          "task": "Look in the file for the rows it holds.",
+          "command": "grep -A 4 '^COPY' orders.sql",
+          "output": "COPY public.lines (id, what) FROM stdin;\n1\ttape\n2\tboxes\n3\tgloves\n\\."
         }
       ]
     },
     {
       "title": "Restoring over data",
       "text": [
-        "`psql` runs such a file. By default it carries on after an error and still ends with code 0. If the table exists already, creating it fails and the rows are added again.",
-        "`-v ON_ERROR_STOP=1` makes it stop and report the error. `--single-transaction` makes the whole file count or none of it, so a failed restore changes nothing.",
-        "To replace what is there, the old tables have to go first. `pg_dump --clean --if-exists` writes that into the file. A dump made with `-Fc` is compressed and is restored with `pg_restore`, which has the same options.",
-        "Check that the file is whole first. `psql` runs whatever lines it gets, so a plain dump that was cut short can end with code 0 and half the data. Its last lines should say `PostgreSQL database dump complete`. `pg_restore` notices a cut file by itself."
+        "A backup is only useful if it can be put back. `psql` runs the commands of a dump file.",
+        "By default `psql` carries on after an error and still ends with exit code 0. When the tables exist already, creating them fails, and the restore does not do what you expected."
+      ],
+      "list": [
+        "- `psql -U <user> <database> < <file>`: run the file\n- `-v ON_ERROR_STOP=1`: stop at the first error and report it\n- `--single-transaction`: the whole file counts, or none of it\n- `pg_dump --clean --if-exists`: write commands into the dump that remove the old tables first\n- `-q` (`--quiet`): print less"
+      ],
+      "steps": [
+        {
+          "type": "docker compose exec -T db psql -q -U stock -v ON_ERROR_STOP=1 --single-transaction stock < stock.sql; echo $?",
+          "see": "The table is there already, so it stops with code 3. Because of the single transaction, nothing changed.",
+          "output": " set_config \n------------\n \n(1 row)\n\n3\nERROR:  relation \"items\" already exists"
+        },
+        {
+          "type": "docker compose exec -T db pg_dump -U stock --clean --if-exists stock > clean.sql",
+          "see": "A dump that removes what is there before it makes it again."
+        },
+        {
+          "type": "grep '^DROP TABLE' clean.sql",
+          "see": "The line that removes the old table.",
+          "output": "DROP TABLE IF EXISTS public.items;"
+        }
       ],
       "walk": [
         {
-          "command": "docker compose exec -T db psql -U stock stock < stock.sql | tail -4",
-          "output": "ERROR:  relation \"items\" already exists\nSET\nSET\nALTER TABLE\nCOPY 2",
-          "note": "An error in the middle, and COPY 2 adds both rows a second time."
-        },
-        {
-          "command": "docker compose exec -T db psql -U stock -v ON_ERROR_STOP=1 --single-transaction stock < stock.sql >/dev/null; echo $?",
-          "output": "ERROR:  relation \"items\" already exists\n3",
-          "note": "Now it stops. Code 3 says so, and nothing was changed."
-        },
-        {
-          "command": "tail -n 5 stock.sql | grep complete",
-          "output": "-- PostgreSQL database dump complete",
-          "note": "This dump is whole."
+          "command": "docker compose exec -T db psql -q -U stock -v ON_ERROR_STOP=1 --single-transaction stock < clean.sql >/dev/null; echo $?",
+          "note": "This restore replaces the data and ends with code 0.",
+          "output": "0"
         }
+      ],
+      "goals": [
+        {
+          "task": "Make a dump of `orders` that can replace what is there. Delete all rows of its table `lines`, as if by mistake, then restore and count the rows.",
+          "command": "cd ~/stock\ndocker compose exec -T db pg_dump -U stock --clean --if-exists orders > orders-clean.sql\ndocker compose exec -T db psql -U stock orders -c 'DELETE FROM lines'\ndocker compose exec -T db psql -q -U stock -v ON_ERROR_STOP=1 --single-transaction orders < orders-clean.sql >/dev/null\ndocker compose exec -T db psql -U stock orders -c 'SELECT count(*) FROM lines'",
+          "output": "DELETE 3\n count \n-------\n     3 \n(1 row)"
+        }
+      ],
+      "more": [
+        "`pg_dump -Fc` writes a compressed dump, which is restored with `pg_restore`. It notices a file that was cut short. `psql` does not: it runs whatever lines it gets."
       ]
     },
     {
       "title": "The backup that was empty",
       "text": [
-        "The shell makes the output file before the command runs. When `pg_dump` fails, an empty file is left that looks like a backup in a list. Write to a temporary name, and rename it once the command has succeeded.",
-        "A pipe hides failures too, because its result is that of the last command. In Bash, `set -o pipefail` makes the pipe fail when any part does."
+        "The shell makes the output file before the command runs. When `pg_dump` fails, an empty file is left, which looks like a backup in a list.",
+        "A **pipe** hides failures too, because its result is that of the last command.",
+        "So write to a temporary name, and rename it only when the command has succeeded."
       ],
-      "walk": [
+      "list": [
+        "- `gzip`: compress what comes in\n- `set -o pipefail`: a pipe fails when any part of it fails\n- `docker compose stop db` and `start db`: stop and start the database\n- `ls -l <file>`: the size is the number before the date"
+      ],
+      "steps": [
         {
-          "command": "docker compose exec -T db pg_dump -U stock stock | gzip > stock.sql.gz; echo $?",
-          "output": "service \"db\" is not running\n0",
-          "note": "The database was stopped, and the result is still 0."
+          "type": "docker compose stop db",
+          "see": "The database is down, as it might be during a nightly backup.",
+          "output": " Container stock-db-1 Stopping \n Container stock-db-1 Stopped "
         },
         {
-          "command": "ls -l stock.sql.gz",
-          "output": "-rw-r--r-- 1 root root 20 Dec 30 06:08 stock.sql.gz",
-          "note": "20 bytes: a valid file with nothing in it."
+          "type": "docker compose exec -T db pg_dump -U stock stock > night.sql; ls -l night.sql",
+          "see": "The dump fails, and a file of size 0 is left behind.",
+          "output": "-rw-r--r-- 1 student student 0 Jan  1 03:30 night.sql\nservice \"db\" is not running"
+        },
+        {
+          "type": "docker compose exec -T db pg_dump -U stock stock | gzip > night.sql.gz; echo $?",
+          "see": "Compressed through a pipe, the failure even looks like success.",
+          "output": "0\nservice \"db\" is not running"
+        },
+        {
+          "type": "set -o pipefail; docker compose exec -T db pg_dump -U stock stock | gzip > night.sql.gz; echo $?; set +o pipefail; docker compose start db",
+          "see": "With `pipefail` the code is 1. Then the database is started again.",
+          "output": "1\nservice \"db\" is not running\n Container stock-db-1 Starting \n Container stock-db-1 Started "
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write one line that dumps `orders` to `orders.tmp`, and renames it to `orders-night.sql` only if the dump succeeded. Then check that the file is there.",
+          "command": "cd ~/stock\ndocker compose exec -T db pg_dump -U stock orders > orders.tmp && mv orders.tmp orders-night.sql\nls orders-night.sql",
+          "note": "`&&` runs the second command only when the first one worked.",
+          "output": "orders-night.sql"
         }
       ]
     },
     {
       "title": "Prove it",
       "text": [
-        "Restore into an empty database now and then, and look at the data. That is the only proof, and it shows how long a real recovery takes. Keep several backups, because damage is often noticed late. Keep one on another machine, because a broken disk takes everything on it.",
-        "For example, you load last night's dump into a new database called `trial` and count the orders in it."
+        "A backup that was never restored is a hope, not a backup. Now and then, restore one into an empty database and look at the data. This also shows how long a real recovery takes.",
+        "Keep several backups, because damage is often noticed late. Keep one on another machine, because a broken disk takes everything on it."
+      ],
+      "list": [
+        "- `createdb -U <user> <name>`: make an empty database\n- `grep 'dump complete' <file>`: a whole dump ends with that line"
+      ],
+      "steps": [
+        {
+          "type": "grep 'dump complete' stock.sql",
+          "see": "The line is there, so the file was not cut short.",
+          "output": "-- PostgreSQL database dump complete"
+        },
+        {
+          "type": "docker compose exec -T db createdb -U stock trial",
+          "see": "An empty database for a test."
+        },
+        {
+          "type": "docker compose exec -T db psql -q -U stock trial < stock.sql >/dev/null",
+          "see": "The dump is restored into it. The live data is not touched."
+        }
+      ],
+      "walk": [
+        {
+          "command": "docker compose exec -T db psql -U stock trial -c 'SELECT count(*) FROM items'",
+          "note": "Both rows came back.",
+          "output": " count \n-------\n     2 \n(1 row)"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Prove that `orders.sql` works: restore it into a new database `orders_trial` and count the rows of `lines`.",
+          "command": "cd ~/stock\ndocker compose exec -T db createdb -U stock orders_trial\ndocker compose exec -T db psql -q -U stock orders_trial < orders.sql >/dev/null\ndocker compose exec -T db psql -U stock orders_trial -c 'SELECT count(*) FROM lines'",
+          "output": " count \n-------\n     3 \n(1 row)"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Work in `~/stock`."
+      ],
+      "goals": [
+        {
+          "task": "Save a compressed backup of `orders` in a way that reports a failure, and print its exit code.",
+          "command": "cd ~/stock\nset -o pipefail\ndocker compose exec -T db pg_dump -U stock orders | gzip > orders.sql.gz\necho $?",
+          "output": "0"
+        },
+        {
+          "task": "Make a fresh database `check_copy` from a new dump of `stock`, and show its rows.",
+          "command": "docker compose exec -T db pg_dump -U stock stock > fresh.sql\ndocker compose exec -T db createdb -U stock check_copy\ndocker compose exec -T db psql -q -U stock check_copy < fresh.sql >/dev/null\ndocker compose exec -T db psql -U stock check_copy -c 'SELECT * FROM items'",
+          "output": " id |    name    \n----+------------\n  1 | pallet\n  2 | label roll\n(2 rows)"
+        }
       ]
     }
   ],
@@ -90,7 +225,11 @@
       "id": "copy",
       "prompt": "Which of these gives a copy of a busy PostgreSQL database from one single moment?",
       "answer": "`pg_dump` of the database",
-      "wrong": ["Copying its data folder", "Copying the folder twice", "A `tar` of the data folder"],
+      "wrong": [
+        "Copying its data folder",
+        "Copying the folder twice",
+        "A `tar` of the data folder"
+      ],
       "why": "The export tool sees one consistent state. File copies are read over a span of time.",
       "hint": "Which tool knows about changes in progress? Part 1."
     },
@@ -98,7 +237,11 @@
       "id": "twice",
       "prompt": "A plain dump is restored into a database that still has the table. `psql` ends with code 0. What is in the table?",
       "answer": "The old rows and the dumped rows",
-      "wrong": ["Only the dumped rows", "Only the old rows", "Nothing, as it was emptied"],
+      "wrong": [
+        "Only the dumped rows",
+        "Only the old rows",
+        "Nothing, as it was emptied"
+      ],
       "why": "Creating the table fails, `psql` carries on and adds the rows.",
       "hint": "What does `psql` do after an error by default? Part 2."
     },
@@ -106,7 +249,11 @@
       "id": "small",
       "prompt": "A nightly `pg_dump | gzip > db.gz` shows success, but each file is 20 bytes. What makes the job fail properly?",
       "answer": "`set -o pipefail`",
-      "wrong": ["`set -u`", "A higher gzip level", "`--single-transaction`"],
+      "wrong": [
+        "`set -u`",
+        "A higher gzip level",
+        "`--single-transaction`"
+      ],
       "why": "A pipe reports only the last command, and gzip succeeded.",
       "hint": "Whose exit code did the job see? Part 3."
     },
@@ -114,7 +261,11 @@
       "id": "proof",
       "prompt": "The backup job has been green for a year and the files look large. What is still unknown?",
       "answer": "Whether a restore would work",
-      "wrong": ["Whether the job ran", "Whether the files exist", "Whether the disk has room"],
+      "wrong": [
+        "Whether the job ran",
+        "Whether the files exist",
+        "Whether the disk has room"
+      ],
       "why": "Only restoring and looking at the data proves a backup.",
       "hint": "What has never been tried? Part 4."
     }

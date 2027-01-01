@@ -4,78 +4,221 @@
   "title": "Why a query is slow",
   "skill": "sql",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 30,
   "summary": "Measure the work of a query, read its plan, and add the index it needs.",
   "after": [
     "sql-records"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_home_database",
+        "args": {
+          "path": "shop.db",
+          "sql": "CREATE TABLE sales(id INTEGER PRIMARY KEY, shop TEXT NOT NULL, sold TEXT NOT NULL, cents INTEGER NOT NULL);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 5000) INSERT INTO sales SELECT i, 'shop-' || (i % 40), date('2026-01-01', '+' || (i % 90) || ' days'), 100 + i * 37 % 900 FROM n;\n"
+        }
+      },
+      {
+        "op": "install_home_database",
+        "args": {
+          "path": "gym.db",
+          "sql": "CREATE TABLE visits(id INTEGER PRIMARY KEY, member INTEGER NOT NULL, day TEXT NOT NULL, room TEXT NOT NULL, minutes INTEGER NOT NULL);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 6000) INSERT INTO visits SELECT i, 1 + i * 7 % 300, date('2026-03-01', '+' || (i % 120) || ' days'), CASE i % 3 WHEN 0 THEN 'pool' WHEN 1 THEN 'weights' ELSE 'court' END, 20 + i % 70 FROM n;\n"
+        }
+      }
+    ]
+  },
   "parts": [
     {
       "title": "Two ways to find a row",
       "text": [
-        "A database can read a whole table and keep the rows that fit, or go straight to them through an **index**. An index is a sorted copy of one or more columns, with a pointer to each row, like the index at the back of a book.",
-        "With 50 rows nobody notices the difference. A table that grows every day makes the first way slower every day. That is why such a problem comes slowly, and why it does not show on a small test database."
+        "A database that was quick last year can be slow today, with the same questions. Often the reason is that it reads far more rows than it gives back.",
+        "It can read a whole table and keep the rows that fit. Or it can go straight to them through an **index**, a sorted copy of one or more columns that points at the rows, like the index at the back of a book.",
+        "With 50 rows nobody notices. A table that grows every day makes the first way slower every day, which is why the problem does not show on a small test database."
+      ],
+      "list": [
+        "- `sqlite3 <file> .schema`: the tables and the indexes that exist\n- `SELECT count(*) FROM <table>`: how big a table is"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 shop.db .schema",
+          "see": "One table, with one row for each sale, and no index yet. The key `id` is quick to look up without one.",
+          "output": "CREATE TABLE sales(id INTEGER PRIMARY KEY, shop TEXT NOT NULL, sold TEXT NOT NULL, cents INTEGER NOT NULL);"
+        },
+        {
+          "type": "sqlite3 shop.db \"SELECT count(*) FROM sales\"",
+          "see": "5000 rows. Real tables have millions.",
+          "output": "5000"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Your home folder also has `gym.db`, a record of visits to a gym. Find out what it holds and how many rows there are.",
+          "command": "sqlite3 gym.db .schema\nsqlite3 gym.db \"SELECT count(*) FROM visits\"",
+          "output": "CREATE TABLE visits(id INTEGER PRIMARY KEY, member INTEGER NOT NULL, day TEXT NOT NULL, room TEXT NOT NULL, minutes INTEGER NOT NULL);\n6000"
+        }
       ]
     },
     {
       "title": "Measure first",
       "text": [
-        "Seconds depend on the computer and on what else it does. SQLite can also count its own small steps, which are the same everywhere. `.stats vmstep` prints them after each query.",
-        "This `shop.db` has 5,000 sales in 40 shops."
+        "Before changing anything, find out how much work a question costs now. Then you can tell whether a change helped.",
+        "Seconds depend on the computer and on what else it is doing. SQLite can also count its own small steps, which are the same on every computer."
+      ],
+      "list": [
+        "- `.stats vmstep`: after each question, print the number of steps it took\n- `sum(<column>)`: add up the values of a column"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 shop.db \".stats vmstep\" \"SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "see": "The total, and then the steps. About three steps for every row of the table.",
+          "output": "69575\nVM-steps: 15261"
+        }
       ],
       "walk": [
         {
-          "command": "sqlite3 shop.db '.stats vmstep' \"SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
-          "output": "55725\nVM-steps: 15261",
-          "note": "About three steps for every row in the table, though only one row in 40 fits."
+          "command": "sqlite3 shop.db \".stats vmstep\" \"SELECT sum(cents) FROM sales WHERE shop = 'shop-8'\"",
+          "note": "Another shop costs about as much, because the whole table is read either way.",
+          "output": "69700\nVM-steps: 15261"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Measure the work it takes to add up the minutes of member 42 in `gym.db`. Keep the number in mind.",
+          "command": "sqlite3 gym.db \".stats vmstep\" \"SELECT sum(minutes) FROM visits WHERE member = 42\"",
+          "output": "1060\nVM-steps: 18051"
         }
       ]
     },
     {
       "title": "Read the plan",
       "text": [
-        "`EXPLAIN QUERY PLAN` in front of a query says how the database means to do it, without doing it. **SCAN** reads the whole table. **SEARCH** goes to the rows through an index or the key. Other databases have the same under other names: PostgreSQL has `EXPLAIN` and calls it a Seq Scan or an Index Scan.",
-        "A query over two tables has a line for each. A `SCAN` in the second line is the expensive kind, because it can be done again for every row of the first."
+        "A database can say how it means to answer a question, without doing it. This is the **query plan**.",
+        "**SCAN** means that it reads the whole table. **SEARCH** means that it goes to the rows through an index or the key."
+      ],
+      "list": [
+        "- `EXPLAIN QUERY PLAN <question>`: show the plan\n- `.eqp on`: show the plan before each following question\n- `CREATE INDEX <name> ON <table>(<column>)`: make an index\n- `DROP INDEX <name>`: remove it"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "see": "`SCAN sales`: every row is read.",
+          "output": "QUERY PLAN\n`--SCAN sales"
+        },
+        {
+          "type": "sqlite3 shop.db \"CREATE INDEX sales_shop ON sales(shop)\"",
+          "see": "An index on the column the question filters by. Nothing is printed."
+        },
+        {
+          "type": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "see": "Now it is a `SEARCH` that uses the index.",
+          "output": "QUERY PLAN\n`--SEARCH sales USING INDEX sales_shop (shop=?)"
+        }
       ],
       "walk": [
         {
-          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
-          "output": "QUERY PLAN\n`--SCAN sales",
-          "note": "No index helps here."
+          "command": "sqlite3 shop.db \".stats vmstep\" \"SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "note": "The same total in far fewer steps.",
+          "output": "69575\nVM-steps: 637"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make your question about member 42 use an index, and show the plan before and after.",
+          "command": "sqlite3 gym.db \"EXPLAIN QUERY PLAN SELECT sum(minutes) FROM visits WHERE member = 42\"\nsqlite3 gym.db \"CREATE INDEX visits_member ON visits(member)\"\nsqlite3 gym.db \"EXPLAIN QUERY PLAN SELECT sum(minutes) FROM visits WHERE member = 42\"",
+          "output": "QUERY PLAN\n`--SCAN visits\nQUERY PLAN\n`--SEARCH visits USING INDEX visits_member (member=?)"
         },
         {
-          "command": "sqlite3 shop.db 'CREATE INDEX sales_shop ON sales(shop, sold)' '.eqp on' '.stats vmstep' \"SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
-          "output": "QUERY PLAN\n`--SEARCH sales USING INDEX sales_shop (shop=?)\n55725\nVM-steps: 638",
-          "note": "The same answer for a small part of the work. `.eqp on` prints the plan with each query."
+          "task": "Measure the steps again and compare them with your first number.",
+          "command": "sqlite3 gym.db \".stats vmstep\" \"SELECT sum(minutes) FROM visits WHERE member = 42\"",
+          "output": "1060\nVM-steps: 112"
         }
+      ],
+      "more": [
+        "Other databases have the same idea under other names. PostgreSQL has `EXPLAIN` and calls the two a Seq Scan and an Index Scan."
       ]
     },
     {
       "title": "Which index",
       "text": [
-        "An index on two columns is sorted by the first, and by the second within it. This one finds a shop, and a shop with its days in order. It does not help with a day alone, just as a phone book does not help to find a first name.",
+        "An index on two columns is sorted by the first, and by the second within it. A phone book sorted by last name and then first name does not help you find a first name alone.",
         "So put the column that is compared with `=` first, and the one you sort by or take a range of after it.",
-        "For example, for `WHERE customer = ? ORDER BY day` the index is `(customer, day)`, not `(day, customer)`.",
-        "An index holds the column as it is stored. If the query wraps the column in a function, the index does not fit: compare the column itself, or index the expression."
+        "An index holds a column as it is stored. If the question wraps the column in a function, such as `upper(shop)`, the index does not fit."
+      ],
+      "list": [
+        "- `CREATE INDEX <name> ON <table>(<first>, <second>)`: an index on two columns\n- `ORDER BY <column>`: sorting, which an index on that column can make free"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT * FROM sales WHERE sold = '2026-02-01'\"",
+          "see": "The index starts with `shop`, so a question about a day alone still scans.",
+          "output": "QUERY PLAN\n`--SCAN sales"
+        },
+        {
+          "type": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT * FROM sales WHERE upper(shop) = 'SHOP-7'\"",
+          "see": "A function around the column, so the index is not used.",
+          "output": "QUERY PLAN\n`--SCAN sales"
+        }
       ],
       "walk": [
         {
-          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT * FROM sales WHERE sold = '2026-02-01'\"",
-          "output": "QUERY PLAN\n`--SCAN sales",
-          "note": "The day is the second column, and the first is not given."
+          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT * FROM sales WHERE shop = 'shop-7' ORDER BY sold\"",
+          "note": "The index finds the shop. The rows then have to be sorted in a separate step, shown as a temporary B-tree.",
+          "output": "QUERY PLAN\n|--SEARCH sales USING INDEX sales_shop (shop=?)\n`--USE TEMP B-TREE FOR ORDER BY"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Give `gym.db` an index that fits this question, and show its plan: all visits to the `pool` on `2026-04-02`.",
+          "command": "sqlite3 gym.db \"CREATE INDEX visits_room_day ON visits(room, day)\"\nsqlite3 gym.db \"EXPLAIN QUERY PLAN SELECT * FROM visits WHERE room = 'pool' AND day = '2026-04-02'\"",
+          "output": "QUERY PLAN\n`--SEARCH visits USING INDEX visits_room_day (room=? AND day=?)"
         },
         {
-          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT sum(cents) FROM sales WHERE upper(shop) = 'SHOP-7'\"",
-          "output": "QUERY PLAN\n`--SCAN sales",
-          "note": "The index holds shop, and not upper(shop)."
+          "task": "Does the same index help to find every visit on one day, in any room? Check the plan.",
+          "command": "sqlite3 gym.db \"EXPLAIN QUERY PLAN SELECT * FROM visits WHERE day = '2026-04-02'\"",
+          "output": "QUERY PLAN\n`--SCAN visits"
         }
       ]
     },
     {
       "title": "What it costs",
       "text": [
-        "Every new, changed or deleted row has to be written to each index as well, and each takes room. Add the ones your questions need, measure again, and leave the rest out.",
-        "For example, a table with six indexes writes seven places for each row added."
+        "An index is not free. Every new, changed or deleted row has to be written to each index as well, and each index takes room.",
+        "Add the ones your questions need, measure again, and remove the rest. A table with six indexes writes seven places for each row added."
+      ],
+      "list": [
+        "- `.schema`: also lists the indexes\n- `DROP INDEX <name>`: remove one that is not earning its keep"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 shop.db .schema",
+          "see": "The table and the index made above.",
+          "output": "CREATE TABLE sales(id INTEGER PRIMARY KEY, shop TEXT NOT NULL, sold TEXT NOT NULL, cents INTEGER NOT NULL);\nCREATE INDEX sales_shop ON sales(shop);"
+        }
+      ],
+      "goals": [
+        {
+          "task": "List what is in `gym.db` now, and remove the index on `member`.",
+          "command": "sqlite3 gym.db .schema\nsqlite3 gym.db \"DROP INDEX visits_member\"\nsqlite3 gym.db .schema",
+          "output": "CREATE TABLE visits(id INTEGER PRIMARY KEY, member INTEGER NOT NULL, day TEXT NOT NULL, room TEXT NOT NULL, minutes INTEGER NOT NULL);\nCREATE INDEX visits_member ON visits(member);\nCREATE INDEX visits_room_day ON visits(room, day);\nCREATE TABLE visits(id INTEGER PRIMARY KEY, member INTEGER NOT NULL, day TEXT NOT NULL, room TEXT NOT NULL, minutes INTEGER NOT NULL);\nCREATE INDEX visits_room_day ON visits(room, day);"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above, on `gym.db`."
+      ],
+      "goals": [
+        {
+          "task": "A screen shows the visits of one member, newest day first. Make that quick for member 7, and show the plan.",
+          "command": "sqlite3 gym.db \"CREATE INDEX visits_member_day ON visits(member, day)\"\nsqlite3 gym.db \"EXPLAIN QUERY PLAN SELECT * FROM visits WHERE member = 7 ORDER BY day DESC\"",
+          "output": "QUERY PLAN\n`--SEARCH visits USING INDEX visits_member_day (member=?)"
+        },
+        {
+          "task": "Compare the steps of counting the visits to the `court` on `2026-05-02` with and without the index on room and day.",
+          "command": "sqlite3 gym.db \".stats vmstep\" \"SELECT count(*) FROM visits WHERE room = 'court' AND day = '2026-05-02'\"\nsqlite3 gym.db \"DROP INDEX visits_room_day\"\nsqlite3 gym.db \".stats vmstep\" \"SELECT count(*) FROM visits WHERE room = 'court' AND day = '2026-05-02'\"",
+          "output": "50\nVM-steps: 162\n50\nVM-steps: 22062"
+        }
       ]
     }
   ],
@@ -84,7 +227,11 @@
       "id": "grow",
       "prompt": "A page got slower month by month with no code change. The plan of its query says `SCAN orders`. Why the slowness?",
       "answer": "The whole table grows daily",
-      "wrong": ["The server got older", "The database lost its index", "The password was changed"],
+      "wrong": [
+        "The server got older",
+        "The database lost its index",
+        "The password was changed"
+      ],
       "why": "A scan reads every row, so more rows mean more time.",
       "hint": "What does `SCAN` read, and what changes over time? Parts 1 and 3."
     },
@@ -92,7 +239,11 @@
       "id": "order",
       "prompt": "A page lists the last ten logins of one user. Which index suits it?",
       "answer": "`(user, time)`",
-      "wrong": ["`(time, user)`", "`(time)` alone", "`(user, name)`"],
+      "wrong": [
+        "`(time, user)`",
+        "`(time)` alone",
+        "`(user, name)`"
+      ],
       "why": "The column compared with `=` goes first, then the one you sort by.",
       "hint": "Which column is fixed, and which is sorted? Part 4."
     },
@@ -100,7 +251,11 @@
       "id": "wrap",
       "prompt": "An index on `email` exists, yet `WHERE lower(email) = ?` shows `SCAN`. Why?",
       "answer": "The index holds the unchanged value",
-      "wrong": ["The index is out of date", "Text cannot be indexed", "`SCAN` means it used the index"],
+      "wrong": [
+        "The index is out of date",
+        "Text cannot be indexed",
+        "`SCAN` means it used the index"
+      ],
       "why": "A function around the column makes the index not fit.",
       "hint": "What is stored in the index? Part 4."
     },
@@ -108,7 +263,11 @@
       "id": "many",
       "prompt": "Every column gets an index. Reading is fine, but saving orders is now slow. Why?",
       "answer": "Each write updates every index",
-      "wrong": ["Indexes lock all reads", "The plan can use only one", "The table shrank"],
+      "wrong": [
+        "Indexes lock all reads",
+        "The plan can use only one",
+        "The table shrank"
+      ],
       "why": "Every new or changed row is written to each index.",
       "hint": "What happens on each insert? Part 5."
     }

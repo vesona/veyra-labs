@@ -4,61 +4,239 @@
   "title": "Databases, version control and automation",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 16,
+  "minutes": 30,
   "summary": "You need not be a programmer to look after data, keep track of changes and stop doing the same job by hand.",
   "after": [
     "text-pipelines",
     "backups"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_home_database",
+        "args": {
+          "path": "staff.db",
+          "sql": "CREATE TABLE staff(id INTEGER PRIMARY KEY, name TEXT NOT NULL, team TEXT NOT NULL);\nINSERT INTO staff VALUES(1,'Ana','sales'),(2,'Ben','support'),(3,'Cara','sales');\n"
+        }
+      }
+    ],
+    "setup": [
+      "printf '[user]\\n\\tname = Student\\n\\temail = student@example.com\\n' > /home/student/.gitconfig",
+      "mkdir /home/student/app /home/student/web",
+      "printf 'port=8000\\nread_timeout=5\\ntimeout=10\\n# timeout=99\\n' > /home/student/app/app.conf",
+      "printf 'workers=2\\n#cache=on\\n' > /home/student/web/site.conf",
+      "chown -R student:student /home/student",
+      "sudo -u student bash -c 'cd /home/student/app && git init -q -b main && echo \"db_password=river-9\" > secret.conf && git add secret.conf app.conf && git commit -qm \"Add settings\"'",
+      "sudo -u student bash -c 'cd /home/student/app && echo \"db_password=\" > secret.conf && git commit -qam \"Remove the password\"'"
+    ]
+  },
   "parts": [
     {
       "title": "Databases",
       "text": [
-        "A **database** keeps data in tables of rows and columns, and answers questions in **SQL**: `SELECT name FROM staff WHERE team = 'sales';` reads; `INSERT`, `UPDATE` and `DELETE` change. An `UPDATE` or `DELETE` without `WHERE` changes **every** row, so run the `SELECT` first.",
-        "For example, `SELECT name FROM staff WHERE team = 'sales';` first shows exactly which rows a change with the same `WHERE` would touch.",
-        "An **index** makes searching fast. A **transaction** makes several changes succeed or fail together. Programs connect with their own account, which should have only the rights it needs.",
-        "For example, an order and the change to stock are saved in one transaction. If the second fails, the first is undone."
+        "Most of the work of running systems ends up in a **database**: accounts, orders, tickets. It keeps data in tables of rows and columns, and answers questions written in **SQL**.",
+        "SELECT reads, and INSERT, UPDATE and DELETE change. A change without `WHERE` touches every row, so run the `SELECT` first.",
+        "Programs should sign in with their own database account, which has only the rights they need."
+      ],
+      "list": [
+        "- `sqlite3 <file> \"<question>\"`: ask a SQLite database, which is kept in one file\n- `.tables`: the names of its tables\n- `WHERE <test>`: only the rows that pass\n- an **index**: makes searching a large table fast\n- a **transaction**: several changes that succeed or fail together"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 staff.db .tables",
+          "see": "One table.",
+          "output": "staff"
+        },
+        {
+          "type": "sqlite3 staff.db \"SELECT name FROM staff WHERE team = 'sales'\"",
+          "see": "Only the rows of that team.",
+          "output": "Ana\nCara"
+        }
+      ],
+      "goals": [
+        {
+          "task": "List every name and team in `staff.db`.",
+          "command": "sqlite3 staff.db \"SELECT name, team FROM staff\"",
+          "output": "Ana|sales\nBen|support\nCara|sales"
+        },
+        {
+          "task": "Count the people in the team `support`.",
+          "command": "sqlite3 staff.db \"SELECT count(*) FROM staff WHERE team = 'support'\"",
+          "output": "1"
+        }
       ]
     },
     {
       "title": "When a program cannot reach it",
       "text": [
-        "The same steps as any service: is it running, is it listening where expected, does the network let you through, and does it accept this account? Its log says which."
+        "A program that cannot reach its database, or any other service, is checked in steps: is the service running, is it listening where expected, does the network let you through, and does it accept this account? Its log says which."
+      ],
+      "list": [
+        "- `systemctl is-active <service>`: whether it runs\n- `ss -tln`: the ports something listens on. `-t` TCP, `-l` listening, `-n` numbers\n- `nc -zv <address> <port>`: try to connect, without sending anything. `-z` only connects, `-v` says how it went\n- `journalctl -u <service>`: the log of a service"
+      ],
+      "steps": [
+        {
+          "type": "systemctl is-active ssh",
+          "see": "The service that lets people sign in from elsewhere is running.",
+          "output": "active"
+        },
+        {
+          "type": "ss -tln",
+          "see": "Port 22 listens on `0.0.0.0`, which is every address. Port 53 listens on `127.0.0.53`, which only this machine can reach.",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*"
+        }
+      ],
+      "walk": [
+        {
+          "command": "nc -zv 127.0.0.1 22",
+          "note": "Something accepts connections on port 22.",
+          "output": "Connection to 127.0.0.1 22 port [tcp/ssh] succeeded!"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A program says it cannot reach a database on this machine at port `5432`. Find out whether anything listens there.",
+          "command": "nc -zv 127.0.0.1 5432\nss -tln",
+          "note": "Refused means that the address answered, and nothing is listening on that port.",
+          "output": "nc: connect to 127.0.0.1 port 5432 (tcp) failed: Connection refused\nState  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*"
+        }
       ]
     },
     {
       "title": "Version control",
       "text": [
-        "**Git** records each change to text files: who, when, what and why. `git log` shows history, `git diff` what changed, and a **commit** saves a step you can return to. A shared copy lets others review a change before it is used.",
-        "A password committed once stays in the history. Treat it as leaked: change or revoke it first, since removing it from the newest files does not remove it from history.",
-        "For example, `git log -p` still shows a password on the day it was added, long after the line was deleted."
+        "Settings and scripts change, and one day someone needs to know who changed what. **Git** records each change to text files: who, when, what and why. A **commit** is one saved step.",
+        "A password that was committed once stays in the history, even after it is deleted from the file. Treat it as leaked: change it at its source first, because removing the line does not remove it from history."
+      ],
+      "list": [
+        "- `git log --oneline`: the commits, newest first\n- `git log -p`: each commit with the lines it changed. `-p` (`--patch`)\n- `git show <id>`: one commit in full"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/app && cat secret.conf",
+          "see": "The password is gone from the file.",
+          "output": "db_password="
+        },
+        {
+          "type": "git log --format=%s",
+          "see": "Two commits. `--format=%s` shows only their messages.",
+          "output": "Remove the password\nAdd settings"
+        }
+      ],
+      "walk": [
+        {
+          "command": "git log -1 --format=%s",
+          "note": "The newest message.",
+          "output": "Remove the password"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find the password that used to be in `secret.conf`.",
+          "command": "cd ~/app\ngit log -p",
+          "note": "The first commit still shows it, after the line was deleted.",
+          "output": "commit 3470c76a557127364cbd619e6fbb8eac5dd84557\nAuthor: Student <student@example.com>\nDate:   Fri Jan 1 03:37:53 2027 +0000\n\n    Remove the password\n\ndiff --git a/secret.conf b/secret.conf\nindex 97bd59f..94b53dc 100644\n--- a/secret.conf\n+++ b/secret.conf\n@@ -1 +1 @@\n-db_password=river-9\n+db_password=\n\ncommit 9ba298fe79262b981ba33450666923a9acb60b00\nAuthor: Student <student@example.com>\nDate:   Fri Jan 1 03:37:53 2027 +0000\n\n    Add settings\n\ndiff --git a/app.conf b/app.conf\nnew file mode 100644\nindex 0000000..6ad9b3b\n--- /dev/null\n+++ b/app.conf\n@@ -0,0 +1,4 @@\n+port=8000\n+read_timeout=5\n+timeout=10\n+# timeout=99\ndiff --git a/secret.conf b/secret.conf\nnew file mode 100644\nindex 0000000..97bd59f\n--- /dev/null\n+++ b/secret.conf\n@@ -0,0 +1 @@\n+db_password=river-9"
+        }
       ]
     },
     {
       "title": "Automation",
       "text": [
-        "Automate a job once you can do it by hand and check it. A script should stop on errors, say what it did and be safe to run twice.",
-        "Tools such as **Ansible** describe the state a machine should be in, and most of their tasks change only what differs. Run a dry run first (it cannot show what every task would do), then one machine, then all: a mistake is automated too.",
-        "For example, a dry run can report no problem, and the changed service still fails to start on the first real machine."
+        "Automate a job once you can do it by hand and check the result. A **script** is a file of commands.",
+        "A good script stops on the first error, says what it did, and is safe to run twice. Tools such as Ansible describe the state a machine should be in, and change only what differs.",
+        "Try a change on one machine before all of them, because a mistake is automated too. A **dry run** shows what would change without changing it, and can miss what only goes wrong for real."
+      ],
+      "list": [
+        "- `set -e`: stop the script at the first command that fails\n- `bash <file>`: run a script\n- `echo $?`: the exit code of the last command, 0 for success\n- `mkdir -p <folder>`: make it, and do not complain if it exists"
+      ],
+      "steps": [
+        {
+          "type": "cd && printf 'set -e\\necho start\\nfalse\\necho end\\n' > demo.sh && cat demo.sh",
+          "see": "A script of three commands. `false` always fails.",
+          "output": "set -e\necho start\nfalse\necho end"
+        },
+        {
+          "type": "bash demo.sh; echo $?",
+          "see": "It stops at `false`, so `end` is never printed, and the exit code is 1.",
+          "output": "start\n1"
+        }
+      ],
+      "walk": [
+        {
+          "command": "mkdir -p reports && mkdir -p reports; echo $?",
+          "note": "Run twice, it still succeeds.",
+          "output": "0"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write a script `setup.sh` that stops on errors, makes the folder `backup` so that it may be run again, and prints `ready`. Run it twice.",
+          "command": "cd\nprintf 'set -e\\nmkdir -p backup\\necho ready\\n' > setup.sh\nbash setup.sh\nbash setup.sh",
+          "output": "ready\nready"
+        }
       ]
     },
     {
       "title": "Changing a settings file from a script",
       "text": [
-        "Adding a line is easy and wrong the second time, because the line is then there twice. A script looks first and changes only what differs.",
-        "For example, `grep -q '^Port 22$' file || echo 'Port 22' >> file` adds the line only when it is missing.",
-        "Match the whole name. `^` stands for the start of a line, so `^timeout=` finds that setting and not `read_timeout=` or a comment. `sed -i` edits the file in place, so try the pattern with `grep -n` before you change anything with it."
+        "Adding a line is easy and wrong the second time, because then the line is there twice. A script looks first and changes only what differs.",
+        "Match the whole name. `^` stands for the start of a line, so `^timeout=` finds that setting and neither `read_timeout=` nor a comment."
+      ],
+      "list": [
+        "- `grep -n '<pattern>' <file>`: the matching lines, with their numbers\n- `grep -q '<pattern>' <file>`: print nothing, only set the exit code\n- `<test> || <command>`: run the command only when the test fails\n- `sed -i 's|<old>|<new>|' <file>`: change the file"
+      ],
+      "steps": [
+        {
+          "type": "cd ~/app && grep -n '^timeout=' app.conf",
+          "see": "Only the real setting, on line 3.",
+          "output": "3:timeout=10"
+        },
+        {
+          "type": "sed -i 's|^timeout=.*|timeout=30|' app.conf && grep -n 'timeout' app.conf",
+          "see": "`.*` is the rest of the line. The other two lines are untouched.",
+          "output": "2:read_timeout=5\n3:timeout=30\n4:# timeout=99"
+        }
       ],
       "walk": [
         {
-          "command": "grep -n '^timeout=' svc.conf",
-          "output": "2:timeout=10",
-          "note": "One line matches, the one meant."
+          "command": "grep -q '^port=8000$' app.conf || echo 'port=8000' >> app.conf; grep -c '^port=' app.conf",
+          "note": "The line is there already, so nothing is added.",
+          "output": "1"
+        }
+      ],
+      "goals": [
+        {
+          "task": "In `~/web/site.conf`, make sure there is a line `log=on`. Do it with one command that is safe to run again, run it twice, and count the lines.",
+          "command": "cd ~/web\ngrep -q '^log=on$' site.conf || echo 'log=on' >> site.conf\ngrep -q '^log=on$' site.conf || echo 'log=on' >> site.conf\ngrep -c '^log=on$' site.conf",
+          "output": "1"
         },
         {
-          "command": "sed -i 's|^timeout=.*|timeout=30|' svc.conf",
-          "output": "",
-          "note": "It prints nothing. Read the file to see the result."
+          "task": "Set `workers` to 4 in the same file, without touching any other line.",
+          "command": "sed -i 's|^workers=.*|workers=4|' site.conf\ncat site.conf",
+          "output": "workers=4\n#cache=on\nlog=on"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Which people in `staff.db` are in the team `sales`?",
+          "command": "cd\nsqlite3 staff.db \"SELECT name FROM staff WHERE team = 'sales'\"",
+          "output": "Ana\nCara"
+        },
+        {
+          "task": "Check whether the sign-in service is running and on which port it listens.",
+          "command": "systemctl is-active ssh\nss -tln",
+          "output": "active\nState  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*"
+        },
+        {
+          "task": "In `~/web/site.conf`, turn the commented line `#cache=on` into a working setting, in a way that is safe to run twice.",
+          "command": "cd ~/web\nsed -i 's|^#cache=on$|cache=on|' site.conf\nsed -i 's|^#cache=on$|cache=on|' site.conf\ncat site.conf",
+          "output": "workers=4\ncache=on\nlog=on"
         }
       ]
     }
@@ -68,7 +246,11 @@
       "id": "where",
       "prompt": "`SELECT name FROM staff;` returns 40 names. You then run `UPDATE staff SET team = 'ops';` to move one person. How many rows change?",
       "answer": "All 40",
-      "wrong": ["Only 1", "None", "Only 2"],
+      "wrong": [
+        "Only 1",
+        "None",
+        "Only 2"
+      ],
       "why": "An `UPDATE` with no `WHERE` changes every row.",
       "hint": "Which rows does it name? Part 1."
     },
@@ -76,7 +258,11 @@
       "id": "trans",
       "prompt": "Which of these most needs to be one transaction?",
       "answer": "Moving a booking between two seats",
-      "wrong": ["Reading the list of bookings", "Adding an index to the seats", "Counting the free seats"],
+      "wrong": [
+        "Reading the list of bookings",
+        "Adding an index to the seats",
+        "Counting the free seats"
+      ],
       "why": "It is two changes that must both happen or neither. The others read, or make one change.",
       "hint": "Which one can be left half done? Part 1."
     },
@@ -84,7 +270,11 @@
       "id": "secret",
       "prompt": "A key was committed, then removed in the next commit. What do you do first?",
       "answer": "Revoke or change the key",
-      "wrong": ["Delete the newest commit", "Tell people to pull again", "Make the repository private only"],
+      "wrong": [
+        "Delete the newest commit",
+        "Tell people to pull again",
+        "Make the repository private only"
+      ],
       "why": "The history keeps it, so treat it as leaked.",
       "hint": "Who may have copied it already? Part 3."
     },
@@ -92,7 +282,11 @@
       "id": "twice",
       "prompt": "A script adds a line only when `grep` does not find it. It runs every night for a week on an empty file. How many copies are there?",
       "answer": "One",
-      "wrong": ["Seven", "None", "Two"],
+      "wrong": [
+        "Seven",
+        "None",
+        "Two"
+      ],
       "why": "The first night adds it. Every later night finds it and adds nothing.",
       "hint": "What happens on the second night? Part 5."
     },
@@ -100,7 +294,11 @@
       "id": "rollout",
       "prompt": "A playbook passes a dry run for 40 servers. What is the next step?",
       "answer": "Run it on one server",
-      "wrong": ["Run it on all forty", "Skip testing, as dry runs prove it", "Delete the old settings first"],
+      "wrong": [
+        "Run it on all forty",
+        "Skip testing, as dry runs prove it",
+        "Delete the old settings first"
+      ],
       "why": "A dry run cannot show what every task would do.",
       "hint": "What can a dry run miss? Part 4."
     },
@@ -108,7 +306,11 @@
       "id": "anchor",
       "prompt": "`grep -n timeout= app.conf` lists both `timeout=30` and `read_timeout=90`. You want only the first. What pattern?",
       "answer": "`^timeout=`",
-      "wrong": ["`timeout=$`", "`.timeout=`", "`timeout =`"],
+      "wrong": [
+        "`timeout=$`",
+        "`.timeout=`",
+        "`timeout =`"
+      ],
       "why": "`^` means the start of the line.",
       "hint": "Where does the wanted setting begin? Part 5."
     }

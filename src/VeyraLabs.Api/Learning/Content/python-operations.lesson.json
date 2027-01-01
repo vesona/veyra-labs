@@ -4,7 +4,7 @@
   "title": "Python for everyday operations work",
   "skill": "scripting",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 30,
   "summary": "When to use Python instead of the shell, and how to read data that is not perfect.",
   "after": [
     "data-and-automation"
@@ -13,49 +13,179 @@
     {
       "title": "When the shell is no longer enough",
       "text": [
-        "The shell is good at starting programs and joining them. Once a job has to understand data, such as JSON, times or tables with commas inside, Python is shorter and safer. It comes with modules for all of these: `json`, `csv`, `datetime`, `pathlib`.",
-        "A script on a server is often better without extra packages. There is then nothing to install, and nothing to update later."
+        "The shell is good at starting programs and joining them. Once a job has to understand data, such as JSON, times, or tables with commas inside the values, **Python** is shorter and safer.",
+        "A Python script is a text file of instructions, run with `python3 <file>`. It comes with ready parts called **modules** for JSON, CSV, dates and files, which `import` brings in.",
+        "The practice server does not run Python by hand. Read the examples, work out the goals, and try your scripts on your own computer."
+      ],
+      "list": [
+        "- `import json`: use the module for JSON\n- `Path(\"<file>\").read_text()`: the whole file as one text. `Path` comes from the module `pathlib`\n- `.splitlines()`: that text as a list of lines\n- `json.loads(<text>)`: read one piece of JSON into a **dictionary**, a set of names with values\n- `for <name> in <list>:`: do the indented lines once for each item\n- `counts.get(door, 0)`: the value under that name, or 0 when there is none yet"
+      ],
+      "steps": [
+        {
+          "name": "logs/door.jsonl",
+          "output": "{\"time\": \"2026-04-02T08:58:00+02:00\", \"door\": \"front\", \"result\": \"ok\"}\n{\"time\": \"2026-04-02T07:05:00+00:00\", \"door\": \"store\", \"result\": \"denied\"}\n{\"time\": \"2026-04-02T09:1\n{\"time\": \"2026-04-02T09:20:00+02:00\", \"door\": \"store\", \"result\": \"denied\"}",
+          "see": "A door system writes one piece of JSON on each line. This is JSON Lines. One line was cut off."
+        },
+        {
+          "name": "count.py",
+          "output": "import json\nfrom pathlib import Path\n\ncounts = {}\nfor line in Path(\"logs/door.jsonl\").read_text().splitlines()[:2]:\n    record = json.loads(line)\n    door = record[\"door\"]\n    counts[door] = counts.get(door, 0) + 1\nprint(counts)",
+          "see": "Counts how often each door appears. `[:2]` takes only the first two lines, which are whole."
+        },
+        {
+          "name": "python3 count.py",
+          "output": "{'front': 1, 'store': 1}",
+          "see": "The dictionary, printed."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What changes in `count.py` if you want to count results, such as `ok` and `denied`, and not doors? Say which lines change.",
+          "answer": "The line that takes the value out of the record reads `result` in place of `door`. The names can change to match, but do not have to.",
+          "working": [
+            "door = record[\"result\"]"
+          ]
+        }
       ]
     },
     {
       "title": "One bad line",
       "text": [
-        "Real files have lines that were cut off, or that somebody edited. Decide what happens then before it happens. Put only the reading of **one** line inside `try`, name the errors you expect, and say what you left out.",
-        "`ValueError` covers text that is no number, no date or no JSON. `KeyError` is a missing field."
+        "Real files have lines that were cut off, or that somebody edited. Decide what happens then, before it happens.",
+        "Put only the reading of **one** line inside `try`, name the error you expect in `except`, and say what you left out. A script that hides errors gives wrong numbers without a word."
       ],
-      "walk": [
+      "list": [
+        "- `try:` and `except ValueError:`: when the indented lines raise that error, do the other lines\n- `ValueError`: text that is no number, no date or no JSON\n- `KeyError`: a name that the dictionary does not have\n- `continue`: go on with the next item\n- `enumerate(lines, 1)`: each line with its number, counting from 1"
+      ],
+      "steps": [
         {
-          "command": "cat read.py",
-          "output": "import json\nfrom pathlib import Path\n\nfor path in sorted(Path(\"logs\").glob(\"*.jsonl\")):\n    with path.open(encoding=\"utf-8\") as lines:\n        for number, line in enumerate(lines, start=1):\n            try:\n                row = json.loads(line)\n            except ValueError as problem:\n                print(f\"{path.name} line {number}: {problem}\")\n                continue\n            print(row[\"at\"], row[\"disk\"])",
-          "note": "`with` closes the file, also after an error. Reading line by line works for files of any size."
+          "name": "read.py",
+          "output": "import json\nimport sys\nfrom pathlib import Path\n\nlines = Path(\"logs/door.jsonl\").read_text().splitlines()\nfor number, line in enumerate(lines, 1):\n    try:\n        record = json.loads(line)\n    except ValueError:\n        print(f\"line {number} left out\", file=sys.stderr)\n        continue\n    print(record[\"door\"], record[\"result\"])",
+          "see": "Prints door and result, and reports the lines it could not read."
         },
         {
-          "command": "python3 read.py",
-          "output": "2026-04-02T06:00:00+00:00 71\nweb.jsonl line 2: Invalid control character at: line 1 column 25 (char 24)\n2026-04-02T09:00:00+02:00 74",
-          "note": "The second line was cut off. The third still counts."
+          "name": "python3 read.py",
+          "output": "front ok\nstore denied\nstore denied\nline 3 left out",
+          "see": "Line 3 is the cut one. The others are read."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A fifth line is added to the log: `{\"time\": \"2026-04-02T09:30:00+02:00\", \"door\": \"lab\"}`. What does `read.py` do when it reaches it, and how would you make it report the line and go on?",
+          "answer": "It stops with `KeyError: 'result'`, because the reading of the values is outside what `except` covers.\nName both errors and take the values inside `try`.",
+          "working": [
+            "    try:",
+            "        record = json.loads(line)",
+            "        door, result = record[\"door\"], record[\"result\"]",
+            "    except (ValueError, KeyError):"
+          ]
         }
       ]
     },
     {
       "title": "Times",
       "text": [
-        "`+02:00` at the end of a time is its distance from UTC, so 09:00+02:00 and 07:00+00:00 are the same moment. As text they differ. `datetime.fromisoformat` reads both, and then they compare as they should.",
-        "A `Z` at the end means UTC. Python reads it since version 3.11."
+        "A time in a log carries its distance from **UTC**, the world's reference time. `+02:00` means two hours ahead of it, and `Z` means UTC itself.",
+        "So `09:00+02:00` and `07:00Z` are the same moment, although as text they differ. Compare times as times, never as text."
       ],
-      "walk": [
+      "list": [
+        "- `datetime.fromisoformat(<text>)`: read such a time. Python 3.11 and newer read `Z` too\n- `<time>.astimezone(timezone.utc)`: the same moment, written in UTC\n- `<later> - <earlier>`: the time between them"
+      ],
+      "steps": [
         {
-          "command": "python3 -c \"from datetime import datetime as d; print(d.fromisoformat('2026-04-02T07:00:00+00:00') == d.fromisoformat('2026-04-02T09:00:00+02:00'))\"",
-          "output": "True",
-          "note": "The same moment, written on two servers."
+          "name": "times.py",
+          "output": "from datetime import datetime, timezone\n\nfirst = datetime.fromisoformat(\"2026-04-02T08:58:00+02:00\")\nsecond = datetime.fromisoformat(\"2026-04-02T07:05:00Z\")\nprint(first < second)\nprint(first.astimezone(timezone.utc))\nprint(second - first)",
+          "see": "Two lines from different computers."
+        },
+        {
+          "name": "python3 times.py",
+          "output": "True\n2026-04-02 06:58:00+00:00\n0:07:00",
+          "see": "The first one happened first, although its text has the larger hour."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Put these three events in the order they happened.",
+          "record": "{\"time\": \"2026-04-02T08:58:00+02:00\", \"door\": \"front\", \"result\": \"ok\"}\n{\"time\": \"2026-04-02T07:05:00+00:00\", \"door\": \"store\", \"result\": \"denied\"}\n{\"time\": \"2026-04-02T09:20:00+02:00\", \"door\": \"store\", \"result\": \"denied\"}",
+          "answer": "- the `store` event at 07:05+00:00 is 07:05 UTC\n- the `front` event at 08:58+02:00 is 06:58 UTC\n- the `store` event at 09:20+02:00 is 07:20 UTC\n\nSo: front, then store at 07:05, then store at 09:20+02:00.",
+          "note": "Take the offset away from each to get UTC."
         }
       ]
     },
     {
       "title": "Fit in with other programs",
       "text": [
-        "Whoever starts your script, such as cron or a pipeline, sees only what it prints and its exit code. Print results with `print`, and messages for people with `print(..., file=sys.stderr)`. End with `sys.exit(0)` when all is well and with another number when it is not. A script that ends in an error it did not catch exits with 1.",
-        "For example, `python3 check.py && echo ok` prints `ok` only when the script exits with 0.",
-        "`sys.argv[1:]` holds the words after the script’s name."
+        "Whoever starts your script, such as a timer or a pipeline, sees only what it prints and its **exit code**: 0 for success, another number for a problem.",
+        "Results go to normal output. Messages for people go to the error output, so that they do not end up among the results."
+      ],
+      "list": [
+        "- `sys.argv`: the words of the command line. `sys.argv[0]` is the script, `sys.argv[1]` the first word after it\n- `print(..., file=sys.stderr)`: print to the error output\n- `sys.exit(<number>)`: end with that exit code\n- a script that ends in an error it did not catch exits with 1"
+      ],
+      "steps": [
+        {
+          "name": "check.py",
+          "output": "import sys\n\nif len(sys.argv) != 2:\n    print(\"usage: check.py <number>\", file=sys.stderr)\n    sys.exit(2)\nif int(sys.argv[1]) > 80:\n    print(\"disk nearly full\")\n    sys.exit(1)\nprint(\"ok\")",
+          "see": "Takes how full a disk is, in percent."
+        },
+        {
+          "name": "python3 check.py 50; echo $?",
+          "output": "ok\n0",
+          "see": "All well."
+        },
+        {
+          "name": "python3 check.py 90; echo $?",
+          "output": "disk nearly full\n1",
+          "see": "A problem, which a timer can act on."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What does `python3 check.py` without a number print, on which output, and with which exit code?",
+          "answer": "It prints the usage line to the error output and exits with 2.",
+          "note": "A code of its own for wrong use tells it apart from a full disk."
+        },
+        {
+          "task": "What happens with `python3 check.py ninety`, and what exit code results?",
+          "answer": "`int(\"ninety\")` raises `ValueError`. Nothing catches it, so the script prints the error and exits with 1. That looks the same as a full disk, so a better script catches it and exits with 2.",
+          "working": [
+            "try:",
+            "    used = int(sys.argv[1])",
+            "except ValueError:",
+            "    print(\"not a number\", file=sys.stderr)",
+            "    sys.exit(2)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above. Write the script before you open the answer."
+      ],
+      "goals": [
+        {
+          "task": "Print how many lines of the door log say `denied`. Leave out lines that cannot be read, and say how many were left out.",
+          "record": "{\"time\": \"2026-04-02T08:58:00+02:00\", \"door\": \"front\", \"result\": \"ok\"}\n{\"time\": \"2026-04-02T07:05:00+00:00\", \"door\": \"store\", \"result\": \"denied\"}\n{\"time\": \"2026-04-02T09:1\n{\"time\": \"2026-04-02T09:20:00+02:00\", \"door\": \"store\", \"result\": \"denied\"}",
+          "answer": "It prints `2` and reports that 1 line was left out.",
+          "working": [
+            "import json, sys",
+            "from pathlib import Path",
+            "denied = bad = 0",
+            "for line in Path(\"logs/door.jsonl\").read_text().splitlines():",
+            "    try:",
+            "        denied += json.loads(line)[\"result\"] == \"denied\"",
+            "    except (ValueError, KeyError):",
+            "        bad += 1",
+            "print(denied)",
+            "print(f\"{bad} left out\", file=sys.stderr)"
+          ]
+        },
+        {
+          "task": "End your script with exit code 1 if there was any denied entry, and 0 if not.",
+          "answer": "Add a last line that picks the code from the count.",
+          "working": [
+            "sys.exit(1 if denied else 0)"
+          ]
+        }
       ]
     }
   ],
@@ -64,7 +194,11 @@
       "id": "try",
       "prompt": "A loop reading 10,000 lines sits inside one `try`, with `except ValueError` after it. Line 12 is bad. What is counted?",
       "answer": "Lines 1 to 11",
-      "wrong": ["All lines but 12", "All 10,000 lines", "No lines at all"],
+      "wrong": [
+        "All lines but 12",
+        "All 10,000 lines",
+        "No lines at all"
+      ],
       "why": "The error leaves the loop. Put the `try` around one line.",
       "hint": "Where does the program go after the error? Part 2."
     },
@@ -72,7 +206,11 @@
       "id": "time",
       "prompt": "`10:00+02:00` and `08:30+00:00` are on one day. Which happened first?",
       "answer": "The `+02:00` one",
-      "wrong": ["The `+00:00` one", "They are the same", "It cannot be told"],
+      "wrong": [
+        "The `+00:00` one",
+        "They are the same",
+        "It cannot be told"
+      ],
       "why": "10:00+02:00 is 08:00 UTC, before 08:30.",
       "hint": "Turn both into UTC. Part 3."
     },
@@ -80,7 +218,11 @@
       "id": "exit",
       "prompt": "A nightly script prints “Could not read the list” and then ends. Monitoring says all is well. What must change?",
       "answer": "End with a non-zero exit code",
-      "wrong": ["Print the message twice", "Run it with more memory", "Write the message in English"],
+      "wrong": [
+        "Print the message twice",
+        "Run it with more memory",
+        "Write the message in English"
+      ],
       "why": "The caller sees the exit code, not your words.",
       "hint": "What does the monitoring look at? Part 4."
     }

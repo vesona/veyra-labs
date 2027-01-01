@@ -4,66 +4,222 @@
   "title": "SQL: look up a record and change just that one",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 15,
+  "minutes": 30,
   "summary": "Many support tickets end in a database. Asking it a question is safe. Changing it needs care, because it does exactly what you wrote.",
   "after": [
     "data-and-automation"
   ],
+  "machine": {
+    "operations": [
+      {
+        "op": "install_home_database",
+        "args": {
+          "path": "lib.db",
+          "sql": "CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL, shelf TEXT NOT NULL, lent INTEGER NOT NULL);\nINSERT INTO books VALUES(1,'Networks','Ito','A',0),(2,'Gardens','Lee','B',1),(3,'Cooking','Lee','B',0),(4,'Maps','Okafor','A',1),(5,'Knots','Lee','C',0);\n"
+        }
+      },
+      {
+        "op": "install_home_database",
+        "args": {
+          "path": "club.db",
+          "sql": "CREATE TABLE members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, town TEXT NOT NULL, plan TEXT NOT NULL, paid INTEGER NOT NULL);\nINSERT INTO members VALUES(1,'Ana Diaz','Leeds','day',1),(2,'Ben Okoro','York','full',0),(3,'Cara Lind','Leeds','full',1),(4,'Dev Rao','Hull','day',0),(5,'Ben Olsen','Leeds','day',1);\n"
+        }
+      }
+    ]
+  },
   "parts": [
     {
       "title": "Tables",
       "text": [
-        "A database keeps **tables**: named columns, and one **row** for each thing. A column that tells rows apart for certain, often `id`, is the **key**. **SQLite** keeps a whole database in one file, and its program is `sqlite3`: give it the file, then the question in quotes.",
-        "For example, two customers can both be called `Sam Lee`, and only their `id` tells them apart."
+        "A list of members or orders soon becomes too much for a text file. A **database** keeps data in **tables**, and answers questions about them.",
+        "A table has named **columns**, and one **row** for each thing. A column that tells rows apart for certain, often `id`, is the **key**. Two people can have the same name, and only their key tells them apart.",
+        "**SQLite** keeps a whole database in one file. Its program is `sqlite3`: give it the file, then what you want."
       ],
-      "walk": [
+      "list": [
+        "- `sqlite3 <file> .tables`: the names of the tables\n- `sqlite3 <file> .schema`: how each table was made, with its columns and their types\n- `TEXT`, `INTEGER`: a column holds text, or whole numbers\n- `NOT NULL`: the column may not be empty"
+      ],
+      "steps": [
         {
-          "command": "sqlite3 lib.db .tables",
-          "noTry": "The practice server is not set up for this",
-          "output": "books",
-          "note": "`.tables` lists what there is. `.schema books` shows a table's columns."
+          "type": "sqlite3 lib.db .tables",
+          "see": "The database of a small library has one table.",
+          "output": "books"
+        },
+        {
+          "type": "sqlite3 lib.db .schema",
+          "see": "Its columns. `lent` holds 1 for a book that is out and 0 for one on the shelf.",
+          "output": "CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL, shelf TEXT NOT NULL, lent INTEGER NOT NULL);"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Your home folder has a second database, `club.db`. Find out what tables it has and which columns they hold.",
+          "command": "sqlite3 club.db .tables\nsqlite3 club.db .schema",
+          "output": "members\nCREATE TABLE members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, town TEXT NOT NULL, plan TEXT NOT NULL, paid INTEGER NOT NULL);"
         }
       ]
     },
     {
       "title": "Asking",
       "text": [
-        "`SELECT` names the columns you want, `FROM` the table, and `WHERE` the rows. Texts go in single quotes. `AND` and `OR` join tests, `LIKE 'Ne%'` matches a beginning, and `count(*)` counts instead of listing."
+        "You ask a database questions in **SQL**, a language that nearly all databases understand. A question starts with `SELECT`, which names the columns you want.",
+        "`FROM` names the table, and `WHERE` says which rows. Texts go in single quotes, so put the whole question in double quotes for the shell."
+      ],
+      "list": [
+        "- `SELECT *`: every column\n- `WHERE shelf = 'A'`: only rows that pass the test\n- `AND`, `OR`: join tests\n- `LIKE 'Ma%'`: text that starts with `Ma`. `%` stands for any characters\n- `ORDER BY <column>`: sort. Add `DESC` for the other direction\n- `LIMIT 3`: at most three rows\n- `count(*)`: how many rows, instead of the rows\n- `-header -column`: show column names, in a neat table"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 -header -column lib.db \"SELECT * FROM books\"",
+          "see": "Every row and column.",
+          "output": "id  title     author  shelf  lent\n--  --------  ------  -----  ----\n1   Networks  Ito     A      0   \n2   Gardens   Lee     B      1   \n3   Cooking   Lee     B      0   \n4   Maps      Okafor  A      1   \n5   Knots     Lee     C      0   "
+        },
+        {
+          "type": "sqlite3 -header -column lib.db \"SELECT title, shelf FROM books WHERE lent = 0 ORDER BY title\"",
+          "see": "Only the books on the shelf, sorted by title.",
+          "output": "title     shelf\n--------  -----\nCooking   B    \nKnots     C    \nNetworks  A    "
+        },
+        {
+          "type": "sqlite3 lib.db \"SELECT count(*) FROM books WHERE author = 'Lee'\"",
+          "see": "Without `-header`, only the answer itself is printed.",
+          "output": "3"
+        }
       ],
       "walk": [
         {
-          "command": "sqlite3 -header -column lib.db 'SELECT title, shelf FROM books WHERE lent = 0'",
-          "noTry": "The practice server answers differently",
-          "output": "title     shelf\n--------  -----\nNetworks  A\nCooking   B",
-          "note": "The books that are not lent out."
+          "command": "sqlite3 lib.db \"SELECT title FROM books WHERE author = 'Lee' AND lent = 1\"",
+          "note": "Both tests must pass.",
+          "output": "Gardens"
         }
+      ],
+      "goals": [
+        {
+          "task": "List the name and town of the club members who have not paid.",
+          "command": "sqlite3 club.db \"SELECT name, town FROM members WHERE paid = 0\"",
+          "output": "Ben Okoro|York\nDev Rao|Hull"
+        },
+        {
+          "task": "Somebody asks about `Ben`. Show every column of every member whose name starts that way.",
+          "command": "sqlite3 -header -column club.db \"SELECT * FROM members WHERE name LIKE 'Ben%'\"",
+          "note": "Two rows. The `id` is what tells them apart.",
+          "output": "id  name       town   plan  paid\n--  ---------  -----  ----  ----\n2   Ben Okoro  York   full  0   \n5   Ben Olsen  Leeds  day   1   "
+        },
+        {
+          "task": "How many members live in Leeds?",
+          "command": "sqlite3 club.db \"SELECT count(*) FROM members WHERE town = 'Leeds'\"",
+          "output": "3"
+        }
+      ],
+      "more": [
+        "`SELECT town, count(*) FROM members GROUP BY town` counts the rows for each town at once."
       ]
     },
     {
       "title": "Changing one row",
       "text": [
-        "`UPDATE books SET lent = 0 WHERE id = 2` changes the rows that match the `WHERE`. **Without a `WHERE` it changes every row**, and `DELETE` is the same. So write the `SELECT` first, see that it gives the rows you mean, and keep its `WHERE`.",
-        "For example, `SELECT * FROM books WHERE author = 'Lee'` shows the three rows that an `UPDATE` with that `WHERE` would change.",
-        "`changes()` says how many rows the last `INSERT`, `UPDATE` or `DELETE` changed. Compare it with the number you expected."
+        "Reading is harmless. Changing is not, and a mistake is made at once and for every row that matches.",
+        "UPDATE changes rows and DELETE removes them. Without a `WHERE` they touch **every** row. So write the SELECT first, check that it gives exactly the rows you mean, and keep its `WHERE`."
+      ],
+      "list": [
+        "- `UPDATE <table> SET <column> = <value> WHERE <test>`: change rows\n- `DELETE FROM <table> WHERE <test>`: remove rows\n- `INSERT INTO <table> (<columns>) VALUES (<values>)`: add a row\n- `SELECT changes()`: how many rows the last change touched"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 -header -column lib.db \"SELECT * FROM books WHERE id = 2\"",
+          "see": "First look: this is the one row to change.",
+          "output": "id  title    author  shelf  lent\n--  -------  ------  -----  ----\n2   Gardens  Lee     B      1   "
+        },
+        {
+          "type": "sqlite3 lib.db \"UPDATE books SET lent = 0 WHERE id = 2\" \"SELECT changes()\"",
+          "see": "The book is back. One row changed, as expected. Two statements can follow the file name, each in quotes.",
+          "output": "1"
+        }
       ],
       "walk": [
         {
-          "command": "sqlite3 lib.db 'UPDATE books SET lent = 0 WHERE id = 2' 'SELECT changes()'",
-          "output": "1",
-          "note": "One row, as meant."
+          "command": "sqlite3 lib.db \"SELECT lent FROM books WHERE id = 2\"",
+          "note": "Reading it again shows that the change was kept.",
+          "output": "0"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Ben Okoro has paid. Record that, for that one member only, and show how many rows changed.",
+          "command": "sqlite3 -header -column club.db \"SELECT * FROM members WHERE name LIKE 'Ben%'\"\nsqlite3 club.db \"UPDATE members SET paid = 1 WHERE id = 2\" \"SELECT changes()\"",
+          "note": "Look first: there are two called Ben.",
+          "output": "id  name       town   plan  paid\n--  ---------  -----  ----  ----\n2   Ben Okoro  York   full  0   \n5   Ben Olsen  Leeds  day   1   \n1"
+        },
+        {
+          "task": "Add a new member: Eli Ward, from York, on the day plan, not yet paid. Then show that row.",
+          "command": "sqlite3 club.db \"INSERT INTO members (name, town, plan, paid) VALUES ('Eli Ward', 'York', 'day', 0)\"\nsqlite3 -header -column club.db \"SELECT * FROM members WHERE name = 'Eli Ward'\"",
+          "note": "The `id` is filled in by itself.",
+          "output": "id  name      town  plan  paid\n--  --------  ----  ----  ----\n6   Eli Ward  York  day   0   "
         }
       ]
     },
     {
       "title": "A way back",
       "text": [
-        "Outside a transaction each statement is kept as soon as it ends. After `BEGIN`, nothing is kept until `COMMIT`, and `ROLLBACK` throws it away. On a database that matters, also take a backup before you start."
+        "A **transaction** is a group of changes that count together or not at all. Outside one, each statement is kept as soon as it ends.",
+        "After `BEGIN`, nothing is kept until `COMMIT`, and `ROLLBACK` throws it all away. On a database that matters, also make a backup before you start."
+      ],
+      "list": [
+        "- `BEGIN`: start a transaction\n- `COMMIT`: keep what was changed\n- `ROLLBACK`: throw it away\n- `cp <file> <file>.bak`: a simple copy. Only safe while no program is writing to the database"
+      ],
+      "steps": [
+        {
+          "type": "sqlite3 lib.db \"BEGIN\" \"UPDATE books SET shelf = 'Z'\" \"SELECT changes()\" \"ROLLBACK\"",
+          "see": "A `WHERE` was forgotten: five rows changed. `ROLLBACK` undoes it.",
+          "output": "5"
+        },
+        {
+          "type": "sqlite3 lib.db \"SELECT DISTINCT shelf FROM books\"",
+          "see": "The shelves are as before. `DISTINCT` shows each value once.",
+          "output": "A\nB\nC"
+        }
       ],
       "walk": [
         {
-          "command": "sqlite3 lib.db 'BEGIN' \"UPDATE books SET shelf = 'C'\" 'SELECT changes()' 'ROLLBACK' 'SELECT DISTINCT shelf FROM books'",
-          "output": "3\nA\nB",
-          "note": "The `WHERE` was forgotten: 3 rows changed. `ROLLBACK` put them back."
+          "command": "sqlite3 lib.db \"BEGIN\" \"DELETE FROM books\" \"SELECT count(*) FROM books\" \"ROLLBACK\" \"SELECT count(*) FROM books\"",
+          "note": "Inside the transaction the table is empty. After `ROLLBACK` all five rows are there.",
+          "output": "0\n5"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Try what removing every unpaid member would do, count how many members would be left, and take it back.",
+          "command": "sqlite3 club.db \"BEGIN\" \"DELETE FROM members WHERE paid = 0\" \"SELECT count(*) FROM members\" \"ROLLBACK\"",
+          "output": "4"
+        },
+        {
+          "task": "Make a backup of `club.db`, then put all members on the `full` plan inside a transaction that you keep.",
+          "command": "cp club.db club.db.bak\nsqlite3 club.db \"BEGIN\" \"UPDATE members SET plan = 'full'\" \"SELECT changes()\" \"COMMIT\"",
+          "output": "6"
+        }
+      ],
+      "more": [
+        "`sqlite3 <file> \".backup <copy>\"` is the proper way to copy a database that a program is using. The practice server does not have it."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above, on `club.db`."
+      ],
+      "goals": [
+        {
+          "task": "Show the three names that come first in the alphabet, with their plans.",
+          "command": "sqlite3 -header -column club.db \"SELECT name, plan FROM members ORDER BY name LIMIT 3\"",
+          "output": "name       plan\n---------  ----\nAna Diaz   full\nBen Okoro  full\nBen Olsen  full"
+        },
+        {
+          "task": "Dev Rao has moved to Leeds. Record it safely, and show their row.",
+          "command": "sqlite3 club.db \"UPDATE members SET town = 'Leeds' WHERE id = 4\" \"SELECT changes()\"\nsqlite3 -header -column club.db \"SELECT * FROM members WHERE id = 4\"",
+          "output": "1\nid  name     town   plan  paid\n--  -------  -----  ----  ----\n4   Dev Rao  Leeds  full  0   "
+        },
+        {
+          "task": "How many members live in Leeds and have paid?",
+          "command": "sqlite3 club.db \"SELECT count(*) FROM members WHERE town = 'Leeds' AND paid = 1\"",
+          "output": "3"
         }
       ]
     }
@@ -73,7 +229,11 @@
       "id": "first",
       "prompt": "A colleague says \"mark order 5 as paid\". Before the `UPDATE`, what proves your `WHERE` picks the right row?",
       "answer": "A `SELECT` with the same `WHERE`",
-      "wrong": ["`.tables`, to see the tables", "`BEGIN`, which checks the rows", "The `UPDATE` run once without it"],
+      "wrong": [
+        "`.tables`, to see the tables",
+        "`BEGIN`, which checks the rows",
+        "The `UPDATE` run once without it"
+      ],
       "why": "The `SELECT` shows which rows the `WHERE` matches.",
       "hint": "How can you see the rows without changing them? Part 3."
     },
@@ -81,7 +241,11 @@
       "id": "many",
       "prompt": "Inside a transaction `changes()` returns 58, but you meant one row. What now?",
       "answer": "`ROLLBACK`",
-      "wrong": ["`COMMIT`", "Run the `UPDATE` again", "Close and reopen the database"],
+      "wrong": [
+        "`COMMIT`",
+        "Run the `UPDATE` again",
+        "Close and reopen the database"
+      ],
       "why": "Nothing is kept until `COMMIT`.",
       "hint": "What throws the change away? Part 4."
     },
@@ -89,7 +253,11 @@
       "id": "name",
       "prompt": "Two rows of `books` have the title `Atlas`. Your `UPDATE` uses `WHERE title = 'Atlas'`. What happens?",
       "answer": "Both rows change",
-      "wrong": ["The first row changes", "Neither row changes", "It asks which one"],
+      "wrong": [
+        "The first row changes",
+        "Neither row changes",
+        "It asks which one"
+      ],
       "why": "A `WHERE` changes every row that fits. Use the key to pick one.",
       "hint": "How many rows fit? Parts 1 and 3."
     },
@@ -97,7 +265,11 @@
       "id": "read",
       "prompt": "You ran a `SELECT` with a `WHERE` and it lists 58 rows, but you meant to change one. What do you do?",
       "answer": "Fix the `WHERE` before changing",
-      "wrong": ["Run the `UPDATE`, it picks one", "Use `DELETE` on the other rows", "Add `LIMIT` to the table"],
+      "wrong": [
+        "Run the `UPDATE`, it picks one",
+        "Use `DELETE` on the other rows",
+        "Add `LIMIT` to the table"
+      ],
       "why": "The `SELECT` shows what a change would touch. 58 rows means the test is too wide.",
       "hint": "What does the `SELECT` tell you? Part 3."
     }

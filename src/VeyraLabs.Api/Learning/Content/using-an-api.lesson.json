@@ -4,7 +4,7 @@
   "title": "Working with a web API",
   "skill": "apis",
   "difficulty": 3,
-  "minutes": 20,
+  "minutes": 30,
   "summary": "Ask another program for data over the web, page by page, and stay calm when it says no.",
   "after": [
     "python-operations"
@@ -13,57 +13,192 @@
     {
       "title": "A request and its answer",
       "text": [
-        "A **web API** lets one program ask another over HTTP, the protocol that browsers use. A request has a method, an address and headers. `GET` reads, `POST` adds something, `PATCH` changes part of it and `DELETE` removes it. The answer has a status code, headers and usually a body in JSON.",
-        "The first digit of the status code says most: 2 worked, 4 means that the request was wrong, and 5 means that the server had a problem."
+        "A **web API** lets one program ask another over **HTTP**, the protocol that browsers use.",
+        "A **request** has a method, an address and headers. The answer has a status code, headers and usually a body in JSON.",
+        "The practice server has no API to talk to. The examples come from a small one. Work the goals out, then open the answer."
       ],
-      "walk": [
+      "list": [
+        "- `GET`: read. `POST`: add something. `PATCH`: change part of it. `DELETE`: remove it\n- the **status code**: a number. 2xx worked, 4xx means the request was wrong, 5xx means the server had a problem\n- `curl -s <address>`: send a `GET` and print the body. `-s` (`--silent`) leaves out the progress\n- `-i` (`--include`): also print the status line and headers\n- `-o /dev/null -w '%{http_code}\\n'`: print only the status code"
+      ],
+      "steps": [
         {
-          "command": "curl -si http://127.0.0.1:8093/backups",
-          "output": "HTTP/1.1 200 OK\nServer: BaseHTTP/0.6 Python/3.13.18\nDate: Wed, 30 Dec 2026 09:29:59 GMT\nContent-Type: application/json\nContent-Length: 59\n\n{\"items\": [\"db-1\", \"db-2\"], \"next\": \"/backups?cursor=9c1f\"}",
-          "note": "`-i` shows the headers too. This API runs on the same computer."
+          "name": "curl -si http://127.0.0.1:8095/rooms",
+          "output": "HTTP/1.0 200 OK\nContent-Type: application/json\nContent-Length: 89\n\n{\"rooms\": [{\"id\": 1, \"name\": \"Oak\"}, {\"id\": 2, \"name\": \"Elm\"}], \"next\": \"/rooms?page=2\"}",
+          "see": "The status line, two headers, an empty line and the body."
+        },
+        {
+          "name": "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:8095/nothing",
+          "output": "404",
+          "see": "Only the code. `404` means that there is nothing at that address."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A request is answered with this. Did it work, and whose fault is it if not?",
+          "record": "HTTP/1.1 503 Service Unavailable\nRetry-After: 30",
+          "answer": "It did not. `503` starts with 5, so the server had the problem. The same request may work later."
+        },
+        {
+          "task": "Write the curl command that adds a room named Fir with a POST to `http://127.0.0.1:8095/rooms`, sending JSON.",
+          "answer": "- `-X` names the method\n- `-d` is the body\n- `-H` says what kind it is\n- the answer would start with a 201, which means created",
+          "working": [
+            "curl -si -X POST -H 'Content-Type: application/json' -d '{\"name\": \"Fir\"}' http://127.0.0.1:8095/rooms"
+          ]
         }
       ]
     },
     {
       "title": "Tokens",
       "text": [
-        "Most APIs want to know who is asking. A **token** is a long secret that stands for you or your program, often sent as `Authorization: Bearer <token>`. Treat it as a password. Take it from the environment or a secret store, and keep it out of the script, the log and the command line, where others can read it.",
-        "For example, a cron script reads the token from a file that only its own account can read, not from a line in the script.",
-        "401 means that the token is missing or wrong. 403 means that it is known, but not allowed to do this.",
-        "For example, a token made for reading gets 200 on a list and 403 on a delete."
+        "Most APIs want to know who is asking. A **token** is a long secret that stands for you or your program.",
+        "It is often sent in a header, `Authorization: Bearer <token>`. Treat it as a password: keep it out of the script, the log and the command line, where others can read it."
+      ],
+      "list": [
+        "- `-H '<name>: <value>'` (`--header`): send a header\n- `-X <method>` (`--request`): use that method\n- `401`: the token is missing or wrong\n- `403`: the token is known, but not allowed to do this"
+      ],
+      "steps": [
+        {
+          "name": "curl -s -w '%{http_code}\\n' http://127.0.0.1:8095/keys",
+          "output": "{\"error\": \"token missing or wrong\"}\n401",
+          "see": "No token was sent."
+        },
+        {
+          "name": "curl -s -H 'Authorization: Bearer demo-token-1' http://127.0.0.1:8095/keys",
+          "output": "{\"keys\": 3}",
+          "see": "With a token. This one is made up, and a real one would not be typed on the command line."
+        },
+        {
+          "name": "curl -s -w '%{http_code}\\n' -X DELETE -H 'Authorization: Bearer demo-token-1' http://127.0.0.1:8095/keys",
+          "output": "{\"error\": \"this token may only read\"}\n403",
+          "see": "The token is accepted, and may not delete."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A script that ran for months now gets `401` on every request. Another gets `403` on one action only. What do you check for each?",
+          "answer": "For `401`: whether the token is still valid and is read from where you think, since it may have expired or been replaced.\nFor `403`: what the token is allowed to do. It is accepted, but lacks the right for that action."
+        }
       ]
     },
     {
       "title": "More than one page",
       "text": [
-        "A long list comes in pages. The answer then says how to get the next: an address, a cursor or a page number. In the example above it is `next`. Ask until there is none, and do not build the next address yourself. A script that forgets this works in the test, where the list is short."
+        "A long list comes in pages. The answer says how to get the next one: an address, a cursor or a page number. In the first example it is `next`.",
+        "Ask until there is none, and use what the server gives. A script that forgets this works in a test, where the list is short."
+      ],
+      "list": [
+        "- `urllib.request.urlopen(<address>, timeout=10)`: send a request from Python, and give up after 10 seconds\n- `json.load(answer)`: read the body as JSON\n- `while address:`: repeat as long as there is an address\n- `None`: Python's word for JSON's `null`"
+      ],
+      "steps": [
+        {
+          "name": "rooms.py",
+          "output": "import json\nimport urllib.request\n\naddress = \"http://127.0.0.1:8095/rooms\"\nwhile address:\n    with urllib.request.urlopen(address, timeout=10) as answer:\n        page = json.load(answer)\n    for room in page[\"rooms\"]:\n        print(room[\"id\"], room[\"name\"])\n    next_page = page[\"next\"]\n    address = \"http://127.0.0.1:8095\" + next_page if next_page else None",
+          "see": "Asks for a page, prints its rooms and goes on with `next`."
+        },
+        {
+          "name": "python3 rooms.py",
+          "output": "1 Oak\n2 Elm\n3 Ash",
+          "see": "Three rooms, from two pages."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A list is answered in pages like this one. Which address do you ask next, and when do you stop?",
+          "record": "{\"rooms\": [{\"id\": 1, \"name\": \"Oak\"}], \"next\": \"/rooms?page=2\"}",
+          "answer": "Ask for `/rooms?page=2`, as the answer says. Stop when `next` is `null`."
+        },
+        {
+          "task": "How would you change `rooms.py` to count the rooms and print only the total?",
+          "answer": "Add up the length of each page and print after the loop.",
+          "working": [
+            "total = 0",
+            "while address:",
+            "    ...",
+            "    total += len(page[\"rooms\"])",
+            "    ...",
+            "print(total)"
+          ]
+        }
       ]
     },
     {
       "title": "When it says no",
       "text": [
-        "**429** means too many requests. The header `Retry-After` says how long to wait, as seconds or as a date. A 5xx answer, or none at all, may pass, so try again a few times and wait a little longer each time. Other 4xx answers stay the same however often you ask.",
-        "Always set a timeout. Without one, `urlopen` in Python can wait for as long as the other side says nothing."
+        "**429** means too many requests. The header `Retry-After` says how long to wait, as seconds or as a date.",
+        "A 5xx answer, or none at all, may pass, so try again a few times and wait a little longer each time. Other 4xx answers stay the same however often you ask.",
+        "Always set a **timeout**. Without one, a script can wait for as long as the other side says nothing."
       ],
-      "walk": [
+      "list": [
+        "- `except urllib.error.HTTPError as error:`: the server answered with 4xx or 5xx\n- `error.code`: the status code\n- `error.headers[\"Retry-After\"]`: a header of that answer\n- `time.sleep(<seconds>)`: wait"
+      ],
+      "steps": [
         {
-          "command": "cat get.py",
-          "output": "import urllib.error\nimport urllib.request\n\ntry:\n    urllib.request.urlopen(\"http://127.0.0.1:8093/backups?cursor=9c1f\", timeout=5)\nexcept urllib.error.HTTPError as error:\n    print(error.code, error.headers[\"Retry-After\"])",
-          "note": "`urlopen` raises `HTTPError` for such an answer. The error holds the code and the headers."
+          "name": "busy.py",
+          "output": "import urllib.error\nimport urllib.request\n\ntry:\n    urllib.request.urlopen(\"http://127.0.0.1:8095/busy\", timeout=10)\nexcept urllib.error.HTTPError as error:\n    print(error.code, error.headers[\"Retry-After\"])",
+          "see": "Catches the error and reads what the server said."
         },
         {
-          "command": "python3 get.py",
+          "name": "python3 busy.py",
           "output": "429 2",
-          "note": "Wait two seconds, then ask again."
+          "see": "Wait 2 seconds before asking again."
+        }
+      ],
+      "goals": [
+        {
+          "task": "For each answer, say whether asking again makes sense: 400, 404, 429, 500, no answer at all.",
+          "answer": "- `400`: no, the request is wrong\n- `404`: no, there is nothing there\n- `429`: yes, after the time in `Retry-After`\n- `500`: yes, a few times, waiting longer each time\n- no answer: yes, the same way, with a timeout"
         }
       ]
     },
     {
       "title": "Did it work?",
       "text": [
-        "A request can reach the server and do its work, and the answer can still get lost on the way back. For a `GET` that does no harm. For a `POST` it does: asking again may add the same thing twice. Look whether it is there first. Some APIs take a key that you choose, so that they recognize the same request.",
-        "For example, a ticket is created, the answer is lost, and a script that simply asks again makes a second ticket.",
-        "Setting something to a value can be repeated safely. Adding one more cannot. The word for safe to repeat is **idempotent**."
+        "A request can reach the server and do its work, and the answer can still get lost on the way back. For a `GET` that does no harm. For a `POST` it does: asking again may add the same thing twice.",
+        "Something that is safe to repeat is called **idempotent**. Setting a value can be repeated safely. Adding one more cannot."
+      ],
+      "list": [
+        "- look first: ask whether the thing is there before adding it\n- an **idempotency key**: a value you choose and send along, which some APIs use to recognise a repeated request"
+      ],
+      "steps": [
+        {
+          "name": "curl -si -X POST -H 'Content-Type: application/json' -d '{\"name\": \"Fir\"}' http://127.0.0.1:8095/rooms",
+          "output": "HTTP/1.0 201 Created\nContent-Type: application/json\nContent-Length: 25\n\n{\"id\": 4, \"name\": \"Fir\"}",
+          "see": "The room was made and given an `id`. Had this answer been lost, sending it again could make a second `Fir`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which of these are safe to send twice?\n- set the name of room 2 to `Elm`\n- add a room\n- delete room 3\n- add 5 to a counter",
+          "answer": "- setting the name: safe\n- adding a room: not safe\n- deleting room 3: safe, the room is gone either way, though the second answer may be an error\n- adding 5: not safe"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "Write a script that counts the rooms over all pages, waits and tries again after a `429`, and gives up after three tries.",
+          "answer": "Keep the loop over pages, and put the request in a second loop that runs at most three times.",
+          "working": [
+            "def fetch(address):",
+            "    for attempt in range(3):",
+            "        try:",
+            "            with urllib.request.urlopen(address, timeout=10) as answer:",
+            "                return json.load(answer)",
+            "        except urllib.error.HTTPError as error:",
+            "            if error.code != 429:",
+            "                raise",
+            "            time.sleep(int(error.headers[\"Retry-After\"]))",
+            "    raise SystemExit(\"still busy after three tries\")"
+          ]
+        },
+        {
+          "task": "A nightly script adds new staff through an API, and last night the network dropped in the middle. What must the script do tonight so that nobody is added twice?",
+          "answer": "Read the list first, through all its pages, and add only those who are not on it. Or send the same idempotency key for the same person, if the API supports one."
+        }
       ]
     }
   ],
@@ -72,7 +207,11 @@
       "id": "codes",
       "prompt": "A script gets 403 on one request and 200 on others with the same token. What do you do?",
       "answer": "Check what the token may do",
-      "wrong": ["Retry until it works", "Make a new token and ignore why", "Wait for `Retry-After`"],
+      "wrong": [
+        "Retry until it works",
+        "Make a new token and ignore why",
+        "Wait for `Retry-After`"
+      ],
       "why": "403 means known but not allowed. Retrying changes nothing.",
       "hint": "What differs from 401 and 429? Parts 2 and 4."
     },
@@ -80,7 +219,11 @@
       "id": "page",
       "prompt": "A script lists 100 servers; the console shows 260. It works in the test. What is missing?",
       "answer": "Following the next page",
-      "wrong": ["A longer timeout", "A stronger token", "A `POST` request"],
+      "wrong": [
+        "A longer timeout",
+        "A stronger token",
+        "A `POST` request"
+      ],
       "why": "Long lists come in pages; the test list was short.",
       "hint": "Why would a small list hide this? Part 3."
     },
@@ -88,7 +231,11 @@
       "id": "post",
       "prompt": "A `GET` for a list of servers times out. What do you do?",
       "answer": "Ask again",
-      "wrong": ["Look for a duplicate first", "Create the list by `POST`", "Change the token"],
+      "wrong": [
+        "Look for a duplicate first",
+        "Create the list by `POST`",
+        "Change the token"
+      ],
       "why": "Reading changes nothing, so repeating it is safe.",
       "hint": "Does a `GET` change anything? Part 5."
     },
@@ -96,7 +243,11 @@
       "id": "secret",
       "prompt": "A token is passed to a script as a command line argument. What is the risk?",
       "answer": "Other users can see it",
-      "wrong": ["The API will refuse it", "It expires at once", "The script runs slower"],
+      "wrong": [
+        "The API will refuse it",
+        "It expires at once",
+        "The script runs slower"
+      ],
       "why": "A command line can be read by others on the machine, and it lands in shell history.",
       "hint": "Who can list running commands? Part 2."
     }

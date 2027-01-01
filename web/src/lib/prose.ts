@@ -106,7 +106,9 @@ export function atPrompt(lines: string[]) {
 
 /** The name of the program a command line runs, or nothing when it is not a plain one. */
 export function commandOf(line: string) {
-  const name = line.replace(/^sudo(\s+-u \S+|\s+-\S+)*\s+/, '').trim().split(/\s+/)[0] ?? ''
+  // The account after -u or -U, and the group after -g, are not the program. With options alone the program is sudo.
+  const rest = line.replace(/^sudo(\s+-[uUg] \S+|\s+-\S+)*(\s+|$)/, '').trim()
+  const name = rest.split(/\s+/)[0] || (rest === line ? '' : 'sudo')
   return /^(?:[a-z][a-z0-9._+-]*|[A-Z][a-z]+-[A-Za-z]+)$/.test(name) && !/^(for|while|if|case)$|\.sh$/.test(name) ? name : ''
 }
 

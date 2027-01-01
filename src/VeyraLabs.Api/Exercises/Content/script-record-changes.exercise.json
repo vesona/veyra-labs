@@ -9,7 +9,7 @@
   "estimatedMinutes": 25,
   "ticket": "Settings in our site folder keep changing and nobody can say what they were yesterday. Write record.sh. It saves the state of a folder in git, with a message, whenever something has changed.",
   "learningObjectives": [
-    "Start a repository",
+    "Start a git repository from a script",
     "Commit changes and new files",
     "Do nothing when nothing changed"
   ],

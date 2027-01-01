@@ -50,10 +50,13 @@ export default function StoragePage() {
             <ul className="mt-3 divide-y divide-line border-t border-line empty:hidden" aria-label={group.title}>
               {items.map((item) => (
                 <li key={item.id} className="py-3">
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <b className="min-w-0 break-all">{item.name}</b>
-                    {item.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}
-                    <span className="ml-auto whitespace-nowrap tabular-nums">{size(item.bytes)}</span>
+                  {/* The size keeps its own column, however long the name is. */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <b className="min-w-0 break-words">{item.name}</b>
+                      {item.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}
+                    </span>
+                    <span className="whitespace-nowrap tabular-nums">{size(item.bytes)}</span>
                   </div>
                   <p className="flex items-center gap-1 text-xs text-muted">
                     <span className="min-w-0 break-all">{item.folder}</span><CopyButton text={item.folder} what={`folder of ${item.name}`} />

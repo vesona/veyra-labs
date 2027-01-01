@@ -107,6 +107,14 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: /^Switch/ }).click()
     await expect(page.getByText('VLANs and trunks work as they do')).toBeAttached()
   },
+  'the storage page with long machine names': async (page) => {
+    const machine = (name: string, bytes: number, ...tags: string[]) => ({ id: name, group: 'vms', name, folder: `D:\\Virtual Machines\\${name}`, bytes, note: 'A registered lab.', tags, removable: false })
+    await page.route('**/api/storage', (route) => route.fulfill({ json: { vmFolder: 'D:\\Virtual Machines', imageFolder: 'D:\\Images', items: [
+      machine('Ubuntu', 9_000_000_000), machine('Ubuntu Server 26.04 LTS 64-bit for practice', 31_500_000_000), machine('veyralab-rocky-10-with-containers-baseline', 120_000_000_000, 'Registered lab'),
+    ] } }))
+    await page.goto('/settings/storage')
+    await expect(page.getByText('veyralab-rocky-10-with-containers-baseline', { exact: true })).toBeVisible()
+  },
   'the search box': async (page) => {
     await page.goto('/')
     await page.getByRole('button', { name: /Find anything/ }).click()

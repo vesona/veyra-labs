@@ -24,7 +24,7 @@
     ]
   },
   "lessons": ["rhcsa-editing"],
-  "ticket": "Change /etc/veyra-app/app.conf: port must be {port}, workers must be 8 and debug must be false. The setting legacy_mode must be switched off. Add the setting owner = ops on a line of its own. Leave the other settings as they are. This practises editing a settings file that belongs to root.",
+  "ticket": "Change /etc/veyra-app/app.conf: port must be {port}, workers must be 8 and debug must be false. The setting `legacy_mode` must be switched off. Add the setting `owner = ops` on a line of its own. Leave the other settings as they are. This practises editing a settings file that belongs to root.",
   "operations": [
     {
       "op": "rhcsa_depth_lines",
@@ -39,7 +39,7 @@
       "id": "port",
       "type": "rhcsa_depth_setting",
       "label": "port is {port}",
-      "ifNotMet": "`grep` the name of the setting in the file. If it is there more than once, the last line counts, and a line that starts with # does not.",
+      "ifNotMet": "`cat` the file and find the setting. If it is there more than once, the last line counts, and a line that starts with # does not.",
       "args": {
         "path": "/etc/veyra-app/app.conf",
         "key": "port",
@@ -50,7 +50,7 @@
       "id": "workers",
       "type": "rhcsa_depth_setting",
       "label": "workers is 8",
-      "ifNotMet": "`grep` the name of the setting in the file. If it is there more than once, the last line counts, and a line that starts with # does not.",
+      "ifNotMet": "`cat` the file and find the setting. If it is there more than once, the last line counts, and a line that starts with # does not.",
       "args": {
         "path": "/etc/veyra-app/app.conf",
         "key": "workers",
@@ -61,7 +61,7 @@
       "id": "debug",
       "type": "rhcsa_depth_setting",
       "label": "debug is false",
-      "ifNotMet": "`grep` the name of the setting in the file. If it is there more than once, the last line counts, and a line that starts with # does not.",
+      "ifNotMet": "`cat` the file and find the setting. If it is there more than once, the last line counts, and a line that starts with # does not.",
       "args": {
         "path": "/etc/veyra-app/app.conf",
         "key": "debug",
@@ -72,7 +72,7 @@
       "id": "legacy",
       "type": "rhcsa_depth_no_setting",
       "label": "legacy_mode is not in effect",
-      "ifNotMet": "`grep` the name of the setting in the file. Only a line that starts with # is out of use.",
+      "ifNotMet": "`cat` the file and find the setting. Only a line that starts with # is out of use.",
       "args": {
         "path": "/etc/veyra-app/app.conf",
         "key": "legacy_mode"
@@ -82,7 +82,7 @@
       "id": "owner",
       "type": "rhcsa_depth_setting",
       "label": "owner is ops",
-      "ifNotMet": "`grep` the name of the setting in the file. If it is there more than once, the last line counts, and a line that starts with # does not.",
+      "ifNotMet": "`cat` the file and find the setting. If it is there more than once, the last line counts, and a line that starts with # does not.",
       "args": {
         "path": "/etc/veyra-app/app.conf",
         "key": "owner",
@@ -93,7 +93,7 @@
       "id": "log",
       "type": "rhcsa_depth_setting",
       "label": "log_level is still info",
-      "ifNotMet": "`grep` the name of the setting in the file. If it is there more than once, the last line counts, and a line that starts with # does not.",
+      "ifNotMet": "`cat` the file and find the setting. If it is there more than once, the last line counts, and a line that starts with # does not.",
       "args": {
         "path": "/etc/veyra-app/app.conf",
         "key": "log_level",

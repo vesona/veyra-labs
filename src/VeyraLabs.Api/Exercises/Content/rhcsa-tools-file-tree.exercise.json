@@ -176,7 +176,7 @@
     "Make the folders first, then move, copy and delete. /srv belongs to root, so changes there need sudo.",
     "`mkdir` and `rm` need an option here. A pattern such as `*.csv` names several files, also for `mv`.",
     "`mkdir -p` makes the parent folders too. `rm -r` removes a folder with its contents.",
-    "sudo mkdir -p /srv/reports/{year}/{csv,notes}; sudo mv /srv/inbox/*.csv /srv/reports/{year}/csv/; sudo cp /srv/inbox/readme.txt /srv/reports/{year}/notes/; sudo rm /srv/inbox/*.tmp; sudo rm -r /srv/inbox/old"
+    "sudo mkdir -p /srv/reports/{year}/csv /srv/reports/{year}/notes; sudo mv /srv/inbox/*.csv /srv/reports/{year}/csv/; sudo cp /srv/inbox/readme.txt /srv/reports/{year}/notes/; sudo rm /srv/inbox/*.tmp; sudo rm -r /srv/inbox/old"
   ],
   "rootCause": "The inbox had never been sorted.",
   "takeaways": [

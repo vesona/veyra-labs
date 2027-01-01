@@ -134,7 +134,7 @@ public sealed class ApiTests : IDisposable
         await connection.InvokeAsync("Input", "sudo nano /etc/hosts\r");
         // Go to the last line (the stale entry), replace it, save and leave.
         await connection.InvokeAsync("Input", string.Concat(Enumerable.Repeat("\x1b[B", 10)) + "\x1b[F" + new string('\x7f', 60));
-        await connection.InvokeAsync("Input", "\r127.0.0.1 db.veyra.internal\x0f\x18");
+        await connection.InvokeAsync("Input", "\r127.0.0.1 db.veyra.internal\x0f\r\x18");
 
         var done = await Post<AttemptView>($"/api/attempts/{attempt.Id}/submit", new { text = "/etc/hosts pointed the database name at a stale address." });
         Assert.True(done.Debrief!.Card.Resolved, string.Join(", ", done.Debrief.Card.Checks.Where(c => !c.Passed).Select(c => c.Label)));

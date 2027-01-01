@@ -116,7 +116,11 @@ export type Task = { /** What to know before starting. */ intro: string[]; steps
 export function taskOf(ticket: string): Task {
   const short = (text: string) => rowsOf(text.split('\n').filter(Boolean)).flatMap((r) => r.pieces)
   const numbered = ticket.split(/(?:^|\s)(?:Step )?\d: (?=\S)/)
-  if (numbered.length > 2) return { intro: short(numbered[0]), steps: numbered.slice(1).map((s) => s[0].toUpperCase() + s.slice(1)), numbered: true, after: [] }
+  if (numbered.length > 2) {
+    // What the work is good for closes the request. It is not a part of the last step.
+    const [last, good] = numbered.pop()!.split(/\s(?=This practises )/)
+    return { intro: short(numbered[0]), steps: [...numbered.slice(1), last].map((s) => s[0].toUpperCase() + s.slice(1)), numbered: true, after: good ? [good] : [] }
+  }
   // "Make sure that: this; that; and that. What follows."
   const all = sentences(ticket), at = all.findIndex((s) => /: .+; .+/.test(s))
   if (at < 0) return { intro: short(ticket), steps: [], numbered: false, after: [] }

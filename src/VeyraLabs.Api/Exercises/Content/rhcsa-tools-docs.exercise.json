@@ -25,7 +25,7 @@
     {
       "id": "config",
       "type": "rhcsa_tools_doc_config",
-      "label": "/etc/veyra-backup.conf matches the sample with the required change", "ifNotMet": "Compare your file with the sample under `/usr/share/doc/veyra-backup` (diff shows the lines that differ), then read the README again. The file has to be at the exact path in the ticket."
+      "label": "/etc/veyra-backup.conf matches the sample with the required change", "ifNotMet": "Compare your file with the sample under `/usr/share/doc/veyra-backup` line by line, then read the README again. The file has to be at the exact path in the ticket."
     },
     {
       "id": "answer",
@@ -46,7 +46,7 @@
   "rootCause": "The documentation on the machine says both where the sample is and what to change.",
   "takeaways": [
     "In the exam there is no internet: man, `apropos`, `--help` and `/usr/share/doc` are what you have.",
-    "Prove it: how do you know the file is what was asked? cat it, and diff it against the sample: only the one setting should differ."
+    "Prove it: how do you know the file is what was asked? `cat` it, then the sample: only the one setting should differ."
   ],
   "cause": "The answers were in the installed documentation",
   "causeOthers": [

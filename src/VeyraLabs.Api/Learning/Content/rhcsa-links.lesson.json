@@ -40,14 +40,14 @@
         {
           "type": "ls -li",
           "see": "The list with details. `-i` adds a number in front of each line.",
-          "output": "?",
+          "output": "total 12\n131001 drwxr-xr-x. 2 student student 45 Jan  1 03:25 Documents\n131002 -rw-r--r--. 2 student student 10 Jan  1 03:25 hard.txt\n131002 -rw-r--r--. 2 student student 10 Jan  1 03:25 report.txt\n131003 lrwxrwxrwx. 1 student student 10 Jan  1 03:25 soft.txt -> report.txt\n131004 -rw-r--r--. 1 student student 90 Jan  1 03:25 todo.txt",
           "then": ["That first number is the **inode** number. A **filesystem**, which is how a disk keeps its files, has one numbered record for each file: the inode. A name only points at that number.", "The two names `report.txt` and `hard.txt` show the **same** number: one file with two names. The `2` near the start of their lines counts the names.", "The line of `soft.txt` has its own number, starts with `l` for link, and `->` shows where it points."]
         }
       ],
       "walk": [
         {
           "command": "ls -i report.txt hard.txt",
-          "output": "",
+          "output": "131002 hard.txt\n131002 report.txt",
           "note": "A hard link is the same file under another name, so both show one number."
         }
       ],
@@ -55,12 +55,12 @@
         {
           "task": "Make an empty file `a.txt` and a hard link `b.txt` to it. Show that the two have one inode number.",
           "command": "touch a.txt\nln a.txt b.txt\nls -i a.txt b.txt",
-          "output": "?"
+          "output": "131005 a.txt\n131005 b.txt"
         },
         {
           "task": "Make a soft link `a-soft` that leads to `a.txt`, and show where it points.",
           "command": "ln -s a.txt a-soft\nls -l a-soft",
-          "output": "?"
+          "output": "lrwxrwxrwx. 1 student student 5 Jan  1 03:25 a-soft -> a.txt"
         }
       ],
       "more": ["The order is always the same: what exists comes first, then the new name."],
@@ -81,18 +81,18 @@
         {
           "type": "cat hard.txt",
           "see": "Everything is still there, under the other name.",
-          "output": "?"
+          "output": "version 1"
         },
         {
           "type": "ln /etc etc-copy",
           "see": "A folder cannot have a hard link.",
-          "output": "?"
+          "output": "ln: /etc: hard link not allowed for directory"
         }
       ],
       "walk": [
         {
           "command": "echo tea > cup; ln cup mug; rm cup; cat mug",
-          "output": "",
+          "output": "tea",
           "note": "The content stays as long as one name is left."
         }
       ],
@@ -100,7 +100,7 @@
         {
           "task": "Make a file `plan.txt` with the word draft in it. Arrange things so that the word survives when the file is deleted. Delete it, and prove that the word is still there.",
           "command": "echo draft > plan.txt\nln plan.txt keep.txt\nrm plan.txt\ncat keep.txt",
-          "output": "?"
+          "output": "draft"
         }
       ],
       "more": ["A hard link has two limits:", "- a folder cannot have one\n- it cannot point to another **filesystem**, a separate area of storage with its own inode numbers", "`sed -i` saves by writing a new file under the old name, so two names become two separate files. Check with `ls -li`."]
@@ -115,7 +115,7 @@
         {
           "type": "cat soft.txt",
           "see": "An error, although `soft.txt` is there. It points at `report.txt`, which was deleted. The link is **broken**.",
-          "output": "?"
+          "output": "cat: soft.txt: No such file or directory"
         },
         {
           "type": "echo new > report.txt",
@@ -130,7 +130,7 @@
       "walk": [
         {
           "command": "echo hi > x; ln -s x y; rm x; cat y",
-          "output": "",
+          "output": "cat: y: No such file or directory",
           "note": "The link holds the path `x`, and nothing is there any more."
         }
       ],
@@ -138,12 +138,12 @@
         {
           "task": "Make a soft link `etc-hosts`, in the folder you are in, that leads to `/etc/hosts`. Show where it points.",
           "command": "ln -s /etc/hosts etc-hosts\nls -l etc-hosts",
-          "output": "?"
+          "output": "lrwxrwxrwx. 1 student student 10 Jan  1 03:25 etc-hosts -> /etc/hosts"
         },
         {
           "task": "Make a soft link `later` to a file `todo` that does not exist yet. Show that it is broken, then make it work.",
           "command": "ln -s todo later\nfile later\necho buy > todo\ncat later",
-          "output": "?"
+          "output": "later: broken symbolic link to todo\nbuy"
         }
       ]
     },
@@ -165,14 +165,14 @@
         {
           "type": "ls app/current/",
           "see": "It fails. The `/` at the end asks for what is inside the folder the link leads to.",
-          "output": "?",
+          "output": "ls: cannot access 'app/current/': No such file or directory",
           "then": ["Seen from inside the folder app, the target `data` means `app/data`, and there is none. The right target is `../data`."]
         }
       ],
       "walk": [
         {
           "command": "ln -s ../data app/latest; readlink -f app/latest",
-          "output": "",
+          "output": "/home/student/data",
           "note": "From inside `app`, one folder up and then `data`."
         }
       ],
@@ -180,12 +180,12 @@
         {
           "task": "Make a folder `box`, and in it a link `hosts` that leads to `/etc/hosts`. Print where it really leads.",
           "command": "mkdir box\nln -s /etc/hosts box/hosts\nreadlink -f box/hosts",
-          "output": "?"
+          "output": "/etc/hosts"
         },
         {
           "task": "Make two folders, site and pages. Inside site, make a link `live` with a relative target that really leads to pages. Check where it leads.",
           "command": "mkdir site pages\nln -s ../pages site/live\nreadlink -f site/live",
-          "output": "?"
+          "output": "/home/student/pages"
         }
       ],
       "more": ["A target that starts with `/` works from anywhere. It breaks only if the whole tree is moved."]
@@ -212,13 +212,13 @@
         {
           "type": "ls -l live",
           "see": "It now leads to `v2`.",
-          "output": "?"
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:25 live -> v2"
         }
       ],
       "walk": [
         {
           "command": "cp -a live same; ls -l same",
-          "output": "",
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:25 same -> v2",
           "note": "`cp -a` copies a link as a link, so `same` leads to `v2` too."
         }
       ],
@@ -226,12 +226,12 @@
         {
           "task": "Make two folders, old and new, and a link `door` that leads to old. Then point the link at new, and show it.",
           "command": "mkdir old new\nln -s old door\nln -sfn new door\nls -l door",
-          "output": "?"
+          "output": "lrwxrwxrwx. 1 student student 3 Jan  1 03:25 door -> new"
         },
         {
           "task": "Remove the link `door`, and show that the folder `new` is still there.",
           "command": "rm door\nls -ld new",
-          "output": "?"
+          "output": "drwxr-xr-x. 2 student student 6 Jan  1 03:25 new"
         }
       ],
       "more": ["Without `-n`, `ln` goes into the folder that `live` leads to and puts the new link in there.", "`-n` only helps when the name is a link. If it is a real folder, the new link lands inside it. Check first with `ls -ld <name>`."]
@@ -245,17 +245,17 @@
         {
           "task": "Give `report.txt` a second name, `report-copy`, that keeps working if `report.txt` is deleted. Show that both have one number.",
           "command": "ln report.txt report-copy\nls -i report.txt report-copy",
-          "output": "?"
+          "output": "131006 report-copy\n131006 report.txt"
         },
         {
           "task": "Make a folder `v3` and make the link `live` lead to it. Then show where `live` leads.",
           "command": "mkdir v3\nln -sfn v3 live\nls -l live",
-          "output": "?"
+          "output": "lrwxrwxrwx. 1 student student 2 Jan  1 03:25 live -> v3"
         },
         {
           "task": "Make a link `ghost` to something that does not exist. Then list every broken link in your folder and below it.",
           "command": "ln -s nothing ghost\nfind . -xtype l",
-          "output": "?",
+          "output": "./app/current\n./ghost\n./y",
           "note": "Your list can hold other broken links from earlier goals."
         }
       ]

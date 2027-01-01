@@ -88,7 +88,7 @@
           ]
         }
       ],
-      "more": ["The settings a shell carries are its **environment**. One of them, `PATH`, lists the folders the shell searches for programs.", "If root has no password, `su -` to root always fails. Use `sudo -i` instead."]
+      "more": ["The settings a shell carries are its **environment**. One of them, `PATH`, lists the folders the shell searches for programs.", "If root has no password, your own account cannot `su -` to root. Use `sudo -i` instead."]
     },
     {
       "title": "When switching fails",

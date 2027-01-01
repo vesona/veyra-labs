@@ -30,7 +30,7 @@
         "For example, a site that wants a mail relay still comes up on the day the relay fails to start. A site that requires it does not, once the order is set too."
       ],
       "list": [
-        "- `Wants=<unit>`: start that unit along with this one, and carry on if it fails\n- `Requires=<unit>`: start it too, and treat it as needed. Stopping or restarting it with `systemctl` stops or restarts this one\n- `systemctl cat <name>`: the unit file with its drop-ins, where these lines are read\n- `grep <word> <file>`: only the lines of a file that contain the word"
+        "- `Wants=<unit>`: start that unit along with this one, and carry on if it fails\n- `Requires=<unit>`: start it too, and treat it as needed. Stopping or restarting it with `systemctl` stops or restarts this one\n- `systemctl cat <name>`: the unit file with its drop-ins, where these lines are read\n- `grep <word> <file>`: only the lines of a file that contain the word\n- The practice server reads these lines but does not start the other unit. A real server does"
       ],
       "steps": [
         {

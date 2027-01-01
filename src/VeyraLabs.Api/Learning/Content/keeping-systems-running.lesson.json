@@ -102,7 +102,7 @@
         {
           "type": "uptime",
           "see": "The machine is up and idle, while its mail sender is broken.",
-          "output": " 03:35:30 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+          "output": " 04:10:14 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
         }
       ],
       "walk": [
@@ -116,12 +116,12 @@
         {
           "task": "Find out why the failed service failed, from what it said.",
           "command": "journalctl -u mailer --no-pager",
-          "output": "Jan 01 03:35:30 veyra-sim mailer: Failed at step EXEC spawning /usr/local/bin/send-mail: No such file or directory\nJan 01 03:35:30 veyra-sim systemd[1]: mailer.service: Failed with result 'exit-code'.\nJan 01 03:35:30 veyra-sim systemd[1]: Failed to start mailer.service - Demo mail sender."
+          "output": "Jan 01 04:10:14 veyra-sim mailer: Failed at step EXEC spawning /usr/local/bin/send-mail: No such file or directory\nJan 01 04:10:14 veyra-sim systemd[1]: mailer.service: Failed with result 'exit-code'.\nJan 01 04:10:14 veyra-sim systemd[1]: Failed to start mailer.service - Demo mail sender."
         },
         {
           "task": "How long has this server been running, and is it busy?",
           "command": "uptime",
-          "output": " 03:35:30 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
+          "output": " 04:10:14 up 3 days,  4:12,  1 user,  load average: 0.00, 0.01, 0.00"
         }
       ],
       "more": [
@@ -168,7 +168,7 @@
         "An **SLA**, a service level agreement, is the agreed level of service, often with how fast support must answer and fix. Say when you will next report, and do it, even with nothing new."
       ],
       "list": [
-        "- One person leads, one talks to users, others fix\n- Keep a timeline: what was seen and done, and when\n- Restore service first, keeping what evidence you can, then find the cause\n- Afterwards, write what happened and what will change, without blaming a person"
+        "- One person leads, one talks to users, others fix\n- Keep a timeline: what was seen and done, and when\n- `date`: the date and time now\n- Restore service first, keeping what evidence you can, then find the cause\n- Afterwards, write what happened and what will change, without blaming a person"
       ],
       "more": [
         "For example, ransomware renaming files on one PC is handled before a report that is due for twenty people, because it can spread.",
@@ -194,7 +194,7 @@
         {
           "task": "Start a timeline in `timeline.txt`: one line with the time now and what you found. Print the file.",
           "command": "date\necho '09:00 mail sender found failed' > timeline.txt\ncat timeline.txt",
-          "output": "Fri Jan  1 03:35:30 UTC 2027\n09:00 mail sender found failed"
+          "output": "Fri Jan  1 04:10:15 UTC 2027\n09:00 mail sender found failed"
         }
       ]
     }

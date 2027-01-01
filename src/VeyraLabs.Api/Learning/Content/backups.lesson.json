@@ -32,7 +32,7 @@
         {
           "type": "ls -l data",
           "see": "The data to protect: two files.",
-          "output": "total 8\n-rw-r--r-- 1 student student 14 Jan  1 03:35 orders.csv\n-rw-r--r-- 1 student student  9 Jan  1 03:35 users.csv"
+          "output": "total 8\n-rw-r--r-- 1 student student 14 Jan  1 04:10 orders.csv\n-rw-r--r-- 1 student student  9 Jan  1 04:10 users.csv"
         },
         {
           "type": "cp -a data mirror/data-copy",
@@ -41,7 +41,7 @@
         {
           "type": "ls -l mirror/data-copy",
           "see": "The copy has the same files and sizes. It is on the same disk, so it would not survive that disk.",
-          "output": "total 8\n-rw-r--r-- 1 student student 14 Jan  1 03:35 orders.csv\n-rw-r--r-- 1 student student  9 Jan  1 03:35 users.csv"
+          "output": "total 8\n-rw-r--r-- 1 student student 14 Jan  1 04:10 orders.csv\n-rw-r--r-- 1 student student  9 Jan  1 04:10 users.csv"
         }
       ],
       "walk": [
@@ -71,7 +71,7 @@
         "`rsync` copies only what differs, which makes it a common tool for this."
       ],
       "list": [
-        "- `rsync -a <folder>/ <copy>/` (`--archive`): make the copy match, sending only what is new\n- The `/` after the folder name means what is inside it, not the folder itself\n- `-v` (`--verbose`): name each file that is sent\n- `echo 'text' >> <file>`: add a line to the end of a file"
+        "- `rsync -a <folder>/ <copy>/` (`--archive`): copy over what is new or changed\n- A file you deleted from the folder stays in the copy. `--delete` removes it there too\n- The `/` after the folder name means what is inside it, not the folder itself\n- `-v` (`--verbose`): name each file that is sent\n- `echo 'text' >> <file>`: add a line to the end of a file"
       ],
       "steps": [
         {
@@ -104,7 +104,7 @@
         }
       ],
       "more": [
-        "**Retention** says how long copies are kept. Keep some old ones, because damage may not be noticed for weeks. A plain copy that is made to match also copies the damage."
+        "**Retention** says how long copies are kept. Keep some old ones, because damage may not be noticed for weeks. A newer copy of a damaged file replaces the good one."
       ]
     },
     {

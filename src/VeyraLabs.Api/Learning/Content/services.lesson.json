@@ -97,7 +97,7 @@
         {
           "type": "systemctl status web",
           "see": "Both lines have changed: `enabled` and `active (running)`.",
-          "output": "● web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; enabled)\n     Active: active (running)\n\nJan 01 03:35:27 veyra-sim systemd[1]: Started web.service."
+          "output": "● web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; enabled)\n     Active: active (running)\n\nJan 01 04:10:13 veyra-sim systemd[1]: Started web.service."
         }
       ],
       "walk": [
@@ -181,18 +181,18 @@
         {
           "type": "systemctl status report",
           "see": "`failed`, and the first message gives the reason: the program that the service should run is not there.",
-          "output": "× report.service - Demo report maker\n     Loaded: loaded (/etc/systemd/system/report.service; disabled)\n     Active: failed (Result: exit-code)\n\nJan 01 03:35:27 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+          "output": "× report.service - Demo report maker\n     Loaded: loaded (/etc/systemd/system/report.service; disabled)\n     Active: failed (Result: exit-code)\n\nJan 01 04:10:13 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 04:10:13 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 04:10:13 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
         },
         {
           "type": "journalctl -u report --no-pager",
           "see": "The same story from the journal. Here it is short. On a real server it can go back for days, while `status` shows only the last ten lines.",
-          "output": "Jan 01 03:35:27 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+          "output": "Jan 01 04:10:13 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 04:10:13 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 04:10:13 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
         }
       ],
       "walk": [
         {
           "command": "journalctl -u report -n 1 --no-pager",
-          "output": "Jan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker.",
+          "output": "Jan 01 04:10:13 veyra-sim systemd[1]: Failed to start report.service - Demo report maker.",
           "note": "The last line alone says that the start failed, not why. Look a little further up."
         }
       ],
@@ -200,7 +200,7 @@
         {
           "task": "Show the last 2 journal lines about `report`.",
           "command": "journalctl -u report -n 2 --no-pager",
-          "output": "Jan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+          "output": "Jan 01 04:10:13 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 04:10:13 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
         },
         {
           "task": "Which program was `report` meant to run? Find the line of its unit file that says so.",
@@ -264,7 +264,7 @@
         {
           "task": "Find out why it failed, from everything the journal holds about it.",
           "command": "journalctl -u report --no-pager",
-          "output": "Jan 01 03:35:27 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 03:35:27 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 03:35:27 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
+          "output": "Jan 01 04:10:13 veyra-sim report: Failed at step EXEC spawning /usr/local/bin/make-report: No such file or directory\nJan 01 04:10:13 veyra-sim systemd[1]: report.service: Failed with result 'exit-code'.\nJan 01 04:10:13 veyra-sim systemd[1]: Failed to start report.service - Demo report maker."
         },
         {
           "task": "Leave `greeter` neither running nor starting at boot, and prove both.",
@@ -274,7 +274,7 @@
         {
           "task": "Restart `ticker` and look at the whole picture afterwards.",
           "command": "sudo systemctl restart ticker\nsystemctl status ticker",
-          "output": "● ticker.service - Demo ticker\n     Loaded: loaded (/etc/systemd/system/ticker.service; disabled)\n     Active: active (running)\n\nJan 01 03:35:27 veyra-sim systemd[1]: Started ticker.service.\nJan 01 03:35:28 veyra-sim systemd[1]: Started ticker.service."
+          "output": "● ticker.service - Demo ticker\n     Loaded: loaded (/etc/systemd/system/ticker.service; disabled)\n     Active: active (running)\n\nJan 01 04:10:13 veyra-sim systemd[1]: Started ticker.service.\nJan 01 04:10:13 veyra-sim systemd[1]: Started ticker.service."
         }
       ]
     }
@@ -282,7 +282,7 @@
   "checks": [
     {
       "id": "enabled",
-      "prompt": "A service is `active` and `disabled`. You plan a restart of the server tonight. What happens to it?",
+      "prompt": "A service is `active` and `disabled`, and no other unit needs it. You plan a restart of the server tonight. What happens to it?",
       "answer": "It stays stopped after the restart",
       "wrong": [
         "It comes back, as it runs now",

@@ -72,13 +72,13 @@
         {
           "type": "ps aux --sort=-%mem | head -n 4",
           "see": "The three processes that hold the most. All are small here.",
-          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init\nroot       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:58   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:58   0:00 /sbin/init\nroot       812  0.0  0.5  36800  9200 ?        Ss   23:58   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
         }
       ],
       "walk": [
         {
           "command": "ps aux --sort=-%mem | head -n 2",
-          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved",
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:58   0:00 /usr/lib/systemd/systemd-resolved",
           "note": "Only the headings and the largest process."
         }
       ],
@@ -86,7 +86,7 @@
         {
           "task": "Find the SSH server, `sshd`, and read how much memory it holds.",
           "command": "ps aux | grep sshd",
-          "output": "root       812  0.0  0.5  36800  9200 ?        Ss   23:23   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
+          "output": "root       812  0.0  0.5  36800  9200 ?        Ss   23:58   0:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups",
           "note": "The column is `RSS`. `grep <word>` keeps only the lines with that word."
         }
       ]
@@ -98,7 +98,7 @@
         "This makes programs fast. It also means that losing power can lose data that a program appeared to have saved."
       ],
       "list": [
-        "- `sync`: ask for everything dirty to be written now\n- `fsync`: what a careful program calls, so that one file is safely on disk before it goes on\n- `grep -E 'Dirty|Writeback:' /proc/meminfo`: how much waits to be written. `/proc/meminfo` is a file that the kernel fills with memory figures"
+        "- `sync`: ask for everything dirty to be written now\n- `fsync`: what a careful program calls, so that one file is safely on disk before it goes on\n- `grep -E 'Dirty|Writeback:' /proc/meminfo`: how much waits to be written. `/proc/meminfo` is a file that the kernel fills with memory figures\n- The practice server does not have that file, so try it on a Linux machine of your own"
       ],
       "walk": [
         {
@@ -120,7 +120,7 @@
         "A little use is normal. Constant movement in and out makes a machine crawl, and means that the programs want more memory than there is."
       ],
       "list": [
-        "- `Swap:` in `free -h`: how much there is, and how much is used\n- `swapon --show`: the swap areas. It prints nothing when there is none. The practice server does not have it\n- **Out of memory killer**: when nothing can be freed, the kernel ends a process, mostly choosing by how much it uses\n- `SIGKILL`: the signal that ends it. The program cannot react, so it writes no goodbye of its own\n- `sudo dmesg`: the kernel's own messages. `journalctl -k` (`--dmesg`) shows them too\n- `| grep <word>`: only the lines with the word. With `-c` (`--count`), how many there are"
+        "- `Swap:` in `free -h`: how much there is, and how much is used\n- `swapon --show`: the swap areas. It prints nothing when there is none. The practice server does not have it\n- **Out of memory killer**: when nothing can be freed, the kernel ends a process, mostly choosing by how much it uses\n- `SIGKILL`: the signal that ends it. The program cannot react, so it writes no goodbye of its own\n- `sudo dmesg`: the kernel's own messages. `journalctl -k` (`--dmesg`) shows them too, though not on the practice server\n- `| grep <word>`: only the lines with the word. With `-c` (`--count`), how many there are"
       ],
       "steps": [
         {
@@ -168,7 +168,7 @@
         {
           "task": "Which two programs hold the most memory? Show them with the headings.",
           "command": "ps aux --sort=-%mem | head -n 3",
-          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:23   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:23   0:00 /sbin/init"
+          "output": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nsystemd+   600  0.0  0.6  51600 12900 ?        Ss   23:58   0:00 /usr/lib/systemd/systemd-resolved\nroot         1  0.0  0.6  51200 12800 ?        Ss   23:58   0:00 /sbin/init"
         },
         {
           "task": "Read what the kernel found when it started: how much memory is there?",

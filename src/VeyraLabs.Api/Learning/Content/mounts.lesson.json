@@ -117,7 +117,7 @@
         "Name a disk by `UUID=`, because names such as `/dev/sdb` can change when disks are added."
       ],
       "list": [
-        "- Six fields on a line: the disk, the mount point, the type, the options, and two numbers\n- The first number is for an old backup tool and is 0. The second orders the check at boot: 1 for `/`, 2 for others, 0 for none\n- `nofail`: an option that lets the start go on when the disk is missing\n- `sudo findmnt --verify`: check the file without mounting anything\n- `echo '<line>' | sudo tee -a <file>`: add a line at the end. Without `-a` (`--append`) the file is replaced"
+        "- Six fields on a line: the disk, the mount point, the type, the options, and two numbers\n- The first number is for an old backup tool and is 0. The second orders the check at boot: 1 for `/`, 2 for others, 0 for none\n- `nofail`: an option that lets the start go on when the disk is missing\n- `sudo findmnt --verify`: check the file without mounting anything\n- `sudo sed -i '/<word>/d' <file>`: delete every line with that word\n- `echo '<line>' | sudo tee -a <file>`: add a line at the end. Without `-a` (`--append`) the file is replaced"
       ],
       "steps": [
         {
@@ -140,10 +140,10 @@
       ],
       "goals": [
         {
-          "task": "Add a line to the real `/etc/fstab` for a disk with `UUID=aaaa-bbbb` at `/data`, of type ext4. Then run the check and read what it says.",
-          "command": "echo 'UUID=aaaa-bbbb /data ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo findmnt --verify",
-          "output": "UUID=aaaa-bbbb /data ext4 defaults 0 2\n/data\n   [E] unreachable on boot required source: UUID=aaaa-bbbb\n\n0 parse errors, 1 error, 0 warnings",
-          "note": "Never restart a server while the check reports an error. Put `#` in front of the line, with `sudo nano /etc/fstab`, to switch it off."
+          "task": "Add a line to the real `/etc/fstab` for a disk with `UUID=aaaa-bbbb` at `/data`, of type ext4, and run the check. Then take the line out again and check once more.",
+          "command": "echo 'UUID=aaaa-bbbb /data ext4 defaults 0 2' | sudo tee -a /etc/fstab\nsudo findmnt --verify\nsudo sed -i '/aaaa-bbbb/d' /etc/fstab\nsudo findmnt --verify",
+          "output": "UUID=aaaa-bbbb /data ext4 defaults 0 2\n/data\n   [E] unreachable on boot required source: UUID=aaaa-bbbb\n\n0 parse errors, 1 error, 0 warnings\nSuccess, no errors or warnings detected",
+          "note": "A line for a disk that is not there can stop the next start in emergency mode, so never leave one behind. You can also delete it in `sudo nano`."
         }
       ],
       "more": [

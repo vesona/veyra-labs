@@ -18,6 +18,9 @@
       "truncate -s 300M /srv/shop/logs/debug.log",
       "truncate -s 40M /srv/shop/cache/images.bin",
       "truncate -s 2M /srv/shop/cache/thumbnails.bin",
+      "mkdir -p /srv/media",
+      "truncate -s 80M /srv/media/intro.mp4",
+      "truncate -s 5M /srv/shop/logs/access.log",
       "chown student:student /srv/shop/cache /tmp/orders.txt",
       "chown -R student:student /home/student"
     ]
@@ -68,7 +71,7 @@
         {
           "type": "du -sh /srv/shop/*",
           "see": "One total for each folder inside `/srv/shop`. Start at the top and go down into the largest.",
-          "output": "43M\t/srv/shop/cache\n301M\t/srv/shop/logs"
+          "output": "43M\t/srv/shop/cache\n306M\t/srv/shop/logs"
         },
         {
           "type": "du -ah /srv/shop/cache",
@@ -79,7 +82,7 @@
       "walk": [
         {
           "command": "du -ah /srv/shop | sort -h | tail -n 3",
-          "output": "300M\t/srv/shop/logs/debug.log\n301M\t/srv/shop/logs\n343M\t/srv/shop",
+          "output": "300M\t/srv/shop/logs/debug.log\n306M\t/srv/shop/logs\n348M\t/srv/shop",
           "note": "The largest entries last: one file, the folder that holds it, and the whole tree."
         }
       ],
@@ -120,7 +123,7 @@
       "walk": [
         {
           "command": "du -sh /srv/shop; df -h /srv/shop",
-          "output": "343M\t/srv/shop\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /",
+          "output": "348M\t/srv/shop\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sda2        25G  6.1G   18G  26% /",
           "note": "The two count different things. `du` adds up one folder, and `df` reports the whole filesystem that the folder is on."
         }
       ],
@@ -164,7 +167,7 @@
       "walk": [
         {
           "command": "ls -lh reports.tar.gz",
-          "output": "-rw-r--r-- 1 student student 209 Jan  1 03:35 reports.tar.gz",
+          "output": "-rw-r--r-- 1 student student 209 Jan  1 04:10 reports.tar.gz",
           "note": "The archive exists and is small. That alone does not show that the files inside can be read."
         }
       ],
@@ -189,12 +192,12 @@
         {
           "task": "Which folder directly inside `/srv` takes the most room? Print one total for each.",
           "command": "du -sh /srv/*",
-          "output": "343M\t/srv/shop"
+          "output": "81M\t/srv/media\n348M\t/srv/shop"
         },
         {
           "task": "Name the file that takes the most room in `/srv/shop/logs`, with its size.",
           "command": "du -ah /srv/shop/logs",
-          "output": "300M\t/srv/shop/logs/debug.log\n301M\t/srv/shop/logs"
+          "output": "5.0M\t/srv/shop/logs/access.log\n300M\t/srv/shop/logs/debug.log\n306M\t/srv/shop/logs"
         },
         {
           "task": "Make a compressed archive `q.tar.gz` of your `reports` folder and prove what is in it.",
@@ -219,7 +222,7 @@
     },
     {
       "id": "du",
-      "prompt": "`df -h /srv` shows 100%. `df -i /srv` shows 3%. `du -sh /srv` totals a tenth of the size. What is the most likely cause?",
+      "prompt": "`/srv` is a filesystem of its own. `df -h /srv` shows 100%, `df -i /srv` shows 3%. `du -sh /srv` totals a tenth of the size. What is the most likely cause?",
       "answer": "A deleted file that is still open",
       "wrong": [
         "Too many small files, each taking a whole block on the disk",

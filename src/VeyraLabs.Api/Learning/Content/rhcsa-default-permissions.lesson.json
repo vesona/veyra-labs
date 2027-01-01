@@ -18,13 +18,24 @@
     ],
     "root": true
   },
+  "before": [
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`>>` adds text to the end of a file."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "A mode such as `640` says who may read, write and run."
+    }
+  ],
   "parts": [
     {
       "title": "What umask does",
       "figure": "umask",
       "text": [
         "Who chooses the mode of a new file? The **umask** (user file-creation mask): the rights that are switched off in every new file and folder. You change it so that new files are not readable by everyone.",
-        "Programs ask for `666` for a file and `777` for a folder. The umask only takes away, so a new plain file is never executable."
+        "Programs ask for `666` for a file and `777` for a folder. The umask only takes away, so a new plain file is never executable.",
+        "On this practice server you are root in this lesson, so no `sudo` is needed."
       ],
       "list": [
         "- `umask`: show the setting (the leading `0` can be ignored)\n- `umask 027`: set it for this shell\n- `022`: files `644`, folders `755`\n- `027`: files `640`, folders `750`\n- `077`: files `600`, folders `700`\n- `umask -S` (symbolic): show what is still allowed"
@@ -38,13 +49,13 @@
         {
           "type": "umask 027; touch a; mkdir d; ls -ld a d",
           "see": "Digit by digit: nothing from the owner, `w` from the group, everything from others.",
-          "output": "-rw-r-----. 1 root root 0 Jan  1 03:30 a\ndrwxr-x---. 2 root root 6 Jan  1 03:30 d"
+          "output": "-rw-r-----. 1 root root 0 Jan  1 03:42 a\ndrwxr-x---. 2 root root 6 Jan  1 03:42 d"
         }
       ],
       "walk": [
         {
           "command": "umask 077; touch b; ls -l b",
-          "output": "-rw-------. 1 root root 0 Jan  1 03:30 b",
+          "output": "-rw-------. 1 root root 0 Jan  1 03:42 b",
           "note": "`077` takes everything from group and others: `666` becomes `600`."
         }
       ],
@@ -52,7 +63,7 @@
         {
           "task": "Choose a umask so that a new folder gets `770`. Set it, make a folder team and check.",
           "command": "umask 007\nmkdir team\nls -ld team",
-          "output": "drwxrwx---. 2 root root 6 Jan  1 03:30 team"
+          "output": "drwxrwx---. 2 root root 6 Jan  1 03:42 team"
         },
         {
           "task": "Show in letters what your umask now allows.",
@@ -71,7 +82,7 @@
         "A umask typed at the prompt is gone when the shell closes. To keep it, write the line into a file that the shell reads when it starts."
       ],
       "list": [
-        "- `~/.bashrc`: one user's file, read by their new shells; `~` is their home folder\n- it also counts for commands and uploads sent over `ssh`\n- `/etc/profile.d/<name>.sh`: for every user, root too; read at sign-in and by other new shells\n- a file for everyone must be readable by everyone\n- `su - <user> -c '<command>'`: run it after a fresh sign-in"
+        "- `~/.bashrc`: one user's file, read by their new shells; `~` is their home folder\n- it also counts for commands and uploads sent over `ssh` (from another machine; a later topic)\n- `/etc/profile.d/<name>.sh`: for every user, root too; read at sign-in and by other new shells\n- a file for everyone must be readable by everyone\n- `su - <user> -c '<command>'`: run it after a fresh sign-in"
       ],
       "steps": [
         {
@@ -137,7 +148,7 @@
         {
           "task": "Find which mode new home folders are set to get. Then make a user uma and prove that the home folder got it.",
           "command": "grep HOME_MODE /etc/login.defs\nuseradd uma\nls -ld /home/uma",
-          "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 03:30 /home/uma"
+          "output": "# HOME_MODE is used by useradd to set the mode of new home folders.\nHOME_MODE\t0700\ndrwx------. 2 uma uma 62 Jan  1 03:42 /home/uma"
         }
       ],
       "more": [
@@ -161,12 +172,12 @@
         {
           "type": "cp old.txt new.txt; ls -l new.txt",
           "see": "The copy lost the group's `w`.",
-          "output": "-rw-r--r--. 1 root root 0 Jan  1 03:30 new.txt"
+          "output": "-rw-r--r--. 1 root root 0 Jan  1 03:42 new.txt"
         },
         {
           "type": "cp -p old.txt kept.txt; ls -l kept.txt",
           "see": "With `-p` it keeps the mode.",
-          "output": "-rw-rw-r--. 1 root root 0 Jan  1 03:30 kept.txt"
+          "output": "-rw-rw-r--. 1 root root 0 Jan  1 03:42 kept.txt"
         }
       ],
       "walk": [
@@ -180,7 +191,7 @@
         {
           "task": "With umask `022`, make a file a.txt. Then set `027` and make b.txt. Compare the two.",
           "command": "umask 022\ntouch a.txt\numask 027\ntouch b.txt\nls -l a.txt b.txt",
-          "output": "-rw-r--r--. 1 root root 0 Jan  1 03:30 a.txt\n-rw-r-----. 1 root root 0 Jan  1 03:30 b.txt"
+          "output": "-rw-r--r--. 1 root root 0 Jan  1 03:42 a.txt\n-rw-r-----. 1 root root 0 Jan  1 03:42 b.txt"
         }
       ],
       "more": [

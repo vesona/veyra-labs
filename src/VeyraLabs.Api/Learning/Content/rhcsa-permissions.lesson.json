@@ -31,6 +31,16 @@
       "chmod 750 /srv/wiki"
     ]
   },
+  "before": [
+    {
+      "lesson": "rhcsa-users",
+      "need": "`sudo` runs a command as root, the administrator, and `useradd` makes a user."
+    },
+    {
+      "lesson": "rhcsa-groups",
+      "need": "A user can belong to several groups."
+    }
+  ],
   "parts": [
     {
       "title": "Reading ls -l",
@@ -49,18 +59,18 @@
         {
           "type": "ls -l",
           "see": "One line per thing: the mode, a count of links, the owner, the group, the size, the date and the name. Skip `total` and the dot after the mode for now.",
-          "output": "total 8\ndrwxr-xr-x. 2 root root  6 Jan  1 03:30 archive\ndrwxr-xr-x. 2 root root 18 Jan  1 03:30 box\n-rw-r--r--. 1 root root 23 Jan  1 03:30 hello.sh\n-rw-r--r--. 1 root root  0 Jan  1 03:30 locked\n-rw-r--r--. 1 root root 10 Jan  1 03:30 plan.txt"
+          "output": "total 8\ndrwxr-xr-x. 2 root root  6 Jan  1 03:42 archive\ndrwxr-xr-x. 2 root root 18 Jan  1 03:42 box\n-rw-r--r--. 1 root root 23 Jan  1 03:42 hello.sh\n-rw-r--r--. 1 root root  0 Jan  1 03:42 locked\n-rw-r--r--. 1 root root 10 Jan  1 03:42 plan.txt"
         },
         {
           "type": "ls -ld archive",
           "see": "The folder itself. Its line starts with `d`.",
-          "output": "drwxr-xr-x. 2 root root 6 Jan  1 03:30 archive"
+          "output": "drwxr-xr-x. 2 root root 6 Jan  1 03:42 archive"
         }
       ],
       "walk": [
         {
           "command": "ls -l hello.sh",
-          "output": "-rw-r--r--. 1 root root 23 Jan  1 03:30 hello.sh",
+          "output": "-rw-r--r--. 1 root root 23 Jan  1 03:42 hello.sh",
           "note": "It starts with `-`, an ordinary file. Nobody has `x`, so nobody can run it yet."
         }
       ],
@@ -68,12 +78,12 @@
         {
           "task": "Show the mode of the folder `/tmp` itself.",
           "command": "ls -ld /tmp",
-          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:30 /tmp"
+          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:42 /tmp"
         },
         {
           "task": "Find out who owns the file `/etc/passwd` and who may change it.",
           "command": "ls -l /etc/passwd",
-          "output": "-rw-r--r--. 1 root root 1074 Jan  1 03:30 /etc/passwd"
+          "output": "-rw-r--r--. 1 root root 1074 Jan  1 03:42 /etc/passwd"
         }
       ],
       "more": [
@@ -88,7 +98,7 @@
         "A mode can be written with letters, the **symbolic** form, or with digits, the **octal** form. Two commands on one line are separated by `;`."
       ],
       "list": [
-        "- `u`, `g`, `o`, `a`: user (owner), group, others, all\n- `+`, `-`, `=`: add, remove, set exactly\n- digits: `r` is 4, `w` is 2, `x` is 1, added up for each set\n- `644`: the owner reads and writes, everyone else reads\n- `750`: the owner everything, the group reads and enters, others nothing\n- `-R` (`--recursive`): the folder and everything under it\n- `X`: execute only for folders, and for files that already have `x` for someone\n- `find <folder> -type f -exec chmod 600 {} \\;`: give every file one mode; `-type d` picks folders\n- `stat -c '%a %A' <file>`: show the mode as digits and as letters"
+        "- `u`, `g`, `o`, `a`: user (owner), group, others, all\n- `+`, `-`, `=`: add, remove, set exactly\n- digits: `r` is 4, `w` is 2, `x` is 1, added up for each set\n- `644`: the owner reads and writes, everyone else reads\n- `750`: the owner everything, the group reads and enters, others nothing\n- `-R` (`--recursive`): the folder and everything under it\n- `X`: execute only for folders, and for files that already have `x` for someone\n- `find <folder> -type f -exec chmod 600 {} \\;`: give every file one mode\n- in it, `-type d` picks folders, `{}` is each thing found and `\\;` ends the command\n- `stat -c '%a %A' <file>`: show the mode as digits and as letters"
       ],
       "steps": [
         {
@@ -122,12 +132,12 @@
         {
           "task": "Make a folder vault that only its owner can use at all, and check it.",
           "command": "mkdir vault\nchmod 700 vault\nls -ld vault",
-          "output": "drwx------. 2 root root 6 Jan  1 03:30 vault"
+          "output": "drwx------. 2 root root 6 Jan  1 03:42 vault"
         },
         {
-          "task": "Make a folder site, a folder img in it, and a file logo in img. With one command, let the group read all of it and enter the folders, without making the file executable.",
-          "command": "mkdir -p site/img\ntouch site/img/logo\nchmod -R g=rX site\nls -lR site",
-          "output": "site:\ntotal 0\ndrwxr-xr-x. 2 root root 18 Jan  1 03:30 img\n\nsite/img:\ntotal 0\n-rw-r--r--. 1 root root 0 Jan  1 03:30 logo"
+          "task": "Make a folder site, a folder img in it, and a file logo in img, and close all of it to group and others. Then with one command, let the group read all of it and enter the folders, without making the file executable.",
+          "command": "mkdir -p site/img\ntouch site/img/logo\nchmod -R 700 site\nchmod -R g=rX site\nls -lR site",
+          "output": "site:\ntotal 0\ndrwxr-x---. 2 root root 18 Jan  1 03:42 img\n\nsite/img:\ntotal 0\n-rwxr-x---. 1 root root 0 Jan  1 03:42 logo"
         }
       ],
       "more": [
@@ -149,12 +159,12 @@
         {
           "type": "chown ben plan.txt; ls -l plan.txt",
           "see": "The owner is now `ben`.",
-          "output": "-rw-r-----. 1 ben root 10 Jan  1 03:30 plan.txt"
+          "output": "-rw-r-----. 1 ben root 10 Jan  1 03:42 plan.txt"
         },
         {
           "type": "chown ana:garden plan.txt; ls -l plan.txt",
           "see": "Owner and group together.",
-          "output": "-rw-r-----. 1 ana garden 10 Jan  1 03:30 plan.txt"
+          "output": "-rw-r-----. 1 ana garden 10 Jan  1 03:42 plan.txt"
         },
         {
           "type": "su ben -c 'cat plan.txt'",
@@ -173,12 +183,12 @@
         {
           "task": "Make a file rota and a group crew. Give the file that group and check.",
           "command": "groupadd crew\ntouch rota\nchgrp crew rota\nls -l rota",
-          "output": "-rw-r--r--. 1 root crew 0 Jan  1 03:30 rota"
+          "output": "-rw-r--r--. 1 root crew 0 Jan  1 03:42 rota"
         },
         {
           "task": "Make a user kim and a folder kimbox with a file in it. Give the folder and the file to kim with one command.",
           "command": "useradd kim\nmkdir kimbox\ntouch kimbox/a\nchown -R kim kimbox\nls -lR kimbox",
-          "output": "kimbox:\ntotal 0\n-rw-r--r--. 1 kim root 0 Jan  1 03:30 a"
+          "output": "kimbox:\ntotal 0\n-rw-r--r--. 1 kim root 0 Jan  1 03:42 a"
         }
       ],
       "more": [
@@ -327,12 +337,12 @@
         {
           "task": "In `/srv/demo`, make a file note.txt that belongs to ana, which ana can change, the group garden can only read and others cannot see at all. Show the result.",
           "command": "cd /srv/demo\ntouch note.txt\nchown ana:garden note.txt\nchmod 640 note.txt\nls -l note.txt",
-          "output": "-rw-r-----. 1 ana garden 0 Jan  1 03:30 note.txt"
+          "output": "-rw-r-----. 1 ana garden 0 Jan  1 03:42 note.txt"
         },
         {
           "task": "Make a folder inbox in `/srv/demo` where everyone can add files but nobody except root can list the names.",
           "command": "mkdir inbox\nchmod 733 inbox\nls -ld inbox",
-          "output": "drwx-wx-wx. 2 root root 6 Jan  1 03:30 inbox"
+          "output": "drwx-wx-wx. 2 root root 6 Jan  1 03:42 inbox"
         }
       ]
     }

@@ -19,12 +19,23 @@
     ],
     "root": true
   },
+  "before": [
+    {
+      "lesson": "rhcsa-groups",
+      "need": "`groupadd` makes a group, and users can be members of it."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "`chmod` and `chgrp` change a mode and a group."
+    }
+  ],
   "parts": [
     {
       "title": "setuid: run as the owner",
       "text": [
         "Changing your password writes to `/etc/shadow`, which only root may touch. **setuid** (set user ID) makes that possible.",
-        "A program with this bit runs with the rights of its owner, not of the person who starts it."
+        "A program with this bit runs with the rights of its owner, not of the person who starts it.",
+        "On this practice server you are root in this lesson, so no `sudo` is needed."
       ],
       "list": [
         "- `s` in place of the owner's `x`: setuid is on\n- `u+s`, `u-s`: on, off\n- `4755`: a fourth digit `4` in front of the mode\n- `find /usr/bin -perm -4000`: list the programs that have it (`-` means: at least this bit)\n- ignored on shell scripts"
@@ -38,7 +49,7 @@
         {
           "type": "cp /usr/bin/id myid; chmod u+s myid; ls -l myid",
           "see": "Switched on, on a copy of a small program.",
-          "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 03:30 myid"
+          "output": "-rwsr-xr-x. 1 root root 44912 Jan  1 03:42 myid"
         }
       ],
       "walk": [
@@ -52,7 +63,7 @@
         {
           "task": "Copy `/usr/bin/id` to tool2, give it mode `4750` with digits and check. Then remove only setuid.",
           "command": "cp /usr/bin/id tool2\nchmod 4750 tool2\nls -l tool2\nchmod u-s tool2\nls -l tool2",
-          "output": "-rwsr-x---. 1 root root 44912 Jan  1 03:30 tool2\n-rwxr-x---. 1 root root 44912 Jan  1 03:30 tool2"
+          "output": "-rwsr-x---. 1 root root 44912 Jan  1 03:42 tool2\n-rwxr-x---. 1 root root 44912 Jan  1 03:42 tool2"
         },
         {
           "task": "List every program in `/usr/bin` that has setuid.",
@@ -85,13 +96,13 @@
         {
           "type": "ls -l /srv/team",
           "see": "The group of the file is `garden`, not `ana`'s own group.",
-          "output": "total 0\n-rw-r-----. 1 ana garden 0 Jan  1 03:30 a.txt"
+          "output": "total 0\n-rw-r-----. 1 ana garden 0 Jan  1 03:42 a.txt"
         }
       ],
       "walk": [
         {
           "command": "su - ben -c 'mkdir /srv/team/q'; ls -ld /srv/team/q",
-          "output": "drwxr-sr-x. 2 ben garden 6 Jan  1 03:30 /srv/team/q",
+          "output": "drwxr-sr-x. 2 ben garden 6 Jan  1 03:42 /srv/team/q",
           "note": "A new folder gets the group, and setgid with it."
         }
       ],
@@ -99,7 +110,7 @@
         {
           "task": "Make a group lab and a folder `/srv/lab` for it, in which new files get the group lab and others have no access.",
           "command": "groupadd lab\nmkdir /srv/lab\nchgrp lab /srv/lab\nchmod 2770 /srv/lab\nls -ld /srv/lab",
-          "output": "drwxrws---. 2 root lab 6 Jan  1 03:30 /srv/lab"
+          "output": "drwxrws---. 2 root lab 6 Jan  1 03:42 /srv/lab"
         }
       ],
       "more": [
@@ -116,14 +127,14 @@
       ],
       "steps": [
         {
-          "type": "su - ben -c 'rm -f /srv/team/a.txt'; ls /srv/team",
+          "type": "su - ben -c 'rm -f /srv/team/a.txt'; ls /srv/team/a.txt",
           "see": "`ben` deleted `ana`'s file, because `ben` may write in the folder.",
-          "output": "q"
+          "output": "ls: cannot access '/srv/team/a.txt': No such file or directory"
         },
         {
           "type": "chmod +t /srv/team; ls -ld /srv/team",
           "see": "Sticky is on. It shows as a capital `T` because others have no `x` on this folder.",
-          "output": "drwxrws--T. 3 root garden 15 Jan  1 03:30 /srv/team"
+          "output": "drwxrws--T. 3 root garden 15 Jan  1 03:42 /srv/team"
         }
       ],
       "walk": [
@@ -137,7 +148,7 @@
         {
           "task": "Make a folder `/srv/open` that everyone may write to, where only a file's owner can delete it.",
           "command": "mkdir /srv/open\nchmod 1777 /srv/open\nls -ld /srv/open",
-          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:30 /srv/open"
+          "output": "drwxrwxrwt. 2 root root 6 Jan  1 03:42 /srv/open"
         }
       ],
       "more": [
@@ -157,17 +168,17 @@
         {
           "type": "touch f1; chmod u+s f1; ls -l f1",
           "see": "A capital `S`: setuid without execute. Usually a mistake.",
-          "output": "-rwSr--r--. 1 root root 0 Jan  1 03:30 f1"
+          "output": "-rwSr--r--. 1 root root 0 Jan  1 03:42 f1"
         },
         {
           "type": "chmod u+x f1; ls -l f1",
           "see": "With `x`, the letter is small.",
-          "output": "-rwsr--r--. 1 root root 0 Jan  1 03:30 f1"
+          "output": "-rwsr--r--. 1 root root 0 Jan  1 03:42 f1"
         },
         {
           "type": "chmod 4755 f1; chown nobody f1; ls -l f1",
           "see": "`chown` removed setuid.",
-          "output": "-rwxr-xr-x. 1 nobody root 0 Jan  1 03:30 f1"
+          "output": "-rwxr-xr-x. 1 nobody root 0 Jan  1 03:42 f1"
         }
       ],
       "walk": [
@@ -181,7 +192,7 @@
         {
           "task": "Make a file prog, give it mode `2755` with digits, look, then remove only setgid.",
           "command": "touch prog\nchmod 2755 prog\nls -l prog\nchmod g-s prog\nls -l prog",
-          "output": "-rwxr-sr-x. 1 root root 0 Jan  1 03:30 prog\n-rwxr-xr-x. 1 root root 0 Jan  1 03:30 prog"
+          "output": "-rwxr-sr-x. 1 root root 0 Jan  1 03:42 prog\n-rwxr-xr-x. 1 root root 0 Jan  1 03:42 prog"
         }
       ],
       "more": [
@@ -198,7 +209,7 @@
         {
           "task": "Make a folder `/srv/drop` for the group garden: new files belong to the group, members cannot delete each other's files, and others get nothing.",
           "command": "mkdir /srv/drop\nchgrp garden /srv/drop\nchmod 3770 /srv/drop\nls -ld /srv/drop",
-          "output": "drwxrws--T. 2 root garden 6 Jan  1 03:30 /srv/drop"
+          "output": "drwxrws--T. 2 root garden 6 Jan  1 03:42 /srv/drop"
         }
       ]
     }

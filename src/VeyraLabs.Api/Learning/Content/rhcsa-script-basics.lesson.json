@@ -12,6 +12,20 @@
     "rhcsa-grep",
     "rhcsa-permissions"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`>` writes into a file, and `|` sends output into another command."
+    },
+    {
+      "lesson": "rhcsa-grep",
+      "need": "`grep` prints the lines that match."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "`chmod +x` lets a file run."
+    }
+  ],
   "parts": [
     {
       "title": "A script is a file of commands",
@@ -193,7 +207,7 @@
         "The test goes between `[` and `]`, with a space on each side. It is a command of its own, also called `test`."
       ],
       "list": [
-        "- `[ -f <path> ]`: is a regular file\n- `[ -d <path> ]`: is a directory\n- `[ -e <path> ]`: exists\n- `[ -z \"$a\" ]`: the text is empty\n- `=`, `!=`: text equal, not equal\n- `-eq`, `-lt`, `-gt`: numbers equal, less, greater\n- `!`: not\n- `[ $# -eq 0 ]`: no arguments were given\n- `echo '<message>' >&2`: print to standard error, the stream that `2>` catches\n- `exit 2`: stop the script with status 2\n- `else`: what to do otherwise\n- `elif`: ask another question when the first answer was no"
+        "- `[ -f <path> ]`: is a regular file\n- `[ -d <path> ]`: is a directory\n- `[ -e <path> ]`: exists\n- `[ -z \"$a\" ]`: the text is empty\n- `=`, `!=`: text equal, not equal\n- `-eq`, `-lt`, `-gt`: numbers equal, less, greater\n- `!`: not\n- `[ $# -eq 0 ]`: no arguments were given\n- `echo '<message>' >&2`: print to standard error, the stream that `2>` catches\n- `exit 2`: stop the script with status 2\n- `else`: what to do otherwise\n- `elif <test>; then`: ask another question when the first answer was no"
       ],
       "steps": [
         {
@@ -210,6 +224,11 @@
           "type": "word=yes; if [ \"$word\"=no ]; then echo same; fi",
           "see": "A trap: without spaces around `=` it is one word. A word that is not empty counts as true, whatever `word` holds.",
           "output": "same"
+        },
+        {
+          "type": "n=10; if [ \"$n\" -lt 10 ]; then echo small; elif [ \"$n\" -eq 10 ]; then echo ten; else echo big; fi",
+          "see": "The first test fails, so `elif` asks the second. `else` is for when all of them fail.",
+          "output": "ten"
         }
       ],
       "walk": [

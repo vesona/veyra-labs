@@ -10,94 +10,197 @@
   "after": [
     "rhcsa-services"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl enable --now` runs a service now and at boot."
+    }
+  ],
   "parts": [
     {
       "title": "What TuneD is",
       "text": [
-        "**TuneD** is a service that applies a set of performance and power settings, called a **profile**, in one step: settings of the kernel (the core of the system), of disks, of the processor and more. You choose the profile that matches what the machine does, instead of changing each value by hand.",
-        "The package is `tuned` and the control command is `tuned-adm`. The service must be running and enabled, or nothing is applied after a reboot."
+        "A database server and a laptop should not be set up the same way. **TuneD** is a service that applies a ready set of speed and power settings in one step. Such a set is a **profile**.",
+        "You pick the profile that fits what the machine does, instead of changing each value by hand. The service must run, now and after a restart, or nothing is applied."
+      ],
+      "list": [
+        "- package and service: `tuned`\n- command: `tuned-adm`\n- `systemctl is-active tuned`, `is-enabled tuned`: runs now, starts at boot\n- `sudo systemctl enable --now tuned`: both at once\n- `sudo dnf install tuned`: install it if it is missing"
+      ],
+      "steps": [
+        {
+          "type": "systemctl is-active tuned",
+          "see": "It runs now.",
+          "output": "active"
+        },
+        {
+          "type": "sudo systemctl disable tuned; systemctl is-active tuned; systemctl is-enabled tuned",
+          "see": "Tuning works at this moment, yet after a restart nothing would apply it.",
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/tuned.service'.\nactive\ndisabled"
+        },
+        {
+          "type": "sudo systemctl enable tuned",
+          "see": "Puts that right.",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/tuned.service' → '/usr/lib/systemd/system/tuned.service'."
+        }
       ],
       "walk": [
         {
-          "command": "sudo systemctl enable --now tuned\nsystemctl is-active tuned",
-          "output": "active",
-          "note": "Install it first with `sudo dnf install tuned` if it is missing."
-        },
-        {"command": "sudo systemctl disable tuned\nsystemctl is-active tuned\nsystemctl is-enabled tuned\nsudo systemctl enable tuned", "output": "Removed '/etc/systemd/system/multi-user.target.wants/tuned.service'.\nactive\ndisabled\nCreated symlink '/etc/systemd/system/multi-user.target.wants/tuned.service' → '/usr/lib/systemd/system/tuned.service'.", "note": "Tuning works at this moment, yet after a boot nothing would apply it. `active` and `enabled` are separate answers. The last line puts it right."}
+          "command": "systemctl is-enabled tuned",
+          "output": "enabled",
+          "note": "Enabled again."
+        }
       ],
-      "exercise": {
-        "task": "Make sure TuneD runs now and at boot, then check both.",
-        "command": "sudo systemctl enable --now tuned\nsystemctl is-active tuned\nsystemctl is-enabled tuned",
-        "output": "active\nenabled"
-      }
+      "goals": [
+        {
+          "task": "Stop TuneD and keep it from starting at boot, and check. Then make it run now and at boot again, and prove both.",
+          "command": "sudo systemctl disable --now tuned\nsystemctl is-active tuned\nsudo systemctl enable --now tuned\nsystemctl is-active tuned\nsystemctl is-enabled tuned",
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/tuned.service'.\ninactive\nCreated symlink '/etc/systemd/system/multi-user.target.wants/tuned.service' → '/usr/lib/systemd/system/tuned.service'.\nactive\nenabled"
+        }
+      ]
     },
     {
       "title": "Looking before choosing",
       "text": [
-        "`tuned-adm list` shows the profiles and the current one. `tuned-adm active` shows only the current one. `sudo tuned-adm recommend` suggests one, based mainly on whether this is a virtual machine. Keep the `sudo`: without it, while the service is stopped, it can name the wrong one. `tuned-adm profile_info` describes a profile."
+        "Look before you change anything: which profile is in use, which ones exist, and which one fits this machine."
+      ],
+      "list": [
+        "- `tuned-adm active`: the profile in use\n- `tuned-adm list`: all profiles, then the one in use\n- `sudo tuned-adm recommend`: the one that suits this machine\n- `tuned-adm profile_info`: what a profile is for"
+      ],
+      "steps": [
+        {
+          "type": "tuned-adm active",
+          "see": "One line.",
+          "output": "Current active profile: virtual-guest"
+        },
+        {
+          "type": "tuned-adm list",
+          "see": "These are the first lines. The names on the left are what you type later.",
+          "output": "Available profiles:\n- accelerator-performance     - Throughput performance based tuning with disabled higher latency STOP states\n- aws                         - Optimize for aws ec2 instances\n- balanced                    - General non-specialized tuned profile\n- balanced-battery            - Balanced profile biased towards power savings changes for battery\n- desktop                     - Optimize for the desktop use-case\n- hpc-compute                 - Optimize for HPC compute workloads\n- intel-sst                   - Configure for Intel Speed Select Base Frequency\n- latency-performance         - Optimize for deterministic performance at the cost of increased power consumption\n- network-latency             - Optimize for deterministic performance at the cost of increased power consumption, focused on low latency network performance\n- network-throughput          - Optimize for streaming network throughput, generally only necessary on older CPUs or 40G+ networks\n- optimize-serial-console     - Optimize for serial console use.\n- powersave                   - Optimize for low power consumption\n- throughput-performance      - Broadly applicable tuning that provides excellent performance across a variety of common server workloads"
+        },
+        {
+          "type": "sudo tuned-adm recommend",
+          "see": "This practice server is a virtual machine.",
+          "output": "virtual-guest"
+        }
       ],
       "walk": [
         {
-          "command": "tuned-adm list",
-          "output": "Available profiles:\n- balanced                    - General non-specialized tuned profile\n- powersave                   - Optimize for low power consumption\n- throughput-performance      - Broadly applicable tuning that provides excellent performance across a variety of common server workloads\n- virtual-guest               - Optimize for running inside a virtual guest\n- virtual-host                - Optimize for running KVM guests\nCurrent active profile: virtual-guest",
-          "note": "Trimmed. The full list is longer."
-        },
-        {
-          "command": "sudo tuned-adm recommend",
-          "output": "virtual-guest",
-          "note": "This machine is a virtual machine."
+          "command": "tuned-adm profile_info",
+          "output": "Profile name:\nvirtual-guest\n\nProfile summary:\nOptimize for running inside a virtual guest\n\nProfile description:",
+          "note": "It describes the profile in use."
         }
       ],
-      "exercise": {"task": "Before changing anything, save the profile in use and the suggested one to `tuned.txt`.", "command": "tuned-adm active > tuned.txt\nsudo tuned-adm recommend >> tuned.txt\ncat tuned.txt", "output": "Current active profile: virtual-guest\nvirtual-guest"}
+      "goals": [
+        {
+          "task": "Before changing anything, save the profile in use and the suggested one to `tuned.txt`, and show it.",
+          "command": "tuned-adm active > tuned.txt\nsudo tuned-adm recommend >> tuned.txt\ncat tuned.txt",
+          "output": "Current active profile: virtual-guest\nvirtual-guest"
+        }
+      ],
+      "more": [
+        "Keep the `sudo` in front of `recommend`. Without it, while the service is stopped, the answer can be wrong."
+      ]
     },
     {
       "title": "Switching and checking",
       "text": [
-        "`sudo tuned-adm profile <name>` switches. `sudo tuned-adm off` unloads tuning, and it stays off after a restart. `sudo tuned-adm auto_profile` goes back to the recommended one. The choice is saved in `/etc/tuned/active_profile` and applied again when the service starts.",
-        "`tuned-adm verify` compares the running settings with the profile. On a virtual machine it can fail because some hardware setting does not exist there; `--ignore-missing` skips those, and `/var/log/tuned/tuned.log` says what failed."
+        "Switching is one command. The choice is saved and applied again when the service starts.",
+        "Check after every change, because switching prints nothing."
+      ],
+      "list": [
+        "- `sudo tuned-adm profile <name>`: switch\n- `sudo tuned-adm off`: no tuning, also after a restart\n- `sudo tuned-adm auto_profile`: back to the suggested one\n- `tuned-adm profile_mode`: `auto` or `manual`\n- `sudo tuned-adm verify`: do the settings still match the profile?"
+      ],
+      "steps": [
+        {
+          "type": "sudo tuned-adm profile throughput-performance; tuned-adm active",
+          "see": "Switch, then confirm.",
+          "output": "Current active profile: throughput-performance"
+        },
+        {
+          "type": "sudo tuned-adm off; tuned-adm active",
+          "see": "Tuning is removed.",
+          "output": "No current active profile."
+        },
+        {
+          "type": "sudo tuned-adm auto_profile; tuned-adm active",
+          "see": "Back to the suggestion.",
+          "output": "Current active profile: virtual-guest"
+        }
       ],
       "walk": [
         {
-          "command": "sudo tuned-adm profile throughput-performance\ntuned-adm active",
-          "output": "Current active profile: throughput-performance",
-          "note": "The switch prints nothing; ask to confirm."
-        },
-        {
-          "command": "sudo tuned-adm off\ntuned-adm active",
-          "output": "No current active profile.",
-          "note": "Tuning removed."
-        },
-        {
-          "command": "sudo tuned-adm auto_profile\ntuned-adm active\ntuned-adm profile_mode",
-          "output": "Current active profile: virtual-guest\nProfile selection mode: auto",
-          "note": "Back to the recommendation."
-        },
-        {
-          "command": "sudo tuned-adm verify --ignore-missing",
-          "output": "Verification succeeded, current system settings match the preset profile.\nSee TuneD log file ('/var/log/tuned/tuned.log') for details.",
-          "note": "Plain `verify` had failed here on a CPU setting that the virtual machine lacks."
+          "command": "tuned-adm profile_mode",
+          "output": "Profile selection mode: auto",
+          "note": "After `auto_profile` the mode is `auto`."
         }
       ],
-      "exercise": {"task": "Switch to the profile `powersave`, check, then go back to the suggested one.", "command": "sudo tuned-adm profile powersave\ntuned-adm active\nsudo tuned-adm auto_profile\ntuned-adm active", "output": "Current active profile: powersave\nCurrent active profile: virtual-guest"}
+      "goals": [
+        {
+          "task": "Switch to the profile `powersave`, check it, then go back to the suggested one.",
+          "command": "sudo tuned-adm profile powersave\ntuned-adm active\nsudo tuned-adm auto_profile\ntuned-adm active",
+          "output": "Current active profile: powersave\nCurrent active profile: virtual-guest"
+        },
+        {
+          "task": "Check that the running settings match the profile in use.",
+          "command": "sudo tuned-adm verify --ignore-missing",
+          "output": "Verification succeeded, current system settings match the preset profile.\nSee TuneD log file ('/var/log/tuned/tuned.log') for details."
+        }
+      ],
+      "more": [
+        "`verify` can fail on a virtual machine because some hardware setting does not exist there. `--ignore-missing` skips those."
+      ]
     },
     {
       "title": "What is inside a profile",
       "text": [
-        "Shipped profiles are in `/usr/lib/tuned/profiles/`, one folder each, with a `tuned.conf`. `include=` builds on another profile. Your own go in `/etc/tuned/profiles/<name>/tuned.conf`, which wins over a shipped one of the same name. Switch to it with `sudo tuned-adm profile <name>`. Do not edit the shipped files, because an update can replace them."
+        "A profile is a folder with a file `tuned.conf` in it. You read it to see what a profile changes, and you write one when none fits."
+      ],
+      "list": [
+        "- `/usr/lib/tuned/profiles/<name>/`: profiles that came with the package\n- `/etc/tuned/profiles/<name>/`: your own; wins over one of the same name\n- `include=`: start from another profile\n- do not edit the shipped files, because an update can replace them\n- `cat <folder>/tuned.conf`: see what a profile says"
+      ],
+      "steps": [
+        {
+          "type": "ls /usr/lib/tuned/profiles",
+          "see": "One folder for each profile that came with the package.",
+          "output": "accelerator-performance\naws\nbalanced\nbalanced-battery\ndesktop\nhpc-compute\nintel-sst\nlatency-performance\nnetwork-latency\nnetwork-throughput\noptimize-serial-console\npowersave\nthroughput-performance\nvirtual-guest"
+        },
+        {
+          "type": "sudo mkdir -p /etc/tuned/profiles/web; printf '[main]\\ninclude=virtual-guest\\n' | sudo tee /etc/tuned/profiles/web/tuned.conf",
+          "see": "A profile of your own with everything of `virtual-guest`.",
+          "output": "[main]\ninclude=virtual-guest"
+        },
+        {
+          "type": "tuned-adm list | grep web",
+          "see": "The new name is in the list.",
+          "output": "- web                         - "
+        }
       ],
       "walk": [
         {
-          "command": "cat /usr/lib/tuned/profiles/virtual-guest/tuned.conf",
-          "noTry": "The practice server answers differently",
-          "output": "[main]\nsummary=Optimize for running inside a virtual guest\ninclude=throughput-performance\n\n[vm]\ndirty_bytes = 30%\n\n[sysctl]\nvm.swappiness = 30",
-          "note": "Trimmed of comments."
-        },
+          "command": "sudo tuned-adm profile web; tuned-adm active",
+          "output": "Current active profile: web",
+          "note": "You switch to it like to any other."
+        }
+      ],
+      "goals": [
         {
-          "command": "sysctl vm.swappiness",
-          "output": "vm.swappiness = 30",
-          "note": "The value from the profile is live."
-        },
-        {"command": "sudo mkdir -p /etc/tuned/profiles/web\nprintf '[main]\\ninclude=virtual-guest\\n' | sudo tee /etc/tuned/profiles/web/tuned.conf\ntuned-adm list | grep web", "output": "[main]\ninclude=virtual-guest\n- web                         - ", "note": "A profile of your own: it takes all of `virtual-guest` and lives under `/etc`, where updates leave it alone."}
+          "task": "Make a profile `lab` of your own that builds on `powersave`, switch to it and check.",
+          "command": "sudo mkdir -p /etc/tuned/profiles/lab\nprintf '[main]\\ninclude=powersave\\n' | sudo tee /etc/tuned/profiles/lab/tuned.conf\nsudo tuned-adm profile lab\ntuned-adm active",
+          "output": "[main]\ninclude=powersave\nCurrent active profile: lab"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught. You pick the commands."
+      ],
+      "goals": [
+        {
+          "task": "Put the server on the profile `throughput-performance` in a way that lasts over a restart, and prove each part.",
+          "command": "sudo systemctl enable --now tuned\nsudo tuned-adm profile throughput-performance\ntuned-adm active\nsystemctl is-enabled tuned",
+          "output": "Current active profile: throughput-performance\nenabled"
+        }
       ]
     }
   ],
@@ -106,7 +209,11 @@
       "id": "suggest",
       "prompt": "You do not know which profile suits a new server. Which command suggests one?",
       "answer": "`sudo tuned-adm recommend`",
-      "wrong": ["`sudo tuned-adm active`", "`sudo tuned-adm verify`", "`sudo tuned-adm off`"],
+      "wrong": [
+        "`sudo tuned-adm active`",
+        "`sudo tuned-adm verify`",
+        "`sudo tuned-adm off`"
+      ],
       "why": "`recommend` proposes. `active` only reports what is set.",
       "hint": "Part 2 is about looking before you choose."
     },
@@ -114,7 +221,11 @@
       "id": "boot",
       "prompt": "The profile is right today. After a reboot `tuned-adm active` shows no tuning, and you never ran `off`. What is the likely miss?",
       "answer": "The service was started, not enabled",
-      "wrong": ["The profile was not verified", "The profile has no `include=` line", "`recommend` was run without `sudo`"],
+      "wrong": [
+        "The profile was not verified",
+        "The profile has no `include=` line",
+        "`recommend` was run without `sudo`"
+      ],
       "why": "Nothing applies the saved choice at boot if `tuned` does not start.",
       "hint": "Something has to run after the reboot. Part 1."
     },
@@ -122,7 +233,11 @@
       "id": "own",
       "prompt": "You edit `tuned.conf` of a shipped profile under `/usr/lib/tuned/profiles`. It works, but weeks later your change is gone. Why, and where should it go?",
       "answer": "An update replaced it; use `/etc/tuned/profiles`",
-      "wrong": ["A reboot reset it; use `/usr/lib/tuned/active`", "`tuned-adm verify` undid it; use `sysctl`", "`auto_profile` removed it; use `/var/log/tuned`"],
+      "wrong": [
+        "A reboot reset it; use `/usr/lib/tuned/active`",
+        "`tuned-adm verify` undid it; use `sysctl`",
+        "`auto_profile` removed it; use `/var/log/tuned`"
+      ],
       "why": "Shipped files belong to the package. Your own profile, with `include=`, survives updates.",
       "hint": "Who else writes to that folder? Part 4."
     },
@@ -130,10 +245,16 @@
       "id": "latency",
       "prompt": "You switch to `throughput-performance`, then run `sudo tuned-adm off` and reboot. Which profile is active now?",
       "answer": "None, since turning it off is kept",
-      "wrong": ["`throughput-performance`, the last one chosen", "The recommended profile for this machine", "The profile that was active before that one"],
+      "wrong": [
+        "`throughput-performance`, the last one chosen",
+        "The recommended profile for this machine",
+        "The profile that was active before that one"
+      ],
       "why": "`off` unloads tuning and it stays off after a restart. `tuned-adm auto_profile` or `profile` turns it on again.",
       "hint": "Does `off` last only until the next start? Part 3."
     }
   ],
-  "practice": ["rhcsa-systems-tuned"]
+  "practice": [
+    "rhcsa-systems-tuned"
+  ]
 }

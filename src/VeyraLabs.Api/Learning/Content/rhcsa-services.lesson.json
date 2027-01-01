@@ -17,147 +17,352 @@
       "mkdir -p /usr/local/lib/systemd/system",
       "printf '[Unit]\\nDescription=Ticker demo service\\n\\n[Service]\\nExecStart=/usr/local/bin/ticker.sh\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /usr/local/lib/systemd/system/ticker.service",
       "printf '[Unit]\\nDescription=Greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\nUser=student\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/greeter.service",
-      "systemctl daemon-reload",
-      "systemctl enable --now ticker"
+      "systemctl enable --now ticker",
+      "printf '[Unit]\\nDescription=Mail sender\\n\\n[Service]\\nExecStart=/usr/local/bin/sendmal.sh\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/mailer.service",
+      "systemctl daemon-reload"
     ]
   },
+  "before": [
+    {
+      "lesson": "rhcsa-redirection",
+      "need": "`|` sends output into another command, and `tee` writes it to a file."
+    },
+    {
+      "lesson": "rhcsa-permissions",
+      "need": "`chmod +x` lets a script run."
+    }
+  ],
   "parts": [
     {
       "title": "Units and states",
       "text": [
-        "Some programs must run all the time, with nobody sitting at them: the web server, the SSH server, the clock. A **service** is such a program, running in the background. **systemd** is the first program that runs on the system, and it starts and watches the others. Each thing it manages is a **unit**; a service is a unit ending in `.service`. `systemctl` is the command you use to control it.",
-        "`systemctl status <name>` answers with a few lines, among them:",
-        "`Loaded: loaded (...ticker.service; enabled; preset: disabled)`",
-        "`Active: active (running) since Tue 2026-12-29 17:34:12 UTC`",
-        "`Main PID: 2525 (ticker.sh)`",
-        "They show whether it is loaded, whether it starts at boot, whether it runs now, its main process number (every running program has one) and its last log lines. **Boot** means the machine starting up. Press `q` to leave the viewer. `is-active` and `is-enabled` give one-word answers. With `--quiet` they print nothing and answer with the exit status alone, which suits scripts."
+        "A web server or a clock has to run all the time, with nobody sitting at it. A **service** is a program like that, running in the background. You check on services whenever something on a server does not answer.",
+        "**systemd** is the first program that starts, and it starts and watches the others. Each thing it manages is a **unit**. A service is a unit whose name ends in `.service`.",
+        "`systemctl <verb> <name>` is how you control units. The practice server has a small made-up service called `ticker` to look at."
       ],
-      "walk": [
+      "list": [
+        "- `systemctl status <name>`: the whole picture\n- a **unit file** is the text file that describes a unit\n- in it, `Loaded:` names the unit file and says `enabled` or `disabled`\n- `preset:` is what Rocky suggests; you can ignore it\n- `enabled`: it starts when the machine boots (starts up)\n- `Active:` says whether it runs now; `Main PID:` is the number of its program\n- `systemctl is-active <name>`: one word about now\n- `systemctl is-enabled <name>`: one word about boot\n- press `q` to leave a long listing"
+      ],
+      "steps": [
         {
-          "command": "systemctl status ticker",
-          "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Tue 2026-12-29 17:34:12 UTC; 2s ago\n   Main PID: 2525 (ticker.sh)\n\nDec 29 17:34:12 servera systemd[1]: Started ticker.service - Ticker demo service.\nDec 29 17:34:12 servera ticker.sh[2525]: tick",
-          "note": "A made-up service, trimmed. To type along, use `chronyd` in place of `ticker`. `enabled` is about boot, `active` is about now."
+          "type": "systemctl status ticker",
+          "see": "Read `Loaded:` first, then `Active:`. The last lines are its newest messages.",
+          "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Fri 2027-01-01 03:45:24 UTC; 199ms ago\n Invocation: 8e3a29d6d2c39a9bdbdb0a8af8a99f06\n   Main PID: 704 (ticker.sh)\n      Tasks: 1 (limit: 17235)\n     Memory: 3.1M (peak: 3.9M)\n        CPU: 114ms\n     CGroup: /system.slice/ticker.service\n             └─704 /bin/bash /usr/local/bin/ticker.sh\n\nJan 01 03:45:24 servera systemd[1]: Started ticker.service - Ticker demo service."
+        },
+        {
+          "type": "systemctl is-active ticker",
+          "see": "`active` means it runs now.",
+          "output": "active"
+        },
+        {
+          "type": "systemctl is-enabled ticker",
+          "see": "`enabled` means it will start at boot. This is a second, separate answer.",
+          "output": "enabled"
         }
       ],
-      "exercise": {"task": "Find the state of `ticker` with one command that shows everything, then save its one word answer for \"runs now\" to `state.txt`.", "command": "systemctl status ticker\nsystemctl is-active ticker > state.txt\ncat state.txt", "output": "active"}
+      "walk": [
+        {
+          "command": "systemctl is-active greeter",
+          "output": "inactive",
+          "note": "There is a second service, `greeter`. Its file is there, but nothing has started it: `inactive`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Find out whether the service `greeter` will start at the next boot.",
+          "command": "systemctl is-enabled greeter",
+          "output": "disabled"
+        },
+        {
+          "task": "Save the one word that says whether `ticker` runs now into a file `state.txt`, and show the file.",
+          "command": "systemctl is-active ticker > state.txt\ncat state.txt",
+          "output": "active"
+        }
+      ],
+      "more": [
+        "With `--quiet`, `is-active` and `is-enabled` print nothing and answer only with the exit status. That suits scripts."
+      ]
     },
     {
-      "title": "Now and at boot are separate", "demo": "service",
+      "title": "Now and at boot are separate",
+      "demo": "service",
       "text": [
-        "`start`, `stop` and `restart` act **now**. `enable` and `disable` act on **boot** by making or removing a link. Neither does the other. `enable --now` does both, and so does `disable --now`. `reload` asks a service to reread its settings without stopping, if it supports that; `reload-or-restart` falls back to a restart.",
-        "**The exam trap:** a service you only started is stopped again after a reboot, and you lose the points. Check both words before you move on. For a network service also open the firewall, which the [firewalld lesson](/learn/rocky-firewalld) covers. A firewall decides who may connect; you don't need it yet."
+        "Running now and starting at boot are two separate settings. You set both when a service must be there all the time.",
+        "An exam is graded after a restart. A service that you only started is stopped again then, so check both words before you move on."
+      ],
+      "list": [
+        "- `sudo systemctl start <name>`: run it now\n- `sudo systemctl stop <name>`: stop it now\n- `sudo systemctl restart <name>`: stop and start it\n- `sudo systemctl enable <name>`: start it at every boot\n- `sudo systemctl disable <name>`: no longer at boot\n- `--now`: with `enable` or `disable`, also start or stop\n- enabling makes a symlink under `multi-user.target`, the normal running state that boot reaches\n- `reload`: read settings again without stopping, if the service can"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl stop ticker; systemctl is-active ticker; systemctl is-enabled ticker",
+          "see": "Stopped now, yet still due to start at boot.",
+          "output": "inactive\nenabled"
+        },
+        {
+          "type": "sudo systemctl disable ticker",
+          "see": "Removes the link that boot follows. Nothing else changes.",
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'."
+        },
+        {
+          "type": "sudo systemctl start ticker; systemctl is-active ticker; systemctl is-enabled ticker",
+          "see": "A disabled service can still be started by hand.",
+          "output": "active\ndisabled"
+        }
       ],
       "walk": [
         {
-          "command": "sudo systemctl enable --now ticker",
-          "noTry": "The practice server is not set up for this",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.",
-          "note": "Enabling makes a link that the boot process follows. If the link is there already, nothing is printed. `--now` also started it."
+          "command": "sudo systemctl enable --now greeter; systemctl is-active greeter",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nactive",
+          "note": "`--now` enables and starts in one go. The first line says which link was made."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Leave `ticker` stopped now, and make sure it will not start at boot. Check both.",
+          "command": "sudo systemctl disable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
+          "output": "inactive\ndisabled"
         },
         {
-          "command": "sudo systemctl stop ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
-          "output": "inactive\nenabled",
-          "note": "Stopped now, and still due to start at the next boot."
-        },
-        {"command": "sudo systemctl disable --now ticker\nsudo systemctl start ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker", "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'.\nactive\ndisabled", "note": "The other half of the pair. A disabled service can still be started by hand: it runs now, and it will not come back after a boot."}
+          "task": "Now make `ticker` run and also start at boot, with one command, and check both.",
+          "command": "sudo systemctl enable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.\nactive\nenabled"
+        }
       ],
-      "exercise": {"task": "Make `ticker` run now and also start at boot, with one command, and check both.", "command": "sudo systemctl enable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker", "output": "active\nenabled"}
+      "more": [
+        "For a network service you often have to open the firewall too: it decides who may connect. The [firewalld lesson](/learn/rocky-firewalld) covers it, and you don't need it yet."
+      ]
     },
     {
       "title": "Finding services and masking",
       "text": [
-        "`systemctl list-units --type=service` shows the active and the failed ones; `--state=running` limits it to what runs now. `list-unit-files --type=service` shows every installed one with its boot setting. `systemctl --failed` lists what broke. A state of `static` means the unit has no boot setting of its own: something else starts it.",
-        "`mask <name>` points a unit at `/dev/null`, a special file that is always empty, so nothing can start it, not even by hand. `unmask` undoes it. Masking does not stop a running service, so stop it first.",
-        "Masking works for units that came with a package. It is refused for a unit file you wrote yourself in `/etc/systemd/system`, because the link would need that same name: `Failed to mask unit: File '/etc/systemd/system/ticker.service' already exists`. Use `disable --now` for those; they can still be started by hand."
+        "Sometimes you need to find a service, or to make sure that nobody can start one at all.",
+        "**Masking** does the second: it points the unit's name at `/dev/null`, a special file that is always empty. Masking does not stop a service that runs, so stop it first."
+      ],
+      "list": [
+        "- `systemctl list-units --type=service`: running, finished and failed ones; `--all` adds the rest\n- `--state=running`: only those that run now\n- `systemctl list-unit-files --type=service`: every one installed, with its boot setting\n- `systemctl --failed`: what broke\n- `static`: no boot setting of its own; something else starts it\n- `sudo systemctl mask <name>`: nothing can start it\n- `sudo systemctl unmask <name>`: undo that\n- `mask` is refused for a unit file you wrote in `/etc/systemd/system`; use `disable --now` for it"
+      ],
+      "steps": [
+        {
+          "type": "systemctl list-units --type=service --state=running",
+          "see": "One line per running service.",
+          "output": "  UNIT                     LOAD   ACTIVE SUB     DESCRIPTION\n  atd.service              loaded active running Deferred execution scheduler\n  chronyd.service          loaded active running NTP client/server\n  crond.service            loaded active running Command Scheduler\n  firewalld.service        loaded active running firewalld - dynamic firewall daemon\n  greeter.service          loaded active running Greeter\n  NetworkManager.service   loaded active running Network Manager\n  rsyslog.service          loaded active running System Logging Service\n  sshd.service             loaded active running OpenSSH server daemon\n  systemd-journald.service loaded active running Journal Service\n  ticker.service           loaded active running Ticker demo service\n  tuned.service            loaded active running Dynamic System Tuning Daemon\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded."
+        },
+        {
+          "type": "systemctl list-unit-files --type=service | head -n 6",
+          "see": "`head -n 6` shows the first six lines.",
+          "output": "UNIT FILE                      STATE    PRESET\natd.service                    enabled  enabled\nchronyd.service                enabled  enabled\ncrond.service                  enabled  enabled\ndnf-makecache.service          static   -\nfirewalld.service              enabled  enabled"
+        },
+        {
+          "type": "sudo systemctl stop ticker; sudo systemctl mask ticker; sudo systemctl start ticker",
+          "see": "Even a start by hand is refused.",
+          "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked."
+        }
       ],
       "walk": [
         {
-          "command": "sudo systemctl stop ticker\nsudo systemctl mask ticker\nsudo systemctl start ticker",
-          "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.",
-          "note": "Stronger than disable. It works here because the file of `ticker` is in `/usr/local/lib/systemd/system`, so the name is still free in `/etc/systemd/system`."
+          "command": "systemctl is-enabled ticker; sudo systemctl unmask ticker; systemctl is-enabled ticker",
+          "output": "masked\nRemoved '/etc/systemd/system/ticker.service'.\nenabled",
+          "note": "A masked unit says `masked`. After `unmask` it has its old setting again."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Make it impossible to start `ticker`, try it, then allow it again.",
+          "command": "sudo systemctl stop ticker\nsudo systemctl mask ticker\nsudo systemctl start ticker\nsudo systemctl unmask ticker",
+          "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.\nRemoved '/etc/systemd/system/ticker.service'."
         },
         {
-          "command": "sudo systemctl unmask ticker\nsudo systemctl start ticker",
-          "output": "Removed '/etc/systemd/system/ticker.service'.",
-          "note": "Do not skip this if you typed along with `chronyd`: a masked service stays off, even after a reboot."
-        },
-        {"command": "sudo systemctl mask ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker\nsudo systemctl unmask ticker", "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nactive\nmasked\nRemoved '/etc/systemd/system/ticker.service'.", "note": "This time `ticker` was running when it was masked, and it went on running. `mask` only stops new starts."}
+          "task": "Find the line about `ticker` in the list of installed services.",
+          "command": "systemctl list-unit-files --type=service | grep ticker",
+          "output": "ticker.service                 enabled  disabled"
+        }
       ],
-      "exercise": {"task": "Make it impossible to start `ticker`, try to, then make it possible again.", "command": "sudo systemctl stop ticker\nsudo systemctl mask ticker\nsudo systemctl start ticker\nsudo systemctl unmask ticker", "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.\nRemoved '/etc/systemd/system/ticker.service'.", "note": "The start is refused while the unit is masked."}
+      "more": [
+        "Masking is refused for a unit file that you wrote yourself in `/etc/systemd/system`, because the link needs that same name. Use `disable --now` for those."
+      ]
     },
     {
       "title": "A service of your own",
       "text": [
-        "Any program can become a service. Write a file ending in `.service` in `/etc/systemd/system` (the folder for units you write yourself), run `sudo systemctl daemon-reload` so systemd reads the new file (a program that waits in the background is also called a daemon), then enable and start it.",
-        "`ExecStart=` is the program, with its full path; a script needs `chmod +x` and a first line such as `#!/bin/bash`. `User=` names the account it runs as; without that line it runs as root. Give a job only the rights it needs. `WantedBy=multi-user.target` under `[Install]` is what `enable` uses: without an `[Install]` part, `enable` makes no link, and the service is off after a reboot."
+        "Any program can become a service. You do this when a script of yours should run all the time.",
+        "Write a file ending in `.service` in `/etc/systemd/system`, the folder for units you write. Then tell systemd to read it, and enable and start it."
+      ],
+      "list": [
+        "- `[Unit]`, `[Service]`, `[Install]`: the three parts of the file\n- `Description=`: a short name for people\n- `ExecStart=`: the program to run, with its full path\n- `User=`: the account it runs as; without it, root\n- `WantedBy=multi-user.target`: under `[Install]`, what `enable` uses\n- `sudo systemctl daemon-reload`: read new and changed unit files\n- `| sudo tee <file>`: write a file that only root may write"
+      ],
+      "steps": [
+        {
+          "type": "systemctl cat greeter",
+          "see": "Shows the unit file. `sleep infinity` stands in for a real program.",
+          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n\n[Install]\nWantedBy=multi-user.target"
+        },
+        {
+          "type": "printf '[Unit]\\nDescription=Nap\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/nap.service",
+          "see": "Writes a whole unit file. `\\n` starts a new line. An editor does the same.",
+          "output": "[Unit]\nDescription=Nap\n\n[Service]\nExecStart=/usr/bin/sleep infinity\n\n[Install]\nWantedBy=multi-user.target"
+        },
+        {
+          "type": "sudo systemctl daemon-reload; sudo systemctl enable --now nap; systemctl is-active nap",
+          "see": "Read, enable, start and check.",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/nap.service' → '/etc/systemd/system/nap.service'.\nactive"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl cat greeter.service",
-          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n\n[Install]\nWantedBy=multi-user.target",
-          "note": "`sleep` stands in for a real program here."
-        },
-        {
-          "command": "sudo systemctl daemon-reload\nsudo systemctl enable --now greeter\nps -o user,cmd -C sleep",
-          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nUSER     CMD\nstudent  /usr/bin/sleep infinity",
-          "note": "It runs as `student`, not as root."
-        },
-        {"command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n' | sudo tee /etc/systemd/system/nap.service\nsudo systemctl daemon-reload\nsudo systemctl enable nap | head -n 3", "output": "[Service]\nExecStart=/usr/bin/sleep infinity\nThe unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,\nAlso=, or Alias= settings in the [Install] section, and DefaultInstance= for\ntemplate units). This means they are not meant to be enabled or disabled using systemctl.", "note": "This unit has no `[Install]` part, so `enable` has nothing to tell it where to link. It says so and changes nothing."}
+          "command": "ps -o user,cmd -C sleep",
+          "output": "USER     CMD\nstudent  /usr/bin/sleep infinity\nroot     /usr/bin/sleep infinity",
+          "note": "`ps` lists running programs, and `-C` picks them by name. `greeter` runs as `student`, `nap` as root.",
+          "builds": true
+        }
       ],
-      "exercise": {
-        "task": "Show the file of the `greeter` service and find the line that says which program it runs.",
-        "command": "systemctl cat greeter",
-        "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n\n[Install]\nWantedBy=multi-user.target",
-        "note": "`ExecStart=` is the program, `User=` who runs it."
-      }
+      "goals": [
+        {
+          "task": "Make a service `tick2` that runs `/usr/bin/sleep infinity` as the user student. Have it run now and at boot, and prove both.",
+          "command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\nUser=student\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/tick2.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now tick2\nsystemctl is-active tick2\nsystemctl is-enabled tick2",
+          "output": "[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/tick2.service' → '/etc/systemd/system/tick2.service'.\nactive\nenabled"
+        }
+      ],
+      "more": [
+        "A script that a service runs needs `chmod +x` and a first line such as `#!/bin/bash`.",
+        "Without an `[Install]` part, `enable` makes no link, and the service is off after a restart."
+      ]
     },
     {
       "title": "Change one setting of a service",
       "text": [
-        "Do not edit a unit file that came with a package: an update can replace it. Add a **drop-in** instead, a small file that holds just the lines you change, under the heading they belong to, such as `[Service]`. A new `ExecStart=` needs an empty `ExecStart=` line above it, which clears the old one.",
-        "`sudo systemctl edit <name>` opens an editor for it, usually nano (`Ctrl+O`, Enter, `Ctrl+X`). Type where the cursor starts, above the line `### Edits below this comment will be discarded`. It is saved as `override.conf` in `/etc/systemd/system/<name>.service.d/`. You can also make that folder and a file ending in `.conf` yourself, and then run `sudo systemctl daemon-reload`.",
-        "Either way, restart the service so that it runs with the new setting. `man systemd.service` and `man systemd.exec` list the settings."
+        "Sometimes one setting of an existing service has to change. Do not edit a unit file that came with a package, because an update can replace it.",
+        "Add a **drop-in** instead: a small file that holds only the lines you change, under their heading. Then restart the service."
+      ],
+      "list": [
+        "- folder: `/etc/systemd/system/<name>.service.d/`\n- any file in it that ends in `.conf` counts\n- `sudo systemctl edit <name>`: opens an editor and saves `override.conf` there\n- after making a file by hand, run `daemon-reload`\n- `Restart=on-failure`: start it again when it crashes\n- `Environment=`, `User=`, `Nice=`: other settings you may meet"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir -p /etc/systemd/system/ticker.service.d",
+          "see": "Makes the folder for drop-ins of `ticker`."
+        },
+        {
+          "type": "printf '[Service]\\nRestart=on-failure\\n' | sudo tee /etc/systemd/system/ticker.service.d/restart.conf",
+          "see": "Two lines: the heading and the setting.",
+          "output": "[Service]\nRestart=on-failure"
+        },
+        {
+          "type": "sudo systemctl daemon-reload; sudo systemctl restart ticker; systemctl cat ticker",
+          "see": "The unit file comes first, then your drop-in.",
+          "output": "# /usr/local/lib/systemd/system/ticker.service\n[Unit]\nDescription=Ticker demo service\n\n[Service]\nExecStart=/usr/local/bin/ticker.sh\n\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/ticker.service.d/restart.conf\n[Service]\nRestart=on-failure"
+        }
       ],
       "walk": [
         {
-          "command": "systemctl cat ticker",
-          "output": "# /etc/systemd/system/ticker.service\n[Unit]\nDescription=Ticker\n[Service]\nExecStart=/usr/local/bin/ticker.sh\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/ticker.service.d/override.conf\n[Service]\nRestart=on-failure",
-          "note": "The unit first, then the drop-in. `Restart=on-failure` starts the program again when it crashes. Here the unit of `ticker` was written by hand in `/etc/systemd/system`, not in the folder used above."
+          "command": "systemctl show ticker -p Restart",
+          "output": "Restart=on-failure",
+          "note": "`show` with `-p` (`--property`) prints one setting as it is in use."
         }
+      ],
+      "goals": [
+        {
+          "task": "Give the service `greeter` a drop-in of your own that sets `Restart=always`, and prove that it is in use.",
+          "command": "sudo mkdir -p /etc/systemd/system/greeter.service.d\nprintf '[Service]\\nRestart=always\\n' | sudo tee /etc/systemd/system/greeter.service.d/always.conf\nsudo systemctl daemon-reload\nsudo systemctl restart greeter\nsystemctl show greeter -p Restart",
+          "output": "[Service]\nRestart=always\nRestart=always"
+        }
+      ],
+      "more": [
+        "In the editor of `systemctl edit`, type above the line about edits below this comment. Text under it is thrown away.",
+        "A new `ExecStart=` needs an empty `ExecStart=` line above it, which clears the old one. `man systemd.service` lists the settings."
       ]
     },
     {
       "title": "When a service will not start",
       "text": [
-        "Run `systemctl status <name>`, then `journalctl -I -u <name>` for its messages since its last start (`journalctl` is explained in the [logs lesson](/learn/rhcsa-logs), later today). Read the first error there, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
-        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat <name>` shows the files on disk; a warning at the top means systemd has not read the last change yet."
+        "When a service does not run, the system has usually written down why. Your job is to read it. The service `mailer` on this server is broken.",
+        "Read the state first, then the messages. The first error tells more than the last summary line."
+      ],
+      "list": [
+        "- `systemctl status <name>`: state and newest messages\n- `sudo journalctl -u <name>`: all its messages (the journal is the system's log)\n- `-n 5`: only the last five\n- `203/EXEC`: the program in `ExecStart=` could not be run\n- common causes: a wrong path, a typo in a settings file, a port already taken, SELinux\n- after fixing the unit file: `daemon-reload`, then `restart`"
+      ],
+      "steps": [
+        {
+          "type": "sudo systemctl start mailer; systemctl status mailer",
+          "see": "`start` may say nothing, so always look at `status`.",
+          "output": "× mailer.service - Mail sender\n     Loaded: loaded (/etc/systemd/system/mailer.service; disabled; preset: disabled)\n     Active: failed (Result: exit-code) since Fri 2027-01-01 03:45:24 UTC; 388ms ago\n   Duration: 1ms\n Invocation: 0026e5bae4cf2215c59c0ea8dfeb7cfa\n    Process: 963 ExecStart=/usr/local/bin/sendmal.sh (code=exited, status=203/EXEC)\n   Main PID: 963 (code=exited, status=203/EXEC)\n\nJan 01 03:45:24 servera systemd[1]: Started mailer.service - Mail sender.\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Unable to locate executable '/usr/local/bin/sendmal.sh': No such file or directory\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:45:24 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:45:24 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+        },
+        {
+          "type": "sudo journalctl -u mailer -n 5",
+          "see": "`Started` only means that systemd tried. The next lines name the file it could not run.",
+          "output": "Jan 01 03:45:24 servera systemd[1]: Started mailer.service - Mail sender.\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Unable to locate executable '/usr/local/bin/sendmal.sh': No such file or directory\nJan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:45:24 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:45:24 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+        },
+        {
+          "type": "systemctl cat mailer",
+          "see": "And here is where that wrong name stands.",
+          "output": "# /etc/systemd/system/mailer.service\n[Unit]\nDescription=Mail sender\n\n[Service]\nExecStart=/usr/local/bin/sendmal.sh\n\n[Install]\nWantedBy=multi-user.target"
+        }
       ],
       "walk": [
         {
-          "command": "sudo systemctl daemon-reload\nsudo systemctl restart ticker\nsystemctl status ticker",
-          "noTry": "The practice server answers differently",
-          "output": "× ticker.service - Ticker demo service\n     Active: failed (Result: exit-code) since Tue 2026-12-29 17:33:52 UTC; 994ms ago\n    Process: 2325 ExecStart=/usr/local/bin/tickr.sh (code=exited, status=203/EXEC)\n\nDec 29 17:33:52 servera (tickr.sh)[2325]: ticker.service: Unable to locate executable '/usr/local/bin/tickr.sh': No such file or directory",
-          "note": "Trimmed. `restart` printed nothing, so always look at `status`. The unit names a file that does not exist: `203/EXEC`."
+          "command": "ls /usr/local/bin/sendmal.sh",
+          "output": "ls: cannot access '/usr/local/bin/sendmal.sh': No such file or directory",
+          "note": "The program named in `ExecStart=` is not there."
         }
       ],
-      "exercise": {
-        "task": "Check `ticker`, then read the messages the journal holds about it.",
-        "command": "systemctl status ticker\nsudo journalctl -u ticker -n 5",
-        "output": "● ticker.service - Ticker demo service\n     Active: active (running)\nStarted ticker.service - Ticker demo service.",
-        "note": "`status` first, then the journal."
-      }
+      "goals": [
+        {
+          "task": "Save the last three messages about `mailer` to a file `mailer.log`, and show it.",
+          "command": "sudo journalctl -u mailer -n 3 > mailer.log\ncat mailer.log",
+          "output": "Jan 01 03:45:24 servera (sendmal.sh)[963]: mailer.service: Failed at step EXEC spawning /usr/local/bin/sendmal.sh: No such file or directory\nJan 01 03:45:24 servera systemd[1]: mailer.service: Main process exited, code=exited, status=203/EXEC\nJan 01 03:45:24 servera systemd[1]: mailer.service: Failed with result 'exit-code'."
+        },
+        {
+          "task": "List every unit that has failed.",
+          "command": "systemctl --failed",
+          "output": "  UNIT           LOAD   ACTIVE SUB    DESCRIPTION\n● mailer.service loaded failed failed Mail sender\n\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n\n1 loaded units listed."
+        }
+      ],
+      "more": [
+        "SELinux is a second set of rules about what programs may touch. The [SELinux lesson](/learn/rhcsa-selinux-modes) covers it, and you don't need it yet."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught. You pick the commands."
+      ],
+      "goals": [
+        {
+          "task": "Make a service `lamp` that runs `/usr/bin/sleep infinity`. It must run now and after every restart. Prove both.",
+          "command": "printf '[Service]\\nExecStart=/usr/bin/sleep infinity\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/lamp.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now lamp\nsystemctl is-active lamp\nsystemctl is-enabled lamp",
+          "output": "[Service]\nExecStart=/usr/bin/sleep infinity\n[Install]\nWantedBy=multi-user.target\nCreated symlink '/etc/systemd/system/multi-user.target.wants/lamp.service' → '/etc/systemd/system/lamp.service'.\nactive\nenabled"
+        },
+        {
+          "task": "Retire `ticker`: it must not run, and it must not start at boot.",
+          "command": "sudo systemctl disable --now ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
+          "output": "Removed '/etc/systemd/system/multi-user.target.wants/ticker.service'.\ninactive\ndisabled"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "A service is started but not enabled", "notice": "It works now and is stopped after a restart. `systemctl is-enabled` says `disabled`.", "avoid": "Use `sudo systemctl enable --now <name>`, then check both `is-active` and `is-enabled`.", "task": "rhcsa-deploy-first-service"},
-    {"wrong": "systemd still uses the old unit file", "notice": "`systemctl status` or `cat` warns that the file changed on disk.", "avoid": "Run `sudo systemctl daemon-reload` after editing a unit, then restart it."}
+    {
+      "wrong": "A service is started but not enabled",
+      "notice": "It works now and is stopped after a restart. `systemctl is-enabled` says `disabled`.",
+      "avoid": "Use `sudo systemctl enable --now <name>`, then check both `is-active` and `is-enabled`.",
+      "task": "rhcsa-deploy-first-service"
+    },
+    {
+      "wrong": "systemd still uses the old unit file",
+      "notice": "`systemctl status` or `cat` warns that the file changed on disk.",
+      "avoid": "Run `sudo systemctl daemon-reload` after editing a unit, then restart it."
+    }
   ],
   "checks": [
     {
       "id": "reboot",
       "prompt": "A web service works, but after a reboot it is down. `systemctl is-enabled` says `disabled`. What was missed?",
       "answer": "It was started but not enabled",
-      "wrong": ["It was enabled but not started", "It was masked before the reboot", "It needed a daemon-reload first"],
+      "wrong": [
+        "It was enabled but not started",
+        "It was masked before the reboot",
+        "It needed a daemon-reload first"
+      ],
       "why": "`systemctl enable --now` does both steps at once.",
       "hint": "Running now and starting at boot are set apart from each other. Part 2."
     },
@@ -165,7 +370,11 @@
       "id": "mask",
       "prompt": "A service is running and enabled. You run only `systemctl mask <name>`. What is true now?",
       "answer": "It still runs, but cannot be started again",
-      "wrong": ["It is stopped, and cannot be started again", "It still runs, and will start at the next boot", "It is stopped, and will start at the next boot"],
+      "wrong": [
+        "It is stopped, and cannot be started again",
+        "It still runs, and will start at the next boot",
+        "It is stopped, and will start at the next boot"
+      ],
       "why": "Masking blocks every start, at boot too. It does not stop what already runs, so run `stop` first.",
       "hint": "Masking blocks starting. Does it change what runs now? Part 3."
     },
@@ -173,7 +382,11 @@
       "id": "reload",
       "prompt": "You changed `ExecStart=` in a unit file and ran `systemctl restart`, but the old command still runs. Why?",
       "answer": "systemd has not read the changed file yet",
-      "wrong": ["A changed unit has to be enabled once more", "`restart` starts the service from its last log", "The new line only takes effect after `unmask`"],
+      "wrong": [
+        "A changed unit has to be enabled once more",
+        "`restart` starts the service from its last log",
+        "The new line only takes effect after `unmask`"
+      ],
       "why": "Run `systemctl daemon-reload` after editing a unit file, then restart.",
       "hint": "Who holds the old copy of the unit file? Part 4."
     },
@@ -181,7 +394,11 @@
       "id": "why",
       "prompt": "A service of your own runs after `systemctl start`, but after a reboot it is off, although you ran `enable`. What in the unit file explains it?",
       "answer": "It has no `[Install]` part",
-      "wrong": ["It has no `User=` line", "`ExecStart=` gives the full path", "The file name ends in `.service`"],
+      "wrong": [
+        "It has no `User=` line",
+        "`ExecStart=` gives the full path",
+        "The file name ends in `.service`"
+      ],
       "why": "`enable` uses `WantedBy=` under `[Install]`. Without it no link is made.",
       "hint": "What does `enable` read in order to make its link? Part 4."
     },
@@ -189,10 +406,18 @@
       "id": "stopped",
       "prompt": "You run `sudo systemctl disable --now web`, and a colleague then runs `sudo systemctl start web`. What happens, now and at the next boot?",
       "answer": "It runs now, and is off after the boot",
-      "wrong": ["It runs now, and starts at the boot", "It refuses to start at all", "It stays off now, and starts at the boot"],
+      "wrong": [
+        "It runs now, and starts at the boot",
+        "It refuses to start at all",
+        "It stays off now, and starts at the boot"
+      ],
       "why": "Disabling removes the start at boot. A start by hand still works, unlike with `mask`.",
       "hint": "`disable` and `start` act on different things. Parts 2 and 3."
     }
   ],
-  "practice": ["rhcsa-deploy-first-service", "rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
+  "practice": [
+    "rhcsa-deploy-first-service",
+    "rhcsa-systems-cpu-hog",
+    "rhcsa-systems-journal-errors"
+  ]
 }

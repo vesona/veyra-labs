@@ -10,115 +10,245 @@
   "after": [
     "rhcsa-services"
   ],
+  "before": [
+    {
+      "lesson": "rhcsa-grep",
+      "need": "`grep` prints the lines that match."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl restart` makes a service read its settings."
+    }
+  ],
   "parts": [
     {
       "title": "Two places to look",
       "text": [
-        "The **kernel** is the core of the system: it runs the programs and talks to the hardware. **journald** collects messages from the kernel, services and programs into the **journal**, a binary store that you read with `journalctl`. A **log** is such a record of what happened. On Rocky, **rsyslog** also writes text files under `/var/log`, the folder for logs, as set in `/etc/rsyslog.conf`.",
-        "`/var/log/messages` holds general messages, `/var/log/secure` logins and sudo, `/var/log/cron` scheduled jobs, `/var/log/maillog` mail. Some services keep their own files, such as `/var/log/httpd/`. Read them with `sudo less` or `sudo tail -F` (follow new lines). `logrotate` renames and discards old ones so disks do not fill."
+        "A **log** is a record of what happened. You read logs to find out why something failed or who signed in.",
+        "The **journal** collects the messages of the system and its services, and you read it with `journalctl`. A second service, **rsyslog**, also writes text files under `/var/log`."
+      ],
+      "list": [
+        "- `/var/log/messages`: general messages\n- `/var/log/secure`: sign-ins and `sudo`\n- `/var/log/cron`: scheduled jobs\n- `/var/log/maillog`: mail\n- `/etc/rsyslog.conf`: says which message goes to which file\n- a line `mail.*` there means: from mail, at any level (source.level)\n- `^` in a `grep` pattern: at the start of a line\n- `sudo less <file>`: read it; `q` quits\n- `sudo tail -n 5 <file>`: the last lines; `-F` keeps following"
+      ],
+      "steps": [
+        {
+          "type": "ls /var/log",
+          "see": "The files and folders with logs.",
+          "output": "cron\njournal\nmaillog\nmessages\nsecure"
+        },
+        {
+          "type": "sudo grep authpriv /etc/rsyslog.conf",
+          "see": "`authpriv` covers sign-ins and the use of extra rights, such as `sudo`. The path at the end is its file.",
+          "output": "*.info;mail.none;authpriv.none;cron.none action(type=\"omfile\" file=\"/var/log/messages\")\nauthpriv.* action(type=\"omfile\" file=\"/var/log/secure\")"
+        },
+        {
+          "type": "sudo tail -n 3 /var/log/messages",
+          "see": "The newest general messages.",
+          "output": "Jan 01 03:45:25 servera systemd[1]: Starting tuned.service - Dynamic System Tuning Daemon...\nJan 01 03:45:25 servera systemd[1]: Started tuned.service - Dynamic System Tuning Daemon.\nJan 01 03:45:25 servera NetworkManager: <info>  device (enp1s0): Activation: successful, device activated."
+        }
       ],
       "walk": [
         {
-          "command": "sudo grep -v '^#' /etc/rsyslog.conf | grep /var/log",
-          "output": "*.info;mail.none;authpriv.none;cron.none action(type=\"omfile\" file=\"/var/log/messages\")\nauthpriv.* action(type=\"omfile\" file=\"/var/log/secure\")\nmail.* action(type=\"omfile\" file=\"/var/log/maillog\" sync=\"on\")\ncron.* action(type=\"omfile\" file=\"/var/log/cron\")\nuucp,news.crit action(type=\"omfile\" file=\"/var/log/spooler\")\nlocal7.* action(type=\"omfile\" file=\"/var/log/boot.log\")",
-          "note": "The left part is what kind of message, the right part is the file. Left of the dot is who sent it, right of the dot how serious it is at least, and `*` means all. So `authpriv.*` is every message about sign-ins. `none` leaves a sender out."
+          "command": "sudo tail -n 1 /var/log/secure",
+          "output": "Jan 01 03:45:25 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure",
+          "note": "Your own `sudo` is recorded there, so it is the newest line."
         }
       ],
-      "exercise": {
-        "task": "Show the last three lines of the file that records sign-ins and `sudo`.",
-        "command": "sudo tail -n 3 /var/log/secure",
-        "output": "sudo[704]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure"
-      }
+      "goals": [
+        {
+          "task": "Save the last three lines of the file that records sign-ins to `signins.txt`, and show it.",
+          "command": "sudo tail -n 3 /var/log/secure > signins.txt\ncat signins.txt",
+          "output": "Jan 01 03:45:25 servera sudo[711]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/messages\nJan 01 03:45:25 servera sudo[718]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 1 /var/log/secure\nJan 01 03:45:25 servera sudo[725]: student : TTY=pts/0 ; PWD=/home/student ; USER=root ; COMMAND=/bin/tail -n 3 /var/log/secure"
+        },
+        {
+          "task": "Find out which file mail messages go to, from the settings.",
+          "command": "sudo grep '^mail' /etc/rsyslog.conf",
+          "output": "mail.* action(type=\"omfile\" file=\"/var/log/maillog\" sync=\"on\")"
+        }
+      ],
+      "more": [
+        "`logrotate` renames and removes old log files, so that disks do not fill.",
+        "Some services keep their own folder, such as `/var/log/httpd/`."
+      ]
     },
     {
       "title": "Asking the journal",
       "text": [
-        "Run `journalctl` with `sudo` (or as a member of `wheel`, `adm` or `systemd-journal`) to see everything. Useful filters: `-u <name>` one service, `-t <name>` one program, `-n 20` last lines, `-f` follow, `-k` kernel, `-b` this boot, `--since \"1 hour ago\"` or `--since today`, and `_PID=123`. Filters combine.",
-        "`--since` and `--until` take a date with a time too. `--since \"2026-12-28 13:00\" --until \"2026-12-28 14:00\"` shows one hour of that day. `yesterday` and `today` both mean midnight, so `--since yesterday --until today` is the whole of yesterday.",
-        "Each message has a **priority**, how serious it is. `-p err` shows that priority and worse. The levels run `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug` (0 to 7)."
+        "`journalctl` shows the journal, oldest first. It is long, so you narrow it down with options, which you can combine.",
+        "Every message has a **priority**, how serious it is. From worst to mildest: emerg, alert, crit, err, warning, notice, info, debug."
+      ],
+      "list": [
+        "- `sudo journalctl`: everything; without `sudo` you may see only your own\n- `-u <name>`: one service\n- `-t <name>`: one program by the name it logs under\n- `-n 5`: the last five\n- `-p err` (`--priority`): that level and worse\n- `-b` (`--boot`): since the machine started\n- `--since`, `--until`: such as `today`, `\"1 hour ago\"` or `\"2026-12-28 13:00\"`\n- `-f` follows new lines; `-k` shows the kernel's"
+      ],
+      "steps": [
+        {
+          "type": "sudo journalctl -u chronyd -n 3",
+          "see": "Time, host, program with its number, message. `chronyd` keeps the clock right.",
+          "output": "Jan 01 03:45:25 servera systemd[1]: Starting chronyd.service - NTP client/server...\nJan 01 03:45:25 servera systemd[1]: Started chronyd.service - NTP client/server.\nJan 01 03:45:25 servera chronyd[1]: Selected source 2.rocky.pool.ntp.org"
+        },
+        {
+          "type": "logger -p user.warning 'backup drive is almost full'",
+          "see": "`logger` writes a message of your own, handy for practice."
+        },
+        {
+          "type": "sudo journalctl -t student -p warning -n 1",
+          "see": "Its tag is your user name.",
+          "output": "Jan 01 03:45:25 servera student: backup drive is almost full"
+        }
       ],
       "walk": [
         {
-          "command": "sudo journalctl -u chronyd -n 4",
-          "noTry": "The practice server answers differently",
-          "output": "Dec 29 17:15:22 localhost systemd[1]: Starting chronyd.service - NTP client/server...\nDec 29 17:15:23 localhost chronyd[972]: chronyd version 4.8 starting (+CMDMON +REFCLOCK +RTC +PRIVDROP +SCFILTER +SIGND +NTS +SECHASH +IPV6 +DEBUG)\nDec 29 17:15:23 localhost chronyd[972]: Loaded seccomp filter (level 2)\nDec 29 17:15:23 localhost systemd[1]: Started chronyd.service - NTP client/server.",
-          "note": "Time, host, program with PID, message."
-        },
-        {
           "command": "sudo journalctl -p err -b",
           "output": "-- No entries --",
-          "note": "No errors since this boot."
-        },
-        {
-          "command": "logger -p user.warning \"backup drive is almost full\"\njournalctl -p warning -n 1",
-          "output": "Dec 29 17:39:35 servera student[2638]: backup drive is almost full",
-          "note": "`logger` writes a message of your own, handy for testing; its tag is your user name. `user.warning` means: from a user, at the level warning. `-p warning` skips the lines that `sudo` logs about itself."
+          "note": "Only errors and worse since the start."
         }
       ],
-      "exercise": {"task": "Write your own message `test from me` to the journal, at the level `warning`, then show the newest warning.", "command": "logger -p user.warning \"test from me\"\nsudo journalctl -p warning -n 1", "output": "Dec 31 23:38:30 servera student: test from me"}
+      "goals": [
+        {
+          "task": "Write the message `test from me` to the journal as a warning, then show the newest warning under your name.",
+          "command": "logger -p user.warning 'test from me'\nsudo journalctl -t student -p warning -n 1",
+          "output": "Jan 01 03:45:25 servera student: test from me"
+        },
+        {
+          "task": "Show what the journal holds about `sshd` since today.",
+          "command": "sudo journalctl -u sshd --since today",
+          "output": "Jan 01 03:45:25 servera systemd[1]: Starting sshd.service - OpenSSH server daemon...\nJan 01 03:45:25 servera systemd[1]: Started sshd.service - OpenSSH server daemon."
+        },
+        {
+          "task": "Save the last five kernel messages to `kernel.txt`, and show the file.",
+          "command": "sudo journalctl -k -n 5 > kernel.txt\ncat kernel.txt",
+          "output": "Jan 01 03:45:25 servera kernel: Linux version 6.12.0-124.el10.x86_64\nJan 01 03:45:25 servera kernel: Command line: BOOT_IMAGE=(hd0,gpt2)/vmlinuz-6.12.0-124.el10.x86_64 root=UUID=726bc781-b6f1-49ed-b938-17929071430d ro console=tty0 console=ttyS0,115200n8 no_timer_check crashkernel=2G-64G:256M,64G-:512M"
+        }
+      ],
+      "more": [
+        "`--since yesterday --until today` is the whole of yesterday, because both words mean midnight.",
+        "A date with a time is written as `\"YYYY-MM-DD HH:MM\"`."
+      ]
     },
     {
       "title": "Why a journal can vanish",
       "text": [
-        "journald can keep its data in memory, in `/run/log/journal`, which a reboot clears, or on disk, in `/var/log/journal`. The setting is `Storage=`. Its default, `auto`, uses the disk only if `/var/log/journal` exists.",
-        "Red Hat documents the RHEL journal as not persistent by default. Rocky 10.3 cloud images already have `/var/log/journal`, so their logs are kept. **Look before you assume**: `ls -d /var/log/journal`. Look at the setting too: a line `Storage=volatile` keeps logs in memory only, even if that folder exists. `systemd-analyze cat-config systemd/journald.conf` shows every settings file that counts; the last `Storage=` line without a `#` wins. The shipped settings file is `/usr/lib/systemd/journald.conf`; do not edit it."
+        "journald, the service behind the journal, can keep it in memory or on disk. In memory it is gone after a restart.",
+        "Look before you assume. The setting is `Storage=` in journald's settings."
+      ],
+      "list": [
+        "- `/run/log/journal`: in memory\n- `/var/log/journal`: on disk\n- `Storage=auto`: on disk only if that folder exists (the default)\n- `Storage=persistent`: on disk\n- `Storage=volatile`: memory only\n- `ls -d <folder>`: does it exist?\n- `systemd-analyze cat-config systemd/journald.conf`: every settings file; the last `Storage=` without `#` wins\n- `journalctl --list-boots`: the starts it has kept; `-b -1` reads the one before\n- `-b <id>`: a start by its ID from that list, which stays the same after a restart"
+      ],
+      "steps": [
+        {
+          "type": "ls -d /run/log/journal /var/log/journal",
+          "see": "Which folders there are tells where it is kept.",
+          "output": "ls: cannot access '/run/log/journal': No such file or directory\n/var/log/journal"
+        },
+        {
+          "type": "systemd-analyze cat-config systemd/journald.conf | grep Storage",
+          "see": "A line with `#` is only an example and does not count.",
+          "output": "#Storage=auto"
+        },
+        {
+          "type": "sudo journalctl --list-boots",
+          "see": "Each line is one start. `0` is the one that runs now.",
+          "output": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 d279b298f4ac8b8cfeb2879e91d8fefc Fri 2027-01-01 03:45:25 UTC Fri 2027-01-01 03:45:25 UTC"
+        }
       ],
       "walk": [
         {
-          "command": "ls -d /var/log/journal /run/log/journal",
-          "output": "ls: cannot access '/var/log/journal': No such file or directory\n/run/log/journal",
-          "note": "A system whose journal lives only in memory."
-        },
-        {
-          "command": "sudo journalctl -b -1",
-          "noTry": "The practice server is not set up for this",
-          "output": "Specifying boot ID or boot offset has no effect, no persistent journal was found.",
-          "note": "Nothing from an earlier boot is available."
+          "command": "sudo journalctl --disk-usage",
+          "output": "Archived and active journals take up 16M in the file system.",
+          "note": "How much room the journal takes."
         }
       ],
-      "exercise": {
-        "task": "Find out whether this server keeps its journal on disk.",
-        "command": "ls -d /var/log/journal",
-        "output": "/var/log/journal",
-        "note": "If the folder is there and no setting says otherwise, the logs are kept."
-      }
+      "goals": [
+        {
+          "task": "Find out how much room the journal takes, and save the answer to `size.txt`.",
+          "command": "sudo journalctl --disk-usage > size.txt\ncat size.txt",
+          "output": "Archived and active journals take up 16M in the file system."
+        },
+        {
+          "task": "Save the list of starts that the journal has kept to `boots.txt`, and show it.",
+          "command": "sudo journalctl --list-boots > boots.txt\ncat boots.txt",
+          "output": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 d279b298f4ac8b8cfeb2879e91d8fefc Fri 2027-01-01 03:45:25 UTC Fri 2027-01-01 03:45:25 UTC"
+        }
+      ],
+      "more": [
+        "Red Hat's documentation says that the RHEL journal is not kept by default. Some cloud images already have the folder, so always look."
+      ]
     },
     {
       "title": "Make it persistent",
       "text": [
-        "Create a **drop-in**, a small file that overrides one setting, in `/etc/systemd/journald.conf.d/` with a name ending in `.conf`. Put `[Journal]` and `Storage=persistent` in it. Restart journald, then `journalctl --flush` moves what is in memory to disk.",
-        "Verify that `/var/log/journal` now has a folder. After a reboot, `journalctl --list-boots` should list boot `-1` above boot `0`, and `journalctl -b -1` reads it. `man journald.conf` explains `SystemMaxUse=` to cap the size; `journalctl --disk-usage` shows it, and `--vacuum-size=200M` trims old files."
+        "To change a setting of journald, add a **drop-in**: a small file of your own that holds only what you change.",
+        "Put it in `/etc/systemd/journald.conf.d/` with a name ending in `.conf`, then restart the service."
+      ],
+      "list": [
+        "- first line `[Journal]`, then the settings\n- `Storage=persistent`: keep the journal on disk\n- `MaxRetentionSec=1month`: drop entries older than that\n- `man journald.conf`: all settings\n- `sudo systemctl restart systemd-journald`: read the change\n- `sudo journalctl --flush`: move what is in memory to disk\n- `sudo journalctl --vacuum-size=200M`: trim old files now"
+      ],
+      "steps": [
+        {
+          "type": "sudo mkdir -p /etc/systemd/journald.conf.d",
+          "see": "Makes the folder for drop-ins."
+        },
+        {
+          "type": "printf '[Journal]\\nMaxRetentionSec=1month\\n' | sudo tee /etc/systemd/journald.conf.d/age.conf",
+          "see": "Writes a drop-in with one setting.",
+          "output": "[Journal]\nMaxRetentionSec=1month"
+        },
+        {
+          "type": "sudo systemctl restart systemd-journald; systemd-analyze cat-config systemd/journald.conf | grep MaxRetention",
+          "see": "Restart, then see that the setting counts.",
+          "output": "#MaxRetentionSec=0\nMaxRetentionSec=1month"
+        }
       ],
       "walk": [
         {
-          "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nsudo vi /etc/systemd/journald.conf.d/persistent.conf\ncat /etc/systemd/journald.conf.d/persistent.conf",
-          "noTry": "The practice server has no such command",
-          "output": "[Journal]\nStorage=persistent",
-          "note": "The whole file."
-        },
-        {
-          "command": "sudo systemctl restart systemd-journald\nsudo journalctl --flush\nls -d /var/log/journal /run/log/journal",
-          "output": "/run/log/journal\n/var/log/journal",
-          "note": "The folder was created on disk."
-        },
-        {
-          "command": "sudo journalctl --disk-usage",
-          "output": "Archived and active journals take up 16M in the file system.",
-          "note": "How much space the journal uses. Keep the `sudo`: members of `wheel` can read the new folder only after a restart."
+          "command": "cat /etc/systemd/journald.conf.d/age.conf",
+          "output": "[Journal]\nMaxRetentionSec=1month",
+          "note": "The file holds just the heading and your line."
         }
       ],
-      "exercise": {"task": "Make sure the journal is kept on disk: set it in a drop-in file of your own, restart the journal service and check the folder.", "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf\nsudo systemctl restart systemd-journald\nsudo journalctl --flush\nls -d /var/log/journal", "output": "[Journal]\nStorage=persistent\n/var/log/journal"}
+      "goals": [
+        {
+          "task": "With a drop-in of your own, have the journal forget entries older than two weeks, and prove that the setting counts.",
+          "command": "sudo mkdir -p /etc/systemd/journald.conf.d\nprintf '[Journal]\\nMaxRetentionSec=2week\\n' | sudo tee /etc/systemd/journald.conf.d/two.conf\nsudo systemctl restart systemd-journald\nsystemd-analyze cat-config systemd/journald.conf | grep MaxRetention",
+          "output": "[Journal]\nMaxRetentionSec=2week\n#MaxRetentionSec=0\nMaxRetentionSec=2week"
+        }
+      ],
+      "more": [
+        "After a restart of the machine, `journalctl --list-boots` shows more than one line if the journal was kept."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught. You pick the commands."
+      ],
+      "goals": [
+        {
+          "task": "Write an error message `disk test failed` to the journal yourself. Then save only your own errors to `errors.txt`.",
+          "command": "logger -p user.err 'disk test failed'\nsudo journalctl -t student -p err > errors.txt\ncat errors.txt",
+          "output": "Jan 01 03:45:25 servera student: disk test failed"
+        }
+      ]
     }
   ],
   "pitfalls": [
-    {"wrong": "The logs of the last boot are gone", "notice": "`journalctl --list-boots` lists only boot `0` after a restart.", "avoid": "Set `Storage=persistent`, restart journald and flush. Restart the machine to prove it.", "task": "rhcsa-systems-journal-keep"}
+    {
+      "wrong": "The logs of the last boot are gone",
+      "notice": "`journalctl --list-boots` lists only boot `0` after a restart.",
+      "avoid": "Set `Storage=persistent`, restart journald and flush. Restart the machine to prove it.",
+      "task": "rhcsa-systems-journal-keep"
+    }
   ],
   "checks": [
     {
       "id": "previous",
       "prompt": "`ls -d /var/log/journal` finds nothing, and there is no setting of your own. A server has rebooted. What does `journalctl -b -1` give?",
       "answer": "Nothing from before: it was kept in memory",
-      "wrong": ["The last boot, read from `/var/log/messages`", "The last boot, as `auto` always keeps one", "This boot, shown a second time"],
+      "wrong": [
+        "The last boot, read from `/var/log/messages`",
+        "The last boot, as `auto` always keeps one",
+        "This boot, shown a second time"
+      ],
       "why": "`auto` writes to disk only if `/var/log/journal` exists. Memory is cleared at a reboot.",
       "hint": "What does the default setting do when that folder is missing? Part 3."
     },
@@ -126,7 +256,11 @@
       "id": "persist",
       "prompt": "`/var/log/journal` exists, and a drop-in says `Storage=volatile`. Are the logs still in the journal after a reboot?",
       "answer": "No, `volatile` keeps them in memory anyway",
-      "wrong": ["Yes, because the folder is there on the disk", "Yes, until `journald` is restarted the next time", "Only if `journalctl --flush` runs after the reboot"],
+      "wrong": [
+        "Yes, because the folder is there on the disk",
+        "Yes, until `journald` is restarted the next time",
+        "Only if `journalctl --flush` runs after the reboot"
+      ],
       "why": "The folder matters only for `auto`. An explicit `Storage=volatile` wins.",
       "hint": "Which counts when the setting and the folder disagree? Part 3."
     },
@@ -134,7 +268,11 @@
       "id": "prio",
       "prompt": "Which messages does `journalctl -b -p err` show?",
       "answer": "`err` and worse, from the current boot",
-      "wrong": ["Only `err`, from the current boot", "`err` and `warning`, from the current boot", "`err` and worse, from every boot that is kept"],
+      "wrong": [
+        "Only `err`, from the current boot",
+        "`err` and `warning`, from the current boot",
+        "`err` and worse, from every boot that is kept"
+      ],
       "why": "A priority includes everything more serious: `crit`, `alert` and `emerg`. `-b` limits it to this boot.",
       "hint": "Part 2 shows how to choose by priority and by boot."
     },
@@ -142,7 +280,11 @@
       "id": "secure",
       "prompt": "`sudo journalctl -u sshd` shows little about a refused login last week, and the journal was lost at a reboot. Where else can you look?",
       "answer": "`/var/log/secure`",
-      "wrong": ["`/var/log/cron`", "`/var/log/maillog`", "`/run/log/journal`"],
+      "wrong": [
+        "`/var/log/cron`",
+        "`/var/log/maillog`",
+        "`/run/log/journal`"
+      ],
       "why": "rsyslog writes logins and sudo to `secure` as text, which a reboot does not clear.",
       "hint": "A second program writes text files. Which one is for logins? Parts 1 and 3."
     },
@@ -150,10 +292,19 @@
       "id": "follow",
       "prompt": "You want only the new lines about `httpd` while you restart it, in a second terminal. Which command?",
       "answer": "`sudo journalctl -f -u httpd`",
-      "wrong": ["`sudo journalctl -n 20 -u httpd`", "`sudo journalctl -k -f`", "`sudo journalctl -b -p err`"],
+      "wrong": [
+        "`sudo journalctl -n 20 -u httpd`",
+        "`sudo journalctl -k -f`",
+        "`sudo journalctl -b -p err`"
+      ],
       "why": "`-f` stays open and shows new lines, `-u` keeps to one service.",
       "hint": "One option follows, one chooses the service. Part 2."
     }
   ],
-  "practice": ["rhcsa-systems-journal-window", "rhcsa-systems-journal-keep", "rhcsa-systems-journal-errors", "rhcsa-docs-journal-size"]
+  "practice": [
+    "rhcsa-systems-journal-window",
+    "rhcsa-systems-journal-keep",
+    "rhcsa-systems-journal-errors",
+    "rhcsa-docs-journal-size"
+  ]
 }

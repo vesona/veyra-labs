@@ -10,120 +10,279 @@
   "after": [
     "rhcsa-sudo"
   ],
-  "machine": {"setup": ["useradd nina", "su - nina -c 'sha1sum /dev/zero &'"], "names": {"2392": "704"}},
+  "machine": {
+    "setup": [
+      "useradd nina",
+      "su - nina -c 'sha1sum /dev/zero &'"
+    ]
+  },
+  "before": [
+    {
+      "lesson": "rhcsa-users",
+      "need": "`sudo -u <name>` runs a command as that user."
+    },
+    {
+      "lesson": "rhcsa-services",
+      "need": "`systemctl` starts and stops services."
+    }
+  ],
   "parts": [
     {
       "title": "Seeing what runs",
       "text": [
-        "When a server is slow, you look for the program that is taking the CPU or memory. A **process** is a running program with a number, the **PID**. To have one to look at, type `sleep 500 &`: `sleep` only waits that many seconds, and `&` runs it **in the background**, so you get your prompt back. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
-        "The list starts like this:",
-        "`PID PPID USER NI PRI %CPU %MEM COMMAND`",
-        "`2392 1 nina 0 19 97.2 0.0 sha1sum`",
-        "So process 2392, started by process 1 (its `PPID`), belongs to `nina` and runs the program `sha1sum`. `NI` and `PRI` are about priority, explained further down.",
-        "`head -3` is short for `head -n 3`. In the lists, `%CPU` and `%MEM` are the share of the processor and of memory in use.",
-        "`top` is live: its `%CPU` is the use right now, while `ps` gives the average since the process started. Inside `top`, `P` sorts by CPU, `M` by memory, `k` kills, `r` changes the priority (the nice value, explained below) and `q` quits. `pgrep -u <name> -l` or `pgrep -l <pattern>` finds PIDs by user or name.",
-        "`pgrep` looks at the short process name only, and that name holds 15 characters. A script may run under the name of the program that reads it, such as `bash` or `python3`. `-f` searches the whole command line instead, and `-a` prints it. `pkill` accepts `-f` and `-u <name>` too."
+        "When a server is slow, you look for the program that takes the processor or the memory. A **process** is a running program, and each has a number, its **PID** (process ID).",
+        "On this practice server a user `nina` has left a program running that keeps the processor busy."
+      ],
+      "list": [
+        "- `ps aux`: every process once\n- `ps -eo <columns>`: pick columns, such as `pid,user,ni,%cpu,comm`\n- `--sort=-%cpu`, `--sort=-%mem`: biggest first (the minus means that)\n- `PPID`: the process that started it\n- `pgrep -l <name>`: PIDs by name; `-u <user>` by user\n- `pgrep -af <text>`: search the whole command line and show it\n- `top`: a live view; `P` sorts by processor, `M` by memory, `q` quits\n- `<command> &`: run in the background, so you get your prompt back"
+      ],
+      "steps": [
+        {
+          "type": "ps -eo pid,ppid,user,%cpu,%mem,comm --sort=-%cpu | head -n 3",
+          "see": "One program takes almost a whole processor.",
+          "output": "    PID    PPID USER     %CPU %MEM COMMAND\n    704    2001 nina     99.3  0.1 sha1sum\n      1       0 root      0.0  0.4 systemd"
+        },
+        {
+          "type": "ps aux --sort=-%mem | head -n 3",
+          "see": "By memory. `RSS` is the memory really in use, in KiB.",
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:45   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:45   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31"
+        },
+        {
+          "type": "pgrep -l -u nina",
+          "see": "Only the processes of `nina`, with names.",
+          "output": "704 sha1sum"
+        }
       ],
       "walk": [
         {
-          "command": "ps -eo pid,ppid,user,ni,pri,%cpu,%mem,comm --sort=-%cpu | head -3",
-          "output": "    PID    PPID USER      NI PRI %CPU %MEM COMMAND\n   2392       1 nina       0  19 97.2  0.0 sha1sum\n      1       0 root       0  19  1.2  0.0 systemd",
-          "note": "One program is taking almost a whole CPU. Your own `ps` can show up near the top too; ignore that line."
-        },
-        {
-          "command": "ps aux --sort=-%mem | head -3",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         133  0.1  0.7 127388 42000 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/sbin/firewalld --nofork --nopid\nroot         200  0.1  0.4 256620 27988 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P",
-          "note": "Sorted by memory. `RSS` is the memory really in use, in KiB."
-        },
-        {
-          "command": "pgrep -l collect; echo $?",
-          "output": "1",
-          "note": "A script called `collect.py` is running, but its process is named `python3`."
-        },
-        {
-          "command": "pgrep -af collect",
-          "noTry": "The practice server is not set up for this",
-          "output": "7743 sudo -u student python3 /home/student/collect.py\n7754 python3 /home/student/collect.py",
-          "note": "The script, and the `sudo` that started it. In a terminal you see two `sudo` lines. Read the list before you send a signal."
+          "command": "pgrep -af sha1sum",
+          "output": "704 sha1sum /dev/zero",
+          "note": "The number and the whole command line, here with its argument `/dev/zero`."
         }
       ],
-      "exercise": {"task": "Start `sleep 500` in the background and find its process number by name.", "command": "sleep 500 &\npgrep -l sleep", "output": "[2] 711\n711 sleep", "note": "Your number differs."}
+      "goals": [
+        {
+          "task": "Start `sleep 500` in the background and find its PID by name.",
+          "command": "sleep 500 &\npgrep -l sleep",
+          "output": "[1] 711\n711 sleep"
+        },
+        {
+          "task": "Save the five processes that use the most memory to `top.txt`, and show the file.",
+          "command": "ps aux --sort=-%mem | head -n 6 > top.txt\ncat top.txt",
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         697  0.0  0.8  93600 31200 ?        Ss   03:45   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P\nroot           1  0.0  0.4  51600 17200 ?        Ss   03:45   0:00 /usr/lib/systemd/systemd --switched-root --system --deserialize=31\nroot         648  0.0  0.2  27600  9200 ?        Ss   03:45   0:00 /usr/sbin/atd -f\nroot         655  0.0  0.2  27600  9200 ?        Ss   03:45   0:00 /usr/sbin/chronyd -F 2\nroot         662  0.0  0.2  27600  9200 ?        Ss   03:45   0:00 /usr/sbin/crond -n"
+        }
+      ],
+      "more": [
+        "Without `-f`, `pgrep` looks only at the short name, at most 15 characters. A script may run under the name of the program that reads it, such as bash or python.",
+        "The `%CPU` of `ps` is an average since the process started. The one in `top` is the use right now."
+      ]
     },
     {
       "title": "Load and memory",
       "text": [
-        "`uptime` prints a line like this: `17:34:28 up 20 min, 4 users, load average: 2.53, 2.08, 1.47`. The three numbers at the end are the **load average**: how many processes wanted to run or were waiting on disk, averaged over 1, 5 and 15 minutes. Compare it with the number of CPUs from `nproc`. A load of 4 on 4 CPUs is busy; on 1 CPU it is a queue.",
-        "`free -h` shows memory. Look at `available`, not `free`: Linux uses spare memory as cache and gives it back when needed."
+        "Is the server too busy, or short of memory? Two commands answer that.",
+        "The **load average** is how many processes wanted to run, or waited on a disk. It is given over the last 1, 5 and 15 minutes."
+      ],
+      "list": [
+        "- `uptime`: how long the machine is on, and the three load numbers\n- `nproc`: how many processors there are\n- load above `nproc`: work is waiting\n- `free -h` (`--human`): memory in readable units\n- `available`: what a new program can get\n- `free`: what is unused at all; Linux uses spare memory as cache and gives it back"
+      ],
+      "steps": [
+        {
+          "type": "uptime",
+          "see": "The three numbers at the end are the load.",
+          "output": " 03:45:24 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
+        },
+        {
+          "type": "nproc",
+          "see": "Compare the load with this number.",
+          "output": "2"
+        },
+        {
+          "type": "free -h",
+          "see": "Look at `available`, not at `free`.",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       534Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        }
       ],
       "walk": [
         {
-          "command": "uptime\nnproc\nfree -h",
-          "output": " 17:34:28 up 20 min,  4 users,  load average: 2.53, 2.08, 1.47\n4\n               total        used        free      shared  buff/cache   available\nMem:           5.5Gi       667Mi       3.7Gi       4.9Mi       1.4Gi       4.9Gi\nSwap:             0B          0B          0B",
-          "note": "Load 2.5 on 4 CPUs, with plenty of memory available."
+          "command": "nproc > cpus.txt; uptime >> cpus.txt; cat cpus.txt",
+          "output": "2\n 03:45:24 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45",
+          "note": "`>` writes the file and `>>` adds to it, so it has two lines."
         }
       ],
-      "exercise": {"task": "Save the number of CPUs and the load to one file, `load.txt`, and print it.", "command": "nproc > load.txt\nuptime >> load.txt\ncat load.txt", "output": "2\n 00:26:18 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"}
+      "goals": [
+        {
+          "task": "Save the number of processors and the load to one file, `load.txt`, and show it.",
+          "command": "nproc > load.txt\nuptime >> load.txt\ncat load.txt",
+          "output": "2\n 03:45:24 up 0 min,  1 user,  load average: 1.01, 0.90, 0.45"
+        },
+        {
+          "task": "Save how much memory there is, in readable units, to `mem.txt`.",
+          "command": "free -h > mem.txt\ncat mem.txt",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:           3.7Gi       534Mi       2.6Gi         8Mi       595Mi       3.2Gi\nSwap:          2.0Gi          0B       2.0Gi"
+        }
+      ]
     },
     {
       "title": "Stopping processes",
       "text": [
-        "To stop a process, you send it a **signal**, a short message, with `kill <pid>`. The default is `TERM` (15), which asks it to stop and lets it tidy up. Programs that it started may go on. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails.",
-        "A paused process keeps a `TERM` waiting until it runs again.",
-        "Other signals: `HUP` often means reread your settings, `STOP` pauses, `CONT` resumes, and `USR1` means what the program's manual or first lines say. `kill -l` lists them.",
-        "`pkill <name>` and `killall <name>` signal by name; another signal goes in front, as in `pkill -HUP <name>`. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
-        "If a process is back after a restart, something starts it. A **crontab** is a list of commands that run by themselves at set times. Look in three places: a service (`systemctl status <pid>` names the unit), a user's scheduled jobs (`sudo crontab -u <name> -l`, where `@reboot` means at every start) and those of the system, kept in the file `/etc/crontab` and the folder `/etc/cron.d`. `sudo crontab -u <name> -e` edits the jobs of a user; remove only the line in question. Scheduling has [its own lesson](/learn/rhcsa-scheduling) later; you don't need to know more than this yet."
+        "To stop a process you send it a **signal**, a short message. `kill <pid>` sends one, and you use it when a program has to end.",
+        "The default signal is `TERM`, which asks the process to stop and lets it tidy up. Try it first."
+      ],
+      "list": [
+        "- `kill <pid>`: ask it to end (`TERM`, 15)\n- `kill -9 <pid>`: end it at once (`KILL`); the program cannot refuse\n- `kill -STOP <pid>` pauses, `kill -CONT <pid>` goes on\n- `kill -HUP <pid>`: often means read your settings again\n- `kill -l`: list all signals\n- `pkill <name>`: signal by name; `-u <user>` by user, `-f` by the whole command line\n- `kill -USR1 <pid>`: means what the program chose; in a script, a `trap` line names it\n- `systemctl status <pid>`: says which service a process belongs to\n- `sudo crontab -u <name> -l`: a user's **crontab**, the commands that run at set times\n- each line there is five time fields and a command; `@reboot` in their place means at every start\n- `sudo EDITOR=nano crontab -u <name> -e`: edit it in nano; delete the line and save\n- a service is stopped with `systemctl stop`, or systemd may start it again"
+      ],
+      "steps": [
+        {
+          "type": "sleep 600 &",
+          "see": "A throwaway process to practice on.",
+          "output": "[1] 718"
+        },
+        {
+          "type": "pkill -u student sleep; pgrep -u student sleep; echo $?",
+          "see": "Gone: `pgrep` finds nothing and ends with `1`.",
+          "output": "[1]+  Terminated              sleep 600\n1"
+        },
+        {
+          "type": "sudo kill -STOP 704; ps -o pid,stat,comm -p 704",
+          "see": "`T` means paused. `sudo`, because it belongs to `nina`.",
+          "output": "    PID STAT COMMAND\n    704 T    sha1sum"
+        }
       ],
       "walk": [
         {
-          "command": "sudo kill -STOP 2392; ps -o pid,stat,comm -p 2392\nsudo kill -CONT 2392; ps -o pid,stat,comm -p 2392",
-          "output": "    PID STAT COMMAND\n   2392 T    sha1sum\n    PID STAT COMMAND\n   2392 R    sha1sum",
-          "note": "`T` is stopped, `R` is running. An `N` after the letter would mark a raised nice value. `sudo` is needed because the process belongs to another user."
-        },
-        {
-          "command": "sleep 600 &\npkill -u student sleep\npgrep -u student sleep; echo $?",
-          "output": "[1] 2400\n[1]+  Terminated              sleep 600\n1",
-          "note": "A throwaway `sleep`, ended by name. `pgrep` then found nothing, so it printed nothing and returned 1."
+          "command": "sudo kill -CONT 704; ps -o pid,stat,comm -p 704",
+          "output": "    PID STAT COMMAND\n    704 R    sha1sum",
+          "note": "`R` means running again."
         }
       ],
-      "exercise": {"task": "Start `sleep 500` in the background, stop it with the usual signal and check that it is gone.", "command": "sleep 500 &\npkill sleep\npgrep -l sleep", "output": "[2] 711\n[2]+  Terminated              sleep 500", "note": "`pgrep` prints nothing when nothing matches."}
+      "goals": [
+        {
+          "task": "Start `sleep 500` in the background, end it the usual way and check that it is gone.",
+          "command": "sleep 500 &\npkill -f 'sleep 500'\npgrep -af 'sleep 500'",
+          "output": "[1] 739\n[1]+  Terminated              sleep 500"
+        },
+        {
+          "task": "Pause the program of `nina` that runs `sha1sum`, prove that it is paused, then let it go on.",
+          "command": "sudo pkill -STOP -u nina sha1sum\nps -o pid,stat,comm -u nina\nsudo pkill -CONT -u nina sha1sum",
+          "output": "    PID STAT COMMAND\n    704 T    sha1sum"
+        }
+      ],
+      "more": [
+        "A paused process keeps a `TERM` waiting until it runs again.",
+        "If a program comes back after you end it, something starts it. `systemctl status <pid>` tells whether a service does.",
+        "The system's own lists are in `/etc/crontab` and `/etc/cron.d`. [Scheduling](/learn/rhcsa-scheduling) comes later."
+      ]
     },
     {
       "title": "nice and renice",
       "text": [
-        "The **scheduler** is the part of the system that hands out the processor. The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU, and it has no effect on another login session (`man 7 sched`).",
-        "`nice -n 10 <command>` starts a program with that value. `renice -n 5 -p <pid>` changes a running one, but not the programs it has already started, and `renice -n 5 -u <name>` changes all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. `ps` counts its `PRI` column in another way, so compare `NI`, which is the same in both.",
-        "A nice value lasts as long as the process. To make it permanent for a service, set `Nice=` in the unit."
+        "Sometimes a program must keep running but let others go first. The **scheduler** is the part of the system that hands out the processor.",
+        "The **nice value** tells it how willing a process is to give way, from `-20` (first in line) to `19` (last). The default is `0`."
+      ],
+      "list": [
+        "- a higher number means a lower priority\n- `nice -n 10 <command>`: start with that value\n- `renice -n 5 -p <pid>`: change a running one\n- `renice -n 5 -u <user>`: all of a user's\n- `ps -o pid,ni,comm -p <pid>`: `NI` is the nice value\n- an ordinary user may only raise it; root may also lower it\n- it lasts as long as the process; for a service, set `Nice=` in a drop-in"
+      ],
+      "steps": [
+        {
+          "type": "nice -n 10 sleep 300 &",
+          "see": "A new program that gives way.",
+          "output": "[1] 760"
+        },
+        {
+          "type": "ps -o pid,ni,comm -C sleep",
+          "see": "The column `NI` shows `10`.",
+          "output": "    PID  NI COMMAND\n    760  10 sleep"
+        },
+        {
+          "type": "sudo renice -n 5 -p 704",
+          "see": "Changes the program of `nina` while it runs.",
+          "output": "704 (process ID) old priority 0, new priority 5"
+        }
       ],
       "walk": [
         {
-          "command": "nice -n 10 sleep 300 &\nps -o pid,ni,pri,comm -C sleep",
-          "output": "    PID  NI PRI COMMAND\n   2396   0  19 sleep\n   2410  10   9 sleep",
-          "note": "Trimmed. The new one runs at nice 10."
-        },
-        {
-          "command": "sudo renice -n 5 -p 2392",
-          "output": "2392 (process ID) old priority 0, new priority 5",
-          "note": "Changed while running."
-        },
-        {
-          "command": "sudo -u nina renice -n 0 -p 2392",
-          "output": "renice: failed to set priority for 2392 (process ID): Permission denied",
-          "note": "The owner cannot take priority back."
+          "command": "sudo -u nina renice -n 0 -p 704",
+          "output": "renice: failed to set priority for 704 (process ID): Permission denied",
+          "note": "`-u nina` runs the command as `nina`. The owner cannot take priority back."
         }
       ],
-      "exercise": {"task": "Start `sleep 500` in the background with a nice value of 15, and check it.", "command": "nice -n 15 sleep 500 &\nps -o pid,ni,comm -C sleep", "output": "[2] 711\n    PID  NI COMMAND\n    711  15 sleep"}
+      "goals": [
+        {
+          "task": "Start `sleep 500` in the background with a nice value of 15, and check it.",
+          "command": "nice -n 15 sleep 500 &\nps -o pid,ni,comm -C sleep",
+          "output": "[1] 781\n    PID  NI COMMAND\n    781  15 sleep"
+        },
+        {
+          "task": "Give every process of the user nina a nice value of 12, and check it.",
+          "command": "sudo renice -n 12 -u nina\nps -o pid,ni,comm -u nina",
+          "output": "1001 (user ID) old priority 5, new priority 12\n    PID  NI COMMAND\n    704  12 sha1sum"
+        }
+      ],
+      "more": [
+        "A nice value matters only when programs compete for the processor.",
+        "A drop-in is a small extra settings file for a service; the [services lesson](/learn/rhcsa-services) shows how to make one."
+      ]
     },
     {
       "title": "Other scheduling controls",
       "text": [
-        "`chrt` shows or sets the **scheduling policy**. Normal processes use `SCHED_OTHER`, where nice applies. Real-time policies such as `SCHED_FIFO` and `SCHED_RR` run ahead of normal work, and setting one needs root: `sudo chrt -r -p 10 <pid>` sets one, `sudo chrt -o -p 0 <pid>` takes it back. `man chrt` and `man 7 sched` give the details.",
-        "A command ending in `&` runs in the background. `jobs` lists your shell's background work, `fg` brings one forward, Ctrl+Z pauses it and `bg` lets it go on in the background."
+        "Two more things about running processes. You need them less often.",
+        "A command that ends in `&` runs in the background of your shell, and the shell keeps a list of these **jobs**."
+      ],
+      "list": [
+        "- `jobs`: your shell's background work\n- `fg`: bring one to the front; Ctrl+Z pauses it; `bg` lets it go on in the background\n- `chrt -p <pid>`: show the scheduling policy, the rule for picking who runs next\n- `SCHED_OTHER`: the normal one, where nice applies\n- the priority that `chrt` prints is the real-time one, always 0 here; it is not the nice value\n- `SCHED_FIFO`, `SCHED_RR`: real-time, run ahead of normal work; only root sets them"
+      ],
+      "steps": [
+        {
+          "type": "sleep 400 &",
+          "see": "Goes to the background.",
+          "output": "[1] 795"
+        },
+        {
+          "type": "jobs",
+          "see": "Shows it, with its number in square brackets.",
+          "output": "[1]+  Running                 sleep 400 &"
+        },
+        {
+          "type": "chrt -p 704",
+          "see": "An ordinary process.",
+          "output": "pid 704's current scheduling policy: SCHED_OTHER\npid 704's current scheduling priority: 0"
+        }
       ],
       "walk": [
         {
-          "command": "chrt -p 2392",
-          "output": "pid 2392's current scheduling policy: SCHED_OTHER\npid 2392's current scheduling priority: 0",
-          "note": "An ordinary process."
+          "command": "chrt -p 1",
+          "output": "pid 1's current scheduling policy: SCHED_OTHER\npid 1's current scheduling priority: 0",
+          "note": "The first program of the system is ordinary too."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Start `sleep 900` in the background and show your shell's jobs.",
+          "command": "sleep 900 &\njobs",
+          "output": "[1] 802\n[1]+  Running                 sleep 900 &"
+        }
+      ],
+      "more": [
+        "`sudo chrt -r -p 10 <pid>` makes a process real-time, and `sudo chrt -o -p 0 <pid>` takes it back. `man chrt` has the details."
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson taught. You pick the commands."
+      ],
+      "goals": [
+        {
+          "task": "Find which user's program uses the most processor, and save that line to `busy.txt`.",
+          "command": "ps -eo pid,user,%cpu,comm --sort=-%cpu | head -n 2 | tail -n 1 > busy.txt\ncat busy.txt",
+          "output": "    704 nina     99.3 sha1sum"
+        },
+        {
+          "task": "Start a program in the background that only waits 700 seconds. Lower its priority to a nice value of 9, check it, then end it.",
+          "command": "sleep 700 &\nrenice -n 9 -p $(pgrep -f 'sleep 700')\nps -o pid,ni,comm -C sleep\npkill -f 'sleep 700'",
+          "output": "[1] 809\n809 (process ID) old priority 0, new priority 9\n    PID  NI COMMAND\n    809   9 sleep\n[1]+  Terminated              sleep 700"
         }
       ]
     }
@@ -133,7 +292,11 @@
       "id": "hog",
       "prompt": "`nproc` prints `2` and `uptime` shows a load average of about 6. What does that tell you?",
       "answer": "About three times more work wants to run than the CPUs can take",
-      "wrong": ["The processors are busy only about 6 percent of the time, taken on average", "Six CPUs are in use, four more than the system has", "The server has been up for six days without a restart"],
+      "wrong": [
+        "The processors are busy only about 6 percent of the time, taken on average",
+        "Six CPUs are in use, four more than the system has",
+        "The server has been up for six days without a restart"
+      ],
       "why": "Load counts processes that want to run or wait for the disk. Compare it with the number of CPUs.",
       "hint": "Compare the two numbers. Part 2."
     },
@@ -141,7 +304,11 @@
       "id": "first",
       "prompt": "A process is paused (state `T`). You run `kill <pid>`, but it stays in the list. Why?",
       "answer": "It acts on `TERM` only after it gets `CONT`",
-      "wrong": ["A paused process can only be ended by `HUP`", "Plain `kill` sends `STOP`, which pauses it again", "`TERM` does not reach a process started with `&`"],
+      "wrong": [
+        "A paused process can only be ended by `HUP`",
+        "Plain `kill` sends `STOP`, which pauses it again",
+        "`TERM` does not reach a process started with `&`"
+      ],
       "why": "Plain `kill` sends `TERM`. A paused process takes it when it is resumed with `kill -CONT`.",
       "hint": "Which signal does plain `kill` send, and can a paused process act on it? Part 3."
     },
@@ -149,7 +316,11 @@
       "id": "renice",
       "prompt": "A backup runs at nice 0 and slows a web server. Which change helps, and could its owner, not root, later undo it?",
       "answer": "`renice` it to 10; the owner cannot lower it again",
-      "wrong": ["`renice` it to 10; its owner can then set it back to 0 at any time", "`renice` it to -10; the owner can set 0 again", "Start it again with `nice -n -10`"],
+      "wrong": [
+        "`renice` it to 10; its owner can then set it back to 0 at any time",
+        "`renice` it to -10; the owner can set 0 again",
+        "Start it again with `nice -n -10`"
+      ],
       "why": "A higher number gives way. Ordinary users may only raise it.",
       "hint": "Two things to decide: the direction, and who may go back. Part 4."
     },
@@ -157,7 +328,11 @@
       "id": "user",
       "prompt": "A script keeps coming back a minute after you `kill` it. `systemctl status <pid>` names no service. Where do you look next?",
       "answer": "In the crontabs of users and the system",
-      "wrong": ["In `/proc` for its old process number", "In the unit files under `/etc` again", "In the output of `nice` and `renice`"],
+      "wrong": [
+        "In `/proc` for its old process number",
+        "In the unit files under `/etc` again",
+        "In the output of `nice` and `renice`"
+      ],
       "why": "Something starts it. Besides services, scheduled jobs do: `crontab -u`, `/etc/crontab` and `/etc/cron.d`.",
       "hint": "What else can start a program without you? Part 3."
     },
@@ -165,7 +340,11 @@
       "id": "memory",
       "prompt": "`free -h` shows 150 MB `free` and 3 GB `available`, and a new program needs 1 GB. What should you expect?",
       "answer": "It gets the memory, as cache is given back",
-      "wrong": ["It fails, as only 150 MB can be used", "It runs only after you add swap", "It runs after the cache is cleared by hand"],
+      "wrong": [
+        "It fails, as only 150 MB can be used",
+        "It runs only after you add swap",
+        "It runs after the cache is cleared by hand"
+      ],
       "why": "`available` counts memory that the cache releases when needed.",
       "hint": "Which of the two figures tells what a new program can get? Part 2."
     }

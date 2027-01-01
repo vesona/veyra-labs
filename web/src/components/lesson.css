@@ -52,6 +52,8 @@
 /* The numbered steps of a part. The numbers are the task list's. */
 .examples { width: 100%; margin-top: 1.25rem; list-style: none; }
 .examples > li + li { margin-top: 0.5rem; }
+/* What is said about an open one belongs to it, not to the next. */
+.examples > li:has(> .code-note):not(:last-child) { padding-bottom: 0.5rem; }
 .examples .code { margin-top: 0; }
 .example-bar { padding-left: 0.6rem; }
 .code-bar .example-line { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.5rem; padding-block: 0.5rem; text-align: left; color: #d5e4d9; font-weight: 400; cursor: pointer; }

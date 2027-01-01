@@ -8,7 +8,7 @@ import { formatted } from './Debrief'
 import { TryIt } from './PracticeDrawer'
 import { Article } from './Prose'
 import { atPrompt, partsOf, WHERE } from '../lib/prose'
-import { Button, Note, cn } from './ui'
+import { Button, Note, Unbroken, cn } from './ui'
 
 /*
  * The blocks a lesson is made of besides its text: command, output, question, drawing and model. Each comes from here,
@@ -68,12 +68,14 @@ function Result({ step }: { step: DoStep }) {
   )
 }
 
-/** One row for each command, opened to see what it prints and what that shows. The first is open. A file typed at the
+/** One row for each command, opened to see what it prints and what that shows. The first that prints something is open. A file typed at the
  * prompt is one example, with its lines together. */
 function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; prompt: string; type?: (line: string) => void }) {
   const typed = atPrompt(steps.map((step) => step.type ?? ''))
   const examples = steps.reduce<DoStep[][]>((all, step, i) => (typed[i] ? [...all, [step]] : [...all.slice(0, -1), [...all[all.length - 1], step]]), [])
-  const [open, setOpen] = useRemembered<number[]>(`examples.${id}`, [0])
+  // Making a file or going to a folder prints nothing, so the first that shows something is the one to start from.
+  const telling = examples.findIndex((lines) => lines.some((l) => l.output))
+  const [open, setOpen] = useRemembered<number[]>(`examples.${id}`, [Math.max(0, telling)])
   return (
     <ul className="examples" aria-label="Examples">
       {examples.map((lines, i) => {
@@ -82,9 +84,9 @@ function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; pr
           <li key={i} className="shown">
             <div className="code">
               <div className="code-bar example-bar">
-                <button type="button" className="example-line" aria-expanded={shown} onClick={() => setOpen(shown ? open.filter((n) => n !== i) : [...open, i])}>
+                <button type="button" className="example-line" aria-expanded={shown} onClick={() => setOpen((now) => (shown ? now.filter((n) => n !== i) : [...now, i]))}>
                   {shown ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
-                  <code><span className="code-mark">{prompt} </span>{first}</code>
+                  <code><span className="code-mark">{prompt} </span><Unbroken text={first} /></code>
                 </button>
                 {lines.length === 1 && type ? <TryIt line={first} type={type} /> : <CopyButton label text={lines.map((l) => l.type).join('\n')} />}
               </div>
@@ -163,7 +165,7 @@ function OneWay({ command, prompt }: { command: string; prompt: string }) {
   const lines = command.split('\n'), typed = atPrompt(lines)
   return (
     <Code name="One way">
-      <pre tabIndex={0} className="code-body">{lines.map((line, i) => <Fragment key={i}><span className="code-mark">{typed[i] ? prompt : '>'} </span>{line}{'\n'}</Fragment>)}</pre>
+      <pre tabIndex={0} className="code-body">{lines.map((line, i) => <Fragment key={i}><span className="code-mark">{typed[i] ? prompt : '>'} </span><Unbroken text={line} />{'\n'}</Fragment>)}</pre>
     </Code>
   )
 }

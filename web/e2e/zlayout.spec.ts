@@ -23,7 +23,11 @@ const only = process.env.LAYOUT_ONLY?.split(',')
 async function measure(page: Page, what: string, found: (Fault & { where: string })[]) {
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
   // What starts folded shut is measured open: it is read open.
-  await page.evaluate(() => { for (const fold of document.querySelectorAll('main details:not([open])')) (fold as HTMLDetailsElement).open = true })
+  await page.evaluate(() => {
+    for (const fold of document.querySelectorAll('main details:not([open])')) (fold as HTMLDetailsElement).open = true
+    // A lesson's examples, and what it keeps back until it is asked for.
+    for (const shut of document.querySelectorAll<HTMLElement>('main .example-line[aria-expanded=false], main .your-turn button')) if (shut.matches('.example-line') || shut.textContent!.startsWith('Show')) shut.click()
+  })
   for (const size of sizes) {
     await page.setViewportSize(size)
     await page.evaluate((text) => { document.documentElement.style.fontSize = text; scrollTo(0, 0) }, size.text)

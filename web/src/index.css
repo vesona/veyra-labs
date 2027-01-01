@@ -215,7 +215,8 @@ textarea.script-text { font-family: var(--font-mono); line-height: 1.5rem; resiz
   .reading { font-family: var(--reading-font); font-size: 1.0625rem; line-height: var(--reading-leading); max-width: 68ch; overflow-wrap: break-word; }
   .reading-face { font-family: var(--reading-font); line-height: var(--reading-leading); }
   /* A note set apart by a rule in the margin. */
-  .note { border-left: 3px solid var(--note, var(--rule)); background: var(--sunk); padding: 0.65rem 0.85rem; }
+  /* Code within a note takes the color of the page, or it would not stand out from the note. */
+  .note { --code: var(--bg); border-left: 3px solid var(--note, var(--rule)); background: var(--sunk); padding: 0.65rem 0.85rem; }
   .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .link:hover { text-decoration-thickness: 2px; }
 }

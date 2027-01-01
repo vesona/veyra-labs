@@ -14,7 +14,7 @@ Practical ability is what Veyra Labs is for, and the learner gets there by worki
 | --- | --- | --- |
 | 1. What it is: a clear, accurate description, when you would use it, the shape of the command, a tip if there is a real one | `text` | Nobody can use what they cannot picture |
 | 2. Commands and options: what each means and how it is used | `list` | The examples need it, so it comes first |
-| 3. Two or three examples, each a row that opens to its result and explanation, the first open, with a usage tip in `see` where one helps | `steps` | Enough to see how the command works. Not one per option |
+| 3. Two or three examples, each a row that opens to its result and explanation, the first that prints something open, with a usage tip in `see` where one helps | `steps` | Enough to see how the command works. Not one per option |
 | Then one "What do you think it prints?", close to the examples | `walk` | Guessing before seeing makes the reader think it through |
 | 4. Practice: what to reach, never what to type, easier first; expected result and one way hidden | `goals` | Doing it is what teaches |
 | 5. Extra: additional information, closed until wanted | `more` | Kept out of the way. The page adds "Explain it another way" when a model is loaded, and a lesson is complete without it |

@@ -34,7 +34,7 @@
         "A Mac is Apple's computer, and its system is **macOS**. Its **Terminal** app gives a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux."
       ],
       "list": [
-        "- **System Settings**: most controls\n- **Activity Monitor**: what uses processor and memory\n- **Disk Utility**: checks drives\n- **Console**: logs\n- **Keychain**: saved passwords\n- **Time Machine**: backups\n- **FileVault**: encrypts the disk. Keep its recovery key safe"
+        "- **System Settings**: most controls\n- **Activity Monitor**: what uses processor and memory\n- **Disk Utility**: checks drives\n- **Console**: logs\n- **Passwords**: saved passwords and passkeys\n- **Time Machine**: backups\n- **FileVault**: encrypts the disk. Set up a way back in, such as its recovery key, and keep it safe"
       ],
       "goals": [
         {
@@ -45,7 +45,7 @@
           ]
         },
         {
-          "task": "FileVault is on, the password is forgotten and there is no recovery key. A colleague says to move the disk to another Mac. Why will that fail?",
+          "task": "FileVault is on, the password is forgotten and there is no recovery key or other way to reset it. A colleague says to move the disk to another Mac. Why will that fail?",
           "answer": "The data stays encrypted.",
           "working": [
             "Without the password or key, the disk is unreadable anywhere."
@@ -204,7 +204,7 @@
     },
     {
       "id": "vault",
-      "prompt": "FileVault is on, the password is forgotten and there is no recovery key. A colleague suggests moving the disk to another Mac. Why will that fail?",
+      "prompt": "FileVault is on, the password is forgotten and there is no recovery key or other way to reset it. A colleague suggests moving the disk to another Mac. Why will that fail?",
       "answer": "The data stays encrypted",
       "wrong": [
         "The other Mac cannot read any disk",

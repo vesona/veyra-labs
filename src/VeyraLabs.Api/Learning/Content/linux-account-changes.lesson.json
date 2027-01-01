@@ -120,7 +120,7 @@
       "goals": [
         {
           "task": "Tell the story of these lines, and say what you cannot tell from them.",
-          "record": "16:00 sshd: Accepted password for sam from 198.51.100.33\n16:02 sudo:  sam : TTY=pts/2 ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo svc1\n16:02 usermod: add 'svc1' to group 'sudo'",
+          "record": "16:00 sshd: Accepted password for sam from 198.51.100.33\n16:02 sudo:  sam : TTY=/dev/pts/2 ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo svc1\n16:02 usermod: add 'svc1' to group 'sudo'",
           "answer": "- `sam` signed in from `198.51.100.33` and used `sudo` to add `svc1` to `sudo`\n- Not shown: who created `svc1`, and whether anyone asked for this",
           "working": [
             "- The `sudo` line ties the change to `sam`'s account\n- This is Ubuntu, so the group `sudo` means root rights"

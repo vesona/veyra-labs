@@ -23,7 +23,7 @@
         {
           "name": "A new service, which is recorded",
           "output": "Log: System\nEventID: 7045\nTimeCreated: 2026-12-10 11:02:19\nServiceName: PrintHelper\nImagePath: C:\\Program Files\\PrintHelper\\helper.exe\nAccountName: LocalSystem",
-          "see": "A **service** is a program that runs in the background. This event says one was added, and where its file is. It does not say who added it."
+          "see": "A **service** is a program that runs in the background. This event says one was added, and where its file is. Only some fields are shown. The full event also has a **User** field, an ID for the account that added it."
         }
       ],
       "goals": [
@@ -104,7 +104,7 @@
           "record": "System  7045  14:20  ServiceName: SyncTool  AccountName: LocalSystem\nSecurity: 4624 events present, no 4688 events at all",
           "answer": "- Proved: a service named `SyncTool` was installed at 14:20\n- Not proved: who installed it, or whether it was expected\n- Not available: which programs ran, as there are no 4688 events",
           "working": [
-            "The 7045 has no field for the person here, and the absence of 4688 is a setting."
+            "This line names no person, so open the full event and read its User field. And the absence of 4688 is a setting."
           ]
         },
         {

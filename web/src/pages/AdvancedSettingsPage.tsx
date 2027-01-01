@@ -1,22 +1,17 @@
 import { useState } from 'react'
 import AiSettingsCard from '../components/AiSettingsCard'
-import ClearData from '../components/ClearData'
-import ProgressTransfer from '../components/ProgressTransfer'
-import CopyButton from '../components/CopyButton'
 import { WELCOME_KEY } from '../components/GettingStarted'
 import { Choice, SettingsFrame } from '../components/settings'
 import { Button, Done, Section } from '../components/ui'
 import VmFoldersSection from '../components/VmFoldersSection'
 import VmIdleSection from '../components/VmIdleSection'
 import VmLimitsSection from '../components/VmLimitsSection'
-import { useApi, type SystemStatus } from '../lib/api'
 import { defaults, usePrefs } from '../lib/prefs'
 
 declare const __VERSION__: string
 
 export default function AdvancedSettingsPage() {
   const { prefs, set } = usePrefs()
-  const system = useApi<SystemStatus>('/api/system')
   const [notice, setNotice] = useState('')
 
   return (
@@ -46,17 +41,6 @@ export default function AdvancedSettingsPage() {
           </div>
           <Done>{notice}</Done>
         </div>
-      </Section>
-
-      <Section id="data" title="Your data">
-        {system.data ? (
-          <p className="flex flex-wrap items-center gap-x-2 text-muted">
-            Data folder: <code className="min-w-0 break-all">{system.data.dataDirectory}</code>
-            <CopyButton text={system.data.dataDirectory} what="data folder path" />
-          </p>
-        ) : <p className="text-muted">{system.error || 'Loading…'}</p>}
-        <div className="my-5"><ProgressTransfer /></div>
-        <ClearData />
       </Section>
 
       <Section id="about" title="About">

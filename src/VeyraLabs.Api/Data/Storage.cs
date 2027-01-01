@@ -8,9 +8,21 @@ namespace VeyraLabs.Api.Data;
 /// <summary>
 /// One folder or large file. <c>Id</c> is what a request names it by; <c>Folder</c> is what "Open folder" opens.
 /// </summary>
-public sealed record StorageItem(string Id, string Group, string Name, string Folder, long Bytes, string Note, string[] Tags, bool Removable = false);
+/// <param name="Lost">For something removable: what is lost with it, asked about before it goes.</param>
+/// <param name="Ours">False for a VM the app neither made nor was given. It is listed, and left out of the totals.</param>
+/// <param name="MemoryMb">For a VM: the most memory its settings let it use, or 0 when they do not say.</param>
+public sealed record StorageItem(string Id, string Group, string Name, string Folder, long Bytes, string Note, string[] Tags, bool Removable = false,
+    string Lost = "", bool Ours = true, int MemoryMb = 0, int Processors = 0, bool Running = false);
 
-public sealed record StorageReport(string VmFolder, string ImageFolder, StorageItem[] Items);
+public sealed record StorageTotal(string Id, string Label, long Bytes);
+
+/// <summary>What the app is using now, and what the computer has. A value that could not be read is 0.</summary>
+public sealed record StorageComputer(long AppMemoryBytes, long MemoryMb, int Processors, long DiskFreeMb);
+
+public sealed record StorageReport(string VmFolder, string ImageFolder, StorageItem[] Items, StorageTotal[] Totals, StorageComputer Computer);
+
+/// <summary>A machine the learner set up and connected by its address, so the app knows of no files.</summary>
+public sealed record ConnectedMachine(string Name, string Address);
 
 public sealed record StorageRequest(string Id, bool Confirmed = false);
 
@@ -43,10 +55,33 @@ public static class MadeFiles
 /// <summary>
 /// Shows where Veyra Labs' files and the lab VMs are. A request only ever names an entry of the list built here,
 /// so nothing else can be opened or removed, and only files the app made itself can be removed.
+/// Everything is measured when asked for, never at start.
 /// </summary>
 public sealed class StorageView(string dataDirectory, Store store, Provisioner vms, Action<string>? open = null)
 {
-    private const string Data = "data", Machines = "vms", Images = "images";
+    private const string Data = "data", Machines = "vms", Downloads = "files";
+
+    /// <summary>The published program, or null when the app runs some other way.</summary>
+    public string? Program { get; init; }
+    /// <summary>True while an update is writing the files that could otherwise be removed.</summary>
+    public Func<bool> Updating { get; init; } = () => false;
+    public Func<IEnumerable<ConnectedMachine>> Connected { get; init; } = () => [];
+    public IVmrun? Vmrun { get; init; }
+
+    /// <summary>The report, with which VMs are on at this moment.</summary>
+    public async Task<StorageReport> ReportAsync(CancellationToken cancel = default)
+    {
+        var report = Report();
+        if (Vmrun is not { Available: true } || !report.Items.Any(i => i.Group == Machines)) return report;
+        try
+        {
+            var running = (await Vmrun.RunAsync(cancel, "list")).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(Path.IsPathFullyQualified).Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return report with { Items = [.. report.Items.Select(i => i.Group == Machines && running.Contains(i.Id) ? i with { Running = true } : i)] };
+        }
+        // The sizes are still right when VMware does not answer.
+        catch (LabException) { return report; }
+    }
 
     public StorageReport Report()
     {
@@ -56,7 +91,69 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
         AddData(items);
         AddMachines(items, vmFolder);
         AddImages(items, vmFolder, imageFolder);
-        return new(vmFolder, imageFolder, [.. items]);
+        AddLeftovers(items);
+        return new(vmFolder, imageFolder, [.. items], Totals(items), Computer());
+    }
+
+    private StorageTotal[] Totals(List<StorageItem> items)
+    {
+        var inside = Path.GetFullPath(dataDirectory) + Path.DirectorySeparatorChar;
+        var vmBytes = items.Where(i => i.Group == Machines && i.Ours).Sum(i => i.Bytes);
+        var downloads = items.Where(i => i.Group == Downloads && i.Ours && !IsBackup(i.Id)).ToArray();
+        var backups = items.Where(i => IsBackup(i.Id)).ToArray();
+        var unpacked = SizeOf(Path.Combine(dataDirectory, "bundle"));
+        var program = unpacked + (Program is null ? 0 : SizeOfFile(Program));
+        // The rest of the data folder: what is in it, less what is counted under another heading.
+        var counted = downloads.Concat(backups).Concat(items.Where(i => i.Group == Machines && i.Ours))
+            .Where(i => i.Id.StartsWith(inside, StringComparison.OrdinalIgnoreCase)).Sum(i => i.Bytes);
+        var work = Math.Max(0, SizeOf(dataDirectory) - counted - unpacked);
+        return
+        [
+            new("vms", "Virtual machines", vmBytes),
+            new("downloads", "Downloads and leftovers", downloads.Sum(i => i.Bytes)),
+            new("backups", "Backup copies", backups.Sum(i => i.Bytes)),
+            new("work", "Your work and settings", work),
+            new("program", "The program", program),
+        ];
+    }
+
+    private bool IsBackup(string path) => path == BeforeUpdate || path == PreviousProgram;
+    private string BeforeUpdate => Path.Combine(dataDirectory, Services.Updating.Updater.CopyName);
+    private string? PreviousProgram => Program is null ? null : new Services.Updating.ProgramFiles(Program).Previous;
+
+    private StorageComputer Computer()
+    {
+        long memory = 0, free = 0;
+        var processors = 0;
+        // Each on its own: a figure this computer will not give must not hide the sizes.
+        try { memory = vms.Host.Memory().TotalMb; } catch (Exception e) when (e is LabException or IOException) { }
+        try { processors = vms.Host.Processors; } catch (Exception e) when (e is LabException or IOException) { }
+        try { free = vms.Host.Disk(dataDirectory).FreeMb; } catch (Exception e) when (e is LabException or IOException or ArgumentException or UnauthorizedAccessException) { }
+        return new(Environment.WorkingSet, memory, processors, free);
+    }
+
+    /// <summary>What updates leave behind: the copy of the database, the program before this one, and the download folder.</summary>
+    private void AddLeftovers(List<StorageItem> items)
+    {
+        var busy = Updating();
+        void Add_(string path, string name, string note, string lost)
+        {
+            if (File.Exists(path))
+                items.Add(new(path, Downloads, name, Path.GetDirectoryName(path)!, SizeOfFile(path), note, [], Removable: !busy, Lost: lost));
+        }
+        Add_(BeforeUpdate, "Your work as it was before the last update", "A copy of the database, made in case an update goes wrong.",
+            "You can no longer go back to your work as it was before the last update. What you have now stays.");
+        if (PreviousProgram is { } previous)
+            Add_(previous, "The version before this one", "The program you had before the last update.",
+                "You can no longer go back to that version without downloading it again.");
+        var update = Path.Combine(dataDirectory, "update");
+        var left = SizeOf(update);
+        if (left > 0)
+            items.Add(new(update, Downloads, "Left over from an update", update, left, "Only used while an update is being installed.", [],
+                Removable: !busy, Lost: "Nothing you need. The next update downloads its own files."));
+        foreach (var log in new[] { "last-failed-vmware.log", "last-failed-console.log" })
+            Add_(Path.Combine(dataDirectory, "images", log), "Log of a VM that failed to build", "Only for finding out why.",
+                "You lose the record of why that VM failed to build.");
     }
 
     public void Open(string id)
@@ -71,7 +168,12 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
         if (!confirmed) throw new LabException("Removing a file needs your explicit approval.");
         var item = Find(id);
         if (!item.Removable) throw new LabException("Veyra Labs does not remove that. Open its folder and decide there.", 403);
-        try { File.Delete(item.Id); }
+        try
+        {
+            // The one folder in the list that can be removed is the update's own.
+            if (item.Id == Path.Combine(dataDirectory, "update")) Directory.Delete(item.Id, recursive: true);
+            else File.Delete(item.Id);
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             throw new LabException("The file could not be removed. Close any program that is using it, then try again.", 409);
@@ -92,27 +194,14 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
         catch (System.ComponentModel.Win32Exception) { throw new LabException(failed); }
     }
 
+    // Only the folder and the program: what is inside the folder is listed part by part under "Delete data".
     private void AddData(List<StorageItem> items)
     {
-        string At(params string[] parts) => Path.Combine([dataDirectory, .. parts]);
-        void Entry(string path, string name, string note, long bytes, string folder) =>
-            items.Add(new(path, Data, name, folder, bytes, note, []));
-
-        Entry(dataDirectory, "Data folder", "Everything below, and the app's small settings files. Without it the app starts as new.",
-            SizeOf(dataDirectory), dataDirectory);
-        var database = new[] { "veyralabs.db", "veyralabs.db-wal", "veyralabs.db-shm" }.Sum(f => SizeOfFile(At(f)));
-        if (database > 0)
-            Entry(At("veyralabs.db"), "History and settings", "Your work, registered labs and AI settings. Clear parts of it under Advanced, Your data.", database, dataDirectory);
-        if (Directory.Exists(At("ssh")))
-            Entry(At("ssh"), "Lab SSH key", "Without it the app cannot reach your lab VMs until you run the setup script on each with a new key.", SizeOf(At("ssh")), At("ssh"));
-        if (Directory.Exists(At("investigations")))
-            Entry(At("investigations"), "Investigations", "Generated cases and their logs. Clear them under Advanced, Your data.", SizeOf(At("investigations")), At("investigations"));
-        if (Directory.Exists(At("bundle")))
-            Entry(At("bundle"), "Unpacked program files", "Written again whenever the app starts.", SizeOf(At("bundle")), At("bundle"));
-        if (Directory.Exists(At(OpenBench.BenchService.FolderName)))
-            Entry(At(OpenBench.BenchService.FolderName), "Bench", "The rack and saved setups. Clear them under Advanced, Your data.", SizeOf(At(OpenBench.BenchService.FolderName)), At(OpenBench.BenchService.FolderName));
-        foreach (var log in new[] { "last-failed-vmware.log", "last-failed-console.log" }.Select(f => At("images", f)).Where(File.Exists))
-            items.Add(new(log, Data, "Log of a VM that failed to build", At("images"), SizeOfFile(log), "Only for finding out why. Safe to remove.", [], Removable: true));
+        items.Add(new(dataDirectory, Data, "Data folder", dataDirectory, SizeOf(dataDirectory),
+            "Your work, settings, keys and downloads. Without it the app starts as new.", []));
+        if (Program is not null && File.Exists(Program))
+            items.Add(new(Program, Data, "The program", Path.GetDirectoryName(Program)!, SizeOfFile(Program),
+                "To uninstall, close Veyra Labs and delete it.", []));
     }
 
     private void AddMachines(List<StorageItem> items, string vmFolder)
@@ -140,9 +229,34 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
             // A .vmx that sits directly in the VM folder shares it with others, so only the folder's own files count.
             var bytes = string.Equals(folder, Path.GetFullPath(vmFolder is { Length: > 0 } ? vmFolder : folder), StringComparison.OrdinalIgnoreCase)
                 ? Files(folder).Sum(SizeOfFile) : SizeOf(folder);
+            var (memory, processors) = Given(vmx);
             items.Add(new(vmx, Machines, Path.GetFileNameWithoutExtension(vmx), folder, bytes,
-                $"{use}{count} To delete it, use VMware: Manage, then Delete from Disk.", [.. tags]));
+                $"{use}{count}", [.. tags],
+                Ours: tags.Count > 0, MemoryMb: memory, Processors: processors));
         }
+        foreach (var machine in Connected())
+            items.Add(new($"connected:{machine.Name}", Machines, machine.Name, "", 0,
+                $"You connected it at {machine.Address}. Veyra Labs does not know where its files are, so they are not counted.", ["Connected by you"]));
+    }
+
+    // What the VM's settings file gives it. VMware leaves the processor line out when there is one.
+    private static (int MemoryMb, int Processors) Given(string vmx)
+    {
+        try
+        {
+            if (!File.Exists(vmx)) return default;
+            int memory = 0, processors = 1;
+            foreach (var line in File.ReadLines(vmx))
+            {
+                var at = line.IndexOf('=');
+                if (at < 0 || !int.TryParse(line[(at + 1)..].Trim().Trim('"'), out var value)) continue;
+                var key = line[..at].Trim();
+                if (key.Equals("memsize", StringComparison.OrdinalIgnoreCase)) memory = value;
+                else if (key.Equals("numvcpus", StringComparison.OrdinalIgnoreCase)) processors = value;
+            }
+            return (memory, processors);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return default; }
     }
 
     private void AddImages(List<StorageItem> items, string vmFolder, string imageFolder)
@@ -159,12 +273,15 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
                 || name.StartsWith(RealTools.RockyImage.FileName, StringComparison.OrdinalIgnoreCase);
             // The data folder can be any folder, so even there only the file the app downloads counts.
             var made = downloaded && (string.Equals(folder, Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase) || MadeFiles.Contains(dataDirectory, path));
-            if (name.EndsWith(".part", StringComparison.OrdinalIgnoreCase) && !made) continue;
-            var note = made ? "New VMs are made from it. Safe to remove; it is downloaded again when needed."
+            var part = name.EndsWith(".part", StringComparison.OrdinalIgnoreCase);
+            if (part && !made) continue;
+            var note = part ? "A download that has not finished."
+                : made ? "An install image. New VMs are made from it."
                 : name.Equals("veyra-setup.iso", StringComparison.OrdinalIgnoreCase)
                     ? "The setup disc for this VM. Not needed once the VM is set up and the disc is disconnected."
                     : "Veyra Labs did not download this. An installer image is only needed to install another VM from it.";
-            items.Add(new(path, Images, name, folder, SizeOfFile(path), note, made ? ["Downloaded by Veyra Labs"] : [], Removable: made));
+            items.Add(new(path, Downloads, name, folder, SizeOfFile(path), note, made ? ["Downloaded by Veyra Labs"] : [], Removable: made,
+                Lost: !made ? "" : part ? "That download starts again next time." : "It is downloaded again when you next make a VM.", Ours: made));
         }
     }
 

@@ -125,7 +125,13 @@ builder.Services.AddHostedService(p => p.GetRequiredService<IdleShutdown>());
 builder.Services.AddInvestigations(dataDirectory);
 builder.Services.AddSingleton(p => ActivatorUtilities.CreateInstance<DataCleaner>(p, dataDirectory));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, DataJson.Default));
-builder.Services.AddSingleton(p => new StorageView(dataDirectory, p.GetRequiredService<Store>(), p.GetRequiredService<Provisioner>()));
+builder.Services.AddSingleton(p => new StorageView(dataDirectory, p.GetRequiredService<Store>(), p.GetRequiredService<Provisioner>())
+{
+    Program = p.GetRequiredService<InstallSetup>().Program,
+    Updating = () => p.GetRequiredService<Updater>().Busy,
+    Connected = () => p.GetRequiredService<RealLabs>().Connected(),
+    Vmrun = p.GetRequiredService<IVmrun>(),
+});
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, StorageJson.Default));
 
 builder.Services.AddSingleton<Updates>();

@@ -156,7 +156,7 @@ Desktop light or dark, in All settings and first in a simulated desktop's own Ap
 
 ## Data and reset
 Words: data backup stored privacy reset delete wipe clear history where folder
-Everything is kept on this computer. Settings, Advanced shows where your data is and has the reset options. Export progress there saves finished work to a file; Import progress adds such a file back without changing what is already here.
+Everything is kept on this computer. Settings, Storage shows what is kept, how large it is, what memory the VMs may use and where your data is, and it deletes data. Export progress there saves finished work to a file; Import progress adds such a file back without changing what is already here.
 
 ## The lab partner
 Words: partner helper assistant panel window dock float shortcut explain stuck

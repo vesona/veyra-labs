@@ -350,6 +350,58 @@ public sealed class ProvisioningTests : IDisposable
     }
 
     [Fact]
+    public void TheTotalsCountOnlyWhatIsTheAppsAndVmsSayWhatTheyMayUse()
+    {
+        var mine = Path.Combine(_root, "vms", "mine");
+        var theirs = Path.Combine(_root, "vms", "theirs");
+        Directory.CreateDirectory(mine);
+        Directory.CreateDirectory(theirs);
+        File.WriteAllText(Path.Combine(mine, "mine.vmx"), "memsize = \"4096\"\nnumvcpus = \"2\"\n");
+        File.WriteAllText(Path.Combine(theirs, "theirs.vmx"), "memsize = \"1024\"\n");
+        File.WriteAllBytes(Path.Combine(theirs, "disk.vmdk"), new byte[5000]);
+        MadeFiles.Add(_root, Path.Combine(mine, "mine.vmx"));
+        File.WriteAllBytes(Path.Combine(_root, VeyraLabs.Api.Services.Updating.Updater.CopyName), new byte[300]);
+        var view = new StorageView(_root, _store, _provisioner) { Connected = () => [new("Two servers", "192.168.40.128")] };
+
+        var report = view.Report();
+
+        var made = report.Items.Single(i => i.Id.EndsWith("mine.vmx", StringComparison.Ordinal));
+        Assert.Equal((true, 4096, 2), (made.Ours, made.MemoryMb, made.Processors));
+        var other = report.Items.Single(i => i.Id.EndsWith("theirs.vmx", StringComparison.Ordinal));
+        Assert.Equal((false, 1024, 1), (other.Ours, other.MemoryMb, other.Processors));
+        Assert.Contains(report.Items, i => i is { Name: "Two servers", Ours: true, Bytes: 0, Folder: "" });
+        Assert.Equal(made.Bytes, report.Totals.Single(t => t.Id == "vms").Bytes);
+        Assert.Equal(300, report.Totals.Single(t => t.Id == "backups").Bytes);
+    }
+
+    [Fact]
+    public void LeftoversOfAnUpdateCanBeRemovedButNotWhileOneRuns()
+    {
+        var program = Path.Combine(_root, "app", "VeyraLabs.Api");
+        var previous = program + ".previous";
+        var update = Path.Combine(_root, "update");
+        var copy = Path.Combine(_root, VeyraLabs.Api.Services.Updating.Updater.CopyName);
+        Directory.CreateDirectory(Path.GetDirectoryName(program)!);
+        Directory.CreateDirectory(update);
+        foreach (var file in new[] { program, previous, copy, Path.Combine(update, "LICENSE") }) File.WriteAllText(file, "x");
+        var updating = true;
+        var view = new StorageView(_root, _store, _provisioner) { Program = program, Updating = () => updating };
+
+        foreach (var id in new[] { previous, copy, update })
+            Assert.Equal(403, Assert.Throws<LabException>(() => view.Remove(id, true)).Status);
+        updating = false;
+        Assert.Equal(403, Assert.Throws<LabException>(() => view.Remove(program, true)).Status);
+        foreach (var id in new[] { previous, copy, update })
+        {
+            Assert.NotEmpty(view.Report().Items.Single(i => i.Id == id).Lost);
+            view.Remove(id, true);
+        }
+
+        Assert.False(File.Exists(previous) || File.Exists(copy) || Directory.Exists(update));
+        Assert.True(File.Exists(program));
+    }
+
+    [Fact]
     public void The_Rocky_disc_the_app_downloaded_can_be_removed_too()
     {
         var disc = Path.Combine(_root, "images", VeyraLabs.Api.RealTools.RockyImage.FileName);

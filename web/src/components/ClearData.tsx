@@ -20,6 +20,11 @@ const attemptParts = ['problems', 'projects', 'investigations']
 const browserKeys = (part: string, storage: Storage) => Object.keys(storage).filter((key) =>
   key.startsWith('veyralabs') && (keptAs(key)?.part ?? 'preferences') === part)
 
+/** Everything this browser keeps for Veyra Labs, counted as two bytes a character. */
+export const browserTotal = () => [localStorage, sessionStorage]
+  .flatMap((s) => Object.keys(s).filter((k) => k.startsWith('veyralabs')).map((k) => (k.length + (s.getItem(k)?.length ?? 0)) * 2))
+  .reduce((a, b) => a + b, 0)
+
 /** Drops what the browser kept about attempts that are gone. */
 async function forgetAttempts() {
   const left = (await request<{ id: string }[]>('/api/attempts')).map((a) => a.id)

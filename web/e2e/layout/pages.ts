@@ -129,10 +129,10 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByRole('list', { name: 'The job now' })).toBeVisible()
   },
   'the storage page with long machine names': async (page) => {
-    const machine = (name: string, bytes: number, ...tags: string[]) => ({ id: name, group: 'vms', name, folder: `D:\\Virtual Machines\\${name}`, bytes, note: 'A registered lab.', tags, removable: false })
+    const machine = (name: string, bytes: number, ...tags: string[]) => ({ id: name, group: 'vms', name, folder: `D:\\Virtual Machines\\${name}`, bytes, note: 'A registered lab.', tags, removable: false, lost: '', ours: true, memoryMb: 4096, processors: 2, running: tags.length > 0 })
     await page.route('**/api/storage', (route) => route.fulfill({ json: { vmFolder: 'D:\\Virtual Machines', imageFolder: 'D:\\Images', items: [
       machine('Ubuntu', 9_000_000_000), machine('Ubuntu Server 26.04 LTS 64-bit for practice', 31_500_000_000), machine('veyralab-rocky-10-with-containers-baseline', 120_000_000_000, 'Registered lab'),
-    ] } }))
+    ], totals: [{ id: 'vms', label: 'Virtual machines', bytes: 160_500_000_000 }], computer: { appMemoryBytes: 70_000_000, memoryMb: 32_768, processors: 24, diskFreeMb: 400_000 } } }))
     await page.goto('/settings/storage')
     await expect(page.getByText('veyralab-rocky-10-with-containers-baseline', { exact: true })).toBeVisible()
   },

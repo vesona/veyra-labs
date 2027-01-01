@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 const stored = () => Object.keys(localStorage).filter((k) => k.startsWith('veyralabs.reports') || k.startsWith('veyralabs.progress.'))
 
 test('what the 3D places saved is exported, imported and deleted', async ({ page }) => {
-  await page.goto('/settings/advanced')
+  await page.goto('/settings/storage')
   await page.evaluate(() => {
     localStorage.setItem('veyralabs.progress.new-starter', 'done')
     localStorage.setItem('veyralabs.reports', '[]')

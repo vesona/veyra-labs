@@ -22,9 +22,23 @@ were still open in it.
 Closing the app during this, or a full disk, loses nothing: the larger copies stay, and the next start goes on with them.
 A saved server that is damaged does not keep the app from starting. Its problem says so, and **Start over** sets it up again.
 
+## What takes room
+
+Settings, **Storage** measures everything when the page is opened, never at start.
+
+| Part of the page | What is in it |
+| --- | --- |
+| In total | Virtual machines, downloads, backup copies, your data and the program, with the sum. The app's memory now, and the memory and processors the VMs that are on may use |
+| Virtual machines | VMs the app made, registered labs and machines connected by address, with their size and the most memory and processors their settings allow. Other VMs in the VM folder are folded away and not counted |
+| Downloads and backups | Images the app downloaded, the database copy and the program from before the last update, files left by an update, logs of failed builds. Each can be removed after a question that says what is lost. During an update none can |
+| Your data | The data folder and the program, export and import, and Delete data |
+
+A VM's size is its folder on disk, snapshots and memory file included. A machine connected by address shows no size.
+The app never deletes a VM. A copy that is not a published download lists no program.
+
 ## Moving progress
 
-Settings, Advanced: **Export progress** on one copy, **Import progress** on the other.
+Settings, Storage: **Export progress** on one copy, **Import progress** on the other.
 
 | In the file | Not in the file |
 | --- | --- |
@@ -40,5 +54,5 @@ Real machine passes are kept in the data folder and are not in the file either.
 
 ## Deleting
 
-Settings, Advanced, **Delete data** removes chosen parts after you type the phrase shown. It never touches VMs,
+Settings, Storage, **Delete data** removes chosen parts after you type the phrase shown. It never touches VMs,
 snapshots or AI models.

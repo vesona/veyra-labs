@@ -60,13 +60,17 @@ public static class GeneralApi
         api.MapPost("/progress/import", (HttpRequest request, ProgressTransfer progress) => progress.ImportAsync(request.Body, request.HttpContext.RequestAborted));
         api.MapGet("/data", (DataCleaner data) => data.Summary());
         api.MapPost("/data/clear", (ClearRequest request, DataCleaner data) => data.ClearAsync(request));
-        api.MapGet("/storage", (StorageView storage) => storage.Report());
+        api.MapGet("/storage", (StorageView storage, CancellationToken cancel) => storage.ReportAsync(cancel));
         api.MapPost("/storage/open", (StorageRequest r, StorageView storage) =>
         {
             storage.Open(r.Id);
             return Results.NoContent();
         });
-        api.MapPost("/storage/remove", (StorageRequest r, StorageView storage) => storage.Remove(r.Id, r.Confirmed));
+        api.MapPost("/storage/remove", (StorageRequest r, StorageView storage) =>
+        {
+            storage.Remove(r.Id, r.Confirmed);
+            return storage.ReportAsync();
+        });
         // Appearance choices live with the app's data, so they survive a cleared or different browser.
         api.MapGet("/preferences", (Store store) => Results.Content(store.Preferences(), "application/json"));
         api.MapPut("/preferences", async (JsonElement preferences, SettingsService settings, CancellationToken cancel) =>

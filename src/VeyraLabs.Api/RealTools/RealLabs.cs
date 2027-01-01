@@ -72,6 +72,11 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
         }
     }
 
+    /// <summary>The machines the learner set up and connected themselves.</summary>
+    public IEnumerable<ConnectedMachine> Connected() =>
+        All().Where(s => s.Value.Vmx is not { Length: > 0 } && s.Value.Address is { Length: > 0 })
+            .Select(s => new ConnectedMachine(RealExercise.All.FirstOrDefault(e => e.Id == s.Key)?.Title ?? s.Key, s.Value.Address));
+
     public RealView View(string id)
     {
         var exercise = RealExercise.Get(id);

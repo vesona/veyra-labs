@@ -123,8 +123,8 @@ export const sections = [
       { to: '/settings#labs', label: 'Lab VMs', note: 'Add and check your own VMs' },
       { to: '/settings/appearance', label: 'Appearance', note: 'Themes, reading, terminal, scrolling' },
       { to: '/settings/advanced', label: 'Advanced', note: 'Limits, history and reset' },
-      { to: '/settings/storage', label: 'Storage', note: 'Folders, sizes and what is safe to remove' },
-      { to: '/settings/advanced#data', label: 'Your data', note: 'Where it is kept, and clearing it' },
+      { to: '/settings/storage', label: 'Storage', note: 'Space, memory and what you can remove' },
+      { to: '/settings/storage#data', label: 'Your data', note: 'Moving, and clearing it' },
     ],
   },
 ]

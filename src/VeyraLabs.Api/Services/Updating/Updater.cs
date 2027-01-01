@@ -52,6 +52,9 @@ public sealed class Updater(InstallSetup setup, Updates updates, HttpMessageHand
     /// <summary>The install in progress, for tests to wait on.</summary>
     public Task Work { get; private set; } = Task.CompletedTask;
 
+    /// <summary>True while an update is downloading, checking or putting the new program in place.</summary>
+    public bool Busy { get { lock (_gate) return _stage is not ("idle" or "failed"); } }
+
     public InstallState State()
     {
         var why = WhyNot();

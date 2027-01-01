@@ -135,7 +135,7 @@
       "walk": [
         {
           "command": "sudo blkid -s LABEL /dev/vdc2",
-          "note": "The label of the ext4 filesystem. A UUID or a label changes if you format again.",
+          "note": "The label of the ext4 filesystem. Both are stored in the filesystem, so formatting again gives a new UUID and drops the label unless you set it again.",
           "output": "/dev/vdc2: LABEL=\"archive\""
         }
       ],

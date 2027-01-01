@@ -44,7 +44,7 @@
         "**SSH** (secure shell) is a protected connection to another machine. What travels over it is **encrypted**: scrambled, so that nobody on the way can read it.",
         "The service `sshd` waits on the other machine, on port 22. The command `ssh` on your side connects to it. In this practice setup the other machine is `serverb`.",
         "After you sign in, every command runs over there, until you type `exit`. The prompt names the machine you are on. Look at it before you change anything.",
-        "The first time, `ssh` shows the server's **host key**, a code that identifies that machine, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`.",
+        "Each server has a **host key** that identifies it. The first time, `ssh` shows a **fingerprint**, a short code made from that key, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`.",
         "If the key later differs, `ssh` warns loudly and refuses. The machine may have been installed again, or something sits in between. Find out which before you remove the old entry."
       ],
       "list": [

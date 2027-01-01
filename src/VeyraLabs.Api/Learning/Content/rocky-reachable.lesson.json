@@ -38,7 +38,7 @@
         "A service can work perfectly on its own machine and still be out of reach for everyone else. So test twice: on the server, and from another machine.",
         "`curl` asks a web server for a page. `localhost` means this machine. The request then never passes the firewall's rules for outsiders.",
         "To test from outside, run a command on the second machine, `serverb`, with `ssh`. The [SSH lesson](/learn/rhcsa-ssh) teaches it later. The password of student there is student.",
-        "How a connection fails says something. **Connection refused** means nothing is listening. **No route to host** from a machine that answers `ping` is often the firewall. Waiting and then **timed out** means no answer comes back."
+        "How a connection fails says something. **Connection refused** usually means that nothing is listening on that port. **No route to host** from a machine that answers `ping` is often the firewall. Waiting and then **timed out** means no answer comes back."
       ],
       "list": [
         "- `curl http://localhost/`: ask this machine's web server\n- `ssh student@serverb <command>`: run one command on `serverb`\n- `curl -sS -m 5 http://servera/`: ask the server by name, and wait 5 seconds at most\n- `curl -v`: show each stage of the attempt"

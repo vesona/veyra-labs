@@ -171,7 +171,7 @@
         }
       ],
       "more": [
-        "Red Hat's documentation says that the RHEL journal is not kept by default. Some cloud images already have the folder, so always look."
+        "Red Hat says that by default the RHEL journal is not kept after a restart. Some cloud images already have the folder, so always look."
       ]
     },
     {

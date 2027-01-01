@@ -29,7 +29,7 @@
       "title": "What a firewall decides",
       "text": [
         "A connection from the network is aimed at a **port**, a number that says which program it is for. Web pages normally use port 80, and SSH, for signing in, uses port 22.",
-        "Data travels in one of two ways, called **protocols**. **TCP** checks that everything arrives, and web and SSH use it. **UDP** sends without checking. A port is written with its protocol, such as `80/tcp`.",
+        "Most data travels in one of two ways, called **protocols**. **TCP** checks that everything arrives, and web and SSH use it. **UDP** sends without checking. A port is written with its protocol, such as `80/tcp`.",
         "A **firewall** decides which connections may come in. On Rocky it is the service **firewalld**, and you talk to it with `firewall-cmd`. What is not allowed is turned away.",
         "For common ports firewalld has names, called **services**: `http` stands for `80/tcp`. Allowing a port starts no program. Something still has to be waiting on that port."
       ],

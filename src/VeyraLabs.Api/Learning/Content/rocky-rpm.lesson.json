@@ -177,7 +177,7 @@
       "steps": [
         {
           "type": "rpm -K tree-2.1.0-8.el10.x86_64.rpm",
-          "see": "This package file is in your folder. `OK` means it is undamaged, and its signature matches a trusted key.",
+          "see": "This package file is in your folder. `digests OK` means it is undamaged, and `signatures OK` that it is signed by a trusted key. A file with no signature shows only `digests OK`.",
           "output": "tree-2.1.0-8.el10.x86_64.rpm: digests signatures OK"
         },
         {

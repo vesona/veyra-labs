@@ -10,7 +10,7 @@ sites, server security, SQL and Python tasks, more jobs in the 3D places, and RH
 ([notes](release-notes-0.6.7.md)). Before it, 0.6.6 added the RHCSA track, seven Windows Server jobs and four network
 incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update now", and
 0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 95 tickets, 199 RHCSA tasks (23 of them on real machines) and
-five mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 166 lessons, over 800 questions, 33 investigations and
+five mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 168 lessons, over 800 questions, 33 investigations and
 six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
 listed under unfinished work.
 
@@ -21,7 +21,7 @@ task with its files stayed.
 
 What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever works on it next:
 
-- All 166 lessons follow [agents/lesson.md](agents/lesson.md): what it is, commands and options, a few examples, goals to work out
+- All 168 lessons follow [agents/lesson.md](agents/lesson.md): what it is, commands and options, a few examples, goals to work out
   alone, and "Mixed practice" last. Tests keep the shape, and every command of a Linux lesson prints on the practice server what the
   lesson shows. "Before you start" is on the 53 RHCSA lessons only.
 - The 22 Windows lessons have no practice terminal. Their goals are read-only commands on the learner's own PC, or records to judge.

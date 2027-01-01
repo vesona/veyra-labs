@@ -155,7 +155,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
           <button type="button" onClick={() => void navigator.clipboard.writeText(shown.map((l) => l.text).join('\n')).then(() => setHint('Copied.'))}>Copy all</button>
         </div>
         <div className="term-log" role="log" tabIndex={0} aria-label="Output" data-lenis-prevent onMouseUp={() => { if (!String(getSelection())) input.current?.focus() }}>
-          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || (completes && /^[\w-]+(\([\w-]+\))?[#>] /.test(l.text)) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^[\w-]+ : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
+          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || (completes && /^[\w-]+(\([\w-]+\))?[#>] /.test(l.text)) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^([A-Za-z]+-\w+|[a-z][a-z0-9.]*) : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
           <div ref={end} />
         </div>
         <p className="term-hint" role="status">{hint}</p>

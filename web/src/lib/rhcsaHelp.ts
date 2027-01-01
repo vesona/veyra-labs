@@ -7,6 +7,8 @@
 const HELP: [task: RegExp, lessons: string[], pages: string[]][] = [
   [/^exam-/, [], []],
   // Days 1 to 3 of the plan: tasks that need more than their subject's row below says.
+  [/^files-first-folder/, ['files'], ['cp(1)', 'mv(1)', 'mkdir(1)']],
+  [/^files-first-edit/, ['editing'], ['vim(1)']],
   [/^docs-account/, ['documentation', 'users'], []],
   [/^docs-info-page/, ['documentation', 'redirection', 'grep'], []],
   [/^docs-password-policy/, ['documentation', 'users', 'editing'], []],

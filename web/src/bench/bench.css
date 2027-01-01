@@ -66,7 +66,9 @@
 /* The switch's console fills the box it stands in, so that the line being typed stays in sight under the output. */
 .bench-console { display: flex; min-height: 12rem; flex: 1 1 0; flex-direction: column; }
 .bench-console > .term { height: auto; min-height: 0; flex: 1; }
-.bench-wire { flex: 2 1 0; min-height: 12rem; }
+/* On a narrow screen it is as tall as it needs, and a long list scrolls inside it. */
+.bench-wire { flex: none; max-height: 24rem; }
+@media (min-width: 64rem) { .bench-wire { flex: 2 1 0; min-height: 12rem; max-height: none; } }
 
 /* The marks stand along a line that ends at now. */
 .bench-timeline { display: flex; flex: 1; gap: 1.5rem; min-width: 12rem; overflow-x: auto; font-size: 0.8125rem; white-space: nowrap; }

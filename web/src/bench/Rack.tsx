@@ -116,9 +116,13 @@ export default function Rack({ view, chosen, choose, plugging, port, unplug, ask
             <path className="bench-cable" d={p.d} />
             {plugging.taking && <path className="bench-grab" d={p.d} onClick={() => unplug(p.cable.id)} />}
             {lit && <path key={last!.number} className={cn('bench-pulse', lit.back && 'is-back')} d={p.d} pathLength={100} />}
-            {lit && <g transform={`translate(${Math.max(lit.x, lit.text.length * 3.5 + 6)} ${lit.y})`}>
-              <rect x={-lit.text.length * 3.5 - 5} y={-8} width={lit.text.length * 7 + 10} height={16} /><text textAnchor="middle" y={4}>{lit.text}</text>
-            </g>}
+          </g>
+        })}
+        {/* After every cable, so that none is drawn over a word. */}
+        {paths.map((p) => {
+          const lit = word(p.cable)
+          return lit && <g key={p.cable.id} transform={`translate(${Math.max(lit.x, lit.text.length * 3.5 + 6)} ${lit.y})`}>
+            <rect x={-lit.text.length * 3.5 - 5} y={-8} width={lit.text.length * 7 + 10} height={16} /><text textAnchor="middle" y={4}>{lit.text}</text>
           </g>
         })}
       </svg>

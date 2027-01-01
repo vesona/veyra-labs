@@ -4,6 +4,9 @@ import { Button } from '../components/ui'
 import { field } from '../builder/RouterPage'
 import { clockTime, isMachine, resultTone, type Line, type View } from './bench'
 
+// Close together on a phone, so that the result is in sight without scrolling.
+const cell = 'px-1.5 first:pl-3 sm:px-3'
+
 export default function Wire({ view, lines, asking, ask }: {
   view: View; lines: Line[]; asking?: { from: string; to: string }; ask: (next?: { from: string; to: string }) => void
 }) {
@@ -28,11 +31,11 @@ export default function Wire({ view, lines, asking, ask }: {
       <div className="min-h-20 flex-1 overflow-auto">
         {shown.length === 0 ? <p className="px-4 py-3 text-sm text-muted">Nothing yet. Try <code>ping</code> or <code>curl</code> from one machine to another.</p> : (
           <table className="w-full font-mono text-[0.8125rem]">
-            <thead><tr className="text-left">{['Time (UTC)', 'From', 'To', 'What', 'Result'].map((h) => <th key={h} scope="col" className="label px-3 py-1.5">{h}</th>)}</tr></thead>
+            <thead><tr className="text-left">{['Time (UTC)', 'From', 'To', 'What', 'Result'].map((h) => <th key={h} scope="col" className={`label ${cell} py-1.5`}>{h}</th>)}</tr></thead>
             <tbody>{shown.map((l) => (
               <tr key={l.number} className="border-t border-line align-top">
-                <td className="px-3 py-1">{clockTime(l.at)}</td><td className="px-3 py-1">{l.from}</td><td className="px-3 py-1">{l.to}</td>
-                <td className="px-3 py-1">{l.what}</td><td className={`px-3 py-1 ${resultTone(l.result)}`}>{l.result}</td>
+                <td className={`${cell} py-1`}>{clockTime(l.at)}</td><td className={`${cell} py-1`}>{l.from}</td><td className={`${cell} py-1`}>{l.to}</td>
+                <td className={`${cell} py-1`}>{l.what}</td><td className={`${cell} py-1 ${resultTone(l.result)}`}>{l.result}</td>
               </tr>
             ))}</tbody>
           </table>

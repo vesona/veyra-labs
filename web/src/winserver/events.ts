@@ -48,7 +48,7 @@ const events: Event[] = [
   signIn(12, 'Administrator', 2, ['DC01', '127.0.0.1']),
   signIn(47, 'dana', 3, ['PC-ACC-01', '192.168.10.31'], ['0xC000006D', '0xC000006A', 'Unknown user name or bad password.']),
   signIn(75, 'Administrator', 10, ['PC-ACC-01', '192.168.10.31']),
-  signIn(118, 'omar', 3, ['APP01', '192.168.10.11']),
+  signIn(118, 'omar', 3, ['APP01', '192.168.10.20']),
   signIn(610, 'dana', 7, ['PC-ACC-01', '192.168.10.31']),
   signIn(1441, 'Administrator', 5, ['DC01', '-']),
   event('Application', 25, 16384, 4, 'Microsoft-Windows-Security-SPP', 'Successfully scheduled Software Protection service for re-start at 2027-01-05T09:35:00Z. Reason: RulesEngine.'),

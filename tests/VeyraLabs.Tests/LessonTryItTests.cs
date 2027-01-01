@@ -86,7 +86,8 @@ public partial class LessonTryItTests
             void Run(string line, string expected)
             {
                 var result = shell.Run(line);
-                var said = result.Output + result.Error;
+                var said = NoCommitIds(line, result.Output + result.Error);
+                expected = NoCommitIds(line, expected);
                 var there = Words(said.Replace("'", "")).ToHashSet();
                 var missing = Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {line}: not printed: {string.Join(' ', missing)}\n{said}");
@@ -102,6 +103,7 @@ public partial class LessonTryItTests
                     var result = shell.Run(line);
                     said.Append(result.Output).Append(result.Error).Append('\n');
                 }
+                if (GitCommand().IsMatch(command)) (expected, said) = (NoCommitIds(command, expected), new(NoCommitIds(command, said.ToString())));
                 var there = Words(said.ToString().Replace("'", "")).ToHashSet();
                 var missing = Words(expected.Replace("'", "")).Where(w => !there.Contains(w)).ToArray();
                 if (missing.Length > 0) broken.Add($"{lesson.Id}: {name}: not printed: {string.Join(' ', missing)}\n{said}");
@@ -152,6 +154,15 @@ public partial class LessonTryItTests
         }
         LessonMachines.Forget(lesson.Id);
     }
+
+    /// <summary>A Git commit id holds the time of the commit, so it differs on every run.</summary>
+    private static string NoCommitIds(string command, string text) => GitCommand().IsMatch(command) ? CommitId().Replace(text, "id") : text;
+
+    [GeneratedRegex(@"(^|&& |\n)git ")]
+    private static partial Regex GitCommand();
+
+    [GeneratedRegex(@"\b[0-9a-f]{7,40}\b")]
+    private static partial Regex CommitId();
 
     private static IEnumerable<string> Words(string text) =>
         Number().Replace(Id().Replace(Day().Replace(Left().Replace(text, "From now: later"), "day"), "id"), "0")

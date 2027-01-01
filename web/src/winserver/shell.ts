@@ -5,8 +5,7 @@
  */
 import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
 import { cmdlet as named, positions } from './cmdlets'
-import { HOME } from './computer'
-import type { Server } from './model'
+import { HOME, type Server } from './model'
 
 /**
  * One object in a pipe: what kind it is, what it stands for, and what it shows. A view names the columns of the usual
@@ -22,7 +21,9 @@ export type Obj = { kind: string; ref: string; props: Record<string, unknown>; s
   /** Columns that Windows sets to the right under their headings, such as yes-or-no settings of the network commands. */
   right?: string[]
   /** What a list shows, under which labels, when that is not every property by its own name. */
-  listed?: [label: string, property: string][] }
+  listed?: [label: string, property: string][]
+  /** How the usual table or list words a value, where that is not the value itself, such as a size in GB. */
+  shown?: Record<string, string> }
 export type Secure = { secure: string }
 export type Value = string | boolean | number | Secure | Obj | Value[] | undefined
 
@@ -71,7 +72,7 @@ export const prompt = 'PS C:\\>'
 
 /** How each kind of object is shown when the pipe does not choose: a table of these, or a list of everything. */
 const views: Record<string, string[] | 'list'> = {
-  ADGroup: 'list', ADMember: 'list', ADUser: 'list', ADObject: 'list', TestNet: 'list', PortFilter: 'list',
+  ADGroup: 'list', ADMember: 'list', ADUser: 'list', ADObject: 'list', TestNet: 'list', PortFilter: 'list', TaskAction: 'list', TaskPrincipal: 'list', TaskSettings: 'list', TaskInfo: 'list', Registry: 'list',
 }
 
 const isObj = (v: Value): v is Obj => typeof v === 'object' && !!v && 'kind' in v
@@ -99,6 +100,9 @@ function valueOf(session: Session, word: string): Value {
   if (/^\$true$/i.test(word)) return true
   if (/^\$false$/i.test(word)) return false
   if (/^\$null$/i.test(word)) return undefined
+  // The two variables of Windows itself that lessons use.
+  const env = /^\$env:(temp|username)((?:\\.*)?)$/i.exec(word)
+  if (env) return (env[1].toLowerCase() === 'temp' ? `${HOME}\\AppData\\Local\\Temp` : 'Administrator') + env[2]
   // Kept by PowerShell itself, and not to be set.
   const home = /^\$home((?:\\.*)?)$/i.exec(word)
   if (home) return HOME + home[1]
@@ -219,7 +223,7 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
     server: whatIf ? structuredClone(session.server) : session.server,
     named: Object.fromEntries(Object.entries(given.named).map(([k, v]) => [k, k === 'filter' || k === 'filterhashtable' ? v : values(session, v)])),
     // Get-CimInstance has a filter language of its own, which it reads itself.
-    passes: directoryFilter(session, (cmdlet.name === 'Get-CimInstance' ? undefined : given.named.filter) ?? '*'),
+    passes: directoryFilter(session, (['Get-CimInstance', 'Get-ChildItem'].includes(cmdlet.name) ? undefined : given.named.filter) ?? '*'),
     loose: given.loose.map((w) => values(session, w)),
     input, fail, whatIf,
     print: (...lines) => { session.out.push(...lines) },
@@ -311,14 +315,14 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
     const first = whole.split('\n')[0].trimEnd()
     return form === 'list' || !room || (first === whole && whole.length <= room) ? whole : `${first.slice(0, room - 3)}...`
   }
-  const rows = objects.map((o) => (listed?.map(([, p]) => p) ?? names).map((n) => short(o, n, text(prop(o, n)))))
+  const rows = objects.map((o) => (listed?.map(([, p]) => p) ?? names).map((n) => short(o, n, (only.length ? undefined : o.shown?.[n]) ?? text(prop(o, n)))))
   const titles = listed?.map(([label]) => label) ?? names.map((n) => Object.keys(objects[0].props).find((k) => k.toLowerCase() === n.toLowerCase()) ?? n)
   if (form === 'list') {
     const wide = Math.max(...titles.map((t) => t.length))
     session.out.push('', ...rows.flatMap((row) => [...row.flatMap((v, i) => wrapped(v, LINE - wide - 3).map((part, n) => `${n ? ' '.repeat(wide + 3) : `${titles[i].padEnd(wide)} : `}${part}`.trimEnd())), '']))
     return
   }
-  const heads = titles.map((t) => (objects[0].titles?.[t] ?? t).split('\n'))
+  const heads = titles.map((t) => ((only.length ? undefined : objects[0].titles?.[t]) ?? t).split('\n'))
   const widths = titles.map((_, i) => Math.max((only.length ? undefined : objects[0].widths?.[i]) ?? 0, ...heads[i].map((h) => h.length), ...rows.map((r) => r[i].length)) + 1)
   // PowerShell sets a column of numbers to the right.
   const named = (some: string[] | undefined, n: string) => !!some?.some((one) => one.toLowerCase() === n.toLowerCase())

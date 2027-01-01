@@ -5,7 +5,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 /** An example for each address with a part to fill in. An empty list is filled from screens below. */
 const examples: Record<string, string[]> = {
-  '/learn/:id': ['/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/learn/rhcsa-files', '/learn/rhcsa-sudo', '/learn/rhcsa-grep', '/learn/windows-dns', '/learn/windows-permissions', '/learn/windows-event-log', '/learn/windows-firewall', '/learn/windows-pc-network'],
+  '/learn/:id': ['/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/learn/rhcsa-files', '/learn/rhcsa-sudo', '/learn/rhcsa-grep', '/learn/windows-dns', '/learn/windows-permissions', '/learn/windows-event-log', '/learn/windows-firewall', '/learn/windows-pc-network', '/learn/windows-disk', '/learn/windows-tasks'],
   '/rooms/:id': ['/rooms/nothing'],
   '/winserver/:id': ['/winserver/starters'],
   '/cloud/:id': ['/cloud/repair'],

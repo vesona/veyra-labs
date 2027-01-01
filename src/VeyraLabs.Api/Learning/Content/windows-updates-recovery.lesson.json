@@ -2,6 +2,7 @@
   "id": "windows-updates-recovery",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 123,
   "title": "Updates, startup and recovery",
   "skill": "windows-services",
@@ -45,7 +46,7 @@
         {
           "task": "Find the newest installed update that this command knows of.",
           "command": "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1",
-          "output": ""
+          "output": "Source        Description      HotFixID      InstalledBy          InstalledOn\n------        -----------      --------      -----------          -----------\nDC01          Security Update  KB5000317     NT AUTHORITY\\SYSTEM  12/9/2026 12:00:00 AM"
         },
         {
           "task": "What happens to the other 195?",
@@ -129,12 +130,12 @@
         {
           "task": "List the installed updates that are security updates.",
           "command": "Get-HotFix | Where-Object Description -eq 'Security Update'",
-          "output": ""
+          "output": "Source        Description      HotFixID      InstalledBy          InstalledOn\n------        -----------      --------      -----------          -----------\nDC01          Security Update  KB5000204     NT AUTHORITY\\SYSTEM  11/11/2026 12:00:00 AM\nDC01          Security Update  KB5000317     NT AUTHORITY\\SYSTEM  12/9/2026 12:00:00 AM"
         },
         {
           "task": "Find out when your computer last started.",
           "command": "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime",
-          "output": ""
+          "output": "Saturday, December 26, 2026 10:00:00 AM"
         },
         {
           "task": "Is the update finished?",

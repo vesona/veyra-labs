@@ -4,6 +4,8 @@
  * whether the one typed was strong.
  */
 export const DOMAIN = 'corp.example'
+/** The signed-in user's folder, $HOME. */
+export const HOME = 'C:\\Users\\Administrator'
 export const ROOT = 'DC=corp,DC=example'
 export const USERS = `CN=Users,${ROOT}`
 
@@ -67,6 +69,9 @@ export type Server = {
   dnsCache?: { name: string; type: 'A' | 'CNAME' | 'MX'; data: string; ttl: number }[]
   /** The firewall rules, once one has been added or switched. */
   rules?: FirewallRule[]
+  /** Files deleted or moved away, and scheduled tasks switched or started. */
+  removed?: string[]
+  taskStates?: Record<string, 'Ready' | 'Disabled' | 'Running'>
   policy?: BackupPolicy
   backups: Backup[]
   /** The next object number, so that a new object is never taken for one that was deleted. */

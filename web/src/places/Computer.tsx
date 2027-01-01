@@ -140,6 +140,14 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
     }
   }
 
+  // A PowerShell table is a heading, a line of dashes under each column, and rows up to the next empty line.
+  const table = new Set<number>()
+  shown.forEach((l, at) => {
+    if (!/^ *-+( +-+)+ *$/.test(l.text)) return
+    for (let i = at; i >= 0 && shown[i].text.trim(); i--) table.add(i)
+    for (let i = at + 1; i < shown.length && shown[i].text.trim(); i++) table.add(i)
+  })
+
   return (
     <div className={`desk-term term ${look}`} style={{ fontSize: `${0.875 * scale}rem` }}>
       <div className="term-main">
@@ -155,7 +163,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
           <button type="button" onClick={() => void navigator.clipboard.writeText(shown.map((l) => l.text).join('\n')).then(() => setHint('Copied.'))}>Copy all</button>
         </div>
         <div className="term-log" role="log" tabIndex={0} aria-label="Output" data-lenis-prevent onMouseUp={() => { if (!String(getSelection())) input.current?.focus() }}>
-          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || (completes && /^[\w-]+(\([\w-]+\))?[#>] /.test(l.text)) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^([A-Za-z]+-\w+|[a-z][a-z0-9.]*) : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
+          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || (completes && /^[\w-]+(\([\w-]+\))?[#>] /.test(l.text)) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^([A-Za-z]+-\w+|[a-z][a-z0-9.]*) : /.test(l.text) ? 'term-bad' : table.has(i) ? 'term-cols' : undefined}>{l.text || ' '}</div>)}
           <div ref={end} />
         </div>
         <p className="term-hint" role="status">{hint}</p>

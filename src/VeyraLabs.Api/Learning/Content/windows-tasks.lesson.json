@@ -2,6 +2,7 @@
   "id": "windows-tasks",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 105,
   "title": "Scheduled tasks",
   "skill": "windows-scheduling",
@@ -21,11 +22,11 @@
       ],
       "steps": [
         {
-          "type": "Get-ScheduledTask | Select-Object -First 5 TaskName, State",
+          "type": "Get-ScheduledTask | Select-Object -First 5 TaskName, State", "output": "TaskName              State\n--------              -----\nNightly report        Ready\nClean temporary files Disabled\nScheduledDefrag       Ready\nSilentCleanup         Ready\nServerManager         Ready",
           "see": "Five tasks and their state. Windows has many of its own."
         },
         {
-          "type": "(Get-ScheduledTask 'ScheduledDefrag').Actions",
+          "type": "(Get-ScheduledTask 'ScheduledDefrag').Actions", "output": "Id               :\nArguments        : -c -h -k -g -$\nExecute          : %windir%\\system32\\defrag.exe\nWorkingDirectory :\nPSComputerName   :",
           "see": "What one of Windows' own tasks runs. It tidies the drives."
         }
       ],
@@ -33,7 +34,7 @@
         {
           "task": "See which account the task `ScheduledDefrag` runs as.",
           "command": "(Get-ScheduledTask 'ScheduledDefrag').Principal",
-          "output": ""
+          "output": "DisplayName         :\nGroupId             :\nId                  : Author\nLogonType           : ServiceAccount\nRunLevel            : Limited\nUserId              : SYSTEM\nProcessTokenSidType : Default\nRequiredPrivilege   :\nPSComputerName      :"
         }
       ]
     },
@@ -48,7 +49,7 @@
       ],
       "steps": [
         {
-          "type": "(Get-ScheduledTask 'ScheduledDefrag').Settings | Format-List StartWhenAvailable, Enabled",
+          "type": "(Get-ScheduledTask 'ScheduledDefrag').Settings | Format-List StartWhenAvailable, Enabled", "output": "StartWhenAvailable : True\nEnabled            : True",
           "see": "Whether a missed run is made up, and whether the task is on."
         }
       ],
@@ -114,7 +115,7 @@
       ],
       "steps": [
         {
-          "type": "Get-ScheduledTaskInfo -TaskName 'ScheduledDefrag' -TaskPath '\\Microsoft\\Windows\\Defrag\\'",
+          "type": "Get-ScheduledTaskInfo -TaskName 'ScheduledDefrag' -TaskPath '\\Microsoft\\Windows\\Defrag\\'", "output": "LastRunTime        : 12/27/2026 1:12:00 AM\nLastTaskResult     : 0\nNextRunTime        :\nNumberOfMissedRuns : 0\nTaskName           : ScheduledDefrag\nTaskPath           : \\Microsoft\\Windows\\Defrag\\\nPSComputerName     :",
           "see": "`-TaskPath` is the folder in Task Scheduler that holds the task."
         }
       ],
@@ -145,7 +146,7 @@
       ],
       "steps": [
         {
-          "type": "Get-ScheduledTask | Where-Object TaskPath -eq '\\' | Format-Table TaskName, Author",
+          "type": "Get-ScheduledTask | Where-Object TaskPath -eq '\\' | Format-Table TaskName, Author", "output": "TaskName              Author\n--------              ------\nNightly report        CORP\\Administrator\nClean temporary files CORP\\Administrator",
           "see": "Only the tasks in the top folder, where programs and people often put their own."
         }
       ],
@@ -153,7 +154,7 @@
         {
           "task": "List the tasks that are disabled.",
           "command": "Get-ScheduledTask | Where-Object State -eq 'Disabled' | Format-Table TaskName, TaskPath",
-          "output": ""
+          "output": "TaskName              TaskPath\n--------              --------\nClean temporary files \\"
         }
       ]
     },
@@ -164,13 +165,13 @@
         {
           "task": "Pick a task in the top folder and find what it runs.",
           "command": "Get-ScheduledTask -TaskPath '\\' | Select-Object -First 1 -ExpandProperty Actions",
-          "output": "",
+          "output": "Id               :\nArguments        : -File C:\\Scripts\\report.ps1\nExecute          : powershell.exe\nWorkingDirectory :\nPSComputerName   :",
           "note": "If there is no task there, the answer is empty."
         },
         {
           "task": "Find out whether any task is running at this moment.",
           "command": "Get-ScheduledTask | Where-Object State -eq 'Running' | Format-Table TaskName",
-          "output": ""
+          "output": "TaskName\n--------\nScheduled Start"
         },
         {
           "task": "Decide without typing. Does this result show that your fix failed?",

@@ -132,15 +132,17 @@ it. [site-model.md](site-model.md) says why.
 
 ## Windows lessons' practice server
 
-Ten lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log, connection
-problems, firewall) use the same model as the jobs, with nothing to grade.
+Fourteen lessons (Active Directory, DNS, shares, permissions, services, service accounts, recovery, event log,
+connection problems, firewall, disks, scheduled tasks, updates, startup places) use the same model as the jobs, with nothing to grade.
 The permission lists of Windows' own folders are fixed text and cannot be changed. Public names answer with made-up
 addresses, and mail records are there for gmail.com and microsoft.com only. Services, listening ports, tickets and the
 client's DNS cache are stand-ins for a domain controller. Services start and stop only in this model, and the
 events in the two logs are written for the server, with the clock at 12/29/2026 10:00. Which machines answer ping and
 which ports are open, and the firewall rules, are the practice server's own; a switched rule does not change what
 answers. Column widths, labels and error wording were compared with Windows PowerShell 5.1 on a Windows 11 PC, not with
-Windows Server. Nothing in it was run on a real server.
+Windows Server. Disks, files, tasks, updates and
+registry values are a short fixed list; update numbers and the signing certificate are made up. Nothing in it was run on
+a real server.
 
 ## Windows Server jobs: what Microsoft Learn does not show
 

@@ -68,3 +68,16 @@ test('a port that does not answer is reported, and a switched rule stays switche
   expect(said("Get-NetFirewallRule -DisplayName '*Remote Desktop*' -Enabled True")).not.toContain('User Mode')
   expect(said("Get-NetFirewallRule -DisplayName 'No Such Rule'")).toContain('No MSFT_NetFirewallRule objects found')
 })
+
+test('a deleted file is gone, a preview deletes nothing, and a disabled task does not start', () => {
+  let shell: Shell = { server: company(), out: [], vars: {} }
+  const said = (line: string) => { shell = run(shell.server, line, undefined, shell.vars); return shell.out.join('\n') }
+  said('Remove-Item $env:TEMP\\* -WhatIf')
+  expect(said('Get-ChildItem $env:TEMP -File')).toContain('upload-01.tmp')
+  said('Get-ChildItem $env:TEMP -Filter *.tmp | Remove-Item')
+  expect(said('Get-ChildItem $env:TEMP -File')).not.toContain('.tmp')
+  expect(said('Get-ChildItem $env:TEMP -File')).toContain('install.log')
+  said("Disable-ScheduledTask -TaskName 'Nightly report'")
+  expect(said("Start-ScheduledTask -TaskName 'Nightly report'")).toContain('disabled')
+  expect(said('Get-ScheduledTaskInfo -TaskName ScheduledDefrag')).toContain('cannot find')
+})

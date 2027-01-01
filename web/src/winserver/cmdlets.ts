@@ -3,6 +3,7 @@ import { adCmdlets } from './ad'
 import { computerCmdlets, groupTable } from './computer'
 import { eventCmdlets } from './events'
 import { fileCmdlets } from './files'
+import { machineCmdlets } from './machine'
 import { networkCmdlets } from './network'
 import { policyCmdlets } from './policy'
 import { reachCmdlets } from './reach'
@@ -63,7 +64,13 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['identity members', 'Add-ADGroupMember Remove-ADGroupMember'],
     ['identity memberof', 'Add-ADPrincipalGroupMembership Remove-ADPrincipalGroupMembership'],
     ['identity targetpath', 'Move-ADObject'],
-    ['path', 'New-Item Get-ChildItem'],
+    ['path', 'New-Item Remove-Item'],
+    ['path filter', 'Get-ChildItem'],
+    ['path destination', 'Move-Item'],
+    ['driveletter', 'Get-Partition Get-Volume Get-PartitionSupportedSize'],
+    ['taskname', 'Get-ScheduledTask Get-ScheduledTaskInfo Start-ScheduledTask Enable-ScheduledTask Disable-ScheduledTask'],
+    ['path name', 'Get-ItemProperty'],
+    ['filepath', 'Get-AuthenticodeSignature'],
     ['name path', 'New-SmbShare'],
     ['zonename name', 'Get-DnsServerResourceRecord Add-DnsServerResourceRecord'],
     ['zonename name ipv4address', 'Add-DnsServerResourceRecordA'],
@@ -102,5 +109,5 @@ export const positions: Record<string, string[]> = Object.fromEntries(
 
 /** Built when first asked for: these files and the shell import each other. */
 let byName: Map<string, Cmdlet> | undefined
-export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...policyCmdlets, ...small]
+export const all = (): Cmdlet[] => [...adCmdlets, ...fileCmdlets, ...networkCmdlets, ...computerCmdlets, ...serviceCmdlets, ...eventCmdlets, ...reachCmdlets, ...machineCmdlets, ...policyCmdlets, ...small]
 export const cmdlet = (name: string) => (byName ??= new Map(all().map((c) => [c.name.toLowerCase(), c]))).get(name)

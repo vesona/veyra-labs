@@ -2,6 +2,7 @@
   "id": "windows-startup-places",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 113,
   "title": "What starts by itself",
   "skill": "log-analysis",
@@ -21,7 +22,7 @@
       ],
       "steps": [
         {
-          "type": "Get-CimInstance Win32_StartupCommand | Format-Table Name, Command, User",
+          "type": "Get-CimInstance Win32_StartupCommand | Format-Table Name, Command, User", "output": "Name           Command                                                   User\n----           -------                                                   ----\nSecurityHealth C:\\Windows\\system32\\SecurityHealthSystray.exe             Public\nBackupTray     \"C:\\Program Files\\Backup\\tray.exe\"                        Public\nupdater        C:\\Users\\Administrator\\AppData\\Roaming\\updater.exe /quiet CORP\\Administrator",
           "see": "Programs that start at sign-in, and for whom."
         }
       ],
@@ -44,7 +45,7 @@
       ],
       "steps": [
         {
-          "type": "Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' | Format-List ProductName, CurrentBuild",
+          "type": "Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' | Format-List ProductName, CurrentBuild", "output": "ProductName  : Windows Server 2025 Standard\nCurrentBuild : 26100",
           "see": "The name and build of Windows, read from the registry. On a Windows 11 PC the name can still say Windows 10. Go by the build: 22000 or higher is Windows 11."
         }
       ],
@@ -52,7 +53,7 @@
         {
           "task": "Read the start setting of the `Spooler` service from the registry.",
           "command": "Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Spooler | Format-List Start",
-          "output": "",
+          "output": "Start : 2",
           "note": "2 is automatic, 3 manual and 4 disabled."
         }
       ]
@@ -77,7 +78,7 @@
         {
           "task": "List what starts at sign-in for you alone.",
           "command": "Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
-          "output": ""
+          "output": "updater      : C:\\Users\\Administrator\\AppData\\Roaming\\updater.exe /quiet\nPSPath       : Microsoft.PowerShell.Core\\Registry::HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\nPSParentPath : Microsoft.PowerShell.Core\\Registry::HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\nPSChildName  : Run\nPSDrive      : HKCU\nPSProvider   : Microsoft.PowerShell.Core\\Registry"
         }
       ]
     },
@@ -93,7 +94,7 @@
       ],
       "steps": [
         {
-          "type": "Get-AuthenticodeSignature C:\\Windows\\explorer.exe | Format-List Status, SignerCertificate",
+          "type": "Get-AuthenticodeSignature C:\\Windows\\explorer.exe | Format-List Status, SignerCertificate", "output": "Status            : Valid\nSignerCertificate : [Subject]\n                      CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US\n\n                    [Issuer]\n                      CN=Microsoft Windows Production PCA 2011, O=Microsoft Corporation, L=Redmond, S=Washington, C=US\n\n                    [Serial Number]\n                      3300000000PRACTICE\n\n                    [Not Before]\n                      1/15/2026 7:00:00 PM\n\n                    [Not After]\n                      1/13/2027 7:00:00 PM\n\n                    [Thumbprint]\n                      0000000000PRACTICE0000000000000000000000",
           "see": "The signature of a program that is part of Windows."
         }
       ],
@@ -128,12 +129,12 @@
         {
           "task": "Which programs does every user of your computer get at sign-in, from the registry?",
           "command": "Get-ItemProperty HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
-          "output": ""
+          "output": "SecurityHealth : C:\\Windows\\system32\\SecurityHealthSystray.exe\nBackupTray     : \"C:\\Program Files\\Backup\\tray.exe\"\nPSPath         : Microsoft.PowerShell.Core\\Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\nPSParentPath   : Microsoft.PowerShell.Core\\Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\nPSChildName    : Run\nPSDrive        : HKLM\nPSProvider     : Microsoft.PowerShell.Core\\Registry"
         },
         {
           "task": "Pick one of your own startup entries and check who signed its file.",
           "command": "Get-CimInstance Win32_StartupCommand | Format-List Name, Command\nGet-AuthenticodeSignature C:\\Windows\\explorer.exe",
-          "output": "",
+          "output": "Name    : SecurityHealth\nCommand : C:\\Windows\\system32\\SecurityHealthSystray.exe\n\nName    : BackupTray\nCommand : \"C:\\Program Files\\Backup\\tray.exe\"\n\nName    : updater\nCommand : C:\\Users\\Administrator\\AppData\\Roaming\\updater.exe /quiet\n\n\n    Directory: C:\\Windows\n\nSignerCertificate                         Status                                 Path\n-----------------                         ------                                 ----\n0000000000PRACTICE0000000000000000000000  Valid                                  explorer.exe",
           "note": "Replace the path with the one from your entry."
         },
         {

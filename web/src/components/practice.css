@@ -17,6 +17,8 @@
 .drawer-inside[hidden] { display: none; }
 /* The Windows console is drawn for a room's screen; here it takes the height of the drawer. */
 .drawer-inside .desk-term { height: 100%; }
+/* A table keeps its columns beside a lesson: it is scrolled sideways instead of breaking in the middle of a row. */
+.drawer-inside .term-log .term-cols { font-size: .86em; white-space: pre; }
 .drawer-notes { padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--edge); font-size: 0.875rem; }
 .drawer-notes code { font-family: var(--font-mono); font-size: 0.92em; user-select: all; }
 .drawer-port { display: none; }

@@ -3,11 +3,11 @@
  * folders Windows makes. Output follows Windows Server 2025. The values are this practice server's.
  */
 import { DOMAIN, type Server } from './model'
+import { operatingSystem, scripts, startupCommands } from './machine'
 import { ADDRESS, listening } from './reach'
 import { win32Services } from './services'
 import { text, type Call, type Cmdlet, type Obj } from './shell'
 
-export const HOME = 'C:\\Users\\Administrator'
 
 /** The hosts file as Windows installs it: comments only. */
 const HOSTS = `# Copyright (c) 1993-2009 Microsoft Corp.
@@ -56,7 +56,9 @@ export const computerCmdlets: Cmdlet[] = [
     run(call): Obj[] {
       const wanted = text(call.named.classname ?? call.loose[0])
       if (wanted.toLowerCase() === 'win32_service') return win32Services(call)
-      only(call, wanted, 'Win32_ComputerSystem', 'Only the classes Win32_ComputerSystem and Win32_Service are simulated on this server.')
+      if (wanted.toLowerCase() === 'win32_startupcommand') return startupCommands()
+      if (wanted.toLowerCase() === 'win32_operatingsystem') return [operatingSystem()]
+      only(call, wanted, 'Win32_ComputerSystem', 'Only the classes Win32_ComputerSystem, Win32_OperatingSystem, Win32_Service and Win32_StartupCommand are simulated on this server.')
       return [{
         kind: 'Computer', ref: 'DC01', view: ['Name', 'PrimaryOwnerName', 'Domain', 'TotalPhysicalMemory', 'Model', 'Manufacturer'],
         props: { Name: 'DC01', PrimaryOwnerName: 'Windows User', Domain: DOMAIN, TotalPhysicalMemory: 4294496256, Model: 'Virtual Machine', Manufacturer: 'Microsoft Corporation', PartOfDomain: true },
@@ -104,6 +106,8 @@ export const computerCmdlets: Cmdlet[] = [
     name: 'Get-Content', params: ['path'], use: 'Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts', does: 'Reads a file. Only the hosts file is simulated.',
     run(call): Obj[] {
       const path = text(call.named.path ?? call.loose[0]).replace(/\//g, '\\')
+      const script = scripts[path.toLowerCase()]
+      if (script) return script.split('\n').map((line): Obj => ({ kind: 'Text', ref: line, props: { Length: line.length } }))
       only(call, path, 'C:\\Windows\\System32\\drivers\\etc\\hosts', 'Only the hosts file, C:\\Windows\\System32\\drivers\\etc\\hosts, is simulated on this server.')
       return HOSTS.split('\n').map((line): Obj => ({ kind: 'Text', ref: line, props: { Length: line.length } }))
     },

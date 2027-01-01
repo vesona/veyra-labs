@@ -2,6 +2,7 @@
   "id": "windows-disk",
   "os": "windows",
   "ownPc": true,
+  "practiceServer": true,
   "order": 117,
   "title": "When a volume fills up",
   "skill": "windows-storage",
@@ -21,7 +22,7 @@
       "list": [
         "- `Get-Disk`: the disks\n- `Get-Partition`: the partitions on them\n- `Get-Volume`: the volumes\n- NTFS: the usual Windows file system. ReFS: used for some large data volumes"
       ],
-      "steps": [{"type": "Get-Partition", "see": "Each partition with its disk, its size and its drive letter, if it has one."}],
+      "steps": [{"type": "Get-Partition", "output": "   DiskPath: \\\\?\\scsi#disk&ven_msft&prod_virtual_disk#5&1f3a&0&000000#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}\n\nPartitionNumber  DriveLetter Offset                                         Size Type\n---------------  ----------- ------                                         ---- ----\n1                            1048576                                      100 MB System\n2                            105906176                                     16 MB Reserved\n3                C           122683392                                  59.25 GB Basic\n4                            63747108864                                  645 MB Recovery\n\n\n   DiskPath: \\\\?\\scsi#disk&ven_msft&prod_virtual_disk#5&1f3a&0&000001#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}\n\nPartitionNumber  DriveLetter Offset                                         Size Type\n---------------  ----------- ------                                         ---- ----\n1                D           16777216                                   99.98 GB Basic", "see": "Each partition with its disk, its size and its drive letter, if it has one."}],
       "walk": [
         {
           "command": "Get-Disk | Format-Table Number,PartitionStyle,Size",
@@ -33,7 +34,7 @@
         {
           "task": "Find which partition layout your disk uses.",
           "command": "Get-Disk | Format-Table Number, PartitionStyle, Size",
-          "output": ""
+          "output": "Number PartitionStyle         Size\n------ --------------         ----\n     0 GPT             68719476736\n     1 GPT            107374182400"
         }
       ]
     },
@@ -46,7 +47,7 @@
       "list": [
         "- `Get-Volume`: size and room left of each volume\n- `SizeRemaining`: the room left, in bytes\n- `Size`: the whole size, in bytes\n- `-DriveLetter C`: one volume"
       ],
-      "steps": [{"type": "Get-Volume -DriveLetter C", "see": "One volume with its file system, health, room left and size."}],
+      "steps": [{"type": "Get-Volume -DriveLetter C", "output": "DriveLetter FriendlyName FileSystemType DriveType HealthStatus OperationalStatus SizeRemaining     Size\n----------- ------------ -------------- --------- ------------ ----------------- -------------     ----\nC           Windows      NTFS           Fixed     Healthy      OK                         2 GB 59.25 GB", "see": "One volume with its file system, health, room left and size."}],
       "walk": [
         {
           "command": "Get-Volume | Format-Table DriveLetter,FileSystemLabel,SizeRemaining,Size",
@@ -58,7 +59,7 @@
         {
           "task": "Show only the room left on your system volume.",
           "command": "(Get-Volume -DriveLetter C).SizeRemaining",
-          "output": ""
+          "output": "2147483648"
         }
       ]
     },
@@ -73,7 +74,7 @@
       ],
       "steps": [
         {
-          "type": "Get-ChildItem C:\\Windows\\Logs -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 5 Length, LastWriteTime, FullName",
+          "type": "Get-ChildItem C:\\Windows\\Logs -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 5 Length, LastWriteTime, FullName", "output": "  Length LastWriteTime         FullName\n  ------ -------------         --------\n96402118 12/1/2026 3:12:00 AM  C:\\Windows\\Logs\\CBS\\CbsPersist_20261201.log\n48712004 12/29/2026 8:41:00 AM C:\\Windows\\Logs\\CBS\\CBS.log\n 2804551 12/9/2026 3:20:00 AM  C:\\Windows\\Logs\\DISM\\dism.log\n 1310720 12/28/2026 3:00:00 AM C:\\Windows\\Logs\\WindowsUpdate\\WindowsUpdate.etl\n  811020 12/9/2026 3:02:00 AM  C:\\Windows\\Logs\\MoSetup\\UpdateAgent.log",
           "see": "The five largest files among Windows' logs, with when each last changed."
         }
       ],
@@ -81,7 +82,7 @@
         {
           "task": "Find the three largest files in your Downloads folder.",
           "command": "Get-ChildItem $HOME\\Downloads -Recurse -File | Sort-Object Length -Descending | Select-Object -First 3 Length, Name",
-          "output": ""
+          "output": "    Length Name\n    ------ ----\n2418034115 server-export.zip\n 512884211 driver-pack.cab\n  84213760 backup-agent-setup.msi"
         }
       ]
     },
@@ -96,7 +97,7 @@
       ],
       "steps": [
         {
-          "type": "Remove-Item $env:TEMP\\* -Recurse -WhatIf",
+          "type": "Remove-Item $env:TEMP\\* -Recurse -WhatIf", "output": "What if: Performing the operation \"Remove File\" on target \"C:\\Users\\Administrator\\AppData\\Local\\Temp\\install.log\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\Administrator\\AppData\\Local\\Temp\\msi4F2.tmp\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\Administrator\\AppData\\Local\\Temp\\upload-01.tmp\".",
           "see": "One line for everything that would be deleted from your temporary folder. Nothing is deleted. Some \"Access is denied\" errors among the lines are normal: those items are not yours to delete."
         }
       ],
@@ -120,7 +121,7 @@
       ],
       "steps": [
         {
-          "type": "Get-ScheduledTask | Where-Object State -eq 'Disabled' | Format-Table TaskName, TaskPath",
+          "type": "Get-ScheduledTask | Where-Object State -eq 'Disabled' | Format-Table TaskName, TaskPath", "output": "TaskName              TaskPath\n--------              --------\nClean temporary files \\",
           "see": "Every task that is switched off."
         }
       ],
@@ -144,7 +145,7 @@
       ],
       "steps": [
         {
-          "type": "Get-PartitionSupportedSize -DriveLetter C",
+          "type": "Get-PartitionSupportedSize -DriveLetter C", "output": "    SizeMin     SizeMax\n    -------     -------\n61476941824 63624425472",
           "see": "`SizeMax` is how large `C:` could become with the room after it. It needs PowerShell run as administrator."
         }
       ],
@@ -166,12 +167,12 @@
         {
           "task": "Which of your volumes has the least room left?",
           "command": "Get-Volume | Where-Object DriveLetter | Sort-Object SizeRemaining | Select-Object -First 1 DriveLetter, SizeRemaining",
-          "output": ""
+          "output": "DriveLetter SizeRemaining\n----------- -------------\nC              2147483648"
         },
         {
           "task": "What would deleting the `.tmp` files in your temporary folder do? Delete nothing.",
           "command": "Get-ChildItem $env:TEMP -File -Filter *.tmp | Remove-Item -WhatIf",
-          "output": "",
+          "output": "What if: Performing the operation \"Remove File\" on target \"C:\\Users\\Administrator\\AppData\\Local\\Temp\\msi4F2.tmp\".\nWhat if: Performing the operation \"Remove File\" on target \"C:\\Users\\Administrator\\AppData\\Local\\Temp\\upload-01.tmp\".",
           "note": "Some \"Access is denied\" errors among the lines are normal: those items are not yours to delete."
         },
         {

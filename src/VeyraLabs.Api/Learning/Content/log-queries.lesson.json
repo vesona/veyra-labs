@@ -1,0 +1,293 @@
+{
+  "id": "log-queries",
+  "order": 41,
+  "operations": true,
+  "title": "Searching logs with KQL",
+  "skill": "log-analysis",
+  "difficulty": 2,
+  "minutes": 30,
+  "summary": "Ask questions of security records with the query language of Microsoft Sentinel, then turn a question into an alert rule.",
+  "after": [
+    "tuning-rules"
+  ],
+  "logSearch": true,
+  "parts": [
+    {
+      "title": "A table, and the pipe",
+      "text": [
+        "A **log** is a record of what a computer did. A security system keeps logs as a **table**: each row is one record, and each named **column** holds one fact about it. An **alert** is a message that asks a person to look.",
+        "**KQL** (Kusto Query Language) asks questions of such tables. A **query** is one question. It starts with a table's name, and each step after a `|` (a **pipe**) works on what the step before it left.",
+        "The table here is `SecurityEvent`, where Microsoft Sentinel keeps Windows security records. In it, `EventID` 4624 is a successful sign-in and 4625 a failed one.",
+        "Try each query yourself in **Log search**, under Security, on \"Try things out\". It has this same table."
+      ],
+      "list": [
+        "- `| count`: how many rows there are\n- `| take <number>`: that many rows, with no promise of which\n- `| project <column>, <column>`: keep only these columns, in this order"
+      ],
+      "steps": [
+        {
+          "type": "SecurityEvent\n| count",
+          "see": "The whole table is small: every output in this lesson can be checked by eye.",
+          "output": "Count\n16"
+        },
+        {
+          "type": "SecurityEvent\n| project TimeGenerated, EventID, TargetUserName, IpAddress\n| take 3",
+          "see": "Each step takes the table the step before it made. Writing one step on each line keeps a query readable.",
+          "output": "TimeGenerated        EventID  TargetUserName  IpAddress\n2027-03-08 08:02:11  4624     amira           10.1.0.21\n2027-03-08 08:15:40  4625     tom             10.1.0.22\n2027-03-08 08:15:58  4624     tom             10.1.0.22"
+        }
+      ],
+      "walk": [
+        {
+          "command": "SecurityEvent\n| take 5\n| count",
+          "output": "Count\n5",
+          "note": "`take` leaves 5 rows, and `count` counts those."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the computer name and account name of four records.",
+          "command": "SecurityEvent\n| project Computer, TargetUserName\n| take 4",
+          "output": "Computer           TargetUserName\nFS01.pine.example  amira\nFS01.pine.example  tom\nFS01.pine.example  tom\nFS01.pine.example  lena"
+        }
+      ]
+    },
+    {
+      "title": "Keep the rows you want",
+      "text": [
+        "`where` keeps the rows for which a **condition** is true. Text goes in quotes. Names of tables and columns are **case-sensitive**: `eventid` is not `EventID`."
+      ],
+      "list": [
+        "- `==` and `!=`: equal and not equal, case-sensitive for text\n- `=~`: equal, ignoring case\n- `and`, `or`: both conditions, or at least one\n- `startswith`: the text begins like this, ignoring case\n- `contains`: the text holds this anywhere, ignoring case\n- `has`: holds this as a whole word (a run of letters and digits)\n- `!` before these three: does not"
+      ],
+      "steps": [
+        {
+          "type": "SecurityEvent\n| where EventID == 4625 and TargetUserName == \"lena\"\n| project TimeGenerated, IpAddress",
+          "see": "Two conditions, and both must be true.",
+          "output": "TimeGenerated        IpAddress\n2027-03-08 11:31:15  192.0.2.44\n2027-03-08 13:22:18  10.1.0.23"
+        },
+        {
+          "type": "SecurityEvent\n| where TargetUserName =~ \"LENA\"\n| count",
+          "see": "With `==` this would find nothing, as the names are written in small letters.",
+          "output": "Count\n3"
+        },
+        {
+          "type": "SecurityEvent\n| where Account has \"svc\"\n| project Account\n| take 1",
+          "see": "`svc` is a whole word here, as `\\` and `-` separate words.",
+          "output": "Account\nPINE\\svc-print"
+        }
+      ],
+      "walk": [
+        {
+          "command": "SecurityEvent\n| where IpAddress startswith \"10.\" and EventID == 4625\n| count",
+          "output": "Count\n6",
+          "note": "Failed sign-ins from inside addresses: one by tom, four by svc-print and one by lena."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show when and for which account each successful sign-in came from an address that does not start with 10.",
+          "command": "SecurityEvent\n| where EventID == 4624 and IpAddress !startswith \"10.\"\n| project TimeGenerated, TargetUserName",
+          "output": "TimeGenerated        TargetUserName\n2027-03-08 11:31:37  wei"
+        },
+        {
+          "task": "Show the times of every record about amira or omar.",
+          "command": "SecurityEvent\n| where TargetUserName == \"amira\" or TargetUserName == \"omar\"\n| project TimeGenerated, TargetUserName",
+          "output": "TimeGenerated        TargetUserName\n2027-03-08 08:02:11  amira\n2027-03-08 11:31:02  amira\n2027-03-08 11:31:22  omar\n2027-03-08 12:04:45  omar"
+        }
+      ]
+    },
+    {
+      "title": "Count and group",
+      "text": [
+        "`summarize` replaces rows with facts worked out from them. With `by`, there is one result row for each different value, which is called a **group**.",
+        "`Name = ` before a fact names its column. Without a name, `count()` makes a column called `count_`."
+      ],
+      "list": [
+        "- `count()`: rows in the group\n- `countif(<condition>)`: rows in the group for which it is true\n- `dcount(<column>)`: different values in the column (distinct count; an estimate on very large data)\n- `by <column>`: one group for each value\n- `sort by <column>`: order rows, from high to low unless you write `asc`"
+      ],
+      "steps": [
+        {
+          "type": "SecurityEvent\n| summarize Records = count() by EventID",
+          "see": "One row for each event number.",
+          "output": "EventID  Records\n4624     5\n4625     11"
+        },
+        {
+          "type": "SecurityEvent\n| where EventID == 4625\n| summarize Failures = count(), Names = dcount(TargetUserName) by IpAddress\n| sort by Failures",
+          "see": "Two facts about each address. One address tried one name again and again, and another tried five names.",
+          "output": "IpAddress   Failures  Names\n192.0.2.44  5         5\n10.1.0.50   4         1\n10.1.0.22   1         1\n10.1.0.23   1         1"
+        }
+      ],
+      "walk": [
+        {
+          "command": "SecurityEvent\n| summarize Successes = countif(EventID == 4624), Failures = countif(EventID == 4625)",
+          "output": "Successes  Failures\n5          11",
+          "note": "With no `by`, the whole table is one group."
+        }
+      ],
+      "goals": [
+        {
+          "task": "For each account name, count its records, with the most records first.",
+          "command": "SecurityEvent\n| summarize Records = count() by TargetUserName\n| sort by Records",
+          "output": "TargetUserName  Records\nsvc-print       4\ntom             3\nlena            3\namira           2\nomar            2\nwei             2",
+          "note": "Accounts with the same number may come in either order."
+        },
+        {
+          "task": "For each workstation name, count how many different account names signed in or tried to.",
+          "command": "SecurityEvent\n| summarize Names = dcount(TargetUserName) by WorkstationName\n| sort by Names",
+          "output": "WorkstationName  Names\nKALI             5\nWS21             1\nWS22             1\nWS23             1\nPRINT01          1\nWS24             1",
+          "note": "Rows with the same number may come in either order."
+        }
+      ]
+    },
+    {
+      "title": "Time",
+      "text": [
+        "`TimeGenerated` says when a record was made. These tables use UTC, the time zone all systems can agree on.",
+        "`bin(TimeGenerated, 1h)` rounds a time down to the start of its hour. Grouping by it counts hour by hour.",
+        "A length of time is a number and a unit, such as `30s`, `10m` or `1d`."
+      ],
+      "list": [
+        "- `bin(TimeGenerated, <length>)`: the start of the stretch a time falls in\n- `min(TimeGenerated)`, `max(TimeGenerated)`: the first and last time in a group\n- `datetime(2027-03-08 11:00)`: one fixed moment\n- `between (<start> .. <end>)`: from one value to another, both included"
+      ],
+      "steps": [
+        {
+          "type": "SecurityEvent\n| summarize Records = count() by bin(TimeGenerated, 1h)\n| sort by TimeGenerated asc",
+          "see": "One row for each hour that has records. Hours with none do not appear.",
+          "output": "TimeGenerated        Records\n2027-03-08 08:00:00  4\n2027-03-08 09:00:00  4\n2027-03-08 11:00:00  6\n2027-03-08 12:00:00  1\n2027-03-08 13:00:00  1"
+        },
+        {
+          "type": "SecurityEvent\n| where EventID == 4625\n| summarize First = min(TimeGenerated), Last = max(TimeGenerated) by IpAddress\n| extend Lasted = Last - First\n| project IpAddress, Lasted",
+          "see": "`extend` adds a column and keeps the others. The difference of two times is a length of time.",
+          "output": "IpAddress   Lasted\n10.1.0.22   00:00:00\n10.1.0.50   00:15:01\n192.0.2.44  00:00:28\n10.1.0.23   00:00:00"
+        }
+      ],
+      "walk": [
+        {
+          "command": "SecurityEvent\n| where TimeGenerated between (datetime(2027-03-08 09:00) .. datetime(2027-03-08 10:00))\n| count",
+          "output": "Count\n4",
+          "note": "The four records of svc-print between nine and ten."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Count the failed sign-ins in each hour, with the worst hour first.",
+          "command": "SecurityEvent\n| where EventID == 4625\n| summarize Failures = count() by bin(TimeGenerated, 1h)\n| sort by Failures",
+          "output": "TimeGenerated        Failures\n2027-03-08 11:00:00  5\n2027-03-08 09:00:00  4\n2027-03-08 08:00:00  1\n2027-03-08 13:00:00  1",
+          "note": "Hours with the same number may come in either order."
+        }
+      ]
+    },
+    {
+      "title": "From a search to an alert rule",
+      "text": [
+        "An **alert rule** is a saved query that a system runs again and again. Here, each row it returns is one alert. A **miss** is an attack it says nothing about, and a **false alarm** is an alert for ordinary work.",
+        "So a rule ends by keeping only what deserves a person's time. A `where` after `summarize` tests the facts of each group: that number is the **threshold**.",
+        "A rule should also say who the alert is about, so keep that column, such as `IpAddress`."
+      ],
+      "list": [
+        "- Try the rule on days when you know what happened\n- Count the attacks it misses and the ordinary work it flags\n- Change one thing, and run it again"
+      ],
+      "steps": [
+        {
+          "type": "SecurityEvent\n| where EventID == 4625\n| summarize Failures = count() by IpAddress\n| where Failures >= 4",
+          "see": "Two alerts. Only one of them is an attack: the other is a print service that keeps using a wrong password.",
+          "output": "IpAddress   Failures\n10.1.0.50   4\n192.0.2.44  5"
+        },
+        {
+          "type": "SecurityEvent\n| where EventID == 4625\n| summarize Names = dcount(TargetUserName) by IpAddress\n| where Names >= 4",
+          "see": "Counting names and not failures leaves the print service out.",
+          "output": "IpAddress   Names\n192.0.2.44  5"
+        }
+      ],
+      "walk": [
+        {
+          "command": "SecurityEvent\n| where EventID == 4625\n| summarize Failures = count() by IpAddress\n| where Failures >= 10",
+          "output": "IpAddress  Failures\n(no rows)",
+          "note": "No rows, so no alert: the threshold is higher than any address here reached."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Write a rule that names any account with at least 3 failed sign-ins inside one hour. Show the account, the hour and the number.",
+          "command": "SecurityEvent\n| where EventID == 4625\n| summarize Failures = count() by TargetUserName, bin(TimeGenerated, 1h)\n| where Failures >= 3",
+          "output": "TargetUserName  TimeGenerated        Failures\nsvc-print       2027-03-08 09:00:00  4",
+          "note": "Grouping by two things gives one row for each account in each hour."
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. Choosing the steps is part of the task."
+      ],
+      "goals": [
+        {
+          "task": "Which account names had a failed sign-in from 192.0.2.44? Show each name with the time.",
+          "command": "SecurityEvent\n| where IpAddress == \"192.0.2.44\" and EventID == 4625\n| project TimeGenerated, TargetUserName",
+          "output": "TimeGenerated        TargetUserName\n2027-03-08 11:31:02  amira\n2027-03-08 11:31:09  tom\n2027-03-08 11:31:15  lena\n2027-03-08 11:31:22  omar\n2027-03-08 11:31:30  wei"
+        },
+        {
+          "task": "Count, for each address, how many records have a logon type that is not 3.",
+          "command": "SecurityEvent\n| where LogonType != 3\n| summarize Records = count() by IpAddress",
+          "output": "IpAddress  Records\n10.1.0.23  1"
+        },
+        {
+          "task": "Which addresses have failures for only one account name, and at least three of them?",
+          "command": "SecurityEvent\n| where EventID == 4625\n| summarize Failures = count(), Names = dcount(TargetUserName) by IpAddress\n| where Names == 1 and Failures >= 3",
+          "output": "IpAddress  Failures  Names\n10.1.0.50  4         1"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "prompt": "A query keeps 10 rows with `take`, then filters them with `where`. What is wrong with that?",
+      "answer": "Records outside those 10 are never looked at",
+      "wrong": [
+        "`where` cannot follow `take`",
+        "The result always has 10 rows",
+        "The columns are lost"
+      ],
+      "why": "Each step only sees what the step before it left. Filter first, then take.",
+      "hint": "What does the second step receive? Part 1."
+    },
+    {
+      "id": "has",
+      "prompt": "Computers are called `WEB01`, `WEB02` and `MYWEB`. Which condition keeps only the first two?",
+      "answer": "`Computer startswith \"web\"`",
+      "wrong": [
+        "`Computer contains \"web\"`",
+        "`Computer == \"web\"`",
+        "`Computer has \"web\"`"
+      ],
+      "why": "`contains` also finds MYWEB. `has` needs a whole word, and in `WEB01` the word is `WEB01`.",
+      "hint": "Where in the name must the letters be? Part 2."
+    },
+    {
+      "id": "group",
+      "prompt": "You want one row for each account with the number of its failures. Which part of the query decides that there is one row for each account?",
+      "answer": "`by TargetUserName`",
+      "wrong": [
+        "`count()`",
+        "`sort by TargetUserName`",
+        "`project TargetUserName`"
+      ],
+      "why": "`by` makes the groups. The functions before it work out facts for each group.",
+      "hint": "What makes a group? Part 3."
+    },
+    {
+      "id": "rule",
+      "prompt": "A rule returns every failed sign-in as its own row. What happens when it runs as an alert rule that raises one alert for each row?",
+      "answer": "People get one alert per failure, most of them ordinary mistakes",
+      "wrong": [
+        "It misses every slow attack",
+        "It alerts once a day",
+        "It only alerts on successful attacks"
+      ],
+      "why": "A rule needs to group records and set a threshold, so that an alert is worth reading.",
+      "hint": "How many rows would come back on a normal day? Part 5."
+    }
+  ],
+  "practice": [],
+  "investigations": []
+}

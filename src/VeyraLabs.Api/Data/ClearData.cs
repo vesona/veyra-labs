@@ -56,8 +56,8 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
     private IEnumerable<string> Existing(params string[] relative) =>
         relative.Select(r => Path.Combine(folder, r)).Where(File.Exists);
 
-    // Which tuning goals were met.
-    private IEnumerable<string> Tuning => Existing("tuning.json");
+    // Which tuning goals were met, and which log searches and alert rules passed.
+    private IEnumerable<string> Tuning => Existing("tuning.json", "logsearch.json");
     private IEnumerable<string> VmSettings => Existing("auto-vm.json");
     // Which machines the real exercises use, and which tasks were passed on them.
     private IEnumerable<string> RealMachines => Existing("real-tools.json");

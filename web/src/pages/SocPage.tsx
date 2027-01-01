@@ -2,6 +2,7 @@ import { Loader2, Settings as Gear } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import Investigations from '../components/Investigations'
+import LogSearch from '../components/LogSearch'
 import { ModelNeeded } from '../components/ModelPicker'
 import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
@@ -163,6 +164,7 @@ export default function SocPage() {
 
       {view === 'investigations' && <SingleCases />}
       {view === 'tuning' && <Tuning />}
+      {view === 'logs' && <LogSearch />}
     </Page>
   )
 }

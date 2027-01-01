@@ -17,6 +17,7 @@ Never add task answers, causes or fixes to these pages.
 | The lab partner and other AI: what it sees and what it will not say | [ai.md](ai.md) |
 | Saved data, moving progress, deleting | [data.md](data.md) |
 | Settings and updates | [settings-and-updates.md](settings-and-updates.md) |
+| Log search and alert rules in KQL | [log-search.md](log-search.md) |
 | The bench, places, SOC, network operations, desktops, scripting, real VMs | [the guide](../guide.md) |
 | What is simulated and what is real | [what-is-simulated.md](../what-is-simulated.md) |
 | Sign-in, privacy and what leaves the computer | [security.md](../security.md) |

@@ -87,7 +87,7 @@ function Examples({ id, steps, prompt, type }: { id: string; steps: DoStep[]; pr
               <div className="code-bar example-bar">
                 <button type="button" className="example-line" aria-expanded={shown} onClick={() => setOpen((now) => (shown ? now.filter((n) => n !== i) : [...now, i]))}>
                   {shown ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
-                  {name ? <span>{name}</span> : <code><span className="code-mark">{prompt} </span><Unbroken text={first!} /></code>}
+                  {name ? <span>{name}</span> : prompt ? <code><span className="code-mark">{prompt} </span><Unbroken text={first!} /></code> : <code>{first}</code>}
                 </button>
                 {name ? <CopyButton label what="record" text={lines[0].output!} />
                   : lines.length === 1 && type ? <TryIt line={first!} type={type} /> : <CopyButton label text={lines.map((l) => l.type).join('\n')} />}
@@ -190,6 +190,7 @@ function OwnPc({ note, server }: { note: OwnPcNote; server?: boolean }) {
 
 function OneWay({ command, prompt }: { command: string; prompt: string }) {
   const lines = command.split('\n'), typed = atPrompt(lines)
+  if (!prompt) return <Code name="One way"><pre tabIndex={0} className="code-body">{command}</pre></Code>
   return (
     <Code name="One way">
       <pre tabIndex={0} className="code-body">{lines.map((line, i) => <Fragment key={i}><span className="code-mark">{typed[i] ? prompt : '>'} </span><Unbroken text={line} />{'\n'}</Fragment>)}</pre>

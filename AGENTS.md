@@ -99,6 +99,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 | A lesson | [lesson.md](docs/agents/lesson.md) |
 | An investigation | [investigation.md](docs/agents/investigation.md) |
 | A detection rule to tune | [tuning-rule.md](docs/agents/tuning-rule.md) |
+| A log search or an alert rule in KQL | [log-search.md](docs/behaviour/log-search.md) |
 | An operating system | [operating-system.md](docs/agents/operating-system.md) |
 | A rack or furniture in the night office | [office.md](docs/agents/office.md) |
 | A page, tab or saved preference | [web-page.md](docs/agents/web-page.md) |

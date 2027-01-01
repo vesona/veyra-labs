@@ -33,7 +33,8 @@ import HeadFirst from '../components/HeadFirst'
 import { saidIn, typedIn, type LessonResult, type LessonView, type WalkStep } from '../lib/lessons'
 
 /** What the shell writes in front of what is typed. */
-const promptOf = (lesson: LessonView) => lesson.id.startsWith('windows-') ? 'PS>' : '$'
+// A query is not typed at a prompt, so a lesson of queries has none.
+const promptOf = (lesson: LessonView) => lesson.logSearch ? '' : lesson.id.startsWith('windows-') ? 'PS>' : '$'
 /** Each line typed at the prompt gets its own. A script or a line that goes on is one command. */
 const linesOf = (command: string) => /<<|\\\n|\n\s|^(for|while|if|case) /m.test(command) || (command.match(/'/g)?.length ?? 0) % 2 ? [command] : command.split('\n')
 
@@ -44,11 +45,11 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
   return (
     <ol aria-label="Commands" className="walk">
       {steps.map((step, i) => {
-        const lines = step.where ? [step.command] : linesOf(step.command)
+        const lines = step.where || !prompt ? [step.command] : linesOf(step.command)
         const tries = !!works?.[i] && !step.where
         return (
           <li key={i} className="shown">
-            <Code name={step.where ?? (prompt === '$' ? 'Bash' : 'PowerShell')} actions={<>
+            <Code name={step.where ?? (!prompt ? 'KQL' : prompt === '$' ? 'Bash' : 'PowerShell')} actions={<>
               {tries && step.builds && <span className="code-why">Try the ones above first</span>}
               {tries && lines.length === 1 && !lines[0].includes('\n') && <TryIt line={lines[0]} type={type} />}
               {/* A block with no Try it says why, where the button would be. */}
@@ -58,7 +59,7 @@ function Walk({ id, steps, prompt, works, type }: { /** Under which what has bee
               <div className="code-body space-y-1.5">
                 {lines.map((line, n) => (
                   <div key={n} className="flex items-center gap-2">
-                    <code tabIndex={0}>{!step.where && <span className="code-mark">{prompt} </span>}{line}</code>
+                    <code tabIndex={0}>{!step.where && prompt && <span className="code-mark">{prompt} </span>}{line}</code>
                     {tries && lines.length > 1 && !line.includes('\n') && <TryIt line={line} type={type} />}
                   </div>
                 ))}
@@ -312,7 +313,7 @@ function Lesson({ id }: { id: string }) {
           </Button>
         )}
         {/* The first lesson says this in its own text. */}
-        {!machine && !lesson.ownPc && lesson.id !== 'first-commands' && lesson.parts.some((p) => p.walk) && (
+        {!machine && !lesson.ownPc && prompt && lesson.id !== 'first-commands' && lesson.parts.some((p) => p.walk) && (
           <div className="mt-5 border-t border-line pt-3 text-muted">
             <p className="font-semibold text-ink">Type along</p>
             <p className="mt-1">You type what follows <code className="font-mono">{prompt}</code>, in a terminal. Every problem has one.</p>
@@ -383,6 +384,7 @@ function Lesson({ id }: { id: string }) {
           ))}
         </ul>
         {lesson.drills && <p><Link to={lesson.drills === 'networking' ? '/operations/drills' : '/learn/drills'} className="link">{lesson.drills === 'networking' ? 'Networking drills' : 'Permission drills'}</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
+        {lesson.logSearch && <p><Link to="/soc?view=logs" className="link">Log search</Link> <span className="text-sm text-muted">Run these queries, then the exercises and alert rules</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
         <p className="mt-3"><Link to={`/problems?view=questions&topic=lesson:${lesson.id}`} className="link">Practice questions</Link></p>
         {lesson.id.startsWith('rhcsa-') || tryIn ? <p className="mt-3"><Link to="/" className="link">Back to the study plan</Link></p> : null}

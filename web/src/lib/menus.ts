@@ -6,7 +6,7 @@ import type { Side } from './side'
 export const tabs = {
   Problems: [['Tickets', '/problems'], ['Questions', '/problems?view=questions']],
   Progress: [['Skills', '/skills'], ['History', '/history'], ['Change records', '/history?view=records']],
-  Security: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Security engineering', '/operations/security']],
+  Security: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Log search', '/soc?view=logs'], ['Security engineering', '/operations/security']],
   Network: [['Network desk', '/noc'], ['Network builder', '/builder'], ['Routers', '/operations/routers'], ['Drills', '/operations/drills']],
   Work: [['By topic', '/operations/progress'], ['History', '/operations/history']],
 }
@@ -83,6 +83,7 @@ export const sections = [
       { to: '/soc', label: 'Alert queue', note: 'Security (SOC): real attack or false alarm' },
       { to: '/soc?view=investigations', label: 'Investigations', note: 'Solve one case from its logs' },
       { to: '/soc?view=tuning', label: 'Rule tuning', note: 'Catch attacks with few false alarms' },
+      { to: '/soc?view=logs', label: 'Log search', note: 'Search logs and write alert rules in KQL' },
       { to: '/operations/security', label: 'Security engineering', note: 'Weaknesses in servers, and false mail' },
       { to: '/soc?view=settings', label: 'Shift settings', note: 'Length, difficulty, cases and AI help' },
     ],

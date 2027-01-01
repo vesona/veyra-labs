@@ -10,7 +10,7 @@ type Setting = { id: string; label: string; choices: { value: string; label: str
 type Goal = { id: string; text: string }
 type Rule = { id: string; title: string; about: string; settings: Setting[]; goals: Goal[] }
 type TuningList = { available: boolean; rules: { rule: Rule; solved: string[] }[] }
-type Outcome = { id: string; day: number; time: string; attack: boolean; title: string; flagged: boolean; measure: string; records: number; examples: LogEvent[] }
+export type Outcome = { id: string; day: number; time: string; attack: boolean; title: string; flagged: boolean; measure: string; records: number; examples: LogEvent[] }
 type Result = {
   seed: number; organization: string; days: number; events: number; alerts: number; attacks: number; caught: number; falseAlarms: number
   episodes: Outcome[]; passed: string[]; solved: string[]; explanation: string[]
@@ -151,7 +151,7 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
   )
 }
 
-function Episodes({ list }: { list: Outcome[] }) {
+export function Episodes({ list }: { list: Outcome[] }) {
   return (
     <ul className="mt-1">
       {list.map((e) => {
@@ -167,7 +167,7 @@ function Episodes({ list }: { list: Outcome[] }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block">{e.title}</span>
-                  <span className="block text-sm text-muted">Day {e.day}, {stamp(e.time).slice(6, 11)} · {e.measure}</span>
+                  <span className="block text-sm text-muted">Day {e.day}, {stamp(e.time).slice(6, 11)}{e.measure && ` · ${e.measure}`}</span>
                 </span>
               </summary>
               <ul className="mt-2 space-y-1 pl-4 font-mono text-xs text-muted sm:pl-27">

@@ -68,7 +68,7 @@ public partial class LessonTryItTests
     {
         SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
         var broken = new List<string>();
-        foreach (var lesson in LessonLibrary.All.Where(l => !l.OwnPc && LessonMachines.Typed(l)))
+        foreach (var lesson in LessonLibrary.All.Where(l => !l.OwnPc && !l.LogSearch && LessonMachines.Typed(l)))
         {
             if (LessonMachines.View(lesson) is not { } view) { broken.Add($"{lesson.Id}: no practice server"); continue; }
             LessonMachines.Forget(lesson.Id);

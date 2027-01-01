@@ -15,7 +15,7 @@ import { systems, systemName } from '../lib/systems'
 /** What an item is, in a word or two. */
 const fromName: Record<string, string> = {
   machines: 'Real machines',
-  ticket: 'Ticket', task: 'RHCSA task', project: 'Project', alerts: 'Alert queue', investigation: 'Investigation', tuning: 'Rule tuning', drills: 'Networking drills', lesson: 'Lesson',
+  ticket: 'Ticket', task: 'RHCSA task', project: 'Project', alerts: 'Alert queue', investigation: 'Investigation', tuning: 'Rule tuning', logs: 'Log search', drills: 'Networking drills', lesson: 'Lesson',
 }
 const portOf = { new: 'off', begun: 'open', done: 'on' } as const
 const begunFirst = { begun: 0, new: 1, done: 2 }

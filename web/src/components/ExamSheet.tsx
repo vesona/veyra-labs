@@ -1,11 +1,12 @@
 import { Task } from './Prose'
-import { Check, X } from 'lucide-react'
+import { Check, Flag, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { type Attempt, type ExamTask } from '../lib/api'
 import { useRemembered } from '../lib/remember'
 import { TOPICS, topicName } from '../lib/rhcsa'
 import ConfirmButton from './ConfirmButton'
+import { Menu, menuRow } from './NavMenu'
 import { Fold } from './disclosure'
 import { Alert, Button, KeepOptions, RuledLabel, Title, cn } from './ui'
 
@@ -29,7 +30,7 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
       <Title as="h1" ref={top} tabIndex={-1} size="lg" className="outline-none! leading-tight">{attempt.title}</Title>
       <Task text={attempt.ticket} className="mt-3 border-y border-ink py-4" />
       {running ? <Running attempt={attempt} busy={busy} handIn={handIn} />
-        : attempt.debrief ? <Results tasks={exam.tasks} />
+        : attempt.debrief ? <Results tasks={exam.tasks} used={minutesUsed(attempt)} minutes={exam.minutes} />
         : <p className="mt-4 text-muted">This exam has ended without being handed in.</p>}
       <div className="mt-6 space-y-3 empty:hidden">
         <Alert>{failure}</Alert>
@@ -51,6 +52,14 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
   const { tasks, endsAt, minutes } = attempt.exam!
   // Which tasks the learner has ticked off. It is their own note and is not graded.
   const [done, setDone] = useRemembered<string[]>(`exam.${attempt.id}.done`, [])
+  // Tasks to come back to, as one flags them in the real exam.
+  const [marked, setMarked] = useRemembered<string[]>(`exam.${attempt.id}.marked`, [])
+  const mark = (id: string) => setMarked(marked.includes(id) ? marked.filter((m) => m !== id) : [...marked, id])
+  const rows = useRef<(HTMLLIElement | null)[]>([])
+  const goTo = (i: number) => {
+    rows.current[i]?.scrollIntoView({ block: 'start' })
+    rows.current[i]?.querySelector('input')?.focus({ preventScroll: true })
+  }
   const left = useSecondsLeft(endsAt)
   const under = TOLD.find((m) => left <= m * 60)
   // When the time is up it hands itself in, once. The terminal has already stopped taking input.
@@ -67,7 +76,28 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
       <div className="exam-clock sticky z-10 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink bg-surface py-2">
         <p className={cn('font-mono text-2xl tabular-nums', left <= 600 && 'text-warn')}><span className="sr-only">Time left </span>{clock(left)}</p>
         <p role="status" className="sr-only">{under && `Less than ${under} ${under === 1 ? 'minute' : 'minutes'} left.`}</p>
-        <p className="text-sm text-muted">{done.length} of {tasks.length} ticked</p>
+        <div className="flex items-baseline gap-3 text-sm">
+          <p className="text-muted">{done.length} of {tasks.length} ticked{marked.length > 0 && `, ${marked.length} marked`}</p>
+          <Menu name="Tasks" label="Tasks" className="inline-flex items-center gap-1 rounded-[3px] border border-(--edge) px-2 py-1 font-semibold hover:border-rule hover:bg-sunk"
+            panelClass="task-panel">
+            {(close) => (
+              <ol aria-label="Go to a task">
+                {tasks.map((task, i) => (
+                  <li key={task.id} className="flex items-center border-b border-line last:border-b-0">
+                    <button type="button" className={cn(menuRow, 'flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-l-transparent hover:bg-sunk')}
+                      onClick={() => { close(); goTo(i) }}>
+                      <span className="w-5 shrink-0 text-right font-semibold tabular-nums">{i + 1}</span>
+                      {/* One line of the task, enough to know it by. Choosing it shows the whole. */}
+                      <span data-layout="free" className="min-w-0 flex-1 truncate text-muted">{task.text}</span>
+                      {done.includes(task.id) && <Check size={16} strokeWidth={3} aria-label="Ticked" className="shrink-0" />}
+                    </button>
+                    <MarkButton number={i + 1} marked={marked.includes(task.id)} toggle={() => mark(task.id)} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Menu>
+        </div>
       </div>
       <ul className="mt-3 list-disc pl-5 text-sm text-muted">
         <li>{minutes} minutes. The clock keeps running if you close the app.</li>
@@ -77,11 +107,15 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
       </ul>
       <ol className="mt-5">
         {tasks.map((task, i) => (
-          <li key={task.id} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-line py-3">
+          // Room above for the clock when the task is jumped to.
+          <li key={task.id} ref={(row) => { rows.current[i] = row }} className="grid scroll-mt-16 grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-line py-3">
             <input type="checkbox" className="mt-1.5 scroll-mt-16 justify-self-center" aria-label={`Task ${i + 1} is done`} checked={done.includes(task.id)}
               onChange={(e) => setDone(e.target.checked ? [...done, task.id] : done.filter((id) => id !== task.id))} />
             <div className="min-w-0">
-              <p className="label">Task {i + 1}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="label">Task {i + 1}</p>
+                <MarkButton number={i + 1} marked={marked.includes(task.id)} toggle={() => mark(task.id)} />
+              </div>
               <p className="reading whitespace-pre-line">{task.text}</p>
             </div>
           </li>
@@ -95,7 +129,21 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
   )
 }
 
-function Results({ tasks }: { tasks: ExamTask[] }) {
+function MarkButton({ number, marked, toggle }: { number: number; marked: boolean; toggle: () => void }) {
+  return (
+    <button type="button" aria-pressed={marked} aria-label={`Come back to task ${number}`} title="Come back to this task" onClick={toggle}
+      className={cn('shrink-0 cursor-pointer rounded-[3px] p-1.5 hover:bg-sunk', marked ? 'text-warn' : 'text-muted')}>
+      <Flag size={16} aria-hidden fill={marked ? 'currentColor' : 'none'} />
+    </button>
+  )
+}
+
+/** Whole minutes from the start to handing in. An exam handed in late, after the app was shut, used all of its time. */
+function minutesUsed({ startedAt, endedAt, exam }: Attempt) {
+  return endedAt ? Math.min(exam!.minutes, Math.max(1, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60_000))) : null
+}
+
+function Results({ tasks, used, minutes }: { tasks: ExamTask[]; used: number | null; minutes: number }) {
   const passed = tasks.filter((t) => t.passed).length
   const byArea = TOPICS.map(([area, name]) => ({ area, name, all: tasks.filter((t) => t.area === area) })).filter((a) => a.all.length > 0)
   return (
@@ -103,6 +151,7 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
       <h2 className={cn('mt-6 font-serif text-xl font-semibold', passed === tasks.length ? 'text-good' : 'text-warn')}>
         {passed} of {tasks.length} tasks passed
       </h2>
+      {used !== null && <p>Time used: {used} of {minutes} minutes.</p>}
       <p className="text-muted">Graded after a restart. These are practice tasks, so this is not an exam score.</p>
 
       <RuledLabel as="h3" className="mt-6">By area</RuledLabel>

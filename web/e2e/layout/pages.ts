@@ -83,6 +83,10 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.goto(`/attempts/${exam.id}`)
     await connected(page)
   },
+  'the exam task list': async (page) => {
+    await page.getByRole('button', { name: 'Tasks', exact: true }).click()
+    await expect(page.getByRole('list', { name: 'Go to a task' })).toBeVisible()
+  },
   'the hand in window': async (page) => {
     await page.getByRole('button', { name: 'Hand in' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()

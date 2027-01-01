@@ -29,6 +29,8 @@
 .exam-clock { top: var(--bar); transition: top var(--fold); }
 :root[data-bar-folded] .exam-clock { top: 0; }
 @media (width >= 64rem) { .exam-clock.exam-clock { top: -1.5rem; } }
+/* The exam's task list: as wide as the sheet, so that the terminal stays in view beside it. */
+.nav-menu.task-panel { width: min(26rem, calc(100vw - 2rem)); max-height: min(26rem, 60vh); overflow-y: auto; position-area: block-end span-inline-start; }
 
 /* A link to a section, and the keyboard, leave room for the bar. */
 html { scroll-padding-top: var(--bar); }

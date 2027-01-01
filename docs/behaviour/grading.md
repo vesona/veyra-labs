@@ -52,7 +52,9 @@ A script is run and judged by what it does. PowerShell and Python run on your ow
 - Timed. The terminal stops taking input when the time is up.
 - No hints, walkthrough or AI anywhere in the app while one runs.
 - A task passes only when all its checks pass, judged as the server would be after a restart.
-- After handing in: each task's result, what failed, one solution and the lessons to read again.
+- While it runs you can tick tasks off, mark ones to come back to, and jump to a task from the **Tasks** list. These
+  are your own notes, kept in the browser, and say nothing about whether a task passes.
+- After handing in: the minutes used, each task's result, what failed, one solution and the lessons to read again.
 
 ## Investigations and SOC shifts
 

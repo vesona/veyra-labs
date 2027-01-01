@@ -157,7 +157,7 @@ export const screens: Record<string, (page: Page) => Promise<void>> = {
   // After the one above, whose terminal stays open: an exercise is then measured in the narrower column.
   'a lesson exercise with its answer': async (page) => {
     await page.goto('/learn/rhcsa-first-commands')
-    await page.getByRole('region', { name: 'Your turn' }).first().getByRole('button', { name: 'Show one way' }).click()
+    await page.getByRole('region', { name: 'Your turn' }).first().getByRole('button', { name: 'Show one way' }).first().click()
   },
   'the window that starts a problem': async (page) => {
     await page.goto('/problems?start=backup-not-running')

@@ -4,7 +4,7 @@ import { SearchAddon } from '@xterm/addon-search'
 import { Terminal as Xterm } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
 import { ChevronDown, ChevronUp, RotateCcw, Search, X } from 'lucide-react'
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { registerTerminal, terminalSelectionChanged } from '../lib/labContext'
 import { usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
@@ -246,7 +246,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
   const connected = !on ? 'Connected' : named ? `Connected to ${on.name}, ${on.what}` : `Connected, ${on.what}`
 
   return (
-    <div ref={frame} className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>
+    <div ref={frame} className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background, '--terminal-ground': scheme.theme.background } as CSSProperties}>
       {/* The hints measure this bar and not the window: with the lab partner open beside it, there is less room. */}
       <div className={cn('terminal-bar @container flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 border-b px-4 max-sm:px-2 py-1 font-mono text-xs', scheme.bar)}>
         {aside && <span className="-ml-2 mr-2 font-sans">{aside}</span>}

@@ -223,6 +223,8 @@ textarea.script-text { font-family: var(--font-mono); line-height: 1.5rem; resiz
 
 /* xterm paints this black underneath, which shows as a hairline around a light terminal. */
 .xterm .xterm-viewport { background-color: transparent !important; }
+/* Text on a reversed row (a program's title bar, a chosen line) came out grey: xterm measures it against the wrong color. */
+.xterm-rows .xterm-bg-257:not([class*='xterm-fg-']) { color: var(--terminal-ground) !important; }
 
 code { font-family: var(--font-mono); font-size: 0.85em; }
 

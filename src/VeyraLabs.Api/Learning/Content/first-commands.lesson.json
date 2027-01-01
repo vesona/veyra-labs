@@ -10,11 +10,7 @@
   "parts": [
     {
       "title": "Servers and terminals",
-      "text": [
-        "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.",
-        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed. To try a command, press Try it above it. It appears in the practice terminal, and Enter runs it.",
-        "For example, after `cd /var/log` the line reads `student@veyra-sim:/var/log$`, and `cd` with nothing after it brings back `~`."
-      ],
+      "text": ["A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.", "Two programs make typed work possible:\n- **terminal**: shows text on the screen and passes on what you type\n- **shell**: reads a command, runs it and prints the answer", "A **command** is one line that tells the computer to do one thing. The line you type it on is the **command line**, and you press Enter to run it. A common shell on Linux is **bash**.", "A line such as `student@veyra-sim:~$` is the **prompt**: the shell is ready. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. You type after the `$`.", "For example, after `cd /var/log` the prompt reads `student@veyra-sim:/var/log$`, and `cd` with nothing after it brings back `~`.", "In lessons, a `$` in front of a command is not typed. To try a command, press Try it above it, then Enter."],
       "walk": [
         {
           "command": "whoami",

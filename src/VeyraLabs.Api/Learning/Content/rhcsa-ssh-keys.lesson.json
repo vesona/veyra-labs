@@ -294,6 +294,13 @@
       "text": [
         "Once every user who needs access has a key, a server can refuse passwords with `PasswordAuthentication no`, in a file of your own under `/etc/ssh/sshd_config.d`.",
         "Then test with `sshd -t`, reload, and sign in with the key in a second terminal before you close the first. The [SSH lesson](/learn/rhcsa-ssh) shows the server settings."
+      ],
+      "goals": [
+        {
+          "task": "Make this machine refuse password sign-in over SSH, with a file of your own. Check the file, apply it, and show what is now in force.",
+          "command": "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/01-keys-only.conf\nsudo sshd -t\nsudo systemctl reload sshd\nsudo sshd -T | grep -i passwordauthentication",
+          "output": "PasswordAuthentication no\npasswordauthentication no"
+        }
       ]
     },
     {

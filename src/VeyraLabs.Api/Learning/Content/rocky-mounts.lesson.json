@@ -180,6 +180,11 @@
       ],
       "goals": [
         {
+          "task": "The line in `/etc/fstab` for `/srv/reports` names its disk by UUID. Make it name the disk by its label, and check the file.",
+          "command": "sudo sed -i 's|^UUID=[^ ]* /srv/reports |LABEL=reports /srv/reports |' /etc/fstab\nsudo systemctl daemon-reload\nsudo findmnt --verify\ngrep reports /etc/fstab",
+          "output": "Success, no errors or warnings detected\nLABEL=reports /srv/reports xfs defaults 0 0"
+        },
+        {
           "task": "Make `/dev/vdc3` mount on `/srv/extra` at every start, by its UUID.",
           "command": "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc3) /srv/extra ext4 defaults 0 2\" | sudo tee -a /etc/fstab",
           "note": "Double quotes let the shell fill in `$(...)`. In single quotes it would stay as typed.",

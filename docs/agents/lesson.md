@@ -36,7 +36,8 @@ about this" open and close. `then` holds words that only make sense after the ex
 6. **No typing of given commands.** Examples show; goals say what to achieve. Independence first.
 7. **Outputs are real and whole.** Copy what the practice server prints, whole lines and not a word of one. A test
    checks that each line shown is printed. Where it is long, show its first lines and say there is more.
-8. **Few examples, and a calm page.**
+8. **Few examples, and a calm page.** At most four examples in a part, set-up lines included (a file written with
+   `<<EOF` is one). Files an example or a goal needs can be put there by `machine.setup`.
 9. **Never a solution, cause or clue to a task** of the app, in an example or a goal. Examples do not give goals away:
    they use another file or other words.
 10. **No wall of text.** No paragraph holds more than 3 pieces of code or 60 words. Do not cut an explanation to fit:
@@ -89,6 +90,9 @@ copy it from the system or a documented format, never invent fields. Put the rea
 shows no terminal and no "Try it", tells the reader to use PowerShell on their own PC, and is left out of the practice
 server test. **Every command in such a lesson must only read and never change a system**: examples, predictions and
 goals alike. No test can check this, so check each one, and check what it prints on a real Windows system.
+
+A goal must work for someone who typed none of the examples or the prediction: it makes what it needs, or the server
+already has it (`cat` rows and `machine.setup`).
 
 Tests run every example, prediction and goal, in order, on the practice server. For a lesson with `list` they also hold
 the Mixed practice at the end, at most four examples in a part, and no command named in a Mixed practice goal. The other

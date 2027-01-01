@@ -11,7 +11,7 @@
     "rhcsa-links"
   ],
   "machine": {
-    "setup": ["dnf install -y tree", "mkdir -p /home/student/site/css", "echo '<h1>Home</h1>' > /home/student/site/index.html", "echo 'body{}' > /home/student/site/css/main.css", "seq 2000 > /home/student/site/data.txt", "chown -R student:student /home/student/site"]
+    "setup": ["dnf install -y tree", "mkdir -p /home/student/site/css", "echo '<h1>Home</h1>' > /home/student/site/index.html", "echo 'body{}' > /home/student/site/css/main.css", "seq 2000 > /home/student/site/data.txt", "chown -R student:student /home/student/site", "tar -czf /home/student/site.tar.gz -C /home/student site", "mkdir -p /home/student/photos", "touch /home/student/photos/a.jpg /home/student/photos/b.jpg", "tar -czf /home/student/photos.tar.gz -C /home/student photos", "rm -r /home/student/photos", "chown student:student /home/student/site.tar.gz /home/student/photos.tar.gz"]
   },
   "before": [
     {"lesson": "rhcsa-first-commands", "need": "`sudo` in front runs a command as root, who may read every file."},
@@ -40,7 +40,7 @@
         {
           "type": "ls -l site.tar.gz",
           "see": "One file, and your folder is untouched.",
-          "output": "-rw-r--r--. 1 student student 9221 Jan  1 03:20 site.tar.gz"
+          "output": "-rw-r--r--. 1 student student 9221 Jan  1 03:29 site.tar.gz"
         }
       ],
       "walk": [
@@ -134,14 +134,14 @@
       ],
       "goals": [
         {
-          "task": "Extract everything from `notes.tar.gz` into a new folder `back`, and show what arrived.",
-          "command": "mkdir back\ntar -xzf notes.tar.gz -C back\nfind back",
-          "output": "back\nback/notes\nback/notes/a.txt\nback/notes/b.txt"
+          "task": "Extract everything from `photos.tar.gz`, which is already in your folder, into a new folder `back`, and show what arrived.",
+          "command": "mkdir back\ntar -xzf photos.tar.gz -C back\nfind back",
+          "output": "back\nback/photos\nback/photos/a.jpg\nback/photos/b.jpg"
         },
         {
-          "task": "Take only the file `site/data.txt` out of `site.tar.gz` into a new folder `two`.",
-          "command": "mkdir two\ntar -xzf site.tar.gz -C two site/data.txt\nfind two",
-          "output": "two\ntwo/site\ntwo/site/data.txt"
+          "task": "Take only the file `photos/b.jpg` out of `photos.tar.gz` into a new folder `two`, and show it.",
+          "command": "mkdir two\ntar -xzf photos.tar.gz -C two photos/b.jpg\nfind two",
+          "output": "two\ntwo/photos\ntwo/photos/b.jpg"
         }
       ],
       "more": ["A file inside an archive is called a **member**. Write its name exactly as the list shows it."]
@@ -226,9 +226,9 @@
           "output": "big.txt\nbig.txt.xz"
         },
         {
-          "task": "Compress `big.txt` with `gzip`, print its first two lines while compressed, then get `big.txt` back.",
-          "command": "gzip big.txt\nzcat big.txt.gz | head -n 2\ngunzip big.txt.gz\nls big.txt*",
-          "output": "1\n2\nbig.txt\nbig.txt.xz"
+          "task": "Make a file `long.txt` with the numbers 1 to 50. Compress it with `gzip`, print its first two lines while compressed, then get `long.txt` back.",
+          "command": "seq 50 > long.txt\ngzip long.txt\nzcat long.txt.gz | head -n 2\ngunzip long.txt.gz\nls long.txt*",
+          "output": "1\n2\nlong.txt"
         }
       ],
       "more": ["`gzip` is usually the fastest, and the other two usually make smaller files. In a folder that belongs to `root`, put `sudo` in front.", "These three compress single files only. A folder needs `tar`."]

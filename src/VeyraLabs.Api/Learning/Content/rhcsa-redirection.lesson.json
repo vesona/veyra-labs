@@ -144,9 +144,9 @@
           "output": "ls: cannot access '/missing': No such file or directory\n/etc/shells"
         },
         {
-          "task": "Add the result and the error of `ls /etc/passwd /nowhere` to the end of `seen.txt`, keeping what it holds. Print it.",
-          "command": "ls /etc/passwd /nowhere >> seen.txt 2>&1\ncat seen.txt",
-          "output": "ls: cannot access '/missing': No such file or directory\n/etc/shells\nls: cannot access '/nowhere': No such file or directory\n/etc/passwd"
+          "task": "Make a file `record.txt` with the word start in it. Then add the result and the error of `ls /etc/passwd /nowhere` to its end, keeping what it holds. Print it.",
+          "command": "echo start > record.txt\nls /etc/passwd /nowhere >> record.txt 2>&1\ncat record.txt",
+          "output": "start\nls: cannot access '/nowhere': No such file or directory\n/etc/passwd"
         }
       ],
       "more": ["The `&` in `2>&1` says that the 1 is a stream. Without it, the errors go into a file whose name is 1.", "The order matters, because the shell reads the redirections from left to right. In `2>&1 > <file>`, stream 1 still goes to the screen when the errors are sent after it.", "So the errors stay on the screen. Name the file first."]

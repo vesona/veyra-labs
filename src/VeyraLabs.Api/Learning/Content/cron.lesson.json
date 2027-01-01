@@ -11,8 +11,6 @@
     "redirection"
   ],
   "machine": {
-  },
-  "machine": {
     "setup": [
       "printf '#!/bin/sh\\necho tidy\\n' > /home/student/tidy.sh",
       "chmod 755 /home/student/tidy.sh",

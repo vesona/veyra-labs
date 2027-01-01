@@ -10,8 +10,6 @@
     "logs"
   ],
   "machine": {
-  },
-  "machine": {
     "setup": [
       "printf 'mon ana front\\ntue ben back\\nwed ana front\\nthu cem front\\nfri ana back\\nsat ben front\\n' > /home/student/door.log",
       "printf 'tea:3:kitchen\\npens:12:office\\ncable:7:office\\nmilk:1:kitchen\\nplug:4:store\\n' > /home/student/stock.txt",

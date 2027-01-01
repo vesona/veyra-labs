@@ -28,9 +28,9 @@
           "output": ""
         },
         {
-          "task": "What do you check first?",
-          "record": "IPv4 Address: 169.254.17.5",
-          "answer": "The cable or Wi-Fi, then DHCP."
+          "task": "What can this PC reach, and what do you check?",
+          "record": "IPv4 Address    : 192.168.1.23\nDefault Gateway : (empty)",
+          "answer": "Machines on its own network, but nothing beyond. Check where the gateway should come from: DHCP or a manual setting."
         }
       ]
     },
@@ -68,9 +68,10 @@
       "steps": [{"type": "nslookup www.microsoft.com", "see": "Which server answered, and the addresses it gave."}],
       "goals": [
         {
-          "task": "What next?",
-          "record": "ping 10.0.0.20           : answers\nping files.office.lan    : fails",
-          "answer": "`nslookup files.office.lan`"
+          "task": "What do you do on this PC?",
+          "record": "The files server moved to 10.0.0.8 today.\nping files.office.lan : tries 10.0.0.5\nOther PCs reach 10.0.0.8.",
+          "answer": "Make the PC forget its old answer, then try again.",
+          "working": ["`ipconfig /flushdns` does that."]
         }
       ]
     },
@@ -82,9 +83,9 @@
       "list": ["- One PC fails: look at that PC\n- Several in one place fail: look at what they share"],
       "goals": [
         {
-          "task": "What is unlikely?",
-          "record": "Three PCs in one room lose the network at once.",
-          "answer": "That each PC's own settings broke."
+          "task": "Where is the fault?",
+          "record": "One PC of ten has no network.\nIts cable and wall socket work\nwith a laptop plugged in instead.",
+          "answer": "In that PC: its network adapter or its settings."
         }
       ]
     },

@@ -85,13 +85,10 @@
           "note": "Look at the line `Password expires`."
         },
         {
-          "task": "Decide without typing. Sam's password is right. What gets Sam in again?",
-          "record": "Name           : sam\nEnabled        : True\nAccountExpires : (yesterday)",
-          "answer": "A later end date, once the work is confirmed to go on.",
-          "working": [
-            "The account is enabled, but past its end date.",
-            "`Set-LocalUser sam -AccountExpires <date>` sets the new one."
-          ]
+          "task": "Decide without typing. Ana's contract starts again today. What has to change before she can sign in?",
+          "record": "Name           : ana\nEnabled        : False\nAccountExpires : (last month)",
+          "answer": "Two things: switch the account on, and set a new end date.",
+          "working": ["`Enable-LocalUser ana` alone leaves it past its end date.", "A new end date alone leaves it switched off."]
         }
       ],
       "more": [
@@ -126,10 +123,10 @@
           "output": ""
         },
         {
-          "task": "Decide without typing. Sam is still refused. What is needed?",
-          "record": "09:00 Sam signs in\n10:00 You add Sam to the group Finance\n11:00 Sam locks and unlocks the screen, and is refused",
-          "answer": "Sign out and sign in again.",
-          "working": ["Unlocking does not build a new token."]
+          "task": "Decide without typing. Why does the file still open, and what ends that?",
+          "record": "09:00 Kim signs in, a member of Finance\n10:00 You remove Kim from Finance\n10:30 Kim still opens a Finance file",
+          "answer": "Kim's token still lists Finance. It lasts until Kim signs out.",
+          "working": ["A token is built at sign-in, so a removal waits for the next one, just as an addition does."]
         }
       ]
     },

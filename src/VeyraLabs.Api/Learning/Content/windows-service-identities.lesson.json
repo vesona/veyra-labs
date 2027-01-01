@@ -82,9 +82,10 @@
       ],
       "goals": [
         {
-          "task": "Which kind of account fits?",
-          "record": "Three servers run one application.\nIt needs one domain identity.\nNobody should change passwords by hand.",
-          "answer": "A group managed service account."
+          "task": "Do you need a domain account? What could do?",
+          "record": "Five servers each run a copy of a service.\nEach copy reads only files on its own disk.",
+          "answer": "No. A virtual account on each server is enough.",
+          "working": ["Nothing crosses the network, so no shared identity is needed."]
         }
       ]
     },
@@ -121,9 +122,10 @@
       ],
       "goals": [
         {
-          "task": "What is the real risk?",
-          "record": "A web service only reads one folder.\nIt runs as LocalSystem.",
-          "answer": "Whoever takes over the program gets nearly the whole computer."
+          "task": "Is this a fault to change at once?",
+          "record": "A backup service runs as LocalSystem.\nIts maker's guide says it must, to read\nevery file.",
+          "answer": "Not at once. Wide rights are justified only if the program needs them, so confirm that it does.",
+          "working": ["Also make sure that only administrators can change its program files."]
         }
       ]
     },
@@ -143,9 +145,10 @@
           "note": "An empty result means there is none."
         },
         {
-          "task": "What does the other server see?",
-          "record": "A service on LocalService opens a share on another server.",
-          "answer": "An anonymous connection."
+          "task": "Which of the two can read the folder?",
+          "record": "D:\\data grants only NT SERVICE\\app.\nService 1 runs as LocalService.\nService 2 runs as NT SERVICE\\app.",
+          "answer": "Service 2.",
+          "working": ["LocalService is a different account, and it is not on the list."]
         }
       ]
     }

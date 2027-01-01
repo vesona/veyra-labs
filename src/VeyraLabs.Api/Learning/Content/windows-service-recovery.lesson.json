@@ -22,9 +22,9 @@
       "steps": [{"type": "Get-Service Spooler | Format-List Name, StartType", "see": "The start type of the print spooler."}],
       "goals": [
         {
-          "task": "Is it running?",
-          "record": "Sync: start type Manual, recovery restarts it after a failure.\nThe server restarts. Nothing starts Sync.\nNo failure is logged.",
-          "answer": "No. Recovery only answers a failure."
+          "task": "Is the print service running at 11:00?",
+          "record": "Start type: Automatic\nRecovery:   no action\n10:00 it crashes. No restart of the server.",
+          "answer": "No. It stays down until someone starts it or the server restarts."
         }
       ]
     },
@@ -64,9 +64,9 @@
       ],
       "goals": [
         {
-          "task": "Why is it still stopped?",
-          "record": "Recovery restarts Sync.\n09:00 an administrator runs Stop-Service Sync.\n10:00 users report that Sync is down.",
-          "answer": "A normal stop is not a failure, so recovery does nothing."
+          "task": "Does recovery act this time?",
+          "record": "Sync is set to count a stop with an error\nas a failure.\nSync hits an error, reports it and stops.",
+          "answer": "Yes. With that setting, this stop counts as a failure."
         }
       ]
     },
@@ -85,9 +85,9 @@
       ],
       "goals": [
         {
-          "task": "What do you conclude?",
-          "record": "The service shows Running at every check.\nThe System log holds six unexpected stops this week.",
-          "answer": "It keeps crashing and being restarted."
+          "task": "What kind of cause do you look for?",
+          "record": "Sync stopped unexpectedly:\nMonday    02:14\nTuesday   02:15\nWednesday 02:13",
+          "answer": "Something that happens about 02:00 each night, such as a scheduled task or a backup."
         }
       ]
     },
@@ -102,10 +102,9 @@
       ],
       "goals": [
         {
-          "task": "Which cause does this point to least?",
-          "record": "A service stops about 20 minutes after every start, day or night.",
-          "answer": "A scheduled task at a fixed time.",
-          "working": ["The stops follow the start, not the clock."]
+          "task": "Where do you start looking?",
+          "record": "Sync crashes only on Wednesdays, shortly\nafter the weekly updates are installed.",
+          "answer": "At what the update changed, and the Application log just before each crash."
         }
       ]
     },
@@ -125,9 +124,9 @@
           "note": "An error that no events were found means none."
         },
         {
-          "task": "What should happen next?",
-          "record": "Since recovery was set, nobody notices the crashes of the billing service.",
-          "answer": "Read its logs from before each stop, and set an alert."
+          "task": "What do you set up?",
+          "record": "Recovery restarts Billing after each crash.\nYou want to hear of the next one the same day.",
+          "answer": "An alert on the unexpected stop events, 7031 and 7034, for that service."
         }
       ]
     }

@@ -34,9 +34,10 @@
       "list": ["- Cloud only: managed in Entra ID\n- Synchronized: managed in Active Directory, then copied up"],
       "goals": [
         {
-          "task": "Where do you change it?",
-          "record": "A user's job title is wrong in Microsoft 365.\nThe account is synchronized.",
-          "answer": "In the company's Active Directory."
+          "task": "What do you do?",
+          "record": "A synchronized account.\nYou changed the department in Active Directory.\nA minute later Microsoft 365 shows the old one.",
+          "answer": "Wait for the next synchronization, then look again.",
+          "working": ["Do not edit it in the cloud: the local side is where it comes from."]
         }
       ]
     },
@@ -51,14 +52,16 @@
       ],
       "goals": [
         {
-          "task": "What do you check first?",
-          "record": "A new starter signs in to Microsoft 365.\nMail is missing.",
-          "answer": "The account's licences."
+          "task": "What is still to be done?",
+          "record": "Someone left. Sign-in is blocked and their\nmail and files are dealt with. The company\nstill pays for their mailbox.",
+          "answer": "Remove their licence.",
+          "working": ["The licence is what switches the service on for a person."]
         },
         {
-          "task": "Which role?",
-          "record": "A help desk worker only resets passwords.",
-          "answer": "Helpdesk Administrator."
+          "task": "Which role fits?",
+          "record": "A colleague must create accounts and manage\ngroups. Someone suggests Global Administrator.",
+          "answer": "User Administrator.",
+          "working": ["It covers users and groups without giving nearly everything."]
         }
       ]
     },
@@ -73,9 +76,10 @@
       ],
       "goals": [
         {
-          "task": "What should happen?",
-          "record": "A user gets three approval prompts at night.\nThey approve none.",
-          "answer": "Report it and change the password, because someone likely has it."
+          "task": "Why is the quiet no comfort?",
+          "record": "A user's password has leaked.\nThe account has no second factor.\nNo unexpected prompt ever appeared.",
+          "answer": "With no second factor there is no prompt. The password alone is enough.",
+          "working": ["Change the password, end the sessions and set up multifactor authentication."]
         }
       ]
     },
@@ -104,9 +108,10 @@
       "list": ["- Block sign-in\n- End sessions\n- Then deal with mail, files and licence"],
       "goals": [
         {
-          "task": "Where do you start?",
-          "record": "A dismissed employee's account is synchronized.",
-          "answer": "In Active Directory: disable the account."
+          "task": "What was missed?",
+          "record": "A cloud only account. The person left today.\nYou changed the password.\nTheir phone still receives new mail.",
+          "answer": "Blocking sign-in and ending the open sessions.",
+          "working": ["A changed password alone can leave sessions working."]
         }
       ]
     },

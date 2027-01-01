@@ -66,9 +66,10 @@
           "output": ""
         },
         {
-          "task": "What do you change?",
-          "record": "Test-WSMan worked on Friday.\nAfter a restart it fails until someone starts a service.",
-          "answer": "Set WinRM to start automatically."
+          "task": "What is missing?",
+          "record": "WinRM service : Running, Automatic\nListeners     : none\nTest-WSMan    : times out",
+          "answer": "A listener, and the firewall rule that lets callers in.",
+          "working": ["`Enable-PSRemoting` sets up both."]
         }
       ]
     },
@@ -89,10 +90,9 @@
       ],
       "goals": [
         {
-          "task": "What fixes this properly?",
-          "record": "Lee's password is right. Test-WSMan srv1 answers.\nInvoke-Command says: Access is denied.",
-          "answer": "Add Lee to Remote Management Users on `srv1`.",
-          "working": ["Making Lee an administrator would give far more than needed."]
+          "task": "Why can the administrator connect?",
+          "record": "The group Remote Management Users is empty.\nAn administrator still connects without trouble.",
+          "answer": "Members of Administrators may connect too."
         }
       ]
     },
@@ -114,9 +114,10 @@
       ],
       "goals": [
         {
-          "task": "What is proved, and what comes next?",
-          "record": "Remote Desktop to srv4 by name works.\nEnter-PSSession srv4 times out.",
-          "answer": "The name resolves. Next test port 5985."
+          "task": "Where do you look next?",
+          "record": "Resolve-DnsName srv4 : gives an address\nPort 5985            : answers\nTest-WSMan srv4      : fails",
+          "answer": "At the WinRM service and its listener on `srv4`.",
+          "working": ["The name and the path to the port are already proved."]
         }
       ]
     },
@@ -132,9 +133,10 @@
       ],
       "goals": [
         {
-          "task": "What is the better route?",
-          "record": "Connecting by IP address outside a domain fails.\nA forum says: trust all hosts and allow Basic.",
-          "answer": "Set up HTTPS with a certificate, and connect by the name on it."
+          "task": "What do you answer?",
+          "record": "A colleague wants to open port 5985 on the\noffice router to the internet, to manage\nsrv1 from home.",
+          "answer": "Do not. Management ports are never open to the internet.",
+          "working": ["Reach the office network by a protected route first, such as the company VPN."]
         }
       ]
     },
@@ -154,9 +156,10 @@
           "output": ""
         },
         {
-          "task": "What is the difference?",
-          "record": "In a session on srv1, copying from \\\\srv2\\share is refused.\nThe same copy works at srv1's keyboard.",
-          "answer": "In the session `srv1` has no password of yours to pass on."
+          "task": "What do you do instead?",
+          "record": "From your PC you enter a session on srv1.\nFrom inside it, srv2 refuses you.\nFrom your own PC, srv2 lets you in.",
+          "answer": "Connect to `srv2` straight from your own PC.",
+          "working": ["That way your password does not have to pass through `srv1`."]
         }
       ]
     }

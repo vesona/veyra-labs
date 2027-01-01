@@ -99,9 +99,10 @@
       ],
       "goals": [
         {
-          "task": "What do you check first?",
-          "record": "A startup entry has a familiar name\nand runs from C:\\Users\\Public.",
-          "answer": "The file's signature, and who added the entry."
+          "task": "Which deserves the closer look, and does that prove it is harmful?",
+          "record": "Two startup programs in C:\\Program Files.\nOne signature: Valid\nThe other:     NotSigned",
+          "answer": "The unsigned one. It proves nothing by itself.",
+          "working": ["Find out what it is and who added it."]
         }
       ]
     },
@@ -114,9 +115,9 @@
       "list": ["- Record it\n- Disable it\n- Find what created it"],
       "goals": [
         {
-          "task": "What must you find?",
-          "record": "You delete a startup entry.\nThe next day it is back.",
-          "answer": "What writes it again, such as a scheduled task or another program."
+          "task": "Is the job done?",
+          "record": "A hostile startup entry was disabled.\nA week later it is still disabled.",
+          "answer": "No. Find out how it got there, because that way in may still be open."
         }
       ]
     },
@@ -137,8 +138,8 @@
         },
         {
           "task": "Where do you look?",
-          "record": "A program opens at sign-in for one person only, on a shared PC.",
-          "answer": "In that user's HKCU Run key and Startup folder."
+          "record": "A program starts for every user who signs in.\nNo user's own Run key or Startup folder\nholds it.",
+          "answer": "In the computer-wide places: the HKLM Run keys, the Startup folder for all users and tasks that run at sign-in."
         }
       ]
     }

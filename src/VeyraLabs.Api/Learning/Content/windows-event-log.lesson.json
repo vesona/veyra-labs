@@ -148,9 +148,10 @@
           "output": ""
         },
         {
-          "task": "Decide without typing. Where do you start reading?",
-          "record": "A program failed from about 14:00.\nThe newest red line is at 16:30.",
-          "answer": "A few minutes before 14:00."
+          "task": "Decide without typing. Around which time do you look in Event Viewer?",
+          "record": "The program's own log: failed at 12:00 UTC\nYour PC's time zone:   UTC+2",
+          "answer": "Around 14:00, starting a few minutes before.",
+          "working": ["Event Viewer shows times in your own time zone."]
         }
       ]
     }

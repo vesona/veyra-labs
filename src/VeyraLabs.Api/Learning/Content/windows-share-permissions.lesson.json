@@ -62,9 +62,10 @@
       "list": ["- Over the network: the more limited of the two\n- On the server, by local path: NTFS only"],
       "goals": [
         {
-          "task": "What can they do over the network?",
-          "record": "Share: Read\nNTFS: Full Control",
-          "answer": "Read only. Saving is refused."
+          "task": "Can Ana change a file over the network?",
+          "record": "Ana is in Staff and in Editors.\nShare: Staff Read, Editors Change\nNTFS:  Staff Read, Editors Modify",
+          "answer": "Yes.",
+          "working": ["Count all of her groups. Both lists then allow changes."]
         },
         {
           "task": "What can they do on the server itself?",
@@ -82,9 +83,10 @@
       "list": ["- `Grant-SmbShareAccess`: add to a share's list\n- `Revoke-SmbShareAccess`: remove from it"],
       "goals": [
         {
-          "task": "Where do you look?",
-          "record": "A save works as that user on the server,\nyet fails from their desk.",
-          "answer": "At the share permissions, which the test on the server skipped."
+          "task": "Which list is more likely at fault?",
+          "record": "A user in Sales cannot save in a shared\nfolder, from their desk or on the server.",
+          "answer": "The NTFS list.",
+          "working": ["The test on the server does not use the share list, and it fails too."]
         }
       ]
     },
@@ -105,9 +107,10 @@
       ],
       "goals": [
         {
-          "task": "What do you check first?",
-          "record": "Nobody, not even administrators,\ncan open the share from any PC.",
-          "answer": "The path to port 445 on the server."
+          "task": "Where do you look?",
+          "record": "One user cannot open \\\\FS1\\plans.\nPort 445 on FS1 answers from their PC.\nTheir colleagues open the share.",
+          "answer": "At this user's groups, permissions and sign-in.",
+          "working": ["The path and the share work for others."]
         }
       ]
     },
@@ -127,9 +130,10 @@
           "output": ""
         },
         {
-          "task": "Who can open it by typing its path?",
-          "record": "A share is named payroll$.",
-          "answer": "Anyone whom both lists allow. The `$` only hides it from browsing."
+          "task": "What do you change?",
+          "record": "A colleague calls payroll$ safe because it\nis hidden, so its share list gives Everyone\nFull Control.",
+          "answer": "Give the share only to the group that needs it, and check the NTFS list.",
+          "working": ["The `$` hides the name and protects nothing."]
         }
       ]
     }

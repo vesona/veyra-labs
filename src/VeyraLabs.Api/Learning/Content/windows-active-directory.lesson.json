@@ -32,9 +32,10 @@
           "output": ""
         },
         {
-          "task": "What happens?",
-          "record": "The user bob exists only on server A.\nBob connects to server B.",
-          "answer": "B does not know him."
+          "task": "Which account has the new password?",
+          "record": "CORP\\maria signs in on her domain PC.\nServer A also has a local user maria.\nMaria changes her domain password.",
+          "answer": "Only `CORP\\maria`.",
+          "working": ["The local `maria` on server A is a separate account with its own password."]
         }
       ]
     },
@@ -49,9 +50,10 @@
       ],
       "goals": [
         {
-          "task": "What do you change?",
-          "record": "A new PC browses the web but cannot join the domain.\nIts DNS server is 8.8.8.8.",
-          "answer": "Set it to use the domain's DNS server."
+          "task": "What is a likely reason?",
+          "record": "10:00:00 You create bob on DC1\n10:00:10 bob cannot sign in at an office\n         whose sign-ins go to DC2",
+          "answer": "DC2 has not received the change yet.",
+          "working": ["Replication between domain controllers takes a little while."]
         }
       ]
     },
@@ -83,9 +85,10 @@
       ],
       "goals": [
         {
-          "task": "What must change?",
-          "record": "You move a user into the Finance OU.\nThey still cannot open the Finance share.",
-          "answer": "Their security group membership."
+          "task": "Can Ana still open the Finance files?",
+          "record": "Ana: OU Sales, group Finance-Readers\nYou move Ana to the OU Marketing.",
+          "answer": "Yes. Moving between OUs does not change group membership.",
+          "working": ["What may change is which Group Policy reaches Ana."]
         }
       ]
     },
@@ -125,9 +128,9 @@
       ],
       "goals": [
         {
-          "task": "What comes first?",
-          "record": "A caller says they are a director, locked out,\nand needs a new password now.",
-          "answer": "Confirm who they are, for example by ringing the number the company has."
+          "task": "What do you set up instead?",
+          "record": "The help desk must reset passwords for\nstaff in the OU Sales only. Someone\nsuggests adding them to Domain Admins.",
+          "answer": "Give the help desk group the right to reset passwords on the OU Sales only."
         }
       ]
     },

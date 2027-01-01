@@ -128,10 +128,10 @@
       ],
       "goals": [
         {
-          "task": "Decide without typing. What do you check next?",
-          "record": "LastTaskResult : 0\nThe file the task should make is not there.",
-          "answer": "What the task runs and where it writes.",
-          "working": ["`0` only says the program reported no problem."]
+          "task": "Decide without typing. What do you do now?",
+          "record": "LastTaskResult : 267009\nThe report file is half written.",
+          "answer": "Wait, then check the result and the file again.",
+          "working": ["267009 means that the task is still running."]
         }
       ]
     },
@@ -174,9 +174,10 @@
           "output": ""
         },
         {
-          "task": "Decide without typing. What proves that the fixed nightly report works?",
-          "record": "You changed the task's path. It normally runs at 02:00.",
-          "answer": "Run it now with `Start-ScheduledTask`, then open the report and check its date and contents."
+          "task": "Decide without typing. Does this result show that your fix failed?",
+          "record": "You fixed the task today at 10:00.\nLastRunTime    : today 02:00\nLastTaskResult : 1",
+          "answer": "No. That run happened before the fix.",
+          "working": ["Read the time of the last run before you read its result."]
         }
       ]
     }

@@ -75,9 +75,8 @@
       "goals": [
         {
           "task": "Which two records do you need?",
-          "record": "app.example.com must reach 10.0.0.5.\nwww.example.com must follow it.",
-          "answer": "An A record for `app` with 10.0.0.5, and a CNAME for `www` that points to `app`.",
-          "working": ["Only one place then holds the address."]
+          "record": "Mail for example.com must go to the server\nmail.example.com, which is at 10.0.0.9.",
+          "answer": "An MX record for `example.com` naming `mail.example.com`, and an A record for `mail` with 10.0.0.9."
         }
       ]
     },
@@ -175,14 +174,14 @@
           "output": ""
         },
         {
-          "task": "What do you check first?",
-          "record": "One PC cannot find internal names.\nIt browses the web.",
-          "answer": "Which DNS server it asks."
+          "task": "What is a likely reason, and what helps?",
+          "record": "A new record was added for a server.\nIt resolves on your PC, but not on a colleague's,\nwho tried it before the record existed.\nBoth PCs use the same DNS server.",
+          "answer": "The other PC remembers that the name did not exist. Clear its cache, or wait."
         },
         {
-          "task": "Why is this a poor repair?",
-          "record": "A colleague adds a hosts line on one PC\nto correct a wrong address.",
-          "answer": "The wrong record stays, so everyone else still gets it."
+          "task": "Why did the DNS change not help this PC?",
+          "record": "A server moved, and DNS was updated.\nOne PC still goes to the old address.\nIts hosts file has a line for the server.",
+          "answer": "The hosts file is used before DNS is asked. Remove the old line."
         }
       ]
     }

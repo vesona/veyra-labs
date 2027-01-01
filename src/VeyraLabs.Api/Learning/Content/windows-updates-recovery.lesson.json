@@ -21,10 +21,9 @@
       ],
       "goals": [
         {
-          "task": "What does installing July's update give?",
-          "record": "A server missed the May and June quality updates.",
-          "answer": "The fixes of all three months.",
-          "working": ["Quality updates are cumulative."]
+          "task": "Does last March's quality update still need installing?",
+          "record": "This month's quality update: installed\nLast March's quality update: never installed",
+          "answer": "No. The newer one holds the earlier fixes."
         }
       ]
     },
@@ -49,9 +48,10 @@
           "output": ""
         },
         {
-          "task": "Which plan is sound?",
-          "record": "An update must reach 200 PCs. Some run an old application.",
-          "answer": "A few PCs first, including ones with that application."
+          "task": "What happens to the other 195?",
+          "record": "Yesterday 5 PCs got the update first.\nToday one of them cannot print.",
+          "answer": "They wait until you know why.",
+          "working": ["Finding such a fault early is why a few go first. Have a way back for the five."]
         }
       ]
     },
@@ -66,9 +66,10 @@
       ],
       "goals": [
         {
-          "task": "Which two things do you check?",
-          "record": "After a power cut a PC says: no boot device.",
-          "answer": "The disk, and the boot order in the firmware."
+          "task": "Where do you look first?",
+          "record": "After a power cut: the screen stays black\nand no fan turns.",
+          "answer": "At power and hardware.",
+          "working": ["Nothing has started yet, so nothing in Windows can be the cause so far."]
         }
       ]
     },
@@ -83,9 +84,9 @@
       ],
       "goals": [
         {
-          "task": "What do you try first?",
-          "record": "Since last night's update, a PC loops at the logo.",
-          "answer": "Remove the update from WinRE."
+          "task": "What do you do next?",
+          "record": "On a running server, sfc reports damaged\nfiles that it could not repair.",
+          "answer": "Repair the store of good files with DISM, then run sfc again."
         }
       ]
     },
@@ -114,9 +115,10 @@
       "list": ["- A tested backup\n- A copy on other storage\n- The BitLocker recovery key, kept elsewhere"],
       "goals": [
         {
-          "task": "What can you restore?",
-          "record": "A virtual machine's only copy is a snapshot.\nThe host's storage fails.",
-          "answer": "Nothing. The snapshot was on the same storage."
+          "task": "What is still missing?",
+          "record": "A server is copied nightly to another\nbuilding's storage.\nNobody has ever restored from a copy.",
+          "answer": "A test restore.",
+          "working": ["An untested backup may not work when it is needed."]
         }
       ]
     },

@@ -37,8 +37,9 @@
       "goals": [
         {
           "task": "How long until the screen locks?",
-          "record": "Domain GPO: 30 minutes\nOU Staff: 15\nIts child OU Lab: 5\nThe PC is in Staff, not Lab.",
-          "answer": "15 minutes."
+          "record": "Domain GPO: locks after 30 minutes\nOU Staff:   10\nIts child OU Lab: nothing about the lock\nThe PC is in Lab.",
+          "answer": "10 minutes.",
+          "working": ["The child sets nothing, so the value from its parent still applies."]
         }
       ]
     },
@@ -53,9 +54,10 @@
       ],
       "goals": [
         {
-          "task": "Why does the setting not arrive?",
-          "record": "A computer setting is linked to the OU of the sales users.\nThe sales laptops' accounts are in another OU.",
-          "answer": "A computer setting follows the computer account."
+          "task": "What would make it apply there?",
+          "record": "A user setting is linked to the OU of the\nlab computers. Staff who sign in on them\ndo not get it.",
+          "answer": "Loopback processing.",
+          "working": ["A user setting normally follows the user account. Loopback chooses it by where the computer is."]
         }
       ]
     },
@@ -68,9 +70,9 @@
       "list": ["- Enforced beats block\n- Enforced beats a lower policy"],
       "goals": [
         {
-          "task": "What does a Lab PC get?",
-          "record": "Domain GPO: USB blocked, link enforced\nOU Lab: blocks inheritance, links a GPO that allows USB",
-          "answer": "USB blocked."
+          "task": "Does a Lab PC get the firewall rule?",
+          "record": "Domain GPO: a firewall rule, not enforced\nOU Lab: blocks inheritance",
+          "answer": "No. The block stops it, because the link is not enforced."
         }
       ]
     },
@@ -118,14 +120,16 @@
       "text": ["These use what the parts above taught. Decide each one from what you are shown."],
       "goals": [
         {
-          "task": "What does a user in the OU get?",
-          "record": "OU GPO: sets the wallpaper\nDomain GPO: sets the wallpaper and a firewall rule",
-          "answer": "The OU's wallpaper, and the firewall rule."
+          "task": "How long until the screen locks?",
+          "record": "Two GPOs are linked to one OU.\nLink order 1: lock after 20 minutes\nLink order 2: lock after 5 minutes",
+          "answer": "20 minutes.",
+          "working": ["Link order 1 is the highest, even when its value is the looser one."]
         },
         {
-          "task": "What two things do you do?",
-          "record": "gpresult /r does not list the computer GPO you linked a minute ago.\nPowerShell is not run as administrator.",
-          "answer": "Run `gpupdate`, then `gpresult /r` as administrator."
+          "task": "What do you try next?",
+          "record": "A new GPO installs a program.\ngpupdate has run, and gpresult lists the GPO.\nThe program is not there.",
+          "answer": "Restart the computer.",
+          "working": ["Some settings take effect only at a restart or a new sign-in."]
         }
       ]
     }

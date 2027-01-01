@@ -45,9 +45,9 @@
       ],
       "goals": [
         {
-          "task": "What do you lack?",
-          "record": "Only failures are recorded.\nAn intruder guessed a password and got in.",
-          "answer": "The successful sign-in."
+          "task": "What can you see of these attempts?",
+          "record": "Only successes are recorded.\nSomeone tried 200 passwords on admin\nand never got in.",
+          "answer": "Nothing. Every attempt failed, and failures are not recorded."
         }
       ]
     },
@@ -60,9 +60,10 @@
       "list": ["- Single computer: local policy\n- Domain: Group Policy\n- 4688: a new process"],
       "goals": [
         {
-          "task": "What do you change?",
-          "record": "You run auditpol /set on a domain server.\nAn hour later it is back as before.",
-          "answer": "The Group Policy that sets it."
+          "task": "What had to be on before last night for the log to tell you?",
+          "record": "You must find out which program an account\nstarted last night, with its command line.",
+          "answer": "Process creation auditing, and the policy setting that includes the command line.",
+          "working": ["The event is 4688.", "Command lines can hold passwords, so decide who may read the log."]
         }
       ]
     },
@@ -88,9 +89,10 @@
           "note": "Run PowerShell as administrator. Look for `maxSize`."
         },
         {
-          "task": "Which is safer than only a bigger size?",
-          "record": "A busy server's Security log holds three hours.\nYou need a week.",
-          "answer": "Also send the events to another computer."
+          "task": "About how large must the log be, if events keep arriving at this rate?",
+          "record": "Maximum size: 20 MB\nOldest event: today 06:00\nTime now:     today 09:00\nWanted:       one week",
+          "answer": "About 1.1 GB.",
+          "working": ["20 MB holds 3 hours.", "A week is 168 hours, which is 56 times as long."]
         }
       ]
     },
@@ -103,9 +105,10 @@
       "list": ["- Decide\n- Set\n- Try the action\n- Find the event"],
       "goals": [
         {
-          "task": "What can it show?",
-          "record": "Failed sign-in auditing was switched on today.\nAn intruder guessed passwords last week.",
-          "answer": "Nothing about last week."
+          "task": "Why might there be no event for the deletion?",
+          "record": "Object access auditing: on since Monday\nThe folder: no audit entry of its own\nTuesday: a file in it is deleted",
+          "answer": "The folder also needs an audit entry on it.",
+          "working": ["The policy alone does not record what happens to this folder."]
         }
       ]
     },
@@ -126,9 +129,9 @@
           "note": "Run PowerShell as administrator."
         },
         {
-          "task": "What proves it works?",
-          "record": "You have just set the audit policy.",
-          "answer": "Do the action once and find its event."
+          "task": "What do you check next?",
+          "record": "You turned on failure auditing for sign-ins.\nYou mistype your password once on purpose.\nNo 4625 appears.",
+          "answer": "The setting that applies now. Group Policy may have replaced yours."
         }
       ]
     }

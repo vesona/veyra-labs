@@ -63,9 +63,10 @@
       ],
       "goals": [
         {
-          "task": "Which two accounts may need read access to the folder?",
-          "record": "Site: Docs\nPool: DocsPool, default identity\nFolder: D:\\docs, refused to everyone",
-          "answer": "`IIS AppPool\\DocsPool` and `IUSR`."
+          "task": "Which permission is now missing?",
+          "record": "Site Docs moves from DocsPool to WebPool,\nboth with the default identity.\nD:\\docs grants IIS AppPool\\DocsPool and IUSR.",
+          "answer": "Read access for `IIS AppPool\\WebPool`.",
+          "working": ["Each pool has its own account, named after the pool."]
         }
       ]
     },
@@ -80,9 +81,9 @@
       ],
       "goals": [
         {
-          "task": "Why the warning?",
-          "record": "The certificate names shop.lan, is in date and trusted.\nSomeone opens https://192.168.4.20, the same server.",
-          "answer": "The address is not a name on the certificate."
+          "task": "Why does the browser warn?",
+          "record": "https://shop.lan with a certificate that\nnames shop.lan, is in date and is\nself-signed.",
+          "answer": "The visitor does not trust who signed it: the server signed it itself."
         }
       ]
     },
@@ -127,10 +128,9 @@
       ],
       "goals": [
         {
-          "task": "Where does the fault most likely lie?",
-          "record": "/home    200\n/report  500\nboth since the same edit",
-          "answer": "In what handles `/report`.",
-          "working": ["The working page shows that the site and pool are up."]
+          "task": "What does the server say, and what do you check?",
+          "record": "/home    403\n/report  403\nboth since the folder was moved",
+          "answer": "It refuses the requests. Check which accounts may read the folder now."
         }
       ]
     },
@@ -145,14 +145,14 @@
           "note": "A warning that the ping timed out can appear too. Ping is a separate test, so trust `TcpTestSucceeded` for the port."
         },
         {
-          "task": "What fits these facts?",
-          "record": "shop.lan   503 on every page\nintra.lan  fine\nSame server, own pools.",
-          "answer": "The pool of `shop.lan` has stopped."
+          "task": "Is a stopped pool the likely cause? What do you check?",
+          "record": "shop.lan   no connection\nintra.lan  no connection\nport 443   does not answer",
+          "answer": "No, a stopped pool still answers, with 503. Check that IIS is running and the firewall allows 443."
         },
         {
-          "task": "What explains it?",
-          "record": "Certificates for shop.lan: one ends next week, one next year.\nBrowsers show next week's date.",
-          "answer": "The binding still names the old certificate."
+          "task": "What must the next certificate contain?",
+          "record": "The certificate names only shop.lan.\nPeople also visit https://www.shop.lan\nand are warned there.",
+          "answer": "Both names: `shop.lan` and `www.shop.lan`."
         }
       ]
     }

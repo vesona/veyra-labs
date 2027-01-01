@@ -102,9 +102,10 @@
       ],
       "goals": [
         {
-          "task": "What do you check?",
-          "record": "You deleted a 20 GB log.\nThe free space has not changed.",
-          "answer": "Which program still holds the file open."
+          "task": "Why did it not help?",
+          "record": "You moved a 20 GB file from D:\\logs\nto D:\\old to make room.\nThe free space on D: did not change.",
+          "answer": "The file is still on `D:`.",
+          "working": ["Only moving it to another volume, or deleting it, frees room."]
         }
       ]
     },
@@ -125,9 +126,10 @@
       ],
       "goals": [
         {
-          "task": "What was missed?",
-          "record": "Monday: old logs cleared from D:\nNext Monday: D: is full again.",
-          "answer": "Finding out why the files keep piling up."
+          "task": "What do you find out next?",
+          "record": "Clean-up task : Ready\nLast run      : five weeks ago\nLast result   : 0\nThe log folder keeps growing.",
+          "answer": "Why the task has stopped running, starting with its trigger.",
+          "working": ["The old result of `0` says nothing about the weeks since."]
         }
       ]
     },
@@ -171,9 +173,10 @@
           "note": "Some \"Access is denied\" errors among the lines are normal: those items are not yours to delete."
         },
         {
-          "task": "Which step is safest first?",
-          "record": "D: is full. You do not know what is on it.",
-          "answer": "Find what fills it, and who writes those files."
+          "task": "What can you safely do with it?",
+          "record": "C: 1 GB free     D: 400 GB free\nOn C: a 6 GB installer that you\ndownloaded yourself and no longer need today",
+          "answer": "Move it to `D:`, or delete it if you can download it again.",
+          "working": ["You know what it is, which makes it safe to act on."]
         }
       ]
     }

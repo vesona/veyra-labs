@@ -59,7 +59,9 @@
 - On Windows, the app made its VMs in VMware, and both of these exercises were set up, installed and started there. An update was
   rehearsed too.
 - The answers of Log search were compared with Microsoft's own query engine.
-- AI did these checks, with official documentation and test machines. No human expert has reviewed them.
+- The new network, security, log search and cloud jobs were played by testers who had only read the lessons. What stopped them, and
+  wrong answers that passed, were fixed.
+- AI did all of this, with official documentation and test machines. No human expert has reviewed it.
 - Not checked: "Update now" from 0.6.8 to this version, which can only be tried once it is published. Starting a machine
   while VMware is closed was only tested with a stand-in for VMware, and so were the buttons that open a VM's folder and copy its
   path. An online AI with a real account, Microsoft Sentinel, a real AWS account and a real Cisco device. A real phone,

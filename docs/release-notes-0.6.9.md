@@ -56,11 +56,14 @@
 **How it was checked**
 - The router exercise and the Docker and Podman one were tried on a real Rocky Linux 10.3 server: the check fails before the work and
   passes after it.
+- On Windows, the app made its VMs in VMware, and both of these exercises were set up, installed and started there. An update was
+  rehearsed too.
 - The answers of Log search were compared with Microsoft's own query engine.
 - AI did these checks, with official documentation and test machines. No human expert has reviewed them.
-- Not checked: "Update now" from 0.6.8 to this version, which can only be tried once it is published. Microsoft Sentinel, a real AWS
-  account and a real Cisco device. A real phone, Safari, Firefox, a screen reader and a controller. The 3D places on an ordinary
-  laptop.
+- Not checked: "Update now" from 0.6.8 to this version, which can only be tried once it is published. Starting a machine
+  while VMware is closed was only tested with a stand-in for VMware, and so were the buttons that open a VM's folder and copy its
+  path. An online AI with a real account, Microsoft Sentinel, a real AWS account and a real Cisco device. A real phone,
+  Safari, Firefox, a screen reader and a controller. The 3D places on an ordinary laptop.
 
 Your progress stays in the same data folder.
 

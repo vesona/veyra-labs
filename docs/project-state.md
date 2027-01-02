@@ -38,10 +38,13 @@ What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever work
 - **Switches** (`web/src/networks/vlans.ts`, `layer2.ts`) and the zone firewall (`firewall.ts`) follow Cisco's documentation. No real
   Cisco device was used.
 - **Real machines:** a new exercise is content only ([real-exercise.md](agents/real-exercise.md)). The router exercise and the
-  Docker and Podman one ran on real Rocky Linux in the cloud, never in VMware.
+  Docker and Podman one ran on real Rocky Linux, in the cloud and in VMware on Windows. Starting a machine while VMware
+  Workstation is closed was only tested with a stand-in (`VmrunTests`).
 - **Where to work** is one piece for problems and projects (`web/src/components/WhereToWork.tsx`, [vms.md](behaviour/vms.md)).
 - A new address in the code must be in `web/src/lib/online.json`, which the Privacy and data page shows. A test says so.
-- Not done: log search over the companies of the alert queue, more tables, Wazuh on a real VM.
+- Not done: log search over the companies of the alert queue, more tables, Wazuh on a real VM. A machine that was started
+  from VMware itself shows as on only after "Check again". A browser Back within a few milliseconds of Projects or Problems
+  opening what `?start=` names is lost; a second one works.
 
 ## What 0.6.8 added
 

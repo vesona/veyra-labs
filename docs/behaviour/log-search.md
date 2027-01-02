@@ -31,6 +31,8 @@ of time shows 0 here and 00:00:00 there. `summarize` does not run sums of its ow
 
 `SecurityEvent`, with a subset of its real columns. Exercises use generated sign-in days (events 4624 and 4625) from
 Veyra, other days for the searches than for the rules. "Try things out" and the lesson use sixteen records written by hand, and need no Veyra.
+The searches' days get a few records more (`LogService.WithLookAlikes`), so that a query which is only nearly right
+gives a different answer.
 
 `Syslog`, with a subset of its real columns: what an SSH server, `sudo` and the account tools wrote, one line in each
 row. The lessons on password guessing and on accounts, and "Try things out", use a few records written by hand.

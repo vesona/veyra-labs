@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using VeyraLabs.Api.Investigations;
 using VeyraLabs.Api.Soc;
@@ -36,8 +37,39 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
         {
             if (_days.TryGetValue(seed, out var made)) return made;
             var days = source.GenerateDays("failed-logons", seed);
-            return _days[seed] = (days, LogTables.From(days.Events));
+            return _days[seed] = (days, LogTables.From(seed == SearchSeed ? WithLookAlikes(days.Events) : days.Events));
         }
+    }
+
+    /// <summary>
+    /// For the searches only: records that look like an answer to a query that is nearly right. A shared computer where
+    /// many people sign in and nobody fails, and addresses on both sides of the numbers that the questions ask for.
+    /// </summary>
+    private static LogEvent[] WithLookAlikes(LogEvent[] events)
+    {
+        var like = events[0];
+        var start = DateTime.Parse(like.Time, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+        var added = new List<LogEvent>();
+        void SignIn(int hour, int minute, bool worked, string user, int last) =>
+            added.Add(new($"x{added.Count + 1}", start.AddHours(hour).AddMinutes(minute).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+                like.Source, like.Host, worked ? 4624 : 4625, like.Summary,
+                [
+                    new("TargetUserName", user), new("TargetDomainName", "COBALT"), new("IpAddress", $"10.20.3.{last}"), new("LogonType", "3"),
+                    new("WorkstationName", $"WS{last}"), new("AuthenticationPackageName", "NTLM"),
+                    new("Status", worked ? "" : "0xc000006d"), new("SubStatus", worked ? "" : "0xc000006a"),
+                ]));
+        string[] people = ["rkhan", "mdiaz", "jlee", "anowak", "bsato", "ovega", "hpatel"];
+        // Many names, and every one of them got in.
+        for (var i = 0; i < people.Length; i++) SignIn(26, 7 * i, true, people[i], 50);
+        // Failures under exactly five names, and under four.
+        for (var i = 0; i < 5; i++) SignIn(28, 9 * i, false, people[i], 52);
+        for (var i = 0; i < 4; i++) SignIn(30, 9 * i, false, people[i], 53);
+        // Exactly ten failures and then in, and nine and then in.
+        for (var i = 0; i < 10; i++) SignIn(50, 5 * i, false, "gchen", 61);
+        SignIn(51, 0, true, "gchen", 61);
+        for (var i = 0; i < 9; i++) SignIn(74, 5 * i, false, "twest", 62);
+        SignIn(75, 0, true, "twest", 62);
+        return [.. events.Concat(added).OrderBy(e => e.Time, StringComparer.Ordinal)];
     }
 
     private static LogColumn[] Named((string Name, string Type)[] columns) => [.. columns.Select(c => new LogColumn(c.Name, c.Type))];

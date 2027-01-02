@@ -234,7 +234,7 @@ const moveIn = (round: number) => {
   return {
     repair: [`sw2:\ninterface g0/3\nswitchport access vlan ${v.studio}`, `sw1:\ninterface g0/2\nswitchport trunk allowed vlan add ${v.studio}\nswitchport trunk allowed vlan remove ${v.servers}`, `r1:\ninterface g0/0.${v.studio}\nencapsulation dot1q ${v.studio}`][round],
     down: `sw1:\nvlan ${v.accounts}\nname ACCOUNTS\ninterface g0/4\nswitchport mode access\nswitchport access vlan ${v.accounts}\ninterface range g0/1 - 2\nswitchport trunk allowed vlan add ${v.accounts}`,
-    up: `sw2:\nvlan ${v.accounts}\ninterface g0/4\nswitchport access vlan ${v.accounts}\ninterface g0/1\nswitchport trunk allowed vlan add ${v.accounts}`,
+    up: `sw2:\nvlan ${v.accounts}\ninterface g0/4\nswitchport mode access\nswitchport access vlan ${v.accounts}\ninterface g0/1\nswitchport trunk allowed vlan add ${v.accounts}`,
     route: `r1:\ninterface g0/0.${v.accounts}\nencapsulation dot1q ${v.accounts}\nip address ${v.block}.${v.accounts}.1 255.255.255.0`,
     // The same network carried without a tag instead: the native VLAN, on every trunk, with its gateway on the port itself.
     native: `r1:\ninterface g0/0\nip address ${v.block}.${v.accounts}.1 255.255.255.0\nsw1:\ninterface range g0/1 - 2\nswitchport trunk native vlan ${v.accounts}\nsw2:\ninterface g0/1\nswitchport trunk native vlan ${v.accounts}`,
@@ -467,4 +467,9 @@ test('VLANs: the name in the request is looked at', () => {
 test('VLANs: a link carries nothing that has no business on it', () => {
   const m = moveIn(0), v = floorsRound[0]
   falls('floors', joined(m.repair, m.down.replace(`add ${v.accounts}`, `add ${v.accounts},${v.servers}`), `${m.up}\nvlan ${v.servers}\ninterface g0/1\nswitchport trunk allowed vlan add ${v.servers}`, m.route), [/links carry/, /saved/])
+})
+
+test('VLANs: a computer\u2019s port that is not set to access is refused', () => {
+  const m = moveIn(0)
+  falls('floors', joined(m.repair, m.down.replace('switchport mode access\n', ''), m.up, m.route), [/port gives no other/, /saved/])
 })

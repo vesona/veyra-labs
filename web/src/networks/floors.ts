@@ -67,7 +67,10 @@ const group = (id: string) => (STUDIO.includes(id) ? 'studio' : ACCOUNTS.include
 const apart = (w: World) => PCS.every((from) => hears(w, from).every((to) => !PCS.includes(to) || group(to) === group(from)))
 /** The VLANs that exist anywhere, and the ones a computer is in. */
 const numbers = (w: World) => [...new Set(['sw1', 'sw2'].flatMap((s) => Object.keys(switchAt(w, s).running.vlans).map(Number)))]
-const closed = (w: World) => PCS.every((from) => numbers(w).every((v) => hears(w, from, v).every((to) => group(to) === group(from) && to !== 'r1')))
+/** The ports with a computer on them. Each has to be set to access: left alone, it would join a trunk if the other end asked. */
+const DESK_PORTS = ['sw1/GigabitEthernet0/3', 'sw1/GigabitEthernet0/4', 'sw1/GigabitEthernet0/5', 'sw2/GigabitEthernet0/3', 'sw2/GigabitEthernet0/4']
+const fixed = (w: World) => DESK_PORTS.every((at) => { const [id, ...name] = at.split('/'); return switchAt(w, id).running.ports[name.join('/')].mode === 'access' })
+const closed = (w: World) => fixed(w) && PCS.every((from) => numbers(w).every((v) => hears(w, from, v).every((to) => group(to) === group(from) && to !== 'r1')))
 /** The links that carry more than one VLAN, each with whether the server's network has to cross it: Studio and Accounts have
  * computers on both floors, and the only server is downstairs. */
 const LINKS: [string, boolean][] = [['sw1/GigabitEthernet0/1', true], ['sw1/GigabitEthernet0/2', false], ['sw2/GigabitEthernet0/1', false]]
@@ -121,7 +124,7 @@ export const floors: Job = {
     task('Accounts works on both floors', (w) => works(w, ACCOUNTS_WORKS) && named(w), (w) => (works(w, ACCOUNTS_WORKS) ? `VLAN ${of(w).accounts} is not named ACCOUNTS.` : first(w, ACCOUNTS_WORKS))),
     task('Studio and Accounts reach each other', (w) => works(w, ACROSS), (w) => first(w, ACROSS)),
     task('Each department is a network of its own', apart, 'A broadcast from one department, or the file server’s network, is heard by another.', true),
-    task('A computer’s port gives no other network', closed, 'A computer that tags its own frames can get into a VLAN that is not its own.', true),
+    task('A computer’s port gives no other network', closed, 'A computer could get into a VLAN that is not its own: by tagging its frames, or by asking its port to become a trunk.', true),
     task('The links carry only what is used', narrow, 'A link between devices would also carry a VLAN that has no business on it.', true),
     task('It is saved', (w) => all(restarted(w)), 'After a restart, not all of this is true. Finish the rest first, then save on all three.'),
   ],

@@ -5,6 +5,7 @@
 import { search } from 'jmespath'
 import type { Caller } from './access'
 import { REGION, type Cloud } from './model'
+import { GLOBAL_REGION } from './watch'
 import { AwsError, NotSimulated, call, type Input } from './operations'
 import { json, table, text } from './output'
 import { storage } from './s3cli'
@@ -146,6 +147,8 @@ for (const verb of ['authorize', 'revoke']) for (const side of ['ingress', 'egre
     permission(input).UserIdGroupPairs = [{ GroupId: said }]
   },
 }
+// The tool's own name for the address of a subscription.
+added.subscribe = { 'notification-endpoint': (words, input) => { input.Endpoint = one(words, 'notification-endpoint') } }
 added['run-instances'] = {
   count: (words, input) => {
     const said = /^(\d+)(?::(\d+))?$/.exec(one(words, 'count'))
@@ -193,7 +196,7 @@ function help(service?: string, command?: string): string[] {
   }
   if (service === 's3') return ['aws s3 commands that are simulated here:', '', '    ls [s3://bucket[/prefix]] [--recursive]', '    cp <file or s3://...> <file or s3://...>', '    rm s3://bucket/key [--recursive]', '    mb s3://bucket', '    rb s3://bucket [--force]']
   if (service && commands[service]) return [`aws ${service} commands that are simulated here:`, '', ...Object.keys(commands[service]).map((c) => `    ${c}`), ...(service === 'ec2' ? ['    wait <instance-running | nat-gateway-available | ...>'] : []), '', `aws ${service} <command> help lists its options.`]
-  return ['aws <service> <command> [options]', '', 'Services that are simulated here:', '', '    ec2          networks and servers', '    iam          roles and policies', '    s3, s3api    storage', '    cloudfront   the content network, read only', '    sts          who you are', '', 'aws ec2 help lists the commands of a service. aws ec2 create-vpc help lists the options of one.', 'Add --query to pick values from an answer, and --output text or table to change how it is shown.']
+  return ['aws <service> <command> [options]', '', 'Services that are simulated here:', '', '    ec2          networks and servers', '    iam          users, roles and policies', '    s3, s3api    storage', '    cloudfront   the content network, read only', '    cloudtrail   the record of changes', '    events       EventBridge rules', '    sns          topics that send messages', '    logs         log groups and metric filters', '    cloudwatch   alarms', '    sts          who you are', '', 'aws ec2 help lists the commands of a service. aws ec2 create-vpc help lists the options of one.', 'Add --query to pick values from an answer, and --output text or table to change how it is shown.']
 }
 
 function print(answer: unknown, command: string, query: string | undefined, output: string): string[] {
@@ -225,7 +228,8 @@ export function aws(seat: Seat, words: string[]): Printed {
     if (service === '--version') return { out: ['aws-cli/2.33.0'] }
     if (service === 'configure') return { out: [`      Name                    Value             Type    Location`, `      ----                    -----             ----    --------`, `   profile                <not set>             None    None`, `    region                ${REGION}      config-file    ~/.aws/config`] }
     const region = option('region')?.[0], output = option('output')?.[0] ?? 'json', query = option('query')?.[0]
-    if (region && region !== REGION && service !== 'iam' && service !== 'cloudfront' && service !== 'sts') throw new NotSimulated(`Another region than ${REGION}`)
+    const elsewhere = service === 'cloudtrail' && command === 'lookup-events' && region === GLOBAL_REGION
+    if (region && region !== REGION && !elsewhere && service !== 'iam' && service !== 'cloudfront' && service !== 'sts') throw new NotSimulated(`Another region than ${REGION}`)
     if (!['json', 'text', 'table'].includes(output)) {
       if (['yaml', 'yaml-stream', 'off'].includes(output)) throw new NotSimulated(`The output ${output}`)
       misuse(`aws: error: argument --output: Invalid choice, valid choices are:\n\njson | text | table | yaml | yaml-stream | off`)
@@ -234,7 +238,7 @@ export function aws(seat: Seat, words: string[]): Printed {
     if (service === 's3') return storage(seat, command, rest, Object.fromEntries(given))
     const known = commands[service]
     if (!known) {
-      const real = ['rds', 'lambda', 'ecs', 'eks', 'cloudwatch', 'logs', 'cloudtrail', 'cloudformation', 'route53', 'ssm', 'elbv2', 'autoscaling', 'dynamodb', 'sns', 'sqs', 'secretsmanager', 'kms', 'ce', 'budgets', 'organizations', 's3control', 'acm', 'apigateway', 'ecr']
+      const real = ['rds', 'lambda', 'ecs', 'eks', 'cloudformation', 'route53', 'ssm', 'elbv2', 'autoscaling', 'dynamodb', 'sqs', 'config', 'guardduty', 'securityhub', 'secretsmanager', 'kms', 'ce', 'budgets', 'organizations', 's3control', 'acm', 'apigateway', 'ecr']
       if (real.includes(service)) throw new NotSimulated(`aws ${service}`)
       misuse(`aws: error: argument command: Found invalid choice '${service}'${near(service, Object.keys(commands)).length ? `, maybe you meant:\n\n  * ${near(service, Object.keys(commands)).join('\n  * ')}` : ''}`)
     }
@@ -266,6 +270,7 @@ export function aws(seat: Seat, words: string[]): Printed {
       if (param === 'Body') { input.Body = seat.files[clean(values[0])] ?? missingBody(values[0]); continue }
       input[param!] = fitted(parsedValue(seat, name, kind, values), kind, param!, wrong)
     }
+    if (elsewhere) input.Region = region
     const outfile = command === 'get-object' ? rest.shift() : undefined
     if (command.endsWith('network-acl-entry') && !('Egress' in input)) wrong.push('Missing required parameter in input: "Egress"')
     const missing = spec.required.filter((p) => !(p in input) && !['MinCount', 'MaxCount', 'Egress'].includes(p)).map((p) => `--${dashed(p)}`)
@@ -304,6 +309,6 @@ export function failure(error: unknown, operation: string): Printed {
 
 /** Everything is ready at once here, so there is never anything to wait for. */
 function waited(service: string, what?: string): Printed {
-  const known = service === 'ec2' ? ['instance-running', 'instance-stopped', 'instance-terminated', 'instance-status-ok', 'instance-exists', 'nat-gateway-available', 'nat-gateway-deleted', 'vpc-available', 'vpc-exists', 'subnet-available', 'security-group-exists', 'internet-gateway-exists'] : service === 's3api' ? ['bucket-exists', 'bucket-not-exists', 'object-exists', 'object-not-exists'] : service === 'iam' ? ['role-exists', 'policy-exists', 'instance-profile-exists'] : ['distribution-deployed']
+  const known = service === 'ec2' ? ['instance-running', 'instance-stopped', 'instance-terminated', 'instance-status-ok', 'instance-exists', 'nat-gateway-available', 'nat-gateway-deleted', 'vpc-available', 'vpc-exists', 'subnet-available', 'security-group-exists', 'internet-gateway-exists'] : service === 's3api' ? ['bucket-exists', 'bucket-not-exists', 'object-exists', 'object-not-exists'] : service === 'iam' ? ['role-exists', 'policy-exists', 'instance-profile-exists', 'user-exists'] : service === 'cloudfront' ? ['distribution-deployed'] : []
   return what && known.includes(what) ? { out: [] } : { out: [...usage, `aws: error: argument subcommand: Invalid choice, valid choices are:`, '', ...known.map((k) => `  ${k}`)], failed: true }
 }

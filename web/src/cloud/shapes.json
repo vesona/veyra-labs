@@ -92,7 +92,13 @@
   "delete-instance-profile": {"op":"DeleteInstanceProfile","params":{"InstanceProfileName":"string"},"required":["InstanceProfileName"],"others":[]},
   "add-role-to-instance-profile": {"op":"AddRoleToInstanceProfile","params":{"InstanceProfileName":"string","RoleName":"string"},"required":["InstanceProfileName","RoleName"],"others":[]},
   "remove-role-from-instance-profile": {"op":"RemoveRoleFromInstanceProfile","params":{"InstanceProfileName":"string","RoleName":"string"},"required":["InstanceProfileName","RoleName"],"others":[]},
-  "simulate-principal-policy": {"op":"SimulatePrincipalPolicy","params":{"PolicySourceArn":"string","ActionNames":["list","string"],"ResourceArns":["list","string"]},"required":["PolicySourceArn","ActionNames"],"others":["policy-input-list","permissions-boundary-policy-input-list","policy-exclusion-list","resource-policy","resource-owner","caller-arn","context-entries","resource-handling-option","max-items","marker"]}
+  "simulate-principal-policy": {"op":"SimulatePrincipalPolicy","params":{"PolicySourceArn":"string","ActionNames":["list","string"],"ResourceArns":["list","string"]},"required":["PolicySourceArn","ActionNames"],"others":["policy-input-list","permissions-boundary-policy-input-list","policy-exclusion-list","resource-policy","resource-owner","caller-arn","context-entries","resource-handling-option","max-items","marker"]},
+  "list-users": {"op":"ListUsers","params":{},"required":[],"others":["path-prefix","marker","max-items"]},
+  "list-access-keys": {"op":"ListAccessKeys","params":{"UserName":"string"},"required":[],"others":["marker","max-items"]},
+  "get-access-key-last-used": {"op":"GetAccessKeyLastUsed","params":{"AccessKeyId":"string"},"required":["AccessKeyId"],"others":[]},
+  "create-access-key": {"op":"CreateAccessKey","params":{"UserName":"string"},"required":[],"others":[]},
+  "update-access-key": {"op":"UpdateAccessKey","params":{"UserName":"string","AccessKeyId":"string","Status":"string"},"required":["AccessKeyId","Status"],"others":[]},
+  "delete-access-key": {"op":"DeleteAccessKey","params":{"UserName":"string","AccessKeyId":"string"},"required":["AccessKeyId"],"others":[]}
  },
  "s3api": {
   "list-buckets": {"op":"ListBuckets","params":{},"required":[],"others":["max-buckets","continuation-token","prefix","bucket-region"]},
@@ -119,6 +125,53 @@
   "get-distribution": {"op":"GetDistribution","params":{"Id":"string"},"required":["Id"],"others":[]},
   "get-origin-access-control": {"op":"GetOriginAccessControl","params":{"Id":"string"},"required":["Id"],"others":[]},
   "list-origin-access-controls": {"op":"ListOriginAccessControls","params":{},"required":[],"others":["marker","max-items"]}
+ },
+ "cloudtrail": {
+  "create-trail": {"op":"CreateTrail","params":{"Name":"string","S3BucketName":"string","S3KeyPrefix":"string","IncludeGlobalServiceEvents":"boolean","IsMultiRegionTrail":"boolean","EnableLogFileValidation":"boolean","CloudWatchLogsLogGroupArn":"string","CloudWatchLogsRoleArn":"string"},"required":["Name","S3BucketName"],"others":["sns-topic-name","kms-key-id","is-organization-trail","tags-list","recursive-logging"]},
+  "update-trail": {"op":"UpdateTrail","params":{"Name":"string","S3BucketName":"string","S3KeyPrefix":"string","IncludeGlobalServiceEvents":"boolean","IsMultiRegionTrail":"boolean","EnableLogFileValidation":"boolean","CloudWatchLogsLogGroupArn":"string","CloudWatchLogsRoleArn":"string"},"required":["Name"],"others":["sns-topic-name","kms-key-id","is-organization-trail","recursive-logging"]},
+  "delete-trail": {"op":"DeleteTrail","params":{"Name":"string"},"required":["Name"],"others":[]},
+  "describe-trails": {"op":"DescribeTrails","params":{"trailNameList":["list","string"]},"required":[],"others":["include-shadow-trails"]},
+  "get-trail": {"op":"GetTrail","params":{"Name":"string"},"required":["Name"],"others":[]},
+  "get-trail-status": {"op":"GetTrailStatus","params":{"Name":"string"},"required":["Name"],"others":[]},
+  "start-logging": {"op":"StartLogging","params":{"Name":"string"},"required":["Name"],"others":[]},
+  "stop-logging": {"op":"StopLogging","params":{"Name":"string"},"required":["Name"],"others":[]},
+  "lookup-events": {"op":"LookupEvents","params":{"LookupAttributes":["list",{"AttributeKey":"string","AttributeValue":"string"}],"StartTime":"string","EndTime":"string","MaxResults":"integer"},"required":[],"others":["event-category","next-token"]}
+ },
+ "events": {
+  "put-rule": {"op":"PutRule","params":{"Name":"string","EventPattern":"string","State":"string","Description":"string","ScheduleExpression":"string"},"required":["Name"],"others":["role-arn","tags","event-bus-name"]},
+  "put-targets": {"op":"PutTargets","params":{"Rule":"string","Targets":["list",{"Id":"string","Arn":"string","RoleArn":"string","Input":"string","InputPath":"string","InputTransformer":{"InputPathsMap":"string","InputTemplate":"string"},"KinesisParameters":{"PartitionKeyPath":"string"},"RunCommandParameters":{"RunCommandTargets":["list",{"Key":"string","Values":["list","string"]}]},"EcsParameters":{"TaskDefinitionArn":"string","TaskCount":"integer","LaunchType":"string","NetworkConfiguration":{"awsvpcConfiguration":{"Subnets":["list","string"],"SecurityGroups":["list","string"],"AssignPublicIp":"string"}},"PlatformVersion":"string","Group":"string","CapacityProviderStrategy":["list",{"capacityProvider":"string","weight":"integer","base":"integer"}],"EnableECSManagedTags":"boolean","EnableExecuteCommand":"boolean","PlacementConstraints":["list",{"type":"string","expression":"string"}],"PlacementStrategy":["list",{"type":"string","field":"string"}],"PropagateTags":"string","ReferenceId":"string","Tags":["list",{"Key":"string","Value":"string"}]},"BatchParameters":{"JobDefinition":"string","JobName":"string","ArrayProperties":{"Size":"integer"},"RetryStrategy":{"Attempts":"integer"}},"SqsParameters":{"MessageGroupId":"string"},"HttpParameters":{"PathParameterValues":["list","string"],"HeaderParameters":"string","QueryStringParameters":"string"},"RedshiftDataParameters":{"SecretManagerArn":"string","Database":"string","DbUser":"string","Sql":"string","StatementName":"string","WithEvent":"boolean","Sqls":["list","string"]},"SageMakerPipelineParameters":{"PipelineParameterList":["list",{"Name":"string","Value":"string"}]},"DeadLetterConfig":{"Arn":"string"},"RetryPolicy":{"MaximumRetryAttempts":"integer","MaximumEventAgeInSeconds":"integer"},"AppSyncParameters":{"GraphQLOperation":"string"}}]},"required":["Rule","Targets"],"others":["event-bus-name"]},
+  "list-rules": {"op":"ListRules","params":{},"required":[],"others":["name-prefix","event-bus-name","next-token","limit"]},
+  "describe-rule": {"op":"DescribeRule","params":{"Name":"string"},"required":["Name"],"others":["event-bus-name"]},
+  "list-targets-by-rule": {"op":"ListTargetsByRule","params":{"Rule":"string"},"required":["Rule"],"others":["event-bus-name","next-token","limit"]},
+  "remove-targets": {"op":"RemoveTargets","params":{"Rule":"string","Ids":["list","string"]},"required":["Rule","Ids"],"others":["event-bus-name","force"]},
+  "enable-rule": {"op":"EnableRule","params":{"Name":"string"},"required":["Name"],"others":["event-bus-name"]},
+  "disable-rule": {"op":"DisableRule","params":{"Name":"string"},"required":["Name"],"others":["event-bus-name"]},
+  "delete-rule": {"op":"DeleteRule","params":{"Name":"string"},"required":["Name"],"others":["event-bus-name","force"]},
+  "test-event-pattern": {"op":"TestEventPattern","params":{"EventPattern":"string","Event":"string"},"required":["EventPattern","Event"],"others":[]}
+ },
+ "sns": {
+  "create-topic": {"op":"CreateTopic","params":{"Name":"string"},"required":["Name"],"others":["attributes","tags","data-protection-policy"]},
+  "list-topics": {"op":"ListTopics","params":{},"required":[],"others":["next-token"]},
+  "delete-topic": {"op":"DeleteTopic","params":{"TopicArn":"string"},"required":["TopicArn"],"others":[]},
+  "subscribe": {"op":"Subscribe","params":{"TopicArn":"string","Protocol":"string","Endpoint":"string"},"required":["TopicArn","Protocol"],"others":["attributes","return-subscription-arn"]},
+  "confirm-subscription": {"op":"ConfirmSubscription","params":{"TopicArn":"string","Token":"string"},"required":["TopicArn","Token"],"others":["authenticate-on-unsubscribe"]},
+  "list-subscriptions": {"op":"ListSubscriptions","params":{},"required":[],"others":["next-token"]},
+  "list-subscriptions-by-topic": {"op":"ListSubscriptionsByTopic","params":{"TopicArn":"string"},"required":["TopicArn"],"others":["next-token"]},
+  "unsubscribe": {"op":"Unsubscribe","params":{"SubscriptionArn":"string"},"required":["SubscriptionArn"],"others":[]},
+  "get-topic-attributes": {"op":"GetTopicAttributes","params":{"TopicArn":"string"},"required":["TopicArn"],"others":[]},
+  "set-topic-attributes": {"op":"SetTopicAttributes","params":{"TopicArn":"string","AttributeName":"string","AttributeValue":"string"},"required":["TopicArn","AttributeName"],"others":[]}
+ },
+ "logs": {
+  "create-log-group": {"op":"CreateLogGroup","params":{"logGroupName":"string"},"required":["logGroupName"],"others":["kms-key-id","tags","log-group-class","deletion-protection-enabled"]},
+  "describe-log-groups": {"op":"DescribeLogGroups","params":{"logGroupNamePrefix":"string"},"required":[],"others":["account-identifiers","log-group-name-pattern","next-token","limit","include-linked-accounts","log-group-class","log-group-identifiers"]},
+  "put-metric-filter": {"op":"PutMetricFilter","params":{"logGroupName":"string","filterName":"string","filterPattern":"string","metricTransformations":["list",{"metricName":"string","metricNamespace":"string","metricValue":"string","defaultValue":"string","dimensions":"string","unit":"string"}]},"required":["logGroupName","filterName","filterPattern","metricTransformations"],"others":["apply-on-transformed-logs","field-selection-criteria","emit-system-field-dimensions"]},
+  "describe-metric-filters": {"op":"DescribeMetricFilters","params":{"logGroupName":"string"},"required":[],"others":["filter-name-prefix","next-token","limit","metric-name","metric-namespace"]},
+  "delete-metric-filter": {"op":"DeleteMetricFilter","params":{"logGroupName":"string","filterName":"string"},"required":["logGroupName","filterName"],"others":[]}
+ },
+ "cloudwatch": {
+  "put-metric-alarm": {"op":"PutMetricAlarm","params":{"AlarmName":"string","AlarmDescription":"string","ActionsEnabled":"boolean","AlarmActions":["list","string"],"MetricName":"string","Namespace":"string","Statistic":"string","Period":"integer","EvaluationPeriods":"integer","Threshold":"string","ComparisonOperator":"string","TreatMissingData":"string"},"required":["AlarmName"],"others":["ok-actions","insufficient-data-actions","extended-statistic","dimensions","unit","datapoints-to-alarm","evaluate-low-sample-count-percentile","metrics","tags","threshold-metric-id","evaluation-window","warm-up-configuration","evaluation-criteria","evaluation-interval","action-configuration"]},
+  "describe-alarms": {"op":"DescribeAlarms","params":{},"required":[],"others":["alarm-names","alarm-name-prefix","alarm-types","children-of-alarm-name","parents-of-alarm-name","state-value","action-prefix","max-records","next-token"]},
+  "delete-alarms": {"op":"DeleteAlarms","params":{"AlarmNames":["list","string"]},"required":["AlarmNames"],"others":[]}
  },
  "sts": {
   "get-caller-identity": {"op":"GetCallerIdentity","params":{},"required":[],"others":[]}

@@ -55,6 +55,7 @@ public static class PlaceJobs
         new("cloud-brochures", 3, ["cloud-storage", "cloud-identity"]),
         new("cloud-network", 4, ["cloud-networking", "networking"]),
         new("cloud-repair", 4, ["cloud-networking", "networking"]),
+        new("cloud-audit", 4, ["cloud-identity", "monitoring"]),
         // Networks across several sites (web/src/networks).
         new("networks-floors", 3, ["networking"]),
         new("networks-spare", 3, ["networking"]),

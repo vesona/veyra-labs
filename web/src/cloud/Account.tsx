@@ -9,6 +9,14 @@ const nameOf = (x: { id: string; tags: Tags }) => x.tags.Name
 const Name = ({ of }: { of: { id: string; tags: Tags } }) => <>{nameOf(of) && <b>{nameOf(of)} </b>}<span className="cloud-id">{of.id}</span></>
 
 export default function Account({ cloud }: { cloud: Cloud }) {
+  const watch = cloud.watch
+  const records: [string, string, string?][] = [
+    ...(watch?.trails ?? []).map((t): [string, string, string] => ['Trail', t.name, `to ${t.bucket}`]),
+    ...(watch?.logGroups ?? []).map((g): [string, string] => ['Log group', g.name]),
+    ...(watch?.alarms ?? []).map((a): [string, string] => ['Alarm', a.name]),
+    ...(watch?.rules ?? []).map((r): [string, string] => ['Rule', r.name]),
+    ...(watch?.topics ?? []).map((t): [string, string] => ['Topic', t.name]),
+  ]
   const loose = cloud.internetGateways.filter((g) => !g.vpc), roles = cloud.roles
   if (!cloud.vpcs.length && !cloud.buckets.length && !roles.length && !loose.length) return <p className="text-sm text-muted">Nothing yet. What you make shows up here.</p>
   return (
@@ -44,6 +52,18 @@ export default function Account({ cloud }: { cloud: Cloud }) {
               return <li key={b.name}><b>{b.name}</b> <span className="cloud-ip">{folders.join('  ') || 'empty'}</span></li>
             })}
           </ul>
+        </section>
+      )}
+      {!!cloud.watch?.users.length && (
+        <section aria-label="Users">
+          <h3 className="cloud-kind">Users</h3>
+          <ul className="cloud-list">{cloud.watch.users.map((u) => <li key={u.name}><b>{u.name}</b></li>)}</ul>
+        </section>
+      )}
+      {!!records.length && (
+        <section aria-label="Records and alerts">
+          <h3 className="cloud-kind">Records and alerts</h3>
+          <ul className="cloud-list">{records.map(([kind, name, more]) => <li key={`${kind} ${name}`}>{kind} <b>{name}</b> {more && <span className="cloud-ip">{more}</span>}</li>)}</ul>
         </section>
       )}
       {!!cloud.distributions.length && (

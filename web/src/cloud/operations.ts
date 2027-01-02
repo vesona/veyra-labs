@@ -4,11 +4,14 @@
  * (cli.ts) is one user of it. An infrastructure tool would be another.
  */
 import { decide, type Caller } from './access'
+import { cloudwatch, events, logs, sns } from './alerting'
 import { cloudfront } from './cloudfront'
+import { cloudtrail } from './cloudtrail'
 import { ec2 } from './ec2'
 import { iam } from './iam'
 import { ACCOUNT, REGION, roleArn, type Cloud } from './model'
 import { s3 } from './s3'
+import { deliver, kept, record, whoIs } from './watch'
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined }
 export type Input = Record<string, unknown>
@@ -38,7 +41,7 @@ const sts: Service = {
       : { UserId: 'AIDAEXAMPLEYOU000000', Account: ACCOUNT, Arn: `arn:aws:iam::${ACCOUNT}:user/you` },
   },
 }
-const services: Record<string, Service> = { ec2, iam, s3, cloudfront, sts }
+const services: Record<string, Service> = { ec2, iam, s3, cloudfront, sts, cloudtrail, events, sns, logs, cloudwatch }
 
 /** What the permission is asked for when the operation does not say. */
 const anything: Record<string, string> = { iam: `arn:aws:iam::${ACCOUNT}:*`, ec2: `arn:aws:ec2:${REGION}:${ACCOUNT}:*` }
@@ -59,5 +62,9 @@ export function call(cloud: Cloud, caller: Caller, service: string, name: string
   }
   // Anyone may ask who they are.
   if (service !== 'sts') may(operation.action ?? `${service}:${name}`, operation.resource?.(input) ?? anything[service] ?? '*')
-  return operation.run({ cloud, caller, may }, input)
+  // What is there to hear of the change is taken before it, so that a trail that is stopped or deleted still says so.
+  const before = (cloud.watch?.trails ?? []).map((t) => ({ ...t }))
+  const answer = operation.run({ cloud, caller, may }, input)
+  if (cloud.watch && kept(service, name)) deliver(cloud, record(cloud, whoIs(cloud, caller), service, name, input), [...before.filter((t) => !cloud.watch!.trails.some((x) => x.name === t.name && x.logging)), ...cloud.watch.trails])
+  return answer
 }

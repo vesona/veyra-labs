@@ -105,6 +105,12 @@ DeleteInstanceProfile: InstanceProfileName
 AddRoleToInstanceProfile: InstanceProfileName RoleName
 RemoveRoleFromInstanceProfile: InstanceProfileName RoleName
 SimulatePrincipalPolicy: PolicySourceArn ActionNames ResourceArns
+ListUsers:
+ListAccessKeys: UserName
+GetAccessKeyLastUsed: AccessKeyId
+CreateAccessKey: UserName
+UpdateAccessKey: UserName AccessKeyId Status
+DeleteAccessKey: UserName AccessKeyId
 """
 S3 = """
 ListBuckets:
@@ -132,10 +138,58 @@ GetDistribution: Id
 GetOriginAccessControl: Id
 ListOriginAccessControls:
 """
+CLOUDTRAIL = """
+CreateTrail: Name S3BucketName S3KeyPrefix IncludeGlobalServiceEvents IsMultiRegionTrail EnableLogFileValidation CloudWatchLogsLogGroupArn CloudWatchLogsRoleArn
+UpdateTrail: Name S3BucketName S3KeyPrefix IncludeGlobalServiceEvents IsMultiRegionTrail EnableLogFileValidation CloudWatchLogsLogGroupArn CloudWatchLogsRoleArn
+DeleteTrail: Name
+DescribeTrails: trailNameList
+GetTrail: Name
+GetTrailStatus: Name
+StartLogging: Name
+StopLogging: Name
+LookupEvents: LookupAttributes StartTime EndTime MaxResults
+"""
+EVENTS = """
+PutRule: Name EventPattern State Description ScheduleExpression
+PutTargets: Rule Targets
+ListRules:
+DescribeRule: Name
+ListTargetsByRule: Rule
+RemoveTargets: Rule Ids
+EnableRule: Name
+DisableRule: Name
+DeleteRule: Name
+TestEventPattern: EventPattern Event
+"""
+SNS = """
+CreateTopic: Name
+ListTopics:
+DeleteTopic: TopicArn
+Subscribe: TopicArn Protocol Endpoint
+ConfirmSubscription: TopicArn Token
+ListSubscriptions:
+ListSubscriptionsByTopic: TopicArn
+Unsubscribe: SubscriptionArn
+GetTopicAttributes: TopicArn
+SetTopicAttributes: TopicArn AttributeName AttributeValue
+"""
+LOGS = """
+CreateLogGroup: logGroupName
+DescribeLogGroups: logGroupNamePrefix
+PutMetricFilter: logGroupName filterName filterPattern metricTransformations
+DescribeMetricFilters: logGroupName
+DeleteMetricFilter: logGroupName filterName
+"""
+CLOUDWATCH = """
+PutMetricAlarm: AlarmName AlarmDescription ActionsEnabled AlarmActions MetricName Namespace Statistic Period EvaluationPeriods Threshold ComparisonOperator TreatMissingData
+DescribeAlarms:
+DeleteAlarms: AlarmNames
+"""
 STS = """
 GetCallerIdentity:
 """
-OPERATIONS = {"ec2": EC2, "iam": IAM, "s3api": S3, "cloudfront": CLOUDFRONT, "sts": STS}
+OPERATIONS = {"ec2": EC2, "iam": IAM, "s3api": S3, "cloudfront": CLOUDFRONT,
+              "cloudtrail": CLOUDTRAIL, "events": EVENTS, "sns": SNS, "logs": LOGS, "cloudwatch": CLOUDWATCH, "sts": STS}
 FILE_IN = {"s3api": "s3"}
 
 

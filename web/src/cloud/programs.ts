@@ -2,6 +2,7 @@
 import { bad, lines, ok, read, textPrograms } from '../terminal/text'
 import { decide } from './access'
 import { aws as awsCommand } from './cli'
+import { call } from './operations'
 import { REGION, distributionArn, imageOf, named, roleOf, subnetOf, type Instance } from './model'
 import { reach, type End } from './reach'
 import { OFFICE, execute, tidy, type Done, type Job, type Session } from './shell'
@@ -55,12 +56,32 @@ export function fetched(desk: Session['desk'], url: URL, ip: string): Page | und
 }
 
 const said: Record<number, string> = { 200: 'OK', 403: 'Forbidden', 404: 'Not Found', 500: 'Internal Server Error' }
+/** The link in the mail that confirms a subscription. */
+function confirming(j: Job, url: URL): Done | undefined {
+  if (url.hostname !== `sns.${REGION}.amazonaws.com` || url.searchParams.get('Action') !== 'ConfirmSubscription') return
+  try { call(j.session.desk.cloud, { kind: 'admin' }, 'sns', 'ConfirmSubscription', { TopicArn: url.searchParams.get('TopicArn'), Token: url.searchParams.get('Token') }) } catch { return ok('<ErrorResponse><Error><Code>InvalidParameter</Code><Message>Invalid token</Message></Error></ErrorResponse>') }
+  return ok('<ConfirmSubscriptionResponse>', '  <Result>Subscription confirmed.</Result>', '</ConfirmSubscriptionResponse>')
+}
+
+/** The security team's mailbox, which the laptop can read. */
+export const TEAM_MAIL = 'security@fernside.example'
+const mail = (j: Job): Done => {
+  if (j.server) return bad('mail: command not found. Read the mail on the laptop.')
+  const found = (j.session.desk.cloud.watch?.mail ?? []).filter((m) => m.to === TEAM_MAIL), [wanted] = j.words
+  if (!found.length) return ok(`No mail for ${TEAM_MAIL}.`)
+  if (wanted === undefined) return ok(`Mail for ${TEAM_MAIL}:`, ...found.map((m, i) => `${String(i + 1).padStart(3)}  ${m.time.slice(0, 16).replace('T', ' ')}  ${m.subject}`), 'mail <number> opens one.')
+  const one = found[Number(wanted) - 1]
+  return one ? ok(`From: ${one.from}`, `To: ${one.to}`, `Subject: ${one.subject}`, '', ...lines(one.body)) : bad(`mail: no message ${wanted}`)
+}
+
 const curl = (j: Job): Done => {
   const { given, loose } = read(j.words, ['-o', '--output', '-w', '--write-out', '-m', '--max-time', '--connect-timeout', '-H', '--header', '-X', '--request', '-A']), { desk } = j.session
   if (!loose.length) return bad("curl: try 'curl --help' for more information")
   let url: URL
   try { url = new URL(/^\w+:\/\//.test(loose[0]) ? loose[0] : `http://${loose[0]}`) } catch { return bad('curl: (3) URL rejected: Malformed input to a URL function') }
   if (!['http:', 'https:'].includes(url.protocol)) return bad(`curl: (1) Protocol "${url.protocol.slice(0, -1)}" not supported`)
+  const confirmed = confirming(j, url)
+  if (confirmed) return confirmed
   const host = url.hostname, port = Number(url.port || (url.protocol === 'https:' ? 443 : 80)), wait = given['-m'] ?? given['--max-time'] ?? given['--connect-timeout'], quiet = '-s' in given && !('-S' in given)
   const late = bad(...(quiet ? [] : [wait ? `curl: (28) Connection timed out after ${Number(wait) * 1000 + 2} milliseconds` : `curl: (28) Failed to connect to ${host} port ${port} after 135021 ms: Couldn't connect to server`]))
   let page: Page | undefined
@@ -156,7 +177,7 @@ const edit = (j: Job): Done => {
 
 export const programs: Record<string, (j: Job) => Done> = {
   ...textPrograms<Job>((j, path) => j.files[tidy(path)] ?? { wrong: 'No such file or directory' }),
-  aws, curl, nc, ncat: nc, ping, ssh, dnf, yum: dnf,
+  aws, curl, mail, nc, ncat: nc, ping, ssh, dnf, yum: dnf,
   nano: edit, vi: edit, vim: edit,
   sudo: (j) => { const [name, ...words] = j.words; return name && Object.hasOwn(programs, name) ? programs[name]({ ...j, words }) : bad(`sudo: ${name ?? ''}: command not found`) },
   exit: (j) => { if (!j.session.at.length) return bad('This is your own laptop. There is nothing to sign out of.'); j.session.at.pop(); return ok('logout') },

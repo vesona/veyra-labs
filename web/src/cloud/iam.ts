@@ -2,10 +2,17 @@
 import { decide, problemIn, rolePolicies, statements, like } from './access'
 import { ACCOUNT, newKeyId, now, profileArn, roleArn, type Cloud, type Policy, type Profile, type Role } from './model'
 import { AwsError, NotSimulated, type Service } from './operations'
+import { watchOf, type User } from './watch'
 
 const fail = (code: string, message: string): never => { throw new AwsError(code, message) }
 const text = (value: unknown) => (value === undefined ? '' : String(value))
 const nobody = (message: string) => fail('NoSuchEntity', message)
+
+const user = (cloud: Cloud, name: unknown) => watchOf(cloud).users.find((u) => u.name === (name ?? 'you')) ?? nobody(`The user with name ${text(name)} cannot be found.`)
+const keyOf = (u: User, id: unknown) => u.keys.find((k) => k.id === id) ?? nobody(`The Access Key with id ${text(id)} cannot be found.`)
+const userArn = (input: Record<string, unknown>) => `arn:aws:iam::${ACCOUNT}:user/${text(input.UserName || 'you')}`
+/** Without its own key the laptop could do nothing more, which is not played out here. */
+const notYourOwn = (u: User) => { if (u.name === 'you') throw new NotSimulated('Turning off or deleting the key that this laptop is signed in with') }
 
 const role = (cloud: Cloud, name: unknown) => cloud.roles.find((r) => r.name === name) ?? nobody(`The role with name ${text(name)} cannot be found.`)
 const policy = (cloud: Cloud, arn: unknown) => cloud.policies.find((p) => p.arn === arn) ?? nobody(`Policy ${text(arn)} does not exist or is not attachable.`)
@@ -39,6 +46,28 @@ const roles = (input: Record<string, unknown>) => `arn:aws:iam::${ACCOUNT}:role/
 const policies = (input: Record<string, unknown>) => text(input.PolicyArn) || `arn:aws:iam::${ACCOUNT}:policy/${text(input.PolicyName)}`
 
 export const iam: Service = {
+  ListUsers: { run: ({ cloud }) => ({ Users: watchOf(cloud).users.map((u) => ({ Path: '/', UserName: u.name, UserId: u.id, Arn: `arn:aws:iam::${ACCOUNT}:user/${u.name}`, CreateDate: u.created })) }) },
+  ListAccessKeys: { resource: userArn, run: ({ cloud }, input) => { const u = user(cloud, input.UserName); return { AccessKeyMetadata: u.keys.map((k) => ({ UserName: u.name, AccessKeyId: k.id, Status: k.status, CreateDate: k.created })) } } },
+  GetAccessKeyLastUsed: { run: ({ cloud }, input) => {
+    const u = watchOf(cloud).users.find((x) => x.keys.some((k) => k.id === input.AccessKeyId)) ?? nobody(`The Access Key with id ${text(input.AccessKeyId)} cannot be found.`)
+    const used = keyOf(u, input.AccessKeyId).lastUsed
+    return { UserName: u.name, AccessKeyLastUsed: { ...(used ? { LastUsedDate: used.date } : {}), ServiceName: used?.service ?? 'N/A', Region: used?.region ?? 'N/A' } }
+  } },
+  CreateAccessKey: { resource: userArn, run: ({ cloud }, input) => {
+    const u = user(cloud, input.UserName)
+    if (u.keys.length >= 2) fail('LimitExceeded', 'Cannot exceed quota for AccessKeysPerUser: 2')
+    const key = { id: newKeyId(cloud, 'AKIA').slice(0, 20), status: 'Active' as const, created: now(cloud) }
+    u.keys.push(key)
+    return { AccessKey: { UserName: u.name, AccessKeyId: key.id, Status: key.status, SecretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', CreateDate: key.created } }
+  } },
+  UpdateAccessKey: { resource: userArn, run: ({ cloud }, input) => {
+    const u = user(cloud, input.UserName), key = keyOf(u, input.AccessKeyId)
+    if (input.Status !== 'Active' && input.Status !== 'Inactive') fail('ValidationError', "The value at 'status' failed to satisfy constraint: Member must satisfy enum value set: [Active, Inactive]")
+    if (input.Status === 'Inactive') notYourOwn(u)
+    key.status = input.Status as 'Active' | 'Inactive'
+    return undefined
+  } },
+  DeleteAccessKey: { resource: userArn, run: ({ cloud }, input) => { const u = user(cloud, input.UserName), key = keyOf(u, input.AccessKeyId); notYourOwn(u); u.keys = u.keys.filter((k) => k !== key); return undefined } },
   ListRoles: { run: ({ cloud }) => ({ Roles: cloud.roles.map(roleView) }) },
   GetRole: { resource: roles, run: ({ cloud }, input) => ({ Role: { ...roleView(role(cloud, input.RoleName)), RoleLastUsed: {} } }) },
   CreateRole: { resource: roles, run: ({ cloud }, input) => {

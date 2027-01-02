@@ -1,0 +1,238 @@
+{
+  "id": "cloud-records",
+  "order": 86,
+  "operations": true,
+  "title": "Who changed what in AWS",
+  "skill": "cloud-identity",
+  "difficulty": 4,
+  "minutes": 30,
+  "summary": "Find who made a change, shut out a stolen key, keep a record that holds up, and be told when something important happens.",
+  "after": [
+    "cloud-access"
+  ],
+  "parts": [
+    {
+      "title": "The history of changes",
+      "text": [
+        "**CloudTrail** is the AWS service that notes who asked for what. Each request is kept as an **event**.",
+        "The **event history** is there in every account without setup. It holds the last 90 days of **management events**: requests about the things in the account, such as making a server or changing a permission.",
+        "Reading or writing one file in a bucket is a **data event**. The history leaves those out.",
+        "The history belongs to a region. IAM belongs to none, so its events are kept in `us-east-1`."
+      ],
+      "list": [
+        "- `aws cloudtrail lookup-events`: list events, newest first\n- `--lookup-attributes`: only those that match, written `AttributeKey=<key>,AttributeValue=<value>`, one at a time\n- keys: such as `EventName`, `Username`, `AccessKeyId` and `ResourceName`\n- `--region us-east-1`: the history that holds IAM"
+      ],
+      "steps": [
+        {
+          "name": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=StopInstances --query 'Events[].[EventTime,Username]' --output text",
+          "output": "2026-11-18T17:05:44+00:00\tnoor\n2026-11-17T02:10:03+00:00\tscheduler",
+          "see": "Two requests to stop servers, the newest first. `--query` keeps only the time and the user."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A new IAM user appeared last week. You search the history in `eu-west-2` for `CreateUser` and find nothing. What do you try next, and why?",
+          "answer": "The same search with `--region us-east-1`. IAM belongs to no region, and its events are kept there."
+        }
+      ]
+    },
+    {
+      "title": "Reading one event",
+      "text": [
+        "An event is written in JSON. Read four things first: who, what, from where and when.",
+        "The history is a clue, not a verdict. A name in an event says which credentials were used, not which person held them."
+      ],
+      "list": [
+        "- `userIdentity`: who, with the `userName` and the `accessKeyId` that signed the request\n- `eventName`: what was asked, and `requestParameters` with what exactly\n- `sourceIPAddress`: the address it came from\n- `eventTime`: when, in UTC"
+      ],
+      "steps": [
+        {
+          "name": "One event, shortened",
+          "output": "{\n  \"userIdentity\": { \"type\": \"IAMUser\", \"userName\": \"noor\", \"accessKeyId\": \"AKIAIOSFODNN7EXAMPLE\" },\n  \"eventTime\": \"2026-11-18T17:05:44Z\",\n  \"eventName\": \"StopInstances\",\n  \"sourceIPAddress\": \"203.0.113.40\",\n  \"requestParameters\": { \"instancesSet\": { \"items\": [{ \"instanceId\": \"i-1234567890abcdef0\" }] } }\n}",
+          "see": "The key of the user `noor` asked to stop one server, from the address `203.0.113.40`."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A build robot normally works from `198.51.100.9` in the morning. This event is about it. What do you conclude, and what do you look up next?",
+          "record": "{\n  \"userIdentity\": { \"userName\": \"build-robot\", \"accessKeyId\": \"AKIAI44QH8DHBEXAMPLE\" },\n  \"eventTime\": \"2026-11-20T03:12:09Z\",\n  \"eventName\": \"PutBucketPolicy\",\n  \"sourceIPAddress\": \"192.0.2.201\"\n}",
+          "answer": "Its key may be in someone else's hands: a new address, a strange hour and work it does not do. Next look up everything that was done with that access key."
+        }
+      ]
+    },
+    {
+      "title": "When a key is in the wrong hands",
+      "text": [
+        "An **access key** is a lasting pair of id and secret with which a program signs in as an IAM user. A user can have two.",
+        "Undoing one change is not enough while the key still works. Turn the key off, then follow everything that was done with it.",
+        "A key that is **inactive** cannot sign in, and can be turned on again. A deleted one is gone."
+      ],
+      "list": [
+        "- `aws iam list-access-keys`: the keys of the user named with `--user-name`\n- `aws iam get-access-key-last-used`: when and where the key named with `--access-key-id` was used\n- `aws iam update-access-key`: turn a key off with `--status Inactive`\n- `aws iam delete-access-key`: remove it"
+      ],
+      "goals": [
+        {
+          "task": "A key was posted in a public chat an hour ago. A colleague says: \"I removed the message, so we are fine.\" What do you do?",
+          "answer": "- treat the key as stolen: turn it off and give its owner a new one\n- look up what was done with it since it was posted\n- undo what should not be there"
+        }
+      ]
+    },
+    {
+      "title": "A trail keeps the record",
+      "text": [
+        "The history ends after 90 days and sends nothing anywhere. A **trail** copies events into an S3 bucket, where they stay.",
+        "Made with the command line, a trail records one region and is not yet running. Both are choices you have to make.",
+        "The bucket needs a policy that lets the CloudTrail service write. Without it, AWS refuses to make the trail.",
+        "**Log file validation** adds signed summaries of the files, so that a changed or missing log file can be found."
+      ],
+      "list": [
+        "- `aws cloudtrail create-trail --name <name> --s3-bucket-name <bucket>`: make a trail\n- `--is-multi-region-trail`: every region, IAM included\n- `--enable-log-file-validation`: make the signed summaries\n- `aws cloudtrail start-logging --name <name>`: start it\n- `aws cloudtrail get-trail-status --name <name>`: is it running?\n- the bucket policy: principal `cloudtrail.amazonaws.com` may `s3:GetBucketAcl` on the bucket, and `s3:PutObject` under `AWSLogs/<account-id>/` with `s3:x-amz-acl` equal to `bucket-owner-full-control`\n- `AWS:SourceArn`: a condition that limits both to your own trail"
+      ],
+      "steps": [
+        {
+          "name": "aws cloudtrail get-trail-status --name office",
+          "output": "{\n    \"IsLogging\": false\n}",
+          "see": "The trail is there and records nothing."
+        }
+      ],
+      "goals": [
+        {
+          "task": "What is missing from this trail if it is meant to catch a change made anywhere, and to show a log file that was edited?",
+          "record": "{\n    \"Name\": \"office\",\n    \"IsMultiRegionTrail\": false,\n    \"LogFileValidationEnabled\": false\n}",
+          "answer": "Both: it must cover all regions, and log file validation must be on. Then check that it is running."
+        }
+      ]
+    },
+    {
+      "title": "Be told: a rule and a topic",
+      "text": [
+        "A record that nobody reads stops no one. **EventBridge** watches events as they happen. It needs a running trail to hear of these requests.",
+        "A **rule** holds an **event pattern**. An event that fits it is handed to the rule's **target**.",
+        "An **SNS topic** is a list of subscribers. A message published to it goes to every subscriber who has confirmed. An email subscriber confirms with a link.",
+        "A new topic lets only your own account publish. For a rule to use it, its policy must allow `events.amazonaws.com` to `sns:Publish`, with no condition."
+      ],
+      "list": [
+        "- `aws sns create-topic --name <name>`: make a topic\n- `aws sns subscribe --topic-arn <arn> --protocol email --notification-endpoint <address>`: add an address\n- `aws sns set-topic-attributes --topic-arn <arn> --attribute-name Policy --attribute-value file://<file>`: replace its policy\n- `aws events put-rule --name <name> --event-pattern file://<file>`: make or change a rule\n- `aws events put-targets --rule <name> --targets Id=<id>,Arn=<arn>`: say where it sends"
+      ],
+      "steps": [
+        {
+          "name": "An event pattern",
+          "output": "{\n  \"detail-type\": [\"AWS API Call via CloudTrail\"],\n  \"detail\": {\n    \"eventName\": [\"PutBucketPolicy\", \"DeleteBucketPolicy\"]\n  }\n}",
+          "see": "Every field named must fit. Where a field lists several values, any one of them will do. This one fits a change to a bucket policy."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A rule, its target and the topic exist, and the address is listed as `PendingConfirmation`. Will a mail arrive?",
+          "answer": "No. Nothing is sent to an address until its owner has followed the confirmation link."
+        }
+      ]
+    },
+    {
+      "title": "Another way: a filter and an alarm",
+      "text": [
+        "A trail can also copy its events into a **log group** in **CloudWatch Logs**. For that it needs a role that CloudTrail may use.",
+        "A **metric filter** counts the events that fit its pattern. An **alarm** watches the count and publishes to a topic when it crosses a limit.",
+        "This takes more pieces than a rule. It is common in audits, and it can count: five refusals in five minutes, not one."
+      ],
+      "list": [
+        "- `aws logs create-log-group --log-group-name <name>`: where the events are copied\n- `aws cloudtrail update-trail`: with `--cloud-watch-logs-log-group-arn` and `--cloud-watch-logs-role-arn`\n- `aws logs put-metric-filter`: a `--filter-pattern`, and the metric it adds to\n- `aws cloudwatch put-metric-alarm`: the limit, and `--alarm-actions` with the topic\n- `{ $.eventName = <name> }`: a filter pattern, where `||` means or and `&&` means and"
+      ],
+      "steps": [
+        {
+          "name": "A filter pattern",
+          "output": "{ ($.eventName = PutBucketPolicy) || ($.eventName = DeleteBucketPolicy) }",
+          "see": "`$.eventName` is the field of that name in the event. The filter counts a change to a bucket policy."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A metric filter counts events, but no mail ever comes. Name two further pieces that must be right.",
+          "answer": "Any two of:\n- an alarm on the same metric and namespace\n- the alarm's action is the topic\n- the address has confirmed"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use the parts above."
+      ],
+      "goals": [
+        {
+          "task": "A file in a bucket was read last night. The event history shows nothing. Does that mean nobody read it?",
+          "answer": "No. Reading a file is a data event, which the history does not hold. It is recorded only if a trail was told to record data events."
+        },
+        {
+          "task": "A trail runs and a rule watches for one request. The team wants proof that they would really be told. How do you give it?",
+          "answer": "Make a harmless request of that kind yourself, on something that does no damage, and see the message arrive. Then undo the request."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "region",
+      "prompt": "Where do you look in the event history for a policy that was attached to a role?",
+      "answer": "In `us-east-1`",
+      "wrong": [
+        "In every region except `us-east-1`",
+        "Only in the region of the role's server",
+        "Nowhere without a trail"
+      ],
+      "why": "IAM belongs to no region, and its events are kept in us-east-1.",
+      "hint": "Which region does IAM belong to? Part 1."
+    },
+    {
+      "id": "stolen",
+      "prompt": "A stolen key opened a storage bucket to the public. You have closed the bucket again. What comes next?",
+      "answer": "Turn the key off and see what else it did",
+      "wrong": [
+        "Delete the bucket and make a new one",
+        "Wait to see whether it happens again",
+        "Change your own password"
+      ],
+      "why": "While the key works the change can be made again, and it may not be the only one.",
+      "hint": "What can the intruder still do? Part 3."
+    },
+    {
+      "id": "trail",
+      "prompt": "A trail was made and then nothing else was typed. The bucket stays empty. Why?",
+      "answer": "Logging was never started",
+      "wrong": [
+        "Trails write once a month",
+        "The bucket must be public",
+        "Only a console trail can write"
+      ],
+      "why": "A trail made from the command line is not running until it is started.",
+      "hint": "What does a new trail do by itself? Part 4."
+    },
+    {
+      "id": "publish",
+      "prompt": "A rule matches and the address has confirmed, but nothing arrives. The topic was made with the command line. What is the likely cause?",
+      "answer": "The topic does not let EventBridge publish",
+      "wrong": [
+        "The rule needs a second target",
+        "Email cannot be used for alerts",
+        "The address must be in AWS"
+      ],
+      "why": "A new topic lets only the account's own publish. The service needs a statement of its own.",
+      "hint": "Who is allowed to publish to a new topic? Part 5."
+    },
+    {
+      "id": "name",
+      "prompt": "An event carries the user name of a colleague. What does that show?",
+      "answer": "Their credentials signed the request",
+      "wrong": [
+        "They typed the command themselves",
+        "Their computer was switched on",
+        "They had approved the change"
+      ],
+      "why": "Anyone who holds a key signs as its user.",
+      "hint": "What does an event really record? Part 2."
+    }
+  ],
+  "practice": [],
+  "jobs": [
+    "cloud-audit"
+  ]
+}

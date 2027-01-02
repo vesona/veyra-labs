@@ -287,3 +287,115 @@ test('the terminal reads a line as Bash does', () => {
   expect(say('| wc')).toContain('syntax error')
   expect(say('X=1; cat <<EOF\nv $X\nEOF')).toBe('v 1')
 })
+
+/* Nobody can say who did it. */
+
+const LOGS = 'fernside-record-111122223333'
+const trailBucket = () => {
+  const only = '"aws:SourceArn": "arn:aws:cloudtrail:eu-west-2:111122223333:trail/record"'
+  return `cat > bucket.json <<'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Principal": { "Service": "cloudtrail.amazonaws.com" }, "Action": "s3:GetBucketAcl", "Resource": "arn:aws:s3:::${LOGS}", "Condition": { "StringEquals": { ${only} } } },
+    { "Effect": "Allow", "Principal": { "Service": "cloudtrail.amazonaws.com" }, "Action": "s3:PutObject", "Resource": "arn:aws:s3:::${LOGS}/AWSLogs/111122223333/*", "Condition": { "StringEquals": { "s3:x-amz-acl": "bucket-owner-full-control", ${only} } } }
+  ]
+}
+EOF
+aws s3 mb s3://${LOGS}
+aws s3api put-bucket-policy --bucket ${LOGS} --policy file://bucket.json`
+}
+const trail = (flags = '--is-multi-region-trail --enable-log-file-validation') => `${trailBucket()}
+aws cloudtrail create-trail --name record --s3-bucket-name ${LOGS} ${flags}
+aws cloudtrail start-logging --name record`
+const stolen = `aws ec2 revoke-security-group-ingress --group-id $(aws ec2 describe-security-groups --filters Name=group-name,Values=stock --query 'SecurityGroups[0].GroupId' --output text) --protocol tcp --port 22 --cidr 0.0.0.0/0
+aws iam update-access-key --user-name deploy-bot --access-key-id AKIAT8KD3MWQ6LHB2RVE --status Inactive`
+const contain = `${stolen}
+aws iam delete-access-key --user-name sam --access-key-id AKIAQ4ZP7HNC5XBD9SWF`
+const topic = `TOPIC=$(aws sns create-topic --name security-alerts --query TopicArn --output text)
+aws sns subscribe --topic-arn $TOPIC --protocol email --notification-endpoint security@fernside.example`
+const allow = `cat > topic.json <<'EOF'
+{ "Version": "2012-10-17", "Statement": [ { "Effect": "Allow", "Principal": { "Service": "events.amazonaws.com" }, "Action": "sns:Publish", "Resource": "arn:aws:sns:eu-west-2:111122223333:security-alerts" } ] }
+EOF
+aws sns set-topic-attributes --topic-arn $TOPIC --attribute-name Policy --attribute-value file://topic.json`
+const EVERY = '"AuthorizeSecurityGroupIngress", "StopLogging", "DeleteTrail", "UpdateTrail"'
+const rule = (names = EVERY) => `cat > pattern.json <<'EOF'
+{ "detail-type": ["AWS API Call via CloudTrail"], "detail": { "eventName": [${names}] } }
+EOF
+aws events put-rule --name watch --event-pattern file://pattern.json
+aws events put-targets --rule watch --targets Id=mail,Arn=$TOPIC`
+const wrong = /An error occurred|not simulated|command not found|Unknown options|Error parsing|syntax error/
+/** Opens the confirmation mail and follows its link. */
+function confirm(from: Session) {
+  const read = typed('audit', 'mail 1', 0, from)
+  return typed('audit', `curl "${/https:\S+ConfirmSubscription\S+/.exec(read.out)![0]}"`, 0, read.session)
+}
+const alerted = (o: { first?: string; names?: string; flags?: string; topicAllows?: boolean } = {}) => {
+  const set = typed('audit', [o.first ?? contain, trail(o.flags), topic, ...(o.topicAllows === false ? [] : [allow]), rule(o.names)].join('\n'))
+  expect(set.out).not.toMatch(wrong)
+  return set
+}
+const fails = (result: { failed: string[] }, ...names: RegExp[]) => {
+  for (const name of names) expect(result.failed.some((f) => name.test(f)), `${name} should fail, failed: ${result.failed.join(' | ') || 'nothing'}`).toBe(true)
+  expect(result.failed.length, result.failed.join(' | ')).toBe(names.length)
+}
+
+test('audit: the history leads from the change to the keys', () => {
+  const found = typed('audit', `aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=AuthorizeSecurityGroupIngress --query 'Events[].[EventTime,Username,AccessKeyId]' --output text
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIAT8KD3MWQ6LHB2RVE --region us-east-1 --query 'Events[].CloudTrailEvent' --output text
+aws cloudtrail lookup-events --region us-west-1`)
+  expect(found.out).toContain('AKIAT8KD3MWQ6LHB2RVE')
+  expect(found.out).toContain('"eventName":"CreateAccessKey"')
+  expect(found.out).toContain('"userName":"sam"')
+  expect(found.out).toContain('not simulated')
+})
+test('audit: with an EventBridge rule', () => {
+  const done = confirm(alerted().session)
+  expect(done.failed).toEqual([])
+  const seen = typed('audit', `aws ec2 authorize-security-group-ingress --group-id $(aws ec2 describe-security-groups --filters Name=group-name,Values=stock --query 'SecurityGroups[0].GroupId' --output text) --protocol tcp --port 443 --cidr 0.0.0.0/0
+mail
+aws s3 ls s3://${LOGS} --recursive`, 0, done.session)
+  expect(seen.out).toContain('AWS Notification Message')
+  expect(seen.out).toMatch(/AWSLogs\/111122223333\/CloudTrail\/eu-west-2\//)
+})
+test('audit: with a log group, a metric filter and an alarm', () => {
+  const set = typed('audit', `${contain}\n${trail()}\n${topic}
+aws logs create-log-group --log-group-name cloudtrail
+cat > trust.json <<'EOF'
+{ "Version": "2012-10-17", "Statement": [ { "Effect": "Allow", "Principal": { "Service": "cloudtrail.amazonaws.com" }, "Action": "sts:AssumeRole" } ] }
+EOF
+cat > write.json <<'EOF'
+{ "Version": "2012-10-17", "Statement": [ { "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "arn:aws:logs:eu-west-2:111122223333:log-group:cloudtrail:log-stream:*" } ] }
+EOF
+ROLE=$(aws iam create-role --role-name trail-logs --assume-role-policy-document file://trust.json --query Role.Arn --output text)
+aws iam put-role-policy --role-name trail-logs --policy-name write --policy-document file://write.json
+aws cloudtrail update-trail --name record --cloud-watch-logs-log-group-arn 'arn:aws:logs:eu-west-2:111122223333:log-group:cloudtrail:*' --cloud-watch-logs-role-arn $ROLE
+aws logs put-metric-filter --log-group-name cloudtrail --filter-name watch --filter-pattern '{ ($.eventName = AuthorizeSecurityGroupIngress) || ($.eventName = StopLogging) || ($.eventName = DeleteTrail) || ($.eventName = UpdateTrail) }' --metric-transformations metricName=Watched,metricNamespace=Fernside,metricValue=1
+aws cloudwatch put-metric-alarm --alarm-name watched --metric-name Watched --namespace Fernside --statistic Sum --period 300 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 --alarm-actions $TOPIC`)
+  expect(set.out).not.toMatch(wrong)
+  expect(confirm(set.session).failed).toEqual([])
+})
+test('audit: half-right ways', () => {
+  // The link was never followed, so nothing is sent.
+  fails(alerted(), /security group is opened/, /stopped, deleted/)
+  // The topic does not let EventBridge publish.
+  fails(confirm(alerted({ topicAllows: false }).session), /security group is opened/, /stopped, deleted/)
+  fails(confirm(alerted({ names: '"StopLogging", "DeleteTrail", "UpdateTrail"' }).session), /security group is opened/)
+  fails(confirm(alerted({ names: '"AuthorizeSecurityGroupIngress", "StopLogging"' }).session), /stopped, deleted/)
+  fails(confirm(alerted({ names: '{ "prefix": "" }' }).session), /Ordinary work/)
+  fails(confirm(alerted({ flags: '--enable-log-file-validation' }).session), /every region/, /altered log/)
+  fails(confirm(alerted({ flags: '--is-multi-region-trail' }).session), /altered log/)
+  // Only the key that was seen at the rule.
+  fails(confirm(alerted({ first: stolen }).session), /cannot sign in/)
+  const done = confirm(alerted().session).session
+  fails(typed('audit', 'aws iam update-access-key --user-name sam --access-key-id AKIAJ7FHC2P9VQZ4EN6D --status Inactive', 0, done), /carry on/)
+})
+test('audit: what AWS refuses', () => {
+  const said = typed('audit', `aws s3 mb s3://${LOGS}
+aws cloudtrail create-trail --name record --s3-bucket-name ${LOGS}
+aws cloudtrail create-trail --name record --s3-bucket-name no-such-bucket-here
+aws cloudtrail start-logging --name other
+aws iam update-access-key --access-key-id AKIAT8KD3MWQ6LHB2RVE --status Inactive
+aws events put-rule --name x --event-pattern '{"detail": {"eventName": "StopLogging"}}'`).out
+  for (const code of ['InsufficientS3BucketPolicyException', 'S3BucketDoesNotExistException', 'TrailNotFoundException', 'NoSuchEntity', 'InvalidEventPatternException']) expect(said).toContain(code)
+})

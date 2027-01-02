@@ -9,7 +9,8 @@ import { network } from './addresses'
 import { catalog, type Listed } from './catalog'
 import { ACCOUNT, IMAGES, distributionArn, empty, named, roleOf, running, subnetOf, type Cloud, type Instance } from './model'
 import { call, type Input } from './operations'
-import { fetched, visit } from './programs'
+import { mayDeliver, record, watchOf, type Who } from './watch'
+import { TEAM_MAIL, fetched, visit } from './programs'
 import { aclAllows, reach, visitor } from './reach'
 import { OFFICE, execute, newSession, type Desk } from './shell'
 
@@ -363,7 +364,122 @@ const bucket: Job = {
   ],
 }
 
-export const jobs: Job[] = [role, bucket, build, repair]
+/* Nobody can say who did it. */
+
+/** The keys of the practice account. The one the intruder took, and the one they made with it, are the ones to shut. */
+const KEYS = { you: 'AKIAY34FZKBOKMUTVV7A', maria: 'AKIA5XQ2LNW8RBDTK3MC', sam: 'AKIAJ7FHC2P9VQZ4EN6D', deploy: 'AKIAT8KD3MWQ6LHB2RVE', made: 'AKIAQ4ZP7HNC5XBD9SWF' }
+const DASHBOARD = 8443
+
+/** The account with four users, a server, and a few days of history. One key of it is in the wrong hands. */
+function fernside(): Desk {
+  const cloud = empty(), set = serverWithRole(cloud, 'stock', 'stock-report')
+  fill(set, 'fernside-orders', { 'daily/2026-12-29.csv': 'order,state,total\n7103,paid,1250.00\n' })
+  const group = cloud.groups.find((g) => g.name === 'stock')!, server = named(cloud, 'stock')!
+  const rule = (port: number, cidr: string) => ({ GroupId: group.id, IpPermissions: [{ IpProtocol: 'tcp', FromPort: port, ToPort: port, IpRanges: [{ CidrIp: cidr }] }] })
+  set('ec2', 'AuthorizeSecurityGroupIngress', rule(DASHBOARD, `${OFFICE}/32`))
+  set('ec2', 'AuthorizeSecurityGroupIngress', rule(22, '0.0.0.0/0'))
+
+  // Only now is anything recorded: what was set up above is older than the history.
+  const watch = watchOf(cloud)
+  const user = (name: string, id: string, ...keys: [string, string][]) => watch.users.push({ name, id, created: '2026-03-02T10:00:00+00:00', keys: keys.map(([key, created]) => ({ id: key, status: 'Active', created })) })
+  user('you', 'AIDAEXAMPLEYOU000000', [KEYS.you, '2026-03-02T10:05:00+00:00'])
+  user('maria', 'AIDAQ7M2RXEXAMPLE0001', [KEYS.maria, '2026-04-11T09:12:00+00:00'])
+  user('sam', 'AIDAK4T9WBEXAMPLE0002', [KEYS.sam, '2026-05-06T14:40:00+00:00'], [KEYS.made, '2026-12-29T23:41:18+00:00'])
+  user('deploy-bot', 'AIDAH8D3PCEXAMPLE0003', [KEYS.deploy, '2026-03-02T10:20:00+00:00'])
+
+  const who = (name: string, keyId: string, ip: string, agent = 'aws-cli/2.33.0'): Who => ({ type: 'IAMUser', name, arn: `arn:aws:iam::${ACCOUNT}:user/${name}`, id: watch.users.find((u) => u.name === name)!.id, keyId, ip, agent })
+  const maria = who('maria', KEYS.maria, OFFICE), sam = who('sam', KEYS.sam, OFFICE), build = who('deploy-bot', KEYS.deploy, '203.0.113.80'), intruder = who('deploy-bot', KEYS.deploy, '192.0.2.66', 'aws-cli/2.33.0 Linux')
+  const did = (actor: Who, time: string, service: string, name: string, input: Input) => record(cloud, actor, service, name, input, time)
+  const tag = (value: string) => ({ Resources: [server.id], Tags: [{ Key: 'release', Value: value }], InstanceId: server.id })
+  did(build, '2026-12-28T06:00:12+00:00', 'ec2', 'CreateTags', tag('2026.12.28'))
+  did(maria, '2026-12-28T11:24:03+00:00', 'ec2', 'AuthorizeSecurityGroupIngress', rule(DASHBOARD, `${OFFICE}/32`))
+  did(sam, '2026-12-28T15:02:47+00:00', 'ec2', 'RebootInstances', { InstanceIds: [server.id], InstanceId: server.id })
+  did(build, '2026-12-29T06:00:09+00:00', 'ec2', 'CreateTags', tag('2026.12.29'))
+  did(intruder, '2026-12-29T23:41:18+00:00', 'iam', 'CreateAccessKey', { UserName: 'sam' })
+  did(intruder, '2026-12-29T23:43:02+00:00', 'ec2', 'AuthorizeSecurityGroupIngress', rule(22, '0.0.0.0/0'))
+  did(sam, '2026-12-30T08:15:31+00:00', 'ec2', 'CreateTags', { Resources: [server.id], Tags: [{ Key: 'owner', Value: 'sam' }], InstanceId: server.id })
+  for (const u of watch.users) for (const k of u.keys) {
+    const last = watch.events.findLast((e) => e.who.keyId === k.id)
+    if (last) k.lastUsed = { date: last.time.replace('Z', '+00:00'), service: last.source.split('.')[0], region: last.region }
+  }
+  return desk(cloud)
+}
+
+/** The trails that keep the record that was asked for: every region, running, and with files that arrive. */
+const fullTrails = (cloud: Cloud) => (cloud.watch?.trails ?? []).filter((t) => t.logging && t.multiRegion && t.global && mayDeliver(cloud, t))
+const readByStrangers = (cloud: Cloud, name: string) => {
+  const bucket = cloud.buckets.find((b) => b.name === name)!
+  return STRANGERS.some((ip) => ([['s3:GetObject', s3(`${name}/AWSLogs/${ACCOUNT}/file`)], ['s3:ListBucket', s3(name)]] as const).some(([action, resource]) => decide(cloud, { caller: { kind: 'nobody', ip }, action, resource }, bucket) === 'allowed'))
+}
+
+type Trial = (cloud: Cloud, ask: (service: string, name: string, input: Input) => void) => void
+/** Does something on a copy of the account and says whether the security team was mailed for it. `first` is not counted. */
+function heard(d: Desk, what: [string, string, Input], first?: Trial) {
+  const cloud = structuredClone(d.cloud)
+  const ask = (service: string, name: string, input: Input) => { call(cloud, { kind: 'admin' }, service, name, input) }
+  const mails = () => (cloud.watch?.mail ?? []).filter((m) => m.to === TEAM_MAIL).length
+  try {
+    first?.(cloud, ask)
+    const before = mails()
+    ask(...what)
+    return mails() > before
+  } catch { return false /* What cannot be done here cannot be mailed either. */ }
+}
+const stockGroup = (cloud: Cloud) => named(cloud, 'stock')?.groups[0]
+/** Somebody switches the record off, removes it or narrows it. */
+const tampering = (d: Desk) => {
+  const recording = (d.cloud.watch?.trails ?? []).filter((t) => t.logging)
+  return recording.length > 0 && recording.every((t) => heard(d, ['cloudtrail', 'StopLogging', { Name: t.name }]) && heard(d, ['cloudtrail', 'DeleteTrail', { Name: t.name }]) && heard(d, ['cloudtrail', 'UpdateTrail', { Name: t.name, IsMultiRegionTrail: false }]))
+}
+const opening = (d: Desk) => ([[3306, '0.0.0.0/0'], [8080, '10.0.0.0/8']] as const).every(([port, cidr]) =>
+  heard(d, ['ec2', 'AuthorizeSecurityGroupIngress', { GroupId: stockGroup(d.cloud), IpPermissions: [{ IpProtocol: 'tcp', FromPort: port, ToPort: port, IpRanges: [{ CidrIp: cidr }] }] }]))
+/** A day's ordinary changes. None of them is what the team asked to hear of. */
+const quiet = (d: Desk) => {
+  const server = named(d.cloud, 'stock'), vpc = server && subnetOf(d.cloud, server).vpc
+  const ordinary: [string, string, Input][] = [['ec2', 'CreateTags', { Resources: [server?.id], Tags: [{ Key: 'release', Value: 'next' }] }], ['ec2', 'RebootInstances', { InstanceIds: [server?.id] }], ['ec2', 'CreateSubnet', { VpcId: vpc, CidrBlock: '10.30.200.0/24' }]]
+  return ordinary.every((what) => !heard(d, what))
+}
+
+const working = (d: Desk, ...keys: string[]) => keys.every((id) => d.cloud.watch?.users.some((u) => u.keys.some((k) => k.id === id && k.status === 'Active')))
+
+const audit: Job = {
+  ...listed('audit'),
+  lesson: 'cloud-records',
+  ticket: [
+    'SSH on the Fernside Cycles server stock is open to the whole internet. Nobody in the team says they opened it.',
+    'Use the account’s own record to find out who did. Close what they opened and everything else they left behind. The team must be able to carry on.',
+    'Then keep a lasting record of every change in every region. Only your account may read it, and an altered log file must show.',
+    `Mail ${TEAM_MAIL} when a security group lets in more traffic, and when the record is stopped, deleted or changed. Send nothing for ordinary work.`,
+  ],
+  hints: [
+    'The event history of CloudTrail is there without any setup. aws cloudtrail help lists the commands.',
+    'IAM belongs to no region. Its events are in the history of us-east-1: add --region us-east-1.',
+    'One event leads to the next. When you know which key did something, ask what else that key did.',
+    'Made from the command line, a trail records one region and does not start by itself. Its bucket needs a policy that lets CloudTrail write before the trail can be made.',
+    'A topic needs a subscriber who has confirmed, and it must allow the service that publishes to it. Make a harmless change of the kind you watch for, then read mail.',
+  ],
+  start: fernside,
+  sights: (d) => {
+    const server = named(d.cloud, 'stock'), latest = (d.cloud.watch?.mail ?? []).filter((m) => m.to === TEAM_MAIL).at(-1)
+    return [
+      { from: 'A stranger', address: `ssh://${server?.publicIp ?? '…'}`, shows: server?.publicIp && reach(d.cloud, STRANGERS[0], server.publicIp, 22).answers ? 'The server answers.' : 'No answer.' },
+      { from: 'The security team', address: TEAM_MAIL, shows: latest ? latest.subject : 'No mail.' },
+    ]
+  },
+  tasks: [
+    task('SSH is for the office only again', (d) => { const server = running(d.cloud, 'stock'); return !!server?.publicIp && STRANGERS.every((ip) => !reach(d.cloud, ip, server.publicIp!, 22).open) && reach(d.cloud, OFFICE, server.publicIp, 22).answers }, 'A stranger can still reach SSH on stock, or the office no longer can.'),
+    task('Whoever got in cannot sign in any more', (d) => !working(d, KEYS.deploy) && !working(d, KEYS.made), 'There is still a key that the intruder holds and that works. Check everything that was done with the key they used.'),
+    task('The team can carry on working', (d) => { const server = running(d.cloud, 'stock'); return working(d, KEYS.maria, KEYS.sam) && !!server?.publicIp && d.cloud.groups.some((g) => server.groups.includes(g.id) && g.rules.some((r) => !r.egress && r.from <= DASHBOARD && r.to >= DASHBOARD)) }, 'Something that the team needs and the intruder never touched was taken away.', true),
+    task('Every change in every region is recorded', (d) => fullTrails(d.cloud).length > 0, 'No trail that covers all regions is running and able to deliver to its bucket.'),
+    task('An altered log file would show', (d) => fullTrails(d.cloud).some((t) => t.validation), 'The trail that covers all regions makes nothing that a log file could later be checked against.'),
+    task('Only your account can read the record', (d) => (d.cloud.watch?.trails ?? []).every((t) => !d.cloud.buckets.some((b) => b.name === t.bucket) || !readByStrangers(d.cloud, t.bucket)), 'Somebody on the internet can read the bucket with the log files.', true),
+    task('The team hears when a security group is opened', opening, `No mail reaches ${TEAM_MAIL} for some rules that let traffic in. Try one of your own and read mail.`),
+    task('The team hears when the record is stopped, deleted or changed', tampering, `Stopping, deleting or changing the trail does not in every case send a mail to ${TEAM_MAIL}.`),
+    task('Ordinary work sends no mail', quiet, 'Everyday changes, such as a tag or a restart, mail the team too. A mailbox that is always full is not read.', true),
+  ],
+}
+
+export const jobs: Job[] = [role, bucket, build, repair, audit]
 
 /** Fixed when everything holds, unsafe when only the safety checks fail, and otherwise broken. */
 export function verdict(job: Job, d: Desk): 'fixed' | 'unsafe' | 'broken' {

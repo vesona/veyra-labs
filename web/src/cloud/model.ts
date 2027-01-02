@@ -6,6 +6,7 @@
  * Simplified on purpose: IPv4 only, one network card a server, no peering, endpoints, load balancers or organisations.
  */
 import { address, network } from './addresses'
+import type { Watch } from './watch'
 
 export const REGION = 'eu-west-2'
 export const ZONES = ['eu-west-2a', 'eu-west-2b', 'eu-west-2c']
@@ -51,6 +52,8 @@ export type Cloud = {
   routeTables: RouteTable[]; groups: SecurityGroup[]; acls: NetworkAcl[]; instances: Instance[]
   roles: Role[]; policies: Policy[]; profiles: Profile[]
   buckets: Bucket[]; distributions: Distribution[]
+  /** Users, the history of changes, trails and alerts (watch.ts). */
+  watch?: Watch
 }
 
 /** What a server started from an image runs, and what the programs on it need. */

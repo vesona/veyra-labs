@@ -1,5 +1,11 @@
 # What's new
 
+## 0.6.9 (not released)
+
+**Cloud**
+- A new job, "Nobody can say who did it": read the account's history, shut an intruder out, then set up a record and
+  alerts. A lesson goes with it, "Who changed what in AWS".
+
 ## 0.6.8 (2027-01-01, pre-release)
 
 **The bench**

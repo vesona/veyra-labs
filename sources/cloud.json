@@ -2,6 +2,13 @@
   "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "job/cloud-audit", "claim": "From the command line a trail records one region, has no log file validation and does not run until logging is started", "how": "read", "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail-by-using-the-aws-cli-create-trail.html"},
+    {"for": "job/cloud-audit", "claim": "The bucket policy CloudTrail needs, and the AWS:SourceArn condition", "how": "read", "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html"},
+    {"for": "job/cloud-audit", "claim": "EventBridge needs a running trail to receive API calls, and hears read-only calls only when the rule asks", "how": "read", "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html"},
+    {"for": "job/cloud-audit", "claim": "A topic must allow events.amazonaws.com to publish. IAM events reach EventBridge only in us-east-1", "how": "read", "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-troubleshooting.html"},
+    {"for": "job/cloud-audit", "claim": "Event history holds 90 days of management events of one region, looked up by one attribute", "how": "read", "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events-cli.html"},
+    {"for": "job/cloud-audit", "claim": "A metric filter pattern for security group changes, and its alarm", "how": "read", "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudwatch-alarms-for-cloudtrail.html"},
+    {"for": "job/cloud-audit", "claim": "The layout of the new commands and several of their errors", "how": "run", "source": null, "note": "Given to the real tool (awscli) with the mock server moto. The mock is looser than AWS about the trail bucket and the names in some messages; AWS documented behaviour was used there."},
     {"for": "lesson/cloud-access", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "lesson/cloud-networks", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "lesson/cloud-networks", "claim": "A route's state is blackhole when its target is not available", "how": "read", "source": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_Route.html"},

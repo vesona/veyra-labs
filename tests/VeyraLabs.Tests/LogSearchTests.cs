@@ -54,14 +54,16 @@ public sealed class LogSearchTests : IDisposable
             catch (KqlException e) { return new() { ["query"] = query, ["error"] = e.Message }; }
         }
 
-        var linux = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Learning", "Content", "password-guessing.lesson.json")))!;
-        var linuxTaught = linux["parts"]!.AsArray().SelectMany(p => new[] { "steps", "walk", "goals" }.SelectMany(k => p![k]?.AsArray().ToArray() ?? []))
+        var linuxTaught = new[] { "password-guessing", "account-takeover" }
+            .Select(id => System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Learning", "Content", id + ".lesson.json")))!)
+            .SelectMany(linux => linux["parts"]!.AsArray()).SelectMany(p => new[] { "steps", "walk", "goals" }.SelectMany(k => p![k]?.AsArray().ToArray() ?? []))
             .Select(i => (string?)(i!["type"] ?? i["command"])).OfType<string>();
         var all = probes.Concat(taught).Concat(linuxTaught).ToArray();
         bool Linux(string q) => q.StartsWith(LogTables.Syslog, StringComparison.Ordinal);
         var tables = new System.Text.Json.Nodes.JsonArray(Table("lesson", LogTables.Lesson, all.Where(q => !Linux(q)).Concat(exercises)),
             Table("linux lesson", LogTables.SyslogLesson, all.Where(Linux)),
-            Table("linux week", LogTables.FromSsh(SshDays.Make(4127).Lines), [ServerRules.Guessing.OneWay]));
+            Table("linux week", LogTables.FromSsh(SshDays.Make(4127).Lines), [ServerRules.Guessing.Rule.OneWay]),
+            Table("linux accounts week", LogTables.FromSsh(AccountDays.Make(4127).Lines), [ServerRules.Accounts.Rule.OneWay]));
         foreach (var seed in new[] { 4127, 6011, 9583 })
             tables.Add(Table($"days {seed}", LogTables.From(source.GenerateDays("failed-logons", seed).Events), exercises));
         File.WriteAllText(path, new System.Text.Json.Nodes.JsonObject { ["tables"] = tables }.ToJsonString());
@@ -81,6 +83,7 @@ public sealed class LogSearchTests : IDisposable
     [Theory]
     [InlineData("log-queries", 20)]
     [InlineData("password-guessing", 10)]
+    [InlineData("account-takeover", 4)]
     public void The_lesson_shows_what_its_queries_print(string id, int atLeast)
     {
         var lesson = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Learning", "Content", id + ".lesson.json")))!;
@@ -207,29 +210,64 @@ public sealed class LogSearchTests : IDisposable
 
     private static bool Meets(LogRule rule, RuleResult r) => r.Attacks - r.Caught <= rule.MaxMissed && r.FalseAlarms <= rule.MaxFalse && r.Alerts <= rule.MaxAlerts;
 
-    [Fact]
-    public void The_servers_rule_can_be_passed_on_any_week_and_not_without_thought()
+    private static RuleResult Judged(ServerRule server, string query, int seed)
     {
-        var rule = ServerRules.Guessing;
-        RuleResult Judged(string query, int seed)
+        var (days, lines) = server.Week(seed);
+        var table = LogTables.FromSsh(lines);
+        var message = Array.IndexOf(table.Columns, "SyslogMessage");
+        return LogService.Judge(server.Rule, Kql.Run(query, table), table, days, row => server.Who((string)row[message]!), server.Column, server.Several);
+    }
+
+    [Fact]
+    public void A_servers_rule_can_be_passed_on_any_week()
+    {
+        foreach (var server in ServerRules.All)
         {
-            var (days, lines) = SshDays.Make(seed);
-            var table = LogTables.FromSsh(lines);
-            return LogService.Judge(rule, Kql.Run(query, table), table, days, row => Kql.Run(
-                "Syslog | project a = extract(@\"from (\\S+) port\", 1, SyslogMessage)", new LogTable(table.Name, table.Columns, [row])).Rows[0].Values[0]);
+            foreach (var seed in Enumerable.Range(1, 200).Append(4127).Append(9583))
+            {
+                var right = Judged(server, server.Rule.OneWay, seed);
+                Assert.True(Meets(server.Rule, right), $"{server.Rule.Id} on {seed}: caught {right.Caught} of {right.Attacks}, {right.FalseAlarms} false, {right.Alerts} alerts");
+            }
         }
+    }
+
+    [Fact]
+    public void A_servers_rule_cannot_be_passed_without_thought()
+    {
         var failed = "Syslog | where SyslogMessage startswith \"Failed password\" | extend IpAddress = extract(@\"from (\\S+) port\", 1, SyslogMessage)";
-        foreach (var seed in Enumerable.Range(1, 200).Append(4127).Append(9583))
-        {
-            var right = Judged(rule.OneWay, seed);
-            Assert.True(Meets(rule, right), $"{seed}: caught {right.Caught} of {right.Attacks}, {right.FalseAlarms} false, {right.Alerts} alerts");
-        }
+        var sudo = "Syslog | where ProcessName == \"sudo\" | extend User = extract(@\"^\\s*(\\S+) :\", 1, SyslogMessage)";
         foreach (var seed in new[] { 4127, 9583 })
         {
             // Any failure, and any number of failures counted over the whole week, raise false alarms.
-            Assert.False(Meets(rule, Judged(failed + " | summarize count() by IpAddress", seed)), $"any failure passes on {seed}");
-            Assert.False(Meets(rule, Judged(failed + " | summarize n = count() by IpAddress | where n >= 5", seed)), $"a whole week passes on {seed}");
+            Assert.False(Meets(ServerRules.Guessing.Rule, Judged(ServerRules.Guessing, failed + " | summarize count() by IpAddress", seed)), $"any failure passes on {seed}");
+            Assert.False(Meets(ServerRules.Guessing.Rule, Judged(ServerRules.Guessing, failed + " | summarize n = count() by IpAddress | where n >= 5", seed)), $"a whole week passes on {seed}");
+            // Nor any use of sudo, nor any use by somebody who is no administrator, nor any change to accounts by anybody.
+            foreach (var lazy in new[] { sudo, sudo + " | where User !in (\"you\", \"marta\")", sudo + " | where SyslogMessage has \"useradd\" or SyslogMessage has \"bash\" or SyslogMessage has \"passwd\"" })
+                Assert.False(Meets(ServerRules.Accounts.Rule, Judged(ServerRules.Accounts, lazy + " | summarize count() by User", seed)), $"{lazy} passes on {seed}");
         }
+    }
+
+    [Fact]
+    public async Task The_accounts_rule_has_to_see_what_the_learner_did()
+    {
+        static SshLine Sudo(string user, string command) => new("2027-01-04T18:21:00Z", "app-1", null, $"{user,8} : TTY=pts/0 ; PWD=/home/{user} ; USER=root ; COMMAND={command}", "sudo");
+        var rule = ServerRules.Accounts.Rule;
+        async Task<LogQueryResult> Send(string query, SshLine[] lines)
+        {
+            var answer = await _http.PostAsJsonAsync("/api/soc/logs/run", new RunLogQuery(query, rule.Id, lines));
+            Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
+            return (await answer.Content.ReadFromJsonAsync<LogQueryResult>())!;
+        }
+        SshLine[] calm = [Sudo("devin", "/usr/bin/systemctl restart tracker"), Sudo("you", "/usr/sbin/useradd nils")];
+        // A name no made-up week has, so that leaving it out changes nothing there.
+        SshLine[] tried = [.. calm, Sudo("omar", "/usr/sbin/useradd -m helper")];
+
+        Assert.Contains("cannot be judged", (await Send(rule.OneWay, calm)).Message);
+        Assert.Contains("what you did", (await Send(rule.OneWay + " | where User != \"omar\"", tried)).Message);
+        var right = await Send(rule.OneWay, tried);
+        Assert.True(right.Passed, right.Message);
+        Assert.Equal(1, right.Total);
+        Assert.True((await _http.GetFromJsonAsync<LogList>("/api/soc/logs"))!.Servers.Single(t => t.Id == rule.Id).Solved);
     }
 
     [Fact]
@@ -238,7 +276,7 @@ public sealed class LogSearchTests : IDisposable
         static SshLine Line(int second, string what) => new($"2027-01-04T18:21:{second:00}Z", "files-1", 2001, $"{what} for scans from 198.51.100.23 port 51000 ssh2");
         async Task<LogQueryResult> Send(string query, SshLine[] lines)
         {
-            var answer = await _http.PostAsJsonAsync("/api/soc/logs/run", new RunLogQuery(query, ServerRules.Guessing.Id, lines));
+            var answer = await _http.PostAsJsonAsync("/api/soc/logs/run", new RunLogQuery(query, ServerRules.Guessing.Rule.Id, lines));
             Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
             return (await answer.Content.ReadFromJsonAsync<LogQueryResult>())!;
         }
@@ -248,14 +286,14 @@ public sealed class LogSearchTests : IDisposable
         Assert.False(looking.Passed);
         Assert.Equal(7, looking.Total);
         Assert.Null(looking.Rule);
-        Assert.Contains("fewer than", (await Send(ServerRules.Guessing.OneWay, many[5..])).Message);
-        Assert.Contains("what you did", (await Send(ServerRules.Guessing.OneWay + " | where IpAddress != \"198.51.100.23\"", many)).Message);
+        Assert.Contains("fewer than", (await Send(ServerRules.Guessing.Rule.OneWay, many[5..])).Message);
+        Assert.Contains("what you did", (await Send(ServerRules.Guessing.Rule.OneWay + " | where IpAddress != \"198.51.100.23\"", many)).Message);
         Assert.Null((await Send("Syslog | project IpAddress = \"x\" | take 0", many)).OneWay);
 
-        var right = await Send(ServerRules.Guessing.OneWay, many);
+        var right = await Send(ServerRules.Guessing.Rule.OneWay, many);
         Assert.True(right.Passed, right.Message);
         Assert.Equal(1, right.Total);
-        Assert.True((await _http.GetFromJsonAsync<LogList>("/api/soc/logs"))!.Server.Solved);
+        Assert.True((await _http.GetFromJsonAsync<LogList>("/api/soc/logs"))!.Servers.Single(t => t.Id == ServerRules.Guessing.Rule.Id).Solved);
     }
 
     [Theory]

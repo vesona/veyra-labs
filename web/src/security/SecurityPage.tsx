@@ -19,7 +19,7 @@ import type { Week } from './mail'
 import { manualOf } from './manual'
 import { jobId, load, save, savedAt } from './saved'
 import './security.css'
-import { SERVER, sshLines } from './sshd'
+import { serverOf, sshLines } from './sshd'
 import { here, newSession, prompt, type as typeLine, type Session } from './shell'
 import type { World } from './world'
 
@@ -98,7 +98,7 @@ function Desk({ job }: { job: Job }) {
             {!!world.told.length && <ul aria-live="polite" className="reading flex flex-col gap-1.5 not-first:mt-4">{world.told.slice(-6).map((t, i) => <li key={`${i} ${t}`}>{t}</li>)}</ul>}
             </>}
           </Sights>
-          {job.alertRule && <AlertRule key={round} lines={sshLines(world.machines[SERVER])} passed={() => change((w) => { if (!w.past.includes(RULE)) w.past.push(RULE) })} />}
+          {job.alertRule && <AlertRule key={round} rule={job.alertRule} server={serverOf(world).name} lines={sshLines(serverOf(world))} passed={() => change((w) => { if (!w.past.includes(RULE)) w.past.push(RULE) })} />}
           {findings && <Findings findings={findings} world={world} done={how === 'fixed'} sort={(id, group) => change((w) => { w.sorted[id] = group })} scan={() => change(step.does)} label={step.label} />}
           {choices?.map((c) => (
             <Block key={c.id} title="Your decision">
@@ -112,13 +112,13 @@ function Desk({ job }: { job: Job }) {
 }
 
 /** The rule is written against the server's own records, and judged on weeks of them too. */
-function AlertRule({ lines, passed }: { lines: SshLine[]; passed: () => void }) {
+function AlertRule({ rule, server, lines, passed }: { rule: string; server: string; lines: SshLine[]; passed: () => void }) {
   const { data, error } = useApi<LogList>('/api/soc/logs')
   if (!data) return <Loading error={error} />
   return (
     <section aria-label="Alert rule" className="min-w-0">
-      <p className="reading mb-3 text-sm text-muted">The records of files-1 are in the table <code>Syslog</code>, the way Microsoft Sentinel keeps Linux records.</p>
-      <QueryEditor task={data.server} table="Syslog" columns={data.syslogColumns} lines={lines} record={passed} available />
+      <p className="reading mb-3 text-sm text-muted">The records of {server} are in the table <code>Syslog</code>, the way Microsoft Sentinel keeps Linux records.</p>
+      <QueryEditor task={data.servers.find((t) => t.id === rule)!} table="Syslog" columns={data.syslogColumns} lines={lines} record={passed} available />
     </section>
   )
 }

@@ -4,7 +4,7 @@ using VeyraLabs.Api.Investigations;
 namespace VeyraLabs.Api.Logs;
 
 /// <summary>One line an SSH server wrote. Time is UTC.</summary>
-public sealed record SshLine(string Time, string Computer, int ProcessId, string Message);
+public sealed record SshLine(string Time, string Computer, int? ProcessId, string Message, string Process = "sshd");
 
 /// <summary>
 /// The tables a query runs on. Columns are named and typed as in the SecurityEvent table that Microsoft Sentinel and
@@ -35,7 +35,8 @@ public static class LogTables
         [.. lines.Select(l => new object?[]
         {
             DateTime.Parse(l.Time, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal),
-            l.Computer, "auth", "info", "sshd", (long)l.ProcessId, l.Message, "10.4.0.7",
+            l.Computer, l.Process == "sshd" ? "auth" : "authpriv", l.Process == "sudo" ? "notice" : "info", l.Process,
+            l.ProcessId is { } id ? (long)id : null, l.Message, "10.4.0.7",
         })]);
 
     /// <summary>A few Linux records written by hand, for the lesson and for trying things out.</summary>
@@ -51,6 +52,12 @@ public static class LogTables
         new("2027-03-08T11:02:23Z", "web-2", 1039, "Failed password for nadia from 203.0.113.99 port 40040 ssh2"),
         new("2027-03-08T11:02:27Z", "web-2", 1041, "Failed password for deploy from 203.0.113.99 port 40046 ssh2"),
         new("2027-03-08T13:40:55Z", "web-2", 1204, "Failed password for deploy from 198.51.100.24 port 52210 ssh2"),
+        new("2027-03-08T14:02:11Z", "web-2", null, "   nadia : TTY=pts/0 ; PWD=/home/nadia ; USER=root ; COMMAND=/usr/bin/apt-get update", "sudo"),
+        new("2027-03-08T14:10:40Z", "web-2", null, "  deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/systemctl restart shop", "sudo"),
+        new("2027-03-08T14:31:05Z", "web-2", null, "    omar : user NOT in sudoers ; TTY=pts/2 ; PWD=/home/omar ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow", "sudo"),
+        new("2027-03-08T15:04:22Z", "web-2", null, "   nadia : TTY=pts/0 ; PWD=/home/nadia ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo omar", "sudo"),
+        new("2027-03-08T15:04:22Z", "web-2", 3120, "add 'omar' to group 'sudo'", "usermod"),
+        new("2027-03-08T15:20:00Z", "web-2", null, "  deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash", "sudo"),
     ]);
 
     private static string Activity(int eventId) => eventId switch

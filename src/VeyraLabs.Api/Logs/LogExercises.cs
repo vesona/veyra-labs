@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace VeyraLabs.Api.Logs;
 
 /// <summary>
@@ -13,14 +15,54 @@ public sealed record LogSearch(string Id, string Title, string Task, string OneW
 /// </summary>
 public sealed record LogRule(string Id, string Title, string Task, int MaxMissed, int MaxFalse, int MaxAlerts, bool BreakInsOnly, string OneWay);
 
-/// <summary>The rule of the job where the learner guesses passwords on a server. It is judged on weeks of that server.</summary>
+/// <summary>
+/// A rule written in a security job, against the records of the job's own server. Each alert is about one value of
+/// <see cref="Column"/>, which <see cref="Who"/> finds in a line. <see cref="Mine"/> finds who the learner's own test was:
+/// the rule has to name them all. <see cref="Week"/> makes a week of such a server's records to judge it on.
+/// </summary>
+public sealed record ServerRule(LogRule Rule, string Server, string Column, string Several, Func<string, string?> Who,
+    Func<string[], string[]> Mine, string NothingDone, Func<int, (Soc.TuningDays Days, SshLine[] Lines)> Week);
+
+/// <summary>The rules of the security jobs. This file holds answers.</summary>
 public static class ServerRules
 {
-    public static readonly LogRule Guessing = new("ssh-guessing", "Warn us about guessing",
-        "Write a rule that raises an alert when somebody guesses passwords on files-1. Catch every attack of the last week "
-        + "and what you did from the test box, with no false alarm and no more than 10 alerts.",
-        0, 0, 10, false,
-        "Syslog\n| where SyslogMessage startswith \"Failed password\"\n| extend IpAddress = extract(@\"from (\\S+) port\", 1, SyslogMessage)\n| summarize Failures = count() by IpAddress, bin(TimeGenerated, 10m)\n| where Failures >= 5");
+    // How many failed sign-ins from one address count as guessing on the learner's own server.
+    private const int OwnGuesses = 5;
+    private static readonly string[] Administrators = ["you", "marta"];
+    private static readonly string[] Changing = ["useradd", "usermod", "chpasswd", "passwd", "gpasswd", "bash"];
+
+    public static readonly ServerRule Guessing = new(
+        new("ssh-guessing", "Warn us about guessing",
+            "Write a rule that raises an alert when somebody guesses passwords on files-1. Catch every attack of the last week "
+            + "and what you did from the test box, with no false alarm and no more than 10 alerts.",
+            0, 0, 10, false,
+            "Syslog\n| where SyslogMessage startswith \"Failed password\"\n| extend IpAddress = extract(@\"from (\\S+) port\", 1, SyslogMessage)\n| summarize Failures = count() by IpAddress, bin(TimeGenerated, 10m)\n| where Failures >= 5"),
+        "files-1", "IpAddress", "addresses", From,
+        messages => [.. messages.Where(m => m.StartsWith("Failed password", StringComparison.Ordinal))
+            .GroupBy(From).Where(g => g.Count() >= OwnGuesses).Select(g => g.Key!)],
+        $"files-1 has fewer than {OwnGuesses} failed guesses from any one address, so your own attempt cannot be judged. Try more passwords from the test box.",
+        SshDays.Make);
+
+    public static readonly ServerRule Accounts = new(
+        new("account-changes", "Warn us about taken rights",
+            "Write a rule that raises an alert when somebody who is not an administrator uses sudo to change accounts or passwords, "
+            + "or to open a root shell. The administrators are you and marta. Catch every case of the last week and what you did "
+            + "from the test box, with no false alarm and no more than 6 alerts.",
+            0, 0, 6, false,
+            "Syslog\n| where ProcessName == \"sudo\"\n| extend User = extract(@\"^\\s*(\\S+) :\", 1, SyslogMessage), Command = extract(@\"COMMAND=(\\S+)\", 1, SyslogMessage)\n| where User !in (\"you\", \"marta\")\n| where Command has \"useradd\" or Command has \"usermod\" or Command has \"chpasswd\" or Command has \"passwd\" or Command has \"gpasswd\" or Command has \"bash\"\n| summarize Commands = count() by User"),
+        "app-1", "User", "people", SudoUser,
+        messages => [.. messages.Where(TakesRights).Select(m => SudoUser(m)!).Distinct()],
+        "app-1 has no account change by anybody but the administrators, so your own test cannot be judged. Do the test from the test box first.",
+        AccountDays.Make);
+
+    public static readonly ServerRule[] All = [Guessing, Accounts];
+
+    private static string? From(string message) => Found(message, @" from (\S+) port ");
+    private static string? SudoUser(string message) => Found(message, @"^\s*(\S+) : .*COMMAND=");
+    private static bool TakesRights(string message) => SudoUser(message) is { } user && !Administrators.Contains(user)
+        && Changing.Contains(Found(message, @"COMMAND=\S*/([^/\s]+)"));
+    private static string? Found(string text, string pattern) =>
+        Regex.Match(text, pattern, RegexOptions.NonBacktracking) is { Success: true } found ? found.Groups[1].Value : null;
 }
 
 /// <summary>Add an exercise here: one entry, from easy to hard. LogSearchTests then checks that OneWay passes.</summary>

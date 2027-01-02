@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 const pages = [
   '/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions',
   '/learn/rhcsa-boot-recovery', '/learn/pitfalls', '/learn/drills', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
-  '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/security/guessing', '/learn/password-guessing', '/networks/ring',
+  '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/security/guessing', '/learn/password-guessing', '/security/leaver', '/learn/account-takeover', '/networks/ring',
   '/networks/rules', '/networks/floors', '/networks/spare', '/networks/edge', '/skills', '/history', '/create', '/operations', '/operations/places', '/operations/learn', '/operations/security', '/operations/drills', '/operations/cloud', '/operations/progress', '/soc', '/soc?view=investigations',
   '/soc?view=tuning', '/soc?view=logs', '/learn/log-queries', '/noc', '/builder', '/bench', '/building', '/case/win-share-cannot-save', '/places', '/settings',
   '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all', '/real/rhcsa-two-machines',

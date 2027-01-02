@@ -5,10 +5,11 @@ import { dkimPrograms, dnsPrograms, loadZone } from './dns'
 import { packagePrograms } from './packages'
 import { parcelinePrograms } from './parceline'
 import { redisPrograms } from './redis'
+import { accountPrograms, idOf } from './accounts'
 import { HOME, USER, isAddress, isFolder, parentOf, readFile, writeFile, type Machine } from './machine'
 import { begin, kinds, listeners, reboot, wrongWith } from './services'
-import { run } from './shell'
-import { MAIN, signIn, sshdPrograms, turnedAway } from './sshd'
+import { homeNow, run } from './shell'
+import { MAIN, YOUR_KEY, inGroup, log, signIn, sshdPrograms, turnedAway } from './sshd'
 import { visit } from './sites'
 import { DESK, connect, serverAt } from './world'
 import { addressOf, halted, needsRoot, type Program, type Work } from './work'
@@ -129,26 +130,33 @@ function ss(w: Work): Done {
 }
 
 function ssh(w: Work): Done {
-  const { loose } = read(w.words, ['-i', '-p', '-o', '-l']), [target, ...command] = loose
+  const { given, loose } = read(w.words, ['-i', '-p', '-o', '-l']), [target, ...command] = loose
   if (!target) return bad('usage: ssh you@server')
-  const [user, name] = target.includes('@') ? target.split('@') : [USER, target], m = serverAt(w.session.world, name)
+  const [user, name] = target.includes('@') ? target.split('@') : [w.session.user ?? USER, target], m = serverAt(w.session.world, name)
   if (!m) return bad(`ssh: Could not resolve hostname ${name}: Name or service not known`)
   // A server that takes passwords can also be tried from elsewhere than the laptop, where your key is.
   const guarded = !!m.files[MAIN]
   if (!desk(w.m) && !guarded) return bad(`${user}@${name}: Permission denied (publickey).`, 'Your key is on the laptop. Type exit, and sign in from there.')
   const from = addressOf(w.m), way = connect(w.session.world, from, m, 22)
-  if (guarded && typeof way !== 'object') turnedAway(w.session.world, from)
+  if (guarded && typeof way !== 'object') turnedAway(w.session.world, from, user, given['-i'] === undefined ? 'password' : 'key')
   if (typeof way !== 'object') return bad(`ssh: connect to host ${name} port 22: Connection ${way === 'late' ? 'timed out' : 'refused'}`, ...(way === 'late' ? [`If you shut yourself out, the hosting company has a screen for each server: console ${m.name}`] : []))
   if (guarded) {
-    const answer = signIn(w.session, user, from, user === USER && desk(w.m))
-    return answer.done === 'asks' ? ok() : answer.done === 'no' ? bad(answer.said) : enter(w, m, command)
+    // The key named with -i, or your own when you are at the laptop.
+    const named = given['-i'], text = named === undefined ? undefined : readFile(w.m, w.path(named), w.root)
+    const key = named === undefined ? (user === USER && desk(w.m) ? YOUR_KEY : undefined) : typeof text === 'string' ? w.session.world.keys?.[text.trim()] : undefined
+    const warning = named !== undefined && typeof text !== 'string' ? [`Warning: Identity file ${named} not accessible: ${text!.wrong}.`] : []
+    const answer = signIn(w.session, user, from, key)
+    const done = answer.done === 'asks' ? ok() : answer.done === 'no' ? bad(answer.said) : enter(w, m, command, user)
+    return { ...done, out: [...warning, ...done.out] }
   }
   if (user !== USER) return bad(`${user}@${name}: Permission denied (publickey).`)
   return enter(w, m, command)
 }
-function enter(w: Work, m: Machine, command: string[] = []): Done {
+function enter(w: Work, m: Machine, command: string[] = [], user = USER): Done {
   if (command.length) return bad(`Sign in first with ssh ${m.name}, then type the command there.`)
-  Object.assign(w.session, { at: m.name, cwd: HOME, root: false })
+  // From a server, exit comes back to it.
+  Object.assign(w.session, { before: w.session.at, at: m.name, root: false, user: user === USER ? undefined : user })
+  w.session.cwd = homeNow(w.session)
   return ok(`Welcome to Ubuntu 24.04.5 LTS (GNU/Linux ${m.kernel.runs} x86_64)`, ...(m.kernel.runs !== m.kernel.next ? ['', '*** System restart required ***'] : []), '')
 }
 
@@ -229,15 +237,23 @@ function sudo(w: Work): Done {
   const [name, ...rest] = w.words[0] === '-u' && w.words[1] === 'root' ? w.words.slice(2) : w.words
   if (desk(w.m)) return bad('You have no administrator rights on this laptop. The work is on the servers.')
   if (!name) return bad('usage: sudo command')
-  if (['-i', '-s', 'su', 'bash'].includes(name)) { w.session.root = true; return ok() }
-  if (name.startsWith('-')) return bad(`sudo ${name} is not simulated here.`)
+  const shellAsked = ['-i', '-s', 'su', 'bash'].includes(name)
+  if (!shellAsked && name.startsWith('-')) return bad(`sudo ${name} is not simulated here.`)
+  // A server that keeps /etc/shadow writes down every use of sudo, and lets only the sudo group use it.
+  if (w.m.files['/etc/shadow'] && !w.root) {
+    const user = w.session.user ?? USER, may = inGroup(w.m, user, 'sudo')
+    const command = shellAsked ? '/bin/bash' : [`${['useradd', 'usermod', 'userdel', 'chpasswd', 'deluser', 'adduser', 'ufw', 'sshd', 'reboot'].includes(name) ? '/usr/sbin' : '/usr/bin'}/${name}`, ...rest].join(' ')
+    log(w.session.world, `${user.padStart(8)} : ${may ? '' : 'user NOT in sudoers ; '}TTY=pts/0 ; PWD=${w.session.cwd} ; USER=root ; COMMAND=${command}`, undefined, 18, 'sudo')
+    if (!may) return bad(`${user} is not in the sudoers file.`)
+  }
+  if (shellAsked) { w.session.root = true; return ok() }
   return run(w.session, [name, ...rest], w.input, true)
 }
 const exit = (w: Work): Done => {
   if (w.session.root) { w.session.root = false; return ok('exit') }
   if (!w.session.at) return bad('This is your own laptop. There is nothing to sign out of.')
   const name = w.session.at
-  delete w.session.at
+  Object.assign(w.session, { at: w.session.before, before: undefined, user: undefined })
   w.session.cwd = HOME
   return ok('logout', `Connection to ${name} closed.`)
 }
@@ -249,7 +265,7 @@ const all = (work: (w: Work) => Done, only?: Program['only']): Program => ({ run
 export const programs: Record<string, Program> = {
   ...Object.fromEntries(Object.entries(textPrograms<Work>((w, path) => readFile(w.m, w.path(path), w.root))).map(([name, work]) => [name, all(work)])),
   ls: all(ls), ll: all((w) => ls({ ...w, words: ['-l', ...w.words] })),
-  cd: all((w) => { const to = w.words[0] ? w.path(w.words[0]) : HOME; if (!isFolder(w.m, to)) return bad(`-bash: cd: ${w.words[0]}: ${w.m.files[to] ? 'Not a directory' : 'No such file or directory'}`); w.session.cwd = to; return ok() }),
+  cd: all((w) => { const to = w.words[0] ? w.path(w.words[0]) : homeNow(w.session); if (!isFolder(w.m, to)) return bad(`-bash: cd: ${w.words[0]}: ${w.m.files[to] ? 'Not a directory' : 'No such file or directory'}`); w.session.cwd = to; return ok() }),
   pwd: all((w) => ok(w.session.cwd)),
   mkdir: all((w) => each(w, 'mkdir', looseOf(w), (path, typed) => { if (isFolder(w.m, path)) return w.words.includes('-p') ? undefined : `cannot create directory '${typed}': File exists`; if (!mayChange(w, path)) return `cannot create directory '${typed}': Permission denied`; w.m.files[`${path}/`] = { text: '', owner: w.root ? 'root' : USER, mode: '755' }; return undefined })),
   rm: all((w) => each(w, 'rm', looseOf(w), (path, typed) => {
@@ -289,8 +305,13 @@ export const programs: Record<string, Program> = {
   exit: all(exit), logout: all(exit),
   ssh: all(ssh),
   console: all((w) => { const m = serverAt(w.session.world, w.words[0] ?? ''); return m ? enter(w, m) : bad('Name a server, such as console web-1. It opens its own screen, past every firewall.') }, desk),
-  whoami: all((w) => ok(w.root ? 'root' : USER)), hostname: all((w) => ok(w.m.name)),
-  id: all((w) => ok(w.root ? 'uid=0(root) gid=0(root) groups=0(root)' : `uid=1000(${USER}) gid=1000(${USER}) groups=1000(${USER}),27(sudo)`)),
+  whoami: all((w) => ok(w.root ? 'root' : w.session.user ?? USER)), hostname: all((w) => ok(w.m.name)),
+  id: all((w) => {
+    const asked = looseOf(w)[0] ?? (w.root ? 'root' : w.session.user ?? USER), found = w.m.files['/etc/group'] ? idOf(w.m, asked) : undefined
+    if (found) return ok(found)
+    if (asked !== 'root' && asked !== USER) return bad(`id: ‘${asked}’: no such user`)
+    return ok(asked === 'root' ? 'uid=0(root) gid=0(root) groups=0(root)' : `uid=1000(${USER}) gid=1000(${USER}) groups=1000(${USER}),27(sudo)`)
+  }),
   uname: all((w) => ok(w.words[0] === '-r' ? w.m.kernel.runs : w.words[0] === '-a' ? `Linux ${w.m.name} ${w.m.kernel.runs} #163-Ubuntu SMP PREEMPT_DYNAMIC x86_64 x86_64 x86_64 GNU/Linux` : 'Linux')),
   curl: all(curl), nc: all(nc),
   ping: all(() => bad('Many networks drop ping, so it says little here. Try the port itself, with nc -zv or curl.')),
@@ -299,7 +320,7 @@ export const programs: Record<string, Program> = {
     const name = w.m.name
     for (const [n, s] of Object.entries(w.m.services)) if (s.active) halted(w, n)
     reboot(w.m)
-    Object.assign(w.session, { at: undefined, root: false, cwd: HOME })
+    Object.assign(w.session, { at: undefined, before: undefined, user: undefined, root: false, cwd: HOME })
     return ok('Broadcast message from root: The system will reboot now!', `Connection to ${name} closed by remote host.`, 'It is back after a minute.')
   }), server),
   shutdown: all((w) => (w.words[0] === '-r' ? run(w.session, ['reboot'], undefined, w.root) : bad('Only shutdown -r now is simulated here. A server that is off cannot be reached.')), server),
@@ -310,7 +331,7 @@ export const programs: Record<string, Program> = {
     return wrong ? bad(wrong, 'nginx: configuration file /etc/nginx/nginx.conf test failed') : ok('nginx: the configuration file /etc/nginx/nginx.conf syntax is ok', 'nginx: configuration file /etc/nginx/nginx.conf test is successful')
   }), (m) => !!m.services.nginx),
   ...Object.fromEntries(['vi', 'vim', 'vim.tiny'].map((name) => [name, all((w: Work) => run(w.session, ['nano', ...w.words], undefined, w.root))])),
-  ...packagePrograms, ...redisPrograms, ...parcelinePrograms, ...dnsPrograms, ...dkimPrograms, ...sshdPrograms,
+  ...packagePrograms, ...redisPrograms, ...parcelinePrograms, ...dnsPrograms, ...dkimPrograms, ...sshdPrograms, ...accountPrograms,
 }
 
 /** 640, u=rw,g=r,o= or go-r: the mode a file gets. */

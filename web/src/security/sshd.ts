@@ -1,17 +1,21 @@
 /**
- * The SSH server of the job about guessed passwords: how OpenSSH reads its settings, who may sign in, what it writes
+ * The SSH server of the jobs where signing in is the matter: how OpenSSH reads its settings, who may sign in, what it writes
  * down, and the password prompt. Only the keywords that decide who may sign in here are followed.
  */
 import { bad, ok } from '../terminal/text'
-import { OFFICE, STRANGERS, USER, within, type Machine } from './machine'
+import { HOME, OFFICE, STRANGERS, USER, within, type Machine } from './machine'
 import type { Program, Session } from './work'
 import { connect, type World } from './world'
 
 export const MAIN = '/etc/ssh/sshd_config', DROPS = '/etc/ssh/sshd_config.d/', AUTH = '/var/log/auth.log'
-export const TESTBOX = '198.51.100.23', SERVER = 'files-1'
+export const TESTBOX = '198.51.100.23'
+/** The server of a job that has one to sign in to. */
+export const serverOf = (w: World) => w.machines[w.signInAt!]
 /** The account with a password that can be guessed: the office scanner's. */
 export const WEAK = 'scans'
-export const GOT_IN = 'got-in', REFUSED = 'refused-after'
+/** The public half of the key on your laptop. */
+export const YOUR_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJq3f0xw8KkPdR5mYt2VbNc you@laptop'
+export const GOT_IN = 'got-in', REFUSED = 'refused-after', REFUSED_KEY = 'refused-key'
 
 export const configFiles = (m: Machine) => Object.keys(m.files).filter((f) => f === MAIN || (f.startsWith(DROPS) && f.endsWith('.conf'))).sort()
 
@@ -91,77 +95,142 @@ export function allowed(e: ReturnType<typeof effective>, user: string, from: str
 const liveOf = (m: Machine) => readConfig(m.services.ssh.live)
 const reachable = (w: World, m: Machine, from: string) => typeof connect(w, from, m, 22) === 'object'
 
+/* Accounts, as /etc/passwd, /etc/group and /etc/shadow have them. A server without one of these has no such limit. */
+
+const entry = (m: Machine, file: string, user: string) => m.files[file]?.text.split('\n').find((l) => l.startsWith(`${user}:`))?.split(':')
+export const exists = (m: Machine, user: string) => !!entry(m, '/etc/passwd', user)
+export const homeOf = (m: Machine, user: string) => entry(m, '/etc/passwd', user)?.[5] ?? HOME
+export const shellOf = (m: Machine, user: string) => entry(m, '/etc/passwd', user)?.[6] ?? '/bin/bash'
+/** A password that starts with ! is locked. A key still works. */
+export const locked = (m: Machine, user: string) => !!entry(m, '/etc/shadow', user)?.[1].startsWith('!')
+/** The eighth field is the day the account ends, counted from 1970. Days before today have passed. */
+export const TODAY = 20822
+export const expired = (m: Machine, user: string) => { const day = entry(m, '/etc/shadow', user)?.[7]; return !!day && Number(day) <= TODAY }
+export const inGroup = (m: Machine, user: string, group: string) => !!entry(m, '/etc/group', group)?.[3].split(',').includes(user)
+const keysOf = (m: Machine, user: string) => m.files[`${homeOf(m, user)}/.ssh/authorized_keys`]?.text ?? ''
+
+/* Who can get how far. */
+
 /** Whether a password sign-in for this account, from this address, would get as far as being checked. */
 export function takesPassword(w: World, user: string, from: string) {
-  const m = w.machines[SERVER]
+  const m = serverOf(w)
   if (!reachable(w, m, from)) return false
   const e = effective(liveOf(m), user, from)
   return e.password && allowed(e, user, from)
 }
+/** Whether a password, if it is right, gets a session. */
+export const passwordWorks = (w: World, user: string, from: string) => {
+  const m = serverOf(w)
+  return takesPassword(w, user, from) && exists(m, user) && !locked(m, user) && !expired(m, user) && !shellOf(m, user).endsWith('nologin')
+}
+/** Whether sshd accepts this key for the account. */
+function keyAccepted(w: World, user: string, from: string, key: string) {
+  const m = serverOf(w), e = effective(liveOf(m), user, from)
+  return reachable(w, m, from) && e.pubkey && allowed(e, user, from) && exists(m, user) && !expired(m, user) && keysOf(m, user).includes(key)
+}
+/** Whether some key that the account lists gets a session. */
+export const keyWorks = (w: World, user: string, from: string) => {
+  const m = serverOf(w)
+  return !shellOf(m, user).endsWith('nologin') && keysOf(m, user).split('\n').some((key) => !!key && keyAccepted(w, user, from, key))
+}
 /** Somebody on the internet can try the weak password. */
 export const guessable = (w: World) => [TESTBOX, ...STRANGERS].some((from) => takesPassword(w, WEAK, from))
-export const keySignIn = (w: World) => {
-  const m = w.machines[SERVER], e = effective(liveOf(m), USER, OFFICE)
-  return reachable(w, m, OFFICE) && e.pubkey && allowed(e, USER, OFFICE)
-}
+export const keySignIn = (w: World) => !!keysOf(serverOf(w), USER).includes(YOUR_KEY) && keyAccepted(w, USER, OFFICE, YOUR_KEY)
 
 /* What it writes down: the same line in /var/log/auth.log and in the journal. */
 
-const month = ['Jan', 'Feb'], two = (n: number) => String(n).padStart(2, '0')
+const two = (n: number) => String(n).padStart(2, '0')
 /** Writes a line, a few seconds after the last one of that day. `hour` is used for the first of the day. */
-export function log(w: World, message: string, pid: number, hour = 18) {
-  const m = w.machines[SERVER], day = 4 + w.steps, date = `2027-01-${two(day)}`
+export function log(w: World, message: string, pid?: number, hour = 18, program = 'sshd') {
+  const m = serverOf(w), day = 4 + w.steps, date = `2027-01-${two(day)}`
   const last = m.files[AUTH].text.split('\n').filter((l) => l.startsWith(date)).at(-1)?.slice(11, 19)
   const [h, min, s] = (last ?? '00:00:00').split(':').map(Number)
   const at = Math.max(h * 3600 + min * 60 + s + 3, hour * 3600 + 20 * 60)
-  const time = `${two(Math.floor(at / 3600))}:${two(Math.floor(at / 60) % 60)}:${two(at % 60)}`
-  m.files[AUTH].text += `${date}T${time}+00:00 ${SERVER} sshd[${pid}]: ${message}\n`
-  m.journal.push(`${month[0]} ${two(day)} ${time} ${SERVER} sshd[${pid}]: ${message}`)
+  const time = `${two(Math.floor(at / 3600))}:${two(Math.floor(at / 60) % 60)}:${two(at % 60)}`, by = `${program}${pid === undefined ? '' : `[${pid}]`}`
+  m.files[AUTH].text += `${date}T${time}+00:00 ${m.name} ${by}: ${message}\n`
+  m.journal.push(`Jan ${two(day)} ${time} ${m.name} ${by}: ${message}`)
 }
 /** The lines of /var/log/auth.log as the log search takes them. */
 export const sshLines = (m: Machine) => m.files[AUTH].text.split('\n').flatMap((line) => {
-  const found = /^(\S+) (\S+) sshd\[(\d+)\]: (.*)$/.exec(line)
-  return found ? [{ time: found[1], computer: found[2], processId: Number(found[3]), message: found[4] }] : []
+  const found = /^(\S+) (\S+) ([\w-]+)(?:\[(\d+)\])?: (.*)$/.exec(line)
+  return found ? [{ time: found[1], computer: found[2], process: found[3], processId: found[4] ? Number(found[4]) : null, message: found[5] }] : []
 })
-const connection = (w: World) => { const n = w.machines[SERVER].files[AUTH].text.split('\n').length; return { pid: 2100 + n * 3, port: 40000 + ((n * 137) % 20000) } }
+export const linesIn = (m: Machine) => m.files[AUTH].text.split('\n').length
+const connection = (w: World) => { const n = linesIn(serverOf(w)); return { pid: 2100 + n * 3, port: 40000 + ((n * 137) % 20000) } }
 
 /* Signing in. */
 
 export type Login = { user: string; from: string; left: number; pid: number; port: number }
-const exists = (m: Machine, user: string) => m.files['/etc/passwd'].text.split('\n').some((l) => l.startsWith(`${user}:`))
 const noted = (w: World, what: string) => { if (!w.past.includes(what)) w.past.push(what) }
-/** An attempt from the test box that did not get in, once strangers can no longer guess, is the check that it is closed. */
-export const turnedAway = (w: World, from: string) => { if (from === TESTBOX && !guessable(w)) noted(w, REFUSED) }
+/** An attempt from the test box that did not get in, once strangers no longer can, is the check that it is closed. */
+export function turnedAway(w: World, from: string, user: string, way: 'password' | 'key' = 'password') {
+  // Where the job is about one account, only attempts on that one count.
+  if (from !== TESTBOX || (w.enters && user !== w.watched)) return
+  const open = [TESTBOX, ...STRANGERS].some((a) => (way === 'key' ? keyWorks(w, user, a) : w.enters ? passwordWorks(w, user, a) : takesPassword(w, user, a)))
+  if (!open) noted(w, way === 'key' ? REFUSED_KEY : REFUSED)
+}
+/** What PAM says of an account that has ended. A password sign-in writes its own line between the two. */
+function ended(w: World, user: string, pid: number, between?: string) {
+  log(w, `pam_unix(sshd:account): account ${user} has expired (account expired)`, pid)
+  if (between) log(w, between, pid)
+  log(w, `fatal: Access denied for user ${user} by PAM account configuration [preauth]`, pid)
+}
+const welcome = (m: Machine) => `Welcome to Ubuntu 24.04.5 LTS (GNU/Linux ${m.kernel.runs} x86_64)`
 
-/** Somebody connects. It ends at once, or asks for a password. `key` is set where the right key is at hand. */
-export function signIn(s: Session, user: string, from: string, key: boolean): { done: 'in' } | { done: 'asks' } | { done: 'no'; said: string } {
-  const w = s.world, m = w.machines[SERVER], e = effective(liveOf(m), user, from), { pid, port } = connection(w)
+/** Somebody connects. It ends at once, or asks for a password. `key` names the key offered, where there is one. */
+export function signIn(s: Session, user: string, from: string, key?: string): { done: 'in' } | { done: 'asks' } | { done: 'no'; said: string } {
+  const w = s.world, m = serverOf(w), e = effective(liveOf(m), user, from), { pid, port } = connection(w)
   const may = allowed(e, user, from), known = exists(m, user) && may, who = `${known ? 'authenticating' : 'invalid'} user ${user} ${from} port ${port} [preauth]`
-  if (key && e.pubkey && known) { log(w, `Accepted publickey for ${user} from ${from} port ${port} ssh2`, pid); return { done: 'in' } }
+  const offered = !!key && e.pubkey && known && keysOf(m, user).includes(key)
+  if (offered && keyAccepted(w, user, from, key!)) {
+    log(w, `Accepted publickey for ${user} from ${from} port ${port} ssh2`, pid)
+    if (!shellOf(m, user).endsWith('nologin')) { if (from === TESTBOX) noted(w, GOT_IN); return { done: 'in' } }
+    turnedAway(w, from, user, 'key')
+    return { done: 'no', said: `This account is currently not available.\nConnection to ${m.name} closed.` }
+  }
+  if (offered && expired(m, user)) {
+    ended(w, user, pid)
+    turnedAway(w, from, user, 'key')
+    return { done: 'no', said: `Connection closed by ${m.ip} port 22` }
+  }
+  if (key) turnedAway(w, from, user, 'key')
   if (!exists(m, user)) log(w, `Invalid user ${user} from ${from} port ${port}`, pid)
   else if (!may) log(w, `User ${user} from ${from} not allowed because not listed in AllowUsers`, pid)
-  if (!e.password) { log(w, `Connection closed by ${who}`, pid); turnedAway(w, from); return { done: 'no', said: `${user}@${SERVER}: Permission denied (publickey).` } }
+  if (!e.password) { log(w, `Connection closed by ${who}`, pid); turnedAway(w, from, user); return { done: 'no', said: `${user}@${m.name}: Permission denied (publickey).` } }
   s.login = { user, from, left: 3, pid, port }
   return { done: 'asks' }
 }
 /** The answer to the password prompt. */
 export function password(s: Session, typed: string): string[] {
-  const w = s.world, m = w.machines[SERVER], login = s.login!, { user, from, pid, port } = login, e = effective(liveOf(m), user, from)
+  const w = s.world, m = serverOf(w), login = s.login!, { user, from, pid, port } = login, e = effective(liveOf(m), user, from)
   const known = exists(m, user) && allowed(e, user, from), name = known ? user : `invalid user ${user}`
-  const right = known && e.password && (user !== 'root' || e.root === 'yes') && w.accounts?.[user] === typed
+  const right = known && e.password && !locked(m, user) && (user !== 'root' || e.root === 'yes') && w.accounts?.[user] === typed
+  // The right password for an account that has ended closes the connection.
+  if (right && expired(m, user)) {
+    delete s.login
+    ended(w, user, pid, `Failed password for ${name} from ${from} port ${port} ssh2`)
+    turnedAway(w, from, user)
+    return [`Connection closed by ${m.ip} port 22`]
+  }
   log(w, `${right ? 'Accepted' : 'Failed'} password for ${name} from ${from} port ${port} ssh2`, pid)
   if (right) {
     delete s.login
     if (from === TESTBOX) noted(w, GOT_IN)
+    if (w.enters && !shellOf(m, user).endsWith('nologin')) {
+      Object.assign(s, { before: s.at, at: m.name, cwd: homeOf(m, user), root: false, user: user === USER ? undefined : user })
+      return [welcome(m), '']
+    }
     log(w, `Received disconnect from ${from} port ${port}:11: disconnected by user`, pid)
     log(w, `Disconnected from user ${user} ${from} port ${port}`, pid)
-    return [`Welcome to Ubuntu 24.04.5 LTS (GNU/Linux ${m.kernel.runs} x86_64)`, '', `You are in, as ${user}. A test stops here.`, `Connection to ${SERVER} closed.`]
+    // The password was right, and still no session came of it.
+    if (w.enters) turnedAway(w, from, user)
+    return w.enters ? ['This account is currently not available.', `Connection to ${m.name} closed.`] : [welcome(m), '', `You are in, as ${user}. A test stops here.`, `Connection to ${m.name} closed.`]
   }
-  turnedAway(w, from)
+  turnedAway(w, from, user)
   if (--login.left > 0) return ['Permission denied, please try again.']
   delete s.login
   log(w, `Connection closed by ${known ? 'authenticating' : 'invalid'} user ${user} ${from} port ${port} [preauth]`, pid)
-  return [`${user}@${SERVER}: Permission denied (publickey,password).`]
+  return [`${user}@${m.name}: Permission denied (publickey,password).`]
 }
 
 /** sshd -t checks the files, and sshd -T prints what counts. */

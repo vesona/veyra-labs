@@ -36,7 +36,12 @@
     "ssh-keys": ["https://man7.org/linux/man-pages/man1/ssh-keygen.1.html", "https://man.openbsd.org/ssh.1"],
     "process-birth": ["https://manpages.ubuntu.com/manpages/resolute/man2/fork.2.html", "https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man2/wait.2.html"],
     "log-queries": ["https://learn.microsoft.com/kusto/query/datatypes-string-operators", "https://learn.microsoft.com/kusto/query/summarize-operator", "https://learn.microsoft.com/azure/azure-monitor/reference/tables/securityevent"],
-    "password-guessing": ["https://manpages.ubuntu.com/manpages/noble/man5/sshd_config.5.html", "https://learn.microsoft.com/kusto/query/extract-function", "https://attack.mitre.org/techniques/T1110/001/"],
+    "account-takeover": [
+   "https://manpages.ubuntu.com/manpages/noble/man8/usermod.8.html",
+   "https://manpages.ubuntu.com/manpages/noble/man5/shadow.5.html",
+   "https://attack.mitre.org/techniques/T1078/003/"
+  ],
+  "password-guessing": ["https://manpages.ubuntu.com/manpages/noble/man5/sshd_config.5.html", "https://learn.microsoft.com/kusto/query/extract-function", "https://attack.mitre.org/techniques/T1110/001/"],
     "tuning-rules": ["https://owasp.org/www-community/attacks/Password_Spraying_Attack", "https://attack.mitre.org/techniques/T1110/003/", "https://csrc.nist.gov/glossary/term/false_positive"],
     "signals": ["https://manpages.ubuntu.com/manpages/resolute/man7/signal.7.html", "https://manpages.ubuntu.com/manpages/resolute/man5/systemd.service.5.html", "https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html"],
     "descriptors-and-pipes": ["https://manpages.ubuntu.com/manpages/resolute/man7/pipe.7.html", "https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man2/execve.2.html"],
@@ -163,6 +168,9 @@
     "https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/117721-technote-iosfirewall-00.html": "Zone-based firewall troubleshooting",
     "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/software/releases/15_2_7_e/configuration_guides/lyr2/b_1527e_layer2_c1000_cg/configuring_spanning_tree_protocol.html": "Configuring Spanning Tree Protocol",
     "https://www.cisco.com/c/en/us/td/docs/Sanity_test/INC9625337/b_1710_sec_9300_cg1/m9_1710_sec_port_security_cg.html": "Port security",
+    "https://manpages.ubuntu.com/manpages/noble/man8/usermod.8.html": "Ubuntu manual page: usermod",
+    "https://manpages.ubuntu.com/manpages/noble/man5/shadow.5.html": "Ubuntu manual page: shadow",
+    "https://attack.mitre.org/techniques/T1078/003/": "MITRE ATT&CK: Valid Accounts, Local Accounts",
     "https://manpages.ubuntu.com/manpages/noble/man5/sshd_config.5.html": "Ubuntu manual page: sshd_config",
     "https://learn.microsoft.com/kusto/query/extract-function": "Microsoft Learn: KQL extract()",
     "https://attack.mitre.org/techniques/T1110/001/": "MITRE ATT&CK: Password Guessing",

@@ -32,8 +32,8 @@ of time shows 0 here and 00:00:00 there. `summarize` does not run sums of its ow
 `SecurityEvent`, with a subset of its real columns. Exercises use generated sign-in days (events 4624 and 4625) from
 Veyra, other days for the searches than for the rules. "Try things out" and the lesson use sixteen records written by hand, and need no Veyra.
 
-`Syslog`, with a subset of its real columns: what an SSH server wrote, one line in each row. The lesson on password
-guessing and "Try things out" use a few records written by hand.
+`Syslog`, with a subset of its real columns: what an SSH server, `sudo` and the account tools wrote, one line in each
+row. The lessons on password guessing and on accounts, and "Try things out", use a few records written by hand.
 
 ## The job about guessed passwords
 
@@ -47,11 +47,23 @@ password from a test box, reads `/var/log/auth.log`, writes an alert rule below 
   `PubkeyAuthentication`, `AllowUsers` and `DenyUsers` as OpenSSH does. Other real keywords say they are not simulated.
 - Left out: the PAM lines a real server also writes, and any limit on how fast one address may try.
 
+## The job about an account left open
+
+Security jobs, **The account nobody closed** (`/security/leaver`). On app-1 the learner signs in from a test box as
+somebody who has left, makes an account, reads the records, writes an alert rule, and closes what was open.
+
+- The rule's rows are about a `User`. It must name the account the learner's test ran from, pass on a generated week of
+  the same server and on one that is never shown (`Logs/AccountDays.cs`).
+- app-1 keeps `/etc/passwd`, `/etc/group` and `/etc/shadow`. Only members of `sudo` can use `sudo`, and every use is
+  written to `auth.log`. A locked password still lets a key in. An ended account lets neither in.
+- The commands are in `web/src/security/accounts.ts`. `adduser` says it is not simulated.
+- Left out: the password `sudo` asks for, the PAM session lines, and `sudoers` rules other than the group.
+
 ## Grading
 
 - A **search** passes when the result holds the same answer: the same records, or the same values under any column names,
   beside any other columns. The query is not looked at.
-- A **rule**: each row is one alert, and must be about one address (`IpAddress`). It passes when misses, false alarms and
+- A **rule**: each row is one alert, and must be about one address (`IpAddress`), or one account in the accounts job. It passes when misses, false alarms and
   the number of alerts are within the goal, on the days shown **and** on days that are never shown.
 - One way to write it is given only after passing. Passed exercises are kept in `logsearch.json`, and deleted with
   investigations under Clear data.

@@ -43,6 +43,10 @@ const signingIn: Command[] = [
 ]
 const own: Record<string, Command[]> = {
   guessing: signingIn,
+  leaver: [...signingIn, page('ssh -i <file> <user>@<server>', 'Signs in with the key in that file.'),
+    page('id <user>', 'Shows which groups an account is in.'), page('sudo useradd -m <name>', 'Makes an account and its home folder. It has no password yet.'),
+    page('echo "<user>:<password>" | sudo chpasswd', 'Sets a password.'), page('sudo usermod', '-aG <group> adds a group, -L and -U lock and unlock the password, -e sets the day the account ends, -s the shell.'),
+    page('sudo chage -l <user>', 'Shows when an account ends.'), page('sudo gpasswd -d <user> <group>', 'Takes an account out of a group.'), page('sudo userdel <user>', 'Removes an account. With -r its home folder goes too.')],
   patch: [...packages, page('redis-cli <command>', 'Talks to Redis. -h names another server, -a gives the password.', 'redis-cli -h cache-1 ping'), page('redis-cli config set <name> <value>', 'Changes a setting of the running Redis. It is gone after a restart, unless config rewrite writes it down.')],
   unpatched: [...packages, page('nginx -t', 'Checks nginx’s settings without using them.'), page('nginx -s reload', 'Loads nginx’s settings.'), page('parceline users', 'Lists the accounts of Parceline.'), page('parceline users remove <name>', 'Removes an account.'), page('parceline tokens', 'Lists the keys that programs sign in with.'), page('parceline tokens revoke <key>', 'Takes a key’s effect away.'), page('parceline version', 'Says which version runs.')],
 }

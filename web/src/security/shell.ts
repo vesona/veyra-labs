@@ -5,7 +5,7 @@
 import { bash, type Done } from '../terminal/bash'
 import { HOME, readFile, whole, writeFile, type Machine } from './machine'
 import { programs } from './programs'
-import { SERVER, password } from './sshd'
+import { homeOf, password, serverOf } from './sshd'
 import type { Session } from './work'
 import { spread } from './senders'
 import { DESK, type World } from './world'
@@ -13,14 +13,15 @@ import { DESK, type World } from './world'
 export type { Session, Work } from './work'
 export const newSession = (world: World): Session => ({ world, vars: {}, cwd: HOME })
 export const here = (s: Session): Machine => s.world.machines[s.at ?? DESK]
-const place = (s: Session) => s.cwd.replace(new RegExp(`^${HOME}(?=/|$)`), '~')
-export const prompt = (s: Session) => (s.login ? `${s.login.user}@${SERVER}'s password:` : s.ask ? s.ask.text : s.begun !== undefined ? '>' : `${s.root ? 'root' : 'you'}@${here(s).name}:${s.root && s.cwd === '/root' ? '~' : place(s)}${s.root ? '#' : '$'}`)
+export const homeNow = (s: Session) => (s.user ? homeOf(here(s), s.user) : HOME)
+const place = (s: Session) => s.cwd.replace(new RegExp(`^${homeNow(s)}(?=/|$)`), '~')
+export const prompt = (s: Session) => (s.login ? `${s.login.user}@${serverOf(s.world).name}'s password:` : s.ask ? s.ask.text : s.begun !== undefined ? '>' : `${s.root ? 'root' : s.user ?? 'you'}@${here(s).name}:${s.root && s.cwd === '/root' ? '~' : place(s)}${s.root ? '#' : '$'}`)
 
 export function run(s: Session, words: string[], input?: string, root = !!s.root): Done {
   const [name, ...rest] = words, program = Object.hasOwn(programs, name) ? programs[name] : undefined
   if (['for', 'while', 'if', 'function', 'case', 'until'].includes(name)) return { out: [`Loops and tests such as ${name} are not simulated here. Type the commands one by one.`], failed: true }
   if (!program || (program.only && !program.only(here(s)))) return { out: [`${name}: command not found`], failed: true }
-  return program.run({ session: s, m: here(s), words: rest, input, root, path: (typed) => whole(s.cwd, typed) })
+  return program.run({ session: s, m: here(s), words: rest, input, root, path: (typed) => whole(s.cwd, typed.replace(/^~(?=\/|$)/, homeNow(s))) })
 }
 
 const { execute, type: typeLine } = bash<Session>({

@@ -21,6 +21,12 @@ export type World = {
   mail?: Mail
   /** Passwords by account, on a server where signing in is the job. */
   accounts?: Record<string, string>
+  /** The server that is signed in to, the account the job is about, and whether a sign-in gives a session there. */
+  signInAt?: string
+  watched?: string
+  enters?: boolean
+  /** The private keys that exist, by the text of their file, with the public line each one matches. */
+  keys?: Record<string, string>
 }
 
 export const DESK = 'desk'

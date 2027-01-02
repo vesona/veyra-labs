@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using VeyraLabs.Api.Investigations;
 using VeyraLabs.Api.Soc;
 
@@ -7,8 +6,9 @@ namespace VeyraLabs.Api.Logs;
 
 public sealed record LogColumn(string Name, string Type);
 /// <summary>Kind is "search" or "rule".</summary>
-public sealed record LogTask(string Id, string Kind, string Title, string Task, bool Solved);
-public sealed record LogList(bool Available, string Table, LogColumn[] Columns, LogTask[] Tasks, LogColumn[] SyslogColumns, LogTask Server);
+/// <summary>Column is the one each row of an alert rule is about.</summary>
+public sealed record LogTask(string Id, string Kind, string Title, string Task, bool Solved, string Column = "IpAddress");
+public sealed record LogList(bool Available, string Table, LogColumn[] Columns, LogTask[] Tasks, LogColumn[] SyslogColumns, LogTask[] Servers);
 /// <summary>Exercise is empty to search a lesson's table freely. Lines are what the learner's own server wrote, for its rule.</summary>
 public sealed record RunLogQuery(string Query, string? Exercise = null, SshLine[]? Lines = null);
 public sealed record RuleResult(string Organization, int Days, int Alerts, int Attacks, int Caught, int FalseAlarms, bool BreakInsOnly, TuningOutcome[] Episodes);
@@ -19,8 +19,8 @@ public sealed record LogQueryResult(string[] Columns, string[][] Rows, int Total
 public sealed class LogService(string dataDirectory, IInvestigationSource source)
 {
     private const int RowsShown = 200;
-    // The most lines taken from the learner's server, and how many failed sign-ins from one address count as guessing there.
-    private const int OwnLines = 2000, OwnGuesses = 5;
+    // The most lines taken from the learner's server.
+    private const int OwnLines = 2000;
     // The searches and the rules have days of their own: a rule's result names what happened, which would answer a search.
     // The last days are never shown, and a rule must work on them too.
     private const int SearchSeed = 4127, RuleSeed = 6011, UnseenSeed = 9583;
@@ -45,12 +45,11 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
     public LogList List()
     {
         var solved = Progress();
-        var server = ServerRules.Guessing;
         return new(source.Available, LogTables.SecurityEvent, Named(LogTables.Columns),
         [
             .. LogExercises.Searches.Select(e => new LogTask(e.Id, "search", e.Title, e.Task, solved.ContainsKey(e.Id))),
             .. LogExercises.Rules.Select(e => new LogTask(e.Id, "rule", e.Title, e.Task, solved.ContainsKey(e.Id))),
-        ], Named(LogTables.SyslogColumns), new(server.Id, "rule", server.Title, server.Task, solved.ContainsKey(server.Id)));
+        ], Named(LogTables.SyslogColumns), [.. ServerRules.All.Select(s => new LogTask(s.Rule.Id, "rule", s.Rule.Title, s.Rule.Task, solved.ContainsKey(s.Rule.Id), s.Column))]);
     }
 
     public LogQueryResult Run(RunLogQuery request)
@@ -62,7 +61,7 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
                 var table = Kql.TableOf(request.Query) == LogTables.Syslog ? LogTables.SyslogLesson : LogTables.Lesson;
                 return Shown(Kql.Run(request.Query, table), table.Rows.Length);
             }
-            if (request.Exercise == ServerRules.Guessing.Id) return Guessing(ServerRules.Guessing, request.Query, request.Lines ?? []);
+            if (ServerRules.All.FirstOrDefault(s => s.Rule.Id == request.Exercise) is { } server) return OnServer(server, request.Query, request.Lines ?? []);
             var search = LogExercises.Searches.FirstOrDefault(e => e.Id == request.Exercise);
             var rule = LogExercises.Rules.FirstOrDefault(e => e.Id == request.Exercise);
             if (search is null && rule is null) throw new LabException("Unknown exercise.", 404);
@@ -148,8 +147,9 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
 
     // The result shown is from the learner's own server. The rule is also judged on two weeks of that server's records,
     // one of which is never shown.
-    private LogQueryResult Guessing(LogRule exercise, string query, SshLine[] own)
+    private LogQueryResult OnServer(ServerRule server, string query, SshLine[] own)
     {
+        var (exercise, column) = (server.Rule, server.Column);
         LogTable table;
         try
         {
@@ -160,27 +160,27 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
             throw new LabException("The server's records could not be read.");
         }
         var result = Kql.Run(query, table);
-        var address = Array.IndexOf(result.Columns, "IpAddress");
-        if (address < 0)
+        var at = Array.IndexOf(result.Columns, column);
+        if (at < 0)
             return Shown(result, table.Rows.Length, false,
-                "This is the result on files-1. To be judged as an alert rule, each row must say who it is about, in a column called IpAddress.");
+                $"This is the result on {server.Server}. To be judged as an alert rule, each row must say who it is about, in a column called {column}.");
 
-        var (week, weekTable) = Week(SearchSeed);
-        var judged = Judge(exercise, Kql.Run(query, weekTable), weekTable, week, SshAddress);
+        object? who(object?[] row) => server.Who((string)row[MessageColumn]!);
+        RuleResult On((TuningDays Days, LogTable Table) week) => Judge(exercise, Kql.Run(query, week.Table), week.Table, week.Days, who, column, server.Several);
+
+        var judged = On(Week(server, SearchSeed));
         var passed = Meets(exercise, judged);
         var message = passed ? "" : "Not yet. Below is what the rule does on last week's records.";
         if (passed)
         {
-            var guessers = table.Rows.Select(r => (string)r[MessageColumn]!).Where(m => m.StartsWith("Failed password", StringComparison.Ordinal))
-                .GroupBy(SshFrom).Where(g => g.Count() >= OwnGuesses).Select(g => g.Key).ToArray();
-            var named = result.Rows.Select(r => r.Values[address] as string).ToHashSet();
-            var (other, otherTable) = Week(UnseenSeed);
+            var mine = server.Mine([.. table.Rows.Select(r => (string)r[MessageColumn]!)]);
+            var named = result.Rows.Select(r => r.Values[at] as string).ToHashSet();
             passed = false;
-            if (guessers.Length == 0)
-                message = $"It works on last week. files-1 has fewer than {OwnGuesses} failed guesses from any one address, so your own attempt cannot be judged. Try more passwords from the test box.";
-            else if (!guessers.All(named.Contains))
-                message = "It works on last week, but it raises no alert for what you did on files-1.";
-            else if (!Meets(exercise, Judge(exercise, Kql.Run(query, otherTable), otherTable, other, SshAddress)))
+            if (mine.Length == 0)
+                message = $"It works on last week. {server.NothingDone}";
+            else if (!mine.All(named.Contains))
+                message = $"It works on last week, but it raises no alert for what you did on {server.Server}.";
+            else if (!Meets(exercise, On(Week(server, UnseenSeed))))
                 message = "It passes on last week, but not on a week you have not seen. Look for what stays true of an attack when the details change.";
             else (passed, message) = (true, "Passed. Your rule warns about your own attempt, last week's attacks and a week you have not seen.");
         }
@@ -189,12 +189,10 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
     }
 
     private static readonly int MessageColumn = Array.FindIndex(LogTables.SyslogColumns, c => c.Name == "SyslogMessage");
-    private static string SshFrom(string message) => Regex.Match(message, @" from (\S+) port ", RegexOptions.NonBacktracking).Groups[1].Value;
-    private static object SshAddress(object?[] row) => SshFrom((string)row[MessageColumn]!);
 
-    private (TuningDays Days, LogTable Table) Week(int seed)
+    private static (TuningDays Days, LogTable Table) Week(ServerRule server, int seed)
     {
-        var (days, lines) = SshDays.Make(seed);
+        var (days, lines) = server.Week(seed);
         return (days, LogTables.FromSsh(lines));
     }
 
@@ -204,16 +202,17 @@ public sealed class LogService(string dataDirectory, IInvestigationSource source
     /// Every row is one alert about one address, as a rule in a real tool names what it is about. Without that, a row made
     /// from all the records at once would count as catching everything.
     /// </summary>
-    public static RuleResult Judge(LogRule exercise, KqlResult result, LogTable table, TuningDays days, Func<object?[], object?>? addressOf = null)
+    public static RuleResult Judge(LogRule exercise, KqlResult result, LogTable table, TuningDays days,
+        Func<object?[], object?>? whoOf = null, string name = "IpAddress", string several = "addresses")
     {
-        var column = Array.IndexOf(result.Columns, "IpAddress");
-        if (column < 0) throw new KqlException("A rule has to say who each alert is about. Keep the IpAddress column in your result.");
-        var address = Array.IndexOf(table.Columns, "IpAddress");
-        addressOf ??= row => row[address];
+        var column = Array.IndexOf(result.Columns, name);
+        if (column < 0) throw new KqlException($"A rule has to say who each alert is about. Keep the {name} column in your result.");
+        var address = Array.IndexOf(table.Columns, name);
+        whoOf ??= row => row[address];
         foreach (var row in result.Rows)
         {
-            if (row.Records.Any(i => !Equals(addressOf(table.Rows[i]), row.Values[column])))
-                throw new KqlException("One row of your result is made from records of several addresses. Each alert is about one: group with \"by IpAddress\".");
+            if (row.Records.Any(i => !Equals(whoOf(table.Rows[i]), row.Values[column])))
+                throw new KqlException($"One row of your result is made from records of several {several}. Each alert is about one: group with \"by {name}\".");
         }
 
         var ids = days.Events.Select(e => e.Id).ToArray();

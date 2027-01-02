@@ -1,0 +1,221 @@
+{
+  "id": "account-takeover",
+  "order": 43,
+  "operations": true,
+  "title": "Accounts that should be closed",
+  "skill": "log-analysis",
+  "difficulty": 3,
+  "minutes": 40,
+  "summary": "Find every way into a Linux account, read what sudo and account tools write, and write a rule that names who did what.",
+  "after": [
+    "password-guessing"
+  ],
+  "logSearch": true,
+  "jobs": [
+    "security-leaver"
+  ],
+  "parts": [
+    {
+      "title": "Accounts and what they may do",
+      "text": [
+        "Linux keeps its **accounts**, the names people and programs sign in with, in `/etc/passwd`. Each line ends with the account's home folder and **shell**, the program that reads what it types.",
+        "A **group** is a named set of accounts. On Ubuntu, members of the group `sudo` may run any command as `root`, the account that may do everything. They have **administrator rights**.",
+        "Each account should belong to one person or one program, and have no more rights than its work needs. An account left behind after its owner has gone is a way in that nobody watches."
+      ],
+      "list": [
+        "- `id <user>`: the account's number and the groups it is in\n- `getent group <group>`: the members of one group\n- `sudo useradd -m <user>`: make an account and its home folder\n- `sudo usermod -aG <group> <user>`: add the account to a group. `-a` keeps the groups it already has"
+      ],
+      "steps": [
+        {
+          "name": "One line of /etc/passwd",
+          "output": "nadia:x:1001:1001:Nadia:/home/nadia:/bin/bash",
+          "see": "The fields are name, password place holder, user number, group number, description, home folder and shell."
+        },
+        {
+          "name": "The members of sudo",
+          "output": "sudo:x:27:nadia,omar",
+          "see": "`getent group sudo` prints the group's name, its number and the accounts in it."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which of these two accounts can sign in and work in a shell?",
+          "record": "backup:x:34:34:backup:/var/backups:/usr/sbin/nologin\nomar:x:1002:1002:Omar:/home/omar:/bin/bash",
+          "answer": "`omar`. The shell of `backup` is `nologin`, which refuses and ends the session.",
+          "working": [
+            "The shell is the last field."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Every way into one account",
+      "text": [
+        "One account can often be entered in more than one way. A **password** is one. An **SSH key** is another: a file kept by the person, matched by a line in the account's `~/.ssh/authorized_keys` on the server.",
+        "The two are checked apart from each other. Changing one says nothing about the other, so each has to be found and tried.",
+        "`/etc/shadow`, which only root can read, holds a scrambled form of each password and the day the account **expires**, which means stops being usable."
+      ],
+      "list": [
+        "- `sudo usermod -L <user>` (`--lock`): lock the password. Keys are not affected\n- `sudo usermod -e <date> <user>` (`--expiredate`): end the account on that day, as `YYYY-MM-DD` or a count of days from 1 January 1970\n- `sudo chage -l <user>`: show when the password and the account end\n- `sudo userdel <user>`: remove the account. With `-r` its home folder and files go too"
+      ],
+      "steps": [
+        {
+          "name": "A locked password",
+          "output": "omar:!$y$j9T$Qm1s:20600:0:99999:7:::",
+          "see": "The `!` in front of the second field means no password will match."
+        },
+        {
+          "name": "An account that has ended",
+          "output": "omar:$y$j9T$Qm1s:20600:0:99999:7::20700:",
+          "see": "The eighth field is the day the account ended, counted from 1970."
+        }
+      ],
+      "goals": [
+        {
+          "task": "A colleague's account has a locked password. Can you say that they can no longer sign in? What would you look at?",
+          "answer": "No. A key in `~/.ssh/authorized_keys` still works. Look there, and at when the account expires.",
+          "working": [
+            "A lock only changes the password field."
+          ]
+        },
+        {
+          "task": "You must keep somebody's files for an audit, and they must not sign in. Why is `userdel -r` the wrong step?",
+          "answer": "It removes the home folder and the files in it, which cannot be undone.",
+          "working": [
+            "End the account instead, and remove it once the files are no longer needed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What the server writes down",
+      "text": [
+        "`sudo` writes a line for each command it runs, and for each one it refuses. The line names who asked, the folder they were in, the account they became and the command.",
+        "Programs that change accounts write lines too: `useradd` for a new account, `usermod` for a changed one. Ubuntu keeps all of them in `/var/log/auth.log`.",
+        "In Microsoft Sentinel's `Syslog` table the program's name is in the column `ProcessName`, so one program's lines can be picked out."
+      ],
+      "list": [
+        "- `USER=root`: the account the command ran as, not the person who asked\n- `COMMAND=/bin/bash`: a shell as root. What is typed inside it is not written by `sudo`\n- `user NOT in sudoers`: the command was refused"
+      ],
+      "steps": [
+        {
+          "type": "Syslog\n| where ProcessName == \"sudo\"\n| project TimeGenerated, SyslogMessage\n| take 2",
+          "see": "The first two uses of `sudo`.",
+          "output": "TimeGenerated        SyslogMessage\n2027-03-08 14:02:11     nadia : TTY=pts/0 ; PWD=/home/nadia ; USER=root ; COMMAND=/usr/bin/apt-get update\n2027-03-08 14:10:40    deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/systemctl restart shop"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the time and message of every command that `sudo` refused.",
+          "command": "Syslog\n| where ProcessName == \"sudo\" and SyslogMessage has \"NOT\"\n| project TimeGenerated, SyslogMessage",
+          "output": "TimeGenerated        SyslogMessage\n2027-03-08 14:31:05      omar : user NOT in sudoers ; TTY=pts/2 ; PWD=/home/omar ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow"
+        }
+      ]
+    },
+    {
+      "title": "Say who did what",
+      "text": [
+        "A rule is only useful if its alert says who to ask. The name is inside the message, so take it out with `extract`, as in the [password guessing lesson](/learn/password-guessing).",
+        "Some work is normal for an administrator and alarming from anybody else. A rule can hold a short list of the people expected to do it, and warn about the rest.",
+        "Such a list has to be kept true. A person who changes jobs and stays on it is a person the rule no longer watches."
+      ],
+      "list": [
+        "- `^\\s*(\\S+) :`: from the start of the line, skip the spaces and keep the word before ` :`\n- `<column> in (\"a\", \"b\")`: the value is one of these\n- `<column> !in (\"a\", \"b\")`: the value is none of these\n- `<column> has \"<word>\"`: the text holds that whole word"
+      ],
+      "steps": [
+        {
+          "type": "Syslog\n| where ProcessName == \"sudo\"\n| extend User = extract(@\"^\\s*(\\S+) :\", 1, SyslogMessage)\n| summarize count() by User\n| sort by count_",
+          "see": "How often each account used `sudo`, the busiest first.",
+          "output": "User    count_\nnadia   2\ndeploy  2\nomar    1"
+        }
+      ],
+      "walk": [
+        {
+          "command": "Syslog\n| where ProcessName == \"sudo\"\n| extend User = extract(@\"^\\s*(\\S+) :\", 1, SyslogMessage)\n| where User !in (\"nadia\", \"deploy\")\n| count",
+          "output": "Count\n1",
+          "note": "One line is left, the refused one."
+        }
+      ],
+      "goals": [
+        {
+          "task": "Show the time and account of every use of `sudo` that ran `systemctl`. Name the column for the account `User`.",
+          "command": "Syslog\n| where ProcessName == \"sudo\" and SyslogMessage has \"systemctl\"\n| extend User = extract(@\"^\\s*(\\S+) :\", 1, SyslogMessage)\n| project TimeGenerated, User",
+          "output": "TimeGenerated        User\n2027-03-08 14:10:40  deploy"
+        }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "These use everything from the parts above. Choosing the steps is part of the task."
+      ],
+      "goals": [
+        {
+          "task": "Find the lines that say an account was put into a group.",
+          "command": "Syslog\n| where ProcessName == \"usermod\"\n| project TimeGenerated, SyslogMessage",
+          "output": "TimeGenerated        SyslogMessage\n2027-03-08 15:04:22  add 'omar' to group 'sudo'"
+        },
+        {
+          "task": "This line appears at night. What would you find out before calling it an attack, and what would you look at next?",
+          "record": "  deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash",
+          "answer": "- Whether `deploy` is meant to have a root shell, and whether somebody planned work then\n- Where `deploy` signed in from, and with a key or a password\n- What changed on the server afterwards, such as accounts and groups",
+          "working": [
+            "`sudo` does not write what is typed inside the shell, so other records have to say it."
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "lock",
+      "prompt": "You lock an account's password with `usermod -L`. The account has a line in `authorized_keys`. What happens when its key is used?",
+      "answer": "The sign-in works as before",
+      "wrong": [
+        "It is refused as locked",
+        "It asks for the old password first",
+        "The key is removed from the file"
+      ],
+      "why": "A lock changes only the password field. Keys are checked apart from it.",
+      "hint": "Which field does a lock change? Part 2."
+    },
+    {
+      "id": "groups",
+      "prompt": "An account is already in two groups. What does `usermod -aG sudo nils` do to them?",
+      "answer": "It keeps them and adds sudo",
+      "wrong": [
+        "It replaces them with sudo",
+        "It removes sudo from nils",
+        "It moves nils to a new home folder"
+      ],
+      "why": "`-a` appends. Without it, the list given replaces the extra groups.",
+      "hint": "What does each of the two letters do? Part 1."
+    },
+    {
+      "id": "shell",
+      "prompt": "`sudo` wrote `COMMAND=/bin/bash`. What can you learn from `sudo` about what was typed next?",
+      "answer": "Nothing, it does not write that",
+      "wrong": [
+        "Every command, on the lines after",
+        "Only the commands that failed",
+        "Only commands that changed files"
+      ],
+      "why": "`sudo` records the command it started. The shell's own commands are not its to record.",
+      "hint": "What did `sudo` itself start? Part 3."
+    },
+    {
+      "id": "list",
+      "prompt": "A rule ignores everything done by a list of administrators. One of them moves to another team. What is the risk?",
+      "answer": "What they do is still not warned about",
+      "wrong": [
+        "The rule stops running",
+        "Every other alert is doubled",
+        "Their old lines are deleted"
+      ],
+      "why": "The rule only knows the list. It has to be changed when the people change.",
+      "hint": "Who keeps the list true? Part 4."
+    }
+  ],
+  "practice": [],
+  "investigations": []
+}

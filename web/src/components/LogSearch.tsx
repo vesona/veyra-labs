@@ -6,9 +6,9 @@ import Sheet from './Sheet'
 import { Episodes, type Outcome } from './Tuning'
 import { Alert, Block, Button, Loading, Note, Title, cn } from './ui'
 
-type Task = { id: string; kind: 'search' | 'rule'; title: string; task: string; solved: boolean }
+type Task = { id: string; kind: 'search' | 'rule'; title: string; task: string; solved: boolean; column?: string }
 type Columns = { name: string; type: string }[]
-export type LogList = { available: boolean; table: string; columns: Columns; tasks: Task[]; syslogColumns: Columns; server: Task }
+export type LogList = { available: boolean; table: string; columns: Columns; tasks: Task[]; syslogColumns: Columns; servers: Task[] }
 type Rule = { organization: string; days: number; alerts: number; attacks: number; caught: number; falseAlarms: number; breakInsOnly: boolean; episodes: Outcome[] }
 type Result = { columns: string[]; rows: string[][]; total: number; records: number; passed: boolean | null; message: string; oneWay: string | null; rule: Rule | null }
 
@@ -64,7 +64,7 @@ export default function LogSearch() {
 
 /** One exercise: the query, what it returns and how it was judged. `lines` are a server's own records, for a job's rule. */
 export function QueryEditor({ task, table, columns, record, available, lines }: {
-  task: Task; table: string; columns: Columns; record: () => void; available: boolean; lines?: { time: string; computer: string; processId: number; message: string }[]
+  task: Task; table: string; columns: Columns; record: () => void; available: boolean; lines?: { time: string; computer: string; process: string; processId: number | null; message: string }[]
 }) {
   const [query, setQuery] = useState(() => drafts.get(task.id) ?? `${table}\n`)
   const [result, setResult] = useState<Result>()
@@ -104,7 +104,7 @@ export function QueryEditor({ task, table, columns, record, available, lines }: 
         <Title size="lg">{task.title}</Title>
         <p className="reading mt-3">{task.task}</p>
         {task.kind === 'rule' && (
-          <p className="reading mt-2 text-sm text-muted">Each row your query returns is one alert. Keep the IpAddress column, so an alert says who it is about.</p>
+          <p className="reading mt-2 text-sm text-muted">Each row your query returns is one alert. Keep the {task.column ?? 'IpAddress'} column, so an alert says who it is about.</p>
         )}
         <label className="mt-4 block">
           <span className="text-sm font-semibold">Query</span>

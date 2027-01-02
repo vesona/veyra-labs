@@ -9,10 +9,11 @@ import { task, type Job } from './job'
 import { HOME, OFFICE, USER, file, machine, service } from './machine'
 import { restarted } from './patching'
 import { begin } from './services'
-import { AUTH, DROPS, GOT_IN, MAIN, REFUSED, SERVER, TESTBOX, WEAK, guessable, keySignIn, log, takesPassword } from './sshd'
+import { AUTH, DROPS, GOT_IN, MAIN, REFUSED, TESTBOX, WEAK, YOUR_KEY, guessable, keySignIn, log, takesPassword } from './sshd'
 import { DESK, world, type World } from './world'
 
 export const RULE = 'rule-passed'
+const SERVER = 'files-1'
 
 const names = ['admin', 'backup', 'office', 'printer', WEAK, 'test']
 const words = ['123456', 'password', 'qwerty', 'welcome1', 'letmein', 'admin123', 'scanner123', 'Password1', 'changeme', 'Ashcombe2026']
@@ -43,7 +44,7 @@ const both = (w: World, check: (w: World) => boolean) => check(w) && check(resta
 const job: Job = {
   ...catalog.find((c) => c.id === 'guessing')!,
   lesson: 'password-guessing',
-  alertRule: true,
+  alertRule: 'ssh-guessing',
   ticket: [
     'Our drawings are on files-1. It is on the internet, and people sign in to it with SSH. Find out what a stranger could do by guessing passwords. You have our permission.',
     'The test box is a computer outside our network. Sign in to it from the laptop with `ssh testbox`. It holds a list of common account names and one of common passwords. From there, try to get into files-1.',
@@ -61,7 +62,7 @@ const job: Job = {
     const server = machine(SERVER, '192.0.2.10', {
       services: { ssh: service('OpenBSD Secure Shell server') },
       files: {
-        [MAIN]: file(sshdConfig), [`${DROPS}50-cloud-init.conf`]: file('PasswordAuthentication yes'), '/etc/passwd': file(passwd),
+        [MAIN]: file(sshdConfig), [`${DROPS}50-cloud-init.conf`]: file('PasswordAuthentication yes'), '/etc/passwd': file(passwd), [`${HOME}/.ssh/authorized_keys`]: file(YOUR_KEY, USER, '600'),
         [AUTH]: file(earlier.map(([time, said, pid]) => `2027-01-04T${time}+00:00 ${SERVER} sshd[${pid}]: ${said}`).join('\n'), 'root', '640'),
       },
     })
@@ -72,6 +73,7 @@ const job: Job = {
     for (const m of [server, box]) { begin(m, 'ssh'); m.journal = [] }
     return world({
       machines: { [DESK]: machine(DESK, OFFICE), testbox: box, [SERVER]: server },
+      signInAt: SERVER, watched: WEAK,
       accounts: { root: 'k3#Vq9!mTz2pLw', [USER]: 'Rn7!cD4qXe1sJu', marta: 'bT5$hY8nQa3vKo', [WEAK]: weakOf(round) },
     })
   },

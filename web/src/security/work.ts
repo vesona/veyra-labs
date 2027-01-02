@@ -16,6 +16,10 @@ export type Session = Shell & {
   ask?: { text: string; line: string; no: string[] }
   /** Set while an SSH server waits for a password. */
   login?: Login
+  /** The account signed in as, where it is not your own. */
+  user?: string
+  /** The server that sign-in was made from, when it was not the laptop. */
+  before?: string
 }
 /** What a command is given. `root` is set when it runs with sudo. */
 export type Work = { session: Session; m: Machine; words: string[]; input?: string; root: boolean; path: (typed: string) => string }

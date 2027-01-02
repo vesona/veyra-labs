@@ -126,7 +126,7 @@ export default function ModelMemory() {
   const loadedCount = models.filter((m) => m.instances.length).length
 
   return (
-    <Section title="Models and memory" aside={<>Updates live<Hint about="these meters">Graphics and system memory on this computer, read every 3 seconds while this page is open. A model has to fit in them to run well.</Hint></>}>
+    <Section id="models" title="Models and memory" aside={<>Updates live<Hint about="these meters">Graphics and system memory on this computer, read every 3 seconds while this page is open. A model has to fit in them to run well.</Hint></>}>
       <div className="space-y-3">
         {reading?.gpus.map((g, i) => <Meter key={i} label={g.name} used={g.usedMb} total={g.totalMb} />)}
         {reading && !reading.gpus.length && <p className="text-sm text-muted">Graphics memory could not be read. Only NVIDIA cards are supported for this.</p>}

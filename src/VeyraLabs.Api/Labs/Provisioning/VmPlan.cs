@@ -30,6 +30,26 @@ public sealed record VmLimits(int MemoryKeepGb = 4, int MemoryKeepPercent = 15, 
     public long MemoryKeepMb(HostMemory memory) => Math.Max(MemoryKeepGb * 1024L, memory.TotalMb * MemoryKeepPercent / 100);
     public long DiskKeepMb(HostDisk disk) => Math.Max(DiskKeepGb * 1024L, disk.TotalMb * DiskKeepPercent / 100);
 
+    /// <summary>
+    /// What a VM that takes <paramref name="vmMb"/> does to the memory limit, in words for the learner. Windows manages
+    /// memory itself, so this says what the limit is and what would be left, and does not foretell trouble.
+    /// </summary>
+    public string PastMemory(HostMemory memory, string what, long vmMb) =>
+        $"{what} would go past your memory limit of {Gb(MemoryKeepMb(memory))} kept free. " +
+        (memory.TotalMb * MemoryKeepPercent / 100 > MemoryKeepGb * 1024L
+            ? $"The limit is {MemoryKeepPercent}% of this computer's {Gb(memory.TotalMb)}, so other programs keep room. "
+            : $"The limit keeps at least {MemoryKeepGb} GB for your other programs. ") +
+        $"{Gb(memory.FreeMb)} is free now and the VM takes {Gb(vmMb)}, so {Gb(Math.Max(0, memory.FreeMb - vmMb))} would be left.";
+
+    public string PastDisk(HostDisk disk, string what, long fullMb) =>
+        $"{what} would go past your disk limit of {Gb(DiskKeepMb(disk))} kept free. " +
+        (disk.TotalMb * DiskKeepPercent / 100 > DiskKeepGb * 1024L
+            ? $"The limit is {DiskKeepPercent}% of the drive's {Gb(disk.TotalMb)}. "
+            : $"The limit keeps at least {DiskKeepGb} GB. ") +
+        $"{Gb(disk.FreeMb)} is free now, and once the VM's disk is full ({Gb(fullMb)}) {Gb(Math.Max(0, disk.FreeMb - fullMb))} would be left.";
+
+    private static string Gb(long mb) => $"{mb / 1024.0:0.#} GB";
+
     public VmLimits Validated() =>
         MemoryKeepGb is >= 1 and <= 256 && MemoryKeepPercent is >= 0 and <= 90 && DiskKeepGb is >= 5 and <= 10000 && DiskKeepPercent is >= 0 and <= 90
             ? this
@@ -80,21 +100,22 @@ public static partial class VmPolicy
                 ? $"Only {Gb(disk.FreeMb)} is free on the drive for new VMs. The smallest disk is {SmallestDiskGb} GB, so free some space or choose another drive."
                 : null;
 
-    /// <summary>Which of the learner's limits even the smallest VM would break, and what it would leave. Null when none.</summary>
-    public static string? LimitWarning(HostMemory memory, HostDisk disk, VmLimits limits)
+    /// <summary>
+    /// Which of the learner's limits even the smallest VM would go past, or null. With the size of the VM that is planned,
+    /// the words are about that one.
+    /// </summary>
+    public static string? LimitWarning(HostMemory memory, HostDisk disk, VmLimits limits, int? memoryMb = null, int? diskGb = null)
     {
         var warnings = new List<string>();
         if (MemoryBroken(memory, limits))
-            warnings.Add($"A {Gb(SmallestMb)} VM would leave {Gb(memory.FreeMb - SmallestMb)} of memory free. " +
-                         $"Your limit keeps {Gb(limits.MemoryKeepMb(memory))} free.");
+            warnings.Add(limits.PastMemory(memory, memoryMb is null ? "Even the smallest VM" : "This VM", memoryMb ?? SmallestMb));
         if (DiskBroken(disk, limits))
-            warnings.Add($"A full {SmallestDiskGb} GB disk would leave {Gb(disk.FreeMb - SmallestDiskGb * 1024L)} on the drive. " +
-                         $"Your limit keeps {Gb(limits.DiskKeepMb(disk))} free.");
+            warnings.Add(limits.PastDisk(disk, diskGb is null ? "Even the smallest VM" : "This VM", (diskGb ?? SmallestDiskGb) * 1024L));
         return warnings.Count == 0 ? null : string.Join(' ', warnings);
     }
 
-    private static bool MemoryBroken(HostMemory memory, VmLimits limits) => memory.FreeMb - limits.MemoryKeepMb(memory) < SmallestMb;
-    private static bool DiskBroken(HostDisk disk, VmLimits limits) => (disk.FreeMb - limits.DiskKeepMb(disk)) / 1024 < SmallestDiskGb;
+    public static bool MemoryBroken(HostMemory memory, VmLimits limits) => memory.FreeMb - limits.MemoryKeepMb(memory) < SmallestMb;
+    public static bool DiskBroken(HostDisk disk, VmLimits limits) => (disk.FreeMb - limits.DiskKeepMb(disk)) / 1024 < SmallestDiskGb;
 
     /// <summary>VMs stay small. Larger ones are only allowed when plenty of memory is free.</summary>
     public static int MemoryCapMb(HostMemory memory, VmLimits limits)

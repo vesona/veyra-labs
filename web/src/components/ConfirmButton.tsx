@@ -26,7 +26,7 @@ export default function ConfirmButton({ children, title, description, confirm, a
 
   return (
     <>
-      <Button variant={variant} size={size} disabled={disabled} onClick={() => { setFailure(''); setOpen(true) }}>{children}</Button>
+      <Button type="button" variant={variant} size={size} disabled={disabled} onClick={() => { setFailure(''); setOpen(true) }}>{children}</Button>
       <Modal open={open} onClose={() => !busy && setOpen(false)} title={title} description={description}>
         <Alert>{failure}</Alert>
         <div className="mt-3 flex justify-end gap-2">

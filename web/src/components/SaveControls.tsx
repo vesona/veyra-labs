@@ -10,7 +10,7 @@ export default function SaveControls({ attempt, onChanged, size = 'md' }: { atte
     <>
       {attempt.status === 'active' && (
         <ConfirmButton size={size} title={`Save this ${kindName(attempt)}?`} confirm="Save"
-          description={`Veyra Labs shuts ${attempt.environment} down, takes a snapshot of its disk and starts it again. Files and the practice service are kept; anything else still running in the VM stops.${attempt.savedAt ? ` The earlier save of this ${kindName(attempt)} is replaced.` : ''}`}
+          description={`Veyra Labs shuts ${attempt.environment} down, takes a snapshot of its disk and starts it again. Files and the practice service are kept; anything else still running in the VM stops. The snapshot takes little at first and grows as you change the VM. It is removed when you finish or give up.${attempt.savedAt ? ` The earlier save of this ${kindName(attempt)} is replaced.` : ''}`}
           action={call('save')}>
           Save progress
         </ConfirmButton>

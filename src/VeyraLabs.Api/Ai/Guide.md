@@ -95,13 +95,15 @@ Save progress, which shuts the VM down to snapshot it, and Resume or Back to las
 Words: restore revert clean broken baseline snapshot vm recover undo
 Press Restore VM on the finished or open problem (also in History), or Settings, General, Real lab VMs, then Restore
 beside the VM. The VM reverts to its baseline snapshot and everything changed since is lost, so it asks first.
-Create baseline snapshot, in the same list, takes that baseline. Veyra Labs deletes only its own saved-problem copies.
+Create baseline snapshot, in the same list, takes that baseline. Veyra Labs deletes only its own saved-problem copies,
+when their problem is over or when you ask.
 
 ## Setting up a real lab VM
 Words: setup set register add new vm lab vmware ubuntu ssh key host-only nat network install
 Settings, General, Real lab VMs, "Set up a lab VM by hand": create the lab SSH key, run the two commands it shows
 inside a Linux guest that runs systemd, switch the adapter to Host-only, then check and register the VM and create the baseline
-snapshot. With Automatic VMs switched on in Settings, the app can build one for you from a description.
+snapshot. With Automatic VMs switched on in Settings, the app can build one for you from a ready choice or a description.
+The list there shows whether each VM is on, its network mode, its size and its snapshots.
 
 ## Using VMs outside problems
 Words: vm vms running active start shutdown shut idle power scratch terminal experiment

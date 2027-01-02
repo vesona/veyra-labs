@@ -1,11 +1,15 @@
 import { copy } from '../lib/copy'
 import { Check, Loader2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Alert, Button, Done, Field, Loading, Modal, Note, Section, Title } from '../components/ui'
-import { post, request, useApi, type Inspection, type Lab, type SystemStatus } from '../lib/api'
+import { post, request, useApi, type Inspection, type Lab, type SystemStatus, when } from '../lib/api'
 import ConfirmButton from '../components/ConfirmButton'
 import { Fold, Hint } from '../components/disclosure'
 import CopyButton from '../components/CopyButton'
+import FolderButtons from '../components/FolderButtons'
+import VmSnapshots, { snapshotSpace, type VmDisk } from '../components/VmSnapshots'
+import { PowerButton, VmNetwork, VmStateMark, type Vm } from '../components/VmSwitch'
 import AiSettingsCard from '../components/AiSettingsCard'
 import ModelMemory from '../components/ModelMemory'
 import AutoVmSection from '../components/AutoVmSection'
@@ -22,6 +26,9 @@ export default function SettingsPage() {
   const rocky = os === 'rocky'
   const system = useApi<SystemStatus>('/api/system')
   const labs = useApi<Lab[]>('/api/labs')
+  // Asked apart from the list, so the list never waits for VMware.
+  const states = useApi<Vm[]>('/api/vms')
+  const disks = useApi<VmDisk[]>('/api/vms/files')
   const [form, setForm] = useState({ vmxPath: '', name: '', host: '', port: 22, user: 'veyralab' })
   const [inspection, setInspection] = useState<Inspection>()
   const [busy, setBusy] = useState('')
@@ -55,6 +62,7 @@ export default function SettingsPage() {
       await post('/api/labs', form)
       setNotice('Lab registered. Next, create its baseline snapshot: the clean state the VM can go back to.')
       labs.reload()
+      states.reload()
     })
   }
   const script = windows ? 'lab-vm-setup.ps1' : 'lab-vm-setup.sh'
@@ -79,20 +87,46 @@ export default function SettingsPage() {
             <li>Host-only is not total isolation: the VM can still reach services on this computer that listen on that network.</li>
             <li>The lab SSH key (the file Veyra Labs signs in with) has no passphrase. Use it for lab VMs only.</li>
           </Note>
+          {rocky && (
+            <p className="mt-3">
+              Veyra Labs can make the Rocky VMs for you: open <Link className="link" to="/real/rhcsa-two-machines">RHCSA on two real Rocky servers</Link>.
+            </p>
+          )}
           {!status.vmrunFound && <Note tone="warn" className="mt-3">VMware Workstation was not found on this computer. Install it to use a real VM, then reload this page. Simulated practice works without it.</Note>}
 
           {!!labs.data?.length && (
             <ul className="mt-4 space-y-1" aria-label="Registered labs">
-              {labs.data.map((lab) => (
-                <li key={lab.id} className="flex flex-wrap items-center gap-2 py-3">
-                  <div className="min-w-0 flex-1">
+              {labs.data.map((lab) => {
+                const vm = states.data?.find((v) => v.id === lab.id)
+                const disk = disks.data?.find((d) => d.id === lab.id)
+                // The one Restore uses: the later baseline with container support where there is one.
+                const baselines = disk?.snapshots.filter((s) => s.kind === 'baseline') ?? []
+                const baseline = baselines.find((s) => s.name.endsWith('-containers')) ?? baselines[0]
+                return (
+                <li key={lab.id} className="flex flex-wrap items-center gap-2 py-4">
+                  <div className="min-w-0 basis-full space-y-1">
                     <b>{lab.name}</b> <span className="text-muted">{lab.user}@{lab.host}:{lab.port}</span>
                     <CopyButton text={`ssh -p ${lab.port} -i "${status.keyPath}" ${lab.user}@${lab.host}`} what={`SSH command for ${lab.name}`} />
+                    <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                      {!vm ? <span>Checking.</span> : (
+                        <>
+                          <VmStateMark vm={vm} />
+                          {vm.found && <span>{vm.baseline ? 'Has its baseline snapshot, the clean state to go back to.' : 'No baseline snapshot yet.'}</span>}
+                        </>
+                      )}
+                    </p>
+                    {vm && <VmNetwork vm={vm} />}
+                    {vm?.found && <VmSnapshots name={lab.name} id={lab.id} disk={disks.data?.find((d) => d.id === lab.id)} onChanged={disks.reload} />}
+                    {vm && !vm.found && <p className="text-sm">Its file is gone from this computer. Forget takes it off this list.</p>}
+                    {vm?.problem && <Alert>{vm.problem}</Alert>}
+                    {vm?.found !== false && <div><FolderButtons what={lab.id} path={lab.vmxPath.replace(/[\\/][^\\/]*$/, '')} name={`the folder of ${lab.name}`} /></div>}
                     <Fold id={`lab.${lab.id}`} title="File and host key" titleClassName="text-xs text-muted">
                       <p className="flex items-center gap-1 text-xs text-muted"><span className="min-w-0 break-all">{lab.vmxPath}</span><CopyButton text={lab.vmxPath} what=".vmx path" /></p>
                       <p className="flex items-center gap-1 text-xs text-muted"><span className="min-w-0 break-all">{lab.fingerprint}</span><CopyButton text={lab.fingerprint} what="host key fingerprint" /></p>
                     </Fold>
                   </div>
+                  {vm?.found && <>
+                  <PowerButton vm={vm} onDone={states.reload} />
                   <Button size="sm" variant="ghost" disabled={!!busy}
                     onClick={() => run('check', async () => {
                       const result = await post<{ snapshot: boolean }>(`/api/labs/${lab.id}/check`)
@@ -100,16 +134,22 @@ export default function SettingsPage() {
                     })}>
                     {busy === 'check' && <Loader2 size={14} className="animate-spin" />} Check
                   </Button>
-                  <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => setSnapshotFor(lab)}>Create baseline snapshot</Button>
-                  <ConfirmButton size="sm" variant="danger" title={`Restore ${lab.name}?`} confirm="Revert the VM"
-                    description="The VM goes back to its baseline snapshot, its saved clean state. You lose every change made since then, including open problems in containers and any whole-VM problem you have not saved."
-                    action={async () => { await post(`/api/labs/${lab.id}/restore`, { confirmed: true }); setNotice(`${lab.name} is back at its baseline.`) }}>
-                    Restore
-                  </ConfirmButton>
+                  <Hint about="Check">Signs in to the VM and checks that it is the same machine, still isolated, and has its baseline snapshot. It changes nothing. The VM must be on.</Hint>
+                  {!vm.baseline && <Button size="sm" variant="primary" disabled={!!busy} onClick={() => setSnapshotFor(lab)}>Create baseline snapshot</Button>}
+                  {!vm.baseline && <Hint about="Create baseline snapshot">Saves the VM as it is now, as the clean state Restore goes back to. The VM is shut down for a moment. Nothing is lost.</Hint>}
+                  {vm.baseline && <ConfirmButton size="sm" variant="danger" title={`Restore ${lab.name} to its baseline?`} confirm="Restore the VM"
+                    description={`${lab.name} goes back to the snapshot ${baseline?.name ?? status.snapshotName}${baseline?.made ? `, taken ${when(baseline.made)}` : ''}. Every change made on it since then is lost, including open problems in containers and a whole-VM problem you have not saved. Your saved problems and other snapshots stay.`}
+                    action={async () => { await post(`/api/labs/${lab.id}/restore`, { confirmed: true }); setNotice(`${lab.name} is back at its baseline.`); states.reload(); disks.reload() }}>
+                    Restore to baseline
+                  </ConfirmButton>}
+                  {vm.baseline && <Hint about="Restore to baseline">Puts the VM back to its baseline snapshot, its saved clean state. Everything changed on it since then is lost. It asks first.</Hint>}
+                  </>}
                   <Button size="sm" variant="ghost" disabled={!!busy}
-                    onClick={() => run('remove', async () => { await request(`/api/labs/${lab.id}`, 'DELETE'); labs.reload() })}>Forget</Button>
+                    onClick={() => run('remove', async () => { await request(`/api/labs/${lab.id}`, 'DELETE'); labs.reload(); states.reload() })}>Forget</Button>
+                  <Hint about="Forget">Takes the VM off this list. The VM, its files and its snapshots stay on your computer. You can add it again.</Hint>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           )}
           <div ref={feedback} className="mt-2 space-y-2 empty:hidden">
@@ -122,7 +162,7 @@ export default function SettingsPage() {
           <ol className="*:py-5">
             <li>
               <Title as="h3" size="sm">1. Create the lab SSH key</Title>
-              {status.keyExists ? <p className="flex flex-wrap items-center gap-x-2 text-muted">Ready: <code className="min-w-0 break-all">{status.keyPath}</code><CopyButton text={status.keyPath} what="key path" /></p> : (
+              {status.keyExists ? <p className="flex flex-wrap items-center gap-x-2 text-muted">Ready: <code className="min-w-0 break-all">{status.keyPath}</code><FolderButtons what="key" path={status.keyPath} name="the lab key" /></p> : (
                 <Button size="sm" variant="secondary" className="mt-2" disabled={!!busy}
                   onClick={() => run('key', async () => { system.setData(await post<SystemStatus>('/api/system/ssh-key')) })}>Generate key</Button>
               )}
@@ -212,12 +252,12 @@ export default function SettingsPage() {
           )}
         </Section>
 
-        {!windows && !rocky && <AutoVmSection onCreated={labs.reload} />}
+        {!windows && !rocky && <AutoVmSection onCreated={() => { labs.reload(); states.reload(); disks.reload() }} />}
 
         <UpdateSection />
 
       <Modal open={!!snapshotFor} onClose={() => setSnapshotFor(undefined)} title={`Snapshot ${snapshotFor?.name}?`}
-        description={`Veyra Labs will shut the VM down, save it as "${status.snapshotName}", and start it again. This takes a minute or two. Restore goes back to exactly this point.`}>
+        description={`Veyra Labs will shut the VM down, save it as "${status.snapshotName}", and start it again. This takes a minute or two. Restore goes back to exactly this point. ${snapshotSpace(disks.data?.find((d) => d.id === snapshotFor?.id))}`}>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setSnapshotFor(undefined)}>Cancel</Button>
           <Button onClick={() => {
@@ -226,6 +266,8 @@ export default function SettingsPage() {
             void run('snapshot', async () => {
               await post(`/api/labs/${lab.id}/snapshot`, { confirmed: true })
               setNotice(`Snapshot created for ${lab.name}.`)
+              states.reload()
+              disks.reload()
             })
           }}>Create snapshot</Button>
         </div>

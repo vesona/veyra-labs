@@ -75,16 +75,18 @@ first).
 loading, AI requests), with sizes and where files go, and what finished or failed. It can also send a desktop
 notification when slow work ends.
 
-## Let the AI create a VM
+## Let Veyra Labs create a VM
 
-In **Settings**, switch on **Automatic VMs**, download Ubuntu's server image once (about 775 MB) and describe what
-the VM is for. The local model chooses its size, packages, extra accounts and folders; without a model the feature
-is unavailable. The app builds it, sets it up on NAT, moves it to host-only, registers it and takes its baseline.
+In **Settings**, switch on **Automatic VMs** and download Ubuntu's server image once (about 775 MB). Pick a ready
+choice (Linux practice, Web server, Database server or Containers), which needs no model, or describe what the VM is
+for and the local model chooses its size, packages, extra accounts and folders. The app builds it, sets it up on NAT,
+moves it to host-only, registers it and takes its baseline.
 
 The app, not the model, holds each VM to your limits: 4 GB or 15% of memory (whichever is larger) stays free once
-it is running, and 50 GB or 10% of the drive once its disk is full. Change the numbers under **Settings → Advanced**.
-A VM that would break one is only created if you confirm a warning, and one that cannot fit is refused. VMs stay
-small unless plenty is free, packages come from a fixed list, and the model writes no commands.
+it is running, and 50 GB or 10% of the drive once its disk is full. A VM that would go past one is only created if
+you confirm it, and one that cannot fit is refused. The warning says what the limit is and has a **Change limit**
+button; the numbers are also under **Settings → Advanced**. VMs stay small unless plenty is free, packages come from
+a fixed list, and the model writes no commands.
 
 ## Finding a problem
 

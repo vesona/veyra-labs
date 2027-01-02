@@ -23,11 +23,24 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
         .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Skip(1).ToArray();
 
     public async Task<bool> IsRunningAsync(string vmxPath, CancellationToken cancel) =>
+        (await RunningAsync(cancel)).Any(listed => SameFile(listed, vmxPath));
+
+    /// <summary>The .vmx files of every VM that is on, asked once for a whole list.</summary>
+    public async Task<string[]> RunningAsync(CancellationToken cancel) =>
         (await vmrun.RunAsync(cancel, "list")).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Any(listed => SameFile(listed, vmxPath));
+        .Skip(1).ToArray();
+
+    /// <summary>
+    /// Whether the VM has a clean state to go back to, read from VMware's own snapshot file, so that showing a list
+    /// asks VMware nothing about each VM.
+    /// </summary>
+    public static bool HasBaseline(string vmxPath)
+    {
+        return VmFiles.Snapshots(vmxPath).Any(s => s.Name is Snapshot or ContainerSnapshot);
+    }
 
     // One file can be written many ways: with either slash, or with "." in it.
-    private static bool SameFile(string a, string b) => string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+    public static bool SameFile(string a, string b) => string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
 
     public async Task<LabRecord> RegisterAsync(string name, string vmxPath, string host, int port, string user, string keyPath, CancellationToken cancel, string os = OperatingSystems.Linux)
     {

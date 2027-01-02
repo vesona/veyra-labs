@@ -7,14 +7,18 @@ namespace VeyraLabs.Api.Labs.Provisioning;
 
 public sealed record ProvisionStatus(bool Enabled, string Folder, bool ImageReady, int ImageMb, long FreeMb, long TotalMb,
     int FreePercent, long DiskFreeMb, int DiskFreePercent, long MemoryKeepMb, long DiskKeepMb, VmLimits Limits, string Blocker, string LimitWarning,
-    string VmwareFolder, string ImageFolder);
+    string VmwareFolder, string ImageFolder, string ModelBlocker, bool MemoryShort, bool DiskShort, bool HasKey, VmChoice[] Presets);
 
-public sealed record ProvisionRequest(string Description, bool Confirmed = false, bool OverrideLimits = false);
+/// <summary>A ready choice with the size it would have on this computer now.</summary>
+public sealed record VmChoice(string Id, string Title, string About, int MemoryMb, int Cpus, int DiskGb, string Warning);
+
+public sealed record ProvisionRequest(string? Description = null, bool Confirmed = false, bool OverrideLimits = false, string? Preset = null);
 
 [JsonSerializable(typeof(AutoVmSettings))]
 [JsonSerializable(typeof(ProvisionStatus))]
 [JsonSerializable(typeof(ProvisionRequest))]
 [JsonSerializable(typeof(CreatedVm))]
+[JsonSerializable(typeof(VmChoice[]))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 public sealed partial class ProvisionJson : JsonSerializerContext;
 
@@ -48,7 +52,7 @@ public static class ProvisionApi
         });
         // Not tied to the request: closing the page must not leave a VM half built.
         api.MapPost("/provision/vms", (ProvisionRequest r, Provisioner vms) => r.Confirmed
-            ? vms.CreateAsync(r.Description, CancellationToken.None, r.OverrideLimits)
+            ? vms.CreateAsync(r.Description ?? "", CancellationToken.None, r.OverrideLimits, r.Preset)
             : throw new LabException("Creating a VM needs your explicit approval."));
     }
 
@@ -58,16 +62,30 @@ public static class ProvisionApi
         var memory = vms.Host.Memory();
         var disk = vms.Host.Disk(settings.Folder!);
         var blocker = vms.Blocker();
+        // Only a description of the learner's own needs the model.
+        var model = "";
         if (blocker.Length == 0)
         {
             try
             {
-                if ((await ai.ListModelsAsync(store.AiSettings(), cancel)).Length == 0) blocker = "The AI server has no chat model available.";
+                if ((await ai.ListModelsAsync(store.AiSettings(), cancel)).Length == 0) model = "The AI server has no chat model available.";
             }
-            catch (LabException e) { blocker = $"Automatic VM creation needs the AI model. {e.Message}"; }
+            catch (LabException e) { model = $"Your own description needs the AI model. {e.Message}"; }
         }
         return new(settings.Enabled, settings.Folder!, vms.Image.Ready, UbuntuImage.ApproximateMb, memory.FreeMb, memory.TotalMb,
             memory.FreePercent, disk.FreeMb, disk.FreePercent, settings.Limits!.MemoryKeepMb(memory), settings.Limits.DiskKeepMb(disk), settings.Limits, blocker, vms.LimitWarning(),
-            vms.Host.DefaultVmFolder, vms.Image.Folder);
+            vms.Host.DefaultVmFolder, vms.Image.Folder, model,
+            VmPolicy.MemoryBroken(memory, settings.Limits), VmPolicy.DiskBroken(disk, settings.Limits), vms.HasKey,
+            [.. VmPresets.All.Select(p => Choice(p, vms))]);
+    }
+
+    private static VmChoice Choice(VmPreset preset, Provisioner vms)
+    {
+        // Where no VM fits at all, the choice still shows the size it is meant to have.
+        var plan = vms.Sized(preset);
+        var (memory, cpus, disk) = plan is null
+            ? (preset.Request.MemoryMb, preset.Request.Cpus, preset.Request.DiskGb)
+            : (plan.MemoryMb, plan.Cpus, plan.DiskGb);
+        return new(preset.Id, preset.Title, preset.About, memory, cpus, disk, plan is null ? "" : vms.LimitWarning(memory, disk));
     }
 }

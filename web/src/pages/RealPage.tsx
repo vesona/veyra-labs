@@ -6,6 +6,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import CopyButton from '../components/CopyButton'
 import { NeedsLabel } from '../components/Needs'
 import { Port } from '../components/Ports'
+import VmRoom from '../components/VmRoom'
 import { Alert, Button, Field, KeepOptions, Loading, Modal, Note, Page, Section } from '../components/ui'
 import { get, overLimit, post, request, useApi } from '../lib/api'
 
@@ -97,7 +98,7 @@ export default function RealPage() {
       <Alert>{failure}</Alert>
       {data.setup === 'ready'
         ? <Tasks data={data} url={url} busy={busy} run={run} />
-        : <Setup data={data} url={url} busy={busy} run={run} />}
+        : <Setup data={data} url={url} busy={busy} run={run} reload={view.reload} />}
     </Page>
   )
 }
@@ -108,7 +109,7 @@ function Spinner({ on }: { on: boolean }) {
   return on ? <Loader2 size={16} aria-hidden className="animate-spin" /> : null
 }
 
-function Setup({ data, url, busy, run }: Part) {
+function Setup({ data, url, busy, run, reload }: Part & { reload: () => void }) {
   const [way, setWay] = useState<'app' | 'hand'>()
   const [ownDisc, setOwnDisc] = useState('')
   const [address, setAddress] = useState(data.address)
@@ -208,7 +209,12 @@ function Setup({ data, url, busy, run }: Part) {
 
       <Modal open={asking} onClose={() => setAsking(false)} title={exercise.machines.length === 1 ? 'Make this machine?' : 'Make these machines?'}
         description={`${download ? `About ${gb(download)} is downloaded from ${exercise.download?.from}. ` : ''}${exercise.machines.length === 1 ? 'One VM is' : `${exercise.machines.length} VMs are`} made in ${data.vmFolder}. ${exercise.machines.length === 1 ? 'It uses' : 'Together they use'} ${gb(memory)} of memory while running, and disk use can grow to ${room} GB.`}>
-        {pc.warning && <Note tone="warn" className="text-sm">{pc.warning}</Note>}
+        {pc.warning && (
+          <Note as="div" tone="warn" className="text-sm">
+            <p>{pc.warning}</p>
+            <VmRoom memory={pc.warning.includes('memory limit')} disk={pc.warning.includes('disk limit')} onChanged={reload} />
+          </Note>
+        )}
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setAsking(false)}>Cancel</Button>
           <Button variant={pc.warning ? 'danger' : 'primary'} onClick={create}>{pc.warning ? `Make ${them} anyway` : download ? 'Download and make' : `Make ${them}`}</Button>

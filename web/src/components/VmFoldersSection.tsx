@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { request, useApi } from '../lib/api'
+import FolderButtons from './FolderButtons'
 import { Alert, Button, Done, Field, Section } from './ui'
 
 type Status = { enabled: boolean; folder: string; vmwareFolder: string; imageFolder: string }
@@ -40,15 +41,18 @@ export default function VmFoldersSection() {
         <Field>Folder for new VMs
           <input placeholder="Full path of a folder" value={folder} onChange={(e) => setFolder(e.target.value)} />
         </Field>
+        {data.folder && <FolderButtons what="vms" path={data.folder} name="the folder for new VMs" />}
         <p className="text-sm text-muted">
           {!data.vmwareFolder ? 'VMware has no default VM folder set, so enter one here.'
             : data.folder === data.vmwareFolder ? "This is VMware's own default folder, and follows it if you change it in VMware."
               : <>VMware's default is <code className="break-all">{data.vmwareFolder}</code>.{' '}
+                <FolderButtons what="vmware" path={data.vmwareFolder} name="VMware's default folder" />{' '}
                 <button type="button" className="link cursor-pointer" onClick={() => void save({ folder: '' })}>Use it</button></>}
         </p>
         <Field>Folder for downloaded images
           <input placeholder="Full path of a folder" value={imageFolder} onChange={(e) => setImageFolder(e.target.value)} />
         </Field>
+        {data.imageFolder && <FolderButtons what="images" path={data.imageFolder} name="the folder for downloaded images" />}
         <p className="text-sm text-muted">
           Changing a folder moves nothing: your VMs and downloads stay where they are and keep working. <Link className="link" to="/settings/storage">See what is there</Link>.
         </p>

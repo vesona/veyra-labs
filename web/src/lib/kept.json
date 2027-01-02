@@ -58,6 +58,8 @@
   { "key": "veyralabs.prefs", "part": "preferences", "export": false },
   { "key": "veyralabs.prefs.unsaved", "part": "preferences", "export": false },
   { "key": "veyralabs.problem.view", "part": "preferences", "export": false },
+  { "key": "veyralabs.problem.on", "part": "preferences", "export": false },
+  { "key": "veyralabs.vm.line", "part": "preferences", "export": false },
   { "key": "veyralabs.problem.where", "part": "preferences", "export": false },
   { "key": "veyralabs.partner", "part": "preferences", "export": false },
   { "key": "veyralabs.partner.tip", "part": "preferences", "export": false },

@@ -7,7 +7,7 @@ namespace VeyraLabs.Api.RealTools;
 public sealed record PcLine(string Label, bool Ok, string Detail, string? Link = null);
 
 /// <param name="Blocker">Why the app cannot make the machines here, or empty.</param>
-/// <param name="Warning">A limit of the learner's that making them would break, which they may allow. Empty when none.</param>
+/// <param name="Warning">A limit of the learner's that making them would go past, which they may allow. Empty when none.</param>
 public sealed record PcReport(PcLine[] Lines, string Blocker, string Warning);
 
 /// <summary>
@@ -55,7 +55,7 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
 
         if (vmFolder.Length == 0)
         {
-            lines.Add(new("Free disk space", false, "VMware has no default folder for new VMs. Choose one under Settings, Advanced."));
+            lines.Add(new("Free disk space", false, "VMware has no default folder for new VMs. Choose one under Settings, Advanced, VM folders."));
             blockers.Add("No folder for new VMs is set.");
         }
         else
@@ -72,7 +72,7 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
             if (disk.FreeMb < atLeast + VmPolicy.DiskFloorGb * 1024L)
                 blockers.Add($"Only {Gb(disk.FreeMb)} is free on the drive for new VMs. Free some space or choose another drive.");
             else if (!within)
-                warnings.Add($"Full disks would leave {Gb(Math.Max(0, disk.FreeMb - full))} on the drive. Your limit keeps {Gb(keep)} free.");
+                warnings.Add($"These machines would go past your disk limit of {Gb(keep)} kept free. Once their disks are full, {Gb(Math.Max(0, disk.FreeMb - full))} would be left.");
         }
 
         return new([.. lines], string.Join(' ', blockers), string.Join(' ', warnings));
@@ -88,8 +88,8 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
             var fits = memory.FreeMb >= neededMb + VmPolicy.HostFloorMb;
             var within = memory.FreeMb - keep >= neededMb;
             return new([new("Free memory", within, $"{Gb(memory.FreeMb)} free. The machines use {Gb(neededMb)} while they run.")],
-                fits ? "" : $"Only {Gb(memory.FreeMb)} of memory is free and the machines need {Gb(neededMb)}. Close some programs first.",
-                within ? "" : $"The machines would leave {Gb(Math.Max(0, memory.FreeMb - neededMb))} of memory free. Your limit keeps {Gb(keep)} free.");
+                fits ? "" : $"Only {Gb(memory.FreeMb)} of memory is free. The machines need {Gb(neededMb)} and {Gb(VmPolicy.HostFloorMb)} must be left over. Close some programs first.",
+                within ? "" : $"These machines would go past your memory limit of {Gb(keep)} kept free. {Gb(memory.FreeMb)} is free now and they take {Gb(neededMb)}, so {Gb(Math.Max(0, memory.FreeMb - neededMb))} would be left.");
         }
         catch (LabException e) { return new([new("Free memory", false, e.Message)], e.Message, ""); }
     }

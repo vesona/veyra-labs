@@ -66,6 +66,11 @@ public static class GeneralApi
             storage.Open(r.Id);
             return Results.NoContent();
         });
+        api.MapPost("/folders/open", (StorageRequest r, StorageView storage) =>
+        {
+            storage.OpenKnown(r.Id);
+            return Results.NoContent();
+        });
         api.MapPost("/storage/remove", (StorageRequest r, StorageView storage) =>
         {
             storage.Remove(r.Id, r.Confirmed);

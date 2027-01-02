@@ -160,8 +160,25 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
 
     public void Open(string id)
     {
-        var folder = Find(id).Folder;
-        if (!Directory.Exists(folder)) throw new LabException("That folder is no longer there.", 404);
+        Reveal(Find(id).Folder);
+    }
+
+    /// <summary>
+    /// Opens a folder named by what it is: "vms", "images", "vmware" (VMware's own default), "key", or a registered VM's
+    /// ID. A page never sends a path.
+    /// </summary>
+    public void OpenKnown(string what) => Reveal(what switch
+    {
+        "vms" => vms.Settings().Folder!,
+        "images" => vms.Image.Folder,
+        "vmware" => vms.Host.DefaultVmFolder,
+        "key" => Path.Combine(dataDirectory, "ssh"),
+        _ => Path.GetDirectoryName(store.Labs().FirstOrDefault(l => l.Id == what)?.VmxPath) ?? throw new LabException("That is not a folder Veyra Labs knows.", 404),
+    });
+
+    private void Reveal(string folder)
+    {
+        if (!Directory.Exists(folder)) throw new LabException("That folder is not there.", 404);
         (open ?? Show)(folder);
     }
 
@@ -224,13 +241,17 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
             if (lab is not null) tags.Add("Registered lab");
             if (File.Exists(Path.Combine(folder, "veyra-setup.iso"))) tags.Add("Set up for Veyra Labs");
             if (halfBuilt.Contains(vmx)) tags.Add("Half built");
-            var snapshots = Snapshots(Path.ChangeExtension(vmx, ".vmsd"));
+            var snapshots = VmFiles.Snapshots(vmx).Length;
+            var (bytes, kept) = VmFiles.Measure(vmx, vmFolder ?? "");
             var use = halfBuilt.Contains(vmx) ? "Veyra Labs did not finish building this VM. It may still be running."
                 : lab is not null ? "Its exercises need it." : tags.Count > 0 ? "Needed only if you use it for exercises." : "Veyra Labs does not use it.";
-            var count = snapshots == 0 ? "" : $" Includes {snapshots} snapshot{(snapshots == 1 ? "" : "s")}.";
-            // A .vmx that sits directly in the VM folder shares it with others, so only the folder's own files count.
-            var bytes = string.Equals(folder, Path.GetFullPath(vmFolder is { Length: > 0 } ? vmFolder : folder), StringComparison.OrdinalIgnoreCase)
-                ? Files(folder).Sum(SizeOfFile) : SizeOf(folder);
+            var count = snapshots == 0 ? "" : $" Includes {snapshots} snapshot{(snapshots == 1 ? "" : "s")}, which take {Size(kept)} of this.";
+            if (lab is not null)
+            {
+                var open = store.Attempts().Where(x => x.Status is "active" or "paused").Select(x => x.SaveName).ToHashSet();
+                var over = VmFiles.Snapshots(vmx).Count(s => s.Name.StartsWith(VmwareLabs.SavePrefix, StringComparison.Ordinal) && !open.Contains(s.Name));
+                if (over > 0) count += $" {over} of them {(over == 1 ? "is a saved problem that is" : "are saved problems that are")} over. Remove under Settings, Real lab VMs.";
+            }
             var (memory, processors) = Given(vmx);
             items.Add(new(vmx, Machines, Path.GetFileNameWithoutExtension(vmx), folder, bytes,
                 $"{use}{count}", [.. tags],
@@ -287,16 +308,6 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
         }
     }
 
-    private static int Snapshots(string vmsd)
-    {
-        try
-        {
-            var line = File.Exists(vmsd)
-                ? File.ReadLines(vmsd).FirstOrDefault(l => l.StartsWith("snapshot.numSnapshots", StringComparison.OrdinalIgnoreCase)) : null;
-            return int.TryParse(line?[(line.IndexOf('=') + 1)..].Trim().Trim('"'), out var n) ? n : 0;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
-    }
 
     // Links are not followed, so a size never counts, and a list never reaches, what is somewhere else.
     private static readonly EnumerationOptions Plain = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
@@ -313,6 +324,8 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
                   RecurseSubdirectories = depth > 0, MaxRecursionDepth = depth, IgnoreInaccessible = true, AttributesToSkip = Plain.AttributesToSkip,
               }).Where(f => extensions.Length == 0 || extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
             : [];
+
+    private static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.#} GB" : $"{bytes / (1L << 20)} MB";
 
     private static long SizeOfFile(string path) => new FileInfo(path) is { Exists: true } file ? file.Length : 0;
 

@@ -39,6 +39,8 @@ export type Attempt = {
 }
 export type Review = { verdict: string; causeScore: number; strengths: string; gaps: string; nextStep: string; model: string }
 export type Exercise = {
+  /** A real VM can run it. */
+  onVm?: boolean
   /** Has a simulation although its system mostly does not. */
   simulated?: boolean
   /** What it cannot do without. Shown with NeedsLabel. */

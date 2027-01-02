@@ -41,6 +41,40 @@ public sealed class ProvisioningTests : IDisposable
     });
 
     [Fact]
+    public async Task AReadyChoiceMakesAVmWithoutTheModel()
+    {
+        await _provisioner.DownloadImageAsync(CancellationToken.None);
+        _model.Reply = "not a plan"; // The model would fail if it were asked.
+
+        var made = await _provisioner.CreateAsync("", CancellationToken.None, preset: "practice");
+
+        Assert.Equal(["cron", "logrotate", "nftables"], made.Plan.Packages);
+        Assert.Equal("veyra-practice", made.Plan.Name);
+        await Assert.ThrowsAsync<LabException>(() => _provisioner.CreateAsync("", CancellationToken.None, preset: "nothing"));
+    }
+
+    [Fact]
+    public void EveryReadyChoiceAsksOnlyForWhatThePolicyAllows()
+    {
+        foreach (var preset in VmPresets.All)
+        {
+            Assert.All(preset.Request.Packages, p => Assert.True(VmPolicy.Packages.ContainsKey(p), p));
+            var plan = VmPolicy.Apply(preset.Request, new(32768, 24000), new(1_000_000, 800_000), 16, new());
+            Assert.Equal((preset.Request.MemoryMb, preset.Request.DiskGb), (plan.MemoryMb, plan.DiskGb));
+        }
+    }
+
+    [Fact]
+    public void AWarningSaysWhatTheLimitIsAndTheSizeOfThisVm()
+    {
+        var warning = VmPolicy.LimitWarning(new(32461, 4300), new(1_000_000, 800_000), new(), memoryMb: 2048)!;
+
+        Assert.StartsWith("This VM would go past your memory limit of 4.8 GB kept free.", warning);
+        Assert.Contains("15% of this computer's 31.7 GB", warning);
+        Assert.Contains("takes 2 GB, so 2.2 GB would be left", warning);
+    }
+
+    [Fact]
     public async Task AHalfBuiltVmIsRememberedWhileItIsBeingBuilt()
     {
         await _provisioner.DownloadImageAsync(CancellationToken.None);
@@ -114,6 +148,44 @@ public sealed class ProvisioningTests : IDisposable
     }
 
     [Fact]
+    public void AVmsSnapshotsSizesAndNetworkAreReadFromVmwaresOwnFiles()
+    {
+        var folder = Path.Combine(_root, "vms", "lab");
+        Directory.CreateDirectory(folder);
+        var vmx = Path.Combine(folder, "lab.vmx");
+        File.WriteAllText(vmx, "ethernet0.present = \"TRUE\"\nethernet0.connectionType = \"hostonly\"\nethernet1.present = \"TRUE\"\n");
+        File.WriteAllText(Path.ChangeExtension(vmx, ".vmsd"),
+            "snapshot0.displayName = \"veyralab-baseline\"\nsnapshot0.createTimeHigh = \"417000\"\nsnapshot0.createTimeLow = \"-5\"\n");
+        File.WriteAllBytes(Path.Combine(folder, "lab.vmdk"), new byte[100]);
+        File.WriteAllBytes(Path.Combine(folder, "lab-000001.vmdk"), new byte[40]);
+        File.WriteAllBytes(Path.Combine(folder, "lab-Snapshot1.vmsn"), new byte[2]);
+
+        var (total, kept) = VmFiles.Measure(vmx, Path.Combine(_root, "vms"));
+
+        Assert.Equal(42, kept);
+        Assert.True(total > 142);
+        var snapshot = Assert.Single(VmFiles.Snapshots(vmx));
+        Assert.Equal(("veyralab-baseline", 2026), (snapshot.Name, snapshot.Made!.Value.Year));
+        Assert.True(VmwareLabs.HasBaseline(vmx));
+        Assert.Equal(["hostonly", "bridged"], VmFiles.Networks(vmx)!);
+        Assert.Null(VmFiles.Networks(Path.Combine(folder, "gone.vmx")));
+    }
+
+    [Fact]
+    public void OnlyFoldersTheAppKnowsAreOpened()
+    {
+        string? opened = null;
+        var storage = new StorageView(_root, _store, _provisioner, folder => opened = folder);
+        Directory.CreateDirectory(Path.Combine(_root, "vms"));
+
+        storage.OpenKnown("vms");
+
+        Assert.Equal(_provisioner.Settings().Folder, opened);
+        Assert.Throws<LabException>(() => storage.OpenKnown(_root));
+        Assert.Throws<LabException>(() => storage.OpenKnown("not-a-vm"));
+    }
+
+    [Fact]
     public void StorageRemovesOnlyWhatTheAppMadeAndOnlyFromItsList()
     {
         var images = Path.Combine(_root, "images");
@@ -125,7 +197,7 @@ public sealed class ProvisioningTests : IDisposable
         var vmx = Path.Combine(other, "mine.vmx");
         var secret = Path.Combine(_root, "secret.txt");
         foreach (var file in new[] { ubuntu, theirs, vmx, secret }) File.WriteAllText(file, "x");
-        File.WriteAllText(Path.ChangeExtension(vmx, ".vmsd"), "snapshot.numSnapshots = \"2\"");
+        File.WriteAllText(Path.ChangeExtension(vmx, ".vmsd"), "snapshot0.displayName = \"one\"\nsnapshot1.displayName = \"two\"");
         var opened = new List<string>();
         var view = new StorageView(_root, _store, _provisioner, opened.Add);
 
@@ -180,12 +252,12 @@ public sealed class ProvisioningTests : IDisposable
         Assert.Equal(4915, limits.MemoryKeepMb(new(32768, 0)));
         Assert.Equal(4096, limits.MemoryKeepMb(new(16384, 0)));
         Assert.Equal(1792, VmPolicy.MemoryCapMb(new(32768, 4915 + 1900), limits));
-        Assert.Contains("of memory free", VmPolicy.LimitWarning(new(32768, 4915 + 1023), RoomyDisk, limits));
+        Assert.Contains("memory limit", VmPolicy.LimitWarning(new(32768, 4915 + 1023), RoomyDisk, limits));
         Assert.Null(VmPolicy.LimitWarning(new(32768, 4915 + 1024), RoomyDisk, limits));
         // 1 TB keeps 10%; 200 GB keeps the 50 GB floor. The VM's full disk has to fit above that.
         Assert.Equal(102400, limits.DiskKeepMb(new(1_024_000, 0)));
         Assert.Equal(51200, limits.DiskKeepMb(new(204_800, 0)));
-        Assert.Contains("drive", VmPolicy.LimitWarning(Memory(70), new(204_800, 51200 + 11 * 1024), limits));
+        Assert.Contains("disk limit", VmPolicy.LimitWarning(Memory(70), new(204_800, 51200 + 11 * 1024), limits));
         Assert.Equal(15, VmPolicy.DiskCapGb(new(204_800, 51200 + 15 * 1024), limits));
     }
 

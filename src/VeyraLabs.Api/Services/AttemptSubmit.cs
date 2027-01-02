@@ -61,6 +61,7 @@ public sealed partial class AttemptService
             store.AddEvent(id, "Submitted for checking", $"{goals.Count(c => c.Passed)} of {goals.Length} conditions met. " +
                 (walked ? "Walked through, so it counts as practice." : $"Score {card.Score}, {card.Xp} XP."));
             if (attempt.Box.Length > 0) await DiscardBoxAsync(attempt);
+            await ForgetSaveAsync(attempt);
             // Closed with the cause still there: what only looked fixed comes back.
             if (!card.Resolved && !walked)
             {
@@ -70,6 +71,25 @@ public sealed partial class AttemptService
             return Get(id);
         }
         finally { gate.Release(); }
+    }
+
+    /// <summary>
+    /// A problem that is over has no use for its saved copy, which only takes room. One that cannot be removed now stays
+    /// listed with the VM, where it can be removed later.
+    /// </summary>
+    private async Task<AttemptRecord> ForgetSaveAsync(AttemptRecord attempt)
+    {
+        if (attempt.LabId is null || attempt.SaveName.Length == 0) return attempt;
+        try { await vmware.DeleteSaveAsync(FindLab(attempt.LabId), attempt.SaveName, confirmed: true, CancellationToken.None); }
+        catch (LabException e)
+        {
+            store.AddEvent(attempt.Id, "Saved copy kept", $"It could not be removed: {e.Message}", failed: true);
+            return attempt;
+        }
+        var over = Find(attempt.Id) with { SaveName = "", SavedAt = null };
+        store.SaveAttempt(over);
+        store.AddEvent(attempt.Id, "Removed the saved copy", "The problem is over, so its snapshot was removed.");
+        return over;
     }
 
     /// <summary>Everything that would have given the answer away until now.</summary>
@@ -112,6 +132,7 @@ public sealed partial class AttemptService
             store.SaveAttempt(attempt = attempt with { Status = "abandoned", EndedAt = DateTimeOffset.UtcNow, NeedsRestore = attempt.LabId is not null && attempt.Box.Length == 0 && attempt.Status == "active" });
             store.AddEvent(id, "Gave up", "The attempt ended. It does not change your skills or XP.");
             if (attempt.Box.Length > 0) await DiscardBoxAsync(attempt);
+            attempt = await ForgetSaveAsync(attempt);
             return View(attempt);
         }
         finally

@@ -9,7 +9,7 @@ namespace VeyraLabs.Api.Labs.Provisioning;
 /// <summary>In a change, a value left null stays as it was. An empty folder means the default one.</summary>
 public sealed record AutoVmSettings(bool Enabled = false, string? Folder = null, VmLimits? Limits = null, string? ImageFolder = null);
 
-public sealed record CreatedVm(VmPlan Plan, string LabId, string LabName, string Warning);
+public sealed record CreatedVm(VmPlan Plan, string LabId, string LabName, string Warning, string Folder);
 
 /// <summary>
 /// Builds a lab VM from a plan: import Ubuntu's image, let cloud-init set it up once on NAT, then move it to
@@ -22,6 +22,7 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
     public int SetupPolls { get; init; } = 240; // 20 minutes: packages come over the network
     public UbuntuImage Image => image;
     public IVmHost Host => host;
+    public bool HasKey => File.Exists(keyPath + ".pub");
     private string SettingsPath => Path.Combine(dataDirectory, "auto-vm.json");
 
     private AutoVmSettings Saved()
@@ -79,15 +80,25 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         if (host.MissingTool is { } tool) return $"VMware's {tool} was not found. It comes with VMware Workstation.";
         if (!File.Exists(keyPath + ".pub")) return "Create the lab SSH key first (step 1 above).";
         if (!image.Ready) return "Download the Ubuntu image first.";
-        if (Settings().Folder!.Length == 0) return "VMware has no default VM folder set. Choose one under Settings, Advanced.";
+        if (Settings().Folder!.Length == 0) return "VMware has no default VM folder set. Choose one under Settings, Advanced, VM folders.";
         return VmPolicy.CannotFit(host.Memory(), host.Disk(Settings().Folder!)) ?? "";
     }
 
-    /// <summary>The limits a VM would break right now, which the learner may override. Empty when none.</summary>
-    public string LimitWarning()
+    /// <summary>The limits a VM would go past right now, which the learner may override. Empty when none.</summary>
+    public string LimitWarning(int? memoryMb = null, int? diskGb = null)
     {
         var settings = Settings();
-        return VmPolicy.LimitWarning(host.Memory(), host.Disk(settings.Folder!), settings.Limits!) ?? "";
+        return VmPolicy.LimitWarning(host.Memory(), host.Disk(settings.Folder!), settings.Limits!, memoryMb, diskGb) ?? "";
+    }
+
+    /// <summary>The size a ready choice would have on this computer now, even past a limit. Null where no VM fits at all.</summary>
+    public VmPlan? Sized(VmPreset preset)
+    {
+        var settings = Settings();
+        var (memory, disk) = (host.Memory(), host.Disk(settings.Folder!));
+        return VmPolicy.CannotFit(memory, disk) is null
+            ? VmPolicy.Apply(preset.Request, memory, disk, host.Processors, settings.Limits!, overrideLimits: true)
+            : null;
     }
 
     public async Task DownloadImageAsync(CancellationToken cancel)
@@ -96,21 +107,24 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         await image.DownloadAsync(percent => labs.Activity.Step($"Downloading Ubuntu's server image: {percent}%."), cancel);
     }
 
-    public async Task<CreatedVm> CreateAsync(string description, CancellationToken cancel, bool overrideLimits = false)
+    /// <param name="preset">A ready choice (<see cref="VmPresets"/>), which needs no model. Without it the model plans from the description.</param>
+    public async Task<CreatedVm> CreateAsync(string description, CancellationToken cancel, bool overrideLimits = false, string? preset = null)
     {
         description = (description ?? "").Trim();
-        if (description.Length is 0 or > 1000) throw new LabException("Describe what the VM is for in up to 1000 characters.");
+        var ready = preset is null ? null : VmPresets.Get(preset);
+        if (ready is null && description.Length is 0 or > 1000) throw new LabException("Describe what the VM is for in up to 1000 characters.");
         if (Blocker() is { Length: > 0 } blocker) throw new LabException(blocker, 409);
-        if (!overrideLimits && LimitWarning() is { Length: > 0 } broken) throw new LabException(broken, VmPolicy.LimitStatus);
+        var size = ready is null ? null : Sized(ready);
+        if (!overrideLimits && LimitWarning(size?.MemoryMb, size?.DiskGb) is { Length: > 0 } past) throw new LabException(past, VmPolicy.LimitStatus);
 
         VmPlan plan;
         LabRecord lab;
         FileStream note;
-        using (labs.Activity.Begin("Asking the AI model what this VM needs."))
+        using (labs.Activity.Begin(ready is null ? "Asking the AI model what this VM needs." : $"Getting ready to make the {ready.Title.ToLowerInvariant()}."))
         {
             var settings = Settings();
             var (folder, limits) = (settings.Folder!, settings.Limits!);
-            var request = await planner.PlanAsync(description, host.Memory(), host.Disk(folder), host.Processors, limits, cancel);
+            var request = ready?.Request ?? await planner.PlanAsync(description, host.Memory(), host.Disk(folder), host.Processors, limits, cancel);
             // Loading the model takes memory too, so what is free is measured again after it has answered.
             plan = VmPolicy.Apply(request, host.Memory(), host.Disk(folder), host.Processors, limits, overrideLimits);
             (plan, lab, note) = await BuildAsync(plan, cancel);
@@ -121,7 +135,7 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         var warning = "";
         try { await labs.CreateSnapshotAsync(lab, confirmed: true, cancel); }
         catch (LabException e) { warning = $"The VM is ready but its baseline snapshot failed. Create it from the list of labs. {e.Message}"; }
-        return new(plan, lab.Id, lab.Name, warning);
+        return new(plan, lab.Id, lab.Name, warning, Path.GetDirectoryName(lab.VmxPath)!);
     }
 
     private async Task<(VmPlan, LabRecord, FileStream)> BuildAsync(VmPlan plan, CancellationToken cancel)

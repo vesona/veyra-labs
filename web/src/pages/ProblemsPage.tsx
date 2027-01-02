@@ -48,7 +48,8 @@ export default function ProblemsPage() {
   const [chosen, setChosen] = useState<Exercise>()
   // A few problems of the other systems have a simulation of their own.
   const simulation = chosen?.needs === 'vm' ? undefined : simulationOf(system) ?? (chosen?.simulated ? systemName(system) : undefined)
-  const [picked, setLabId] = useState('')
+  // Undefined until something is picked in the window. An empty text is the simulator.
+  const [picked, setLabId] = useState<string>()
   const [approved, setApproved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
@@ -78,8 +79,12 @@ export default function ProblemsPage() {
     setFailure('')
     setSearch({}, { replace: true })
   }, [data, wanted, setSearch])
-  // Without a simulator there is always a VM to work on, so the first one is chosen.
-  const labId = picked || (simulation ? '' : labs?.[0]?.id ?? '')
+  // A real VM is the closest to the job, so where one can run the problem it is suggested, until the simulator is
+  // picked, which is then remembered. Without a simulator there is only the VM.
+  const [wantsSimulator, setWantsSimulator] = useState(() => localStorage.getItem('veyralabs.problem.on') === 'simulator')
+  const [noVmLine, setNoVmLine] = useState(() => localStorage.getItem('veyralabs.vm.line') === 'off')
+  const recommended = simulation && chosen?.onVm ? labs?.[0]?.id ?? '' : ''
+  const labId = picked ?? (simulation ? (wantsSimulator ? '' : recommended) : labs?.[0]?.id ?? '')
   // Whether the chosen VM gives each problem its own container. Unknown (undefined) while it is being asked.
   const [boxes, setBoxes] = useState<{ labId: string; on: boolean }>()
   useEffect(() => {
@@ -105,8 +110,16 @@ export default function ProblemsPage() {
   const lab = labs?.find((l) => l.id === labId)
   const open = (exercise: Exercise) => {
     setChosen(exercise)
+    setLabId(undefined)
     setApproved(false)
     setFailure('')
+  }
+  const choose = (id: string) => {
+    setLabId(id)
+    setApproved(false)
+    setWantsSimulator(!id)
+    if (id) localStorage.removeItem('veyralabs.problem.on')
+    else localStorage.setItem('veyralabs.problem.on', 'simulator')
   }
   const start = async (walk = false) => {
     setBusy(true)
@@ -181,11 +194,14 @@ export default function ProblemsPage() {
             : <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>)}
           <Field>
             Where to practice
-            <select value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
+            <select value={labId} onChange={(e) => choose(e.target.value)} disabled={busy}>
               {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
-              {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
+              {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host}){l.id === recommended && ' · Recommended'}</option>)}
             </select>
           </Field>
+          {simulation && chosen?.onVm && !!labs?.length && (
+            <p className="text-sm text-muted">A real VM behaves as a server on the job does. The simulator starts at once, needs no VM and cannot break anything on your computer.</p>
+          )}
           {chosen && <AiNeeded needs={chosen.needs} />}
           {!lab && !simulation && (
             <Note tone="warn" className="text-sm">
@@ -193,11 +209,18 @@ export default function ProblemsPage() {
               <Link to="/settings" className="link">Set one up in Settings</Link>.
             </Note>
           )}
-          {!lab && simulation && (
-            <p className="text-sm text-muted">
-              A built-in simulation of {simulation} with a limited command set. To practice on a real machine,{' '}
-              <Link to="/settings" className="link">register a lab VM</Link>.
-            </p>
+          {!lab && simulation && <p className="text-sm text-muted">A built-in simulation of {simulation} with a limited command set.</p>}
+          {!lab && simulation && chosen?.onVm && allLabs && !labs?.length && !noVmLine && (
+            <Note as="div" tone="accent" className="text-sm">
+              <p>
+                A real VM is the closest to the job. It needs VMware Workstation (free), about 2 GB of memory while it is on and
+                up to about 25 GB of disk. The simulator is fine to start with.
+              </p>
+              <p className="mt-1 flex flex-wrap gap-x-4">
+                <Link to="/settings#automatic" className="link">Set up a VM</Link>
+                <TextButton onClick={() => { setNoVmLine(true); localStorage.setItem('veyralabs.vm.line', 'off') }}>Don't show this again</TextButton>
+              </p>
+            </Note>
           )}
           {lab && boxed === undefined && <Waiting className="text-sm">Checking {lab.name}…</Waiting>}
           {lab && boxed && (

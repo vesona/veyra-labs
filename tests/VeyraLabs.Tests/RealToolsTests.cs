@@ -197,7 +197,7 @@ public sealed class RealToolsTests : IDisposable
         _host.FreeMb = 5000; // the machines fit, but the learner keeps 4.8 GB free
         var tight = Pc.Check(Exercise, VmFolder, limits, false);
         Assert.Equal("", tight.Blocker);
-        Assert.Contains("Your limit keeps", tight.Warning);
+        Assert.Contains("past your memory limit of 4.8 GB kept free", tight.Warning);
 
         _host.FreeMb = 3000;
         Assert.Contains("Close some programs", Pc.Check(Exercise, VmFolder, limits, false).Blocker);

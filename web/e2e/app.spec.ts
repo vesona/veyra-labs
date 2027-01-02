@@ -270,7 +270,9 @@ test('Find practice: choose a topic and a difficulty, start, and come back to th
   await expect(page.getByRole('heading', { level: 2, name: 'Fix what is broken' })).toBeVisible()
   await page.getByRole('article', { name: title }).getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText(title).first()).toBeVisible()
-  await expect(page).not.toHaveURL(/\/practice/)
+  // The page that opens takes "start" out of its address when its list arrives. A Back in the same few milliseconds is
+  // lost in the browser, so wait for that. A person would press Back once more.
+  await expect(page).not.toHaveURL(/\/practice|[?&]start=/)
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Remove the filter Networking' })).toBeVisible()
   await expect(filters.getByRole('checkbox', { name: /^Intermediate/ })).toBeChecked()

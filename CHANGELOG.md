@@ -55,6 +55,7 @@
 - A problem about the whole VM always asks before it changes the VM, also on a VM with containers.
 - Tasks on real machines no longer show a time to aim for.
 - In the practice terminals, `NAME=value command` sets the variable for that one command.
+- In a scripting task, an older copy of the script can no longer replace what you just typed.
 
 ## 0.6.8 (2027-01-01, pre-release)
 

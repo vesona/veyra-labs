@@ -88,6 +88,23 @@ test('Operations can be hidden, and its pages still open', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: 'Operations' })).toBeChecked()
 })
 
+test('a VM folder can be opened or its path copied, and the buttons are named by what they say', async ({ page }) => {
+  // Windows and VMware are made up here: what would be opened is caught, so no window opens.
+  const folder = 'D:\\Virtual Machines'
+  await page.route('**/api/provision', (route) => route.fulfill({ json: { enabled: true, folder, vmwareFolder: folder, imageFolder: 'D:\\Images' } }))
+  const opened: string[] = []
+  await page.route('**/api/folders/open', (route) => { opened.push(route.request().postDataJSON().id); return route.fulfill({ status: 204 }) })
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { document.title = text } } }) })
+  await page.goto('/settings/advanced')
+  await page.getByRole('button', { name: 'Open folder: the folder for new VMs' }).first().click()
+  await page.getByRole('button', { name: 'Open folder: the folder for downloaded images' }).first().click()
+  await expect.poll(() => opened).toEqual(['vms', 'images'])
+  const copy = page.getByRole('button', { name: 'Copy path of the folder for new VMs' }).first()
+  await copy.click()
+  await expect(copy).toContainText('Copied')
+  expect(await page.title()).toBe(folder)
+})
+
 test('Settings is a gear, and the old address of the drills leads to them', async ({ page }) => {
   await page.goto('/problems?view=networking')
   await expect(page).toHaveURL(/\/operations\/drills/)

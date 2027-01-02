@@ -32,16 +32,19 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   const [reading, setReading] = useState<OneFile>()
   const latest = useRef('')
   const dirty = useRef(false)
+  // Goes up with each change typed or saved here, so a copy that was asked for before it is known to be old.
+  const changes = useRef(0)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const leaving = useRef(false)
   const numbers = useRef<HTMLPreElement>(null)
 
   const load = useCallback(async () => {
+    const before = changes.current
     try {
       const file = await request<File>(url)
       real.current = file.language !== 'bash'
       setFile(file)
-      if (dirty.current) return
+      if (dirty.current || changes.current !== before) return
       latest.current = file.text
       setText(file.text)
       setCommand((typed) => typed || file.command)
@@ -61,6 +64,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
         // Anything typed while this ran stays, and is saved next. With nothing sent, that is when the editor is dirty.
         if (sent === null ? !dirty.current : latest.current === sent) {
           dirty.current = false
+          changes.current++
           setUnsaved(false)
           latest.current = result.text
           setText(result.text)
@@ -98,6 +102,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   const type = (to: string) => {
     latest.current = to
     dirty.current = true
+    changes.current++
     setText(to)
     setUnsaved(true)
   }

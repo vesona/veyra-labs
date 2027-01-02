@@ -37,6 +37,7 @@
 **Better and fixed**
 - Warnings say what happens and where to change it.
 - A problem that uses a whole VM always asks before it changes that VM. On a VM with containers it did not.
+- In a scripting task, an older copy of the script can no longer replace what you just typed.
 - Tasks on real machines no longer show a time to aim for.
 - Six new lessons: log searches, the two attack jobs, the two AWS jobs, and Docker and Podman. The switching and router lessons
   have new parts.

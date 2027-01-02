@@ -14,7 +14,7 @@ export default function FolderButtons({ what, path, name }: { what: string; path
   return (
     <>
       <span className="inline-flex flex-wrap items-center gap-2 align-middle">
-        <Button type="button" variant="secondary" size="sm" aria-label={`Open ${name}`} onClick={open}><FolderOpen size={14} aria-hidden /> Open folder</Button>
+        <Button type="button" variant="secondary" size="sm" aria-label={`Open folder: ${name}`} onClick={open}><FolderOpen size={14} aria-hidden /> Open folder</Button>
         <CopyButton text={path} what={`path of ${name}`} label="Copy path" />
       </span>
       {failure && <Alert>{failure}</Alert>}

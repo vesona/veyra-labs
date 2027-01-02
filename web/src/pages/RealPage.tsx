@@ -290,7 +290,7 @@ function Tasks({ data, url, busy, run }: Part) {
         )}
         <div className="mt-3 flex flex-wrap gap-2">
           {data.made && startButton}
-          {data.tasks.some((t) => t.restart) && (
+          {data.tasks.some((t) => t.restart) && !software?.off && (
             <ConfirmButton title={`Restart ${data.workOn}?`} confirm="Restart" description="Work that is not saved on it is lost, as with any restart."
               action={() => run('restart', () => post(`${url}/restart`))}>Restart {data.workOn}</ConfirmButton>
           )}

@@ -22,9 +22,11 @@ test('a real machine that is off says so, starts from there, and is asked again 
   const software = page.locator('section', { has: page.getByRole('heading', { name: /^Software on/ }) })
   await expect(software.getByText(/ is off\. Start it to see its software\./)).toBeVisible()
   await expect(page.getByText('Or sign in from a terminal')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Restart / })).toHaveCount(0)
 
   await software.getByRole('button', { name: 'Start the machine' }).click()
   await expect(software.getByText(/ is starting\.$/)).toBeVisible()
   await expect(page.getByText('ssh student@192.168.40.128')).toBeVisible({ timeout: 15_000 })
   await expect(software.getByText(/is starting|is off|No address/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Restart / })).toBeVisible()
 })

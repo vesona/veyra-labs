@@ -124,6 +124,11 @@ with the lesson that teaches it.
 Most lessons of the RHCSA plan have **Common pitfalls** below the check: what goes wrong, how you notice it and how to avoid it.
 With Rocky Linux chosen, Learn has a link to all of them on one page.
 
+### From a job ad
+
+**Progress**, then **Job ad**. Paste an ad to see what it asks for, what you have solved and what to practice next. No model is
+needed. The ad is not saved.
+
 ## SOC
 
 The daily work of a SOC (security operations center) is under **Operations**, Security. It runs on simulated Windows and
@@ -150,6 +155,13 @@ not beside this one, set the `VeyraRoot` MSBuild property.
 
 More investigations are folders under `src/VeyraLabs.Api/Investigations/Scenarios`; see the README there.
 
+### Log search
+
+**Security**, then **Log search**. You search sign-in records in a part of KQL, the query language of Microsoft Sentinel.
+Six searches come first, then three alert rules, which are judged by what they catch and what they raise for nothing. The
+lesson **Searching logs with KQL** starts from zero. What runs, and what does not, is in
+[log-search.md](behaviour/log-search.md).
+
 ## Network operations
 
 Under **Operations**, Network. A **shift** keeps a company's head office and warehouse working: find where the trouble is, fix
@@ -170,9 +182,15 @@ the bottom of the page.
 
 ## Jobs in a terminal
 
-Under **Operations**, each on simulated machines: jobs in a practice AWS account (Cloud), jobs on routers between several
-sites (Network, Routers) and server security (Security, Security engineering). The request stays beside the machine, and **Check my
+Under **Operations**, each on simulated machines: jobs in a practice AWS account (Cloud), jobs on routers,
+switches and firewalls (Network, Routers) and server security (Security, Security engineering). The request stays beside the machine, and **Check my
 work** looks at the result.
+
+## Real routers
+
+**Practice on real routers**, in the Problems menu and under Find practice, is a small network of FRR routers on one Rocky Linux server in VMware. The page
+shows what this computer needs, can make the server, and then shows which software is missing on it, with its size. Nothing is
+downloaded or installed before you say yes.
 
 ## RHCSA practice
 

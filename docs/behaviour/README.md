@@ -25,4 +25,4 @@ Never add task answers, causes or fixes to these pages.
 | Sign-in, privacy and what leaves the computer | [security.md](../security.md) |
 | How many there are of anything | [counts.md](counts.md) |
 
-Describes 0.6.8. When behaviour changes, change the page in the same commit.
+Describes 0.6.9. When behaviour changes, change the page in the same commit.

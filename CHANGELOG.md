@@ -2,19 +2,55 @@
 
 ## 0.6.9 (not released)
 
+**Search logs, and write the rules that raise an alert**
+- Security has a new tab, Log search. You search sign-in records in a part of KQL, the language of Microsoft Sentinel:
+  six searches to work out, then three alert rules to write and tune. A lesson starts from zero, and "Try things out" has
+  no task at all.
+
+**Attack a server, then defend it**
+- Two new security jobs: "Guess your own way in" and "The account nobody closed". You get into a practice server, read
+  what that left in its logs, write a rule that would have warned you, and close the way in. Each has a lesson.
+
+**Switches and a firewall**
+- Three new router jobs: "Accounts moves in" (VLANs over two switches), "The second cable" (two links as one, a spare path
+  and port security) and "Three zones" (a firewall between staff, a public server and the internet). The switching and
+  router lessons have new parts for them.
+
+**Real routers**
+- A new exercise on real machines: a small network of real routers (FRR) with IPv4 and IPv6, with something wrong in it.
+  It runs on one Rocky Linux server in VMware, and the routers themselves are checked.
+- An exercise now names the software its machine needs. The page shows what is missing and what it costs, installs it
+  when you say yes, and lists the commands if you would rather do it yourself.
+
 **Cloud**
 - A new job, "Nobody can say who did it": read the account's history, shut an intruder out, then set up a record and
   alerts. A lesson goes with it, "Who changed what in AWS".
 - A new job, "The password in the script": move a database password into Secrets Manager under your own key. A lesson
   goes with it, "Keys and secrets in AWS".
 
-## 0.6.9 (not released)
+**From a job ad to what to practice**
+- Paste a job ad under Progress to see what it asks for, what you have solved and what to practice next.
 
-**Real routers**
-- Find practice and the Problems menu have a new exercise: a small network of real routers (FRR) with IPv4 and IPv6,
-  with something wrong in it. It runs on one Rocky Linux server in VMware, and the routers themselves are checked.
-- An exercise now names the software its machine needs. The page shows what is missing and what it costs, installs it
-  when you say yes, and lists the commands if you would rather do it yourself.
+**Your own VMs**
+- Automatic VMs have ready choices that need no AI model: Linux practice, a web server, a database server and containers.
+- The list of VMs shows whether each one is on, what its network can reach, its size and its snapshots, with buttons to
+  start it, shut it down and open its folder.
+- The app says when it takes a snapshot, and removes the one of a saved problem when that problem is over.
+- Where a problem or a project can run on a VM of yours, that VM is recommended. The simulator is one click away.
+- A warning about memory or disk says what your limit is and what would be left, and lets you change the limit there.
+
+**What is stored, what is sent, what it takes**
+- Settings has a page called Privacy and data: what is saved, every address the app goes to, what an AI receives and what
+  happens on your VMs, with links to the code.
+- Storage shows what VMs, downloads, backups and your own data take, and what can be removed.
+- You choose whether an update keeps the previous version.
+- An online AI asks once whether it may see your screen and terminal, and remembers the answer.
+
+**Better and fixed**
+- Warnings through the whole app say what happens and where to change it.
+- A problem about the whole VM always asks before it changes the VM, also on a VM with containers.
+- Tasks on real machines no longer show a time to aim for.
+- In the practice terminals, `NAME=value command` sets the variable for that one command.
 
 ## 0.6.8 (2027-01-01, pre-release)
 
